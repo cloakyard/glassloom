@@ -11,26 +11,26 @@ import darkWeb from "../../../evidence/web/glass/dark-standard-steps-backdrop-re
 
 const platforms = [
   {name: "macOS", renderer: "Metal", light: mac, dark: darkMac, sample: "metal",
-    detail: "Metal renders the glass in GPUI. Native SwiftUI captures provide the reference for the rim and interior.",
+    detail: "GPUI renders with Metal. SwiftUI provides the visual reference.",
     link: "Set up Metal", href: "/docs/try-glassloom-02/#macos-setup"},
   {name: "Windows", renderer: "D3D11", light: windows, dark: darkWindows, sample: "warp",
-    detail: "Enable windows-glass for D3D11. Controls default to opaque. This capture uses Microsoft’s WARP software renderer.",
+    detail: "Opt in with windows-glass. Controls default to opaque. Shown on WARP.",
     link: "Enable D3D11", href: "/docs/try-glassloom-02/#windows-setup"},
   {name: "Linux", renderer: "wgpu · Vulkan", light: linux, dark: darkLinux, sample: "linux-specimens",
-    detail: "Runs on Wayland and X11. Both sessions produced matching captures at 1× and 2× with Mesa software Vulkan.",
+    detail: "Runs on Wayland and X11. Shown on Wayland with Mesa software Vulkan.",
     link: "Set up Vulkan", href: "/docs/try-glassloom-02/#linux-setup"},
   {name: "Web", renderer: "WebGPU · WebGL 2", light: web, dark: darkWeb, sample: "webgpu",
-    detail: "The browser preview renders over an app backdrop. It tries WebGPU, then WebGL 2, then opaque controls.",
+    detail: "The preview tries WebGPU, then WebGL 2, then opaque controls.",
     link: "Try Web Settings", href: "/showcase/web/"},
 ];
 ---
 <section class="chapter platforms" id="platforms" tabindex="-1" aria-labelledby="platform-title">
   <h2 id="platform-title">One material across four platforms</h2>
-  <p>Compare Regular glass over the same tonal steps in light and dark mode. The macOS and Linux captures also show the label.</p>
+  <p>Compare Regular glass on the same background in light and dark mode.</p>
   <div class="platform-theme" hidden>
     <button type="button" class="air-button air-button--quiet" aria-pressed="false">Dark captures</button>
   </div>
-  <div class="samples">
+  <div class="samples" data-defer-captures>
     {platforms.map(({name, renderer, light, dark, sample, detail, link, href}) => (
       <div>
         <div class:list={["crop", sample]}>
@@ -46,8 +46,6 @@ const platforms = [
   <p class="sources">
     <a class="text-link" href="/docs/platform-support/">Platform details</a>
     <a class="text-link" href="/check-gpu/">Check this browser’s GPU</a>
-    <a class="text-link capture-light" href="/source/linux-windows.txt">Light Linux measurements</a>
-    <a class="text-link capture-dark" href="/source/linux-dark-windows.txt">Dark Linux measurements</a>
   </p>
 </section>
 

@@ -27,17 +27,22 @@ import Frame from "../../layouts/Frame.astro";
     <div class="controls">
       <label><input type="checkbox" role="switch" id="frost" /> Frosted</label>
       <label><input type="checkbox" id="solid" /> Opaque</label>
-      <button type="button" id="sweep" class="air-button air-button--primary">Run sweep</button>
+      <div class="measure">
+        <button type="button" id="sweep" class="air-button air-button--primary">Run sweep</button>
+        <button type="button" id="compare" class="air-button" disabled>Compare finishes</button>
+      </div>
     </div>
-    <p id="result" role="status">Run a two-second sweep to measure the time between draw calls.</p>
-    <p id="comparison" hidden></p>
+    <p id="result" role="status">Run a two-second sweep or compare Clear and Frosted over the same motion.</p>
+    <p id="comparison" role="status" hidden></p>
     <details>
       <summary>Device check report</summary>
       <p>Drag with a finger or pen, try the arrow keys, then rotate the display or change its scale. With a screen reader, check the slider name and value and listen for the Frosted switch state.</p>
       <p>The report stays on this page. Draw intervals measure browser callbacks. They cannot confirm physical input, hardware acceleration, screen reader speech or when a frame reached the display.</p>
-      <p>Run once with Frosted off and once with it on. Keep the same motion, starting positions, display and renderer to compare both finishes.</p>
+      <p>With glass active, choose Compare finishes to run two seconds per finish. Keep the page visible and the display unchanged. Your selected finish returns at the end.</p>
       <label for="report">Local results</label>
       <textarea id="report" readonly rows="12" spellcheck="false"></textarea>
+      <button type="button" id="copy" class="air-button" disabled>Copy report</button>
+      <span id="feedback" role="status"></span>
     </details>
   </section>
 </Frame>
@@ -53,6 +58,8 @@ import Frame from "../../layouts/Frame.astro";
   const art = get("art") as HTMLCanvasElement, canvas = get("glass") as HTMLCanvasElement;
   const report = get("report") as HTMLTextAreaElement;
   const sweep = get("sweep") as HTMLButtonElement;
+  const compare = get("compare") as HTMLButtonElement;
+  const copy = get("copy") as HTMLButtonElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const dark = matchMedia("(prefers-color-scheme: dark)");
   const contrast = matchMedia("(prefers-contrast: more)");
@@ -61,8 +68,9 @@ import Frame from "../../layouts/Frame.astro";
   const inputs = new Set<string>();
   const history: string[] = [];
   let previous = slider.valueAsNumber, direction = 0, reversals = 0, commits = 0;
-  let run: {start:number, times:number[], key:string} | undefined;
-  type Sample = {draws:number, p95Ms:number, elapsedMs:number, key:string};
+  type Sample = {draws:number, p95Ms:number, maxGapMs:number, elapsedMs:number, key:string};
+  type Pair = {restore:boolean, first?:Sample};
+  let run: {start:number, times:number[], environment:string, pair?:Pair} | undefined;
   const samples = new Map<string, Sample>();
   let conditions = "", current = "";
   const disc = get("disc");
@@ -126,8 +134,12 @@ import Frame from "../../layouts/Frame.astro";
   }
 
   function stop(message: string) {
+    if (run?.pair) frost.checked = run.pair.restore;
     run = undefined;
+    frost.disabled = false;
+    sweep.disabled = reduced.matches;
     sweep.textContent = "Run sweep";
+    compare.textContent = "Compare finishes";
     get("result").textContent = message;
   }
   const finish = () => ({continuous:true,strength:frost.checked ? 1 : 0});
@@ -154,19 +166,36 @@ import Frame from "../../layouts/Frame.astro";
       if (!run && current && current !== key && !reduced.matches) get("result").textContent = prompt;
       current = key;
       if (run) {
-        run.key ||= key;
-        const {times,start} = run;
+        run.environment ||= environment;
+        const {times,start,pair} = run;
         const elapsed = times.at(-1)!-start;
-        if (run.key !== key || document.hidden || reduced.matches) {
+        if (run.environment !== environment || document.hidden || reduced.matches) {
           stop("Conditions changed. Run the sweep again.");
           surface.invalidate();
           return;
         }
         if (elapsed < 2000) { surface.invalidate(); return; }
+        if (times.length < 21) {
+          stop("Too few draws to measure. Run the sweep again.");
+          surface.invalidate();
+          return;
+        }
         const gaps = times.slice(1).map((t,i) => t-times[i]).sort((a,b) => a-b);
         const p95Ms = Number(gaps[Math.ceil(.95*gaps.length)-1].toFixed(2));
-        if (times.length >= 21) samples.set(finish, {draws:times.length,p95Ms,elapsedMs:Math.round(elapsed),key});
-        stop(times.length < 21 ? "Too few draws to measure. Run the sweep again." :
+        const sample = {draws:times.length,p95Ms,maxGapMs:Number(gaps.at(-1)!.toFixed(2)),elapsedMs:Math.round(elapsed),key};
+        // Keep the first result private until both passes finish under
+        // matching conditions. The second pass uses the original finish.
+        if (pair && !pair.first) {
+          pair.first = sample;
+          frost.checked = pair.restore;
+          run = {start:0,times:[],environment,pair};
+          get("result").textContent = "2 of 2 · Measuring " + (frost.checked ? "Frosted" : "Clear") + "…";
+          surface.invalidate();
+          return;
+        }
+        if (pair?.first) samples.set(pair.restore ? "Clear" : "Frosted", pair.first);
+        samples.set(finish, sample);
+        stop(pair ? "Comparison complete." :
           finish+" · "+times.length+" draws · 95% of intervals were at most "+p95Ms+" ms.");
         const clear = samples.get("Clear"), frosted = samples.get("Frosted");
         if (clear && frosted) {
@@ -174,11 +203,17 @@ import Frame from "../../layouts/Frame.astro";
           comparison.hidden = false;
         }
       }
-      report.value = JSON.stringify({backend,webgpuReason,reason,history,
+      compare.disabled = !backend || reduced.matches;
+      copy.disabled = false;
+      const result = JSON.stringify({backend,webgpuReason,reason,history,
         pixels:[art.width,art.height],pixelRatio:devicePixelRatio,reduceMotion:reduced.matches,
         frosted:frost.checked,opaqueRequested:solid.checked,inputs:[...inputs],reversals,commits,
         target,sun,lens,slider:slider.valueAsNumber,paintedPosition:position,lastSweep:samples.get(finish) ?? null,
         sweeps:Object.fromEntries(samples)},null,2);
+      if (report.value !== result) {
+        report.value = result;
+        get("feedback").textContent = "";
+      }
     },
   });
   function interrupt() {
@@ -221,15 +256,42 @@ import Frame from "../../layouts/Frame.astro";
     interrupt();
   });
   slider.addEventListener("change", () => { commits++; surface.invalidate(); });
-  sweep.addEventListener("click", () => {
+  function start(both: boolean) {
     if (run) return interrupt();
-    run = {start:0,times:[],key:current};
-    samples.delete(canvas.hidden ? "Opaque" : frost.checked ? "Frosted" : "Clear");
+    if (reduced.matches || (both && canvas.hidden)) return;
+    run = {start:0,times:[],environment:conditions};
+    if (both) {
+      run.pair = {restore:frost.checked};
+      frost.checked = !frost.checked;
+      frost.disabled = sweep.disabled = true;
+      samples.clear();
+      compare.textContent = "Stop comparison";
+      get("result").textContent = "1 of 2 · Measuring " + (frost.checked ? "Frosted" : "Clear") + "…";
+    } else {
+      compare.disabled = true;
+      samples.delete(canvas.hidden ? "Opaque" : frost.checked ? "Frosted" : "Clear");
+      sweep.textContent = "Stop sweep";
+      get("result").textContent = "Measuring draw intervals…";
+    }
     comparison.hidden = true;
+    copy.disabled = true;
+    get("feedback").textContent = "";
     report.value = JSON.stringify({measuring:true});
-    sweep.textContent = "Stop sweep";
-    get("result").textContent = "Measuring draw intervals…";
     surface.invalidate();
+  }
+  sweep.addEventListener("click", () => start(false));
+  compare.addEventListener("click", () => start(true));
+  copy.addEventListener("click", async () => {
+    const value = report.value;
+    try {
+      await navigator.clipboard.writeText(value);
+      if (value === report.value) get("feedback").textContent = "Copied";
+    } catch {
+      if (value !== report.value) return;
+      report.focus();
+      report.select();
+      get("feedback").textContent = "Copy the selected text.";
+    }
   });
   document.addEventListener("visibilitychange",interrupt);
   window.addEventListener("pagehide",interrupt);
@@ -265,6 +327,9 @@ import Frame from "../../layouts/Frame.astro";
   input[type="range"] { width: 100%; min-height: 44px; margin: 0; }
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
   .controls label { display: flex; gap: 6px; align-items: center; }
+  .measure { flex: 1 0 min(100%, 18rem); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .measure button { padding-inline: 8px; }
+  #feedback { margin-inline-start: 8px; }
   .controls label, button, summary { min-height: 44px; cursor: pointer; }
   #report { width: 100%; background: var(--air-surface); color: var(--air-ink); padding: 12px;
     font: .875rem/1.45 var(--air-font-mono); border: 1px solid var(--air-line-control); border-radius: 12px; }

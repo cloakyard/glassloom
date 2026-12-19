@@ -59,7 +59,7 @@ export function lensParameters(lens) {
   ]);
 }
 
-const downsample = `
+export const downsample = `
 @group(0) @binding(0) var source: texture_2d<f32>;
 @group(0) @binding(1) var linear: sampler;
 @fragment fn mip(@builtin(position) p: vec4f) -> @location(0) vec4f {
@@ -126,7 +126,17 @@ function layer(lens, width, height) {
     bottom = Math.min(bottom, Math.round((clip.y + clip.height) * scale));
   }
   const rect = region(left, top, right, bottom, width, height);
-  return {rect, values, image: lens.foreground};
+  const {foreground: image, foregroundKey: key} = lens;
+  // The same canvas can be resized or repainted in place. Keep its dimensions
+  // at draw time, and only trust the caller about pixel edits with a key.
+  const content = image && key !== undefined
+    ? {image, key, width: image.width, height: image.height} : undefined;
+  return {rect, values, image, content};
+}
+
+export function sameForeground(before, after) {
+  return !!before && !!after && before.image === after.image && Object.is(before.key, after.key)
+    && before.width === after.width && before.height === after.height;
 }
 
 // The sharp face samples log2(frost). Non-Clear glass also takes a
@@ -165,6 +175,23 @@ function covers(outer, inner) {
     && outer.y + outer.height >= inner.y + inner.height;
 }
 
+// A drag often exposes just a few more pixels per frame. On a retained
+// backdrop, extend only the advancing edges. Bound the extra work for
+// small lenses. When a retained panel already spans nearly a whole axis,
+// covering both margins avoids rebuilding every level on a small reversal.
+function extendFilter(previous, rect, width, height, panel) {
+  const moving = previous && intersects(previous, rect);
+  if (!moving && !panel) return rect;
+  const {x, y, width: w, height: h} = rect;
+  const fullX = panel && width - w <= Math.min(32, width / 16);
+  const fullY = panel && height - h <= Math.min(32, height / 16);
+  const dx = Math.min(32, w / 8), dy = Math.min(32, h / 8);
+  return region(fullX ? 0 : x - (moving && x < previous.x ? dx : 0),
+    fullY ? 0 : y - (moving && y < previous.y ? dy : 0),
+    fullX ? width : x + w + (moving && x + w > previous.x + previous.width ? dx : 0),
+    fullY ? height : y + h + (moving && y + h > previous.y + previous.height ? dy : 0), width, height);
+}
+
 // The final batch reads one snapshot. Its lenses may move or change finish
 // without changing the pixels under them. Compare packed materials and the
 // actual write scissors in paint order. A canvas can change in place.
@@ -173,13 +200,14 @@ export function planSnapshot(batches, painting, previous) {
   const lower = [];
   for (let i = 0; i < batches.length-1; i++) {
     for (const layer of batches[i].layers) {
-      if (layer.image) return;
+      if (layer.image && !layer.content) return;
       lower.push(layer);
     }
   }
   const same = previous?.painting === painting && lower.length === previous.lower.length &&
-    lower.every(({values, rect}, i) => {
+    lower.every(({values, rect, content}, i) => {
       const before = previous.lower[i];
+      if ((content || before.content) && !sameForeground(before.content, content)) return false;
       return covers(before.rect, rect) && covers(rect, before.rect) && sameMaterial(before.values, values);
     });
   // A single batch already has a complete source. For overlap, wait for
@@ -282,7 +310,8 @@ export async function openGlassRenderer(canvas, shader, onError, signal, onBound
 
 async function initialize(canvas, context, code, adapter, device, onError, signal) {
   const slots = [];
-  let backdrop, levels, disposed = false, configured = false;
+  let backdrop, backdropView, levels, retained, filtered;
+  let disposed = false, configured = false;
   function trim(count) {
     while (slots.length > count) {
       const slot = slots.pop();
@@ -296,7 +325,9 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
     // A cancelled pipeline may finish after a new owner has configured this canvas.
     if (configured) context.unconfigure();
     backdrop?.destroy();
+    backdrop = backdropView = levels = retained = filtered = undefined;
     trim(0);
+    device.removeEventListener("uncapturederror", uncaptured);
     device.destroy();
   }
   function failed(error, reason = "gpu-error") {
@@ -308,7 +339,8 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
   // pending. Do not wait for those promises to settle to free the device.
   signal?.addEventListener("abort", destroy, {once:true});
   device.lost.then(info => failed(new Error(info.message || "WebGPU device lost"), "device-lost"));
-  device.addEventListener("uncapturederror", event => failed(event.error));
+  function uncaptured(event) { failed(event.error); }
+  device.addEventListener("uncapturederror", uncaptured);
   try {
     const format = navigator.gpu.getPreferredCanvasFormat();
     const module = device.createShaderModule({code});
@@ -333,33 +365,37 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       entries: resources.map((resource, binding) => ({binding, resource})),
     });
 
-    let retained, filtered;
     function resize(width, height) {
       if (backdrop?.width === width && backdrop.height === height) return;
       if (!width || !height || Math.max(width, height) > device.limits.maxTextureDimension2D) {
         throw new RangeError("Unsupported backdrop dimensions");
       }
-      trim(0);
+      // Only the glass binding points at the old backdrop. Keep each
+      // layer's uniform and local artwork across a window resize.
+      for (const slot of slots) slot.glass = null;
       backdrop?.destroy();
       retained = filtered = undefined;
-      canvas.width = width;
-      canvas.height = height;
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
       const mipLevelCount = Math.min(5, 1 + Math.floor(Math.log2(Math.max(width, height))));
       backdrop = device.createTexture({size: {width, height}, format, mipLevelCount,
         usage: usage | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC});
-      const view = baseMipLevel => backdrop.createView({baseMipLevel, mipLevelCount: 1});
+      backdropView = backdrop.createView();
+      const views = Array.from({length:mipLevelCount}, (_, baseMipLevel) =>
+        backdrop.createView({baseMipLevel, mipLevelCount:1}));
       levels = Array.from({length: mipLevelCount - 1}, (_, i) => ({
-        target: view(i + 1), group: bind(mip, view(i), sampler),
+        target: views[i + 1], group: bind(mip, views[i], sampler),
       }));
     }
 
     // draw() submits once. Different layers must never alias the last uniform write.
-    function prepare(index, values, image) {
+    function prepare(index, {values, image, content}) {
       if (!slots[index]) {
         const uniform = device.createBuffer({size: values.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
-        slots[index] = {uniform, glass: bind(glass, backdrop.createView(), sampler, {buffer: uniform})};
+        slots[index] = {uniform};
       }
       const slot = slots[index];
+      slot.glass ??= bind(glass, backdropView, sampler, {buffer: slot.uniform});
       if (!sameMaterial(slot.values, values)) {
         device.queue.writeBuffer(slot.uniform, 0, values);
         slot.values = values;
@@ -367,7 +403,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       if (!image) {
         slot.texture?.destroy();
         slot.texture = slot.ink = null;
-      } else {
+      } else if (!sameForeground(slot.content, content)) {
         const {width, height} = image;
         if (width !== slot.texture?.width || height !== slot.texture.height) {
           slot.texture?.destroy();
@@ -376,6 +412,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
         }
         device.queue.copyExternalImageToTexture({source: image}, {texture: slot.texture, premultipliedAlpha: true}, {width, height});
       }
+      slot.content = content;
       return slot;
     }
 
@@ -395,7 +432,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       }
       if (base || retained?.reuse) encoder.copyTextureToTexture({texture: backdrop}, {texture: frame}, {width, height});
       const footprint = batches[0]?.updates[0];
-      function filter(changes, first, end) {
+      function filter(changes, first, end, bounds = footprint) {
         let w = Math.max(1, width >> first), h = Math.max(1, height >> first);
         for (let n = first; n < end; n++) {
           const level = levels[n];
@@ -415,9 +452,9 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
             }
           } else {
             // First use only needs the projected sampling footprint.
-            const rect = region(footprint.x * u / width, footprint.y * v / height,
-              (footprint.x + footprint.width) * u / width,
-              (footprint.y + footprint.height) * v / height, u, v);
+            const rect = region(bounds.x * u / width, bounds.y * v / height,
+              (bounds.x + bounds.width) * u / width,
+              (bounds.y + bounds.height) * v / height, u, v);
             pass.setScissorRect(rect.x, rect.y, rect.width, rect.height);
             pass.draw(3);
           }
@@ -445,9 +482,14 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           }
           // The base is complete, but the mip levels only cover the last
           // filtered area. A move or a stronger blur may expand the reads.
-          if (depth && (!filtered || filtered.depth < depth || !covers(filtered.rect, footprint))) {
-            filter(null, 0, depth);
-            filtered = {rect: footprint, depth};
+          if (depth) {
+            const inside = filtered && covers(filtered.rect, footprint);
+            const readyDepth = inside ? filtered.depth : 0;
+            if (readyDepth < depth) {
+              const rect = inside ? filtered.rect : extendFilter(filtered?.rect, footprint, width, height, !base);
+              filter(null, readyDepth, depth, rect);
+              filtered = {rect, depth};
+            }
           }
         } else {
           const refresh = Math.min(ready, remainingDepth);
@@ -460,8 +502,9 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           ready = Math.max(refresh, depth);
         }
         const pass = startPass(encoder, target, true);
-        for (const {rect, values, image} of layers) {
-          const slot = prepare(i++, values, image);
+        for (const layer of layers) {
+          const {rect} = layer;
+          const slot = prepare(i++, layer);
           render(pass, glass, slot.glass, rect);
           if (slot.ink) render(pass, ink, slot.ink, rect);
         }

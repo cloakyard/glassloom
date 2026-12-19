@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Package the browser build that passed the consumer and shader checks."""
+import argparse
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+import tomllib
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def package(output):
+    version = tomllib.loads((ROOT / "crates/glassloom/Cargo.toml").read_text())["package"]["version"]
+    tested = json.loads((ROOT / "evidence/web/consumer.json").read_text())
+    with TemporaryDirectory() as scratch:
+        app = Path(scratch) / "volume"
+        module = subprocess.check_output(
+            ["node", ROOT / "ports/web/build.mjs", app], text=True).strip()
+        if module != tested["version"]:
+            raise SystemExit(f"Untested browser build {module}. Check the consumer report.")
+        shader, = (app / module).glob("*.wgsl")
+        if sha256(shader.read_bytes()).hexdigest() != tested["sha256"]:
+            raise SystemExit("Shader differs from the tested browser build.")
+        files = {path.relative_to(app).as_posix(): path.read_bytes()
+                 for path in app.rglob("*") if path.is_file()}
+
+    files["README.md"] = f"""# Glassloom Web {version}
+
+Extract the ZIP. In the folder containing glassloom-web, start a local server.
+On Windows replace python3 with py -3.
+
+    python3 -m http.server 8080 --bind 127.0.0.1 --directory glassloom-web
+
+Open http://127.0.0.1:8080/ on this computer. Press Right on Volume to go
+from 50% to 51%. Choose **Try the glass fader** and drag up for Frosted or
+down for Clear. The Up and Down keys change strength by one percentage point.
+
+For a phone, serve the same folder over HTTPS. Open /check-gpu.html to
+diagnose WebGPU and WebGL 2. Without either renderer, controls stay opaque.
+
+To use the module in your app, copy the entire {module} folder.
+Follow the import in app.mjs and the stylesheet link in index.html.
+Keep the WGSL file beside index.mjs. See {module}/LICENSE for the MIT license.
+
+https://glassloom.cloakyard.com/docs/run-the-web-preview/
+""".encode()
+    files["SHA256SUMS"] = "".join(
+        f"{sha256(data).hexdigest()}  {name}\n" for name, data in sorted(files.items())
+    ).encode()
+    # Fixed ordering, timestamps and permissions across host filesystems.
+    buffer = BytesIO()
+    with ZipFile(buffer, "w") as archive:
+        for name, data in sorted(files.items()):
+            entry = ZipInfo(f"glassloom-web/{name}")
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            archive.writestr(entry, data, compress_type=ZIP_DEFLATED)
+    output.mkdir(parents=True, exist_ok=True)
+    destination = output / f"Glassloom-Web-{version}.zip"
+    with destination.open("xb") as stream:
+        stream.write(buffer.getvalue())
+    print(f"{sha256(buffer.getvalue()).hexdigest()}  {destination}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="directory for the new release ZIP")
+    package(parser.parse_args().output)

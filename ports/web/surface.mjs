@@ -86,6 +86,7 @@ export function scrollEdgeLayer(target, viewport, {edge, axis = "vertical", prof
 
 // Keep device identifiers, paths and raw browser errors out of the UI.
 const explanations = {
+  "backdrop-lost": "The backdrop canvas was lost. Waiting for the browser to restore it.",
   "insecure-context": "This page is not a secure context. Open it over HTTPS to use WebGPU.",
   "missing-api": "This page is secure, but the browser did not expose WebGPU.",
   "adapter-request": "The browser rejected the WebGPU adapter request.",
@@ -116,7 +117,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   if (pixelRatio !== undefined && (!Number.isFinite(pixelRatio) || pixelRatio <= 0)) {
     throw new RangeError("Expected a positive pixel ratio");
   }
-  let renderer = null, painting;
+  let renderer = null, painting, backdropLost = false;
   let webgpuReason = null, webgpuBound = false;
   let pending = null, failure = null, compatibility = false, frame = 0, paused = false;
 
@@ -179,7 +180,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     }
   }
   function schedule() {
-    if (!frame && !paused) frame = requestAnimationFrame(paint);
+    if (!frame && !paused && !backdropLost) frame = requestAnimationFrame(paint);
   }
   function paint() {
     frame = 0;
@@ -195,7 +196,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       return;
     }
     if (art.width !== w || art.height !== h) {
-      art.width = w; art.height = h;
+      if (art.width !== w) art.width = w;
+      if (art.height !== h) art.height = h;
       painting = undefined;
     }
     const dark = isDark();
@@ -244,19 +246,35 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           canvas: "the browser could not create a WebGPU canvas.",
         })[webgpuReason]
       : !solid && renderer && compatibility ? "Using a WebGPU compatibility adapter." : "";
+    report(mode,reason,detail,!solid && renderer ? backend : null);
+  }
+  function report(mode,reason,detail,backend) {
     if (diagnostic && diagnostic.textContent !== detail) {
       diagnostic.textContent = detail;
       diagnostic.hidden = !detail;
     }
-    onState({mode, available: !reduced.matches && !failure, reason, detail,
-      backend: !solid && renderer ? backend : null, webgpuReason});
+    onState({mode, available: !reduced.matches && !failure && !backdropLost, reason, detail,
+      backend, webgpuReason});
   }
   const observer = new ResizeObserver(schedule);
   observer.observe(art);
   for (const anchor of layers) observer.observe(anchor.target);
   const events = new AbortController();
   const options = {signal: events.signal};
+  // Canvas 2D can lose its backing store independently of the GPU. Do
+  // not prevent the browser's default restoration or discard a healthy
+  // renderer. The next frame must upload fresh pixels even for a stable key.
+  art.addEventListener("contextlost", () => {
+    backdropLost = true;
+    painting = undefined;
+    cancelSetup();
+    cancelAnimationFrame(frame);
+    frame = 0;
+    present(false);
+    if (!paused) report("Opaque · Backdrop unavailable","backdrop-lost",explanations["backdrop-lost"],null);
+  }, options);
   art.addEventListener("contextrestored", () => {
+    backdropLost = false;
     painting = undefined;
     schedule();
   }, options);
@@ -297,10 +315,11 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   return {
     invalidate: schedule,
     destroy() {
-      suspend();
-      observer.disconnect();
+      if (events.signal.aborted) return;
       events.abort();
+      observer.disconnect();
       unsubscribe?.();
+      suspend();
       for (const layer of layers) layer.destroy?.();
     },
   };

@@ -1,3 +1,4 @@
+import {checkContactConsumer} from "./test-contact-consumer.mjs";
 import {checkBackdropReuse} from "./check-backdrop-reuse.mjs";
 import {checkSurfaceScale} from "./check-surface-scale.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
@@ -11,7 +12,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import {chromium, firefox, webkit} from "playwright";
-import {checkCollectionConsumer} from "./test-collection-consumer.mjs";
+import {checkCollectionConsumer, checkReleasedRows} from "./test-collection-consumer.mjs";
 import {checkTableConsumer} from "./test-table-consumer.mjs";
 import {checkCalendarConsumer} from "./test-calendar-consumer.mjs";
 import {checkAnimationConsumer} from "./test-animation-consumer.mjs";
@@ -107,6 +108,7 @@ try {
         assert(row, "Volume and its value should align with opposite ends of the slider");
         if (mode === "opaque") {
           await checkCollectionConsumer(page, "/demo/" + version + "/index.mjs");
+          if (gpu) await checkReleasedRows(page, "/demo/" + version + "/index.mjs");
           await checkPaneConsumer(page, "/demo/" + version + "/index.mjs");
           await checkDockConsumer(page, "/demo/" + version + "/index.mjs");
           results.table = await checkTableConsumer(page, "/demo/" + version + "/index.mjs");
@@ -115,6 +117,7 @@ try {
           results.document = await checkDocumentConsumer(page, "/demo/" + version + "/index.mjs");
           results.editingViewport = await checkEditingViewport(page, "/demo/" + version + "/index.mjs");
           results.actions = await checkActionConsumer(page, "/demo/" + version + "/index.mjs");
+          await checkContactConsumer(page, "/demo/" + version + "/index.mjs");
           results.windows = await checkWindowConsumer(page, "/demo/" + version + "/index.mjs");
           results.columns = await checkNavigationColumns(page, "/demo/" + version + "/index.mjs");
           results.touch = await checkTouchConsumer(page, "/demo/" + version + "/index.mjs");
@@ -309,12 +312,25 @@ try {
           const heading = mode === "webgpu" ? "Graphics ready" : "WebGPU API missing";
           await page.getByRole("heading", {name: heading, exact: true}).waitFor();
           assert.equal(await page.locator("#scheme").textContent(), "file:");
+          if (mode === "webgpu") assert.equal(await page.locator("#gpuGlass").innerText(), "Passed");
           assert.deepEqual(errors, []);
         }
         await page.close();
       }
-      if (gpu) results.backdropReuse = await checkBackdropReuse(browser, url, "/demo/" + version + "/index.mjs");
-      if (gpu) results.fallbacks = await checkGPUFallbacks(browser, url, assets);
+      if (gpu) {
+        const fallback = await browser.newPage({viewport:{width:360,height:640},hasTouch:true});
+        try {
+          await fallback.addInitScript(() => Object.defineProperty(navigator,"gpu",{
+            value:{requestAdapter:async () => null},
+          }));
+          await fallback.goto(url);
+          results.webglFader = await checkGlassFader(fallback,"WebGL 2 · Shared glass shader",true);
+        } finally {
+          await fallback.close();
+        }
+        results.backdropReuse = await checkBackdropReuse(browser, url, "/demo/" + version + "/index.mjs");
+        results.fallbacks = await checkGPUFallbacks(browser, url, assets);
+      }
       console.log(engine.name(), "standalone consumer passed", Object.keys(results).slice(1));
     } finally {
       await browser.close();

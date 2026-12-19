@@ -12,7 +12,11 @@
   main { max-width: 30rem; margin: 0 auto; padding: clamp(1rem, 5vw, 2rem); }
   header { font-weight: 600; color: light-dark(#354eb3, #acbdff); margin: .4rem 0 1.4rem; }
   h1 { margin: 0; font-size: 1.75rem; letter-spacing: -.03em; line-height: 1.2; }
-  p { margin: .65rem 0 1.4rem; }
+  p { margin: .65rem 0 1rem; }
+  button { font: inherit; font-weight: 600; padding: .5rem 1rem; min-height: 44px; border: 1px solid currentColor;
+    border-radius: .8rem; background: transparent; color: light-dark(#354eb3, #acbdff); cursor: pointer; }
+  #feedback { margin-inline-start: .5rem; font-size: .9rem; }
+  textarea { box-sizing: border-box; width: 100%; padding: .75rem; margin-top: .75rem; font: 1rem/1.4 system-ui; }
   dl { padding: .25rem 1rem; border-radius: 1.15rem; background: light-dark(white, #202634); }
   dl div { display: flex; justify-content: space-between; gap: .6rem; padding: .74rem 0; }
   dl div + div { border-top: 1px solid light-dark(#e4e7ef, #394150); }
@@ -29,6 +33,9 @@
     <h1>Script did not start</h1>
     <p>Open this file in a browser that runs JavaScript.</p>
   </section>
+  <button id="copy" hidden type="button">Copy results</button>
+  <span id="feedback" role="status"></span>
+  <textarea id="report" aria-label="GPU check results" readonly hidden rows="7"></textarea>
   <dl>
     <div><dt>Address type</dt><dd id="scheme">—</dd></div>
     <div><dt>Secure context</dt><dd id="secure">—</dd></div>
@@ -38,6 +45,7 @@
     <div><dt>Graphics device</dt><dd id="device">—</dd></div>
     <div><dt>Canvas pixel check</dt><dd id="pixel">—</dd></div>
     <div><dt>WebGPU shader</dt><dd id="shader">—</dd></div>
+    <div><dt>WebGPU glass pixels</dt><dd id="gpuGlass">—</dd></div>
     <div><dt>WebGL 2 context</dt><dd id="gl">—</dd></div>
     <div><dt>WebGL 2 shader</dt><dd id="link">—</dd></div>
     <div><dt>WebGL 2 glass pixels</dt><dd id="glass">—</dd></div>
@@ -55,9 +63,57 @@ function record(id, value, ok) {
   el.textContent = value;
   if (ok !== undefined) el.dataset.ok = ok;
 }
-// Match the fallback conditions in mountSurface. Test the translated
-// shader separately from the app, with no network or module loader.
-const probe = null /* WEBGL_PROBE */;
+// Both renderers see the same stripes and the same two packed materials.
+// Grayscale keeps readback independent of the canvas RGBA/BGRA order.
+const probe = null /* GLASS_PROBE */;
+function stripes() {
+  const source = new Uint8Array(64 * 32 * 4);
+  for (let i = 0; i < source.length; i += 4) {
+    source.set(i % 8 ? [255,255,255,255] : [0,0,0,255], i);
+  }
+  return source;
+}
+function verifyGlass([clear, regular]) {
+  // The first two pixels are outside the lens. At the center, changing
+  // the material must reduce stripe contrast. A stale frame cannot pass.
+  for (const row of [clear, regular]) {
+    if (row[0] > 4 || row[4] < 251 || row[131] !== 255 || row[135] !== 255) throw new Error();
+  }
+  const contrast = row => Math.abs(row[128] - row[132]);
+  if (regular[128] < 32 || regular[132] > 250 || contrast(regular) > 100
+      || contrast(clear) < contrast(regular) + 32) throw new Error();
+}
+function drawGlass(device, context, format, pipeline, mip) {
+  const texture = device.createTexture({size:[64,32], format, mipLevelCount:5,
+    usage:GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING});
+  device.queue.writeTexture({texture}, stripes(), {bytesPerRow:256}, [64,32]);
+  const sampler = device.createSampler({magFilter:"linear", minFilter:"linear", mipmapFilter:"linear"});
+  const encoder = device.createCommandEncoder();
+  function draw(program, target, resources) {
+    const pass = encoder.beginRenderPass({colorAttachments:[{view:target, loadOp:"clear", storeOp:"store",
+      clearValue:[0,0,0,1]}]});
+    pass.setPipeline(program);
+    pass.setBindGroup(0, device.createBindGroup({layout:program.getBindGroupLayout(0),
+      entries:resources.map((resource,binding) => ({resource,binding}))}));
+    pass.draw(3);
+    pass.end();
+  }
+  const level = baseMipLevel => texture.createView({baseMipLevel, mipLevelCount:1});
+  for (let i = 1; i < texture.mipLevelCount; i++) draw(mip, level(i), [level(i-1), sampler]);
+  const frame = context.getCurrentTexture();
+  const buffer = device.createBuffer({size:512, usage:GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ});
+  // One submission, separate uniforms and one aligned row per finish.
+  for (const [i, values] of probe.materials.entries()) {
+    const data = new Float32Array(values);
+    const uniform = device.createBuffer({size:data.byteLength, usage:GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
+    device.queue.writeBuffer(uniform, 0, data);
+    draw(pipeline, frame.createView(), [texture.createView(), sampler, {buffer:uniform}]);
+    encoder.copyTextureToBuffer({texture:frame, origin:[0,16]}, {buffer, offset:i*256}, [64,1]);
+  }
+  device.queue.submit([encoder.finish()]);
+  return buffer;
+}
+// Match the fallback conditions in mountSurface, without a module loader.
 function fallback(title, reason) {
   if (!probe) return statusText(title, reason);
   const canvas = document.createElement("canvas");
@@ -85,25 +141,21 @@ function fallback(title, reason) {
     stage = "glass";
     const uniforms = gl.createBuffer();
     gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, uniforms);
-    gl.bufferData(gl.UNIFORM_BUFFER, new Float32Array(probe.values), gl.STATIC_DRAW);
     gl.uniformBlockBinding(program, gl.getUniformBlockIndex(program, "GlassParameters"), 0);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    const source = new Uint8Array(64 * 32 * 4);
-    for (let i = 0; i < source.length; i += 4) {
-      source.set(i % 8 ? [255,255,255,255] : [0,0,0,255], i);
-    }
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 64, 32, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 64, 32, 0, gl.RGBA, gl.UNSIGNED_BYTE, stripes());
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.generateMipmap(gl.TEXTURE_2D);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    // Two black and white stripes must survive outside the lens and
-    // soften inside it. Reject empty buffers and a plain backdrop copy.
-    const row = new Uint8Array(64 * 4);
-    gl.readPixels(0, 16, 64, 1, gl.RGBA, gl.UNSIGNED_BYTE, row);
-    if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR || row[0] > 4 || row[4] < 251
-        || row[128] < 32 || row[132] > 250 || Math.abs(row[128] - row[132]) > 100) throw new Error();
+    verifyGlass(probe.materials.map(values => {
+      gl.bufferData(gl.UNIFORM_BUFFER, new Float32Array(values), gl.STATIC_DRAW);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const row = new Uint8Array(64 * 4);
+      gl.readPixels(0, 16, 64, 1, gl.RGBA, gl.UNSIGNED_BYTE, row);
+      return row;
+    }));
+    if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR) throw new Error();
     record(stage, "Passed", true);
-    statusText("WebGL 2 fallback ready", title + ". The browser drew a Regular glass lens using WebGL 2. Check the renderer in the demo.");
+    statusText("WebGL 2 fallback ready", title + ". Clear and Regular glass passed on WebGL 2. Check the renderer in the demo.");
   } catch {
     record(stage, "Failed", false);
     const detail = {gl:"WebGL 2 is also unavailable.", link:"The WebGL 2 glass shader failed to link.",
@@ -120,7 +172,7 @@ async function check() {
   record("api", navigator.gpu ? "Present" : "Missing", !!navigator.gpu);
   if (!isSecureContext) return statusText("Page needs HTTPS", "The browser does not trust this page for WebGPU. Try the same check over HTTPS.");
   if (!navigator.gpu) return fallback("WebGPU API missing", "The page is secure. This browser has not made WebGPU available to it.");
-  let device, stage = "core";
+  let device, context, stage = "core";
   try {
     let adapter = await navigator.gpu.requestAdapter();
     record(stage, adapter ? "Found" : "None", !!adapter);
@@ -137,8 +189,9 @@ async function check() {
     // Verify a real canvas submission and readback before compiling Glassloom.
     stage = "pixel";
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 1;
-    const context = canvas.getContext("webgpu");
+    canvas.width = 64;
+    canvas.height = 32;
+    context = canvas.getContext("webgpu");
     if (!context) {
       record(stage, "No canvas", false);
       return fallback("WebGPU canvas unavailable", "The browser could not create a WebGPU canvas.");
@@ -156,28 +209,61 @@ async function check() {
     const pixel = new Uint8Array(buffer.getMappedRange()).join(",");
     buffer.unmap();
     buffer.destroy();
-    context.unconfigure();
     if (pixel !== "0,255,0,255") throw new Error("Pixel mismatch");
     record(stage, "Passed", true);
 
     stage = "shader";
-    if (!shader) return statusText("Canvas ready", "Open the generated check-gpu.html from the standalone build to test the glass shader too.");
+    if (!shader || !probe) return statusText("Canvas ready", "Open the generated check-gpu.html from the standalone build to test the glass shader too.");
     const module = device.createShaderModule({code: shader});
-    await device.createRenderPipelineAsync({layout: "auto", vertex: {module, entryPoint: "vertex"},
-      fragment: {module, entryPoint: "fragment", targets: [{format}]}});
+    const compile = (fragment, entryPoint) => device.createRenderPipelineAsync({
+      layout:"auto", vertex:{module, entryPoint:"vertex"},
+      fragment:{module:fragment, entryPoint, targets:[{format}]}});
+    const [pipeline, mip] = await Promise.all([compile(module, "fragment"),
+      compile(device.createShaderModule({code:probe.downsample}), "mip")]);
     record(stage, "Compiled", true);
-    statusText("Graphics ready", "The browser drew a pixel and compiled the glass shader. If the demo is still opaque, check its rendering message.");
+    stage = "gpuGlass";
+    const output = drawGlass(device, context, format, pipeline, mip);
+    await output.mapAsync(GPUMapMode.READ);
+    const pixels = new Uint8Array(output.getMappedRange());
+    verifyGlass([pixels.subarray(0,256), pixels.subarray(256)]);
+    output.unmap();
+    record(stage, "Passed", true);
+    statusText("Graphics ready", "Clear and Regular glass passed on WebGPU. If the demo is still opaque, check its rendering message.");
   } catch {
     record(stage, "Failed", false);
-    if (stage === "shader") statusText("Glass shader failed", "The basic WebGPU test passed. The browser could not build the glass pipeline.");
+    if (stage === "gpuGlass") statusText("Glass pixels failed", "The WebGPU shader compiled, but the glass did not return the expected pixels.");
+    else if (stage === "shader") statusText("Glass shader failed", "The basic WebGPU test passed. The browser could not build the glass pipeline.");
     else if (stage === "pixel") statusText("Canvas check failed", "A device opened, but the browser could not return the expected pixel.");
     else if (stage === "device") fallback("Device refused", "The browser found a graphics adapter but could not open a device.");
     else statusText("Adapter request failed", "The browser rejected the WebGPU request before any shader ran.");
   } finally {
+    context?.unconfigure();
     device?.destroy();
   }
 }
-check();
+check().then(() => {
+  const copy = document.querySelector("#copy");
+  const feedback = document.querySelector("#feedback");
+  const report = document.querySelector("#report");
+  // Include only the outcome and attempted stages. In particular a local
+  // content: URL can include the name and location of a private file.
+  const rows = [...document.querySelectorAll("dd[data-ok], #scheme")];
+  report.value = ["Glassloom GPU check", document.querySelector("h1").textContent,
+    ...rows.map(row => row.previousElementSibling.textContent + " · " + row.textContent)].join("\n");
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(report.value);
+      report.hidden = true;
+      feedback.textContent = "Copied";
+    } catch {
+      report.hidden = false;
+      report.focus();
+      report.select();
+      feedback.textContent = "Copy the selected text.";
+    }
+  });
+  copy.hidden = false;
+});
 </script>
 </body>
 </html>

@@ -241,7 +241,7 @@ To use Glassloom in a page of your own, build the **Volume** example below. It u
 
 ### Build and serve the slider
 
-**1. Get the Web source.** Start in a directory where `glassloom-web-src` and `glassloom-web` are new names. If you already have the [desktop checkout](#get-the-source), run `git sparse-checkout add ports/web` from its root and skip the clone. A full checkout already contains these files.
+**1. Get the Web source.** Start in a directory where `glassloom-web-src` and `glassloom-web` are new names. With the [sparse desktop checkout](#get-the-source), run `git sparse-checkout add ports/web` from its root and skip to step 2. With a full checkout, go straight to step 2.
 
 ```sh
 git clone --depth 1 --branch dev --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git glassloom-web-src
@@ -299,30 +299,48 @@ To test **your own Volume build**, serve the entire `glassloom-web` directory ov
 
 In **Glass in motion**, try these checks.
 
-1. With **Sun** selected, drag **Sun position** to 50%. Choose **Lens** and drag the small lens across the lettering. Reverse direction and release. The sun should stay fixed, with no trail behind the moving lens. Switch back to **Sun** to move the landscape. Each position is preserved.
-2. Turn **Opaque** on and off. Rotate the phone or move the window to another display. Check that the smaller lens still overlaps the larger one. Reduced transparency or forced colors should produce a solid surface.
-3. Select **Lens**, turn **Frosted** off and choose **Run sweep**. Turn Frosted on and repeat without moving the slider. The comparison shows the 95th percentile interval between draw callbacks. Changing the motion, starting positions, appearance, contrast, motion preference, renderer or pixel dimensions clears the comparison. With Reduce Motion on, move the slider manually.
-4. Open **Device check report**. Check `target`, `sun` and `lens`, then compare `slider` with `paintedPosition` after release. The report records inputs, reversals, commits, renderer changes and canvas dimensions. It cannot establish physical input, hardware acceleration or display latency.
-5. With a screen reader, select **Sun**, focus **Sun position** at 50 and press Right and Left. Listen for 51 and 50. Tab to **Frosted** and press Space twice. Listen for both states. Select **Lens** and verify that the slider name changes to **Lens position**. With touch navigation, use the reader’s adjustment and activation gestures.
+1. Set **Sun position** to 50%. Choose **Lens** and drag the **Lens position** slider to move the small lens across the lettering. Reverse direction and release. The sun should stay fixed, with no trail behind the lens. Each target keeps its own position.
+2. Start another drag. While holding the slider, rotate the phone or resize the window. The previous value should return and lifting your finger should leave it there. Try a fresh drag, then turn **Opaque** on and off. Reduced transparency or forced colors should produce a solid surface.
+3. Select **Lens** and choose **Compare finishes**. Keep the page visible for four seconds. Each finish runs through the same motion and the original finish returns. **Run sweep** measures a single pass. Comparison requires live glass. With Reduce Motion on, use the slider manually.
+4. Open **Device check report** and choose **Copy report**. If clipboard access is blocked, copy the selected text. Check that `slider` and `paintedPosition` agree after release. Each completed sweep reports the 95th percentile and longest interval between draw callbacks. Changing the motion, display or renderer clears the comparison. These measurements cannot confirm hardware acceleration or display latency.
+5. Reload for the default positions. With a screen reader, focus **Sun position** at 50 and press Right and Left. Listen for 51 and 50. Tab to **Frosted** and press Space twice to hear both states. Choose **Lens** and focus **Lens position** at 80. Press Left and Right to hear 79 and 80. Return to **Sun** and check that **Sun position** is still 50. On touchscreens use the reader’s adjustment and activation gestures.
 
 For the implementation and measured upload counts, see [Move a lens over a stationary panel](../ports/web/README.md#move-a-lens-over-a-stationary-panel).
 
 ### Diagnose opaque glass
 
-Open the [GPU check](https://glassloom.cloakyard.com/check-gpu/) on the same device, or use [the local check](http://127.0.0.1:8080/check-gpu.html) while serving Volume. A dash means a step was skipped. Leave browser safety settings enabled.
+Open the [GPU check](https://glassloom.cloakyard.com/check-gpu/) on the same device, or use [the local check](http://127.0.0.1:8080/check-gpu.html) while serving Volume. Leave browser safety settings enabled. The check draws Clear and Regular glass over stripes and reads back the pixels. A dash means a step was skipped.
 
 | Result | What to check next |
 | --- | --- |
-| **Graphics ready** | WebGPU returned a pixel and compiled the shader. If Volume stays opaque, read its diagnostic and check shader delivery, reduced transparency and forced colors. |
-| **WebGL 2 fallback ready** | The browser drew a Regular lens and returned the expected pixels. Check that Volume reports **WebGL 2**. |
+| **Graphics ready** | Both finishes passed on WebGPU. If Volume stays opaque, check its diagnostic, shader delivery, reduced transparency and forced colors. |
+| **WebGL 2 fallback ready** | Both finishes passed on WebGL 2. Check that Volume reports **WebGL 2**. |
+| **Glass pixels failed** | WebGPU compiled the shader but the rendered pixels failed the check. Use **Copy results** to include the failing stage in a report. |
 | **No adapter offered** | Both WebGPU adapter requests returned empty. Read the WebGL 2 context, shader and pixel rows to see why fallback failed. |
 | **Page needs HTTPS** | Use the hosted check or serve the app on a trusted HTTPS origin. |
 
-The fallback can start when WebGPU is missing, both adapter requests return empty, device creation fails or a WebGPU canvas is unavailable. A rejected adapter request or shader integrity error leaves the controls opaque. See [renderer selection and recovery](../ports/web/README.md#renderer-selection-and-recovery).
+**Copy results** includes the address scheme and test outcomes. It omits the page address and file path. If the browser blocks clipboard access, copy the selected text manually. See [renderer selection and recovery](../ports/web/README.md#renderer-selection-and-recovery) for when the app tries WebGL 2.
 
 ### Use the module in an app
 
-Copy the generated `glassloom-<hash>` folder as a unit. Follow the imports in `app.mjs` and the stylesheet link in `index.html`. Draw your backdrop into the input canvas and keep the output canvas separate. Give the foreground an opaque default style. Call `invalidate()` when the backdrop or material changes and `destroy()` when removing the view. See the [Web module guide](../ports/web/README.md) for profiles, touch input and recovery.
+1. Copy the generated `glassloom-<hash>` folder intact. Follow the imports in `app.mjs` and the stylesheet link in `index.html`.
+2. Draw the backdrop into the input canvas. Keep the output canvas separate and give the foreground an opaque default style.
+3. Call `surface.invalidate()` after changing the backdrop or material. Call `surface.destroy()` when removing the view.
+
+### Reuse a background while the glass moves
+
+Pass `backdropKey` to `mountSurface` when the renderer can reuse the artwork. Choose a key that changes whenever the pixels behind the glass change.
+
+| Background | What to pass |
+| --- | --- |
+| Artwork drawn only from size and appearance | `backdropKey: () => true`. The host tracks size and appearance. |
+| Album cover replaced on each track | `backdropKey: () => cover` if every cover is a new image object. |
+| Canvas edited in place | `backdropKey: () => revision`. Increment `revision` before calling `invalidate()`. |
+| Video or continuously changing content | Omit `backdropKey` and invalidate for each new frame. |
+
+For a symbol drawn on the glass, pass `foreground: symbols, foregroundKey: revision` from the layer’s material function. Increment `revision` whenever you repaint that canvas. Omit `foregroundKey` for live content.
+
+If an old image shows through a moving control, remove the key and try again. If that fixes it, check which edit failed to change the key. [See the music player example](../ports/web/README.md#reuse-an-unchanged-backdrop).
 
 ## Start a standalone app
 
@@ -442,6 +460,26 @@ python3 scripts/verify-slider-presentation.py target/slider-wayland \
 ```
 
 To reproduce the visual checks on a machine with Docker, run `./scripts/compare-linux` for light windows or `GLASS_APPEARANCE=dark ./scripts/compare-linux` for dark windows. The dark suite changes the GTK settings portal in a private session while each window is open and verifies the return to light. It builds the lab and captures real GPUI client windows under Xvfb/Openbox and headless Sway using Mesa software Vulkan. Pass an output directory to retain the screenshots, adapter logs and comparison sheet at a known path. To compare with a fresh native run, use `python3 ports/linux/verify.py LINUX_CAPTURES --native MACOS_CAPTURES` with NumPy and Pillow installed.
+
+### Check fractional scales on Linux
+
+From a full checkout, install the [capture tools](../ports/linux/Dockerfile) on the host, including the GTK portal, Xvfb, Openbox, Sway, grim, wtype, NumPy and Pillow. Run as a regular user. The following checks light windows on the host Vulkan driver. Use a fresh output directory for each run.
+
+```sh
+./scripts/prepare-linux
+cargo build --locked --manifest-path ports/linux/Cargo.toml --example linux_glass --target-dir target
+out="$PWD/target/fractional"
+for scale in 1.25 1.5 1.75; do
+    for backend in x11 wayland; do
+        GLASS_SCALE="$scale" dbus-run-session -- ports/linux/capture "$backend" \
+            "$out/$backend-$scale" "$PWD/target/debug/examples/linux_glass" || exit 1
+    done
+done
+python3 ports/linux/verify.py "$out" --scale 1.25 --scale 1.5 --scale 1.75 \
+    --activation-native evidence/macos/activation/light --save "$out/report" --require-hardware
+```
+
+For dark windows set `GLASS_APPEARANCE=dark` alongside `GLASS_SCALE` and replace the activation argument with `--native evidence/macos/dark --activation-native evidence/macos/activation/dark`. The verifier compares client pixels across X11 and Wayland, including clipping, overlap, focus changes and resize. It matches GPUI’s adapter to `vulkaninfo --summary`. Omit `--require-hardware` to allow software Vulkan. Both window systems use virtual displays, so physical desktop scaling still needs a separate check.
 
 ### Linux desktop preferences
 
@@ -3986,17 +4024,29 @@ Run `python3 scripts/verify-layer-color.py` to regrade the Metal captures agains
 
 ## Measure frame times
 
-Use a 2× Mac with a 120 Hz capable display, Xcode and a graphical session. Leave the test windows active and uncovered. The release probe opens 32 windows in sequence. Give each run a new output directory.
+[Group toolbar buttons](#group-two-toolbar-buttons) when their edges should merge. Each button keeps its action and hit area. Use separate surfaces when a later button should refract an earlier one.
+
+### Read the toolbar comparison
+
+On an Apple M2 Max, sharing one surface per row of eight buttons reduced p95 GPU time from **6.52 to 2.35 ms**. Time to screen was nearly unchanged at **40.44 and 40.53 ms**. Both layouts drew 24 buttons over a moving photo at 4K with 120 Hz requested.
+
+- **GPU time** covers Metal command execution. At p95, 95% of measured submissions finished within the reported time.
+- **Time to screen** starts at the scene update and ends at its first reported presentation. It includes scheduling and presentation delay. A 120 Hz request gives a one-refresh target of 8.33 ms. Both layouts missed it.
+
+Each layout ran once after 24 warm-up updates. The 4K window extended past the display edges with all controls visible. [Change the workload](https://glassloom.cloakyard.com/#performance) or [inspect the recorded runs](research.md#metal-frame-times).
+
+### Run the Metal study
+
+Use a full Glassloom checkout on a 2× Mac with a 120 Hz capable display, Xcode and a graphical session. The probe lives in the repository, outside the starter app. From the checkout root, run the following commands. Leave the 32 test windows active and uncovered as they open in sequence.
 
 ```sh
+./scripts/prepare
 cargo build --locked --release --features presentation-trace
 python3 scripts/frame_study.py target/my-frame-study --capture "${CARGO_TARGET_DIR:-target}/release/glassloom-probe"
 python3 scripts/frame_study.py target/my-frame-study --check-recorded
 ```
 
-Compare opaque controls, individual Regular surfaces and rows of eight buttons on one surface. A shared row uses `horizontal_group(8, px(8.), px(32.))` behind eight independent `GlassButton` elements with `.on_shared_circle(px(48.))`. Use this for controls that should visually merge. Independent surfaces preserve separate contours and paint order.
-
-The [frame study](research.md#metal-frame-times) reports GPU time and the time from a scene update to its first presentation. Inspect the actual drawable size and the display size separately. The update rate is requested by the app and may differ from the display’s refresh rate. The archived report includes skipped drawables, missing callbacks and idle work.
+Use a new output directory for each capture. To verify the saved results on any platform, run `python3 scripts/frame_study.py evidence/performance/metal --check-recorded` from a full checkout. Use `python` on Windows. Expect `Verified 32 Metal frame studies`.
 
 ### Compare presentation policies
 
@@ -4005,10 +4055,12 @@ Use the same Mac setup for the next run. Each capture uses synchronized triple b
 ```sh
 python3 scripts/frame_study.py target/confirmed-study --pacing confirmed --capture "${CARGO_TARGET_DIR:-target}/release/glassloom-probe"
 python3 scripts/frame_study.py target/confirmed-study --pacing confirmed --check-recorded
-python3 scripts/frame_study.py target/confirmed-study --pacing confirmed --check-recorded --require-budget
+python3 scripts/frame_study.py target/confirmed-study --pacing confirmed --check-recorded --compare-standard target/my-frame-study --require-budget
 ```
 
-The last command exits unsuccessfully if any case misses the one-refresh p95 budget, loses an update, lacks a measured presentation callback or submits work in the idle second. A repeat of an older scene after a newer one is a replay error even without this flag. The [archived timings](research.md#metal-frame-times) miss the latency budget. They predate the drawable wait measurement.
+The last command rechecks both sets of traces and writes `target/confirmed-study/comparison.json`. Each delta is confirmed minus standard, in milliseconds. Negative values mean lower p95 latency, GPU time or drawable wait for that case. Use fresh recordings from the same setup.
+
+The budget check uses the unrounded samples. It exits unsuccessfully if any confirmed case misses the one-refresh p95 budget, loses an update, lacks a measured presentation callback or submits work in the idle second. A repeat of an older scene after a newer one is a replay error even without this flag. The [archived timings](research.md#metal-frame-times) miss the latency budget. They predate the drawable wait measurement.
 
 To try the policy in an app, apply it after opening the window, outside render, layout and paint.
 

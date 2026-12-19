@@ -22,6 +22,7 @@ export function createWindowGroup(host, {
     try {
       scene.content?.destroy?.();
     } finally {
+      scene.content = undefined;
       if (scene.popup) {
         if (reason !== "external" && !scene.popup.closed) scene.popup.close();
       } else scene.element.remove();
@@ -97,7 +98,14 @@ export function createWindowGroup(host, {
     if (popup) timer ??= owner.setInterval(sweep, 500);
     popup?.addEventListener("pagehide", () => retire(scene, "external"), {signal: events.signal});
     try {
-      scene.content = mount(handle);
+      const content = mount(handle);
+      // A synchronous close retires the scene before mount can hand back
+      // its resources. Its key may already belong to another window.
+      if (events.signal.aborted) {
+        content?.destroy?.();
+        return;
+      }
+      scene.content = content;
     } catch (error) {
       retire(scene, "failed");
       throw error;

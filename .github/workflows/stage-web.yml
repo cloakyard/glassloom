@@ -1,0 +1,49 @@
+name: Attach Web ZIP to draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_id:
+        description: Artifact ID from the tested Web build
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  attach:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      # Never run code from an artifact in a job with release permissions.
+      - name: Match the reviewed checksum and attach without replacing any asset
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ARTIFACT_ID: ${{ inputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
+          repo="repos/$GH_REPO"
+          artifact="$repo/actions/artifacts/$ARTIFACT_ID"
+          file=$(gh api "$artifact" --jq 'select(.expired == false) | .name')
+          [[ "$file" =~ ^Glassloom-Web-([0-9]+\.[0-9]+\.[0-9]+)\.zip$ ]]
+          version=${BASH_REMATCH[1]}
+          gh api "$repo/contents/release/$version/WEB-SHA256SUMS?ref=$GITHUB_SHA" \
+            -H "Accept: application/vnd.github.raw+json" > sums
+          gh api "$artifact/zip" > "$file"
+          digest="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+          grep -Fx "${digest#sha256:}  $file" sums
+
+          # A draft has no public tag. Never create one or overwrite an asset.
+          release=$(gh release view "v$version" --json isDraft,apiUrl \
+            --jq 'select(.isDraft) | .apiUrl')
+          [[ -n "$release" ]]
+          gh release upload "v$version" "$file"
+          gh api "$release" | jq -e --arg file "$file" --arg digest "$digest" \
+            '.draft and any(.assets[]; .name == $file and .state == "uploaded" and .digest == $digest)'

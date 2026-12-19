@@ -1,6 +1,6 @@
 // WebGL 2 uses the generated GLSL for the same material as WebGPU. Keep all
 // intermediate rows top-first, including local artwork and layer snapshots.
-import {planSnapshot, prepareLayers, sameMaterial} from "./glass.mjs";
+import {planSnapshot, prepareLayers, sameForeground, sameMaterial} from "./glass.mjs";
 import {fragment, sourceHash} from "./glass-glsl.mjs";
 
 export const vertex = `#version 300 es
@@ -70,6 +70,7 @@ function initialize(gl, canvas) {
   const bytes = 28 * Float32Array.BYTES_PER_ELEMENT;
   const stride = Math.ceil(bytes / alignment) * alignment;
   const materials = [];
+  const images = new Map();
   let capacity = 0, bound = -1;
   let glass, ink, box, uniforms, frame, target, snapshot, artwork;
   let sourceFrame, retained, filteredDepth = 0;
@@ -84,6 +85,10 @@ function initialize(gl, canvas) {
     gl.deleteBuffer(uniforms);
     gl.deleteFramebuffer(frame);
     gl.deleteFramebuffer(sourceFrame);
+    for (const {handle} of images.values()) gl.deleteTexture(handle);
+    images.clear();
+    retained = undefined;
+    damage.length = materials.length = 0;
     for (const texture of [target, snapshot, artwork]) gl.deleteTexture(texture);
   }
   function check() {
@@ -103,11 +108,33 @@ function initialize(gl, canvas) {
     }
     return handle;
   }
+  // Only keyed artwork needs a persistent texture per visible slot. Live
+  // canvases still share one scratch texture and always upload their pixels.
+  function bindArtwork(slot, image, content) {
+    const previous = images.get(slot);
+    if (sameForeground(previous?.content, content)) {
+      gl.bindTexture(tex, previous.handle);
+      return;
+    }
+    if (content) {
+      const handle = previous?.handle ?? texture(0);
+      images.set(slot, {handle, content});
+      gl.bindTexture(tex, handle);
+    } else {
+      artwork ??= texture(0);
+      gl.bindTexture(tex, artwork);
+    }
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(tex, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  }
   function resize(w, h) {
     if (w === width && h === height && target) return;
     if (!w || !h || Math.max(w, h) > limit) throw new RangeError("Unsupported backdrop dimensions");
-    width = canvas.width = w;
-    height = canvas.height = h;
+    width = w;
+    height = h;
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
     if (gl.drawingBufferWidth !== w || gl.drawingBufferHeight !== h) throw new Error("WebGL canvas was clamped");
     gl.viewport(0, 0, w, h);
     gl.deleteFramebuffer(sourceFrame);
@@ -163,7 +190,7 @@ function initialize(gl, canvas) {
     }
     gl.enable(gl.SCISSOR_TEST);
     gl.bindTexture(tex, snapshot);
-    let previousDepth;
+    let previousDepth, usedScratch = false;
     for (const batch of batches) {
       const {updates, layers, depth} = batch;
       const store = retained?.store && batch === batches.at(-1);
@@ -191,7 +218,7 @@ function initialize(gl, canvas) {
         gl.generateMipmap(tex);
         filteredDepth = depth;
       }
-      for (const {rect, values, image} of layers) {
+      for (const {rect, values, image, content} of layers) {
         if (store) damage.push(rect);
         gl.scissor(rect.x, rect.y, rect.width, rect.height);
         if (!sameMaterial(materials[slot], values)) {
@@ -202,27 +229,39 @@ function initialize(gl, canvas) {
           gl.bindBufferRange(block, 0, uniforms, slot * stride, bytes);
           bound = slot;
         }
-        slot++;
         gl.useProgram(glass);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         if (image) {
           if (!ink) {
             ink = program(gl, foreground);
             box = gl.getUniformLocation(ink, "box");
-            artwork = texture(0);
           }
           gl.useProgram(ink);
           gl.uniform4fv(box, values.subarray(0, 4));
-          gl.bindTexture(tex, artwork);
-          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-          gl.texImage2D(tex, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+          if (!content) usedScratch = true;
+          bindArtwork(slot, image, content);
           gl.enable(gl.BLEND);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
           gl.disable(gl.BLEND);
           gl.bindTexture(tex, snapshot);
         }
+        if (!content && images.has(slot)) {
+          gl.deleteTexture(images.get(slot).handle);
+          images.delete(slot);
+        }
+        slot++;
       }
+    }
+    for (const [index, {handle}] of images) {
+      if (index >= count) {
+        gl.deleteTexture(handle);
+        images.delete(index);
+      }
+    }
+    // Do not pin the last video frame after a switch to static artwork.
+    if (artwork && !usedScratch) {
+      gl.deleteTexture(artwork);
+      artwork = undefined;
     }
     gl.disable(gl.SCISSOR_TEST);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);

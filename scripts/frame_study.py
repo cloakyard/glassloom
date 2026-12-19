@@ -109,18 +109,27 @@ def check_pacing(trace, pacing, *, legacy=False):
     rows = trace["drawables"]
     if legacy and pacing == "standard" and not any("confirmed_redraws" in row for row in rows):
         return
+    starts = {i: time for i, time, _ in trace["updates"]}
     for row in rows:
         assert row.get("confirmed_redraws") is (pacing == "confirmed"), "Mismatched redraw policy"
         assert row["limit"] == 3 and row["synchronized"], "Expected synchronized triple buffering"
-        assert 0 <= row["drawable_wait_ms"] <= row["encoded"], "Invalid drawable wait"
+        frame = -row["x"] / trace["scale"]
+        assert frame in starts and 0 <= row["drawable_wait_ms"] <= row["encoded"] - starts[frame], \
+            "Drawable wait exceeds the time since this update"
+
+
+def misses_latency(row):
+    # Use the raw samples counted by grade(). At 120 Hz 8.3334 ms rounds
+    # down to 8.333, and at 60 Hz 16.6666 rounds up to 16.667.
+    return row["over_budget"] > row["presented"] // 20
 
 
 def check_budget(runs):
     failures = []
     for row in runs:
         issues = []
-        if row["latency_p95_ms"] > 1000 / row["target_hz"]:
-            issues.append(f'p95 {row["latency_p95_ms"]} ms')
+        if misses_latency(row):
+            issues.append(f'p95 {row["latency_p95_ms"]} ms ({row["over_budget"]} over budget)')
         if row["presented"] != row["updates"]:
             issues.append(f'{row["updates"] - row["presented"]} unseen updates')
         for field in ("idle_submissions", "missing_callbacks"):
@@ -131,6 +140,26 @@ def check_budget(runs):
                             f'{row["target_hz"]} Hz · {", ".join(issues)}')
     if failures:
         raise SystemExit("Metal frame budget missed\n" + "\n".join(failures))
+
+
+def compare_policies(standard, confirmed):
+    """Compare matching cases, keeping latency and drawable waits separate."""
+    if standard["conditions"] != confirmed["conditions"]:
+        raise ValueError("Display, GPU, OS or appearance changed between policies")
+    comparisons = []
+    keys = ("width", "controls", "mode", "target_hz")
+    for before, after in zip(standard["runs"], confirmed["runs"], strict=True):
+        case = {key: after[key] for key in keys}
+        if (any(before[key] != value for key, value in case.items()) or
+                before.get("pacing") != "standard" or after.get("pacing") != "confirmed"):
+            raise ValueError(f"Expected matching standard and confirmed captures for {case}")
+        for key in ("latency_p95_ms", "gpu_p95_ms", "drawable_wait_p95_ms"):
+            case[key + "_delta"] = round(after[key] - before[key], 3)
+        for row in (before, after):
+            case[row["pacing"]] = {key: row[key] for key in (
+                "latency_p95_ms", "over_budget", "presented", "missing_callbacks", "idle_submissions")}
+        comparisons.append(case)
+    return {"conditions": standard["conditions"], "confirmed_minus_standard": comparisons}
 
 
 def verify(root, pacing="standard", *, fresh=False):
@@ -165,9 +194,13 @@ def main():
     action.add_argument("--capture", type=Path, metavar="BINARY")
     action.add_argument("--check-recorded", action="store_true")
     parser.add_argument("--pacing", choices=("standard", "confirmed"), default="standard")
+    parser.add_argument("--compare-standard", type=Path, metavar="DIRECTORY",
+                        help="regrade matched standard traces and write a confirmed minus standard comparison")
     parser.add_argument("--require-budget", action="store_true",
                         help="Fail after writing the report if any case misses the presentation budget")
     args = parser.parse_args()
+    if args.compare_standard and args.pacing != "confirmed":
+        parser.error("--compare-standard requires --pacing confirmed")
     if args.capture:
         capture(args.root, args.capture, args.pacing)
     report = verify(args.root, args.pacing, fresh=bool(args.capture))
@@ -177,6 +210,12 @@ def main():
     else:
         dest.write_text(json.dumps(report, indent=2)+"\n")
     print(f"Verified {len(report['runs'])} Metal frame studies")
+    if args.compare_standard:
+        baseline = verify(args.compare_standard, "standard", fresh=True)
+        comparison = compare_policies(baseline, report)
+        output = args.root / "comparison.json"
+        output.write_text(json.dumps(comparison, indent=2)+"\n")
+        print(f"Wrote matched policy comparison to {output}")
     if args.require_budget:
         check_budget(report["runs"])
 

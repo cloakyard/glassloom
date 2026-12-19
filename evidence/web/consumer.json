@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-b4eb88d1a19ee5fd",
+  "version": "glassloom-1aaecaf259b78963",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -17,7 +17,14 @@
           ],
           "frosted": "touch",
           "clear": "click",
-          "comparedPixels": true
+          "comparedPixels": true,
+          "restoredPixels": [
+            "touchCancel",
+            "reflow"
+          ],
+          "touchCommits": [
+            100
+          ]
         }
       },
       "stale": {
@@ -448,6 +455,28 @@
           "finalInput": [
             75,
             50
+          ],
+          "resizeBack": [
+            75,
+            50
+          ],
+          "reattach": [
+            75,
+            50
+          ],
+          "immediateReattach": [
+            75,
+            50
+          ]
+        },
+        "rotated": {
+          "pan": "pan-x pinch-zoom",
+          "restored": 50,
+          "events": [
+            75,
+            50,
+            75,
+            "change"
           ]
         },
         "afterReset": 50,
@@ -496,9 +525,25 @@
           "comparedPixels": false
         }
       },
+      "webglFader": {
+        "keys": [
+          "ArrowUp",
+          "ArrowDown"
+        ],
+        "frosted": "touch",
+        "clear": "click",
+        "comparedPixels": true,
+        "restoredPixels": [
+          "touchCancel",
+          "reflow"
+        ],
+        "touchCommits": [
+          100
+        ]
+      },
       "backdropReuse": {
         "WebGPU": {
-          "frames": 67,
+          "frames": 108,
           "errors": [],
           "baseline": {
             "paints": 8,
@@ -509,6 +554,30 @@
             "paints": 0,
             "uploads": 0,
             "filters": 0
+          },
+          "drag": {
+            "baseline": {
+              "paints": 8,
+              "uploads": 8,
+              "filters": 32
+            },
+            "reused": {
+              "paints": 0,
+              "uploads": 0,
+              "filters": 4
+            }
+          },
+          "deeper": {
+            "baseline": {
+              "paints": 1,
+              "uploads": 1,
+              "filters": 4
+            },
+            "reused": {
+              "paints": 0,
+              "uploads": 0,
+              "filters": 1
+            }
           },
           "overlap": {
             "baseline": {
@@ -521,10 +590,36 @@
               "uploads": 0,
               "draws": 8
             }
+          },
+          "artwork": {
+            "baseline": {
+              "uploads": 24,
+              "paints": 8,
+              "draws": 64,
+              "filters": 32
+            },
+            "reused": {
+              "uploads": 0,
+              "paints": 0,
+              "draws": 16,
+              "filters": 0
+            }
+          },
+          "resize": {
+            "baseline": {
+              "paints": 8,
+              "uploads": 24,
+              "writes": 0
+            },
+            "reused": {
+              "paints": 8,
+              "uploads": 8,
+              "writes": 0
+            }
           }
         },
         "WebGL 2": {
-          "frames": 67,
+          "frames": 108,
           "errors": [],
           "baseline": {
             "paints": 8,
@@ -536,6 +631,30 @@
             "uploads": 0,
             "filters": 0
           },
+          "drag": {
+            "baseline": {
+              "paints": 8,
+              "uploads": 8,
+              "filters": 8
+            },
+            "reused": {
+              "paints": 0,
+              "uploads": 0,
+              "filters": 0
+            }
+          },
+          "deeper": {
+            "baseline": {
+              "paints": 1,
+              "uploads": 1,
+              "filters": 1
+            },
+            "reused": {
+              "paints": 0,
+              "uploads": 0,
+              "filters": 1
+            }
+          },
           "overlap": {
             "baseline": {
               "paints": 8,
@@ -546,6 +665,32 @@
               "paints": 0,
               "uploads": 0,
               "draws": 8
+            }
+          },
+          "artwork": {
+            "baseline": {
+              "uploads": 24,
+              "paints": 8,
+              "draws": 32,
+              "filters": 8
+            },
+            "reused": {
+              "uploads": 0,
+              "paints": 0,
+              "draws": 16,
+              "filters": 0
+            }
+          },
+          "resize": {
+            "baseline": {
+              "paints": 8,
+              "uploads": 24,
+              "writes": 0
+            },
+            "reused": {
+              "paints": 8,
+              "uploads": 8,
+              "writes": 0
             }
           },
           "restoredPixels": 56544,
@@ -1094,6 +1239,28 @@
           "finalInput": [
             75,
             50
+          ],
+          "resizeBack": [
+            75,
+            50
+          ],
+          "reattach": [
+            75,
+            50
+          ],
+          "immediateReattach": [
+            75,
+            50
+          ]
+        },
+        "rotated": {
+          "pan": "pan-x pinch-zoom",
+          "restored": 50,
+          "events": [
+            75,
+            50,
+            75,
+            "change"
           ]
         },
         "afterReset": 50,
@@ -1567,6 +1734,28 @@
           "finalInput": [
             75,
             50
+          ],
+          "resizeBack": [
+            75,
+            50
+          ],
+          "reattach": [
+            75,
+            50
+          ],
+          "immediateReattach": [
+            75,
+            50
+          ]
+        },
+        "rotated": {
+          "pan": "pan-x pinch-zoom",
+          "restored": 50,
+          "events": [
+            75,
+            50,
+            75,
+            "change"
           ]
         },
         "afterReset": 50,

@@ -2,7 +2,7 @@
 
 **Liquid Glass for Rust apps.**
 
-[Website](https://glassloom.cloakyard.com/) · [Source](https://github.com/cloakyard/glassloom) · [Support](https://ko-fi.com/sumitsahoo21)
+[Website](https://glassloom.cloakyard.com/) · [Get started](#getting-started) · [Changelog](CHANGELOG.md) · [Support](https://ko-fi.com/sumitsahoo21)
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="MIT license"></a>
@@ -19,6 +19,8 @@
 ## Overview
 
 Glassloom is a Rust UI library for GPUI. A glass surface samples the content behind it as you scroll or drag. Lines bend at the rim, the backdrop softens, and the text and controls above it stay sharp.
+
+**0.2.0 developer preview** adds shared appearance profiles, adaptive toolbars and tables. The separate [Web preview](ports/web/README.md) lets you tune a material in the browser and bring the same settings into a desktop app. [Upgrade guide](docs/integration.md#upgrade-to-02) · [Verification and limits](release/0.2.0/verification.md)
 
 [Watch the 44-second film](https://glassloom.cloakyard.com/#film) · [18-second vertical cut](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/artwork/film/vertical.mp4) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Documentation](https://glassloom.cloakyard.com/docs/)
 
@@ -49,9 +51,9 @@ In a [Metal test on an M2 Max](docs/research.md#metal-frame-times) I moved a pho
 | 24 individual surfaces | 6.52 ms | 40.44 ms |
 | 3 shared rows | 2.35 ms | 40.53 ms |
 
-Both layouts delivered 120 distinct updates per second. Each ran once on the built-in display, which clipped the outer edges of the 4K window. [See all 32 measurements](evidence/performance/metal/results.json) · [Build a shared toolbar](crates/glassloom/README.md#give-three-buttons-one-surface)
+Both layouts delivered 120 distinct updates per second. Sharing reduced GPU work, but update-to-screen latency stayed near 40 ms. Each ran once on the built-in display, which clipped the outer edges of the 4K window. [See all 32 measurements](evidence/performance/metal/results.json) · [Build a shared toolbar](crates/glassloom/README.md#give-three-buttons-one-surface)
 
-The Web preview can [reuse a static backdrop](ports/web/README.md#reuse-an-unchanged-backdrop) as the glass changes. In a Chromium software rendering test, eight moves of a lens over a stationary panel needed **zero new background uploads** after warm-up on both WebGPU and WebGL 2. All 67 frames per renderer matched a full repaint pixel for pixel. [Try moving the lens](https://glassloom.cloakyard.com/showcase/interaction/).
+On the Web, [reuse the backdrop](ports/web/README.md#reuse-an-unchanged-backdrop) while a lens moves. In a [Chromium software GPU replay](evidence/web/consumer.json), eight 4 px moves took **4 WebGPU filter passes instead of 32**. Keeping two foreground images stable across eight backdrop resizes cut uploads from 24 to 8. All 108 frames on each of WebGPU and WebGL 2 matched a full repaint. [Try the moving lens](https://glassloom.cloakyard.com/showcase/interaction/).
 
 ### Platform support
 
@@ -77,11 +79,19 @@ The renderer samples content in the app’s own window. Capture tools save fixtu
 
 ## Getting started
 
-**0.2.0 is awaiting publication.** Build from source on desktop or run the separate Web preview.
+**0.2.0 is awaiting publication on crates.io.** Use the source starter below or [try the browser build](#try-it-in-a-browser).
 
 ### Try the 0.2 candidate
 
-Start with the [macOS](https://glassloom.cloakyard.com/docs/try-glassloom-02/#macos-setup), [Windows](https://glassloom.cloakyard.com/docs/try-glassloom-02/#windows-setup) or [Linux](https://glassloom.cloakyard.com/docs/try-glassloom-02/#linux-setup) prerequisites. You’ll need Rust, Git, Python 3.11 or newer, curl and tar. From a [`dev` checkout](docs/integration.md#get-the-source), create a new sibling directory for the app. Use `python` in Git Bash on Windows.
+Start with the [macOS](docs/integration.md#macos-setup), [Windows](docs/integration.md#windows-setup) or [Linux](docs/integration.md#linux-setup) prerequisites. You’ll need Rust, Git, Python 3.11 or newer, curl and tar. This checkout skips the capture archives.
+
+```sh
+git clone --depth 1 --branch dev --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git
+cd glassloom
+git sparse-checkout set crates/glassloom licenses patches ports/linux ports/windows/renderer scripts shaders
+```
+
+From the checkout root, create the app in a new sibling directory. On Windows, use `python` in Git Bash in place of `python3`.
 
 ```sh
 python3 scripts/install ../glassloom-02
@@ -89,7 +99,7 @@ cd ../glassloom-02
 cargo run
 ```
 
-Focus **Glass strength** and press Right. The readout should change from 50% to 55%. On Windows, close the window and run `cargo run --locked --features windows-glass` to enable D3D11. [Make your first edit](docs/integration.md#make-your-first-edit) · [Use 0.2 in an existing app](docs/integration.md#try-02-in-an-existing-app) · [Release notes](release/0.2.0/README.md)
+Focus **Glass strength** and press Right. The readout should change from 50% to 55%. On Windows, close the window and run `cargo run --locked --features windows-glass` to enable D3D11. [Make your first edit](docs/integration.md#make-your-first-edit) · [Release notes](release/0.2.0/README.md)
 
 ### Add to an existing app
 
@@ -97,11 +107,13 @@ Focus **Glass strength** and press Right. The readout should change from 50% to 
 
 ### Try it in a browser
 
-[Move light behind two glass surfaces](https://glassloom.cloakyard.com/showcase/interaction/), [check GPU support](https://glassloom.cloakyard.com/check-gpu/) or [build the separate Web preview](https://glassloom.cloakyard.com/docs/run-the-web-preview/) with Node.js 24.
+[Move a lens over a glass panel](https://glassloom.cloakyard.com/showcase/interaction/) or [check GPU support](https://glassloom.cloakyard.com/check-gpu/). To run locally, [download and serve the Web ZIP](release/0.2.0/README.md#try-the-candidate) or [build from source](docs/integration.md#run-the-web-preview) with Node.js 24. The Web preview runs without Rust.
 
 ## Development
 
-Prepare the pinned renderer after cloning or updating. Run `./scripts/prepare` on macOS, `GLASS_PYTHON=python sh scripts/prepare` in Git Bash on Windows or `./scripts/prepare-linux` on Linux. The commands below use the development workspace.
+Use a full checkout for development and the showcase. If you used the sparse checkout above, run `git sparse-checkout disable` from the repository root first.
+
+Prepare the pinned renderer after cloning or updating. Run `./scripts/prepare` on macOS, `GLASS_PYTHON=python sh scripts/prepare` in Git Bash on Windows or `./scripts/prepare-linux` on Linux.
 
 ```sh
 # macOS or Windows
@@ -159,13 +171,13 @@ The [circular logo](artwork/contour-circle.png) and [rounded rectangular logo](a
 
 ## Deployment and releases
 
-[0.2.0 candidate](release/0.2.0/README.md) · [Roadmap](docs/roadmap.md)
+[0.2.0 candidate](release/0.2.0/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
 Run `npm --prefix site run verify` to build the site and check the Worker without deploying. The Worker handles video seeking. Rust releases use the [candidate workflow](.github/workflows/release-candidate.yml) to test the reviewed package archives.
 
 ## Contributing
 
-Target [dev](https://github.com/cloakyard/glassloom/tree/dev). For rendering changes, include the reference, before and after captures, measurements, OS and renderer. For controls, include the input sequence and expected focus or selection. [Measurement guide](docs/integration.md#compare-a-change-against-swiftui) · [Contributor skill](.agents/skills/build-glassloom/SKILL.md)
+Target [dev](https://github.com/cloakyard/glassloom/tree/dev). Record user-facing changes in the unreleased section of the [changelog](CHANGELOG.md). For rendering changes, include the reference, before and after captures, measurements, OS and renderer. For controls, include the input sequence and expected focus or selection. [Measurement guide](docs/integration.md#compare-a-change-against-swiftui) · [Contributor skill](.agents/skills/build-glassloom/SKILL.md)
 
 ## License
 

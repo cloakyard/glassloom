@@ -52,12 +52,87 @@
           "utterances": [
             "off"
           ]
+        },
+        "sunSlider": {
+          "target": "Sun position",
+          "utterances": [
+            "Sun position horizontal slider 50 50 percent."
+          ]
+        },
+        "chooseMotion": {
+          "target": "Sun",
+          "utterances": [
+            "Sun selected radio button."
+          ]
+        },
+        "chooseLens": {
+          "target": "Lens",
+          "utterances": [
+            "Lens selected radio button."
+          ]
+        },
+        "lensSlider": {
+          "target": "Lens position",
+          "utterances": [
+            "Lens position horizontal slider 80 80 percent."
+          ]
+        },
+        "lensLeft": {
+          "target": "79",
+          "utterances": [
+            "79"
+          ]
+        },
+        "lensRestore": {
+          "target": "80",
+          "utterances": [
+            "80"
+          ]
+        },
+        "backToLens": {
+          "target": "Lens",
+          "utterances": [
+            "Lens selected radio button."
+          ]
+        },
+        "chooseSun": {
+          "target": "Sun",
+          "utterances": [
+            "Sun selected radio button."
+          ]
+        },
+        "backToSun": {
+          "target": "Sun position",
+          "utterances": [
+            "Sun position horizontal slider 50 50 percent."
+          ]
         }
       },
-      "slider": 50,
-      "paintedPosition": 50,
-      "frosted": false,
-      "commits": 2
+      "initial": {
+        "target": "sun",
+        "slider": 50,
+        "paintedPosition": 50,
+        "frosted": false,
+        "commits": 2
+      },
+      "moved": {
+        "target": "lens",
+        "slider": 79,
+        "paintedPosition": 79,
+        "frosted": false,
+        "commits": 3
+      },
+      "returningRadio": {
+        "name": "Lens",
+        "checked": true
+      },
+      "restored": {
+        "target": "sun",
+        "slider": 50,
+        "paintedPosition": 50,
+        "frosted": false,
+        "commits": 4
+      }
     },
     "firefox": {
       "version": "162.0",
@@ -109,12 +184,87 @@
           "utterances": [
             "off"
           ]
+        },
+        "sunSlider": {
+          "target": "Sun position",
+          "utterances": [
+            "Sun position slider 50 50 percent."
+          ]
+        },
+        "chooseMotion": {
+          "target": "Sun",
+          "utterances": [
+            "Sun selected radio button."
+          ]
+        },
+        "chooseLens": {
+          "target": "Lens",
+          "utterances": [
+            "Lens selected radio button."
+          ]
+        },
+        "lensSlider": {
+          "target": "Lens position",
+          "utterances": [
+            "Lens position slider 80 80 percent."
+          ]
+        },
+        "lensLeft": {
+          "target": "79",
+          "utterances": [
+            "79"
+          ]
+        },
+        "lensRestore": {
+          "target": "80",
+          "utterances": [
+            "80"
+          ]
+        },
+        "backToLens": {
+          "target": "Lens",
+          "utterances": [
+            "Lens selected radio button."
+          ]
+        },
+        "chooseSun": {
+          "target": "Sun",
+          "utterances": [
+            "Sun selected radio button."
+          ]
+        },
+        "backToSun": {
+          "target": "Sun position",
+          "utterances": [
+            "Sun position slider 50 50 percent."
+          ]
         }
       },
-      "slider": 50,
-      "paintedPosition": 50,
-      "frosted": false,
-      "commits": 2
+      "initial": {
+        "target": "sun",
+        "slider": 50,
+        "paintedPosition": 50,
+        "frosted": false,
+        "commits": 2
+      },
+      "moved": {
+        "target": "lens",
+        "slider": 79,
+        "paintedPosition": 79,
+        "frosted": false,
+        "commits": 3
+      },
+      "returningRadio": {
+        "name": "Lens",
+        "checked": true
+      },
+      "restored": {
+        "target": "sun",
+        "slider": 50,
+        "paintedPosition": 50,
+        "frosted": false,
+        "commits": 4
+      }
     },
     "webkit": {
       "version": "27.2",
@@ -166,12 +316,87 @@
           "utterances": [
             "off"
           ]
+        },
+        "sunSlider": {
+          "target": "Sun position",
+          "utterances": [
+            "Sun position horizontal slider 50 50 percent."
+          ]
+        },
+        "chooseMotion": {
+          "target": "Sun",
+          "utterances": [
+            "Sun selected radio button."
+          ]
+        },
+        "chooseLens": {
+          "target": "Lens",
+          "utterances": [
+            "Lens selected radio button."
+          ]
+        },
+        "lensSlider": {
+          "target": "Lens position",
+          "utterances": [
+            "Lens position horizontal slider 80 80 percent."
+          ]
+        },
+        "lensLeft": {
+          "target": "79",
+          "utterances": [
+            "79"
+          ]
+        },
+        "lensRestore": {
+          "target": "80",
+          "utterances": [
+            "80"
+          ]
+        },
+        "backToLens": {
+          "target": "Lens",
+          "utterances": [
+            "Lens selected radio button."
+          ]
+        },
+        "chooseSun": {
+          "target": "Sun",
+          "utterances": [
+            "Sun selected radio button."
+          ]
+        },
+        "backToSun": {
+          "target": "Sun position",
+          "utterances": [
+            "Sun position horizontal slider 50 50 percent."
+          ]
         }
       },
-      "slider": 50,
-      "paintedPosition": 50,
-      "frosted": false,
-      "commits": 2
+      "initial": {
+        "target": "sun",
+        "slider": 50,
+        "paintedPosition": 50,
+        "frosted": false,
+        "commits": 2
+      },
+      "moved": {
+        "target": "lens",
+        "slider": 79,
+        "paintedPosition": 79,
+        "frosted": false,
+        "commits": 3
+      },
+      "returningRadio": {
+        "name": "Lens",
+        "checked": true
+      },
+      "restored": {
+        "target": "sun",
+        "slider": 50,
+        "paintedPosition": 50,
+        "frosted": false,
+        "commits": 4
+      }
     }
   }
 }

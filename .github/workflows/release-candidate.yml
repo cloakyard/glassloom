@@ -193,6 +193,7 @@ jobs:
         env:
           ATSPI_PYTHON: /usr/bin/python3
           RUST_FONTCONFIG_DLOPEN: '1'
+          GLASSLOOM_API_DIR: ${{ github.workspace }}/target/registry-api
         run: |
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-x11-dev libwayland-dev libfontconfig-dev libasound2-dev libudev-dev \
@@ -208,6 +209,14 @@ jobs:
               python3 scripts/check-registry host --archives target/candidate/archives
             fi
           '
+
+      - name: Keep the verified offline Rust API from the Linux package
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Glassloom-0.2.0-Rust-API
+          path: target/registry-api
+          if-no-files-found: error
 
   windows:
     needs: package

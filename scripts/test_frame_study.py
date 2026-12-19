@@ -1,7 +1,7 @@
 """Guard event identity, p95 and pacing calculations using a deterministic clock."""
 import unittest
 
-from frame_study import cases, check_budget, check_pacing, grade, p95
+from frame_study import cases, check_budget, check_pacing, compare_policies, grade, p95
 
 
 class Frames(unittest.TestCase):
@@ -42,10 +42,35 @@ class Frames(unittest.TestCase):
 
     def test_budget_cannot_hide_unseen_updates_or_idle_work(self):
         run = self.report()
-        for change in (dict(latency_p95_ms=16.7), dict(presented=119),
+        for change in (dict(over_budget=7), dict(presented=119),
                        dict(idle_submissions=1), dict(missing_callbacks=1)):
             with self.subTest(change=change), self.assertRaises(SystemExit):
                 check_budget([run, dict(run, **change)])
+
+    def test_refresh_boundary_uses_raw_samples_before_rounding(self):
+        for hz, delay, passes in ((60, 16.6666, True), (120, 8.3334, False)):
+            self.case["hz"] = self.trace["case"]["hz"] = hz
+            self.trace["updates"] = [[i, i*1000/hz, True] for i in range(1, 145)]
+            for row, (i, start, _) in zip(self.rows, self.trace["updates"]):
+                row.update(encoded=start+1, presented=start+delay)
+            run = self.report()
+            if passes:
+                check_budget([run])
+            else:
+                with self.assertRaisesRegex(SystemExit, "120 over budget"):
+                    check_budget([run])
+            check_budget([dict(run, over_budget=6)])
+
+    def test_policy_deltas_require_the_same_display_and_scene(self):
+        row = dict(self.report(), pacing="standard", drawable_wait_p95_ms=4)
+        baseline = dict(conditions={"gpu":"A"}, runs=[row])
+        after = dict(row, pacing="confirmed", drawable_wait_p95_ms=1, latency_p95_ms=13)
+        current = dict(baseline, runs=[after])
+        result, = compare_policies(baseline, current)["confirmed_minus_standard"]
+        self.assertEqual((result["drawable_wait_p95_ms_delta"], result["latency_p95_ms_delta"]), (-3, -2))
+        for change in (dict(conditions={"gpu":"B"}), dict(runs=[dict(after, controls=24)])):
+            with self.assertRaises(ValueError):
+                compare_policies(baseline, dict(current, **change))
 
     def test_redraw_policy_matches_all_submissions(self):
         check_pacing(self.trace, "standard", legacy=True)
@@ -54,6 +79,10 @@ class Frames(unittest.TestCase):
         for row in self.rows:
             row.update(confirmed_redraws=True, drawable_wait_ms=.1, limit=3, synchronized=True)
         check_pacing(self.trace, "confirmed")
+        self.rows[-1]["drawable_wait_ms"] = 2
+        with self.assertRaisesRegex(AssertionError, "Drawable wait"):
+            check_pacing(self.trace, "confirmed")
+        self.rows[-1]["drawable_wait_ms"] = .1
         self.rows[-1]["confirmed_redraws"] = False
         with self.assertRaises(AssertionError):
             check_pacing(self.trace, "confirmed")

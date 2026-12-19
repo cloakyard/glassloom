@@ -51,29 +51,26 @@ In [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/), sel
 For the same effect in your app, supply the panel first and the moving lens last in `layers`. Use a stable `backdropKey` for the artwork. Call `surface.invalidate()` when the lens moves. The renderer checks which layers can share a snapshot and handles reuse automatically.
 
 - Independent lenses can share the original artwork immediately.
-- For overlapping layers, the renderer waits for the same lower layers to draw twice before saving a full copy in the existing sampling texture. On subsequent draws it can restore that composition and draw just the top group. WebGPU rebuilds filters when the lens needs a larger region or deeper blur. WebGL 2 restores the previous lens bounds.
-- A different artwork key, lower material, geometry, clip, layer order or canvas size invalidates the stored composition. A lower layer with foreground artwork can change in place, so it always redraws. Layers that paint directly into the backdrop, including scroll edges, always get a fresh base.
+- For overlapping layers, the renderer waits for the same lower layers to draw twice before saving a full copy in the existing sampling texture. On subsequent draws it can restore that composition and draw just the top group. WebGPU extends the filtered area in the direction of travel and reuses existing blur levels when possible. WebGL 2 restores the previous lens bounds.
+- A different artwork key, lower material, geometry, clip, layer order or canvas size invalidates the stored composition. Layers that paint directly into the backdrop, including scroll edges, always get a fresh base.
 
-The [replay](../../site/scripts/check-backdrop-reuse.mjs) compares 67 frames per renderer against fresh repaints in Chromium on SwiftShader. It moves, hides and reorders lenses, changes a clip, edits foreground pixels, resizes the canvas and switches appearance. The [recorded run](../../evidence/web/consumer.json) matched every pixel on both renderers.
+For static symbols, return `{foreground: symbols, foregroundKey: true}` from the layer’s material function alongside its radius and strength. The [overlapping toolbars](https://glassloom.cloakyard.com/showcase/layers/) use this pattern. Each keyed layer keeps a GPU texture. Replacing or resizing the canvas invalidates it. For in-place edits, pass a revision number as `foregroundKey` and increment it before calling `invalidate()`. Omit the key for live artwork. Unkeyed foregrounds upload every draw and keep the layers beneath an overlapping lens live.
 
-**Single lens.** After warming the Frosted filter, eight finish changes over a 393 × 157 px backdrop produced these counts.
+Resizing the backdrop invalidates its snapshot. Both renderers can keep unchanged keyed foregrounds across that resize. WebGL 2 releases the scratch texture for live artwork on the first draw without it. Call `surface.destroy()` when removing the view to cancel pending draws and release the renderer.
 
-| Work across eight changes | Fresh repaint | Reused backdrop |
+The [browser replay](../../site/scripts/check-backdrop-reuse.mjs) includes reversals, in-place edits, source swaps, layer removal and resizing. All 108 frames matched a full repaint pixel for pixel on each renderer in Chromium with SwiftShader.
+
+| Work after warm-up | Full repaint | Reuse |
 | --- | ---: | ---: |
-| Canvas paints per renderer | 8 | 0 |
-| Background uploads per renderer | 8 | 0 |
-| WebGPU filter passes | 21 | 0 |
-| WebGL 2 mipmap generations | 6 | 0 |
+| WebGPU filter passes for eight 4 px moves of a Frosted lens | 32 | 4 |
+| WebGPU filter passes for a deeper blur inside an existing region | 4 | 1 |
+| Background uploads for eight moves over a fixed panel, per renderer | 8 | 0 |
+| Image uploads for eight moves with artwork on both layers, per renderer | 24 | 0 |
+| WebGPU draw calls for those moves, including filter passes | 64 | 16 |
+| WebGL 2 draw calls for those moves | 32 | 16 |
+| Image uploads for eight backdrop resizes with two fixed foregrounds, per renderer | 24 | 8 |
 
-**Overlapping lenses.** A second test moved a lens and varied its strength over a stationary Regular panel on a 419 × 157 px backdrop. The table counts commands across eight draws after warm-up.
-
-| Work across eight moves | Fresh repaint | Reused lower panel |
-| --- | ---: | ---: |
-| Background uploads per renderer | 8 | 0 |
-| WebGPU draw calls, including filter passes | 61 | 8 |
-| WebGL 2 draw calls | 16 | 8 |
-
-WebGL 2 uses a separate mipmap operation for filtering. Its draw count excludes those operations. Both renderers still present every frame. These counts measure work avoided on each backend. Hardware frame times need separate measurement.
+Both renderers still present every frame. The [recorded counts](../../evidence/web/consumer.json) measure commands. Use a device trace to measure frame time.
 
 ### Tune a shared glass profile
 
@@ -152,7 +149,7 @@ Open [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/) or
 
 The Web slider honors an app’s synchronous `setValue()` during the last input event, including taps. It emits no extra change for the superseded preview. With automatic sizing, `mountSurface` watches for pixel ratio changes even when CSS dimensions stay fixed. The backing scale still caps at 3×. Setting `pixelRatio` explicitly leaves that choice with the host.
 
-To repeat the [Orca checks](../../evidence/web/interaction-access.json), serve the built site on loopback and run `SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --interaction` from `site` on a Linux accessibility test host. The runner creates a fresh Xvfb display and accessibility bus per browser. It checks Orca’s generated words for slider adjustments and both switch states.
+To repeat the [Orca checks](../../evidence/web/interaction-access.json), serve the built site on loopback and run `SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --interaction` from `site` on a Linux accessibility test host. The runner creates a fresh Xvfb display and accessibility bus per browser. It checks both switch states and the slider’s spoken name and adjustments as focus moves from Sun to Lens and back.
 
 ### Browser support
 
@@ -179,9 +176,9 @@ Read `onState.backend` for the active renderer (`"WebGPU"`, `"WebGL 2"` or `null
 
 Open the [hosted GPU check](https://glassloom.cloakyard.com/check-gpu/) or the generated `check-gpu.html` on the same device as the demo. The standalone file also works offline. No browser flags are required.
 
-- **Graphics ready** means WebGPU drew and returned a green pixel and compiled the embedded glass shader.
-- **WebGL 2 fallback ready** means the browser took one of the fallback paths above. The check links the same translated shader and uses the Regular lens parameters to blur alternating black and white stripes. The outer stripes must remain sharp and the inner stripes must soften.
-- On failure, read the last attempted row. A dash means that step was skipped. A rejected adapter request or a failure after WebGPU takes the canvas does not start WebGL 2.
+**Graphics ready** means WebGPU passed. **WebGL 2 fallback ready** means WebGL 2 passed after one of the fallback conditions above. Both paths draw Clear and Regular lenses over alternating black and white stripes. The outer stripes must stay sharp and Regular must soften the center more than Clear.
+
+On failure, read the last attempted row. A dash means the step was skipped. A rejected adapter request or a failure after WebGPU takes the canvas does not start WebGL 2. **Copy results** copies the outcome, address scheme and attempted steps without the URL or file path. If clipboard access is blocked, copy the selected text.
 
 The diagnostic checks a small fixture. Confirm the actual renderer in the app too. Shader delivery, app-specific layer composition and the user's transparency settings can still affect the result.
 
@@ -197,6 +194,7 @@ Music library, Almanac, Settings and the standalone example display the reason b
 | `draw`, `gpu-error`, `device-lost` | Check texture dimensions, the backdrop source and the device error in the console. |
 | `webgl-context`, `webgl-pipeline`, `webgl-draw` | Check WebGL 2 availability, shader compilation and texture limits. Use a fresh output canvas for each surface. |
 | `webgl-source` | Rebuild the generated GLSL and ship it with its matching WGSL. A custom WGSL shader needs a matching translation. |
+| `backdrop-lost` | The source canvas lost its 2D context. Keep the controls usable. Glassloom pauses draws and repaints the artwork on restoration, even if its key is unchanged. |
 | `webgl-lost` | Continue using the opaque controls while the browser restores the context. |
 
 On Android, a downloaded HTML page may open under `content://`. Glassloom checks the browser’s actual secure-context flag. A secure page with the WebGPU API can still receive two null adapter responses. That happens before the glass shader runs.
@@ -682,9 +680,9 @@ const swipe = mountSwipeActions(row, {
 });
 ```
 
-Choose an accessible name for the grip. Heights use CSS pixels and clamp to the visual viewport. Up and Down step through the stops. Page Up and Page Down move the scroll content. The wheel changes height at a scroll boundary. Escape during a drag restores the committed height. Use a second dialog with class `gl-cover`, a focus target and a close button to open a nested viewport cover. Dismissing it returns focus to its opener.
+Give the grip an accessible name. On touch devices its target is at least 44 CSS pixels tall. Sheet heights clamp to the visual viewport. Up and Down step through the stops. Page Up and Page Down move the scroll content. The wheel changes height at a scroll boundary. Escape during a drag restores the committed height. Use a second dialog with class `gl-cover`, a focus target and a close button to open a nested viewport cover. Dismissing it returns focus to its opener. `onDismiss` runs once per session, including when a form with `method="dialog"` closes the sheet.
 
-Leading and trailing follow the row's direction. The first action on an edge can opt into full swipe. Tune `actionWidth` (88 pixels) and `fullThreshold` (0.65 of the row width). Dragging an open row shut cannot invoke the opposite action. A vertical gesture leaves scrolling to the browser. Losing capture or adding another contact cancels the drag. Call `destroy()` on the controls when removing them.
+Leading and trailing follow the row's direction. The first action on an edge can opt into full swipe. Tune `actionWidth` (88 pixels) and `fullThreshold` (0.65 of the row width). Dragging an open row shut cannot invoke the opposite action. A vertical gesture leaves scrolling to the browser. A full swipe cancels if the row moves, resizes, changes direction or becomes disabled before release. Losing capture or adding another contact also cancels it. Call `destroy()` when removing the controls.
 
 ## Review a share request
 
@@ -823,7 +821,7 @@ refreshButton.addEventListener("click", refresh);
 
 `refresh` declines concurrent work. `load` replaces an active request. Both accept an image URL, blob or producer receiving an abort signal. The last decoded image and its key survive cancellation and failure. Keep cross-origin assets readable by canvas. Call `cancel()` to interrupt loading and `destroy()` on both controllers at teardown.
 
-Attach the gesture to a bounded region and provide a keyboard-accessible Refresh button. The default pull threshold is 64 CSS pixels. A downward drag must start at the top. Retreat below the threshold, move sideways, add another contact or cancel capture to abandon the gesture. Mark additional interactive regions with `data-no-pull`. The [browser replay](../../evidence/web/daybreak.json) uses simulated contacts. Physical touchscreens and trackpad momentum remain open.
+Attach the gesture to a bounded region and provide a keyboard-accessible Refresh button. The default pull threshold is 64 CSS pixels. A downward drag must start at the top. Move sideways, add another contact, release below the threshold or press Escape to cancel. A window resize or removal of the original contact target also cancels a pull. Mark additional interactive regions with `data-no-pull`. The [browser replay](../../evidence/web/daybreak.json) uses simulated contacts. Physical touchscreens and trackpad momentum remain open.
 
 ## Draw paths and test their contents
 
@@ -960,7 +958,7 @@ The [42-step recording](../../evidence/web/preferences.json) compares values and
 
 ## Add a touch slider
 
-Keep a native `<input type="range">` and its label, step, focus and keyboard behavior. Import `mountTouchSlider` from the generated package and call `const slider = mountTouchSlider(input)`. For a vertical fader with the maximum at the top, apply the CSS before mounting.
+Keep a native `<input type="range">` and its label, step, focus and keyboard behavior. Import `mountTouchSlider` from the generated package and call `const slider = mountTouchSlider(input)`. This vertical fader puts the maximum at the top.
 
 ```html
 <label for="mix">Mix</label>
@@ -970,7 +968,7 @@ Keep a native `<input type="range">` and its label, step, focus and keyboard beh
 </style>
 ```
 
-Use `direction: ltr` to put the minimum at the top. A horizontal slider follows the text direction. Change the axis by destroying the old controller and mounting again after the new styles apply. The slider leaves pinch zoom and scrolling across the track available. Set `{inset: 8}` as the second argument to match the distance in CSS pixels between the edge of the input and the thumb center at either limit. Eight is the default.
+Use `direction: ltr` to put the minimum at the top. A horizontal slider follows the text direction. You can switch `writing-mode` on the mounted input. The controller updates the drag axis and keeps pinch zoom and scrolling across the track available. For a custom thumb, pass `{inset: 8}` as the second argument. This distance from the input edge to the thumb center at either limit defaults to eight CSS pixels.
 
 | During an edit | What your app receives |
 | --- | --- |
@@ -981,7 +979,7 @@ Use `direction: ltr` to put the minimum at the top. A horizontal slider follows 
 | Reset the form | The browser restores the default. A late release cannot overwrite it. |
 | Call `slider.destroy()` | The controller rolls back a pending preview, restores the original touch action and ignores later `setValue` calls. |
 
-A window resize or second finger cancels a drag. If the track moves along its axis, changes length or direction, or gets new limits or a new step, the slider checks again before committing. Even a final `input` handler can cancel, blur, remove or disable the field. An app-supplied replacement takes precedence over rollback.
+A second finger, window resize, track resize or axis change cancels a drag. Removing and reinserting the field or its panel also cancels it, even at identical bounds. The slider rechecks the track position, direction, limits and step before committing. An app-supplied replacement takes precedence over rollback. Call `slider.destroy()` when retiring the control.
 
 A pen tip can take over from a finger. The unfinished finger edit rolls back first. A late finger release or a finger resting on the same control leaves the pen in control. Press the barrel button to cancel the stroke. Ordinary mouse input and each browser’s arrow keys stay native.
 

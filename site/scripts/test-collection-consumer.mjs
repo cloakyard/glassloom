@@ -67,6 +67,9 @@ export async function checkCollectionConsumer(page, src) {
     list.scrollTo("record/9999", "end");
     const last = [list.visibleRange, root.firstChild.childElementCount, document.activeElement === root];
     list.destroy();
+    if (list.count || list.itemAt(0) || list.indexOf("record/61") !== -1 || list.visibleRange.end) {
+      throw new Error("Destroyed collection still has rows");
+    }
     root.dir = "rtl";
     root.setAttribute("aria-label", "Records");
     const changes = [];
@@ -75,6 +78,8 @@ export async function checkCollectionConsumer(page, src) {
       node.textContent = item.id;
       return node;
     }, onChange: id => changes.push(id)});
+    list.destroy(); // A stale handle must leave the new owner alone.
+    if (root.dataset.glScroll !== "horizontal") throw new Error("Lost the replacement viewport");
     const key = key => root.dispatchEvent(new KeyboardEvent("keydown", {key, bubbles: true}));
     root.focus();
     key("ArrowLeft");
@@ -115,4 +120,36 @@ export async function checkCollectionConsumer(page, src) {
     changes: ["record/2", "record/3", "record/1", "record/9999", "record/0", "record/3", undefined],
     clean: [0, -1, null, false],
   });
+}
+
+// Keep the handles alive, as an app might between route changes. A DOM
+// count alone misses the offscreen records held by a closure or index.
+export async function checkReleasedRows(page, src) {
+  const probe = await page.evaluateHandle(async src => {
+    const {mountLazyCollection, mountLazyPicker, mountTable, mountTree} = await import(src);
+    const host = () => document.createElement("div");
+    const refs = {};
+    function rows(key) {
+      const item = {id:key, name:key};
+      refs[key] = new WeakRef(item);
+      return [item];
+    }
+    const cell = {cellWidth:40, cellHeight:40, create:host};
+    const picker = mountLazyPicker(host(), {...cell,items:rows("replaced")});
+    picker.update(rows("active"));
+    const list = mountLazyCollection(host(), {...cell,items:rows("list")});
+    const tree = mountTree(host(), {sections:[{id:"root",name:"Root",items:rows("tree")}]});
+    const table = mountTable(host(), {label:"Table", items:rows("table"),
+      columns:[{id:"name",label:"Name",width:120,value:item => item.name}]});
+    for (const control of [list,tree,table]) control.destroy();
+    return {refs, picker, list, tree, table};
+  }, src);
+  try {
+    await page.requestGC();
+    assert.deepEqual(await probe.evaluate(({refs}) =>
+      Object.keys(refs).filter(key => refs[key].deref())), ["active"]);
+  } finally {
+    await probe.evaluate(({picker}) => picker.destroy());
+    await probe.dispose();
+  }
 }

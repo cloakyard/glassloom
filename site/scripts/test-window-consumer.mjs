@@ -22,6 +22,17 @@ export async function checkWindowConsumer(page,src) {
     first.close();
     const fresh = group.isOpen("tools") && toggle.textContent === "Hide Brushes";
     const values = [];
+    // A host can refuse a scene synchronously, then open another with
+    // the same key before the old factory returns its cleanup hook.
+    let releases = 0;
+    group.show("preview",{title:"Old",mount({close}) {
+      close();
+      group.show("preview",{title:"New",mount:() => ({destroy:() => releases++})});
+      return {destroy:() => releases++};
+    }});
+    if (releases !== 1 || !group.isOpen("preview")) throw new Error("Leaked a cancelled mount or closed its replacement");
+    group.hide("preview");
+    if (releases !== 2) throw new Error("Replacement did not retire once");
     const prompt = () => showAlert(group,"delete",{title:"Delete",message:"<i>One?</i>",
       accept:"Delete",destructive:true,onResult:answer => values.push(answer)});
     const alert = prompt();

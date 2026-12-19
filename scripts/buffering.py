@@ -6,7 +6,7 @@ from pathlib import Path
 import statistics
 import subprocess
 
-from frame_study import grade, p95
+from frame_study import grade, misses_latency, p95
 
 
 def sequence():
@@ -88,7 +88,7 @@ def summarize(runs):
                 missed_slots=sum(r["estimated_missed_slots"] for r in runs),
                 median_delivered_hz=median(r["delivered_hz"] for r in runs),
                 median_p95_ms=median(r["latency_p95_ms"] for r in runs),
-                within_budget=sum(r["latency_p95_ms"] <= 1000/r["target_hz"] for r in runs),
+                within_budget=sum(not misses_latency(r) for r in runs),
                 median_after_gpu_ms=median(r["stages"]["gpu_to_screen"]["median_ms"] for r in runs))
 
 

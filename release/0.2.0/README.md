@@ -1,6 +1,6 @@
 # Glassloom 0.2.0
 
-**Developer preview awaiting publication.** [Watch Orbit](https://glassloom.cloakyard.com/#film) · [Compare with SwiftUI](https://glassloom.cloakyard.com/#compare) · [Verification](verification.md)
+**Developer preview awaiting publication.** [Changelog](../../CHANGELOG.md) · [Watch Orbit](https://glassloom.cloakyard.com/#film) · [Compare with SwiftUI](https://glassloom.cloakyard.com/#compare) · [Verification](verification.md)
 
 ## What’s new
 
@@ -11,9 +11,17 @@
 
 ## Try the candidate
 
-The [0.2 setup and migration guide](https://glassloom.cloakyard.com/docs/try-glassloom-02/) includes a sparse checkout, a slider smoke test and the changes for existing apps. For Web, [build Volume and the interactive glass fader](https://glassloom.cloakyard.com/docs/run-the-web-preview/). See [browser startup and recovery](../../ports/web/README.md#renderer-selection-and-recovery) and [backdrop copy measurements](../../ports/web/README.md#browser-backdrop-copy-area).
+The [0.2 setup and migration guide](https://glassloom.cloakyard.com/docs/try-glassloom-02/) includes a sparse checkout, a slider smoke test and the changes for existing apps.
 
-From a `dev` checkout, use Python 3.11 or newer, Git and Rust with the [platform prerequisites](../../docs/integration.md#choose-your-desktop). Choose a new directory. On Windows use Git Bash with the MSVC toolchain and substitute `python` if necessary.
+**Web without a checkout.** Download [Glassloom-Web-0.2.0.zip](https://github.com/cloakyard/glassloom/actions/runs/50487493092/artifacts/17308599907) from GitHub Actions while the artifact is available. GitHub requires sign-in. Extract it and run this command from the folder containing `glassloom-web`. On Windows use `py -3` in place of `python3`.
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1 --directory glassloom-web
+```
+
+Open [Volume](http://127.0.0.1:8080/) on the same computer and choose **Try the glass fader**. For a phone, [serve the folder over HTTPS](https://glassloom.cloakyard.com/docs/run-the-web-preview/). To rebuild the ZIP with Node 24 and Python 3.11 or newer, run `python3 scripts/package-web target/web`.
+
+**Desktop.** From a `dev` checkout, use Python 3.11 or newer, Git and Rust with the [platform prerequisites](../../docs/integration.md#choose-your-desktop). Choose a new directory. On Windows use Git Bash with the MSVC toolchain and substitute `python` if necessary.
 
 ```sh
 python3 scripts/install ../glassloom-02
@@ -48,13 +56,18 @@ The [workflow](../../.github/workflows/release-candidate.yml) builds the source 
 
 ### Before publishing
 
-1. Confirm the [candidate run](https://github.com/cloakyard/glassloom/actions/runs/50459154830) passed for the reviewed hashes. Check access to all 13 packages.
+Review the [unreleased changes](../../CHANGELOG.md) against the candidate, including upgrade steps. When tagging the release, replace “Unreleased” with the release date and start a new unreleased section above it.
+
+1. Confirm the [candidate run](https://github.com/cloakyard/glassloom/actions/runs/50481147042) passed for the reviewed hashes. Check that the crates.io token permits updates to all 13 packages.
 2. Install [site dependencies](../../site/package.json) with `npm --prefix site ci`. Run `npm --prefix site run test:release-links` against the candidate site. Set `SITE_URL` for a local Worker or preview. Unset it for production. The check needs access to GitHub for the pinned starter and poster.
 3. Run `python3 scripts/registry_status.py --candidate target/glassloom-0.2.0` with the trusted directory from `prepare`. It checks public downloads and dry-runs the remaining packages. It uploads nothing.
 4. Only after release approval, use the command it prints in the indicated workspace. After an interruption, repeat the check to exclude completed uploads. Stop on a checksum mismatch or yanked version.
+
+With the `v0.2.0` GitHub release still in draft, run [Attach Web ZIP to draft](../../.github/workflows/stage-web.yml) on `main` with artifact ID `17308599907` from the [tested Web build](https://github.com/cloakyard/glassloom/actions/runs/50487493092). It verifies the [Web checksum](WEB-SHA256SUMS) and leaves the release unpublished. Earlier candidates used the same filename.
 
 ### After publication
 
 1. Run **Release candidate** with **Install the released version from crates.io** enabled. It verifies the public index, downloads and clean installs pinned to `=0.2.0`, including both Windows modes.
 2. Confirm the [Rust API](https://glassloom.cloakyard.com/docs/rust-api/) built on docs.rs. Link the versioned crate and slider pages. Remove pre-publication notices from the site, guides and README together.
-3. With `SITE_URL` unset, run `npm --prefix site run test:release-links -- --published`. This checks the live install instructions, slider, Rust API pages and media. Record the public results in [verification.md](verification.md).
+3. Replace the temporary Actions link above with the release asset. Download it signed out and verify the SHA-256 again.
+4. With `SITE_URL` unset, run `npm --prefix site run test:release-links -- --published`. This checks the live install instructions, slider, Rust API pages, comparisons and media. Record the public results in [verification.md](verification.md).

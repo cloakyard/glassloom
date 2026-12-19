@@ -73,23 +73,25 @@ async function exercise(page,name,live) {
     await page.waitForFunction(text => document.querySelector("#renderer").textContent.includes(text),expected);
     const restored = await read();
     assert.equal(restored.backend,live ? "WebGL 2" : null);
+    assert.equal(await el("#compare").isEnabled(), live);
     if (live) assert.equal(restored.webgpuReason,"no-adapter");
     if (live) {
       // Drive the study clock, not the browser clock. Real draw rate on
       // software graphics must not decide whether the comparison is tested.
-      const measure = () => page.evaluate(async () => {
-        const button = document.querySelector("#sweep");
+      const measure = (both = false) => page.evaluate(async both => {
+        const button = document.querySelector(both ? "#compare" : "#sweep");
+        const running = () => button.textContent.startsWith("Stop");
         let time = 0;
-        performance.now = () => time += 100;
+        performance.now = () => time += both && !document.querySelector("#frost").checked ? 80 : 100;
         try {
           button.click();
-          for (let i = 0; i < 30 && button.textContent === "Stop sweep"; i++) {
+          for (let i = 0; i < 60 && running(); i++) {
             await new Promise(requestAnimationFrame);
           }
-          if (button.textContent === "Stop sweep") throw new Error("Sweep did not finish after 30 frames");
+          if (running()) throw new Error("Sweep did not finish after 60 frames");
           return JSON.parse(document.querySelector("#report").value);
         } finally { delete performance.now; }
-      });
+      }, both);
       const first = await measure();
       assert.equal(first.sweeps.Frosted.p95Ms, 100);
       assert.equal(first.paintedPosition, 0);
@@ -110,15 +112,35 @@ async function exercise(page,name,live) {
       assert.equal(motion.sun,0);
       await tap("#frost");
       await page.waitForFunction(() => JSON.parse(document.querySelector("#report").value).frosted);
-      await measure();
+      const automatic = await measure(true);
+      assert.equal(automatic.sweeps.Clear.p95Ms,80);
+      assert.equal(automatic.sweeps.Frosted.maxGapMs,100);
+      assert.equal(automatic.frosted,true);
+      assert.equal(automatic.lens,0);
+      assert.equal(automatic.paintedPosition,automatic.slider);
       await el("#comparison").waitFor();
+      // A file opened from Downloads can lack clipboard permission.
+      await page.evaluate(() => Object.defineProperty(navigator,"clipboard",{value:undefined}));
+      await tap("details summary");
+      await tap("#copy");
+      assert.equal(await el("#report").evaluate(node =>
+        node.selectionStart === 0 && node.selectionEnd === node.value.length),true);
+      await tap("details summary");
       await page.setViewportSize({width:360,height:780});
       await el("#comparison").waitFor({state:"hidden"});
       assert.deepEqual((await read()).sweeps, {});
+      await tap("#compare");
+      // Chromium can dispatch click after touchend on a resized page.
+      await page.getByRole("button",{name:"Stop comparison"}).waitFor();
+      assert.equal(await el("#frost").isChecked(),false);
+      assert(await el("#sweep").isDisabled());
       await tap("#sun");
+      await page.waitForFunction(() => JSON.parse(document.querySelector("#report").value).target === "sun");
+      assert.equal((await read()).frosted,true);
+      assert.deepEqual((await read()).sweeps,{});
     }
     await page.emulateMedia({reducedMotion:"reduce"});
-    await page.waitForFunction(() => document.querySelector("#sweep").disabled);
+    await page.waitForFunction(() => document.querySelector("#sweep").disabled && document.querySelector("#compare").disabled);
     await range.press("ArrowRight");
     await settled(1);
     await page.emulateMedia({reducedMotion:"no-preference"});

@@ -10,7 +10,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
   }
   const events = new AbortController();
   const {signal} = events;
-  let opener, selected = 0, dragHeight, outside;
+  let opener, presented = false, selected = 0, dragHeight, outside;
   const stops = () => {
     const limit = Math.max(1, (window.visualViewport?.height ?? innerHeight) - 2*margin);
     return [...new Set(heights.map(height => Math.min(height,limit)))];
@@ -54,20 +54,38 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
   });
   function open(source = document.activeElement) {
     if (signal.aborted || dialog.open) return;
+    // A native form can close the dialog and reopen it before the queued
+    // close event arrives. Complete the old session before saving the new one.
+    if (presented) finish();
+    if (signal.aborted || dialog.open) return;
     opener = source;
+    outside = false;
     if (grip) select(0);
     dialog.showModal();
+    presented = true;
     if (scroller) scroller.scrollTop = 0;
     initial.focus({preventScroll:true});
   }
-  function dismiss() {
-    if (!dialog.open) return;
+  function finish(restore = false) {
+    if (!presented) return;
+    presented = false;
     cancel?.();
-    dialog.close();
-    if (opener?.isConnected) opener.focus({preventScroll:true});
+    const source = opener;
     opener = null;
+    // Native close normally restores focus. Respect a new focus target
+    // chosen by the host between close() and the asynchronous close event.
+    const doc = dialog.ownerDocument;
+    if (source?.isConnected && (restore || doc.activeElement === doc.body || dialog.contains(doc.activeElement))) {
+      source.focus({preventScroll:true});
+    }
     onDismiss();
   }
+  function dismiss() {
+    const restore = dialog.open;
+    if (restore) dialog.close();
+    finish(restore);
+  }
+  dialog.addEventListener("close",() => { if (!dialog.open) finish(); },{signal});
   if (grip) {
     grip.setAttribute("role","slider");
     grip.setAttribute("aria-orientation","vertical");
@@ -101,7 +119,8 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
       scroller.scrollTop += (event.key === "PageUp" ? -1 : 1)*scroller.clientHeight;
     } else if (event.key === "Tab") {
       const items = [...dialog.querySelectorAll("button,input,select,textarea,[href],[tabindex]")].filter(el =>
-        !el.disabled && el.tabIndex >= 0 && !el.closest("[inert]") && el.getClientRects().length);
+        !el.matches(":disabled") && el.tabIndex >= 0 && !el.closest("[inert]") &&
+        el.getClientRects().length && getComputedStyle(el).visibility === "visible");
       const i = items.indexOf(document.activeElement);
       const target = event.shiftKey ? (i <= 0 ? items.at(-1) : items[i-1]) : items[i+1] ?? items[0];
       (target ?? initial).focus();
@@ -123,7 +142,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
   },{signal});
   closeButton.addEventListener("click",dismiss,{signal});
   return {open, dismiss, get height() { return heights[selected]; }, destroy() {
-    dismiss();
     events.abort();
+    dismiss();
   }};
 }

@@ -94,8 +94,12 @@
   font-weight: 500;
   margin-block: var(--air-space-12) var(--air-space-4);
 }
-.capture-figure [data-score] > span:last-of-type { display: block; }
-.capture-figure .text-link { margin-block-start: 0; }
+.capture-figure [data-score] { display: none; }
+.specimen:has(input[name=material][value="0"]:checked) [data-score="0"],
+.specimen:has(input[name=material][value="50"]:checked) [data-score="50"] { display: block; }
+@media (scripting: enabled) {
+  [data-defer-captures] :is(.layer, img[loading="lazy"]) { display: none !important; }
+}
 .stage {
   position: relative;
   isolation: isolate;

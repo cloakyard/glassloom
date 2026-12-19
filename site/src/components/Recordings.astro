@@ -69,17 +69,17 @@ const items = compact ? highlights.filter(h => ["glass-switch", "toolbar-refract
         <p>{description}</p>
         <div class="air-page-actions">
           <button class="air-button" type="button" hidden aria-describedby={id}>Play</button>
-          <a class="text-link" href={`/showcase/studies/#${id}`} aria-describedby={id}>Inspect this test <Icon name="arrow" size={16} /></a>
+          {!compact && <a class="text-link" href={`/showcase/studies/#${id}`} aria-describedby={id}>Inspect this test <Icon name="arrow" size={16} /></a>}
         </div>
       </div>
       <div>
         {themes.map(theme =>
           <figure class={`capture-${theme}`}>
-            <video controls playsinline preload="none" width={width} height={height} poster={asset(scene, theme, "png")}
+            <video controls playsinline preload="none" loading="lazy" width={width} height={height} poster={asset(scene, theme, "png")}
               aria-label={`${title} in ${theme} mode, SwiftUI and GPUI at ${speed.toLowerCase()}`}>
               <source src={asset(scene, theme, "mp4")} type="video/mp4" />
             </video>
-            <figcaption><span>{speed}</span> · {result(theme)}</figcaption>
+            <figcaption><span>{speed}</span> · {compact ? "SwiftUI on the left, Glassloom on the right." : result(theme)}</figcaption>
           </figure>
         )}
       </div>

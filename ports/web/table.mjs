@@ -505,12 +505,20 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     get value() { return value(); },
     get ids() { return model.rows.map(row => row.id); },
     destroy() {
+      if (signal.aborted) return;
       input.cancel();
       grips.abort();
       events.abort();
       observer.disconnect();
       menu?.destroy();
       reader.destroy();
+      // The projection and a pending move can both retain entire sibling
+      // groups, even when no row is mounted in the viewport.
+      items = [];
+      model = project(items, open);
+      selectionPlan = cursor = anchor = undefined;
+      open.clear();
+      selected.clear();
       grid.remove();
     }
   };

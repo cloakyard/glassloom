@@ -5,7 +5,8 @@ import {setTimeout as wait} from "node:timers/promises";
 const focused = node => document.hasFocus() && node === document.activeElement;
 
 async function start({page, origin, x, key, step, engine}, route, title, selector) {
-  await page.goto(new URL("/showcase/" + route + "/", origin).href, {timeout: 45000});
+  const url = new URL("/showcase/" + route + "/", origin).href;
+  if (page.url() !== url) await page.goto(url, {timeout: 45000});
   const first = page.locator(selector);
   // First paint includes startup with an active accessibility tree.
   // Use the navigation allowance here and the normal deadline per key.
@@ -38,9 +39,39 @@ export async function checkInteractionAccess(context) {
   await step("return", "Tab", "#frost", "Frosted");
   await step("frosted", "space", "#frost:checked", "on");
   await step("clear", "space", "#frost:not(:checked)", "off");
-  const {slider,paintedPosition,frosted,commits} = JSON.parse(await page.locator("#report").inputValue());
-  assert.deepEqual([slider,paintedPosition,frosted,commits], [50,50,false,2]);
-  return {slider,paintedPosition,frosted,commits};
+  // The range is reused. A stale name or value would cause someone
+  // navigating by speech to move a different part of the scene.
+  async function scene(target, position, commits) {
+    const state = JSON.parse(await page.locator("#report").inputValue());
+    const {slider,paintedPosition,sun,lens,frosted} = state;
+    assert.deepEqual([state.target,slider,paintedPosition,sun,lens,frosted,state.commits],
+      [target,position,position,50,target === "lens" ? position : 80,false,commits]);
+    return {target:state.target,slider,paintedPosition,frosted,commits:state.commits};
+  }
+  const initial = await scene("sun",50,2);
+  await step("sunSlider","shift+Tab","#position","Sun position");
+  await step("chooseMotion","shift+Tab","#sun:checked","Sun");
+  await step("chooseLens","Right","#lens:checked","Lens");
+  await step("lensSlider","Tab","#position","Lens position");
+  await scene("lens",80,2);
+  await step("lensLeft","Left","#position","79");
+  const moved = await scene("lens",79,3);
+  await step("lensRestore","Right","#position","80");
+  await scene("lens",80,4);
+  await step("backToLens","shift+Tab","#lens:checked","Lens");
+  // Chromium can omit the repeated radio name when returning to the
+  // same selection. Inspect what the desktop exposes before leaving it.
+  const returning = JSON.parse(execFileSync(process.env.ATSPI_PYTHON || "python3", ["-c", `
+import json
+from atspi_fixture import Atspi, descendants
+print(json.dumps([dict(name=n.get_name(), checked=n.get_state_set().contains(Atspi.StateType.CHECKED))
+    for n in descendants(Atspi.get_desktop(0)) if n.get_role() == Atspi.Role.RADIO_BUTTON
+    and n.get_state_set().contains(Atspi.StateType.FOCUSED)]))
+`], {cwd:new URL("../../ports/linux/",import.meta.url),encoding:"utf8",timeout:10000}));
+  assert.deepEqual(returning,[{name:"Lens",checked:true}]);
+  await step("chooseSun","Left","#sun:checked","Sun");
+  await step("backToSun","Tab","#position","Sun position");
+  return {initial,moved,returningRadio:returning[0],restored:await scene("sun",50,4)};
 }
 
 export async function checkAlmanacAccess(context) {

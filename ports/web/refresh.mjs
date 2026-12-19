@@ -1,16 +1,20 @@
+import {auxiliaryPen, watchRemoval} from "./contact.mjs";
+
 // Share one gesture state between pointer capture and cancellable touch input.
 // Leave native scrolling alone until a downward pull starts at the top edge.
 export function mountRefreshable(target, {refresh, progress, threshold = 64, enabled = () => true}) {
   if (!Number.isFinite(threshold) || threshold <= 0) throw new RangeError("Invalid pull threshold");
   const events = new AbortController();
+  const doc = target.ownerDocument, win = doc.defaultView;
   const listen = (node, type, fn, options) =>
     node.addEventListener(type, fn, {signal: events.signal, ...options});
   let drag = null;
 
   function cancel() {
     if (!drag) return;
-    const {pointer, id} = drag;
+    const {pointer, id, listeners} = drag;
     drag = null;
+    listeners.abort();
     if (pointer && target.hasPointerCapture(id)) target.releasePointerCapture(id);
     progress(0);
   }
@@ -27,10 +31,22 @@ export function mountRefreshable(target, {refresh, progress, threshold = 64, ena
         node.closest("button,a,input,textarea,select,[contenteditable],[role=slider],[data-no-pull]")) return;
     const id = pointer ? contact.pointerId : contact.identifier;
     if (pointer) target.setPointerCapture(id);
-    drag = {id, pointer, node, x: contact.clientX, y: contact.clientY, claimed: false};
+    const listeners = new AbortController();
+    const options = {signal:listeners.signal,capture:true};
+    const checkRemoval = watchRemoval(node,listeners.signal,cancel);
+    drag = {id, pointer, node, listeners, checkRemoval, x:contact.clientX, y:contact.clientY, claimed:false};
+    win.addEventListener("resize",cancel,options);
+    doc.addEventListener("keydown",event => {
+      if (event.key !== "Escape" || event.isComposing) return;
+      if (drag.claimed) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      cancel();
+    },options);
   }
   function move(contact, event) {
-    if (!enabled() || !target.isConnected || !atTop(drag.node)) return cancel();
+    if (auxiliaryPen(contact) || !enabled() || !target.isConnected || !atTop(drag.node)) return cancel();
     const dx = Math.abs(contact.clientX - drag.x), dy = contact.clientY - drag.y;
     if (!drag.claimed && Math.max(dx, Math.abs(dy)) < 6) return;
     if (dx > 6 && dx > Math.abs(dy) || !drag.claimed && dy <= 0) return cancel();
@@ -43,21 +59,24 @@ export function mountRefreshable(target, {refresh, progress, threshold = 64, ena
   }
   function finish(contact) {
     // A release alone cannot claim a swipe that the browser already handled.
-    if (!drag.claimed) return cancel();
+    drag.checkRemoval();
+    if (!drag?.claimed) return cancel();
     move(contact);
+    // progress() can synchronously replace the content or cancel the drag.
+    drag?.checkRemoval();
     const armed = drag && contact.clientY - drag.y >= threshold;
     cancel();
     if (armed) refresh();
   }
 
-  const touchEvents = "ontouchstart" in window;
+  const touchEvents = "ontouchstart" in win;
   const matches = e => drag?.pointer && drag.id === e.pointerId;
-  listen(window, "pointerdown", e => {
+  listen(win, "pointerdown", e => {
     if (drag && !matches(e)) cancel();
   }, {capture: true});
   listen(target, "pointerdown", e => {
     if (e.pointerType === "touch" && touchEvents) return;
-    if (e.isPrimary && e.button === 0 && !e.defaultPrevented) begin(e.target, e, true);
+    if (e.isPrimary && e.button === 0 && !auxiliaryPen(e) && !e.defaultPrevented) begin(e.target, e, true);
   });
   listen(target, "pointermove", e => { if (matches(e)) move(e); });
   listen(target, "pointerup", e => { if (matches(e)) finish(e); });
@@ -69,7 +88,7 @@ export function mountRefreshable(target, {refresh, progress, threshold = 64, ena
     // upward swipes on a scrollable region. Track contacts by identifier.
     const touch = e => drag && !drag.pointer &&
       Array.from(e.changedTouches).find(t => t.identifier === drag.id);
-    listen(window, "touchstart", e => { if (e.touches.length > 1) cancel(); }, {capture: true, passive: true});
+    listen(win, "touchstart", e => { if (e.touches.length > 1) cancel(); }, {capture: true, passive: true});
     listen(target, "touchstart", e => {
       if (!e.defaultPrevented && e.touches.length === 1) begin(e.target, e.touches[0], false);
     }, {passive: true});
@@ -83,8 +102,8 @@ export function mountRefreshable(target, {refresh, progress, threshold = 64, ena
     });
     listen(target, "touchcancel", cancel);
   }
-  listen(window, "blur", cancel);
-  listen(window, "pagehide", cancel);
-  listen(document, "visibilitychange", cancel);
+  listen(win, "blur", cancel);
+  listen(win, "pagehide", cancel);
+  listen(doc, "visibilitychange", cancel);
   return {cancel, destroy() { events.abort(); cancel(); }};
 }

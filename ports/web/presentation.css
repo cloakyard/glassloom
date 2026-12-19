@@ -21,6 +21,9 @@
 .gl-sheet [role=slider] { display: grid; place-items: center; height: 36px; touch-action: none; cursor: ns-resize; user-select: none; -webkit-user-select: none; }
 .gl-sheet [role=slider]::before { content: ""; width: 46px; height: 5px; border-radius: 5px; background: currentColor; opacity: .54; }
 .gl-sheet [role=slider]:focus-visible { outline-offset: -5px; border-radius: 20px; }
+@media (any-pointer: coarse) {
+  .gl-sheet [role=slider] { min-height: 44px; }
+}
 @media (forced-colors: active) {
   .gl-sheet, .gl-cover, .gl-swipe .gl-swipe-actions button { border: 1px solid ButtonText; }
   .gl-sheet [role=slider]::before { background: ButtonText; forced-color-adjust: none; }
