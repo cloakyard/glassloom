@@ -6,12 +6,15 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- Linux windows retry the current scene once after an outdated or suboptimal surface. A resize can now finish painting without another input event.
+- Native sliders end a drag when the track moves or resizes. A late mouse release no longer overwrites keyboard or accessibility adjustments.
 - Web glass now recovers when the device is lost during startup. The first loss triggers one replacement. A repeated loss leaves controls usable in opaque mode.
 - Oversized Web panels lower their rendering scale to fit the GPU and return to the requested scale when space permits. Set `maxBackdropPixels` on `mountSurface` to adjust the default 16,777,216-pixel budget.
 - Native glass and standard materials skip invalid canvas bounds. A NaN glass radius resolves to square corners.
 
 ### Changed
 
+- Metal and opt-in D3D11 allocate new backdrop textures with only the mip levels needed by the pass. A cached texture can grow as frost increases and stay available for later edits.
 - Native surfaces skip optical calculations when rendering a solid treatment.
 - Web panels shrink the backing store before growing the other axis during rotation. Collapsed or opaque panels release frame textures and reuse the compiled shaders on return.
 

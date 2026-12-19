@@ -29,6 +29,9 @@ Applications can use the experimental surface on macOS Metal and on the separate
 
 - **Web rendering.** Fit the backing store to the device limit and a pixel budget. Restore the requested scale automatically. A WebGPU device lost during startup gets one replacement. A second loss leaves the controls usable in opaque mode. In Chromium with SwiftShader, both WebGPU and WebGL 2 matched 108 reference frames and 12 hide-and-restore cycles each. No tracked textures remained while hidden. The [consumer replay](../evidence/web/consumer.json) tracks resource handles. Driver memory requires separate measurements.
 - **Native surfaces.** Reject invalid layout bounds before painting. Skip backdrop tuning when the material must be solid, including the default Windows build.
+- **Desktop recovery.** Linux retries a lost, outdated or suboptimal surface once. The [window replay](research.md#drawing-surface-recovery) compares changing backdrops before and after resize.
+- **Slider input.** The [Wayland](../evidence/interaction/splits/linux/wayland-touch.json) and [X11](../evidence/interaction/splits/linux/x11-touch.json) replays cover interrupted touch and mouse edits, keyboard takeover, an app update and a fresh gesture. They use simulated contacts in real windows.
+- **Backdrop memory.** Metal and D3D11 request only the mip levels needed by a new snapshot. A change in frost can grow the cached texture. Measure driver memory and frame delivery on hardware.
 - **Package checks.** The [development rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50499071037) passed the source and packaged app checks on all three desktops, including Windows with and without D3D11. Release reproduction still uses the reviewed lockfile and hashes.
 
 ### Release priorities

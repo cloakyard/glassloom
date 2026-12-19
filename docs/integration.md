@@ -3319,7 +3319,9 @@ Smooth tracking works on macOS, Windows and Linux, including a two-buffer Metal 
 
 Arrow keys change the value by one step, or 1% of a continuous range. Page Up and Page Down move ten increments. Home and End select the limits. The example routes Tab at the window root. Use `.track_focus(&self.focus)` to supply a focus handle. Use `.on_editing_change(...)` to observe the start and end of tracking. Escape ends a mouse drag and keeps the last published value. Dragging past either end clamps the value.
 
-On macOS, Windows or Linux with Wayland or XInput 2.2 and newer, tap the track or drag horizontally. Vertical swipes pass through to a scrolling parent. A drag sends each new value to the host. Escape, focus loss or contact cancellation sends the starting value back if the gesture still owns the preview. Rendering a different value or range ends the gesture and preserves the app’s update. A keyboard or accessibility adjustment ends the touch edit before applying the new value. An arrow key starts from the displayed value. Later movement and release from the old contact have no effect. See the [Wayland input replay](../evidence/interaction/splits/linux/wayland-touch.json) and [X11 input replay](../evidence/interaction/splits/linux/x11-touch.json).
+On macOS, Windows or Linux with Wayland or XInput 2.2 and newer, tap the track or drag horizontally. Vertical swipes pass through to a scrolling parent. A drag sends each new value to the host. Escape, focus loss or contact cancellation sends the starting value back if the gesture still owns the preview. Rendering a different value or range ends the gesture and preserves the app’s update. An arrow key starts from the displayed value and ends touch tracking.
+
+On `dev`, moving or resizing the track restores a touch preview to its starting value and keeps the last live mouse value. Keyboard and accessibility actions take over from either input. Later movement and release from the old gesture have no effect. A stepped slider also stops tracking if the app selects a different stop. See the [Wayland input replay](../evidence/interaction/splits/linux/wayland-touch.json) and [X11 input replay](../evidence/interaction/splits/linux/x11-touch.json).
 
 Pass `.opaque(true)` for reduced transparency and `.reduce_motion(true)` to suppress stretch while retaining the held lens. Use `.disabled(true)` to disable input.
 
@@ -3984,7 +3986,9 @@ Run the [surface recovery study](research.md#drawing-surface-recovery) from the 
 GLASS_APPEARANCE=dark ./scripts/compare-linux --surface-loss
 ```
 
-Each command prints the capture directory. The [verification script](../scripts/verify-recovery.py) compares two chart positions before and after replacement, repeats at a larger size and checks the return to the original dimensions. The Mac test requests new Metal layers and records native SwiftUI alongside GPUI. The Linux fixture injects a loss into the next acquisition and checks the real replacement surface. Run `./scripts/check-preview` to regrade all 60 saved comparisons without changing any desktop settings. These checks leave GPU device loss and hardware Vulkan unverified.
+Each command prints the capture directory. The [verification script](../scripts/verify-recovery.py) compares two chart positions before and after replacement, repeats at a larger size and checks the return to the original dimensions. The Mac test requests new Metal layers and records native SwiftUI alongside GPUI. The Linux fixture injects a loss into the next acquisition and checks the real replacement surface.
+
+On `dev`, Linux also injects `Outdated` and `Suboptimal`. Set `GLASS_SURFACE_ROUNDS=6 ./scripts/compare-linux --surface-loss` for 108 checks per backend and scale. The replay waits for presentation and reads each recovered image once. Run `./scripts/check-preview` to regrade the 60 archived replacement comparisons. GPU device loss and hardware Vulkan still need separate tests.
 
 ## Platform support
 
