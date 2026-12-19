@@ -307,6 +307,9 @@ export async function checkInspector(page, src) {
     host.innerHTML = '<aside class="gl-inspector"><h2>Settings</h2><div class="gl-body">' +
       '<textarea style="width:100%">Local draft</textarea><div id="values"></div></div><button>Apply</button></aside>';
     document.body.append(host);
+    const previous = Object.getOwnPropertyDescriptor(window,"visualViewport");
+    const view = Object.assign(new EventTarget(),{offsetTop:0,height:innerHeight,scale:1});
+    Object.defineProperty(window,"visualViewport",{configurable:true,value:view});
     const layout = mountEditorLayout(host,{writing:true});
     const commits = [], cancelled = [], values = host.querySelector("#values");
     const exposure = mountPrecisionField(values,{label:"Exposure",unit:"EV",min:-3,max:3,step:.1,value:0,
@@ -318,7 +321,7 @@ export async function checkInspector(page, src) {
     const changes = [];
     for (const type of ["blur","compositionend"]) field.addEventListener(type,() => changes.push(type));
     field.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));
-    window.editor = {exposure,stroke,layout,field,host,commits,cancelled,changes};
+    window.editor = {exposure,stroke,layout,field,host,commits,cancelled,changes,view,previous};
   },src);
   for (const [width,height,space] of [[820,720,"tablet"],[350,580,"phone"],[568,320,"short"],[340,370,"phone"]]) {
     await page.evaluate(([w,h]) => {
@@ -335,6 +338,26 @@ export async function checkInspector(page, src) {
   }
   await page.evaluate(() => editor.field.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true})));
   const text = page.locator(".gl-precision input[type=text]").first();
+  await text.focus();
+  assert.deepEqual(await page.evaluate(async () => {
+    const {host,view,exposure} = editor;
+    const resize = async (height,scale) => {
+      Object.assign(view,{height,scale});
+      view.dispatchEvent(new Event("resize"));
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    };
+    // Pinch zoom stays under browser control. Only a normal-scale keyboard
+    // should reduce the editor and reveal the active field.
+    await resize(260,2);
+    const zoom = host.clientHeight;
+    await resize(300,1);
+    const bounds = exposure.text.getBoundingClientRect();
+    const body = host.querySelector(".gl-body").getBoundingClientRect();
+    const action = host.querySelector("aside").lastElementChild.getBoundingClientRect();
+    const visible = bounds.top >= body.top && bounds.bottom <= body.bottom && action.bottom <= 300;
+    await resize(innerHeight,1);
+    return [zoom,visible,host.clientHeight,exposure.text === document.activeElement];
+  }),[370,true,370,true]);
   await text.fill("-");
   await text.press("Enter");
   assert.equal(await text.inputValue(),"-");
@@ -391,6 +414,8 @@ export async function checkInspector(page, src) {
   await page.evaluate(() => {
     const {host,exposure,stroke,layout} = editor;
     exposure.destroy(); stroke.destroy(); layout.destroy(); host.remove();
+    if (editor.previous) Object.defineProperty(window,"visualViewport",editor.previous);
+    else delete window.visualViewport;
     delete window.editor; delete window.finishRange;
   });
 }
