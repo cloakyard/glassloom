@@ -6,8 +6,8 @@ export async function checkGPUFallbacks(browser, url, assets) {
   const report = {};
   const headings = {
     insecure: "Page needs HTTPS", rejected: "Adapter request failed", unsupported: "No adapter offered",
-    noAdapter: "No adapter offered", noAPI: "WebGPU API missing",
-    compatibility: "Graphics ready", canvas: "Canvas check failed", device: "Device refused",
+    noAdapter: "WebGL 2 fallback ready", noAPI: "WebGL 2 fallback ready",
+    compatibility: "Graphics ready", canvas: "WebGL 2 fallback ready", device: "WebGL 2 fallback ready",
     pipeline: "Glass shader failed", draw: "Canvas check failed",
   };
   for (const [scenario, message, requests] of [
@@ -104,8 +104,32 @@ export async function checkGPUFallbacks(browser, url, assets) {
       assert.deepEqual(await page.evaluate(() => window.attempts), requests);
       if (scenario === "pipeline" || scenario === "compatibility") assert.equal(await page.locator("#pixel").innerText(), "Passed");
       if (scenario === "compatibility") assert.equal(await page.locator("#shader").innerText(), "Compiled");
+      const fallback = await page.locator("#gl, #link, #glass").allTextContents();
+      assert.deepEqual(fallback, webgl ? ["Ready", "Linked", "Passed"]
+        : scenario === "unsupported" ? ["Failed", "—", "—"] : ["—", "—", "—"]);
+      if (webgl || scenario === "unsupported") report[scenario].fallback = fallback;
       assert.deepEqual(errors, []);
       report[scenario].check = await page.locator("h1").innerText();
+    } finally {
+      await page.close();
+    }
+  }
+  // Reject broken fallback implementations even if a context is present.
+  // Simulate a failed link and a driver returning an empty readback.
+  for (const stage of ["link", "glass"]) {
+    const page = await browser.newPage();
+    try {
+      await page.addInitScript(stage => {
+        navigator.gpu.requestAdapter = async () => null;
+        const gl = WebGL2RenderingContext.prototype;
+        if (stage === "link") gl.getProgramParameter = () => false;
+        else gl.readPixels = () => {};
+      }, stage);
+      await page.goto(new URL("check-gpu.html", url).href);
+      await page.getByRole("heading", {name:"No adapter offered"}).waitFor();
+      assert.equal(await page.locator("#" + stage).innerText(), "Failed");
+      assert.equal(await page.locator("#link").innerText(), stage === "link" ? "Failed" : "Linked");
+      assert.equal(await page.locator("#glass").innerText(), stage === "link" ? "—" : "Failed");
     } finally {
       await page.close();
     }

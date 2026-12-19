@@ -3,14 +3,13 @@ import {createHash} from "node:crypto";
 import {mkdir, readFile, writeFile} from "node:fs/promises";
 import {join} from "node:path";
 import "./profile-schema.mjs";
-import {sourceHash} from "./glass-glsl.mjs";
+import {buildGPUCheck} from "./gpu-check.mjs";
 
 const output = process.argv[2];
 if (!output || process.argv.length !== 3) throw new Error("Usage: node ports/web/build.mjs <new directory>");
 const read = file => readFile(new URL(file, import.meta.url));
 const shader = await read("../../shaders/glass.wgsl");
 const digest = createHash("sha256").update(shader).digest();
-if (digest.toString("hex") !== sourceHash) throw new Error("WebGL shader is stale. Run python3 scripts/webgl-shader.py");
 const filename = "glass-" + digest.toString("hex").slice(0, 16) + ".wgsl";
 const entry = `export {GlassProfiles} from "./profiles.mjs";
 export {glassParameters} from "./parameters.mjs";
@@ -71,9 +70,7 @@ const consumer = async file => (await read("example/" + file)).toString().replac
 const app = await consumer("app.mjs");
 const html = await consumer("index.html");
 // A downloaded check must work without module imports, fetch or a server.
-const check = (await consumer("check-gpu.html"))
-  .replace("null /* GLASS_SHADER */", () => JSON.stringify(shader.toString()).replaceAll("<", "\\u003c"))
-  .replace("<!-- LICENSE -->", () => "<!--\n" + files.get("LICENSE") + "\n-->");
+const check = buildGPUCheck(await consumer("check-gpu.html"), shader.toString(), files.get("LICENSE"));
 // Never overwrite an existing directory or mix two builds.
 await mkdir(output);
 await mkdir(join(output, version));

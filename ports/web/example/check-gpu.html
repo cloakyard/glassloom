@@ -34,9 +34,12 @@
     <div><dt>Compatibility adapter</dt><dd id="compat">—</dd></div>
     <div><dt>Graphics device</dt><dd id="device">—</dd></div>
     <div><dt>Canvas pixel check</dt><dd id="pixel">—</dd></div>
-    <div><dt>Glass shader</dt><dd id="shader">—</dd></div>
+    <div><dt>WebGPU shader</dt><dd id="shader">—</dd></div>
+    <div><dt>WebGL 2 context</dt><dd id="gl">—</dd></div>
+    <div><dt>WebGL 2 shader</dt><dd id="link">—</dd></div>
+    <div><dt>WebGL 2 glass pixels</dt><dd id="glass">—</dd></div>
   </dl>
-  <footer>Runs entirely on this device. The check sends no data and changes no browser settings.</footer>
+  <footer>A dash means the step was skipped. Runs entirely on this device. The check sends no data and changes no browser settings.</footer>
 </main>
 <script>
 const shader = null /* GLASS_SHADER */;
@@ -49,13 +52,71 @@ function record(id, value, ok) {
   el.textContent = value;
   if (ok !== undefined) el.dataset.ok = ok;
 }
+// Match the fallback conditions in mountSurface. Test the translated
+// shader separately from the app, with no network or module loader.
+const probe = null /* WEBGL_PROBE */;
+function fallback(title, reason) {
+  if (!probe) return statusText(title, reason);
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 32;
+  let stage = "gl", gl;
+  try {
+    gl = canvas.getContext("webgl2", {alpha:false, antialias:false, depth:false, stencil:false});
+    if (!gl) throw new Error();
+    record(stage, "Ready", true);
+    stage = "link";
+    const program = gl.createProgram();
+    for (const [kind, code] of [[gl.VERTEX_SHADER, probe.vertex], [gl.FRAGMENT_SHADER, probe.fragment]]) {
+      const shader = gl.createShader(kind);
+      gl.shaderSource(shader, code);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+      gl.deleteShader(shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error();
+    gl.useProgram(program);
+    record(stage, "Linked", true);
+
+    stage = "glass";
+    const uniforms = gl.createBuffer();
+    gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, uniforms);
+    gl.bufferData(gl.UNIFORM_BUFFER, new Float32Array(probe.values), gl.STATIC_DRAW);
+    gl.uniformBlockBinding(program, gl.getUniformBlockIndex(program, "GlassParameters"), 0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    const source = new Uint8Array(64 * 32 * 4);
+    for (let i = 0; i < source.length; i += 4) {
+      source.set(i % 8 ? [255,255,255,255] : [0,0,0,255], i);
+    }
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 64, 32, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // Two black and white stripes must survive outside the lens and
+    // soften inside it. Reject empty buffers and a plain backdrop copy.
+    const row = new Uint8Array(64 * 4);
+    gl.readPixels(0, 16, 64, 1, gl.RGBA, gl.UNSIGNED_BYTE, row);
+    if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR || row[0] > 4 || row[4] < 251
+        || row[128] < 32 || row[132] > 250 || Math.abs(row[128] - row[132]) > 100) throw new Error();
+    record(stage, "Passed", true);
+    statusText("WebGL 2 fallback ready", title + ". The browser drew a Regular glass lens using WebGL 2. Check the renderer in the demo.");
+  } catch {
+    record(stage, "Failed", false);
+    const detail = {gl:"WebGL 2 is also unavailable.", link:"The WebGL 2 glass shader failed to link.",
+      glass:"WebGL 2 could not return the expected glass pixels."};
+    statusText(title, reason + " " + detail[stage]);
+  } finally {
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+}
 async function check() {
   statusText("Checking graphics…", "Keep this page open for a few seconds.");
   record("scheme", location.protocol);
   record("secure", isSecureContext ? "Yes" : "No", isSecureContext);
   record("api", navigator.gpu ? "Present" : "Missing", !!navigator.gpu);
   if (!isSecureContext) return statusText("Page needs HTTPS", "The browser does not trust this page for WebGPU. Try the same check over HTTPS.");
-  if (!navigator.gpu) return statusText("WebGPU API missing", "The page is secure. This browser has not made WebGPU available to it.");
+  if (!navigator.gpu) return fallback("WebGPU API missing", "The page is secure. This browser has not made WebGPU available to it.");
   let device, stage = "core";
   try {
     let adapter = await navigator.gpu.requestAdapter();
@@ -65,7 +126,7 @@ async function check() {
       adapter = await navigator.gpu.requestAdapter({featureLevel: "compatibility"});
       record(stage, adapter ? "Found" : "None", !!adapter);
     }
-    if (!adapter) return statusText("No adapter offered", "WebGPU is present. The browser declined both requests before any glass code ran.");
+    if (!adapter) return fallback("No adapter offered", "The browser declined both WebGPU adapter requests.");
     stage = "device";
     device = await adapter.requestDevice();
     record(stage, "Ready", true);
@@ -75,6 +136,10 @@ async function check() {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 1;
     const context = canvas.getContext("webgpu");
+    if (!context) {
+      record(stage, "No canvas", false);
+      return fallback("WebGPU canvas unavailable", "The browser could not create a WebGPU canvas.");
+    }
     const format = navigator.gpu.getPreferredCanvasFormat();
     context.configure({device, format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC});
     const texture = context.getCurrentTexture();
@@ -103,7 +168,7 @@ async function check() {
     record(stage, "Failed", false);
     if (stage === "shader") statusText("Glass shader failed", "The basic WebGPU test passed. The browser could not build the glass pipeline.");
     else if (stage === "pixel") statusText("Canvas check failed", "A device opened, but the browser could not return the expected pixel.");
-    else if (stage === "device") statusText("Device refused", "The browser found a graphics adapter but could not open a device.");
+    else if (stage === "device") fallback("Device refused", "The browser found a graphics adapter but could not open a device.");
     else statusText("Adapter request failed", "The browser rejected the WebGPU request before any shader ran.");
   } finally {
     device?.destroy();
