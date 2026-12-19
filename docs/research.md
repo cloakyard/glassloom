@@ -93,6 +93,8 @@ The table compares the outer 2 pt of a 248 × 76 pt capsule against SwiftUI at s
 
 The grader also checks the position of the orange stripe across 22 rows, 2–12 pt inside the top and bottom edges. On the shifted chart the median absolute displacement fell from 0.974 to 0.037 pt. Each chart must stay below 0.25 pt. These checks cover still images.
 
+Very light backgrounds remain a tradeoff. Against the [light gray SwiftUI capture](../evidence/macos/clear-rim/light/e0e0e0-swiftui.png), WebGPU's mean rim error rose from 1.304 to 1.356. The largest error at the shoulders fell from 31 to 20. The straight edge stayed unchanged.
+
 Run `python3 scripts/check_wgsl.py --clear-capsules` to compare the full and streamlined Linux shaders with SwiftUI. Add `--hlsl` to replay the translated Windows shader on the same adapter. Pass `evidence/macos/dark` for dark appearance.
 
 ### Repeat the comparison

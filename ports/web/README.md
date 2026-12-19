@@ -199,9 +199,9 @@ The optional [Regular profile](../../evidence/web/profiles/regular.calibration) 
 | --- | ---: | ---: | ---: | ---: |
 | Light, shifted contours | 5.392 | 5.060 | 15.223 | 14.689 |
 | Dark, shifted contours | 5.352 | 5.344 | 11.883 | 11.827 |
-| Mean of all six Regular frames | 4.761 | 4.656 | 12.755 | 12.533 |
+| Mean of all six Regular frames | 4.761 | 4.656 | 12.756 | 12.533 |
 
-Both scores improved on every standard-contrast Regular frame on both backends. On Clear, the dark tonal-step rim error rose from 8.000 to 8.156 on WebGPU. Keep this preset opt-in. Check your other materials and window states before applying it across an app.
+Both scores improved on every standard-contrast Regular frame on both backends. The profile also affects Clear. On dark tonal steps, Clear rim error rose from 2.988 to 3.148 on both backends. Check your other materials and window states before applying this optional preset across an app.
 
 ### Take the demos offline
 
