@@ -146,7 +146,7 @@ Open [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/) or
 
 The Web slider honors an app’s synchronous `setValue()` during the last input event, including taps. It emits no extra change for the superseded preview. With automatic sizing, `mountSurface` watches for pixel ratio changes even when CSS dimensions stay fixed. The backing scale still caps at 3×. Setting `pixelRatio` explicitly leaves that choice with the host.
 
-To repeat the [Orca checks](../../evidence/web/interaction-access.json), serve the built site on loopback and run `SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --interaction` from `site` on a Linux accessibility test host. The runner creates a fresh Xvfb display and accessibility bus per browser. It checks Orca’s generated words for slider adjustments and both switch states.
+To repeat the [Orca checks](../../evidence/web/interaction-access.json), serve the built site on loopback and run `SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --interaction` from `site` on a Linux accessibility test host. The runner creates a fresh Xvfb display and accessibility bus per browser. It checks both switch states and the slider’s spoken name and adjustments as focus moves from Sun to Lens and back.
 
 ### Browser support
 
@@ -954,7 +954,7 @@ The [42-step recording](../../evidence/web/preferences.json) compares values and
 
 ## Add a touch slider
 
-Keep a native `<input type="range">` and its label, step, focus and keyboard behavior. Import `mountTouchSlider` from the generated package and call `const slider = mountTouchSlider(input)`. For a vertical fader with the maximum at the top, apply the CSS before mounting.
+Keep a native `<input type="range">` and its label, step, focus and keyboard behavior. Import `mountTouchSlider` from the generated package and call `const slider = mountTouchSlider(input)`. This vertical fader puts the maximum at the top.
 
 ```html
 <label for="mix">Mix</label>
@@ -964,7 +964,7 @@ Keep a native `<input type="range">` and its label, step, focus and keyboard beh
 </style>
 ```
 
-Use `direction: ltr` to put the minimum at the top. A horizontal slider follows the text direction. Change the axis by destroying the old controller and mounting again after the new styles apply. The slider leaves pinch zoom and scrolling across the track available. Set `{inset: 8}` as the second argument to match the distance in CSS pixels between the edge of the input and the thumb center at either limit. Eight is the default.
+Use `direction: ltr` to put the minimum at the top. A horizontal slider follows the text direction. You can switch `writing-mode` on the mounted input. The controller updates the drag axis and keeps pinch zoom and scrolling across the track available. For a custom thumb, pass `{inset: 8}` as the second argument. This distance from the input edge to the thumb center at either limit defaults to eight CSS pixels.
 
 | During an edit | What your app receives |
 | --- | --- |
@@ -975,7 +975,7 @@ Use `direction: ltr` to put the minimum at the top. A horizontal slider follows 
 | Reset the form | The browser restores the default. A late release cannot overwrite it. |
 | Call `slider.destroy()` | The controller rolls back a pending preview, restores the original touch action and ignores later `setValue` calls. |
 
-A window resize or second finger cancels a drag. If the track moves along its axis, changes length or direction, or gets new limits or a new step, the slider checks again before committing. Even a final `input` handler can cancel, blur, remove or disable the field. An app-supplied replacement takes precedence over rollback.
+A second finger, window resize, track resize or axis change cancels a drag. Removing and reinserting the field or its panel also cancels it, even at identical bounds. The slider rechecks the track position, direction, limits and step before committing. An app-supplied replacement takes precedence over rollback. Call `slider.destroy()` when retiring the control.
 
 A pen tip can take over from a finger. The unfinished finger edit rolls back first. A late finger release or a finger resting on the same control leaves the pen in control. Press the barrel button to cancel the stroke. Ordinary mouse input and each browser’s arrow keys stay native.
 

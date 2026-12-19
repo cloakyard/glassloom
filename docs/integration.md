@@ -299,11 +299,11 @@ To test **your own Volume build**, serve the entire `glassloom-web` directory ov
 
 In **Glass in motion**, try these checks.
 
-1. With **Sun** selected, drag **Sun position** to 50%. Choose **Lens** and drag the small lens across the lettering. Reverse direction and release. The sun should stay fixed, with no trail behind the moving lens. Switch back to **Sun** to move the landscape. Each position is preserved.
-2. Turn **Opaque** on and off. Rotate the phone or move the window to another display. Check that the smaller lens still overlaps the larger one. Reduced transparency or forced colors should produce a solid surface.
+1. Set **Sun position** to 50%. Choose **Lens** and drag the **Lens position** slider to move the small lens across the lettering. Reverse direction and release. The sun should stay fixed, with no trail behind the lens. Each target keeps its own position.
+2. Start another drag. While holding the slider, rotate the phone or resize the window. The previous value should return and lifting your finger should leave it there. Try a fresh drag, then turn **Opaque** on and off. Reduced transparency or forced colors should produce a solid surface.
 3. Select **Lens** and choose **Compare finishes**. Keep the page visible for four seconds. Each finish runs through the same motion and the original finish returns. **Run sweep** measures a single pass. Comparison requires live glass. With Reduce Motion on, use the slider manually.
 4. Open **Device check report** and choose **Copy report**. If clipboard access is blocked, copy the selected text. Check that `slider` and `paintedPosition` agree after release. Each completed sweep reports the 95th percentile and longest interval between draw callbacks. Changing the motion, display or renderer clears the comparison. These measurements cannot confirm hardware acceleration or display latency.
-5. With a screen reader, select **Sun**, focus **Sun position** at 50 and press Right and Left. Listen for 51 and 50. Tab to **Frosted** and press Space twice. Listen for both states. Select **Lens** and verify that the slider name changes to **Lens position**. With touch navigation, use the reader’s adjustment and activation gestures.
+5. Reload for the default positions. With a screen reader, focus **Sun position** at 50 and press Right and Left. Listen for 51 and 50. Tab to **Frosted** and press Space twice to hear both states. Choose **Lens** and focus **Lens position** at 80. Press Left and Right to hear 79 and 80. Return to **Sun** and check that **Sun position** is still 50. On touchscreens use the reader’s adjustment and activation gestures.
 
 For the implementation and measured upload counts, see [Move a lens over a stationary panel](../ports/web/README.md#move-a-lens-over-a-stationary-panel).
 

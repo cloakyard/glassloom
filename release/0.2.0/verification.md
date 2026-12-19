@@ -20,6 +20,8 @@ To replay locally, run `python3 scripts/check-registry host --archives target/gl
 
 In Chromium with SwiftShader, the [browser replay](../../evidence/web/consumer.json) matched a full repaint for 100 frames on each of WebGPU and WebGL 2. After warm-up, eight moves with artwork on both layers reduced image uploads from 24 to zero per renderer. [Check your device](https://glassloom.cloakyard.com/check-gpu/).
 
+Both renderers restored the sampled glass pixels after a simulated touch cancellation or track resize. Neither edit committed. The next drag committed once. Chromium, Firefox and WebKit also rejected late releases after the slider’s panel was detached and reinserted.
+
 ## Limits
 
 Hosted graphics and simulated input leave physical display timing, scaling, touch and screen reader behavior open. Check the [platform evidence](../../docs/roadmap.md#platform-evidence) before drawing hardware conclusions. Review the macOS `block` dependency warning before changing toolchains.
