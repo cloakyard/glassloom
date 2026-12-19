@@ -309,16 +309,17 @@ For the implementation and measured upload counts, see [Move a lens over a stati
 
 ### Diagnose opaque glass
 
-Open the [GPU check](https://glassloom.cloakyard.com/check-gpu/) on the same device, or use [the local check](http://127.0.0.1:8080/check-gpu.html) while serving Volume. A dash means a step was skipped. Leave browser safety settings enabled.
+Open the [GPU check](https://glassloom.cloakyard.com/check-gpu/) on the same device, or use [the local check](http://127.0.0.1:8080/check-gpu.html) while serving Volume. Leave browser safety settings enabled. The check draws Clear and Regular glass over stripes and reads back the pixels. A dash means a step was skipped.
 
 | Result | What to check next |
 | --- | --- |
-| **Graphics ready** | WebGPU returned a pixel and compiled the shader. If Volume stays opaque, read its diagnostic and check shader delivery, reduced transparency and forced colors. |
-| **WebGL 2 fallback ready** | The browser drew a Regular lens and returned the expected pixels. Check that Volume reports **WebGL 2**. |
+| **Graphics ready** | Both finishes passed on WebGPU. If Volume stays opaque, check its diagnostic, shader delivery, reduced transparency and forced colors. |
+| **WebGL 2 fallback ready** | Both finishes passed on WebGL 2. Check that Volume reports **WebGL 2**. |
+| **Glass pixels failed** | WebGPU compiled the shader but the rendered pixels failed the check. Use **Copy results** to include the failing stage in a report. |
 | **No adapter offered** | Both WebGPU adapter requests returned empty. Read the WebGL 2 context, shader and pixel rows to see why fallback failed. |
 | **Page needs HTTPS** | Use the hosted check or serve the app on a trusted HTTPS origin. |
 
-The fallback can start when WebGPU is missing, both adapter requests return empty, device creation fails or a WebGPU canvas is unavailable. A rejected adapter request or shader integrity error leaves the controls opaque. See [renderer selection and recovery](../ports/web/README.md#renderer-selection-and-recovery).
+**Copy results** includes the address scheme and test outcomes. It omits the page address and file path. If the browser blocks clipboard access, copy the selected text manually. See [renderer selection and recovery](../ports/web/README.md#renderer-selection-and-recovery) for when the app tries WebGL 2.
 
 ### Use the module in an app
 

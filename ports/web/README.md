@@ -168,9 +168,9 @@ Read `onState.backend` for the active renderer (`"WebGPU"`, `"WebGL 2"` or `null
 
 Open the [hosted GPU check](https://glassloom.cloakyard.com/check-gpu/) or the generated `check-gpu.html` on the same device as the demo. The standalone file also works offline. No browser flags are required.
 
-- **Graphics ready** means WebGPU drew and returned a green pixel and compiled the embedded glass shader.
-- **WebGL 2 fallback ready** means the browser took one of the fallback paths above. The check links the same translated shader and uses the Regular lens parameters to blur alternating black and white stripes. The outer stripes must remain sharp and the inner stripes must soften.
-- On failure, read the last attempted row. A dash means that step was skipped. A rejected adapter request or a failure after WebGPU takes the canvas does not start WebGL 2.
+**Graphics ready** means WebGPU passed. **WebGL 2 fallback ready** means WebGL 2 passed after one of the fallback conditions above. Both paths draw Clear and Regular lenses over alternating black and white stripes. The outer stripes must stay sharp and Regular must soften the center more than Clear.
+
+On failure, read the last attempted row. A dash means the step was skipped. A rejected adapter request or a failure after WebGPU takes the canvas does not start WebGL 2. **Copy results** copies the outcome, address scheme and attempted steps without the URL or file path. If clipboard access is blocked, copy the selected text.
 
 The diagnostic checks a small fixture. Confirm the actual renderer in the app too. Shader delivery, app-specific layer composition and the user's transparency settings can still affect the result.
 
