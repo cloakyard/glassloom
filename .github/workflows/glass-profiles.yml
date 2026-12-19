@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/glass-profiles.yml'
       - 'crates/glassloom/src/calibration.rs'
+      - 'crates/glassloom/tests/navigation-columns.json'
       - 'ports/linux/examples/web_profiles.rs'
       - '.gitattributes'
       - 'LICENSE'
@@ -75,6 +76,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             crates/glassloom/src
+            crates/glassloom/tests
             evidence/macos/dark
             evidence/macos/contrast/increased/light
             evidence/macos/contrast/increased/dark
