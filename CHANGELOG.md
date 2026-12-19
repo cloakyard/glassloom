@@ -4,6 +4,17 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ## Unreleased
 
+### Fixed
+
+- Web glass now recovers when the device is lost during startup. The first loss triggers one replacement. A repeated loss leaves controls usable in opaque mode.
+- Oversized Web panels lower their rendering scale to fit the GPU and return to the requested scale when space permits. Set `maxBackdropPixels` on `mountSurface` to adjust the default 16,777,216-pixel budget.
+- Native glass and standard materials skip invalid canvas bounds. A NaN glass radius resolves to square corners.
+
+### Changed
+
+- Native surfaces skip optical calculations when rendering a solid treatment.
+- Web panels shrink the backing store before growing the other axis during rotation. Collapsed or opaque panels release frame textures and reuse the compiled shaders on return.
+
 ## 0.2.0 — 2026-12-19
 
 [Release notes](release/0.2.0/README.md) · [Upgrade guide](docs/integration.md#upgrade-to-02) · [Verification and limits](release/0.2.0/verification.md)

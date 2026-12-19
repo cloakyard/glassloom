@@ -168,7 +168,7 @@ The [circular logo](artwork/contour-circle.png) and [rounded rectangular logo](a
 
 ## Deployment and releases
 
-[Release notes](https://github.com/cloakyard/glassloom/releases) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
+[Release notes](https://github.com/cloakyard/glassloom/releases) · [Changelog](CHANGELOG.md) · [0.3 stability plan](docs/roadmap.md#glassloom-03) · [Roadmap](docs/roadmap.md)
 
 Run `npm --prefix site run verify` to build the site and check the Worker without deploying. The Worker handles video seeking. Rust releases use the [candidate workflow](.github/workflows/release-candidate.yml) to test the reviewed package archives.
 

@@ -21,11 +21,38 @@ Applications can use the experimental surface on macOS Metal and on the separate
 | 4 · Public release — in progress | Keep the consumer API compatible and verify a versioned distribution against the published installation instructions. | One, eight and 24 controls at 1080p and 4K. Measure p95 end-to-end frame time, idle redraws and missed refreshes. Target 16.7 ms at 60 Hz and 8.3 ms at 120 Hz on supported hardware. |
 | 5 · Web preview — experimental | Share the WGSL surface with browser apps. Replay controls using native HTML semantics and an opaque fallback. | Hardware and fallback checks across browser engines, accessible navigation and a reproducible consumer build. |
 
+## Glassloom 0.3
+
+**Stability first.** Keep a window usable through a resize, an interrupted gesture or a renderer restart. Use the [0.2 release](../release/0.2.0/verification.md) as the baseline. Start with the same Library → Settings → Library workflow on macOS, Windows, Linux and Web.
+
+### First changes on dev
+
+- **Web rendering.** Fit the backing store to the device limit and a pixel budget. Restore the requested scale automatically. A WebGPU device lost during startup gets one replacement. A second loss leaves the controls usable in opaque mode. In Chromium with SwiftShader, both WebGPU and WebGL 2 matched 108 reference frames and 12 hide-and-restore cycles each. No tracked textures remained while hidden. The [consumer replay](../evidence/web/consumer.json) tracks resource handles. Driver memory requires separate measurements.
+- **Native surfaces.** Reject invalid layout bounds before painting. Skip backdrop tuning when the material must be solid, including the default Windows build.
+- **Package checks.** The [development rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50499071037) passed the source and packaged app checks on all three desktops, including Windows with and without D3D11. Release reproduction still uses the reviewed lockfile and hashes.
+
+### Release priorities
+
+| Priority | Work | Acceptance test |
+| --- | --- | --- |
+| P0 · Recovery and memory | Resize, collapse, rotate, suspend and restore a window with overlapping glass and keyed artwork. Include device loss during startup and after the first draw. | Repeat 100 times per backend. Compare the first restored frame with a fresh paint. Require zero stale frames, no retry loops, no growth in live resource counts and zero idle submissions. Track process and GPU memory separately. |
+| P0 · Input and focus | Exercise a slider, split view and table reorder with mouse, pen, touch and keyboard. Interrupt with Escape, focus loss, resize, capture loss, removal and a second contact. | Cancelled edits produce no stale commit. The next edit commits once. Check the displayed value, focus, selection and accessibility value after each interruption. |
+| P0 · Upgrade safety | Build the published 0.2 examples against the candidate. Run the [standalone app](integration.md#start-a-standalone-app) and both Windows modes. | All 13 packages pass the consumer checks. Review API changes and migrations, match the candidate hashes and verify the Web ZIP before publication. |
+| P1 · Frame delivery | Trace input, encoding, GPU completion and presentation separately. Compare one, eight and 24 controls at 1080p and 4K against [Metal frame times](research.md#metal-frame-times). | Target a 20% reduction in update-to-screen p95 for the 4K shared scene at 120 Hz on the same Mac. Keep idle submissions at zero and report missed refreshes. The longer-term budgets remain 16.7 ms at 60 Hz and 8.3 ms at 120 Hz. |
+| P1 · Fidelity | Compare Clear, Regular and Frosted on held-out scrolling text, highlights, shadows and photos in both appearances. Include nested clips, overlapping groups and fractional scales. | Grade the 2 pt rim and interior independently against SwiftUI. Reject changes that improve an average by hiding a regression in ordering, contrast or the final frame. |
+| P1 · Accessibility | Open a library, filter, act on a row, edit Settings and return to the initiating window. Repeat with reduced motion and transparency. | Record focus, role, value and spoken feedback with VoiceOver, Narrator and Orca. Require the original selection and an operable keyboard path on return. |
+
+**Hardware still needed.** Repeat the recovery and input checks on Metal, hardware D3D11, Vulkan on Wayland and X11, and mobile WebGPU and WebGL 2. Record the adapter, display scale and input device. Report software rendering, emulated contacts and physical results separately in [platform evidence](#platform-evidence).
+
+Keep the [upstream GPUI experiment](research.md#standalone-gpui-03) isolated until the same scene order, input and package checks pass. Glassloom 0.3 can ship independently of that migration.
+
 ## Glassloom 0.2
 
 [Build a Rust app](https://glassloom.cloakyard.com/docs/start-a-standalone-app/) on macOS, Windows or Linux. The [Web preview](https://glassloom.cloakyard.com/docs/run-the-web-preview/) runs separately. The [release notes](../release/0.2.0/README.md) cover glass calibration, touch, adaptive toolbars and tables.
 
-| When | Work to pick up | Evidence to record |
+### Follow-up work from 0.2
+
+| Area | Current coverage | Next comparison |
 | --- | --- | --- |
 | Linux material reuse | [Retained uniforms](research.md#linux-material-reuse) reduced median command encoding time in four software Vulkan runs. All 320 paired images matched. The first run regressed at p95. | Repeat the 24-control case on hardware and measure CPU encoding, GPU execution and presentation separately. |
 | Backdrop filtering | [Per-pass filtering](research.md#filtering-depth-per-pass) skips unused levels on all four platforms. Clear improved in 123 of 128 Linux software Vulkan pairs. Regular timings varied. | Repeat the 1× Regular and 2× Clear tests on physical GPUs. Alternate Clear and Frosted on reused textures. Compare rim pixels against ordered full-frame copies and measure GPU time separately from presentation. |

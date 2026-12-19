@@ -160,13 +160,29 @@ To repeat the [Orca checks](../../evidence/web/interaction-access.json), serve t
 
 The [consumer test](../../site/scripts/test-web-consumer.mjs) builds twice in a fresh temporary directory and compares every output byte. It serves only the generated files under a nested path. On Chromium the test adds a newline to otherwise valid WGSL. Integrity checking rejects the response, the panel stays opaque and ArrowRight still changes 50% to 51%. The three forced opaque runs issue zero shader requests. [Recorded versions and results](../../evidence/web/consumer.json)
 
+For a longer recovery check, run this from the checkout after installing the site dependencies and Playwright Chromium.
+
+```sh
+node site/scripts/test-web-consumer.mjs --chromium-only --stress
+```
+
+The standard check alternates collapse and opaque mode 12 times on each renderer. Stress mode runs 100 cycles per renderer. Each cycle checks the restored pixels, tracked texture count and shader reuse. The final idle check watches six animation frames for redundant work. Use a device profiler for GPU memory.
+
+### Backing resolution
+
+The development version of `mountSurface` caps the requested scale at 3×, then fits both canvases to the renderer’s texture limit and `maxBackdropPixels` (default 16,777,216). Pass a positive integer, for example `maxBackdropPixels: 3840 * 2160`, to limit a large panel to a 4K pixel count. This is a per-surface pixel budget. The renderer also needs space for intermediate textures and artwork.
+
+Keep the CSS size independent of the canvas attributes. Paint from `art.width` and `art.height`, and use the scale passed to each layer’s material function. CSS layout and hit targets keep their original size. The requested scale returns automatically when the panel fits again.
+
 ### Renderer selection and recovery
 
 On secure pages, `mountSurface` requests the default WebGPU adapter. If the browser returns null it tries the compatibility feature level once. The host tries [WebGL 2](webgl.mjs) when WebGPU is absent, both requests return null, an adapter refuses a device or the browser cannot create a WebGPU canvas. The fallback must happen before the canvas has a WebGPU context. A rejected adapter request, a shader integrity error or a failed pipeline leaves the controls opaque. Set `webgl: false` to use only WebGPU and opaque rendering. The lower-level `createGlassRenderer` uses WebGPU only.
 
+WebGPU gets one replacement per mounted surface, including a loss during pipeline creation. A late response from the lost device cannot replace the new frame. A second loss keeps the controls opaque.
+
 When the page enters the back-forward cache, the host cancels outstanding setup and releases its renderer. On return it starts a new request immediately. A device arriving late from the previous request is destroyed before it can take the canvas from the current page. The [consumer replay](../../evidence/web/consumer.json) holds a device request across page suspension, releases it after the replacement is drawing and edits the slider again.
 
-A panel can also collapse during pipeline creation. When either backing dimension rounds to zero, setup is cancelled and a pending WebGPU device is released. A previously drawn surface hides its output and keeps its renderer for the next resize. On return, forced colors and reduced transparency take precedence over acquiring a device.
+A panel can also collapse during pipeline creation. When either backing dimension rounds to zero, setup is cancelled and a pending WebGPU device is released. In the development version, a previously drawn surface releases its frame textures and shrinks the output canvas to one pixel when collapsed or switched to opaque. It keeps the compiled shaders. The app-owned backdrop stays available for opaque controls. On return, forced colors and reduced transparency take precedence over acquiring a device.
 
 Both renderers use the same material bytes, clipping and layer order. WebGL 2 requires the exact shared shader. The builder checks its SHA-256 against [the generated GLSL](glass-glsl.mjs) and the browser checks the loaded source again before compiling. To change the optics, edit [glass.wgsl](../../shaders/glass.wgsl), install `naga-cli` 31.0.1 and run `python3 scripts/webgl-shader.py` from the repository root. Use `--check` to verify the generated file. Consumers need only the built files.
 

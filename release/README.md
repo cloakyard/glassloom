@@ -2,6 +2,8 @@
 
 Run from a full checkout on Ubuntu 24.04 with the release Rust toolchain, Python 3.11 or newer, Git, curl and tar. The commands below use 0.2.0 as an example. Use a fresh output directory.
 
+Pushes to `dev` run **Development packages**. They rehearse the working tree with `prepare-dev`, then verify the archive manifest digest in every consumer job. The version may still match the last release. These artifacts are for testing only.
+
 ## Check the candidate
 
 1. Review the changelog, upgrade instructions and package versions. After package inputs change, run `prepare-dev` in a new directory and review the new lockfile and hashes before running `prepare`.
@@ -16,7 +18,7 @@ cmp release/0.2.0/Cargo.lock target/glassloom-0.2.0/workspace/Cargo.lock
 python3 scripts/registry_status.py --candidate target/glassloom-0.2.0
 ```
 
-3. Confirm [Release candidate](../.github/workflows/release-candidate.yml) passed on the reviewed hashes. Confirm the token permits updates to every package.
+3. Run [Release candidate](../.github/workflows/release-candidate.yml) on the reviewed revision with **Install the released version from crates.io** off. Confirm **Reviewed release candidate** matched the committed lockfile and hashes. Confirm the token permits updates to every package.
 4. Run `npm --prefix site ci` and `npm --prefix site run test:release-links`. Set `SITE_URL` for a local Worker or preview.
 5. Match the tested Web ZIP to the version’s `WEB-SHA256SUMS`. Run [Attach Web ZIP to draft](../.github/workflows/stage-web.yml) on `main` with its artifact ID and an existing draft release.
 
