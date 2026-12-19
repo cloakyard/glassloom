@@ -187,3 +187,112 @@ export async function checkRevocation(page, src, backend = "WebGPU", cycles = 3)
   assert.deepEqual(result,{cycles,stale:0,revoked:0,idle:0});
   return result;
 }
+
+// The product owns icons, localized strings and the document model. Keep
+// these catalog sizes and long labels representative of the three studies.
+const catalogs = [
+  "Move|Tap to fix|Crop & rotate|Perspective|Adjust|Time of day|Relight|Filters|Levels|Selective color|Spot heal|Portrait blur|Remove BG|Redact|Text|Shapes|Draw|Emoji|Watermark|Pen|Place image|Color picker|Resize|ID photo sheet|Frame|Border",
+  "Annotate|Signature|Fill form|Select text|Auto-fill|Organize|Redact|Find & Act|Scrub|Metadata|Crop|Trim headers & footers|Erase|OCR|N-up|Stamp|Page numbers|Header & footer|Bates|QR / barcode|Bookmarks|Attach",
+  "Profile|Contact|Experience|Skills|Projects|Education|Certifications|Awards|Languages|Interests & tools|Quick stats|Custom|Job description",
+];
+
+export async function checkRail(page, src) {
+  await page.evaluate(async src => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = new URL("editor.css", new URL(src,location.href));
+    await new Promise((resolve,reject) => {
+      css.onload = resolve;
+      css.onerror = reject;
+      document.head.append(css);
+    });
+  },src);
+  const result = [];
+  for (const [i,catalog] of catalogs.entries()) {
+    await page.mouse.move(275,300);
+    const names = catalog.split("|");
+    const title = i === 2 ? "Sections" : "Tools";
+    await page.evaluate(async ({src,names,title}) => {
+      const {mountIconRail,editorLayer} = await import(src);
+      const host = document.body.appendChild(document.createElement("div"));
+      host.style.cssText = "position:fixed;inset:0 auto auto 0;width:740px;height:570px;z-index:100";
+      const root = host.appendChild(document.createElement("div"));
+      root.style.height = "210px";
+      const chosen = [];
+      const api = mountIconRail(root, {container:host,
+        items:names.map((label,i) => ({id:String(i), label, group:i < 4 ? "First" : "More",
+          aliases:i === names.length-1 ? ["tail"] : []})),
+        strings:{title,browse:"All "+title,search:"Find",close:"Close",count:(n,total) => n+" / "+total},
+        icon:() => document.createElementNS("http://www.w3.org/2000/svg","svg"),
+        selected:"0",section:title === "Sections",onChoose:id => {chosen.push(id);api.update(id);}});
+      const layer = editorLayer(api.rail);
+      window.catalog = {host,api,chosen,layer};
+    },{src,names,title});
+    const rail = page.getByRole("navigation",{name:title,exact:true});
+    const first = rail.getByRole("button",{name:names[0],exact:true});
+    const last = rail.getByRole("button",{name:names.at(-1),exact:true});
+    const opener = rail.getByRole("button",{name:"All "+title});
+    const hint = page.locator(".gl-name");
+    assert.equal((await rail.boundingBox()).width,60);
+    assert.equal((await first.boundingBox()).height,44);
+    assert.equal((await first.locator("svg").boundingBox()).width,20);
+    await first.evaluate(el => {
+      el.addEventListener("pointerenter", () => {
+        const start = performance.now();
+        const observer = new MutationObserver(() => {
+          el.dataset.delay = performance.now()-start;
+          observer.disconnect();
+        });
+        observer.observe(document.querySelector(".gl-name"), {attributes:true,attributeFilter:["hidden"]});
+      }, {once:true});
+    });
+    await first.hover();
+    await hint.waitFor();
+    assert(Number(await first.getAttribute("data-delay")) >= 290);
+    assert.equal(await hint.textContent(),names[0]);
+    await page.keyboard.press("Escape");
+    assert(await hint.isHidden());
+    const top = (await opener.boundingBox()).y;
+    await first.press("End");
+    assert(await last.evaluate(el => el === document.activeElement));
+    assert.equal(await hint.textContent(),names.at(-1));
+    assert.equal((await opener.boundingBox()).y,top);
+    const selected = title === "Sections" ? "aria-current" : "aria-pressed";
+    assert.equal(await first.getAttribute(selected),i === 2 ? "page" : "true");
+    assert.equal(await last.getAttribute(i === 2 ? "aria-pressed" : "aria-current"),null);
+    await page.evaluate(() => {
+      catalog.layer.present({live:true});
+      catalog.host.style.width = "340px";
+    });
+    await rail.locator(".gl-icons").waitFor({state:"hidden"});
+    assert.equal((await rail.boundingBox()).width,56);
+    assert(await opener.evaluate(el => el === document.activeElement));
+    await opener.tap();
+    const search = page.getByRole("searchbox",{name:"Find",exact:true});
+    assert(await search.evaluate(el => el === document.activeElement));
+    const rows = page.locator(".gl-result:visible");
+    assert.equal(await rows.count(),names.length);
+    await rows.last().tap();
+    assert(await opener.evaluate(el => el === document.activeElement));
+    await page.evaluate(() => catalog.layer.present({live:false}));
+    await opener.tap();
+    await search.fill("missing");
+    assert.equal(await rows.count(),0);
+    await search.fill("tail");
+    assert.equal(await rows.count(),1);
+    assert.equal(await rows.first().getAttribute(selected),i === 2 ? "page" : "true");
+    await page.keyboard.press("Escape");
+    assert(await opener.evaluate(el => el === document.activeElement));
+    assert.deepEqual(await page.evaluate(() => catalog.chosen),[String(names.length-1)]);
+    await opener.tap();
+    await page.evaluate(() => {
+      catalog.layer.destroy();
+      catalog.api.destroy();
+      catalog.host.remove();
+      delete window.catalog;
+    });
+    assert.equal(await page.locator(".gl-index,.gl-name").count(),0);
+    result.push(names.length);
+  }
+  return result;
+}

@@ -1,0 +1,157 @@
+/* Optional editor controls. Load after layout.css. A readable local face
+   remains over both bright and dark artwork, including on software fallback. */
+:is(.gl-rail,.gl-index,.gl-name,.gl-destinations,.gl-inspector,.gl-precision) {
+  --gl-face: light-dark(#f7f8fa, #20242c);
+  --gl-text: light-dark(#171c25, #f7f8fc);
+  --gl-focus: light-dark(#0056be, #9edaff);
+  --gl-line: light-dark(#15233c38, #ffffff42);
+  --gl-selected: light-dark(#cee2ff, #344f75);
+  color: var(--gl-text);
+  font: 500 .9375rem/1.35 var(--gl-font, Geist, system-ui, sans-serif);
+  box-sizing: border-box;
+}
+:is(.gl-rail, .gl-index.gl-popover, .gl-name, .gl-destinations, .gl-inspector) {
+  background: var(--gl-face);
+  color: var(--gl-text);
+  box-shadow: inset 0 0 0 1px var(--gl-line), 0 4px 18px #07132324;
+  border: none;
+}
+:is(.gl-rail,.gl-destinations,.gl-inspector)[data-gl-live] {
+  background: color-mix(in srgb, var(--gl-face) 72%, transparent);
+  box-shadow: none;
+}
+:is(.gl-rail,.gl-index,.gl-destinations,.gl-precision) button {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: inherit;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 24px;
+}
+:is(.gl-rail,.gl-index,.gl-destinations) svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.7;
+}
+:is(.gl-rail,.gl-index,.gl-destinations,.gl-precision) button:hover {
+  background-color: color-mix(in srgb, currentColor 9%, transparent);
+}
+:is(.gl-rail,.gl-index) button:is([aria-pressed="true"],[aria-current]) {
+  background: var(--gl-selected);
+  box-shadow: inset 0 0 0 1px var(--gl-line);
+}
+:is(.gl-rail,.gl-index) button:is([aria-pressed="true"],[aria-current])::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 3px;
+  width: 3px;
+  height: 12px;
+  border-radius: 3px;
+  background: currentColor;
+}
+:is(.gl-rail,.gl-index,.gl-destinations,.gl-inspector,.gl-precision) :focus-visible {
+  outline: 2px solid var(--gl-focus);
+  outline-offset: -3px;
+}
+.gl-rail {
+  display: flex;
+  flex-direction: column;
+  width: 60px;
+  height: 100%;
+  padding: 8px;
+  border-radius: 30px;
+  gap: 7px;
+}
+.gl-rail:is([data-gl-space=phone],[data-gl-space=short]) {
+  width: 56px;
+  height: 56px;
+  padding: 6px;
+}
+.gl-rail .gl-icons, .gl-index .gl-results {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+.gl-rail .gl-icons:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scrollbar-width: none;
+  scroll-padding: 5px;
+}
+.gl-rail .gl-glyph, .gl-index .gl-result { position: relative; }
+.gl-rail .gl-break { margin-top: 12px; }
+.gl-rail .gl-break::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  width: 23px;
+  border-top: 1px solid var(--gl-line);
+}
+.gl-name {
+  position: fixed;
+  z-index: 10000;
+  max-width: min(24em, 90vw);
+  overflow-wrap: anywhere;
+  padding: 9px 15px;
+  border-radius: 19px;
+}
+.gl-index.gl-popover {
+  width: min(374px, 94vw);
+  height: min(554px, 85dvh);
+  padding: 14px;
+  border-radius: 26px;
+  overflow: hidden;
+}
+.gl-index[open] { display: flex; flex-direction: column; }
+.gl-index.gl-popover::backdrop { background: #0b13234a; }
+.gl-index .gl-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline-start: 10px;
+  margin-bottom: 8px;
+}
+.gl-index strong { font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; }
+.gl-index input {
+  background: light-dark(white, #141921);
+  color: inherit;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--gl-line);
+  border-radius: 20px;
+  font: inherit;
+  font-size: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+.gl-index .gl-count { font-size: .875rem; margin: 12px 12px 8px; }
+.gl-index .gl-result {
+  width: 100%;
+  text-align: start;
+  justify-content: start;
+  min-height: 48px;
+  padding: 6px 13px;
+  border-radius: 17px;
+  overflow-wrap: anywhere;
+}
+.gl-index .gl-result small { margin-inline-start: auto; font-size: .8125rem; font-weight: 450; }
+.gl-index .gl-result[hidden], .gl-name[hidden] { display: none; }
+@media (forced-colors: active), (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :is(.gl-rail,.gl-name,.gl-index.gl-popover,.gl-destinations,.gl-inspector):is([data-gl-live],*) {
+    background: Canvas;
+    color: CanvasText;
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}

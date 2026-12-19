@@ -389,3 +389,11 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     },
   };
 }
+
+// Match one solid DOM group to one lens in the host's ordered surface.
+// Controls keep their own readable fill until a live frame is presented.
+export function editorLayer(target, finish) {
+  return {...shapeLayer(target, finish),
+    present({live}) { target.toggleAttribute("data-gl-live", live); },
+    destroy() { target.removeAttribute("data-gl-live"); }};
+}

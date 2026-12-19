@@ -1,4 +1,4 @@
-import {checkOverflow, checkRevocation} from "./test-editor-consumer.mjs";
+import {checkOverflow, checkRevocation, checkRail} from "./test-editor-consumer.mjs";
 import {checkContactConsumer} from "./test-contact-consumer.mjs";
 import {checkBackdropReuse} from "./check-backdrop-reuse.mjs";
 import {checkSurfaceScale, checkSurfaceBudget} from "./check-surface-scale.mjs";
@@ -96,6 +96,13 @@ try {
     const browser = await engine.launch(gpu ? {args: flags} : {});
     try {
       const results = report.browsers[engine.name()] = {version: browser.version()};
+      const tools = await browser.newPage({hasTouch:true, viewport:{width:820,height:720}});
+      try {
+        await tools.route("**/tools.html",route => route.fulfill({contentType:"text/html",
+          body:'<!doctype html><link rel="stylesheet" href="./'+version+'/layout.css"><body></body>'}));
+        await tools.goto(new URL("tools.html",url).href);
+        results.catalogs = await checkRail(tools,"/demo/"+version+"/index.mjs");
+      } finally { await tools.close(); }
       for (const mode of gpu ? ["webgpu", "stale", "opaque"] : ["opaque"]) {
         stale = mode === "stale";
         reads.length = 0;
