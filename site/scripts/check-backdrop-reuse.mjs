@@ -13,7 +13,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
         const {mountSurface, loadShader} = await import(src);
         const gl = backend === "WebGL 2";
         if (gl) Object.defineProperty(navigator, "gpu", {value:undefined});
-        let work, restoredPixels = 0, opaque = false, resumes = 0, pageRestores = 0;
+        let work, opaque = false, resumes = 0, pageRestores = 0;
         // Count explicitly owned resources, excluding the browser's
         // swapchain. Keep the original handles until release to detect
         // missing cleanup even when garbage collection would mask it.
@@ -55,7 +55,9 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
           const proto = WebGL2RenderingContext.prototype, blit = proto.blitFramebuffer;
           proto.blitFramebuffer = function (...args) {
             // The final screen blit flips Y. Only count restores into the working texture.
-            if (work && args[5] < args[7]) restoredPixels += (args[2]-args[0]) * (args[3]-args[1]);
+            if (work && "restoredPixels" in work && args[5] < args[7]) {
+              work.restoredPixels += (args[2]-args[0]) * (args[3]-args[1]);
+            }
             return blit.apply(this, args);
           };
         } else {
@@ -66,6 +68,16 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
           count(GPUCommandEncoder.prototype, "beginRenderPass", "filters",
             pass => pass.colorAttachments[0].loadOp === "clear");
         }
+        // Measure immutable backing allocations independently from the
+        // number of levels that happen to be filtered in a particular draw.
+        let allocations;
+        const owner = gl ? WebGL2RenderingContext.prototype : GPUDevice.prototype;
+        const allocate = gl ? "texStorage2D" : "createTexture";
+        const create = owner[allocate];
+        owner[allocate] = function(...args) {
+          if (allocations) allocations.push(gl ? args[1] : args[0].mipLevelCount);
+          return create.apply(this, args);
+        };
         const reference = [];
         const read = document.createElement("canvas").getContext("2d", {willReadFrequently:true});
         const errors = [];
@@ -108,24 +120,31 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
             },
           });
           let frame = 0;
+          const sample = () => new Promise((ok, fail) => {
+            resolve = ok; reject = fail;
+            surface.invalidate();
+          });
           async function draw() {
-            const pixels = await new Promise((ok, fail) => {
-              resolve = ok; reject = fail;
-              surface.invalidate();
-            });
+            const pixels = await sample();
             if (!cached) reference.push(pixels);
             else if (pixels.length !== reference[frame].length || pixels.some((v,i) => v !== reference[frame][i])) {
               errors.push(frame);
             }
             frame++;
           }
-          await draw();
-          // Warm the deepest filter, so every subsequent smaller footprint fits.
-          strength = 1;
-          await draw();
-          work = {paints:0,uploads:0,filters:0};
-          for (const value of [0,.25,.5,.75,1,0,.5,1]) { strength = value; await draw(); }
-          const sweep = work;
+          // Prime the reference at full depth. The keyed surface starts
+          // at Clear and grows one level at a time on the same artwork.
+          if (!cached) { strength = 1; await sample(); }
+          allocations = [];
+          work = {paints:0,uploads:0};
+          for (const value of [0,.05,.2,.5,1]) { strength = value; await draw(); }
+          const growth = {...work, levels:allocations};
+          allocations = undefined;
+          const values = [0,.25,.5,.75,1,0,.5,1];
+          work = {paints:0,uploads:0,filters:0,restoredPixels:0};
+          for (const value of values) { strength = value; await draw(); }
+          const {restoredPixels, ...sweep} = work;
+          const fullRestorePixels = values.length * canvas.width * canvas.height;
           work = null;
           first.style.left = "249px"; await draw();
           key++; await draw();
@@ -138,7 +157,6 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
           visible = true; await draw();
           key = undefined; await draw();
           key = 0; await draw();
-          const singleRestore = restoredPixels;
 
           // A steady drag grows the sample footprint even at a fixed finish.
           // Start warm, cross a filter boundary, then reverse on the same art.
@@ -348,20 +366,39 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
           }
           key = undefined; await draw();
           layers.length = 0; await draw();
+          // Grow a retained composite, not just bare artwork. Resizing
+          // drops the old chain. The second paint stores the lower lens.
+          art.style.width = "407px";
+          key = 1;
+          top = 0;
+          layers.push(
+            {target:first, material:() => ({radius:26,strength:0})},
+            {target:second, material:() => ({radius:16,strength:top})},
+          );
+          await draw(); await draw();
+          work = {paints:0,uploads:0,draws:0,filters:0};
+          top = 1; await draw();
+          // WebGPU submits a draw per mip. WebGL generates them internally.
+          const panels = gl ? work.draws : work.draws - work.filters;
+          if (cached && (work.paints || work.uploads || panels !== 1 || work.filters !== (gl ? 1 : 4))) {
+            throw new Error(backend + " unexpected work growing a cached panel " + JSON.stringify(work));
+          }
+          work = null;
+          key++; await draw();
           surface.destroy();
           if (live.size) throw new Error(backend + " leaked " + live.size + " GPU resources");
           host.remove();
-          return {sweep,drag,deeper,overlap,artwork,resize,singleRestore};
+          return {growth,sweep,drag,deeper,overlap,artwork,resize,restoredPixels,fullRestorePixels};
         }
         const fresh = await run(false), cached = await run(true);
-        if (!reference[1].some((v,i) => v !== reference[2][i])) throw new Error("Clear and Frosted were identical");
-        return {frames:reference.length,errors,resumes,pageRestores,baseline:fresh.sweep,reused:cached.sweep,
+        if (!reference[0].some((v,i) => v !== reference[4][i])) throw new Error("Clear and Frosted were identical");
+        return {frames:reference.length,errors,resumes,pageRestores,growth:cached.growth,baseline:fresh.sweep,reused:cached.sweep,
           drag:{baseline:fresh.drag,reused:cached.drag},
           deeper:{baseline:fresh.deeper,reused:cached.deeper},
           overlap:{baseline:fresh.overlap,reused:cached.overlap},
           artwork:{baseline:fresh.artwork,reused:cached.artwork},
           resize:{baseline:fresh.resize,reused:cached.resize},
-          ...(gl ? {restoredPixels:cached.singleRestore, fullRestorePixels:8*reference[1].length/4} : {})};
+          ...(gl ? {restoredPixels:cached.restoredPixels, fullRestorePixels:cached.fullRestorePixels} : {})};
       }, {backend, src, cycles});
       assert.equal(result.resumes, cycles);
       assert.equal(result.pageRestores, cycles);
@@ -369,6 +406,8 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
       assert(result.baseline.filters > 0 && result.baseline.uploads === 8 && result.baseline.paints === 8);
       assert.deepEqual(result.reused, {paints:0,uploads:0,filters:0}, backend + " repeated static artwork work");
       const gpu = backend === "WebGPU";
+      // WebGL also allocates the single-level working color attachment.
+      assert.deepEqual(result.growth, {paints:1,uploads:1,levels:gpu ? [1,2,3,4,5] : [1,1,2,3,4,5]});
       assert.equal(result.drag.baseline.filters, gpu ? 32 : 8);
       assert.deepEqual(result.drag.reused, {paints:0,uploads:0,filters:gpu ? 4 : 0}, backend + " refiltered the drag");
       assert.equal(result.deeper.baseline.filters, gpu ? 4 : 1);

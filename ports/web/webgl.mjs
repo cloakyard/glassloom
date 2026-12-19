@@ -74,7 +74,7 @@ function initialize(gl, canvas) {
   const images = new Map();
   let capacity = 0, bound = -1;
   let glass, ink, box, uniforms, frame, target, snapshot, artwork;
-  let sourceFrame, retained, filteredDepth = 0;
+  let sourceFrame, retained, filteredDepth = 0, capacityLevels = 0;
   const damage = [];
   let width = 0, height = 0, disposed = false;
   function releaseFrames() {
@@ -92,7 +92,7 @@ function initialize(gl, canvas) {
     damage.length = materials.length = 0;
     for (const texture of [target, snapshot, artwork]) gl.deleteTexture(texture);
     sourceFrame = target = snapshot = artwork = undefined;
-    filteredDepth = 0;
+    capacityLevels = filteredDepth = 0;
     bound = -1;
   }
   function destroy() {
@@ -142,8 +142,15 @@ function initialize(gl, canvas) {
     gl.texImage2D(tex, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   }
+  function bindSnapshot() {
+    if (!sourceFrame) {
+      sourceFrame = gl.createFramebuffer();
+      if (!sourceFrame) throw new Error("Cannot allocate backdrop framebuffer");
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, sourceFrame);
+      gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tex, snapshot, 0);
+    } else gl.bindFramebuffer(gl.READ_FRAMEBUFFER, sourceFrame);
+  }
   function resize(w, h) {
-    if (w === width && h === height && target) return;
     if (!w || !h || Math.max(w, h) > limit) throw new RangeError("Unsupported backdrop dimensions");
     width = w;
     height = h;
@@ -151,19 +158,36 @@ function initialize(gl, canvas) {
     if (gl.drawingBufferWidth !== w || gl.drawingBufferHeight !== h) throw new Error("WebGL canvas was clamped");
     gl.viewport(0, 0, w, h);
     gl.deleteFramebuffer(sourceFrame);
-    sourceFrame = retained = undefined;
     gl.deleteTexture(target);
     gl.deleteTexture(snapshot);
+    sourceFrame = retained = snapshot = undefined;
+    capacityLevels = 0;
     target = texture(1);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tex, target, 0);
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
       throw new Error("Incomplete glass framebuffer");
     }
-    snapshot = texture(Math.min(5, 1 + Math.floor(Math.log2(Math.max(w, h)))));
+  }
+  function growSnapshot(levels) {
+    // A retained composite may include several lower panels. Copy its
+    // base on the GPU and regenerate the deeper blur in the usual pass.
+    const copy = retained?.reuse;
+    if (copy) bindSnapshot();
+    const previous = snapshot;
+    snapshot = texture(levels);
+    if (copy) gl.copyTexSubImage2D(tex, 0, 0, 0, 0, 0, width, height);
+    if (sourceFrame) {
+      gl.deleteFramebuffer(sourceFrame);
+      sourceFrame = undefined;
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame);
+    }
+    gl.deleteTexture(previous);
+    capacityLevels = levels;
+    filteredDepth = 0;
   }
   function draw(source, lenses, painting) {
     if (disposed) throw new Error("Glass renderer disposed");
-    const {batches} = prepareLayers(lenses, source.width, source.height);
+    const {batches, depth} = prepareLayers(lenses, source.width, source.height);
     // Each layer gets an aligned range so drawing an overlapping neighbor
     // cannot overwrite the parameters retained for the next frame.
     const count = batches.reduce((sum, batch) => sum + batch.layers.length, 0);
@@ -176,8 +200,9 @@ function initialize(gl, canvas) {
     materials.length = count;
     let slot = 0;
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
-    resize(source.width, source.height);
+    if (!target || source.width !== width || source.height !== height) resize(source.width, source.height);
     retained = planSnapshot(batches, painting, retained);
+    if (depth + 1 > capacityLevels) growSnapshot(depth + 1);
     const base = retained && !retained.lower.length;
     if (!retained?.reuse) {
       damage.length = 0;
@@ -187,12 +212,7 @@ function initialize(gl, canvas) {
       filteredDepth = 0;
     }
     if (base || retained?.reuse) {
-      if (!sourceFrame) {
-        sourceFrame = gl.createFramebuffer();
-        if (!sourceFrame) throw new Error("Cannot allocate backdrop framebuffer");
-        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, sourceFrame);
-        gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tex, snapshot, 0);
-      } else gl.bindFramebuffer(gl.READ_FRAMEBUFFER, sourceFrame);
+      bindSnapshot();
       // The offscreen target survives presentation. Restore exactly the
       // previous scissors, including any old lens that moved or disappeared.
       for (const {x, y, width:w, height:h} of damage) {

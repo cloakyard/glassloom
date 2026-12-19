@@ -376,18 +376,15 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       entries: resources.map((resource, binding) => ({binding, resource})),
     });
 
-    function resize(width, height) {
-      if (backdrop?.width === width && backdrop.height === height) return;
+    function resize(width, height, mipLevelCount, previous) {
       if (!width || !height || Math.max(width, height) > device.limits.maxTextureDimension2D) {
         throw new RangeError("Unsupported backdrop dimensions");
       }
       // Only the glass binding points at the old backdrop. Keep each
       // layer's uniform and local artwork across a window resize.
       for (const slot of slots) slot.glass = null;
-      backdrop?.destroy();
-      retained = filtered = undefined;
+      if (!previous) backdrop?.destroy();
       resizeCanvas(canvas, width, height);
-      const mipLevelCount = Math.min(5, 1 + Math.floor(Math.log2(Math.max(width, height))));
       backdrop = device.createTexture({size: {width, height}, format, mipLevelCount,
         usage: usage | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC});
       backdropView = backdrop.createView();
@@ -429,12 +426,34 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
     function draw(source, lenses, painting) {
       if (disposed) throw new Error("Glass renderer disposed");
       const {width, height} = source;
-      const {batches} = prepareLayers(lenses, width, height);
-      resize(width, height);
+      const {batches, depth} = prepareLayers(lenses, width, height);
+      const sameSize = backdrop?.width === width && backdrop.height === height;
+      retained = planSnapshot(batches, painting, sameSize ? retained : undefined);
+      // A replacement is only needed when the footprint grows or the
+      // window changes size. Keep the old image until its copy is submitted.
+      if (sameSize && depth <= levels.length) return submit(source, batches);
+      const previous = retained?.reuse ? backdrop : undefined;
+      try {
+        resize(width, height, depth + 1, previous);
+        submit(source, batches, previous);
+      } finally {
+        previous?.destroy();
+      }
+    }
+
+    function submit(source, batches, previous) {
+      const {width, height} = source;
       const encoder = device.createCommandEncoder();
       const frame = context.getCurrentTexture();
       const target = frame.createView();
-      retained = planSnapshot(batches, painting, retained);
+      // Retain keyed art and the valid prefix of the blur pyramid. The
+      // usual footprint check below still rejects out-of-bounds samples.
+      if (previous) {
+        for (let mipLevel = 0; mipLevel <= (filtered?.depth ?? 0); mipLevel++) {
+          encoder.copyTextureToTexture({texture:previous, mipLevel}, {texture:backdrop, mipLevel},
+            {width:Math.max(1,width >> mipLevel), height:Math.max(1,height >> mipLevel)});
+        }
+      }
       const base = retained && !retained.lower.length;
       if (!retained?.reuse) {
         filtered = undefined;

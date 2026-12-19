@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-884d24799f88cd39",
+  "version": "glassloom-37e6947ca04ca946",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -553,10 +553,21 @@
       },
       "backdropReuse": {
         "WebGPU": {
-          "frames": 108,
+          "frames": 115,
           "errors": [],
           "resumes": 100,
           "pageRestores": 100,
+          "growth": {
+            "paints": 1,
+            "uploads": 1,
+            "levels": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
           "baseline": {
             "paints": 8,
             "uploads": 8,
@@ -631,10 +642,22 @@
           }
         },
         "WebGL 2": {
-          "frames": 108,
+          "frames": 115,
           "errors": [],
           "resumes": 100,
           "pageRestores": 100,
+          "growth": {
+            "paints": 1,
+            "uploads": 1,
+            "levels": [
+              1,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
           "baseline": {
             "paints": 8,
             "uploads": 8,
