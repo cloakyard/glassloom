@@ -22,7 +22,8 @@ async function decode(source, signal) {
 
 export function createAsyncImage(onChange) {
   let active, disposed = false;
-  let state = {phase: "empty", image: null, key: null, error: null};
+  const empty = {phase: "empty", image: null, key: null, error: null};
+  let state = empty;
   function publish(phase, changes) {
     state = {...state, phase, error: null, ...changes};
     onChange({...state});
@@ -55,17 +56,30 @@ export function createAsyncImage(onChange) {
     const job = active;
     active = null;
     job.abort();
-    if (!active && !disposed) publish("cancelled");
+    if (!active && !disposed && state.phase === "loading") publish("cancelled");
+  }
+  // Refresh cancellation keeps the last good frame. File switches must
+  // also drop the image, key and error before any abort handler can read
+  // them or synchronously start a different request.
+  function clear() {
+    if (state === empty && !active) return;
+    const job = active;
+    active = null;
+    state = empty;
+    try {
+      if (!disposed) onChange({...state});
+    } finally {
+      job?.abort();
+    }
   }
   return {
     get state() { return {...state}; },
     load,
     refresh(key, source) { return active ? Promise.resolve(false) : load(key, source); },
-    cancel,
+    cancel, clear,
     destroy() {
       disposed = true;
-      cancel();
-      state = {phase: "empty", image: null, key: null, error: null};
+      clear();
     },
   };
 }

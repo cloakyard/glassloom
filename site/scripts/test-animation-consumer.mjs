@@ -21,7 +21,23 @@ export async function checkAnimationConsumer(page, moduleURL) {
     check(!await slow, "Old completion was accepted");
     check(!await loader.refresh("broken", new Blob(["invalid"])), "Invalid image decoded");
     check(loader.state.key === "winner" && loader.state.image === retained, "Current image was lost");
+    // Revoking a file must forget the last good image even inside the
+    // abort listener. A late producer cannot replace the next document.
+    let atAbort, finish;
+    const old = loader.load("private", signal => new Promise(resolve => {
+      finish = resolve;
+      signal.addEventListener("abort", () => atAbort = loader.state, {once:true});
+    }));
+    loader.clear();
+    loader.clear();
+    check(atAbort?.phase === "empty" && !atAbort.image && !atAbort.key && !atAbort.error,
+      "The aborted request could still see the old file");
+    check(await loader.load("next", good), "The next file failed");
+    finish(good);
+    check(!await old && loader.state.key === "next" && loader.state.image !== retained,
+      "A late decode replaced the new file");
     loader.destroy();
+    check(!loader.state.image && !await loader.load("late", good), "Destroyed loader retained an image");
 
     const track = createKeyframes([0,10], [
       {to: [10,0], duration: 100, curve: "linear"}, {to: [20,30], duration: 50, curve: "hold"},
@@ -43,7 +59,7 @@ export async function checkAnimationConsumer(page, moduleURL) {
     }
     return {phases, reversedFrom: back.sample(0), automaticEnd: frames.at(-2), manual: track.sample(frames.at(-1))};
   }, moduleURL).then(result => {
-    assert.deepEqual(result.phases, ["loading", "loading", "ready", "loading", "failed"]);
+    assert.deepEqual(result.phases, ["loading", "loading", "ready", "loading", "failed", "loading", "empty", "loading", "ready"]);
     assert.deepEqual(result.reversedFrom, [4.5,5.5]);
     assert.equal(result.automaticEnd, 150);
     assert.deepEqual(result.manual, [10,0]);
