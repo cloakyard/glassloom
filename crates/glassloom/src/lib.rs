@@ -202,7 +202,11 @@ fn valid_surface_bounds(bounds: Bounds<Pixels>) -> bool {
 }
 
 fn can_sample_backdrop(opaque: bool, reduced: bool) -> bool {
-    !opaque && !reduced && !cfg!(all(target_os = "windows", not(feature = "windows-glass")))
+    #[cfg(target_os = "windows")]
+    if !cfg!(feature = "windows-glass") {
+        return false;
+    }
+    !opaque && !reduced
 }
 
 /// Named positions on the glass strength scale.
