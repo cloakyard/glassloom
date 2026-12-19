@@ -79,39 +79,36 @@ The renderer samples content in the app’s own window. Capture tools save fixtu
 
 ## Getting started
 
-**0.2.0 is awaiting publication on crates.io.** Use the source starter below or [try the browser build](#try-it-in-a-browser).
+### Start a desktop app
 
-### Try the 0.2 candidate
-
-Start with the [macOS](docs/integration.md#macos-setup), [Windows](docs/integration.md#windows-setup) or [Linux](docs/integration.md#linux-setup) prerequisites. You’ll need Rust, Git, Python 3.11 or newer, curl and tar. This checkout skips the capture archives.
+[Glassloom 0.2.0 on crates.io](https://crates.io/crates/glassloom/0.2.0) installs the renderer for your desktop. Check the [platform prerequisites](docs/integration.md#start-a-standalone-app) and create a Rust app.
 
 ```sh
-git clone --depth 1 --branch dev --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git
-cd glassloom
-git sparse-checkout set crates/glassloom licenses patches ports/linux ports/windows/renderer scripts shaders
+cargo new glass-player
+cd glass-player
+cargo add glassloom@0.2.0
 ```
 
-From the checkout root, create the app in a new sibling directory. On Windows, use `python` in Git Bash in place of `python3`.
+Replace `src/main.rs` with the [standalone slider](release/0.2.0/slider.rs) and run `cargo run`. Focus **Glass strength** and press Right. The value should move from 50% to 55%.
+
+Windows starts with opaque controls. To try experimental D3D11 glass, close the app and run these commands in the same directory.
 
 ```sh
-python3 scripts/install ../glassloom-02
-cd ../glassloom-02
+cargo add glassloom@0.2.0 --features windows-glass
 cargo run
 ```
 
-Focus **Glass strength** and press Right. The readout should change from 50% to 55%. On Windows, close the window and run `cargo run --locked --features windows-glass` to enable D3D11. [Make your first edit](docs/integration.md#make-your-first-edit) · [Release notes](release/0.2.0/README.md)
+For an existing app, run the same `cargo add` command in the package that owns the window. Import GPUI from `glassloom::gpui` and use `glassloom::gpui_linux` for Linux startup.
 
-### Add to an existing app
-
-[Install the library locally](docs/integration.md#try-02-in-an-existing-app). Import GPUI through `glassloom::gpui` to share types with the controls. [Upgrade to 0.2](docs/integration.md#upgrade-to-02) · [Cargo setup after publication](docs/integration.md#install-from-cratesio)
+[Rust API](https://docs.rs/glassloom/0.2.0/glassloom/) · [Source starter](docs/integration.md#try-glassloom-02) · [Upgrade guide](docs/integration.md#upgrade-to-02)
 
 ### Try it in a browser
 
-[Move a lens over a glass panel](https://glassloom.cloakyard.com/showcase/interaction/) or [check GPU support](https://glassloom.cloakyard.com/check-gpu/). To run locally, [download and serve the Web ZIP](release/0.2.0/README.md#try-the-candidate) or [build from source](docs/integration.md#run-the-web-preview) with Node.js 24. The Web preview runs without Rust.
+[Move a lens over a glass panel](https://glassloom.cloakyard.com/showcase/interaction/) or [check GPU support](https://glassloom.cloakyard.com/check-gpu/). To run locally, [download and serve the Web ZIP](release/0.2.0/README.md#web) or [build from source](docs/integration.md#run-the-web-preview) with Node.js 24. The Web preview runs without Rust.
 
 ## Development
 
-Use a full checkout for development and the showcase. If you used the sparse checkout above, run `git sparse-checkout disable` from the repository root first.
+Use a full checkout for development and the showcase. If you used a sparse checkout, run `git sparse-checkout disable` from the repository root first.
 
 Prepare the pinned renderer after cloning or updating. Run `./scripts/prepare` on macOS, `GLASS_PYTHON=python sh scripts/prepare` in Git Bash on Windows or `./scripts/prepare-linux` on Linux.
 
@@ -171,7 +168,7 @@ The [circular logo](artwork/contour-circle.png) and [rounded rectangular logo](a
 
 ## Deployment and releases
 
-[0.2.0 candidate](release/0.2.0/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
+[0.2.0 release notes](release/0.2.0/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
 Run `npm --prefix site run verify` to build the site and check the Worker without deploying. The Worker handles video seeking. Rust releases use the [candidate workflow](.github/workflows/release-candidate.yml) to test the reviewed package archives.
 

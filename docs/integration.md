@@ -1,21 +1,20 @@
 ## Install from crates.io
 
-**0.2.0 is awaiting publication.** [Run the source starter now](#try-glassloom-02). Once the crates are available, run this in the directory containing your app’s `Cargo.toml`.
+Add [Glassloom 0.2.0](https://crates.io/crates/glassloom/0.2.0) in the directory containing your app’s `Cargo.toml`.
 
 ```sh
 cargo add glassloom@0.2.0
 ```
 
-Cargo selects the renderer for macOS, Windows or Linux. Import window and element types from `glassloom::gpui` to keep them compatible with the controls. [Build a standalone app](#start-a-standalone-app) · [Platform checks](roadmap.md#cratesio-release)
+Cargo selects the renderer for macOS, Windows or Linux. Import window and element types from `glassloom::gpui` to keep them compatible with the controls. [Build a standalone app](#start-a-standalone-app) · [Source starter](#try-glassloom-02) · [Platform checks](roadmap.md#cratesio-release)
 
 ## Try Glassloom 0.2
 
-Build a native slider that changes a glass surface from Clear through Regular to Frosted. The installer creates a new Rust app with a local copy of Glassloom.
+Build a native slider that changes a glass surface from Clear through Regular to Frosted. [Use the crate](#start-a-standalone-app) for a regular Cargo app. Follow the steps below to edit a local copy of Glassloom.
 
 - **New app** — Choose [macOS](#macos-setup), [Windows](#windows-setup) or [Linux](#linux-setup).
 - **Existing app** — [Add a local dependency](#try-02-in-an-existing-app) or [upgrade to 0.2](#upgrade-to-02).
 - **Browser** — [Run the Web preview](#run-the-web-preview) without Rust.
-- **Cargo** — [Install from crates.io after publication](#install-from-cratesio).
 
 ### Choose your desktop
 
@@ -69,17 +68,17 @@ At least one display variable should have a value and Vulkan should list a devic
 
 ### Get the source
 
-Run this once from a directory where `glassloom` and `glassloom-02` are both new names. The sparse checkout skips the capture archives. If you already have a full `dev` checkout, go straight to [Run the candidate](#run-the-candidate) from its root.
+Run this once from a directory where `glassloom` and `glassloom-02` are both new names. The sparse checkout skips the capture archives. If you already have the full 0.2.0 checkout, go straight to [Run the source starter](#run-the-source-starter) from its root.
 
 ```sh
-git clone --depth 1 --branch dev --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git
+git clone --depth 1 --branch v0.2.0 --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git
 cd glassloom
 git sparse-checkout set crates/glassloom licenses patches ports/linux ports/windows/renderer scripts shaders
 ```
 
-The `dev` branch changes. Save the output of `git rev-parse HEAD` if you need to reproduce this build. For an existing project, [install the library only](#try-02-in-an-existing-app).
+The `v0.2.0` tag pins the source used for this release. For an existing project, [install the library only](#try-02-in-an-existing-app).
 
-### Run the candidate
+### Run the source starter
 
 Start in the `glassloom` checkout. Run **one** block for your platform. It creates a sibling directory called `glassloom-02` and changes into it.
 
@@ -217,7 +216,7 @@ If Cargo reports that `workspace.package.edition` is missing while loading GPUI,
 
 ### Upgrade to 0.2
 
-- **Cargo.** Use the local dependency above until publication. Then set `glassloom = "0.2.0"` and keep `windows-glass` if your app uses it. Cargo will only update within the version range in your manifest.
+- **Cargo.** Set `glassloom = "0.2.0"` and keep `windows-glass` if your app uses it. Cargo will only update within the version range in your manifest.
 - **Renderer types.** Import window and element types from `glassloom::gpui`. Linux uses wgpu 31.0.1. If your app uses wgpu directly, run `cargo tree -d` and check which version owns the types you pass across the boundary.
 - **Custom HTTP clients.** On macOS and Windows, remove `type_name` from implementations of `gpui::http_client::HttpClient` for `gpui_http_client` 0.3.0. If you used its old `Result` re-export, import `anyhow::Result` from a direct dependency. The default client needs no change.
 - **Split views.** [Pane resizing](#resize-two-panes) now previews the size during a drag and calls `.on_resize` once on release when the displayed size changed. Check a cancelled drag and a keyboard resize before persisting widths.
@@ -237,14 +236,24 @@ The [packaged desktop checks](../release/0.2.0/verification.md) include software
 
 Try [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/) in your browser or [check GPU support](https://glassloom.cloakyard.com/check-gpu/). Both work without a local build.
 
-To use Glassloom in a page of your own, build the **Volume** example below. It uses a JavaScript module, HTML controls and an app-provided backdrop. You need Git, Node.js 24 and Python 3. You can skip Rust and npm installation.
+### Run the packaged slider
+
+[Download Glassloom Web 0.2.0](https://github.com/cloakyard/glassloom/releases/download/v0.2.0/Glassloom-Web-0.2.0.zip) and extract the ZIP. From the directory containing `glassloom-web`, start a local server. On Windows, replace `python3` with `py -3`.
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1 --directory glassloom-web
+```
+
+Open [Volume](http://127.0.0.1:8080/) on the same computer. Press Right on the slider to change 50% to 51%, or choose **Try the glass fader**. Stop the server with Ctrl+C.
+
+To build the example from source instead, use Git, Node.js 24 and Python 3. The Web build runs without Rust or npm installation.
 
 ### Build and serve the slider
 
 **1. Get the Web source.** Start in a directory where `glassloom-web-src` and `glassloom-web` are new names. With the [sparse desktop checkout](#get-the-source), run `git sparse-checkout add ports/web` from its root and skip to step 2. With a full checkout, go straight to step 2.
 
 ```sh
-git clone --depth 1 --branch dev --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git glassloom-web-src
+git clone --depth 1 --branch v0.2.0 --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git glassloom-web-src
 cd glassloom-web-src
 git sparse-checkout set crates/glassloom/src ports/web shaders
 ```
@@ -344,13 +353,13 @@ If an old image shows through a moving control, remove the key and try again. If
 
 ## Start a standalone app
 
-**Before publication**, use the [0.2 source starter](#try-glassloom-02). For a crates.io project, install [Rust with rustup](https://rustup.rs/) and your platform tools.
+Install [Rust with rustup](https://rustup.rs/) and the tools for your platform. The release builds use Rust 1.100.1.
 
 - **macOS** — [Check Xcode and the SDK](#prepare-the-macos-metal-preview).
 - **Windows** — Use MSVC, Visual Studio C++ build tools and a Windows SDK. [Enable D3D11](#enable-d3d11-in-a-cargo-app) after the first run.
 - **Linux** — Install the [Vulkan and window system dependencies](#use-the-linux-wgpu-port).
 
-Once 0.2.0 is available on crates.io, create a binary project. The slider moves the material from Clear through Regular to Frosted.
+Create a binary project. The slider moves the material from Clear through Regular to Frosted.
 
 ```sh
 cargo new my-glassloom-app
@@ -368,7 +377,7 @@ Focus **Glass strength** and press Right to change 50% to 55%. Windows starts op
 
 ## Install into an existing app
 
-**Before publication**, [use a local path dependency](#try-02-in-an-existing-app). Once 0.2.0 is available on crates.io, add it to the package that owns your GPUI window.
+Add Glassloom to the package that owns your GPUI window.
 
 Run `cargo add glassloom@0.2.0`. For a workspace member, use `cargo add --package my-app glassloom@0.2.0`, replacing `my-app` with the member name.
 
@@ -392,11 +401,11 @@ xcrun --sdk macosx --show-sdk-path
 
 If the SDK or compiler is missing, open Xcode and choose the installed toolchain under **Settings → Locations → Command Line Tools**. Restart Terminal and repeat the checks. Once both paths appear, [get the 0.2 source](#get-the-source) or [build the standalone slider](#start-a-standalone-app).
 
-In both the [0.2 source starter](#run-the-candidate) and the [Cargo app](#start-a-standalone-app), `glassloom::gpui::Application::new()` selects Metal. The desktop starter enables runtime shaders. No extra Cargo feature is required. The separate [native SwiftUI comparisons](#compare-a-change-against-swiftui) require macOS 26 or newer and its SDK.
+In both the [0.2 source starter](#run-the-source-starter) and the [Cargo app](#start-a-standalone-app), `glassloom::gpui::Application::new()` selects Metal. The desktop starter enables runtime shaders. No extra Cargo feature is required. The separate [native SwiftUI comparisons](#compare-a-change-against-swiftui) require macOS 26 or newer and its SDK.
 
 ### Handle direct touches in AppKit
 
-Direct touch handling is part of the [0.2 candidate](#try-glassloom-02). The GPUI view opts into direct contacts. It keeps the existing handling for indirect trackpad gestures. Leave touch delivery to the view so the host does not turn a tap into an extra click.
+The GPUI view opts into direct contacts. It keeps the existing handling for indirect trackpad gestures. Leave touch delivery to the view so the host does not turn a tap into an extra click.
 
 GPUI tracks the contact by its AppKit identity across events. Positions are logical points in the view, independent of backing scale. A stationary tap activates on release. Holding a list or table row for 500 ms offers its context action. After 8 pt of movement, a slider, switch, divider or table row grip can claim its own axis. A swipe across that axis scrolls the parent. A fast swipe can continue after lift. Touch a [moving page](#scroll-with-direct-touch) to stop it. A second contact cancels the edit. Wait for both fingers to lift before starting another drag.
 
@@ -404,7 +413,7 @@ To repeat the [406 recorded states](../evidence/interaction/touch/macos/touch.js
 
 ## Add the crate to an app
 
-For a local build, [choose your platform dependency](#try-02-in-an-existing-app). After publication, add this line to your app’s `Cargo.toml`.
+Add Glassloom under `[dependencies]` in your app’s `Cargo.toml`. For a local build, [choose your platform dependency](#try-02-in-an-existing-app).
 
 ```toml
 [dependencies]
@@ -545,7 +554,7 @@ Drag the slider to Clear and compare the backdrop with the same position in `car
 
 ### Enable D3D11 in a Cargo app
 
-After publication, enable the dependency feature in the [standalone app](#start-a-standalone-app).
+Enable the dependency feature in the [standalone app](#start-a-standalone-app).
 
 ```sh
 cargo add glassloom@0.2.0 --features windows-glass
@@ -1433,7 +1442,7 @@ On `dev`, pass `.layout_direction(GlassLayoutDirection::RightToLeft)` to place t
 
 The nested example and the [inspector host](../crates/glassloom/examples/scroll_bars.rs) use session sizes by default. To try a relaunch, point `GLASSLOOM_PANES_DIR` at an existing private directory and run the same example twice. The [example storage code](../crates/glassloom/examples/support/pane_file.rs) writes `splits-layout.json` and `inspector-layout.json` separately. Each file holds a format version and logical dimensions. A null dimension means equal shares. The examples leave malformed or newer files alone and use session sizes. Use one writer per file. The background writer checks for intervening edits before replacement but takes no lock.
 
-During a drag the view previews the new size. In the 0.2 candidate, `.on_resize` fires once on release if the displayed size changed. It previously fired during movement. Escape, focus loss or contact cancellation discards the preview. Moving or resizing the parent along the split axis also cancels the drag, as does changing the axis, layout direction or limits. The previous preference survives, including equal sharing. Keyboard and accessibility changes still commit immediately.
+During a drag the view previews the new size. In 0.2, `.on_resize` fires once on release if the displayed size changed. It previously fired during movement. Escape, focus loss or contact cancellation discards the preview. Moving or resizing the parent along the split axis also cancels the drag, as does changing the axis, layout direction or limits. The previous preference survives, including equal sharing. Keyboard and accessibility changes still commit immediately.
 
 On a Mac with Xcode, Rust and Python 3, run `./scripts/compare-split-access` from a graphical session with Accessibility permission. Keep the windows in front. A separate client operates the [nested dividers](../evidence/interaction/splits/macos/accessibility/splits.json) and [resizable inspector](../evidence/interaction/splits/macos/accessibility/scroll_bars.json) through the system Accessibility API. It checks focus, range limits, grip positions and notifications. Run `./scripts/compare-split-access --check-recorded` on any desktop to check the saved observations.
 

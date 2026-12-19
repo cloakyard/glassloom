@@ -2,9 +2,11 @@
 
 User-facing changes are grouped by version, newest first. Dates refer to tagged previews or releases.
 
-## 0.2.0 — Unreleased
+## Unreleased
 
-[Try the candidate](release/0.2.0/README.md) · [Upgrade guide](docs/integration.md#upgrade-to-02) · [Verification and limits](release/0.2.0/verification.md)
+## 0.2.0 — 2026-12-19
+
+[Release notes](release/0.2.0/README.md) · [Upgrade guide](docs/integration.md#upgrade-to-02) · [Verification and limits](release/0.2.0/verification.md)
 
 ### Added
 
