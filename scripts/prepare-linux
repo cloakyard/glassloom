@@ -49,7 +49,8 @@ apply_patches() {
         "$PWD/patches/zed-linux-glyph-definition.patch" \
         "$PWD/patches/zed-linux-materials.patch" \
         "$PWD/patches/zed-linux-surface-retry.patch" \
-        "$PWD/patches/zed-linux-recovery-readback.patch"
+        "$PWD/patches/zed-linux-recovery-readback.patch" \
+        "$PWD/patches/zed-linux-glass-images.patch"
     install_file patches/touch_route.rs "$1/crates/gpui/src/window/touch_route.rs"
     cmp -s patches/glass.rs "$1/crates/gpui/src/glass.rs" || cp patches/glass.rs "$1/crates/gpui/src/glass.rs"
 }

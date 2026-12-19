@@ -9,6 +9,12 @@ on:
       - 'crates/glassloom/src/calibration.rs'
       - 'crates/glassloom/tests/navigation-columns.json'
       - 'ports/linux/examples/web_profiles.rs'
+      - 'ports/linux/examples/backdrop_regions.rs'
+      - 'ports/linux/renderer/liquid_glass.rs'
+      - 'ports/linux/renderer/copy.wgsl'
+      - 'patches/glass_sampling.rs'
+      - 'patches/zed-linux-glass-images.patch'
+      - 'scripts/prepare-linux'
       - '.gitattributes'
       - 'LICENSE'
       - 'ports/web/**'
@@ -69,11 +75,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-x11-dev libwayland-dev libfontconfig-dev libasound2-dev libudev-dev \
-            libxcb-xkb-dev libxcb-xinput-dev libx11-xcb-dev libvulkan-dev
+            libxcb-xkb-dev libxcb-xinput-dev libx11-xcb-dev libvulkan-dev mesa-vulkan-drivers
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           ./scripts/prepare-linux
       - name: Compare browser uniforms against the native Rust resolver
         run: node site/scripts/test-profiles.mjs --native
+      - name: Compare Linux Vulkan backdrops through 100 resize and restore cycles
+        run: cargo run --locked --manifest-path ports/linux/Cargo.toml --example backdrop_regions -- --lifecycle
 
   optics:
     runs-on: ubuntu-24.04

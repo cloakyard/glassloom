@@ -156,15 +156,143 @@ impl Probe {
                 texture_binding_view_dimension: None,
                 view_formats: &[],
                 usage: gpu::TextureUsages::RENDER_ATTACHMENT
+                    | gpu::TextureUsages::TEXTURE_BINDING
                     | gpu::TextureUsages::COPY_SRC
                     | gpu::TextureUsages::COPY_DST,
             })
             .create_view(&Default::default())
     }
 
+    // Read back the real direct and intermediate paths against a full
+    // five-level snapshot. In particular, rotating a non-square frame
+    // must invalidate sampling coordinates even for identical uniforms.
+    fn check_lifecycle(&self, cycles: usize) -> serde_json::Value {
+        let format = gpu::TextureFormat::Bgra8Unorm;
+        let mut live = GlassTarget::for_format(&self.device, format, false, None);
+        let mut reference = GlassTarget::for_format(&self.device, format, false, Some(&live));
+        let wide = (131, 79);
+        let tall = (79, 131);
+        let mut frames = 0;
+        let mut observed = Vec::new();
+        let mut compiled = None;
+        for cycle in 0..cycles {
+            let direct = cycle % 2 == 0;
+            let mut previous_buffer = None;
+            let mut previous_texture = None;
+            // Cover the entire mip chain, reuse it going down, and release
+            // the extra levels on resize. The deeper lens comes last.
+            for (step, (extent, strength, levels)) in [
+                (wide, 0., 1),
+                (wide, 0.05, 2),
+                (wide, 0.2, 3),
+                (wide, 0.5, 4),
+                (wide, 1., 5),
+                (wide, 0., 5),
+                (tall, 0., 1),
+                (tall, 0., 1),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let (w, h) = extent;
+                let direct = if step == 7 { !direct } else { direct };
+                let frame = self.frame(extent, format);
+                let source: Vec<u8> = (0..w * h)
+                    .flat_map(|i| {
+                        let v = (i ^ (frames + 1) * 127).wrapping_mul(0x9e3779b9);
+                        [v as u8, (v >> 10) as u8, (v >> 20) as u8, 255]
+                    })
+                    .collect();
+                self.queue.write_texture(
+                    frame.texture().as_image_copy(),
+                    &source,
+                    gpu::TexelCopyBufferLayout {
+                        offset: 0,
+                        bytes_per_row: Some(4 * w),
+                        rows_per_image: None,
+                    },
+                    frame.texture().size(),
+                );
+                let lenses = [
+                    lens(extent, 29.25, 19.5, 1., 0.),
+                    lens(extent, 45., 29., 1., strength),
+                ];
+                // Leave the second slot unused on resize, then restore it.
+                let lenses = &lenses[..if step == 6 { 1 } else { 2 }];
+                let uploaded =
+                    live.prepare_frame(&self.device, &self.queue, extent, direct, lenses);
+                let snapshot = live.snapshot();
+                assert_eq!(snapshot.texture.mip_level_count(), levels);
+                if cycle == 0 {
+                    observed.push(snapshot.texture.mip_level_count());
+                }
+                assert_eq!(snapshot.mips.len() + 1, levels as usize);
+                assert_eq!(live.intermediate.is_none(), direct);
+                if let Some(buffer) = &previous_buffer {
+                    assert_eq!(buffer, &live.materials[0].buffer);
+                    assert_eq!(uploaded, if step < 6 { MATERIAL_BYTES } else { 0 });
+                    let reused = previous_texture.as_ref() == Some(&snapshot.texture);
+                    assert_eq!(reused, step == 5 || step == 7);
+                }
+                previous_buffer = Some(live.materials[0].buffer.clone());
+                previous_texture = Some(snapshot.texture.clone());
+
+                // Seed the fallback from the same source as the direct path.
+                let output = self.frame(extent, format);
+                let scene = live.target(&frame);
+                let mut encoder = self.device.create_command_encoder(&Default::default());
+                if !direct {
+                    let seed = group(&self.device, &live.copy, &frame, &live.sampler, None);
+                    let mut paint = pass(
+                        &mut encoder,
+                        scene,
+                        gpu::LoadOp::Clear(gpu::Color::TRANSPARENT),
+                    );
+                    paint.set_pipeline(&live.copy);
+                    paint.set_bind_group(0, &seed, &[]);
+                    paint.draw(0..3, 0..1);
+                }
+                reference.ensure_images(&self.device, extent, true, MAX_LEVELS as u32);
+                encoder.copy_texture_to_texture(
+                    frame.texture().as_image_copy(),
+                    output.texture().as_image_copy(),
+                    frame.texture().size(),
+                );
+                for (i, g) in lenses.iter().enumerate() {
+                    reference.draw_regions(
+                        &self.device,
+                        &mut encoder,
+                        &output,
+                        g,
+                        &material(g),
+                        &full_regions(w, h),
+                    );
+                    live.draw_prepared(&mut encoder, scene, i, g);
+                }
+                live.present(&mut encoder, &frame);
+                self.finish(encoder);
+                let actual = self.read(frame.texture());
+                assert!(actual != source, "missing glass at {cycle}/{step}");
+                assert!(
+                    actual == self.read(output.texture()),
+                    "stale frame at {cycle}/{step}"
+                );
+                frames += 1;
+            }
+            drop((previous_buffer, previous_texture));
+            live.release_frame();
+            assert!(
+                live.snapshot.is_none() && live.intermediate.is_none() && live.materials.is_empty()
+            );
+            let pipeline = live.lens.get().unwrap();
+            assert_eq!(compiled.get_or_insert_with(|| pipeline.clone()), pipeline);
+        }
+        json!({"cycles": cycles, "matching_frames": frames, "levels": observed})
+    }
+
     // Keep the old bounded, four-level pass as the control. Both paths
     // render directly, use the same pipeline and wait for queue completion.
-    // Isolate material reuse from the earlier copy and filtering changes.
+    // Compare uniform and sampling-region reuse against rebuilding both.
     // Both paths use the same regions, textures, pipeline and draw order.
     fn compare_materials(&self, strength: f32) -> serde_json::Value {
         let dims = (433, 197);
@@ -226,7 +354,7 @@ impl Probe {
                 let start = Instant::now();
                 let mut encoder = self.device.create_command_encoder(&Default::default());
                 let uploaded = if path == 1 {
-                    target.prepare_materials(&self.device, &self.queue, &lenses)
+                    target.prepare_frame(&self.device, &self.queue, dims, true, &lenses)
                 } else {
                     0
                 };
@@ -321,7 +449,7 @@ impl Probe {
                             sampling::Lens::from(&params),
                             w,
                             h,
-                            target.mips.len(),
+                            target.snapshot().mips.len(),
                         );
                         target.draw_regions(
                             &self.device,
@@ -349,9 +477,10 @@ impl Probe {
             if frame >= 4 {
                 for g in &lenses {
                     let sample = sampling::Lens::from(&material(g));
-                    for (path, depth) in [target.mips.len(), sample.sampled_mip() as usize]
-                        .into_iter()
-                        .enumerate()
+                    for (path, depth) in
+                        [target.snapshot().mips.len(), sample.sampled_mip() as usize]
+                            .into_iter()
+                            .enumerate()
                     {
                         let levels = backdrop_regions(sample, w, h, depth);
                         work[path][0] += pixels(&levels[..1]);
@@ -372,10 +501,6 @@ impl Probe {
         let format = gpu::TextureFormat::Bgra8Unorm;
         let fallback = GlassTarget::new(&self.device, dims, format, false, false, None);
         let direct = GlassTarget::new(&self.device, dims, format, true, false, None);
-        assert!(fallback.matches(dims, format, false));
-        assert!(direct.matches(dims, format, true));
-        assert!(!direct.matches(dims, format, false));
-        assert!(!fallback.matches(dims, format, true));
         let view = self.frame(dims, format);
         let cx = w as f32 / 2.;
         let cy = h as f32 / 2.;
@@ -449,7 +574,11 @@ impl Probe {
                         sample,
                         w,
                         h,
-                        fallback.mips.len().min(sample.sampled_mip() as usize),
+                        fallback
+                            .snapshot()
+                            .mips
+                            .len()
+                            .min(sample.sampled_mip() as usize),
                     )
                 });
                 let boxes = regions.map(|levels| {
@@ -743,7 +872,11 @@ impl Probe {
                     sample,
                     w,
                     h,
-                    bounded.mips.len().min(sample.sampled_mip() as usize),
+                    bounded
+                        .snapshot()
+                        .mips
+                        .len()
+                        .min(sample.sampled_mip() as usize),
                 );
                 assert!(pixels(&levels) < pixels(&full_regions(w, h)));
                 Some(capsule)
@@ -759,8 +892,8 @@ impl Probe {
             };
             let mut lenses = vec![thumb, panel];
             lenses.extend(extra);
-            bounded.prepare_materials(&self.device, &self.queue, &lenses);
-            direct.prepare_materials(&self.device, &self.queue, &lenses);
+            bounded.prepare_frame(&self.device, &self.queue, dims, false, &lenses);
+            direct.prepare_frame(&self.device, &self.queue, dims, true, &lenses);
             for (index, glass) in lenses.iter().enumerate() {
                 let mut encoder = self.device.create_command_encoder(&Default::default());
                 reference.draw_regions(
@@ -830,6 +963,13 @@ fn main() {
     let adapter = pollster::block_on(instance.request_adapter(&Default::default())).unwrap();
     let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())).unwrap();
     let probe = Probe { device, queue };
+    if std::env::args().nth(1).as_deref() == Some("--lifecycle") {
+        println!(
+            "{}",
+            json!({"adapter":adapter.get_info().name, "lifecycle":probe.check_lifecycle(100)})
+        );
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--materials") {
         let runs = [0.5, 1.].map(|s| probe.compare_materials(s));
         println!(
@@ -851,6 +991,7 @@ fn main() {
         );
         return;
     }
+    probe.check_lifecycle(2);
     probe.check_preparation();
     probe.check_late_requests();
     let views = [

@@ -1,0 +1,47 @@
+--- a/crates/gpui_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
+@@ -1628,4 +1628,7 @@
+             .filter(|_| scene.backdrops.iter().any(|lens| lens.bend >= 0.));
+         let glass = if scene.backdrops.is_empty() {
++            if let Some(glass) = &mut self.glass {
++                glass.release_frame();
++            }
+             None
+         } else {
+@@ -1641,13 +1644,5 @@
+                 eprintln!("glass-ready {}", prepared.is_some());
+             }
+-            if self
+-                .glass
+-                .as_ref()
+-                .is_none_or(|g| !g.matches(extent, format, direct))
+-            {
+-                #[cfg(feature = "glass-recovery-probe")]
+-                if std::env::var_os("GLASS_TRACE_FIXTURE").is_some() {
+-                    eprintln!("glass-target {}x{} direct={direct}", extent.0, extent.1);
+-                }
++            if self.glass.as_ref().is_none_or(|g| g.format != format) {
+                 // A mixed first frame already needs the general pipeline. Avoid compiling both.
+                 let ordinary = self.adapter_info.device_type == wgpu::DeviceType::Cpu
+@@ -1655,9 +1650,7 @@
+                 #[cfg(feature = "glass-recovery-probe")]
+                 let ordinary = ordinary && std::env::var_os("GLASS_PROBE_GENERAL_SURFACE").is_none();
+-                let mut target = crate::liquid_glass::GlassTarget::new(
++                let mut target = crate::liquid_glass::GlassTarget::for_format(
+                     &self.resources.device,
+-                    extent,
+                     format,
+-                    direct,
+                     ordinary,
+                     self.glass.as_ref().or(prepared),
+@@ -1669,5 +1662,9 @@
+             }
+             let glass = self.glass.as_mut().expect("backdrops need a glass target");
+-            glass.prepare_materials(&self.resources.device, &self.resources.queue, &scene.backdrops);
++            #[cfg(feature = "glass-recovery-probe")]
++            if !glass.matches_extent(extent) && std::env::var_os("GLASS_TRACE_FIXTURE").is_some() {
++                eprintln!("glass-target {}x{} direct={direct}", extent.0, extent.1);
++            }
++            glass.prepare_frame(&self.resources.device, &self.resources.queue, extent, direct, &scene.backdrops);
+             self.glass.as_ref()
+         };

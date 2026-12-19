@@ -235,7 +235,7 @@ impl Warmup {
         live: Option<&GlassTarget>,
     ) -> Option<Self> {
         let slot = if let Some(target) = live {
-            if target.snapshot.format() != format || target.lens.get().is_some() {
+            if target.format != format || target.lens.get().is_some() {
                 return None;
             }
             target.ordinary.as_ref()?
@@ -252,7 +252,7 @@ impl Warmup {
     }
 
     pub(crate) fn share_pipelines(&self, target: &mut GlassTarget) {
-        if self.format != target.snapshot.format() {
+        if self.format != target.format {
             return;
         }
         if let Some(slot) = &self.lifted {
@@ -305,10 +305,31 @@ impl Warmup {
 const PAGE_SLOTS: usize = 32;
 const MATERIAL_BYTES: usize = std::mem::size_of::<[f32; 28]>();
 
+struct Footprint {
+    regions: [Region; MAX_LEVELS],
+    levels: usize,
+}
+
+impl Footprint {
+    fn new(params: &[f32; 28], (width, height): (u32, u32)) -> Self {
+        let lens = sampling::Lens::from(params);
+        let last = lens.sampled_mip().min(width.max(height).ilog2()) as usize;
+        Self {
+            regions: backdrop_regions(lens, width, height, last),
+            levels: last + 1,
+        }
+    }
+
+    fn regions(&self) -> &[Region] {
+        &self.regions[..self.levels]
+    }
+}
+
 struct MaterialPage {
     buffer: gpu::Buffer,
     stride: usize,
     bytes: Vec<u8>,
+    footprints: Vec<Footprint>,
     bindings: Vec<Option<(gpu::RenderPipeline, gpu::BindGroup)>>,
 }
 
@@ -326,19 +347,27 @@ impl MaterialPage {
             }),
             stride,
             bytes: vec![0; size],
+            footprints: Vec::with_capacity(PAGE_SLOTS),
             bindings: vec![None; PAGE_SLOTS],
         }
     }
 }
 
+// Bind groups reference their texture views. Drop the whole chain together
+// when a window changes size or the last glass surface disappears.
+struct Snapshot {
+    texture: gpu::Texture,
+    view: gpu::TextureView,
+    mips: Vec<(gpu::BindGroup, gpu::TextureView)>,
+}
+
 pub(crate) struct GlassTarget {
+    pub(crate) format: gpu::TextureFormat,
     // Never retain a surface view across frames. Only the fallback owns a scene.
     intermediate: Option<(gpu::TextureView, gpu::BindGroup)>,
-    snapshot: gpu::Texture,
-    snapshot_view: gpu::TextureView,
+    snapshot: Option<Snapshot>,
     materials: Vec<MaterialPage>,
     sampler: gpu::Sampler,
-    mips: Vec<(gpu::BindGroup, gpu::TextureView)>,
     copy: gpu::RenderPipeline,
     // Software renderers prepare the requested single-lens variant. Keep
     // the general pipeline lazy and share compiled pipelines across resizes.
@@ -537,48 +566,26 @@ impl GlassTarget {
         lenses.iter().all(standalone)
     }
 
-    pub(crate) fn matches(
-        &self,
-        (width, height): (u32, u32),
-        format: gpu::TextureFormat,
-        direct: bool,
-    ) -> bool {
-        self.snapshot.width() == width
-            && self.snapshot.height() == height
-            && self.snapshot.format() == format
-            && self.intermediate.is_none() == direct
-    }
-
+    // Isolated compilation probes and full-depth reference draws.
     pub(crate) fn new(
         device: &gpu::Device,
-        (width, height): (u32, u32),
+        extent: (u32, u32),
         format: gpu::TextureFormat,
         direct: bool,
         allow_ordinary: bool,
         previous: Option<&Self>,
     ) -> Self {
-        let levels = (width.max(height).ilog2() + 1).min(MAX_LEVELS as u32);
-        let texture = |label, mip_level_count, extra| {
-            device.create_texture(&gpu::TextureDescriptor {
-                label: Some(label),
-                size: gpu::Extent3d {
-                    width,
-                    height,
-                    depth_or_array_layers: 1,
-                },
-                mip_level_count,
-                sample_count: 1,
-                dimension: gpu::TextureDimension::D2,
-                format,
-                usage: gpu::TextureUsages::RENDER_ATTACHMENT
-                    | gpu::TextureUsages::TEXTURE_BINDING
-                    | extra,
-                texture_binding_view_dimension: None,
-                view_formats: &[],
-            })
-        };
-        let snapshot = texture("glass backdrop", levels, gpu::TextureUsages::COPY_DST);
-        let snapshot_view = snapshot.create_view(&Default::default());
+        let mut target = Self::for_format(device, format, allow_ordinary, previous);
+        target.ensure_images(device, extent, direct, MAX_LEVELS as u32);
+        target
+    }
+
+    pub(crate) fn for_format(
+        device: &gpu::Device,
+        format: gpu::TextureFormat,
+        allow_ordinary: bool,
+        previous: Option<&Self>,
+    ) -> Self {
         let sampler = device.create_sampler(&gpu::SamplerDescriptor {
             mag_filter: gpu::FilterMode::Linear,
             min_filter: gpu::FilterMode::Linear,
@@ -587,7 +594,7 @@ impl GlassTarget {
         });
         // The render pipelines depend on format, not resolution or copy strategy.
         let (copy, lens, lifted, ordinary) =
-            if let Some(old) = previous.filter(|g| g.snapshot.format() == format) {
+            if let Some(old) = previous.filter(|g| g.format == format) {
                 (
                     old.copy.clone(),
                     old.lens.clone(),
@@ -614,14 +621,91 @@ impl GlassTarget {
                     allow_ordinary.then(std::sync::Arc::default),
                 )
             };
-        let intermediate = (!direct).then(|| {
+        Self {
+            format,
+            intermediate: None,
+            snapshot: None,
+            materials: Vec::new(),
+            sampler,
+            copy,
+            lens,
+            lifted,
+            ordinary,
+        }
+    }
+
+    pub(crate) fn release_frame(&mut self) {
+        self.materials.clear();
+        self.intermediate = None;
+        self.snapshot = None;
+    }
+
+    fn snapshot(&self) -> &Snapshot {
+        self.snapshot.as_ref().expect("glass frame has a backdrop")
+    }
+
+    pub(crate) fn matches_extent(&self, (width, height): (u32, u32)) -> bool {
+        self.snapshot
+            .as_ref()
+            .is_some_and(|s| s.texture.width() == width && s.texture.height() == height)
+    }
+
+    fn ensure_images(
+        &mut self,
+        device: &gpu::Device,
+        (width, height): (u32, u32),
+        direct: bool,
+        levels: u32,
+    ) {
+        let levels = levels.min(width.max(height).ilog2() + 1);
+        let same_size = self.matches_extent((width, height));
+        if !same_size || self.snapshot().texture.mip_level_count() < levels {
+            // Uniform buffers survive resize. Release all bindings, even
+            // unused slots, before allocating either replacement image.
+            for page in &mut self.materials {
+                page.bindings.fill(None);
+            }
+            self.snapshot = None;
+        }
+        if !same_size || direct {
+            self.intermediate = None;
+        }
+        if self.snapshot.is_some() && (direct || self.intermediate.is_some()) {
+            return;
+        }
+        let format = self.format;
+        let texture = |label, mip_level_count, extra| {
+            device.create_texture(&gpu::TextureDescriptor {
+                label: Some(label),
+                size: gpu::Extent3d {
+                    width,
+                    height,
+                    depth_or_array_layers: 1,
+                },
+                mip_level_count,
+                sample_count: 1,
+                dimension: gpu::TextureDimension::D2,
+                format,
+                usage: gpu::TextureUsages::RENDER_ATTACHMENT
+                    | gpu::TextureUsages::TEXTURE_BINDING
+                    | extra,
+                texture_binding_view_dimension: None,
+                view_formats: &[],
+            })
+        };
+        if !direct && self.intermediate.is_none() {
             let color = texture("glass scene", 1, gpu::TextureUsages::COPY_SRC);
             let view = color.create_view(&Default::default());
-            let present = group(device, &copy, &view, &sampler, None);
-            (view, present)
-        });
+            let present = group(device, &self.copy, &view, &self.sampler, None);
+            self.intermediate = Some((view, present));
+        }
+        if self.snapshot.is_some() {
+            return;
+        }
+        let texture = texture("glass backdrop", levels, gpu::TextureUsages::COPY_DST);
+        let view = texture.create_view(&Default::default());
         let mip = |level| {
-            snapshot.create_view(&gpu::TextureViewDescriptor {
+            texture.create_view(&gpu::TextureViewDescriptor {
                 base_mip_level: level,
                 mip_level_count: Some(1),
                 ..Default::default()
@@ -630,23 +714,16 @@ impl GlassTarget {
         let mips = (1..levels)
             .map(|level| {
                 (
-                    group(device, &copy, &mip(level - 1), &sampler, None),
+                    group(device, &self.copy, &mip(level - 1), &self.sampler, None),
                     mip(level),
                 )
             })
             .collect();
-        Self {
-            intermediate,
-            snapshot,
-            snapshot_view,
-            materials: Vec::new(),
-            sampler,
+        self.snapshot = Some(Snapshot {
+            texture,
+            view,
             mips,
-            copy,
-            lens,
-            lifted,
-            ordinary,
-        }
+        });
     }
 
     // Some Vulkan drivers defer compilation to the first actual draw. Use
@@ -728,10 +805,9 @@ impl GlassTarget {
         lens: &GlassBackdrop,
     ) {
         let params = material(lens);
-        let sample = sampling::Lens::from(&params);
-        let last = self.mips.len().min(sample.sampled_mip() as usize);
-        let regions = backdrop_regions(sample, self.snapshot.width(), self.snapshot.height(), last);
-        self.draw_regions(device, encoder, scene, lens, &params, &regions[..=last]);
+        let texture = &self.snapshot().texture;
+        let footprint = Footprint::new(&params, (texture.width(), texture.height()));
+        self.draw_regions(device, encoder, scene, lens, &params, footprint.regions());
     }
 
     fn draw_regions(
@@ -752,7 +828,7 @@ impl GlassTarget {
         let group = group(
             device,
             selected,
-            &self.snapshot_view,
+            &self.snapshot().view,
             &self.sampler,
             Some(buffer.as_entire_buffer_binding()),
         );
@@ -783,7 +859,7 @@ impl GlassTarget {
             let selected = ordinary.unwrap_or(&self.lens).get_or_init(|| {
                 lens_pipeline(
                     device,
-                    self.snapshot.format(),
+                    self.format,
                     surface_shader(ordinary.is_some()),
                     ordinary.is_some(),
                 )
@@ -794,24 +870,54 @@ impl GlassTarget {
         }
     }
 
-    // Keep uploads per page rather than per draw. Compare packed uniforms
-    // exactly, including finish, appearance, group settings and fractional motion.
-    pub(crate) fn prepare_materials(
+    pub(crate) fn prepare_frame(
         &mut self,
         device: &gpu::Device,
         queue: &gpu::Queue,
+        extent: (u32, u32),
+        direct: bool,
         lenses: &[GlassBackdrop],
     ) -> usize {
+        // Resolve the deepest tap across all ordered paints before binding
+        // any views. A resized window changes regions even for unchanged bytes.
+        let resized = !self.matches_extent(extent);
+        let mut levels = 1;
         let mut uploaded = 0;
         self.materials.truncate(lenses.len().div_ceil(PAGE_SLOTS));
         for (index, chunk) in lenses.chunks(PAGE_SLOTS).enumerate() {
             if index == self.materials.len() {
                 self.materials.push(MaterialPage::new(device));
             }
-            let mut dirty = self.materials[index].bytes.len()..0;
+            let page = &mut self.materials[index];
+            page.footprints.truncate(chunk.len());
+            let mut dirty = page.bytes.len()..0;
+            for (slot, lens) in chunk.iter().enumerate() {
+                let offset = slot * page.stride;
+                let range = offset..offset + MATERIAL_BYTES;
+                let params = material(lens);
+                let bytes = bytemuck::bytes_of(&params);
+                let changed = &page.bytes[range.clone()] != bytes;
+                if changed {
+                    dirty.start = dirty.start.min(range.start);
+                    dirty.end = range.end;
+                    page.bytes[range].copy_from_slice(bytes);
+                }
+                if slot == page.footprints.len() {
+                    page.footprints.push(Footprint::new(&params, extent));
+                } else if changed || resized {
+                    page.footprints[slot] = Footprint::new(&params, extent);
+                }
+                levels = levels.max(page.footprints[slot].levels);
+            }
+            if !dirty.is_empty() {
+                uploaded += dirty.len();
+                queue.write_buffer(&page.buffer, dirty.start as u64, &page.bytes[dirty]);
+            }
+        }
+        self.ensure_images(device, extent, direct, levels as u32);
+        for (index, chunk) in lenses.chunks(PAGE_SLOTS).enumerate() {
             for (slot, lens) in chunk.iter().enumerate() {
                 let page = &self.materials[index];
-                let offset = slot * page.stride;
                 let pipeline = self.select_pipeline(device, lens);
                 // Implicit layouts belong to one pipeline. An ordinary surface
                 // can become a button or a lifted switch at the very same index.
@@ -822,30 +928,16 @@ impl GlassTarget {
                     let binding = group(
                         device,
                         pipeline,
-                        &self.snapshot_view,
+                        &self.snapshot().view,
                         &self.sampler,
                         Some(gpu::BufferBinding {
                             buffer: &page.buffer,
-                            offset: offset as u64,
+                            offset: (slot * page.stride) as u64,
                             size: gpu::BufferSize::new(MATERIAL_BYTES as u64),
                         }),
                     );
                     self.materials[index].bindings[slot] = Some((pipeline.clone(), binding));
                 }
-                let page = &mut self.materials[index];
-                let range = offset..offset + MATERIAL_BYTES;
-                let params = material(lens);
-                let bytes = bytemuck::bytes_of(&params);
-                if &page.bytes[range.clone()] != bytes {
-                    dirty.start = dirty.start.min(range.start);
-                    dirty.end = range.end;
-                    page.bytes[range].copy_from_slice(bytes);
-                }
-            }
-            if !dirty.is_empty() {
-                let page = &self.materials[index];
-                uploaded += dirty.len();
-                queue.write_buffer(&page.buffer, dirty.start as u64, &page.bytes[dirty]);
             }
         }
         uploaded
@@ -861,13 +953,14 @@ impl GlassTarget {
         let page = &self.materials[index / PAGE_SLOTS];
         let slot = index % PAGE_SLOTS;
         let (pipeline, binding) = page.bindings[slot].as_ref().unwrap();
-        let offset = slot * page.stride;
-        let params: [f32; 28] =
-            bytemuck::pod_read_unaligned(&page.bytes[offset..offset + MATERIAL_BYTES]);
-        let sample = sampling::Lens::from(&params);
-        let last = self.mips.len().min(sample.sampled_mip() as usize);
-        let regions = backdrop_regions(sample, self.snapshot.width(), self.snapshot.height(), last);
-        self.encode(encoder, scene, lens, &regions[..=last], pipeline, binding);
+        self.encode(
+            encoder,
+            scene,
+            lens,
+            page.footprints[slot].regions(),
+            pipeline,
+            binding,
+        );
     }
 
     fn encode(
@@ -879,13 +972,14 @@ impl GlassTarget {
         selected: &gpu::RenderPipeline,
         group: &gpu::BindGroup,
     ) {
+        let snapshot = self.snapshot();
         // Match the Metal raster extent while keeping the original lens and clip.
         let paint = lens.bounds.dilate(gpui::ScaledPixels(paint_outset(lens)));
         let rect = paint.intersect(&lens.content_mask.bounds);
         let x = rect.origin.x.0.floor().max(0.) as u32;
         let y = rect.origin.y.0.floor().max(0.) as u32;
-        let right = (rect.right().0.ceil() as u32).min(self.snapshot.width());
-        let bottom = (rect.bottom().0.ceil() as u32).min(self.snapshot.height());
+        let right = (rect.right().0.ceil() as u32).min(snapshot.texture.width());
+        let bottom = (rect.bottom().0.ceil() as u32).min(snapshot.texture.height());
         if right <= x || bottom <= y {
             return;
         }
@@ -903,7 +997,7 @@ impl GlassTarget {
             },
             gpu::TexelCopyTextureInfo {
                 origin,
-                ..self.snapshot.as_image_copy()
+                ..snapshot.texture.as_image_copy()
             },
             gpu::Extent3d {
                 width: r.right - r.x,
@@ -911,11 +1005,11 @@ impl GlassTarget {
                 depth_or_array_layers: 1,
             },
         );
-        for (index, ((source, target), r)) in self.mips.iter().zip(&regions[1..]).enumerate() {
+        for (index, ((source, target), r)) in snapshot.mips.iter().zip(&regions[1..]).enumerate() {
             let full = r.x == 0
                 && r.y == 0
-                && r.right == (self.snapshot.width() >> (index + 1)).max(1)
-                && r.bottom == (self.snapshot.height() >> (index + 1)).max(1);
+                && r.right == (snapshot.texture.width() >> (index + 1)).max(1)
+                && r.bottom == (snapshot.texture.height() >> (index + 1)).max(1);
             let load = if full {
                 gpu::LoadOp::Clear(gpu::Color::TRANSPARENT)
             } else {
