@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
+import { registryVersion } from "./registry-version.mjs";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
 const pages = ["/", "/showcase/", "/showcase/calibration/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/splits/", "/showcase/waypoints/", "/showcase/atlas/", "/showcase/table/", "/showcase/almanac/", "/showcase/studio/", "/showcase/shapes/", "/showcase/notebook/", "/showcase/dispatch/", "/showcase/lightbox/", "/showcase/postcard/", "/showcase/folio/", "/showcase/quill/", "/showcase/daybreak/", "/showcase/paths/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
@@ -154,20 +155,27 @@ async function checkShell(page, route, width, textSize) {
   }
   if (route === "/guide/") {
     const registry = page.locator('section[aria-labelledby="install-from-cratesio"]');
-    assert.equal(await registry.getByRole("link", { name: "published version" }).getAttribute("href"),
-      "https://crates.io/crates/glassloom/0.1.0");
-    assert.equal((await registry.locator("pre").innerText()).trim(), "cargo add glassloom@0.1.0");
+    assert.equal(await registry.locator('a[href="#try-glassloom-02"]').count(), 1);
+    assert.equal((await registry.locator("pre").innerText()).trim(), "cargo add glassloom@" + registryVersion);
     assert.equal(await registry.locator('a[href="/roadmap/#cratesio-release"]').count(), 1);
     const firstApp = page.locator('section[aria-labelledby="start-a-standalone-app"]');
     assert.match(await firstApp.innerText(), /cargo new my-glassloom-app/);
-    assert.match(await firstApp.innerText(), /cargo add glassloom@0\.1\.0/);
+    assert((await firstApp.innerText()).includes("cargo add glassloom@" + registryVersion));
     const sampleURL = await firstApp.locator('a[href="/source/registry-slider.rs.txt"]').getAttribute("href");
     const sample = await page.request.get(new URL(sampleURL, origin).href);
     assert.equal(sample.status(), 200);
     assert.match(await sample.text(), /glassloom::gpui_linux::current_platform/);
-    assert.doesNotMatch(await page.locator("main").innerText(),
-      /cargo add --path|scripts\/(install|prepare)|vendor\/glassloom|glassloom\s*=\s*\{[^}]*path\s*=|git clone/);
-    assert.equal(await page.locator('a[href="/source/api-0.1.rs.txt"]').count(), 1);
+    // The source starter and Web preview share this page with the registry guide.
+    for (const id of ["install-from-cratesio", "start-a-standalone-app", "install-into-an-existing-app", "add-the-crate-to-an-app"]) {
+      const instructions = await page.locator(`section[aria-labelledby="${id}"]`).innerText();
+      assert.doesNotMatch(instructions,
+        /cargo add --path|scripts\/(install|prepare)|vendor\/glassloom|glassloom\s*=\s*\{[^}]*path\s*=|git clone/, id);
+    }
+    const starter = page.locator('section[aria-labelledby="try-glassloom-02"]');
+    assert.match(await starter.innerText(), /python3? scripts\/install \.\.\/glassloom-02/);
+    assert.match(await page.locator('section[aria-labelledby="run-the-web-preview"]').innerText(),
+      /node ports\/web\/build\.mjs \.\.\/glassloom-web/);
+    assert.equal(await page.locator('a[href="/source/api-consumer.rs.txt"]').count(), 1);
     assert.equal(await page.locator('section[aria-labelledby="platform-support"] tbody tr').count(), 4);
     assert.equal(await page.locator("#measure-frame-times").count(), 1);
     assert.equal(await page.getByRole("link", { name: "Listen to the comparisons" }).getAttribute("href"),

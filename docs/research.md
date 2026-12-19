@@ -295,7 +295,7 @@ Apple's public contract includes clear and regular treatments, tint, interactive
 
 On December 10, 2026, a clean macOS arm64 consumer compiled `Window::paint_quad` with the published `gpui = "=0.3.0"` and Rust 1.100.1. Referencing `Window::try_paint_glass_layout_with_rim`, which Glassloom calls when painting a surface, produced E0599. Zed now maintains the framework in its standalone repository. [GPUI upstream](https://github.com/zed-industries/gpui) · [Source at v0.3.0](https://github.com/zed-industries/gpui/tree/v0.3.0) · [Probe results](../evidence/installation/upstream-0.3.0/results.json)
 
-The new workspace separates the Apple Metal implementation, D3D11 and wgpu into `gpui_platform_apple`, `gpui_renderer_d3d11` and `gpui_renderer_wgpu`. We checked the first desktop and Linux glass patches against the tag with `git apply --check --unidiff-zero`, then repeated the check after mapping every affected filename. The desktop patch still failed in the Metal renderer, scene and window code. The Linux patch still failed in the wgpu renderer. The 0.1 candidate therefore uses its reviewed GPUI 0.2.2 desktop archive and historical Linux revision. The next port starts with one glass surface sampling a moving backdrop, followed by focus and accessibility replays on each desktop.
+The new workspace separates the Apple Metal implementation, D3D11 and wgpu into `gpui_platform_apple`, `gpui_renderer_d3d11` and `gpui_renderer_wgpu`. We checked the first desktop and Linux glass patches against the tag with `git apply --check --unidiff-zero`, then repeated the check after mapping every affected filename. The desktop patch still failed in the Metal renderer, scene and window code. The Linux patch still failed in the wgpu renderer. Glassloom uses its reviewed GPUI 0.2.2 desktop archive and historical Linux revision. The next port starts with one glass surface sampling a moving backdrop, followed by focus and accessibility replays on each desktop.
 
 We checked the two Windows renderer files independently because the rest of the D3D11 patch expects the Glassloom changes to the shared scene. The HLSL layout hunk applied at its new path. The Rust renderer hunk failed. GPUI 0.3 uploads scene buffers up front, draws opaque quads in a prepass, then draws ranges of instances. For the first Windows port fixture, move a patterned background behind a lens, then paint a bright opaque sibling just outside its rim and again over half of it. Compare each frame with the sibling hidden. Pixels inside the exposed lens should match that reference and the overlap should take the sibling’s color. A later sibling tinting the exposed glass would reveal a backdrop copy taken too early in the prepass. [Tagged D3D11 render loop](https://github.com/zed-industries/gpui/blob/v0.3.0/crates/gpui_renderer_d3d11/src/directx_renderer.rs#L417-L476)
 
@@ -653,7 +653,7 @@ Color differences are mean absolute sRGB channel differences on a 0–255 scale.
 
 Repeat with `./scripts/compare-images` on a 2× Mac and `./scripts/compare-linux --images` in both appearances. To compare another Linux run with a particular Mac capture, use `python3 scripts/verify-images.py LINUX_RUN --linux light --reference MAC_RUN`.
 
-The bitmap example and external API also passed `cargo check --locked -p glassloom --target x86_64-pc-windows-gnu --example images --test api_0_1` on the Mac, both with default features and with `--features windows-glass`. The [Windows drawing comparison](#windows-bitmap-color-and-shape-comparisons) subsequently tested the live bitmap in both appearances.
+The [Windows drawing comparison](#windows-bitmap-color-and-shape-comparisons) tested the live bitmap in both appearances.
 
 ### Refraction in the default capsule
 
@@ -826,7 +826,6 @@ Eight more GPUI windows ran the same commands with two and three Metal drawables
 | Dark, two first | 30.64 ms | 30.04 ms |
 
 The two-buffer windows showed all 64 slow and fast moves. Three buffers showed 63 of 64. In the light window opened after the two-buffer run, the exposed edge jumped from −40 to 0 pt and the captured lenses followed it. The missing −20 pt frame makes a median across all eight fast commands unavailable for that run. All eight windows returned to the starting position. With one trial per order and appearance, the timing benefit varied. Glassloom retains the per-window option and the default of three drawables. Reproduce with `./scripts/compare-shapes --motion --buffers`.
-
 
 ### Sidebar selection and disclosure
 
@@ -1488,7 +1487,6 @@ The 96 DPI Windows replay kept Larch selected when a secondary click targeted La
 During the Settings regression run, two concurrent software-rendered 2× Wayland fixtures exposed a stale frame in both appearances. After Return the accessibility tree already reported one review, while the screenshot still displayed zero. Isolated repeats of the full 16-step replay passed in light and dark. With the container limited to one CPU, the review receipt still showed zero in a capture completed 638 ms after the input driver returned. Without further input, the captures completed at 1,062 and 2,059 ms both showed one review. In a fresh one-CPU run the receipt was still stale at 795 ms and correct at 1,061 ms. These are capture completion times, so they bound the observation without measuring an exact presentation time. The first run showed the correct removal count in every sample. In the repeat, the removal count was stale at 635 ms and correct at 1,051 ms. Both runs showed the correct count after keyboard navigation. [One-CPU samples](../evidence/interaction/library-actions/settling/one-cpu/light/settling-results.json) · [Repeat](../evidence/interaction/library-actions/settling/one-cpu-repeat/light/settling-results.json) · [Isolated light](../evidence/interaction/library-actions/settling/unrestricted/light/settling-results.json) · [Isolated dark](../evidence/interaction/library-actions/settling/unrestricted/dark/settling-results.json)
 
 Run `./scripts/compare-linux --library --actions --settling` to collect the first, one-second and two-second captures without intervening input. Use `GLASS_LIBRARY_CPUS=unrestricted` for the control. The original row-action verifier still requires the first capture to show the new count. Dismissal latency under load remains open.
-
 
 ### Windows assistive controls
 
@@ -2757,14 +2755,7 @@ The [slider](../crates/glassloom/src/slider_control.rs) publishes the value imme
 
 The Linux installation check now grades timing, stretch and recoil on each recording before comparing stable values, focus, endpoints and release frames with the reference. An [installed Wayland 1× dark run](../evidence/interaction/slider/linux/late/dark/wayland-1/motion.json) during a concurrent build still showed 55% in the first two pictures after dragging to 60%. The center reached 205 pt by the 155 ms sample and stayed there through release. We kept the failed run as a negative test. A fresh installation and the checkout both passed in light and dark modes at 1× and 2× on Wayland and X11. This is the stepped software Vulkan path. We have yet to establish its timing under load on physical GPUs.
 
-The [shared Cargo package](../evidence/installation/0.1/registry-shared/build.txt) selects a different [GPUI dependency per target](../evidence/installation/0.1/registry-shared/glassloom.toml). Both operating systems installed identical archives and built the same slider. During concurrent build activity we recorded two delayed light-mode drags at 2× on software Vulkan. Both ended correctly. We retained the recordings as negative tests.
-
-- For the packaged app on [Wayland](../evidence/installation/0.1/registry-shared/late/wayland-2/motion.json), the first two pictures of the left drag still showed 30% after the pointer reached 20%. The frame sampled at 156 ms reached 20%. In the earlier [Escape capture](../evidence/installation/0.1/registry-shared/late/wayland-2/escape.png) the lens was still 21 pt wide after the 200 ms wait, then returned to 17 pt by the late mouse-up. The accessible value stayed at 35% throughout cancellation.
-- For the standalone app on [X11](../evidence/installation/0.1/registry-shared/late/x11-2/motion.json), the first picture showed 25% and the second reached 20%. The samples started 32 and 63 ms after the final move. These recordings do not isolate the cause of the delay.
-
-The [light](../evidence/installation/0.1/registry-shared/light/results.json) and [dark](../evidence/installation/0.1/registry-shared/dark/results.json) registry replays passed on the next full run. At 2× under Wayland the light thumb was 17 pt wide after Escape. Leftward motion reached 20% in the first sample, stretched to 27 pt, recoiled to 23 pt and settled at a held width of 25 pt. All 56 resting images matched the fresh preview. Timing under load remains open.
-
-We also reran the [SwiftUI pointer comparison](../evidence/installation/0.1/registry-shared/preview-slider/slider.png) with the checkout probe on macOS 27.2.1 at 2×. An initial SwiftUI attempt stayed at 25% and was excluded. On the repeat the slider reached 77.6%. Thumb widths matched at rest, press, hold and release. The midpoint differed by 1 pt. Mean absolute interior errors were 7.07, 8.54 and 6.68 out of 255 across the three active phases. The [GPUI interruption trace](../evidence/installation/0.1/registry-shared/preview-slider/slider.json) held 37% after Escape, a late move and mouse-up. This optical comparison uses the probe. The external Mac app was tested separately through Accessibility.
+For installation results, see the [packaged slider checks](../release/0.2.0/verification.md).
 
 ```sh
 ./scripts/compare-slider-motion --travel
@@ -2885,8 +2876,6 @@ The [shared replay](../reference/interaction/CheckboxReplay.swift) records five 
 With [Keyboard Navigation enabled](../evidence/interaction/checkbox/navigation/results.json), both windows focused the checkbox and Space resolved a mixed selection. After the host disabled that focused control, AXPress and a mouse click left both items alone. On this Mac, SwiftUI kept a visible ring and a subsequent Space changed the selection despite AXEnabled being false. Glassloom clears focus and blocks all three inputs. The report records the differing selection separately and splits out images whose focus rings differ, including the reenabled plum samples. The finding applies to this fixture and OS build.
 
 The [light](../evidence/interaction/checkbox/linux/light/results.json) and [dark](../evidence/interaction/checkbox/linux/dark/results.json) Linux runs cover X11 and Wayland at 1× and 2× on llvmpipe. Each run checks 21 states and seven host callbacks, including clicking the visible label, Tab, Space and AT-SPI activation. The mixed state is indeterminate. The disabled control drops its click action. The 1× reference averages each 2×2 block of the native face. For the three held Wayland frames with a cursor over the box, the grader excludes the rectangle from one point left of center and the vertical midpoint to the bottom right. The other face comparisons use the full square. These checks cover the accessibility trees and actions. Spoken output, physical Vulkan and live Windows input remain open.
-
-The checkbox example and external API test passed `cargo check --locked -p glassloom --target x86_64-pc-windows-gnu --test api_0_1 --example checkbox` with the default renderer and with `--features windows-glass`. These were Rust cross-checks from macOS. Neither configuration ran on Windows.
 
 ### Glass toggle button
 

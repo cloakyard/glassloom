@@ -1,6 +1,6 @@
 # Glassloom film
 
-[Film](../../site/public/media/glassloom-0.2-preview.mp4) · [18-second vertical film](vertical.mp4) · [English captions](../../site/public/media/glassloom-0.2.vtt) · [Transcript and chapters](../../site/src/components/PlayerFilm.astro) · [Original Fieldwork film](../../site/public/media/glassloom-0.1-preview.mp4)
+[Film](../../site/public/media/glassloom-0.2-preview.mp4) · [18-second vertical film](vertical.mp4) · [English captions](../../site/public/media/glassloom-0.2.vtt) · [Transcript and chapters](../../site/src/components/PlayerFilm.astro)
 
 ## Orbit
 

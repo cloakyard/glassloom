@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { groups } from "../src/docs/sidebar.mjs";
+import { registryVersion } from "./registry-version.mjs";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
 const topics = groups.flatMap(([, entries]) => entries.map(([slug]) => `/docs/${slug}/`));
@@ -61,12 +62,12 @@ for (const engine of [chromium, webkit, firefox]) {
     }
     await staticPage.setViewportSize({ width: 1280, height: 720 });
     await staticPage.goto("/docs/");
-    await main.getByRole("link", { name: "published 0.1.0 slider" }).click();
+    await main.getByRole("link", { name: `${registryVersion} Cargo setup` }).click();
     assert.equal(await staticPage.locator("h1").innerText(), "Start a standalone app");
     await staticPage.locator('a[href="/docs/use-the-linux-wgpu-port/"]').filter({ hasText: "Vulkan" }).click();
     assert.equal(await staticPage.locator("h1").innerText(), "Use the Linux wgpu port");
     // Repository-relative paths would resolve on the documentation host.
-    for (const route of ["/guide/", "/roadmap/#after-01"]) {
+    for (const route of ["/guide/", "/roadmap/#glassloom-02"]) {
       await staticPage.goto(route);
       const unresolved = staticPage.locator('a[href^="../"], a[href^="integration.md"]');
       assert.deepEqual(await unresolved.evaluateAll(links => links.map(a => a.getAttribute("href"))), [], route);
@@ -78,7 +79,7 @@ for (const engine of [chromium, webkit, firefox]) {
       assert.equal(new URL(staticPage.url()).hash, "#" + anchor);
       await staticPage.goBack();
     }
-    assert.equal(await staticPage.locator("#after-01").innerText(), "After 0.1");
+    assert.equal(await staticPage.locator("#glassloom-02").innerText(), "Glassloom 0.2");
     for (const anchor of ["replay-slider-motion", "replay-switch-motion", "measure-group-refraction", "compare-overlapping-toolbars", "tune-glass-by-appearance", "capture-a-native-layer-sweep"]) {
       const link = staticPage.locator(`a[href="/docs/give-users-an-appearance-setting/#${anchor}"]`);
       assert.equal(await link.count(), 1, anchor);
