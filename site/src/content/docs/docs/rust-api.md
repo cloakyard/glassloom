@@ -17,7 +17,13 @@ From an app that already builds with Glassloom, generate the API reference with 
 cargo doc --package glassloom --no-deps --open
 ```
 
-In the 0.2 Windows starter, append `--features windows-glass` to include the opt-in D3D11 configuration. To run a control from the published crate, follow the [standalone slider example](/docs/start-a-standalone-app/).
+Run this from the app directory, such as `glassloom-02`. If you prefer to open the files yourself, omit `--open` and look for `doc/glassloom/index.html` under Cargo’s target directory.
+
+On Windows, `windows-glass` is an app feature in the [0.2 starter](/docs/try-windows-d3d11/#enable-glass-in-the-02-starter). Cargo rejects that feature when you select the dependency with `--package glassloom`. To check that your starter forwards it to the library, run this from the app directory and look for `glassloom feature "windows-glass"`.
+
+```sh
+cargo tree --locked --features windows-glass -i glassloom -e features
+```
 
 ## Find a type
 

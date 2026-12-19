@@ -40,8 +40,28 @@ for (const engine of [chromium, webkit, firefox]) {
     await page.waitForURL("**/docs/");
 
     const staticPage = await (await browser.newContext({ baseURL: origin, javaScriptEnabled: false })).newPage();
+    // A small-screen reader can reach the right setup without opening the menu
+    // or running the scripts used for search and syntax highlighting.
+    await staticPage.setViewportSize({ width: 375, height: 812 });
+    const main = staticPage.getByRole("main");
+    for (const platform of ["macOS", "Windows", "Linux", "Web"]) {
+      await staticPage.goto("/docs/");
+      await main.getByRole("link", { name: platform, exact: true }).click();
+      await staticPage.waitForLoadState("domcontentloaded");
+      const url = new URL(staticPage.url());
+      if (platform === "Web") {
+        assert.equal(url.pathname, "/docs/run-the-web-preview/");
+        await main.locator("#build-and-serve-the-slider").waitFor();
+      } else {
+        assert.equal(url.pathname, "/docs/try-glassloom-02/");
+        assert.equal(url.hash, "#" + platform.toLowerCase() + "-setup");
+        await main.locator(url.hash).waitFor();
+      }
+      assert(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), platform);
+    }
+    await staticPage.setViewportSize({ width: 1280, height: 720 });
     await staticPage.goto("/docs/");
-    await staticPage.getByRole("link", { name: "Run your first app" }).click();
+    await main.getByRole("link", { name: "published 0.1.0 slider" }).click();
     assert.equal(await staticPage.locator("h1").innerText(), "Start a standalone app");
     await staticPage.locator('a[href="/docs/use-the-linux-wgpu-port/"]').filter({ hasText: "Vulkan" }).click();
     assert.equal(await staticPage.locator("h1").innerText(), "Use the Linux wgpu port");

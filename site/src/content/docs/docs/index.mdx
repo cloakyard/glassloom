@@ -1,0 +1,41 @@
+---
+title: Glassloom documentation
+description: Choose a platform, run the 0.2 source starter, and make your first glass surface respond to a slider.
+---
+
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+Build a slider that changes the glass from Clear to Frosted. [Try Glassloom 0.2](/docs/try-glassloom-02/) from source or run the [published 0.1.0 slider](/docs/start-a-standalone-app/).
+
+## Choose a platform
+
+The **0.2 desktop starter** needs [Rust](https://rustup.rs/), Git, Python 3.11 or newer, curl and tar. The **Web preview** runs without Rust.
+
+<CardGrid>
+  <LinkCard title="macOS" href="/docs/try-glassloom-02/#macos-setup" description="Check Xcode and run with Metal." />
+  <LinkCard title="Windows" href="/docs/try-glassloom-02/#windows-setup" description="Build with MSVC and enable D3D11 glass." />
+  <LinkCard title="Linux" href="/docs/try-glassloom-02/#linux-setup" description="Check Vulkan and run on X11 or Wayland." />
+  <LinkCard title="Web" href="/docs/run-the-web-preview/" description="Try a live demo or build with Node.js 24." />
+</CardGrid>
+
+Already have an app? [Add the 0.2 source dependency](/docs/try-glassloom-02/#try-02-in-an-existing-app), [migrate from 0.1](/docs/try-glassloom-02/#move-an-app-from-01) or [stay on 0.1.0](/docs/install-into-an-existing-app/).
+
+## Build a Rust app
+
+1. [Move the stripe behind the glass](/docs/try-glassloom-02/#make-your-first-edit) and watch the label stay sharp.
+2. [Place a glass surface](/docs/put-glass-behind-content/) between your background and foreground.
+3. [Add a slider](/docs/add-a-glass-slider/) and [connect the appearance setting](/docs/give-users-an-appearance-setting/) to your controls.
+
+[Watch the music player](/#film) change from Clear to Frosted or [try both finishes in the browser](/showcase/interaction/).
+
+## Build an interface
+
+- [Buttons](/docs/add-a-glass-button/), [switches](/docs/add-a-glass-switch/) and [text fields](/docs/edit-single-line-fields/) handle actions and editing.
+- [Stacks](/docs/lay-out-a-glass-panel/), [sidebars](/docs/build-a-sidebar/) and [navigation](/docs/navigate-between-views/) organize a window.
+- [Adaptive toolbars](/docs/adapt-a-toolbar-to-available-width/), [tables](/docs/build-a-table/) and [touch targets](/docs/size-controls-for-touch/) are included in the 0.2 candidate.
+
+Find a type in the [Rust API reference](/docs/rust-api/).
+
+## Follow the release
+
+[Compare the glass with SwiftUI](/#compare), [explore measured GPU times](/#performance) or [check this browser’s GPU support](/check-gpu/). The [platform matrix](/docs/platform-support/), [component inventory](/components/) and [release roadmap](/roadmap/#release-milestones) show what still needs hardware testing.
