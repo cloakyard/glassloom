@@ -52,15 +52,20 @@ For the same effect in your app, supply the panel first and the moving lens last
 
 - Independent lenses can share the original artwork immediately.
 - For overlapping layers, the renderer waits for the same lower layers to draw twice before saving a full copy in the existing sampling texture. On subsequent draws it can restore that composition and draw just the top group. WebGPU extends the filtered area in the direction of travel and reuses existing blur levels when possible. WebGL 2 restores the previous lens bounds.
-- A different artwork key, lower material, geometry, clip, layer order or canvas size invalidates the stored composition. A lower layer with foreground artwork can change in place, so it always redraws. Layers that paint directly into the backdrop, including scroll edges, always get a fresh base.
+- A different artwork key, lower material, geometry, clip, layer order or canvas size invalidates the stored composition. Layers that paint directly into the backdrop, including scroll edges, always get a fresh base.
 
-The [browser replay](../../site/scripts/check-backdrop-reuse.mjs) checks each frame against a fresh repaint, including reversals, new artwork, overlapping layers and a resize. All 79 frames matched pixel for pixel on each renderer in Chromium with SwiftShader.
+For static symbols, return `{foreground: symbols, foregroundKey: true}` from the layer’s material function alongside its radius and strength. The [overlapping toolbars](https://glassloom.cloakyard.com/showcase/layers/) use this pattern. Each keyed layer keeps a GPU texture. Replacing or resizing the canvas invalidates it. For in-place edits, pass a revision number as `foregroundKey` and increment it before calling `invalidate()`. Omit the key for live artwork. Unkeyed foregrounds upload every draw and keep the layers beneath an overlapping lens live.
+
+The [browser replay](../../site/scripts/check-backdrop-reuse.mjs) includes reversals, in-place edits, source swaps, layer removal and resizing. All 100 frames matched a full repaint pixel for pixel on each renderer in Chromium with SwiftShader.
 
 | Work after warm-up | Full repaint | Reuse |
 | --- | ---: | ---: |
 | WebGPU filter passes for eight 4 px moves of a Frosted lens | 32 | 4 |
 | WebGPU filter passes for a deeper blur inside an existing region | 4 | 1 |
 | Background uploads for eight moves over a fixed panel, per renderer | 8 | 0 |
+| Image uploads for eight moves with artwork on both layers, per renderer | 24 | 0 |
+| WebGPU draw calls for those moves, including filter passes | 64 | 16 |
+| WebGL 2 draw calls for those moves | 32 | 16 |
 
 Both renderers still present every frame. The [recorded counts](../../evidence/web/consumer.json) measure commands. Use a device trace to measure frame time.
 

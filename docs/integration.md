@@ -301,8 +301,8 @@ In **Glass in motion**, try these checks.
 
 1. With **Sun** selected, drag **Sun position** to 50%. Choose **Lens** and drag the small lens across the lettering. Reverse direction and release. The sun should stay fixed, with no trail behind the moving lens. Switch back to **Sun** to move the landscape. Each position is preserved.
 2. Turn **Opaque** on and off. Rotate the phone or move the window to another display. Check that the smaller lens still overlaps the larger one. Reduced transparency or forced colors should produce a solid surface.
-3. Select **Lens**, turn **Frosted** off and choose **Run sweep**. Turn Frosted on and repeat without moving the slider. The comparison shows the 95th percentile interval between draw callbacks. Changing the motion, starting positions, appearance, contrast, motion preference, renderer or pixel dimensions clears the comparison. With Reduce Motion on, move the slider manually.
-4. Open **Device check report**. Check `target`, `sun` and `lens`, then compare `slider` with `paintedPosition` after release. The report records inputs, reversals, commits, renderer changes and canvas dimensions. It cannot establish physical input, hardware acceleration or display latency.
+3. Select **Lens** and choose **Compare finishes**. Keep the page visible for four seconds. Each finish runs through the same motion and the original finish returns. **Run sweep** measures a single pass. Comparison requires live glass. With Reduce Motion on, use the slider manually.
+4. Open **Device check report** and choose **Copy report**. If clipboard access is blocked, copy the selected text. Check that `slider` and `paintedPosition` agree after release. Each completed sweep reports the 95th percentile and longest interval between draw callbacks. Changing the motion, display or renderer clears the comparison. These measurements cannot confirm hardware acceleration or display latency.
 5. With a screen reader, select **Sun**, focus **Sun position** at 50 and press Right and Left. Listen for 51 and 50. Tab to **Frosted** and press Space twice. Listen for both states. Select **Lens** and verify that the slider name changes to **Lens position**. With touch navigation, use the reader’s adjustment and activation gestures.
 
 For the implementation and measured upload counts, see [Move a lens over a stationary panel](../ports/web/README.md#move-a-lens-over-a-stationary-panel).
@@ -337,6 +337,8 @@ Pass `backdropKey` to `mountSurface` when the renderer can reuse the artwork. Ch
 | Album cover replaced on each track | `backdropKey: () => cover` if every cover is a new image object. |
 | Canvas edited in place | `backdropKey: () => revision`. Increment `revision` before calling `invalidate()`. |
 | Video or continuously changing content | Omit `backdropKey` and invalidate for each new frame. |
+
+For a symbol drawn on the glass, pass `foreground: symbols, foregroundKey: revision` from the layer’s material function. Increment `revision` whenever you repaint that canvas. Omit `foregroundKey` for live content.
 
 If an old image shows through a moving control, remove the key and try again. If that fixes it, check which edit failed to change the key. [See the music player example](../ports/web/README.md#reuse-an-unchanged-backdrop).
 

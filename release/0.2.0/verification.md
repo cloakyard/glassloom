@@ -18,7 +18,7 @@ To replay locally, run `python3 scripts/check-registry host --archives target/gl
 
 ## Web refinements
 
-In Chromium with SwiftShader, the [browser replay](../../evidence/web/consumer.json) matched a full repaint for 79 frames on each of WebGPU and WebGL 2. Moving a lens eight times over a stationary panel needed no new backdrop uploads after warm-up. [Check your device](https://glassloom.cloakyard.com/check-gpu/).
+In Chromium with SwiftShader, the [browser replay](../../evidence/web/consumer.json) matched a full repaint for 100 frames on each of WebGPU and WebGL 2. After warm-up, eight moves with artwork on both layers reduced image uploads from 24 to zero per renderer. [Check your device](https://glassloom.cloakyard.com/check-gpu/).
 
 ## Limits
 
