@@ -405,11 +405,26 @@ export async function checkInspector(page, src) {
     assert(Number(await range.inputValue()) > 6);
     await page.keyboard.press("Escape");
     await page.mouse.up();
-    assert.deepEqual(await page.evaluate(() => {
+    const state = () => page.evaluate(() => {
       const {text,range,value} = editor.stroke;
       return [text.value,text.getAttribute("aria-invalid"),text.getAttribute("aria-valuenow"),
         range.valueAsNumber,range.getAttribute("aria-valuetext"),value];
-    }),[draft,String(draft === "-"),draft === "-" ? null : "3.5",3.5,"3.5 pt",2.5]);
+    });
+    const expected = [draft,String(draft === "-"),draft === "-" ? null : "3.5",3.5,"3.5 pt",2.5];
+    assert.deepEqual(await state(),expected);
+    // A round trip changes the preview but makes no edit. In particular,
+    // an invalid draft must still block Apply until the user repairs it.
+    await range.evaluate(field => {
+      const box = field.getBoundingClientRect();
+      const center = box.left+8+(box.width-16)*(field.valueAsNumber-field.min)/(field.max-field.min);
+      const fire = (type,x) => field.dispatchEvent(new PointerEvent(type,{bubbles:true,
+        pointerType:"pen",pointerId:12,isPrimary:true,clientX:x,clientY:box.top+10}));
+      fire("pointerdown",center);
+      fire("pointermove",box.right-8);
+      if (field.valueAsNumber !== 10) throw Error("Missing pen preview");
+      fire("pointerup",center);
+    });
+    assert.deepEqual(await state(),expected,"Return to the original thumb position");
   }
   await text.fill("-");
   await text.press("ArrowUp");

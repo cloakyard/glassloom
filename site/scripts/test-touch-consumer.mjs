@@ -178,6 +178,26 @@ export async function checkSliderTracking(page,src) {
     last.send("pointerup",158);
     interrupted.finalInput = last.finish();
 
+    // Even a track tap can deliver its only input during pointerup. An
+    // interruption inside that callback must win over the pending change.
+    for (const [name,stop] of Object.entries({
+      suspend:() => dispatchEvent(new Event("pagehide")),
+      reparent:() => { host.remove(); document.body.append(host); },
+    })) {
+      for (const tap of [false,true]) {
+        const {field,send,finish} = range();
+        field.addEventListener("input",stop,{once:true});
+        send("pointerdown",tap ? 158 : 108);
+        send("pointerup",158);
+        const value = field.valueAsNumber;
+        send("pointerdown",108);
+        send("pointerup",58);
+        const events = finish();
+        if (value !== 50 || events.join() !== "75,50,25,change")
+          throw new Error("Interrupted final sample "+name+" tap="+tap+": "+events.join());
+      }
+    }
+
     // There may be no further pointer events while the layout changes.
     // Restoring identical bounds must not let the old release commit.
     const settled = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));

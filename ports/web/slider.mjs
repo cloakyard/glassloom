@@ -22,7 +22,10 @@ export function mountTouchSlider(field, {inset = 8, mouse = false, onBegin, onCa
     const previous = field.value;
     field.value = String(value);
     preview = field.value;
-    if (preview !== previous) notify("input");
+    if (preview !== previous) {
+      if (track) track.edited = true;
+      notify("input");
+    }
   }
   function measure(event) {
     const {min,max,step,form,valueAsNumber} = field;
@@ -120,8 +123,7 @@ export function mountTouchSlider(field, {inset = 8, mouse = false, onBegin, onCa
     event.stopImmediatePropagation();
     field.value = preview;
   },{signal,capture:true});
-  // bindContact releases capture before delivering the final move. During
-  // that input callback the preview can still be revoked without a pointer.
+  // onBegin can cancel before bindContact has installed the capture.
   function cancel() {
     cancelContact();
     restore();
@@ -148,15 +150,18 @@ export function mountTouchSlider(field, {inset = 8, mouse = false, onBegin, onCa
       if (!track) return false;
     },
     move({axis},event) {
-      if (finger && axis !== (vertical ? "y" : "x")) return;
       if (!ownsTrack()) return cancel();
+      // A tap can deliver its first preview on release. Process it while
+      // the contact still observes interruptions, just like a drag.
+      if (finger && !axis && (event.type !== "pointerup" || track.grip)) return;
+      if (finger && axis && axis !== (vertical ? "y" : "x")) return;
       write(position(event));
     },
-    end({axis},event) {
-      // Releasing can itself deliver the last input. Its listener may have
-      // already committed a replacement, disabled the control or torn it down.
-      if (finger && !axis && ownsTrack() && !track.grip) write(position(event));
-      if ((finger && axis && axis !== (vertical ? "y" : "x")) || !ownsTrack()) {
+    end({axis}) {
+      // Returning the thumb to its starting value discards the whole
+      // preview, including edits to any associated text or error message.
+      if ((finger && axis && axis !== (vertical ? "y" : "x")) || !ownsTrack() ||
+          (track.edited && field.value === start)) {
         restore();
         return false;
       }

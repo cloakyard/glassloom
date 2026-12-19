@@ -261,11 +261,8 @@ export function bindColumnMove(button, header, index, commit, signal) {
     },
     move({axis}, {clientX: x, clientY: y}) {
       // The header can move or mirror without a ResizeObserver callback.
-      // On the final sample capture is already gone, so also invalidate end().
       const rect = header.getBoundingClientRect();
       if (!sameBox(origin,rect) || rtl !== header.matches(":dir(rtl)")) {
-        origin = undefined;
-        clear();
         cancel();
         return;
       }
@@ -287,7 +284,6 @@ export function bindColumnMove(button, header, index, commit, signal) {
       edge.dataset.drop = boundary === cells.length ? "end" : "start";
     },
     end() {
-      if (!origin) return false;
       const to = position;
       clear();
       if (to) commit(to);

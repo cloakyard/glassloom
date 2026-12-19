@@ -95,7 +95,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     },
     move({axis,dx},event) {
       if (axis !== "x") return;
-      // End also checks the final sample after capture has been released.
+      // end() validates the drop bounds on release.
       if (event.type !== "pointerup" && !valid(root.getBoundingClientRect())) return cancel();
       const x = opened*span(opened) + dx;
       draw(opened*x < 0 ? 0 : x);

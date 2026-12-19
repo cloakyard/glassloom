@@ -100,6 +100,7 @@ export function watchContact(element,event,options,interrupt) {
   },options);
   for (const name of ["blur","pagehide","resize"]) win.addEventListener(name,interrupt,{signal:options.signal});
   doc.addEventListener("visibilitychange",interrupt,options);
+  return checkRemoval;
 }
 
 // A second finger revokes ownership until both contacts lift. Native button
@@ -110,6 +111,20 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
   function finish(event) {
     if (!contact) return;
     const start = contact;
+    if (event && element.isConnected) {
+      // The last move can synchronously blur, suspend or reparent the
+      // control. Keep the interruption listeners until that preview settles.
+      if (start.ending) return;
+      start.ending = true;
+      try {
+        update(start,event);
+        if (contact === start) start.checkRemoval();
+      } catch (error) {
+        if (contact === start) finish();
+        throw error;
+      }
+      if (contact !== start) return;
+    }
     contact = null;
     start.listeners.abort();
     if (capture && element.hasPointerCapture(start.id)) element.releasePointerCapture(start.id);
@@ -118,7 +133,6 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
       cancel();
       return;
     }
-    update(start,event);
     suppress = end(start,event) === false || !!start.axis;
   }
   function update(start,event) {
@@ -140,7 +154,7 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     // Only the active control needs global listeners, even in a long list.
     const options = {signal:listeners.signal, capture:true};
     const interrupt = () => finish();
-    watchContact(element,event,options,interrupt);
+    contact.checkRemoval = watchContact(element,event,options,interrupt);
     doc.addEventListener("pointermove",e => {
       if (contact.id !== e.pointerId) return;
       if (auxiliaryPen(e)) interrupt();

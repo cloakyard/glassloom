@@ -56,9 +56,6 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
       if (!drag) return;
       const [origin, span] = bounds();
       if (direction() !== drag.sign || origin !== drag.bounds[0] || span !== drag.bounds[1]) {
-        // On the last sample bindContact has already released capture.
-        // Roll back the draft even in that case and ignore any later up.
-        rollback();
         cancel();
         return;
       }
