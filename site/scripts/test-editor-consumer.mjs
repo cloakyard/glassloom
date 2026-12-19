@@ -391,6 +391,26 @@ export async function checkInspector(page, src) {
   assert.equal(await stroke.getAttribute("aria-valuetext"),"3 pt");
   await stroke.press("ArrowDown");
   assert.equal(await page.evaluate(() => editor.stroke.value),2.5);
+  // A slider preview can interrupt an uncommitted local decimal or even
+  // an incomplete edit. Escape must put both text and preview back.
+  for (const draft of ["3,5","-"]) {
+    await stroke.fill(draft);
+    if (draft === "-") await stroke.press("Enter");
+    const range = page.getByRole("slider",{name:/Stroke/});
+    await range.scrollIntoViewIfNeeded();
+    const box = await range.boundingBox();
+    await page.mouse.move(box.x+box.width*.33,box.y+box.height/2);
+    await page.mouse.down();
+    await page.mouse.move(box.x+box.width*.8,box.y+box.height/2);
+    assert(Number(await range.inputValue()) > 6);
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    assert.deepEqual(await page.evaluate(() => {
+      const {text,range,value} = editor.stroke;
+      return [text.value,text.getAttribute("aria-invalid"),text.getAttribute("aria-valuenow"),
+        range.valueAsNumber,range.getAttribute("aria-valuetext"),value];
+    }),[draft,String(draft === "-"),draft === "-" ? null : "3.5",3.5,"3.5 pt",2.5]);
+  }
   await text.fill("-");
   await text.press("ArrowUp");
   assert.equal(await text.inputValue(),"-");

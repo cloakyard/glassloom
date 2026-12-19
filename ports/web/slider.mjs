@@ -2,7 +2,7 @@ import {bindContact} from "./contact.mjs";
 
 // The native range retains labels, focus, keyboard and ordinary mouse handling.
 // Finger and pen previews use its own range/step sanitization, including decimal steps.
-export function mountTouchSlider(field, {inset = 8, mouse = false, onCancel} = {}) {
+export function mountTouchSlider(field, {inset = 8, mouse = false, onBegin, onCancel} = {}) {
   if (field.tagName !== "INPUT" || field.type !== "range") throw new TypeError("Expected a range input");
   if (!Number.isFinite(inset) || inset < 0) throw new RangeError("Invalid thumb inset");
   const events = new AbortController(), {signal} = events;
@@ -144,6 +144,8 @@ export function mountTouchSlider(field, {inset = 8, mouse = false, onCancel} = {
       win.clearTimeout(adjusting);
       adjusting = undefined;
       start = preview = field.value;
+      onBegin?.();
+      if (!track) return false;
     },
     move({axis},event) {
       if (finger && axis !== (vertical ? "y" : "x")) return;

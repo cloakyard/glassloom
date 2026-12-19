@@ -82,13 +82,24 @@ export function mountPrecisionField(root, {label,unit,min,max,step,value,resetVa
   reset.textContent = resetLabel;
   reset.setAttribute("aria-label",resetLabel+" · "+label);
   root.append(group);
-  let composing = false, preview = value;
-  const slider = mountTouchSlider(range,{mouse:true, onCancel() {
-    if (!signal.aborted) {
-      update(value);
-      onCancel?.(value);
-    }
-  }});
+  let composing = false, preview = value, draft;
+  const slider = mountTouchSlider(range,{mouse:true,
+    onBegin() {
+      // Focus may have committed the text first. Preserve any remaining
+      // draft separately from its last valid numerical preview.
+      draft = {text:text.value, preview, invalid:text.getAttribute("aria-invalid") === "true"};
+    },
+    onCancel() {
+      if (signal.aborted || !draft) return;
+      preview = draft.preview;
+      text.value = draft.text;
+      describe(preview);
+      typed();
+      if (draft.invalid) feedback(true);
+      draft = undefined;
+      onCancel?.(preview);
+    },
+  });
   function feedback(invalid) {
     text.setAttribute("aria-invalid",String(invalid));
     text.setCustomValidity(invalid ? invalidLabel : "");
@@ -107,6 +118,7 @@ export function mountPrecisionField(root, {label,unit,min,max,step,value,resetVa
   }
   function update(n) {
     if (signal.aborted || !valid(n)) return false;
+    draft = undefined;
     slider.setValue(n);
     value = n;
     display(n);
