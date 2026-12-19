@@ -77,6 +77,24 @@ function initialize(gl, canvas) {
   let sourceFrame, retained, filteredDepth = 0;
   const damage = [];
   let width = 0, height = 0, disposed = false;
+  function releaseFrames() {
+    // A framebuffer keeps its attachment alive even after deleteTexture.
+    // Detach the target but keep the framebuffer and compiled programs.
+    if (target && !disposed) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tex, null, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    gl.deleteFramebuffer(sourceFrame);
+    for (const {handle} of images.values()) gl.deleteTexture(handle);
+    images.clear();
+    retained = undefined;
+    damage.length = materials.length = 0;
+    for (const texture of [target, snapshot, artwork]) gl.deleteTexture(texture);
+    sourceFrame = target = snapshot = artwork = undefined;
+    filteredDepth = 0;
+    bound = -1;
+  }
   function destroy() {
     if (disposed) return;
     disposed = true;
@@ -85,12 +103,7 @@ function initialize(gl, canvas) {
     gl.deleteProgram(ink);
     gl.deleteBuffer(uniforms);
     gl.deleteFramebuffer(frame);
-    gl.deleteFramebuffer(sourceFrame);
-    for (const {handle} of images.values()) gl.deleteTexture(handle);
-    images.clear();
-    retained = undefined;
-    damage.length = materials.length = 0;
-    for (const texture of [target, snapshot, artwork]) gl.deleteTexture(texture);
+    releaseFrames();
   }
   function check() {
     if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR) throw new Error("WebGL glass pass failed");
@@ -287,7 +300,7 @@ function initialize(gl, canvas) {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     check();
-    return {draw, destroy, maxDimension: limit};
+    return {draw, destroy, releaseFrames, maxDimension: limit};
   } catch (error) {
     destroy();
     throw error;

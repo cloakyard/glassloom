@@ -327,14 +327,17 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       slot.texture?.destroy();
     }
   }
+  function releaseFrames() {
+    backdrop?.destroy();
+    backdrop = backdropView = levels = retained = filtered = undefined;
+    trim(0);
+  }
   function destroy() {
     if (disposed) return;
     disposed = true;
     // A cancelled pipeline may finish after a new owner has configured this canvas.
     if (configured) context.unconfigure();
-    backdrop?.destroy();
-    backdrop = backdropView = levels = retained = filtered = undefined;
-    trim(0);
+    releaseFrames();
     device.removeEventListener("uncapturederror", uncaptured);
     device.destroy();
   }
@@ -520,7 +523,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       trim(i);
       device.queue.submit([encoder.finish()]);
     }
-    return {draw, destroy, adapter: adapter.info, maxDimension: device.limits.maxTextureDimension2D};
+    return {draw, destroy, releaseFrames, adapter: adapter.info, maxDimension: device.limits.maxTextureDimension2D};
   } catch (error) {
     destroy();
     throw error;

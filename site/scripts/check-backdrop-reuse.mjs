@@ -2,18 +2,18 @@ import assert from "node:assert/strict";
 
 // Draw the same sequence through two independent surfaces and read each
 // presented frame before the browser discards the drawing buffer.
-export async function checkBackdropReuse(browser, url, src) {
+export async function checkBackdropReuse(browser, url, src, cycles = 12) {
   const report = {};
   for (const backend of ["WebGPU", "WebGL 2"]) {
     const page = await browser.newPage();
     try {
       await page.route("**/reuse.html", route => route.fulfill({contentType:"text/html",body:"<body></body>"}));
       await page.goto(new URL("reuse.html", url).href);
-      const result = await page.evaluate(async ({backend, src}) => {
+      const result = await page.evaluate(async ({backend, src, cycles}) => {
         const {mountSurface, loadShader} = await import(src);
         const gl = backend === "WebGL 2";
         if (gl) Object.defineProperty(navigator, "gpu", {value:undefined});
-        let work, restoredPixels = 0;
+        let work, restoredPixels = 0, opaque = false, resumes = 0;
         // Count explicitly owned resources, excluding the browser's
         // swapchain. Keep the original handles until release to detect
         // missing cleanup even when garbage collection would mask it.
@@ -46,6 +46,7 @@ export async function checkBackdropReuse(browser, url, src) {
           };
         }
         if (gl) {
+          count(WebGL2RenderingContext.prototype, "createProgram", "compiles");
           count(WebGL2RenderingContext.prototype, "bufferSubData", "writes");
           count(WebGL2RenderingContext.prototype, "texSubImage2D", "uploads");
           count(WebGL2RenderingContext.prototype, "texImage2D", "uploads");
@@ -58,6 +59,7 @@ export async function checkBackdropReuse(browser, url, src) {
             return blit.apply(this, args);
           };
         } else {
+          count(GPUDevice.prototype, "createRenderPipelineAsync", "compiles");
           count(GPUQueue.prototype, "writeBuffer", "writes");
           count(GPUQueue.prototype, "copyExternalImageToTexture", "uploads");
           count(GPURenderPassEncoder.prototype, "draw", "draws");
@@ -83,7 +85,7 @@ export async function checkBackdropReuse(browser, url, src) {
               foregroundKey:cached ? revision : undefined})},
           ];
           const surface = mountSurface({art, canvas, shader:loadShader,
-            layers,
+            layers, opaque:() => opaque,
             appearance:() => dark ? "dark" : "light",
             backdropKey:cached ? () => key : undefined,
             paintBackdrop(el, dark) {
@@ -218,6 +220,38 @@ export async function checkBackdropReuse(browser, url, src) {
             await draw();
           }
           work = null;
+          if (cached) {
+            // Keep both keyed images and the lower composition live. Alternate
+            // a zero-sized panel with a forced solid finish on the same device.
+            const expected = reference[frame-1];
+            const active = live.size;
+            const tick = () => new Promise(requestAnimationFrame);
+            for (let i = 0; i < cycles; i++) {
+              work = {compiles:0,draws:0,uploads:0};
+              opaque = i % 2 === 0;
+              if (!opaque) art.style.width = "0px";
+              surface.invalidate();
+              await tick(); await tick();
+              if (!canvas.hidden || textures() || work.draws || work.uploads) {
+                throw new Error(backend + " kept " + textures() + " textures or drew while hidden");
+              }
+              opaque = false;
+              art.style.width = "419px";
+              const pixels = await new Promise((ok,fail) => {
+                resolve = ok; reject = fail;
+                surface.invalidate();
+              });
+              if (canvas.hidden || work.compiles || live.size !== active || pixels.length !== expected.length ||
+                  pixels.some((v,j) => v !== expected[j])) throw new Error(backend + " failed resume " + i);
+              resumes++;
+            }
+            // Let the final ResizeObserver callback run, then check quiescence.
+            await tick(); await tick();
+            work = {compiles:0,draws:0,uploads:0,paints:0,writes:0};
+            for (let i=0; i<6; i++) await tick();
+            if (Object.values(work).some(Boolean)) throw new Error(backend + " kept working after settling");
+            work = null;
+          }
           ink.fillStyle = "orange";
           ink.fillRect(0,0,foreground.width,foreground.height);
           revision++;
@@ -294,14 +328,15 @@ export async function checkBackdropReuse(browser, url, src) {
         }
         const fresh = await run(false), cached = await run(true);
         if (!reference[1].some((v,i) => v !== reference[2][i])) throw new Error("Clear and Frosted were identical");
-        return {frames:reference.length,errors,baseline:fresh.sweep,reused:cached.sweep,
+        return {frames:reference.length,errors,resumes,baseline:fresh.sweep,reused:cached.sweep,
           drag:{baseline:fresh.drag,reused:cached.drag},
           deeper:{baseline:fresh.deeper,reused:cached.deeper},
           overlap:{baseline:fresh.overlap,reused:cached.overlap},
           artwork:{baseline:fresh.artwork,reused:cached.artwork},
           resize:{baseline:fresh.resize,reused:cached.resize},
           ...(gl ? {restoredPixels:cached.singleRestore, fullRestorePixels:8*reference[1].length/4} : {})};
-      }, {backend, src});
+      }, {backend, src, cycles});
+      assert.equal(result.resumes, cycles);
       assert.deepEqual(result.errors, [], backend + " differed from a full repaint");
       assert(result.baseline.filters > 0 && result.baseline.uploads === 8 && result.baseline.paints === 8);
       assert.deepEqual(result.reused, {paints:0,uploads:0,filters:0}, backend + " repeated static artwork work");

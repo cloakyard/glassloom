@@ -329,7 +329,8 @@ try {
           await fallback.close();
         }
         results.surfaceBudget = await checkSurfaceBudget(browser, url, "/demo/" + version + "/index.mjs");
-        results.backdropReuse = await checkBackdropReuse(browser, url, "/demo/" + version + "/index.mjs");
+        results.backdropReuse = await checkBackdropReuse(browser, url, "/demo/" + version + "/index.mjs",
+          process.argv.includes("--stress") ? 100 : 12);
         results.fallbacks = await checkGPUFallbacks(browser, url, assets);
       }
       console.log(engine.name(), "standalone consumer passed", Object.keys(results).slice(1));

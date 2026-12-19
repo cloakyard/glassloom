@@ -125,6 +125,12 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   let pending = null, failure = null, compatibility = false, frame = 0, paused = false;
 
   function present(live, dark = isDark()) {
+    if (!live && !canvas.hidden && renderer) {
+      // A collapsed or solid panel can remain mounted indefinitely. Keep
+      // its pipelines warm, but return image storage to the browser.
+      renderer.releaseFrames();
+      resizeCanvas(canvas, 1, 1);
+    }
     canvas.hidden = !live;
     for (const anchor of layers) {
       anchor.present?.({live, dark, contrast: contrast.matches});
