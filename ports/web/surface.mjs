@@ -121,6 +121,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     throw new RangeError("Expected a positive integer backdrop pixel budget");
   }
   let renderer = null, painting, backdropLost = false;
+  let revision = 0;
   let webgpuReason = null, webgpuBound = false;
   let pending = null, failure = null, compatibility = false, frame = 0, paused = false;
 
@@ -141,7 +142,9 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   // with the pixels so an unchanged backdrop is repainted on return.
   function releaseCanvases() {
     painting = undefined;
-    resizeCanvas(art, 1, 1);
+    // Assigning the same width resets a one-pixel source too.
+    if (art.width === 1 && art.height === 1) art.width = 1;
+    else resizeCanvas(art, 1, 1);
     if (!canvas.hidden) present(false);
     else resizeCanvas(canvas, 1, 1);
   }
@@ -201,10 +204,30 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     }
   }
   function schedule() {
-    if (!frame && !paused && !backdropLost) frame = requestAnimationFrame(paint);
+    if (paintBackdrop && !frame && !paused && !backdropLost) frame = requestAnimationFrame(paint);
+  }
+  // Opacity controls the lens, not permission to sample a document. Drop
+  // both callbacks and all keyed pixels before a new source can be used.
+  function setBackdrop(source) {
+    if (events.signal.aborted) return;
+    const paint = source?.paintBackdrop, key = source?.backdropKey;
+    if (source !== null && (typeof paint !== "function" || (key != null && typeof key !== "function"))) {
+      throw new TypeError("Expected a backdrop painter and optional key, or null");
+    }
+    revision++;
+    paintBackdrop = paint;
+    backdropKey = key;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    if (!paint) cancelSetup();
+    releaseCanvases();
+    if (!paint) report("Opaque", null, "", null);
+    else schedule();
   }
   function paint() {
     frame = 0;
+    const current = revision;
+    if (!paintBackdrop || paused) return;
     const backdrop = readGeometry(art);
     const area = backdrop.frame;
     const requested = Math.min(pixelRatio ?? backdrop.scaleFactor, 3);
@@ -238,17 +261,22 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     // Scroll edges and other backdrop hooks paint into the source itself.
     // They need a clean base even when the host's artwork has not changed.
     const key = backdropKey && !layers.some(layer => layer.backdrop) ? backdropKey() : undefined;
+    if (current !== revision) return;
     if (key === undefined || !painting || !Object.is(key, painting.key) || dark !== painting.dark) {
       paintBackdrop(art, dark);
+      if (current !== revision) return;
       // A new identity also covers A → B → A changes while glass is hidden.
       painting = key === undefined ? undefined : {key, dark};
     }
     const solid = opaque() || reduced.matches;
+    if (current !== revision) return;
     if (solid && pending) cancelSetup();
     if (!solid && !renderer && !failure && !pending) void prepare();
     for (const layer of layers) {
+      if (current !== revision) return;
       layer.backdrop?.(art, {dark, live: !solid && !!renderer, reduced: reduced.matches});
     }
+    if (current !== revision) return;
     if (!solid && renderer) {
       try {
         const stack = [];
@@ -264,6 +292,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           stack.push({profiles, active: isActive, ...anchor.material(box, scale, dark), x, y,
             width: box.width, height: box.height, scale, dark, contrast: contrast.matches});
         }
+        if (current !== revision) return;
         renderer.draw(art, stack, painting);
       } catch (error) { fallback(error); }
     }
@@ -347,8 +376,11 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   schedule();
   return {
     invalidate: schedule,
+    setBackdrop,
     destroy() {
       if (events.signal.aborted) return;
+      revision++;
+      paintBackdrop = backdropKey = undefined;
       events.abort();
       observer.disconnect();
       unsubscribe?.();

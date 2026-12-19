@@ -1,4 +1,4 @@
-import {checkOverflow} from "./test-editor-consumer.mjs";
+import {checkOverflow, checkRevocation} from "./test-editor-consumer.mjs";
 import {checkContactConsumer} from "./test-contact-consumer.mjs";
 import {checkBackdropReuse} from "./check-backdrop-reuse.mjs";
 import {checkSurfaceScale, checkSurfaceBudget} from "./check-surface-scale.mjs";
@@ -346,6 +346,16 @@ try {
           await fallback.close();
         }
         results.surfaceBudget = await checkSurfaceBudget(browser, url, "/demo/" + version + "/index.mjs");
+        results.protection = {};
+        for (const backend of ["WebGPU", "WebGL 2"]) {
+          const editor = await browser.newPage();
+          try {
+            await editor.route("**/editor.html", route => route.fulfill({contentType:"text/html",body:"<body></body>"}));
+            await editor.goto(new URL("editor.html",url).href);
+            results.protection[backend] = await checkRevocation(editor, "/demo/" + version + "/index.mjs", backend,
+              process.argv.includes("--stress") ? 100 : 3);
+          } finally { await editor.close(); }
+        }
         results.backdropReuse = await checkBackdropReuse(browser, url, "/demo/" + version + "/index.mjs",
           process.argv.includes("--stress") ? 100 : 12);
         results.fallbacks = await checkGPUFallbacks(browser, url, assets);
