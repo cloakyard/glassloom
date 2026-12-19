@@ -22,6 +22,8 @@ In Chromium with SwiftShader, the [browser replay](../../evidence/web/consumer.j
 
 Both renderers restored the sampled glass pixels after a simulated touch cancellation or track resize. Neither edit committed. The next drag committed once. Chromium, Firefox and WebKit also rejected late releases after the slider’s panel was detached and reinserted.
 
+The [Linux screen reader check](../../evidence/web/interaction-access.json) follows Sun and Lens on the same slider. In Chromium, Orca sometimes skips the repeated radio name when tabbing back to Lens. The check reads focus and selection through AT-SPI at that step and requires speech for both target changes and the slider values.
+
 ## Limits
 
 Hosted graphics and simulated input leave physical display timing, scaling, touch and screen reader behavior open. Check the [platform evidence](../../docs/roadmap.md#platform-evidence) before drawing hardware conclusions. Review the macOS `block` dependency warning before changing toolchains.

@@ -45,7 +45,7 @@ async function isolated(engine) {
     const args = ["--", process.execPath, process.argv[1], "--session", dir, ...process.argv.slice(2)];
     if (engine) args.push("--engine", engine.name());
     execFileSync("dbus-run-session", args,
-      {env, stdio: "inherit", timeout: table ? 300000 : 180000});
+      {env, stdio: "inherit", timeout: table || interaction ? 300000 : 180000});
     if (engine) return JSON.parse(await readFile(join(dir, "result.json"), "utf8"));
   } finally {
     display.kill();
@@ -149,21 +149,31 @@ async function replay(engine, dir) {
   const executablePath = engine === chromium ? process.env.GLASS_CHROMIUM :
     engine === webkit ? process.env.GLASS_WEBKIT : undefined;
   const debug = join(dir, engine.name() + ".debug");
-  const reader = spawn("orca", ["--debug-file=" + debug], {stdio: "ignore"});
-  const done = once(reader, "exit");
   const intervals = [];
   let zoom, mask, details;
-  let browser;
-  try {
+  let browser, reader, done;
+  async function startReader() {
+    reader = spawn("orca", ["--debug-file=" + debug], {stdio: "ignore"});
+    done = once(reader, "exit");
     for (let i = 0; i < 80; i++) {
       if ((await readFile(debug, "utf8").catch(() => "")).includes("SPEECH OUTPUT:")) break;
       await wait(100);
     }
+  }
+  try {
+    // WebKitGTK can replace its accessibility root on first navigation.
+    // Attach to the document under test instead of the discarded blank tab.
+    const attachAfterLoad = interaction && engine === webkit;
+    if (!attachAfterLoad) await startReader();
     browser = await engine.launch({executablePath, headless: false, args: engine === chromium ?
       ["--force-renderer-accessibility=complete", "--window-size=1220,960"] : []});
     const page = await browser.newPage({viewport: null});
     page.setDefaultTimeout(5500);
     await page.addInitScript(disableGlassAPIs);
+    if (attachAfterLoad) {
+      await page.goto(new URL("/showcase/interaction/", origin).href, {timeout:45000});
+      await startReader();
+    }
     async function step(name, action, expected, label) {
       const offset = table || interaction ? (await stat(debug)).size : 0;
       const start = Date.now();
@@ -182,7 +192,8 @@ async function replay(engine, dir) {
       // focus changes. Await the utterance before the next key. The final
       // timestamp checks still reject speech from another action.
       if (table || interaction) {
-        const deadline = name === "sticky" || name === "first" || (interaction && name === "frost") ? 30000 : 8500;
+        const loading = name === "sticky" || name === "first" || (interaction && name === "frost");
+        const deadline = loading ? 30000 : interaction ? 4000 : 8500;
         while (Date.now() - start < deadline) {
           const output = (await readFile(debug)).subarray(offset).toString();
           if (output.split("\n").some(line => line.includes("SPEECH OUTPUT:") && line.includes(label))) break;
@@ -219,10 +230,12 @@ async function replay(engine, dir) {
     } else zoom = await libraryActions(page, engine, step);
     assert.equal(reader.exitCode, null);
   } finally {
-    reader.kill();
-    key("Tab");
-    await Promise.race([done, wait(5000, undefined, {ref: false})]);
-    if (reader.exitCode === null) reader.kill("SIGKILL");
+    if (reader) {
+      reader.kill();
+      key("Tab");
+      await Promise.race([done, wait(5000, undefined, {ref: false})]);
+      if (reader.exitCode === null) reader.kill("SIGKILL");
+    }
     await browser?.close();
   }
   // Orca can buffer debug records until shutdown. Only compare words
@@ -257,6 +270,14 @@ async function replay(engine, dir) {
       if (interaction && (name === "frosted" || name === "clear")) {
         return text.split(/\W+/).includes(label) ? [text] : [];
       }
+      if (interaction && label.endsWith(" position")) {
+        // Orca can speak the label separately from the role and value.
+        // Keep these fragments within the same focus action.
+        if (/(?:Sun|Lens) position/.test(text)) {
+          assert(text.includes(label), engine.name() + " stale slider name " + text);
+        }
+        return text.includes(label) || /\b(?:slider|percent)\b|^\d+$/.test(text) ? [text] : [];
+      }
       if (interaction && /^\d+$/.test(label)) {
         const values = text.match(/\b\d+\b/g) ?? [];
         assert(values.every(value => value === label), engine.name() + " stale slider value " + text);
@@ -272,6 +293,12 @@ async function replay(engine, dir) {
       }
       return text.includes(label) ? [text] : [];
     });
+    if (interaction && label.endsWith(" position")) {
+      const value = label === "Lens position" ? "80" : "50";
+      assert(matches.some(text => text.includes(label)), engine.name() + " missed " + label);
+      const values = matches.flatMap(text => text.match(/\b\d+\b/g) ?? []);
+      assert.deepEqual([...new Set(values)], [value], engine.name() + " " + name + " " + JSON.stringify(matches));
+    }
     if (inspector && /^\d+$/.test(label)) {
       assert.equal(matches.length, 1, engine.name() + " " + name + " " + JSON.stringify(matches));
     }
@@ -287,7 +314,10 @@ async function replay(engine, dir) {
     console.log(engine.name(), name, matches[0]?.slice(0, 75) || "(no matching utterance)");
   }
   for (const [name, result] of Object.entries(steps)) {
-    if (waypoints && details.nativeFocus?.[name]) assert(details.nativeFocus[name].name.includes(result.target));
+    if (interaction && engine === chromium && name === "backToLens") {
+      assert.deepEqual(details.returningRadio, {name:result.target,checked:true});
+    }
+    else if (waypoints && details.nativeFocus?.[name]) assert(details.nativeFocus[name].name.includes(result.target));
     else if (toolbar && details?.menuFocus?.[name]) assert.equal(details.menuFocus[name].name, result.target);
     else if (almanac && engine === chromium && ["leap", "forward"].includes(name)) {
       assert.equal(details.nativeFocus[name].name, result.target);
