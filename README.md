@@ -51,7 +51,7 @@ In a [Metal test on an M2 Max](docs/research.md#metal-frame-times) I moved a pho
 
 Both layouts delivered 120 distinct updates per second. Each ran once on the built-in display, which clipped the outer edges of the 4K window. [See all 32 measurements](evidence/performance/metal/results.json) · [Build a shared toolbar](crates/glassloom/README.md#give-three-buttons-one-surface)
 
-The Web preview can [reuse a static backdrop](ports/web/README.md#reuse-an-unchanged-backdrop) as the glass changes. In a Chromium software rendering test, eight finish changes after warm-up needed **zero new background uploads** on both WebGPU and WebGL 2. All 21 frames per renderer matched a full repaint pixel for pixel.
+The Web preview can [reuse a static backdrop](ports/web/README.md#reuse-an-unchanged-backdrop) as the glass changes. In a Chromium software rendering test, eight moves of a lens over a stationary panel needed **zero new background uploads** after warm-up on both WebGPU and WebGL 2. All 67 frames per renderer matched a full repaint pixel for pixel. [Try moving the lens](https://glassloom.cloakyard.com/showcase/interaction/).
 
 ### Platform support
 

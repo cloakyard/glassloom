@@ -44,9 +44,19 @@ function showCover(decodedImage) {
 
 The host checks the key on each scheduled draw using `Object.is`. Call `invalidate()` when the key or lens changes. If you edit pixels in place, use a revision number and increase it after each edit. For live video or a moving background, omit `backdropKey` or return `undefined` while it moves. Otherwise a stable key can leave stale pixels on screen.
 
-Layers that paint directly into the backdrop, including scroll edges, always get a fresh base. When one lens samples another, the renderer rebuilds the intermediate snapshots in paint order. A single independent batch can keep the source in its existing texture. WebGPU refilters when a lens needs a larger region or deeper blur. WebGL 2 restores the previous lens bounds before drawing the new frame.
+### Move a lens over a stationary panel
 
-The [replay](../../site/scripts/check-backdrop-reuse.mjs) compares 21 frames per renderer against fresh repaints in Chromium on SwiftShader. It moves and hides lenses, changes artwork and appearance, resizes the canvas and adds an overlapping lens. The [recorded run](../../evidence/web/consumer.json) matched every pixel. After warming the Frosted filter, eight finish changes over a 393 × 157 px backdrop produced these counts.
+In [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/), select **Lens** and drag the smaller lens over the lettering. The sun stays still. Switch to **Sun** to move the artwork under both layers. Each control remembers its position.
+
+For the same effect in your app, supply the panel first and the moving lens last in `layers`. Use a stable `backdropKey` for the artwork. Call `surface.invalidate()` when the lens moves. The renderer checks which layers can share a snapshot and handles reuse automatically.
+
+- Independent lenses can share the original artwork immediately.
+- For overlapping layers, the renderer waits for the same lower layers to draw twice before saving a full copy in the existing sampling texture. On subsequent draws it can restore that composition and draw just the top group. WebGPU rebuilds filters when the lens needs a larger region or deeper blur. WebGL 2 restores the previous lens bounds.
+- A different artwork key, lower material, geometry, clip, layer order or canvas size invalidates the stored composition. A lower layer with foreground artwork can change in place, so it always redraws. Layers that paint directly into the backdrop, including scroll edges, always get a fresh base.
+
+The [replay](../../site/scripts/check-backdrop-reuse.mjs) compares 67 frames per renderer against fresh repaints in Chromium on SwiftShader. It moves, hides and reorders lenses, changes a clip, edits foreground pixels, resizes the canvas and switches appearance. The [recorded run](../../evidence/web/consumer.json) matched every pixel on both renderers.
+
+**Single lens.** After warming the Frosted filter, eight finish changes over a 393 × 157 px backdrop produced these counts.
 
 | Work across eight changes | Fresh repaint | Reused backdrop |
 | --- | ---: | ---: |
@@ -55,7 +65,15 @@ The [replay](../../site/scripts/check-backdrop-reuse.mjs) compares 21 frames per
 | WebGPU filter passes | 21 | 0 |
 | WebGL 2 mipmap generations | 6 | 0 |
 
-Glass still draws and presents each frame. These counts measure work avoided. Hardware frame times need separate measurement.
+**Overlapping lenses.** A second test moved a lens and varied its strength over a stationary Regular panel on a 419 × 157 px backdrop. The table counts commands across eight draws after warm-up.
+
+| Work across eight moves | Fresh repaint | Reused lower panel |
+| --- | ---: | ---: |
+| Background uploads per renderer | 8 | 0 |
+| WebGPU draw calls, including filter passes | 61 | 8 |
+| WebGL 2 draw calls | 16 | 8 |
+
+WebGL 2 uses a separate mipmap operation for filtering. Its draw count excludes those operations. Both renderers still present every frame. These counts measure work avoided on each backend. Hardware frame times need separate measurement.
 
 ### Tune a shared glass profile
 
