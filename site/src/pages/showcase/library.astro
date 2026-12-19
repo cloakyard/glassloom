@@ -117,6 +117,7 @@ import {places} from "../../places";
   const surface = mountSurface({
     art: root.querySelector("#art"), canvas: root.querySelector("#lens"), shader,
     layers: [shapeLayer(root.querySelector(".capsule"), () => ({strength}))],
+    backdropKey: () => place,
     paintBackdrop: (canvas: HTMLCanvasElement, dark: boolean) => landscape(canvas, place, dark),
     onState({mode}: {mode: string}) { if (status.textContent !== mode) status.textContent = mode; },
   });

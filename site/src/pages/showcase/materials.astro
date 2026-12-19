@@ -81,6 +81,7 @@ const dials = [
   }
   const surface = mountSurface({art, canvas, shader, opaque: () => solid.checked,
     layers: [...samples.children].map((row, index) => materialLayer(row, thicknesses[index], profile)),
+    backdropKey: () => swap.checked,
     paintBackdrop(el: HTMLCanvasElement) {
       const ctx = el.getContext("2d")!;
       const colors = ["#183650", "#f3ebe0", "#038566", "#e85142", "#101010", "#ffffff"];

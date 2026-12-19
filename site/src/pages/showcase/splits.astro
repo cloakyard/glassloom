@@ -138,6 +138,7 @@ const views = ["Dawn", "Noon", "Dusk"];
     label: "Preview height", sizeInput: input("preview-height"), onResize: announce("Preview height", "preview-height")});
   const [art, canvas] = document.querySelectorAll<HTMLCanvasElement>("#preview canvas");
   const surface = mountSurface({art, canvas, shader, layers: [materialLayer(get("next"), "regular")],
+    backdropKey: () => selection,
     paintBackdrop: (el: HTMLCanvasElement) => landscape(el, selection),
     onState({mode}: {mode: string}) {
       const label = get("renderer");

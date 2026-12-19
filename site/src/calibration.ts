@@ -77,6 +77,7 @@ export function mountCalibration(root: HTMLElement) {
     art, canvas, target: get("anchor"), shader, profiles, active, pixelRatio: 2,
     appearance: () => theme.value, diagnostic: get("diagnostic"),
     material: () => ({radius: 38, strength: strength[preset.value as keyof typeof strength]}),
+    backdropKey: () => backdrop,
     paintBackdrop() {
       if (backdrop) art.getContext("2d")!.drawImage(backdrop, 0, 0);
     },
