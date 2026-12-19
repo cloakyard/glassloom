@@ -200,6 +200,25 @@ def validate_graph(packages, app_name, host, index, version, names, linux):
     return len(expected)
 
 
+def verify_reference(doc, version):
+    """Check the public entry points from the same package as the consumer."""
+    pages = doc / "glassloom"
+    index = (pages / "index.html").read_text(encoding="utf-8")
+    if f'class="version">{version}<' not in index:
+        raise ValueError(f"Rustdoc does not describe glassloom {version}")
+    if version == "0.2.0" and 'href="https://glassloom.cloakyard.com/docs/try-glassloom-02/"' not in index:
+        raise ValueError("The packaged Rust API is missing the 0.2 upgrade guide")
+    for name, methods in (("GlassSlider", ("new",)), ("GlassSurface", ("at_strength", "with_adaptive_foreground"))):
+        page = f"struct.{name}.html"
+        if f'href="{page}"' not in index:
+            raise ValueError(f"The packaged Rust API has no link to {name}")
+        content = (pages / page).read_text(encoding="utf-8")
+        for method in methods:
+            if f'id="method.{method}"' not in content:
+                raise ValueError(f"Missing {name}::{method} in the packaged Rust API")
+    print(f"Verified the packaged Rust API for glassloom {version}", flush=True)
+
+
 def consumer(work, index, version, names, linux, *, host_test=False):
     app = work / "consumer"
     app_name = "glassloom-registry-app"
@@ -237,6 +256,14 @@ def consumer(work, index, version, names, linux, *, host_test=False):
                CARGO_PROFILE_DEV_DEBUG="0")
     # Rustdoc resolves code samples against the single public dependency.
     run(app, "cargo", "test", "--locked", "--doc", env=env)
+    # The starter's path dependency can differ from the registry package.
+    # Render the dependency that Cargo actually installed, before the
+    # temporary consumer is removed. Keep only the requested offline copy.
+    if host_test or native_windows or public:
+        run(app, "cargo", "doc", "--locked", "--no-deps", "--package", "glassloom", env=env)
+        verify_reference(build / "doc", version)
+        if destination := os.environ.get("GLASSLOOM_API_DIR"):
+            shutil.copytree(build / "doc", destination)
     if native_windows:
         binaries = app / "src/bin"
         binaries.mkdir()
