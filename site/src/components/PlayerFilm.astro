@@ -95,9 +95,21 @@ const scenes = ["First Light", "Clear player", "Frosted player"].map(title => {
   }
   for (const event of ["play", "pause", "seeked"]) video.addEventListener(event, updateStills);
 
+  // WebKit can discard a paused seek made before it knows the duration.
+  // While the movie loads, only the last scene the viewer chose should win.
+  let pendingTime: number | undefined;
+  video.addEventListener("loadedmetadata", () => {
+    if (pendingTime === undefined) return;
+    video.currentTime = pendingTime;
+    pendingTime = undefined;
+  });
   function seek(time: number) {
-    video.preload = "metadata";
-    video.currentTime = time;
+    if (video.readyState === HTMLMediaElement.HAVE_NOTHING) {
+      pendingTime = time;
+      video.preload = "auto";
+    } else {
+      video.currentTime = time;
+    }
     video.scrollIntoView({ block: "nearest" });
   }
   for (const button of film.querySelectorAll<HTMLButtonElement>("button[data-time]")) {
