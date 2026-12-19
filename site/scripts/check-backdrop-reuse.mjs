@@ -23,6 +23,7 @@ export async function checkBackdropReuse(browser, url, src) {
         }
         if (gl) {
           count(WebGL2RenderingContext.prototype, "texSubImage2D", "uploads");
+          count(WebGL2RenderingContext.prototype, "texImage2D", "uploads");
           count(WebGL2RenderingContext.prototype, "generateMipmap", "filters");
           count(WebGL2RenderingContext.prototype, "drawArrays", "draws");
           const proto = WebGL2RenderingContext.prototype, blit = proto.blitFramebuffer;
@@ -48,10 +49,12 @@ export async function checkBackdropReuse(browser, url, src) {
           art.style.cssText = "position:fixed;inset:0;width:393px;height:157px";
           for (const el of [first,second]) el.style.cssText = "position:fixed;left:31px;top:37px;width:110px;height:58px";
           let strength = .5, key = 0, visible = true, pair = false, dark = false, resolve, reject;
-          let top = 1, clip, foreground;
+          let top = 1, clip, foreground, overlay, revision;
           const layers = [
-            {target:first, enabled:() => visible, material:() => ({radius:26,strength,clip,foreground})},
-            {target:second, enabled:() => pair, material:() => ({radius:16,strength:top})},
+            {target:first, enabled:() => visible, material:() => ({radius:26,strength,clip,foreground,
+              foregroundKey:cached ? revision : undefined})},
+            {target:second, enabled:() => pair, material:() => ({radius:16,strength:top,foreground:overlay,
+              foregroundKey:cached ? revision : undefined})},
           ];
           const surface = mountSurface({art, canvas, shader:loadShader,
             layers,
@@ -163,6 +166,37 @@ export async function checkBackdropReuse(browser, url, src) {
             ink.fillRect(0,0,foreground.width,foreground.height);
             await draw();
           }
+          // Each control has its own artwork, even with the same revision.
+          // The upper lens must still refract the lower artwork as it moves.
+          revision = 0;
+          overlay = document.createElement("canvas");
+          const symbol = overlay.getContext("2d");
+          symbol.fillStyle = "white";
+          symbol.fillRect(110,40,80,70);
+          await draw(); await draw();
+          const artwork = work = {uploads:0,paints:0,draws:0,filters:0};
+          for (const x of [155,166,177,186,179,161,148,150]) {
+            second.style.left = x+"px";
+            await draw();
+          }
+          work = null;
+          ink.fillStyle = "orange";
+          ink.fillRect(0,0,foreground.width,foreground.height);
+          revision++;
+          await draw(); await draw(); await draw();
+          // Replacing a source or resizing it in place invalidates the
+          // lower composition even when the key is unchanged.
+          [foreground,overlay] = [overlay,foreground];
+          await draw(); await draw(); await draw();
+          foreground.width = 168;
+          symbol.fillStyle = "lime";
+          symbol.fillRect(0,0,140,90);
+          await draw(); await draw(); await draw();
+          overlay = undefined;
+          await draw();
+          revision = undefined;
+          symbol.clearRect(0,0,168,90);
+          await draw();
           foreground = clip = undefined;
           await draw(); await draw();
           layers.reverse(); await draw(); await draw(); await draw();
@@ -191,7 +225,7 @@ export async function checkBackdropReuse(browser, url, src) {
           layers.length = 0; await draw();
           surface.destroy();
           host.remove();
-          return {sweep,drag,deeper,overlap,singleRestore};
+          return {sweep,drag,deeper,overlap,artwork,singleRestore};
         }
         const fresh = await run(false), cached = await run(true);
         if (!reference[1].some((v,i) => v !== reference[2][i])) throw new Error("Clear and Frosted were identical");
@@ -199,6 +233,7 @@ export async function checkBackdropReuse(browser, url, src) {
           drag:{baseline:fresh.drag,reused:cached.drag},
           deeper:{baseline:fresh.deeper,reused:cached.deeper},
           overlap:{baseline:fresh.overlap,reused:cached.overlap},
+          artwork:{baseline:fresh.artwork,reused:cached.artwork},
           ...(gl ? {restoredPixels:cached.singleRestore, fullRestorePixels:8*reference[1].length/4} : {})};
       }, {backend, src});
       assert.deepEqual(result.errors, [], backend + " differed from a full repaint");
@@ -212,6 +247,9 @@ export async function checkBackdropReuse(browser, url, src) {
       assert.equal(result.overlap.baseline.uploads, 8);
       assert(result.overlap.baseline.draws >= 16);
       assert.deepEqual(result.overlap.reused, {paints:0,uploads:0,draws:8}, backend + " repeated lower layers");
+      assert.equal(result.artwork.baseline.uploads, 24);
+      assert.deepEqual(result.artwork.reused, {paints:0,uploads:0,draws:16,filters:0},
+        backend + " repeated static foreground or panel work");
       if (backend === "WebGL 2") assert(result.restoredPixels > 0 && result.restoredPixels < result.fullRestorePixels);
       report[backend] = result;
     } finally { await page.close(); }

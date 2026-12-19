@@ -126,7 +126,17 @@ function layer(lens, width, height) {
     bottom = Math.min(bottom, Math.round((clip.y + clip.height) * scale));
   }
   const rect = region(left, top, right, bottom, width, height);
-  return {rect, values, image: lens.foreground};
+  const {foreground: image, foregroundKey: key} = lens;
+  // The same canvas can be resized or repainted in place. Keep its dimensions
+  // at draw time, and only trust the caller about pixel edits with a key.
+  const content = image && key !== undefined
+    ? {image, key, width: image.width, height: image.height} : undefined;
+  return {rect, values, image, content};
+}
+
+export function sameForeground(before, after) {
+  return !!before && !!after && before.image === after.image && Object.is(before.key, after.key)
+    && before.width === after.width && before.height === after.height;
 }
 
 // The sharp face samples log2(frost). Non-Clear glass also takes a
@@ -167,14 +177,19 @@ function covers(outer, inner) {
 
 // A drag often exposes just a few more pixels per frame. On a retained
 // backdrop, extend only the advancing edges. Bound the extra work for
-// small lenses and keep the exact footprint on first draw or a jump.
-function extendFilter(previous, rect, width, height) {
-  if (!previous || !intersects(previous, rect)) return rect;
+// small lenses. When a retained panel already spans nearly a whole axis,
+// covering both margins avoids rebuilding every level on a small reversal.
+function extendFilter(previous, rect, width, height, panel) {
+  const moving = previous && intersects(previous, rect);
+  if (!moving && !panel) return rect;
   const {x, y, width: w, height: h} = rect;
+  const fullX = panel && width - w <= Math.min(32, width / 16);
+  const fullY = panel && height - h <= Math.min(32, height / 16);
   const dx = Math.min(32, w / 8), dy = Math.min(32, h / 8);
-  return region(x - (x < previous.x ? dx : 0), y - (y < previous.y ? dy : 0),
-    x + w + (x + w > previous.x + previous.width ? dx : 0),
-    y + h + (y + h > previous.y + previous.height ? dy : 0), width, height);
+  return region(fullX ? 0 : x - (moving && x < previous.x ? dx : 0),
+    fullY ? 0 : y - (moving && y < previous.y ? dy : 0),
+    fullX ? width : x + w + (moving && x + w > previous.x + previous.width ? dx : 0),
+    fullY ? height : y + h + (moving && y + h > previous.y + previous.height ? dy : 0), width, height);
 }
 
 // The final batch reads one snapshot. Its lenses may move or change finish
@@ -185,13 +200,14 @@ export function planSnapshot(batches, painting, previous) {
   const lower = [];
   for (let i = 0; i < batches.length-1; i++) {
     for (const layer of batches[i].layers) {
-      if (layer.image) return;
+      if (layer.image && !layer.content) return;
       lower.push(layer);
     }
   }
   const same = previous?.painting === painting && lower.length === previous.lower.length &&
-    lower.every(({values, rect}, i) => {
+    lower.every(({values, rect, content}, i) => {
       const before = previous.lower[i];
+      if ((content || before.content) && !sameForeground(before.content, content)) return false;
       return covers(before.rect, rect) && covers(rect, before.rect) && sameMaterial(before.values, values);
     });
   // A single batch already has a complete source. For overlap, wait for
@@ -366,7 +382,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
     }
 
     // draw() submits once. Different layers must never alias the last uniform write.
-    function prepare(index, values, image) {
+    function prepare(index, {values, image, content}) {
       if (!slots[index]) {
         const uniform = device.createBuffer({size: values.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
         slots[index] = {uniform, glass: bind(glass, backdrop.createView(), sampler, {buffer: uniform})};
@@ -379,7 +395,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       if (!image) {
         slot.texture?.destroy();
         slot.texture = slot.ink = null;
-      } else {
+      } else if (!sameForeground(slot.content, content)) {
         const {width, height} = image;
         if (width !== slot.texture?.width || height !== slot.texture.height) {
           slot.texture?.destroy();
@@ -388,6 +404,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
         }
         device.queue.copyExternalImageToTexture({source: image}, {texture: slot.texture, premultipliedAlpha: true}, {width, height});
       }
+      slot.content = content;
       return slot;
     }
 
@@ -461,7 +478,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
             const inside = filtered && covers(filtered.rect, footprint);
             const readyDepth = inside ? filtered.depth : 0;
             if (readyDepth < depth) {
-              const rect = inside ? filtered.rect : extendFilter(filtered?.rect, footprint, width, height);
+              const rect = inside ? filtered.rect : extendFilter(filtered?.rect, footprint, width, height, !base);
               filter(null, readyDepth, depth, rect);
               filtered = {rect, depth};
             }
@@ -477,8 +494,9 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           ready = Math.max(refresh, depth);
         }
         const pass = startPass(encoder, target, true);
-        for (const {rect, values, image} of layers) {
-          const slot = prepare(i++, values, image);
+        for (const layer of layers) {
+          const {rect} = layer;
+          const slot = prepare(i++, layer);
           render(pass, glass, slot.glass, rect);
           if (slot.ink) render(pass, ink, slot.ink, rect);
         }

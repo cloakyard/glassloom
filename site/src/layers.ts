@@ -50,9 +50,10 @@ export function mountLayers(root: HTMLElement, photo: string) {
   picture.src = photo;
   const drawing = document.createElement("canvas");
   let cache = "";
+  const scrollPosition = () => scroll.scrollTop / Math.max(1, scroll.scrollHeight - scroll.clientHeight);
   function paintBackdrop(art: HTMLCanvasElement, dark: boolean) {
     const {width, height} = art;
-    const position = scroll.scrollTop / (scroll.scrollHeight - scroll.clientHeight);
+    const position = scrollPosition();
     offset.value = String(Math.round(position * 100));
     get("#position").textContent = offset.value + "%";
     const h = Math.ceil(height * 1.5);
@@ -82,12 +83,14 @@ export function mountLayers(root: HTMLElement, photo: string) {
     return {target, material(box: DOMRect, scale: number) {
       const w = Math.round(box.width * scale), h = Math.round(box.height * scale);
       if (foreground?.width !== w || foreground.height !== h) foreground = symbols(w, h, index === 1);
-      return {foreground, group: {members: 2, spacing: 32 * box.height / 44, shadow: 1},
+      // Symbols are immutable. Resizing creates a new canvas.
+      return {foreground, foregroundKey: true, group: {members: 2, spacing: 32 * box.height / 44, shadow: 1},
         strength: strength.valueAsNumber / 100};
     }};
   });
   const surface = mountSurface({
     art: get("#art"), canvas: get("#lens"), layers, shader, scrollSource: scroll, paintBackdrop,
+    backdropKey: () => [scene.value, picture.naturalWidth, scrollPosition()].join("/"),
     opaque: () => opaque.checked,
     onState({mode, available}: {mode: string, available: boolean}) {
       if (status.textContent !== mode) status.textContent = mode;
