@@ -86,8 +86,24 @@ try {
       }
       if (backend !== "Solid" && state.backend !== backend) return {unavailable:state.reason ?? state.mode};
       const result = {};
-      for (const action of ["pan","zoom","highlight","lens"]) {
-        lens = action === "lens";
+      const settle = async () => {
+        for (const animation of dock.indicator.getAnimations()) await animation.finished;
+        await frame(); await frame(); await frame();
+      };
+      const photo = document.getElementById("photo"), batch = document.getElementById("batch");
+      const a = photo.getBoundingClientRect(), b = batch.getBoundingClientRect();
+      function contact(type,i) {
+        photo.dispatchEvent(new PointerEvent(type,{pointerId:7,pointerType:"touch",isPrimary:true,
+          clientX:a.left+a.width/2+(b.left-a.left)*i/48,clientY:a.top+a.height/2,
+          buttons:type === "pointerup" ? 0 : 1,bubbles:true,cancelable:true}));
+      }
+      for (const action of ["pan","zoom","highlight","lens","dragHighlight","dragLens"]) {
+        lens = action === "lens" || action === "dragLens";
+        const drag = action === "dragHighlight" || action === "dragLens";
+        if (drag && dock.value !== "photo") {
+          photo.click();
+          await settle();
+        }
         // A second overlapping frame promotes the lower layer into a
         // complete keyed snapshot. Report that setup cost separately.
         const cold = uploads;
@@ -97,21 +113,31 @@ try {
         const initial = {uploads,pixels,paints,submissions};
         let previous = await frame();
         const intervals = [];
+        if (drag) contact("pointerdown",0);
         for (let i=0;i<48;i++) {
           if (action === "pan" || action === "zoom") {
             if (action === "pan") x = i%20;
             else zoom = 1+i/96;
             revision++;
             surface.invalidate();
+          } else if (drag) {
+            contact("pointermove",i+1);
           } else if (i%12 === 0) {
             document.getElementById(i%24 === 0 ? "batch" : "photo").click();
           }
           const now = await frame();
+          if (drag && i === 23) {
+            const mid = dock.indicator.getBoundingClientRect().left;
+            if (Math.abs(mid-(a.left+b.left)/2) > 1 || dock.value !== "photo")
+              throw Error("Indicator did not follow the pointer independently of selection");
+          }
           intervals.push(now-previous);
           previous = now;
         }
-        for (const animation of dock.indicator.getAnimations()) await animation.finished;
-        await frame(); await frame(); await frame();
+        if (drag) contact("pointerup",48);
+        await settle();
+        if (drag && (dock.value !== "batch" || Math.abs(dock.indicator.getBoundingClientRect().left-b.left) > 1))
+          throw Error("Indicator missed the destination");
         intervals.sort((a,b) => a-b);
         result[action] = {setupUploads,frames:intervals.length,p95Ms:Number(intervals[Math.ceil(.95*intervals.length)-1].toFixed(2)),
           uploadedPixels:pixels-initial.pixels,over25Ms:intervals.filter(t => t>25).length,uploads:uploads-initial.uploads,paints:paints-initial.paints,
@@ -127,7 +153,10 @@ try {
     if (!report.unavailable) {
       assert.equal(report.idleSubmissions,0);
       assert.equal(report.highlight.submissions,0);
-      for (const sample of [report.lens,report.highlight]) {
+      assert.equal(report.dragHighlight.submissions,0);
+      if (backend === "Solid") assert.equal(report.dragLens.submissions,0);
+      else assert(report.dragLens.submissions > 0,"Expected live refraction during the drag");
+      for (const sample of [report.lens,report.highlight,report.dragHighlight,report.dragLens]) {
         assert.equal(sample.uploads,0);
         assert.equal(sample.paints,0);
       }
