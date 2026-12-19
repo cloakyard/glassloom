@@ -253,6 +253,9 @@ def main():
             "scale=out_color_matrix=bt709",
             "-colorspace",
             "bt709",
+            # Keep BT.709 in the H.264 stream as well as the MP4 container.
+            "-bsf:v",
+            "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1",
             "-color_primaries",
             "bt709",
             "-color_trc",
@@ -267,6 +270,8 @@ def main():
         ]
         with subprocess.Popen(cmd, stdin=subprocess.PIPE) as encoder:
             for i, frame in enumerate(frames(args.plates)):
+                if i % (FPS * 3) == 0:
+                    print(f"Rendering Orbit at {i // FPS}s of {DURATION:g}s", flush=True)
                 if i == CHAPTERS[1]["still"]:
                     frame.save(tmp / "poster.webp", quality=94)
                 encoder.stdin.write(frame.tobytes())

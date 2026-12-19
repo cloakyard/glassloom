@@ -4,29 +4,30 @@ import Icon from "./Icon.astro";
 
 const movie = "/media/glassloom-0.2-preview.mp4";
 const transcript = [
-  "Piano and plucked bass begin. Orbit shows a sunlit tent by the lake. Play changes to pause and the record starts turning.",
-  "First Light by June Vale plays in Light Mode. The trees behind the player soften as the glass moves from Clear to Frosted.",
-  "The heart fills with pink as the player reaches Frosted.",
-  "A glass handle lifts out of the waveform. Chimes climb as the playhead advances by a minute.",
-  "At sunset the queue slides in. The highlight moves from First Light to Blue Hour.",
-  "A lantern glows beside the tent. The player switches to Dark Mode and the forest comes back into focus through Clear glass.",
-  "Five sliders appear beside the record. The middle slider rises and bends the line beneath it.",
-  "The mini player floats over the lake. Its playback controls refract the glass underneath.",
-  "A separate Metal toolbar benchmark on an Apple M2 Max measured 64% less GPU time at p95 with shared surfaces. The run used 24 buttons at 4K and requested 120 Hz.",
-  "Four platforms appear below the player. macOS uses Metal, Windows offers opt-in D3D11, Linux has been tested with Mesa and WebGPU is a prototype.",
-  "The mini player stays in view as the last chord rings out. Glassloom. Liquid Glass for Rust. glassloom.cloakyard.com.",
+  "At dawn, a vinyl record peeks out behind a sunlit campsite on the sleeve. The play icon changes to pause as the record turns.",
+  "First Light by June Vale plays in Light Mode. The transparent panel bends the trees and water at its edge. A heart turns pink.",
+  "A glass handle lifts from the waveform. The track jumps forward one minute as the chimes rise.",
+  "At sunset, a second sheet of glass opens over the record. Its highlight moves to Blue Hour.",
+  "Dark Mode. A lantern lights the tent. The treeline is visible through the Clear player.",
+  "The glass turns Frosted. The forest softens behind the same title, waveform and controls.",
+  "Five equalizer sliders appear. The middle thumb bends its scale as it rises.",
+  "The mini player glides over the lake. The playback controls refract the panel beneath them.",
+  "A separate Metal benchmark on an Apple M2 Max compared 24 buttons at 4K with 120 Hz requested. Sharing toolbar surfaces cut p95 GPU time from 6.52 to 2.35 milliseconds, a 64% reduction.",
+  "macOS uses Metal, Windows offers opt-in D3D11, and Linux uses wgpu with Vulkan. The Web preview supports WebGPU and WebGL 2.",
+  "The last chord rings out above the lake. Glassloom. Liquid Glass for Rust. glassloom.cloakyard.com.",
 ];
+
 const chapters = timeline.chapters.map((chapter, i) => ({
   ...chapter, description: transcript[i], time: (chapter.still + 3) / timeline.fps,
 }));
 if (chapters.length !== transcript.length) throw new Error("Each film chapter needs a transcript");
-const scenes = ["Clear player", "Frosted player", "Blue Hour"];
+const scenes = ["First Light", "Clear player", "Frosted player"];
 ---
 <section class="chapter player-film" id="film" tabindex="-1" aria-labelledby="film-title">
   <div class="film-heading">
     <div>
       <h2 id="film-title">A music player in glass</h2>
-      <p>Follow Orbit from dawn to dusk. Watch the trees soften behind the glass as Clear turns to Frosted.</p>
+      <p>Watch Orbit from dawn to dusk. Compare the same moonlit scene in Clear and Frosted glass.</p>
     </div>
     <div class="scenes" role="group" aria-label="Compare player scenes" hidden>
       {chapters.filter(c => scenes.includes(c.title)).map(c => (

@@ -30,15 +30,15 @@ async function checkPreviewFilm(page) {
     await film.evaluate((v, time) => { v.pause(); v.currentTime = time; }, time);
     await checkFrame(time, text);
   }
-  for (const [name, cue] of [["Clear", "Light Mode"], ["Frosted", "Frosted"], ["Blue Hour", "Dark Mode"]]) {
+  for (const [name, cue] of [["First Light", "Light Mode"], ["Clear", "Dark Mode"], ["Frosted", "Frosted"]]) {
     const button = page.locator(".scenes").getByRole("button", {name, exact: true});
     await button.click();
     await checkFrame(Number(await button.getAttribute("data-time")), cue);
   }
   await page.locator("#chapters summary").click();
   const targets = [
-    ["Glassloom", "dawn"], ["Clear player", "First Light"], ["Frosted player", "Frosted"], ["Seek", "waveform"], ["Up Next", "sunset"],
-    ["Blue Hour", "Dark Mode"], ["Equalizer", "sliders"], ["Mini player", "mini player"],
+    ["Glassloom", "dawn"], ["First Light", "Light Mode"], ["Seek", "waveform"], ["Up Next", "sunset"],
+    ["Clear player", "Dark Mode"], ["Frosted player", "Frosted"], ["Equalizer", "sliders"], ["Mini player", "mini player"],
     ["Metal timings", "GPU time"], ["Platforms", "D3D11"], ["Get started", "Final chord"],
   ];
   assert.equal(await page.locator("#chapters button").count(), targets.length);
@@ -61,8 +61,8 @@ async function checkPreviewFilm(page) {
       const image = new Image();
       image.src = url;
       await image.decode();
-      // Sample the sky and the trees through the right side of the pane,
-      // outside the track title and transport controls.
+      // Read the sky and trees in the gap between the title and the heart.
+      // Check for the two white labels independently of the pane contrast.
       const canvas = document.createElement("canvas");
       canvas.width = 80;
       canvas.height = 35;
@@ -70,28 +70,37 @@ async function checkPreviewFilm(page) {
       const sx = image.naturalWidth / 1920;
       const sy = image.naturalHeight / 1080;
       function brightness(y) {
-        ctx.drawImage(image, 1660 * sx, y * sy, 80 * sx, 35 * sy, 0, 0, 80, 35);
+        ctx.drawImage(image, 1490 * sx, y * sy, 80 * sx, 35 * sy, 0, 0, 80, 35);
         const data = ctx.getImageData(0, 0, 80, 35).data;
         let sum = 0;
         for (let i = 0; i < data.length; i += 4) sum += data[i] + data[i + 1] + data[i + 2];
         return sum / (3 * 80 * 35);
       }
-      const trees = brightness(522);
-      return {trees, contrast: brightness(305) - trees};
+      const trees = brightness(479);
+      const contrast = brightness(342) - trees;
+      function label(x) {
+        ctx.drawImage(image, x * sx, 83 * sy, 80 * sx, 35 * sy, 0, 0, 80, 35);
+        const pixels = ctx.getImageData(0, 0, 80, 35).data;
+        let white = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) > 170) white++;
+        }
+        return white > 90;
+      }
+      return {trees, contrast, labels: label(738) && label(1089)};
     }, "data:image/png;base64," + frame.toString("base64"));
   }
-  const clear = await forest(5.03, "Light Mode");
-  const moving = await forest(6.9, "softens");
-  const frosted = await forest(8.45, "Frosted");
+  const day = await forest(5.03, "Light Mode");
+  const clear = await forest(19.25, "Clear");
+  const moving = await forest(21.3, "softens");
+  const frosted = await forest(23.25, "Frosted");
+  const equalizer = await forest(25.5, "sliders");
+  assert(day.trees - clear.trees > 70, "The track change should switch to Dark Mode");
   assert(clear.contrast > moving.contrast && moving.contrast > frosted.contrast
     && clear.contrast > 2 * frosted.contrast && frosted.contrast > 0,
-    `Daylight contrast should fall: ${[clear.contrast, moving.contrast, frosted.contrast]}`);
-  const night = await forest(19, "Dark Mode");
-  const restored = await forest(21.8, "Clear");
-  assert(frosted.trees - night.trees > 100,
-    `The frosted pane should darken at dusk: ${frosted.trees}, ${night.trees}`);
-  assert(restored.contrast > 2 * night.contrast && night.contrast > 0,
-    `Blue Hour should return to Clear: ${night.contrast}, ${restored.contrast}`);
+    `Blue Hour contrast should fall: ${[clear.contrast, moving.contrast, frosted.contrast]}`);
+  assert.deepEqual([day, clear, moving, frosted, equalizer].map(frame => frame.labels),
+    [false, true, true, true, false], "Only the Blue Hour comparison should show material controls");
 
   await page.setViewportSize(viewport);
   const href = await page.getByRole("link", { name: "Download the film" }).getAttribute("href");

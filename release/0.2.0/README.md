@@ -48,7 +48,7 @@ The [workflow](../../.github/workflows/release-candidate.yml) builds the source 
 
 ### Before publishing
 
-1. Confirm the [candidate run](https://github.com/cloakyard/glassloom/actions/runs/50457659636) passed for the reviewed hashes. Check access to all 13 packages.
+1. Confirm the [candidate run](https://github.com/cloakyard/glassloom/actions/runs/50459154830) passed for the reviewed hashes. Check access to all 13 packages.
 2. Install [site dependencies](../../site/package.json) with `npm --prefix site ci`. Run `npm --prefix site run test:release-links` against the candidate site. Set `SITE_URL` for a local Worker or preview. Unset it for production. The check needs access to GitHub for the pinned starter and poster.
 3. Run `python3 scripts/registry_status.py --candidate target/glassloom-0.2.0` with the trusted directory from `prepare`. It checks public downloads and dry-runs the remaining packages. It uploads nothing.
 4. Only after release approval, use the command it prints in the indicated workspace. After an interruption, repeat the check to exclude completed uploads. Stop on a checksum mismatch or yanked version.
