@@ -1,3 +1,4 @@
+import {checkContactConsumer} from "./test-contact-consumer.mjs";
 import {checkBackdropReuse} from "./check-backdrop-reuse.mjs";
 import {checkSurfaceScale} from "./check-surface-scale.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
@@ -115,6 +116,7 @@ try {
           results.document = await checkDocumentConsumer(page, "/demo/" + version + "/index.mjs");
           results.editingViewport = await checkEditingViewport(page, "/demo/" + version + "/index.mjs");
           results.actions = await checkActionConsumer(page, "/demo/" + version + "/index.mjs");
+          await checkContactConsumer(page, "/demo/" + version + "/index.mjs");
           results.windows = await checkWindowConsumer(page, "/demo/" + version + "/index.mjs");
           results.columns = await checkNavigationColumns(page, "/demo/" + version + "/index.mjs");
           results.touch = await checkTouchConsumer(page, "/demo/" + version + "/index.mjs");

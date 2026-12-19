@@ -13,11 +13,14 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   area.className = "gl-swipe-actions";
   root.append(area);
   const original = button.getAttribute("aria-expanded");
-  let opened = 0, offset = 0, armed = false, rtl = false;
+  let drag, opened = 0, offset = 0, armed = false, rtl = false;
   const actions = sign => (sign > 0) !== rtl ? leading : trailing;
   const span = sign => Math.min(root.clientWidth * .8, actions(sign).length * actionWidth);
+  const mirrored = () => getComputedStyle(root).direction === "rtl";
+  const available = () => root.isConnected && root.contains(button) && !button.matches(":disabled");
   function perform(action) {
     close();
+    if (!available()) return;
     button.focus({preventScroll:true});
     action.run();
   }
@@ -33,7 +36,9 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     area.style.left = sign > 0 ? "0" : "auto";
     area.style.right = sign > 0 ? "auto" : "0";
     area.style.flexDirection = sign > 0 ? "row" : "row-reverse";
-    const key = !length ? "" : [sign,rtl,armed,size,!!opened].join("/");
+    // Resizing an exposed row must not destroy a focused action button.
+    const key = !length ? "" : [sign,rtl,armed,!!opened].join("/");
+    if (length) area.style.setProperty("--gl-action-width",armed ? "100%" : size / choices.length + "px");
     if (area.dataset.state === key) return;
     area.dataset.state = key;
     area.replaceChildren();
@@ -47,7 +52,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       item.dir = "auto";
       item.textContent = typeof action.label === "function" ? action.label() : action.label;
       item.style.backgroundColor = action.color;
-      item.style.flex = "0 0 " + (armed ? "100%" : size / choices.length + "px");
+      item.style.flex = "0 0 var(--gl-action-width)";
       item.onclick = () => perform(action);
       area.append(item);
     }
@@ -56,7 +61,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     // An explicit reveal or close supersedes the current pull, including
     // when another row opens or the host resets the list.
     cancel();
-    rtl = getComputedStyle(root).direction === "rtl";
+    rtl = mirrored();
     const sign = side === "leading" ? (rtl ? -1 : 1) : side === "trailing" ? (rtl ? 1 : -1) : 0;
     opened = sign && span(sign) ? sign : 0;
     if (opened) onReveal(side);
@@ -66,23 +71,40 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   function close() { reveal(null); }
   function settle(sign) { reveal(sign ? (sign > 0) !== rtl ? "leading" : "trailing" : null); }
   function run() {
-    if (opened) perform(actions(opened)[0]);
+    if (opened && rtl !== mirrored()) close();
+    else if (opened) perform(actions(opened)[0]);
     else activate();
+  }
+  function valid(box) {
+    return drag && available() && rtl === mirrored() && box.width === drag.width &&
+      box.height === drag.height && box.left === drag.left && box.top === drag.top;
+  }
+  function reset() {
+    drag = null;
+    draw(opened*span(opened));
   }
   const cancel = bindContact(button, {
     signal,
     begin() {
-      rtl = getComputedStyle(root).direction === "rtl";
+      if (!available()) return false;
       button.focus({preventScroll:true});
+      if (!available()) return false;
+      if (opened && rtl !== mirrored()) close();
+      rtl = mirrored();
+      drag = root.getBoundingClientRect();
     },
-    move({axis,dx}) {
+    move({axis,dx},event) {
       if (axis !== "x") return;
+      // End also checks the final sample after capture has been released.
+      if (event.type !== "pointerup" && !valid(root.getBoundingClientRect())) return cancel();
       const x = opened*span(opened) + dx;
       draw(opened*x < 0 ? 0 : x);
     },
     end({axis}, event) {
       const box = root.getBoundingClientRect();
-      if (event.clientX < box.left || event.clientX >= box.right ||
+      const current = valid(box);
+      drag = null;
+      if (!current || event.clientX < box.left || event.clientX >= box.right ||
           event.clientY < box.top || event.clientY >= box.bottom) {
         close();
         return false;
@@ -92,7 +114,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       if (armed) perform(actions(sign)[0]);
       else settle(Math.abs(offset) >= span(sign)*.4 ? sign : 0);
     },
-    cancel:() => draw(opened*span(opened)),
+    cancel:reset,
   });
   // Leaving a fully swiped row must never invoke its action on a late lift.
   button.addEventListener("blur",cancel,{signal});
@@ -106,7 +128,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       button.focus();
     } else if (event.target !== button) return;
     else if (key === "ArrowLeft" || key === "ArrowRight") {
-      rtl = getComputedStyle(root).direction === "rtl";
+      rtl = mirrored();
       settle(key === "ArrowLeft" ? 1 : -1);
     } else if (opened && (key === "Enter" || key === " ")) {
       if (!event.repeat) run();
@@ -117,7 +139,13 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   root.addEventListener("focusout",event => {
     if (opened && event.relatedTarget && !root.contains(event.relatedTarget)) close();
   },{signal});
-  const observer = new ResizeObserver(() => { if (opened) settle(opened); });
+  const observer = new ResizeObserver(() => {
+    if (drag && !valid(root.getBoundingClientRect())) cancel();
+    if (!drag && opened) {
+      if (!available() || !span(opened) || rtl !== mirrored()) close();
+      else draw(opened*span(opened));
+    }
+  });
   observer.observe(root);
   close();
   return {reveal,close, get open() { return !!opened; }, destroy() {

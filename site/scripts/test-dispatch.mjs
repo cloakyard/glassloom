@@ -173,6 +173,7 @@ async function touch(browser,errors) {
     }
     await first.tap();
     const grip = await page.locator("#grip").boundingBox();
+    assert(grip.height >= 44,"Touch grip must have a 44px target");
     const move = dy => ({x:grip.x+grip.width/2, y:grip.y+16-dy,id:1});
     await send("touchStart",move(0));
     await send("touchMove",move(180));

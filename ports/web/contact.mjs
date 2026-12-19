@@ -48,11 +48,8 @@ function ignorePalm(element, down) {
   },opts);
 }
 
-// Custom captures (such as a virtualized table viewport) share the same
-// interruption policy. The caller aborts options.signal on release.
-export function watchContact(element,event,options,interrupt) {
+export function watchRemoval(element,signal,interrupt) {
   const doc = element.ownerDocument, win = doc.defaultView;
-  const pen = event.pointerType === "pen", id = event.pointerId;
   // A renderer can detach and reinsert an entire panel between samples.
   // isConnected and the final bounding box then look unchanged. Watch
   // only the active capture's parent chain, never a whole table subtree.
@@ -69,10 +66,19 @@ export function watchContact(element,event,options,interrupt) {
     path.add(node);
     if (node.parentNode) observer.observe(node.parentNode, {childList:true});
   }
-  options.signal.addEventListener("abort", () => observer.disconnect(), {once:true});
+  signal.addEventListener("abort", () => observer.disconnect(), {once:true});
+  return () => removed(observer.takeRecords());
+}
+
+// Custom captures (such as a virtualized table viewport) share the same
+// interruption policy. The caller aborts options.signal on release.
+export function watchContact(element,event,options,interrupt) {
+  const doc = element.ownerDocument, win = doc.defaultView;
+  const pen = event.pointerType === "pen", id = event.pointerId;
+  const checkRemoval = watchRemoval(element,options.signal,interrupt);
   // Programmatic dispatch can beat the observer's microtask.
   win.addEventListener("pointerup", e => {
-    if (e.pointerId === id) removed(observer.takeRecords());
+    if (e.pointerId === id) checkRemoval();
   }, options);
   win.addEventListener("pointerdown",e => {
     if (e.pointerId === id) return;
