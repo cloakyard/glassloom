@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
@@ -20,6 +21,8 @@
   [data-ok="false"] { color: light-dark(#aa3c10, #ffad8c); }
   footer { font-size: .875rem; opacity: .78; }
 </style>
+</head>
+<body>
 <main>
   <header>Glassloom &nbsp; / &nbsp; GPU check</header>
   <section role="status">
@@ -176,4 +179,5 @@ async function check() {
 }
 check();
 </script>
+</body>
 </html>
