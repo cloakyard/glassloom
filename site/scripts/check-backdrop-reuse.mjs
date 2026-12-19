@@ -49,7 +49,7 @@ export async function checkBackdropReuse(browser, url, src) {
           art.style.cssText = "position:fixed;inset:0;width:393px;height:157px";
           for (const el of [first,second]) el.style.cssText = "position:fixed;left:31px;top:37px;width:110px;height:58px";
           let strength = .5, key = 0, visible = true, pair = false, dark = false, resolve, reject;
-          let top = 1, clip, foreground, overlay, revision;
+          let top = 1, clip, foreground, overlay, revision, lost;
           const layers = [
             {target:first, enabled:() => visible, material:() => ({radius:26,strength,clip,foreground,
               foregroundKey:cached ? revision : undefined})},
@@ -69,6 +69,7 @@ export async function checkBackdropReuse(browser, url, src) {
               for (let i=0;i<el.width;i+=17) ctx.fillRect(i,0,6,el.height);
             },
             onState(state) {
+              if (state.reason === "backdrop-lost") { lost = state; return; }
               if (state.reason) reject(new Error(state.detail));
               if (!state.backend) return;
               if (state.backend !== backend) return reject(new Error(state.mode));
@@ -221,6 +222,31 @@ export async function checkBackdropReuse(browser, url, src) {
           await draw(); await draw(); await draw();
           art.style.width = "383px"; await draw();
           dark = false; await draw();
+          if (cached) {
+            // Simulate loss of the source canvas while the GPU is healthy.
+            // Keep the same artwork key so a stale cache cannot hide a lost paint.
+            work = {paints:0,uploads:0,filters:0,draws:0};
+            surface.invalidate();
+            art.dispatchEvent(new Event("contextlost"));
+            art.getContext("2d").clearRect(0,0,art.width,art.height);
+            for (let i=0;i<3;i++) {
+              surface.invalidate();
+              await new Promise(requestAnimationFrame);
+            }
+            if (!canvas.hidden || !lost || lost.backend || lost.available || Object.values(work).some(Boolean)) {
+              throw new Error(backend + " submitted work or left glass visible without a backdrop");
+            }
+            const pixels = await new Promise((ok,fail) => {
+              const timeout = setTimeout(() => fail(new Error("Missing redraw after source restoration")),5000);
+              resolve = value => { clearTimeout(timeout); ok(value); };
+              reject = fail;
+              art.dispatchEvent(new Event("contextrestored"));
+            });
+            const expected = reference[frame-1];
+            if (canvas.hidden || work.paints !== 1 || !work.uploads || pixels.length !== expected.length ||
+                pixels.some((v,i) => v !== expected[i])) throw new Error(backend + " stale frame after backdrop loss");
+            work = null;
+          }
           key = undefined; await draw();
           layers.length = 0; await draw();
           surface.destroy();

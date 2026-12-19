@@ -191,6 +191,7 @@ Music library, Almanac, Settings and the standalone example display the reason b
 | `draw`, `gpu-error`, `device-lost` | Check texture dimensions, the backdrop source and the device error in the console. |
 | `webgl-context`, `webgl-pipeline`, `webgl-draw` | Check WebGL 2 availability, shader compilation and texture limits. Use a fresh output canvas for each surface. |
 | `webgl-source` | Rebuild the generated GLSL and ship it with its matching WGSL. A custom WGSL shader needs a matching translation. |
+| `backdrop-lost` | The source canvas lost its 2D context. Keep the controls usable. Glassloom pauses draws and repaints the artwork on restoration, even if its key is unchanged. |
 | `webgl-lost` | Continue using the opaque controls while the browser restores the context. |
 
 On Android, a downloaded HTML page may open under `content://`. Glassloom checks the browser’s actual secure-context flag. A secure page with the WebGPU API can still receive two null adapter responses. That happens before the glass shader runs.
@@ -676,9 +677,9 @@ const swipe = mountSwipeActions(row, {
 });
 ```
 
-Choose an accessible name for the grip. Heights use CSS pixels and clamp to the visual viewport. Up and Down step through the stops. Page Up and Page Down move the scroll content. The wheel changes height at a scroll boundary. Escape during a drag restores the committed height. Use a second dialog with class `gl-cover`, a focus target and a close button to open a nested viewport cover. Dismissing it returns focus to its opener.
+Give the grip an accessible name. On touch devices its target is at least 44 CSS pixels tall. Sheet heights clamp to the visual viewport. Up and Down step through the stops. Page Up and Page Down move the scroll content. The wheel changes height at a scroll boundary. Escape during a drag restores the committed height. Use a second dialog with class `gl-cover`, a focus target and a close button to open a nested viewport cover. Dismissing it returns focus to its opener. `onDismiss` runs once per session, including when a form with `method="dialog"` closes the sheet.
 
-Leading and trailing follow the row's direction. The first action on an edge can opt into full swipe. Tune `actionWidth` (88 pixels) and `fullThreshold` (0.65 of the row width). Dragging an open row shut cannot invoke the opposite action. A vertical gesture leaves scrolling to the browser. Losing capture or adding another contact cancels the drag. Call `destroy()` on the controls when removing them.
+Leading and trailing follow the row's direction. The first action on an edge can opt into full swipe. Tune `actionWidth` (88 pixels) and `fullThreshold` (0.65 of the row width). Dragging an open row shut cannot invoke the opposite action. A vertical gesture leaves scrolling to the browser. A full swipe cancels if the row moves, resizes, changes direction or becomes disabled before release. Losing capture or adding another contact also cancels it. Call `destroy()` when removing the controls.
 
 ## Review a share request
 
@@ -817,7 +818,7 @@ refreshButton.addEventListener("click", refresh);
 
 `refresh` declines concurrent work. `load` replaces an active request. Both accept an image URL, blob or producer receiving an abort signal. The last decoded image and its key survive cancellation and failure. Keep cross-origin assets readable by canvas. Call `cancel()` to interrupt loading and `destroy()` on both controllers at teardown.
 
-Attach the gesture to a bounded region and provide a keyboard-accessible Refresh button. The default pull threshold is 64 CSS pixels. A downward drag must start at the top. Retreat below the threshold, move sideways, add another contact or cancel capture to abandon the gesture. Mark additional interactive regions with `data-no-pull`. The [browser replay](../../evidence/web/daybreak.json) uses simulated contacts. Physical touchscreens and trackpad momentum remain open.
+Attach the gesture to a bounded region and provide a keyboard-accessible Refresh button. The default pull threshold is 64 CSS pixels. A downward drag must start at the top. Move sideways, add another contact, release below the threshold or press Escape to cancel. A window resize or removal of the original contact target also cancels a pull. Mark additional interactive regions with `data-no-pull`. The [browser replay](../../evidence/web/daybreak.json) uses simulated contacts. Physical touchscreens and trackpad momentum remain open.
 
 ## Draw paths and test their contents
 
