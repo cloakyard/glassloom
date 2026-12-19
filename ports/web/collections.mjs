@@ -2,18 +2,21 @@ import {rowMenu, rowTouch} from "./row-input.mjs";
 
 // A renderer owns the element children of one container. Keys survive
 // reordering. Keep user-edited fields on the node, not in the mount callback.
+function validateId(id, seen) {
+  if (typeof id !== "string" || !id || seen.has(id)) throw new TypeError("Expected unique, nonempty string ids");
+}
 function validate(items, seen = new Set()) {
   for (const {id} of items) {
-    if (typeof id !== "string" || !id || seen.has(id)) throw new TypeError("Expected unique, nonempty string ids");
+    validateId(id, seen);
     seen.add(id);
   }
+  return seen;
 }
 
 export function mountForEach(root, create, patch = () => {}) {
   const nodes = new Map();
   function update(items) {
-    validate(items);
-    const keep = new Set(items.map(item => item.id));
+    const keep = validate(items);
     const active = root.getRootNode().activeElement;
     const restore = active && root.contains(active);
     for (const [id, node] of nodes) {
@@ -152,14 +155,20 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
   }
   function update(next, {preserveOffset = false} = {}) {
     if (events.signal.aborted) return;
-    validate(next);
+    // Build the lookup while validating. A bad key must leave the current
+    // rows intact, without a second full-size Set or an array of pairs.
+    const index = new Map();
+    for (const {id} of next) {
+      validateId(id, index);
+      index.set(id, index.size);
+    }
     // Sorting a table may explicitly preserve the absolute offset instead
     // of following a key to its new position.
     const origin = preserveOffset
       ? (suspended || !root.clientWidth || !root.clientHeight ? {preserveOffset:true} : undefined)
       : leading();
     data = next.slice();
-    byId = new Map(data.map((item, i) => [item.id, i]));
+    byId = index;
     if (!content.parentNode) {
       root.dataset.glScroll = axis;
       root.append(content);
@@ -203,8 +212,13 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
   return {update, scrollTo, refresh, setCellSize, get cellSize() { return size; }, get: cells.get, get visibleRange() { return {...range}; },
     itemAt: index => data[index], indexOf: id => byId.get(id) ?? -1, get count() { return data.length; },
     destroy() {
+      if (events.signal.aborted) return;
       events.abort();
       observer.disconnect();
+      data = [];
+      byId.clear();
+      pending = suspended = undefined;
+      range = {start:0, end:0, lanes:range.lanes};
       cells.destroy();
       content.remove();
       delete root.dataset.glScroll;
@@ -215,7 +229,7 @@ let nextOption = 0;
 
 // A listbox keeps DOM focus while its options enter and leave the viewport.
 // Selection belongs to the key. Only mounted options can be active descendants.
-export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeChange, ...options}) {
+export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeChange, create, gap, ...options}) {
   const events = new AbortController();
   const horizontal = options.axis === "horizontal";
   const before = ["role", "tabindex", "aria-orientation", "aria-activedescendant"]
@@ -231,8 +245,9 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
       node.setAttribute("aria-setsize", reader.count);
     }
   }
-  reader = mountLazyCollection(root, {...options, create(item, index) {
-    const node = options.create(item, index);
+  // Long-lived callbacks must not close over options.items after update().
+  reader = mountLazyCollection(root, {...options, gap, create(item, index) {
+    const node = create(item, index);
     node.id ||= "gl-option-" + ++nextOption;
     node.setAttribute("role", "option");
     return node;
@@ -267,7 +282,7 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
     const rtl = root.matches(":dir(rtl)");
     const across = rtl ? -1 : 1;
     const page = horizontal ? root.clientWidth : root.clientHeight;
-    const stride = reader.cellSize + (options.gap ?? 8);
+    const stride = reader.cellSize + (gap ?? 8);
     const step = Math.max(1, Math.floor(page / stride)) * lanes;
     let target;
     switch (event.key) {
@@ -308,6 +323,7 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
       if (reveal && selected) reader.scrollTo(selected);
     },
     destroy() {
+      if (events.signal.aborted) return;
       events.abort();
       reader.destroy();
       for (const [name, value] of before) {
@@ -421,6 +437,7 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
     return {selection: selected, expanded: [...open], visible: visible.map(row => row.id)};
   }
   function update(next, state = {}) {
+    if (events.signal.aborted) return;
     const seen = new Set(), branches = new Set();
     const term = (state.filter ?? query).trim().toLowerCase();
     function index(items) {
@@ -515,9 +532,14 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
   return {
     update, get value() { return value(); },
     destroy() {
+      if (events.signal.aborted) return;
       events.abort();
       menu?.destroy();
       groups.destroy();
+      data = visible = [];
+      rows.clear();
+      open.clear();
+      selected = cursor = undefined;
       root.removeAttribute("tabindex");
       root.removeAttribute("role");
       root.classList.remove("gl-tree");

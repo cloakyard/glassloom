@@ -12,7 +12,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import {chromium, firefox, webkit} from "playwright";
-import {checkCollectionConsumer} from "./test-collection-consumer.mjs";
+import {checkCollectionConsumer, checkReleasedRows} from "./test-collection-consumer.mjs";
 import {checkTableConsumer} from "./test-table-consumer.mjs";
 import {checkCalendarConsumer} from "./test-calendar-consumer.mjs";
 import {checkAnimationConsumer} from "./test-animation-consumer.mjs";
@@ -108,6 +108,7 @@ try {
         assert(row, "Volume and its value should align with opposite ends of the slider");
         if (mode === "opaque") {
           await checkCollectionConsumer(page, "/demo/" + version + "/index.mjs");
+          if (gpu) await checkReleasedRows(page, "/demo/" + version + "/index.mjs");
           await checkPaneConsumer(page, "/demo/" + version + "/index.mjs");
           await checkDockConsumer(page, "/demo/" + version + "/index.mjs");
           results.table = await checkTableConsumer(page, "/demo/" + version + "/index.mjs");
