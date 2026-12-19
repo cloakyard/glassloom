@@ -24,10 +24,12 @@ import Frame from "../../layouts/Frame.astro";
       <button type="button" id="sweep" class="air-button air-button--primary">Run sweep</button>
     </div>
     <p id="result" role="status">Run a two-second sweep to measure the time between draw calls.</p>
+    <p id="comparison" hidden></p>
     <details>
       <summary>Device check report</summary>
       <p>Drag with a finger or pen, try the arrow keys, then rotate the display or change its scale. With a screen reader, check the slider name and value and listen for the Frosted switch state.</p>
       <p>The report stays on this page. Draw intervals measure browser callbacks. They cannot confirm physical input, hardware acceleration, screen reader speech or when a frame reached the display.</p>
+      <p>Run once with Frosted off and once with it on. Keep the slider, display and renderer unchanged to compare both finishes.</p>
       <label for="report">Local results</label>
       <textarea id="report" readonly rows="12" spellcheck="false"></textarea>
     </details>
@@ -46,11 +48,17 @@ import Frame from "../../layouts/Frame.astro";
   const report = get("report") as HTMLTextAreaElement;
   const sweep = get("sweep") as HTMLButtonElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  const contrast = matchMedia("(prefers-contrast: more)");
+  const comparison = get("comparison");
+  const prompt = get("result").textContent!;
   const inputs = new Set<string>();
   const history: string[] = [];
   let previous = slider.valueAsNumber, direction = 0, reversals = 0, commits = 0;
   let run: {start:number, times:number[], key:string} | undefined;
-  let sample: {draws:number, p95Ms:number, elapsedMs:number, key:string} | undefined;
+  type Sample = {draws:number, p95Ms:number, elapsedMs:number, key:string};
+  const samples = new Map<string, Sample>();
+  let conditions = "", current = "";
   let position = previous;
   mountTouchSlider(slider);
 
@@ -112,7 +120,19 @@ import Frame from "../../layouts/Frame.astro";
         history.push(mode);
         if (history.length > 12) history.shift();
       }
-      const key = [mode,art.width,art.height,frost.checked ? "Frosted" : "Clear"].join(" / ");
+      // Only compare the same motion on the same renderer and pixel grid.
+      // Opaque callbacks cannot measure either glass finish.
+      const finish = backend ? (frost.checked ? "Frosted" : "Clear") : "Opaque";
+      const environment = [mode,webgpuReason,reason,art.width,art.height,devicePixelRatio,
+        dark.matches,contrast.matches,reduced.matches,slider.value].join(" / ");
+      const key = environment + " / " + finish;
+      if (conditions !== environment) {
+        samples.clear();
+        comparison.hidden = true;
+        conditions = environment;
+      }
+      if (!run && current && current !== key && !reduced.matches) get("result").textContent = prompt;
+      current = key;
       if (run) {
         run.key ||= key;
         const {times,start} = run;
@@ -125,15 +145,20 @@ import Frame from "../../layouts/Frame.astro";
         if (elapsed < 2000) { surface.invalidate(); return; }
         const gaps = times.slice(1).map((t,i) => t-times[i]).sort((a,b) => a-b);
         const p95Ms = Number(gaps[Math.ceil(.95*gaps.length)-1].toFixed(2));
-        sample = {draws:times.length,p95Ms,elapsedMs:Math.round(elapsed),key};
+        if (times.length >= 21) samples.set(finish, {draws:times.length,p95Ms,elapsedMs:Math.round(elapsed),key});
         stop(times.length < 21 ? "Too few draws to measure. Run the sweep again." :
-          times.length+" draws · 95% of intervals were at most "+p95Ms+" ms.");
-        if (times.length < 21) sample = undefined;
+          finish+" · "+times.length+" draws · 95% of intervals were at most "+p95Ms+" ms.");
+        const clear = samples.get("Clear"), frosted = samples.get("Frosted");
+        if (clear && frosted) {
+          comparison.textContent = "95th percentile draw interval · Clear "+clear.p95Ms+" ms · Frosted "+frosted.p95Ms+" ms";
+          comparison.hidden = false;
+        }
       }
       report.value = JSON.stringify({backend,webgpuReason,reason,history,
         pixels:[art.width,art.height],pixelRatio:devicePixelRatio,reduceMotion:reduced.matches,
         frosted:frost.checked,opaqueRequested:solid.checked,inputs:[...inputs],reversals,commits,
-        slider:slider.valueAsNumber,paintedPosition:position,lastSweep:sample ?? null},null,2);
+        slider:slider.valueAsNumber,paintedPosition:position,lastSweep:samples.get(finish) ?? null,
+        sweeps:Object.fromEntries(samples)},null,2);
     },
   });
   function interrupt() {
@@ -144,7 +169,7 @@ import Frame from "../../layouts/Frame.astro";
     interrupt();
     sweep.disabled = reduced.matches;
     if (reduced.matches) stop("Reduce Motion is on. Use the slider to move the sun manually.");
-    else stop("Run a two-second sweep to measure the time between draw calls.");
+    else stop(prompt);
   }
   for (const control of [solid,frost]) control.addEventListener("change",interrupt);
   slider.addEventListener("pointerdown", e => { inputs.add(e.pointerType || "pointer"); interrupt(); });
@@ -165,8 +190,10 @@ import Frame from "../../layouts/Frame.astro";
   slider.addEventListener("change", () => { commits++; surface.invalidate(); });
   sweep.addEventListener("click", () => {
     if (run) return interrupt();
-    run = {start:0,times:[],key:""};
-    sample = undefined;
+    run = {start:0,times:[],key:current};
+    samples.delete(canvas.hidden ? "Opaque" : frost.checked ? "Frosted" : "Clear");
+    comparison.hidden = true;
+    report.value = JSON.stringify({measuring:true});
     sweep.textContent = "Stop sweep";
     get("result").textContent = "Measuring draw intervals…";
     surface.invalidate();

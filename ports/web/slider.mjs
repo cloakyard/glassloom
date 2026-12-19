@@ -60,7 +60,13 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
     event.stopImmediatePropagation();
     field.value = preview;
   },{signal,capture:true});
-  const cancel = bindContact(field, {
+  // bindContact releases capture before delivering the final move. During
+  // that input callback the preview can still be revoked without a pointer.
+  function cancel() {
+    cancelContact();
+    restore();
+  }
+  const cancelContact = bindContact(field, {
     signal,
     begin(event) {
       // On hybrid devices native pen dragging can stop at the down point.
@@ -93,12 +99,12 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
       // Releasing can itself deliver the last input. Its listener may have
       // already committed a replacement, disabled the control or torn it down.
       if (start == null || signal.aborted) return false;
-      if (field.matches(":disabled") || field.value !== preview || (finger && axis === "y")) {
+      if (!field.isConnected || field.matches(":disabled") || field.value !== preview || (finger && axis === "y")) {
         restore();
         return false;
       }
       if (finger && !axis) write(position(event.clientX));
-      if (start == null || signal.aborted || field.value !== preview || field.matches(":disabled")) {
+      if (start == null || signal.aborted || !field.isConnected || field.value !== preview || field.matches(":disabled")) {
         restore();
         return false;
       }
@@ -139,5 +145,5 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
     field.valueAsNumber = value;
     preview = field.value;
   }
-  return {cancel,setValue,destroy() { reset(); events.abort(); field.style.touchAction = original; }};
+  return {cancel,setValue,destroy() { reset(); events.abort(); restore(); field.style.touchAction = original; }};
 }

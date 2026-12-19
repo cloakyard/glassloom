@@ -155,9 +155,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
       // WebGPU context has been acquired, and reuse that choice on resume.
       let next;
       if (!webgpuReason) {
-        next = await openGlassRenderer(canvas, load, fallback, signal);
+        next = await openGlassRenderer(canvas, load, fallback, signal, () => { webgpuBound = true; });
         if (signal.aborted) return next.renderer?.destroy();
-        if (next.renderer) webgpuBound = true;
         if (webgl && !webgpuBound && ["missing-api", "no-adapter", "device-request", "canvas"].includes(next.reason)) {
           webgpuReason = next.reason;
         }
@@ -186,9 +185,15 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
     frame = 0;
     const backdrop = readGeometry(art);
     const area = backdrop.frame;
-    if (!area.width || !area.height) return;
     const scale = Math.min(pixelRatio ?? backdrop.scaleFactor, 3);
     const w = Math.round(area.width * scale), h = Math.round(area.height * scale);
+    // A collapsed panel or a fractional layout transition can round
+    // down to zero backing pixels. Wait for ResizeObserver to resume.
+    if (!w || !h) {
+      cancelSetup();
+      if (!canvas.hidden) present(false);
+      return;
+    }
     if (art.width !== w || art.height !== h) { art.width = w; art.height = h; }
     const dark = isDark();
     paintBackdrop(art, dark);

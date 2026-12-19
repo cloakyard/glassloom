@@ -22,6 +22,14 @@ The [AppKit replay](https://github.com/cloakyard/glassloom/actions/runs/50359511
 
 The [standalone browser comparison](../../evidence/web/consumer.json) covers host replacement on tap and drag release. A fixed 100 CSS pixel canvas tracked four simulated scale changes at 125, 200, 300 and 100 backing pixels. The [Orca check](../../evidence/web/interaction-access.json) recorded the Sun position slider, 51 and 50 after Right and Left, and on and off for the Frosted switch in three Linux browsers. It covers generated speech with opaque controls. Use [the device procedure](../../docs/integration.md#test-on-a-phone-or-another-computer) to check a physical display and assistive input.
 
+### Web refinements
+
+The [browser workflow](https://github.com/cloakyard/glassloom/actions/runs/50440963070) passed the portable build, Rust parameter comparison and optical replay at [2b84bfef](https://github.com/cloakyard/glassloom/commit/2b84bfef4c49288cbda7d14783bb2adc598a4bd3). The browser module ships separately. These changes leave the 13 Rust archives unchanged.
+
+- **Layer order.** With a Frosted panel over four Regular controls, WebGPU render passes fell from 18 to 9. When the panel covered only the first pair, both renderers copied four rectangles instead of five. The [replay](../../site/scripts/capture-web-glass.mjs) matched a fresh draw per layer for the three toolbar cases and all 81 four-layer material orderings on each backend. These are SwiftShader command counts. The older Metal reference still differs by 7.6/255 inside the dark increased-contrast Regular steps.
+- **Touch and recovery.** The [standalone replay](../../evidence/web/consumer.json) checked cancellation, blur, removal and teardown during the final slider input in Chromium, Firefox and WebKit. Chromium released a pending device when the panel collapsed. After the panel reopened, a keyboard edit survived forced colors and the delayed pipeline completion.
+- **Device checks.** The [GPU check](https://glassloom.cloakyard.com/check-gpu/) and the standalone file use the same test code. With both adapter requests returning null, Chromium linked the WebGL 2 translation and read back blurred stripes inside a Regular lens. Failed linking and empty readback were detected. All 19 [offline demos](../../site/scripts/test-offline.mjs) passed with WebGL 2 in Chromium and opaque controls in Firefox and WebKit. The [motion comparison](https://glassloom.cloakyard.com/showcase/interaction/) separates Clear and Frosted draw intervals from opaque runs. Hardware, mobile browser and display timing checks remain open.
+
 ## Earlier candidate rehearsals
 
 The [release rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50312040078) passed for the archives from [91ac8d9e](https://github.com/cloakyard/glassloom/commit/91ac8d9e15e9eb8dad5e7469d6a9f6087d0baf28). macOS, Linux and Windows installed them from the candidate registry. Publication and clean public installs remain open.

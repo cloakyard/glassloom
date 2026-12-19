@@ -1,0 +1,36 @@
+---
+import {readFile} from "node:fs/promises";
+import SocialImage from "../components/SocialImage.astro";
+import {buildGPUCheck} from "../../../ports/web/gpu-check.mjs";
+
+// Preserve the standalone page's CSP, styles and probe. Only the hosted
+// copy needs a canonical address and a preview when the link is shared.
+const [template, shader, license] = await Promise.all([
+  readFile("../ports/web/example/check-gpu.html", "utf8"),
+  readFile("../shaders/glass.wgsl", "utf8"),
+  readFile("../LICENSE", "utf8"),
+]);
+const diagnostic = buildGPUCheck(template, shader, license);
+const [, head, body] = diagnostic.match(/<head>([\s\S]+)<\/head>\s*<body>([\s\S]+)<\/body>/)!;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const title = "Glassloom · GPU check";
+const description = "Check WebGPU support and test the WebGL 2 glass fallback on this device.";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <Fragment set:html={head} />
+    <link rel="canonical" href={canonical} />
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Glassloom" />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <SocialImage />
+  </head>
+  <body set:html={body}></body>
+</html>

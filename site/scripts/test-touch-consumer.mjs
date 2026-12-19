@@ -43,6 +43,32 @@ export async function checkTouchConsumer(page,src) {
     const action = volume.style.touchAction;
     volume.remove();
 
+    // The last pointer position can produce the first input. A dialog can
+    // close, move focus or reject that input before the slider sends change.
+    const interrupted = {};
+    for (const action of ["cancel","blur","remove","destroy"]) {
+      const input = host.appendChild(document.createElement("input"));
+      input.type = "range";
+      input.style.width = "240px";
+      const control = mountTouchSlider(input);
+      const events = interrupted[action] = [];
+      input.oninput = () => events.push(input.valueAsNumber);
+      input.onchange = () => events.push("committed");
+      const pointer = contact(input);
+      for (const x of [.5,1]) {
+        input.addEventListener("input", () => {
+          if (action === "blur" || action === "remove") input[action]();
+          else control[action]();
+        }, {once:true});
+        pointer("pointerdown",x);
+        pointer("pointerup",1);
+        if (action === "remove") host.append(input);
+        if (action === "destroy") break;
+      }
+      control.destroy();
+      input.remove();
+    }
+
     // An external reset may arrive while the user is previewing a color.
     // Closing the dialog blurs the active channel before the close callback.
     const opener = host.appendChild(document.createElement("button"));
@@ -83,9 +109,10 @@ export async function checkTouchConsumer(page,src) {
     const resumed = calendar.cursor;
     calendar.destroy();
     host.remove();
-    return {changes,replaced,release,detached,action,colors,returned,reopened,refreshed,locked,resumed};
+    return {changes,replaced,release,detached,action,interrupted,colors,returned,reopened,refreshed,locked,resumed};
   },src);
   assert.deepEqual(result,{changes:[100,100,100,100,35],replaced:35,release:[35,35],detached:35,action:"manipulation",
+    interrupted:{cancel:[100,50,100,50],blur:[100,50,100,50],remove:[100,50,100,50],destroy:[100,50]},
     colors:[[255,20,40,255]],returned:true,reopened:[25,50,75,100],refreshed:"2024-05-22",
     locked:"2024-05-22",resumed:"2024-06-22"});
   return result;

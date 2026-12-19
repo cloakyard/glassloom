@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-9127f17708321115",
+  "version": "glassloom-3913ea25940136ee",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -355,6 +355,30 @@
         ],
         "detached": 35,
         "action": "manipulation",
+        "interrupted": {
+          "cancel": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "blur": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "remove": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "destroy": [
+            100,
+            50
+          ]
+        },
         "colors": [
           [
             255,
@@ -409,13 +433,23 @@
           "rendered": true,
           "detail": "Using WebGL 2 because WebGPU offered no adapter.",
           "restoredVolume": "52%",
-          "check": "No adapter offered"
+          "fallback": [
+            "Ready",
+            "Linked",
+            "Passed"
+          ],
+          "check": "WebGL 2 fallback ready"
         },
         "noAPI": {
           "adapterRequests": [],
           "rendered": true,
           "detail": "Using WebGL 2 because WebGPU is unavailable.",
-          "check": "WebGPU API missing"
+          "fallback": [
+            "Ready",
+            "Linked",
+            "Passed"
+          ],
+          "check": "WebGL 2 fallback ready"
         },
         "unsupported": {
           "adapterRequests": [
@@ -424,6 +458,11 @@
           ],
           "rendered": false,
           "detail": "WebGPU is present, but the browser offered no compatible graphics adapter. WebGL 2 is also unavailable.",
+          "fallback": [
+            "Failed",
+            "—",
+            "—"
+          ],
           "check": "No adapter offered"
         },
         "compatibility": {
@@ -441,7 +480,12 @@
           ],
           "rendered": true,
           "detail": "Using WebGL 2 because the browser could not create a WebGPU canvas.",
-          "check": "Canvas check failed"
+          "fallback": [
+            "Ready",
+            "Linked",
+            "Passed"
+          ],
+          "check": "WebGL 2 fallback ready"
         },
         "device": {
           "adapterRequests": [
@@ -449,7 +493,12 @@
           ],
           "rendered": true,
           "detail": "Using WebGL 2 because the adapter could not start a WebGPU device.",
-          "check": "Device refused"
+          "fallback": [
+            "Ready",
+            "Linked",
+            "Passed"
+          ],
+          "check": "WebGL 2 fallback ready"
         },
         "pipeline": {
           "adapterRequests": [
@@ -470,6 +519,11 @@
         "resume": {
           "devices": 2,
           "staleDeviceReleased": true,
+          "volume": "51%"
+        },
+        "collapsed": {
+          "devices": 2,
+          "releasedBeforePipeline": true,
           "volume": "51%"
         }
       }
@@ -814,6 +868,30 @@
         ],
         "detached": 35,
         "action": "manipulation",
+        "interrupted": {
+          "cancel": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "blur": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "remove": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "destroy": [
+            100,
+            50
+          ]
+        },
         "colors": [
           [
             255,
@@ -1186,6 +1264,30 @@
         ],
         "detached": 35,
         "action": "manipulation",
+        "interrupted": {
+          "cancel": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "blur": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "remove": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "destroy": [
+            100,
+            50
+          ]
+        },
         "colors": [
           [
             255,

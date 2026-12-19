@@ -54,6 +54,36 @@ async function exercise(page,name,live) {
     const restored = await read();
     assert.equal(restored.backend,live ? "WebGL 2" : null);
     if (live) assert.equal(restored.webgpuReason,"no-adapter");
+    if (live) {
+      // Drive the study clock, not the browser clock. Real draw rate on
+      // software graphics must not decide whether the comparison is tested.
+      const measure = () => page.evaluate(async () => {
+        const button = document.querySelector("#sweep");
+        let time = 0;
+        performance.now = () => time += 100;
+        try {
+          button.click();
+          for (let i = 0; i < 30 && button.textContent === "Stop sweep"; i++) {
+            await new Promise(requestAnimationFrame);
+          }
+          if (button.textContent === "Stop sweep") throw new Error("Sweep did not finish after 30 frames");
+          return JSON.parse(document.querySelector("#report").value);
+        } finally { delete performance.now; }
+      });
+      const first = await measure();
+      assert.equal(first.sweeps.Frosted.p95Ms, 100);
+      assert.equal(first.paintedPosition, 0);
+      await tap("#frost");
+      await page.waitForFunction(() => !JSON.parse(document.querySelector("#report").value).frosted);
+      assert.equal((await read()).lastSweep, null);
+      const pair = await measure();
+      assert.deepEqual(pair.sweeps.Frosted, first.lastSweep);
+      assert.deepEqual(pair.sweeps.Clear, pair.lastSweep);
+      await el("#comparison").waitFor();
+      await page.setViewportSize({width:360,height:780});
+      await el("#comparison").waitFor({state:"hidden"});
+      assert.deepEqual((await read()).sweeps, {});
+    }
     await page.emulateMedia({reducedMotion:"reduce"});
     await page.waitForFunction(() => document.querySelector("#sweep").disabled);
     await range.press("ArrowRight");
