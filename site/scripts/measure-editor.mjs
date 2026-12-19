@@ -5,9 +5,10 @@ import {readdir,readFile} from "node:fs/promises";
 import {join} from "node:path";
 import {chromium} from "playwright";
 
-const [folder,mode] = process.argv.slice(2);
+const overlay = !process.argv.includes("--full");
+const [folder,mode] = process.argv.slice(2).filter(arg => arg !== "--full");
 if (!folder || mode && mode !== "--software") {
-  throw Error("Usage: node site/scripts/measure-editor.mjs glassloom-web [--software]");
+  throw Error("Usage: node site/scripts/measure-editor.mjs glassloom-web [--software] [--full]");
 }
 const modules = (await readdir(folder)).filter(name => /^glassloom-[0-9a-f]{16}$/.test(name));
 assert.equal(modules.length,1);
@@ -18,7 +19,7 @@ const browser = await chromium.launch({args:["--enable-precise-memory-info",...(
   "--enable-unsafe-webgpu","--use-angle=swiftshader","--enable-features=Vulkan","--use-vulkan=swiftshader",
 ] : [])]});
 try {
-  console.log(JSON.stringify({version:modules[0],chromium:browser.version(),mode:mode ?? "default",viewport:[390,740]}));
+  console.log(JSON.stringify({version:modules[0],chromium:browser.version(),mode:mode ?? "default",overlay,viewport:[390,740]}));
   for (const backend of ["WebGPU","WebGL 2","Solid"]) {
     const page = await browser.newPage({viewport:{width:390,height:740}});
     await page.route("**/*",route => {
@@ -36,12 +37,12 @@ try {
         path.endsWith(".mjs") ? "text/javascript" : "text/plain",body:files.get(path)});
     });
     await page.goto("http://127.0.0.1/");
-    const report = await page.evaluate(async backend => {
+    const report = await page.evaluate(async ({backend,overlay}) => {
       if (backend === "WebGL 2") Object.defineProperty(navigator,"gpu",{value:undefined});
       const {loadShader,mountSurface,editorLayer,mountTabDock,mountEditorLayout} = await import("/index.mjs");
       const [art,canvas] = document.querySelectorAll("canvas");
       const host = document.querySelector("main"), bar = host.firstChild;
-      let uploads = 0, submissions = 0, paints = 0, revision = 0, x = 0, zoom = 1, state, surface;
+      let uploads = 0, pixels = 0, submissions = 0, paints = 0, revision = 0, x = 0, zoom = 1, state, surface;
       function observe(type,method,count) {
         if (!type) return;
         const original = type.prototype[method];
@@ -50,9 +51,15 @@ try {
           return original.apply(this,args);
         };
       }
-      observe(globalThis.GPUQueue,"copyExternalImageToTexture",() => uploads++);
+      observe(globalThis.GPUQueue,"copyExternalImageToTexture",(_src,_dst,size) => {
+        uploads++;
+        pixels += size.width * size.height;
+      });
       observe(globalThis.GPUQueue,"submit",() => submissions++);
-      observe(globalThis.WebGL2RenderingContext,"texSubImage2D",() => uploads++);
+      observe(globalThis.WebGL2RenderingContext,"texSubImage2D",(...args) => {
+        uploads++;
+        pixels += args.length === 7 ? args[6].width * args[6].height : args[4]*args[5];
+      });
       // The flipped blit presents a WebGL frame. Other blits restore regions.
       observe(globalThis.WebGL2RenderingContext,"blitFramebuffer",(...a) => { if (a[5] > a[7]) submissions++; });
       const layout = mountEditorLayout(host);
@@ -62,7 +69,7 @@ try {
       }}});
       const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
       const start = performance.now();
-      surface = mountSurface({art,canvas,shader:loadShader,opaque:() => backend === "Solid",
+      surface = mountSurface({art,canvas,overlay,shader:loadShader,opaque:() => backend === "Solid",
         layers:[editorLayer(bar),{...editorLayer(dock.indicator),enabled:() => lens}],
         onState:s => state = s,backdropKey:() => revision,
         paintBackdrop(el) {
@@ -87,7 +94,7 @@ try {
         for (let i=0;i<2;i++) { surface.invalidate(); await frame(); }
         const setupUploads = uploads-cold;
         const heap = performance.memory.usedJSHeapSize;
-        const initial = {uploads,paints,submissions};
+        const initial = {uploads,pixels,paints,submissions};
         let previous = await frame();
         const intervals = [];
         for (let i=0;i<48;i++) {
@@ -107,7 +114,7 @@ try {
         await frame(); await frame(); await frame();
         intervals.sort((a,b) => a-b);
         result[action] = {setupUploads,frames:intervals.length,p95Ms:Number(intervals[Math.ceil(.95*intervals.length)-1].toFixed(2)),
-          over25Ms:intervals.filter(t => t>25).length,uploads:uploads-initial.uploads,paints:paints-initial.paints,
+          uploadedPixels:pixels-initial.pixels,over25Ms:intervals.filter(t => t>25).length,uploads:uploads-initial.uploads,paints:paints-initial.paints,
           submissions:submissions-initial.submissions,jsHeapBytes:[heap,performance.memory.usedJSHeapSize]};
       }
       const quiet = submissions;
@@ -115,7 +122,7 @@ try {
       result.idleSubmissions = submissions-quiet;
       surface.destroy(); dock.destroy(); layout.destroy();
       return result;
-    },backend);
+    },{backend,overlay});
     console.log(JSON.stringify({backend,...report}));
     if (!report.unavailable) {
       assert.equal(report.idleSubmissions,0);

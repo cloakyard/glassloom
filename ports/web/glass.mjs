@@ -195,8 +195,19 @@ function extendFilter(previous, rect, width, height, panel) {
 // The final batch reads one snapshot. Its lenses may move or change finish
 // without changing the pixels under them. Compare packed materials and the
 // actual write scissors in paint order. A canvas can change in place.
-export function planSnapshot(batches, painting, previous) {
+export function planSnapshot(batches, painting, previous, overlay = false) {
+  // An overlay sits directly above the opaque art canvas. Independent
+  // lenses write their own complete pixels, including the antialias ramp.
+  // Keep the texture origin, mip grid and odd dimensions identical to a
+  // full draw. Only the uploaded region can be reused on the next frame.
+  if (overlay && batches.length === 1) {
+    const bounds = batches[0].updates[0];
+    const reuse = painting !== undefined && painting === previous?.painting &&
+      !!previous.region && covers(previous.region, bounds);
+    return {painting, lower:[], store:true, reuse, region:reuse ? previous.region : bounds};
+  }
   if (painting === undefined) return;
+  if (previous?.region) previous = undefined;
   const lower = [];
   for (let i = 0; i < batches.length-1; i++) {
     for (const layer of batches[i].layers) {
@@ -276,7 +287,7 @@ export async function createGlassRenderer(canvas, shader, onError = console.erro
 
 // Keep the original null/exception contract for direct callers. The surface
 // also needs the failed stage, without inspecting localized browser errors.
-export async function openGlassRenderer(canvas, shader, onError, signal, onBound) {
+export async function openGlassRenderer(canvas, shader, onError, signal, onBound, overlay = false) {
   if (!globalThis.isSecureContext) return {reason: "insecure-context"};
   if (!navigator.gpu) return {reason: "missing-api"};
   let reason = "adapter-request";
@@ -309,14 +320,14 @@ export async function openGlassRenderer(canvas, shader, onError, signal, onBound
     }
     onBound?.();
     reason = "pipeline";
-    const renderer = await initialize(canvas, context, code, adapter, device, onError, signal);
+    const renderer = await initialize(canvas, context, code, adapter, device, onError, signal, overlay);
     return {renderer, compatibility};
   } catch (error) {
     return {reason, error};
   }
 }
 
-async function initialize(canvas, context, code, adapter, device, onError, signal) {
+async function initialize(canvas, context, code, adapter, device, onError, signal, overlay) {
   const slots = [];
   let backdrop, backdropView, levels, retained, filtered;
   let disposed = false, configured = false;
@@ -369,7 +380,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
     if (disposed) throw new Error("Glass initialization interrupted");
     const sampler = device.createSampler({minFilter: "linear", magFilter: "linear", mipmapFilter: "linear"});
     const usage = GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST;
-    context.configure({device, format, alphaMode: "opaque", usage: usage | GPUTextureUsage.COPY_SRC});
+    context.configure({device, format, alphaMode: overlay ? "premultiplied" : "opaque", usage: usage | GPUTextureUsage.COPY_SRC});
     configured = true;
     const bind = (pipeline, ...resources) => device.createBindGroup({
       layout: pipeline.getBindGroupLayout(0),
@@ -428,7 +439,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       const {width, height} = source;
       const {batches, depth} = prepareLayers(lenses, width, height);
       const sameSize = backdrop?.width === width && backdrop.height === height;
-      retained = planSnapshot(batches, painting, sameSize ? retained : undefined);
+      retained = planSnapshot(batches, painting, sameSize ? retained : undefined, overlay);
       // A replacement is only needed when the footprint grows or the
       // window changes size. Keep the old image until its copy is submitted.
       if (sameSize && depth <= levels.length) return submit(source, batches);
@@ -457,9 +468,14 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       const base = retained && !retained.lower.length;
       if (!retained?.reuse) {
         filtered = undefined;
-        device.queue.copyExternalImageToTexture({source}, {texture: base ? backdrop : frame}, {width, height});
+        if (retained?.region) {
+          const {x, y, width, height} = retained.region;
+          device.queue.copyExternalImageToTexture({source, origin:{x,y}}, {texture:backdrop, origin:{x,y}}, {width,height});
+        } else device.queue.copyExternalImageToTexture({source}, {texture: base ? backdrop : frame}, {width, height});
       }
-      if (base || retained?.reuse) encoder.copyTextureToTexture({texture: backdrop}, {texture: frame}, {width, height});
+      if (!retained?.region && (base || retained?.reuse)) {
+        encoder.copyTextureToTexture({texture: backdrop}, {texture: frame}, {width, height});
+      }
       const footprint = batches[0]?.updates[0];
       function filter(changes, first, end, bounds = footprint) {
         let w = Math.max(1, width >> first), h = Math.max(1, height >> first);
@@ -530,7 +546,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           if (depth > refresh) filter(null, refresh, depth);
           ready = Math.max(refresh, depth);
         }
-        const pass = startPass(encoder, target, true);
+        const pass = startPass(encoder, target, !retained?.region);
         for (const layer of layers) {
           const {rect} = layer;
           const slot = prepare(i++, layer);

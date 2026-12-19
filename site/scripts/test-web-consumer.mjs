@@ -1,3 +1,4 @@
+import {checkOverlay} from "./test-overlay-consumer.mjs";
 import {checkOverflow, checkRevocation, checkRail, checkInspector, checkDestinations, checkEditorPackage} from "./test-editor-consumer.mjs";
 import {checkContactConsumer} from "./test-contact-consumer.mjs";
 import {checkBackdropReuse} from "./check-backdrop-reuse.mjs";
@@ -357,11 +358,13 @@ try {
         results.surfaceBudget = await checkSurfaceBudget(browser, url, "/demo/" + version + "/index.mjs");
         await checkEditorPackage(browser,url,assets);
         results.protection = {};
+        results.overlay = {};
         for (const backend of ["WebGPU", "WebGL 2"]) {
           const editor = await browser.newPage();
           try {
             await editor.route("**/editor.html", route => route.fulfill({contentType:"text/html",body:"<body></body>"}));
             await editor.goto(new URL("editor.html",url).href);
+            results.overlay[backend] = await checkOverlay(editor, "/demo/" + version + "/index.mjs", backend);
             results.protection[backend] = await checkRevocation(editor, "/demo/" + version + "/index.mjs", backend,
               process.argv.includes("--stress") ? 100 : 3);
           } finally { await editor.close(); }

@@ -105,7 +105,7 @@ function landscape(canvas,dark) {
     ctx.fill();
   }
 }
-surface = mountSurface({art:get("art"),canvas:get("glass"),shader:loadShader,
+surface = mountSurface({art:get("art"),canvas:get("glass"),shader:loadShader,overlay:true,
   opaque:() => get("solid").checked, paintBackdrop:landscape,backdropKey:() => true,
   layers:[editorLayer(tools.rail),editorLayer(get("panel")),editorLayer(get("dock")),
     {...editorLayer(dock.indicator,() => ({strength:.15})),enabled:() => get("lens").checked,

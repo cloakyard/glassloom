@@ -43,10 +43,10 @@ function program(gl, source) {
   }
 }
 
-export async function openWebGLRenderer(canvas, shader, signal) {
+export async function openWebGLRenderer(canvas, shader, signal, overlay = false) {
   let reason = "webgl-context";
   try {
-    const gl = canvas.getContext("webgl2", {alpha: false, antialias: false, depth: false, stencil: false});
+    const gl = canvas.getContext("webgl2", {alpha: overlay, antialias: false, depth: false, stencil: false});
     if (!gl) return {reason};
     // Never substitute the stock material for a custom or stale shader.
     reason = "shader-load";
@@ -57,13 +57,13 @@ export async function openWebGLRenderer(canvas, shader, signal) {
     const hash = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("");
     if (hash !== sourceHash) return {reason: "webgl-source"};
     reason = "webgl-pipeline";
-    return {renderer: initialize(gl, canvas)};
+    return {renderer: initialize(gl, canvas, overlay && gl.getContextAttributes().alpha)};
   } catch (error) {
     return {reason, error};
   }
 }
 
-function initialize(gl, canvas) {
+function initialize(gl, canvas, overlay) {
   const tex = gl.TEXTURE_2D, block = gl.UNIFORM_BUFFER;
   const limit = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
     ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
@@ -201,17 +201,31 @@ function initialize(gl, canvas) {
     let slot = 0;
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     if (!target || source.width !== width || source.height !== height) resize(source.width, source.height);
-    retained = planSnapshot(batches, painting, retained);
+    retained = planSnapshot(batches, painting, retained, overlay);
     if (depth + 1 > capacityLevels) growSnapshot(depth + 1);
     const base = retained && !retained.lower.length;
     if (!retained?.reuse) {
       damage.length = 0;
-      if (base) damage.push({x:0, y:0, width, height});
+      if (base && !retained.region) damage.push({x:0, y:0, width, height});
       gl.bindTexture(tex, base ? snapshot : target);
-      gl.texSubImage2D(tex, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      if (retained?.region) {
+        const {x,y,width,height} = retained.region;
+        gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, x);
+        gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y);
+        try {
+          gl.texSubImage2D(tex, 0, x, y, width, height, gl.RGBA, gl.UNSIGNED_BYTE, source);
+        } finally {
+          // Foreground canvases always start at their own origin.
+          gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);
+          gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+        }
+      } else gl.texSubImage2D(tex, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
       filteredDepth = 0;
     }
-    if (base || retained?.reuse) {
+    if (retained?.region) {
+      // The target outlives a frame, so erase the previous lens positions.
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    } else if (base || retained?.reuse) {
       bindSnapshot();
       // The offscreen target survives presentation. Restore exactly the
       // previous scissors, including any old lens that moved or disappeared.
@@ -252,7 +266,7 @@ function initialize(gl, canvas) {
         filteredDepth = depth;
       }
       for (const {rect, values, image, content} of layers) {
-        if (store) damage.push(rect);
+        if (store && !retained.region) damage.push(rect);
         gl.scissor(rect.x, rect.y, rect.width, rect.height);
         if (!sameMaterial(materials[slot], values)) {
           gl.bufferSubData(block, slot * stride, values);

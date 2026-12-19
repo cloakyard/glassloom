@@ -109,7 +109,7 @@ const explanations = {
 // The host owns the art and controls. Invalidate on content or position changes.
 export function mountSurface({art, canvas, target, shader, paintBackdrop, backdropKey, material,
   layers = [{target, material}], scrollSource, profiles, active, appearance, pixelRatio,
-  maxBackdropPixels = 4096 * 4096, opaque = () => false, webgl = true, diagnostic, onState = () => {}}) {
+  maxBackdropPixels = 4096 * 4096, opaque = () => false, webgl = true, overlay = false, diagnostic, onState = () => {}}) {
   const reduced = matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
   const contrast = matchMedia("(prefers-contrast: more)");
   const dark = matchMedia("(prefers-color-scheme: dark)");
@@ -180,7 +180,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       // WebGPU context has been acquired, and reuse that choice on resume.
       let next;
       if (!webgpuReason) {
-        next = await openGlassRenderer(canvas, load, fallback, signal, () => { webgpuBound = true; });
+        next = await openGlassRenderer(canvas, load, fallback, signal, () => { webgpuBound = true; }, overlay);
         if (signal.aborted) return next.renderer?.destroy();
         if (webgl && !webgpuBound && ["missing-api", "no-adapter", "device-request", "canvas"].includes(next.reason)) {
           webgpuReason = next.reason;
@@ -189,7 +189,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       if (webgpuReason) {
         const {openWebGLRenderer} = await import("./webgl.mjs");
         if (signal.aborted || reduced.matches || opaque()) return;
-        next = await openWebGLRenderer(canvas, load, signal);
+        next = await openWebGLRenderer(canvas, load, signal, overlay);
       }
       if (signal.aborted) next.renderer?.destroy();
       else if (!next.renderer) fallback(next.error, next.reason);
@@ -277,6 +277,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       layer.backdrop?.(art, {dark, live: !solid && !!renderer, reduced: reduced.matches});
     }
     if (current !== revision) return;
+    let visible = true;
     if (!solid && renderer) {
       try {
         const stack = [];
@@ -293,10 +294,13 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
             width: box.width, height: box.height, scale, dark, contrast: contrast.matches});
         }
         if (current !== revision) return;
-        renderer.draw(art, stack, painting);
+        // With the art canvas visible underneath, an empty overlay has
+        // nothing to present. Discard the previous lens and its snapshot.
+        visible = !overlay || stack.length > 0;
+        if (visible) renderer.draw(art, stack, painting);
       } catch (error) { fallback(error); }
     }
-    present(!solid && !!renderer, dark);
+    present(visible && !solid && !!renderer, dark);
     const backend = webgpuReason ? "WebGL 2" : "WebGPU";
     const mode = solid ? "Opaque" : failure ? "Opaque · WebGPU unavailable"
       : renderer ? backend + " · Shared glass shader" : "Checking " + backend + "…";
