@@ -31,6 +31,7 @@ Applications can use the experimental surface on macOS Metal and on the separate
 
 ### First changes on dev
 
+- **Liquid Glass editors.** The [Web editor](integration.md#try-the-editor-on-dev) keeps a draft while the backdrop changes. The [layout checks](../site/scripts/test-editor-layouts-consumer.mjs) cover 31 sizes, two appearances and three editor layouts in Chromium, Firefox and WebKit. The [overlay](../ports/web/README.md#limit-backdrop-uploads) reduces the area uploaded during pan and zoom. Check physical keyboards, touch, screen readers and GPU timings on mobile devices next.
 - **Web rendering.** Fit the backing store to the device limit and a pixel budget. Restore the requested scale automatically. A WebGPU device lost during startup gets one replacement. A second loss leaves the controls usable in opaque mode. In [Chromium with SwiftShader](../evidence/web/consumer.json), WebGPU and WebGL 2 each matched 115 reference frames. Each also restored the first frame correctly after 100 cycles alternating collapse and opaque mode and 100 simulated page suspensions. No tracked GPU resources remained on page hide. Driver memory requires separate measurements.
 - **Native surfaces.** Reject invalid layout bounds before painting. Skip backdrop tuning when the material must be solid, including the default Windows build.
 - **Desktop recovery.** Linux retries a lost, outdated or suboptimal surface once. The [window replay](research.md#drawing-surface-recovery) compares changing backdrops before and after resize.

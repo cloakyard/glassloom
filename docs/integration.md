@@ -282,9 +282,11 @@ Keep the server running while you edit. Press Ctrl+C to stop it. To serve the sa
 
 For the [Web editor preview](https://github.com/cloakyard/glassloom/issues/25), use a fresh checkout with `--branch dev` in step 1. Build and serve it as above, then open [Field Notes](http://127.0.0.1:8080/editor.html). The published 0.2 ZIP contains the slider. The editor is available from the development branch.
 
-Edit the note and narrow the window. Switch to Preview and back, then open **All sections** and choose **Type**. Drag the size slider and press Escape to cancel. Turn on **Solid** to compare the same controls without refraction. **Save text** downloads the current title and note locally.
+Edit the note and narrow the window. Switch to Preview and back. Open **All sections** with the search button, Ctrl+K or ⌘K. Choose **Type**, drag the size slider and press Escape to cancel.
 
-Load `editor.css` after `layout.css`. Keep both beside their matching JS and shader. Follow the [sidebar, inspector and privacy guide](https://github.com/cloakyard/glassloom/blob/dev/ports/web/README.md#bring-the-editor-controls-into-an-app). Call `surface.setBackdrop(null)` before switching photos or opening a protected tool. Solid mode alone still permits backdrop reads.
+Choose **Background** and select a local JPEG, PNG or WebP photo. Compare Liquid Glass with **Solid**, then choose **Remove** to return to the landscape. The photo stays on this device. **Save text** downloads only the title and note.
+
+Load `editor.css` after `layout.css`. Keep both beside their matching JS and shader. Follow the [sidebar, inspector and privacy guide](https://github.com/cloakyard/glassloom/blob/dev/ports/web/README.md#bring-the-editor-controls-into-an-app). Call `surface.setBackdrop(null)` before switching photos or opening a protected tool. Solid mode alone still permits backdrop reads. If you use `createAsyncImage`, call its `clear()` method after revoking the surface to discard pending and decoded images.
 
 ### Make the material follow the slider
 

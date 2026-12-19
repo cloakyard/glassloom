@@ -40,8 +40,11 @@ from 50% to 51%. Choose **Try the glass fader** and drag up for Frosted or
 down for Clear. The Up and Down keys change strength by one percentage point.
 
 Open /editor.html to try Field Notes. Edit the title, resize the window and
-switch between Edit and Preview. Load editor.css after layout.css to use the
-sidebar and editor controls in your own app.
+switch between Edit and Preview. Press Ctrl+K or Command+K and choose
+Background to try Liquid Glass over a local photo. Choose Remove to return
+to the landscape. Only the text is exported.
+
+Load editor.css after layout.css to use the sidebar and inspector in your app.
 
 For a phone, serve the same folder over HTTPS. Open /check-gpu.html to
 diagnose WebGPU and WebGL 2. Without either renderer, controls stay opaque.

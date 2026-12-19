@@ -7,7 +7,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 ### Added
 
 - The Web package includes a searchable icon sidebar and a Field Notes example. Adaptive tabs, a responsive inspector and precision fields are in preview.
-- Web apps can call `surface.setBackdrop(null)` to revoke artwork without closing an editor.
+- Web apps can call `surface.setBackdrop(null)` to revoke artwork and `clear()` on the image loader to drop a pending or decoded photo. Field Notes demonstrates switching local backgrounds.
+- The Web sidebar can disable tools while search is open. Precision fields support arrow keys and optional deferred commits on blur.
 
 ### Fixed
 
@@ -23,6 +24,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
+- Web apps with a visible, opaque source canvas can opt into `overlay: true` to limit uploads to the area sampled by Liquid Glass.
 - Metal, opt-in D3D11, Linux, WebGPU and WebGL 2 allocate only the mip levels needed for a new glass backdrop. Increasing frost can grow the texture. Web panes with a stable backdrop key keep their artwork on the GPU during that change.
 - Linux reuses sampling regions for unchanged lenses and releases the backdrop and material buffers when the last glass surface closes.
 - Native surfaces skip optical calculations when rendering a solid treatment.

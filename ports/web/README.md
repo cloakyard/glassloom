@@ -19,7 +19,7 @@ To integrate Glassloom, copy the generated `glassloom-<hash>` folder beside your
 
 ## Bring the editor controls into an app
 
-On `dev`, open [Field Notes](http://127.0.0.1:4321/editor.html) after the build above. The [markup](example/editor.html) and [module](example/editor.mjs) are a working integration. The released 0.2 ZIP predates these controls. Load `layout.css` and then `editor.css` from the same generated folder as `index.mjs`. Set `color-scheme: light dark` for automatic appearance.
+On `dev`, open [Field Notes](http://127.0.0.1:4321/editor.html) after the build above. The [markup](example/editor.html) and [module](example/editor.mjs) show how to put Liquid Glass controls above a local photo. Use Ctrl+K or ⌘K to find a section. Choose **Background** to try another photo. **Remove** restores the landscape and leaves the note intact. The released 0.2 ZIP predates these controls. Load `layout.css` and then `editor.css` from the same generated folder as `index.mjs`. Set `color-scheme: light dark` for automatic appearance.
 
 ### Start with the sidebar
 
@@ -38,28 +38,39 @@ const tools = mountIconRail(slot, {
 })
 ```
 
-Each item has a unique string `id`, `label`, `icon` key and optional `group` and `aliases`. Use `section: true` to mark the current section instead of a pressed tool. Arrow keys, Home and End move focus. Enter or Space chooses. Labels appear after 300 ms of hover or immediately on keyboard focus. The search button stays outside the scrolling list. It opens the full catalog even on touch. The separate `mountSearch` suggestion limit is unchanged. Use `tools.open()` for an app shortcut and `tools.destroy()` on teardown.
+Give each item a unique string `id`, a `label` and an `icon` key. Optional fields are `group`, `aliases` and `disabled`. Call `tools.setDisabled("crop", true)` to block activation in both the sidebar and open search results. Pass `false` to restore it. Disabled tools remain discoverable. Use `section: true` to mark the current section instead of a pressed tool.
+
+Arrow keys, Home and End move focus. Enter or Space chooses. Labels appear after 300 ms of hover or immediately on keyboard focus. The search button stays outside the scrolling list. It opens the full catalog even on touch. The separate `mountSearch` suggestion limit is unchanged. Use `tools.open()` for an app shortcut and `tools.destroy()` on teardown.
 
 ### Preview the inspector and tabs
 
 - **Layout** — `mountEditorLayout(editor, {writing: true})` arranges direct children `.gl-rail`, `.gl-destinations`, `.gl-inspector` and `.gl-stage`. Give the editor a definite size and apply safe-area padding once. Put the heading, scrolling `.gl-body` and completion actions in three consecutive children of the inspector. Leave out `writing` for tools beside a stage or in a tablet tray.
-- **Navigation** — Pass `adaptive: {container: editor, showTogether: true, invalidate}` to `mountTabDock` for two writing panels. Both stay visible at 1000 px wide and above when taller than 560 px. Omit `showTogether` for mutually exclusive destinations. Below 700 px wide or at most 560 px tall, tabs and search move to the bottom. Keep actions outside the tab list and use `mountPicker` for values.
+- **Navigation** — Pass `adaptive: {container: editor, showTogether: true, invalidate}` to `mountTabDock` for two writing panels. Both stay visible at 1000 px wide and above when taller than 560 px. Omit `showTogether` for mutually exclusive destinations. Below 700 px wide or at most 560 px tall, tabs and search move to the bottom. Hidden and disabled tabs are skipped. Keep actions outside the tab list and use `mountPicker` for values.
 - **Glass** — Add `editorLayer(tools.rail)` and a layer for each visible group to one `mountSurface`. For the optional selection lens, add `editorLayer(dock.indicator)` after its group and pass a callback that calls `surface.invalidate()` while the indicator moves. The default highlight works without a second lens. Keep text and icons in the DOM.
-- **Numbers** — `mountPrecisionField(slot, {label: "Exposure", unit: "EV", min: -3, max: 3, step: 0.1, value: 0, onPreview, onCommit, onCancel})` pairs a slider with a decimal draft. Supply `resetValue`, `resetLabel` and `invalidLabel` as needed. Preview without writing history. Record only `onCommit`. Call `commit()` before Apply and stop if it returns false. Escape cancels a draft. Restore external state with `update(number)`.
+- **Numbers** — `mountPrecisionField(slot, {label: "Exposure", unit: "EV", min: -3, max: 3, step: 0.1, value: 0, onPreview, onCommit, onCancel})` pairs a slider with a decimal draft. Supply `resetValue`, `resetLabel` and `invalidLabel` as needed. Up and Down step from a valid number. Enter commits and Escape cancels. Set `commitOnBlur: false` to preserve typed drafts when focus leaves. Call `commit()` before Apply and stop if it returns false. Record only `onCommit` in history. Restore external state with `update(number)`.
 
 Destroy each controller before removing its nodes. The application owns undo, file access, persistence and upgrades. Cache the entire generated module, styles and shader together. Activate updates after the host saves or discards the current draft. Field Notes saves a text file only on request. Its test worker is absent from the package.
+
+### Limit backdrop uploads
+
+Pass `overlay: true` to `mountSurface` when the source canvas always paints an **opaque** background and stays visible directly under the glass canvas. Give both canvases the same CSS size, position and transform. Put text and controls above them. Keep the default for transparent artwork, hidden sources or when the glass canvas alone must contain the whole frame.
+
+The renderer uploads the region sampled by independent lenses, including the extra pixels needed for refraction and blur. A lens moving over keyed artwork can reuse a small margin in the direction of travel. Overlapping layers that sample each other use the full ordered composition. Fully clipped or hidden lenses need no upload when there is nothing else to draw.
 
 ### Measure the editor
 
 With the site Playwright dependencies installed, run this from the repository root. Point the command at a generated directory or the extracted `glassloom-web` folder.
 
 ```sh
+node site/scripts/measure-editor.mjs ./volume-demo --software --full
 node site/scripts/measure-editor.mjs ./volume-demo --software
 ```
 
+The first run uses the full frame. The second uses the overlay. In Chromium with SwiftShader at 390 × 740, each 48-frame pan or zoom requested 2,700,000 backdrop pixels with the overlay, down from 13,852,800 on both WebGPU and WebGL 2. These counts describe the regions requested by the app. Driver transfers and display latency require hardware measurements.
+
 Remove `--software` to test Chromium’s default renderer. Check the actual adapter before reporting hardware results. The script compares 48 animation frames each for pan, zoom, the DOM highlight and a second glass lens. It counts uploads while preparing the lens separately from uploads during motion. The ordinary highlight needs no extra glass frames. Request a surface refresh for indicator motion only while the refracting lens is enabled. Invalidate separately for changes to the visible panels.
 
-The p95 frame interval, intervals over 25 ms and JavaScript heap samples describe this run. Measure physical presentation, dropped frames and GPU memory separately with device tools. [Editor checks](../../site/scripts/test-editor-consumer.mjs) cover interrupted edits, package upgrades and graphics loss. The cache and service worker exist only in the isolated test.
+The p95 frame interval, intervals over 25 ms and JavaScript heap samples describe this run. Measure physical presentation, dropped frames and GPU memory separately with device tools. [Editor checks](../../site/scripts/test-editor-consumer.mjs) cover interrupted edits, package upgrades and graphics loss. The cache and service worker exist only in the isolated test. The [layout checks](../../site/scripts/test-editor-layouts-consumer.mjs) exercise photo, PDF and writing controls at 31 sizes in both appearances. Run `node site/scripts/test-web-consumer.mjs` with the site’s Playwright browsers installed to check all three engines.
 
 ### Revoke artwork before switching files
 
@@ -67,8 +78,10 @@ An opaque control can still paint its background. To stop access, call `surface.
 
 ```js
 surface.setBackdrop(null)
-previousPreview.close() // The host owns the ImageBitmap.
+photos.clear() // If photos is a createAsyncImage controller.
 ```
+
+`photos.clear()` cancels an outstanding load and forgets the image, key and error. A late completion cannot replace the next photo. Use `photos.cancel()` only when the previous image should stay visible. If your app owns an `ImageBitmap`, close it after revoking the surface.
 
 After authorizing a new viewport-sized preview, pass `surface.setBackdrop({paintBackdrop, backdropKey})`. The first frame must repaint even when the key matches the old file. Keep the painter synchronous. Cancel outstanding app-side decodes separately and check the document identity before binding their results. For PDF, résumé and private fields, use a procedural background or leave the source revoked. Never give the renderer the document, export pixels or a private foreground layer.
 
@@ -894,7 +907,7 @@ const pull = mountRefreshable(viewport, {
 refreshButton.addEventListener("click", refresh);
 ```
 
-`refresh` declines concurrent work. `load` replaces an active request. Both accept an image URL, blob or producer receiving an abort signal. The last decoded image and its key survive cancellation and failure. Keep cross-origin assets readable by canvas. Call `cancel()` to interrupt loading and `destroy()` on both controllers at teardown.
+`refresh` declines concurrent work. `load` replaces an active request. Both accept an image URL, blob or producer receiving an abort signal. The last decoded image and its key survive cancellation and failure. Use `clear()` when [replacing a file](#revoke-artwork-before-switching-files). Keep cross-origin assets readable by canvas. Call `cancel()` to interrupt loading and `destroy()` on both controllers at teardown.
 
 Attach the gesture to a bounded region and provide a keyboard-accessible Refresh button. The default pull threshold is 64 CSS pixels. A downward drag must start at the top. Move sideways, add another contact, release below the threshold or press Escape to cancel. A window resize or removal of the original contact target also cancels a pull. Mark additional interactive regions with `data-no-pull`. The [browser replay](../../evidence/web/daybreak.json) uses simulated contacts. Physical touchscreens and trackpad momentum remain open.
 
