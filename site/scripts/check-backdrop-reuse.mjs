@@ -14,6 +14,30 @@ export async function checkBackdropReuse(browser, url, src) {
         const gl = backend === "WebGL 2";
         if (gl) Object.defineProperty(navigator, "gpu", {value:undefined});
         let work, restoredPixels = 0;
+        // Count explicitly owned resources, excluding the browser's
+        // swapchain. Keep the original handles until release to detect
+        // missing cleanup even when garbage collection would mask it.
+        const live = new Map();
+        const textures = () => [...live.values()].filter(type => type === "Texture").length;
+        function track(type, resource) {
+          const device = gl ? WebGL2RenderingContext.prototype : GPUDevice.prototype;
+          const create = device["create"+type];
+          device["create"+type] = function (...args) {
+            const value = create.apply(this,args);
+            if (value) live.set(value,type);
+            return value;
+          };
+          const proto = gl ? device : resource.prototype;
+          const name = gl ? "delete"+type : "destroy";
+          const release = proto[name];
+          proto[name] = function (...args) {
+            live.delete(gl ? args[0] : this);
+            return release.apply(this,args);
+          };
+        }
+        track("Texture", !gl && GPUTexture);
+        track("Buffer", !gl && GPUBuffer);
+        if (gl) { track("Framebuffer"); track("Program"); }
         function count(proto, method, key, enabled = () => true) {
           const original = proto[method];
           proto[method] = function (...args) {
@@ -22,6 +46,7 @@ export async function checkBackdropReuse(browser, url, src) {
           };
         }
         if (gl) {
+          count(WebGL2RenderingContext.prototype, "bufferSubData", "writes");
           count(WebGL2RenderingContext.prototype, "texSubImage2D", "uploads");
           count(WebGL2RenderingContext.prototype, "texImage2D", "uploads");
           count(WebGL2RenderingContext.prototype, "generateMipmap", "filters");
@@ -33,6 +58,7 @@ export async function checkBackdropReuse(browser, url, src) {
             return blit.apply(this, args);
           };
         } else {
+          count(GPUQueue.prototype, "writeBuffer", "writes");
           count(GPUQueue.prototype, "copyExternalImageToTexture", "uploads");
           count(GPURenderPassEncoder.prototype, "draw", "draws");
           count(GPUCommandEncoder.prototype, "beginRenderPass", "filters",
@@ -160,6 +186,9 @@ export async function checkBackdropReuse(browser, url, src) {
           await draw(); await draw(); await draw();
           strength = 0;
           await draw(); await draw(); await draw();
+          // WebGL compiles its second program on the first foreground.
+          // Only the image textures must disappear before teardown.
+          const withoutArt = textures();
           foreground = document.createElement("canvas");
           const ink = foreground.getContext("2d");
           for (const color of ["red","lime","blue"]) {
@@ -178,6 +207,14 @@ export async function checkBackdropReuse(browser, url, src) {
           const artwork = work = {uploads:0,paints:0,draws:0,filters:0};
           for (const x of [155,166,177,186,179,161,148,150]) {
             second.style.left = x+"px";
+            await draw();
+          }
+          work = null;
+          // Resizing the backdrop invalidates the stored composition,
+          // but neither layer's local coordinates or symbols changed.
+          const resize = work = {paints:0,uploads:0,writes:0};
+          for (const width of [420,421,422,423,422,421,420,419]) {
+            art.style.width = width+"px";
             await draw();
           }
           work = null;
@@ -200,6 +237,7 @@ export async function checkBackdropReuse(browser, url, src) {
           await draw();
           foreground = clip = undefined;
           await draw(); await draw();
+          if (textures() !== withoutArt) throw new Error(backend + " retained removed artwork");
           layers.reverse(); await draw(); await draw(); await draw();
           key++; await draw(); await draw(); await draw();
           pair = false; await draw();
@@ -250,8 +288,9 @@ export async function checkBackdropReuse(browser, url, src) {
           key = undefined; await draw();
           layers.length = 0; await draw();
           surface.destroy();
+          if (live.size) throw new Error(backend + " leaked " + live.size + " GPU resources");
           host.remove();
-          return {sweep,drag,deeper,overlap,artwork,singleRestore};
+          return {sweep,drag,deeper,overlap,artwork,resize,singleRestore};
         }
         const fresh = await run(false), cached = await run(true);
         if (!reference[1].some((v,i) => v !== reference[2][i])) throw new Error("Clear and Frosted were identical");
@@ -260,6 +299,7 @@ export async function checkBackdropReuse(browser, url, src) {
           deeper:{baseline:fresh.deeper,reused:cached.deeper},
           overlap:{baseline:fresh.overlap,reused:cached.overlap},
           artwork:{baseline:fresh.artwork,reused:cached.artwork},
+          resize:{baseline:fresh.resize,reused:cached.resize},
           ...(gl ? {restoredPixels:cached.singleRestore, fullRestorePixels:8*reference[1].length/4} : {})};
       }, {backend, src});
       assert.deepEqual(result.errors, [], backend + " differed from a full repaint");
@@ -274,6 +314,8 @@ export async function checkBackdropReuse(browser, url, src) {
       assert(result.overlap.baseline.draws >= 16);
       assert.deepEqual(result.overlap.reused, {paints:0,uploads:0,draws:8}, backend + " repeated lower layers");
       assert.equal(result.artwork.baseline.uploads, 24);
+      assert.equal(result.resize.baseline.uploads,24);
+      assert.deepEqual(result.resize.reused, {paints:8,uploads:8,writes:0}, backend + " uploaded unchanged layers on resize");
       assert.deepEqual(result.artwork.reused, {paints:0,uploads:0,draws:16,filters:0},
         backend + " repeated static foreground or panel work");
       if (backend === "WebGL 2") assert(result.restoredPixels > 0 && result.restoredPixels < result.fullRestorePixels);

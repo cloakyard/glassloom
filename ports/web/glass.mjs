@@ -310,7 +310,8 @@ export async function openGlassRenderer(canvas, shader, onError, signal, onBound
 
 async function initialize(canvas, context, code, adapter, device, onError, signal) {
   const slots = [];
-  let backdrop, levels, disposed = false, configured = false;
+  let backdrop, backdropView, levels, retained, filtered;
+  let disposed = false, configured = false;
   function trim(count) {
     while (slots.length > count) {
       const slot = slots.pop();
@@ -324,7 +325,9 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
     // A cancelled pipeline may finish after a new owner has configured this canvas.
     if (configured) context.unconfigure();
     backdrop?.destroy();
+    backdrop = backdropView = levels = retained = filtered = undefined;
     trim(0);
+    device.removeEventListener("uncapturederror", uncaptured);
     device.destroy();
   }
   function failed(error, reason = "gpu-error") {
@@ -336,7 +339,8 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
   // pending. Do not wait for those promises to settle to free the device.
   signal?.addEventListener("abort", destroy, {once:true});
   device.lost.then(info => failed(new Error(info.message || "WebGPU device lost"), "device-lost"));
-  device.addEventListener("uncapturederror", event => failed(event.error));
+  function uncaptured(event) { failed(event.error); }
+  device.addEventListener("uncapturederror", uncaptured);
   try {
     const format = navigator.gpu.getPreferredCanvasFormat();
     const module = device.createShaderModule({code});
@@ -361,23 +365,26 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       entries: resources.map((resource, binding) => ({binding, resource})),
     });
 
-    let retained, filtered;
     function resize(width, height) {
       if (backdrop?.width === width && backdrop.height === height) return;
       if (!width || !height || Math.max(width, height) > device.limits.maxTextureDimension2D) {
         throw new RangeError("Unsupported backdrop dimensions");
       }
-      trim(0);
+      // Only the glass binding points at the old backdrop. Keep each
+      // layer's uniform and local artwork across a window resize.
+      for (const slot of slots) slot.glass = null;
       backdrop?.destroy();
       retained = filtered = undefined;
-      canvas.width = width;
-      canvas.height = height;
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
       const mipLevelCount = Math.min(5, 1 + Math.floor(Math.log2(Math.max(width, height))));
       backdrop = device.createTexture({size: {width, height}, format, mipLevelCount,
         usage: usage | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC});
-      const view = baseMipLevel => backdrop.createView({baseMipLevel, mipLevelCount: 1});
+      backdropView = backdrop.createView();
+      const views = Array.from({length:mipLevelCount}, (_, baseMipLevel) =>
+        backdrop.createView({baseMipLevel, mipLevelCount:1}));
       levels = Array.from({length: mipLevelCount - 1}, (_, i) => ({
-        target: view(i + 1), group: bind(mip, view(i), sampler),
+        target: views[i + 1], group: bind(mip, views[i], sampler),
       }));
     }
 
@@ -385,9 +392,10 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
     function prepare(index, {values, image, content}) {
       if (!slots[index]) {
         const uniform = device.createBuffer({size: values.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
-        slots[index] = {uniform, glass: bind(glass, backdrop.createView(), sampler, {buffer: uniform})};
+        slots[index] = {uniform};
       }
       const slot = slots[index];
+      slot.glass ??= bind(glass, backdropView, sampler, {buffer: slot.uniform});
       if (!sameMaterial(slot.values, values)) {
         device.queue.writeBuffer(slot.uniform, 0, values);
         slot.values = values;

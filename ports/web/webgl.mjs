@@ -87,6 +87,8 @@ function initialize(gl, canvas) {
     gl.deleteFramebuffer(sourceFrame);
     for (const {handle} of images.values()) gl.deleteTexture(handle);
     images.clear();
+    retained = undefined;
+    damage.length = materials.length = 0;
     for (const texture of [target, snapshot, artwork]) gl.deleteTexture(texture);
   }
   function check() {
@@ -129,8 +131,10 @@ function initialize(gl, canvas) {
   function resize(w, h) {
     if (w === width && h === height && target) return;
     if (!w || !h || Math.max(w, h) > limit) throw new RangeError("Unsupported backdrop dimensions");
-    width = canvas.width = w;
-    height = canvas.height = h;
+    width = w;
+    height = h;
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
     if (gl.drawingBufferWidth !== w || gl.drawingBufferHeight !== h) throw new Error("WebGL canvas was clamped");
     gl.viewport(0, 0, w, h);
     gl.deleteFramebuffer(sourceFrame);
@@ -186,7 +190,7 @@ function initialize(gl, canvas) {
     }
     gl.enable(gl.SCISSOR_TEST);
     gl.bindTexture(tex, snapshot);
-    let previousDepth;
+    let previousDepth, usedScratch = false;
     for (const batch of batches) {
       const {updates, layers, depth} = batch;
       const store = retained?.store && batch === batches.at(-1);
@@ -234,6 +238,7 @@ function initialize(gl, canvas) {
           }
           gl.useProgram(ink);
           gl.uniform4fv(box, values.subarray(0, 4));
+          if (!content) usedScratch = true;
           bindArtwork(slot, image, content);
           gl.enable(gl.BLEND);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -252,6 +257,11 @@ function initialize(gl, canvas) {
         gl.deleteTexture(handle);
         images.delete(index);
       }
+    }
+    // Do not pin the last video frame after a switch to static artwork.
+    if (artwork && !usedScratch) {
+      gl.deleteTexture(artwork);
+      artwork = undefined;
     }
     gl.disable(gl.SCISSOR_TEST);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);

@@ -56,7 +56,9 @@ For the same effect in your app, supply the panel first and the moving lens last
 
 For static symbols, return `{foreground: symbols, foregroundKey: true}` from the layer’s material function alongside its radius and strength. The [overlapping toolbars](https://glassloom.cloakyard.com/showcase/layers/) use this pattern. Each keyed layer keeps a GPU texture. Replacing or resizing the canvas invalidates it. For in-place edits, pass a revision number as `foregroundKey` and increment it before calling `invalidate()`. Omit the key for live artwork. Unkeyed foregrounds upload every draw and keep the layers beneath an overlapping lens live.
 
-The [browser replay](../../site/scripts/check-backdrop-reuse.mjs) includes reversals, in-place edits, source swaps, layer removal and resizing. All 100 frames matched a full repaint pixel for pixel on each renderer in Chromium with SwiftShader.
+Resizing the backdrop invalidates its snapshot. Both renderers can keep unchanged keyed foregrounds across that resize. WebGL 2 releases the scratch texture for live artwork on the first draw without it. Call `surface.destroy()` when removing the view to cancel pending draws and release the renderer.
+
+The [browser replay](../../site/scripts/check-backdrop-reuse.mjs) includes reversals, in-place edits, source swaps, layer removal and resizing. All 108 frames matched a full repaint pixel for pixel on each renderer in Chromium with SwiftShader.
 
 | Work after warm-up | Full repaint | Reuse |
 | --- | ---: | ---: |
@@ -66,6 +68,7 @@ The [browser replay](../../site/scripts/check-backdrop-reuse.mjs) includes rever
 | Image uploads for eight moves with artwork on both layers, per renderer | 24 | 0 |
 | WebGPU draw calls for those moves, including filter passes | 64 | 16 |
 | WebGL 2 draw calls for those moves | 32 | 16 |
+| Image uploads for eight backdrop resizes with two fixed foregrounds, per renderer | 24 | 8 |
 
 Both renderers still present every frame. The [recorded counts](../../evidence/web/consumer.json) measure commands. Use a device trace to measure frame time.
 

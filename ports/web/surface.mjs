@@ -196,7 +196,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       return;
     }
     if (art.width !== w || art.height !== h) {
-      art.width = w; art.height = h;
+      if (art.width !== w) art.width = w;
+      if (art.height !== h) art.height = h;
       painting = undefined;
     }
     const dark = isDark();
@@ -314,10 +315,11 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   return {
     invalidate: schedule,
     destroy() {
-      suspend();
-      observer.disconnect();
+      if (events.signal.aborted) return;
       events.abort();
+      observer.disconnect();
       unsubscribe?.();
+      suspend();
       for (const layer of layers) layer.destroy?.();
     },
   };
