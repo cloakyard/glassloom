@@ -1,4 +1,5 @@
 name: Release candidate
+run-name: ${{ github.event_name == 'push' && 'Development packages' || inputs.public_install && 'Public installation' || 'Reviewed release candidate' }}
 
 on:
   workflow_dispatch:
@@ -19,10 +20,10 @@ on:
       - 'crates/glassloom/examples/slider.rs'
       - 'ports/windows/requirements.txt'
       - '.github/workflows/release-candidate.yml'
-      - 'release/0.2.0/Cargo.lock'
-      - 'release/0.2.0/SHA256SUMS'
+      - 'release/*/Cargo.lock'
+      - 'release/*/SHA256SUMS'
       - 'release/*/crate-README.md'
-      - 'release/0.2.0/slider.rs'
+      - 'release/*/slider.rs'
       - 'crates/glassloom/README.md'
       - 'crates/glassloom/src/**'
       - 'crates/glassloom/build.rs'
@@ -111,6 +112,8 @@ jobs:
 
   package:
     runs-on: ubuntu-24.04
+    outputs:
+      manifest: ${{ steps.verify.outputs.manifest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -132,17 +135,23 @@ jobs:
       - name: Verify published archives
         if: inputs.public_install
         run: python3 scripts/registry_status.py --require-published
-      - name: Build the pinned 0.2.0 candidate and compare the publish dry run
-        if: ${{ !inputs.public_install }}
+      - name: Rehearse the working tree with current dependencies
+        if: github.event_name == 'push'
+        run: python3 scripts/check-registry prepare-dev target/candidate
+      - name: Reproduce the reviewed release and compare the publish dry run
+        if: github.event_name == 'workflow_dispatch' && !inputs.public_install
         run: |
           python3 scripts/check-registry prepare target/candidate
-          cmp release/0.2.0/Cargo.lock target/candidate/workspace/Cargo.lock
-      - name: Match every archive to the reviewed candidate
+          version=$(python3 -c "import json; print(json.load(open('target/candidate/archives/packages.json'))['version'])")
+          cmp "release/$version/Cargo.lock" target/candidate/workspace/Cargo.lock
+          cmp "release/$version/SHA256SUMS" target/candidate/archives/SHA256SUMS
+      - name: Verify packages and pass the manifest digest separately from the artifact
+        id: verify
         if: ${{ !inputs.public_install }}
         working-directory: target/candidate/archives
         run: |
-          cmp SHA256SUMS "$GITHUB_WORKSPACE/release/0.2.0/SHA256SUMS"
           sha256sum --check SHA256SUMS
+          echo "manifest=$(sha256sum SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ !inputs.public_install }}
         with:
@@ -167,7 +176,7 @@ jobs:
           sparse-checkout: |
             crates/glassloom
             ports/linux
-            release/0.2.0
+            release
             scripts
             reference/interaction
             evidence/interaction/slider/macos
@@ -179,7 +188,11 @@ jobs:
       - name: Verify the archive transfer
         if: ${{ !inputs.public_install }}
         working-directory: target/candidate/archives
-        run: shasum -a 256 -c "$GITHUB_WORKSPACE/release/0.2.0/SHA256SUMS"
+        env:
+          MANIFEST: ${{ needs.package.outputs.manifest }}
+        run: |
+          echo "$MANIFEST  SHA256SUMS" | shasum -a 256 -c -
+          shasum -a 256 -c SHA256SUMS
       - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
       - name: Build the macOS consumer, test both APIs and drive its live AXSlider
         if: runner.os == 'macOS'
@@ -245,7 +258,11 @@ jobs:
         if: ${{ !inputs.public_install }}
         shell: bash
         working-directory: target/candidate/archives
-        run: sha256sum --check "$GITHUB_WORKSPACE/release/0.2.0/SHA256SUMS"
+        env:
+          MANIFEST: ${{ needs.package.outputs.manifest }}
+        run: |
+          echo "$MANIFEST  SHA256SUMS" | sha256sum --check -
+          sha256sum --check SHA256SUMS
       - shell: bash
         run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
       - run: python -m pip install -r ports/windows/requirements.txt
