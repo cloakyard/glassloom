@@ -15,17 +15,24 @@
     padding: max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right))
              max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
   }
-  header, footer, .options { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  header, footer, .options, .photo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   header { min-height: 44px; }
   output { font-size: .875rem; }
   label, #type { display: grid; gap: 8px; }
-  label { margin: 8px 0 16px; }
-  textarea { width: 100%; height: clamp(6rem,21vh,12rem); resize: vertical; }
+  .gl-body > label { margin: 8px 0 16px; }
+  .gl-body { scrollbar-width: thin; }
+  .gl-precision label { margin: 4px 0; }
+  .photo { flex-wrap: wrap; justify-content: start; }
+  .photo button { border-radius: 22px; padding-inline: 14px; cursor: pointer; color: inherit; border: 0; background: var(--gl-selected); }
+  .photo #remove { background: transparent; }
+  #notice { display: block; margin: 6px 0 2px; font-size: .875rem; }
+  .photo svg { width: 18px; height: 18px; vertical-align: -4px; margin-inline-end: 6px; stroke-width: 1.7; }
+  textarea { width: 100%; height: clamp(6rem,17vh,12rem); resize: vertical; }
   button, input { font: inherit; }
   footer button { padding: 0 16px; border: 0; border-radius: 24px; background: #075ac2; color: white; cursor: pointer; }
   footer button:first-child { background: transparent; color: inherit; }
   footer button:disabled { opacity: .55; cursor: default; }
-  .options { border-top: 1px solid var(--gl-line); margin-top: 8px; padding-top: 6px; flex-wrap: wrap; justify-content: start; gap: 14px; }
+  .options { border-top: 1px solid var(--gl-line); margin: 8px 0 6px; padding-top: 4px; flex-wrap: wrap; justify-content: start; gap: 14px; }
   .options label { display: flex; align-items: center; margin: 0; }
   .options input { width: 18px; margin: 0; }
   .gl-stage:not([hidden]) { display: grid; place-items: center; }
@@ -63,6 +70,12 @@
         <label><input type="checkbox" id="solid">Solid</label>
         <label><input type="checkbox" id="lens">Tab lens</label>
       </div>
+      <div class="photo" role="group" aria-label="Background">
+        <input type="file" id="photo" hidden accept="image/jpeg,image/png,image/webp">
+        <button id="background" aria-describedby="notice">Choose photo</button>
+        <button id="remove" hidden>Remove</button>
+      </div>
+      <span id="notice" role="status">Your photo stays on this device.</span>
     </div>
     <footer><button id="undo" disabled>Undo size</button><button id="copy">Save text</button></footer>
   </aside>

@@ -534,6 +534,69 @@ export async function checkDestinations(page, src) {
   }
 }
 
+// Hold a real decode after the browser finishes reading the file. Replacing
+// the photo or cancelling during this gap must keep the previous file out.
+export async function checkPhoto(page) {
+  const picker = page.locator("#photo"), remove = page.locator("#remove");
+  const title = page.locator("#title");
+  await title.fill("Private draft");
+  await title.press("Control+k");
+  const search = page.getByRole("searchbox");
+  await search.fill("background");
+  await search.press("Enter");
+  assert(await page.locator("#background").evaluate(el => el === document.activeElement));
+  const color = () => page.evaluate(() => {
+    const art = document.querySelector("#art");
+    return [...art.getContext("2d").getImageData(0,0,1,1).data];
+  });
+  const original = await color();
+  const png = async fill => {
+    const data = await page.evaluate(fill => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 2;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = fill;
+      ctx.fillRect(0,0,2,2);
+      return canvas.toDataURL().split(",")[1];
+    },fill);
+    return {name:"photo.png",mimeType:"image/png",buffer:Buffer.from(data,"base64")};
+  };
+  const red = await png("red"), blue = await png("blue");
+  const painted = () => page.waitForFunction(() => document.querySelector("#art").width > 1);
+  await picker.setInputFiles(red);
+  await painted();
+  assert.deepEqual(await color(),[255,0,0,255]);
+  await page.evaluate(() => {
+    const decode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = async function() {
+      HTMLImageElement.prototype.decode = decode;
+      await decode.call(this);
+      await new Promise(resolve => window.finishDecode = resolve);
+    };
+  });
+  await picker.setInputFiles(red);
+  await page.waitForFunction(() => !!window.finishDecode);
+  assert.deepEqual(await color(),[0,0,0,0]);
+  assert(await page.locator("#glass").isHidden());
+  await picker.setInputFiles(blue);
+  await painted();
+  await page.evaluate(async () => {
+    finishDecode();
+    delete window.finishDecode;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  assert.deepEqual(await color(),[0,0,255,255]);
+  await remove.click();
+  await painted();
+  assert.deepEqual(await color(),original);
+  await picker.setInputFiles({...blue,buffer:Buffer.from("invalid")});
+  await page.getByText(/Could not open/).waitFor();
+  await painted();
+  assert.deepEqual(await color(),original);
+  assert.equal(await title.inputValue(),"Private draft");
+  assert(await remove.isHidden());
+}
+
 // Cache policy belongs to the application. Install a test-only worker in
 // an isolated browser context. A waiting upgrade must not take over a draft.
 export async function checkEditorPackage(browser, url, assets) {
@@ -584,6 +647,7 @@ export async function checkEditorPackage(browser, url, assets) {
       assert.equal(await text.inputValue(),"36");
       assert(await page.locator("#undo").isDisabled());
     }
+    await checkPhoto(page);
     await page.locator("#lens").check();
     await title.fill(draft);
     await page.locator("#preview").click();

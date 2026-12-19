@@ -1,5 +1,5 @@
 import {mountIconRail, mountEditorLayout, mountTabDock, mountPrecisionField,
-  mountSurface, editorLayer, loadShader} from "./glassloom/index.mjs";
+  mountSurface, editorLayer, loadShader, createAsyncImage} from "./glassloom/index.mjs";
 
 const get = id => document.getElementById(id);
 const main = document.querySelector("main");
@@ -12,6 +12,7 @@ const paths = {
   title:"M4 7V4h16v3 M12 4v16 M8 20h8",
   note:"M4 5h16M4 10h16M4 15h10M4 20h13",
   type:"M2 18 8 5l6 13 M5 13h6 M14 10h8 M18 10v8",
+  background:"M4 4h16v16H4z M4 16l5-5 4 4 3-3 4 4 M16 8.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0",
   edit:"M5 15 16 4l4 4L9 19l-5 1z M14 6l4 4",
   preview:"M2 12Q12-3 22 12 12 27 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
 };
@@ -27,7 +28,7 @@ function icon(key) {
   svg.append(path);
   return svg;
 }
-for (const id of ["edit","preview"]) get(id).prepend(icon(id));
+for (const id of ["edit","preview","background"]) get(id).prepend(icon(id));
 
 let surface;
 const invalidate = () => surface?.invalidate();
@@ -53,7 +54,7 @@ get("undo").onclick = () => {
   get("undo").disabled = !undo.length;
 };
 const tools = mountIconRail(main,{container:main,section:true,selected:"title",icon,
-  items:["Title","Note","Type"].map(label => ({label,id:label.toLowerCase(),icon:label.toLowerCase()})),
+  items:["Title","Note","Type","Background"].map(label => ({label,id:label.toLowerCase(),icon:label.toLowerCase()})),
   strings:{title:"Sections",browse:"All sections",close:"Close",search:"Find a section",
     count:(n,total) => n+" of "+total+" sections"},
   onChoose(id) {
@@ -61,9 +62,17 @@ const tools = mountIconRail(main,{container:main,section:true,selected:"title",i
     tools.update(id);
     (id === "type" ? field.text : get(id)).focus();
   }});
+tools.launcher.setAttribute("aria-keyshortcuts","Control+K Meta+K");
+document.addEventListener("keydown", e => {
+  if (e.defaultPrevented || e.isComposing || e.altKey || e.shiftKey || e.repeat ||
+      !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "k" || document.querySelector("dialog[open]")) return;
+  e.preventDefault();
+  tools.open();
+});
 get("panel").addEventListener("focusin",e => {
   if (e.target.id === "title" || e.target.id === "note") tools.update(e.target.id);
   else if (get("type").contains(e.target)) tools.update("type");
+  else if (e.target.closest(".photo")) tools.update("background");
 });
 function preview() {
   heading.textContent = get("title").value;
@@ -105,11 +114,57 @@ function landscape(canvas,dark) {
     ctx.fill();
   }
 }
+const scenic = {paintBackdrop:landscape,backdropKey:() => true};
 surface = mountSurface({art:get("art"),canvas:get("glass"),shader:loadShader,overlay:true,
-  opaque:() => get("solid").checked, paintBackdrop:landscape,backdropKey:() => true,
+  opaque:() => get("solid").checked, ...scenic,
   layers:[editorLayer(tools.rail),editorLayer(get("panel")),editorLayer(get("dock")),
     {...editorLayer(dock.indicator,() => ({strength:.15})),enabled:() => get("lens").checked,
       present({live}) { dock.indicator.toggleAttribute("data-gl-live",live && get("lens").checked); }}],
   onState({backend,reason}) { output.value = backend ?? "Solid"; output.title = reason ?? ""; }});
 get("solid").onchange = invalidate;
 get("lens").onchange = invalidate;
+
+// Revoke both the surface and the app's decoded preview before replacing
+// a file. A late or failed decode must never restore the previous photo.
+const picker = get("photo"), remove = get("remove"), notice = get("notice");
+const hint = notice.textContent;
+const photos = createAsyncImage(({phase,image}) => {
+  if (phase === "loading") {
+    remove.hidden = false;
+    notice.textContent = "Opening photo…";
+  } else if (phase === "failed") {
+    restore("Could not open that photo. Try JPEG, PNG or WebP.");
+  } else if (phase === "ready") {
+    surface.setBackdrop({backdropKey:() => image,paintBackdrop(canvas,dark) {
+      const ctx = canvas.getContext("2d"), {width,height} = canvas;
+      const scale = Math.max(width/image.naturalWidth,height/image.naturalHeight);
+      const w = image.naturalWidth*scale, h = image.naturalHeight*scale;
+      // Keep the overlay source opaque even for transparent PNGs.
+      ctx.fillStyle = dark ? "#111820" : "#e9edf1";
+      ctx.fillRect(0,0,width,height);
+      ctx.drawImage(image,(width-w)/2,(height-h)/2,w,h);
+    }});
+    notice.textContent = "Local photo. Only text is saved.";
+  }
+});
+function forgetPhoto() {
+  surface.setBackdrop(null);
+  photos.clear();
+}
+function restore(message) {
+  forgetPhoto();
+  surface.setBackdrop(scenic);
+  if (document.activeElement === remove) get("background").focus();
+  remove.hidden = true;
+  notice.textContent = message;
+}
+get("background").onclick = () => picker.click();
+picker.onchange = () => {
+  const file = picker.files[0];
+  if (!file) return;
+  picker.value = "";
+  if (!["image/jpeg","image/png","image/webp"].includes(file.type)) return restore("Choose a JPEG, PNG or WebP photo.");
+  forgetPhoto();
+  void photos.load("background",file);
+};
+remove.onclick = () => restore(hint);
