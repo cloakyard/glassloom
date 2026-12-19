@@ -1,5 +1,5 @@
 import {checkOverlay} from "./test-overlay-consumer.mjs";
-import {checkOverflow, checkRevocation, checkRail, checkInspector, checkDestinations, checkEditorLayouts, checkEditorPackage} from "./test-editor-consumer.mjs";
+import {checkOverflow, checkRevocation, checkRail, checkInspector, checkDestinations, checkEditorLayouts, checkPhoto, checkEditorPackage} from "./test-editor-consumer.mjs";
 import {checkContactConsumer} from "./test-contact-consumer.mjs";
 import {checkBackdropReuse} from "./check-backdrop-reuse.mjs";
 import {checkSurfaceScale, checkSurfaceBudget} from "./check-surface-scale.mjs";
@@ -106,6 +106,14 @@ try {
         await checkInspector(tools,"/demo/"+version+"/index.mjs");
         await checkDestinations(tools,"/demo/"+version+"/index.mjs");
         await checkEditorLayouts(tools,"/demo/"+version+"/index.mjs");
+        // Chromium also exercises photo changes through a cached reload
+        // in checkEditorPackage. Keep the same flow working without a GPU.
+        if (!gpu) {
+          await tools.addInitScript(disableGlassAPIs);
+          await tools.goto(new URL("editor.html",url).href);
+          await tools.context().setOffline(true);
+          await checkPhoto(tools);
+        }
       } finally { await tools.close(); }
       for (const mode of gpu ? ["webgpu", "stale", "opaque"] : ["opaque"]) {
         stale = mode === "stale";

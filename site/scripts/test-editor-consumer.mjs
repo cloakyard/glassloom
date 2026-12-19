@@ -549,6 +549,8 @@ export async function checkPhoto(page) {
     const art = document.querySelector("#art");
     return [...art.getContext("2d").getImageData(0,0,1,1).data];
   });
+  const painted = () => page.waitForFunction(() => document.querySelector("#art").width > 1);
+  await painted();
   const original = await color();
   const png = async fill => {
     const data = await page.evaluate(fill => {
@@ -562,7 +564,6 @@ export async function checkPhoto(page) {
     return {name:"photo.png",mimeType:"image/png",buffer:Buffer.from(data,"base64")};
   };
   const red = await png("red"), blue = await png("blue");
-  const painted = () => page.waitForFunction(() => document.querySelector("#art").width > 1);
   await picker.setInputFiles(red);
   await painted();
   assert.deepEqual(await color(),[255,0,0,255]);
