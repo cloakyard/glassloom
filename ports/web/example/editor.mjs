@@ -33,7 +33,10 @@ let surface;
 const invalidate = () => surface?.invalidate();
 mountEditorLayout(main,{writing:true,onChange:invalidate});
 const dock = mountTabDock(get("dock"),{adaptive:{container:main,showTogether:true,
-  fallbackFocus:get("title"),invalidate}});
+  fallbackFocus:get("title"),invalidate() {
+    // Sliding the DOM highlight alone needs no GPU frame.
+    if (get("lens").checked && !get("solid").checked) invalidate();
+  }}, onChange:invalidate});
 const undo = [];
 let size = 36;
 const scale = n => heading.style.fontSize = n+"px";

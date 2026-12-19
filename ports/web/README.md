@@ -49,6 +49,18 @@ Each item has a unique string `id`, `label`, `icon` key and optional `group` and
 
 Destroy each controller before removing its nodes. The application owns undo, file access, persistence and upgrades. Cache the entire generated module, styles and shader together. Activate updates after the host saves or discards the current draft. Field Notes saves a text file only on request. Its test worker is absent from the package.
 
+### Measure the editor
+
+With the site Playwright dependencies installed, run this from the repository root. Point the command at a generated directory or the extracted `glassloom-web` folder.
+
+```sh
+node site/scripts/measure-editor.mjs ./volume-demo --software
+```
+
+Remove `--software` to test Chromium’s default renderer. Check the actual adapter before reporting hardware results. The script compares 48 animation frames each for pan, zoom, the DOM highlight and a second glass lens. It counts uploads while preparing the lens separately from uploads during motion. The ordinary highlight needs no extra glass frames. Request a surface refresh for indicator motion only while the refracting lens is enabled. Invalidate separately for changes to the visible panels.
+
+The p95 frame interval, intervals over 25 ms and JavaScript heap samples describe this run. Measure physical presentation, dropped frames and GPU memory separately with device tools. [Editor checks](../../site/scripts/test-editor-consumer.mjs) cover interrupted edits, package upgrades and graphics loss. The cache and service worker exist only in the isolated test.
+
 ### Revoke artwork before switching files
 
 An opaque control can still paint its background. To stop access, call `surface.setBackdrop(null)` **before** replacing an image or entering a protected tool. This cancels scheduled paints, drops the painter and key, clears the source canvas and hides the glass. Controls and focus remain mounted.

@@ -1,0 +1,132 @@
+// Run against a built or extracted Web directory. Frame intervals describe
+// this browser's animation cadence, not physical display presentation times.
+import assert from "node:assert/strict";
+import {readdir,readFile} from "node:fs/promises";
+import {join} from "node:path";
+import {chromium} from "playwright";
+
+const [folder,mode] = process.argv.slice(2);
+if (!folder || mode && mode !== "--software") {
+  throw Error("Usage: node site/scripts/measure-editor.mjs glassloom-web [--software]");
+}
+const modules = (await readdir(folder)).filter(name => /^glassloom-[0-9a-f]{16}$/.test(name));
+assert.equal(modules.length,1);
+const base = join(folder,modules[0]);
+const files = new Map();
+for (const name of await readdir(base)) files.set("/"+name,await readFile(join(base,name)));
+const browser = await chromium.launch({args:["--enable-precise-memory-info",...(mode ? [
+  "--enable-unsafe-webgpu","--use-angle=swiftshader","--enable-features=Vulkan","--use-vulkan=swiftshader",
+] : [])]});
+try {
+  console.log(JSON.stringify({version:modules[0],chromium:browser.version(),mode:mode ?? "default",viewport:[390,740]}));
+  for (const backend of ["WebGPU","WebGL 2","Solid"]) {
+    const page = await browser.newPage({viewport:{width:390,height:740}});
+    await page.route("**/*",route => {
+      const path = new URL(route.request().url()).pathname;
+      if (path === "/") return route.fulfill({contentType:"text/html",body:`<!doctype html>
+        <link rel="stylesheet" href="/layout.css"><link rel="stylesheet" href="/editor.css">
+        <style>body{margin:0}canvas,main{position:fixed;inset:0;width:100%;height:100%}main{padding:12px}</style>
+        <canvas></canvas><canvas hidden></canvas>
+        <main><nav><div data-gl-section="view" role="tablist" aria-label="Workspace">
+        <button id="photo" role="tab" aria-controls="one">Photo</button>
+        <button id="batch" role="tab" aria-controls="two">Batch</button></div></nav>
+        <div class="gl-stage"><div id="one"></div><div id="two" hidden></div></div></main>`});
+      if (!files.has(path)) return route.abort();
+      return route.fulfill({contentType:path.endsWith(".css") ? "text/css" :
+        path.endsWith(".mjs") ? "text/javascript" : "text/plain",body:files.get(path)});
+    });
+    await page.goto("http://127.0.0.1/");
+    const report = await page.evaluate(async backend => {
+      if (backend === "WebGL 2") Object.defineProperty(navigator,"gpu",{value:undefined});
+      const {loadShader,mountSurface,editorLayer,mountTabDock,mountEditorLayout} = await import("/index.mjs");
+      const [art,canvas] = document.querySelectorAll("canvas");
+      const host = document.querySelector("main"), bar = host.firstChild;
+      let uploads = 0, submissions = 0, paints = 0, revision = 0, x = 0, zoom = 1, state, surface;
+      function observe(type,method,count) {
+        if (!type) return;
+        const original = type.prototype[method];
+        type.prototype[method] = function(...args) {
+          count(...args);
+          return original.apply(this,args);
+        };
+      }
+      observe(globalThis.GPUQueue,"copyExternalImageToTexture",() => uploads++);
+      observe(globalThis.GPUQueue,"submit",() => submissions++);
+      observe(globalThis.WebGL2RenderingContext,"texSubImage2D",() => uploads++);
+      // The flipped blit presents a WebGL frame. Other blits restore regions.
+      observe(globalThis.WebGL2RenderingContext,"blitFramebuffer",(...a) => { if (a[5] > a[7]) submissions++; });
+      const layout = mountEditorLayout(host);
+      let lens = false;
+      const dock = mountTabDock(bar,{adaptive:{container:host,invalidate() {
+        if (lens && backend !== "Solid") surface?.invalidate();
+      }}});
+      const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+      const start = performance.now();
+      surface = mountSurface({art,canvas,shader:loadShader,opaque:() => backend === "Solid",
+        layers:[editorLayer(bar),{...editorLayer(dock.indicator),enabled:() => lens}],
+        onState:s => state = s,backdropKey:() => revision,
+        paintBackdrop(el) {
+          paints++;
+          const ctx = el.getContext("2d");
+          ctx.fillStyle = "#1e3d5c";
+          ctx.fillRect(0,0,el.width,el.height);
+          ctx.fillStyle = "#ffbb55";
+          for (let i=-1;i<24;i++) ctx.fillRect(x+i*22*zoom,0,9*zoom,el.height);
+        }});
+      while (!state || !(state.backend || state.reason || backend === "Solid")) {
+        if (performance.now()-start > 10000) throw Error("Renderer startup timed out");
+        await frame();
+      }
+      if (backend !== "Solid" && state.backend !== backend) return {unavailable:state.reason ?? state.mode};
+      const result = {};
+      for (const action of ["pan","zoom","highlight","lens"]) {
+        lens = action === "lens";
+        // A second overlapping frame promotes the lower layer into a
+        // complete keyed snapshot. Report that setup cost separately.
+        const cold = uploads;
+        for (let i=0;i<2;i++) { surface.invalidate(); await frame(); }
+        const setupUploads = uploads-cold;
+        const heap = performance.memory.usedJSHeapSize;
+        const initial = {uploads,paints,submissions};
+        let previous = await frame();
+        const intervals = [];
+        for (let i=0;i<48;i++) {
+          if (action === "pan" || action === "zoom") {
+            if (action === "pan") x = i%20;
+            else zoom = 1+i/96;
+            revision++;
+            surface.invalidate();
+          } else if (i%12 === 0) {
+            document.getElementById(i%24 === 0 ? "batch" : "photo").click();
+          }
+          const now = await frame();
+          intervals.push(now-previous);
+          previous = now;
+        }
+        for (const animation of dock.indicator.getAnimations()) await animation.finished;
+        await frame(); await frame(); await frame();
+        intervals.sort((a,b) => a-b);
+        result[action] = {setupUploads,frames:intervals.length,p95Ms:Number(intervals[Math.ceil(.95*intervals.length)-1].toFixed(2)),
+          over25Ms:intervals.filter(t => t>25).length,uploads:uploads-initial.uploads,paints:paints-initial.paints,
+          submissions:submissions-initial.submissions,jsHeapBytes:[heap,performance.memory.usedJSHeapSize]};
+      }
+      const quiet = submissions;
+      for (let i=0;i<12;i++) await frame();
+      result.idleSubmissions = submissions-quiet;
+      surface.destroy(); dock.destroy(); layout.destroy();
+      return result;
+    },backend);
+    console.log(JSON.stringify({backend,...report}));
+    if (!report.unavailable) {
+      assert.equal(report.idleSubmissions,0);
+      assert.equal(report.highlight.submissions,0);
+      for (const sample of [report.lens,report.highlight]) {
+        assert.equal(sample.uploads,0);
+        assert.equal(sample.paints,0);
+      }
+      assert.equal(report.pan.paints,48);
+      assert.equal(report.zoom.paints,48);
+    }
+    await page.close();
+  }
+} finally { await browser.close(); }

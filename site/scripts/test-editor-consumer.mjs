@@ -21,14 +21,15 @@ export async function checkOverflow(page, src) {
     await more.click();
     assert(await undo.isDisabled());
     assert(await page.getByRole("menuitem", {name:"Redo"}).isDisabled());
-    await page.evaluate(() => {
+    await page.evaluate(async () => {
       const {root, undo, redo, save} = commands;
       const [a,b,c] = root.querySelectorAll("dialog button");
       // Synchronous dispatch beats the observer. A moved command may even
       // remain connected, but no longer belongs to this toolbar.
       undo.removeAttribute("aria-disabled");
       redo.disabled = false;
-      a.disabled = b.disabled = false;
+      await Promise.resolve();
+      if (a.disabled || b.disabled || c.disabled) throw Error("Menu did not reflect enabled commands");
       undo.setAttribute("aria-disabled","true");
       redo.disabled = true;
       document.body.append(save);
@@ -504,6 +505,19 @@ export async function checkEditorPackage(browser, url, assets) {
     await page.reload();
     await live();
     assert(await page.evaluate(() => !!navigator.serviceWorker.controller));
+    const range = page.getByRole("slider"), text = page.locator(".gl-precision input[type=text]");
+    const {x,y,width} = await range.boundingBox();
+    for (const interrupted of [true,false]) {
+      await page.mouse.move(x+width*.4,y+20);
+      await page.mouse.down();
+      await page.mouse.move(x+width*.8,y+20,{steps:4});
+      assert.notEqual(await text.inputValue(),"36");
+      if (interrupted) await page.keyboard.press("Escape");
+      await page.mouse.up();
+      if (!interrupted) await page.locator("#undo").click();
+      assert.equal(await text.inputValue(),"36");
+      assert(await page.locator("#undo").isDisabled());
+    }
     await page.locator("#lens").check();
     await title.fill(draft);
     await page.locator("#preview").click();
