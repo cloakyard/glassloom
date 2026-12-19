@@ -158,7 +158,9 @@ To repeat the [Orca checks](../../evidence/web/interaction-access.json), serve t
 | Chromium 160 | WebGPU and WebGL 2 on SwiftShader, opaque mode, shader integrity failure, WebGPU device replacement and recovery from WebGL context loss. |
 | Firefox 162 and WebKit 27.2 | Opaque controls with both GPU APIs disabled. Hardware acceleration on these engines remains unverified. |
 
-The [consumer test](../../site/scripts/test-web-consumer.mjs) builds twice in a fresh temporary directory and compares every output byte. It serves only the generated files under a nested path. On Chromium the test adds a newline to otherwise valid WGSL. Integrity checking rejects the response, the panel stays opaque and ArrowRight still changes 50% to 51%. The three forced opaque runs issue zero shader requests. [Recorded versions and results](../../evidence/web/consumer.json)
+The [consumer test](../../site/scripts/test-web-consumer.mjs) compares two fresh builds byte for byte. In CI, the second build comes from the extracted Web ZIP. It checks every file against `SHA256SUMS`, matches the app against the fresh build and serves the extracted files under a nested path. To repeat this locally, set `GLASSLOOM_WEB_PACKAGE` to the extracted `glassloom-web` directory before running the test.
+
+On Chromium the test adds a newline to otherwise valid WGSL. Integrity checking rejects the response, the panel stays opaque and ArrowRight still changes 50% to 51%. The three forced opaque runs issue zero shader requests. [Recorded versions and results](../../evidence/web/consumer.json)
 
 For a longer recovery check, run this from the checkout after installing the site dependencies and Playwright Chromium.
 
@@ -166,7 +168,7 @@ For a longer recovery check, run this from the checkout after installing the sit
 node site/scripts/test-web-consumer.mjs --chromium-only --stress
 ```
 
-The standard check alternates collapse and opaque mode 12 times on each renderer. Stress mode runs 100 cycles per renderer. Each cycle checks the restored pixels, tracked texture count and shader reuse. The final idle check watches six animation frames for redundant work. Use a device profiler for GPU memory.
+Each renderer goes through 12 cycles alternating collapse and opaque mode, then 12 simulated page suspensions. Stress mode runs 100 of each. The test compares the first restored frame with a full repaint, checks canvas dimensions and counts live resources. After settling, six idle frames must submit no work. Use a device profiler for GPU memory.
 
 ### Backing resolution
 
@@ -182,7 +184,7 @@ WebGPU gets one replacement per mounted surface, including a loss during pipelin
 
 When the page enters the back-forward cache, the host cancels outstanding setup and releases its renderer. On return it starts a new request immediately. A device arriving late from the previous request is destroyed before it can take the canvas from the current page. The [consumer replay](../../evidence/web/consumer.json) holds a device request across page suspension, releases it after the replacement is drawing and edits the slider again.
 
-A panel can also collapse during pipeline creation. When either backing dimension rounds to zero, setup is cancelled and a pending WebGPU device is released. In the development version, a previously drawn surface releases its frame textures and shrinks the output canvas to one pixel when collapsed or switched to opaque. It keeps the compiled shaders. The app-owned backdrop stays available for opaque controls. On return, forced colors and reduced transparency take precedence over acquiring a device.
+A panel can also collapse during pipeline creation. When either backing dimension rounds to zero, setup is cancelled and a pending WebGPU device is released. On the development branch, a collapsed panel releases frame textures and shrinks both canvases to one pixel. An opaque panel keeps the full backdrop. Both keep their shaders. On `pagehide`, the surface also releases the renderer. On `pageshow`, it repaints the backdrop even if the key stayed the same. On return, forced colors and reduced transparency take precedence over acquiring a device.
 
 Both renderers use the same material bytes, clipping and layer order. WebGL 2 requires the exact shared shader. The builder checks its SHA-256 against [the generated GLSL](glass-glsl.mjs) and the browser checks the loaded source again before compiling. To change the optics, edit [glass.wgsl](../../shaders/glass.wgsl), install `naga-cli` 31.0.1 and run `python3 scripts/webgl-shader.py` from the repository root. Use `--check` to verify the generated file. Consumers need only the built files.
 
@@ -551,7 +553,7 @@ Sizes are in CSS pixels and exclude the one-pixel rule. Arrow keys move it by `s
 
 `list.value` follows the displayed width during a drag. `list.preferred` keeps the last accepted size through previews and temporary constraints. Store `null` to preserve equal shares as the window changes. Pass `onResize(size)` to save committed edits in the host. Restore with `list.update(size)` or return to equal shares with `list.update(null)`. Both are silent. Call `destroy()` on each split at teardown. Use `mountSplitView` for navigation with a collapsible sidebar.
 
-On touchscreens the split rule keeps its one-pixel width with a 44 × 44 CSS pixel grip in the middle. Drag across the rule to resize. A swipe along the rule leaves the page free to scroll. The split view, inspector and column headers share [divider handling](panes.mjs). A second finger, lost capture, window blur or a resize cancels the preview without calling `onResize`. During a touch drag, an arrow along the resize axis starts from the saved size. Home and End go straight to the limits. Lifting the finger cannot commit another resize. An app update also ends the gesture and takes precedence over any late release. See the [touch checks](../../evidence/web/touch.json).
+On touchscreens the split rule keeps its one-pixel width with a 44 × 44 CSS pixel grip in the middle. Drag across the rule to resize. A swipe along the rule leaves the page free to scroll. The split view, inspector and column headers share [divider handling](panes.mjs). A second finger, lost capture, window blur or a resize cancels the preview without calling `onResize`. On the development branch, an arrow along the resize axis takes over a mouse, touch or pen drag from the saved size. Home and End go straight to the limits. Releasing the pointer cannot commit another resize. An app update also ends the gesture and takes precedence over any late release. See the [touch checks](../../evidence/web/touch.json).
 
 The [replay](../../evidence/web/splits.json) uses the same pointer steps and pixel grader as SwiftUI. It checks two scales in both appearances. The last two absolute changes use browser form fields. They do not measure an assistive API setting a value.
 
