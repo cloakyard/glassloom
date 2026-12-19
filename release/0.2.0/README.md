@@ -1,6 +1,6 @@
 # Glassloom 0.2.0
 
-**Developer preview awaiting publication.** [Watch Orbit](https://glassloom.cloakyard.com/#film) · [Compare with SwiftUI](https://glassloom.cloakyard.com/#compare) · [Verification](verification.md)
+**Developer preview awaiting publication.** [Changelog](../../CHANGELOG.md) · [Watch Orbit](https://glassloom.cloakyard.com/#film) · [Compare with SwiftUI](https://glassloom.cloakyard.com/#compare) · [Verification](verification.md)
 
 ## What’s new
 
@@ -13,7 +13,7 @@
 
 The [0.2 setup and migration guide](https://glassloom.cloakyard.com/docs/try-glassloom-02/) includes a sparse checkout, a slider smoke test and the changes for existing apps.
 
-**Web without a checkout.** Download [Glassloom-Web-0.2.0.zip](https://github.com/cloakyard/glassloom/actions/runs/50485803010/artifacts/17308773066) from GitHub Actions while the artifact is available. GitHub requires sign-in. Extract it and run this command from the folder containing `glassloom-web`. On Windows use `py -3` in place of `python3`.
+**Web without a checkout.** Download [Glassloom-Web-0.2.0.zip](https://github.com/cloakyard/glassloom/actions/runs/50487493092/artifacts/17308599907) from GitHub Actions while the artifact is available. GitHub requires sign-in. Extract it and run this command from the folder containing `glassloom-web`. On Windows use `py -3` in place of `python3`.
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1 --directory glassloom-web
@@ -55,6 +55,8 @@ The [workflow](../../.github/workflows/release-candidate.yml) builds the source 
 ## Before announcing
 
 ### Before publishing
+
+Review the [unreleased changes](../../CHANGELOG.md) against the candidate, including upgrade steps. When tagging the release, replace “Unreleased” with the release date and start a new unreleased section above it.
 
 1. Confirm the [candidate run](https://github.com/cloakyard/glassloom/actions/runs/50481147042) passed for the reviewed hashes. Check access to all 13 packages.
 2. Install [site dependencies](../../site/package.json) with `npm --prefix site ci`. Run `npm --prefix site run test:release-links` against the candidate site. Set `SITE_URL` for a local Worker or preview. Unset it for production. The check needs access to GitHub for the pinned starter and poster.

@@ -26,7 +26,9 @@ On the M2 Max, all 32 recorded Metal cases had zero idle submissions and missed 
 
 ## Web refinements
 
-In Chromium with SwiftShader, the [browser replay](../../evidence/web/consumer.json) matched a full repaint for 100 frames on each of WebGPU and WebGL 2. After warm-up, eight moves with artwork on both layers reduced image uploads from 24 to zero per renderer. [Check your device](https://glassloom.cloakyard.com/check-gpu/).
+In Chromium with SwiftShader, the [browser replay](../../evidence/web/consumer.json) matched a full repaint for 108 frames on each of WebGPU and WebGL 2. With two keyed foregrounds, eight moves reduced image uploads from 24 to zero after warm-up. Eight backdrop resizes reduced uploads from 24 to eight. [Check your device](https://glassloom.cloakyard.com/check-gpu/).
+
+The [resource check](../../site/scripts/check-backdrop-reuse.mjs) tracked buffers and textures on both renderers, plus WebGL programs and framebuffers. All tracked handles were released at teardown. In [Chromium’s collection test](../../site/scripts/test-collection-consumer.mjs), obsolete rows became collectible while the app kept the controllers. These checks do not measure GPU driver memory.
 
 After simulated loss of the backdrop canvas, [both renderers](../../site/scripts/check-backdrop-reuse.mjs) paused draws and uploads. The first frame after recovery matched a full repaint. Cancelling a touch or resizing a slider restored its original pixels. The next drag committed once.
 

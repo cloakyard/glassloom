@@ -1,0 +1,39 @@
+# Changelog
+
+User-facing changes are grouped by version, newest first. Dates refer to tagged previews or releases.
+
+## 0.2.0 — Unreleased
+
+[Try the candidate](release/0.2.0/README.md) · [Upgrade guide](docs/integration.md#upgrade-to-02) · [Verification and limits](release/0.2.0/verification.md)
+
+### Added
+
+- Light and dark glass profiles that can be calibrated in the browser and shared across Rust controls.
+- Adaptive toolbars with overflow menus, and tables with selection ranges, sorting, row moves and persistent column layouts.
+- Touch targets that can extend beyond the painted control, with cancellation when a gesture loses capture.
+- A standalone Web preview with WebGPU, WebGL 2 and opaque controls when neither renderer is available.
+
+### Changed
+
+- Adjusted the Clear and Regular rims to follow the SwiftUI reference more closely during scrolling.
+- Reduced backdrop copying on Metal and D3D11. Linux reuses material buffers when the glass settings stay the same.
+- Web surfaces reuse unchanged artwork while a lens moves. WebGPU also keeps unchanged layer buffers and keyed foregrounds when the backdrop resizes.
+
+### Upgrade notes
+
+- Split views now preview width changes during a drag and call `.on_resize` once on release if the displayed size changed.
+- Custom macOS and Windows HTTP clients need the updated `gpui_http_client` trait. Linux apps that use wgpu directly should check compatibility with wgpu 31.0.1. [Migration steps](docs/integration.md#upgrade-to-02)
+
+### Fixed
+
+- Interrupted Web swipes, slider drags and pull-to-refresh gestures could commit stale actions. A sheet closed by a form could skip its dismissal callback.
+- Web glass now hides when the backdrop canvas is lost and repaints when it returns.
+- Web pickers release replaced data. Destroyed lists, trees and tables release their rows, and windows closed during setup run their cleanup hooks.
+
+## 0.1.0 — 2026-12-10
+
+[Tagged developer preview](https://github.com/cloakyard/glassloom/tree/v0.1.0)
+
+- Introduced Clear, Regular and Frosted surfaces with continuous strength control for GPUI apps.
+- Included Metal on macOS, experimental wgpu on Linux and opt-in D3D11 on Windows, with opaque Windows controls by default.
+- Shipped examples for shared toolbars, searchable library windows, menus, sheets and settings.
