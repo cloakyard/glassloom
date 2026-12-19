@@ -309,6 +309,7 @@ try {
           const heading = mode === "webgpu" ? "Graphics ready" : "WebGPU API missing";
           await page.getByRole("heading", {name: heading, exact: true}).waitFor();
           assert.equal(await page.locator("#scheme").textContent(), "file:");
+          if (mode === "webgpu") assert.equal(await page.locator("#gpuGlass").innerText(), "Passed");
           assert.deepEqual(errors, []);
         }
         await page.close();

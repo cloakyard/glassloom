@@ -59,7 +59,7 @@ export function lensParameters(lens) {
   ]);
 }
 
-const downsample = `
+export const downsample = `
 @group(0) @binding(0) var source: texture_2d<f32>;
 @group(0) @binding(1) var linear: sampler;
 @fragment fn mip(@builtin(position) p: vec4f) -> @location(0) vec4f {

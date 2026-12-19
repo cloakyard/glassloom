@@ -103,7 +103,30 @@ export async function checkGPUFallbacks(browser, url, assets) {
       await page.getByRole("heading", {name: headings[scenario], exact: true}).waitFor();
       assert.deepEqual(await page.evaluate(() => window.attempts), requests);
       if (scenario === "pipeline" || scenario === "compatibility") assert.equal(await page.locator("#pixel").innerText(), "Passed");
-      if (scenario === "compatibility") assert.equal(await page.locator("#shader").innerText(), "Compiled");
+      if (scenario === "compatibility") {
+        assert.equal(await page.locator("#shader").innerText(), "Compiled");
+        assert.equal(await page.locator("#gpuGlass").innerText(), "Passed");
+      } else assert.equal(await page.locator("#gpuGlass").innerText(), "—");
+      if (scenario === "compatibility" || scenario === "noAdapter") {
+        // Android file viewers can deny clipboard access. The manual path
+        // must preserve both adapter results without exposing the URL.
+        await page.evaluate(allow => {
+          Object.defineProperty(navigator, "clipboard", {value:{async writeText(text) {
+            if (!allow) throw new Error("denied");
+            window.copied = text;
+          }}});
+        }, scenario === "compatibility");
+        await page.getByRole("button", {name:"Copy results"}).click();
+        const copied = scenario === "compatibility";
+        await page.getByText(copied ? "Copied" : "Copy the selected text.", {exact:true}).waitFor();
+        const summary = copied ? await page.evaluate(() => window.copied)
+          : await page.locator("#report").evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd));
+        assert(summary.includes(headings[scenario]));
+        assert(summary.includes("Default adapter · None"));
+        assert(summary.includes("Compatibility adapter · " + (copied ? "Found" : "None")));
+        assert(summary.includes((copied ? "WebGPU" : "WebGL 2") + " glass pixels · Passed"));
+        assert.doesNotMatch(summary, /\/\/|check-gpu\.html|private|—/);
+      }
       const fallback = await page.locator("#gl, #link, #glass").allTextContents();
       assert.deepEqual(fallback, webgl ? ["Ready", "Linked", "Passed"]
         : scenario === "unsupported" ? ["Failed", "—", "—"] : ["—", "—", "—"]);
@@ -113,6 +136,25 @@ export async function checkGPUFallbacks(browser, url, assets) {
     } finally {
       await page.close();
     }
+  }
+  // Return a valid Regular lens twice. The canvas check, shader compilation
+  // and either frame in isolation would miss a frozen material update.
+  const stale = await browser.newPage();
+  try {
+    await stale.addInitScript(() => {
+      const get = GPUBuffer.prototype.getMappedRange;
+      GPUBuffer.prototype.getMappedRange = function(...args) {
+        const result = get.apply(this, args);
+        if (result.byteLength === 512) new Uint8Array(result).copyWithin(0, 256);
+        return result;
+      };
+    });
+    await stale.goto(new URL("check-gpu.html", url).href);
+    await stale.getByRole("heading", {name:"Glass pixels failed"}).waitFor();
+    assert.deepEqual(await stale.locator("#pixel, #shader, #gpuGlass, #gl").allTextContents(),
+      ["Passed", "Compiled", "Failed", "—"]);
+  } finally {
+    await stale.close();
   }
   // Reject broken fallback implementations even if a context is present.
   // Simulate a failed link and a driver returning an empty readback.
