@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-9127f17708321115",
+  "version": "glassloom-2afe5b678d83cb1c",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -355,6 +355,30 @@
         ],
         "detached": 35,
         "action": "manipulation",
+        "interrupted": {
+          "cancel": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "blur": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "remove": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "destroy": [
+            100,
+            50
+          ]
+        },
         "colors": [
           [
             255,
@@ -814,6 +838,30 @@
         ],
         "detached": 35,
         "action": "manipulation",
+        "interrupted": {
+          "cancel": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "blur": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "remove": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "destroy": [
+            100,
+            50
+          ]
+        },
         "colors": [
           [
             255,
@@ -1186,6 +1234,30 @@
         ],
         "detached": 35,
         "action": "manipulation",
+        "interrupted": {
+          "cancel": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "blur": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "remove": [
+            100,
+            50,
+            100,
+            50
+          ],
+          "destroy": [
+            100,
+            50
+          ]
+        },
         "colors": [
           [
             255,
