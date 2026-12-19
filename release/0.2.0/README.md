@@ -63,7 +63,7 @@ Review the [unreleased changes](../../CHANGELOG.md) against the candidate, inclu
 3. Run `python3 scripts/registry_status.py --candidate target/glassloom-0.2.0` with the trusted directory from `prepare`. It checks public downloads and dry-runs the remaining packages. It uploads nothing.
 4. Only after release approval, use the command it prints in the indicated workspace. After an interruption, repeat the check to exclude completed uploads. Stop on a checksum mismatch or yanked version.
 
-Attach `Glassloom-Web-0.2.0.zip` to the draft GitHub release. Match its SHA-256 to the [tested Web build](https://github.com/cloakyard/glassloom/actions/runs/50487493092) before publishing the draft. Earlier candidates used the same filename.
+With the `v0.2.0` GitHub release still in draft, run [Attach Web ZIP to draft](../../.github/workflows/stage-web.yml) on `main` with artifact ID `17308599907` from the [tested Web build](https://github.com/cloakyard/glassloom/actions/runs/50487493092). It verifies the [Web checksum](WEB-SHA256SUMS) and leaves the release unpublished. Earlier candidates used the same filename.
 
 ### After publication
 
