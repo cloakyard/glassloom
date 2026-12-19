@@ -163,6 +163,36 @@ impl Probe {
             .create_view(&Default::default())
     }
 
+    // Count live suballocations. Vulkan can keep empty blocks in reserve
+    // after a resize, so reserved capacity is not a measure of live images.
+    fn live_allocations(&self) -> (usize, u64) {
+        let report = self
+            .device
+            .generate_allocator_report()
+            .expect("Vulkan allocator report");
+        (report.allocations.len(), report.total_allocated_bytes)
+    }
+
+    fn check_storage(&self) -> serde_json::Value {
+        let mut glass =
+            GlassTarget::for_format(&self.device, gpu::TextureFormat::Bgra8Unorm, false, None);
+        let baseline = self.live_allocations();
+        let extent = (3840, 2160);
+        // Isolate the snapshot itself, without a scene, swapchain or uniforms.
+        glass.ensure_images(&self.device, extent, true, 1);
+        let clear = self.live_allocations().1 - baseline.1;
+        glass.ensure_images(&self.device, extent, true, MAX_LEVELS as u32);
+        let full = self.live_allocations().1 - baseline.1;
+        assert!(clear > 0 && clear <= full);
+        glass.release_frame();
+        assert_eq!(
+            self.live_allocations(),
+            baseline,
+            "snapshot remained allocated"
+        );
+        json!({"extent": extent, "base_bytes": clear, "full_bytes": full})
+    }
+
     // Read back the real direct and intermediate paths against a full
     // five-level snapshot. In particular, rotating a non-square frame
     // must invalidate sampling coordinates even for identical uniforms.
@@ -175,6 +205,9 @@ impl Probe {
         let mut frames = 0;
         let mut observed = Vec::new();
         let mut compiled = None;
+        // Flush device initialization uploads before measuring an idle queue.
+        self.finish(self.device.create_command_encoder(&Default::default()));
+        let idle = self.live_allocations();
         for cycle in 0..cycles {
             let direct = cycle % 2 == 0;
             let mut previous_buffer = None;
@@ -281,13 +314,23 @@ impl Probe {
             }
             drop((previous_buffer, previous_texture));
             live.release_frame();
+            reference.release_frame();
+            // Both readbacks have completed. Every dismissal must restore
+            // the initial allocation count and bytes on this device.
+            assert_eq!(
+                self.live_allocations(),
+                idle,
+                "live allocations after cycle {cycle}"
+            );
             assert!(
                 live.snapshot.is_none() && live.intermediate.is_none() && live.materials.is_empty()
             );
             let pipeline = live.lens.get().unwrap();
             assert_eq!(compiled.get_or_insert_with(|| pipeline.clone()), pipeline);
         }
-        json!({"cycles": cycles, "matching_frames": frames, "levels": observed})
+        let (count, bytes) = idle;
+        json!({"cycles": cycles, "matching_frames": frames, "levels": observed,
+               "idle_allocations": count, "idle_bytes": bytes})
     }
 
     // Keep the old bounded, four-level pass as the control. Both paths
@@ -966,7 +1009,8 @@ fn main() {
     if std::env::args().nth(1).as_deref() == Some("--lifecycle") {
         println!(
             "{}",
-            json!({"adapter":adapter.get_info().name, "lifecycle":probe.check_lifecycle(100)})
+            json!({"adapter":adapter.get_info().name, "snapshot":probe.check_storage(),
+                   "lifecycle":probe.check_lifecycle(100)})
         );
         return;
     }
