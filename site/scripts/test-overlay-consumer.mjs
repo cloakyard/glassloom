@@ -1,5 +1,94 @@
 import assert from "node:assert/strict";
 
+// Compare the last frame the dock actually requested with a fresh paint
+// of the same geometry. Reading only the DOM would miss a lagging lens.
+export async function checkDockLens(page, src, backend) {
+  const base = new URL(src,page.url());
+  const styles = [];
+  for (const name of ["layout","editor"]) {
+    styles.push(await page.addStyleTag({url:new URL(name+".css",base).href}));
+  }
+  try {
+    await page.evaluate(async ({src,backend}) => {
+      const {mountSurface,editorLayer,mountTabDock,loadShader} = await import(src);
+      if (backend === "WebGL 2") Object.defineProperty(navigator,"gpu",{value:undefined,configurable:true});
+      const host = document.body.appendChild(document.createElement("div"));
+      host.style.cssText = "position:fixed;left:8px;top:8px;width:264px;height:56px";
+      host.innerHTML = '<nav><div role="tablist" data-gl-section="view">' +
+        '<button id="photo" role="tab" aria-controls="one">Photo</button>' +
+        '<button id="batch" role="tab" aria-controls="two">Batch</button></div></nav>' +
+        '<div id="one"></div><div id="two"></div><canvas></canvas><canvas hidden></canvas>';
+      const [bar,,,art,canvas] = host.children;
+      art.style.cssText = canvas.style.cssText = "position:fixed;inset:0;width:280px;height:72px";
+      const read = document.createElement("canvas").getContext("2d",{willReadFrequently:true});
+      const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+      let surface, pixels, revision = 0, reason;
+      const dock = mountTabDock(bar,{adaptive:{container:host,invalidate:() => surface?.invalidate()}});
+      const [photo,batch] = bar.querySelectorAll("button");
+      const a = photo.getBoundingClientRect(), b = batch.getBoundingClientRect();
+      function send(type,part) {
+        photo.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerType:"pen",pointerId:3,isPrimary:true,
+          clientX:a.left+a.width/2+(b.left-a.left)*part,clientY:a.top+20,buttons:type === "pointerup" ? 0 : 1}));
+      }
+      try {
+        surface = mountSurface({art,canvas,overlay:true,shader:loadShader,pixelRatio:1.5,
+          layers:[editorLayer(bar),editorLayer(dock.indicator,() => ({strength:.15}))],
+          backdropKey:() => revision,paintBackdrop(el) {
+            const ctx = el.getContext("2d");
+            ctx.fillStyle = "#142642";
+            ctx.fillRect(0,0,el.width,el.height);
+            ctx.fillStyle = "#ffcc77";
+            for (let x=0;x<el.width;x+=17) ctx.fillRect(x,0,7,el.height);
+          },
+          onState(state) {
+            if (state.reason || state.backend && state.backend !== backend) reason = state.mode;
+            if (!state.backend) return;
+            read.canvas.width = art.width;
+            read.canvas.height = art.height;
+            read.drawImage(art,0,0);
+            read.drawImage(canvas,0,0);
+            pixels = read.getImageData(0,0,art.width,art.height).data;
+          }});
+        const start = performance.now();
+        while (!pixels && !reason && performance.now()-start < 10000) await frame();
+        if (!pixels || reason) throw Error(reason ?? backend+" did not draw");
+        const same = (x,y) => x.length === y.length && x.every((v,i) => v === y[i]);
+        const initial = pixels;
+        async function compare(phase) {
+          const actual = pixels;
+          revision++;
+          surface.invalidate();
+          await frame();
+          if (reason || actual === pixels || !same(actual,pixels)) throw Error(backend+" stale selection "+phase);
+        }
+        for (const cancel of [true,false]) {
+          // Prime the snapshot, then let the control schedule the drag.
+          surface.invalidate();
+          await frame();
+          send("pointerdown",0);
+          send("pointermove",.5);
+          await frame();
+          if (same(pixels,initial)) throw Error(backend+" did not refract during tracking");
+          await compare("during drag");
+          send("pointermove",.75);
+          await frame();
+          send(cancel ? "pointercancel" : "pointerup",1);
+          for (const animation of dock.indicator.getAnimations()) await animation.finished;
+          await frame(); await frame();
+          if (reason || same(pixels,initial) !== cancel) throw Error(backend+" incorrect selection after release");
+          await compare(cancel ? "after cancellation" : "after release");
+        }
+      } finally {
+        surface?.destroy();
+        dock.destroy();
+        host.remove();
+      }
+    },{src,backend});
+  } finally {
+    for (const style of styles) await style.evaluate(el => el.remove());
+  }
+}
+
 // A clipped upload must produce exactly the same composite as a full
 // repaint, including the very first frame after reusing or leaving a region.
 export async function checkOverlay(page, src, backend) {

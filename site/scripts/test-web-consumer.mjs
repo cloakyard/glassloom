@@ -1,4 +1,4 @@
-import {checkOverlay} from "./test-overlay-consumer.mjs";
+import {checkDockLens, checkOverlay} from "./test-overlay-consumer.mjs";
 import {checkOverflow, checkRevocation, checkRail, checkInspector, checkDestinations, checkEditorLayouts, checkPhoto, checkEditorPackage} from "./test-editor-consumer.mjs";
 import {checkContactConsumer} from "./test-contact-consumer.mjs";
 import {checkBackdropReuse} from "./check-backdrop-reuse.mjs";
@@ -374,6 +374,7 @@ try {
             await editor.route("**/editor.html", route => route.fulfill({contentType:"text/html",body:"<body></body>"}));
             await editor.goto(new URL("editor.html",url).href);
             results.overlay[backend] = await checkOverlay(editor, "/demo/" + version + "/index.mjs", backend);
+            await checkDockLens(editor, "/demo/" + version + "/index.mjs", backend);
             results.protection[backend] = await checkRevocation(editor, "/demo/" + version + "/index.mjs", backend,
               process.argv.includes("--stress") ? 100 : 3);
           } finally { await editor.close(); }
