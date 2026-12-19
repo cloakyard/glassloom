@@ -315,7 +315,10 @@ async function checkShell(page, route, width, textSize) {
     assert.deepEqual(await mark.evaluate(img => [img.naturalWidth, img.naturalHeight, img.offsetWidth, img.offsetHeight]),
       [512, 512, 36, 36]);
     assert(!/\b0\.[12]\b/.test(await page.locator("header").innerText() + await page.locator(".hero").innerText()));
-    assert.equal(await page.locator(".candidate span").innerText(), "0.2");
+    assert.equal(await page.locator(".release span").innerText(), registryVersion.split(".").slice(0, 2).join("."));
+    assert.equal(await page.locator(".release a").getAttribute("href"),
+      "https://crates.io/crates/glassloom/" + registryVersion);
+    assert.doesNotMatch(await page.locator("main").innerText(), /release candidate|awaiting publication/i);
     assert(!/\b0\.1\b/.test(await page.locator("main").innerText()));
     assert.equal(await page.locator("#chapters summary").innerText(), "Chapters and transcript");
     assert(await page.locator("#performance .air-segment").evaluateAll(labels =>

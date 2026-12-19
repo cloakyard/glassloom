@@ -208,8 +208,8 @@ main:has(input[name=appearance][value=dark]:checked) :is(img, figure).capture-da
 main:has(input[name=appearance][value=dark]:checked) :is(a, span).capture-dark { display: inline; }
 .specimen:has(input[name=appearance][value=dark]:checked) .filmstrip { background-image: var(--atlas-dark); }
 .closing { align-items: center; }
-.candidate { display: flex; flex-wrap: wrap; gap: var(--air-space-8); align-items: center; }
-.candidate span {
+.release { display: flex; flex-wrap: wrap; gap: var(--air-space-8); align-items: center; }
+.release span {
   font-size: .8125rem;
   font-weight: 600;
   line-height: 1.5;

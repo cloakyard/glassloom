@@ -3,7 +3,7 @@ title: Rust API reference
 description: Find Glassloom’s public Rust types and generate searchable rustdoc for the version and features used by your app.
 ---
 
-Import controls from `glassloom` and renderer types from `glassloom::gpui`. The [0.2 starter](/docs/try-glassloom-02/) includes the source for the API reference.
+Import controls from `glassloom` and renderer types from `glassloom::gpui`. Browse [Glassloom 0.2.0 on docs.rs](https://docs.rs/glassloom/0.2.0/glassloom/) or go straight to [GlassSurface](https://docs.rs/glassloom/0.2.0/glassloom/struct.GlassSurface.html) and [GlassSlider](https://docs.rs/glassloom/0.2.0/glassloom/struct.GlassSlider.html).
 
 ## Browse your installed version
 
@@ -33,4 +33,4 @@ cargo tree --locked --features windows-glass -i glassloom -e features
 | `GlassTextField`, `GlassSecureField` | [Single-line editing](/docs/edit-single-line-fields/) |
 | `GlassNavigationStack`, `GlassTabView` | [Navigation and tabs](/docs/navigate-between-views/) |
 
-[Public exports](https://github.com/cloakyard/glassloom/blob/dev/crates/glassloom/src/lib.rs) · [Compatibility](/docs/api-compatibility/) · [Upgrade to 0.2](/docs/try-glassloom-02/#upgrade-to-02)
+[Public exports](https://github.com/cloakyard/glassloom/blob/v0.2.0/crates/glassloom/src/lib.rs) · [Compatibility](/docs/api-compatibility/) · [Upgrade to 0.2](/docs/try-glassloom-02/#upgrade-to-02)

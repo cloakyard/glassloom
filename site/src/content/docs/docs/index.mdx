@@ -1,15 +1,15 @@
 ---
 title: Glassloom documentation
-description: Choose a platform, run the 0.2 source starter, and make your first glass surface respond to a slider.
+description: Choose a platform, install Glassloom 0.2 from crates.io, and make your first glass surface respond to a slider.
 ---
 
 import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-[Build a glass slider](/docs/try-glassloom-02/) or [try the glass in your browser](/showcase/interaction/). Use the source starter today. The [0.2.0 Cargo setup](/docs/start-a-standalone-app/) applies after publication.
+Build a glass slider with the [0.2.0 Cargo setup](/docs/start-a-standalone-app/) or [try the glass in your browser](/showcase/interaction/).
 
 ## Choose a platform
 
-The **0.2 desktop starter** needs [Rust](https://rustup.rs/), Git, Python 3.11 or newer, curl and tar. The **Web preview** runs without Rust.
+Desktop apps use [Rust](https://rustup.rs/) and the build tools for your platform. The [source starter](/docs/try-glassloom-02/) also needs Git, Python 3.11 or newer, curl and tar. The Web preview runs without Rust.
 
 <CardGrid>
   <LinkCard title="macOS" href="/docs/try-glassloom-02/#macos-setup" description="Check Xcode and run with Metal." />
@@ -18,7 +18,7 @@ The **0.2 desktop starter** needs [Rust](https://rustup.rs/), Git, Python 3.11 o
   <LinkCard title="Web" href="/docs/run-the-web-preview/" description="Try a live demo or build with Node.js 24." />
 </CardGrid>
 
-Already have an app? [Add a local dependency](/docs/try-glassloom-02/#try-02-in-an-existing-app) or [upgrade to 0.2](/docs/try-glassloom-02/#upgrade-to-02).
+Already have an app? [Install the crate](/docs/install-into-an-existing-app/) or [upgrade to 0.2](/docs/try-glassloom-02/#upgrade-to-02).
 
 ## Build a Rust app
 
@@ -30,7 +30,7 @@ Already have an app? [Add a local dependency](/docs/try-glassloom-02/#try-02-in-
 
 - [Buttons](/docs/add-a-glass-button/), [switches](/docs/add-a-glass-switch/) and [text fields](/docs/edit-single-line-fields/) handle actions and editing.
 - [Stacks](/docs/lay-out-a-glass-panel/), [sidebars](/docs/build-a-sidebar/) and [navigation](/docs/navigate-between-views/) organize a window.
-- [Adaptive toolbars](/docs/adapt-a-toolbar-to-available-width/), [tables](/docs/build-a-table/) and [touch targets](/docs/size-controls-for-touch/) are included in the 0.2 candidate.
+- [Adaptive toolbars](/docs/adapt-a-toolbar-to-available-width/), [tables](/docs/build-a-table/) and [touch targets](/docs/size-controls-for-touch/) are new in 0.2.
 
 Find a type in the [Rust API reference](/docs/rust-api/).
 
