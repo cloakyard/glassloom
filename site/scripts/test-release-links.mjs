@@ -71,7 +71,7 @@ for (const platform of ["macOS", "Windows", "Linux"]) {
 }
 console.log("Checked", pages.size, "crate README routes on", origin);
 
-const docs = await page("/docs/");
+const docs = pages.get("/docs/") ?? await page("/docs/");
 assert(docs.html.includes("Cargo · " + version + "<"), "Stale sidebar version");
 assert(docs.html.includes(version + " Cargo setup"), "Stale starter version");
 const registry = await page("/docs/install-from-cratesio/");
@@ -131,7 +131,26 @@ for (const doc of [landing.doc, docs.doc]) {
 const candidate = (await page(upgrade)).doc;
 const browserSetup = "/docs/run-the-web-preview/";
 const desktopCommands = shellCommands(candidate);
-const webCommands = shellCommands((await page(browserSetup)).doc);
+const web = (await page(browserSetup)).doc;
+const webCommands = shellCommands(web);
+
+// The previous site serves the same film and installation commands. Exercise
+// the new entry points too, including anchors that would otherwise return 200.
+assert(querySelector(landing.doc, "[data-defer-captures] #split"),
+  "Homepage is missing the deferred SwiftUI comparison");
+const timing = "/docs/measure-frame-times/";
+assert(querySelector(landing.doc, `#performance a[href="${timing}"]`), "Missing measurement guide");
+await page(timing);
+const reuse = "reuse-a-background-while-the-glass-moves";
+const motion = "/showcase/interaction/";
+for (const href of [timing, browserSetup + "#" + reuse, motion]) {
+  assert(querySelector(docs.doc, `main a[href="${href}"]`), "Missing docs link to " + href);
+}
+assert(querySelector(web, "#" + reuse), "Missing Web backdrop reuse instructions");
+const study = (await page(motion)).doc;
+assert(querySelector(study, "#study button#compare") && querySelector(study, '#comparison[role="status"]'),
+  "Motion demo is missing the Clear and Frosted comparison or its result");
+console.log("Verified the SwiftUI comparison, motion demo and performance guides");
 for (const python of ["python3", "python"]) {
   const block = [python + " scripts/install ../glassloom-02", "cd ../glassloom-02", "cargo run"].join("\n");
   assert(desktopCommands.includes(block), "Missing standalone install sequence for " + python);
