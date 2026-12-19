@@ -393,3 +393,76 @@ export async function checkInspector(page, src) {
     delete window.editor; delete window.finishRange;
   });
 }
+
+export async function checkDestinations(page, src) {
+  await page.emulateMedia({reducedMotion:"reduce"});
+  for (const labels of [["Photo","Batch"],["Page","Grid"],["Edit","Preview"]]) {
+    await page.evaluate(async ({src,labels}) => {
+      const {mountEditorLayout,mountTabDock,editorLayer} = await import(src);
+      const host = document.body.appendChild(document.createElement("div"));
+      host.style.cssText = "position:fixed;inset:0 auto auto 0;width:360px;height:580px";
+      host.innerHTML = '<nav><div data-gl-section="views" role="tablist" aria-label="Views">' +
+        labels.map((name,i) => '<button role="tab" id="t'+i+'" aria-controls="p'+i+'">'+name+'</button>').join("") +
+        '</div></nav><section id="p0" class="gl-inspector"><input value="Draft"></section>' +
+        '<section id="p1" class="gl-stage">Preview</section>';
+      const writing = labels[0] === "Edit", changes = [];
+      const layout = mountEditorLayout(host,{writing});
+      const root = host.firstChild;
+      const dock = mountTabDock(root,{adaptive:{container:host,showTogether:writing},onChange:id => changes.push(id)});
+      const marker = dock.indicator, layer = editorLayer(marker);
+      const aligned = () => {
+        const box = root.querySelector('[aria-selected=true]').getBoundingClientRect();
+        const r = marker.getBoundingClientRect();
+        return Math.abs(box.left-r.left) < 1 && Math.abs(box.width-r.width) < 1 && r.width >= 44 &&
+          box.height >= 44 && root.querySelectorAll('[role=tab][tabindex="0"]').length === 1;
+      };
+      window.views = {host,root,dock,marker,layer,layout,aligned,changes};
+    },{src,labels});
+    const first = page.locator("#t0"), second = page.locator("#t1");
+    assert(await page.evaluate(() => views.aligned()));
+    await first.press("End");
+    assert(await page.evaluate(() => views.dock.value === "t1" && views.aligned()));
+    await second.evaluate(el => el.hidden = true);
+    assert(await page.evaluate(() => views.dock.value === "t0" && views.aligned()));
+    await second.evaluate(el => el.hidden = false);
+    assert(await page.evaluate(() => views.dock.value === "t1" && views.aligned()));
+    await page.evaluate(() => views.layer.present({live:true}));
+    const a = await first.boundingBox(), b = await second.boundingBox();
+    for (const interrupt of [true,false]) {
+      await page.mouse.move(b.x+25,b.y+22);
+      await page.mouse.down();
+      await page.mouse.move(a.x+25,a.y+22,{steps:3});
+      if (interrupt) await page.keyboard.press("Escape");
+      await page.mouse.up();
+      assert.deepEqual(await page.evaluate(() => views.changes),interrupt ? ["t1"] : ["t1","t0"]);
+      assert(await page.evaluate(() => views.aligned()));
+    }
+    await page.evaluate(() => {
+      views.layer.present({live:false});
+      views.host.style.width = "700px";
+      views.host.style.height = "620px";
+    });
+    await page.locator(".gl-destinations[data-gl-space=tablet]").waitFor();
+    assert(await page.evaluate(() => views.aligned() && views.root.getBoundingClientRect().top === 0));
+    await page.evaluate(() => views.host.style.width = "1024px");
+    await page.waitForFunction(() => views.root.dataset.glSpace === "wide");
+    if (labels[0] === "Edit") {
+      assert(await page.locator("nav").isHidden());
+      assert(await page.locator("#p0").isVisible() && await page.locator("#p1").isVisible());
+      await page.evaluate(() => {
+        views.dock.update({selection:"t1"});
+        const field = views.host.querySelector("input");
+        field.focus();
+        field.setSelectionRange(1,3);
+        views.host.style.width = "360px";
+      });
+      await page.locator(".gl-destinations[data-gl-space=phone]").waitFor();
+      assert.deepEqual(await page.evaluate(() => [views.dock.value,document.activeElement.value,
+        document.activeElement.selectionStart,views.aligned()]),["t0","Draft",1,true]);
+    }
+    await page.evaluate(() => {
+      const {host,layer,dock,layout} = views;
+      layer.destroy(); dock.destroy(); layout.destroy(); host.remove(); delete window.views;
+    });
+  }
+}

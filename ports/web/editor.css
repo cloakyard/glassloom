@@ -235,3 +235,46 @@
 .gl-precision button { color: var(--gl-focus); padding-inline: 6px; }
 .gl-precision small { grid-column: 1/-1; color: light-dark(#9a1320,#ffb9b9); }
 .gl-precision small:empty { display: none; }
+
+.gl-destinations[data-gl-dock] {
+  --gl-dock-radius: 28px;
+  --gl-tab-height: 44px;
+  --gl-tab-radius: 22px;
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 264px);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gl-destinations[data-gl-dock] > [data-gl-section]::before { display: none; }
+.gl-destinations[data-gl-dock] > [data-gl-section]:not([hidden]) { flex-wrap: nowrap; }
+.gl-destinations[data-gl-dock] [data-gl-section] > [role=tab] {
+  min-width: 44px;
+  gap: 6px;
+  line-height: 1.15;
+}
+.gl-destinations[data-gl-space=phone] [data-gl-section] > [role=tab],
+.gl-destinations[data-gl-space=short] [data-gl-section] > [role=tab] {
+  flex-direction: column;
+  gap: 1px;
+  font-size: .8125rem;
+}
+.gl-destinations [aria-selected=true] { font-weight: 650; }
+.gl-selection {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 22px;
+  background-color: var(--gl-selected);
+  box-shadow: inset 0 0 0 1px var(--gl-line), 0 2px 5px #10192b12;
+}
+.gl-selection[data-gl-live] { background-color: color-mix(in srgb,var(--gl-selected) 68%,transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .gl-destinations:not([data-gl-tracking]) .gl-selection { transition: transform 240ms cubic-bezier(.2,.8,.2,1); }
+}
+@media (forced-colors: active) {
+  .gl-destinations [aria-selected=true] { outline: 2px solid Highlight; outline-offset: -1px; }
+  .gl-destinations [aria-selected=true]:focus-visible { outline-offset: -5px; }
+}

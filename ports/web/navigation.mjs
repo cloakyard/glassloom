@@ -1,3 +1,4 @@
+import {bindEditorDock} from "./editor-dock.mjs";
 import {bindDivider} from "./panes.mjs";
 
 // Controls report user changes. Hosts can restore a snapshot with update()
@@ -79,7 +80,7 @@ export function mountTabs(group, onChange = () => {}) {
 
 // Selection belongs to the host. A temporarily hidden destination falls
 // back to the first visible tab until a user chooses another destination.
-export function mountTabDock(root, {selection, hiddenSections = [], order = [], minimized = false,
+export function mountTabDock(root, {selection, hiddenSections = [], order = [], minimized = false, adaptive,
   onChange = () => {}} = {}) {
   const sections = [...root.querySelectorAll(":scope > [data-gl-section]")];
   const members = sections.map(section => [...section.querySelectorAll(':scope > button[role="tab"]')]);
@@ -89,9 +90,10 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
     throw new TypeError("Expected named sections with direct tab buttons");
   }
   const accessory = root.querySelector(":scope > [data-gl-accessory]");
-  let destroyed = false;
+  let destroyed = false, editor;
   function select(key) {
     selection = key;
+    editor?.sync();
     onChange(key);
   }
   const tabs = mountTabs(root, select);
@@ -124,16 +126,19 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
     const visible = sections.some(el => !el.hidden);
     root.dataset.glDock = !visible && !accessory ? "empty" : minimized && visible ? "inline" : "expanded";
     tabs.refresh(selection);
+    editor?.sync();
     if (refocus) {
       const current = root.querySelector('[role="tab"][aria-selected="true"]');
       (current || accessory?.querySelector("button, a, input, [tabindex]"))?.focus({preventScroll: true});
     }
   }
   update({order});
-  return {get value() { return tabs.value; }, get selection() { return selection; },
+  if (adaptive) editor = bindEditorDock(root,members.flat(),update,adaptive);
+  return {indicator:editor?.marker, get value() { return tabs.value; }, get selection() { return selection; },
     get placement() { return root.dataset.glDock; }, update,
     destroy() {
       destroyed = true;
+      editor?.destroy();
       tabs.destroy();
       root.removeEventListener("click", reselect);
       delete root.dataset.glDock;

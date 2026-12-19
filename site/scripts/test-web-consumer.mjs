@@ -1,4 +1,4 @@
-import {checkOverflow, checkRevocation, checkRail, checkInspector} from "./test-editor-consumer.mjs";
+import {checkOverflow, checkRevocation, checkRail, checkInspector, checkDestinations} from "./test-editor-consumer.mjs";
 import {checkContactConsumer} from "./test-contact-consumer.mjs";
 import {checkBackdropReuse} from "./check-backdrop-reuse.mjs";
 import {checkSurfaceScale, checkSurfaceBudget} from "./check-surface-scale.mjs";
@@ -103,6 +103,7 @@ try {
         await tools.goto(new URL("tools.html",url).href);
         results.catalogs = await checkRail(tools,"/demo/"+version+"/index.mjs");
         await checkInspector(tools,"/demo/"+version+"/index.mjs");
+        await checkDestinations(tools,"/demo/"+version+"/index.mjs");
       } finally { await tools.close(); }
       for (const mode of gpu ? ["webgpu", "stale", "opaque"] : ["opaque"]) {
         stale = mode === "stale";
