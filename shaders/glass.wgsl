@@ -644,10 +644,28 @@ override ordinary_surface: bool = false;
     } else {
         color = clear;
     }
-    if !continuous && capsule_weight > 0.0 {
-        // Keep the hue of the face in the outer two points of the reflection.
-        rim_weight = capsule_weight * (1.0 - smoothstep(1.0, 2.0, rim.inset));
+    // On a horizontal capsule the crest turns inward before the normal
+    // leaves the straight edge. Fade this displacement out toward a circle.
+    var straight = 0.0;
+    var shoulder = 0.0;
+    var regular_span = 0.0;
+    var regular_shift = 0.0;
+    if capsule && !continuous && !vertical && radius > 0.0 &&
+            (circular_clear || rim.inset < 2.0 || distance > -1.2 * material.scale) {
+        let flat = half_size.x - radius;
+        let along = (abs(local.x) - flat) / radius;
+        straight = smoothstep(0.0, 0.52 * radius, flat);
+        shoulder = 0.70 * smoothstep(-0.52, 0.30, along) * (1.0 - smoothstep(0.12, 0.56, along));
+        // At 40 pt high the Regular crest hugs the edge. It moves
+        // inward on larger capsules, reaching its full inset at 76 pt.
+        let room = smoothstep(20.0 * material.scale, 38.0 * material.scale, radius);
+        regular_shift = shoulder * room;
+        regular_span = straight * select(1.0, mix(0.35, 1.0, room), material.dark > 0.5);
     }
+    if !continuous && capsule_weight > 0.0 {
+        rim_weight = capsule_weight * (1.0 - smoothstep(1.0 + 0.6 * regular_span, 2.0, rim.inset));
+    }
+    var edge_shift = 0.0;
     let face_color = color;
     color *= 1.0 - 0.06 * (1.0 - rim_weight) * (1.0 - facing) * rim.line;
     var lit = mix(color, vec3f(1), strength * facing * rim.light);
@@ -666,21 +684,14 @@ override ordinary_surface: bool = false;
         let n2 = n * n;
         let n8 = n2 * n2 * n2 * n2;
         // The reflection sits slightly farther inside near the shoulders of the curve.
-        var shift = 0.53 * smoothstep(0.84, 0.99, n) * (1.0 - smoothstep(0.99, 1.0, n));
-        if circular_clear && !vertical {
-            // The crest turns inward before the normal leaves the straight
-            // edge. Measure from the tangent and fade back for a circle.
-            let flat = half_size.x - radius;
-            let along = (abs(local.x) - flat) / radius;
-            let shoulder = 0.70 * smoothstep(-0.52, 0.30, along) * (1.0 - smoothstep(0.12, 0.56, along));
-            shift = mix(shift, shoulder, smoothstep(0.0, 0.52 * radius, flat));
-        }
+        let round_shift = 0.53 * smoothstep(0.84, 0.99, n) * (1.0 - smoothstep(0.99, 1.0, n));
+        let shift = mix(round_shift, shoulder, straight);
         let inset = rim.inset - shift;
         let crest = 0.5 * n2 * (1.0 + n8) * saturate(2.0 * (1.05 - inset));
         let peak = (vec3f(0.315) + 0.565 * face_color) * crest;
         let halo = (vec3f(0.064) + 0.47 * min(face_color, vec3f(1.0) - face_color)) * n8 * exp(-max(inset, 0.0) / 2.0);
         lit = mix(saturate(face_color + max(peak * rim.highlight, halo * rim.halo)), lit, regular_mix);
-        coverage = saturate(0.5 - distance - shift * material.scale * (1.0 - regular_mix));
+        edge_shift = shift * (1.0 - regular_mix);
         let shadow = 0.57 * (1.0 - n) * (1.0 - n) * (1.0 - regular_mix);
         under = mix(original, vec4f(0, 0, 0, 1), shadow);
     }
@@ -696,14 +707,36 @@ override ordinary_surface: bool = false;
         lit = mix(lit, reflection, weight);
         facing *= 1.0 - weight;
     }
+    let amount = regular_span * capsule_weight;
+    if edge_shift > 0.0 || amount > 0.0 {
+        // Keep the antialiased edge continuous through Clear and Regular.
+        // Only the uncovered part of the light rim darkens the backdrop.
+        let shadow = select(0.13, 0.0, material.dark > 0.5) * amount * coverage;
+        under = mix(under, vec4f(0, 0, 0, 1), shadow);
+        coverage = saturate(0.5 - distance - material.scale * (edge_shift + amount * regular_shift));
+    }
     if rim_weight > 0.0 {
         // The narrow reflection preserves the underlying hue. Its halo is more directional.
         let inset = max(rim.inset, 0.0);
         var peak = select(0.245, 0.36 - 0.025 * normal.y, material.dark > 0.5);
         if button { peak = select(0.31, 0.47, material.dark > 0.5); }
         var reflection = peak * normal.y * normal.y * saturate(2.5 * (1.10 - inset));
-        var halo = select(0.11, 0.16, material.dark > 0.5) * facing * facing * exp(-inset / 3.0);
+        var halo_gain = select(0.11, 0.16, material.dark > 0.5);
+        var decay = inset / 3.0;
         var tint = select(color, mix(color, vec3f(0.42), 0.28), material.dark > 0.5 && !button);
+        if regular_span > 0.0 {
+            // The Regular crest is broader at the shoulder. Its intensity
+            // tracks the face in light mode and levels off on dark glass.
+            let dark = material.dark > 0.5;
+            let crest_inset = max(inset - regular_shift, 0.0);
+            let glint = select(vec3f(0.135) + 0.10 * color, vec3f(0.205), dark);
+            reflection = mix(reflection, facing * facing * saturate(1.25 * (1.18 - crest_inset)), regular_span);
+            halo_gain = mix(halo_gain, 0.33, regular_span);
+            decay = mix(decay, 0.5 * crest_inset, regular_span);
+            tint = mix(tint, glint, regular_span);
+            color += select(0.16, 0.03, dark) * regular_span * (color - dot(color, luma));
+        }
+        var halo = halo_gain * facing * facing * exp(-decay);
         if continuous {
             // Short shoulders spread the neutral crest over the first point.
             // At 1x the first pixel integrates the full width of the crest.

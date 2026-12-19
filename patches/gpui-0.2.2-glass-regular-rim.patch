@@ -1,0 +1,83 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1797,8 +1797,25 @@
+     color = clear;
+   }
++  // Clear and Regular turn inward at the same shoulder. The effect
++  // disappears as the straight section shrinks to a circle.
++  float straight = 0.0;
++  float shoulder = 0.0;
++  float regularSpan = 0.0;
++  float regularShift = 0.0;
++  if (capsule && !continuous && (q.glass_flags & 1) == 0 && radius > 0.0 &&
++      (circularClear || -distance / rimScale < 2.0 || distance > -1.2 * q.glass_scale)) {
++    float flat = halfSize.x - radius;
++    float along = (abs(local.x) - flat) / radius;
++    straight = smoothstep(0.0, 0.52 * radius, flat);
++    shoulder = 0.70 * smoothstep(-0.52, 0.30, along) * (1.0 - smoothstep(0.12, 0.56, along));
++    // The compact Regular crest stays at the edge and is softer in dark mode.
++    float room = smoothstep(20.0 * q.glass_scale, 38.0 * q.glass_scale, radius);
++    regularShift = shoulder * room;
++    regularSpan = straight * (q.glass_dark ? mix(0.35, 1.0, room) : 1.0);
++  }
+   if (!continuous && capsuleWeight > 0.0) {
+-    // Keep the hue of the face in the outer two points of the reflection.
+-    rimWeight = capsuleWeight * (1.0 - smoothstep(1.0, 2.0, -distance / rimScale));
+-  }
++    rimWeight = capsuleWeight * (1.0 - smoothstep(1.0 + 0.6 * regularSpan, 2.0, -distance / rimScale));
++  }
++  float edgeShift = 0.0;
+   float3 faceColor = color;
+   color *= 1.0 - 0.06 * (1.0 - rimWeight) * (1.0 - facing) * line;
+@@ -1819,12 +1836,6 @@
+     float n8 = n2 * n2 * n2 * n2;
+     // The reflection sits slightly farther inside near the shoulders of the curve.
+-    float shift = 0.53 * smoothstep(0.84, 0.99, n) * (1.0 - smoothstep(0.99, 1.0, n));
+-    if (circularClear && (q.glass_flags & 1) == 0) {
+-      // The crest turns inward before the normal leaves the straight edge.
+-      float flat = halfSize.x - radius;
+-      float along = (abs(local.x) - flat) / radius;
+-      float shoulder = 0.70 * smoothstep(-0.52, 0.30, along) * (1.0 - smoothstep(0.12, 0.56, along));
+-      shift = mix(shift, shoulder, smoothstep(0.0, 0.52 * radius, flat));
+-    }
++    float roundShift = 0.53 * smoothstep(0.84, 0.99, n) * (1.0 - smoothstep(0.99, 1.0, n));
++    float shift = mix(roundShift, shoulder, straight);
+     float inset = -distance / rimScale - shift;
+     float crest = 0.5 * n2 * (1.0 + n8) * saturate(2.0 * (1.05 - inset));
+@@ -1832,5 +1843,5 @@
+     float3 halo = (0.064 + 0.47 * min(faceColor, 1.0 - faceColor)) * n8 * exp(-max(inset, 0.0) / 2.0);
+     lit = mix(saturate(faceColor + max(peak * highlight, halo * haloGain)), lit, regularMix);
+-    coverage = saturate(0.5 - distance - shift * q.glass_scale * (1.0 - regularMix));
++    edgeShift = shift * (1.0 - regularMix);
+     shadow = 0.57 * (1.0 - n) * (1.0 - n) * (1.0 - regularMix);
+   }
+@@ -1846,4 +1857,9 @@
+     facing *= 1.0 - weight;
+   }
++  float amount = regularSpan * capsuleWeight;
++  if (edgeShift > 0.0 || amount > 0.0) {
++    shadow += (1.0 - shadow) * (q.glass_dark ? 0.0 : 0.13) * amount * coverage;
++    coverage = saturate(0.5 - distance - q.glass_scale * (edgeShift + amount * regularShift));
++  }
+   if (rimWeight > 0.0) {
+     // The narrow reflection preserves the underlying hue. Its halo is more directional.
+@@ -1853,6 +1869,18 @@
+     if (button) peak = q.glass_dark ? 0.47 : 0.31;
+     float reflection = peak * vertical * vertical * saturate(2.5 * (1.10 - inset));
+-    float halo = (q.glass_dark ? 0.16 : 0.11) * facing * facing * exp(-inset / 3.0);
++    float haloScale = q.glass_dark ? 0.16 : 0.11;
++    float decay = inset / 3.0;
+     float3 tint = q.glass_dark && !button ? mix(color, float3(0.42), 0.28) : color;
++    if (regularSpan > 0.0) {
++      // The Regular crest follows the light face and levels off in dark mode.
++      float crestInset = max(inset - regularShift, 0.0);
++      float3 glint = q.glass_dark ? float3(0.205) : float3(0.135) + 0.10 * color;
++      reflection = mix(reflection, facing * facing * saturate(1.25 * (1.18 - crestInset)), regularSpan);
++      haloScale = mix(haloScale, 0.33, regularSpan);
++      decay = mix(decay, 0.5 * crestInset, regularSpan);
++      tint = mix(tint, glint, regularSpan);
++      color += (q.glass_dark ? 0.03 : 0.16) * regularSpan * (color - dot(color, luma));
++    }
++    float halo = haloScale * facing * facing * exp(-decay);
+     if (continuous) {
+       // Short shoulders spread the neutral crest over the first point.
