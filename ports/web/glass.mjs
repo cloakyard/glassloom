@@ -152,24 +152,24 @@ function sampleRegion(p, depth, width, height) {
   return region(left, top, right, bottom, width, height);
 }
 
-// A batch shares one immutable backdrop. Flush *all* preceding writes at
-// the first dependency, including foreground art, without reordering layers.
+// A batch shares one immutable backdrop. Foreground art participates in
+// the same dependency test as the lens behind it.
+function intersects(a, b) {
+  return a.x < b.x + b.width && a.y < b.y + b.height
+    && a.x + a.width > b.x && a.y + a.height > b.y;
+}
+
 export function prepareLayers(lenses, width, height) {
   const batches = [];
   const limit = Math.min(4, Math.floor(Math.log2(Math.max(width, height))));
   let writes = [];
-  let left = width, top = height, right = 0, bottom = 0;
   for (const lens of Array.isArray(lenses) ? lenses : [lenses]) {
     const item = layer(lens, width, height);
     if (item.rect.width <= 0 || item.rect.height <= 0) continue;
     const level = Math.min(limit, sampleDepth(item.values));
     const read = sampleRegion(item.values, level, width, height);
-    left = Math.min(left, read.x);
-    top = Math.min(top, read.y);
-    right = Math.max(right, read.x + read.width);
-    bottom = Math.max(bottom, read.y + read.height);
-    if (!writes.length || writes.some(r => r.x < read.x + read.width && r.y < read.y + read.height
-        && r.x + r.width > read.x && r.y + r.height > read.y)) {
+    item.read = read;
+    if (!writes.length || writes.some(r => intersects(r, read))) {
       batches.push({updates: writes, layers: [], depth: 0});
       writes = [];
     }
@@ -178,15 +178,27 @@ export function prepareLayers(lenses, width, height) {
     batch.layers.push(item);
     writes.push(item.rect);
   }
-  // A later batch can look outside every earlier lens. Seed those pixels
-  // too, then patch only the preceding writes at each dependency boundary.
-  if (batches.length) batches[0].updates.push(region(left, top, right, bottom, width, height));
-  // Sparse WebGPU updates must reach every level still needed later.
-  // WebGL regenerates from the base each time and only needs batch.depth.
-  let depth = 0;
+  // Walk backwards so each snapshot includes every remaining reader.
+  // An intervening panel can miss a write that a later lens still needs.
+  // Cull whole rectangles only. Never trim the filter taps at a boundary.
+  let left = width, top = height, right = 0, bottom = 0, depth = 0;
   for (let i = batches.length - 1; i >= 0; i--) {
-    depth = Math.max(depth, batches[i].depth);
-    batches[i].remainingDepth = depth;
+    const batch = batches[i];
+    for (const {read} of batch.layers) {
+      left = Math.min(left, read.x);
+      top = Math.min(top, read.y);
+      right = Math.max(right, read.x + read.width);
+      bottom = Math.max(bottom, read.y + read.height);
+    }
+    if (i === 0) batch.updates.push(region(left, top, right, bottom, width, height));
+    else if (batch.updates.length > 1) {
+      const readers = {x: left, y: top, width: right - left, height: bottom - top};
+      batch.updates = batch.updates.filter(rect => intersects(rect, readers));
+    }
+    // Sparse WebGPU updates must reach every level still needed later.
+    // WebGL regenerates from the base each time and only needs batch.depth.
+    depth = Math.max(depth, batch.depth);
+    batch.remainingDepth = depth;
   }
   return {batches, depth};
 }
@@ -345,28 +357,32 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       // the whole image, but only glass needs a second copy for sampling.
       device.queue.copyExternalImageToTexture({source}, {texture: frame}, {width, height});
       const footprint = batches[0]?.updates[0];
-      function update(changed, first, end) {
-        if (changed) {
-          const {x, y, width, height} = changed;
-          encoder.copyTextureToTexture({texture: frame, origin: {x, y}},
-            {texture: backdrop, origin: {x, y}}, {width, height});
-        }
+      function filter(changes, first, end) {
         let w = Math.max(1, width >> first), h = Math.max(1, height >> first);
         for (let n = first; n < end; n++) {
           const level = levels[n];
           const u = Math.max(1, w >> 1), v = Math.max(1, h >> 1);
-          if (changed) {
-            // The ratio need not be two on odd-sized levels. Include both linear taps.
-            const {x, y, width, height} = changed;
-            changed = region((x-1)*u/w, (y-1)*v/h, (x+width+1)*u/w, (y+height+1)*v/h, u, v);
+          // Finish every patch of a parent level before sampling it.
+          // Disjoint controls share a pass without shading the gaps.
+          const pass = startPass(encoder, level.target, changes);
+          pass.setPipeline(mip);
+          pass.setBindGroup(0, level.group);
+          if (changes) {
+            // Both linear taps matter, especially on odd-sized levels.
+            changes = changes.map(({x, y, width, height}) =>
+              region((x-1)*u/w, (y-1)*v/h, (x+width+1)*u/w, (y+height+1)*v/h, u, v));
+            for (const rect of changes) {
+              pass.setScissorRect(rect.x, rect.y, rect.width, rect.height);
+              pass.draw(3);
+            }
+          } else {
+            // First use only needs the projected sampling footprint.
+            const rect = region(footprint.x * u / width, footprint.y * v / height,
+              (footprint.x + footprint.width) * u / width,
+              (footprint.y + footprint.height) * v / height, u, v);
+            pass.setScissorRect(rect.x, rect.y, rect.width, rect.height);
+            pass.draw(3);
           }
-          // On first use, shade just the projected sampling footprint. Use
-          // actual mip dimensions so odd sizes and late readers stay aligned.
-          const pass = startPass(encoder, level.target, changed);
-          render(pass, mip, level.group, changed ?? region(
-            footprint.x * u / width, footprint.y * v / height,
-            (footprint.x + footprint.width) * u / width,
-            (footprint.y + footprint.height) * v / height, u, v));
           pass.end();
           w = u;
           h = v;
@@ -378,8 +394,12 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
         // that level once, from all preceding writes. After its final reader
         // it can go stale for the rest of this frame.
         const refresh = Math.min(ready, remainingDepth);
-        for (const rect of updates) update(rect, 0, refresh);
-        if (depth > refresh) update(null, refresh, depth);
+        for (const {x, y, width, height} of updates) {
+          encoder.copyTextureToTexture({texture: frame, origin: {x, y}},
+            {texture: backdrop, origin: {x, y}}, {width, height});
+        }
+        if (refresh) filter(updates, 0, refresh);
+        if (depth > refresh) filter(null, refresh, depth);
         ready = Math.max(refresh, depth);
         const pass = startPass(encoder, target, true);
         for (const {rect, values, image} of layers) {

@@ -240,6 +240,17 @@ function checkBatches({webgl, batches}) {
     {x: 108, y: 34, width: 95, height: 77, radius: 38, bend: -30,
       clip: {x: 144.5, y: 42, width: 64, height: 90}},
   ]);
+  // The panel can cover just the first pair or span the entire toolbar.
+  // Keep a distant write alive when a third batch reads it through a lens
+  // wide enough to also sample the panel. Test fractional positions on
+  // odd-sized filter levels, with foreground pixels on every button.
+  // The partial panel reads the first two buttons plus the filter margin
+  // of the third, so only the fourth copy can be skipped.
+  const panel = {x:34.5, y:42, width:315, height:82, radius:40, strength:1};
+  compare("partialRow", [...regular, panel], [4, webgl ? 2 : 9]);
+  compare("fullRow", [...regular, {...panel, width:730}], [5, webgl ? 2 : 9]);
+  compare("lateReader", [...regular, panel,
+    {...panel, x:245.25, width:530, clip:{x:272, y:54, width:472, height:60}}], [6, webgl ? 3 : 14]);
   // Each lens reads prior ink. Only the middle one needs filtered pixels.
   const stack = strengths => strengths.map((strength, i) => ({
     ...row(strength)[0], x: 33.5 + 8 * i, y: 42.25 + 4 * i,
