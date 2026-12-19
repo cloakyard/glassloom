@@ -12,12 +12,13 @@ async function drag(divider,dx,dy,finish = "release",pointerType = "touch") {
       clientX:box.left+box.width/2+x,clientY:box.top+box.height/2+y,...extra,
     }));
     const size = () => Number(el.getAttribute("aria-valuenow"));
-    point("pointerdown",0,0);
-    point("pointermove",dx,dy);
+    point("pointerdown",0,0,{buttons:1});
+    point("pointermove",dx,dy,{buttons:1});
     const preview = size();
     if (finish === "second") point("pointerdown",12,12,{isPrimary:false,pointerId:48});
     if (finish === "escape") el.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));
     if (finish === "key") el.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowLeft",bubbles:true,cancelable:true}));
+    if (finish === "chord") point("pointermove",dx,dy,{button:0,buttons:2});
     if (finish === "lost") point("lostpointercapture",dx,dy);
     if (finish === "cancel") point("pointercancel",dx,dy);
     if (finish === "blur") el.blur();
@@ -79,6 +80,28 @@ export async function checkDividers(page,chromium) {
     assert.deepEqual(await drag(columns,55,4,finish),[251,196,false],finish);
     assert.equal(await status.innerText(),original);
   }
+  // A real mouse holds capture outside the divider. A key takes over
+  // from the committed width, and the old pointer cannot overwrite it.
+  await columns.scrollIntoViewIfNeeded();
+  const box = await columns.boundingBox();
+  const x = Math.round(box.x + box.width/2), y = Math.round(box.y + box.height/2);
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x+40,y);
+  assert.equal(await value(columns),236);
+  await page.keyboard.press("ArrowRight");
+  await page.mouse.move(x+65,y);
+  await page.mouse.up();
+  assert.equal(await value(columns),204);
+  assert.equal(await status.innerText(),"View list width 204 pixels.");
+  assert(await columns.evaluate(el => el === document.activeElement && !el.hasAttribute("data-dragging")));
+  await page.mouse.move(x+8,y);
+  await page.mouse.down();
+  await page.mouse.move(x,y);
+  await page.mouse.up();
+  assert.equal(await value(columns),196);
+  assert.deepEqual(await drag(columns,42,0,"chord","mouse"),[238,196,false]);
+  assert.equal(await status.innerText(),"View list width 196 pixels.");
   assert.deepEqual(await drag(columns,4,1),[196,196,false]);
   assert.deepEqual(await drag(columns,20,68),[196,196,false]);
   assert.deepEqual(await drag(rows,1,-34),[262,262,false]);

@@ -84,7 +84,7 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
     cancel:rollback,
   });
   divider.addEventListener("keydown", event => {
-    if (event.defaultPrevented || drag?.pointer === "mouse") return;
+    if (event.defaultPrevented || event.isComposing) return;
     if (event.metaKey || event.altKey || event.ctrlKey) return;
     if (event.key === "Enter" && field && !sizeInput.disabled) {
       event.preventDefault();
@@ -96,7 +96,7 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
     const index = arrows.indexOf(event.key);
     if (index < 0 && event.key !== "Home" && event.key !== "End") return;
     // Like a desktop splitter, step from the last committed pane size.
-    // Revoke touch or pen capture so a late release cannot commit twice.
+    // Revoke pointer capture so a late release cannot commit twice.
     if (drag) cancel();
     if (signal.aborted) return;
     const {current, limit, min:lower = min} = range();

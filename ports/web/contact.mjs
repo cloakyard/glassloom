@@ -76,9 +76,17 @@ export function watchContact(element,event,options,interrupt) {
   const doc = element.ownerDocument, win = doc.defaultView;
   const pen = event.pointerType === "pen", id = event.pointerId;
   const checkRemoval = watchRemoval(element,options.signal,interrupt);
-  // Programmatic dispatch can beat the observer's microtask.
+  // With multiple mouse buttons down, releasing the primary button
+  // sends pointermove. The final pointerup may belong to another button.
+  const mouse = event.pointerType === "mouse";
+  if (mouse) win.addEventListener("pointermove", e => {
+    if (e.pointerId === id && !(e.buttons & 1)) interrupt();
+  }, options);
   win.addEventListener("pointerup", e => {
-    if (e.pointerId === id) checkRemoval();
+    if (e.pointerId !== id) return;
+    if (mouse && e.button !== 0) interrupt();
+    // Programmatic dispatch can beat the observer's microtask.
+    else checkRemoval();
   }, options);
   win.addEventListener("pointerdown",e => {
     if (e.pointerId === id) return;
