@@ -14,6 +14,8 @@ on:
       - 'shaders/glass.wgsl'
       - 'site/package-lock.json'
       - 'site/scripts/capture-web-glass.mjs'
+      - 'site/scripts/check-backdrop-reuse.mjs'
+      - 'site/scripts/test-web-consumer.mjs'
       - 'site/scripts/test-profiles.mjs'
       - 'scripts/fixture.py'
       - 'scripts/verify-web-glass.py'
@@ -72,6 +74,7 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
+            crates/glassloom/src
             evidence/macos/dark
             evidence/macos/contrast/increased/light
             evidence/macos/contrast/increased/dark
@@ -86,6 +89,8 @@ jobs:
           npm ci --prefix site --ignore-scripts --no-audit --no-fund
           site/node_modules/.bin/playwright install --with-deps --only-shell chromium
           sudo apt-get install -y python3-numpy python3-pil
+      - name: Check the standalone Chromium app, backdrop reuse and renderer recovery
+        run: node site/scripts/test-web-consumer.mjs --chromium-only
       - name: Compare WebGPU and WebGL 2 with the SwiftUI and Metal captures
         run: |
           /usr/bin/python3 scripts/verify-web-glass.py --capture
