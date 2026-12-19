@@ -1,10 +1,15 @@
 {
-  "version": "glassloom-1e1fe2716b68f167",
+  "version": "glassloom-8e836cc27b2da9b0",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
     "chromium": {
       "version": "160.0.8195.19",
+      "catalogs": [
+        26,
+        22,
+        13
+      ],
       "webgpu": {
         "status": "WebGPU · Shared glass shader",
         "detail": "",
@@ -554,6 +559,20 @@
           "restoredScale": 2
         }
       },
+      "protection": {
+        "WebGPU": {
+          "cycles": 100,
+          "stale": 0,
+          "revoked": 0,
+          "idle": 0
+        },
+        "WebGL 2": {
+          "cycles": 100,
+          "stale": 0,
+          "revoked": 0,
+          "idle": 0
+        }
+      },
       "backdropReuse": {
         "WebGPU": {
           "frames": 115,
@@ -862,6 +881,11 @@
     },
     "firefox": {
       "version": "162.0",
+      "catalogs": [
+        26,
+        22,
+        13
+      ],
       "table": {
         "rows": 10000,
         "positions": {
@@ -1360,6 +1384,11 @@
     },
     "webkit": {
       "version": "27.2",
+      "catalogs": [
+        26,
+        22,
+        13
+      ],
       "table": {
         "rows": 10000,
         "positions": {
