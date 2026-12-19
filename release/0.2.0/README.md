@@ -13,7 +13,7 @@
 
 The [0.2 setup and migration guide](https://glassloom.cloakyard.com/docs/try-glassloom-02/) includes a sparse checkout, a slider smoke test and the changes for existing apps.
 
-**Web without a checkout.** Download [Glassloom-Web-0.2.0.zip](https://github.com/cloakyard/glassloom/actions/runs/50482235091/artifacts/17308000561) from GitHub Actions while the artifact is available. GitHub requires sign-in. Extract it and run this command from the folder containing `glassloom-web`. On Windows use `py -3` in place of `python3`.
+**Web without a checkout.** Download [Glassloom-Web-0.2.0.zip](https://github.com/cloakyard/glassloom/actions/runs/50485803010/artifacts/17308773066) from GitHub Actions while the artifact is available. GitHub requires sign-in. Extract it and run this command from the folder containing `glassloom-web`. On Windows use `py -3` in place of `python3`.
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1 --directory glassloom-web

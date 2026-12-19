@@ -28,7 +28,9 @@ On the M2 Max, all 32 recorded Metal cases had zero idle submissions and missed 
 
 In Chromium with SwiftShader, the [browser replay](../../evidence/web/consumer.json) matched a full repaint for 100 frames on each of WebGPU and WebGL 2. After warm-up, eight moves with artwork on both layers reduced image uploads from 24 to zero per renderer. [Check your device](https://glassloom.cloakyard.com/check-gpu/).
 
-Both renderers restored the sampled glass pixels after a simulated touch cancellation or track resize. Neither edit committed. The next drag committed once. Chromium, Firefox and WebKit also rejected late releases after the slider’s panel was detached and reinserted.
+After simulated loss of the backdrop canvas, [both renderers](../../site/scripts/check-backdrop-reuse.mjs) paused draws and uploads. The first frame after recovery matched a full repaint. Cancelling a touch or resizing a slider restored its original pixels. The next drag committed once.
+
+In Chromium, Firefox and WebKit, [interrupted swipes](../../site/scripts/test-contact-consumer.mjs) left the message in place. Resizing an open action preserved focus. Escape cancelled a pull to refresh. Closing a sheet from a native form triggered one dismissal.
 
 The [Linux screen reader check](../../evidence/web/interaction-access.json) follows Sun and Lens on the same slider. In Chromium, Orca sometimes skips the repeated radio name when tabbing back to Lens. The check reads focus and selection through AT-SPI at that step and requires speech for both target changes and the slider values.
 
