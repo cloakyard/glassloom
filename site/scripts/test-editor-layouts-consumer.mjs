@@ -91,6 +91,52 @@ async function inspect() {
   return faults;
 }
 
+// Composite the shipped style colors at both luminance extremes, including
+// adjacent black and white pixels. Each translucent layer must keep its ink
+// readable regardless of the color the shader supplies underneath it.
+function contrast() {
+  const {host,panel,nav,dock,rail,text} = fixture;
+  const ctx = document.createElement("canvas").getContext("2d",{willReadFrequently:true});
+  const css = node => getComputedStyle(node);
+  const face = node => css(node).backgroundColor;
+  function luminance(colors) {
+    for (const color of colors) {
+      ctx.fillStyle = color;
+      ctx.fillRect(0,0,1,1);
+    }
+    const [r,g,b] = Array.from(ctx.getImageData(0,0,1,1).data,byte => {
+      const v = byte/255;
+      return v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4;
+    });
+    return .2126*r + .7152*g + .0722*b;
+  }
+  const faults = [];
+  const check = (name,ink,faces,minimum = 4.5) => {
+    const a = luminance(faces), b = luminance([...faces,ink]);
+    const ratio = (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    if (ratio < minimum) faults.push(name+" "+ratio.toFixed(2));
+  };
+  if (parseFloat(css(text).outlineWidth) < 2 || css(text).outlineStyle === "none") faults.push("focus ring");
+  for (const live of [false,true]) {
+    for (const el of [panel,nav,dock.indicator,rail.rail]) el.toggleAttribute("data-gl-live",live);
+    for (const art of ["#000","#fff"]) {
+      const tray = [art,face(panel)], field = [...tray,face(text)];
+      check("heading",css(panel).color,tray);
+      check("error",css(host.querySelector(".gl-precision small")).color,tray);
+      check("field",css(text).color,field);
+      check("focus",css(text).outlineColor,field,3);
+      check("boundary",css(text).borderTopColor,tray,3);
+      check("sidebar",css(rail.launcher).color,[art,face(rail.rail)]);
+      for (const tab of nav.querySelectorAll("button")) {
+        const bg = [art,face(nav)];
+        if (tab.getAttribute("aria-selected") === "true") bg.push(face(dock.indicator));
+        check("tab",css(tab).color,[...bg,face(tab)]);
+      }
+    }
+  }
+  return faults;
+}
+
 export async function checkLayouts(page,src,catalogs) {
   const errors = [];
   const record = error => errors.push(error.message);
@@ -102,6 +148,7 @@ export async function checkLayouts(page,src,catalogs) {
       for (const [width,height] of sizes) {
         await page.setViewportSize({width,height});
         const faults = await page.evaluate(inspect);
+        if (i === 0 && width === 820) faults.push(...await page.evaluate(contrast));
         if (faults.length) errors.push([labels[0],colorScheme,width,height,...faults]);
       }
     }
