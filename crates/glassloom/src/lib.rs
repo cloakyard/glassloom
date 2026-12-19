@@ -192,6 +192,19 @@ fn reduced_transparency(window: &Window) -> bool {
     }
 }
 
+// Custom canvases can supply transient, invalid layout during resize.
+// Validate before computing corners, submitting a lens or painting solid quads.
+fn valid_surface_bounds(bounds: Bounds<Pixels>) -> bool {
+    bounds.size.width > Pixels::ZERO
+        && bounds.size.height > Pixels::ZERO
+        && f32::from(bounds.right()).is_finite()
+        && f32::from(bounds.bottom()).is_finite()
+}
+
+fn can_sample_backdrop(opaque: bool, reduced: bool) -> bool {
+    !opaque && !reduced && !cfg!(all(target_os = "windows", not(feature = "windows-glass")))
+}
+
 /// Named positions on the glass strength scale.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GlassMaterial {
@@ -264,6 +277,7 @@ impl GlassSurface {
 
     /// Set an app-controlled strength from 0 (Clear) through 0.5 (Regular) to 1 (Frosted).
     /// Out-of-range values clamp to the endpoints. NaN selects Regular.
+    /// A NaN radius gives square corners. Invalid or empty bounds paint nothing.
     pub fn at_strength(value: f32, radius: Pixels) -> Self {
         let strength = if value.is_nan() {
             0.5
@@ -273,7 +287,11 @@ impl GlassSurface {
         Self {
             backing: 0.,
             strength,
-            radius,
+            radius: if f32::from(radius).is_nan() {
+                Pixels::ZERO
+            } else {
+                radius
+            },
             opaque: false,
             paired_tones: None,
             refracts: true,
@@ -414,7 +432,7 @@ impl GlassSurface {
             Axis::Horizontal => (bounds.size.width, bounds.size.height),
             Axis::Vertical => (bounds.size.height, bounds.size.width),
         };
-        if self.members == 0 || length <= Pixels::ZERO || cross <= Pixels::ZERO {
+        if self.members == 0 || !valid_surface_bounds(bounds) {
             return None;
         }
         if self.diameters[0] > Pixels::ZERO {
@@ -429,7 +447,7 @@ impl GlassSurface {
                     return None;
                 }
                 let span = a + b + c + (first + second);
-                if span > length {
+                if !f32::from(span).is_finite() || span > length {
                     return None;
                 }
                 let inset = (length - span) * 0.5;
@@ -463,7 +481,7 @@ impl GlassSurface {
         }
         let count = f32::from(self.members);
         let member = (length - self.gap.max(-length) * (count - 1.)) / count;
-        if member <= Pixels::ZERO {
+        if !f32::from(member).is_finite() || member <= Pixels::ZERO {
             return None;
         }
         let offset = (length - member) * 0.5;
@@ -538,20 +556,15 @@ impl GlassSurface {
             refracts: self.refracts,
             short_side: f32::from(bounds.size.width.min(bounds.size.height)),
         };
-        if self.backing > 0.
-            && self.members == 1
-            && !reduced
-            && !self.opaque
-            && matches!(lens, Lens::Surface)
-        {
+        let sample = can_sample_backdrop(self.opaque, reduced);
+        if sample && self.backing > 0. && self.members == 1 && matches!(lens, Lens::Surface) {
             let mut base = rgb(if dark { 0x19191c } else { 0xf8f8fa });
             base.a = self.backing;
             window.paint_quad(gpui::fill(bounds, base).corner_radii(geometry.radius));
         }
-        let optics = calibration.resolve(self.strength, lens, env);
-        if self.opaque
-            || reduced
-            || !window.try_paint_glass_surface(
+        let painted = sample && {
+            let optics = calibration.resolve(self.strength, lens, env);
+            window.try_paint_glass_surface(
                 bounds,
                 gpui::GlassLens {
                     radius: geometry.radius,
@@ -569,7 +582,8 @@ impl GlassSurface {
                     group_edge: optics.group_edge,
                 },
             )
-        {
+        };
+        if !painted {
             // Optical tuning must never override the solid contrast pairs.
             // A paired button already resolved its pressed tone with its ink.
             let brightness = if (self.opaque || reduced) && !matches!(lens, Lens::Button { .. }) {
@@ -699,6 +713,29 @@ mod tests {
                 assert!(white.max(black) > 4.5);
             }
         }
+    }
+
+    #[test]
+    fn invalid_frame_does_not_poison_the_next_surface_or_group() {
+        let full = host(144., 40.);
+        let base = GlassSurface::at_strength(0.5, px(f32::NAN));
+        assert_eq!(base.geometry(full).unwrap().radius, Pixels::ZERO);
+        for surface in [
+            base,
+            base.horizontal_group(3, px(12.), px(32.)),
+            base.circle_trio(Axis::Horizontal, [px(40.); 3], px(32.)),
+        ] {
+            for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+                let mut displaced = full;
+                displaced.origin.x = px(bad);
+                for bounds in [displaced, host(bad, 40.), host(144., bad)] {
+                    assert!(surface.geometry(bounds).is_none());
+                }
+            }
+            assert_eq!(surface.geometry(full).unwrap().bounds, full);
+        }
+        let overflow = base.horizontal_group(3, px(-f32::MAX), px(32.));
+        assert!(overflow.geometry(host(f32::MAX, 40.)).is_none());
     }
 
     #[test]

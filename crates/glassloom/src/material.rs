@@ -116,11 +116,7 @@ impl GlassMaterialSurface {
     }
 
     fn solid(&self, window: &Window) -> bool {
-        #[cfg(target_os = "windows")]
-        if !cfg!(feature = "windows-glass") {
-            return true;
-        }
-        self.opaque || reduced_transparency(window)
+        !crate::can_sample_backdrop(self.opaque, reduced_transparency(window))
     }
 
     pub fn foreground(&self, window: &Window) -> GlassMaterialForeground {
@@ -139,10 +135,10 @@ impl GlassMaterialSurface {
 
     /// Paint behind custom content from a canvas, using the installed profiles.
     pub fn paint(self, bounds: Bounds<Pixels>, window: &mut Window, cx: &App) {
-        let side = bounds.size.width.min(bounds.size.height);
-        if side <= px(0.) {
+        if !crate::valid_surface_bounds(bounds) {
             return;
         }
+        let side = bounds.size.width.min(bounds.size.height);
         let radius = self.radius.min(side * 0.5);
         let appearance = self.appearance.unwrap_or_else(|| window.appearance());
         let dark = GlassProfiles::dark(appearance);
