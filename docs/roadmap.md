@@ -242,7 +242,7 @@ Each item counts once. Partial work stays pending until the stated check passes.
 
 ## crates.io release
 
-The [0.2.0 rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50471540159) tests [13 archives](../release/0.2.0/SHA256SUMS) on three desktops. Apps declare one dependency. See [verification and limits](../release/0.2.0/verification.md).
+The [0.2.0 rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50472477615) tests [13 archives](../release/0.2.0/SHA256SUMS) on three desktops. Apps declare one dependency. See [verification and limits](../release/0.2.0/verification.md).
 
 Publication is on hold. Before announcing, [verify public downloads, Rust documentation and clean installs](../release/0.2.0/README.md#before-announcing).
 
