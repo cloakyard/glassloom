@@ -1,0 +1,38 @@
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -910,19 +910,20 @@
+         let hit = pool.iter().position(|t| {
+             t.width() == width && t.height() == height && t.pixel_format() == source.pixel_format()
+         });
+-        let texture = if let Some(index) = hit {
+-            pool.remove(index)
+-        } else {
++        // Grow a size in place as frost increases. Reuse the deeper texture
++        // when returning to Clear, without generating any unused levels there.
++        let levels = u64::from(pass.mip_levels);
++        let cached = hit.map(|index| pool.remove(index));
++        let texture = cached.filter(|t| t.mipmap_level_count() >= levels).unwrap_or_else(|| {
+             let descriptor = metal::TextureDescriptor::new();
+             descriptor.set_width(width);
+             descriptor.set_height(height);
+             descriptor.set_pixel_format(source.pixel_format());
+-            // Up to the 1/16-resolution level, clamped for very small drawables.
+-            descriptor.set_mipmap_level_count(u64::from(width.max(height).ilog2().min(4)) + 1);
++            descriptor.set_mipmap_level_count(levels);
+             descriptor.set_storage_mode(metal::MTLStorageMode::Private);
+             descriptor.set_usage(metal::MTLTextureUsage::ShaderRead);
+             self.device.new_texture(&descriptor)
+-        };
++        });
+         let mut pixels = width * height + pool.iter().map(|t| t.width() * t.height()).sum::<u64>();
+         while !pool.is_empty() && (pool.len() >= 4 || pixels > source.width() * source.height()) {
+             let old = pool.remove(0);
+@@ -943,7 +944,7 @@
+             0,
+             origin,
+         );
+-        if pass.needs_mips && width.max(height) > 1 {
++        if levels > 1 {
+             blit.generate_mipmaps(backdrop);
+         }
+         blit.end_encoding();

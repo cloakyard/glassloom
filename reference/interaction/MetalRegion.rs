@@ -38,7 +38,7 @@ pub unsafe extern "C" fn plan_passes(
                     y,
                     width,
                     height,
-                    u32::from(pass.needs_mips),
+                    pass.mip_levels,
                 ];
             }
         }

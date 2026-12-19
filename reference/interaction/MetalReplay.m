@@ -80,15 +80,17 @@ static Quad lens(const float *p, int w, int h) {
 // Source rectangles are planned by GPUI's Rust geometry using the same uniforms.
 typedef struct {
     float lens[28];
-    uint32_t count, x, y, width, height, needsMips;
+    uint32_t count, x, y, width, height, levels;
 } ReplayPass;
 
-static id<MTLTexture> texture(int w, int h, BOOL snapshot) {
+// Zero selects the render target. All snapshots include at least level zero.
+static id<MTLTexture> texture(int w, int h, NSUInteger levels) {
+    BOOL snapshot = levels != 0;
     MTLTextureDescriptor *desc = [MTLTextureDescriptor
         texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm width:w height:h mipmapped:NO];
     desc.storageMode = snapshot ? MTLStorageModePrivate : MTLStorageModeShared;
     desc.usage = snapshot ? MTLTextureUsageShaderRead : MTLTextureUsageRenderTarget;
-    if (snapshot) desc.mipmapLevelCount = 5;
+    if (snapshot) desc.mipmapLevelCount = levels;
     return [device newTextureWithDescriptor:desc];
 }
 
@@ -122,15 +124,17 @@ static void overlay(id<MTLRenderCommandEncoder> draw, const float *lens, BOOL la
 }
 
 static BOOL encode(id<MTLCommandBuffer> commands, const ReplayPass *p, BOOL labels, BOOL last) {
-    if (backdrop.width != p->width || backdrop.height != p->height) {
-        backdrop = texture(p->width, p->height, YES);
+    if (!p->levels || p->levels > 5) return NO;
+    if (backdrop.width != p->width || backdrop.height != p->height ||
+        backdrop.mipmapLevelCount < p->levels) {
+        backdrop = texture(p->width, p->height, p->levels);
     }
     if (!backdrop) return NO;
     id<MTLBlitCommandEncoder> blit = [commands blitCommandEncoder];
     [blit copyFromTexture:target sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(p->x, p->y, 0)
                sourceSize:MTLSizeMake(p->width, p->height, 1) toTexture:backdrop destinationSlice:0
          destinationLevel:0 destinationOrigin:MTLOriginMake(0, 0, 0)];
-    if (p->needsMips && backdrop.mipmapLevelCount > 1) [blit generateMipmapsForTexture:backdrop];
+    if (p->levels > 1) [blit generateMipmapsForTexture:backdrop];
     [blit endEncoding];
 
     MTLRenderPassDescriptor *pass = [MTLRenderPassDescriptor renderPassDescriptor];
@@ -162,11 +166,15 @@ static BOOL encode(id<MTLCommandBuffer> commands, const ReplayPass *p, BOOL labe
     return YES;
 }
 
+// Keep full-reference allocations out of the subsequent reuse study.
+void reset_snapshot(void) { backdrop = nil; }
+int snapshot_levels(void) { return (int)backdrop.mipmapLevelCount; }
+
 // The GPU timestamps exclude CPU transfer and presentation. A virtual device
 // may not report them. In that case the comparison can still grade the pixels.
 double render_replay(int w, int h, void *pixels, const ReplayPass *passes, int count, int labels) {
     @autoreleasepool {
-        if (target.width != w || target.height != h) target = texture(w, h, NO);
+        if (target.width != w || target.height != h) target = texture(w, h, 0);
         if (!target) return -1;
         MTLRegion region = MTLRegionMake2D(0, 0, w, h);
         [target replaceRegion:region mipmapLevel:0 withBytes:pixels bytesPerRow:w*4];

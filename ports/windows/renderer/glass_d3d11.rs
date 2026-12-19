@@ -23,6 +23,7 @@ pub(super) fn plan(size: [u32; 2], draws: &[Draw]) -> impl Iterator<Item = Pass>
 
 struct Snapshot {
     size: [u32; 2],
+    levels: u32,
     texture: ID3D11Texture2D,
     view: ID3D11ShaderResourceView,
 }
@@ -116,11 +117,12 @@ impl GlassPass {
         }
     }
 
-    fn snapshot(&self, [w, h]: [u32; 2]) -> Result<Snapshot> {
+    fn snapshot(&self, [w, h]: [u32; 2], levels: u32) -> Result<Snapshot> {
         let desc = D3D11_TEXTURE2D_DESC {
             Width: w,
             Height: h,
-            MipLevels: w.max(h).ilog2().min(4) + 1,
+            MipLevels: levels,
+            MiscFlags: if levels == 1 { 0 } else { self.desc.MiscFlags },
             ..self.desc
         };
         let mut texture = None;
@@ -133,16 +135,25 @@ impl GlassPass {
                 .CreateShaderResourceView(&texture, None, Some(&mut view))?;
             Ok(Snapshot {
                 size: [w, h],
+                levels,
                 texture,
                 view: view.context("Creating glass texture view")?,
             })
         }
     }
 
-    // Cache by dimensions, never by content. Resize and device replacement
-    // already discard the entire pass. Bound retained base pixels to one target.
-    fn acquire<'a>(&self, cache: &'a mut Vec<Snapshot>, size: [u32; 2]) -> Result<&'a Snapshot> {
+    // Grow each size only when a deeper pass needs it. A Clear/Frosted
+    // transition must not keep allocating or evict unrelated snapshots.
+    fn acquire<'a>(
+        &self,
+        cache: &'a mut Vec<Snapshot>,
+        size: [u32; 2],
+        levels: u32,
+    ) -> Result<&'a Snapshot> {
         if let Some(i) = cache.iter().position(|s| s.size == size) {
+            if cache[i].levels < levels {
+                cache[i] = self.snapshot(size, levels)?;
+            }
             let hit = cache.remove(i);
             cache.push(hit);
         } else {
@@ -152,7 +163,7 @@ impl GlassPass {
             while !cache.is_empty() && (cache.len() >= 4 || pixels > budget) {
                 pixels -= area(cache.remove(0).size);
             }
-            cache.push(self.snapshot(size)?);
+            cache.push(self.snapshot(size, levels)?);
         }
         Ok(cache.last().unwrap())
     }
@@ -166,7 +177,7 @@ impl GlassPass {
     ) -> Result<()> {
         let [x, y, w, h] = pass.copy;
         let mut cache = self.snapshots.lock().unwrap();
-        let snapshot = self.acquire(&mut cache, [w, h])?;
+        let snapshot = self.acquire(&mut cache, [w, h], pass.mip_levels)?;
         let source = D3D11_BOX {
             left: x,
             top: y,
@@ -189,7 +200,7 @@ impl GlassPass {
                 0,
                 Some(&source),
             );
-            if pass.needs_mips && w.max(h) > 1 {
+            if pass.mip_levels > 1 {
                 context.GenerateMips(&snapshot.view);
             }
             context.OMSetRenderTargets(Some(target.view), None);

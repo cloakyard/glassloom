@@ -37,6 +37,8 @@ class Metal:
         self.api.prepare_replay.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_size_t]
         self.api.render_replay.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
         self.api.render_replay.restype = ctypes.c_double
+        self.api.reset_snapshot.restype = None
+        self.api.snapshot_levels.restype = ctypes.c_int
         planner = work / "region.dylib"
         subprocess.run(["rustc", "--crate-type=cdylib", "--edition=2024", "-O",
                         ROOT / "reference/interaction/MetalRegion.rs", "-o", planner], check=True)
@@ -72,7 +74,7 @@ class Metal:
                 region = (ctypes.c_uint32 * 4)(0, 0, w, h)
                 if mode == "cropped":
                     self.planner.plan_region(w, h, lens, region)
-                yield i, 1, *region, 1
+                yield i, 1, *region, 5
 
     def draw(self, source, lenses, mode="planned", *, labels=False):
         w, h = source.size
@@ -81,14 +83,14 @@ class Metal:
         pixels = (ctypes.c_uint8 * len(bgra)).from_buffer(bgra)
         commands = []
         copied = passes = pending = 0
-        for i, count, x, y, width, height, needs_mips in self.schedule(w, h, lenses, mode, labels):
+        for i, count, x, y, width, height, levels in self.schedule(w, h, lenses, mode, labels):
             assert 0 < x+width <= w and 0 < y+height <= h
             if not pending:
                 pending = count
                 copied += width*height
                 passes += 1
             pending -= 1
-            commands.append(lenses[i] + bytes((ctypes.c_uint32 * 6)(count, x, y, width, height, needs_mips)))
+            commands.append(lenses[i] + bytes((ctypes.c_uint32 * 6)(count, x, y, width, height, levels)))
         assert pending == 0 and len(commands) == len(lenses)
         elapsed = self.api.render_replay(w, h, pixels, b"".join(commands), len(lenses), labels)
         if elapsed < 0:
@@ -173,21 +175,25 @@ def compare_regions(metal, output):
                   for x, y in [(w / 2 + .5, h / 2 + .25), (w - 32.5, h - 24.25)]]
         run(label, art.resize((w, h)), lenses, repeats=7)
         assert batches[label]["copied_pixels"] < report[label]["copied_pixels"] / 2
-        assert all(row[-1] == int(strength > 0) for row in metal.schedule(w, h, lenses, "planned", False))
+        assert all(row[-1] == (4 if strength else 1) for row in metal.schedule(w, h, lenses, "planned", False))
 
     # A small target forces identical snapshot sizes. Alternate inputs so a
     # stale chain from a previous Frosted frame cannot match by accident.
     source = art.resize((256, 192))
     reuse = []
-    for i, strength in enumerate((1., 0., 1., 0.)):
+    for i, (strength, levels) in enumerate(((0., 1), (.1, 3), (1., 5), (0., 1), (1., 5))):
         lens = lens_parameters(256, 96.25, strength, cx=128.5, dark=False, scale=2, continuous=(48, 48, 24))
         [row] = metal.schedule(256, 192, [lens], "planned", False)
-        assert list(row)[2:] == [0, 0, 256, 192, int(strength > 0)]
+        assert list(row)[2:] == [0, 0, 256, 192, levels]
         scene = Image.fromarray(np.roll(np.asarray(source), i * 32, axis=1))
-        reuse.append((scene, lens, metal.draw(scene, [lens], "full")[0]))
+        reuse.append((scene, lens, levels, metal.draw(scene, [lens], "full")[0]))
     # No reference draw between planned passes, so it cannot refresh the chain.
-    for scene, lens, expected in reuse:
+    metal.api.reset_snapshot()
+    retained = 0
+    for scene, lens, levels, expected in reuse:
         np.testing.assert_array_equal(metal.draw(scene, [lens])[0], expected)
+        retained = max(retained, levels)
+        assert metal.api.snapshot_levels() == retained
     for w, h in [(960, 720), (959, 720), (960, 719), (959, 719)]:
         source = art.resize((w, h))
         # Fractional centers, clipping, mixed strengths, overlap and shadow.

@@ -47,7 +47,7 @@ struct Footprint {
     copy: Rect,
     read: [f32; 4],
     write: [f32; 4],
-    needs_mips: bool,
+    mip_levels: u32,
 }
 
 impl Lens {
@@ -56,7 +56,8 @@ impl Lens {
         let inward = self.inward_padding();
         let edge = self.edge();
         let write = [x - edge, y - edge, x + w + edge, y + h + edge];
-        let block = 1 << self.sampled_mip();
+        let last_mip = self.sampled_mip();
+        let block = 1 << last_mip;
         let copy = if self.transposed_button() {
             [0, 0, viewport[0], viewport[1]]
         } else if block == ALIGN && inward.is_none() {
@@ -95,7 +96,7 @@ impl Lens {
             copy,
             read,
             write,
-            needs_mips: block > 1,
+            mip_levels: last_mip + 1,
         }
     }
 }
@@ -122,8 +123,8 @@ fn area(rect: Rect) -> u64 {
 pub struct Pass {
     pub copy: Rect,
     pub mask: u32,
-    // The cached texture may contain lower levels from an earlier frame.
-    pub needs_mips: bool,
+    /// Required levels including the base image. A deeper cached texture may be reused.
+    pub mip_levels: u32,
 }
 
 impl Pass {
@@ -170,7 +171,7 @@ pub fn plan(viewport: [u32; 2], lenses: impl Iterator<Item = Lens>) -> impl Iter
         let mut pass = Pass {
             copy: inputs[first].copy,
             mask: 1 << first,
-            needs_mips: inputs[first].needs_mips,
+            mip_levels: inputs[first].mip_levels,
         };
         for (i, input) in inputs[..len].iter().enumerate().skip(first + 1) {
             if pending & (1 << i) == 0 || blocked[i] & pending != 0 {
@@ -180,9 +181,12 @@ pub fn plan(viewport: [u32; 2], lenses: impl Iterator<Item = Lens>) -> impl Iter
             if area(combined) <= area(pass.copy) + area(input.copy) {
                 pass.copy = combined;
                 pass.mask |= 1 << i;
-                pass.needs_mips |= input.needs_mips;
+                pass.mip_levels = pass.mip_levels.max(input.mip_levels);
             }
         }
+        // Tiny drawables may not have enough texels for the requested chain.
+        let [_, _, w, h] = pass.copy;
+        pass.mip_levels = pass.mip_levels.min(w.max(h).max(1).ilog2() + 1);
         pending &= !pass.mask;
         Some(pass)
     })
@@ -290,7 +294,7 @@ mod tests {
         let viewport = [1920, 1080];
         let passes: Vec<_> = plan(viewport, [regular, clear].into_iter()).collect();
         assert_eq!(passes.len(), 1);
-        assert!(passes[0].needs_mips);
+        assert_eq!(passes[0].mip_levels, 4);
         let [_, y, _, h] = passes[0].copy;
         assert_eq!((y % 8, h % 8, y + h), (0, 0, 1080));
         for unsafe_crop in [
@@ -305,12 +309,8 @@ mod tests {
             },
         ] {
             assert_eq!(unsafe_crop.footprint(viewport).copy[3], 1080);
-            assert!(
-                plan(viewport, [unsafe_crop].into_iter())
-                    .next()
-                    .unwrap()
-                    .needs_mips
-            );
+            let pass = plan(viewport, [unsafe_crop].into_iter()).next().unwrap();
+            assert_eq!(pass.mip_levels, 5);
         }
     }
 
@@ -338,15 +338,25 @@ mod tests {
         // depth must neither force extra work nor be lost when it runs next.
         let schedule = |lenses: &[Lens]| {
             plan([1920, 1080], lenses.iter().copied())
-                .map(|p| (p.mask, p.needs_mips))
+                .map(|p| (p.mask, p.mip_levels))
                 .collect::<Vec<_>>()
         };
-        assert_eq!(
-            schedule(&[clear, blocked, far]),
-            [(0b101, false), (0b010, true)]
-        );
-        assert_eq!(schedule(&[clear, detail]), [(3, true)]);
-        assert_eq!(schedule(&[detail, clear]), [(3, true)]);
+        assert_eq!(schedule(&[clear, blocked, far]), [(0b101, 1), (0b010, 5)]);
+        assert_eq!(schedule(&[clear, detail]), [(3, 2)]);
+        assert_eq!(schedule(&[detail, clear]), [(3, 2)]);
+    }
+
+    #[test]
+    fn snapshot_depth_covers_fractional_lod_and_fits_tiny_drawables() {
+        let lens = circle(48., 48.);
+        for (frost, expected) in [(1., 2), (2., 2), (2.01, 3), (4., 3), (4.01, 4), (8.01, 5)] {
+            for size in [[1, 1], [3, 2], [4, 7], [8, 1], [1920, 1080]] {
+                let input = Lens { frost, ..lens };
+                let pass = plan(size, [input].into_iter()).next().unwrap();
+                let limit = size[0].max(size[1]).ilog2() + 1;
+                assert_eq!(pass.mip_levels, expected.min(limit), "{frost:?}, {size:?}");
+            }
+        }
     }
 
     #[test]
