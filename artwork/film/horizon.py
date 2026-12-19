@@ -39,7 +39,7 @@ def firs(ridge, layer, height):
 
 
 def light_phase(t, dusk):
-    # Hold the lighting still during each glass comparison.
+    # Hold the lighting still for the material comparison in both edits.
     def ease(x):
         x = min(1, max(0, x))
         return x*x*(3 - 2*x)

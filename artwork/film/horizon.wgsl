@@ -58,5 +58,7 @@ fn hills(p: vec2f, album: i32) -> vec3f {
     }
     rgb *= 1. - .43 * smoothstep(.2,.8,length(uv-.50));
     rgb *= 1. - camera.shade * .60 * (1. - smoothstep(.04, .36, uv.y));
+    // Keep the benchmark and platform credits legible over the moving reflections.
+    rgb *= 1. - .44 * smoothstep(.74, 1., camera.shade) * smoothstep(.61, .81, uv.y);
     return vec4f(rgb,1.);
 }

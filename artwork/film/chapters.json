@@ -3,15 +3,15 @@
   "frames": 1320,
   "chapters": [
     { "title": "Glassloom", "start": 0, "still": 58 },
-    { "title": "Clear player", "start": 120, "still": 148 },
-    { "title": "Frosted player", "start": 240, "still": 250 },
+    { "title": "First Light", "start": 120, "still": 148 },
     { "title": "Seek", "start": 270, "still": 315 },
     { "title": "Up Next", "start": 390, "still": 455 },
-    { "title": "Blue Hour", "start": 540, "still": 592 },
-    { "title": "Equalizer", "start": 660, "still": 740 },
-    { "title": "Mini player", "start": 780, "still": 852 },
-    { "title": "Metal timings", "start": 900, "still": 946 },
-    { "title": "Platforms", "start": 1020, "still": 1083 },
+    { "title": "Clear player", "start": 540, "still": 576 },
+    { "title": "Frosted player", "start": 630, "still": 695 },
+    { "title": "Equalizer", "start": 720, "still": 800 },
+    { "title": "Mini player", "start": 840, "still": 865 },
+    { "title": "Metal timings", "start": 930, "still": 974 },
+    { "title": "Platforms", "start": 1050, "still": 1109 },
     { "title": "Get started", "start": 1200, "still": 1260 }
   ]
 }

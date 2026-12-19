@@ -7,7 +7,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Web-blue" alt="macOS, Windows, Linux and Web">
-  <a href="https://crates.io/crates/glassloom"><img src="https://img.shields.io/crates/v/glassloom.svg" alt="Published crate version"></a>
+  <a href="release/0.2.0/README.md"><img src="https://img.shields.io/badge/preview-0.2.0-blue" alt="Glassloom 0.2.0 preview"></a>
 </p>
 
 <p align="center">
@@ -51,7 +51,7 @@ In a [Metal test on an M2 Max](docs/research.md#metal-frame-times) I moved a pho
 
 Both layouts delivered 120 distinct updates per second. Each ran once on the built-in display, which clipped the outer edges of the 4K window. [See all 32 measurements](evidence/performance/metal/results.json) · [Build a shared toolbar](crates/glassloom/README.md#give-three-buttons-one-surface)
 
-The Web preview can [reuse a static backdrop](ports/web/README.md#reuse-an-unchanged-backdrop) as the glass changes. In a Chromium software rendering test, eight finish changes after warm-up needed **zero new background uploads** on both WebGPU and WebGL 2. All 21 frames per renderer matched a full repaint pixel for pixel.
+The Web preview can [reuse a static backdrop](ports/web/README.md#reuse-an-unchanged-backdrop) as the glass changes. In a Chromium software rendering test, eight moves of a lens over a stationary panel needed **zero new background uploads** after warm-up on both WebGPU and WebGL 2. All 67 frames per renderer matched a full repaint pixel for pixel. [Try moving the lens](https://glassloom.cloakyard.com/showcase/interaction/).
 
 ### Platform support
 
@@ -77,7 +77,7 @@ The renderer samples content in the app’s own window. Capture tools save fixtu
 
 ## Getting started
 
-Choose **0.2.0 from source** for the latest controls or **0.1.0 from crates.io** for the published preview. The Web module ships separately.
+**0.2.0 is awaiting publication.** Build from source on desktop or run the separate Web preview.
 
 ### Try the 0.2 candidate
 
@@ -91,15 +91,9 @@ cargo run
 
 Focus **Glass strength** and press Right. The readout should change from 50% to 55%. On Windows, close the window and run `cargo run --locked --features windows-glass` to enable D3D11. [Make your first edit](docs/integration.md#make-your-first-edit) · [Use 0.2 in an existing app](docs/integration.md#try-02-in-an-existing-app) · [Release notes](release/0.2.0/README.md)
 
-### Use the published crate
+### Add to an existing app
 
-From a Rust app, run the following command.
-
-```sh
-cargo add glassloom@0.1.0
-```
-
-For a new app, follow the [standalone slider guide](docs/integration.md#start-a-standalone-app). Import GPUI through `glassloom::gpui` so the window and controls share the same types. [0.1.0 API](https://docs.rs/glassloom/0.1.0/glassloom/) · [Migration to 0.2](docs/integration.md#move-an-app-from-01)
+[Install the library locally](docs/integration.md#try-02-in-an-existing-app). Import GPUI through `glassloom::gpui` to share types with the controls. [Upgrade to 0.2](docs/integration.md#upgrade-to-02) · [Cargo setup after publication](docs/integration.md#install-from-cratesio)
 
 ### Try it in a browser
 
@@ -114,7 +108,7 @@ Prepare the pinned renderer after cloning or updating. Run `./scripts/prepare` o
 cargo run --locked -p glassloom-probe
 
 # Linux
-cargo test --locked --manifest-path ports/linux/Cargo.toml --lib --test api_0_1 --test api_dev
+cargo test --locked --manifest-path ports/linux/Cargo.toml --tests
 ```
 
 ### Windows touchscreen example
@@ -165,7 +159,7 @@ The [circular logo](artwork/contour-circle.png) and [rounded rectangular logo](a
 
 ## Deployment and releases
 
-[0.2.0 candidate](release/0.2.0/README.md) · [0.1.0 release](release/0.1.0/README.md) · [Roadmap](docs/roadmap.md)
+[0.2.0 candidate](release/0.2.0/README.md) · [Roadmap](docs/roadmap.md)
 
 Run `npm --prefix site run verify` to build the site and check the Worker without deploying. The Worker handles video seeking. Rust releases use the [candidate workflow](.github/workflows/release-candidate.yml) to test the reviewed package archives.
 

@@ -11,22 +11,22 @@ import darkWeb from "../../../evidence/web/glass/dark-standard-steps-backdrop-re
 
 const platforms = [
   {name: "macOS", renderer: "Metal", light: mac, dark: darkMac, sample: "metal",
-    detail: "GPUI renders the glass with Metal. Compare the rim and interior with native SwiftUI captures.",
-    link: "Set up Metal", href: "/guide/#prepare-the-macos-metal-preview"},
+    detail: "Metal renders the glass in GPUI. Native SwiftUI captures provide the reference for the rim and interior.",
+    link: "Set up Metal", href: "/docs/try-glassloom-02/#macos-setup"},
   {name: "Windows", renderer: "D3D11", light: windows, dark: darkWindows, sample: "warp",
-    detail: "Opaque by default. Enable windows-glass for D3D11. This capture uses Microsoft’s WARP software renderer.",
-    link: "Enable D3D11", href: "/guide/#try-windows-d3d11"},
-  {name: "Linux", renderer: "wgpu", light: linux, dark: darkLinux, sample: "linux-specimens",
-    detail: "This Wayland capture matched X11 at 2× on Mesa software Vulkan. The 1× runs matched too.",
-    link: "Set up Linux", href: "/guide/#use-the-linux-wgpu-port"},
-  {name: "Web", renderer: "WebGPU", light: web, dark: darkWeb, sample: "webgpu",
-    detail: "The browser prototype uses an app-supplied backdrop. It tries WebGPU, then WebGL 2, with an opaque fallback.",
+    detail: "Enable windows-glass for D3D11. Controls default to opaque. This capture uses Microsoft’s WARP software renderer.",
+    link: "Enable D3D11", href: "/docs/try-glassloom-02/#windows-setup"},
+  {name: "Linux", renderer: "wgpu · Vulkan", light: linux, dark: darkLinux, sample: "linux-specimens",
+    detail: "Runs on Wayland and X11. Both sessions produced matching captures at 1× and 2× with Mesa software Vulkan.",
+    link: "Set up Vulkan", href: "/docs/try-glassloom-02/#linux-setup"},
+  {name: "Web", renderer: "WebGPU · WebGL 2", light: web, dark: darkWeb, sample: "webgpu",
+    detail: "The browser preview renders over an app backdrop. It tries WebGPU, then WebGL 2, then opaque controls.",
     link: "Try Web Settings", href: "/showcase/web/"},
 ];
 ---
 <section class="chapter platforms" id="platforms" tabindex="-1" aria-labelledby="platform-title">
   <h2 id="platform-title">One material across four platforms</h2>
-  <p>Compare the same Regular glass over the same tonal steps. The macOS and Linux windows include a label. The Windows and Web captures isolate the surface. Switch appearances to compare all four together.</p>
+  <p>Compare Regular glass over the same tonal steps in light and dark mode. The macOS and Linux captures also show the label.</p>
   <div class="platform-theme" hidden>
     <button type="button" class="air-button air-button--quiet" aria-pressed="false">Dark captures</button>
   </div>
@@ -45,6 +45,7 @@ const platforms = [
   </div>
   <p class="sources">
     <a class="text-link" href="/docs/platform-support/">Platform details</a>
+    <a class="text-link" href="/check-gpu/">Check this browser’s GPU</a>
     <a class="text-link capture-light" href="/source/linux-windows.txt">Light Linux measurements</a>
     <a class="text-link capture-dark" href="/source/linux-dark-windows.txt">Dark Linux measurements</a>
   </p>

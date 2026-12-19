@@ -1,6 +1,6 @@
 // WebGL 2 uses the generated GLSL for the same material as WebGPU. Keep all
 // intermediate rows top-first, including local artwork and layer snapshots.
-import {prepareLayers, sameMaterial} from "./glass.mjs";
+import {planSnapshot, prepareLayers, sameMaterial} from "./glass.mjs";
 import {fragment, sourceHash} from "./glass-glsl.mjs";
 
 export const vertex = `#version 300 es
@@ -137,18 +137,16 @@ function initialize(gl, canvas) {
     let slot = 0;
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     resize(source.width, source.height);
-    // Only a single batch leaves the snapshot unmodified. Attach that
-    // existing texture for reading without allocating another color buffer.
-    const retain = painting !== undefined && batches.length <= 1;
-    if (!retain || painting !== retained) {
+    retained = planSnapshot(batches, painting, retained);
+    const base = retained && !retained.lower.length;
+    if (!retained?.reuse) {
       damage.length = 0;
-      if (retain) damage.push({x:0, y:0, width, height});
-      gl.bindTexture(tex, retain ? snapshot : target);
+      if (base) damage.push({x:0, y:0, width, height});
+      gl.bindTexture(tex, base ? snapshot : target);
       gl.texSubImage2D(tex, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
-      retained = retain ? painting : undefined;
       filteredDepth = 0;
     }
-    if (retain) {
+    if (base || retained?.reuse) {
       if (!sourceFrame) {
         sourceFrame = gl.createFramebuffer();
         if (!sourceFrame) throw new Error("Cannot allocate backdrop framebuffer");
@@ -166,24 +164,35 @@ function initialize(gl, canvas) {
     gl.enable(gl.SCISSOR_TEST);
     gl.bindTexture(tex, snapshot);
     let previousDepth;
-    for (const {updates, layers, depth} of batches) {
+    for (const batch of batches) {
+      const {updates, layers, depth} = batch;
+      const store = retained?.store && batch === batches.at(-1);
+      if (retained?.reuse && !store) {
+        slot += layers.length;
+        continue;
+      }
       if (previousDepth !== depth) {
         gl.texParameteri(tex, gl.TEXTURE_MAX_LEVEL, depth);
         previousDepth = depth;
       }
-      if (!retain) {
+      if (store && !base && !retained.reuse) {
+        // Keep the complete lower composition, including pixels outside
+        // this frame's read bounds, in the existing snapshot texture.
+        gl.copyTexSubImage2D(tex, 0, 0, 0, 0, 0, width, height);
+        filteredDepth = 0;
+      } else if (!store) {
         // First copy the sampled region, then only intervening lens writes.
         for (const {x, y, width: w, height: h} of updates) {
           gl.copyTexSubImage2D(tex, 0, x, y, x, y, w, h);
         }
       }
       // WebGL generates the entire level, including future lens positions.
-      if (depth && (!retain || depth > filteredDepth)) {
+      if (depth && (!store || depth > filteredDepth)) {
         gl.generateMipmap(tex);
         filteredDepth = depth;
       }
       for (const {rect, values, image} of layers) {
-        if (retain) damage.push(rect);
+        if (store) damage.push(rect);
         gl.scissor(rect.x, rect.y, rect.width, rect.height);
         if (!sameMaterial(materials[slot], values)) {
           gl.bufferSubData(block, slot * stride, values);

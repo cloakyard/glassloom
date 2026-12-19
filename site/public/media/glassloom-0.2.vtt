@@ -4,17 +4,12 @@ WEBVTT
 [Piano and plucked bass]
 At dawn the record starts to turn.
 
-00:00:04.000 --> 00:00:06.000 line:81% position:23% size:44%
+00:00:04.000 --> 00:00:07.900 line:81% position:23% size:44%
 First Light by June Vale
-Clear glass in Light Mode.
+plays in Light Mode.
 
-00:00:06.000 --> 00:00:07.750 line:81% position:23% size:44%
-The forest softens
-behind the player.
-
-00:00:07.750 --> 00:00:09.000 line:81% position:23% size:44%
-Frosted glass.
-The heart lights up.
+00:00:07.900 --> 00:00:09.000 line:81% position:23% size:44%
+The heart turns pink.
 
 00:00:09.000 --> 00:00:13.000 line:81% position:23% size:44%
 [Chimes climb]
@@ -27,30 +22,32 @@ Up Next slides in at sunset.
 The highlight moves to Blue Hour.
 
 00:00:18.000 --> 00:00:20.000 line:81% position:23% size:44%
-Dark Mode.
-A lantern lights the tent.
+Dark Mode. The forest shows
+through Clear glass.
 
 00:00:20.000 --> 00:00:22.000 line:81% position:23% size:44%
-Frosted returns to Clear.
-The trees reappear.
+The treeline softens.
 
-00:00:22.000 --> 00:00:26.000 line:81% position:23% size:44%
+00:00:22.000 --> 00:00:24.000 line:81% position:23% size:44%
+The glass turns Frosted.
+
+00:00:24.000 --> 00:00:28.000 line:81% position:23% size:44%
 Five equalizer sliders move.
 
-00:00:26.000 --> 00:00:30.000 line:80%
+00:00:28.000 --> 00:00:31.000 line:80%
 The mini player glides over the lake.
 
-00:00:30.000 --> 00:00:34.000 line:60%
+00:00:31.000 --> 00:00:35.000 line:60%
 Metal toolbar benchmark
 Sharing cut p95 GPU time by 64%.
 
-00:00:34.000 --> 00:00:37.000 line:60%
+00:00:35.000 --> 00:00:37.500 line:60%
 macOS with Metal
 Windows with opt-in D3D11
 
-00:00:37.000 --> 00:00:40.000 line:60%
-Linux with Mesa
-WebGPU prototype
+00:00:37.500 --> 00:00:40.000 line:60%
+Linux with wgpu and Vulkan
+Web with WebGPU and WebGL 2
 
 00:00:40.000 --> 00:00:44.000 line:60%
 [Final chord]

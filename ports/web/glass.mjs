@@ -165,6 +165,28 @@ function covers(outer, inner) {
     && outer.y + outer.height >= inner.y + inner.height;
 }
 
+// The final batch reads one snapshot. Its lenses may move or change finish
+// without changing the pixels under them. Compare packed materials and the
+// actual write scissors in paint order. A canvas can change in place.
+export function planSnapshot(batches, painting, previous) {
+  if (painting === undefined) return;
+  const lower = [];
+  for (let i = 0; i < batches.length-1; i++) {
+    for (const layer of batches[i].layers) {
+      if (layer.image) return;
+      lower.push(layer);
+    }
+  }
+  const same = previous?.painting === painting && lower.length === previous.lower.length &&
+    lower.every(({values, rect}, i) => {
+      const before = previous.lower[i];
+      return covers(before.rect, rect) && covers(rect, before.rect) && sameMaterial(before.values, values);
+    });
+  // A single batch already has a complete source. For overlap, wait for
+  // a repeat before replacing sparse copies with one full snapshot.
+  return {painting, lower, store: !lower.length || same, reuse: same && previous.store};
+}
+
 export function prepareLayers(lenses, width, height) {
   const batches = [];
   const limit = Math.min(4, Math.floor(Math.log2(Math.max(width, height))));
@@ -365,16 +387,13 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       const encoder = device.createCommandEncoder();
       const frame = context.getCurrentTexture();
       const target = frame.createView();
-      // A single batch never writes into its own sampling texture. Keep
-      // the complete source there and seed each new swapchain frame from it.
-      // Overlap needs intermediate snapshots, so it revokes this copy.
-      const retain = painting !== undefined && batches.length <= 1;
-      if (!retain || painting !== retained) {
-        retained = filtered = undefined;
-        device.queue.copyExternalImageToTexture({source}, {texture: retain ? backdrop : frame}, {width, height});
-        if (retain) retained = painting;
+      retained = planSnapshot(batches, painting, retained);
+      const base = retained && !retained.lower.length;
+      if (!retained?.reuse) {
+        filtered = undefined;
+        device.queue.copyExternalImageToTexture({source}, {texture: base ? backdrop : frame}, {width, height});
       }
-      if (retain) encoder.copyTextureToTexture({texture: backdrop}, {texture: frame}, {width, height});
+      if (base || retained?.reuse) encoder.copyTextureToTexture({texture: backdrop}, {texture: frame}, {width, height});
       const footprint = batches[0]?.updates[0];
       function filter(changes, first, end) {
         let w = Math.max(1, width >> first), h = Math.max(1, height >> first);
@@ -408,11 +427,22 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
         }
       }
       let i = 0, ready = 0;
-      for (const {updates, layers, depth, remainingDepth} of batches) {
+      for (const batch of batches) {
+        const {updates, layers, depth, remainingDepth} = batch;
+        const store = retained?.store && batch === batches.at(-1);
+        if (retained?.reuse && !store) {
+          i += layers.length;
+          continue;
+        }
         // Before a level's first reader, only refresh its parents. Build
         // that level once, from all preceding writes. After its final reader
         // it can go stale for the rest of this frame.
-        if (retain) {
+        if (store) {
+          // Capture the whole composite once. Earlier sparse snapshots can
+          // omit a lower lens that is outside the current sample region.
+          if (!base && !retained.reuse) {
+            encoder.copyTextureToTexture({texture: frame}, {texture: backdrop}, {width, height});
+          }
           // The base is complete, but the mip levels only cover the last
           // filtered area. A move or a stronger blur may expand the reads.
           if (depth && (!filtered || filtered.depth < depth || !covers(filtered.rect, footprint))) {

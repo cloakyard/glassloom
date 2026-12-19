@@ -5,7 +5,7 @@ description: Build and integrate Glassloom surfaces in this repository, calibrat
 
 Start in the repository root. Read [integration](../../../docs/integration.md) for the supported dependency and [the roadmap](../../../docs/roadmap.md) for the current backend or component gate. For a shader change, consult the geometry, image masks and benchmark conditions in [the study](../../../docs/research.md).
 
-Look up new GPUI development in [the standalone upstream](https://github.com/zed-industries/gpui). Reproduce 0.1 renderer work from the pins in the prepare scripts. The [0.3 compatibility probe](../../../docs/research.md#standalone-gpui-03) records the first patch conflicts.
+Look up new GPUI development in [the standalone upstream](https://github.com/zed-industries/gpui). Reproduce 0.2 renderer work from the pins in the prepare scripts. The [0.3 compatibility probe](../../../docs/research.md#standalone-gpui-03) records the first patch conflicts.
 
 ## Report progress
 
@@ -23,11 +23,11 @@ For an application, use the versioned crates.io dependency in [the installation 
 
 Place the material after the backdrop primitives and before its foreground children. Preserve the host’s layout, hit targets, keyboard behavior and accessibility roles. Use the opaque treatment for explicit reduced transparency. Keep macOS reference code in `reference/` and the probe so applications can depend on the Rust crate alone.
 
-## Preserve the 0.1 consumer API
+## Check 0.2 consumer compatibility
 
-For crates.io packaging changes, run `./scripts/check-registry both` on a Mac with Docker and Accessibility access. Confirm the same archive checksum, one target-specific GPUI and the external API test on both hosts. Compare the packaged Linux slider with the pinned preview across 56 resting stills. Check the Mac slider through Accessibility. With a GNU Windows cross-toolchain, add `GLASSLOOM_CHECK_WINDOWS=1` for both feature configurations. Keep native Windows verification and the [public installation milestone](../../../docs/roadmap.md#cratesio-release) open until the respective live checks pass.
+For packaging changes, [reproduce the release checks](../../../release/0.2.0/README.md#reproduce-the-release-checks). Verify the same 13 hashes and both API suites on macOS, Linux and Windows. Check the live slider through AX and AT-SPI, then compare opaque and D3D11 builds on Windows. The [verification record](../../../release/0.2.0/verification.md) describes the host requirements and hardware limits.
 
-Keep the external calls in `crates/glassloom/tests/api_0_1.rs` compiling on both backends. Keep that file identical to the release tag. Add new API cases to `crates/glassloom/tests/api_dev.rs`. Use `python3 scripts/check-registry prepare-dev target/development` with a fresh destination for a development packaging rehearsal. For installer, dependency or API changes, use `./scripts/check-consumer macos` with Accessibility access and `./scripts/check-consumer linux` with Docker. Confirm each relocated app resolves one local GPUI, test a fresh `cargo add --path` with `--library-only`, and check the installed slider against the archived interaction reports. The [integration guide](../../../docs/integration.md#api-compatibility) explains the compatibility boundary.
+Keep the original, versioned consumer test in `crates/glassloom/tests/` identical to the release tag and compiling on all three desktops. Add new API cases to `crates/glassloom/tests/api_dev.rs`. Use `python3 scripts/check-registry prepare-dev target/development` with a fresh destination for a development packaging rehearsal. For installer, dependency or API changes, use `./scripts/check-consumer macos` with Accessibility access and `./scripts/check-consumer linux` with Docker. Confirm each relocated app resolves one local GPUI, test a fresh `cargo add --path` with `--library-only`, and check the installed slider against the archived interaction reports. The [integration guide](../../../docs/integration.md#api-compatibility) explains the compatibility boundary.
 
 ## Check an optical or renderer change
 
@@ -232,4 +232,4 @@ For Windows progress and grouped controls, run the [D3D11 replay](../../../docs/
 
 Use matched files under `evidence/macos/` and `evidence/macos/dark/` for visual comparisons. Fit dark optics with the chart and gray ramp. Preserve the shifted chart and tonal steps for validation. Generate the 21-frame strength atlas with `scripts/pack_strength.py` from a verified capture. Clear and Regular have direct SwiftUI equivalents. Frosted uses the native composition in `reference/SwiftUIGlass.swift`; intermediate percentages use GPUI capture pixels. Keep the same crop and embedded color profile across paired images. Rebuild with `npm --prefix site run build`; check all strength stops, preset comparisons, keyboard control, mobile width and dark appearance. When a milestone advances, update the integration guide, roadmap and README against the observed results.
 
-For documentation changes, edit the canonical integration guide or a Markdown page under `site/src/content/docs/docs/`. Map a new integration topic in `site/src/docs/sidebar.mjs`. Build the site and run `npm --prefix site run test:docs` with `SITE_URL` set to the production preview. Keep the [post-0.1 handoff](../../../docs/roadmap.md#after-01) current when release or parity evidence changes.
+For documentation changes, edit the canonical integration guide or a Markdown page under `site/src/content/docs/docs/`. Map a new integration topic in `site/src/docs/sidebar.mjs`. Build the site and run `npm --prefix site run test:docs` with `SITE_URL` set to the production preview. Keep the [0.2 release status](../../../docs/roadmap.md#glassloom-02) current when release or parity evidence changes.

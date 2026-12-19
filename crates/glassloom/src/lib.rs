@@ -1,12 +1,29 @@
-//! Glassloom provides Liquid Glass surfaces and controls for native GPUI windows.
-//! Add the surface to a sized, relative container before its foreground children.
+//! Liquid Glass surfaces and controls for native GPUI windows.
+//!
+//! # Start with a surface
+//!
+//! Add a [`GlassSurface`] as the first child of a sized, relative container.
+//! Paint detailed content behind the container and add labels or controls after
+//! the surface. The host owns input and accessibility. Use
+//! [`GlassSurface::with_adaptive_foreground`] to choose a matching text color.
+//!
+//! - [`GlassMaterial`] selects Clear, Regular or Frosted. [`GlassSurface::at_strength`]
+//!   interpolates between them at 0, 0.5 and 1.
+//! - [`GlassProfiles`] shares calibration settings across controls.
+//! - [`GlassSlider`] and [`GlassButton`] handle interaction. [`GlassToolbarGroup`]
+//!   lets several buttons share one surface.
+//! - [`GlassAdaptiveToolbar`] adapts actions to the available width.
+//!   [`GlassTable`] and [`GlassSplitView`] support resizable layouts.
 //!
 //! # Compatibility
 //!
-//! The 0.1.x series preserves the public Rust calls exercised in
-//! `tests/api_0_1.rs`, the GPUI re-export, and the Clear, Regular and Frosted
-//! positions. Breaking changes require a new minor version. Pin the matching
-//! renderer for each platform. Pixel calibration and timing can change.
+//! Import window and element types through [`glassloom::gpui`](gpui).
+//! The packaged Linux example also uses `glassloom::gpui_linux` for startup.
+//! macOS uses Metal. Windows defaults to opaque controls and offers experimental
+//! D3D11 glass through the `windows-glass` feature.
+//!
+//! Upgrading an app? The [0.2 guide](https://glassloom.cloakyard.com/docs/try-glassloom-02/)
+//! covers custom HTTP clients and when split views commit a resize.
 
 mod activity;
 mod animation;

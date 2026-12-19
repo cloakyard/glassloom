@@ -4,7 +4,7 @@ import Frame from "../../layouts/Frame.astro";
 <Frame title="Glass in motion" description="Move light and lettering through two layers of glass. Check touch, display scaling and rendering on this device.">
   <header class="air-page-intro">
     <h1>Glass in motion</h1>
-    <p class="air-page-lede">Watch the sun cross the two rims. The small lens sits above the wider one. Reverse the slider halfway through and check where the light settles.</p>
+    <p class="air-page-lede">Move the sun behind both layers, then slide the small lens across the lettering. Watch the edges bend as the two rims meet.</p>
   </header>
   <noscript>Enable JavaScript to run this check.</noscript>
   <section id="study" aria-label="Glass check" hidden>
@@ -16,7 +16,13 @@ import Frame from "../../layouts/Frame.astro";
     </div>
     <p id="renderer" role="status">Checking graphics…</p>
     <p id="diagnostic" hidden></p>
-    <div><label for="position">Sun position</label><span id="percent" aria-hidden="true">50%</span></div>
+    <div class="motion">
+      <div class="targets" role="radiogroup" aria-label="Move">
+        <label><input type="radio" name="move" id="sun" checked />Sun</label>
+        <label><input type="radio" name="move" id="lens" />Lens</label>
+      </div>
+      <div><label id="target" for="position">Sun position</label> <span id="percent" aria-hidden="true">50%</span></div>
+    </div>
     <input type="range" id="position" value="50" min="0" max="100" />
     <div class="controls">
       <label><input type="checkbox" role="switch" id="frost" /> Frosted</label>
@@ -29,7 +35,7 @@ import Frame from "../../layouts/Frame.astro";
       <summary>Device check report</summary>
       <p>Drag with a finger or pen, try the arrow keys, then rotate the display or change its scale. With a screen reader, check the slider name and value and listen for the Frosted switch state.</p>
       <p>The report stays on this page. Draw intervals measure browser callbacks. They cannot confirm physical input, hardware acceleration, screen reader speech or when a frame reached the display.</p>
-      <p>Run once with Frosted off and once with it on. Keep the slider, display and renderer unchanged to compare both finishes.</p>
+      <p>Run once with Frosted off and once with it on. Keep the same motion, starting positions, display and renderer to compare both finishes.</p>
       <label for="report">Local results</label>
       <textarea id="report" readonly rows="12" spellcheck="false"></textarea>
     </details>
@@ -59,12 +65,17 @@ import Frame from "../../layouts/Frame.astro";
   type Sample = {draws:number, p95Ms:number, elapsedMs:number, key:string};
   const samples = new Map<string, Sample>();
   let conditions = "", current = "";
-  let position = previous;
-  mountTouchSlider(slider);
+  const disc = get("disc");
+  const moving = () => field("lens").checked ? "lens" : "sun";
+  let target = moving();
+  const positions = {sun:50, lens:80};
+  positions[target] = previous;
+  let position = previous, sun = positions.sun, lens = positions.lens;
+  const controller = mountTouchSlider(slider);
 
-  function scenery(output: HTMLCanvasElement, dark: boolean) {
-    const ctx = output.getContext("2d")!;
-    const {width:w,height:h} = output;
+  // Advance once per draw, even when the lower panel and artwork are
+  // reused. Only a change in the sun's position changes the landscape.
+  function advance() {
     if (run) {
       const now = performance.now();
       if (!run.times.length) run.start = now;
@@ -75,7 +86,16 @@ import Frame from "../../layouts/Frame.astro";
       const phase = Math.acos(1-slider.valueAsNumber/50);
       position = t === 1 ? slider.valueAsNumber : 50 - 50*Math.cos(phase+2*Math.PI*t);
     } else position = slider.valueAsNumber;
-    const x = w * position / 100;
+    sun = target === "sun" ? position : positions.sun;
+    lens = target === "lens" ? position : positions.lens;
+    disc.style.left = (10 + .6*lens)+"%";
+    return sun;
+  }
+
+  function scenery(output: HTMLCanvasElement, dark: boolean) {
+    const ctx = output.getContext("2d")!;
+    const {width:w,height:h} = output;
+    const x = w * sun / 100;
     const sky = ctx.createLinearGradient(0,0,0,h);
     sky.addColorStop(0,dark ? "#132d54" : "#66bfe1");
     sky.addColorStop(.62,dark ? "#c15c70" : "#ffb276");
@@ -113,7 +133,7 @@ import Frame from "../../layouts/Frame.astro";
   const finish = () => ({continuous:true,strength:frost.checked ? 1 : 0});
   const surface = mountSurface({art,canvas,shader,diagnostic:get("diagnostic"),
     layers:[shapeLayer(get("plate"),finish),shapeLayer(get("disc"),finish)],
-    opaque:() => solid.checked, paintBackdrop:scenery,
+    opaque:() => solid.checked, backdropKey:advance, paintBackdrop:scenery,
     onState({mode,backend,webgpuReason,reason}: {mode:string,backend:string|null,webgpuReason:string|null,reason:string|null}) {
       if (get("renderer").textContent !== mode) get("renderer").textContent = mode;
       if (history.at(-1) !== mode) {
@@ -124,7 +144,7 @@ import Frame from "../../layouts/Frame.astro";
       // Opaque callbacks cannot measure either glass finish.
       const finish = backend ? (frost.checked ? "Frosted" : "Clear") : "Opaque";
       const environment = [mode,webgpuReason,reason,art.width,art.height,devicePixelRatio,
-        dark.matches,contrast.matches,reduced.matches,slider.value].join(" / ");
+        dark.matches,contrast.matches,reduced.matches,target,positions.sun,positions.lens].join(" / ");
       const key = environment + " / " + finish;
       if (conditions !== environment) {
         samples.clear();
@@ -157,7 +177,7 @@ import Frame from "../../layouts/Frame.astro";
       report.value = JSON.stringify({backend,webgpuReason,reason,history,
         pixels:[art.width,art.height],pixelRatio:devicePixelRatio,reduceMotion:reduced.matches,
         frosted:frost.checked,opaqueRequested:solid.checked,inputs:[...inputs],reversals,commits,
-        slider:slider.valueAsNumber,paintedPosition:position,lastSweep:samples.get(finish) ?? null,
+        target,sun,lens,slider:slider.valueAsNumber,paintedPosition:position,lastSweep:samples.get(finish) ?? null,
         sweeps:Object.fromEntries(samples)},null,2);
     },
   });
@@ -168,9 +188,22 @@ import Frame from "../../layouts/Frame.astro";
   function preferences() {
     interrupt();
     sweep.disabled = reduced.matches;
-    if (reduced.matches) stop("Reduce Motion is on. Use the slider to move the sun manually.");
+    if (reduced.matches) stop("Reduce Motion is on. Use the slider to move the sun or lens manually.");
     else stop(prompt);
   }
+  function showPosition() {
+    get("target").textContent = target === "lens" ? "Lens position" : "Sun position";
+    get("percent").textContent = slider.value+"%";
+  }
+  for (const radio of [field("sun"),field("lens")]) radio.addEventListener("change", () => {
+    controller.cancel();
+    target = moving();
+    previous = positions[target];
+    direction = 0;
+    controller.setValue(previous);
+    showPosition();
+    interrupt();
+  });
   for (const control of [solid,frost]) control.addEventListener("change",interrupt);
   slider.addEventListener("pointerdown", e => { inputs.add(e.pointerType || "pointer"); interrupt(); });
   slider.addEventListener("keydown", e => {
@@ -183,7 +216,7 @@ import Frame from "../../layouts/Frame.astro";
     const next = slider.valueAsNumber, delta = Math.sign(next-previous);
     if (delta && direction && delta !== direction) reversals++;
     if (delta) direction = delta;
-    previous = next;
+    previous = positions[target] = next;
     get("percent").textContent = next+"%";
     interrupt();
   });
@@ -202,7 +235,7 @@ import Frame from "../../layouts/Frame.astro";
   window.addEventListener("pagehide",interrupt);
   reduced.addEventListener("change",preferences);
   // History traversal can restore form values before the first draw.
-  get("percent").textContent = slider.value+"%";
+  showPosition();
   get("study").hidden = false;
   preferences();
 </script>
@@ -213,11 +246,22 @@ import Frame from "../../layouts/Frame.astro";
   #plate, #disc { position: absolute; border-radius: 999px; background: var(--air-surface); }
   #plate { inset: 25% 14% 25% 14%; }
   #disc { top: 38%; left: 58%; width: 22%; aspect-ratio: 1; }
+  #glass[hidden] ~ #disc { background: var(--air-surface-soft); outline: 1px solid var(--air-line-control); }
   #glass:not([hidden]) ~ div { background: transparent; }
   #renderer { font-weight: 600; }
   p { line-height: 1.5; }
   #diagnostic, #result, details p { color: var(--air-ink-secondary); }
-  #percent { float: right; font-variant-numeric: tabular-nums; }
+  .motion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .targets { display: flex; padding: 3px; background: var(--air-surface-soft); border-radius: 16px; }
+  .targets label { position: relative; display: grid; place-items: center; cursor: pointer;
+    min-width: 4rem; min-height: 44px; border-radius: 13px; font-weight: 550; }
+  .targets input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+  .targets label:has(:checked) { background: var(--air-surface); box-shadow: 0 1px 4px #14234629; color: var(--air-accent); }
+  .targets label:has(:focus-visible) { outline: 2px solid var(--air-accent); outline-offset: 2px; }
+  @media (forced-colors: active) {
+    .targets label:has(:checked) { border: 2px solid Highlight; }
+  }
+  #percent { display: inline-block; min-width: 4ch; text-align: end; font-variant-numeric: tabular-nums; font-weight: 600; }
   input[type="range"] { width: 100%; min-height: 44px; margin: 0; }
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
   .controls label { display: flex; gap: 6px; align-items: center; }

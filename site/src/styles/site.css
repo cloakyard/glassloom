@@ -269,6 +269,10 @@ main:has(input[name=appearance][value=dark]:checked) :is(a, span).capture-dark {
   .mobile-nav nav { pointer-events: auto; }
   .mobile-nav [aria-current]::after { left: 12px; }
 }
+@container (max-width: 26rem) {
+  .jump { column-gap: var(--air-space-16); }
+  .jump svg { display: none; }
+}
 @container (max-width: 22rem) {
   .metrics :is(th, td) { padding-inline: 4px; overflow-wrap: anywhere; }
 }

@@ -18,16 +18,12 @@ Applications can use the experimental surface on macOS Metal and on the separate
 | 1 · Developer preview — available | Share the calibrated Rust surface, a consuming example, integration instructions, contributor skill and an Astro showcase of the genuine captures. | Clean checkout builds, example consumes the same GPUI, and the extracted API reproduces the native comparison scores. |
 | 2 · Renderer portability — in progress | The first ordered Linux wgpu surface runs in Wayland and X11 windows. Metal and Linux now pass the live surface replacement checks. Next, exercise hardware Vulkan and device loss, measure larger shared groups, and verify Windows D3D11 on hardware. | Correct clip and paint order across overlap, scroll and resize. Recovery after resource loss. Verify a live app on Linux Wayland and X11 and on Windows D3D11. Compare fixtures at 1×, 1.5× and 2× where supported. |
 | 3 · Controls and system behavior — in progress | Compare buttons, pickers, switches, menus, sheets and grouped surfaces with native controls. See the [control measurements](#control-measurements) for the results and open differences. | Match equivalent SwiftUI controls at rest, press, release, drag, cancellation and group merge. Verify keyboard, focus restoration, accessibility tree, system motion and transparency preferences on each OS. |
-| 4 · Public release — in progress | Keep the 0.1 consumer API compatible and verify a versioned distribution against the published installation instructions. | One, eight and 24 controls at 1080p and 4K. Measure p95 end-to-end frame time, idle redraws and missed refreshes. Target 16.7 ms at 60 Hz and 8.3 ms at 120 Hz on supported hardware. |
+| 4 · Public release — in progress | Keep the consumer API compatible and verify a versioned distribution against the published installation instructions. | One, eight and 24 controls at 1080p and 4K. Measure p95 end-to-end frame time, idle redraws and missed refreshes. Target 16.7 ms at 60 Hz and 8.3 ms at 120 Hz on supported hardware. |
 | 5 · Web preview — experimental | Share the WGSL surface with browser apps. Replay controls using native HTML semantics and an opaque fallback. | Hardware and fallback checks across browser engines, accessible navigation and a reproducible consumer build. |
 
-## After 0.1
+## Glassloom 0.2
 
-**0.2.0 candidate.** The [release notes and upgrade guide](../release/0.2.0/README.md) cover calibrated glass, touch handling, adaptive toolbars and tables. The [candidate workflow](../.github/workflows/release-candidate.yml) checks the same 13 archives across three desktop hosts and builds a fresh [source starter](https://glassloom.cloakyard.com/docs/try-glassloom-02/) on each. The [Web preview](https://glassloom.cloakyard.com/docs/run-the-web-preview/) ships independently. The published install remains 0.1.0 until registry verification passes.
-
-**Release handoff · December 10, 2026.** Add the 0.1.0 developer preview to a Rust app with `cargo add glassloom@0.1.0`. Cargo selects the platform renderer. Enable `windows-glass` for D3D11 refraction. [Install guide](https://glassloom.cloakyard.com/docs/start-a-standalone-app/) · [Crate and checksums](../release/0.1.0/README.md)
-
-The Linux and Windows preview checks use software graphics. Physical GPU validation, display scaling and input-to-display timing carry forward into 0.2. [Platform evidence](#platform-evidence)
+[Try the source starter](https://glassloom.cloakyard.com/docs/try-glassloom-02/) on macOS, Windows or Linux. The [Web preview](https://glassloom.cloakyard.com/docs/run-the-web-preview/) runs separately. The [release notes](../release/0.2.0/README.md) cover glass calibration, touch, adaptive toolbars and tables.
 
 | When | Work to pick up | Evidence to record |
 | --- | --- | --- |
@@ -232,7 +228,7 @@ Each item counts once. Partial work stays pending until the stated check passes.
 
 ### 4 · Public release
 
-- **Done** Stabilize the [0.1 Rust API](integration.md#api-compatibility) and install GPUI from clean macOS and Linux consumer projects.
+- **Done** Stabilize the [Rust API](integration.md#api-compatibility) and install GPUI from clean macOS and Linux consumer projects.
 - **Done** Measure [end-to-end frame times](research.md#metal-frame-times) for 1, 8 and 24 controls at 1080p and 4K on Metal.
 - **Pending** Meet the Metal end-to-end p95 budgets of 16.7 ms at 60 Hz and 8.3 ms at 120 Hz while keeping idle submissions at zero. The [32 recorded runs](research.md#metal-frame-times) passed the idle check and missed both latency budgets. [Smaller Metal backdrop copies](research.md#metal-backdrop-copies) reduced GPU time on the virtual Mac. [Sharing copies between independent lenses](research.md#sharing-metal-backdrops) reduced 24 copies to eight. Retest end-to-end latency on a physical display.
 - **Done** Publish a [support matrix](integration.md#platform-support) with reproducible visual, accessibility and performance checks.
@@ -246,9 +242,9 @@ Each item counts once. Partial work stays pending until the stated check passes.
 
 ## crates.io release
 
-Glassloom 0.1.0 and its twelve renderer dependencies are available from crates.io. Apps declare one dependency and use the GPUI renderer re-exported by Glassloom. The [release record](../release/0.1.0/verification.md) identifies the reviewed archives and records which adapters exercised the slider. [Published crate](https://crates.io/crates/glassloom/0.1.0)
+The [0.2.0 rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50459154830) tests [13 archives](../release/0.2.0/SHA256SUMS) on three desktops. Apps declare one dependency. See [verification and limits](../release/0.2.0/verification.md).
 
-[Try Glassloom 0.2 from source](https://glassloom.cloakyard.com/docs/try-glassloom-02/). The [candidate rehearsal](https://github.com/cloakyard/glassloom/actions/runs/50359511424) checks the [latest 13 archives](../release/0.2.0/SHA256SUMS). See the [verification record](../release/0.2.0/verification.md) for the scope of each run. Publication is on hold. Before announcing the release, [verify the public downloads, rustdoc and clean installs](https://github.com/cloakyard/glassloom/blob/dev/release/0.2.0/README.md#before-announcing). Review the remaining `block 0.1.6` warning before changing the supported Rust toolchain. On physical Linux and Windows GPUs, measure scaling, drag and presentation timing against the [platform baselines](#platform-evidence).
+Publication is on hold. Before announcing, [verify public downloads, Rust documentation and clean installs](../release/0.2.0/README.md#before-announcing).
 
 ## Performance before release
 
@@ -264,7 +260,7 @@ The [Linux backdrop comparison](research.md#linux-backdrop-copies) matched 192 o
 
 ## Launch video
 
-The [Orbit film](../site/public/media/glassloom-0.2-preview.mp4) follows the music player from dawn to dusk through Clear and Frosted glass. The [homepage](https://glassloom.cloakyard.com/#film) has chapter controls, captions and a transcript. Use the separate [SwiftUI comparison](https://glassloom.cloakyard.com/#compare) for the measured captures and [Metal timings](https://glassloom.cloakyard.com/#performance) for the toolbar benchmark. The [production notes](../artwork/film/README.md) list the film inputs. The [0.1 film](../site/public/media/glassloom-0.1-preview.mp4) remains available.
+The [Orbit film](../site/public/media/glassloom-0.2-preview.mp4) follows the music player from dawn to dusk through Clear and Frosted glass. The [homepage](https://glassloom.cloakyard.com/#film) has chapter controls, captions and a transcript. Use the separate [SwiftUI comparison](https://glassloom.cloakyard.com/#compare) for the measured captures and [Metal timings](https://glassloom.cloakyard.com/#performance) for the toolbar benchmark. The [production notes](../artwork/film/README.md) list the film inputs.
 
 Once the [full SwiftUI component inventory](components.md) shows parity on all four platforms, produce the full-parity showcase film. This follows the post-1.0 component work. Show the same workflow on each platform and identify the renderer in use. Follow a drag as the switch stretches, bring toolbar buttons together, then open a sheet and follow keyboard focus. Pair selected moments with native SwiftUI at the same speed and scale.
 

@@ -3,10 +3,14 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {parse} from "ultrahtml";
 import {querySelector, querySelectorAll} from "ultrahtml/selector";
+import {registryVersion as version, pending} from "./registry-version.mjs";
 
 const production = "https://glassloom.cloakyard.com";
 const origin = new URL(process.env.SITE_URL || production).origin;
 const readme = await readFile(new URL("../../crates/glassloom/README.md", import.meta.url), "utf8");
+const published = process.argv.includes("--published");
+assert(!published || !pending, "The guide still says the release is awaiting publication");
+
 const paths = new Set([...readme.matchAll(/\]\((https:\/\/glassloom\.cloakyard\.com\/[^)]+)\)/g)]
   .map(([, href]) => new URL(href).pathname));
 const preview = "/showcase/preview/";
@@ -33,8 +37,31 @@ async function page(path) {
 // look correct when a deploy serves an older command or drops a line.
 function shellCommands(doc) {
   return querySelectorAll(doc, "main button[data-code]")
-    .map(button => button.attributes["data-code"].replaceAll("\x7f", "\n"));
+    .map(button => button.attributes["data-code"].replaceAll("\x7f", "\n").replaceAll("&quot;", '"'));
 }
+
+// A working homepage can still leave crates.io showing an earlier film or
+// linking to a different example. Read the actual immutable GitHub URLs.
+const pinned = [...readme.matchAll(/\]\((https:\/\/(?:raw\.githubusercontent\.com|github\.com)\/cloakyard\/glassloom\/(?:blob\/)?([\da-f]{40})\/([^)#]+))\)/g)];
+async function checkPinned(path, raw) {
+  const matches = pinned.filter(match => match[3] === path);
+  assert.equal(matches.length, 1, "Expected a single pinned README link to " + path);
+  const [, href, revision] = matches[0];
+  const repo = "cloakyard/glassloom/";
+  const url = new URL("https://raw.githubusercontent.com/" + repo + revision + "/" + path);
+  assert.equal(href, raw ? url.href : "https://github.com/" + repo + "blob/" + revision + "/" + path);
+  const bytes = await readFile(new URL("../../" + path, import.meta.url));
+  const response = await get(url);
+  assert(bytes.equals(Buffer.from(await response.arrayBuffer())), "Stale crate README asset at " + href);
+}
+
+const install = "cargo add glassloom@" + version;
+for (const command of [install, install + " --features windows-glass"]) {
+  assert(readme.split("\n").includes(command), "Missing crate README command " + command);
+}
+await checkPinned("site/public/media/glassloom-0.2-poster.webp", true);
+await checkPinned("release/" + version + "/slider.rs", false);
+console.log("Verified", version, "crate commands, pinned poster and slider source");
 
 const pages = new Map();
 for (const path of paths) pages.set(path, await page(path));
@@ -44,18 +71,43 @@ for (const platform of ["macOS", "Windows", "Linux"]) {
 }
 console.log("Checked", pages.size, "crate README routes on", origin);
 
-// A preview film can ship before the matching crates. Check the commands a
-// reader actually copies against the published version in the install guide.
-const guide = await readFile(new URL("../../docs/integration.md", import.meta.url), "utf8");
-const version = guide.match(/^cargo add glassloom@(\d+\.\d+\.\d+)$/m)?.[1];
-assert(version, "Missing versioned install command in docs/integration.md");
-const install = "cargo add glassloom@" + version;
+const docs = await page("/docs/");
+assert(docs.html.includes("Cargo · " + version + "<"), "Stale sidebar version");
+assert(docs.html.includes(version + " Cargo setup"), "Stale starter version");
+const registry = await page("/docs/install-from-cratesio/");
+const api = await page("/docs/rust-api/");
+assert.equal(registry.html.includes(version + " is awaiting publication"), pending, "Stale release notice");
+if (pending) {
+  assert(querySelector(registry.doc, 'main a[href="/docs/try-glassloom-02/"]'), "Missing source starter");
+  assert(shellCommands(api.doc).includes("cargo doc --package glassloom --no-deps --open"),
+    "Missing local Rust API command");
+} else {
+  assert(querySelector(registry.doc, `main a[href="https://crates.io/crates/glassloom/${version}"]`),
+    "Stale crates.io link");
+  const rustdoc = "https://docs.rs/glassloom/" + version + "/glassloom/";
+  for (const suffix of ["", "struct.GlassSlider.html"]) {
+    const url = rustdoc + suffix;
+    assert(querySelector(api.doc, `main a[href="${url}"]`), "Missing Rust API link to " + url);
+    const reference = await page(url);
+    assert(reference.html.includes('data-current-crate="glassloom"'), "Missing rustdoc at " + url);
+  }
+  const surface = await page(rustdoc + "struct.GlassSurface.html");
+  for (const method of ["at_strength", "with_adaptive_foreground"]) {
+    assert(surface.html.includes(`id="method.${method}"`), "Missing GlassSurface::" + method + " on docs.rs");
+  }
+}
+console.log("Verified", version, "sidebar and", pending ? "local Rust API instructions" : "docs.rs pages");
+
+const manifestPage = await page("/docs/add-the-crate-to-an-app/");
+assert(shellCommands(manifestPage.doc).some(block => block.split("\n").includes(`glassloom = "${version}"`)),
+  "Stale Cargo.toml dependency");
 const windows = "/docs/try-windows-d3d11/";
 const sample = "/source/registry-slider.rs.txt";
 for (const href of [windows, sample]) {
   assert(querySelector(starter.doc, `a[href="${href}"]`), "Missing starter link to " + href);
 }
 for (const [doc, command] of [
+  [registry.doc, install],
   [starter.doc, install],
   [(await page(windows)).doc, install + " --features windows-glass"],
 ]) {
@@ -73,7 +125,7 @@ const fallback = querySelector(pages.get(preview).doc, 'a[href="/#film"]');
 assert(fallback, "Existing package links must lead to the homepage player");
 const landing = await page("/");
 const upgrade = "/docs/try-glassloom-02/";
-for (const doc of [landing.doc, (await page("/docs/")).doc]) {
+for (const doc of [landing.doc, docs.doc]) {
   assert(querySelector(doc, `a[href="${upgrade}"]`), "Missing candidate guide link");
 }
 const candidate = (await page(upgrade)).doc;
@@ -94,7 +146,11 @@ assert(manifests.some(block => block.includes("windows-glass") && !block.include
   "The D3D11 dependency must work without the Linux renderer");
 assert(manifests.some(block => block.includes("zed-linux/crates/gpui_linux") && !block.includes("windows-glass")),
   "The Linux source install needs the direct gpui_linux path");
-assert(!desktopCommands.some(block => /^cargo add glassloom@0\.2/m.test(block)), "Unpublished install command");
+for (const block of desktopCommands) {
+  for (const [, requested] of block.matchAll(/^\s*cargo add glassloom@(\S+)/gm)) {
+    assert.equal(requested, version, "Unexpected registry version in the source guide");
+  }
+}
 assert(shellCommands((await page(windows)).doc).includes("cargo run --locked --features windows-glass"),
   "The generated Windows app must enable glass without adding the registry dependency");
 assert(querySelector(candidate, `main a[href="${browserSetup}"]`), "Missing Web instructions");

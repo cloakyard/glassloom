@@ -1,14 +1,25 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
+import { registryVersion } from "./registry-version.mjs";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
 const pages = ["/", "/showcase/", "/showcase/calibration/", "/showcase/web/", "/showcase/library/", "/showcase/navigation/", "/showcase/layout/", "/showcase/folders/", "/showcase/drawing/", "/showcase/materials/", "/showcase/palette/", "/showcase/search/", "/showcase/splits/", "/showcase/waypoints/", "/showcase/atlas/", "/showcase/table/", "/showcase/almanac/", "/showcase/studio/", "/showcase/shapes/", "/showcase/notebook/", "/showcase/dispatch/", "/showcase/lightbox/", "/showcase/postcard/", "/showcase/folio/", "/showcase/quill/", "/showcase/daybreak/", "/showcase/paths/", "/showcase/collections/", "/showcase/scroll-bars/", "/showcase/adaptive/", "/showcase/toolbar/", "/showcase/layers/", "/showcase/studies/", "/guide/", "/components/", "/roadmap/", "/source/", "/privacy/"];
 
 async function checkPreviewFilm(page) {
+  const film = page.locator("#orbit");
+  await page.goto(origin);
+  assert.equal(await page.evaluate(() => performance.getEntriesByType("resource")
+    .some(item => item.name.endsWith("/glassloom-0.2-preview.mp4"))), false, "Loading the page fetched the film");
+  // A visitor can jump to a scene before the browser has the movie metadata.
+  const clearButton = page.locator(".stills").getByRole("button", {name: "Clear", exact: true});
+  await clearButton.click();
+  await page.waitForFunction(time => {
+    const v = document.querySelector("#orbit");
+    return v.paused && !v.seeking && v.readyState >= 2 && Math.abs(v.currentTime - time) < .05;
+  }, Number(await clearButton.getAttribute("data-time")), {timeout: 30000});
   await page.goto(new URL("/showcase/preview/", origin).href, {waitUntil: "commit"});
   await page.waitForURL(new URL("/#film", origin).href);
-  const film = page.locator("#orbit");
   await page.waitForFunction(() => document.querySelector("#orbit")?.readyState >= 1);
   assert.deepEqual(await film.evaluate(v => [v.videoWidth, v.videoHeight, v.paused]), [1920, 1080, true]);
   await film.evaluate(v => {
@@ -22,22 +33,40 @@ async function checkPreviewFilm(page) {
   // Wait for both before sending the next command, especially on WebKit.
   const checkFrame = (time, text) => page.waitForFunction(({time, text}) => {
     const video = document.querySelector("#orbit");
-    return !video.seeking && video.paused && Math.abs(video.currentTime - time) < 0.05
+    return video.readyState >= 2 && !video.seeking && video.paused && Math.abs(video.currentTime - time) < 0.05
       && video.textTracks[0].activeCues?.[0]?.text.includes(text);
   }, {time, text}, {timeout: 30000});
   for (const [time, text] of [[1, "dawn"], [8.5, "heart"], [17, "Blue Hour"], [38, "WebGPU"], [42, "Final chord"]]) {
     await film.evaluate((v, time) => { v.pause(); v.currentTime = time; }, time);
     await checkFrame(time, text);
   }
-  for (const [name, cue] of [["Clear", "Light Mode"], ["Frosted", "Frosted"], ["Blue Hour", "Dark Mode"]]) {
+  for (const [name, cue] of [["First Light", "Light Mode"], ["Clear", "Dark Mode"], ["Frosted", "Frosted"]]) {
     const button = page.locator(".scenes").getByRole("button", {name, exact: true});
     await button.click();
     await checkFrame(Number(await button.getAttribute("data-time")), cue);
+    assert.deepEqual(await page.locator('.stills [aria-current="true"]').allInnerTexts(), [name]);
   }
+  const transition = page.getByRole("button", {name: "Play transition"});
+  const beginComparison = async () => {
+    await transition.click();
+    await page.waitForFunction(() => {
+      const v = document.querySelector("#orbit");
+      return !v.seeking && !v.paused && v.currentTime > 19.4 && v.currentTime < 22;
+    });
+  };
+  await beginComparison();
+  const frostedButton = page.locator(".stills").getByRole("button", {name: "Frosted"});
+  await checkFrame(Number(await frostedButton.getAttribute("data-time")), "Frosted");
+  await beginComparison();
+  // Scrubbing past the end must release the stop and keep normal playback.
+  await film.evaluate(v => { v.currentTime = 27; });
+  await page.waitForFunction(() => document.querySelector("#orbit").currentTime > 27.2);
+  await clearButton.click();
+  await checkFrame(Number(await clearButton.getAttribute("data-time")), "Dark Mode");
   await page.locator("#chapters summary").click();
   const targets = [
-    ["Glassloom", "dawn"], ["Clear player", "First Light"], ["Frosted player", "Frosted"], ["Seek", "waveform"], ["Up Next", "sunset"],
-    ["Blue Hour", "Dark Mode"], ["Equalizer", "sliders"], ["Mini player", "mini player"],
+    ["Glassloom", "dawn"], ["First Light", "Light Mode"], ["Seek", "waveform"], ["Up Next", "sunset"],
+    ["Clear player", "Dark Mode"], ["Frosted player", "Frosted"], ["Equalizer", "sliders"], ["Mini player", "mini player"],
     ["Metal timings", "GPU time"], ["Platforms", "D3D11"], ["Get started", "Final chord"],
   ];
   assert.equal(await page.locator("#chapters button").count(), targets.length);
@@ -55,13 +84,15 @@ async function checkPreviewFilm(page) {
   async function forest(time, cue) {
     await film.evaluate((v, time) => { v.currentTime = time; }, time);
     await checkFrame(time, cue);
+    // The new cue and decoded frame can arrive before the compositor paints.
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const frame = await film.screenshot();
     return page.evaluate(async url => {
       const image = new Image();
       image.src = url;
       await image.decode();
-      // Sample the sky and the trees through the right side of the pane,
-      // outside the track title and transport controls.
+      // Read the sky and trees in the gap between the title and the heart.
+      // Check for the two white labels independently of the pane contrast.
       const canvas = document.createElement("canvas");
       canvas.width = 80;
       canvas.height = 35;
@@ -69,28 +100,37 @@ async function checkPreviewFilm(page) {
       const sx = image.naturalWidth / 1920;
       const sy = image.naturalHeight / 1080;
       function brightness(y) {
-        ctx.drawImage(image, 1660 * sx, y * sy, 80 * sx, 35 * sy, 0, 0, 80, 35);
+        ctx.drawImage(image, 1490 * sx, y * sy, 80 * sx, 35 * sy, 0, 0, 80, 35);
         const data = ctx.getImageData(0, 0, 80, 35).data;
         let sum = 0;
         for (let i = 0; i < data.length; i += 4) sum += data[i] + data[i + 1] + data[i + 2];
         return sum / (3 * 80 * 35);
       }
-      const trees = brightness(522);
-      return {trees, contrast: brightness(305) - trees};
+      const trees = brightness(479);
+      const contrast = brightness(342) - trees;
+      function label(x) {
+        ctx.drawImage(image, x * sx, 83 * sy, 80 * sx, 35 * sy, 0, 0, 80, 35);
+        const pixels = ctx.getImageData(0, 0, 80, 35).data;
+        let white = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) > 170) white++;
+        }
+        return white > 90;
+      }
+      return {trees, contrast, labels: label(738) && label(1089)};
     }, "data:image/png;base64," + frame.toString("base64"));
   }
-  const clear = await forest(5.03, "Light Mode");
-  const moving = await forest(6.9, "softens");
-  const frosted = await forest(8.45, "Frosted");
+  const day = await forest(5.03, "Light Mode");
+  const clear = await forest(19.25, "Clear");
+  const moving = await forest(21.3, "softens");
+  const frosted = await forest(23.25, "Frosted");
+  const equalizer = await forest(25.5, "sliders");
+  assert(day.trees - clear.trees > 70, `The track change should switch to Dark Mode: ${[day.trees, clear.trees]}`);
   assert(clear.contrast > moving.contrast && moving.contrast > frosted.contrast
     && clear.contrast > 2 * frosted.contrast && frosted.contrast > 0,
-    `Daylight contrast should fall: ${[clear.contrast, moving.contrast, frosted.contrast]}`);
-  const night = await forest(19, "Dark Mode");
-  const restored = await forest(21.8, "Clear");
-  assert(frosted.trees - night.trees > 100,
-    `The frosted pane should darken at dusk: ${frosted.trees}, ${night.trees}`);
-  assert(restored.contrast > 2 * night.contrast && night.contrast > 0,
-    `Blue Hour should return to Clear: ${night.contrast}, ${restored.contrast}`);
+    `Blue Hour contrast should fall: ${[clear.contrast, moving.contrast, frosted.contrast]}`);
+  assert.deepEqual([day, clear, moving, frosted, equalizer].map(frame => frame.labels),
+    [false, true, true, true, false], "Only the Blue Hour comparison should show material controls");
 
   await page.setViewportSize(viewport);
   const href = await page.getByRole("link", { name: "Download the film" }).getAttribute("href");
@@ -154,20 +194,27 @@ async function checkShell(page, route, width, textSize) {
   }
   if (route === "/guide/") {
     const registry = page.locator('section[aria-labelledby="install-from-cratesio"]');
-    assert.equal(await registry.getByRole("link", { name: "published version" }).getAttribute("href"),
-      "https://crates.io/crates/glassloom/0.1.0");
-    assert.equal((await registry.locator("pre").innerText()).trim(), "cargo add glassloom@0.1.0");
+    assert.equal(await registry.locator('a[href="#try-glassloom-02"]').count(), 1);
+    assert.equal((await registry.locator("pre").innerText()).trim(), "cargo add glassloom@" + registryVersion);
     assert.equal(await registry.locator('a[href="/roadmap/#cratesio-release"]').count(), 1);
     const firstApp = page.locator('section[aria-labelledby="start-a-standalone-app"]');
     assert.match(await firstApp.innerText(), /cargo new my-glassloom-app/);
-    assert.match(await firstApp.innerText(), /cargo add glassloom@0\.1\.0/);
+    assert((await firstApp.innerText()).includes("cargo add glassloom@" + registryVersion));
     const sampleURL = await firstApp.locator('a[href="/source/registry-slider.rs.txt"]').getAttribute("href");
     const sample = await page.request.get(new URL(sampleURL, origin).href);
     assert.equal(sample.status(), 200);
     assert.match(await sample.text(), /glassloom::gpui_linux::current_platform/);
-    assert.doesNotMatch(await page.locator("main").innerText(),
-      /cargo add --path|scripts\/(install|prepare)|vendor\/glassloom|glassloom\s*=\s*\{[^}]*path\s*=|git clone/);
-    assert.equal(await page.locator('a[href="/source/api-0.1.rs.txt"]').count(), 1);
+    // The source starter and Web preview share this page with the registry guide.
+    for (const id of ["install-from-cratesio", "start-a-standalone-app", "install-into-an-existing-app", "add-the-crate-to-an-app"]) {
+      const instructions = await page.locator(`section[aria-labelledby="${id}"]`).innerText();
+      assert.doesNotMatch(instructions,
+        /cargo add --path|scripts\/(install|prepare)|vendor\/glassloom|glassloom\s*=\s*\{[^}]*path\s*=|git clone/, id);
+    }
+    const starter = page.locator('section[aria-labelledby="try-glassloom-02"]');
+    assert.match(await starter.innerText(), /python3? scripts\/install \.\.\/glassloom-02/);
+    assert.match(await page.locator('section[aria-labelledby="run-the-web-preview"]').innerText(),
+      /node ports\/web\/build\.mjs \.\.\/glassloom-web/);
+    assert.equal(await page.locator('a[href="/source/api-consumer.rs.txt"]').count(), 1);
     assert.equal(await page.locator('section[aria-labelledby="platform-support"] tbody tr').count(), 4);
     assert.equal(await page.locator("#measure-frame-times").count(), 1);
     assert.equal(await page.getByRole("link", { name: "Listen to the comparisons" }).getAttribute("href"),
@@ -1071,7 +1118,11 @@ async function checkMaterials(page) {
   await toggle.click();
   assert.equal(await samples.locator("img.capture-light:visible").count(), 4);
   assert.deepEqual(await samples.locator("h3").allTextContents(),
-    ["macOS Metal", "Windows D3D11", "Linux wgpu", "Web WebGPU"]);
+    ["macOS Metal", "Windows D3D11", "Linux wgpu · Vulkan", "Web WebGPU · WebGL 2"]);
+  const setup = await samples.locator("a").evaluateAll(links => links.map(link => link.getAttribute("href")));
+  assert.deepEqual(setup, ["macos", "windows", "linux"].map(os => "/docs/try-glassloom-02/#" + os + "-setup")
+    .concat("/showcase/web/"));
+  assert(await page.locator('#platforms a[href="/check-gpu/"]').isVisible());
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");
   const split = page.locator("#split");

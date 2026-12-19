@@ -1,6 +1,7 @@
 """Orbit. Scripted music player for the Glassloom launch film, drawn at 30 fps."""
 
 import json
+import os
 from functools import lru_cache
 from math import cos, pi, sin
 from pathlib import Path
@@ -33,20 +34,28 @@ def fmt(seconds):
 
 @lru_cache(None)
 def font(size, face="sans"):
-    name = {"sans": "Sans-Regular", "bold": "Sans-Bold", "italic": "Serif-Italic"}[face]
+    if path := os.environ.get("GLASSLOOM_FILM_FONT"):
+        inter = ImageFont.truetype(path, size)
+        weight = {"sans": 470, "medium": 555, "bold": 650, "display": 690}[face]
+        inter.set_variation_by_axes([min(32, max(14, size // 2)), weight])
+        return inter
+    name = "Sans-Bold" if face in ("bold", "display") else "Sans-Regular"
     try:
         return ImageFont.truetype(f"Liberation{name}.ttf", size)
     except OSError:
-        if face == "italic":
-            return ImageFont.truetype("/System/Library/Fonts/Supplemental/Georgia Italic.ttf", size)
-        return ImageFont.truetype("/System/Library/Fonts/HelveticaNeue.ttc", size, index=int(face == "bold"))
+        return ImageFont.truetype("/System/Library/Fonts/HelveticaNeue.ttc", size, index=int(name == "Sans-Bold"))
 
 
 def text(im, x, y, title, size, face="sans", color=WHITE, anchor="lm", shadow=True):
     d = ImageDraw.Draw(im)
     face = font(size, face)
-    if shadow and color != INK:
-        d.text((round(x), round(y + 2)), title, font=face, fill="#17132c", anchor=anchor)
+    if shadow and color in (WHITE, PALE):
+        # Keep the baseline clean against the sky instead of outlining each glyph.
+        l, top, r, b = d.textbbox((round(x), round(y)), title, font=face, anchor=anchor)
+        mask = Image.new("L", (r - l + 28, b - top + 28))
+        ImageDraw.Draw(mask).text((round(x) - l + 14, round(y) - top + 14),
+                                  title, font=face, fill=120, anchor=anchor)
+        im.paste((4, 12, 30, 255), (l - 14, top - 12), mask.filter(ImageFilter.GaussianBlur(4)))
     d.text((round(x), round(y)), title, font=face, fill=color, anchor=anchor)
 
 
@@ -81,8 +90,8 @@ def glyph(name, size, fill):
     elif name == "play":
         wedge(26, 60, 37)
     elif name in ("next", "prev"):
-        wedge(10, 37, 29)
-        wedge(50, 37, 29)
+        wedge(14, 51, 31)
+        bar([73, 15, 86, 85], 6)
         if name == "prev":
             icon = icon.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     elif name == "moon":
@@ -209,60 +218,55 @@ def controls(im, cx, cy, d, gap, t, ink=WHITE):
 
 def wave(im, cx, cy, width, h, value, t, ink=WHITE):
     d = ImageDraw.Draw(im)
-    for i in range(115):
-        x = cx + (i / 114 - 0.5) * width
+    count = 97 if width > 600 else 65
+    for i in range(count):
+        x = cx + (i / (count - 1) - 0.5) * width
         v = 0.1 + 0.86 * abs(sin(7 * i + 0.3) * cos(0.085 * i + 0.6)) ** 0.6
         v *= 0.91 + 0.09 * sin(i * 0.42 - t * 6.283)
         bar = h * v / 2
-        a = width / 390
-        d.rounded_rectangle((x - a, cy - bar, x + a, cy + bar), a, ink if i / 114 <= value else ("#a7bad2" if ink == WHITE else "#638284"))
+        a = width / count * 0.27
+        muted = "#8395b0" if ink == WHITE else "#749293"
+        d.rounded_rectangle((x - a, cy - bar, x + a, cy + bar), a, ink if i / (count - 1) <= value else muted)
 
 
 def queue(stage, im, t, amount):
-    # The upper sheet reads the already composited player, including its ink.
-    x = 2320 - 895 * amount
-    y = 584
-    im = stage.render(t, 0, [lens(x, y, 734, 823, 67, 0.37, 2.25, True, brightness=-0.105)], source=im)
-    text(im, x - 301, 245, "Up Next", 50, "bold")
-    icon(im, x + 291, 244, "close", 43)
+    x = 2320 - 894 * amount
+    im = stage.render(t, 0, [lens(x, 568, 776, 832, 68, 0.39, 2.25, True, brightness=-0.18)], source=im)
+    text(im, x - 316, 235, "Up Next", 51, "bold")
+    icon(im, x + 307, 235, "close", 40)
     active = ease((t - 16.72) / 0.35)
-    sy = 352 + active * 115
-    im = stage.render(t, 0, [lens(x, sy, 662, 110, 32, 0.20, 1.5, True)], source=im)
+    sy = 349 + active * 111
+    im = stage.render(t, 0, [lens(x, sy, 698, 106, 31, 0.20, 1.5, True)], source=im)
     for i, (title, artist, length) in enumerate(TRACKS):
-        cy = 353 + i * 115
-        put(im, album(i, 83), x - 255, cy)
-        text(im, x - 184, cy - 19, title, 35, "bold")
-        text(im, x - 184, cy + 22, artist, 27, color=PALE)
+        cy = 349 + i * 111
+        put(im, album(i, 80), x - 280, cy)
+        text(im, x - 210, cy - 20, title, 34, "bold")
+        text(im, x - 210, cy + 21, artist, 27, color=PALE)
         if i == round(active):
-            bars(im, x + 254, cy, t, 44)
+            bars(im, x + 278, cy, t, 42)
         else:
-            text(im, x + 290, cy, fmt(length), 31, anchor="rm")
+            text(im, x + 305, cy, fmt(length), 29, anchor="rm", color=PALE)
     return im
 
 
 def glass_strength(t):
-    # Hold the end stops for a beat on either side of each move.
-    return ease((t - 5.05) / 3.15) - ease((t - 18.68) / 2.89)
+    # One comparison with the camera, light, artwork and track held constant.
+    return ease((t - 19.72) / 3.16)
 
 
-def material_track(im, center, y, strength, ink):
-    text(im, center - 202, y, "Clear", 31, "bold", ink, anchor="mm")
-    text(im, center + 187, y, "Frosted", 31, "bold", ink, anchor="mm")
-    left, right = center - 125, center + 92
+def material_track(im, y, strength):
+    text(im, 778, y, "Clear", 31, "medium", anchor="mm")
+    text(im, 1129, y, "Frosted", 31, "medium", anchor="mm")
+    left, right = 864, 1021
     knob = round(left + (right - left) * strength)
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((left, y - 4, right, y + 4), 4, "#a39bad")
-    d.rounded_rectangle((left, y - 4, knob + 4, y + 4), 4, ink)
-    d.ellipse((knob - 16, y - 16, knob + 16, y + 16), ink)
+    d.rounded_rectangle((left, y - 3, right, y + 3), 3, "#818ba4")
+    d.rounded_rectangle((left, y - 3, knob + 3, y + 3), 3, WHITE)
+    d.ellipse((knob - 13, y - 13, knob + 13, y + 13), WHITE)
 
 
-def header(im, t, strength, dark):
-    ink = WHITE if dark else INK
-    title = WHITE if t < 3.93 or t > 12.55 else INK
-    text(im, 94, 109, "Glassloom", 50, "bold", title)
-    material_track(im, 960, 110, strength, ink)
-    icon(im, 1578, 110, "moon" if dark else "sun", 37, ink)
-    text(im, 1620, 110, "Dark Mode" if dark else "Light Mode", 30, "bold", ink)
+def header(im):
+    text(im, 100, 102, "Glassloom", 48, "bold")
 
 
 def player(stage, t):
@@ -270,84 +274,89 @@ def player(stage, t):
     shift = ease((t - 17.1) / 1.34)
     index = int(shift > 0.5)
     title, artist, total = TRACKS[index]
-    x = 1365 + round(1120 * opened)
+    x = 1350 + round(1120 * opened)
     slide = round(1040 * (1 - 2 * abs(shift - 0.5)))
-    strength = glass_strength(t)
     dark = bool(index)
+    strength = glass_strength(t) if dark else 0.13
     ink = WHITE if dark else INK
-    # The player filters the landscape first. Its toolbar, waveform and
-    # favourite button then read that pane with the same glass strength.
-    pane = lens(x, 594, 974, 756, 88, strength, 2.6, dark, brightness=-0.125 if dark else 0.205)
-    im = stage.render(t, shift, [pane], focus=(0.613, 0.50), zoom=1.12)
-    gap = 9 + 33 * (1 - ease(t / 1.7))
+    # The transport, heart and waveform sample the panel, not a second
+    # copy of the lake. The effect track exists only during the comparison.
+    pane = lens(x, 566, 948, 746, 78, strength, 2.6, dark, brightness=-0.15 if dark else 0.215)
+    shade = 0.72 * (ease((t - 2.6) / 2.2) - ease((t - 10.4) / 4.5))
+    im = stage.render(t, shift, [pane], focus=(0.613, 0.50), zoom=1.12, shade=shade)
+    gap = 10 + 30 * (1 - ease(t / 1.7))
     lenses = [
-        lens(960, 110, 564, 84, 42, 0.55, dark=dark),
-        lens(1688, 110, 293, 84, 42, 0.55, dark=dark),
-        lens(x + 350, 400, 94, 94, 47, strength, dark=dark),
-        lens(x, 609, 822, 116, 58, strength, dark=dark, brightness=-0.08 if dark else 0.14),
-        transport(x, 837, 126, gap, strength, dark),
-        lens(x - 350, 837, 94, 94, 47, strength, dark=dark),
-        lens(x + 350, 837, 94, 94, 47, strength, dark=dark),
+        lens(x + 346, 415, 94, 94, 47, strength, dark=dark),
+        lens(x, 576, 796, 108, 54, strength, dark=dark, brightness=-0.08 if dark else 0.14),
+        transport(x, 795, 130, gap, strength, dark),
+        lens(x - 346, 795, 94, 94, 47, strength, dark=dark),
+        lens(x + 346, 795, 94, 94, 47, strength, dark=dark),
     ]
+    compare = ease((t - 18.27) / 0.55) - ease((t - 23.46) / 0.54)
+    cy = round(102 - 160 * (1 - compare))
+    if compare:
+        lenses.append(lens(960, cy, 536, 84, 42, 0.49, dark=True, brightness=-0.10))
     im = stage.render(t, shift, lenses, source=im)
-    header(im, t, strength, dark)
-    if x - 487 < W:
-        bars(im, x - 384, 323, t if t > 2 else 0, 30, color=ink)
-        text(im, x - 346, 323, "NOW PLAYING" if t >= 2 else "PAUSED", 25, "bold", ink)
-        text(im, x - 404, 413, title, 84, "bold", ink)
-        text(im, x - 401, 495, artist, 42, color=ink)
+    header(im)
+    if compare:
+        material_track(im, cy, strength)
+    if x - 474 < W:
+        bars(im, x - 378, 285, t if t > 2 else 0, 33, color=ink)
+        text(im, x - 339, 285, "Now Playing" if t >= 2 else "Paused", 30, "medium", ink)
+        text(im, x + 389, 285, f"{index + 1} of {len(TRACKS)}", 28, "medium", ink, anchor="rm")
+        text(im, x - 401, 384, title, 84, "display", ink)
+        text(im, x - 397, 464, artist + "  ·  Field Notes", 39, "sans", ink)
         liked = 8 <= t < 17.45
         size = 43 + 12 * sin(pi * ease((t - 7.8) * 2))
-        icon(im, x + 350, 400, "like" if liked else "heart", size, "#ff4665" if liked else ink)
+        icon(im, x + 346, 415, "like" if liked else "heart", size, "#ed295a" if liked else ink)
         elapsed = 66 + max(0, t - 2) + 60 * ease((t - 9.42) / 2.48) if not index else max(0, t - 17.8)
         value = elapsed / total
-        wave(im, x, 609, 736, 74, value, t, ink)
-        text(im, x - 385, 714, fmt(elapsed), 30, color=ink)
-        text(im, x + 385, 714, "−" + fmt(total - elapsed), 30, color=ink, anchor="rm")
-        px = x + 736 * (value - 0.5)
-        controls(im, x, 837, 126, gap, t, ink)
-        icon(im, x - 350, 837, "mix", 40, ink)
-        icon(im, x + 350, 837, "queue", 40, ink)
-        # The thumb lifts out of the waveform only during the scrub.
+        wave(im, x, 576, 718, 71, value, t, ink)
+        text(im, x - 364, 676, fmt(elapsed), 29, "medium", ink)
+        text(im, x + 364, 676, "−" + fmt(total - int(elapsed)), 29, "medium", ink, anchor="rm")
+        px = x + 718 * (value - 0.5)
+        controls(im, x, 795, 130, gap, t, ink)
+        icon(im, x - 346, 795, "mix", 41, ink)
+        icon(im, x + 346, 795, "queue", 42, ink)
         lift = ease((t - 9) * 3) - ease((t - 12.32) * 2)
         if lift:
             w = 9 + 58 * lift
-            im = stage.render(t, shift, [lens(px, 609, w, 97 + 52 * lift, w / 2, 0.01, 1.9, False),
-                                          lens(px, 719, 146, 65, 32, 0.54, 2, True, brightness=-0.25)], source=im)
-            text(im, px, 719, fmt(elapsed), 33, "bold", anchor="mm")
+            im = stage.render(t, shift, [lens(px, 576, w, 92 + 50 * lift, w / 2, 0.01, 1.9, False),
+                                          lens(px, 679, 139, 59, 29, 0.54, 2, True, brightness=-0.25)], source=im)
+            skipped = elapsed - (66 + t - 2)
+            text(im, px, 679, "+" + fmt(round(skipped)), 29, "bold", anchor="mm")
         else:
-            ImageDraw.Draw(im).rounded_rectangle((px - 4, 565, px + 4, 653), 4, ink)
-    record(im, index, 381 - slide + 70 * opened, 581, 584, max(0, t - 2), 0.27 + 0.34 * opened)
+            ImageDraw.Draw(im).rounded_rectangle((px - 4, 535, px + 4, 617), 4, ink)
+    record(im, index, 398 - slide + 56 * opened, 566, 598, max(0, t - 2), 0.23 + 0.38 * opened)
     if opened > 0.001:
         im = queue(stage, im, t, opened)
     return im
 
 
 def equalizer(stage, t):
-    u = t - 22
-    im = stage.render(t, 1, [lens(1365, 594, 974, 756, 88, 0.24, 2.6, True, brightness=-0.1)],
+    u = t - 24
+    im = stage.render(t, 1, [lens(1350, 566, 948, 746, 78, 1, 2.6, True, brightness=-0.15)],
                       focus=(0.613, 0.50), zoom=1.12)
-    im = stage.render(t, 1, [lens(960, 110, 564, 84, 42, 0.55),
-                            lens(1688, 110, 293, 84, 42, 0.55)], source=im)
-    header(im, t, 0.24, True)
-    record(im, 1, 381, 581, 584, t - 2, 0.27)
-    text(im, 963, 330, "Equalizer", 54, "bold")
-    icon(im, 1731, 328, "close", 42)
+    header(im)
+    record(im, 1, 398, 566, 598, t - 2, 0.23)
+    text(im, 953, 282, "Equalizer", 54, "bold")
+    text(im, 956, 348, "Blue Hour  ·  June Vale", 30, color=PALE)
+    icon(im, 1727, 284, "close", 43)
     thumbs = []
     d = ImageDraw.Draw(im)
     for i, (name, gain) in enumerate(
         zip(("60 Hz", "250 Hz", "1 kHz", "4 kHz", "12 kHz"), (-0.73, -0.32, 0.24, -0.14, -0.54))
     ):
-        x = 1037 + 164 * i
-        y = 628 + gain * 172 * ease((u - 0.31 * i) / 0.9)
+        x = 1000 + 175 * i
+        y = 605 + gain * 172 * ease((u - 0.31 * i) / 0.9)
         if i == 2:
             y -= 203 * ease((u - 2.17) / 0.88) - 56 * ease((u - 3.12) / 0.55)
-        text(im, x, 878, name, 32, "bold", anchor="mm")
+        text(im, x, 854, name, 30, "medium", anchor="mm")
         for j in range(9):
             length = 36 if j == 4 else 16
-            d.line((x - length, 444 + 46 * j, x + length, 444 + 46 * j), fill="#b5b3dc", width=2)
-        d.rounded_rectangle((x - 9, 434, x + 9, 822), 9, "#433969")
-        d.rounded_rectangle((x - 9, y, x + 9, 822), 9, WHITE)
+            d.line((x - length, 421 + 46 * j, x + length, 421 + 46 * j), fill="#b5b3dc", width=2)
+        d.rounded_rectangle((x - 8, 411, x + 8, 799), 9, "#433969")
+        d.rounded_rectangle((x - 8, y, x + 8, 799), 9, WHITE)
         size = 93 + (24 * sin(pi * ease((u - 2.05) / 1.6)) if i == 2 else 0)
         thumbs.append(lens(x, y, size, size, size / 2, 0.0, 2.4, False, brightness=0.12))
     return stage.render(t, 1, thumbs, source=im)
@@ -359,27 +368,28 @@ def toolbar_savings():
     report = json.loads(path.read_text())
     timings = {r["mode"]: r["gpu_p95_ms"] for r in report["runs"]
                if (r["controls"], r["width"], r["target_hz"]) == (24, 3840, 120)}
-    return round(100 * (1 - timings["shared"] / timings["independent"])), report["conditions"]["gpu"]
+    single, shared = timings["independent"], timings["shared"]
+    return round(100 * (1 - shared / single)), single, shared, report["conditions"]["gpu"]
 
 
 def mini(stage, t):
     # Keep the same mini player present as it settles into the end card.
-    u = min(1, (t - 26) / 4)
-    settle = ease((t - 28.2) / 1.8)
+    u = min(1, (t - 28) / 3)
+    settle = ease((t - 29.5) / 1.5)
     x = 960 - 214 * cos(u * pi) * (1 - settle)
     y = 536 - 126 * sin(u * 2 * pi) - 52 * settle
     finish = ease((t - 39.46) / 0.8)
-    names = [("macOS", "Metal"), ("Windows", "D3D11 opt-in"), ("Linux", "Mesa"), ("Web", "WebGPU prototype")]
-    tiles = [(354 + i * 404, 846 + 434 * (1 - ease((t - 33.8 - i * 0.15) / 0.68) + finish))
+    names = [("macOS", "Metal"), ("Windows", "D3D11 opt-in"), ("Linux", "wgpu · Vulkan"), ("Web", "WebGPU · WebGL 2")]
+    tiles = [(354 + i * 404, 832 + 434 * (1 - ease((t - 34.81 - i * 0.12) / 0.68) + finish))
              for i in range(4)]
     im = stage.render(
-        t, 1, [lens(x, y, 1264, 324, 86, 0.17 + 0.25 * settle, 2.7),
-               *(lens(tx, ty, 372, 165, 58, 0.32, 2.25, brightness=-0.16) for tx, ty in tiles)],
+        t, 1, [lens(x, y, 1264, 324, 86, 0.17 + 0.25 * settle, 2.7, brightness=-0.09),
+               *(lens(tx, ty, 380, 174, 50, 0.32, 2.25, brightness=-0.16) for tx, ty in tiles)],
         focus=(0.57 - 0.25 * settle, 0.49), zoom=1.5, shade=settle
     )
     put(im, album(1, 232), x - 467, y)
-    text(im, x - 294, y - 79, TRACKS[1][0], 62, "bold")
-    text(im, x - 293, y - 9, TRACKS[1][1], 37, color=PALE)
+    text(im, x - 296, y - 81, TRACKS[1][0], 62, "bold")
+    text(im, x - 293, y - 7, TRACKS[1][1], 37, color=PALE)
     wave(im, x - 98, y + 80, 380, 60, (t - 17.8) / TRACKS[1][2], t)
     gap = 11 + 32 * (0.5 + 0.5 * cos(pi * u * 2)) * (1 - settle)
     im = stage.render(t, 1, [transport(x + 350, y, 136, gap, 0.05, True)], source=im)
@@ -387,25 +397,26 @@ def mini(stage, t):
     if settle:
         text(im, 960, 141 - 372 * (1 - settle), "Glassloom", 112, "bold", anchor="mm")
         text(im, 960, 237 - 372 * (1 - settle), "Liquid Glass for Rust", 47, anchor="mm")
-    if 29.55 < t < 34:
-        rise = ease((t - 29.55) / 0.55) - ease((t - 33.4) / 0.6)
-        sy = 805 + 426 * (1 - rise)
-        saved, gpu = toolbar_savings()
-        text(im, 960, sy, f"{saved}% less GPU time at p95", 71, "bold", anchor="mm")
-        text(im, 960, sy + 85, "Shared vs. separate toolbar surfaces  ·  24 buttons  ·  4K  ·  120 Hz requested",
-             35, anchor="mm")
-        text(im, 960, sy + 139, f"Metal toolbar benchmark on {gpu}", 33, color=PALE, anchor="mm")
+    if 30.53 < t < 35:
+        rise = ease((t - 30.53) / 0.55) - ease((t - 34.42) / 0.58)
+        sy = 776 + 412 * (1 - rise)
+        saved, single, shared, gpu = toolbar_savings()
+        text(im, 960, sy, f"{saved}% less GPU time", 79, "display", anchor="mm")
+        text(im, 960, sy + 90, f"Shared toolbar glass  ·  {single:.2f} ms to {shared:.2f} ms at p95",
+             43, "medium", anchor="mm")
+        text(im, 960, sy + 156, f"{gpu}  ·  Metal  ·  24 buttons  ·  4K  ·  120 Hz requested",
+             31, color=PALE, anchor="mm")
     for (tx, ty), (name, backend) in zip(tiles, names):
         text(im, tx, ty - 26, name, 49, "bold", anchor="mm")
-        text(im, tx, ty + 35, backend, 32, color=PALE, anchor="mm")
+        text(im, tx, ty + 35, backend, 30, color=PALE, anchor="mm")
     if finish:
         text(im, 960, 845 + 400 * (1 - finish), "glassloom.cloakyard.com", 66, "bold", anchor="mm")
     return im
 
 
 def frame(stage, t):
-    if t < 22:
+    if t < 24:
         return player(stage, t)
-    if t < 26:
+    if t < 28:
         return equalizer(stage, t)
     return mini(stage, t)

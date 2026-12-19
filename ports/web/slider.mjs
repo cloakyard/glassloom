@@ -7,8 +7,12 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
   if (!Number.isFinite(inset) || inset < 0) throw new RangeError("Invalid thumb inset");
   const events = new AbortController(), {signal} = events;
   const original = field.style.touchAction, win = field.ownerDocument.defaultView;
-  field.style.touchAction = "pan-y pinch-zoom";
-  let start, preview, low, high, left, span, rtl, offset, finger;
+  const isVertical = mode => /^(vertical|sideways)-/.test(mode);
+  const vertical = isVertical(win.getComputedStyle(field).writingMode);
+  const along = vertical ? "y" : "x";
+  const coordinate = event => vertical ? event.clientY : event.clientX;
+  field.style.touchAction = vertical ? "pan-x pinch-zoom" : "pan-y pinch-zoom";
+  let start, preview, track, finger;
   const notify = name => field.dispatchEvent(new win.Event(name, {bubbles:true}));
   function write(value) {
     const previous = field.value;
@@ -16,15 +20,65 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
     preview = field.value;
     if (preview !== previous) notify("input");
   }
-  function position(x) {
-    const fraction = Math.max(0,Math.min(1,(x-left)/span));
-    return low + (rtl ? 1-fraction : fraction)*(high-low);
+  function measure(event) {
+    const {min,max,step,form,valueAsNumber} = field;
+    const low = min === "" ? 0 : Number(min);
+    const high = max === "" ? 100 : Number(max);
+    const {direction,writingMode} = win.getComputedStyle(field);
+    const box = field.getBoundingClientRect();
+    const origin = vertical ? box.top : box.left;
+    const length = vertical ? box.height : box.width;
+    const span = length - 2*inset;
+    if (!(high > low) || span <= 0 || vertical !== isVertical(writingMode)) return;
+    const reversed = (direction === "rtl") !== (writingMode === "sideways-lr");
+    const fraction = (valueAsNumber-low)/(high-low);
+    const down = coordinate(event);
+    const center = origin + inset + span*(reversed ? 1-fraction : fraction);
+    const grip = Math.abs(down-center) <= inset;
+    // At a limit the outer half of the thumb is beyond the track. Counting
+    // that overhang as travel shifts the entire return stroke by half a thumb.
+    const overhang = (valueAsNumber === low || valueAsNumber === high) &&
+      (down < origin+inset || down > origin+length-inset);
+    return {min,max,step,form,low,high,direction,writingMode,origin,length,span,reversed,down,grip,
+      offset:grip && !overhang ? down-center : 0};
+  }
+  function position(event) {
+    const {low,high,origin,span,reversed,grip,down,offset} = track;
+    const at = coordinate(event);
+    // Preserve the exact value for a stationary thumb, even with step="any".
+    if (grip && at === down) return start;
+    const fraction = Math.max(0,Math.min(1,(at-offset-origin-inset)/span));
+    return low + (reversed ? 1-fraction : fraction)*(high-low);
+  }
+  function ownsTrack() {
+    if (!track || signal.aborted || !field.isConnected || field.matches(":disabled") ||
+        field.type !== "range" || field.value !== preview || field.form !== track.form ||
+        field.min !== track.min || field.max !== track.max || field.step !== track.step) return false;
+    const style = win.getComputedStyle(field);
+    if (style.direction !== track.direction || style.writingMode !== track.writingMode) return false;
+    const box = field.getBoundingClientRect();
+    return vertical ? box.top === track.origin && box.height === track.length
+      : box.left === track.origin && box.width === track.length;
+  }
+  function releaseTrack() {
+    track?.form?.removeEventListener("reset",formReset);
+    track = start = undefined;
+  }
+  function formReset(event) {
+    if (event.defaultPrevented) return;
+    // Reset can replace a preview with the same value without an input event.
+    releaseTrack();
+    cancelContact();
+    // Native reset runs after dispatch. Keep any trailing native touch events
+    // from restoring the old preview over the form's new value.
+    win.queueMicrotask(() => { if (!track && !signal.aborted) preview = field.value; });
   }
   function restore() {
     if (start == null) return;
     const original = start;
-    start = undefined;
-    if (field.value === preview && preview !== original) write(original);
+    releaseTrack();
+    if (field.type === "range" && field.value === preview && preview !== original) write(original);
+    else preview = field.value;
   }
   // Native range controls can also move their thumb in response to the
   // Touch Events following pointerdown, even when pointerdown was cancelled.
@@ -75,41 +129,31 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
       finger = event.pointerType === "touch";
       if (!finger && event.pointerType !== "pen" && !(touching && event.pointerType === "mouse")) return false;
       if (field.matches(":disabled")) return false;
-      const box = field.getBoundingClientRect();
-      low = field.min === "" ? 0 : Number(field.min);
-      high = field.max === "" ? 100 : Number(field.max);
-      if (!(high > low) || box.width <= 2*inset) return false;
       event.preventDefault();
       field.focus({preventScroll:true});
-      left = box.left + inset;
-      span = box.width - 2*inset;
-      rtl = win.getComputedStyle(field).direction === "rtl";
+      if (signal.aborted || !field.isConnected || field.type !== "range" || field.matches(":disabled")) return false;
+      track = measure(event);
+      if (!track) return false;
+      track.form?.addEventListener("reset",formReset);
       win.clearTimeout(adjusting);
       adjusting = undefined;
       start = preview = field.value;
-      // Grabbing the edge of the thumb should not jump the value.
-      const delta = position(event.clientX)-field.valueAsNumber;
-      offset = Math.abs(delta)*span/(high-low) <= inset ? delta : 0;
     },
     move({axis},event) {
-      if (field.matches(":disabled") || field.value !== preview) return cancel();
-      if (!finger || axis === "x") write(position(event.clientX)-offset);
+      if (finger && axis !== along) return;
+      if (!ownsTrack()) return cancel();
+      write(position(event));
     },
     end({axis},event) {
       // Releasing can itself deliver the last input. Its listener may have
       // already committed a replacement, disabled the control or torn it down.
-      if (start == null || signal.aborted) return false;
-      if (!field.isConnected || field.matches(":disabled") || field.value !== preview || (finger && axis === "y")) {
-        restore();
-        return false;
-      }
-      if (finger && !axis) write(position(event.clientX));
-      if (start == null || signal.aborted || !field.isConnected || field.value !== preview || field.matches(":disabled")) {
+      if (finger && !axis && ownsTrack() && !track.grip) write(position(event));
+      if ((finger && axis && axis !== along) || !ownsTrack()) {
         restore();
         return false;
       }
       const changed = field.value !== start;
-      start = undefined;
+      releaseTrack();
       if (changed) notify("change");
       return false;
     },
@@ -122,7 +166,7 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
     // Native range commands operate on the live preview. End ownership
     // without rolling back or synthesizing a second input/change pair.
     const confirm = start != null && preview !== start && field.value === preview;
-    start = undefined;
+    releaseTrack();
     cancel();
     // A key at a limit may leave the thumb in place. If the browser
     // didn't emit change for this key, commit the touch preview once.
@@ -138,7 +182,7 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
     if (!Number.isFinite(value)) throw new TypeError("Expected a finite slider value");
     // An external commit revokes the gesture even if the displayed preview
     // already equals the new value. Never emit a rollback to the old owner.
-    start = undefined;
+    releaseTrack();
     cancel();
     win.clearTimeout(adjusting);
     adjusting = undefined;

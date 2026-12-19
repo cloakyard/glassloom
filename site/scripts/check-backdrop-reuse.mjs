@@ -17,13 +17,14 @@ export async function checkBackdropReuse(browser, url, src) {
         function count(proto, method, key, enabled = () => true) {
           const original = proto[method];
           proto[method] = function (...args) {
-            if (work && enabled(...args)) work[key]++;
+            if (work && key in work && enabled(...args)) work[key]++;
             return original.apply(this, args);
           };
         }
         if (gl) {
           count(WebGL2RenderingContext.prototype, "texSubImage2D", "uploads");
           count(WebGL2RenderingContext.prototype, "generateMipmap", "filters");
+          count(WebGL2RenderingContext.prototype, "drawArrays", "draws");
           const proto = WebGL2RenderingContext.prototype, blit = proto.blitFramebuffer;
           proto.blitFramebuffer = function (...args) {
             // The final screen blit flips Y. Only count restores into the working texture.
@@ -32,6 +33,7 @@ export async function checkBackdropReuse(browser, url, src) {
           };
         } else {
           count(GPUQueue.prototype, "copyExternalImageToTexture", "uploads");
+          count(GPURenderPassEncoder.prototype, "draw", "draws");
           count(GPUCommandEncoder.prototype, "beginRenderPass", "filters",
             pass => pass.colorAttachments[0].loadOp === "clear");
         }
@@ -46,9 +48,13 @@ export async function checkBackdropReuse(browser, url, src) {
           art.style.cssText = "position:fixed;inset:0;width:393px;height:157px";
           for (const el of [first,second]) el.style.cssText = "position:fixed;left:31px;top:37px;width:110px;height:58px";
           let strength = .5, key = 0, visible = true, pair = false, dark = false, resolve, reject;
+          let top = 1, clip, foreground;
+          const layers = [
+            {target:first, enabled:() => visible, material:() => ({radius:26,strength,clip,foreground})},
+            {target:second, enabled:() => pair, material:() => ({radius:16,strength:top})},
+          ];
           const surface = mountSurface({art, canvas, shader:loadShader,
-            layers:[{target:first, enabled:() => visible, material:() => ({radius:26,strength})},
-              {target:second, enabled:() => pair, material:() => ({radius:16,strength:1})}],
+            layers,
             appearance:() => dark ? "dark" : "light",
             backdropKey:cached ? () => key : undefined,
             paintBackdrop(el, dark) {
@@ -100,18 +106,80 @@ export async function checkBackdropReuse(browser, url, src) {
           visible = true; await draw();
           key = undefined; await draw();
           key = 0; await draw();
+          const singleRestore = restoredPixels;
+
+          // Slide a control over a stationary panel. Warm the entire travel
+          // area at the deepest blur before counting commands on the drag.
+          first.style.cssText += ";left:63px;width:289px;height:105px;top:22px";
+          second.style.left = "150px";
+          pair = true;
+          strength = .5;
+          await draw();
+          await draw();
+          const overlap = work = {paints:0,uploads:0,draws:0};
+          for (const [x,value] of [[152,0],[161,.25],[172,.5],[179,.75],[184,1],[180,.5],[162,0],[150,1]]) {
+            second.style.left = x+"px";
+            top = value;
+            await draw();
+          }
+          work = null;
+          // A scissor is independent of the shader parameters. Mutating a
+          // lower canvas in place must also be visible to the lens above it.
+          clip = {x:63,y:22,width:148,height:105};
+          await draw(); await draw(); await draw();
+          clip.width = 210;
+          await draw(); await draw(); await draw();
+          strength = 0;
+          await draw(); await draw(); await draw();
+          foreground = document.createElement("canvas");
+          const ink = foreground.getContext("2d");
+          for (const color of ["red","lime","blue"]) {
+            ink.fillStyle = color;
+            ink.fillRect(0,0,foreground.width,foreground.height);
+            await draw();
+          }
+          foreground = clip = undefined;
+          await draw(); await draw();
+          layers.reverse(); await draw(); await draw(); await draw();
+          key++; await draw(); await draw(); await draw();
+          pair = false; await draw();
+          // The cached source must include every lower write, even when
+          // the upper lens moves beyond its original filter footprint.
+          const third = host.appendChild(document.createElement("div"));
+          third.style.cssText = "position:fixed;left:34px;top:58px;width:68px;height:44px";
+          layers.push({target:third, material:() => ({radius:19,strength:top})});
+          second.style.left = "86px";
+          pair = true;
+          top = 0;
+          await draw(); await draw(); await draw();
+          third.style.left = "312px"; top = 1;
+          await draw(); await draw();
+          // Change paint order while keeping the upper lens, number
+          // of underlying lenses and backdrop identity unchanged.
+          [layers[0],layers[1]] = [layers[1],layers[0]];
+          await draw(); await draw(); await draw();
+          first.style.left = "57.5px";
+          await draw(); await draw(); await draw();
+          art.style.width = "383px"; await draw();
+          dark = false; await draw();
+          key = undefined; await draw();
+          layers.length = 0; await draw();
           surface.destroy();
           host.remove();
-          return sweep;
+          return {sweep,overlap,singleRestore};
         }
-        const baseline = await run(false), reused = await run(true);
+        const fresh = await run(false), cached = await run(true);
         if (!reference[1].some((v,i) => v !== reference[2][i])) throw new Error("Clear and Frosted were identical");
-        return {frames:reference.length,errors,baseline,reused,
-          ...(gl ? {restoredPixels, fullRestorePixels:8*reference[1].length/4} : {})};
+        return {frames:reference.length,errors,baseline:fresh.sweep,reused:cached.sweep,
+          overlap:{baseline:fresh.overlap,reused:cached.overlap},
+          ...(gl ? {restoredPixels:cached.singleRestore, fullRestorePixels:8*reference[1].length/4} : {})};
       }, {backend, src});
       assert.deepEqual(result.errors, [], backend + " differed from a full repaint");
       assert(result.baseline.filters > 0 && result.baseline.uploads === 8 && result.baseline.paints === 8);
       assert.deepEqual(result.reused, {paints:0,uploads:0,filters:0}, backend + " repeated static artwork work");
+      assert.equal(result.overlap.baseline.uploads, 8);
+      assert(result.overlap.baseline.draws >= 16);
+      assert.deepEqual(result.overlap.reused, {paints:0,uploads:0,draws:8}, backend + " repeated lower layers");
       if (backend === "WebGL 2") assert(result.restoredPixels > 0 && result.restoredPixels < result.fullRestorePixels);
       report[backend] = result;
     } finally { await page.close(); }

@@ -15,17 +15,30 @@
   #lens:not([hidden]) + label { background: light-dark(#ffffff60, #13172280); }
   input { width: 100%; min-height: 44px; margin: 0; }
   output { font-variant-numeric: tabular-nums; }
+  .track { display: contents; }
+  #stops { display: none; }
+  .fader { min-height: 24rem; }
+  .fader label.gl-column { width: min(68%, 13rem); }
+  .fader .track { display: flex; align-items: center; gap: 12px; }
+  .fader input { writing-mode: vertical-lr; direction: rtl; width: 44px; height: 12rem; }
+  .fader #stops { display: grid; align-content: space-between; text-align: start; height: 12rem; font-size: .875rem; }
+  a { display: inline-block; padding: 12px; text-underline-offset: 3px; }
 </style>
 <main>
   <section aria-label="Audio">
     <canvas id="art" aria-hidden="true"></canvas>
     <canvas id="lens" aria-hidden="true" hidden></canvas>
-    <label class="gl-column"><span class="gl-row"><span class="gl-text">Volume</span><span class="gl-spacer"></span><output for="volume">50%</output></span>
-      <input id="volume" aria-label="Volume" type="range" value="50">
+    <label class="gl-column" for="volume">
+      <span class="gl-row"><span class="gl-text" id="name">Volume</span><span class="gl-spacer"></span><output for="volume">50%</output></span>
+      <span class="track">
+        <input id="volume" aria-labelledby="name" type="range" value="50">
+        <span id="stops" aria-hidden="true"><span>Frosted</span><span>Regular</span><span>Clear</span></span>
+      </span>
     </label>
   </section>
   <p role="status">Opaque</p>
   <p id="diagnostic" role="status" hidden></p>
+  <a href="?glass">Try the glass fader</a>
 </main>
 <script type="module" src="./app.mjs"></script>
 </html>

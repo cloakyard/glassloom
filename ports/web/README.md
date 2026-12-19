@@ -11,7 +11,9 @@ node ports/web/build.mjs ./volume-demo
 python3 -m http.server 4321 --bind 127.0.0.1 --directory ./volume-demo
 ```
 
-Open [the volume slider](http://127.0.0.1:4321/) on the same computer. The [local GPU check](http://127.0.0.1:4321/check-gpu.html) tests WebGPU and the WebGL 2 fallback. The slider page reports the active renderer, including WebGL 2 fallback. To integrate it, copy the generated `glassloom-<hash>` folder beside your application. Follow the import in the generated `app.mjs`. The [example](example/app.mjs) imports `mountSurface` and `loadShader`. The builder fills in the versioned path. Serve the directory over HTTPS or localhost with `text/css` for `.css` and a JavaScript MIME type for `.mjs`. Keep all files together. The folder name changes when a module, stylesheet or shader changes. The loader resolves the shader relative to the module and checks its full SHA-256 digest using Fetch integrity.
+Open [Volume](http://127.0.0.1:4321/) on the same computer. Press Right to change 50% to 51%. Choose **Try the glass fader** to open [Glass strength](http://127.0.0.1:4321/?glass). Slide up to frost the panel and down to clear it. Up and Down adjust the value by one percentage point. Both controls work on the opaque fallback. The [local GPU check](http://127.0.0.1:4321/check-gpu.html) tests WebGPU and the WebGL 2 fallback.
+
+To integrate Glassloom, copy the generated `glassloom-<hash>` folder beside your application. Follow the import in the generated `app.mjs`. The [example](example/app.mjs) imports `mountSurface` and `loadShader`. The builder fills in the versioned path. Serve the directory over HTTPS or localhost with `text/css` for `.css` and a JavaScript MIME type for `.mjs`. Keep all files together. The folder name changes when a module, stylesheet or shader changes. The loader resolves the shader relative to the module and checks its full SHA-256 digest using Fetch integrity.
 
 [The host](surface.mjs) accepts separate background and output canvases, a DOM target, a drawing function and a material function. Pass `shader: loadShader` to load the file only after acquiring a rendering context. A material supplies at least a radius in CSS pixels. Call `invalidate()` after a backdrop, position or finish change and `destroy()` when removing the view. Size and appearance changes update automatically. The host keeps the output hidden on failure. Give the foreground an opaque default fill.
 
@@ -42,9 +44,19 @@ function showCover(decodedImage) {
 
 The host checks the key on each scheduled draw using `Object.is`. Call `invalidate()` when the key or lens changes. If you edit pixels in place, use a revision number and increase it after each edit. For live video or a moving background, omit `backdropKey` or return `undefined` while it moves. Otherwise a stable key can leave stale pixels on screen.
 
-Layers that paint directly into the backdrop, including scroll edges, always get a fresh base. When one lens samples another, the renderer rebuilds the intermediate snapshots in paint order. A single independent batch can keep the source in its existing texture. WebGPU refilters when a lens needs a larger region or deeper blur. WebGL 2 restores the previous lens bounds before drawing the new frame.
+### Move a lens over a stationary panel
 
-The [replay](../../site/scripts/check-backdrop-reuse.mjs) compares 21 frames per renderer against fresh repaints in Chromium on SwiftShader. It moves and hides lenses, changes artwork and appearance, resizes the canvas and adds an overlapping lens. The [recorded run](../../evidence/web/consumer.json) matched every pixel. After warming the Frosted filter, eight finish changes over a 393 × 157 px backdrop produced these counts.
+In [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/), select **Lens** and drag the smaller lens over the lettering. The sun stays still. Switch to **Sun** to move the artwork under both layers. Each control remembers its position.
+
+For the same effect in your app, supply the panel first and the moving lens last in `layers`. Use a stable `backdropKey` for the artwork. Call `surface.invalidate()` when the lens moves. The renderer checks which layers can share a snapshot and handles reuse automatically.
+
+- Independent lenses can share the original artwork immediately.
+- For overlapping layers, the renderer waits for the same lower layers to draw twice before saving a full copy in the existing sampling texture. On subsequent draws it can restore that composition and draw just the top group. WebGPU rebuilds filters when the lens needs a larger region or deeper blur. WebGL 2 restores the previous lens bounds.
+- A different artwork key, lower material, geometry, clip, layer order or canvas size invalidates the stored composition. A lower layer with foreground artwork can change in place, so it always redraws. Layers that paint directly into the backdrop, including scroll edges, always get a fresh base.
+
+The [replay](../../site/scripts/check-backdrop-reuse.mjs) compares 67 frames per renderer against fresh repaints in Chromium on SwiftShader. It moves, hides and reorders lenses, changes a clip, edits foreground pixels, resizes the canvas and switches appearance. The [recorded run](../../evidence/web/consumer.json) matched every pixel on both renderers.
+
+**Single lens.** After warming the Frosted filter, eight finish changes over a 393 × 157 px backdrop produced these counts.
 
 | Work across eight changes | Fresh repaint | Reused backdrop |
 | --- | ---: | ---: |
@@ -53,7 +65,15 @@ The [replay](../../site/scripts/check-backdrop-reuse.mjs) compares 21 frames per
 | WebGPU filter passes | 21 | 0 |
 | WebGL 2 mipmap generations | 6 | 0 |
 
-Glass still draws and presents each frame. These counts measure work avoided. Hardware frame times need separate measurement.
+**Overlapping lenses.** A second test moved a lens and varied its strength over a stationary Regular panel on a 419 × 157 px backdrop. The table counts commands across eight draws after warm-up.
+
+| Work across eight moves | Fresh repaint | Reused lower panel |
+| --- | ---: | ---: |
+| Background uploads per renderer | 8 | 0 |
+| WebGPU draw calls, including filter passes | 61 | 8 |
+| WebGL 2 draw calls | 16 | 8 |
+
+WebGL 2 uses a separate mipmap operation for filtering. Its draw count excludes those operations. Both renderers still present every frame. These counts measure work avoided on each backend. Hardware frame times need separate measurement.
 
 ### Tune a shared glass profile
 
@@ -934,13 +954,36 @@ For DOM layout pass `layers: [{target, material}, …]` to `mountSurface` in pla
 
 [The picker](picker.mjs) uses one tab stop. Its owner provides the selected index, updates disabled indices and accepts selection changes. Arrows preview, Space commits and Escape cancels. The host keeps a disabled selection visible. A finger must lift on the same enabled option. A second contact, Escape, lost capture, resizing or a change in availability during a press cancels the tap. Mouse and pen drags can slide between options. On coarse pointers, reserve at least 44 × 44 CSS pixels per option and allow `touch-action: pan-y pinch-zoom` so the page can still scroll and zoom. [Preferences](preferences.mjs) coordinates the switch, number input, sound picker and volume range. Tab can leave the form.
 
-For a native horizontal `<input type="range">`, import `mountTouchSlider` from the package and call `const slider = mountTouchSlider(input)`. Set `{inset: 8}` as the second argument to specify the distance in CSS pixels from the track edge to the center of the thumb at each limit. Eight is the default. The browser applies the range step. Horizontal movement previews with `input` and lifting commits a changed value with one `change`. A range key during a drag adjusts the displayed value and ends touch tracking. Pressing End when the preview has already reached the upper limit still commits that change once. Use `slider.cancel()` to roll back a preview or `slider.destroy()` on teardown. If the final `input` handler cancels the edit, blurs or removes the field, or destroys the slider, the control restores the original value with `input` and skips `change`. A replacement value supplied by the app takes precedence. A second finger, lost capture, Escape, blur or a resize cancels a finger gesture. A pen tip can drag the thumb and take over from a finger. A finger landing on that same slider during a pen stroke leaves the pen in control. Pressing the barrel button during the stroke cancels the preview. The unfinished finger edit rolls back first. A late finger release leaves the pen value intact. Ordinary mouse and keyboard input stays native, including each browser’s arrow keys in right-to-left layouts.
-
-Use `slider.setValue(number)` when the host supplies a new value during an edit. The native range enforces its limits and step. The call ends touch and pen tracking without sending `input` or `change`, even if the new number matches the preview. A later release cannot replace that value. Calls after teardown have no effect.
-
 The [touch replay](../../evidence/web/touch.json) checks switching from touch to keyboard and mouse, rollback and scrolling. Touch-opened menus use larger rows even when the browser sends a mouse click after the tap.
 
 The [42-step recording](../../evidence/web/preferences.json) compares values and availability with [macOS AX](../../evidence/interaction/preferences-availability/mac/observations.json). Three desktop shortcuts focus the corresponding browser controls directly. Four window-wrap steps first check that Tab exits the form, then the test focuses the opposite endpoint. Browser focus at page load is outside the form. The test also changes the switch, repeat count and volume. Chromium used WebGPU. Firefox and WebKit exercised the forced opaque fallback. The replay checks DOM state and role queries. It does not measure speech or physical input.
+
+## Add a touch slider
+
+Keep a native `<input type="range">` and its label, step, focus and keyboard behavior. Import `mountTouchSlider` from the generated package and call `const slider = mountTouchSlider(input)`. For a vertical fader with the maximum at the top, apply the CSS before mounting.
+
+```html
+<label for="mix">Mix</label>
+<input id="mix" type="range" min="0" max="1" step="0.01" value="0.5">
+<style>
+  #mix { writing-mode: vertical-lr; direction: rtl; width: 44px; height: 12rem; }
+</style>
+```
+
+Use `direction: ltr` to put the minimum at the top. A horizontal slider follows the text direction. Change the axis by destroying the old controller and mounting again after the new styles apply. The slider leaves pinch zoom and scrolling across the track available. Set `{inset: 8}` as the second argument to match the distance in CSS pixels between the edge of the input and the thumb center at either limit. Eight is the default.
+
+| During an edit | What your app receives |
+| --- | --- |
+| Drag with a finger or pen | `input` for each new stepped value. The thumb keeps its grip point. A stationary tap on the thumb leaves the value alone. |
+| Release at a changed value | One `change`. A range key can finish a drag from the preview, even at a limit. |
+| Call `slider.cancel()`, press Escape or lose focus or capture | An `input` restoring the starting value if the preview changed. No `change`. |
+| Call `slider.setValue(number)` | The native range applies its step and limits. Tracking ends silently, even when the supplied value matches the preview. |
+| Reset the form | The browser restores the default. A late release cannot overwrite it. |
+| Call `slider.destroy()` | The controller rolls back a pending preview, restores the original touch action and ignores later `setValue` calls. |
+
+A window resize or second finger cancels a drag. If the track moves along its axis, changes length or direction, or gets new limits or a new step, the slider checks again before committing. Even a final `input` handler can cancel, blur, remove or disable the field. An app-supplied replacement takes precedence over rollback.
+
+A pen tip can take over from a finger. The unfinished finger edit rolls back first. A late finger release or a finger resting on the same control leaves the pen in control. Press the barrel button to cancel the stroke. Ordinary mouse input and each browser’s arrow keys stay native.
 
 ## Search a collection
 

@@ -24,17 +24,18 @@ def mobile(stage, t):
     offset = round(35 * intro - 116 * outro)
     y = 771 + offset
     gap = 9 + 23 * (1 - ease(t / 1.55))
-    strength = ease((t - 4.35) / 3.1) - ease((t - 11.97) / 2.34)
+    strength = ease((t - 6.03) / 2.80)
+    compare = ease((t - 5.1) / 0.53) - ease((t - 9.42) / 0.53)
     pane = lens(x, y, 566, 488, 58, strength, dark=dark, brightness=-0.115 if dark else 0.22)
     im = stage.render(t, shift, [pane], focus=(0.54 + 0.054 * shift, 0.504), zoom=1.05, shade=intro + outro)
-    heading = 90 - 320 * (intro + outro)
+    heading = round(90 - 150 * (1 - compare))
     im = stage.render(
         t, shift,
         [
             transport(x, y + 143, 99, gap, strength, dark),
             lens(x, y - 10, 504, 78, 39, strength, dark=dark, brightness=-0.08 if dark else 0.12),
             lens(500, y - 137, 72, 72, 36, strength, dark=dark),
-            lens(x, heading, 448, 73, 36, 0.55, dark=dark),
+            *([lens(x, heading, 448, 73, 36, 0.55, dark=dark)] if compare else []),
         ],
         source=im,
     )
@@ -54,13 +55,13 @@ def mobile(stage, t):
     name, artist, duration = TRACKS[i]
     slide = round(830 * (1 - 2 * abs(shift - 0.5)))
     record(im, i, 234 - slide, 328 + offset, 342, max(0, t - 2), 0.39)
-    text(im, 65 - slide, y - 162, name, 53, "bold", ink)
-    text(im, 67 - slide, y - 105, artist, 32, color=ink)
+    text(im, 62 - slide, y - 164, name, 55, "display", ink)
+    text(im, 65 - slide, y - 106, artist + "  ·  Field Notes", 29, color=ink)
     elapsed = 66 + max(0, t - 2) + 60 * ease((t - 8.36) / 2.67) if not i else max(0, t - 12)
     value = elapsed / duration
     waveform(im, x, y - 10, 445, 50, value, t, ink)
     text(im, 66, y + 58, fmt(elapsed), 23, color=ink)
-    text(im, 542, y + 58, "−" + fmt(duration - elapsed), 23, color=ink, anchor="rm")
+    text(im, 542, y + 58, "−" + fmt(duration - int(elapsed)), 23, color=ink, anchor="rm")
     px = x + 445 * (value - 0.5)
     if 8 <= t < 12:
         w = 12 + 41 * (ease((t - 8) * 3) - ease((t - 11.25) * 2))
@@ -132,6 +133,9 @@ def render(destination, score, fps):
         "scale=out_color_matrix=bt709",
         "-colorspace",
         "bt709",
+        # Keep BT.709 in the H.264 stream as well as the MP4 container.
+        "-bsf:v",
+        "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1",
         "-color_primaries",
         "bt709",
         "-color_trc",

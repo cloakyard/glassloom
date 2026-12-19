@@ -20,7 +20,7 @@ import {checkDocumentConsumer} from "./test-document-consumer.mjs";
 import {checkActionConsumer} from "./test-action-consumer.mjs";
 import {checkWindowConsumer} from "./test-window-consumer.mjs";
 import {checkNavigationColumns} from "./test-navigation-columns.mjs";
-import {checkTouchConsumer} from "./test-touch-consumer.mjs";
+import {checkGlassFader, checkSliderTracking, checkTouchConsumer} from "./test-touch-consumer.mjs";
 import {checkGPUFallbacks} from "./test-gpu-fallbacks.mjs";
 import {checkDockConsumer, checkPaneConsumer} from "./test-pane-consumer.mjs";
 
@@ -36,12 +36,13 @@ const assets = new Map();
 const reads = [];
 let stale = false;
 const server = createServer((req, res) => {
-  const data = assets.get(req.url);
+  const path = req.url.split("?")[0];
+  const data = assets.get(path.endsWith("/") ? path + "index.html" : path);
   if (!data) return res.writeHead(404).end();
   reads.push(req.url);
   const wgsl = req.url.endsWith(".wgsl");
   const types = {wgsl: "text/plain", mjs: "text/javascript", css: "text/css"};
-  res.setHeader("Content-Type", types[req.url.split(".").pop()] ?? "text/html");
+  res.setHeader("Content-Type", types[path.split(".").pop()] ?? "text/html");
   res.setHeader("Cache-Control", "no-store");
   // Valid WGSL with different bytes must fail integrity before compilation.
   res.end(stale && wgsl ? Buffer.concat([data, Buffer.from("\n")]) : data);
@@ -81,7 +82,8 @@ try {
       for (const mode of gpu ? ["webgpu", "stale", "opaque"] : ["opaque"]) {
         stale = mode === "stale";
         reads.length = 0;
-        const page = await browser.newPage({viewport: {width: 360, height: 640}, timezoneId: "America/Los_Angeles"});
+        const page = await browser.newPage({viewport: {width: 360, height: 640}, hasTouch:mode === "webgpu",
+          timezoneId: "America/Los_Angeles"});
         page.setDefaultTimeout(8000);
         const errors = [];
         page.on("pageerror", e => errors.push(e.message));
@@ -116,6 +118,7 @@ try {
           results.windows = await checkWindowConsumer(page, "/demo/" + version + "/index.mjs");
           results.columns = await checkNavigationColumns(page, "/demo/" + version + "/index.mjs");
           results.touch = await checkTouchConsumer(page, "/demo/" + version + "/index.mjs");
+          results.sliderTracking = await checkSliderTracking(page, "/demo/" + version + "/index.mjs");
           results.surfaceWidths = await checkSurfaceScale(page, "/demo/" + version + "/index.mjs");
           const result = await page.evaluate(async src => {
             const {mountForEach, mountTree} = await import(src);
@@ -299,6 +302,7 @@ try {
         results[mode] = {status: expected, detail: await diagnostic.textContent(),
           volume: "51%", shaderRequests: reads.filter(name => name === shaderPath).length};
         if (mode !== "stale") {
+          results[mode].fader = await checkGlassFader(page,expected,mode === "webgpu");
           // Load the check from a file URL. No server, imports or fetches.
           await page.context().setOffline(true);
           await page.goto(pathToFileURL(join(scratch, "first", "check-gpu.html")).href);
