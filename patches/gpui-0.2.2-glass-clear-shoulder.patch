@@ -1,0 +1,27 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1478,4 +1478,12 @@
+     // At Regular strength a small capsule samples at most one cap radius away.
+     reach *= mix(1.0, min(1.0, radius / q.glass_bend), capsuleWeight);
++  }
++  // The circular Clear edge reaches farther than the face. Keep the
++  // original snapshot bound and fade out for compact lenses and Regular.
++  bool circularClear = capsule && !continuous && radius > 0.0 && q.glass_strength < 0.5;
++  if (circularClear) {
++    float room = smoothstep(0.50 * q.glass_bend, 0.80 * q.glass_bend, radius);
++    float amount = room * (1.0 - 2.0 * q.glass_strength);
++    reach = saturate(reach * (1.0 + (0.10 - 0.20 * depth) * amount));
+   }
+   // Negative bend specifies outward displacement at the edge of a minifying lens.
+@@ -1812,4 +1820,11 @@
+     // The reflection sits slightly farther inside near the shoulders of the curve.
+     float shift = 0.53 * smoothstep(0.84, 0.99, n) * (1.0 - smoothstep(0.99, 1.0, n));
++    if (circularClear && (q.glass_flags & 1) == 0) {
++      // The crest turns inward before the normal leaves the straight edge.
++      float flat = halfSize.x - radius;
++      float along = (abs(local.x) - flat) / radius;
++      float shoulder = 0.70 * smoothstep(-0.52, 0.30, along) * (1.0 - smoothstep(0.12, 0.56, along));
++      shift = mix(shift, shoulder, smoothstep(0.0, 0.52 * radius, flat));
++    }
+     float inset = -distance / rimScale - shift;
+     float crest = 0.5 * n2 * (1.0 + n8) * saturate(2.0 * (1.05 - inset));

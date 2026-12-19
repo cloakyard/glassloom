@@ -321,6 +321,15 @@ override ordinary_surface: bool = false;
         // At Regular strength a small capsule samples at most one cap radius away.
         reach *= mix(1.0, min(1.0, radius / material.bend), capsule_weight);
     }
+    // On circular Clear capsules the native edge ray reaches farther than
+    // the face ray. Fade out for compact lenses and toward Regular. Clamp
+    // to the existing snapshot bounds even at fractional pixel coverage.
+    let circular_clear = capsule && !continuous && radius > 0.0 && material.strength < 0.5;
+    if circular_clear {
+        let room = smoothstep(0.50 * material.bend, 0.80 * material.bend, radius);
+        let amount = room * (1.0 - 2.0 * material.strength);
+        reach = saturate(reach * (1.0 + (0.10 - 0.20 * depth) * amount));
+    }
     // Negative bend specifies outward displacement at the edge of a minifying lens.
     let minify = material.bend < 0.0;
     let ray = select(normal * reach, screen / max(material.half_size, vec2f(1.0)), minify);
@@ -657,7 +666,15 @@ override ordinary_surface: bool = false;
         let n2 = n * n;
         let n8 = n2 * n2 * n2 * n2;
         // The reflection sits slightly farther inside near the shoulders of the curve.
-        let shift = 0.53 * smoothstep(0.84, 0.99, n) * (1.0 - smoothstep(0.99, 1.0, n));
+        var shift = 0.53 * smoothstep(0.84, 0.99, n) * (1.0 - smoothstep(0.99, 1.0, n));
+        if circular_clear && !vertical {
+            // The crest turns inward before the normal leaves the straight
+            // edge. Measure from the tangent and fade back for a circle.
+            let flat = half_size.x - radius;
+            let along = (abs(local.x) - flat) / radius;
+            let shoulder = 0.70 * smoothstep(-0.52, 0.30, along) * (1.0 - smoothstep(0.12, 0.56, along));
+            shift = mix(shift, shoulder, smoothstep(0.0, 0.52 * radius, flat));
+        }
         let inset = rim.inset - shift;
         let crest = 0.5 * n2 * (1.0 + n8) * saturate(2.0 * (1.05 - inset));
         let peak = (vec3f(0.315) + 0.565 * face_color) * crest;
