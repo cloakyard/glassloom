@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-1aaecaf259b78963",
+  "version": "glassloom-aa7e6c87b53d135a",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -541,6 +541,16 @@
           100
         ]
       },
+      "surfaceBudget": {
+        "WebGPU": {
+          "peakPixels": 16384,
+          "restoredScale": 2
+        },
+        "WebGL 2": {
+          "peakPixels": 16384,
+          "restoredScale": 2
+        }
+      },
       "backdropReuse": {
         "WebGPU": {
           "frames": 108,
@@ -812,6 +822,11 @@
           "devices": 2,
           "releasedBeforePipeline": true,
           "volume": "51%"
+        },
+        "startupLoss": {
+          "devices": 2,
+          "stalePipelineIgnored": true,
+          "opaqueVolume": "51%"
         }
       }
     },

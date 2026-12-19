@@ -259,6 +259,14 @@ export function prepareLayers(lenses, width, height) {
   return {batches, depth};
 }
 
+// Setting either dimension allocates a new backing store. Shrink before
+// growing so rotating a tall canvas never creates an intermediate square.
+export function resizeCanvas(canvas, width, height) {
+  if (canvas.height > height) canvas.height = height;
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+}
+
 // Accept the unmodified text of shaders/glass.wgsl or a lazy loader.
 export async function createGlassRenderer(canvas, shader, onError = console.error) {
   const result = await openGlassRenderer(canvas, shader, onError);
@@ -375,8 +383,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       for (const slot of slots) slot.glass = null;
       backdrop?.destroy();
       retained = filtered = undefined;
-      if (canvas.width !== width) canvas.width = width;
-      if (canvas.height !== height) canvas.height = height;
+      resizeCanvas(canvas, width, height);
       const mipLevelCount = Math.min(5, 1 + Math.floor(Math.log2(Math.max(width, height))));
       backdrop = device.createTexture({size: {width, height}, format, mipLevelCount,
         usage: usage | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC});
@@ -513,7 +520,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       trim(i);
       device.queue.submit([encoder.finish()]);
     }
-    return {draw, destroy, adapter: adapter.info};
+    return {draw, destroy, adapter: adapter.info, maxDimension: device.limits.maxTextureDimension2D};
   } catch (error) {
     destroy();
     throw error;

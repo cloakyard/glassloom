@@ -1,5 +1,5 @@
 import {readGeometry, watchScale} from "./adaptive.mjs";
-import {openGlassRenderer} from "./glass.mjs";
+import {openGlassRenderer, resizeCanvas} from "./glass.mjs";
 import {materialPaint} from "./material.mjs";
 
 // Resolve the fallback's radius on each draw, after media queries and
@@ -109,13 +109,16 @@ const explanations = {
 // The host owns the art and controls. Invalidate on content or position changes.
 export function mountSurface({art, canvas, target, shader, paintBackdrop, backdropKey, material,
   layers = [{target, material}], scrollSource, profiles, active, appearance, pixelRatio,
-  opaque = () => false, webgl = true, diagnostic, onState = () => {}}) {
+  maxBackdropPixels = 4096 * 4096, opaque = () => false, webgl = true, diagnostic, onState = () => {}}) {
   const reduced = matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
   const contrast = matchMedia("(prefers-contrast: more)");
   const dark = matchMedia("(prefers-color-scheme: dark)");
   const isDark = () => appearance ? appearance() === "dark" : dark.matches;
   if (pixelRatio !== undefined && (!Number.isFinite(pixelRatio) || pixelRatio <= 0)) {
     throw new RangeError("Expected a positive pixel ratio");
+  }
+  if (!Number.isSafeInteger(maxBackdropPixels) || maxBackdropPixels < 1) {
+    throw new RangeError("Expected a positive integer backdrop pixel budget");
   }
   let renderer = null, painting, backdropLost = false;
   let webgpuReason = null, webgpuBound = false;
@@ -131,8 +134,11 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   // Allow one replacement per page. A failing adapter must never start a retry loop.
   let attemptedRecovery = false;
   function fallback(error, reason = webgpuReason ? "webgl-draw" : "draw") {
-    if (error) console.warn("Glassloom switched to an opaque surface", reason, error);
-    const recover = reason === "device-lost" && renderer !== null && !attemptedRecovery;
+    // Device loss can beat pipeline creation. Detach that request now so
+    // its late completion cannot overwrite a replacement or block a retry.
+    if (reason === "device-lost" || reason === "gpu-error") cancelSetup();
+    const recover = reason === "device-lost" && !attemptedRecovery;
+    if (error && !recover) console.warn("Glassloom switched to an opaque surface", reason, error);
     if (recover) attemptedRecovery = true;
     renderer?.destroy();
     renderer = null;
@@ -186,8 +192,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     frame = 0;
     const backdrop = readGeometry(art);
     const area = backdrop.frame;
-    const scale = Math.min(pixelRatio ?? backdrop.scaleFactor, 3);
-    const w = Math.round(area.width * scale), h = Math.round(area.height * scale);
+    const requested = Math.min(pixelRatio ?? backdrop.scaleFactor, 3);
+    let w = Math.round(area.width * requested), h = Math.round(area.height * requested);
     // A collapsed panel or a fractional layout transition can round
     // down to zero backing pixels. Wait for ResizeObserver to resume.
     if (!w || !h) {
@@ -195,9 +201,22 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       if (!canvas.hidden) present(false);
       return;
     }
+    // Constrain only backing pixels. Keep CSS layout, input targets and
+    // material geometry together at one scale, even during display changes.
+    // Use a conservative edge limit before the renderer reports its own.
+    const limit = renderer?.maxDimension ?? 8192;
+    let scale = requested;
+    if (Math.max(w, h) > limit || w * h > maxBackdropPixels) {
+      const longest = Math.max(area.width, area.height);
+      scale = Math.min(requested, limit / longest, maxBackdropPixels / longest,
+        Math.sqrt(maxBackdropPixels / (area.width * area.height)));
+      // Round down when constrained so a pair of round-ups can't exceed
+      // the budget. A very thin but visible strip still needs one pixel.
+      w = Math.max(1, Math.floor(area.width * scale));
+      h = Math.max(1, Math.floor(area.height * scale));
+    }
     if (art.width !== w || art.height !== h) {
-      if (art.width !== w) art.width = w;
-      if (art.height !== h) art.height = h;
+      resizeCanvas(art, w, h);
       painting = undefined;
     }
     const dark = isDark();

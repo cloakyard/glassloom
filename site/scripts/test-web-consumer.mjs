@@ -1,6 +1,6 @@
 import {checkContactConsumer} from "./test-contact-consumer.mjs";
 import {checkBackdropReuse} from "./check-backdrop-reuse.mjs";
-import {checkSurfaceScale} from "./check-surface-scale.mjs";
+import {checkSurfaceScale, checkSurfaceBudget} from "./check-surface-scale.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
@@ -328,6 +328,7 @@ try {
         } finally {
           await fallback.close();
         }
+        results.surfaceBudget = await checkSurfaceBudget(browser, url, "/demo/" + version + "/index.mjs");
         results.backdropReuse = await checkBackdropReuse(browser, url, "/demo/" + version + "/index.mjs");
         results.fallbacks = await checkGPUFallbacks(browser, url, assets);
       }

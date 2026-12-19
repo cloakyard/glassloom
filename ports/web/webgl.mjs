@@ -1,6 +1,6 @@
 // WebGL 2 uses the generated GLSL for the same material as WebGPU. Keep all
 // intermediate rows top-first, including local artwork and layer snapshots.
-import {planSnapshot, prepareLayers, sameForeground, sameMaterial} from "./glass.mjs";
+import {planSnapshot, prepareLayers, resizeCanvas, sameForeground, sameMaterial} from "./glass.mjs";
 import {fragment, sourceHash} from "./glass-glsl.mjs";
 
 export const vertex = `#version 300 es
@@ -65,7 +65,8 @@ export async function openWebGLRenderer(canvas, shader, signal) {
 
 function initialize(gl, canvas) {
   const tex = gl.TEXTURE_2D, block = gl.UNIFORM_BUFFER;
-  const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  const limit = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
+    ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
   const alignment = gl.getParameter(gl.UNIFORM_BUFFER_OFFSET_ALIGNMENT);
   const bytes = 28 * Float32Array.BYTES_PER_ELEMENT;
   const stride = Math.ceil(bytes / alignment) * alignment;
@@ -133,8 +134,7 @@ function initialize(gl, canvas) {
     if (!w || !h || Math.max(w, h) > limit) throw new RangeError("Unsupported backdrop dimensions");
     width = w;
     height = h;
-    if (canvas.width !== w) canvas.width = w;
-    if (canvas.height !== h) canvas.height = h;
+    resizeCanvas(canvas, w, h);
     if (gl.drawingBufferWidth !== w || gl.drawingBufferHeight !== h) throw new Error("WebGL canvas was clamped");
     gl.viewport(0, 0, w, h);
     gl.deleteFramebuffer(sourceFrame);
@@ -287,7 +287,7 @@ function initialize(gl, canvas) {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     check();
-    return {draw, destroy};
+    return {draw, destroy, maxDimension: limit};
   } catch (error) {
     destroy();
     throw error;

@@ -217,27 +217,9 @@ export async function checkGPUFallbacks(browser, url, assets) {
   // released before compilation completes, even if it never completes.
   const hidden = await browser.newPage();
   try {
-    await hidden.addInitScript(() => {
-      window.devices = 0;
-      const request = GPUAdapter.prototype.requestDevice;
-      GPUAdapter.prototype.requestDevice = async function(...args) {
-        const device = await request.apply(this, args);
-        if (++window.devices === 1) {
-          device.lost.then(() => window.released = true);
-          const compile = device.createRenderPipelineAsync.bind(device);
-          device.createRenderPipelineAsync = async desc => {
-            const pipeline = await compile(desc);
-            if (desc.fragment.entryPoint === "fragment") {
-              await new Promise(resolve => window.resumePipeline = resolve);
-            }
-            return pipeline;
-          };
-        }
-        return device;
-      };
-    });
+    await hidden.addInitScript(holdFirstPipeline);
     await hidden.goto(url);
-    await hidden.waitForFunction(() => window.resumePipeline !== undefined);
+    await hidden.waitForFunction(() => window.finishOld !== undefined);
     const section = hidden.locator("section");
     await section.evaluate(el => el.style.display = "none");
     await hidden.waitForFunction(() => window.released, null, {timeout:5000});
@@ -245,10 +227,10 @@ export async function checkGPUFallbacks(browser, url, assets) {
     await section.evaluate(el => el.style.display = "");
     await hidden.getByText("Opaque", {exact:true}).waitFor();
     await hidden.locator("#volume").press("ArrowRight");
-    assert.equal(await hidden.evaluate(() => window.devices), 1);
+    assert.equal(await hidden.evaluate(() => window.devices.length), 1);
     await hidden.emulateMedia({forcedColors:"none"});
     await hidden.locator("#lens").waitFor();
-    await hidden.evaluate(() => window.resumePipeline());
+    await hidden.evaluate(() => window.finishOld());
     await hidden.setViewportSize({width:360, height:760});
     await hidden.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     // A contracting panel can cross zero backing pixels without ever
@@ -258,12 +240,65 @@ export async function checkGPUFallbacks(browser, url, assets) {
     await hidden.locator("#lens").waitFor({state:"hidden"});
     await art.evaluate(el => el.style.width = "");
     await hidden.locator("#lens").waitFor();
-    assert.equal(await hidden.evaluate(() => window.devices), 2);
+    assert.equal(await hidden.evaluate(() => window.devices.length), 2);
     assert(await hidden.locator("#lens").isVisible());
     assert.equal(await hidden.locator("output").innerText(), "51%");
     report.collapsed = {devices:2, releasedBeforePipeline:true, volume:"51%"};
   } finally {
     await hidden.close();
   }
+  report.startupLoss = await checkStartupLoss(browser, url);
   return report;
+}
+
+function holdFirstPipeline() {
+  const request = GPUAdapter.prototype.requestDevice;
+  window.devices = [];
+  GPUAdapter.prototype.requestDevice = async function(...args) {
+    const device = await request.apply(this,args);
+    if (window.devices.push(device) === 1) {
+      device.lost.then(() => window.released = true);
+      const compile = device.createRenderPipelineAsync.bind(device);
+      device.createRenderPipelineAsync = async desc => {
+        const pipeline = await compile(desc);
+        if (desc.fragment.entryPoint === "fragment") {
+          await new Promise(resolve => window.finishOld = resolve);
+        }
+        return pipeline;
+      };
+    }
+    return device;
+  };
+}
+
+// A lost device can arrive while the driver's pipeline promise is still
+// outstanding. The replacement must be independent of that promise.
+export async function checkStartupLoss(browser, url) {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(12000);
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  try {
+    await page.addInitScript(holdFirstPipeline);
+    await page.goto(url);
+    await page.waitForFunction(() => !!window.finishOld);
+    await page.evaluate(() => window.devices[0].destroy());
+    await page.getByText("WebGPU · Shared glass shader", {exact:true}).waitFor();
+    await page.evaluate(() => window.finishOld());
+    await page.setViewportSize({width:399, height:761});
+    await page.waitForFunction(() => {
+      const lens = document.querySelector("#lens");
+      return !lens.hidden && lens.width === document.querySelector("#art").width;
+    });
+    await page.evaluate(() => window.devices[1].destroy());
+    await page.getByText(/lost again after recovery/).waitFor();
+    await page.locator("#volume").press("ArrowRight");
+    await page.setViewportSize({width:367, height:731});
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert(await page.locator("#lens").isHidden());
+    assert.equal(await page.locator("output").innerText(), "51%");
+    assert.equal(await page.evaluate(() => window.devices.length), 2);
+    assert.deepEqual(errors, []);
+    return {devices:2, stalePipelineIgnored:true, opaqueVolume:"51%"};
+  } finally { await page.close(); }
 }
