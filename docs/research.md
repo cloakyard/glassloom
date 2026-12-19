@@ -79,6 +79,22 @@ The adjustment applies to active standard-contrast surfaces and fades out at Reg
 
 To repeat the experiment, follow the [two-revision capture instructions](integration.md#check-clear-reflections). To regrade the [paired crops](../evidence/macos/clear-rim) offline, run `python3 scripts/verify-clear-rim.py evidence/macos/clear-rim --check-recorded`. [Results](../evidence/macos/clear-rim/results.json) · [Metal change](../patches/gpui-0.2.2-glass-clear-rim.patch) · [Grader](../scripts/verify-clear-rim.py)
 
+### Clear capsule refraction
+
+On `dev`, the edge of a Clear capsule samples slightly farther into the backdrop. The correction tapers toward the face and fades out at Regular. The highlight starts to turn inward just before the rounded end. Both adjustments reuse the existing backdrop samples.
+
+The table compares the outer 2 pt of a 248 × 76 pt capsule against SwiftUI at standard contrast. Values are mean absolute RGB differences out of 255. [WebGPU before](https://github.com/cloakyard/glassloom/blob/dfd3c06e0157a2d38e1d1d2600ef5fb1098d169d/evidence/web/glass/results.json), [WebGPU after](../evidence/web/glass/results.json) and [WebGL 2 after](../evidence/web/webgl/results.json) use Chromium with SwiftShader at 2×. Both renderers and appearances agree to the precision shown.
+
+| Backdrop | Before | After |
+| --- | ---: | ---: |
+| Original chart | 16.202 | 5.889 |
+| Shifted chart, held out | 15.334 | 6.298 |
+| Tonal steps, held out | 8.000 | 2.988 |
+
+The grader also checks the position of the orange stripe across 22 rows, 2–12 pt inside the top and bottom edges. On the shifted chart the median absolute displacement fell from 0.974 to 0.037 pt. Each chart must stay below 0.25 pt. These checks cover still images.
+
+Run `python3 scripts/check_wgsl.py --clear-capsules` to compare the full and streamlined Linux shaders with SwiftUI. Add `--hlsl` to replay the translated Windows shader on the same adapter. Pass `evidence/macos/dark` for dark appearance.
+
 ### Repeat the comparison
 
 ```sh

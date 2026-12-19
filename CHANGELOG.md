@@ -13,6 +13,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- Clear Liquid Glass capsules bend the backdrop closer to the SwiftUI reference. The highlight now turns inward as the straight edge meets each rounded end.
 - Web editors restore unfinished numbers after a cancelled slider drag. The tab indicator realigns when the editor changes direction or a destination disappears.
 - Toolbar overflow rechecks native and ARIA availability before activation and skips removed commands.
 - Linux windows retry the current scene once after an outdated or suboptimal surface. A resize can now finish painting without another input event.

@@ -1276,7 +1276,7 @@ SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime --search
 
 ## What the measurements show
 
-The [24 browser crops](../../evidence/web/glass/results.json) cover two appearances, standard and increased contrast, three backdrops, and Clear and Regular at 2×. The grader locates the native capsule independently and excludes the foreground label. The largest mean absolute RGB difference from SwiftUI was 5.402/255 inside the lens and 16.202/255 at the outer 2 pt rim.
+The [24 browser crops](../../evidence/web/glass/results.json) cover two appearances, standard and increased contrast, three backdrops, and Clear and Regular at 2×. The grader locates the native capsule independently and excludes the foreground label. The largest mean absolute RGB difference from SwiftUI was 5.402/255 inside the lens and 15.223/255 at the outer 2 pt rim. On both standard-contrast charts the [Clear capsule](../../docs/research.md#clear-capsule-refraction) also has to keep the median stripe displacement below 0.25 pt.
 
 For each scene, the [capture check](../../scripts/verify-web-glass.py) compares both renderers with the reviewed WebGPU error against SwiftUI. An increase of 1/255 or more in either region fails the check. Improvements in other scenes cannot offset it. Explicit calibration experiments and baseline updates run separately.
 
