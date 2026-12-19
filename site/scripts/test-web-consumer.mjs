@@ -1,3 +1,4 @@
+import {checkBackdropReuse} from "./check-backdrop-reuse.mjs";
 import {checkSurfaceScale} from "./check-surface-scale.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
@@ -24,6 +25,8 @@ import {checkGPUFallbacks} from "./test-gpu-fallbacks.mjs";
 import {checkDockConsumer, checkPaneConsumer} from "./test-pane-consumer.mjs";
 
 const path = file => new URL("../../" + file, import.meta.url);
+const chromiumOnly = process.argv.includes("--chromium-only");
+if (chromiumOnly && process.argv.includes("--write")) throw new Error("Record evidence with all three browsers");
 const builder = fileURLToPath(path("ports/web/build.mjs"));
 const scratch = await mkdtemp(join(tmpdir(), "glassloom-consumer-"));
 const shader = await readFile(path("shaders/glass.wgsl"));
@@ -70,7 +73,7 @@ try {
   await once(server, "listening");
   const url = "http://127.0.0.1:" + server.address().port + "/demo/index.html";
   const report = {version, sha256, reproducible: true, browsers: {}};
-  for (const engine of [chromium, firefox, webkit]) {
+  for (const engine of chromiumOnly ? [chromium] : [chromium, firefox, webkit]) {
     const gpu = engine === chromium;
     const browser = await engine.launch(gpu ? {args: flags} : {});
     try {
@@ -306,6 +309,7 @@ try {
         }
         await page.close();
       }
+      if (gpu) results.backdropReuse = await checkBackdropReuse(browser, url, "/demo/" + version + "/index.mjs");
       if (gpu) results.fallbacks = await checkGPUFallbacks(browser, url, assets);
       console.log(engine.name(), "standalone consumer passed", Object.keys(results).slice(1));
     } finally {

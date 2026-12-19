@@ -47,6 +47,7 @@ export function mountScene(trial: HTMLElement) {
   const surface = mountSurface({
     art, canvas, target: form, shader,
     diagnostic: trial.querySelector("#diagnostic"),
+    backdropKey: () => shift.checked,
     paintBackdrop: (source: HTMLCanvasElement, dark: boolean) => coast(source, dark, shift.checked),
     material: () => ({radius: 24, continuous: true, strength: strength.valueAsNumber / 100}),
     opaque: () => opaque.checked,

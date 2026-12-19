@@ -72,6 +72,8 @@ function initialize(gl, canvas) {
   const materials = [];
   let capacity = 0, bound = -1;
   let glass, ink, box, uniforms, frame, target, snapshot, artwork;
+  let sourceFrame, retained, filteredDepth = 0;
+  const damage = [];
   let width = 0, height = 0, disposed = false;
   function destroy() {
     if (disposed) return;
@@ -81,6 +83,7 @@ function initialize(gl, canvas) {
     gl.deleteProgram(ink);
     gl.deleteBuffer(uniforms);
     gl.deleteFramebuffer(frame);
+    gl.deleteFramebuffer(sourceFrame);
     for (const texture of [target, snapshot, artwork]) gl.deleteTexture(texture);
   }
   function check() {
@@ -107,6 +110,8 @@ function initialize(gl, canvas) {
     height = canvas.height = h;
     if (gl.drawingBufferWidth !== w || gl.drawingBufferHeight !== h) throw new Error("WebGL canvas was clamped");
     gl.viewport(0, 0, w, h);
+    gl.deleteFramebuffer(sourceFrame);
+    sourceFrame = retained = undefined;
     gl.deleteTexture(target);
     gl.deleteTexture(snapshot);
     target = texture(1);
@@ -116,7 +121,7 @@ function initialize(gl, canvas) {
     }
     snapshot = texture(Math.min(5, 1 + Math.floor(Math.log2(Math.max(w, h)))));
   }
-  function draw(source, lenses) {
+  function draw(source, lenses, painting) {
     if (disposed) throw new Error("Glass renderer disposed");
     const {batches} = prepareLayers(lenses, source.width, source.height);
     // Each layer gets an aligned range so drawing an overlapping neighbor
@@ -132,8 +137,32 @@ function initialize(gl, canvas) {
     let slot = 0;
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     resize(source.width, source.height);
-    gl.bindTexture(tex, target);
-    gl.texSubImage2D(tex, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    // Only a single batch leaves the snapshot unmodified. Attach that
+    // existing texture for reading without allocating another color buffer.
+    const retain = painting !== undefined && batches.length <= 1;
+    if (!retain || painting !== retained) {
+      damage.length = 0;
+      if (retain) damage.push({x:0, y:0, width, height});
+      gl.bindTexture(tex, retain ? snapshot : target);
+      gl.texSubImage2D(tex, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      retained = retain ? painting : undefined;
+      filteredDepth = 0;
+    }
+    if (retain) {
+      if (!sourceFrame) {
+        sourceFrame = gl.createFramebuffer();
+        if (!sourceFrame) throw new Error("Cannot allocate backdrop framebuffer");
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, sourceFrame);
+        gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tex, snapshot, 0);
+      } else gl.bindFramebuffer(gl.READ_FRAMEBUFFER, sourceFrame);
+      // The offscreen target survives presentation. Restore exactly the
+      // previous scissors, including any old lens that moved or disappeared.
+      for (const {x, y, width:w, height:h} of damage) {
+        gl.blitFramebuffer(x, y, x+w, y+h, x, y, x+w, y+h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      }
+      damage.length = 0;
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame);
+    }
     gl.enable(gl.SCISSOR_TEST);
     gl.bindTexture(tex, snapshot);
     let previousDepth;
@@ -142,12 +171,19 @@ function initialize(gl, canvas) {
         gl.texParameteri(tex, gl.TEXTURE_MAX_LEVEL, depth);
         previousDepth = depth;
       }
-      // First copy the sampled region, then only intervening lens writes.
-      for (const {x, y, width: w, height: h} of updates) {
-        gl.copyTexSubImage2D(tex, 0, x, y, x, y, w, h);
+      if (!retain) {
+        // First copy the sampled region, then only intervening lens writes.
+        for (const {x, y, width: w, height: h} of updates) {
+          gl.copyTexSubImage2D(tex, 0, x, y, x, y, w, h);
+        }
       }
-      if (depth) gl.generateMipmap(tex);
+      // WebGL generates the entire level, including future lens positions.
+      if (depth && (!retain || depth > filteredDepth)) {
+        gl.generateMipmap(tex);
+        filteredDepth = depth;
+      }
       for (const {rect, values, image} of layers) {
+        if (retain) damage.push(rect);
         gl.scissor(rect.x, rect.y, rect.width, rect.height);
         if (!sameMaterial(materials[slot], values)) {
           gl.bufferSubData(block, slot * stride, values);

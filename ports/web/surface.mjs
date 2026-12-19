@@ -106,7 +106,7 @@ const explanations = {
 
 // Both canvases share a CSS box. Anchors supply geometry in back-to-front order.
 // The host owns the art and controls. Invalidate on content or position changes.
-export function mountSurface({art, canvas, target, shader, paintBackdrop, material,
+export function mountSurface({art, canvas, target, shader, paintBackdrop, backdropKey, material,
   layers = [{target, material}], scrollSource, profiles, active, appearance, pixelRatio,
   opaque = () => false, webgl = true, diagnostic, onState = () => {}}) {
   const reduced = matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
@@ -116,7 +116,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
   if (pixelRatio !== undefined && (!Number.isFinite(pixelRatio) || pixelRatio <= 0)) {
     throw new RangeError("Expected a positive pixel ratio");
   }
-  let renderer = null;
+  let renderer = null, painting;
   let webgpuReason = null, webgpuBound = false;
   let pending = null, failure = null, compatibility = false, frame = 0, paused = false;
 
@@ -194,9 +194,19 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
       if (!canvas.hidden) present(false);
       return;
     }
-    if (art.width !== w || art.height !== h) { art.width = w; art.height = h; }
+    if (art.width !== w || art.height !== h) {
+      art.width = w; art.height = h;
+      painting = undefined;
+    }
     const dark = isDark();
-    paintBackdrop(art, dark);
+    // Scroll edges and other backdrop hooks paint into the source itself.
+    // They need a clean base even when the host's artwork has not changed.
+    const key = backdropKey && !layers.some(layer => layer.backdrop) ? backdropKey() : undefined;
+    if (key === undefined || !painting || !Object.is(key, painting.key) || dark !== painting.dark) {
+      paintBackdrop(art, dark);
+      // A new identity also covers A → B → A changes while glass is hidden.
+      painting = key === undefined ? undefined : {key, dark};
+    }
     const solid = opaque() || reduced.matches;
     if (solid && pending) cancelSetup();
     if (!solid && !renderer && !failure && !pending) void prepare();
@@ -218,7 +228,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
           stack.push({profiles, active: isActive, ...anchor.material(box, scale, dark), x, y,
             width: box.width, height: box.height, scale, dark, contrast: contrast.matches});
         }
-        renderer.draw(art, stack);
+        renderer.draw(art, stack, painting);
       } catch (error) { fallback(error); }
     }
     present(!solid && !!renderer, dark);
@@ -246,6 +256,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
   for (const anchor of layers) observer.observe(anchor.target);
   const events = new AbortController();
   const options = {signal: events.signal};
+  art.addEventListener("contextrestored", () => {
+    painting = undefined;
+    schedule();
+  }, options);
   canvas.addEventListener("webglcontextlost", event => {
     if (!webgpuReason) return;
     event.preventDefault();
@@ -268,6 +282,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, materi
   scrollSource?.addEventListener("scroll", schedule, {...options, passive: true});
   function suspend() {
     paused = true;
+    painting = undefined;
     cancelSetup();
     cancelAnimationFrame(frame);
     frame = 0;

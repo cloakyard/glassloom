@@ -21,6 +21,7 @@ export function documentScene(root: HTMLElement) {
     });
     return mountSurface({art, canvas, shader, layers, opaque: () => opaque.checked,
       diagnostic: panel ? undefined : get("diagnostic"),
+      backdropKey: () => true,
       paintBackdrop(output: HTMLCanvasElement, dark: boolean) {
         const ctx = output.getContext("2d")!;
         const {width, height} = output;

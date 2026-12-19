@@ -15,6 +15,46 @@ Open [the volume slider](http://127.0.0.1:4321/) on the same computer. The [loca
 
 [The host](surface.mjs) accepts separate background and output canvases, a DOM target, a drawing function and a material function. Pass `shader: loadShader` to load the file only after acquiring a rendering context. A material supplies at least a radius in CSS pixels. Call `invalidate()` after a backdrop, position or finish change and `destroy()` when removing the view. Size and appearance changes update automatically. The host keeps the output hidden on failure. Give the foreground an opaque default fill.
 
+### Reuse an unchanged backdrop
+
+When you move a slider over a photo, the glass can change on every frame while the photo stays the same. Pass a `backdropKey` function to `mountSurface` so the renderer can reuse the artwork. The [Volume example](example/app.mjs) uses `backdropKey: () => true` because its drawing depends only on canvas size and appearance. Both invalidate automatically.
+
+For a music player, use the decoded cover image as the key. In this example `art`, `canvas` and `target` are the background canvas, output canvas and player panel. Each new cover is a separate image.
+
+```js
+let cover = initialCover;
+const surface = mountSurface({
+  art, canvas, target, shader: loadShader,
+  backdropKey: () => cover,
+  paintBackdrop(el) {
+    const ctx = el.getContext("2d");
+    ctx.clearRect(0, 0, el.width, el.height);
+    ctx.drawImage(cover, 0, 0, el.width, el.height);
+  },
+  material: () => ({radius: 24, strength: slider.valueAsNumber / 100}),
+});
+slider.addEventListener("input", surface.invalidate);
+function showCover(decodedImage) {
+  cover = decodedImage;
+  surface.invalidate();
+}
+```
+
+The host checks the key on each scheduled draw using `Object.is`. Call `invalidate()` when the key or lens changes. If you edit pixels in place, use a revision number and increase it after each edit. For live video or a moving background, omit `backdropKey` or return `undefined` while it moves. Otherwise a stable key can leave stale pixels on screen.
+
+Layers that paint directly into the backdrop, including scroll edges, always get a fresh base. When one lens samples another, the renderer rebuilds the intermediate snapshots in paint order. A single independent batch can keep the source in its existing texture. WebGPU refilters when a lens needs a larger region or deeper blur. WebGL 2 restores the previous lens bounds before drawing the new frame.
+
+The [replay](../../site/scripts/check-backdrop-reuse.mjs) compares 21 frames per renderer against fresh repaints in Chromium on SwiftShader. It moves and hides lenses, changes artwork and appearance, resizes the canvas and adds an overlapping lens. The [recorded run](../../evidence/web/consumer.json) matched every pixel. After warming the Frosted filter, eight finish changes over a 393 × 157 px backdrop produced these counts.
+
+| Work across eight changes | Fresh repaint | Reused backdrop |
+| --- | ---: | ---: |
+| Canvas paints per renderer | 8 | 0 |
+| Background uploads per renderer | 8 | 0 |
+| WebGPU filter passes | 21 | 0 |
+| WebGL 2 mipmap generations | 6 | 0 |
+
+Glass still draws and presents each frame. These counts measure work avoided. Hardware frame times need separate measurement.
+
 ### Tune a shared glass profile
 
 Run the showcase and open [Glass calibration](http://localhost:4321/showcase/calibration/) or open `calibration.html` from the offline build below. Start with Regular. Follow the orange line while you vary refraction. Use tonal steps to check the brightness change on neutral colors. The inactive window uses the steps capture automatically. Frosted compares against thick material over Regular glass.

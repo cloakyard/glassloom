@@ -82,6 +82,7 @@ const groups = [
       ...[...bar.querySelectorAll(".gl-control-group, [data-more]")].map(node =>
         shapeLayer(node, () => ({continuous: true, strength: .58}))),
       materialLayer(get(".caption"), "thin")],
+    backdropKey: () => index,
     paintBackdrop(el: HTMLCanvasElement, dark: boolean) { landscape(el, index, dark); },
     onState({mode}: {mode: string}) { get("#renderer").textContent = mode; },
   });

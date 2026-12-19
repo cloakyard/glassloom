@@ -11,6 +11,7 @@ mountSurface({
   diagnostic: document.querySelector("#diagnostic"),
   layers: [shapeLayer(document.querySelector("label"), () => ({continuous: true, strength: 0.5}))],
   shader: loadShader,
+  backdropKey: () => true,
   paintBackdrop(canvas, dark) {
     const ctx = canvas.getContext("2d");
     const {width, height} = canvas;

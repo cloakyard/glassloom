@@ -289,6 +289,8 @@ volume.addEventListener("input", () => surface.invalidate());
 
 Reload Volume. The slider now changes both the readout and the material. With a live renderer, compare the blue curve through the panel at **0%** (Clear), **50%** (Regular) and **100%** (Frosted). An opaque fallback still updates the number.
 
+Volume uses `backdropKey: () => true` to reuse the drawing behind the slider. Size and appearance changes repaint it automatically. If you replace the gradient with album art, [use the cover image as the key](../ports/web/README.md#reuse-an-unchanged-backdrop) and call `surface.invalidate()` when the track changes. Remove `backdropKey` for a continuously moving background.
+
 ### Test on a phone or another computer
 
 To check the renderer without setting up a server, open [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/) on the device. For an offline test, use `interaction.html` from the [showcase build](https://github.com/cloakyard/glassloom/blob/dev/ports/web/README.md#take-the-demos-offline).

@@ -159,6 +159,12 @@ function intersects(a, b) {
     && a.x + a.width > b.x && a.y + a.height > b.y;
 }
 
+function covers(outer, inner) {
+  return outer.x <= inner.x && outer.y <= inner.y
+    && outer.x + outer.width >= inner.x + inner.width
+    && outer.y + outer.height >= inner.y + inner.height;
+}
+
 export function prepareLayers(lenses, width, height) {
   const batches = [];
   const limit = Math.min(4, Math.floor(Math.log2(Math.max(width, height))));
@@ -305,6 +311,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       entries: resources.map((resource, binding) => ({binding, resource})),
     });
 
+    let retained, filtered;
     function resize(width, height) {
       if (backdrop?.width === width && backdrop.height === height) return;
       if (!width || !height || Math.max(width, height) > device.limits.maxTextureDimension2D) {
@@ -312,11 +319,12 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       }
       trim(0);
       backdrop?.destroy();
+      retained = filtered = undefined;
       canvas.width = width;
       canvas.height = height;
       const mipLevelCount = Math.min(5, 1 + Math.floor(Math.log2(Math.max(width, height))));
       backdrop = device.createTexture({size: {width, height}, format, mipLevelCount,
-        usage: usage | GPUTextureUsage.TEXTURE_BINDING});
+        usage: usage | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC});
       const view = baseMipLevel => backdrop.createView({baseMipLevel, mipLevelCount: 1});
       levels = Array.from({length: mipLevelCount - 1}, (_, i) => ({
         target: view(i + 1), group: bind(mip, view(i), sampler),
@@ -349,7 +357,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       return slot;
     }
 
-    function draw(source, lenses) {
+    function draw(source, lenses, painting) {
       if (disposed) throw new Error("Glass renderer disposed");
       const {width, height} = source;
       const {batches} = prepareLayers(lenses, width, height);
@@ -357,9 +365,16 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       const encoder = device.createCommandEncoder();
       const frame = context.getCurrentTexture();
       const target = frame.createView();
-      // Upload once to the visible frame. Even an empty stack must present
-      // the whole image, but only glass needs a second copy for sampling.
-      device.queue.copyExternalImageToTexture({source}, {texture: frame}, {width, height});
+      // A single batch never writes into its own sampling texture. Keep
+      // the complete source there and seed each new swapchain frame from it.
+      // Overlap needs intermediate snapshots, so it revokes this copy.
+      const retain = painting !== undefined && batches.length <= 1;
+      if (!retain || painting !== retained) {
+        retained = filtered = undefined;
+        device.queue.copyExternalImageToTexture({source}, {texture: retain ? backdrop : frame}, {width, height});
+        if (retain) retained = painting;
+      }
+      if (retain) encoder.copyTextureToTexture({texture: backdrop}, {texture: frame}, {width, height});
       const footprint = batches[0]?.updates[0];
       function filter(changes, first, end) {
         let w = Math.max(1, width >> first), h = Math.max(1, height >> first);
@@ -397,14 +412,23 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
         // Before a level's first reader, only refresh its parents. Build
         // that level once, from all preceding writes. After its final reader
         // it can go stale for the rest of this frame.
-        const refresh = Math.min(ready, remainingDepth);
-        for (const {x, y, width, height} of updates) {
-          encoder.copyTextureToTexture({texture: frame, origin: {x, y}},
-            {texture: backdrop, origin: {x, y}}, {width, height});
+        if (retain) {
+          // The base is complete, but the mip levels only cover the last
+          // filtered area. A move or a stronger blur may expand the reads.
+          if (depth && (!filtered || filtered.depth < depth || !covers(filtered.rect, footprint))) {
+            filter(null, 0, depth);
+            filtered = {rect: footprint, depth};
+          }
+        } else {
+          const refresh = Math.min(ready, remainingDepth);
+          for (const {x, y, width, height} of updates) {
+            encoder.copyTextureToTexture({texture: frame, origin: {x, y}},
+              {texture: backdrop, origin: {x, y}}, {width, height});
+          }
+          if (refresh) filter(updates, 0, refresh);
+          if (depth > refresh) filter(null, refresh, depth);
+          ready = Math.max(refresh, depth);
         }
-        if (refresh) filter(updates, 0, refresh);
-        if (depth > refresh) filter(null, refresh, depth);
-        ready = Math.max(refresh, depth);
         const pass = startPass(encoder, target, true);
         for (const {rect, values, image} of layers) {
           const slot = prepare(i++, values, image);

@@ -81,7 +81,8 @@ async function viewer(page, live) {
   assert.equal(await page.locator(".scene canvas").last().isVisible(), live);
   if (live) {
     const counts = await page.evaluate(() => window.layerCounts);
-    assert(counts.length && counts.every(count => count === 3), "Only one material and two lenses may draw");
+    assert(counts.length && counts.every(count => count === 3),
+      "Expected one material and two lenses in each frame, saw " + counts.join(", "));
   }
   return {renderer: await page.locator("#renderer").textContent(), focus: "Full → Title → Icons → Full",
     selected: "Larch", intrinsicChange: "Title → Full", externalFocus: "Available width"};
@@ -101,11 +102,27 @@ export async function checkAdaptive(browser, accelerated) {
         const live = accelerated && interact;
         if (!live) await page.addInitScript(disableGlassAPIs);
         else await page.addInitScript(() => {
-          // Shared glass writes one uniform per layer in each submitted frame.
-          const queue = GPUQueue.prototype, {writeBuffer, submit} = queue;
+          // Unchanged lenses reuse their uniforms. Count actual glass draws,
+          // excluding downsample and foreground passes, even on a warm frame.
+          const device = GPUDevice.prototype, create = device.createRenderPipelineAsync;
+          const pass = GPURenderPassEncoder.prototype, {setPipeline, draw} = pass;
+          const queue = GPUQueue.prototype, {submit} = queue;
+          const glass = new WeakSet(), active = new WeakMap();
           let layers = 0;
           window.layerCounts = [];
-          queue.writeBuffer = function (...args) { layers++; return writeBuffer.apply(this, args); };
+          device.createRenderPipelineAsync = async function (desc) {
+            const pipeline = await create.call(this, desc);
+            if (desc.fragment?.entryPoint === "fragment") glass.add(pipeline);
+            return pipeline;
+          };
+          pass.setPipeline = function (pipeline) {
+            active.set(this, glass.has(pipeline));
+            return setPipeline.call(this, pipeline);
+          };
+          pass.draw = function (...args) {
+            if (active.get(this)) layers++;
+            return draw.apply(this, args);
+          };
           queue.submit = function (...args) {
             window.layerCounts.push(layers);
             layers = 0;

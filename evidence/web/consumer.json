@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-3913ea25940136ee",
+  "version": "glassloom-18b9a0f384c018d1",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -409,6 +409,38 @@
         "detail": "This page is secure, but the browser did not expose WebGPU. WebGL 2 is also unavailable.",
         "volume": "51%",
         "shaderRequests": 0
+      },
+      "backdropReuse": {
+        "WebGPU": {
+          "frames": 21,
+          "errors": [],
+          "baseline": {
+            "paints": 8,
+            "uploads": 8,
+            "filters": 21
+          },
+          "reused": {
+            "paints": 0,
+            "uploads": 0,
+            "filters": 0
+          }
+        },
+        "WebGL 2": {
+          "frames": 21,
+          "errors": [],
+          "baseline": {
+            "paints": 8,
+            "uploads": 8,
+            "filters": 6
+          },
+          "reused": {
+            "paints": 0,
+            "uploads": 0,
+            "filters": 0
+          },
+          "restoredPixels": 56544,
+          "fullRestorePixels": 493608
+        }
       },
       "fallbacks": {
         "insecure": {
