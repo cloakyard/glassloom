@@ -1,4 +1,4 @@
-import {checkLayouts} from "./test-editor-layouts.mjs";
+import {checkLayouts} from "./test-editor-layouts-consumer.mjs";
 import assert from "node:assert/strict";
 
 export async function checkOverflow(page, src) {
