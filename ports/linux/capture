@@ -1005,12 +1005,29 @@ if ((quarters % 4)); then
 fi
 resize 700 364
 sleep 1
+previous_chart=
 record() {
     local name=$1
     shift
     for k in "$@"; do key "$k"; done
     sleep "$settle"
     capture "$name"
+    # Adjacent chart states always differ. A slow first glass pipeline can
+    # leave the bare backdrop on screen even after the UI logged Clear.
+    # Recovery probes deliberately revisit a state, so keep their timing.
+    if [[ ${GLASS_SURFACE_LOSS:-0} != 1 ]]; then
+        local retries=0
+        while [[ -n $previous_chart ]] && cmp -s "$out/$previous_chart.png" "$out/$name.png"; do
+            if (( retries == 10 )); then
+                echo "$name still shows $previous_chart" >&2
+                return 1
+            fi
+            retries=$((retries+1))
+            sleep .2
+            capture "$name"
+        done
+        previous_chart=$name
+    fi
 }
 # X11 can map a black client while a cold driver compiles its first
 # pipeline. Wait for the chart outside the specimen before recording either
