@@ -256,7 +256,10 @@ export async function checkGlassFader(page,expected,gpu) {
   assert.equal(await slider.inputValue(),"51");
   await slider.press("ArrowDown");
   assert.equal(await slider.inputValue(),"50");
-  const {x,y,width,height} = await slider.boundingBox();
+  // Firefox can round the two ends of a Playwright bounding box
+  // independently (43.999992 px for a 44 px range at a fractional x).
+  // Measure the rendered CSS box directly, on this top-level page.
+  const {x,y,width,height} = await slider.evaluate(el => el.getBoundingClientRect().toJSON());
   assert(height > width && width >= 44);
   const panel = await page.locator("label").boundingBox();
   const clip = {x:panel.x+12,y,width:28,height};
