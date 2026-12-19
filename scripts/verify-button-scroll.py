@@ -203,7 +203,7 @@ def movie(path, records):
     height = 356 if stripes else {1: 324, 2: 484, 3: 560}[len(records)]
     background, ink, secondary = "#faf9f6", "#202321", "#444842"
     if "drag" in records or stripes:
-        # Use the Air canvas around the original unmodified capture tiles.
+        # Use the showcase canvas around the original unmodified capture tiles.
         background, ink, secondary = (("#101216", "#f1f3f7", "#b6becb") if path.name == "dark"
                                       else ("#fafbfc", "#202329", "#525b68"))
     font = ImageFont.load_default(size=24)

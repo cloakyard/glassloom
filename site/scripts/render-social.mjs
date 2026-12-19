@@ -39,7 +39,7 @@ try {
     }
   });
   const card = await page.screenshot();
-  assert(card.length < 512 * 1024, "Air social cards must fit in 512 KiB");
+  assert(card.length < 512 * 1024, "Social cards must fit in 512 KiB");
   await writeFile(new URL("public/og.png", site), card);
 } finally {
   await browser.close();

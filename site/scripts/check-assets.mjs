@@ -9,4 +9,4 @@ for (const [localPath, sourcePath, hash] of bundle.assets) {
   assert.equal(createHash("sha256").update(bytes).digest("hex"), hash,
     `${localPath} differs from ${sourcePath} at ${bundle.revision}`);
 }
-console.log(`Verified ${bundle.assets.length} files pinned to Cloakyard Air ${bundle.version}.`);
+console.log(`Verified ${bundle.assets.length} showcase assets at ${bundle.revision.slice(0,8)}.`);

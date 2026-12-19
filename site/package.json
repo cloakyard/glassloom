@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/check-air.mjs && astro build && node scripts/check-social.mjs",
+    "build": "node scripts/check-assets.mjs && astro build && node scripts/check-social.mjs",
     "render:social": "node scripts/render-brand.mjs && node scripts/render-social.mjs",
     "preview": "astro preview",
     "verify": "npm run build && npm run check:worker",

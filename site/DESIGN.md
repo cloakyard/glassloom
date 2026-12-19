@@ -1,6 +1,6 @@
 # Glassloom showcase
 
-The showcase adopts Cloakyard Air 1.11.4 for its public pages. The complete family contract and the unmodified production stylesheet live in this checkout. The asset manifest records the source paths, revision and SHA-256 digests. The build checks the family assets and shared social-card template before compiling Astro. [Family contract](design/contract.md) · [Asset manifest](design/bundle.json) · [Upstream revision](https://github.com/cloakyard/cloakyard/tree/5e11b15243e332696faa7cc5f0e900ab2bea05da/design/air)
+[Liquid Glass](design/contract.md) is the design reference for Glassloom. Check materials and motion against matched SwiftUI recordings. Keep the example controls interactive and label captures, simulations and measured results separately.
 
 ## Product mark and link previews
 
@@ -14,7 +14,7 @@ npm --prefix site run render:social
 npm --prefix site run build
 ```
 
-The [1200 × 630 social card](public/og.png) pairs the mark with the same contour-map still as the landing page. Edit [the card copy](design/social.json) to change its text. CloakPDF and CloakTools use the same [Air template](design/social.html). The site embeds the image URL and description in every page’s HTML, with a revision derived from the PNG. The build checks the dimensions, file size, published bytes and Open Graph and Twitter Card tags for each route.
+The [1200 × 630 social card](public/og.png) pairs the mark with the same contour-map still as the landing page. Edit [the card copy](design/social.json) to change its text. The [card template](design/social.html) uses local assets. The site embeds the image URL and description in every page’s HTML, with a revision derived from the PNG. The build checks the dimensions, file size, published bytes and Open Graph and Twitter Card tags for each route.
 
 ## Public surfaces
 
@@ -28,11 +28,11 @@ The [1200 × 630 social card](public/og.png) pairs the mark with the same contou
 | Comparison | Presets pair SwiftUI and GPUI captures. Intermediate strengths show GPUI alone. Frosted uses thick material over Regular in SwiftUI. Clear and Regular scores appear in the accuracy disclosure. The comparison and platform captures load near the viewport when scripting is enabled. |
 | Showcase | Four paired Mac recordings show merging controls, switch stretch, refraction and keyboard focus. Each example links to its evidence. Light and Dark select the recordings. Playback is explicit, with native controls available during playback and without JavaScript. |
 | Test recordings | The archive groups the original measurements and captures by subject, with direct links from the guide and roadmap. Every study has a heading and an addressable section. The scroll study shows the first eight positions after idle, with separate rows for window recordings and Metal presentation. The single-event study plots first-position times against actual input intervals. The display comparison switches between the original before and after crops from a paired recording. The redraw comparison switches launch order, counts submissions for each resting position and reports missed motion separately. The paired wheel study separates view updates, window frames and filtered display positions over the same outward steps. It reports actual input spacing, agreement by position and the size of each timing comparison against SwiftUI. The rate, redraw and input controls work without JavaScript. |
-| Component inventory | Search SwiftUI and Rust names in the Air reading layout. Filter measured, planned, verified and reference entries. The full inventory and evidence links work without JavaScript. |
+| Component inventory | Search by SwiftUI or Rust name. Filter measured, planned, verified and reference entries. The full inventory and evidence links work without JavaScript. |
 | Integration, roadmap, source and privacy | Use the shared reading layout, native contents disclosure, focusable headings and a 65ch prose measure. Guide and roadmap sections come directly from the project Markdown. The roadmap builds linked progress bars from the five milestone checklists, with a segment for each milestone and a count in text. Wide code samples and tables scroll inside the reading column. |
 | Missing page | The recovery page uses the public shell and links directly to the showcase and guide. Configure a static host to serve `404.html` with HTTP 404 for unknown URLs. |
 
-The system appearance drives the page and its family mark. The recorded image pixels and decorative map retain their own colors. Product composition belongs in `src/styles/site.css`. The frame, buttons, segments and reading pages consume the shared classes in `src/styles/air.css`.
+The system appearance drives the page and its family mark. The recorded image pixels and decorative map retain their own colors. Product composition belongs in `src/styles/site.css`. The build verifies the shared stylesheet, marks and social card template against the [asset manifest](design/bundle.json).
 
 The header and footer link to [Glassloom on GitHub](https://github.com/cloakyard/glassloom) and its MIT license. The showcase also serves a local source reader at `/source/`. Set `PUBLIC_REPOSITORY_URL` at build time to point a fork at its own repository.
 
@@ -57,8 +57,6 @@ SITE_URL=http://127.0.0.1:4357 npm --prefix site run test:showcase
 
 The browser checks cover both appearances, desktop and compact navigation, enlarged text, keyboard entry, saved strength, preset comparisons and operation without JavaScript. Inspect the resting hero and actual captures visually in both appearances after changing the artwork or crop. Refresh family assets together from one source revision, update the manifest, and rerun the checks.
 
-The December 5, 2026 review exercised the built site in Chromium, WebKit and Firefox. The upstream link audit covered the five public destinations and the missing-page response at 11 viewport sizes, with both appearances, keyboard focus, open menus and enlarged text. It recorded 664 layout and link-state checks, 236 keyboard checks and zero page errors. [Upstream link audit](https://github.com/cloakyard/cloakyard/blob/bf99d8e5f3b8dfd72c61abe72327926348cf5ae3/scripts/test-air-links.mjs)
-
 ## Documentation
 
 The documentation at `/docs/` uses Astro Starlight for navigation, typography, code examples and keyboard search. Pagefind indexes the rendered content during the static build. The Rust ecosystem’s mdBook also supports a searchable book, and Docusaurus provides a separate documentation site generator. Starlight fits the existing Astro app and Cloudflare build. [Starlight on an existing site](https://starlight.astro.build/manual-setup/) · [Starlight search](https://starlight.astro.build/guides/site-search/) · [mdBook](https://rust-lang.github.io/mdBook/) · [Docusaurus search](https://docusaurus.io/docs/search)
@@ -71,7 +69,7 @@ Edit the walkthroughs in [the integration guide](../docs/integration.md). Each s
 
 The production hostname is [glassloom.cloakyard.com](https://glassloom.cloakyard.com). Astro generates canonical links for the public pages. The 404 page is excluded from indexing. Cloudflare Workers serves the static build and uses the custom domain in [wrangler.jsonc](wrangler.jsonc).
 
-Workers Builds uses `/site` as its root directory. Leave automatic dependency installation enabled so Cloudflare reads the committed npm lockfile. Set the build command to `npm run build`. It checks the Cloakyard Air assets and renders the Astro site. To reproduce the build locally from `site/` and check the deployment bundle, run the following commands.
+Workers Builds uses `/site` as its root directory. Leave automatic dependency installation enabled so Cloudflare reads the committed npm lockfile. Set the build command to `npm run build`. It checks the bundled assets and renders the Astro site. To reproduce the build locally from `site/` and check the deployment bundle, run the following commands.
 
 ```sh
 npm ci

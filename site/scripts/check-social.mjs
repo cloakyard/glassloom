@@ -1,4 +1,4 @@
-// Adapted from the Cloakyard Air social check for Astro and Starlight.
+// Check the social card on both Astro and Starlight routes.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";

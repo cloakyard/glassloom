@@ -239,7 +239,7 @@ Each item counts once. Partial work stays pending until the stated check passes.
 - **Done** Expose Clear, Regular, composed Frosted, continuous strength and an opaque fallback in Rust.
 - **Done** Build a consuming example and document integration with the pinned GPUI version.
 - **Done** Provide an MIT license, contribution instructions and a repository agent skill.
-- **Done** Publish the matched captures in a buildable Astro showcase using Cloakyard Air.
+- **Done** Publish the matched Liquid Glass captures in a buildable Astro showcase.
 
 ### 2 · Renderer portability
 
