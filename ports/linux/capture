@@ -71,9 +71,17 @@ if [[ ${GLASS_MENU:-0} == 1 ]]; then title='Glass menu'; fi
 if [[ ${GLASS_SWITCH:-0} == 1 ]]; then title='Glass switch'; fi
 if [[ ${GLASS_TOOLBAR:-0} == 1 ]]; then title='Glass toolbar'; fi
 scale=${GLASS_SCALE:-1}
-[[ $scale == 1 || $scale == 2 ]]
-width=$((1024 * scale))
-height=$((720 * scale))
+# Only the glass chart uses quarter-step scales. Other fixtures have
+# integer pointer coordinates and their own recorded scale matrices.
+case "$scale" in
+    1|2) quarters=$((4 * scale)) ;;
+    1.25|1.5|1.75)
+        [[ $title == 'GPUI Linux Glass' ]] || { echo 'Fractional scale requires the glass chart' >&2; exit 2; }
+        case "$scale" in 1.25) quarters=5 ;; 1.5) quarters=6 ;; 1.75) quarters=7 ;; esac ;;
+    *) echo 'Expected GLASS_SCALE of 1, 1.25, 1.5, 1.75 or 2' >&2; exit 2 ;;
+esac
+width=$((1024 * quarters / 4))
+height=$((720 * quarters / 4))
 appearance=${GLASS_APPEARANCE:-light}
 [[ $appearance == light || $appearance == dark ]]
 mkdir -p "$out"
@@ -105,7 +113,7 @@ if [[ $backend == x11 ]]; then
         exit 1
     }
     export DISPLAY=:$number
-    if [[ ${GLASS_TOOLBAR_EDGE:-0} == 1 || ${GLASS_STUDIO:-0} == 1 || ${GLASS_LIBRARY:-0} == 1 ]] && ! command -v openbox >/dev/null; then
+    if ! command -v openbox >/dev/null; then
         xfwm4 --compositor=off >"$out/wm.log" 2>&1 &
     else
         openbox >"$out/wm.log" 2>&1 &
@@ -115,12 +123,12 @@ if [[ $backend == x11 ]]; then
     focus_companion() { xdotool windowactivate --sync "$other"; }
     position_companion() {
         other=$(timeout 12 xdotool search --sync --onlyvisible --name '^Glass focus fixture$' | head -1)
-        xdotool windowsize --sync "$other" "$((120*scale))" "$((80*scale))"
+        xdotool windowsize --sync "$other" "$((120*quarters/4))" "$((80*quarters/4))"
         xdotool windowmove "$other" 0 0
     }
     key() { xdotool key "$1"; }
     capture() { import -window "$wid" +repage -define png:exclude-chunk=time "$out/$1.png"; }
-    resize() { xdotool windowsize "$wid" "$((scale*$1))" "$((scale*$2))"; }
+    resize() { xdotool windowsize "$wid" "$((quarters*$1/4))" "$((quarters*$2/4))"; }
 elif [[ $backend == wayland ]]; then
     unset DISPLAY
     if [[ ${GLASS_LIBRARY_TOOLBAR_MOTION:-0} == 1 || -n ${GLASS_PREFERENCES:-} ]]; then
@@ -211,7 +219,10 @@ SWAY
     capture() {
         local geometry
         geometry=$(rect | jq -r '"\(.x),\(.y) \(.width)x\(.height)"')
-        grim -g "$geometry" "$out/$1.png"
+        # Keep grim's output selection for multi-monitor integer fixtures.
+        local -a density=()
+        if ((quarters % 4)); then density=(-s "$scale"); fi
+        grim "${density[@]}" -g "$geometry" "$out/$1.png"
     }
     resize() { swaymsg "[title=\"$title\"]" resize set width "$1" px height "$2" px >/dev/null; }
 else
@@ -220,7 +231,7 @@ else
 fi
 # A second desktop client takes keyboard focus without covering the captured lens.
 start_companion() {
-    python3 - >"$out/companion.log" 2>&1 <<'PYTHON' &
+    "${ATSPI_PYTHON:-python3}" - >"$out/companion.log" 2>&1 <<'PYTHON' &
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
@@ -983,13 +994,22 @@ if [[ ${GLASS_TOOLBAR:-0} == 1 ]]; then
     vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
     exit 0
 fi
+# Keep the chart origin on physical pixel boundaries at every quarter scale.
+# Extra settle time lets software Vulkan drain a burst of input before readback.
+settle=.35
+if ((quarters % 4)); then
+    settle=1.25
+    if [[ $backend == wayland ]]; then
+        swaymsg "[title=\"$title\"]" move position 160 160 >/dev/null
+    fi
+fi
 resize 700 364
 sleep 1
 record() {
     local name=$1
     shift
     for k in "$@"; do key "$k"; done
-    sleep .35
+    sleep "$settle"
     capture "$name"
 }
 # X11 can map a black client while a cold driver compiles its first
@@ -1070,14 +1090,14 @@ for style in clear regular frosted; do
     focus_fixture
     await_focus true
     case "$style" in clear) key 1 ;; regular) key 3 ;; frosted) key 5 ;; esac
-    sleep .35
+    sleep "$settle"
     focus_companion
     await_focus false
-    sleep .35
+    sleep "$settle"
     capture "inactive-$style"
     focus_fixture
     await_focus true
-    sleep .35
+    sleep "$settle"
     capture "reactivated-$style"
 done
 if [[ $appearance == dark ]]; then

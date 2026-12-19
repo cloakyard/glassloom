@@ -2,7 +2,9 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
+import re
 import sys
 
 import numpy as np
@@ -48,10 +50,26 @@ def reference(name, scale, native_dir, *, key=True):
     native_scale = native.width / 700
     top = round(cy - 150 * native_scale)
     return native.crop((0, top, native.width, top + round(300 * native_scale))).resize(
-        (700 * scale, 300 * scale), Image.Resampling.BOX)
+        (round(700 * scale), round(300 * scale)), Image.Resampling.BOX)
 
 
-def check(directory, scale, native_dir, activation_dir=None):
+def vulkan_device(selected, summary, require_hardware):
+    # The first enumerated GPU can be a different adapter, especially on
+    # hybrid laptops and machines with a software Vulkan ICD installed.
+    name = selected.removesuffix(" (Vulkan)").strip('"')
+    devices = [dict(re.findall(r"^\s*(\w+)\s*=\s*(.+)$", block, re.M))
+               for block in re.split(r"^GPU\d+:\s*$", summary, flags=re.M)[1:]]
+    matches = [gpu for gpu in devices if gpu.get("deviceName") == name]
+    if len(matches) != 1:
+        raise ValueError(f"Expected one Vulkan device named {name}, found {len(matches)}")
+    gpu = matches[0]
+    if require_hardware and gpu["deviceType"] not in (
+            "PHYSICAL_DEVICE_TYPE_DISCRETE_GPU", "PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU"):
+        raise ValueError(f"Hardware Vulkan required, got {name} ({gpu['deviceType']})")
+    return gpu
+
+
+def check(directory, scale, native_dir, activation_dir=None, *, require_hardware=False):
     native_appearance = json.loads((native_dir / "conditions.json").read_text())["glass.png"]["appearance"]
     dark = native_appearance == "NSAppearanceNameDarkAqua"
     frames = FRAMES + (["transition-light", "transition-restored"] if dark else [])
@@ -64,8 +82,9 @@ def check(directory, scale, native_dir, activation_dir=None):
     for name, frame in pixels.items():
         w, h = (804, 404) if name == "resized" else (700, 364)
         assert frame.shape == (h * scale, w * scale, 3), (directory, name, frame.shape)
-    chart = {name: im[:300 * scale].astype(np.int16) for name, im in pixels.items()}
-    y, x = (np.indices((300 * scale, 700 * scale)) + .5) / scale
+    height = round(300 * scale)
+    chart = {name: im[:height].astype(np.int16) for name, im in pixels.items()}
+    y, x = (np.indices((height, round(700 * scale))) + .5) / scale
     dx, dy = x - 350, y - 150
     distance = np.hypot(np.maximum(abs(dx) - 86, 0), dy) - 38
     material = (distance < -2) & ((abs(dx) > 53) | (abs(dy) > 12))
@@ -78,11 +97,17 @@ def check(directory, scale, native_dir, activation_dir=None):
     for prev, nxt in zip(levels, levels[1:]):
         assert not np.array_equal(chart[f"steps-{prev}"][material], chart[f"steps-{nxt}"][material]), (prev, nxt)
     clipped = chart["steps-clipped"]
-    assert np.array_equal(clipped[x < 350], regular[x < 350])
-    assert np.array_equal(clipped[x >= 350], bare[x >= 350])
-    marker = (abs(dx) < 5) & (abs(dy) < 50)
+    # liquid_glass.rs rounds the right scissor edge out to the next pixel.
+    # At 125% the last covered column is 437 and column 438 must be bare.
+    split = math.ceil(350 * scale)
+    assert np.array_equal(clipped[:, :split], regular[:, :split])
+    assert np.array_equal(clipped[:, split:], bare[:, split:])
+    # Only pixels straddling a fractional quad edge can be antialiased.
+    margin = .5 / scale
+    marker = (abs(dx) <= 5 - margin) & (abs(dy) <= 50 - margin)
+    outside = (abs(dx) >= 5 + margin) | (abs(dy) >= 50 + margin)
     assert (chart["steps-marker"][marker] == [245, 36, 96]).all()
-    assert np.array_equal(chart["steps-marker"][~marker], regular[~marker])
+    assert np.array_equal(chart["steps-marker"][outside], regular[outside])
     overlap = chart["steps-overlap"]
     assert np.array_equal(overlap[x < 383], regular[x < 383])
     # In the common interior, lens two reads the already rendered first lens.
@@ -122,10 +147,10 @@ def check(directory, scale, native_dir, activation_dir=None):
     # The original light-only lab recorded activation and scale before the appearance field existed.
     appearance_field = "" if not dark and " dark=" not in log else f" dark={str(dark).lower()}"
     for percent in (0, 25, 49, 50, 75, 100):
-        assert f"fixture strength={percent} active=true scale={scale} bare=false{appearance_field}" in log
-    driver = next(line.split("=", 1)[1].strip() for line in (directory / "vulkan.txt").read_text().splitlines()
-                  if line.strip().startswith("driverInfo"))
-    result = {"native_appearance": native_appearance, "adapter": selected, "driver": driver,
+        assert f"fixture strength={percent} active=true scale={scale:g} bare=false{appearance_field}" in log
+    gpu = vulkan_device(selected, (directory / "vulkan.txt").read_text(), require_hardware)
+    result = {"native_appearance": native_appearance, "adapter": selected, "driver": gpu["driverInfo"],
+              "device_type": gpu["deviceType"],
               "device_scale": scale, "swiftui": scores,
               "rgb_sha256": {k: hashlib.sha256(v.tobytes()).hexdigest() for k, v in pixels.items()}}
     targets = [line for line in log.splitlines() if line.startswith("glass-target ")]
@@ -159,21 +184,33 @@ def main():
     parser.add_argument("--save", type=Path, help="write the evidence summary and specimen sheet")
     parser.add_argument("--native", type=Path, default=NATIVE, help="matching Aqua or Dark Aqua capture directory")
     parser.add_argument("--activation-native", type=Path, help="matching --capture-activation light or dark directory")
+    parser.add_argument("--scale", type=float, choices=(1, 1.25, 1.5, 1.75, 2), action="append",
+                        help="check one X11 and Wayland pair per scale (default 1 and 2)")
+    parser.add_argument("--require-hardware", action="store_true",
+                        help="require a matching discrete or integrated GPU in vulkaninfo")
     args = parser.parse_args()
     results = {}
-    for scale in (1, 2):
+    scales = args.scale or (1, 2)
+    for scale in scales:
         for backend in ("x11", "wayland"):
-            label = f"{backend}-{scale}"
-            results[label] = check(args.captures / label, scale, args.native, args.activation_native)
-        for name in results[f"x11-{scale}"]["rgb_sha256"]:
+            label = f"{backend}-{scale:g}"
+            results[label] = check(args.captures / label, scale, args.native, args.activation_native,
+                                   require_hardware=args.require_hardware)
+        x11, wayland = results[f"x11-{scale:g}"], results[f"wayland-{scale:g}"]
+        for key in ("adapter", "driver", "device_type"):
+            assert x11[key] == wayland[key], (scale, key)
+        for name in x11["rgb_sha256"]:
             # The entire client area includes text and the status footer.
-            assert results[f"x11-{scale}"]["rgb_sha256"][name] == results[f"wayland-{scale}"]["rgb_sha256"][name], (scale, name)
+            assert x11["rgb_sha256"][name] == wayland["rgb_sha256"][name], (scale, name)
     report = {"capture_count": sum(len(run["rgb_sha256"]) for run in results.values()), "runs": results}
     print(json.dumps({k: v["swiftui"] for k, v in results.items()}, indent=2))
     if args.save:
         args.save.mkdir(exist_ok=True, parents=True)
         (args.save / "results.json").write_text(json.dumps(report, indent=2) + "\n")
-        sheet(args.captures, args.save / "native-comparison.png", args.native)
+        if 2 in scales:
+            sheet(args.captures, args.save / "native-comparison.png", args.native)
+        if 1 not in scales:
+            return
         image(args.captures / "wayland-1/chart-regular.png").save(args.save / "wayland-chart.png")
         image(args.captures / "x11-1/steps-marker.png").save(args.save / "x11-foreground.png")
 
