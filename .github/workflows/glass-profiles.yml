@@ -109,7 +109,7 @@ jobs:
           sudo apt-get install -y python3-numpy python3-pil
       - name: Build and unpack the Web ZIP
         run: |
-          python3 scripts/package-web "$RUNNER_TEMP/web"
+          python3 scripts/package-web "$RUNNER_TEMP/web" ${{ github.event_name == 'push' && '--preview' || '' }}
           python3 -m zipfile -e "$RUNNER_TEMP"/web/Glassloom-Web-*.zip "$RUNNER_TEMP/unpacked"
       - name: Verify the extracted app in Chromium, Firefox and WebKit
         env:

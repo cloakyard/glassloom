@@ -4,6 +4,8 @@ Run from a full checkout on Ubuntu 24.04 with the release Rust toolchain, Python
 
 Pushes to `dev` run **Development packages**. They rehearse the working tree with `prepare-dev`, then verify the archive manifest digest in every consumer job. The version may still match the last release. These artifacts are for testing only. Each desktop consumer builds the packaged slider and runs the Rust examples from its README. If either file changes, the consumer also checks the published 0.2 copy. Windows runs both feature configurations.
 
+The [Web workflow](../.github/workflows/glass-profiles.yml) labels push builds `Glassloom-Web-dev-<hash>.zip` using the first 12 characters of the ZIP’s SHA-256. Reproduce one with `python3 scripts/package-web --preview target/web`. Draft releases accept only versioned ZIPs.
+
 ## Check the candidate
 
 1. Review the changelog, upgrade instructions and package versions. When bumping the version, place the standalone registry example in `release/<version>/slider.rs`. Keep previous release files unchanged. After package inputs change, run `prepare-dev` in a new directory and review the new lockfile and hashes before running `prepare`.
@@ -20,7 +22,7 @@ python3 scripts/registry_status.py --candidate target/glassloom-0.2.0
 
 3. Run [Release candidate](../.github/workflows/release-candidate.yml) on the reviewed revision with **Install the released version from crates.io** off. Confirm **Reviewed release candidate** matched the committed lockfile and hashes. Confirm the token permits updates to every package.
 4. Run `npm --prefix site ci` and `npm --prefix site run test:release-links`. Set `SITE_URL` for a local Worker or preview.
-5. Match the tested Web ZIP to the version’s `WEB-SHA256SUMS`. Run [Attach Web ZIP to draft](../.github/workflows/stage-web.yml) on `main` with its artifact ID and an existing draft release.
+5. Run [Glass profiles and browser optics](../.github/workflows/glass-profiles.yml) manually on the reviewed revision to build the versioned Web ZIP. Match it to the version’s `WEB-SHA256SUMS`. Run [Attach Web ZIP to draft](../.github/workflows/stage-web.yml) on `main` with its artifact ID and an existing draft release.
 
 ## Publish and verify
 

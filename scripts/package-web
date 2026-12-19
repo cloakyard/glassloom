@@ -13,7 +13,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def package(output):
+def package(output, *, preview=False):
     version = tomllib.loads((ROOT / "crates/glassloom/Cargo.toml").read_text())["package"]["version"]
     tested = json.loads((ROOT / "evidence/web/consumer.json").read_text())
     with TemporaryDirectory() as scratch:
@@ -28,7 +28,8 @@ def package(output):
         files = {path.relative_to(app).as_posix(): path.read_bytes()
                  for path in app.rglob("*") if path.is_file()}
 
-    files["README.md"] = f"""# Glassloom Web {version}
+    label = "development preview" if preview else version
+    files["README.md"] = f"""# Glassloom Web {label}
 
 Extract the ZIP. In the folder containing glassloom-web, start a local server.
 On Windows replace python3 with py -3.
@@ -39,10 +40,11 @@ Open http://127.0.0.1:8080/ on this computer. Press Right on Volume to go
 from 50% to 51%. Choose **Try the glass fader** and drag up for Frosted or
 down for Clear. The Up and Down keys change strength by one percentage point.
 
-Open /editor.html to try Field Notes. Edit the title, resize the window and
-switch between Edit and Preview. Press Ctrl+K or Command+K and choose
-Background to try Liquid Glass over a local photo. Choose Remove to return
-to the landscape. Only the text is exported.
+Open http://127.0.0.1:8080/editor.html to try Field Notes. Narrow the
+window until Edit and Preview appear. Drag between them and press Escape
+to cancel. Enable Tab lens to try refraction with WebGPU or WebGL 2.
+Press Ctrl+K or Command+K and choose Background to use a local photo.
+Choose Remove to restore the landscape. Only the text is exported.
 
 Load editor.css after layout.css to use the sidebar and inspector in your app.
 
@@ -67,13 +69,19 @@ https://glassloom.cloakyard.com/docs/run-the-web-preview/
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, data, compress_type=ZIP_DEFLATED)
     output.mkdir(parents=True, exist_ok=True)
-    destination = output / f"Glassloom-Web-{version}.zip"
+    digest = sha256(buffer.getvalue()).hexdigest()
+    # Identify the entire preview, including the sample apps and instructions.
+    # Only a versioned archive is eligible for stage-web.
+    suffix = f"dev-{digest[:12]}" if preview else version
+    destination = output / f"Glassloom-Web-{suffix}.zip"
     with destination.open("xb") as stream:
         stream.write(buffer.getvalue())
-    print(f"{sha256(buffer.getvalue()).hexdigest()}  {destination}")
+    print(f"{digest}  {destination}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--preview", action="store_true", help="Label a development ZIP by its content hash")
     parser.add_argument("output", type=Path, help="directory for the new release ZIP")
-    package(parser.parse_args().output)
+    args = parser.parse_args()
+    package(args.output, preview=args.preview)

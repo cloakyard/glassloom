@@ -19,6 +19,8 @@ To integrate Glassloom, copy the generated `glassloom-<hash>` folder beside your
 
 ## Bring the editor controls into an app
 
+The [Web workflow](https://github.com/cloakyard/glassloom/actions/workflows/glass-profiles.yml?branch=dev) attaches a tested `Glassloom-Web-dev-<hash>.zip` to successful pushes. Extract it and serve the `glassloom-web` folder to try the editor without building from source.
+
 On `dev`, open [Field Notes](http://127.0.0.1:4321/editor.html) after the build above. The [markup](example/editor.html) and [module](example/editor.mjs) show how to put Liquid Glass controls above a local photo. Use Ctrl+K or ⌘K to find a section. Choose **Background** to try another photo. **Remove** restores the landscape and leaves the note intact. The released 0.2 ZIP predates these controls. Load `layout.css` and then `editor.css` from the same generated folder as `index.mjs`. Set `color-scheme: light dark` for automatic appearance.
 
 ### Start with the sidebar
