@@ -13,7 +13,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
         const {mountSurface, loadShader} = await import(src);
         const gl = backend === "WebGL 2";
         if (gl) Object.defineProperty(navigator, "gpu", {value:undefined});
-        let work, restoredPixels = 0, opaque = false, resumes = 0;
+        let work, restoredPixels = 0, opaque = false, resumes = 0, pageRestores = 0;
         // Count explicitly owned resources, excluding the browser's
         // swapchain. Keep the original handles until release to detect
         // missing cleanup even when garbage collection would mask it.
@@ -226,6 +226,17 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
             const expected = reference[frame-1];
             const active = live.size;
             const tick = () => new Promise(requestAnimationFrame);
+            const singlePixel = el => el.width === 1 && el.height === 1;
+            const restored = () => new Promise((ok,fail) => {
+              const timeout = setTimeout(() => fail(new Error(backend + " did not resume")), 5000);
+              resolve = pixels => {
+                clearTimeout(timeout);
+                if (canvas.hidden || live.size !== active || pixels.length !== expected.length ||
+                    pixels.some((v,j) => v !== expected[j])) return fail(new Error(backend + " stale first frame"));
+                ok();
+              };
+              reject = fail;
+            });
             for (let i = 0; i < cycles; i++) {
               work = {compiles:0,draws:0,uploads:0};
               opaque = i % 2 === 0;
@@ -235,15 +246,31 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
               if (!canvas.hidden || textures() || work.draws || work.uploads) {
                 throw new Error(backend + " kept " + textures() + " textures or drew while hidden");
               }
+              const backdropPixels = opaque ? expected.length / 4 : 1;
+              if (!singlePixel(canvas) || art.width * art.height !== backdropPixels) {
+                throw new Error(backend + " wrong backing stores while " + (opaque ? "opaque" : "collapsed"));
+              }
               opaque = false;
               art.style.width = "419px";
-              const pixels = await new Promise((ok,fail) => {
-                resolve = ok; reject = fail;
-                surface.invalidate();
-              });
-              if (canvas.hidden || work.compiles || live.size !== active || pixels.length !== expected.length ||
-                  pixels.some((v,j) => v !== expected[j])) throw new Error(backend + " failed resume " + i);
+              surface.invalidate();
+              await restored();
+              if (work.compiles) throw new Error(backend + " recompiled on resume " + i);
               resumes++;
+            }
+            // A page entering the back/forward cache must free pipelines
+            // as well as images. Queue work immediately before and during
+            // suspension and keep the artwork key unchanged on return.
+            for (let i = 0; i < cycles; i++) {
+              work = {paints:0,uploads:0,draws:0};
+              surface.invalidate();
+              window.dispatchEvent(new PageTransitionEvent("pagehide", {persisted:true}));
+              surface.invalidate();
+              await tick();
+              if (!canvas.hidden || !singlePixel(canvas) || !singlePixel(art) || live.size ||
+                  Object.values(work).some(Boolean)) throw new Error(backend + " retained work on pagehide " + i);
+              window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted:true}));
+              await restored();
+              pageRestores++;
             }
             // Let the final ResizeObserver callback run, then check quiescence.
             await tick(); await tick();
@@ -328,7 +355,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
         }
         const fresh = await run(false), cached = await run(true);
         if (!reference[1].some((v,i) => v !== reference[2][i])) throw new Error("Clear and Frosted were identical");
-        return {frames:reference.length,errors,resumes,baseline:fresh.sweep,reused:cached.sweep,
+        return {frames:reference.length,errors,resumes,pageRestores,baseline:fresh.sweep,reused:cached.sweep,
           drag:{baseline:fresh.drag,reused:cached.drag},
           deeper:{baseline:fresh.deeper,reused:cached.deeper},
           overlap:{baseline:fresh.overlap,reused:cached.overlap},
@@ -337,6 +364,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
           ...(gl ? {restoredPixels:cached.singleRestore, fullRestorePixels:8*reference[1].length/4} : {})};
       }, {backend, src, cycles});
       assert.equal(result.resumes, cycles);
+      assert.equal(result.pageRestores, cycles);
       assert.deepEqual(result.errors, [], backend + " differed from a full repaint");
       assert(result.baseline.filters > 0 && result.baseline.uploads === 8 && result.baseline.paints === 8);
       assert.deepEqual(result.reused, {paints:0,uploads:0,filters:0}, backend + " repeated static artwork work");

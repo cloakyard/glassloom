@@ -125,16 +125,25 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   let pending = null, failure = null, compatibility = false, frame = 0, paused = false;
 
   function present(live, dark = isDark()) {
-    if (!live && !canvas.hidden && renderer) {
-      // A collapsed or solid panel can remain mounted indefinitely. Keep
-      // its pipelines warm, but return image storage to the browser.
-      renderer.releaseFrames();
+    if (!live && !canvas.hidden) {
+      // Release the drawing buffer even if a device loss already tore
+      // down the renderer. A solid panel still displays the backdrop.
+      renderer?.releaseFrames();
       resizeCanvas(canvas, 1, 1);
     }
     canvas.hidden = !live;
     for (const anchor of layers) {
       anchor.present?.({live, dark, contrast: contrast.matches});
     }
+  }
+
+  // Both canvases have independent CSS sizes. Discard the cached key
+  // with the pixels so an unchanged backdrop is repainted on return.
+  function releaseCanvases() {
+    painting = undefined;
+    resizeCanvas(art, 1, 1);
+    if (!canvas.hidden) present(false);
+    else resizeCanvas(canvas, 1, 1);
   }
 
   // Allow one replacement per page. A failing adapter must never start a retry loop.
@@ -204,7 +213,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     // down to zero backing pixels. Wait for ResizeObserver to resume.
     if (!w || !h) {
       cancelSetup();
-      if (!canvas.hidden) present(false);
+      releaseCanvases();
       return;
     }
     // Constrain only backing pixels. Keep CSS layout, input targets and
@@ -325,13 +334,12 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   scrollSource?.addEventListener("scroll", schedule, {...options, passive: true});
   function suspend() {
     paused = true;
-    painting = undefined;
     cancelSetup();
     cancelAnimationFrame(frame);
     frame = 0;
     renderer?.destroy();
     renderer = null;
-    present(false);
+    releaseCanvases();
   }
   window.addEventListener("pagehide", suspend, options);
   window.addEventListener("pageshow", () => { paused = false; schedule(); }, options);
