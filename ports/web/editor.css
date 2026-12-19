@@ -6,9 +6,10 @@
   --gl-focus: light-dark(#003879, #c7f4ff);
   --gl-boundary: light-dark(#455970, #c2cfdf);
   --gl-line: light-dark(#15233c38, #ffffff42);
-  --gl-selected: light-dark(#cee2ff, #344f75);
+  --gl-selected: light-dark(#e3e6eb, #393b41);
+  --gl-accent: var(--gl-editor-tint, light-dark(#03439b, #b6e5ff));
   color: var(--gl-text);
-  font: 500 .9375rem/1.35 var(--gl-font, Geist, system-ui, sans-serif);
+  font: 500 .9375rem/1.35 var(--gl-font, system-ui, sans-serif);
   box-sizing: border-box;
 }
 :is(.gl-rail, .gl-index.gl-popover, .gl-name, .gl-destinations, .gl-inspector) {
@@ -54,7 +55,12 @@
 :is(.gl-rail,.gl-index,.gl-destinations) button[aria-disabled=true]:focus-visible { opacity: 1; }
 :is(.gl-rail,.gl-index) button:is([aria-pressed="true"],[aria-current]) {
   background: var(--gl-selected);
-  box-shadow: inset 0 0 0 1px var(--gl-line);
+  color: var(--gl-accent);
+  font-weight: 650;
+}
+.gl-rail[data-gl-live] button:is([aria-pressed="true"],[aria-current]) {
+  background: light-dark(#ffffffbe, #2a2b30cc);
+  box-shadow: inset 0 1px 1px #ffffff42, 0 1px 5px #07132315;
 }
 :is(.gl-rail,.gl-index) button:is([aria-pressed="true"],[aria-current])::after {
   content: "";
@@ -264,8 +270,10 @@
 
 .gl-destinations[data-gl-dock] {
   --gl-dock-radius: 28px;
-  --gl-tab-height: 44px;
-  --gl-tab-radius: 22px;
+  --gl-dock-padding: 4px;
+  --gl-tab-height: 48px;
+  --gl-tab-radius: calc(var(--gl-dock-radius) - var(--gl-dock-padding));
+  --gl-tab-gap: 0px;
   position: relative;
   isolation: isolate;
   width: min(100%, 264px);
@@ -280,27 +288,52 @@
   gap: 6px;
   line-height: 1.15;
 }
-.gl-destinations[data-gl-space=phone] [data-gl-section] > [role=tab],
-.gl-destinations[data-gl-space=short] [data-gl-section] > [role=tab] {
+/* Use a single floating bar. The active symbol and label carry the
+   accent above a neutral inset selection. Keep the focus ring separate. */
+.gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) [data-gl-section] > [role=tab] {
   flex-direction: column;
-  gap: 1px;
-  font-size: .8125rem;
+  gap: 2px;
+  font-size: .75rem;
+  font-weight: 550;
+  line-height: 1.1;
 }
-.gl-destinations [aria-selected=true] { font-weight: 650; }
+.gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) svg {
+  width: 22px;
+  height: 22px;
+}
+.gl-destinations[data-gl-dock] [role=tab][aria-selected=true] {
+  color: var(--gl-accent);
+  font-weight: 650;
+}
+.gl-destinations[data-gl-dock] [role=tab]:is([aria-selected=true],:active):hover,
+.gl-destinations[data-gl-tracking] [role=tab]:hover { background: none; }
+.gl-destinations [aria-selected=true] svg { stroke-width: 2.1; }
 .gl-selection {
   position: absolute;
   inset: 0 auto auto 0;
   z-index: -1;
   pointer-events: none;
-  border-radius: 22px;
-  background-color: var(--gl-selected);
-  box-shadow: inset 0 0 0 1px var(--gl-boundary), 0 2px 5px #10192b12;
+  border-radius: var(--gl-tab-radius);
+  background: var(--gl-selected);
+  box-shadow: inset 0 1px 1px #ffffff38, 0 1px 3px #07132312;
 }
-.gl-selection[data-gl-live] { background-color: color-mix(in srgb,var(--gl-selected) 68%,transparent); }
+.gl-destinations[data-gl-live] .gl-selection {
+  background: light-dark(#ffffffc7, #ffffff10);
+}
+/* Let the shared shader supply the rim when the selection refracts. */
+.gl-destinations[data-gl-live] .gl-selection[data-gl-live] {
+  background: light-dark(#ffffff88, #ffffff10);
+  box-shadow: none;
+}
+.gl-destinations[data-gl-dock][data-gl-pressed] .gl-selection {
+  box-shadow: inset 0 1px 1px #ffffff8c, inset 0 -1px 1px #ffffff36, 0 2px 8px #07132326;
+}
 @media (prefers-reduced-motion: no-preference) {
   .gl-destinations:not([data-gl-tracking]) .gl-selection { transition: transform 240ms cubic-bezier(.2,.8,.2,1); }
 }
-@media (forced-colors: active) {
+@media (prefers-contrast: more), (forced-colors: active) {
+  .gl-destinations[data-gl-dock] [role=tab][aria-selected=true] { color: CanvasText; }
+  .gl-destinations[data-gl-live] .gl-selection[data-gl-live] { background: Canvas; }
   .gl-destinations [aria-selected=true] { outline: 2px solid Highlight; outline-offset: -1px; }
   .gl-destinations [aria-selected=true]:focus-visible { outline-offset: -5px; }
 }

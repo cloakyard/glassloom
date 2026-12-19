@@ -475,6 +475,63 @@ export async function checkInspector(page, src) {
   });
 }
 
+async function checkDockMotion(page, first, second, a, b) {
+  // The final sample may arrive in the same task as a layout or
+  // availability change, before either observer can cancel the drag.
+  await page.evaluate(() => {
+    const [start,target] = views.root.querySelectorAll("button");
+    const a = start.getBoundingClientRect(), b = target.getBoundingClientRect();
+    for (const pointerType of ["touch","pen"]) {
+      const send = (type,box) => start.dispatchEvent(new PointerEvent(type,{bubbles:true,
+        pointerId:17,isPrimary:true,pointerType,buttons:type === "pointerup" ? 0 : 1,
+        clientX:box.left+20,clientY:box.top+20}));
+      send("pointerdown",a);
+      send("pointermove",b);
+      if (Math.abs(views.marker.getBoundingClientRect().left-b.left) > 1 || views.dock.value !== "t0")
+        throw Error("Reduced motion should step to the target without switching panels");
+      if (pointerType === "touch") target.setAttribute("aria-disabled","true");
+      else target.style.order = "-1";
+      send("pointerup",b);
+      target.removeAttribute("aria-disabled");
+      target.style.order = "";
+    }
+  });
+  assert.deepEqual(await page.evaluate(() => views.changes),["t1","t0"]);
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const x = a.x+a.width/2, y = a.y+a.height/2, dx = (b.x-a.x)/3;
+  for (const escape of [true,false]) {
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(x+dx,y);
+    const offset = await page.evaluate(() => {
+      const {marker,root,dock} = views;
+      if (!root.hasAttribute("data-gl-tracking") || dock.value !== "t0" || document.querySelector("#p0").hidden) return NaN;
+      return marker.getBoundingClientRect().left - root.querySelector("[aria-selected=true]").getBoundingClientRect().left;
+    });
+    assert(Math.abs(offset-dx) < 2, "Selection should follow the contact between destinations");
+    if (escape) await page.keyboard.press("Escape");
+    else await page.mouse.move(b.x+20,b.y-20);
+    await page.mouse.up();
+    await page.waitForFunction(() => views.aligned() && !views.root.hasAttribute("data-gl-pressed"));
+  }
+  await page.evaluate(() => views.host.dir = "rtl");
+  assert(await page.evaluate(() => views.aligned()));
+  await first.press("ArrowLeft");
+  await page.waitForFunction(() => views.aligned() && views.dock.value === "t1");
+  await second.evaluate(el => { views.removed = el; el.remove(); });
+  assert(await page.evaluate(() => views.dock.value === "t0" && views.aligned()));
+  await page.evaluate(() => {
+    views.dock.update({order:["t1","t0"]});
+    if (views.removed.isConnected) throw Error("Reordering revived a removed destination");
+    views.root.querySelector("[role=tablist]").append(views.removed);
+    views.host.dir = "ltr";
+  });
+  assert(await page.evaluate(() => views.dock.value === "t1" && views.aligned()));
+  assert.deepEqual(await page.evaluate(() => views.changes),["t1","t0","t1"]);
+  await page.emulateMedia({reducedMotion:"reduce"});
+}
+
 export async function checkDestinations(page, src) {
   await page.emulateMedia({reducedMotion:"reduce"});
   for (const labels of [["Photo","Batch"],["Page","Grid"],["Edit","Preview"]]) {
@@ -515,6 +572,13 @@ export async function checkDestinations(page, src) {
     await first.evaluate(el => el.removeAttribute("aria-disabled"));
     await page.evaluate(() => views.layer.present({live:true}));
     const a = await first.boundingBox(), b = await second.boundingBox();
+    assert(await page.evaluate(() => {
+      const {root,marker} = views;
+      const radius = node => parseFloat(getComputedStyle(node).borderTopLeftRadius);
+      const bar = root.getBoundingClientRect(), pill = marker.getBoundingClientRect();
+      return radius(root) === bar.height/2 && radius(marker) === pill.height/2 &&
+        radius(root)-radius(marker) === pill.top-bar.top;
+    }),"Selection and dock must have concentric corners");
     for (const interrupt of [true,false]) {
       await page.mouse.move(b.x+25,b.y+22);
       await page.mouse.down();
@@ -524,6 +588,7 @@ export async function checkDestinations(page, src) {
       assert.deepEqual(await page.evaluate(() => views.changes),interrupt ? ["t1"] : ["t1","t0"]);
       assert(await page.evaluate(() => views.aligned()));
     }
+    if (labels[0] === "Photo") await checkDockMotion(page,first,second,a,b);
     await page.evaluate(() => {
       views.layer.present({live:false});
       views.host.style.width = "700px";

@@ -129,8 +129,9 @@ function contrast() {
       check("sidebar",css(rail.launcher).color,[art,face(rail.rail)]);
       for (const tab of nav.querySelectorAll("button")) {
         const bg = [art,face(nav)];
-        if (tab.getAttribute("aria-selected") === "true") bg.push(face(dock.indicator));
+        // During tracking, the lens can cross either label.
         check("tab",css(tab).color,[...bg,face(tab)]);
+        check("tab over lens",css(tab).color,[...bg,face(dock.indicator),face(tab)]);
       }
     }
   }

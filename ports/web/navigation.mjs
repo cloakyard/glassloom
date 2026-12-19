@@ -116,9 +116,9 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
     const priority = tab => order.includes(tab.id) ? order.indexOf(tab.id) : order.length;
     sections.forEach((section, i) => {
       const row = members[i];
-      section.hidden = hiddenSections.includes(names[i]) || !row.some(tab => !tab.hidden);
+      section.hidden = hiddenSections.includes(names[i]) || !row.some(tab => section.contains(tab) && !tab.hidden);
       if (!changes.order && root.hasAttribute("data-gl-dock")) return;
-      const sorted = [...row].sort((a, b) => priority(a) - priority(b));
+      const sorted = row.filter(tab => section.contains(tab)).sort((a, b) => priority(a) - priority(b));
       sorted.forEach((tab, index) => {
         const next = section.querySelectorAll(':scope > button[role="tab"]')[index];
         if (next !== tab) section.insertBefore(tab, next);

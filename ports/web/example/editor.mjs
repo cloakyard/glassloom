@@ -13,8 +13,12 @@ const paths = {
   note:"M4 5h16M4 10h16M4 15h10M4 20h13",
   type:"M2 18 8 5l6 13 M5 13h6 M14 10h8 M18 10v8",
   background:"M4 4h16v16H4z M4 16l5-5 4 4 3-3 4 4 M16 8.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0",
-  edit:"M5 15 16 4l4 4L9 19l-5 1z M14 6l4 4",
-  preview:"M2 12Q12-3 22 12 12 27 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+  edit:"M4.5 15.5 16 4q1.5-1.5 3 0l1 1q1.5 1.5 0 3L8.5 19.5l-5 1z M14 6l4 4",
+  preview:"M1.5 12Q12-3 22.5 12 12 27 1.5 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+};
+const selectedPaths = {
+  edit:"M3.5 15.5 13 6l5 5-9.5 9.5-6 1z M14 5l2-2q1.5-1.5 3 0l2 2q1.5 1.5 0 3l-2 2z",
+  preview:"M.5 12Q12-5 23.5 12 12 29 .5 12Z M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
 };
 function icon(key) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
@@ -23,9 +27,19 @@ function icon(key) {
   const path = document.createElementNS(svg.namespaceURI,"path");
   path.setAttribute("stroke","currentColor");
   path.setAttribute("stroke-linecap","round");
+  path.setAttribute("stroke-linejoin","round");
   path.setAttribute("fill","none");
   path.setAttribute("d",paths[key]);
   svg.append(path);
+  if (selectedPaths[key]) {
+    path.classList.add("outline");
+    const filled = document.createElementNS(svg.namespaceURI,"path");
+    filled.classList.add("filled");
+    filled.setAttribute("fill","currentColor");
+    filled.setAttribute("fill-rule","evenodd");
+    filled.setAttribute("d",selectedPaths[key]);
+    svg.append(filled);
+  }
   return svg;
 }
 for (const id of ["edit","preview","background"]) get(id).prepend(icon(id));

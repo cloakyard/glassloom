@@ -12,6 +12,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   showTogether = false, invalidate, fallbackFocus} = {}) {
   const events = new AbortController(), {signal} = events;
   const doc = root.ownerDocument, win = doc.defaultView;
+  const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   const panels = tabs.map(tab => root.getRootNode().getElementById(tab.getAttribute("aria-controls")));
   const marker = doc.createElement("i");
   marker.className = "gl-selection";
@@ -21,20 +22,32 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   const styled = root.classList.contains("gl-destinations");
   root.classList.add("gl-destinations");
   root.prepend(marker);
-  let joined = false, drag, frame = 0;
-  const selected = () => tabs.find(tab => availableTab(tab) && tab.getAttribute("aria-selected") === "true");
-  function position(tab = selected()) {
-    if (signal.aborted) return;
-    const box = tab?.getBoundingClientRect();
-    marker.hidden = !box?.width || !box.height;
-    if (!marker.hidden) {
-      const area = root.getBoundingClientRect();
-      marker.style.width = box.width+"px";
-      marker.style.height = box.height+"px";
-      marker.style.transform = "translate("+(box.left-area.left-root.clientLeft)+"px,"+
-        (box.top-area.top-root.clientTop)+"px)";
-    }
+  let joined = false, drag, last, frame = 0;
+  const usable = tab => root.contains(tab) && availableTab(tab);
+  const selected = () => tabs.find(tab => usable(tab) && tab.getAttribute("aria-selected") === "true");
+  const matches = (node,box) => {
+    const now = node.getBoundingClientRect();
+    return now.left === box.left && now.top === box.top && now.width === box.width && now.height === box.height;
+  };
+  function place(box,area,left = box.left) {
+    const x = left-area.left-root.clientLeft, y = box.top-area.top-root.clientTop;
+    if (!marker.hidden && last?.x === x && last.y === y && last.width === box.width &&
+        last.height === box.height && last.left === area.left && last.top === area.top) return;
+    marker.hidden = false;
+    if (last?.width !== box.width) marker.style.width = box.width+"px";
+    if (last?.height !== box.height) marker.style.height = box.height+"px";
+    last = {x,y,width:box.width,height:box.height,left:area.left,top:area.top};
+    marker.style.transform = "translate("+x+"px,"+y+"px)";
     invalidate?.();
+  }
+  function position() {
+    if (signal.aborted) return;
+    const box = selected()?.getBoundingClientRect();
+    if (box?.width && box.height) place(box,root.getBoundingClientRect());
+    else if (!marker.hidden) {
+      marker.hidden = true;
+      invalidate?.();
+    }
   }
   // No idle animation loop. Track the CSS transition only for hosts that
   // need the moving shape in their glass renderer.
@@ -48,44 +61,66 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   if (invalidate) marker.addEventListener("transitionrun",() => {
     if (!frame) frame = win.requestAnimationFrame(follow);
   },{signal});
-  function reset() {
+  function release() {
     drag = null;
     root.removeAttribute("data-gl-tracking");
+    root.removeAttribute("data-gl-pressed");
+  }
+  function reset() {
+    release();
     position();
   }
   const cancel = bindContact(root,{signal,capture:false,
     begin(e) {
       const tab = e.target.closest('button[role="tab"]');
-      if (!tabs.includes(tab) || !availableTab(tab) || joined) return false;
-      drag = {box:root.getBoundingClientRect(), tab, rtl:root.matches(":dir(rtl)")};
+      if (!tabs.includes(tab) || !usable(tab) || joined) return false;
+      const items = tabs.filter(usable).map(node => ({node,box:node.getBoundingClientRect()}));
+      const start = items.find(item => item.node === tab);
+      drag = {area:root.getBoundingClientRect(), items, start, rtl:root.matches(":dir(rtl)"),
+        left:Math.min(...items.map(item => item.box.left)), right:Math.max(...items.map(item => item.box.right))};
+      if (tab === selected()) root.toggleAttribute("data-gl-pressed",true);
     },
-    move({axis},e) {
+    move({axis,dx},e) {
       if (!drag || !axis) return;
-      const area = root.getBoundingClientRect(), {box} = drag;
-      if (axis !== "x" || drag.rtl !== root.matches(":dir(rtl)") || ["width","height","left","top"].some(k => area[k] !== box[k])) {
+      const {items,start,left,right,area} = drag;
+      if (axis !== "x" || !usable(start.node) || drag.rtl !== root.matches(":dir(rtl)") || !matches(root,area)) {
         reset();
         cancel();
         return;
       }
-      root.setAttribute("data-gl-tracking","");
-      drag.tab = tabs.find(tab => {
-        if (!availableTab(tab)) return false;
-        const r = tab.getBoundingClientRect();
-        return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-      });
-      position(drag.tab);
+      // Follow the contact continuously. A gap, a disabled destination or
+      // a release outside the tabs never changes the selected panel.
+      drag.target = items.find(({node,box}) => usable(node) && e.clientX >= box.left &&
+        e.clientX < box.right && e.clientY >= box.top && e.clientY < box.bottom);
+      // A second drag can start while the previous return is composited.
+      // Hand the transform back to the pointer before the first move.
+      if (!root.hasAttribute("data-gl-tracking")) {
+        settle();
+        root.toggleAttribute("data-gl-tracking",true);
+        root.toggleAttribute("data-gl-pressed",true);
+      }
+      if (reduced.matches) {
+        if (drag.target) place(drag.target.box,area);
+        else position();
+      } else {
+        place(start.box,area,Math.max(left,Math.min(right-start.box.width,start.box.left+dx)));
+      }
     },
     end({axis}) {
-      const next = drag?.tab;
-      reset();
-      if (axis === "x" && next && availableTab(next)) next.click();
+      // A synchronous relayout can beat both observers on the last sample.
+      const target = drag?.target;
+      const next = target && matches(target.node,target.box) && matches(drag.start.node,drag.start.box)
+        ? target.node : null;
+      release();
+      if (axis === "x" && next && usable(next)) next.click();
+      position();
     },
     cancel:reset,
   });
   function sync() {
     cancel();
     if (showTogether) panels.forEach((panel,i) => {
-      panel.hidden = joined ? !availableTab(tabs[i]) : tabs[i] !== selected();
+      panel.hidden = joined ? !usable(tabs[i]) : tabs[i] !== selected();
     });
     position();
   }
@@ -93,13 +128,31 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   root.addEventListener("focusout",e => {
     if (!root.contains(e.relatedTarget)) cancel();
   },{signal});
+  // Resize, mirroring and availability changes are layout corrections.
+  // Only moving between destinations should animate across the dock.
+  function settle() {
+    for (const animation of marker.getAnimations()) {
+      if (animation.transitionProperty === "transform") animation.finish();
+    }
+  }
   const sizes = new win.ResizeObserver(() => {
-    if (drag) cancel();
+    if (drag) {
+      if (matches(root,drag.area) && drag.items.every(({node,box}) => matches(node,box))) return;
+      cancel();
+    }
     position();
+    settle();
   });
   sizes.observe(root);
-  const changes = new win.MutationObserver(() => refresh());
-  changes.observe(root,{attributes:true,attributeFilter:["dir"]});
+  const changes = new win.MutationObserver(() => { refresh(); settle(); });
+  // Direction can change on the editor or document without resizing any
+  // tab. Also reconcile removed and reinserted destinations at the source.
+  for (let el = root; el; el = el.parentElement ?? el.getRootNode().host) {
+    changes.observe(el,{attributes:true,attributeFilter:["dir"]});
+  }
+  for (const section of root.querySelectorAll(":scope > [data-gl-section]")) {
+    changes.observe(section,{childList:true,attributes:true,attributeFilter:["dir"]});
+  }
   for (const tab of tabs) {
     sizes.observe(tab);
     changes.observe(tab,{attributes:true, attributeFilter:["hidden","disabled","aria-disabled","dir"]});
@@ -127,7 +180,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     root.hidden = original;
     if (!styled) root.classList.remove("gl-destinations");
     root.removeAttribute("data-gl-space");
-    root.removeAttribute("data-gl-tracking");
+    release();
     if (joined) panels.forEach((panel,i) => panel.hidden = tabs[i] !== selected());
   }};
 }
