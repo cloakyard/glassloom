@@ -179,7 +179,7 @@ Linux can stop at an intermediate level and shrink the source copy as well. In [
 
 #### Linux material reuse
 
-The Linux renderer keeps uniform buffers and bind groups across frames. Each lens has a distinct aligned range so later paints cannot overwrite an earlier lens before submission. A stationary 24-control scene uploads zero material bytes after warmup. Moving one thumb updates 112 bytes. Pipeline changes replace the affected binding. New targets get fresh resources.
+The Linux renderer keeps uniform buffers and bind groups across frames. Each lens has a distinct aligned range so later paints cannot overwrite an earlier lens before submission. A stationary 24-control scene uploads zero material bytes after warmup. Moving one thumb updates 112 bytes. On `dev`, unchanged lenses also reuse their sampling regions. Resizing recomputes those regions and replaces the texture bindings while retaining the pipelines and uniform buffers. A frame without glass releases the images, bindings and buffers.
 
 In the [paired software Vulkan replay](../evidence/performance/materials/README.md), all 320 pairs matched byte for byte, including changes in order and scene size. In two runs without concurrent packaging, median command encoding time fell 24–25% for Regular and 12–25% for Frosted. Both improved at p95 in those runs. The first of two runs during packaging showed higher p95 times for both materials. These timings exclude submission, GPU execution and presentation. The physical display checks remain open.
 
@@ -447,6 +447,17 @@ On the two contour chart positions, Regular's material error is 10.05 and 9.34. 
 ### Linux backdrop copies
 
 The development renderer uses the [same optical bounds as Metal and D3D11](../patches/glass_sampling.rs). A single active Regular capsule bends its rays inward by at most one cap radius. It still needs room for blur, the keyline and filtering. A minifying thumb can sample outside the control and retains the wider margin. Linux keeps the full texture dimensions and updates a rectangle within each mip level.
+
+A new Linux snapshot includes only the mip levels needed by the current lenses. At 3840 × 2160, Vulkan reported **31.64 MiB** for the base level of an isolated BGRA8 snapshot and **42.15 MiB** for all five levels. A Clear scene that reads only the base level saved 24.9%. Reducing frost reuses the deeper allocation until the window changes size or the last lens closes.
+
+To compare this path with a full five-level render on Linux, run the following from the repository root.
+
+```sh
+./scripts/prepare-linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example backdrop_regions -- --lifecycle
+```
+
+All 800 frames matched pixel for pixel over 100 cycles on Mesa llvmpipe (software Vulkan). Each cycle changes frost, rotates the backing dimensions, switches between direct and intermediate rendering, then releases the images. Live Vulkan allocations returned to the same idle count and byte total after every cycle. These figures exclude unused allocator capacity and other process memory. Physical GPU memory and presentation time remain unmeasured.
 
 In a moving slider and panel scene the panel copy shrank at all 128 positions. The slider thumb’s copy stayed unchanged. The table counts base pixels for both controls per frame, averaged over 32 draws per size. The last column compares the two local copies with each other.
 

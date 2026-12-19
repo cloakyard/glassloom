@@ -58,7 +58,9 @@ For static symbols, return `{foreground: symbols, foregroundKey: true}` from the
 
 Resizing the backdrop invalidates its snapshot. Both renderers can keep unchanged keyed foregrounds across that resize. WebGL 2 releases the scratch texture for live artwork on the first draw without it. Call `surface.destroy()` when removing the view to cancel pending draws and release the renderer.
 
-The [browser replay](../../site/scripts/check-backdrop-reuse.mjs) includes reversals, in-place edits, source swaps, layer removal and resizing. All 108 frames matched a full repaint pixel for pixel on each renderer in Chromium with SwiftShader.
+Both renderers allocate only the blur levels needed for the first draw. Increasing frost can briefly keep two textures alive while the GPU copies the saved backdrop. Reducing frost reuses the larger texture until resize or release.
+
+In the [browser replay](../../site/scripts/check-backdrop-reuse.mjs), a keyed backdrop needed one paint and one upload as the lens went from Clear to Frosted at 1×. Changing frost on the upper of two overlapping panels also preserved the lower panel. All 115 frames matched a full repaint pixel for pixel on each renderer in Chromium with SwiftShader.
 
 | Work after warm-up | Full repaint | Reuse |
 | --- | ---: | ---: |

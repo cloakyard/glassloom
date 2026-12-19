@@ -16,7 +16,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
-- Metal and opt-in D3D11 allocate new backdrop textures with only the mip levels needed by the pass. A cached texture can grow as frost increases and stay available for later edits.
+- Metal, opt-in D3D11, Linux, WebGPU and WebGL 2 allocate only the mip levels needed for a new glass backdrop. Increasing frost can grow the texture. Web panes with a stable backdrop key keep their artwork on the GPU during that change.
+- Linux reuses sampling regions for unchanged lenses and releases the backdrop and material buffers when the last glass surface closes.
 - Native surfaces skip optical calculations when rendering a solid treatment.
 - Web panels shrink the backing store before growing the other axis during rotation. Collapsed panels shrink both canvases to one pixel and keep compiled shaders. Opaque panels keep the backdrop visible. Suspending a page also releases the renderer.
 
