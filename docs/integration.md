@@ -461,6 +461,26 @@ python3 scripts/verify-slider-presentation.py target/slider-wayland \
 
 To reproduce the visual checks on a machine with Docker, run `./scripts/compare-linux` for light windows or `GLASS_APPEARANCE=dark ./scripts/compare-linux` for dark windows. The dark suite changes the GTK settings portal in a private session while each window is open and verifies the return to light. It builds the lab and captures real GPUI client windows under Xvfb/Openbox and headless Sway using Mesa software Vulkan. Pass an output directory to retain the screenshots, adapter logs and comparison sheet at a known path. To compare with a fresh native run, use `python3 ports/linux/verify.py LINUX_CAPTURES --native MACOS_CAPTURES` with NumPy and Pillow installed.
 
+### Check fractional scales on Linux
+
+From a full checkout, install the [capture tools](../ports/linux/Dockerfile) on the host, including the GTK portal, Xvfb, Openbox, Sway, grim, wtype, NumPy and Pillow. Run as a regular user. The following checks light windows on the host Vulkan driver. Use a fresh output directory for each run.
+
+```sh
+./scripts/prepare-linux
+cargo build --locked --manifest-path ports/linux/Cargo.toml --example linux_glass --target-dir target
+out="$PWD/target/fractional"
+for scale in 1.25 1.5 1.75; do
+    for backend in x11 wayland; do
+        GLASS_SCALE="$scale" dbus-run-session -- ports/linux/capture "$backend" \
+            "$out/$backend-$scale" "$PWD/target/debug/examples/linux_glass" || exit 1
+    done
+done
+python3 ports/linux/verify.py "$out" --scale 1.25 --scale 1.5 --scale 1.75 \
+    --activation-native evidence/macos/activation/light --save "$out/report" --require-hardware
+```
+
+For dark windows set `GLASS_APPEARANCE=dark` alongside `GLASS_SCALE` and replace the activation argument with `--native evidence/macos/dark --activation-native evidence/macos/activation/dark`. The verifier compares client pixels across X11 and Wayland, including clipping, overlap, focus changes and resize. It matches GPUI’s adapter to `vulkaninfo --summary`. Omit `--require-hardware` to allow software Vulkan. Both window systems use virtual displays, so physical desktop scaling still needs a separate check.
+
 ### Linux desktop preferences
 
 The development renderer shares one desktop settings listener across the windows on an X11 or Wayland connection. It gives the initial color scheme, motion and contrast requests up to 100 ms in total. When the portal replies on time, `window.appearance()` already has the requested theme on the first draw. With a slow or missing service a fresh process can start in light mode. Late replies and live changes refresh open windows automatically.
@@ -4035,10 +4055,12 @@ Use the same Mac setup for the next run. Each capture uses synchronized triple b
 ```sh
 python3 scripts/frame_study.py target/confirmed-study --pacing confirmed --capture "${CARGO_TARGET_DIR:-target}/release/glassloom-probe"
 python3 scripts/frame_study.py target/confirmed-study --pacing confirmed --check-recorded
-python3 scripts/frame_study.py target/confirmed-study --pacing confirmed --check-recorded --require-budget
+python3 scripts/frame_study.py target/confirmed-study --pacing confirmed --check-recorded --compare-standard target/my-frame-study --require-budget
 ```
 
-The last command exits unsuccessfully if any case misses the one-refresh p95 budget, loses an update, lacks a measured presentation callback or submits work in the idle second. A repeat of an older scene after a newer one is a replay error even without this flag. The [archived timings](research.md#metal-frame-times) miss the latency budget. They predate the drawable wait measurement.
+The last command rechecks both sets of traces and writes `target/confirmed-study/comparison.json`. Each delta is confirmed minus standard, in milliseconds. Negative values mean lower p95 latency, GPU time or drawable wait for that case. Use fresh recordings from the same setup.
+
+The budget check uses the unrounded samples. It exits unsuccessfully if any confirmed case misses the one-refresh p95 budget, loses an update, lacks a measured presentation callback or submits work in the idle second. A repeat of an older scene after a newer one is a replay error even without this flag. The [archived timings](research.md#metal-frame-times) miss the latency budget. They predate the drawable wait measurement.
 
 To try the policy in an app, apply it after opening the window, outside render, layout and paint.
 
