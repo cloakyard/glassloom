@@ -2,6 +2,8 @@
 
 **Awaiting publication.** The seven [candidate jobs](https://github.com/cloakyard/glassloom/actions/runs/50481147042) test [097120f2](https://github.com/cloakyard/glassloom/commit/097120f2c31a31143eb447640b1c17380a01136c). The [Ubuntu rebuild](https://github.com/cloakyard/glassloom/actions/runs/50481147042/job/155763267853) matched the reviewed [lockfile](Cargo.lock) and [13 checksums](SHA256SUMS). [Reproduce the checks](README.md#reproduce-the-release-checks).
 
+The full Cargo publishing dry run matched all 13 checksums. In an isolated offline cache, staging each prefix of the upload order and repackaging the remaining crates reproduced the expected checksums at all 12 interruption points. Registry permissions and live indexing still need confirmation.
+
 ## Desktop
 
 Each source job builds the starter outside the checkout and generates rustdoc. Each packaged app declares one dependency, compiles both README examples and runs the consumer suites. The Rustdoc check verifies the installed version, upgrade guide, slider constructor and surface methods.
