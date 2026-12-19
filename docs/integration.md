@@ -241,7 +241,7 @@ To use Glassloom in a page of your own, build the **Volume** example below. It u
 
 ### Build and serve the slider
 
-**1. Get the Web source.** Start in a directory where `glassloom-web-src` and `glassloom-web` are new names. If you already have the [desktop checkout](#get-the-source), run `git sparse-checkout add ports/web` from its root and skip the clone. A full checkout already contains these files.
+**1. Get the Web source.** Start in a directory where `glassloom-web-src` and `glassloom-web` are new names. With the [sparse desktop checkout](#get-the-source), run `git sparse-checkout add ports/web` from its root and skip to step 2. With a full checkout, go straight to step 2.
 
 ```sh
 git clone --depth 1 --branch dev --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git glassloom-web-src
@@ -322,7 +322,22 @@ The fallback can start when WebGPU is missing, both adapter requests return empt
 
 ### Use the module in an app
 
-Copy the generated `glassloom-<hash>` folder as a unit. Follow the imports in `app.mjs` and the stylesheet link in `index.html`. Draw your backdrop into the input canvas and keep the output canvas separate. Give the foreground an opaque default style. Call `invalidate()` when the backdrop or material changes and `destroy()` when removing the view. See the [Web module guide](../ports/web/README.md) for profiles, touch input and recovery.
+1. Copy the generated `glassloom-<hash>` folder intact. Follow the imports in `app.mjs` and the stylesheet link in `index.html`.
+2. Draw the backdrop into the input canvas. Keep the output canvas separate and give the foreground an opaque default style.
+3. Call `surface.invalidate()` after changing the backdrop or material. Call `surface.destroy()` when removing the view.
+
+### Reuse a background while the glass moves
+
+Pass `backdropKey` to `mountSurface` when the renderer can reuse the artwork. Choose a key that changes whenever the pixels behind the glass change.
+
+| Background | What to pass |
+| --- | --- |
+| Artwork drawn only from size and appearance | `backdropKey: () => true`. The host tracks size and appearance. |
+| Album cover replaced on each track | `backdropKey: () => cover` if every cover is a new image object. |
+| Canvas edited in place | `backdropKey: () => revision`. Increment `revision` before calling `invalidate()`. |
+| Video or continuously changing content | Omit `backdropKey` and invalidate for each new frame. |
+
+If an old image shows through a moving control, remove the key and try again. If that fixes it, check which edit failed to change the key. [See the music player example](../ports/web/README.md#reuse-an-unchanged-backdrop).
 
 ## Start a standalone app
 
@@ -3986,17 +4001,29 @@ Run `python3 scripts/verify-layer-color.py` to regrade the Metal captures agains
 
 ## Measure frame times
 
-Use a 2× Mac with a 120 Hz capable display, Xcode and a graphical session. Leave the test windows active and uncovered. The release probe opens 32 windows in sequence. Give each run a new output directory.
+[Group toolbar buttons](#group-two-toolbar-buttons) when their edges should merge. Each button keeps its action and hit area. Use separate surfaces when a later button should refract an earlier one.
+
+### Read the toolbar comparison
+
+On an Apple M2 Max, sharing one surface per row of eight buttons reduced p95 GPU time from **6.52 to 2.35 ms**. Time to screen was nearly unchanged at **40.44 and 40.53 ms**. Both layouts drew 24 buttons over a moving photo at 4K with 120 Hz requested.
+
+- **GPU time** covers Metal command execution. At p95, 95% of measured submissions finished within the reported time.
+- **Time to screen** starts at the scene update and ends at its first reported presentation. It includes scheduling and presentation delay. A 120 Hz request gives a one-refresh target of 8.33 ms. Both layouts missed it.
+
+Each layout ran once after 24 warm-up updates. The 4K window extended past the display edges with all controls visible. [Change the workload](https://glassloom.cloakyard.com/#performance) or [inspect the recorded runs](research.md#metal-frame-times).
+
+### Run the Metal study
+
+Use a full Glassloom checkout on a 2× Mac with a 120 Hz capable display, Xcode and a graphical session. The probe lives in the repository, outside the starter app. From the checkout root, run the following commands. Leave the 32 test windows active and uncovered as they open in sequence.
 
 ```sh
+./scripts/prepare
 cargo build --locked --release --features presentation-trace
 python3 scripts/frame_study.py target/my-frame-study --capture "${CARGO_TARGET_DIR:-target}/release/glassloom-probe"
 python3 scripts/frame_study.py target/my-frame-study --check-recorded
 ```
 
-Compare opaque controls, individual Regular surfaces and rows of eight buttons on one surface. A shared row uses `horizontal_group(8, px(8.), px(32.))` behind eight independent `GlassButton` elements with `.on_shared_circle(px(48.))`. Use this for controls that should visually merge. Independent surfaces preserve separate contours and paint order.
-
-The [frame study](research.md#metal-frame-times) reports GPU time and the time from a scene update to its first presentation. Inspect the actual drawable size and the display size separately. The update rate is requested by the app and may differ from the display’s refresh rate. The archived report includes skipped drawables, missing callbacks and idle work.
+Use a new output directory for each capture. To verify the saved results on any platform, run `python3 scripts/frame_study.py evidence/performance/metal --check-recorded` from a full checkout. Use `python` on Windows. Expect `Verified 32 Metal frame studies`.
 
 ### Compare presentation policies
 
