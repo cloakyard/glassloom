@@ -11,6 +11,12 @@ async function checkPreviewFilm(page) {
   await page.goto(origin);
   assert.equal(await page.evaluate(() => performance.getEntriesByType("resource")
     .some(item => item.name.endsWith("/glassloom-0.2-preview.mp4"))), false, "Loading the page fetched the film");
+  // The comparison is several screens down. Native lazy loading alone can
+  // fetch the entire 21-frame atlas and reference on the first paint.
+  if (await page.evaluate(() => matchMedia("(scripting: enabled)").matches)) {
+    assert.deepEqual(await page.evaluate(() => performance.getEntriesByType("resource")
+      .filter(item => /\/(gpui-strength|swiftui-clear)\./.test(item.name)).map(item => item.name)), []);
+  }
   // A visitor can jump to a scene before the browser has the movie metadata.
   const clearButton = page.locator(".stills").getByRole("button", {name: "Clear", exact: true});
   await clearButton.click();
@@ -156,12 +162,13 @@ async function checkTimings(page) {
     assert.equal(await panel.locator("strong").innerText(), savings + "% less GPU time at p95");
     const results = await panel.locator(".result").allTextContents();
     assert.equal(results.length, 2);
-    const lengths = await panel.locator("polyline").evaluateAll(lines => lines.map(line => line.points.length));
-    assert.deepEqual(lengths, [independent.submissions, run.submissions]);
+    const bars = await panel.locator(".result i").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width));
+    assert(bars[0] > 0 && Math.abs(bars[1] / bars[0] - run.gpu_p95_ms / independent.gpu_p95_ms) < .001,
+      "The bars should compare GPU times on a common scale");
+    const latency = await panel.locator(".latency").innerText();
     for (const [index, r] of [independent, run].entries()) {
       assert(results[index].includes(r.gpu_p95_ms.toFixed(2) + " ms"));
-      assert(results[index].includes(r.latency_p95_ms.toFixed(2) + " ms to screen"));
-      assert(results[index].includes(r.delivered_hz.toFixed(1) + " updates/s"));
+      assert(latency.includes(r.latency_p95_ms.toFixed(2)));
     }
   }
 }
@@ -1113,6 +1120,7 @@ async function checkMaterials(page) {
   const samples = page.locator("#platforms .samples");
   const toggle = page.getByRole("button", {name: "Dark captures"});
   await toggle.click();
+  await samples.locator("img.capture-dark").first().waitFor();
   assert.equal(await samples.locator("img.capture-dark:visible").count(), 4);
   assert(await page.locator("input[name=appearance][value=dark]").isChecked());
   await toggle.click();
@@ -1130,6 +1138,9 @@ async function checkMaterials(page) {
   const clear = JSON.parse(await readFile(new URL("../../evidence/macos/clear-rim/results.json", import.meta.url)));
   const regular = JSON.parse(await readFile(new URL("../../evidence/interaction/scroll-glass/regular-rim/results.json", import.meta.url)));
 
+  assert.equal(await page.locator("[data-score]:visible").count(), 0, "Scores should start collapsed");
+  await page.locator("#accuracy summary").click();
+  await page.locator(".filmstrip").waitFor();
   for (const appearance of ["light", "dark"]) {
     const frames = new Set();
     await page.locator(`input[name=appearance][value=${appearance}]`).check();
@@ -3885,6 +3896,30 @@ async function checkShowcase(page) {
   await page.waitForURL("**/showcase/studies/#button-pacing");
 }
 
+async function checkStaticLanding(browser) {
+  const page = await browser.newPage({viewport:{width:390,height:844}, javaScriptEnabled:false, hasTouch:true});
+  try {
+    await page.goto(origin);
+    // The benchmark has a static reading when its selectors cannot run.
+    assert.equal(await page.locator("#performance [data-run]:visible").count(), 1);
+    assert.equal(await page.locator("#performance form").isVisible(), false);
+    assert(await page.locator(".air-segment:visible").evaluateAll(labels =>
+      labels.length === 8 && labels.every(label => label.getBoundingClientRect().height >= 44)));
+    await page.locator(".mobile-nav summary").click();
+    assert(await page.locator(".mobile-nav a").first().isVisible());
+    await page.locator('input[name=material][value="50"]').check();
+    await page.locator('input[name=appearance][value="dark"]').check();
+    assert(await page.locator(".regular img.capture-dark").isVisible());
+    assert(await page.locator(".filmstrip").isVisible());
+    assert.equal(await page.locator("#platforms img:visible").count(), 4);
+    assert(!(await page.locator("#split").isVisible()));
+    await page.locator("#accuracy summary").click();
+    assert.deepEqual(await page.locator("[data-score]:visible").evaluateAll(items => items.map(i => i.dataset.score)), ["50"]);
+  } finally {
+    await page.close();
+  }
+}
+
 const previewOnly = process.argv.includes("--preview-only");
 const routes = previewOnly ? ["/", "/showcase/"] : pages;
 for (const engine of [chromium, webkit, firefox]) {
@@ -3901,6 +3936,7 @@ for (const engine of [chromium, webkit, firefox]) {
       }
     }
     await checkPreviewFilm(page);
+    await checkStaticLanding(browser);
     if (previewOnly) {
       await page.setViewportSize({ width: 375, height: 812 });
       await checkMaterials(page);
@@ -3937,14 +3973,6 @@ for (const engine of [chromium, webkit, firefox]) {
     await checkCaptures(page);
     const fallback = await browser.newPage({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false, hasTouch: true });
     await fallback.goto(origin);
-    assert(await fallback.locator(".air-segment").evaluateAll(labels =>
-      labels.every(label => label.getBoundingClientRect().height >= 44)));
-    await fallback.locator(".mobile-nav summary").click();
-    assert(await fallback.locator(".mobile-nav a").first().isVisible());
-    await fallback.locator('input[name=material][value="50"]').check();
-    await fallback.locator('input[name=appearance][value="dark"]').check();
-    assert(await fallback.locator(".regular img.capture-dark").isVisible());
-    assert(!(await fallback.locator("#split").isVisible()));
     await fallback.locator('main a[href="/showcase/"]').click();
     await fallback.waitForURL("**/showcase/");
     assert.equal(await fallback.locator(".highlight video[controls]:visible").count(), 4);
