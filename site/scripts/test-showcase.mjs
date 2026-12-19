@@ -87,11 +87,7 @@ async function checkPreviewFilm(page) {
   const viewport = page.viewportSize();
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.mouse.move(0, 0);
-  async function forest(time, cue) {
-    await film.evaluate((v, time) => { v.currentTime = time; }, time);
-    await checkFrame(time, cue);
-    // The new cue and decoded frame can arrive before the compositor paints.
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  async function sampleForest() {
     const frame = await film.screenshot();
     return page.evaluate(async url => {
       const image = new Image();
@@ -125,6 +121,23 @@ async function checkPreviewFilm(page) {
       }
       return {trees, contrast, labels: label(738) && label(1089)};
     }, "data:image/png;base64," + frame.toString("base64"));
+  }
+  // WebKit can still present the previous chapter after seeked, the new
+  // caption and two animation frames. Compare the same two strips across
+  // the seek so changes to native playback controls cannot count as a paint.
+  let previous = await sampleForest();
+  async function forest(time, cue) {
+    await film.evaluate((v, time) => { v.currentTime = time; }, time);
+    await checkFrame(time, cue);
+    const deadline = performance.now() + 5000;
+    do {
+      const current = await sampleForest();
+      if (current.trees !== previous.trees || current.contrast !== previous.contrast) {
+        previous = current;
+        return current;
+      }
+    } while (performance.now() < deadline);
+    assert.fail(`The film still shows the previous frame after seeking to ${time}s`);
   }
   const day = await forest(5.03, "Light Mode");
   const clear = await forest(19.25, "Clear");
