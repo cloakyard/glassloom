@@ -12,6 +12,7 @@ from fixture import capsule_masks, center_y, read_rgb
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "evidence/web/glass"
+RGB_TOLERANCE = 1
 CHARTS = (
     ("backdrop", "glass", "gpui-regular", "swiftui-clear", "swiftui-regular"),
     ("backdrop-shifted", "shifted", "gpui-regular-shifted", "swiftui-clear-shifted", "swiftui-regular-shifted"),
@@ -71,7 +72,7 @@ def grade(folder, webgl=False, webgpu=ARCHIVE):
             delta = abs(actual - read_rgb(webgpu, spec["id"]))
             for region, mask in masks.items():
                 error = float(delta[mask[area]].mean())
-                assert error < 1, (spec["id"], region, "WebGL 2 vs WebGPU", error)
+                assert error < RGB_TOLERANCE, (spec["id"], region, "WebGL 2 vs WebGPU", error)
                 scores["webgpu_" + region] = round(error, 3)
         for target, label in [(metal, "metal"), (native, "swiftui")]:
             directory = refs
@@ -95,6 +96,21 @@ def grade(folder, webgl=False, webgpu=ARCHIVE):
     print("Above the 4/255 Metal interior limit", differences)
     return dict(browser=json.loads((folder/"browser.json").read_text()), maxima=maxima,
                 aboveMetalLimit=differences, frames=results)
+
+
+def check_swiftui_fit(report, baseline):
+    """A better face cannot offset a worse rim, even on a single backdrop."""
+    frames, reference = report["frames"], baseline["frames"]
+    if frames.keys() != reference.keys():
+        raise AssertionError(f"Different SwiftUI cases: {sorted(frames.keys() ^ reference.keys())}")
+    regressions = []
+    for name, scores in frames.items():
+        for region in ("swiftui_interior", "swiftui_rim"):
+            before, after = reference[name][region], scores[region]
+            if not after < before + RGB_TOLERANCE:
+                regressions.append(f"{name} {region}: {before} -> {after} / 255")
+    if regressions:
+        raise AssertionError("SwiftUI fit regressed\n" + "\n".join(regressions))
 
 
 def compare_profile(profile):
@@ -141,7 +157,11 @@ if __name__ == "__main__":
             work = Path(tmp)
             capture(work, options.webgl)
             report = grade(work, options.webgl)
-            if options.write:
+            if not options.write:
+                # Both renderers use the same reviewed SwiftUI scores. Leave
+                # explicit calibration experiments and baseline updates separate.
+                check_swiftui_fit(report, json.loads((ARCHIVE/"results.json").read_text()))
+            else:
                 archive.mkdir(parents=True, exist_ok=True)
                 for filename in ["browser.json", *(k + ".png" for k in report["frames"])]:
                     (archive/filename).write_bytes((work/filename).read_bytes())
