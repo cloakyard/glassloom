@@ -90,7 +90,14 @@
           70,
           40,
           80,
-          85
+          85,
+          20,
+          85,
+          40,
+          20,
+          25,
+          50,
+          80
         ],
         "editing": [
           true,
@@ -102,9 +109,19 @@
           true,
           false,
           true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
           false
         ],
-        "value": 85
+        "value": 80
       },
       "commits": [
         [
@@ -132,7 +149,7 @@
           106
         ]
       ],
-      "frames": 67
+      "frames": 73
     },
     "1.25": {
       "scale": 1.25,
@@ -223,7 +240,14 @@
           70,
           40,
           80,
-          85
+          85,
+          20,
+          85,
+          40,
+          20,
+          25,
+          50,
+          80
         ],
         "editing": [
           true,
@@ -235,9 +259,19 @@
           true,
           false,
           true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
           false
         ],
-        "value": 85
+        "value": 80
       },
       "commits": [
         [
@@ -265,7 +299,7 @@
           106
         ]
       ],
-      "frames": 67
+      "frames": 73
     },
     "1.5": {
       "scale": 1.5,
@@ -356,7 +390,14 @@
           70,
           40,
           80,
-          85
+          85,
+          20,
+          85,
+          40,
+          20,
+          25,
+          50,
+          80
         ],
         "editing": [
           true,
@@ -368,9 +409,19 @@
           true,
           false,
           true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
           false
         ],
-        "value": 85
+        "value": 80
       },
       "commits": [
         [
@@ -398,7 +449,7 @@
           106
         ]
       ],
-      "frames": 67
+      "frames": 73
     },
     "2": {
       "scale": 2.0,
@@ -489,7 +540,14 @@
           70,
           40,
           80,
-          85
+          85,
+          20,
+          85,
+          40,
+          20,
+          25,
+          50,
+          80
         ],
         "editing": [
           true,
@@ -501,9 +559,19 @@
           true,
           false,
           true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
           false
         ],
-        "value": 85
+        "value": 80
       },
       "commits": [
         [
@@ -531,7 +599,7 @@
           106
         ]
       ],
-      "frames": 67
+      "frames": 73
     }
   }
 }

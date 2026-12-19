@@ -40,6 +40,7 @@ struct Record {
     no_swipe: Rc<Cell<bool>>,
     roomy: Rc<Cell<bool>>,
     gain: Rc<Cell<i32>>,
+    narrow_slider: Rc<Cell<bool>>,
     changes: Rc<RefCell<Vec<i32>>>,
     editing: Rc<RefCell<Vec<bool>>>,
     pans: Rc<RefCell<Vec<[i32; 2]>>>,
@@ -202,7 +203,7 @@ impl Render for Scene {
                     .absolute()
                     .left(px(0.))
                     .top(px(240.))
-                    .w(px(230.))
+                    .w(px(if self.0.narrow_slider.get() { 130. } else { 230. }))
                     .h(px(26.))
                     .child(slider),
             )
@@ -222,6 +223,18 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
             record.widths.borrow_mut().push(sizes[0]);
         }
         let position = |x| point(px(x), px(104.));
+        let slider_down = |x| PlatformInput::MouseDown(MouseDownEvent {
+            position: point(px(x), px(253.)), button: MouseButton::Left, click_count: 1, ..Default::default()
+        });
+        let late_mouse = |w: &mut Window, cx: &mut App| {
+            let position = point(px(175.), px(253.));
+            w.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent {
+                position, pressed_button: Some(MouseButton::Left), ..Default::default()
+            }), cx);
+            w.dispatch_event(PlatformInput::MouseUp(MouseUpEvent {
+                position, button: MouseButton::Left, click_count: 1, ..Default::default()
+            }), cx);
+        };
         let key = |name| PlatformInput::KeyDown(KeyDownEvent {
             keystroke: Keystroke::parse(name).unwrap(),
             is_held: false,
@@ -651,6 +664,48 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
             65 => {
                 assert_eq!(record.dates.borrow()[4], GlassDate::new(2024, 3, 14).unwrap());
                 assert_eq!(record.dates.borrow().len(), 5);
+                // Reflow during a touch preview must undo just this gesture.
+                send(contacts.down(1, 1, 185., 253.));
+                send(contacts.motion(1, 55., 253.));
+                assert_eq!(record.gain.get(), 20);
+                record.narrow_slider.set(true);
+            }
+            66 => {
+                assert_eq!(record.gain.get(), 85, "touch preview survived reflow");
+                assert_eq!(record.editing.borrow().last(), Some(&false));
+                send(contacts.motion(1, 115., 253.));
+                send(contacts.up(1));
+                assert_eq!(record.gain.get(), 85);
+                // Mouse changes are live. Keep the last value from the old track.
+                w.dispatch_event(slider_down(55.), cx);
+                assert_eq!(record.gain.get(), 40);
+                record.narrow_slider.set(false);
+            }
+            67 => {
+                assert_eq!(record.editing.borrow().last(), Some(&false));
+                late_mouse(w, cx);
+                assert_eq!(record.gain.get(), 40);
+                w.dispatch_event(slider_down(55.), cx);
+                w.dispatch_event(key("right"), cx);
+                assert_eq!(record.gain.get(), 25);
+            }
+            68 => {
+                late_mouse(w, cx);
+                assert_eq!(record.gain.get(), 25, "mouse overwrote keyboard");
+                w.dispatch_event(slider_down(115.), cx);
+                assert_eq!(record.gain.get(), 50);
+                record.gain.set(65);
+            }
+            69 => {
+                late_mouse(w, cx);
+                assert_eq!(record.gain.get(), 65, "mouse overwrote app edit");
+            }
+            70 => {
+                send(contacts.down(1, 1, 145., 253.));
+                send(contacts.motion(1, 175., 253.));
+                send(contacts.up(1));
+            }
+            71 => {
                 // Finish with the unclaimed drag. A fling can consume the next contact.
                 send(contacts.down(1, 1, 510., 140.));
                 send(contacts.motion(1, 573., 140.));
@@ -663,10 +718,10 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
                     set.iter().map(ToString::to_string).collect()
                 }).collect();
                 assert_eq!(*record.pans.borrow(), [[0, -33], [0, 38], [0, -24], [0, -21], [0, 38], [63, 0]]);
-                assert_eq!(record.gain.get(), 85);
+                assert_eq!(record.gain.get(), 80);
                 assert_eq!(*record.switches.borrow(), [true, false, true, false]);
-                assert_eq!(*record.changes.borrow(), [80, 50, 20, 70, 40, 80, 85]);
-                assert_eq!(*record.editing.borrow(), [true, false].repeat(5));
+                assert_eq!(*record.changes.borrow(), [80, 50, 20, 70, 40, 80, 85, 20, 85, 40, 20, 25, 50, 80]);
+                assert_eq!(*record.editing.borrow(), [true, false].repeat(10));
                 assert_eq!(sizes, [232, 106]);
                 assert_eq!(*record.commits.borrow(), [
                     (0, 200), (1, 78), (0, 208), (0, 240), (0, 232), (1, 106),

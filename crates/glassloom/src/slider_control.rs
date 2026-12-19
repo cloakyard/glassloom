@@ -68,7 +68,6 @@ impl Follow {
 
 struct TouchEdit {
     original: f64,
-    scale: GlassValueRange,
     restore: Change,
 }
 
@@ -77,6 +76,7 @@ struct State {
     focus: FocusHandle,
     thumb: GlassSliderThumb,
     bounds: Bounds<Pixels>,
+    scale: GlassValueRange,
     last_pointer_value: Option<f64>,
     value: f64,
     editing: Option<Editing>,
@@ -179,6 +179,9 @@ impl GlassSlider {
         self
     }
     /// Notify the host on pointer down and once on release or interruption.
+    /// Moving or resizing the track cancels a touch preview and keeps the
+    /// last live mouse value. A key or accessibility action takes over from
+    /// the displayed value, even when it is already at an end stop.
     pub fn on_editing_change(mut self, f: impl Fn(bool, &mut Window, &mut App) + 'static) -> Self {
         self.editing = Some(Rc::new(f));
         self
@@ -243,6 +246,7 @@ impl RenderOnce for GlassSlider {
                 focus,
                 thumb: Default::default(),
                 bounds: Default::default(),
+                scale,
                 last_pointer_value: None,
                 value,
                 editing: None,
@@ -262,12 +266,11 @@ impl RenderOnce for GlassSlider {
             if !smooth {
                 s.follow = None;
             }
-            // An app edit or a new range supersedes a touch, even if the
-            // platform delivers the release in a later frame.
-            let replaced = s
-                .touch
-                .as_ref()
-                .is_some_and(|t| t.scale != scale || s.value != value);
+            // A new range or a different stop supersedes a pointer edit.
+            // Continuous mouse tracking allows a host to round each request.
+            let replaced = s.scale != scale
+                || (s.value != value && (s.touch.is_some() || scale.step_size().is_some()));
+            s.scale = scale;
             s.value = value;
             s.editing = self.editing;
             if (disabled || replaced) && s.thumb.is_pressed() {
@@ -305,9 +308,10 @@ impl RenderOnce for GlassSlider {
             };
             let next = target.update(cx, |s, cx| {
                 // Keys and assistive actions take over from the displayed
-                // value. Retire the touch even when the new value snaps to the
-                // same stop, so a late move or cancellation cannot replace it.
-                if matches!(input, Input::Key(_) | Input::Set(_)) && s.touch.take().is_some() {
+                // value, even at an end stop. A late pointer release must
+                // neither remap that value nor restore an old touch preview.
+                if matches!(input, Input::Key(_) | Input::Set(_)) && s.thumb.is_pressed() {
+                    s.touch = None;
                     s.end(w, cx);
                 }
                 let next = input.resolve(scale, s.value, &mut s.last_pointer_value)?;
@@ -398,7 +402,20 @@ impl RenderOnce for GlassSlider {
                     w,
                     crate::GlassCalibration::for_window(w, _cx),
                 );
-                tracking.update(_cx, |s, _| s.bounds = bounds);
+                if tracking.read(_cx).bounds != bounds {
+                    let held = tracking.update(_cx, |s, _| {
+                        s.bounds = bounds;
+                        s.thumb.is_pressed()
+                    });
+                    if held {
+                        // Never map a held pointer onto a different track.
+                        // Run host callbacks after paint, before the next input.
+                        let interrupted = tracking.clone();
+                        w.defer(_cx, move |w, cx| {
+                            interrupted.update(cx, |s, cx| s.end(w, cx));
+                        });
+                    }
+                }
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                 {
                     let (label, focus, action) = peer_spec;
@@ -443,7 +460,6 @@ impl RenderOnce for GlassSlider {
                                     pressed.update(cx, |s, cx| {
                                         s.touch = Some(TouchEdit {
                                             original: s.value,
-                                            scale,
                                             restore: touch_change.clone(),
                                         });
                                         s.begin(x, w, cx);
@@ -570,7 +586,7 @@ impl RenderOnce for GlassSlider {
                 .tab_stop(true)
                 .cursor_pointer()
                 .on_mouse_down(MouseButton::Left, move |e, w, cx| {
-                    if pressed.read(cx).touch.is_some() {
+                    if pressed.read(cx).thumb.is_pressed() {
                         return;
                     }
                     focus::focus(&focus, w, cx);
