@@ -5,11 +5,12 @@ import json
 
 import numpy as np
 from PIL import Image
+from fixture import capsule_masks
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def measure(directory, mode, warp=False, state="standard"):
+def measure(directory, mode, warp=False, state="standard", *, recorded=False):
     crop = [428, 269, 972, 461]
     if not warp:
         conditions = json.loads((directory / "conditions.json").read_text())
@@ -25,11 +26,6 @@ def measure(directory, mode, warp=False, state="standard"):
         if state == "inactive":
             reference /= "inactive"
         reference /= mode
-    y, x = np.indices((192, 544)) + .5
-    dx, dy = (x-272)/2, (y-96)/2
-    distance = np.hypot(np.maximum(abs(dx)-86, 0), dy)-38
-    inside = (distance < -2) & ((abs(dx) > 53) | (abs(dy) > 12))
-    rim = (distance <= 0) & (distance >= -2)
     result = {}
     for style in ("clear", "regular", "frosted"):
         if state == "inactive":
@@ -45,6 +41,8 @@ def measure(directory, mode, warp=False, state="standard"):
         with Image.open(directory / f"{style}-hlsl.png") as image:
             actual = np.asarray(image.convert("RGB"))
         assert actual.shape == expected.shape == (192, 544, 3)
+        _, masks = capsule_masks(expected, 96, scale=2, shoulders=True)
+        inside, rim = masks["interior"], masks["rim"]
         diff = np.abs(actual.astype(float) - expected)
         result[style] = dict(interior=round(float(diff[inside].mean()), 2),
                              rim=round(float(diff[rim].mean()), 2))
@@ -54,6 +52,15 @@ def measure(directory, mode, warp=False, state="standard"):
         if state != "standard" and mode == "dark" and style == "regular":
             face_limit = 2
         assert diff[inside].mean() < face_limit, (mode, state, style, "interior", result[style])
+        if state == "standard" and not recorded:
+            # Historical readbacks retain their original scores. Fresh ones
+            # use the same tonal-step limits as Metal and software Vulkan.
+            if style == "clear":
+                assert diff[rim].mean() < 4 and diff[inside].mean() < 2, (mode, style, result[style])
+            elif style == "regular":
+                shoulder = diff[masks["shoulders"]].mean()
+                assert shoulder < 11 and diff[rim].mean() < 9 and diff[inside].mean() < 5, (
+                    mode, style, result[style], shoulder)
         if state != "standard":
             # A missing inactive edge ray leaves an 11–12 level Clear
             # error on the color chart even if the center looks correct.
@@ -73,7 +80,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.contrast and not args.warp:
         parser.error("--contrast requires --warp")
-    results = {mode: measure(args.directory / mode, mode, args.warp) for mode in ("light", "dark")}
+    results = {mode: measure(args.directory / mode, mode, args.warp, recorded=args.check_recorded)
+               for mode in ("light", "dark")}
     if args.contrast:
         for state in ("increased", "inactive"):
             results[state] = {mode: measure(args.directory / state / mode, mode, True, state)
@@ -82,10 +90,5 @@ if __name__ == "__main__":
     if args.check_recorded:
         assert results == json.loads(path.read_text())
     else:
-        # Fresh D3D11 readbacks use the same Clear tonal-step limits as
-        # Metal and Vulkan. Historical captures retain their original scores.
-        for mode in ("light", "dark"):
-            clear = results[mode]["clear"]
-            assert clear["rim"] < 4 and clear["interior"] < 2, (mode, clear)
         path.write_text(json.dumps(results, indent=2)+"\n")
     print("Offscreen HLSL vs SwiftUI, mean absolute error per RGB channel out of 255", results)

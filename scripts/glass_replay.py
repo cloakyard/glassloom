@@ -1,5 +1,7 @@
 """Shared inputs for the portable and native GPU replays."""
 from pathlib import Path
+import json
+import runpy
 import struct
 
 import numpy as np
@@ -8,44 +10,82 @@ from PIL import Image
 ART = Path(__file__).resolve().parents[1] / "reference/groups"
 
 
-def check_clear_capsule(directory, render):
-    """Grade the circular Clear pass against SwiftUI at the recorded 2× scale."""
+def check_capsule(directory, render, style):
+    """Grade an active circular capsule against SwiftUI at the recorded 2× scale."""
     from fixture import capsule_masks, center_y, read_rgb, transect_offset
 
     scores = {}
-    for chart, reference in (("backdrop", "swiftui-clear"),
-                             ("backdrop-shifted", "swiftui-clear-shifted"),
-                             ("steps-backdrop", "steps-swiftui-clear")):
+    strength = {"clear": 0., "regular": .5}[style]
+    for chart, reference in (("backdrop", f"swiftui-{style}"),
+                             ("backdrop-shifted", f"swiftui-{style}-shifted"),
+                             ("steps-backdrop", f"steps-swiftui-{style}")):
         with Image.open(directory / (chart + ".png")) as image:
             source = image.convert("RGBA")
         swift = read_rgb(directory, reference)
         assert source.width == 1400
         bare = np.asarray(source)
         cy = center_y(bare, swift)
-        _, masks = capsule_masks(bare, cy)
-        actual = render(source, cy, 0.)
+        _, masks = capsule_masks(bare, cy, shoulders=style == "regular")
+        actual = render(source, cy, strength)
         error = np.abs(actual.astype(float) - swift)
         row = {key: round(float(error[mask].mean()), 3) for key, mask in masks.items()}
         # The flat steps isolate the crest. The shifted chart tests ray
         # placement independently of the chart used to adjust it.
         steps = chart == "steps-backdrop"
-        assert row["rim"] < (4 if steps else 8), (chart, row)
-        assert row["interior"] < (2 if steps else 4.5), (chart, row)
-        if not steps:
+        if style == "regular":
+            assert row["rim"] < (9 if steps else 11), (chart, row)
+            assert row["shoulders"] < (11 if steps else 15), (chart, row)
+            assert row["interior"] < (5 if steps else 6), (chart, row)
+        else:
+            assert row["rim"] < (4 if steps else 8), (chart, row)
+            assert row["interior"] < (2 if steps else 4.5), (chart, row)
+        if style == "clear" and not steps:
             row["median_offset_pt"] = round(transect_offset(actual, swift, cy, 2), 3)
             assert row["median_offset_pt"] < .25, (chart, row)
         scores[chart] = row
     return scores
 
 
-def lens_parameters(w, cy, strength, *, dark, cx=None,
+def check_regular_scroll(render, theme):
+    """Replay each pair of compact Regular lenses on the recorded scroll offsets."""
+    wheel = runpy.run_path(str(Path(__file__).with_name("verify-wheel-diagonals.py")))
+    study = wheel["study"]
+    folder = study["SCROLL"]["ROOT"] / "regular-rim"
+    baseline = json.loads((folder / "replay-rim.json").read_text())
+    scores = {}
+    for page in ("vertical", "horizontal"):
+        limits = baseline[page][theme]
+        assert set(limits) == set(wheel["STAGES"])
+        scores[page] = {}
+        for stage in wheel["STAGES"]:
+            path = folder / "mac" / page / theme / "forward/swiftui" / (stage + ".png")
+            reference = study["SCROLL"]["read_image"](path, 2)
+            source = Image.fromarray(study["bare_backdrop"](reference, 2, page)).convert("RGBA")
+            pair = []
+            for scale in (1, 2):
+                image = source.resize((520*scale, 352*scale), Image.Resampling.BOX)
+                actual = np.asarray(image.convert("RGB")).copy()
+                for x in (100, 330):
+                    pixels = render(image, 163*scale, .5, cx=x*scale, scale=scale, capsule_size=(112, 40))
+                    span = slice((x-56)*scale, (x+56)*scale)
+                    actual[:, span] = pixels[:, span]
+                rim = wheel["lens_error"](reference, actual, scale)["rim"]
+                # Allow a single sRGB level for backend and mip rounding.
+                assert rim < limits[stage][scale-1] + 1, (theme, page, stage, scale, rim)
+                pair.append(rim)
+            scores[page][stage] = pair
+    return scores
+
+
+def lens_parameters(w, cy, strength, *, dark, cx=None, capsule_size=(248, 76),
                     scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None,
                     group_refraction_scale=1., group_edge=(0., 0.), group_shadow=0., group_diffusion=0.,
                     switch=False, button=False, button_size=(100, 36), continuous=None,
                     finish=(1., 1., 1., 1.), contrast=False):
     scale = w / 700 if scale is None else scale
     frost = np.interp(strength, [0, 0.5, 1], [18., 12., 32.] if inactive else [0.45, 8.0, 30.0])
-    half_width, radius, offset, spacing, members = 124, 38, 0, 0, 1
+    half_width, radius = capsule_size[0]/2, capsule_size[1]/2
+    offset, spacing, members = 0, 0, 1
     if button:
         half_width, radius = button_size[0]/2, button_size[1]/2
     if switch:

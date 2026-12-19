@@ -29,16 +29,22 @@ def read_rgb(directory, name):
         return np.asarray(image.convert("RGB"), dtype=np.int16)
 
 
-def capsule_masks(bare, center):
+def capsule_masks(bare, center, *, scale=None, shoulders=False):
+    """Grade the 248 × 76 pt lens in a 700 pt window or a centered crop."""
     height, width = bare.shape[:2]
-    scale = width / 700
+    if scale is None:
+        scale = width / 700
     y, x = np.indices((height, width)) + .5
     dx, dy = (x - width / 2) / scale, (y - center) / scale
     distance = np.hypot(np.maximum(abs(dx) - 86, 0), dy) - 38
-    return distance <= 0, {
+    masks = {
         "interior": (distance < -2) & ((abs(dx) > 53) | (abs(dy) > 12)),
         "rim": (distance <= 0) & (distance >= -2),
     }
+    if shoulders:
+        # Half a radius either side of the straight-to-arc tangent.
+        masks["shoulders"] = masks["rim"] & (abs(abs(dx) - 86) <= 19)
+    return distance <= 0, masks
 
 
 def transect_offset(actual, reference, cy, scale, *, increased_contrast=False):

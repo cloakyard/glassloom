@@ -13,7 +13,7 @@ from PIL import Image
 
 import toolbar_diffusion
 from button_optics import LAST, verify
-from glass_replay import button_scene, button_tile, check_clear_capsule, lens_parameters
+from glass_replay import button_scene, button_tile, check_capsule, check_regular_scroll, lens_parameters
 from stripe_metrics import check_displacement
 from toolbar_layers import capture as split_layers, pair, panel_at, replay_layers
 from layer_travel import check_travel
@@ -256,17 +256,20 @@ def main():
         args.output.mkdir(parents=True, exist_ok=True)
         (args.output / "environment.json").write_text(json.dumps(host, indent=2) + "\n")
         refs = ROOT / "evidence/macos"
-        clear = {theme: check_clear_capsule(folder, partial(metal.render, dark=theme == "dark"))
-                 for theme, folder in (("light", refs), ("dark", refs / "dark"))}
-        print("Clear vs SwiftUI", clear, flush=True)
-        (args.output / "clear.json").write_text(json.dumps(clear, indent=2) + "\n")
+        for style in ("clear", "regular"):
+            scores = {theme: check_capsule(folder, partial(metal.render, dark=theme == "dark"), style)
+                      for theme, folder in (("light", refs), ("dark", refs / "dark"))}
+            print(style.title(), "vs SwiftUI", scores, flush=True)
+            (args.output / f"{style}.json").write_text(json.dumps(scores, indent=2) + "\n")
         capture(metal, args.output)
-        layers, stripes = {}, {}
+        layers, stripes, compact = {}, {}, {}
         for theme in ("light", "dark"):
             render = partial(metal.render, dark=theme == "dark")
+            compact[theme] = check_regular_scroll(render, theme)
+            print(theme, "compact rim [1×, 2×]", compact[theme], flush=True)
             layers[theme] = replay_layers(theme, render, args.output/theme)
             stripes[theme] = check_displacement(render, theme)
-        for name, scores in (("layers", layers), ("stripes", stripes)):
+        for name, scores in (("layers", layers), ("stripes", stripes), ("replay-rim", compact)):
             (args.output/(name+".json")).write_text(json.dumps(scores, indent=2) + "\n")
         verify_toolbar(args.output, check_recorded=False, with_shadow=True)
         verify(args.output, check_recorded=False)

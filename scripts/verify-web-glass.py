@@ -64,7 +64,8 @@ def grade(folder, webgl=False, webgpu=ARCHIVE, *, custom=False):
         area = np.s_[y:y+h, x:x+w]
         actual = read_rgb(folder, spec["id"])
         assert actual.shape == (h, w, 3)
-        _, masks = capsule_masks(pixels, cy)
+        lens = spec["lens"]
+        _, masks = capsule_masks(pixels, cy, shoulders=lens["strength"] == .5 and not lens["contrast"])
         assert np.array_equal(actual[:2], pixels[area][:2]), spec["id"]
         scores = results[spec["id"]] = {}
         if webgl:
@@ -85,7 +86,6 @@ def grade(folder, webgl=False, webgpu=ARCHIVE, *, custom=False):
                 directory = ROOT / "evidence/macos/contrast/metal" / refs.name
             expected = read_rgb(directory, target)[area]
             delta = abs(actual - expected)
-            lens = spec["lens"]
             if (not custom and label == "swiftui" and lens["strength"] == 0 and
                     not lens["contrast"] and "steps" not in spec["id"]):
                 offset = transect_offset(actual, expected, cy - y, lens["scale"])
@@ -98,7 +98,10 @@ def grade(folder, webgl=False, webgpu=ARCHIVE, *, custom=False):
         if not spec["lens"]["contrast"]:
             assert scores["metal_interior"] < 4, (spec["id"], scores)
         assert scores["swiftui_interior"] < (9 if spec["lens"]["strength"] == 0 else 12), (spec["id"], scores)
-    maxima = {k: max(row[k] for row in results.values() if k in row) for k in next(iter(results.values()))}
+    maxima = {}
+    for row in results.values():
+        for key, score in row.items():
+            maxima[key] = max(maxima.get(key, 0), score)
     print(len(results), "WebGL 2" if webgl else "WebGPU", "frames · worst mean absolute RGB differences / 255", maxima)
     differences = [name for name, row in results.items() if row.get("metal_interior", 0) >= 4]
     print("Above the 4/255 Metal interior limit", differences)
@@ -116,7 +119,11 @@ def check_swiftui_fit(report, baseline):
         raise AssertionError(f"Different SwiftUI cases: {sorted(frames.keys() ^ reference.keys())}")
     regressions = []
     for name, scores in frames.items():
-        for region in ("swiftui_interior", "swiftui_rim"):
+        for region in ("swiftui_interior", "swiftui_rim", "swiftui_shoulders"):
+            if (region in reference[name]) != (region in scores):
+                raise AssertionError(f"Missing {region} in comparison for {name}")
+            if region not in reference[name] and region not in scores:
+                continue
             before, after = reference[name][region], scores[region]
             if not after < before + RGB_TOLERANCE:
                 regressions.append(f"{name} {region}: {before} -> {after} / 255")

@@ -10,7 +10,7 @@ import tempfile
 import numpy as np
 from PIL import Image, ImageCms, ImageDraw
 import wgpu
-from glass_replay import button_scene, button_tile, check_clear_capsule, lens_parameters, toolbar_tiles
+from glass_replay import button_scene, button_tile, check_capsule, check_regular_scroll, lens_parameters, toolbar_tiles
 from ordered_scene import check_ordered_scene
 import toolbar_motion
 import layer_travel
@@ -25,7 +25,10 @@ parser.add_argument("directory", nargs="?", type=Path, default=root / "evidence/
 parser.add_argument("--inactive", type=Path, help="matching raw focus capture for this appearance")
 parser.add_argument("--hlsl", action="store_true",
                     help="compile Windows HLSL through glslang and run it on the host WebGPU adapter")
-parser.add_argument("--clear-capsules", action="store_true", help="only grade standard Clear against SwiftUI")
+capsules = parser.add_mutually_exclusive_group()
+for style in ("clear", "regular"):
+    capsules.add_argument(f"--{style}-capsules", action="store_const", const=style, dest="capsule",
+                          help=f"only grade standard {style.title()} against SwiftUI")
 parser.add_argument("--export-steps", type=Path, help="save three tonal-step crops and their SwiftUI references")
 parser.add_argument("--group-diffusion", type=Path, metavar="REPORT",
                     help="compare diffuse and default group edges on moving content and write JSON")
@@ -136,14 +139,19 @@ def render(source, cy, strength, *, stripe_mips=False, **material):
     return np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(float)
 
 
-if args.clear_capsules:
+if args.capsule:
     if increased_contrast or args.inactive or args.group_diffusion or args.group_refraction_scale is not None or args.export_steps:
-        parser.error("--clear-capsules requires active standard contrast and no other studies")
-    print(language, adapter.info["device"], check_clear_capsule(directory, render))
+        parser.error("Capsule comparisons require active standard contrast and no other studies")
+    def check_lenses(label, draw):
+        print(label, check_capsule(directory, draw, args.capsule))
+        if args.capsule == "regular":
+            print(label, "compact rim [1×, 2×]", check_regular_scroll(draw, "dark" if dark else "light"))
+
+    check_lenses(f"{language} {adapter.info['device']}", render)
     if not args.hlsl:
         from ordinary_shader import ordinary_shader
         ordinary = make_pipeline(device.create_shader_module(code=ordinary_shader(shader)), ordinary=True)
-        print("Linux ordinary", check_clear_capsule(directory, lambda *a: render(*a, renderer=ordinary)))
+        check_lenses("Linux ordinary", lambda *a, **kw: render(*a, renderer=ordinary, **kw))
     raise SystemExit(0)
 
 

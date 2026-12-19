@@ -1,0 +1,30 @@
+{
+  "vertical": {
+    "light": {
+      "inner-first": [12.98, 13.26],
+      "inner-edge": [11.52, 11.68],
+      "cross-mid-forward": [8.33, 7.33],
+      "cross-mid-tie": [11.15, 10.79]
+    },
+    "dark": {
+      "inner-first": [10.48, 11.08],
+      "inner-edge": [9.61, 10.37],
+      "cross-mid-forward": [9.86, 9.47],
+      "cross-mid-tie": [8.99, 8.81]
+    }
+  },
+  "horizontal": {
+    "light": {
+      "inner-first": [5.93, 6.08],
+      "inner-edge": [8.3, 8.5],
+      "cross-mid-forward": [18.25, 18.51],
+      "cross-mid-tie": [16.02, 15.46]
+    },
+    "dark": {
+      "inner-first": [13.53, 13.71],
+      "inner-edge": [14.32, 14.53],
+      "cross-mid-forward": [10.42, 11.26],
+      "cross-mid-tie": [10.34, 10.14]
+    }
+  }
+}

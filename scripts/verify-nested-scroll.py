@@ -37,18 +37,40 @@ def profile(image, scale, page):
     return np.concatenate([outer, image[:, 32*scale], image[120*scale]])
 
 
+def rail_origin(offset, scale, page):
+    x = round((252 - (offset if page == "horizontal" else 0))*scale)
+    y = round((104 - (offset if page == "vertical" else 0))*scale)
+    return x, y
+
+
 def from_profile(scan, scale, page):
     width = (520 if page == "horizontal" else 352)*scale
     assert scan.shape == (width + (352+520)*scale, 3)
     outer, column, rail = np.split(scan, [width, width+352*scale])
     offset = register(outer, HORIZONTAL_PAGE if page == "horizontal" else PAGE, scale)
-    x = round((252 - (offset if page == "horizontal" else 0))*scale)
-    y = round((104 - (offset if page == "vertical" else 0))*scale)
+    x, y = rail_origin(offset, scale, page)
     return [offset, register(column[y:y+144*scale], COLUMN, scale), register(rail[x:x+180*scale], RAIL, scale)]
 
 
 def offsets(image, scale, page="vertical"):
     return from_profile(profile(image, scale, page), scale, page)
+
+
+def bare_backdrop(image, scale, page):
+    """Extend the three unobscured band profiles behind both fixed lenses."""
+    scan = profile(image, scale, page)
+    positions = from_profile(scan, scale, page)
+    x, y = rail_origin(positions[0], scale, page)
+    width = (520 if page == "horizontal" else 352)*scale
+    outer, column, rail = np.split(scan, [width, width+352*scale])
+    bands = outer[None, :] if page == "horizontal" else outer[:, None]
+    bare = np.broadcast_to(bands, image.shape).copy()
+    rows = slice(y, y+144*scale)
+    left = x-228*scale
+    bare[rows, max(0, left):left+180*scale] = column[rows, None]
+    bare[rows, x:x+180*scale] = rail[None, x:x+180*scale]
+    assert offsets(bare, scale, page) == positions
+    return bare
 
 
 def check_continuous_event(event, x, dx, dy):

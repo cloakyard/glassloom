@@ -20,6 +20,10 @@ on:
       - 'reference/FrameTrace.m'
       - 'scripts/replay-metal'
       - 'scripts/glass_replay.py'
+      - 'scripts/verify-wheel-diagonals.py'
+      - 'scripts/verify-nested-scroll.py'
+      - 'scripts/verify-scroll-glass.py'
+      - 'evidence/interaction/scroll-glass/regular-rim/replay-rim.json'
       - 'scripts/fixture.py'
       - 'scripts/button_optics.py'
       - 'scripts/button_scroll_metrics.py'
@@ -65,6 +69,7 @@ jobs:
             scripts
             shaders
             evidence/macos/dark
+            evidence/interaction/scroll-glass/regular-rim/mac
             evidence/interaction/button/scroll/paired/stripes
             evidence/interaction/button/scroll/exposure/photos
             evidence/interaction/content/text
