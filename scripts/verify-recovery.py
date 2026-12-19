@@ -15,9 +15,17 @@ def frame(directory, name):
         return np.asarray(im.convert("RGB"), dtype=np.int16)
 
 
-def linux_events(directory, scale, appearance):
+def trials(rounds):
+    # The published 0.2 captures predate the two reconfiguration cases.
+    if rounds is None:
+        return [("recovered", "Lost")]
+    return [(f"{i}-{fault}", fault) for i in range(1, rounds + 1)
+            for fault in ("Lost", "Outdated", "Suboptimal")]
+
+
+def linux_events(directory, scale, appearance, rounds=None):
     trace = (directory / "recovery.log").read_text().splitlines()
-    assert len(trace) == 12, (directory, trace)
+    assert len(trace) == 4 * len(PHASES) * len(trials(rounds)), (directory, len(trace))
     log = (directory / "window.log").read_text().splitlines()
     active = f"fixture strength=50 active=true scale={scale} bare=false dark={str(appearance == 'dark').lower()}"
     assert [line for line in log if line.startswith("glass-recovery ")] == trace
@@ -25,25 +33,30 @@ def linux_events(directory, scale, appearance):
     for line in log:
         if line.startswith("fixture strength="):
             current = line
-        if line == "glass-recovery injected Lost":
+        if line.startswith("glass-recovery injected "):
             assert current == active, (directory, current)
     events = []
-    for i, (_, w, h) in enumerate(PHASES):
-        for j in (0, 2):
-            idx = i * 4 + j
-            assert trace[idx] == "glass-recovery injected Lost"
-            match = re.fullmatch(rf"glass-recovery replaced {w*scale}x{h*scale} presented=true elapsed_us=(\d+)",
-                                 trace[idx+1])
-            assert match, trace[idx+1]
-            events.append(int(match[1]))
+    lines = iter(trace)
+    for _, w, h in PHASES:
+        for _, fault in trials(rounds):
+            for _ in "ab":
+                injected, result = next(lines), next(lines)
+                assert injected == f"glass-recovery injected {fault}", (directory, injected, fault)
+                size = f"{w*scale}x{h*scale}"
+                if fault == "Lost":
+                    match = re.fullmatch(rf"glass-recovery replaced {size} presented=true elapsed_us=(\d+)", result)
+                    assert match, result
+                    events.append(int(match[1]))
+                else:
+                    assert result == f"glass-recovery reconfigured {size} presented=true", result
     adapter = next(line.split("=", 1)[1].strip() for line in (directory / "vulkan.txt").read_text().splitlines()
                    if "deviceName" in line)
     return dict(adapter=adapter, draw_call_us=events)
 
 
-def check(directory, scale, appearance, mac):
+def check(directory, scale, appearance, mac, rounds=None):
     conditions = json.loads((directory / "conditions.json").read_text()) if mac else {}
-    info = dict(os=conditions["initial-a.png"]["os"]) if mac else linux_events(directory, scale, appearance)
+    info = dict(os=conditions["initial-a.png"]["os"]) if mac else linux_events(directory, scale, appearance, rounds)
     rows = []
     for i, (phase, w, h) in enumerate(PHASES):
         shape = ((h + (32 if mac else 0))*scale, w*scale, 3)
@@ -55,17 +68,21 @@ def check(directory, scale, appearance, mac):
         rim = (distance <= 0) & (distance >= -2)
         for j, pos in enumerate("ab"):
             name = f"{phase}-{pos}"
-            recovered = f"{phase}-recovered-{pos}"
-            control, after = frame(directory, name), frame(directory, recovered)
-            assert control.shape == after.shape == shape, (directory, name, control.shape, after.shape)
+            control = frame(directory, name)
+            assert control.shape == shape, (directory, name, control.shape)
             other = frame(directory, f"{phase}-{'ba'[j]}")
             movement = float(np.abs(control-other)[face].mean())
             assert movement > 5, (directory, name, "unchanged backdrop", movement)
-            diff = np.abs(control-after)
-            assert diff.max() == 0, (directory, name, "stale or changed frame", diff.max(), diff.mean())
             if phase == "restored":
-                assert np.array_equal(after, frame(directory, "initial-"+pos)), (directory, name, "resize return")
-            row = dict(scene=name, changed_pixels=int((diff.max(axis=2)>0).sum()), face_motion=round(movement, 3))
+                assert np.array_equal(control, frame(directory, "initial-"+pos)), (directory, name, "resize return")
+            changed = 0
+            for suffix, _ in trials(rounds):
+                recovered = f"{phase}-{suffix}-{pos}"
+                after = frame(directory, recovered)
+                assert after.shape == shape, (directory, recovered, after.shape)
+                changed += int(np.count_nonzero(np.any(control != after, axis=2)))
+                assert changed == 0, (directory, recovered, "stale or changed frame", changed)
+            row = dict(scene=name, changed_pixels=changed, face_motion=round(movement, 3))
             if mac:
                 native = f"{phase}-swiftui-{pos}"
                 for key in (name, recovered, native):
@@ -82,12 +99,14 @@ def check(directory, scale, appearance, mac):
                 row.update(swiftui_face_mae=round(float(error[face].mean()), 3),
                            swiftui_rim_mae=round(float(error[rim].mean()), 3))
             rows.append(row)
+    if rounds is not None:
+        info.update(rounds=rounds, matched_frames=len(rows) * len(trials(rounds)))
     return dict(**info, frames=rows)
 
 
-def verify(root, linux=None):
+def verify(root, linux=None, rounds=None):
     if linux:
-        return {f"{backend}-{scale}": check(root/f"{backend}-{scale}", scale, linux, False)
+        return {f"{backend}-{scale}": check(root/f"{backend}-{scale}", scale, linux, False, rounds)
                 for backend in ("x11", "wayland") for scale in (1, 2)}
     return {theme: check(root/theme, 2, theme, True) for theme in ("light", "dark")}
 
@@ -97,11 +116,18 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--linux", choices=["light", "dark"])
     parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--rounds", type=int, help="Linux passes through Lost, Outdated and Suboptimal")
     args = parser.parse_args()
-    report = verify(args.directory, args.linux)
     dest = args.directory/"results.json"
+    previous = json.loads(dest.read_text()) if args.check_recorded else None
+    rounds = args.rounds
+    if args.linux and rounds is None:
+        rounds = previous["x11-1"].get("rounds") if args.check_recorded else 1
+    if rounds is not None and (not args.linux or rounds < 1):
+        parser.error("--rounds requires Linux and a positive count")
+    report = verify(args.directory, args.linux, rounds)
     if args.check_recorded:
-        assert json.loads(dest.read_text()) == report, dest
+        assert previous == report, dest
     else:
         dest.write_text(json.dumps(report, indent=2)+"\n")
-    print(f"Verified {len(report)*6} recovered surfaces with pixel-identical controls in {args.directory}")
+    print(f"Verified {len(report)*6*len(trials(rounds))} recovered surfaces with pixel-identical controls in {args.directory}")

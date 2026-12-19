@@ -200,8 +200,13 @@ impl Render for Lab {
                     "u" => state.flat = !state.flat,
                     "t" => state.steps = !state.steps,
                     "l" => state.labels = !state.labels,
-                    "r" => {
-                        gpui_wgpu::WgpuRenderer::lose_next_surface_for_probe();
+                    fault @ ("r" | "x" | "v") => {
+                        use gpui_wgpu::SurfaceFault;
+                        gpui_wgpu::WgpuRenderer::inject_surface_fault(match fault {
+                            "x" => SurfaceFault::Outdated,
+                            "v" => SurfaceFault::Suboptimal,
+                            _ => SurfaceFault::Lost,
+                        });
                         state.shifted = !state.shifted;
                     }
                     "s" => state.shifted = !state.shifted,

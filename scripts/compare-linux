@@ -342,6 +342,7 @@ run_window() {
         set -- "$@" -e GLASSLOOM_PROBE_PROFILE="$calibration"
     fi
     docker run --rm "$@" -v "$PWD:/study:ro" -v "$dir:/out" -v "$cache-target":/build:ro \
+        -e GLASS_SURFACE_ROUNDS="${GLASS_SURFACE_ROUNDS:-1}" \
         -e GLASS_SURFACE_LOSS="$surface_loss" -e GLASS_BUTTON_PATTERN="$button_pattern" -e GLASS_BUTTON_SCROLL="$button_scroll" -e GLASS_BUTTON_DETAIL="$button_detail" -e GLASS_BUTTON_ART=/study/reference/groups -e GLASS_BUTTON_LINKS="$button_links" -e GLASS_BUTTON_VARIANTS="$button_variants" -e GLASS_BUTTON_PROMINENT="$button_prominent" -e GLASS_BUTTON_TONES="$button_tones" -e GLASS_BUTTON_TRAVERSAL="$button_traversal" \
         -e GLASS_BUTTON_INTERRUPTS="$button_interrupts" \
         -e GLASS_BUTTON_RECOVERY="$button_recovery" -e GLASS_BUTTON_FOCUS="$button_focus" -e GLASS_BUTTON_EDGES="$button_edges" -e GLASS_BUTTON_SIZES="$button_sizes" -e GLASS_SHEET="$sheet" -e GLASS_SHEET_NESTED="$nested" -e GLASS_SHEET_RECOVERY="$recovery" -e GLASS_MENU="$menu" -e GLASS_SLIDER="$slider" -e GLASS_SWITCH="$switch" -e GLASS_TOOLBAR="$toolbar" -e GLASS_TOOLBAR_OPTION="$extra" -e GLASS_SCALE="$scale" -e GLASS_APPEARANCE="$appearance" "$image" sh -eu -c '
@@ -740,7 +741,7 @@ if [ "$toolbar" = 1 ]; then
 fi
 if [ "$surface_loss" = 1 ]; then
     docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" "$image" \
-        python3 /study/scripts/verify-recovery.py /out --linux "$appearance"
+        python3 /study/scripts/verify-recovery.py /out --linux "$appearance" --rounds "${GLASS_SURFACE_ROUNDS:-1}"
     echo "Linux surface recovery: $out"
     exit 0
 fi

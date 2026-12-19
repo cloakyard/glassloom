@@ -45,6 +45,30 @@ class Recovery(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 recovery.linux_events(self.root, scale, theme)
 
+    def test_last_reconfiguration_must_redraw_even_when_present_succeeded(self):
+        events = []
+        for phase, w, h in recovery.PHASES:
+            for i in (1, 2):
+                for fault in ("Lost", "Outdated", "Suboptimal"):
+                    for pos in "ab":
+                        name = f"{phase}-{i}-{fault}-{pos}.png"
+                        (self.root / name).symlink_to(self.root / f"{phase}-{pos}.png")
+                        events.append(f"glass-recovery injected {fault}")
+                        if fault == "Lost":
+                            events.append(f"glass-recovery replaced {w}x{h} presented=true elapsed_us=12")
+                        else:
+                            events.append(f"glass-recovery reconfigured {w}x{h} presented=true")
+        active = "fixture strength=50 active=true scale=1 bare=false dark=false"
+        for file, lines in (("recovery.log", events), ("window.log", [active, *events])):
+            path = self.root / file
+            path.unlink()
+            path.write_text("\n".join(lines))
+        report = recovery.check(self.root, 1, "light", False, rounds=2)
+        self.assertEqual(report["matched_frames"], 36)
+        self.substitute("restored-2-Suboptimal-b.png", self.root / "restored-a.png")
+        with self.assertRaisesRegex(AssertionError, "restored-2-Suboptimal-b"):
+            recovery.check(self.root, 1, "light", False, rounds=2)
+
     def test_missing_loss_event_cannot_pass(self):
         trace = self.root / "recovery.log"
         lines = trace.read_text().splitlines()

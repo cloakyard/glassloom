@@ -1,0 +1,127 @@
+--- a/crates/gpui_wgpu/src/gpui_wgpu.rs
++++ b/crates/gpui_wgpu/src/gpui_wgpu.rs
+@@ -13,4 +13,6 @@
+     any(test, feature = "bench-support", feature = "test-support")
+ ))]
+ pub use wgpu_renderer::WgpuHeadlessRenderer;
++#[cfg(feature = "glass-recovery-probe")]
++pub use wgpu_renderer::SurfaceFault;
+ pub use wgpu_renderer::{GpuContext, WgpuRenderer, WgpuSurfaceConfig};
+--- a/crates/gpui_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
+@@ -17,13 +17,23 @@
+ use std::sync::Arc;
+
+ #[cfg(feature = "glass-recovery-probe")]
+-static LOSE_NEXT_SURFACE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++#[derive(Clone, Copy, Debug)]
++pub enum SurfaceFault {
++    Lost,
++    Outdated,
++    Suboptimal,
++}
++
++#[cfg(feature = "glass-recovery-probe")]
++thread_local! {
++    static NEXT_FAULT: std::cell::Cell<Option<SurfaceFault>> = const { std::cell::Cell::new(None) };
++}
+
+ #[cfg(feature = "glass-recovery-probe")]
+ impl WgpuRenderer {
+-    /// Single-window test probe. Only the acquisition result is injected.
+-    pub fn lose_next_surface_for_probe() {
+-        LOSE_NEXT_SURFACE.store(true, std::sync::atomic::Ordering::Relaxed);
++    /// Change one acquisition on this event thread, leaving configure and present real.
++    pub fn inject_surface_fault(fault: SurfaceFault) {
++        NEXT_FAULT.set(Some(fault));
+     }
+ }
+
+@@ -1141,10 +1151,23 @@
+     ) -> bool {
+         #[cfg(feature = "glass-recovery-probe")]
+         let started = std::time::Instant::now();
+-        if self.draw(scene) {
++        let mut reconfigured = false;
++        if self.draw_attempt(scene, &mut reconfigured) {
+             return true;
+         }
+-        if !matches!(self.state, RendererState::Unconfigured { .. }) || self.device_lost() {
++        if self.device_lost() {
++            return false;
++        }
++        if reconfigured {
++            // The last event before idle may have been the resize itself. Draw
++            // this scene now, without scheduling a loop on a persistently bad surface.
++            let presented = self.draw(scene);
++            #[cfg(feature = "glass-recovery-probe")]
++            eprintln!("glass-recovery reconfigured {}x{} presented={presented}",
++                self.surface_config.width, self.surface_config.height);
++            return presented;
++        }
++        if !matches!(self.state, RendererState::Unconfigured { .. }) {
+             return false;
+         }
+         let Some(instance) = self.context.as_ref().and_then(|ctx| {
+@@ -1171,6 +1194,10 @@
+     }
+
+     pub fn draw(&mut self, scene: &Scene) -> bool {
++        self.draw_attempt(scene, &mut false)
++    }
++
++    fn draw_attempt(&mut self, scene: &Scene, reconfigured: &mut bool) -> bool {
+         #[cfg(target_family = "wasm")]
+         if self.device_lost() {
+             if matches!(self.state, RendererState::Ready { .. }) {
+@@ -1214,22 +1241,25 @@
+         }
+
+         #[cfg(feature = "glass-recovery-probe")]
+-        let acquisition = if LOSE_NEXT_SURFACE.swap(false, std::sync::atomic::Ordering::Relaxed) {
+-            eprintln!("glass-recovery injected Lost");
+-            wgpu::CurrentSurfaceTexture::Lost
+-        } else {
+-            surface.get_current_texture()
++        let acquisition = match NEXT_FAULT.take() {
++            Some(fault) => {
++                use wgpu::CurrentSurfaceTexture as Texture;
++                eprintln!("glass-recovery injected {fault:?}");
++                match fault {
++                    SurfaceFault::Lost => Texture::Lost,
++                    SurfaceFault::Outdated => Texture::Outdated,
++                    SurfaceFault::Suboptimal => match surface.get_current_texture() {
++                        Texture::Success(frame) => Texture::Suboptimal(frame),
++                        other => other,
++                    },
++                }
++            }
++            None => surface.get_current_texture(),
+         };
+         #[cfg(not(feature = "glass-recovery-probe"))]
+         let acquisition = surface.get_current_texture();
+         let frame = match acquisition {
+             wgpu::CurrentSurfaceTexture::Success(frame) => frame,
+-            wgpu::CurrentSurfaceTexture::Suboptimal(frame) => {
+-                // Textures must be destroyed before the surface can be reconfigured.
+-                drop(frame);
+-                surface.configure(&core.resources.device, &self.surface_config);
+-                return false;
+-            }
+             #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+             wgpu::CurrentSurfaceTexture::Lost => {
+                 // The glass target is offscreen and still belongs to this
+@@ -1243,8 +1273,12 @@
+                 surface.configure(&core.resources.device, &self.surface_config);
+                 return false;
+             }
+-            wgpu::CurrentSurfaceTexture::Outdated => {
++            stale @ (wgpu::CurrentSurfaceTexture::Suboptimal(_)
++                | wgpu::CurrentSurfaceTexture::Outdated) => {
++                // Release a suboptimal drawable before reconfiguring the surface.
++                drop(stale);
+                 surface.configure(&core.resources.device, &self.surface_config);
++                *reconfigured = true;
+                 return false;
+             }
+             wgpu::CurrentSurfaceTexture::Timeout | wgpu::CurrentSurfaceTexture::Occluded => {
