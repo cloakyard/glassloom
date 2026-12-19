@@ -1,3 +1,4 @@
+import {checkLayouts} from "./test-editor-layouts.mjs";
 import assert from "node:assert/strict";
 
 export async function checkOverflow(page, src) {
@@ -196,6 +197,8 @@ const catalogs = [
   "Annotate|Signature|Fill form|Select text|Auto-fill|Organize|Redact|Find & Act|Scrub|Metadata|Crop|Trim headers & footers|Erase|OCR|N-up|Stamp|Page numbers|Header & footer|Bates|QR / barcode|Bookmarks|Attach",
   "Profile|Contact|Experience|Skills|Projects|Education|Certifications|Awards|Languages|Interests & tools|Quick stats|Custom|Job description",
 ];
+
+export const checkEditorLayouts = (page,src) => checkLayouts(page,src,catalogs);
 
 export async function checkRail(page, src) {
   await page.evaluate(async src => {

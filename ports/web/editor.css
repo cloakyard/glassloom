@@ -188,7 +188,10 @@
   grid-template: "stage stage inspector" minmax(0,1fr) "tabs rail inspector" 56px / minmax(0,1fr) 56px clamp(240px,43%,360px);
 }
 [data-gl-editor=phone]:not([data-gl-writing]):has(.gl-inspector :is(input[type=text],textarea,[contenteditable]):focus) {
-  grid-template-rows: minmax(0,1fr) minmax(0,76%) 56px;
+  /* Reserve a 44px preview while the keyboard is open. On shorter
+     viewports give the inspector 188px before the preview (plus the
+     56px dock and two 12px gaps). */
+  grid-template-rows: minmax(clamp(0px, 100% - 268px, 44px),1fr) minmax(0,76%) 56px;
 }
 [data-gl-editor=tablet]:not([data-gl-writing]):has(.gl-inspector :is(input[type=text],textarea,[contenteditable]):focus) {
   grid-template-rows: auto minmax(0,1fr) minmax(0,74%);
