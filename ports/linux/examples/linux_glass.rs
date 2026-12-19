@@ -200,6 +200,10 @@ impl Render for Lab {
                     "u" => state.flat = !state.flat,
                     "t" => state.steps = !state.steps,
                     "l" => state.labels = !state.labels,
+                    position @ ("a" | "z") => {
+                        state.shifted = position == "z";
+                        gpui_wgpu::WgpuRenderer::mark_control_for_probe();
+                    }
                     fault @ ("r" | "x" | "v") => {
                         use gpui_wgpu::SurfaceFault;
                         gpui_wgpu::WgpuRenderer::inject_surface_fault(match fault {

@@ -1,0 +1,39 @@
+--- a/crates/gpui_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
+@@ -26,11 +26,17 @@
+
+ #[cfg(feature = "glass-recovery-probe")]
+ thread_local! {
++    static CONTROL_FRAME: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+     static NEXT_FAULT: std::cell::Cell<Option<SurfaceFault>> = const { std::cell::Cell::new(None) };
+ }
+
+ #[cfg(feature = "glass-recovery-probe")]
+ impl WgpuRenderer {
++    /// Acknowledge the next ordinary frame after submission and GPU completion.
++    pub fn mark_control_for_probe() {
++        CONTROL_FRAME.set(true);
++    }
++
+     /// Change one acquisition on this event thread, leaving configure and present real.
+     pub fn inject_surface_fault(fault: SurfaceFault) {
+         NEXT_FAULT.set(Some(fault));
+@@ -1305,6 +1311,18 @@
+         }
+
+         core.resources.queue.present(frame);
++        // Submission can precede execution by multiple frames on software
++        // Vulkan. Synchronize the recovery fixture before desktop readback.
++        #[cfg(feature = "glass-recovery-probe")]
++        if std::env::var_os("GLASS_SURFACE_LOSS").as_deref() == Some(std::ffi::OsStr::new("1")) {
++            core.resources.device.poll(wgpu::PollType::Wait {
++                submission_index: None,
++                timeout: Some(std::time::Duration::from_secs(10)),
++            }).expect("Recovery probe timed out waiting for GPU work");
++            if CONTROL_FRAME.take() {
++                eprintln!("glass-control drawn");
++            }
++        }
+         // The first glass may appear only after a press. Never compile on the
+         // event thread here or hold a surface view while preparing the shader.
+         let software = core.adapter_info.device_type == wgpu::DeviceType::Cpu;

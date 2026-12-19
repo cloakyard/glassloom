@@ -1007,17 +1007,23 @@ resize 700 364
 sleep 1
 previous_chart=
 recoveries=0
+controls=0
 record() {
     local name=$1
     shift
     for k in "$@"; do key "$k"; done
-    if [[ ${GLASS_SURFACE_LOSS:-0} == 1 && ${1:-} =~ ^[rxv]$ ]]; then
-        # A cold pipeline can outlast the settle delay and coalesce multiple
-        # key presses. Wait for this presentation, then read the window once.
-        recoveries=$((recoveries+1))
+    if [[ ${GLASS_SURFACE_LOSS:-0} == 1 ]]; then
+        # A resize can leave the same stale image on screen for several
+        # samples. Wait for the app to process each input before reading once.
+        local pattern expected
+        case "$1" in
+            a|z) pattern='^glass-control drawn$'; expected=$((++controls)) ;;
+            r|x|v) pattern='^glass-recovery .* presented=true'; expected=$((++recoveries)) ;;
+            *) echo "Unknown recovery input $1" >&2; return 1 ;;
+        esac
         for attempt in {1..200}; do
             kill -0 "$app_pid"
-            if [[ $(grep -c '^glass-recovery .* presented=true' "$out/window.log") == "$recoveries" ]]; then
+            if [[ $(grep -c "$pattern" "$out/window.log") == "$expected" ]]; then
                 break
             fi
             if [[ $attempt == 200 ]]; then echo "$name was not presented" >&2; return 1; fi
@@ -1071,22 +1077,6 @@ if [[ $appearance == dark ]]; then
     grep -q 'dark=true' "$out/window.log" || { cat "$out/window.log" >&2; exit 1; }
 fi
 if [[ ${GLASS_SURFACE_LOSS:-0} == 1 ]]; then
-    # A resize and the two scene toggles can finish on different frames,
-    # especially at 2× on software Vulkan. Only controls may be resampled.
-    control() {
-        record "$@"
-        for _ in {1..12}; do
-            sleep "$settle"
-            capture reference
-            if cmp -s "$out/reference.png" "$out/$1.png"; then
-                rm "$out/reference.png"
-                return
-            fi
-            mv "$out/reference.png" "$out/$1.png"
-        done
-        echo "$1 did not settle" >&2
-        return 1
-    }
     # Each pair starts on B and must redraw A, then B, without an extra input.
     rounds=${GLASS_SURFACE_ROUNDS:-1}
     [[ $rounds =~ ^[1-9][0-9]*$ ]] || { echo "Expected positive GLASS_SURFACE_ROUNDS" >&2; exit 2; }
@@ -1100,15 +1090,14 @@ if [[ ${GLASS_SURFACE_LOSS:-0} == 1 ]]; then
             key o
             key f
         fi
-        control "$phase-a"
-        control "$phase-b" s
+        record "$phase-a" a
+        record "$phase-b" z
         for ((round=1; round<=rounds; round++)); do
             for pair in Lost:r Outdated:x Suboptimal:v; do
                 record "$phase-$round-${pair%:*}-a" "${pair#*:}"
                 record "$phase-$round-${pair%:*}-b" "${pair#*:}"
             done
         done
-        key s
     done
     grep '^glass-recovery ' "$out/window.log" > "$out/recovery.log"
     vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
