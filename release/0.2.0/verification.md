@@ -40,4 +40,6 @@ The [Linux screen reader check](../../evidence/web/interaction-access.json) foll
 
 Hosted graphics and simulated input leave physical display timing, scaling, touch and screen reader behavior open. Check the [platform evidence](../../docs/roadmap.md#platform-evidence) before drawing hardware conclusions. Review the macOS `block` dependency warning before changing toolchains.
 
+The desktop renderer’s optional `test-support` feature pulls in `git2` 0.20.4 through `gpui_util` 0.2.2. RustSec flags [remote listing](https://rustsec.org/advisories/RUSTSEC-2026-0183.html) and [blame signatures](https://rustsec.org/advisories/RUSTSEC-2026-0184.html). The helper only initializes a repository. The packaged `glassloom` lockfile excludes `git2` and `libgit2-sys`, including with `windows-glass`. Recheck when upgrading GPUI to a version that supports `git2` 0.21 or newer.
+
 Public registry downloads, live docs.rs pages and clean installs remain [post-publication checks](README.md#after-publication).

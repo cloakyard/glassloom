@@ -58,13 +58,16 @@ The [workflow](../../.github/workflows/release-candidate.yml) builds the source 
 
 Review the [unreleased changes](../../CHANGELOG.md) against the candidate, including upgrade steps. When tagging the release, replace “Unreleased” with the release date and start a new unreleased section above it.
 
-1. Confirm the [candidate run](https://github.com/cloakyard/glassloom/actions/runs/50481147042) passed for the reviewed hashes. Check access to all 13 packages.
+1. Confirm the [candidate run](https://github.com/cloakyard/glassloom/actions/runs/50481147042) passed for the reviewed hashes. Check that the crates.io token permits updates to all 13 packages.
 2. Install [site dependencies](../../site/package.json) with `npm --prefix site ci`. Run `npm --prefix site run test:release-links` against the candidate site. Set `SITE_URL` for a local Worker or preview. Unset it for production. The check needs access to GitHub for the pinned starter and poster.
 3. Run `python3 scripts/registry_status.py --candidate target/glassloom-0.2.0` with the trusted directory from `prepare`. It checks public downloads and dry-runs the remaining packages. It uploads nothing.
 4. Only after release approval, use the command it prints in the indicated workspace. After an interruption, repeat the check to exclude completed uploads. Stop on a checksum mismatch or yanked version.
+
+Attach `Glassloom-Web-0.2.0.zip` to the draft GitHub release. Match its SHA-256 to the [tested Web build](https://github.com/cloakyard/glassloom/actions/runs/50487493092) before publishing the draft. Earlier candidates used the same filename.
 
 ### After publication
 
 1. Run **Release candidate** with **Install the released version from crates.io** enabled. It verifies the public index, downloads and clean installs pinned to `=0.2.0`, including both Windows modes.
 2. Confirm the [Rust API](https://glassloom.cloakyard.com/docs/rust-api/) built on docs.rs. Link the versioned crate and slider pages. Remove pre-publication notices from the site, guides and README together.
-3. With `SITE_URL` unset, run `npm --prefix site run test:release-links -- --published`. This checks the live install instructions, slider, Rust API pages and media. Record the public results in [verification.md](verification.md).
+3. Replace the temporary Actions link above with the release asset. Download it signed out and verify the SHA-256 again.
+4. With `SITE_URL` unset, run `npm --prefix site run test:release-links -- --published`. This checks the live install instructions, slider, Rust API pages, comparisons and media. Record the public results in [verification.md](verification.md).
