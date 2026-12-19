@@ -16,7 +16,13 @@ on:
       - 'site/package-lock.json'
       - 'site/scripts/capture-web-glass.mjs'
       - 'site/scripts/check-backdrop-reuse.mjs'
-      - 'site/scripts/test-web-consumer.mjs'
+      - 'site/scripts/check-surface-scale.mjs'
+      - 'site/scripts/opaque-rendering.mjs'
+      - 'site/scripts/test-*-consumer.mjs'
+      - 'site/scripts/test-editing-viewport.mjs'
+      - 'site/scripts/test-gpu-fallbacks.mjs'
+      - 'site/scripts/test-navigation-columns.mjs'
+      - 'evidence/web/consumer.json'
       - 'site/scripts/test-profiles.mjs'
       - 'scripts/fixture.py'
       - 'scripts/verify-web-glass.py'
@@ -86,13 +92,13 @@ jobs:
             scripts
             shaders
             site/scripts
-      - name: Install Chromium with the locked Playwright version
+      - name: Install all three browsers with the locked Playwright version
         run: |
           npm ci --prefix site --ignore-scripts --no-audit --no-fund
-          site/node_modules/.bin/playwright install --with-deps --only-shell chromium
+          site/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox webkit
           sudo apt-get install -y python3-numpy python3-pil
-      - name: Check the standalone Chromium app, backdrop reuse and renderer recovery
-        run: node site/scripts/test-web-consumer.mjs --chromium-only
+      - name: Check the standalone app in Chromium, Firefox and WebKit
+        run: node site/scripts/test-web-consumer.mjs
       - name: Compare WebGPU and WebGL 2 with the SwiftUI and Metal captures
         run: |
           /usr/bin/python3 scripts/verify-web-glass.py --capture
