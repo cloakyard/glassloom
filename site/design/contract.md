@@ -6,7 +6,7 @@ Use Apple’s [Adopting Liquid Glass](https://developer.apple.com/documentation/
 
 - **Hierarchy** — Use glass for navigation and controls above content. Group related actions on one surface. Keep text, icons and writing fields sharp. A document or private field never supplies backdrop pixels.
 - **Material** — Inspect Clear, Regular and Frosted over light, dark and detailed backgrounds. Compare the outer 2 pt separately from the interior. Check refraction during motion, tint, shadow, clipping and overlap in both paint orders.
-- **Selection** — Keep one indicator aligned with the active destination through press, drag, cancellation and rotation. Give keyboard focus its own visible ring. Use [tabs](https://developer.apple.com/design/human-interface-guidelines/tab-bars) for destinations, pickers for values and buttons for actions.
+- **Selection** — Use [tabs](https://developer.apple.com/design/human-interface-guidelines/tab-bars) for stable destinations, pickers for values and buttons for actions. Keep one neutral inset capsule concentric with the bar. Tint the selected symbol and label. During a drag, follow the contact while keeping the current panel until release. Check realignment after cancellation, mirroring and rotation. Give keyboard focus its own ring.
 - **Access** — Keep touch targets at least 44 CSS pixels across in the Web editor. Check labels, focus return, disabled actions and keyboard operation. Aim for at least 4.5∶1 text contrast and 3∶1 for focus and field boundaries. Check reduced motion, increased contrast and solid controls with the renderer unavailable.
 
 ## How to verify

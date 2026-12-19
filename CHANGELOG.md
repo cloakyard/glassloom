@@ -9,9 +9,11 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - The Web package includes a searchable icon sidebar and a Field Notes example. Adaptive tabs, a responsive inspector and precision fields are in preview.
 - Web apps can call `surface.setBackdrop(null)` to revoke artwork and `clear()` on the image loader to drop a pending or decoded photo. Field Notes demonstrates switching local backgrounds.
 - The Web sidebar can disable tools while search is open. Precision fields support arrow keys and optional deferred commits on blur.
+- Adaptive Web tabs follow a drag with a sliding highlight or refracting lens. Release over a destination to switch panels. Customize the selection tint with `--gl-editor-tint`.
 
 ### Fixed
 
+- Web editors restore unfinished numbers after a cancelled slider drag. The tab indicator realigns when the editor changes direction or a destination disappears.
 - Toolbar overflow rechecks native and ARIA availability before activation and skips removed commands.
 - Linux windows retry the current scene once after an outdated or suboptimal surface. A resize can now finish painting without another input event.
 - Native tables cancel a row move if the table shifts or resizes. A late mouse release leaves a replacement column width set by the app intact.
