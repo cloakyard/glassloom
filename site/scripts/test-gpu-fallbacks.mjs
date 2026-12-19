@@ -171,5 +171,57 @@ export async function checkGPUFallbacks(browser, url, assets) {
   } finally {
     await page.close();
   }
+  // Collapse a panel while the pipeline is pending. The device should be
+  // released before compilation completes, even if it never completes.
+  const hidden = await browser.newPage();
+  try {
+    await hidden.addInitScript(() => {
+      window.devices = 0;
+      const request = GPUAdapter.prototype.requestDevice;
+      GPUAdapter.prototype.requestDevice = async function(...args) {
+        const device = await request.apply(this, args);
+        if (++window.devices === 1) {
+          device.lost.then(() => window.released = true);
+          const compile = device.createRenderPipelineAsync.bind(device);
+          device.createRenderPipelineAsync = async desc => {
+            const pipeline = await compile(desc);
+            if (desc.fragment.entryPoint === "fragment") {
+              await new Promise(resolve => window.resumePipeline = resolve);
+            }
+            return pipeline;
+          };
+        }
+        return device;
+      };
+    });
+    await hidden.goto(url);
+    await hidden.waitForFunction(() => window.resumePipeline !== undefined);
+    const section = hidden.locator("section");
+    await section.evaluate(el => el.style.display = "none");
+    await hidden.waitForFunction(() => window.released, null, {timeout:5000});
+    await hidden.emulateMedia({forcedColors:"active"});
+    await section.evaluate(el => el.style.display = "");
+    await hidden.getByText("Opaque", {exact:true}).waitFor();
+    await hidden.locator("#volume").press("ArrowRight");
+    assert.equal(await hidden.evaluate(() => window.devices), 1);
+    await hidden.emulateMedia({forcedColors:"none"});
+    await hidden.locator("#lens").waitFor();
+    await hidden.evaluate(() => window.resumePipeline());
+    await hidden.setViewportSize({width:360, height:760});
+    await hidden.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    // A contracting panel can cross zero backing pixels without ever
+    // reaching zero CSS width. Keep its live device for the next resize.
+    const art = hidden.locator("#art");
+    await art.evaluate(el => el.style.width = "0.25px");
+    await hidden.locator("#lens").waitFor({state:"hidden"});
+    await art.evaluate(el => el.style.width = "");
+    await hidden.locator("#lens").waitFor();
+    assert.equal(await hidden.evaluate(() => window.devices), 2);
+    assert(await hidden.locator("#lens").isVisible());
+    assert.equal(await hidden.locator("output").innerText(), "51%");
+    report.collapsed = {devices:2, releasedBeforePipeline:true, volume:"51%"};
+  } finally {
+    await hidden.close();
+  }
   return report;
 }

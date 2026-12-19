@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-120a167b2635eec5",
+  "version": "glassloom-3913ea25940136ee",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -519,6 +519,11 @@
         "resume": {
           "devices": 2,
           "staleDeviceReleased": true,
+          "volume": "51%"
+        },
+        "collapsed": {
+          "devices": 2,
+          "releasedBeforePipeline": true,
           "volume": "51%"
         }
       }

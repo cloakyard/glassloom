@@ -212,7 +212,7 @@ export async function createGlassRenderer(canvas, shader, onError = console.erro
 
 // Keep the original null/exception contract for direct callers. The surface
 // also needs the failed stage, without inspecting localized browser errors.
-export async function openGlassRenderer(canvas, shader, onError, signal) {
+export async function openGlassRenderer(canvas, shader, onError, signal, onBound) {
   if (!globalThis.isSecureContext) return {reason: "insecure-context"};
   if (!navigator.gpu) return {reason: "missing-api"};
   let reason = "adapter-request";
@@ -243,6 +243,7 @@ export async function openGlassRenderer(canvas, shader, onError, signal) {
     } finally {
       if (!context) device.destroy();
     }
+    onBound?.();
     reason = "pipeline";
     const renderer = await initialize(canvas, context, code, adapter, device, onError, signal);
     return {renderer, compatibility};
@@ -275,6 +276,9 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
     destroy();
     if (!signal?.aborted) onError(error, reason);
   }
+  // A hidden view can stop receiving frames while compilation is still
+  // pending. Do not wait for those promises to settle to free the device.
+  signal?.addEventListener("abort", destroy, {once:true});
   device.lost.then(info => failed(new Error(info.message || "WebGPU device lost"), "device-lost"));
   device.addEventListener("uncapturederror", event => failed(event.error));
   try {
@@ -416,5 +420,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
   } catch (error) {
     destroy();
     throw error;
+  } finally {
+    signal?.removeEventListener("abort", destroy);
   }
 }
