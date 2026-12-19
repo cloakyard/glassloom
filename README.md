@@ -38,7 +38,9 @@ I compare Glassloom with native SwiftUI over the same backdrop. On a 248 × 76 p
 | [Clear](docs/research.md#clear-rim-calibration) | 5.00 | 22.44 | 16.37 |
 | [Regular](docs/research.md#regular-capsule-calibration) | 6.37 | 20.60 | 16.02 |
 
-Each number is the mean absolute difference per RGB channel out of 255. Lower is closer to SwiftUI. The interior excludes the foreground label and rim. Across [16 scroll positions](evidence/interaction/scroll-glass/regular-rim/results.json) the average Regular rim error fell from 21.53 to 13.02. Results vary with geometry, appearance and content. Frosted is a custom composition.
+Each number is the mean absolute difference per RGB channel out of 255. Lower is closer to SwiftUI. The interior excludes the foreground label and rim. Frosted is a custom composition.
+
+These Mac captures predate the latest [Regular rim adjustment](docs/research.md#regular-capsule-shoulders). On `dev`, mean rim error across six WebGPU scenes fell from 12.76 to 8.67. The measured interior stayed identical.
 
 [Tune the same capsule in a browser](ports/web/README.md#tune-a-shared-glass-profile). Compare the pixels from WebGPU or WebGL 2 with SwiftUI, isolate the rim and take both appearance profiles into a Rust app.
 

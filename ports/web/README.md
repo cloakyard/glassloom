@@ -185,7 +185,7 @@ npm --prefix site run test:calibration
 
 #### Measure a saved profile
 
-The [workbench replay](../../evidence/web/calibration.json) measures the browser’s decoded pixels in Chromium on SwiftShader. For the light Regular contour chart at 2× it recorded interior and rim errors of 6.39 and 16.09 on WebGPU, and 6.38 and 16.07 on WebGL 2. The [Mac comparison](../../README.md#how-close-is-it-to-macos-liquid-glass) measured 6.37 and 16.02 for GPUI. Each pair compares one rendering with SwiftUI. These scores do not measure frame time.
+The [workbench replay](../../evidence/web/calibration.json) measures the browser’s decoded pixels in Chromium on SwiftShader. For the light Regular contour chart at 2× it recorded interior and rim errors of 6.39 and 11.05 on WebGPU, and 6.38 and 11.04 on WebGL 2. Each pair measures mean absolute RGB difference from SwiftUI out of 255.
 
 For a repeatable test with the original RGB bytes, run the command below from the repository root with the site dependencies, Playwright Chromium, Pillow and NumPy installed. Substitute a saved profile to check your own changes. The tool renders the same 24 frames on each backend, checks the existing thresholds and writes the settings and both sets of measurements to a new file. It refuses to overwrite recorded results.
 
@@ -197,11 +197,11 @@ The optional [Regular profile](../../evidence/web/profiles/regular.calibration) 
 
 | Regular at 2× with standard contrast | Default interior | Edited interior | Default rim | Edited rim |
 | --- | ---: | ---: | ---: | ---: |
-| Light, shifted contours | 5.392 | 5.060 | 15.223 | 14.689 |
-| Dark, shifted contours | 5.352 | 5.344 | 11.883 | 11.827 |
-| Mean of all six Regular frames | 4.761 | 4.656 | 12.756 | 12.533 |
+| Light, shifted contours | 5.392 | 5.060 | 9.620 | 9.504 |
+| Dark, shifted contours | 5.352 | 5.344 | 9.735 | 9.689 |
+| Mean of all six Regular frames | 4.761 | 4.656 | 8.672 | 8.627 |
 
-Both scores improved on every standard-contrast Regular frame on both backends. The profile also affects Clear. On dark tonal steps, Clear rim error rose from 2.988 to 3.148 on both backends. Check your other materials and window states before applying this optional preset across an app.
+The profile improves the average but introduces small tradeoffs. On the dark contour chart, Regular rim error rose from 8.687 to 8.708 on WebGPU. On dark tonal steps, Clear rim error rose from 2.988 to 3.148 on both backends. Check your other materials and window states before applying the preset across an app.
 
 ### Take the demos offline
 
@@ -1278,9 +1278,9 @@ SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime --search
 
 ## What the measurements show
 
-The [24 browser crops](../../evidence/web/glass/results.json) cover two appearances, standard and increased contrast, three backdrops, and Clear and Regular at 2×. The grader locates the native capsule independently and excludes the foreground label. The largest mean absolute RGB difference from SwiftUI was 5.402/255 inside the lens and 15.223/255 at the outer 2 pt rim. On both standard-contrast charts the [Clear capsule](../../docs/research.md#clear-capsule-refraction) also has to keep the median stripe displacement below 0.25 pt.
+The [24 WebGPU crops](../../evidence/web/glass/results.json) cover two appearances, standard and increased contrast, three backdrops, and Clear and Regular at 2×. The grader locates the native capsule independently and excludes the foreground label. The largest mean absolute RGB difference from SwiftUI was 5.402/255 inside the lens and 10.315/255 at the outer 2 pt rim. On both standard-contrast charts the [Clear capsule](../../docs/research.md#clear-capsule-refraction) also has to keep the median stripe displacement below 0.25 pt.
 
-For each scene, the [capture check](../../scripts/verify-web-glass.py) compares both renderers with the reviewed WebGPU error against SwiftUI. An increase of 1/255 or more in either region fails the check. Improvements in other scenes cannot offset it. Explicit calibration experiments and baseline updates run separately.
+For each scene, the [capture check](../../scripts/verify-web-glass.py) compares both renderers with the reviewed WebGPU error against SwiftUI. It also grades the [Regular shoulders](../../docs/research.md#regular-capsule-shoulders) separately at standard contrast. An increase of 1/255 or more in any scored region fails that scene. Explicit calibration experiments and baseline updates run separately.
 
 The 12 standard frames stayed below the 4/255 Metal interior limit. For increased contrast, only the corrected Metal tonal steps are archived. Dark Regular differed from those older Metal steps by 7.600/255 and from SwiftUI by 0.985/255. The [later WGSL contrast fit](../../docs/research.md#linux-desktop-contrast) targets SwiftUI. The report keeps the Metal mismatch visible. The [motion archive](../../evidence/web/motion/results.json) compares every visible SwiftUI step at 2×. Of 512 requested steps over text and photography in light and dark, the native recording presented 506. The browser rendered all 65 positions in both directions and returned to identical pixels. The largest mean absolute RGB differences were 7.543/255 on the face and 9.365/255 at the rim. The current face was closer to SwiftUI than a one-step delay in all four runs. The comparison measures pixels at registered positions. It cannot measure presentation latency.
 
