@@ -6,7 +6,7 @@ export const groups = [
     ["platform-support", "Platform support"],
     ["api-compatibility", "API compatibility"],
   ]],
-  ["Cargo · 0.2.0", [
+  ["Cargo", [
     ["start-a-standalone-app", "Your first app"],
     ["install-from-cratesio", "Install from crates.io"],
     ["install-into-an-existing-app", "Existing apps"],

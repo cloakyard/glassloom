@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { groups } from "../src/docs/sidebar.mjs";
-import { registryVersion } from "./registry-version.mjs";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
 const topics = groups.flatMap(([, entries]) => entries.map(([slug]) => `/docs/${slug}/`));
@@ -62,7 +61,7 @@ for (const engine of [chromium, webkit, firefox]) {
     }
     await staticPage.setViewportSize({ width: 1280, height: 720 });
     await staticPage.goto("/docs/");
-    await main.getByRole("link", { name: `${registryVersion} Cargo setup` }).click();
+    await main.getByRole("link", { name: "Cargo setup", exact: true }).click();
     assert.equal(await staticPage.locator("h1").innerText(), "Start a standalone app");
     await staticPage.locator('a[href="/docs/use-the-linux-wgpu-port/"]').filter({ hasText: "Vulkan" }).click();
     assert.equal(await staticPage.locator("h1").innerText(), "Use the Linux wgpu port");

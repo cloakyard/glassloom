@@ -13,15 +13,15 @@ Check the [platform prerequisites](https://glassloom.cloakyard.com/docs/start-a-
 ```sh
 cargo new glass-player
 cd glass-player
-cargo add glassloom@0.2.0
+cargo add glassloom
 ```
 
-Replace `src/main.rs` with the [standalone slider](https://github.com/cloakyard/glassloom/blob/8353a523428e544a99e9b8ce9f803472b67d5600/release/0.2.0/slider.rs) and run `cargo run`. The same source ships as `examples/slider.rs`. Press Tab to focus **Glass strength**, then press Right. The value should move from 50% to 55%. Drag the slider and watch the orange stripe behind the capsule.
+Replace `src/main.rs` with the [standalone slider](https://glassloom.cloakyard.com/source/registry-slider.rs.txt) and run `cargo run`. For the example matching your installed version, see `examples/slider.rs` in the crate. Press Tab to focus **Glass strength**, then press Right. The value should move from 50% to 55%. Drag the slider and watch the orange stripe behind the capsule.
 
 **Windows** starts with opaque controls. To try experimental Direct3D 11 glass, close the window and run these commands in the app directory.
 
 ```sh
-cargo add glassloom@0.2.0 --features windows-glass
+cargo add glassloom --features windows-glass
 cargo run
 ```
 

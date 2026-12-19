@@ -7,7 +7,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Web-blue" alt="macOS, Windows, Linux and Web">
-  <a href="release/0.2.0/README.md"><img src="https://img.shields.io/badge/preview-0.2.0-blue" alt="Glassloom 0.2.0 preview"></a>
+  <a href="https://crates.io/crates/glassloom"><img src="https://img.shields.io/crates/v/glassloom.svg" alt="Latest Glassloom release on crates.io"></a>
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@
 
 Glassloom is a Rust UI library for GPUI. A glass surface samples the content behind it as you scroll or drag. Lines bend at the rim, the backdrop softens, and the text and controls above it stay sharp.
 
-**0.2.0 developer preview** adds shared appearance profiles, adaptive toolbars and tables. The separate [Web preview](ports/web/README.md) lets you tune a material in the browser and bring the same settings into a desktop app. [Upgrade guide](docs/integration.md#upgrade-to-02) · [Verification and limits](release/0.2.0/verification.md)
+The **developer preview** includes shared appearance profiles, adaptive toolbars and tables. The separate [Web preview](ports/web/README.md) lets you tune a material in the browser and bring the same settings into a desktop app. [Upgrade guide](docs/integration.md#upgrade-to-02) · [Platform checks](docs/roadmap.md#cratesio-release)
 
 [Watch the 44-second film](https://glassloom.cloakyard.com/#film) · [18-second vertical cut](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/artwork/film/vertical.mp4) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Documentation](https://glassloom.cloakyard.com/docs/)
 
@@ -81,30 +81,30 @@ The renderer samples content in the app’s own window. Capture tools save fixtu
 
 ### Start a desktop app
 
-[Glassloom 0.2.0 on crates.io](https://crates.io/crates/glassloom/0.2.0) installs the renderer for your desktop. Check the [platform prerequisites](docs/integration.md#start-a-standalone-app) and create a Rust app.
+[Glassloom on crates.io](https://crates.io/crates/glassloom) installs the renderer for your desktop. Check the [platform prerequisites](docs/integration.md#start-a-standalone-app) and create a Rust app.
 
 ```sh
 cargo new glass-player
 cd glass-player
-cargo add glassloom@0.2.0
+cargo add glassloom
 ```
 
-Replace `src/main.rs` with the [standalone slider](release/0.2.0/slider.rs) and run `cargo run`. Focus **Glass strength** and press Right. The value should move from 50% to 55%.
+Replace `src/main.rs` with the [standalone slider](https://glassloom.cloakyard.com/source/registry-slider.rs.txt) and run `cargo run`. Focus **Glass strength** and press Right. The value should move from 50% to 55%.
 
 Windows starts with opaque controls. To try experimental D3D11 glass, close the app and run these commands in the same directory.
 
 ```sh
-cargo add glassloom@0.2.0 --features windows-glass
+cargo add glassloom --features windows-glass
 cargo run
 ```
 
 For an existing app, run the same `cargo add` command in the package that owns the window. Import GPUI from `glassloom::gpui` and use `glassloom::gpui_linux` for Linux startup.
 
-[Rust API](https://docs.rs/glassloom/0.2.0/glassloom/) · [Source starter](docs/integration.md#try-glassloom-02) · [Upgrade guide](docs/integration.md#upgrade-to-02)
+[Rust API](https://docs.rs/glassloom/latest/glassloom/) · [Source starter](docs/integration.md#try-glassloom-02) · [Upgrade guide](docs/integration.md#upgrade-to-02)
 
 ### Try it in a browser
 
-[Move a lens over a glass panel](https://glassloom.cloakyard.com/showcase/interaction/) or [check GPU support](https://glassloom.cloakyard.com/check-gpu/). To run locally, [download and serve the Web ZIP](release/0.2.0/README.md#web) or [build from source](docs/integration.md#run-the-web-preview) with Node.js 24. The Web preview runs without Rust.
+[Move a lens over a glass panel](https://glassloom.cloakyard.com/showcase/interaction/) or [check GPU support](https://glassloom.cloakyard.com/check-gpu/). To run locally, [download and serve the Web ZIP](docs/integration.md#run-the-packaged-slider) or [build from source](docs/integration.md#run-the-web-preview) with Node.js 24. The Web preview runs without Rust.
 
 ## Development
 
@@ -168,7 +168,7 @@ The [circular logo](artwork/contour-circle.png) and [rounded rectangular logo](a
 
 ## Deployment and releases
 
-[0.2.0 release notes](release/0.2.0/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
+[Release notes](https://github.com/cloakyard/glassloom/releases) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
 Run `npm --prefix site run verify` to build the site and check the Worker without deploying. The Worker handles video seeking. Rust releases use the [candidate workflow](.github/workflows/release-candidate.yml) to test the reviewed package archives.
 

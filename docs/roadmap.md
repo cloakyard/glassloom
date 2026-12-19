@@ -242,7 +242,7 @@ Each item counts once. Partial work stays pending until the stated check passes.
 
 ## crates.io release
 
-[Glassloom 0.2.0](https://crates.io/crates/glassloom/0.2.0) ships as [13 packages](../release/0.2.0/SHA256SUMS). Declare one dependency with `cargo add glassloom@0.2.0`. Cargo selects the renderer for your desktop. The [Web ZIP](https://github.com/cloakyard/glassloom/releases/download/v0.2.0/Glassloom-Web-0.2.0.zip) runs separately.
+[Glassloom](https://crates.io/crates/glassloom) ships as [13 packages](../release/0.2.0/SHA256SUMS). Declare one dependency with `cargo add glassloom`. Cargo selects the renderer for your desktop. The [Web preview](integration.md#run-the-web-preview) runs separately.
 
 [Installation checks and limits](../release/0.2.0/verification.md) · [Release notes](../release/0.2.0/README.md)
 

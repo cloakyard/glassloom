@@ -1,12 +1,12 @@
 ## Install from crates.io
 
-Add [Glassloom 0.2.0](https://crates.io/crates/glassloom/0.2.0) in the directory containing your app’s `Cargo.toml`.
+Add [Glassloom](https://crates.io/crates/glassloom) in the directory containing your app’s `Cargo.toml`.
 
 ```sh
-cargo add glassloom@0.2.0
+cargo add glassloom
 ```
 
-Cargo selects the renderer for macOS, Windows or Linux. Import window and element types from `glassloom::gpui` to keep them compatible with the controls. [Build a standalone app](#start-a-standalone-app) · [Source starter](#try-glassloom-02) · [Platform checks](roadmap.md#cratesio-release)
+For a new dependency, Cargo chooses the latest release compatible with your project and writes the version requirement to `Cargo.toml`. It selects the renderer for macOS, Windows or Linux. Import window and element types from `glassloom::gpui` to keep them compatible with the controls. [Build a standalone app](#start-a-standalone-app) · [Source starter](#try-glassloom-02) · [Platform checks](roadmap.md#cratesio-release)
 
 ## Try Glassloom 0.2
 
@@ -216,7 +216,7 @@ If Cargo reports that `workspace.package.edition` is missing while loading GPUI,
 
 ### Upgrade to 0.2
 
-- **Cargo.** Set `glassloom = "0.2.0"` and keep `windows-glass` if your app uses it. Cargo will only update within the version range in your manifest.
+- **Cargo.** Set `glassloom = "0.2"` and keep `windows-glass` if your app uses it. Cargo will only update within the version range in your manifest.
 - **Renderer types.** Import window and element types from `glassloom::gpui`. Linux uses wgpu 31.0.1. If your app uses wgpu directly, run `cargo tree -d` and check which version owns the types you pass across the boundary.
 - **Custom HTTP clients.** On macOS and Windows, remove `type_name` from implementations of `gpui::http_client::HttpClient` for `gpui_http_client` 0.3.0. If you used its old `Result` re-export, import `anyhow::Result` from a direct dependency. The default client needs no change.
 - **Split views.** [Pane resizing](#resize-two-panes) now previews the size during a drag and calls `.on_resize` once on release when the displayed size changed. Check a cancelled drag and a keyboard resize before persisting widths.
@@ -364,10 +364,10 @@ Create a binary project. The slider moves the material from Clear through Regula
 ```sh
 cargo new my-glassloom-app
 cd my-glassloom-app
-cargo add glassloom@0.2.0
+cargo add glassloom
 ```
 
-Save the [standalone slider](../release/0.2.0/slider.rs) as `src/main.rs`, replacing Cargo’s Hello World example. Then run the app.
+Save the [standalone slider](https://glassloom.cloakyard.com/source/registry-slider.rs.txt) as `src/main.rs`, replacing Cargo’s Hello World example. Then run the app.
 
 ```sh
 cargo run
@@ -377,11 +377,19 @@ Focus **Glass strength** and press Right to change 50% to 55%. Windows starts op
 
 ## Install into an existing app
 
-Add Glassloom to the package that owns your GPUI window.
+Run this in the package that owns your GPUI window.
 
-Run `cargo add glassloom@0.2.0`. For a workspace member, use `cargo add --package my-app glassloom@0.2.0`, replacing `my-app` with the member name.
+```sh
+cargo add glassloom
+```
 
-Use `glassloom::gpui` for the window, entities and elements passed to Glassloom. On Linux the crate also exports `glassloom::gpui_linux` for platform startup. See the [standalone slider](../release/0.2.0/slider.rs) for conditional initialization and [the Cargo manifest entry](#add-the-crate-to-an-app) if you edit dependencies by hand.
+From a workspace root, choose the member by name. Replace `my-app` with its package name.
+
+```sh
+cargo add --package my-app glassloom
+```
+
+Use `glassloom::gpui` for the window, entities and elements passed to Glassloom. On Linux the crate also exports `glassloom::gpui_linux` for platform startup. See the [standalone slider](https://glassloom.cloakyard.com/source/registry-slider.rs.txt) for conditional initialization and [the Cargo manifest entry](#add-the-crate-to-an-app) if you edit dependencies by hand.
 
 ## API compatibility
 
@@ -413,12 +421,15 @@ To repeat the [406 recorded states](../evidence/interaction/touch/macos/touch.js
 
 ## Add the crate to an app
 
-Add Glassloom under `[dependencies]` in your app’s `Cargo.toml`. For a local build, [choose your platform dependency](#try-02-in-an-existing-app).
+Run `cargo add glassloom` to fill in `[dependencies]` in your app’s `Cargo.toml`. Commit `Cargo.lock` with the app to reproduce the resolved versions.
 
-```toml
-[dependencies]
-glassloom = "0.2.0"
+To refresh an existing install within the version range in `Cargo.toml`, run the following command.
+
+```sh
+cargo update -p glassloom
 ```
+
+For example, `glassloom = "0.2"` accepts 0.2.x releases. Moving to 0.3 requires changing that requirement. Check the [upgrade guide](#upgrade-to-02) before changing release lines. For a local build, [choose your platform dependency](#try-02-in-an-existing-app).
 
 Import GPUI using `glassloom::gpui` throughout code that exchanges elements, entities or window handles with Glassloom. Cargo selects the compatible renderer for the build target.
 
@@ -557,7 +568,7 @@ Drag the slider to Clear and compare the backdrop with the same position in `car
 Enable the dependency feature in the [standalone app](#start-a-standalone-app).
 
 ```sh
-cargo add glassloom@0.2.0 --features windows-glass
+cargo add glassloom --features windows-glass
 cargo run
 ```
 

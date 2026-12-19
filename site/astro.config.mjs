@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 
 import starlight from "@astrojs/starlight";
+import { registryVersion } from "./scripts/registry-version.mjs";
 import { sidebar } from "./src/docs/sidebar.mjs";
 
 const card = readFileSync(new URL("./public/og.png", import.meta.url));
@@ -27,7 +28,10 @@ export default defineConfig({
   },
   devToolbar: { enabled: false },
   vite: {
-    define: { "import.meta.env.GLASSLOOM_CARD_REVISION": JSON.stringify(cardRevision) },
+    define: {
+      "import.meta.env.GLASSLOOM_CARD_REVISION": JSON.stringify(cardRevision),
+      "import.meta.env.GLASSLOOM_VERSION": JSON.stringify(registryVersion),
+    },
     server: { fs: { allow: [local("."), local("../docs"), local("../evidence/macos"), local("../evidence/performance/metal"), local("../evidence/linux/windows"), local("../evidence/interaction"), local("../evidence/web"), local("../reference/groups"), local("../ports/web"), local("../shaders")] } },
   },
 });
