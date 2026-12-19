@@ -2,11 +2,11 @@
 
 Run from a full checkout on Ubuntu 24.04 with the release Rust toolchain, Python 3.11 or newer, Git, curl and tar. The commands below use 0.2.0 as an example. Use a fresh output directory.
 
-Pushes to `dev` run **Development packages**. They rehearse the working tree with `prepare-dev`, then verify the archive manifest digest in every consumer job. The version may still match the last release. These artifacts are for testing only.
+Pushes to `dev` run **Development packages**. They rehearse the working tree with `prepare-dev`, then verify the archive manifest digest in every consumer job. The version may still match the last release. These artifacts are for testing only. Each desktop consumer builds the packaged slider and runs the Rust examples from its README. If either file changes, the consumer also checks the published 0.2 copy. Windows runs both feature configurations.
 
 ## Check the candidate
 
-1. Review the changelog, upgrade instructions and package versions. After package inputs change, run `prepare-dev` in a new directory and review the new lockfile and hashes before running `prepare`.
+1. Review the changelog, upgrade instructions and package versions. When bumping the version, place the standalone registry example in `release/<version>/slider.rs`. Keep previous release files unchanged. After package inputs change, run `prepare-dev` in a new directory and review the new lockfile and hashes before running `prepare`.
 2. Run the rehearsal. It does not upload packages. To reproduce a published archive after editing its README, keep the original package README as `release/<version>/crate-README.md`. Only `prepare` uses this snapshot. `prepare-dev` always uses `crates/glassloom/README.md`.
 
 ```sh
@@ -24,6 +24,7 @@ python3 scripts/registry_status.py --candidate target/glassloom-0.2.0
 
 ## Publish and verify
 
+- For a pending update, `registry_status.py` checks every previous version of that crate against the reviewed release manifests. Investigate missing, unexpected, yanked or mismatched entries before continuing.
 - After approval, use the command and directory printed by `registry_status.py`. If interrupted, repeat the check with the same trusted candidate to exclude completed uploads. Stop on a mismatch or yanked version.
 - Run **Release candidate** with **Install the released version from crates.io** enabled. Check the three desktop jobs and both Windows modes. Verify the versioned crate, slider and surface pages on docs.rs.
 - Date the changelog, open a new Unreleased section, and update the README, setup guides and site together. Record the public results in the version’s verification file.

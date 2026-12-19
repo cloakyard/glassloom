@@ -393,7 +393,7 @@ Use `glassloom::gpui` for the window, entities and elements passed to Glassloom.
 
 ## API compatibility
 
-Glassloom 0.2 keeps the GPUI re-export and the Clear, Regular and Frosted stops at 0, 0.5 and 1. The packaged apps exercise existing calls and [new controls](../crates/glassloom/tests/api_dev.rs) on all three desktops. See [upgrade to 0.2](#upgrade-to-02) for HTTP clients and split view callbacks.
+Glassloom 0.2 keeps the GPUI re-export and the Clear, Regular and Frosted stops at 0, 0.5 and 1. The packaged apps exercise existing calls and [new controls](../crates/glassloom/tests/api_0_2.rs) on all three desktops. See [upgrade to 0.2](#upgrade-to-02) for HTTP clients and split view callbacks.
 
 Breaking changes to supported calls require a new minor version and a migration guide. Calibration, motion timing and renderer coverage can change within a series. [Release checks](../release/0.2.0/verification.md)
 

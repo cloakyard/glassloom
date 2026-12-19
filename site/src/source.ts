@@ -115,7 +115,7 @@ export const sources = [
   { path: "scripts/install", file: "install", label: "Release staging tool for maintainers" },
   { path: "scripts/check-consumer", file: "check-consumer", label: "Relocated app and dependency checks" },
   { path: "scripts/check-registry", file: "check-registry", label: "macOS and Linux Cargo registry rehearsals" },
-  { path: "crates/glassloom/tests/api_dev.rs", file: "api-consumer.rs", label: "Rust 0.2 consumer test" },
+  { path: "crates/glassloom/tests/api_0_2.rs", file: "api-consumer.rs", label: "Rust 0.2 consumer test" },
   { path: "evidence/performance/direct/first/regions.json", file: "direct-samples", label: "Linux direct rendering and both copy methods" },
   { path: "evidence/performance/direct/repeat/regions.json", file: "direct-repeat", label: "Linux direct rendering and both copy methods, repeated" },
   { path: "evidence/linux/calibration/group-color/regions/regions.json", file: "region-prior", label: "Linux backdrop rectangles before narrowing the Regular capsule margin" },

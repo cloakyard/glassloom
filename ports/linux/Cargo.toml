@@ -118,8 +118,8 @@ name = "navigation_columns"
 path = "../../crates/glassloom/tests/navigation_columns.rs"
 
 [[test]]
-name = "api_dev"
-path = "../../crates/glassloom/tests/api_dev.rs"
+name = "api_0_2"
+path = "../../crates/glassloom/tests/api_0_2.rs"
 
 [[test]]
 name = "api_0_1"

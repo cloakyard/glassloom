@@ -169,7 +169,7 @@ export function readingLinks(html) {
     .replaceAll('href="../evidence/macos/preferences/results.json"', 'href="/source/preferences.txt"')
     .replaceAll('href="research.md#drawing-surface-recovery"', 'href="/showcase/studies/#surface-recovery"')
     .replaceAll('href="../scripts/verify-recovery.py"', 'href="/source/verify-recovery.py.txt"')
-    .replaceAll('href="../crates/glassloom/tests/api_dev.rs"', 'href="/source/api-consumer.rs.txt"')
+    .replaceAll('href="../crates/glassloom/tests/api_0_2.rs"', 'href="/source/api-consumer.rs.txt"')
     .replaceAll('href="../scripts/check-consumer"', 'href="/source/check-consumer.txt"')
     .replaceAll('href="../scripts/check-registry"', 'href="/source/check-registry.txt"')
     .replace(/href="integration\.md#(calibrate-a-shared-glass-profile|replay-slider-motion|replay-switch-motion|measure-group-refraction|compare-overlapping-toolbars|tune-glass-by-appearance|capture-a-native-layer-sweep)"/g,

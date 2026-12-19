@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import runpy
 import shutil
+import subprocess
 import tempfile
 import tomllib
 import unittest
@@ -82,6 +83,29 @@ class RegistryTests(unittest.TestCase):
                 packages = tomllib.loads(lock.read_text())["package"]
                 self.assertEqual([p["version"] for p in packages if p["name"] == "lens"], [expected])
                 self.assertEqual(reviewed.read_bytes(), original)
+
+    @unittest.skipUnless(shutil.which("cargo"), "requires Cargo")
+    def test_updated_examples_cannot_hide_a_broken_upgrade(self):
+        with tempfile.TemporaryDirectory() as temp:
+            app = Path(temp)
+            (app / "src").mkdir()
+            (app / "Cargo.toml").write_text('[package]\nname="app"\nversion="0.3.0"\nedition="2024"\n')
+            current, starter = app / "current.md", app / "current.rs"
+            current.write_text("```rust\nassert!(true);\n```\n")
+            starter.write_text("fn main() {}")
+            baseline = app / "published"
+            baseline.mkdir()
+            (baseline / "slider.rs").write_text("fn main() { removed_slider(); }")
+            (baseline / "crate-README.md").write_text("```rust\nremoved_surface();\n```\n")
+            check["prepare_examples"](app, current, starter, baseline)
+            for flags, symbol in [(("check", "--bins"), "removed_slider"),
+                                  (("test", "--doc"), "removed_surface")]:
+                with self.subTest(symbol=symbol):
+                    result = subprocess.run(["cargo", *flags, "--offline", "--target-dir", app / "target"], cwd=app,
+                                            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(symbol, result.stdout)
+            self.assertEqual((app / "src/main.rs").read_bytes(), starter.read_bytes())
 
     def test_each_target_gets_one_gpui_revision(self):
         self.assertEqual(self.graph(package(desktop)), 2)

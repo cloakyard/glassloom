@@ -242,6 +242,25 @@ def copy_reference(doc, destination):
             page.write_text(cleaned, encoding="utf-8")
 
 
+def prepare_examples(app, readme, slider, baseline=ROOT / "release/0.2.0"):
+    """Build the installed starter and keep the published 0.2 examples as upgrade checks."""
+    src = app / "src"
+    shutil.copy(readme, app / "README.md")
+    shutil.copy(slider, src / "main.rs")
+    docs = '#![doc = include_str!("../README.md")]\n'
+    # Deduplicate identical examples while the candidate still uses the
+    # released starter. Never replace the binary used for accessibility checks.
+    previous = baseline / "slider.rs"
+    if previous.read_bytes() != slider.read_bytes():
+        (src / "bin").mkdir(exist_ok=True)
+        shutil.copy(previous, src / "bin/slider_0_2.rs")
+    previous = baseline / "crate-README.md"
+    if previous.read_bytes() != readme.read_bytes():
+        shutil.copy(previous, app / "README-0.2.md")
+        docs += '#[doc = include_str!("../README-0.2.md")]\npub mod released_0_2 {}\n'
+    (src / "lib.rs").write_text(docs, encoding="utf-8")
+
+
 def consumer(work, index, version, names, linux, *, host_test=False):
     app = work / "consumer"
     app_name = "glassloom-registry-app"
@@ -251,8 +270,12 @@ def consumer(work, index, version, names, linux, *, host_test=False):
         (app / ".cargo").mkdir()
         (app / ".cargo/config.toml").write_text(f'[registries.rehearsal]\nindex = "{index}"\n')
     (app / "tests").mkdir()
-    for suite in ("api_0_1", "api_dev"):
+    for suite in ("api_0_1", "api_0_2"):
         shutil.copy(LIB / f"tests/{suite}.rs", app / "tests")
+    # New development calls may depend on APIs absent from crates.io.
+    development = LIB / "tests/api_dev.rs"
+    if not public and development.is_file():
+        shutil.copy(development, app / "tests")
     dependency = [f"glassloom@={version}"] if public else ["glassloom", "--registry", "rehearsal"]
     run(app, "cargo", "add", *dependency)
     host = subprocess.check_output(["rustc", "-vV"], text=True).split("host: ")[1].splitlines()[0]
@@ -266,9 +289,7 @@ def consumer(work, index, version, names, linux, *, host_test=False):
     root = Path(package["manifest_path"]).parent
     if not package.get("readme"):
         raise ValueError("The registry package needs a README for crates.io")
-    shutil.copy(root / package["readme"], app / "README.md")
-    shutil.copy(root / "examples/slider.rs", app / "src/main.rs")
-    (app / "src/lib.rs").write_text('#![doc = include_str!("../README.md")]\n')
+    prepare_examples(app, root / package["readme"], root / "examples/slider.rs")
     native_windows = platform.system() == "Windows"
     if not linux and not native_windows and not host_test:
         check_windows(app, names)
@@ -289,10 +310,12 @@ def consumer(work, index, version, names, linux, *, host_test=False):
             copy_reference(build / "doc", destination)
     if native_windows:
         binaries = app / "src/bin"
-        binaries.mkdir()
+        binaries.mkdir(exist_ok=True)
         shutil.copy(LIB / "examples/surface.rs", binaries)
         output = ROOT / "target/registry-windows-surface"
         for variant, flags in (("opaque", []), ("glass", ["--features", "glassloom/windows-glass"])):
+            if flags:
+                run(app, "cargo", "test", "--locked", "--doc", *flags, env=env)
             run(app, "cargo", "build", "--locked", "--bins", *flags, env=env)
             run(app, "cargo", "test", "--locked", "--tests", *flags, env=env)
             run(app, sys.executable, ROOT / "ports/windows/library.py", "--slider",
