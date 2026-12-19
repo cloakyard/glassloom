@@ -13,6 +13,7 @@ import argparse
 from graphlib import TopologicalSorter
 import hashlib
 import json
+import re
 from pathlib import Path
 import shlex
 import subprocess
@@ -24,7 +25,6 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = tomllib.loads((ROOT / "crates/glassloom/Cargo.toml").read_text())["package"]["version"]
 RELEASE = ROOT / "release" / VERSION
-PREVIOUS = ROOT / "release/0.1.0"
 AGENT = "Glassloom release preflight (https://github.com/cloakyard/glassloom)"
 
 
@@ -51,6 +51,26 @@ def release_packages(release=RELEASE):
         yield name, version, sums[f"{name}-{version}.crate"]
 
 
+def version_key(version):
+    return tuple(int(part) for part in version.split("."))
+
+
+def releases(directory):
+    return sorted((p for p in directory.iterdir() if p.is_dir() and re.fullmatch(r"\d+\.\d+\.\d+", p.name)),
+                  key=lambda p: version_key(p.name))
+
+
+def reviewed_history(release):
+    """Index older reviewed checksums per crate, including crates added mid-series."""
+    history = {}
+    for prior in releases(release.parent):
+        if version_key(prior.name) >= version_key(release.name):
+            break
+        for name, version, digest in release_packages(prior):
+            history.setdefault(name, {})[version] = digest
+    return history
+
+
 def fetch(url):
     request = Request(url, headers={"User-Agent": AGENT, "Cache-Control": "no-cache"})
     with urlopen(request, timeout=30) as response:
@@ -73,10 +93,10 @@ def published(name, version, checksum, previous=None):
             if hashlib.sha256(archive).hexdigest() != checksum:
                 raise ValueError(f"Downloaded {name} {version} differs from the reviewed checksum")
             return True
-    # An existing package with the reviewed 0.1 archive can await 0.2.
-    # Unknown names and newer versions still require investigation.
-    if previous and any((r["name"], r["vers"], r["cksum"]) == (name, *previous) and not r["yanked"]
-                        for r in rows) and all(r["name"] == name and r["vers"] == previous[0] for r in rows):
+    # An absent update is safe to rehearse only when the entire existing
+    # history matches, including the package name and every prior checksum.
+    known = {r["vers"]: r["cksum"] for r in rows if r["name"] == name and not r["yanked"]}
+    if previous and len(rows) == len(previous) and known == previous:
         return False
     raise ValueError(f"{name} already exists without {version}. Verify ownership before continuing.")
 
@@ -119,15 +139,14 @@ def main():
                       help="also fail when any reviewed version is absent")
     mode.add_argument("--candidate", type=Path,
                       help="dry-run only pending packages from a trusted check-registry prepare directory")
-    parser.add_argument("--version", choices=(VERSION, PREVIOUS.name), default=VERSION)
+    parser.add_argument("--version", choices=[p.name for p in releases(RELEASE.parent)], default=VERSION)
     args = parser.parse_args()
     release = ROOT / "release" / args.version
-    previous = {name: (version, checksum) for name, version, checksum in release_packages(PREVIOUS)}
+    previous = reviewed_history(release)
     pending = {}
     verified = 0
     for name, version, checksum in release_packages(release):
-        baseline = previous.get(name) if release != PREVIOUS else None
-        if published(name, version, checksum, baseline):
+        if published(name, version, checksum, previous.get(name)):
             print(f"Verified {name} {version}")
             verified += 1
         else:

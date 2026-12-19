@@ -10,6 +10,7 @@ import unittest
 from urllib.error import HTTPError
 from unittest.mock import patch
 
+import registry_status
 from registry_status import RELEASE, main, published, release_packages
 
 
@@ -42,13 +43,30 @@ class RegistryStatusTests(unittest.TestCase):
     def test_upgrade_only_accepts_the_reviewed_predecessor_as_pending(self):
         def check(index):
             with patch("registry_status.fetch", return_value=index):
-                return published("glassloom", "0.2.0", "next", ("0.1.0", self.checksum))
+                return published("glassloom", "0.2.0", "next", {"0.1.0": self.checksum})
 
         self.assertFalse(check(self.row()))
         for record in (self.row(cksum="wrong"), self.row(yanked=True), self.row(name="unrelated"),
                        self.row() + b"\n" + self.row(vers="0.3.0")):
             with self.assertRaises(ValueError):
                 check(record)
+
+    def test_third_release_checks_every_reviewed_predecessor(self):
+        candidate = RELEASE.parent / "0.3.0"
+        history = registry_status.reviewed_history(candidate)
+        self.assertEqual(set(history), {name for name, _, _ in release_packages(RELEASE.parent / "0.2.0")})
+        for name, previous in history.items():
+            self.assertEqual(set(previous), {"0.1.0", "0.2.0"})
+            records = [self.row(name=name, vers=version, cksum=digest) for version, digest in previous.items()]
+            with self.subTest(name=name), patch("registry_status.fetch", return_value=b"\n".join(records)):
+                self.assertFalse(published(name, "0.3.0", "candidate", previous))
+
+        previous = history["glassloom"]
+        old, recent = [self.row(vers=v, cksum=previous[v]) for v in ("0.1.0", "0.2.0")]
+        for invalid in ([recent], [old, old], [self.row(), recent], [old, recent, self.row(vers="0.4.0")]):
+            with self.subTest(invalid=invalid), patch("registry_status.fetch", return_value=b"\n".join(invalid)):
+                with self.assertRaises(ValueError):
+                    published("glassloom", "0.3.0", "candidate", previous)
 
     def test_release_order_keeps_renderers_before_the_library(self):
         names = [name for name, _, _ in release_packages()]
