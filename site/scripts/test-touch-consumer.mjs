@@ -136,9 +136,9 @@ export async function checkSliderTracking(page,src) {
       const events = [];
       field.oninput = () => events.push(field.valueAsNumber);
       field.onchange = () => events.push("change");
-      const {x,y} = field.getBoundingClientRect();
       function send(type,along,across = 22,pointerType = "touch") {
-        const [dx,dy] = mode === "horizontal-tb" ? [along,across] : [across,along];
+        const {x,y} = field.getBoundingClientRect();
+        const [dx,dy] = field.style.writingMode === "horizontal-tb" ? [along,across] : [across,along];
         field.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerType,
           pointerId:5,isPrimary:true,clientX:x+dx,clientY:y+dy}));
       }
@@ -178,6 +178,34 @@ export async function checkSliderTracking(page,src) {
     last.send("pointerup",158);
     interrupted.finalInput = last.finish();
 
+    // There may be no further pointer events while the layout changes.
+    // Restoring identical bounds must not let the old release commit.
+    const settled = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    for (const change of ["resizeBack","reattach","immediateReattach"]) {
+      const {field,send,finish} = range();
+      send("pointerdown",108);
+      send("pointermove",158);
+      if (change === "resizeBack") field.style.inlineSize = "160px";
+      else { host.remove(); document.body.append(host); }
+      if (change !== "immediateReattach") {
+        await settled();
+        if (field.valueAsNumber !== 50) throw new Error(change+" left a live preview");
+      }
+      field.style.inlineSize = "216px";
+      send("pointerup",208);
+      interrupted[change] = finish();
+    }
+    const rotating = range();
+    rotating.send("pointerdown",108);
+    rotating.send("pointermove",158);
+    rotating.field.style.writingMode = "vertical-lr";
+    await settled();
+    const rotated = {pan:rotating.field.style.touchAction,restored:rotating.field.valueAsNumber};
+    rotating.send("pointerup",208);
+    rotating.send("pointerdown",108);
+    rotating.send("pointerup",158);
+    rotated.events = rotating.finish();
+
     const reset = range();
     reset.slider.setValue(25);
     reset.send("pointerdown",58);
@@ -203,10 +231,11 @@ export async function checkSliderTracking(page,src) {
       vertical[mode] = {pan,events:finish()};
     }
     host.remove();
-    return {grip,interrupted,afterReset,recovery,vertical};
+    return {grip,interrupted,rotated,afterReset,recovery,vertical};
   },src);
   assert.deepEqual(result.grip,{tap:[],jitter:[],upper:[100,"change"],lower:[0,"change"]});
   for (const [name,events] of Object.entries(result.interrupted)) assert.deepEqual(events,[75,50],name);
+  assert.deepEqual(result.rotated, {pan:"pan-x pinch-zoom",restored:50,events:[75,50,75,"change"]});
   assert.equal(result.afterReset,50);
   assert.deepEqual(result.recovery,[50,75,"change"]);
   assert.deepEqual(result.vertical,{
@@ -229,27 +258,52 @@ export async function checkGlassFader(page,expected,gpu) {
   assert.equal(await slider.inputValue(),"50");
   const {x,y,width,height} = await slider.boundingBox();
   assert(height > width && width >= 44);
+  const panel = await page.locator("label").boundingBox();
+  const clip = {x:panel.x+12,y,width:28,height};
+  let touchCommits;
   if (gpu) {
     const session = await page.context().newCDPSession(page);
+    const touch = (type,at) => session.send("Input.dispatchTouchEvent",{type,
+      touchPoints:at == null ? [] : [{x:x+width/2,y:y+at}]});
+    const pixels = async () => {
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      return page.screenshot({clip});
+    };
     await slider.evaluate(field => {
       window.commits = [];
       field.addEventListener("change",() => window.commits.push(field.valueAsNumber));
     });
     try {
-      for (const [type,at] of [["touchStart",height/2],["touchMove",height/4],["touchMove",2],["touchEnd",0]]) {
-        const touchPoints = type === "touchEnd" ? [] : [{x:x+width/2,y:y+at}];
-        await session.send("Input.dispatchTouchEvent",{type,touchPoints});
+      const regular = await pixels();
+      for (const action of ["cancel","reflow","commit"]) {
+        await touch("touchStart",height/2);
+        await touch("touchMove",height/4);
+        await touch("touchMove",2);
+        await page.waitForFunction(() => document.querySelector("#volume").value === "100");
+        if (action === "commit") {
+          await touch("touchEnd");
+          break;
+        }
+        assert(!regular.equals(await pixels()), "No visible preview during the drag");
+        if (action === "reflow") {
+          await slider.evaluate(el => {el.style.height = "9rem";});
+          await page.waitForFunction(() => document.querySelector("#volume").value === "50");
+          await slider.evaluate(el => el.style.removeProperty("height"));
+          await touch("touchEnd");
+        } else await touch("touchCancel");
+        assert.equal(await slider.getAttribute("aria-valuetext"),"50% Regular");
+        assert.deepEqual(await page.evaluate(() => window.commits),[]);
+        assert(regular.equals(await pixels()), action+" left stale glass after cancelling");
       }
     } finally {
       await session.detach();
     }
-    assert.deepEqual(await page.evaluate(() => window.commits),[100]);
+    touchCommits = await page.evaluate(() => window.commits);
+    assert.deepEqual(touchCommits,[100]);
   } else {
     await slider.click({position:{x:width/2,y:2}});
   }
   assert.equal(await slider.getAttribute("aria-valuetext"),"100% Frosted");
-  const panel = await page.locator("label").boundingBox();
-  const clip = {x:panel.x+12,y,width:28,height};
   const frosted = gpu && await page.screenshot({clip});
   // Vertical RTL ranges use opposite Home/End conventions on WebKit.
   // Keep native key handling and exercise the same two stops everywhere.
@@ -262,5 +316,6 @@ export async function checkGlassFader(page,expected,gpu) {
   }
   await page.getByRole("link",{name:"Back to Volume"}).click();
   await page.getByRole("slider",{name:"Volume"}).waitFor();
-  return {keys:["ArrowUp","ArrowDown"],frosted:gpu ? "touch" : "click",clear:"click",comparedPixels:gpu};
+  return {keys:["ArrowUp","ArrowDown"],frosted:gpu ? "touch" : "click",clear:"click",comparedPixels:gpu,
+    ...(gpu ? {restoredPixels:["touchCancel","reflow"],touchCommits} : {})};
 }

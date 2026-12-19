@@ -53,6 +53,27 @@ function ignorePalm(element, down) {
 export function watchContact(element,event,options,interrupt) {
   const doc = element.ownerDocument, win = doc.defaultView;
   const pen = event.pointerType === "pen", id = event.pointerId;
+  // A renderer can detach and reinsert an entire panel between samples.
+  // isConnected and the final bounding box then look unchanged. Watch
+  // only the active capture's parent chain, never a whole table subtree.
+  const path = new Set();
+  function removed(records) {
+    for (const record of records) {
+      for (const node of record.removedNodes) {
+        if (path.has(node)) return interrupt();
+      }
+    }
+  }
+  const observer = new win.MutationObserver(removed);
+  for (let node = element; node && node !== doc; node = node.parentNode ?? node.host) {
+    path.add(node);
+    if (node.parentNode) observer.observe(node.parentNode, {childList:true});
+  }
+  options.signal.addEventListener("abort", () => observer.disconnect(), {once:true});
+  // Programmatic dispatch can beat the observer's microtask.
+  win.addEventListener("pointerup", e => {
+    if (e.pointerId === id) removed(observer.takeRecords());
+  }, options);
   win.addEventListener("pointerdown",e => {
     if (e.pointerId === id) return;
     // A resting finger over this pen stroke must not steal the preview.

@@ -8,11 +8,15 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
   const events = new AbortController(), {signal} = events;
   const original = field.style.touchAction, win = field.ownerDocument.defaultView;
   const isVertical = mode => /^(vertical|sideways)-/.test(mode);
-  const vertical = isVertical(win.getComputedStyle(field).writingMode);
-  const along = vertical ? "y" : "x";
+  let start, preview, track, finger, vertical;
+  function syncAxis(writingMode) {
+    const next = isVertical(writingMode);
+    if (vertical === next) return;
+    vertical = next;
+    field.style.touchAction = vertical ? "pan-x pinch-zoom" : "pan-y pinch-zoom";
+  }
   const coordinate = event => vertical ? event.clientY : event.clientX;
-  field.style.touchAction = vertical ? "pan-x pinch-zoom" : "pan-y pinch-zoom";
-  let start, preview, track, finger;
+  syncAxis(win.getComputedStyle(field).writingMode);
   const notify = name => field.dispatchEvent(new win.Event(name, {bubbles:true}));
   function write(value) {
     const previous = field.value;
@@ -25,11 +29,12 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
     const low = min === "" ? 0 : Number(min);
     const high = max === "" ? 100 : Number(max);
     const {direction,writingMode} = win.getComputedStyle(field);
+    syncAxis(writingMode);
     const box = field.getBoundingClientRect();
     const origin = vertical ? box.top : box.left;
     const length = vertical ? box.height : box.width;
     const span = length - 2*inset;
-    if (!(high > low) || span <= 0 || vertical !== isVertical(writingMode)) return;
+    if (!(high > low) || span <= 0) return;
     const reversed = (direction === "rtl") !== (writingMode === "sideways-lr");
     const fraction = (valueAsNumber-low)/(high-low);
     const down = coordinate(event);
@@ -140,7 +145,7 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
       start = preview = field.value;
     },
     move({axis},event) {
-      if (finger && axis !== along) return;
+      if (finger && axis !== (vertical ? "y" : "x")) return;
       if (!ownsTrack()) return cancel();
       write(position(event));
     },
@@ -148,7 +153,7 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
       // Releasing can itself deliver the last input. Its listener may have
       // already committed a replacement, disabled the control or torn it down.
       if (finger && !axis && ownsTrack() && !track.grip) write(position(event));
-      if ((finger && axis && axis !== along) || !ownsTrack()) {
+      if ((finger && axis && axis !== (vertical ? "y" : "x")) || !ownsTrack()) {
         restore();
         return false;
       }
@@ -159,6 +164,25 @@ export function mountTouchSlider(field, {inset = 8} = {}) {
     },
     cancel:restore,
   });
+  // Don't wait for another pointer sample. A busy layout can shrink a
+  // held track and grow it back before release. A writing-mode change
+  // can also swap the physical axes without changing the logical size.
+  function layout() {
+    if (signal.aborted) return;
+    syncAxis(win.getComputedStyle(field).writingMode);
+    if (track && !ownsTrack()) cancel();
+  }
+  const size = new win.ResizeObserver(layout);
+  size.observe(field);
+  const attributes = new win.MutationObserver(layout);
+  attributes.observe(field, {attributes:true, attributeFilter:[
+    "class","style","dir","min","max","step","form","type","disabled",
+  ]});
+  win.addEventListener("resize",layout,{signal});
+  signal.addEventListener("abort",() => {
+    size.disconnect();
+    attributes.disconnect();
+  },{once:true});
   field.addEventListener("keydown",event => {
     if (start == null && !touching) return;
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;

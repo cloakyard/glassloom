@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-bb8ff6905f56764b",
+  "version": "glassloom-866eaa0eb8b1408c",
   "sha256": "1fe0b87783e752aafb95424567e44716637570735e3f4b80f24b6f9bdfb4225c",
   "reproducible": true,
   "browsers": {
@@ -17,7 +17,14 @@
           ],
           "frosted": "touch",
           "clear": "click",
-          "comparedPixels": true
+          "comparedPixels": true,
+          "restoredPixels": [
+            "touchCancel",
+            "reflow"
+          ],
+          "touchCommits": [
+            100
+          ]
         }
       },
       "stale": {
@@ -448,6 +455,28 @@
           "finalInput": [
             75,
             50
+          ],
+          "resizeBack": [
+            75,
+            50
+          ],
+          "reattach": [
+            75,
+            50
+          ],
+          "immediateReattach": [
+            75,
+            50
+          ]
+        },
+        "rotated": {
+          "pan": "pan-x pinch-zoom",
+          "restored": 50,
+          "events": [
+            75,
+            50,
+            75,
+            "change"
           ]
         },
         "afterReset": 50,
@@ -495,6 +524,22 @@
           "clear": "click",
           "comparedPixels": false
         }
+      },
+      "webglFader": {
+        "keys": [
+          "ArrowUp",
+          "ArrowDown"
+        ],
+        "frosted": "touch",
+        "clear": "click",
+        "comparedPixels": true,
+        "restoredPixels": [
+          "touchCancel",
+          "reflow"
+        ],
+        "touchCommits": [
+          100
+        ]
       },
       "backdropReuse": {
         "WebGPU": {
@@ -1170,6 +1215,28 @@
           "finalInput": [
             75,
             50
+          ],
+          "resizeBack": [
+            75,
+            50
+          ],
+          "reattach": [
+            75,
+            50
+          ],
+          "immediateReattach": [
+            75,
+            50
+          ]
+        },
+        "rotated": {
+          "pan": "pan-x pinch-zoom",
+          "restored": 50,
+          "events": [
+            75,
+            50,
+            75,
+            "change"
           ]
         },
         "afterReset": 50,
@@ -1643,6 +1710,28 @@
           "finalInput": [
             75,
             50
+          ],
+          "resizeBack": [
+            75,
+            50
+          ],
+          "reattach": [
+            75,
+            50
+          ],
+          "immediateReattach": [
+            75,
+            50
+          ]
+        },
+        "rotated": {
+          "pan": "pan-x pinch-zoom",
+          "restored": 50,
+          "events": [
+            75,
+            50,
+            75,
+            "change"
           ]
         },
         "afterReset": 50,

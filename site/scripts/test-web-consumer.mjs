@@ -314,8 +314,20 @@ try {
         }
         await page.close();
       }
-      if (gpu) results.backdropReuse = await checkBackdropReuse(browser, url, "/demo/" + version + "/index.mjs");
-      if (gpu) results.fallbacks = await checkGPUFallbacks(browser, url, assets);
+      if (gpu) {
+        const fallback = await browser.newPage({viewport:{width:360,height:640},hasTouch:true});
+        try {
+          await fallback.addInitScript(() => Object.defineProperty(navigator,"gpu",{
+            value:{requestAdapter:async () => null},
+          }));
+          await fallback.goto(url);
+          results.webglFader = await checkGlassFader(fallback,"WebGL 2 · Shared glass shader",true);
+        } finally {
+          await fallback.close();
+        }
+        results.backdropReuse = await checkBackdropReuse(browser, url, "/demo/" + version + "/index.mjs");
+        results.fallbacks = await checkGPUFallbacks(browser, url, assets);
+      }
       console.log(engine.name(), "standalone consumer passed", Object.keys(results).slice(1));
     } finally {
       await browser.close();
