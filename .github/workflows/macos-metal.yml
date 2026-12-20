@@ -70,6 +70,8 @@ jobs:
             scripts
             shaders
             evidence/macos/dark
+            evidence/macos/contrast/increased/light
+            evidence/macos/contrast/increased/dark
             evidence/interaction/scroll-glass/regular-rim/mac
             evidence/interaction/shapes/light/swiftui
             evidence/interaction/shapes/dark/swiftui

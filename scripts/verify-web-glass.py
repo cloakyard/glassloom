@@ -8,7 +8,7 @@ import tempfile
 import numpy as np
 from PIL import Image
 
-from fixture import capsule_masks, center_y, read_rgb, transect_offset
+from fixture import capsule_masks, center_y, check_contrast_capsule, read_rgb, transect_offset
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "evidence/web/glass"
@@ -65,7 +65,7 @@ def grade(folder, webgl=False, webgpu=ARCHIVE, *, custom=False):
         actual = read_rgb(folder, spec["id"])
         assert actual.shape == (h, w, 3)
         lens = spec["lens"]
-        _, masks = capsule_masks(pixels, cy, shoulders=lens["strength"] == .5 and not lens["contrast"])
+        _, masks = capsule_masks(pixels, cy, shoulders=lens["strength"] == .5 or lens["contrast"])
         assert np.array_equal(actual[:2], pixels[area][:2]), spec["id"]
         scores = results[spec["id"]] = {}
         if webgl:
@@ -86,13 +86,15 @@ def grade(folder, webgl=False, webgpu=ARCHIVE, *, custom=False):
                 directory = ROOT / "evidence/macos/contrast/metal" / refs.name
             expected = read_rgb(directory, target)[area]
             delta = abs(actual - expected)
-            if (not custom and label == "swiftui" and lens["strength"] == 0 and
-                    not lens["contrast"] and "steps" not in spec["id"]):
-                offset = transect_offset(actual, expected, cy - y, lens["scale"])
-                assert offset < .25, (spec["id"], "Clear stripe displacement", offset)
+            if not custom and label == "swiftui" and lens["strength"] == 0 and "steps" not in spec["id"]:
+                offset = transect_offset(actual, expected, cy - y, lens["scale"], increased_contrast=lens["contrast"])
+                assert offset < (.5 if lens["contrast"] else .25), (spec["id"], "Clear stripe displacement", offset)
                 offsets[spec["id"]] = round(offset, 3)
             for region, mask in masks.items():
                 scores[label + "_" + region] = round(float(delta[mask[area]].mean()), 3)
+        if lens["contrast"] and not custom:
+            check_contrast_capsule({k: scores["swiftui_" + k] for k in masks},
+                                   "clear" if lens["strength"] == 0 else "regular", steps="steps" in spec["id"])
         # The newer WGSL contrast fit intentionally differs from the old Metal fit.
         # Preserve the same comparison limit and report all mismatches separately.
         if not spec["lens"]["contrast"]:

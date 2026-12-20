@@ -5,7 +5,7 @@ import json
 
 import numpy as np
 from PIL import Image
-from fixture import capsule_masks
+from fixture import capsule_masks, check_contrast_capsule
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -61,6 +61,9 @@ def measure(directory, mode, warp=False, state="standard", *, recorded=False):
                 shoulder = diff[masks["shoulders"]].mean()
                 assert shoulder < 11 and diff[rim].mean() < 9 and diff[inside].mean() < 5, (
                     mode, style, result[style], shoulder)
+        if state == "increased" and style != "frosted" and not recorded:
+            result[style]["shoulders"] = round(float(diff[masks["shoulders"]].mean()), 2)
+            check_contrast_capsule(result[style], style, steps=True)
         if state != "standard":
             # A missing inactive edge ray leaves an 11–12 level Clear
             # error on the color chart even if the center looks correct.
@@ -84,7 +87,7 @@ if __name__ == "__main__":
                for mode in ("light", "dark")}
     if args.contrast:
         for state in ("increased", "inactive"):
-            results[state] = {mode: measure(args.directory / state / mode, mode, True, state)
+            results[state] = {mode: measure(args.directory / state / mode, mode, True, state, recorded=args.check_recorded)
                               for mode in ("light", "dark")}
     path = args.directory / "summary.json"
     if args.check_recorded:

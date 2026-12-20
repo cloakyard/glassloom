@@ -28,7 +28,7 @@ parser.add_argument("--hlsl", action="store_true",
 capsules = parser.add_mutually_exclusive_group()
 for style in ("clear", "regular"):
     capsules.add_argument(f"--{style}-capsules", action="store_const", const=style, dest="capsule",
-                          help=f"only grade standard {style.title()} against SwiftUI")
+                          help=f"grade {style.title()} against SwiftUI at the recorded contrast")
 parser.add_argument("--export-steps", type=Path, help="save three tonal-step crops and their SwiftUI references")
 parser.add_argument("--group-diffusion", type=Path, metavar="REPORT",
                     help="compare diffuse and default group edges on moving content and write JSON")
@@ -140,12 +140,12 @@ def render(source, cy, strength, *, stripe_mips=False, **material):
 
 
 if args.capsule:
-    if increased_contrast or args.inactive or args.group_diffusion or args.group_refraction_scale is not None or args.export_steps:
-        parser.error("Capsule comparisons require active standard contrast and no other studies")
+    if args.inactive or args.group_diffusion or args.group_refraction_scale is not None or args.export_steps:
+        parser.error("Capsule comparisons require an active window and no other studies")
     def check_lenses(label, draw):
         theme = "dark" if dark else "light"
-        print(label, check_capsule(directory, draw, args.capsule, theme))
-        if args.capsule == "regular":
+        print(label, check_capsule(directory, draw, args.capsule, theme, contrast=increased_contrast))
+        if args.capsule == "regular" and not increased_contrast:
             print(label, "compact rim [1×, 2×]", check_regular_scroll(draw, theme))
 
     check_lenses(f"{language} {adapter.info['device']}", render)

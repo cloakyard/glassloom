@@ -29,14 +29,20 @@ def read_rgb(directory, name):
         return np.asarray(image.convert("RGB"), dtype=np.int16)
 
 
-def capsule_masks(bare, center, *, scale=None, shoulders=False):
-    """Grade the 248 × 76 pt lens in a 700 pt window or a centered crop."""
+def capsule_geometry(bare, center, *, scale=None):
+    """Point coordinates and signed distance for a centered 248 × 76 pt lens."""
     height, width = bare.shape[:2]
     if scale is None:
         scale = width / 700
     y, x = np.indices((height, width)) + .5
     dx, dy = (x - width / 2) / scale, (y - center) / scale
     distance = np.hypot(np.maximum(abs(dx) - 86, 0), dy) - 38
+    return dx, dy, distance
+
+
+def capsule_masks(bare, center, *, scale=None, shoulders=False):
+    """Grade the 248 × 76 pt lens in a 700 pt window or a centered crop."""
+    dx, dy, distance = capsule_geometry(bare, center, scale=scale)
     masks = {
         "interior": (distance < -2) & ((abs(dx) > 53) | (abs(dy) > 12)),
         "rim": (distance <= 0) & (distance >= -2),
@@ -45,6 +51,14 @@ def capsule_masks(bare, center, *, scale=None, shoulders=False):
         # Half a radius either side of the straight-to-arc tangent.
         masks["shoulders"] = masks["rim"] & (abs(abs(dx) - 86) <= 19)
     return distance <= 0, masks
+
+
+def check_contrast_capsule(scores, style, *, steps):
+    """Independent 2× limits for active Increase Contrast glass against SwiftUI."""
+    limits = {"clear": (1.5, 3.5, 5) if steps else (2.5, 4.5, 9),
+              "regular": (4, 6, 8) if steps else (4, 7, 10)}
+    for region, limit in zip(("interior", "rim", "shoulders"), limits[style], strict=True):
+        assert scores[region] < limit, (style, steps, region, scores, limit)
 
 
 def transect_offset(actual, reference, cy, scale, *, increased_contrast=False):

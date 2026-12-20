@@ -10,9 +10,9 @@ from PIL import Image
 ART = Path(__file__).resolve().parents[1] / "reference/groups"
 
 
-def check_capsule(directory, render, style, theme):
+def check_capsule(directory, render, style, theme, *, contrast=False):
     """Grade the 2× charts and, for Regular, a shorter capsule at both scales."""
-    from fixture import capsule_masks, center_y, read_rgb, transect_offset
+    from fixture import capsule_masks, center_y, check_contrast_capsule, read_rgb, transect_offset
 
     scores = {}
     strength = {"clear": 0., "regular": .5}[style]
@@ -25,14 +25,16 @@ def check_capsule(directory, render, style, theme):
         assert source.width == 1400
         bare = np.asarray(source)
         cy = center_y(bare, swift)
-        _, masks = capsule_masks(bare, cy, shoulders=style == "regular")
-        actual = render(source, cy, strength)
+        _, masks = capsule_masks(bare, cy, shoulders=contrast or style == "regular")
+        actual = render(source, cy, strength, contrast=contrast)
         error = np.abs(actual.astype(float) - swift)
         row = {key: round(float(error[mask].mean()), 3) for key, mask in masks.items()}
         # The flat steps isolate the crest. The shifted chart tests ray
         # placement independently of the chart used to adjust it.
         steps = chart == "steps-backdrop"
-        if style == "regular":
+        if contrast:
+            check_contrast_capsule(row, style, steps=steps)
+        elif style == "regular":
             assert row["rim"] < (9 if steps else 11), (chart, row)
             assert row["shoulders"] < (11 if steps else 15), (chart, row)
             assert row["interior"] < (5 if steps else 6), (chart, row)
@@ -40,10 +42,11 @@ def check_capsule(directory, render, style, theme):
             assert row["rim"] < (4 if steps else 8), (chart, row)
             assert row["interior"] < (2 if steps else 4.5), (chart, row)
         if style == "clear" and not steps:
-            row["median_offset_pt"] = round(transect_offset(actual, swift, cy, 2), 3)
-            assert row["median_offset_pt"] < .25, (chart, row)
+            offset = transect_offset(actual, swift, cy, 2, increased_contrast=contrast)
+            assert offset < (.5 if contrast else .25), (chart, offset)
+            row["median_offset_pt"] = round(offset, 3)
         scores[chart] = row
-    if style == "regular":
+    if style == "regular" and not contrast:
         scores.update(short_capsule(render, theme))
     return scores
 

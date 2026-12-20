@@ -256,11 +256,18 @@ def main():
         args.output.mkdir(parents=True, exist_ok=True)
         (args.output / "environment.json").write_text(json.dumps(host, indent=2) + "\n")
         refs = ROOT / "evidence/macos"
-        for style in ("clear", "regular"):
-            scores = {theme: check_capsule(folder, partial(metal.render, dark=theme == "dark"), style, theme)
-                      for theme, folder in (("light", refs), ("dark", refs / "dark"))}
-            print(style.title(), "vs SwiftUI", scores, flush=True)
-            (args.output / f"{style}.json").write_text(json.dumps(scores, indent=2) + "\n")
+        for contrast in (False, True):
+            for style in ("clear", "regular"):
+                name = f"contrast-{style}" if contrast else style
+                scores = {}
+                for theme in ("light", "dark"):
+                    folder = refs / ("dark" if theme == "dark" else "")
+                    if contrast:
+                        folder = refs / "contrast/increased" / theme
+                    render = partial(metal.render, dark=theme == "dark")
+                    scores[theme] = check_capsule(folder, render, style, theme, contrast=contrast)
+                print(name.title(), "vs SwiftUI", scores, flush=True)
+                (args.output / f"{name}.json").write_text(json.dumps(scores, indent=2) + "\n")
         capture(metal, args.output)
         layers, stripes, compact = {}, {}, {}
         for theme in ("light", "dark"):

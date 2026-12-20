@@ -11,7 +11,7 @@ import re
 import numpy as np
 from PIL import Image
 
-from fixture import capsule_masks, center_y, read_rgb
+from fixture import capsule_geometry, capsule_masks, center_y, read_rgb
 
 MAC = Path(__file__).resolve().parents[1]/"evidence/macos/contrast"
 PRESETS = ("clear", "regular", "frosted")
@@ -65,8 +65,8 @@ def references(theme, scale):
     activation = MAC.parent/"activation"/theme
     clear = registered(read_rgb(activation, "steps-backdrop-inactive"),
                        read_rgb(activation, "steps-swiftui-clear-inactive"))
-    _, masks = capsule_masks(np.empty((80*scale, 700*scale)), 40*scale)
-    return targets, clear, {k: v[:, 226*scale:474*scale] for k, v in masks.items()}
+    _, masks = capsule_masks(clear, 40*scale, scale=scale)
+    return targets, clear, masks
 
 
 def errors(actual, expected, masks):
@@ -116,8 +116,13 @@ def material(frames, row, theme, scale):
     baseline = read_rgb(BASELINE, f"{theme}-{scale}-material")
     before = dict(zip(ACTIVE, np.split(baseline, len(ACTIVE))))
     current = {k: frames[k][36*scale:116*scale, 6*scale:254*scale] for k in (*ACTIVE, *SHAPE, *BEND)}
-    for k in ("standard", "edited", "frosted"):
-        np.testing.assert_array_equal(before[k], current[k], err_msg=f"unexpected {k} change")
+    np.testing.assert_array_equal(before["frosted"], current["frosted"])
+    # The old strips predate the standard Regular shoulder correction.
+    # Only its outer 2 pt and half a pixel of coverage may have changed.
+    _, _, distance = capsule_geometry(clear, 40*scale, scale=scale)
+    fixed = (distance < -2) | (distance > .5/scale)
+    for k in ("standard", "edited"):
+        np.testing.assert_array_equal(before[k][fixed], current[k][fixed], err_msg=f"unexpected {k} change")
     # Clear keeps the same diffuse material in both modes. The standard
     # activation study supplies an independent full-resolution reference.
     unbent = errors(current["unbent-clear"], clear, masks)
@@ -126,16 +131,17 @@ def material(frames, row, theme, scale):
     scores = {"inactive": inactive(frames, theme, scale), "active": {}, "before": {},
               "continuous": {}, "inactive_clear": {"unbent": unbent, "restored": restored}}
     for name, reference in targets.items():
-        old = scores["before"][name] = errors(before[name], reference, masks)
+        scores["before"][name] = errors(before[name], reference, masks)
         new = scores["active"][name] = errors(current[name], reference, masks)
         shaped = scores["continuous"][name] = errors(current["shaped-"+name], reference, masks)
-        assert shaped["interior"] < 4 and shaped["rim"] < new["rim"], scores
+        # Continuous and circular ends have different highlights. Grade
+        # each against SwiftUI independently so either can improve.
+        continuous_limit = {"clear": 8, "regular": 6.5, "frosted": 6}[name]
+        assert shaped["interior"] < 4 and shaped["rim"] < continuous_limit, scores
         if name == "clear":
-            assert new["rim"] < old["rim"] * .75 and new["interior"] <= old["interior"], scores
-        elif name == "regular" and theme == "dark":
-            assert new["interior"] < old["interior"] * .5 and new["rim"] < old["rim"], scores
+            assert new["rim"] < (5.5 if scale == 1 else 3) and new["interior"] < 1.25, scores
         elif name == "regular":
-            assert new["rim"] < old["rim"] * .85 and new["interior"] <= old["interior"], scores
+            assert new["rim"] < 5.25 and new["interior"] < (1.5 if theme == "dark" else 3.5), scores
     return scores
 
 
