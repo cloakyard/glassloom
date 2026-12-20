@@ -16,6 +16,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- Web surfaces can restore glass offline after a device or context loss once the page has loaded the verified shader. Surfaces using the same package share one download.
 - Web sliders drop a drag when the panel moves across the track or the app redirects focus on press. Arrow keys resume from the saved value after a move.
 - The Web logo keeps the glass rim inside the map so its sides stay smooth in browser tabs and the site header.
 - Metal preserves partially covered pixels on the bottom and right edges of glass surfaces at fractional scales.

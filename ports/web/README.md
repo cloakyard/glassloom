@@ -259,7 +259,9 @@ For a longer recovery check, run this from the checkout after installing the sit
 node site/scripts/test-web-consumer.mjs --chromium-only --stress
 ```
 
-Each renderer goes through 12 cycles alternating collapse and opaque mode, then 12 simulated page suspensions. Stress mode runs 100 of each. The test compares the first restored frame with a full repaint, checks canvas dimensions and counts live resources. After settling, six idle frames must submit no work. Use a device profiler for GPU memory.
+The standard run revokes artwork three times per renderer, alternates collapse and opaque mode for 12 cycles and simulates 12 page suspensions. Stress mode runs 100 of each. To test the extracted ZIP, run **Glass profiles and browser optics** on `dev` in GitHub Actions with `stress` enabled.
+
+The test compares the first restored frame with a full repaint, checks canvas dimensions and counts live resources. Six idle frames must submit no work. Use a device profiler for GPU memory.
 
 ### Backing resolution
 
@@ -273,9 +275,11 @@ On secure pages, `mountSurface` requests the default WebGPU adapter. If the brow
 
 WebGPU gets one replacement per mounted surface, including a loss during pipeline creation. A late response from the lost device cannot replace the new frame. A second loss keeps the controls opaque.
 
-When the page enters the back-forward cache, the host cancels outstanding setup and releases its renderer. On return it starts a new request immediately. A device arriving late from the previous request is destroyed before it can take the canvas from the current page. The [consumer replay](../../evidence/web/consumer.json) holds a device request across page suspension, releases it after the replacement is drawing and edits the slider again.
+The packaged `loadShader()` shares one download across surfaces using the same module. Once verified, the shader stays available for offline recovery in that document. A fresh page load still needs the package assets. A failed download or integrity check leaves the affected surface opaque. A later call can retry.
 
-A panel can also collapse during pipeline creation. When either backing dimension rounds to zero, setup is cancelled and a pending WebGPU device is released. On the development branch, a collapsed panel releases frame textures and shrinks both canvases to one pixel. An opaque panel keeps the full backdrop. Both keep their shaders. On `pagehide`, the surface also releases the renderer. On `pageshow`, it repaints the backdrop even if the key stayed the same. On return, forced colors and reduced transparency take precedence over acquiring a device.
+When the page enters the back-forward cache, the host cancels unfinished setup and releases its renderer. On return it requests a new device and repaints the backdrop. A late device from the previous request is destroyed before it can take over the canvas. The [consumer replay](../../evidence/web/consumer.json) interrupts both a pending shader download and a device request.
+
+If a panel collapses during setup, the host releases any pending device. A collapsed panel shrinks both canvases to one pixel. An opaque panel keeps the full backdrop. Both release frame textures and keep any compiled pipelines. Forced colors and reduced transparency take precedence over acquiring a device.
 
 Both renderers use the same material bytes, clipping and layer order. WebGL 2 requires the exact shared shader. The builder checks its SHA-256 against [the generated GLSL](glass-glsl.mjs) and the browser checks the loaded source again before compiling. To change the optics, edit [glass.wgsl](../../shaders/glass.wgsl), install `naga-cli` 31.0.1 and run `python3 scripts/webgl-shader.py` from the repository root. Use `--check` to verify the generated file. Consumers need only the built files.
 

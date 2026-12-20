@@ -2,6 +2,11 @@ name: Glass profiles and browser optics
 
 on:
   workflow_dispatch:
+    inputs:
+      stress:
+        description: Run 100 artwork revocations, panel resumes and page restores per Web renderer
+        type: boolean
+        default: false
   push:
     branches: [dev]
     paths:
@@ -109,12 +114,12 @@ jobs:
           sudo apt-get install -y python3-numpy python3-pil
       - name: Build and unpack the Web ZIP
         run: |
-          python3 scripts/package-web "$RUNNER_TEMP/web" ${{ github.event_name == 'push' && '--preview' || '' }}
+          python3 scripts/package-web "$RUNNER_TEMP/web" ${{ github.ref_name == 'dev' && '--preview' || '' }}
           python3 -m zipfile -e "$RUNNER_TEMP"/web/Glassloom-Web-*.zip "$RUNNER_TEMP/unpacked"
       - name: Verify the extracted app in Chromium, Firefox and WebKit
         env:
           GLASSLOOM_WEB_PACKAGE: ${{ runner.temp }}/unpacked/glassloom-web
-        run: node site/scripts/test-web-consumer.mjs
+        run: node site/scripts/test-web-consumer.mjs ${{ inputs.stress && '--stress' || '' }}
       - name: Compare WebGPU and WebGL 2 with the SwiftUI and Metal captures
         run: |
           /usr/bin/python3 scripts/verify-web-glass.py --capture
