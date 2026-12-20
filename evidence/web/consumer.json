@@ -1,6 +1,6 @@
 {
-  "version": "glassloom-0b66572703a4bcab",
-  "sha256": "2ab152de5539309c7ae7e424a3a1f91dc89318f759260272dccc160ab3a652e8",
+  "version": "glassloom-98c017eeef50fe2a",
+  "sha256": "19c8be22860d16e45dc333e4ae864fd4c645c8967169a5c5fb963a9adb33580b",
   "reproducible": true,
   "browsers": {
     "chromium": {
