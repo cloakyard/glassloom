@@ -10,8 +10,8 @@ from PIL import Image
 ART = Path(__file__).resolve().parents[1] / "reference/groups"
 
 
-def check_capsule(directory, render, style):
-    """Grade an active circular capsule against SwiftUI at the recorded 2× scale."""
+def check_capsule(directory, render, style, theme):
+    """Grade the 2× charts and, for Regular, a shorter capsule at both scales."""
     from fixture import capsule_masks, center_y, read_rgb, transect_offset
 
     scores = {}
@@ -43,6 +43,28 @@ def check_capsule(directory, render, style):
             row["median_offset_pt"] = round(transect_offset(actual, swift, cy, 2), 3)
             assert row["median_offset_pt"] < .25, (chart, row)
         scores[chart] = row
+    if style == "regular":
+        scores.update(short_capsule(render, theme))
+    return scores
+
+
+def short_capsule(render, theme):
+    """A short straight run on a flat backdrop exposes excess shoulder inset."""
+    shapes = runpy.run_path(str(Path(__file__).with_name("verify-shapes.py")))
+    path = shapes["REFERENCE"] / theme / "swiftui/wide.png"
+    ref = shapes["read"](path, 2)
+    key = "glass_capsule"
+    native = shapes["tiles"](ref, theme, "wide")[key]
+    scores = {}
+    for scale in (1, 2):
+        source = Image.new("RGBA", (152*scale, 96*scale), (31, 92, 117, 255))
+        pixels = render(source, 48*scale, .5, scale=scale, capsule_size=(128, 64))
+        if scale == 1:
+            pixels = pixels.repeat(2, axis=0).repeat(2, axis=1)
+        tile = (pixels, shapes["glass_mask"](pixels, 92, theme, "wide", key))
+        row = shapes["compare"]({key: native}, {key: tile}, scale, "wide")[key]
+        shapes["check_regular_rim"](row, theme, scale)
+        scores[f"short-{scale}x"] = row
     return scores
 
 

@@ -18,7 +18,7 @@ def check_window(study, folder, states, size):
         assert row["size"] == size and row["translation_px"] == [0, 0], row
 
 
-def verify(study, folder, theme):
+def verify(study, folder, theme, *, fresh=False):
     suite = runpy.run_path(str(SCRIPTS / f"verify-{study}.py"))
     reference = ROOT / study / theme / "swiftui"
     native = json.loads((reference / "conditions.json").read_text())
@@ -36,6 +36,8 @@ def verify(study, folder, theme):
                 if line.startswith("shape hit ")]
         differences = {}
         comparison = suite["grade_frames"](reference, folder, 1, theme, False, hits, differences=differences)
+        if fresh:
+            suite["check_regular_rim"](comparison["states"]["wide"]["glass_capsule"], theme, 1)
         # Preserve the ordinary SwiftUI thresholds in the report. Only the two
         # measured WARP differences are open, and each has a regression bound.
         known = {"border/ellipse"} if theme == "light" else {"border/ellipse", "compact_gray/rim"}
@@ -65,7 +67,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     for study in ("images", "gradients", "shapes"):
         folder = args.capture / f"{study}-{args.theme}" if args.capture else ROOT / study / "windows" / args.theme
-        report = verify(study, folder, args.theme)
+        report = verify(study, folder, args.theme, fresh=args.capture is not None)
         if args.require_targets:
             assert not report.get("open_differences"), report["open_differences"]
         path = folder / "results.json"

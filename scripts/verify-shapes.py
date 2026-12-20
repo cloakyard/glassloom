@@ -30,6 +30,14 @@ def read(path, scale, metal=False):
     return image if scale == 2 else image.repeat(2, axis=0).repeat(2, axis=1)
 
 
+def glass_mask(tile, backdrop_green, theme, state, name):
+    contrast = tile[:, :, 1].astype(np.int16, copy=False) - backdrop_green
+    middle = int(contrast[96, 152])
+    low, high = (12, 32) if theme == "dark" else (54, 90)
+    assert low <= middle <= high, (state, name, middle)
+    return contrast > middle * .5
+
+
 def tiles(image, theme, state):
     bg = 41 if theme == "dark" else 240
     assert abs(image[60, 20]-bg).max() <= 2
@@ -39,11 +47,7 @@ def tiles(image, theme, state):
         x, y = 100+160*(i % 3), (64, 164, 288)[i//3]
         tile = image[2*(y-48):2*(y+48), 2*(x-76):2*(x+76)]
         if name in GLASS:
-            contrast = tile[:, :, 1] - image[570, 20, 1]
-            middle = int(contrast[96, 152])
-            low, high = (12, 32) if theme == "dark" else (54, 90)
-            assert low <= middle <= high, (state, name, middle)
-            mask = contrast > middle * .5
+            mask = glass_mask(tile, image[570, 20, 1], theme, state, name)
         else:
             colors = ([255, 64, 64], [31, 204, 128], [38, 115, 255])
             ink = np.array(colors[(0, 1, 2, 2, 0, 1)[i]])
@@ -221,6 +225,14 @@ def compare(reference, candidate, scale, state, differences=None):
                        rim_mae=round(float(delta[mask & ~body].mean()), 3))
         scores[name] = row
     return scores
+
+
+def check_regular_rim(score, theme, scale):
+    """Grade the 128 × 64 pt circular capsule against its own SwiftUI tile."""
+    limit = {"light": (9.5, 6.5), "dark": (7.5, 5.75)}[theme][scale-1]
+    assert score["rim_mae"] < limit, (theme, scale, "short capsule rim", score, limit)
+    assert score["interior_mae"] < (6 if theme == "light" else 4), (theme, scale, score)
+    assert score["overlap"] >= (.99 if scale == 1 else .997), (theme, scale, score)
 
 
 def grade(reference, folder, scale, theme, metal=False):

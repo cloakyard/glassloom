@@ -23,6 +23,7 @@ on:
       - 'scripts/verify-wheel-diagonals.py'
       - 'scripts/verify-nested-scroll.py'
       - 'scripts/verify-scroll-glass.py'
+      - 'scripts/verify-shapes.py'
       - 'evidence/interaction/scroll-glass/regular-rim/replay-rim.json'
       - 'scripts/fixture.py'
       - 'scripts/button_optics.py'
@@ -70,6 +71,8 @@ jobs:
             shaders
             evidence/macos/dark
             evidence/interaction/scroll-glass/regular-rim/mac
+            evidence/interaction/shapes/light/swiftui
+            evidence/interaction/shapes/dark/swiftui
             evidence/interaction/button/scroll/paired/stripes
             evidence/interaction/button/scroll/exposure/photos
             evidence/interaction/content/text

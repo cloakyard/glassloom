@@ -257,7 +257,7 @@ def main():
         (args.output / "environment.json").write_text(json.dumps(host, indent=2) + "\n")
         refs = ROOT / "evidence/macos"
         for style in ("clear", "regular"):
-            scores = {theme: check_capsule(folder, partial(metal.render, dark=theme == "dark"), style)
+            scores = {theme: check_capsule(folder, partial(metal.render, dark=theme == "dark"), style, theme)
                       for theme, folder in (("light", refs), ("dark", refs / "dark"))}
             print(style.title(), "vs SwiftUI", scores, flush=True)
             (args.output / f"{style}.json").write_text(json.dumps(scores, indent=2) + "\n")

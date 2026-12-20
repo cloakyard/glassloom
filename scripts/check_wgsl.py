@@ -143,9 +143,10 @@ if args.capsule:
     if increased_contrast or args.inactive or args.group_diffusion or args.group_refraction_scale is not None or args.export_steps:
         parser.error("Capsule comparisons require active standard contrast and no other studies")
     def check_lenses(label, draw):
-        print(label, check_capsule(directory, draw, args.capsule))
+        theme = "dark" if dark else "light"
+        print(label, check_capsule(directory, draw, args.capsule, theme))
         if args.capsule == "regular":
-            print(label, "compact rim [1×, 2×]", check_regular_scroll(draw, "dark" if dark else "light"))
+            print(label, "compact rim [1×, 2×]", check_regular_scroll(draw, theme))
 
     check_lenses(f"{language} {adapter.info['device']}", render)
     if not args.hlsl:
