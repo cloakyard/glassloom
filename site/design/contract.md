@@ -1,6 +1,8 @@
 # Liquid Glass design review
 
-Use Apple’s [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass) and [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/) as the design reference. Compare Glassloom with SwiftUI at the same size, display scale, appearance and input state.
+Only SwiftUI Liquid Glass, iOS 27 and iPadOS 27 guide Glassloom’s design. Follow Apple’s [Liquid Glass guidance](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass) for material and hierarchy. Use iOS 27 for phone behavior and iPadOS 27 for tablet, split window and pointer behavior. Keep all components and templates local to Glassloom.
+
+Compare with SwiftUI at the same size, display scale, appearance and input state. Record the OS version for each capture. Browser emulation can exercise layout and input handling. A claim of device fidelity requires a matching native recording.
 
 ## What to check
 
