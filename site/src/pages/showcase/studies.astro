@@ -280,16 +280,16 @@ const measurements = [{
 }];
 ---
 <Frame title="Test recordings" description="Inspect the SwiftUI and GPUI captures, measurements and source for each test.">
-  <div class="air-policy">
-    <a class="air-policy-back" href="/showcase/"><Icon name="back" size={16} />Back to the showcase</a>
-    <header class="air-policy-intro">
+  <div class="site-reading">
+    <a class="site-reading-back" href="/showcase/"><Icon name="back" size={16} />Back to the showcase</a>
+    <header class="site-reading-intro">
       <h1>Test recordings</h1>
-      <p class="air-page-lede">Inspect the original frames, replay gestures and follow each result back to the measurements.</p>
+      <p class="site-lede">Inspect the original frames, replay gestures and follow each result back to the measurements.</p>
     </header>
-    <div class="air-reading-layout">
+    <div class="site-reading-layout">
       <aside class="study-index">
         <CaptureAppearance />
-        <div class="air-contents">
+        <div class="site-contents">
           <nav aria-label="Test groups">
             <a href="#material-baseline">Materials</a>
             <a href="#clear-rim">Clear edges</a>
@@ -1094,8 +1094,8 @@ const measurements = [{
           <h2>Fine lines through two layers</h2>
           <fieldset class="picker">
             <legend>Line width</legend>
-            <div class="air-segments">{[1, 2, 4, 8].map(width =>
-              <label class="air-segment"><input type="radio" name="line-width" value={width} checked={width === 4} /><span>{width} pt</span></label>)}</div>
+            <div class="site-picker">{[1, 2, 4, 8].map(width =>
+              <label class="site-option"><input type="radio" name="line-width" value={width} checked={width === 4} /><span>{width} pt</span></label>)}</div>
           </fieldset>
           {appearances.map(({ appearance, label }) => {
             const light = appearance === "light";

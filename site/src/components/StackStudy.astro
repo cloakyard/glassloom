@@ -21,9 +21,9 @@ const systems = [
   <p>Switch to the narrow layout. The top row reads right to left, the second row lines up along its top edge and the column moves to the left of its frame.</p>
   <fieldset class="picker">
     <legend>Layout</legend>
-    <div class="air-segments">
-      <label class="air-segment"><input type="radio" name="stack-size" value="wide" checked /><span>Wide</span></label>
-      <label class="air-segment"><input type="radio" name="stack-size" value="compact" /><span>Narrow</span></label>
+    <div class="site-picker">
+      <label class="site-option"><input type="radio" name="stack-size" value="wide" checked /><span>Wide</span></label>
+      <label class="site-option"><input type="radio" name="stack-size" value="compact" /><span>Narrow</span></label>
     </div>
   </fieldset>
   {(["light", "dark"] as const).map(theme => {
@@ -60,8 +60,8 @@ const systems = [
 <style>
   #stack-layout:has([value="wide"]:checked) .compact,
   #stack-layout:has([value="compact"]:checked) .wide { display: none; }
-  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
-  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
-  .crop { overflow: hidden; aspect-ratio: 520 / 316; border-radius: var(--air-radius-control); }
+  .comparisons { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--site-text-label); margin-block-end: 8px; overflow-wrap: anywhere; }
+  .crop { overflow: hidden; aspect-ratio: 520 / 316; border-radius: var(--site-radius-control); }
   .crop img { display: block; margin-block-start: -5.385%; }
 </style>

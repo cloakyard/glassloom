@@ -16,18 +16,18 @@ const position = (tile: number, rows: number) =>
   <div class="pacing-controls">
     <fieldset class="picker">
       <legend>Requested rate</legend>
-      <div class="air-segments">{rates.map(rate =>
-        <label class="air-segment"><input type="radio" name="display-rate" value={rate} checked={rate === 60} /><span>{rate} Hz</span></label>)}</div>
+      <div class="site-picker">{rates.map(rate =>
+        <label class="site-option"><input type="radio" name="display-rate" value={rate} checked={rate === 60} /><span>{rate} Hz</span></label>)}</div>
     </fieldset>
     <fieldset class="picker">
       <legend>Renderer</legend>
-      <div class="air-segments">{apps.map(([app, name]) =>
-        <label class="air-segment"><input type="radio" name="display-app" value={app} checked={app === "gpui"} /><span>{name}</span></label>)}</div>
+      <div class="site-picker">{apps.map(([app, name]) =>
+        <label class="site-option"><input type="radio" name="display-app" value={app} checked={app === "gpui"} /><span>{name}</span></label>)}</div>
     </fieldset>
     <fieldset class="picker">
       <legend>Recorded position</legend>
-      <div class="air-segments">{["Before", "After"].map(value =>
-        <label class="air-segment"><input type="radio" name="display-frame" value={value} checked={value === "After"} /><span>{value}</span></label>)}</div>
+      <div class="site-picker">{["Before", "After"].map(value =>
+        <label class="site-option"><input type="radio" name="display-frame" value={value} checked={value === "After"} /><span>{value}</span></label>)}</div>
     </fieldset>
   </div>
   {rates.map(rate => apps.map(([app]) =>
@@ -69,8 +69,8 @@ const position = (tile: number, rows: number) =>
   #display-step:has([value=swiftui]:checked) [data-app]:not([data-app=swiftui]),
   #display-step:has([value=gpui]:checked) [data-app]:not([data-app=gpui]),
   #display-step:has([value=updates-direct]:checked) [data-app]:not([data-app=updates-direct]) { display: none; }
-  .capture-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--air-space-16); font-size: var(--air-text-body); font-variant-numeric: tabular-nums; }
+  .capture-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 16px; font-size: var(--site-text-body); font-variant-numeric: tabular-nums; }
   .capture-pair strong { font-weight: 500; }
-  .tile { margin-block: var(--air-space-8); aspect-ratio: 224 / 80; background-size: 1000% auto; background-position: var(--after); }
+  .tile { margin-block: 8px; aspect-ratio: 224 / 80; background-size: 1000% auto; background-position: var(--after); }
   #display-step:has([value=Before]:checked) .tile { background-position: var(--before); }
 </style>

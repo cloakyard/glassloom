@@ -4,9 +4,9 @@ const transport = ["Dawn", "Noon", "Dusk", "Back", "Play", "Pause", "Step", "Red
 const artwork = ["Coast", "Peaks", "Slow", "Cancel", "Missing", "Refresh", "Clear", "Frost"];
 ---
 <Frame title="Daybreak" description="Move the sun through a changing sky, reverse its course and pull down to refresh the landscape.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Daybreak</h1>
-    <p class="air-page-lede">Press Play to cross the sky. Choose Coast or Peaks, then pull down on the landscape to switch views.</p>
+    <p class="site-lede">Press Play to cross the sky. Choose Coast or Peaks, then pull down on the landscape to switch views.</p>
   </header>
   <noscript>Enable JavaScript to draw the landscape.</noscript>
   <section id="daybreak" aria-label="Daybreak" hidden>
@@ -39,7 +39,7 @@ const artwork = ["Coast", "Peaks", "Slow", "Cancel", "Missing", "Refresh", "Clea
     </div>
     <p id="description">Step advances 300 milliseconds. Back sets a return trip from the current position. Reduce skips automatic motion and keeps manual steps available.</p>
     <p>Slow starts a four-second load. Cancel it or choose another view before it finishes. Missing tries an unreadable image. Refresh retries with a working landscape.</p>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/studies/#daybreak">Desktop recordings</a>
       <a href="/source/web-daybreak.txt">Browser measurements</a>
     </div>
@@ -50,7 +50,7 @@ const artwork = ["Coast", "Peaks", "Slow", "Cancel", "Missing", "Refresh", "Clea
   mountDaybreak(document.querySelector<HTMLElement>("#daybreak")!);
 </script>
 <style>
-  .air-page-intro { padding-bottom: 0; }
+  .site-intro { padding-bottom: 0; }
   #daybreak { max-width: 704px; margin-block: 2rem; }
   .board { container-type: inline-size; border-radius: 18px; overflow: hidden; box-shadow: 0 2px 5px #13233812, 0 14px 40px #13233814;
     color-scheme: light dark; color: light-dark(#192f47, #eff4ff); font: 14px/1.35 system-ui, sans-serif; }

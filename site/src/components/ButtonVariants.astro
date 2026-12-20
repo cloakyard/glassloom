@@ -15,8 +15,8 @@ const captures = import.meta.glob<string>([
   <p>Choose a focus target to compare the recorded windows. Browse has a border, Details has a plain label, and Remove and Save use glass. Only Save has the default shortcut.</p>
   <fieldset class="picker">
     <legend>Keyboard focus</legend>
-    <div class="air-segments">
-      {names.map(name => <label class="air-segment">
+    <div class="site-picker">
+      {names.map(name => <label class="site-option">
         <input type="radio" name="button-variants" value={name} checked={name === "Details"} />
         <span>{name}</span>
       </label>)}
@@ -51,9 +51,9 @@ const captures = import.meta.glob<string>([
   #button-variants:has([value="Details"]:checked) [data-focus]:not([data-focus="Details"]),
   #button-variants:has([value="Remove"]:checked) [data-focus]:not([data-focus="Remove"]),
   #button-variants:has([value="Save"]:checked) [data-focus]:not([data-focus="Save"]) { display: none; }
-  .comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--air-space-8); }
-  .sample { text-align: center; font-size: var(--air-text-label); }
-  .crop { margin-block-start: var(--air-space-8); aspect-ratio: 160 / 320; overflow: hidden; position: relative; }
+  .comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .sample { text-align: center; font-size: var(--site-text-label); }
+  .crop { margin-block-start: 8px; aspect-ratio: 160 / 320; overflow: hidden; position: relative; }
   .crop img { position: absolute; inline-size: 225%; max-inline-size: none; left: 50%; top: 50%; transform: translate(-50%, -50%); }
   @media (max-width: 36rem) {
     .crop { aspect-ratio: 120 / 320; }

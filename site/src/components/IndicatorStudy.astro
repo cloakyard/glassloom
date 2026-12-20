@@ -20,14 +20,14 @@ const pictures = import.meta.glob<string>(
   <p>Both controls show the same fraction. The top pair tracks a task and the bottom pair shows capacity. Select zero to see the small cap that stays on the progress bar when the gauge empties.</p>
   <fieldset class="picker">
     <legend>Compare with SwiftUI</legend>
-    <div class="air-segments">{["macOS", "Windows"].map((platform, index) => <label class="air-segment">
+    <div class="site-picker">{["macOS", "Windows"].map((platform, index) => <label class="site-option">
       <input type="radio" name="indicator-platform" value={platform} checked={index === 0} /><span>{platform}</span>
     </label>)}</div>
   </fieldset>
   <fieldset class="picker">
     <legend>Displayed value</legend>
-    <div class="air-segments">
-      {phases.map(i => <label class="air-segment">
+    <div class="site-picker">
+      {phases.map(i => <label class="site-option">
         <input type="radio" name="indicator-frame" value={i} checked={i === 3} />
         <span>{report.levels[i]}%</span>
       </label>)}
@@ -72,9 +72,8 @@ const pictures = import.meta.glob<string>(
   #glass-indicators:has([value="9"]:checked) [data-frame]:not([data-frame="9"]) { display: none; }
   #glass-indicators:has([value="Windows"]:checked) [data-platform="macOS"],
   #glass-indicators:has([value="macOS"]:checked) [data-platform="Windows"] { display: none; }
-  .air-segments { flex-wrap: wrap; }
-  .indicator-samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-8); }
-  .indicator-samples span { display: block; text-align: center; font-weight: 500; font-size: .875rem; margin-block-end: var(--air-space-8); }
+  .indicator-samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .indicator-samples span { display: block; text-align: center; font-weight: 500; font-size: .875rem; margin-block-end: 8px; }
   .crop { aspect-ratio: 288 / 276; overflow: hidden; position: relative; }
   .crop img { position: absolute; inline-size: 125%; max-inline-size: none; left: -12.5%; top: -15.94%; }
 </style>

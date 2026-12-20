@@ -78,29 +78,29 @@ const headings = [{slug: "coverage", text: "Coverage"}, {slug: "release-prioriti
     <div id="component-tools" hidden>
       <div class="component-filters">
         <div>
-          <label class="air-label" for="component-query">Find a component</label>
-          <div class="air-field-group">
-            <input class="air-field" id="component-query" type="search" placeholder="Button, slider, sheet…" />
-            <span class="air-field-actions"><button class="air-icon-button air-field-clear" id="component-clear" type="button" aria-label="Clear search" hidden><Icon name="clear" size={16}/></button></span>
+          <label class="site-label" for="component-query">Find a component</label>
+          <div class="site-field-group">
+            <input class="site-field" id="component-query" type="search" placeholder="Button, slider, sheet…" />
+            <span class="site-field-actions"><button class="site-icon-button site-field-clear" id="component-clear" type="button" aria-label="Clear search" hidden><Icon name="clear" size={16}/></button></span>
           </div>
         </div>
         <div>
-          <label class="air-label" for="component-priority">Release priority</label>
-          <select id="component-priority" class="air-field">
+          <label class="site-label" for="component-priority">Release priority</label>
+          <select id="component-priority" class="site-field">
             <option value="">All priorities</option>
             {priorities.map(p => <option>{p}</option>)}
           </select>
         </div>
         <div>
-          <label class="air-label" for="component-platform">Platform</label>
-          <select id="component-platform" class="air-field">
+          <label class="site-label" for="component-platform">Platform</label>
+          <select id="component-platform" class="site-field">
             <option value="">All platforms</option>
             {platforms.map((name, index) => <option value={String(index)}>{name}</option>)}
           </select>
         </div>
         <div>
-          <label class="air-label" for="component-status">Status</label>
-          <select id="component-status" class="air-field">
+          <label class="site-label" for="component-status">Status</label>
+          <select id="component-status" class="site-field">
             <option value="">All entries</option>
             <option value="open">Still to verify</option>
             {["Partial", "Planned", "Verified", "Reference"].map(s => <option value={s}>{s}</option>)}
@@ -109,7 +109,7 @@ const headings = [{slug: "coverage", text: "Coverage"}, {slug: "release-prioriti
       </div>
       <div class="component-count">
         <span role="status" aria-live="polite" id="matches"></span>
-        <button class="air-button air-button--quiet" id="component-reset" type="button" hidden>Reset filters</button>
+        <button class="site-button site-button--quiet" id="component-reset" type="button" hidden>Reset filters</button>
       </div>
     </div>
   </section>
@@ -142,7 +142,7 @@ const headings = [{slug: "coverage", text: "Coverage"}, {slug: "release-prioriti
   const matches = document.querySelector("#matches")!;
   const sections = [...document.querySelectorAll<HTMLElement>(".component-section")].map(section => {
     const id = section.getAttribute("aria-labelledby");
-    const link = document.querySelector<HTMLAnchorElement>(`.air-contents a[href="#${id}"]`)!;
+    const link = document.querySelector<HTMLAnchorElement>(`.site-contents a[href="#${id}"]`)!;
     const rows = [...section.querySelectorAll<HTMLElement>(".component-row")].map(row => ({
       row, text: (link.textContent + " " + row.textContent).toLowerCase()
     }));
@@ -183,29 +183,29 @@ const headings = [{slug: "coverage", text: "Coverage"}, {slug: "release-prioriti
   clear.addEventListener("click", () => { query.value = ""; filter(); query.focus(); });
   reset.addEventListener("click", () => { status.value = ""; platform.value = ""; priority.value = ""; query.value = ""; updateScope(); query.focus(); });
   document.querySelector<HTMLElement>("#component-tools")!.hidden = false;
-  const contents = document.querySelector<HTMLDetailsElement>(".air-contents")!;
+  const contents = document.querySelector<HTMLDetailsElement>(".site-contents")!;
   if (matchMedia("(min-width: 64rem)").matches) contents.open = true;
   filter();
 </script>
 <style>
   :is(#platform-coverage, #priority-coverage) :is(td, th:not(:first-child)) { text-align: end; font-variant-numeric: tabular-nums; }
   #priority-coverage :is(td, th) { min-inline-size: auto; overflow-wrap: normal; }
-  .component-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-16); margin-block-start: var(--air-space-24); }
-  .component-priority { font-size: var(--air-text-label); margin-block-end: var(--air-space-8); }
+  .component-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-block-start: 24px; }
+  .component-priority { font-size: var(--site-text-label); margin-block-end: 8px; }
   .component-filters > div { min-inline-size: 0; }
   .component-filters select { min-block-size: 46px; }
-  .component-count, dt, .component-evidence { display: flex; align-items: center; gap: 0 var(--air-space-16); flex-wrap: wrap; }
+  .component-count, dt, .component-evidence { display: flex; align-items: center; gap: 0 16px; flex-wrap: wrap; }
   .component-count, dt { justify-content: space-between; }
-  .component-count { min-block-size: 44px; margin-block-start: var(--air-space-8); }
-  .component-row, .component-count { overflow-wrap: anywhere; color: var(--air-ink-secondary); font-size: var(--air-text-body); }
-  .component-row + .component-row { border-block-start: 1px solid var(--air-line); margin-block-start: var(--air-space-16); padding-block-start: var(--air-space-12); }
-  dt a { font-weight: 500; font-size: 1rem; color: var(--air-ink); }
+  .component-count { min-block-size: 44px; margin-block-start: 8px; }
+  .component-row, .component-count { overflow-wrap: anywhere; color: var(--site-ink-secondary); font-size: var(--site-text-body); }
+  .component-row + .component-row { border-block-start: 1px solid var(--site-line); margin-block-start: 16px; padding-block-start: 12px; }
+  dt a { font-weight: 500; font-size: 1rem; color: var(--site-ink); }
   .component-row a { display: inline-flex; align-items: center; min-block-size: 44px; text-underline-offset: 3px; }
   dd, dl { margin: 0; }
-  .component-evidence { margin-block-end: var(--air-space-8); }
-  .component-evidence code { color: var(--air-ink); }
+  .component-evidence { margin-block-end: 8px; }
+  .component-evidence code { color: var(--site-ink); }
   @container (max-width: 38rem) {
     .component-filters { grid-template-columns: minmax(0, 1fr); }
-    #priority-coverage :is(td, th) { padding-inline: var(--air-space-8); }
+    #priority-coverage :is(td, th) { padding-inline: 8px; }
   }
 </style>

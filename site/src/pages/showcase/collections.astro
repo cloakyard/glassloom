@@ -4,9 +4,9 @@ import Icon from "../../components/Icon.astro";
 import "../../../../ports/web/layout.css";
 ---
 <Frame title="Color collection" description="Explore 1,250 colors with a keyboard or pointer and compare scrolling grids with SwiftUI.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Color collection</h1>
-    <p class="air-page-lede">Pick a color to change the light behind the glass. Sort the swatches or jump to a number to see how the grid keeps track of your selection.</p>
+    <p class="site-lede">Pick a color to change the light behind the glass. Sort the swatches or jump to a number to see how the grid keeps track of your selection.</p>
   </header>
   <noscript>Enable JavaScript to browse the colors.</noscript>
   <div id="collection" hidden>
@@ -71,7 +71,7 @@ import "../../../../ports/web/layout.css";
         </div>
       </div>
     </section>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/studies/#collection-layout">Desktop recordings</a>
       <a href="/source/web-collections.txt">Browser measurements</a>
     </div>
@@ -212,11 +212,11 @@ import "../../../../ports/web/layout.css";
   });
 </script>
 <style>
-  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
-  #collection { font-size: var(--air-text-body); color: var(--air-ink); padding-bottom: 64px; overflow-wrap: anywhere; }
+  .site-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #collection { font-size: var(--site-text-body); color: var(--site-ink); padding-bottom: 64px; overflow-wrap: anywhere; }
   .browser {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 38%);
-    border-radius: var(--air-radius-panel); border: 1px solid var(--air-line); overflow: hidden; background: var(--air-surface);
+    border-radius: var(--site-radius-panel); border: 1px solid var(--site-line); overflow: hidden; background: var(--site-surface);
   }
   .scene {
     position: relative; isolation: isolate; display: grid; place-items: end center; container-type: inline-size;
@@ -235,7 +235,7 @@ import "../../../../ports/web/layout.css";
   }
   #hex { font-size: 1.1rem; line-height: 1.25; }
   input, select, button {
-    color: inherit; font: inherit; border: 1px solid var(--air-line); background: var(--air-surface-soft);
+    color: inherit; font: inherit; border: 1px solid var(--site-line); background: var(--site-surface-soft);
     padding: 8px 12px; border-radius: 18px; min-width: 0; max-width: 100%;
   }
   select, button { cursor: pointer; }
@@ -247,12 +247,12 @@ import "../../../../ports/web/layout.css";
   #colors { height: 276px; scrollbar-width: thin; }
   #colors :global([role=option]) { cursor: pointer; border-radius: 12px; box-shadow: inset 0 0 0 1px #0001; }
   #colors :global([aria-selected=true]), #board :global(:focus-visible [aria-selected=true]) {
-    box-shadow: inset 0 0 0 3px var(--air-ink), inset 0 0 0 6px var(--air-surface);
+    box-shadow: inset 0 0 0 3px var(--site-ink), inset 0 0 0 6px var(--site-surface);
     outline: 2px solid transparent; outline-offset: -3px;
   }
   #jump { width: 6em; }
-  form button { color: var(--air-on-action); background: var(--air-accent); border-color: transparent; }
-  .note, p { color: var(--air-ink-secondary); }
+  form button { color: var(--site-on-action); background: var(--site-accent); border-color: transparent; }
+  .note, p { color: var(--site-ink-secondary); }
   #tips { margin: 14px 0 40px; }
   .study { display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 28px; align-items: start; margin-bottom: 32px; }
   #stage, .study label { display: block; margin-top: 8px; }

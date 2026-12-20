@@ -1,4 +1,4 @@
-// The right side of the family card uses the same still image as the landing hero.
+// The right side of the Glassloom card uses the same still image as the landing hero.
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -18,7 +18,7 @@ const values = {
   ART_ALT: escape(config.artAlt),
   LOGO: await image("public/brand/glassloom-36.png", "png"),
   ARTWORK: await image("src/assets/glass-study.webp", "webp"),
-  AIR_CSS: await read("src/styles/air.css", "utf8"),
+  SHOWCASE_CSS: await read("src/styles/showcase.css", "utf8"),
 };
 const template = await read("design/social.html", "utf8");
 const html = template.replace(/__([A-Z_]+)__/g, (_, key) => {

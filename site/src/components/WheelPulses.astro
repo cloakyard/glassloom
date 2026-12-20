@@ -24,13 +24,13 @@ const time = (ms: number) => ms.toFixed(1) + " ms";
   <div class="pacing-controls">
     <fieldset class="picker">
       <legend>Requested rate</legend>
-      <div class="air-segments">{rates.map(rate =>
-        <label class="air-segment"><input type="radio" name="pulse-rate" value={rate} checked={rate === 60} /><span>{rate} Hz</span></label>)}</div>
+      <div class="site-picker">{rates.map(rate =>
+        <label class="site-option"><input type="radio" name="pulse-rate" value={rate} checked={rate === 60} /><span>{rate} Hz</span></label>)}</div>
     </fieldset>
     <fieldset class="picker">
       <legend>Earliest second event</legend>
-      <div class="air-segments">{gaps.map(([gap, label]) =>
-        <label class="air-segment"><input type="radio" name="pulse-gap" value={gap ?? "none"} checked={gap === null} /><span>{label}</span></label>)}</div>
+      <div class="site-picker">{gaps.map(([gap, label]) =>
+        <label class="site-option"><input type="radio" name="pulse-gap" value={gap ?? "none"} checked={gap === null} /><span>{label}</span></label>)}</div>
     </fieldset>
   </div>
   {rates.map(rate => gaps.map(([gap]) =>
@@ -80,20 +80,20 @@ const time = (ms: number) => ms.toFixed(1) + " ms";
   #wheel-pulses:has([name=pulse-gap][value="25"]:checked) [data-gap]:not([data-gap="25"]),
   #wheel-pulses:has([name=pulse-gap][value="50"]:checked) [data-gap]:not([data-gap="50"]),
   #wheel-pulses:has([name=pulse-gap][value="100"]:checked) [data-gap]:not([data-gap="100"]) { display: none; }
-  figure { container-type: inline-size; font-size: var(--air-text-body); font-variant-numeric: tabular-nums; }
-  .pulse-key, .pulse-values span + span { color: var(--air-ink-secondary); }
-  .pulse-trace { margin-block: var(--air-space-16); }
+  figure { container-type: inline-size; font-size: var(--site-text-body); font-variant-numeric: tabular-nums; }
+  .pulse-key, .pulse-values span + span { color: var(--site-ink-secondary); }
+  .pulse-trace { margin-block: 16px; }
   .pulse-trace strong { font-weight: 500; }
-  .pulse-pair { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--air-space-24); }
-  .pulse-axis { position: relative; height: 4px; background: var(--air-line); margin-block: var(--air-space-12); }
-  .pulse-axis span { display: block; height: 100%; background: var(--air-accent); }
-  .pulse-axis i { position: absolute; inset-block: -5px; width: 2px; background: var(--air-ink); }
-  .pulse-values { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--air-space-8); }
+  .pulse-pair { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 24px; }
+  .pulse-axis { position: relative; height: 4px; background: var(--site-line); margin-block: 12px; }
+  .pulse-axis span { display: block; height: 100%; background: var(--site-accent); }
+  .pulse-axis i { position: absolute; inset-block: -5px; width: 2px; background: var(--site-ink); }
+  .pulse-values { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 8px; }
   @container (max-width: 28rem) {
-    .pulse-pair { gap: var(--air-space-12); }
+    .pulse-pair { gap: 12px; }
     .pulse-values { flex-direction: column; }
   }
   @container (max-width: 15rem) {
-    .pulse-pair { grid-auto-flow: row; gap: var(--air-space-4); }
+    .pulse-pair { grid-auto-flow: row; gap: 4px; }
   }
 </style>

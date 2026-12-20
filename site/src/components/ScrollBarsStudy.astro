@@ -18,8 +18,8 @@ const states = [
     The Mac had Reduce Transparency enabled, so the SwiftUI reference leaves the colors visible in all three states.</p>
   <fieldset class="picker">
     <legend>Palette view</legend>
-    <div class="air-segments">
-      {states.map(([key, title]) => <label class="air-segment">
+    <div class="site-picker">
+      {states.map(([key, title]) => <label class="site-option">
         <input type="radio" name="palette-view" value={key} checked={key === "middle"} /><span>{title}</span>
       </label>)}
     </div>
@@ -42,7 +42,6 @@ const states = [
   ))}
 </section>
 <style>
-  .air-segments { flex-wrap: wrap; }
   #scroll-bars:not(:has([value="start"]:checked)) :global([data-frame="start"]),
   #scroll-bars:not(:has([value="middle"]:checked)) :global([data-frame="middle"]),
   #scroll-bars:not(:has([value="hard"]:checked)) :global([data-frame="hard"]),

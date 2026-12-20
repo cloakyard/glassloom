@@ -22,8 +22,8 @@ const states = [
     SwiftUI uses a separate system color panel outside this capture. Glassloom keeps the sliders inside the window.</p>
   <fieldset class="picker">
     <legend>Position or color</legend>
-    <div class="air-segments">
-      {states.map(([key, title]) => <label class="air-segment">
+    <div class="site-picker">
+      {states.map(([key, title]) => <label class="site-option">
         <input type="radio" name="tint-view" value={key} checked={key === "below"} /><span>{title}</span>
       </label>)}
     </div>
@@ -45,7 +45,6 @@ const states = [
   ))}
 </section>
 <style>
-  .air-segments { flex-wrap: wrap; }
   #palette:not(:has([value="below"]:checked)) :global([data-frame="below"]),
   #palette:not(:has([value="moved"]:checked)) :global([data-frame="moved"]),
   #palette:not(:has([value="above"]:checked)) :global([data-frame="above"]),

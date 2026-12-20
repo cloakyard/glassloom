@@ -2,17 +2,17 @@
 import Frame from "../../layouts/Frame.astro";
 ---
 <Frame title="Paths and nested corners" description="Compare circular and continuous corners, test a path by touch and inspect a clipped drawing through glass.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Paths and nested corners</h1>
-    <p class="air-page-lede">Change the padding and watch the inner corners. Then tap the bottom row to see which shapes contain that point.</p>
+    <p class="site-lede">Change the padding and watch the inner corners. Then tap the bottom row to see which shapes contain that point.</p>
   </header>
   <noscript>Enable JavaScript to try the shapes.</noscript>
   <section id="paths" aria-label="Vector drawing" hidden>
     <fieldset class="picker">
       <legend>Drawing</legend>
-      <div class="air-segments">
+      <div class="site-picker">
         {["Original", "More padding", "Reverse path"].map((label, i) => (
-          <label class="air-segment">
+          <label class="site-option">
             <input type="radio" name="drawing" value={["standard","offset","reversed"][i]} checked={!i} />
             <span>{label}</span>
           </label>
@@ -37,7 +37,7 @@ import Frame from "../../layouts/Frame.astro";
       <span id="mode"></span>
     </div>
     <p>The blue path uses the nonzero winding rule. Reversing its inner contour opens a hole. The green path uses the even-odd rule and always has a hole. On the right, only the rectangles are clipped. The stroke can cross the edges.</p>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/studies/#vector-paths">Desktop recordings</a>
       <a href="/source/web-paths.txt">Browser measurements</a>
     </div>
@@ -131,18 +131,16 @@ import Frame from "../../layouts/Frame.astro";
   dark.addEventListener("change", surface.invalidate);
 </script>
 <style>
-  .air-page-intro { padding-bottom: 0; }
+  .site-intro { padding-bottom: 0; }
   #paths { max-width: 560px; margin-block: 2rem; }
   .picker { border: none; padding: 0; margin: 0 0 1rem; min-width: 0; }
   .picker legend { position: absolute; clip-path: inset(50%); }
-  .air-segments { display: flex; flex-wrap: wrap; }
-  .air-segment { min-height: 36px; }
   #picture { position: relative; }
   #drawing { display: block; width: 100%; aspect-ratio: 560 / 360; cursor: crosshair; }
   #drawing + canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   #lens { position: absolute; width: 26%; height: 22%; left: 50%; top: 72%; transform: translate(-50%,-50%); border-radius: 99px; pointer-events: none; }
   .line { display: flex; align-items: center; flex-wrap: wrap; gap: .7em; margin-block: 1rem; font-size: .9rem; }
-  button { border-radius: 18px; border: 1px solid #8999ae66; padding: .5em .9em; color: inherit; background: var(--air-surface); cursor: pointer; min-height: 42px; }
-  button:hover { border-color: var(--air-accent); }
+  button { border-radius: 18px; border: 1px solid #8999ae66; padding: .5em .9em; color: inherit; background: var(--site-surface); cursor: pointer; min-height: 44px; }
+  button:hover { border-color: var(--site-accent); }
   #position { flex: 1; min-width: 80px; }
 </style>

@@ -17,8 +17,8 @@ const images = import.meta.glob<string>([
   <p>Follow a press across the edge of Soundings. These 2× captures show SwiftUI beside Glassloom on macOS and Linux. Switch the study appearance to see the direction of the color change reverse.</p>
   <fieldset class="picker">
     <legend>Action state</legend>
-    <div class="air-segments">
-      {states.map(([id, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {states.map(([id, label]) => <label class="site-option">
         <input type="radio" name="prominent" value={id} checked={id === "held"} />
         <span>{label}</span>
       </label>)}
@@ -58,9 +58,9 @@ const images = import.meta.glob<string>([
   #prominent-glass-button:has([value="drag-out"]:checked) [data-phase]:not([data-phase="drag-out"]),
   #prominent-glass-button:has([value="reentered"]:checked) [data-phase]:not([data-phase="reentered"]),
   #prominent-glass-button:has([value="disabled"]:checked) [data-phase]:not([data-phase="disabled"]) { display: none; }
-  .comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--air-space-8); }
-  .sample { text-align: center; font-size: var(--air-text-label); }
-  .crop { margin-block-start: var(--air-space-8); aspect-ratio: 144 / 76; position: relative; overflow: hidden; }
+  .comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .sample { text-align: center; font-size: var(--site-text-label); }
+  .crop { margin-block-start: 8px; aspect-ratio: 144 / 76; position: relative; overflow: hidden; }
   /* Center the large button at (180, 90) in the replay and (270, 232) in the grid. */
   .crop img { position: absolute; inline-size: 250%; max-inline-size: none; left: 50%; top: 50%; transform: translate(-50%, -26.47%); }
   .crop img.grid { transform: translate(-75%, -68.24%); }

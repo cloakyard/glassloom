@@ -24,8 +24,8 @@ const frames = [
   <p>Type “la” and press Down twice. The highlight moves to Lagoon while the original letters stay in the field. Return accepts the suggestion. <a href="/showcase/search/">Try Place search in your browser.</a></p>
   <fieldset class="picker">
     <legend>Search step</legend>
-    <div class="air-segments">
-      {frames.map(([value, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {frames.map(([value, label]) => <label class="site-option">
         <input type="radio" name="search-frame" value={value} checked={value === "second"} /><span>{label}</span>
       </label>)}
     </div>
@@ -70,9 +70,9 @@ const frames = [
   #search-completion:not(:has([value="complete"]:checked)) .complete,
   #search-completion:not(:has([value="filtered"]:checked)) .filtered,
   #search-completion:not(:has([value="miss"]:checked)) .miss { display: none; }
-  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
-  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
-  .crop { overflow: hidden; border-radius: var(--air-radius-control); aspect-ratio: 600 / 268; --top: 0; }
+  .comparisons { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--site-text-label); margin-block-end: 8px; overflow-wrap: anywhere; }
+  .crop { overflow: hidden; border-radius: var(--site-radius-control); aspect-ratio: 600 / 268; --top: 0; }
   .metal { --chrome: 32; }
   .crop img { margin-block-start: calc(-100% * (var(--top) + var(--chrome, 0)) / 600); }
   #search-completion:has([value="miss"]:checked) .crop { aspect-ratio: 600 / 176; --top: 172; }

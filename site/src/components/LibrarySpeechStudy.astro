@@ -41,7 +41,7 @@ const comparisons = [
   <h2>What Orca announced</h2>
   <p>Listen to the Place Library on a virtual Wayland desktop at 1×. Each recording shows what Orca asked the speech service to say and where keyboard focus landed.</p>
   <fieldset class="picker"><legend>Library action</legend>
-    <div class="air-segments">{comparisons.map(({id, title}) => <label class="air-segment">
+    <div class="site-picker">{comparisons.map(({id, title}) => <label class="site-option">
       <input type="radio" name="library-speech" value={id} checked={id === "shortcut"} /><span>{title}</span>
     </label>)}</div>
   </fieldset>
@@ -68,14 +68,14 @@ const comparisons = [
   #library-speech:not(:has([value="return"]:checked)) [data-speech="return"],
   #library-speech:not(:has([value="filter"]:checked)) [data-speech="filter"] { display: none; }
   .recording {
-    border-block-start: 1px solid var(--air-line);
-    padding-block: var(--air-space-16);
+    border-block-start: 1px solid var(--site-line);
+    padding-block: 16px;
     display: grid;
-    gap: var(--air-space-8);
-    font-size: var(--air-text-body);
+    gap: 8px;
+    font-size: var(--site-text-body);
   }
-  .recording div { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--air-space-8); }
-  .recording span { color: var(--air-ink-secondary); }
+  .recording div { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 8px; }
+  .recording span { color: var(--site-ink-secondary); }
   .recording audio { display: block; inline-size: 100%; min-inline-size: 0; }
   .recording p { margin: 0; }
 </style>

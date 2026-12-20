@@ -19,7 +19,7 @@ const steps = [
   <h2>One Settings window for the library</h2>
   <p>Open Settings twice, change four preferences, then open a second library. Both windows share the edits. Each keeps its own search.</p>
   <fieldset class="picker"><legend>Settings workflow</legend>
-    <div class="air-segments">{steps.map(([step, label]) => <label class="air-segment">
+    <div class="site-picker">{steps.map(([step, label]) => <label class="site-option">
       <input type="radio" name="settings-step" value={step} checked={step === "tracking"} /><span>{label}</span>
     </label>)}</div>
   </fieldset>
@@ -44,7 +44,7 @@ const steps = [
   #library-settings:not(:has([value="tracking"]:checked)) [data-settings="tracking"],
   #library-settings:not(:has([value="refocused"]:checked)) [data-settings="refocused"],
   #library-settings:not(:has([value="second"]:checked)) [data-settings="second"] { display: none; }
-  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
-  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); }
-  .comparisons img { display: block; width: 100%; height: auto; border-radius: var(--air-radius-control); }
+  .comparisons { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--site-text-label); margin-block-end: 8px; }
+  .comparisons img { display: block; width: 100%; height: auto; border-radius: var(--site-radius-control); }
 </style>

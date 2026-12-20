@@ -24,8 +24,8 @@ const matched = frames.filter(frame => frame.changed_pixels === 0).length;
   <p>Follow the orange stripe. We moved the chart as the window lost its drawing surface. A stale frame can look perfectly sharp and still show the stripe in the wrong place.</p>
   <fieldset class="picker">
     <legend>Window capture at 2×</legend>
-    <div class="air-segments">{captures.map(([key, label]) =>
-      <label class="air-segment"><input name="recovery-view" type="radio" value={key} checked={key === "before"} /><span>{label}</span></label>)}</div>
+    <div class="site-picker">{captures.map(([key, label]) =>
+      <label class="site-option"><input name="recovery-view" type="radio" value={key} checked={key === "before"} /><span>{label}</span></label>)}</div>
   </fieldset>
   {captures.map(([key, label, aqua, night, caption]) =>
     <figure data-capture={key}>
@@ -40,7 +40,6 @@ const matched = frames.filter(frame => frame.changed_pixels === 0).length;
   <p><a href="/guide/#test-surface-recovery">Run the comparison</a> · <a href="/source/recovery-metal.txt">Metal</a> · <a href="/source/recovery-light.txt">Linux light</a> · <a href="/source/recovery-dark.txt">Linux dark</a></p>
 </section>
 <style>
-  .air-segments { flex-wrap: wrap; }
   #surface-recovery:has([value=before]:checked) figure:not([data-capture=before]),
   #surface-recovery:has([value=linux]:checked) figure:not([data-capture=linux]),
   #surface-recovery:has([value=metal]:checked) figure:not([data-capture=metal]),

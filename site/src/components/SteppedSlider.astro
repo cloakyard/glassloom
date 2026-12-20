@@ -40,11 +40,11 @@ const delayed = presentation.runs["painted/light/wayland"].drags.find(d => d.sho
     display: grid;
     align-items: end;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--air-space-8);
-    font-size: var(--air-text-body);
+    gap: 8px;
+    font-size: var(--site-text-body);
   }
   @container (max-width: 16rem) {
     .strips { grid-template-columns: 1fr; }
   }
-  .strips span { display: block; overflow-wrap: anywhere; margin-block-end: var(--air-space-8); }
+  .strips span { display: block; overflow-wrap: anywhere; margin-block-end: 8px; }
 </style>

@@ -17,8 +17,8 @@ const phases = [
 <section id="toolbar-press-motion" tabindex="-1" class="measurement-study">
   <h2>How far a toolbar button stretches</h2>
   <p>Watch the right edge of Next. In SwiftUI it moves 1.5 pt on press, stays raised through a 16 pt drag reversal and returns after release. Compare that 56 × 48 pt area with Glassloom on three desktops.</p>
-  <fieldset class="picker"><legend>Pointer position</legend><div class="air-segments">
-    {phases.map(([phase, label]) => <label class="air-segment">
+  <fieldset class="picker"><legend>Pointer position</legend><div class="site-picker">
+    {phases.map(([phase, label]) => <label class="site-option">
       <input type="radio" name="toolbar-motion-phase" value={phase} checked={phase === "press"} /><span>{label}</span>
     </label>)}
   </div></fieldset>
@@ -51,11 +51,11 @@ const phases = [
   })}
 </section>
 <style>
-  .samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-16); }
+  .samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   @media (min-width: 66rem) { .samples { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .samples + video { margin-block-start: var(--air-space-16); }
-  .samples span, small { display: block; font-size: var(--air-text-label); }
-  .crop { overflow: hidden; aspect-ratio: 56 / 48; margin-block: var(--air-space-8); border-radius: var(--air-radius-control); }
+  .samples + video { margin-block-start: 16px; }
+  .samples span, small { display: block; font-size: var(--site-text-label); }
+  .crop { overflow: hidden; aspect-ratio: 56 / 48; margin-block: 8px; border-radius: var(--site-radius-control); }
   .crop img { display: block; height: auto; width: 900%; max-width: none; max-inline-size: none; margin-inline-start: calc(-100% * var(--phase)); }
   #toolbar-press-motion { --phase: 2; }
   #toolbar-press-motion:has([value="hover"]:checked) { --phase: 1; }

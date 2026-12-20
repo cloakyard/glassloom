@@ -33,9 +33,9 @@ const systems: readonly System[] = study === "palette" || study === "scroll-bars
 <div class="desktop-frames">
   <fieldset class="picker">
     <legend>Compare SwiftUI with</legend>
-    <div class="air-segments">
+    <div class="site-picker">
       {[...systems.slice(1), ["all", "All"]].map(([id, label]) =>
-        <label class="air-segment">
+        <label class="site-option">
           <input type="radio" name={study + "-system-" + theme} value={id} checked={id === "windows"} />
           <span>{label}</span>
         </label>)}
@@ -59,14 +59,13 @@ const systems: readonly System[] = study === "palette" || study === "scroll-bars
   </div>
 </div>
 <style>
-  .air-segments { flex-wrap: wrap; }
   .platforms {
     display: grid;
-    gap: var(--air-space-16);
+    gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
   }
-  .platforms span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); }
-  .window-crop { overflow: hidden; border-radius: var(--air-radius-control); }
+  .platforms span { display: block; font-size: var(--site-text-label); margin-block-end: 8px; }
+  .window-crop { overflow: hidden; border-radius: var(--site-radius-control); }
   .window-crop img { display: block; width: 100%; height: auto; }
   .desktop-frames:not(:has([value="all"]:checked)):not(:has([value="windows"]:checked)) [data-platform="windows"],
   .desktop-frames:not(:has([value="all"]:checked)):not(:has([value="gpui"]:checked)) [data-platform="gpui"],

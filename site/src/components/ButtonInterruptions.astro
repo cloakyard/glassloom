@@ -16,8 +16,8 @@ const images = import.meta.glob<string>(
   <p>Press and hold the button, interrupt it, then drag slightly and release inside. Watch the last column for the pressed shade just before release.</p>
   <fieldset class="picker">
     <legend>While holding the button</legend>
-    <div class="air-segments">
-      {cases.map(([kind, title]) => <label class="air-segment">
+    <div class="site-picker">
+      {cases.map(([kind, title]) => <label class="site-option">
         <input type="radio" name="button-interruption" value={kind} checked={kind === "reenabled"} />
         <span>{title}</span>
       </label>)}
@@ -57,10 +57,9 @@ const images = import.meta.glob<string>(
   #button-interruptions:has([value="reenabled"]:checked) [data-interruption]:not([data-interruption="reenabled"]),
   #button-interruptions:has([value="reinserted"]:checked) [data-interruption]:not([data-interruption="reinserted"]),
   #button-interruptions:has([value="window"]:checked) [data-interruption]:not([data-interruption="window"]) { display: none; }
-  .air-segments { flex-wrap: wrap; }
-  .timeline { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: var(--air-space-8); align-items: center; }
+  .timeline { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; }
   .timeline span { text-align: center; font-weight: 500; font-size: .875rem; }
-  .timeline .renderer { text-align: start; padding-inline-end: var(--air-space-8); }
+  .timeline .renderer { text-align: start; padding-inline-end: 8px; }
   .crop { aspect-ratio: 240 / 108; overflow: hidden; position: relative; }
   .crop img { position: absolute; inline-size: 300%; max-inline-size: none; left: -100%; top: -116.6667%; }
   @media (max-width: 42rem) {

@@ -4,9 +4,9 @@ import DocumentGlass from "../../components/DocumentGlass.astro";
 import "../../../../ports/web/documents.css";
 ---
 <Frame title="Folio" description="Make a draft, import text files and organize a temporary library with glass controls.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Folio</h1>
-    <p class="air-page-lede">Choose Notes or Plan, then export a copy to the Shelf. Open a saved file to read, rename or move it.</p>
+    <p class="site-lede">Choose Notes or Plan, then export a copy to the Shelf. Open a saved file to read, rename or move it.</p>
   </header>
   <noscript>Enable JavaScript to use the document library.</noscript>
   <section class="gl-documents" id="folio" aria-label="Folio" hidden>
@@ -17,7 +17,7 @@ import "../../../../ports/web/documents.css";
     <DocumentGlass />
     <p>Import reads text and Markdown files on this device. The library and clipboard last until you reload or close this page. Download a copy from Files in this session to keep it.</p>
     <p>Try importing the two notes together. Adding Map.csv rejects the whole selection. Edit lets you forget recent entries while keeping the files.</p>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/studies/#folio">Desktop recordings</a>
       <a href="/source/web-folio.txt">Browser measurements</a>
     </div>
@@ -41,4 +41,4 @@ import "../../../../ports/web/documents.css";
   documentScene(root);
   window.addEventListener("pagehide", event => { if (!event.persisted) view.destroy(); });
 </script>
-<style>.air-page-intro { padding-bottom: 0; }</style>
+<style>.site-intro { padding-bottom: 0; }</style>

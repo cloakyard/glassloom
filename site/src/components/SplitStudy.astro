@@ -22,8 +22,8 @@ const steps = [
   <p>Move the divider between the columns, then try the rows. Each pane has a minimum size, even when the pointer travels beyond the frame.</p>
   <fieldset class="picker">
     <legend>Divider position</legend>
-    <div class="air-segments">
-      {steps.map(([key, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {steps.map(([key, label]) => <label class="site-option">
         <input type="radio" name="split-frame" value={key} checked={key === "leading"} /><span>{label}</span>
       </label>)}
     </div>

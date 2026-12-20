@@ -13,8 +13,8 @@ const labels = ["Earlier Metal", "SwiftUI", "Current Metal", "Windows WARP"];
   <p>Move the backdrop one point at a time. Watch the shadow just outside the button and the reflection just inside it. All four views show the same backdrop position.</p>
   <fieldset class="picker">
     <legend>Backdrop</legend>
-    <div class="air-segments">
-      {scenes.map(scene => <label class="air-segment">
+    <div class="site-picker">
+      {scenes.map(scene => <label class="site-option">
         <input type="radio" name="rim-scene" value={scene} checked={scene === "stripes"} />
         <span>{scene.charAt(0).toUpperCase() + scene.slice(1)}</span>
       </label>)}
@@ -53,13 +53,12 @@ const labels = ["Earlier Metal", "SwiftUI", "Current Metal", "Windows WARP"];
   </figure>)}
 </section>
 <style>
-  .air-segments { flex-wrap: wrap; }
-  .magnify, .values { display: flex; gap: var(--air-space-12); align-items: center; }
-  .values { flex-wrap: wrap; margin-block-start: var(--air-space-12); }
+  .magnify, .values { display: flex; gap: 12px; align-items: center; }
+  .values { flex-wrap: wrap; margin-block-start: 12px; }
   .magnify { min-block-size: 44px; }
   .values { font-variant-numeric: tabular-nums; }
-  .captures { display: grid; gap: var(--air-space-12); grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .view { position: relative; aspect-ratio: 224 / 80; overflow: hidden; margin-block-start: var(--air-space-8); }
+  .captures { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .view { position: relative; aspect-ratio: 224 / 80; overflow: hidden; margin-block-start: 8px; }
   .view img {
     position: absolute; max-inline-size: none;
     inline-size: 400%; block-size: 3200%;

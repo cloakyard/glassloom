@@ -1,5 +1,5 @@
 ---
-import "../styles/air.css";
+import "../styles/showcase.css";
 import "../styles/site.css";
 import SocialImage from "../components/SocialImage.astro";
 import Icon from "../components/Icon.astro";
@@ -20,8 +20,8 @@ const current = (href: string) => path === href.replace(/\/$/, "") ? "page"
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafbfc" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101216" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9f9fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101012" />
     <link rel="icon" href="/brand/glassloom.png" sizes="64x64" type="image/png" />
     <title>{pageTitle}</title>
     <meta property="og:type" content="website" />
@@ -34,28 +34,28 @@ const current = (href: string) => path === href.replace(/\/$/, "") ? "page"
     <meta name="twitter:description" content={description} />
     <SocialImage />
   </head>
-  <body class="air-page">
-    <a class="air-page-skip air-button" href="#main">Skip to content</a>
-    <header class="air-page-header air-page-width site-header">
-      <a class="air-page-brand" href="/" aria-label="Glassloom home">
-        <img class="air-page-mark" src="/brand/glassloom-36.png"
+  <body class="site-page">
+    <a class="site-skip site-button" href="#main">Skip to content</a>
+    <header class="site-header site-width">
+      <a class="site-brand" href="/" aria-label="Glassloom home">
+        <img class="site-mark" src="/brand/glassloom-36.png"
           srcset="/brand/glassloom-72.png 2x, /brand/glassloom-108.png 3x"
           width="36" height="36" alt="" />
         <span translate="no">Glassloom</span>
       </a>
-      <nav class="air-page-nav desktop-nav" aria-label="Primary navigation">
+      <nav class="site-nav desktop-nav" aria-label="Primary navigation">
         {links.map(([href, name]) => <a href={href} aria-current={current(href)}>{name}{name === "Source" && <Icon name="link" size={16} />}</a>)}
       </nav>
       <details class="mobile-nav">
-        <summary class="air-button air-button--quiet">Menu <Icon name="chevron" size={16} /></summary>
-        <nav class="air-page-nav" aria-label="Primary navigation">
+        <summary class="site-button site-button--quiet">Menu <Icon name="chevron" size={16} /></summary>
+        <nav class="site-nav" aria-label="Primary navigation">
           {links.map(([href, name]) => <a href={href} aria-current={current(href)}>{name}{name === "Source" && <Icon name="link" size={16} />}</a>)}
         </nav>
       </details>
     </header>
-    <main id="main" tabindex="-1" class="air-page-width"><slot /></main>
-    <footer class="air-page-footer air-page-width">
-      <p class="air-page-identity"><span translate="no">Glassloom</span><span>Built by <a href="https://github.com/sumitsahoo">Sumit Sahoo</a></span></p>
+    <main id="main" tabindex="-1" class="site-width"><slot /></main>
+    <footer class="site-footer site-width">
+      <p class="site-identity"><span translate="no">Glassloom</span><span>Built by <a href="https://github.com/sumitsahoo">Sumit Sahoo</a></span></p>
       <nav aria-label="Footer navigation">
         <a href="/privacy/" aria-current={current("/privacy/")}>Privacy</a>
         <a href={source}>Source <Icon name="link" size={16} /></a>

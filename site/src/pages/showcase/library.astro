@@ -4,15 +4,15 @@ import Icon from "../../components/Icon.astro";
 import {places} from "../../places";
 ---
 <Frame title="Place Library" description="Try Glassloom’s searchable list, navigation controls and row actions in a browser.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Place Library</h1>
-    <p class="air-page-lede">Find a place and adjust the glass in Settings. Open Library tabs share your settings. Each tab keeps its own search and selection.</p>
+    <p class="site-lede">Find a place and adjust the glass in Settings. Open Library tabs share your settings. Each tab keeps its own search and selection.</p>
   </header>
   <noscript>Enable JavaScript to try the library. <a href="/showcase/studies/">See the desktop recordings.</a></noscript>
   <section aria-label="Place Library" class="library" hidden>
     <div class="strip settings-bar">
       <span data-summary></span>
-      <button type="button" class="air-button" aria-haspopup="dialog" aria-controls="library-settings" data-open-settings>Open Settings</button>
+      <button type="button" class="site-button" aria-haspopup="dialog" aria-controls="library-settings" data-open-settings>Open Settings</button>
     </div>
     <div class="split">
       <div class="sidebar">
@@ -58,8 +58,8 @@ import {places} from "../../places";
         <h2 id="question" tabindex="-1"></h2>
         <p id="prompt" data-prompt></p>
         <div class="choices">
-          <button class="air-button" data-cancel>Cancel</button>
-          <button class="air-button air-button--primary" data-accept></button>
+          <button class="site-button" data-cancel>Cancel</button>
+          <button class="site-button site-button--primary" data-accept></button>
         </div>
       </dialog>
     </template>
@@ -80,7 +80,7 @@ import {places} from "../../places";
         <input id="glass-strength" type="range" name="strength" min="0" max="100" value="50" />
         <p data-summary></p>
         <p id="size-help">Use the arrows to move between sizes, Space to choose and Escape to cancel a preview.</p>
-        <div class="choices"><button class="air-button air-button--primary" type="submit">Done</button></div>
+        <div class="choices"><button class="site-button site-button--primary" type="submit">Done</button></div>
       </form>
     </dialog>
   </section>
@@ -89,7 +89,7 @@ import {places} from "../../places";
     <p id="commands">Touch and hold or right-click any row, or select a place and use the three dots. With the list focused, press Shift+F10 to open the menu. Use the arrows to move, Enter to choose and Escape to cancel.</p>
     <p>Removing a place takes an explicit choice. Pressing Enter when the confirmation opens leaves the place in your library. Reload this page to restore removed places.</p>
     <p>With focus in the library, use Control+comma or Command+comma to open Settings where the browser allows it. Escape returns to the control you used.</p>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/web/">Notification settings</a>
       <a href="/source/web-library.txt">Browser recordings</a>
       <a href="/source/web-access.txt">Orca and zoom</a>
@@ -134,35 +134,35 @@ import {places} from "../../places";
   });
 </script>
 <style>
-  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
-  .air-page-intro p { margin-bottom: 0; }
+  .site-intro { padding-block: clamp(16px, 3vw, 36px); }
+  .site-intro p { margin-bottom: 0; }
   .library, .instructions { overflow-wrap: anywhere; }
-  .library { font-size: var(--air-text-body); }
-  .split { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); border: 1px solid var(--air-line); border-radius: var(--air-radius-panel); overflow: hidden; background: var(--air-surface); }
+  .library { font-size: var(--site-text-body); }
+  .split { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); border: 1px solid var(--site-line); border-radius: var(--site-radius-panel); overflow: hidden; background: var(--site-surface); }
   .sidebar { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-  input:is([type=search], [type=text]) { width: 100%; min-width: 0; font: inherit; font-size: 1rem; color: inherit; border: 1px solid var(--air-line-control); background: var(--air-page); border-radius: var(--air-radius-control); padding: 10px 12px; }
+  input:is([type=search], [type=text]) { width: 100%; min-width: 0; font: inherit; font-size: 1rem; color: inherit; border: 1px solid var(--site-line-control); background: var(--site-page); border-radius: var(--site-radius-control); padding: 10px 12px; }
   [role=listbox] { border-radius: 12px; }
   [role=option]:not([hidden]) { display: flex; align-items: center; gap: 12px; padding: 9px; border-radius: 10px; font-weight: 600; cursor: pointer; }
   [role=option] + [role=option] { margin-top: 4px; }
   [role=option] canvas { width: 27%; max-width: 66px; border-radius: 7px; }
-  small { display: block; font-size: var(--air-text-label); font-weight: 400; color: var(--air-ink-secondary); }
+  small { display: block; font-size: var(--site-text-label); font-weight: 400; color: var(--site-ink-secondary); }
   [data-size=Small] [role=option] { font-size: .875em; }
   [data-size=Large] [role=option] { font-size: 1.25em; }
   [data-hide-previews] small, [data-hide-previews] .place-preview { display: none; }
-  [role=option]:hover { background: var(--air-surface-soft); }
-  [role=option][aria-selected=true] { color: var(--air-accent); background: var(--air-accent-soft); }
+  [role=option]:hover { background: var(--site-surface-soft); }
+  [role=option][aria-selected=true] { color: var(--site-accent); background: var(--site-accent-soft); }
   .summary, .strip, .choices { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
   .summary { padding: 0 6px; margin-top: auto; }
-  .strip { margin: 14px 4px; color: var(--air-ink-secondary); font-variant-numeric: tabular-nums; }
+  .strip { margin: 14px 4px; color: var(--site-ink-secondary); font-variant-numeric: tabular-nums; }
   .detail { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; min-height: clamp(320px, 39vw, 520px); padding: clamp(18px, 3vw, 40px); gap: 64px; background: #16466e; }
   .detail canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
   .caption { align-self: flex-start; color: white; text-shadow: 0 1px 6px #00103155; }
   .caption h2 { color: inherit; margin: 0; font-size: clamp(2rem, 4.5vw, 4rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.1; }
   .caption p { margin: 6px 0 0; color: inherit; font-size: 1.1rem; }
   .concealed { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; white-space: nowrap; overflow: hidden; }
-  .capsule { display: flex; gap: 1px; padding: 4px; border-radius: 26px; background: var(--air-surface); box-shadow: 0 5px 18px #0e224330, inset 0 0 0 1px #ffffff4d; }
+  .capsule { display: flex; gap: 1px; padding: 4px; border-radius: 26px; background: var(--site-surface); box-shadow: 0 5px 18px #0e224330, inset 0 0 0 1px #ffffff4d; }
   #lens:not([hidden]) + .capsule { background: light-dark(#ffffff50, #0b182f70); }
-  button:not(.air-button) { font: inherit; color: inherit; cursor: pointer; }
+  button:not(.site-button) { font: inherit; color: inherit; cursor: pointer; }
   .capsule button { background: transparent; border: none; border-radius: 50%; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; }
   [data-previous] :global(svg) { transform: rotate(90deg); }
   [data-next] :global(svg) { transform: rotate(-90deg); }
@@ -170,14 +170,14 @@ import {places} from "../../places";
   .capsule button:hover:enabled, .capsule button[aria-expanded=true] { background: light-dark(#ffffff72,#ffffff25); }
   .capsule button:active:enabled { background: #1e324738; }
   button:disabled { cursor: default; opacity: .44; }
-  .library :is(button, input, [role=listbox]):focus-visible { outline: 3px solid var(--air-accent); outline-offset: 2px; }
+  .library :is(button, input, [role=listbox]):focus-visible { outline: 3px solid var(--site-accent); outline-offset: 2px; }
   .library .capsule button:focus-visible { outline-offset: -2px; }
-  [role=menu], dialog { background: var(--air-surface); color: var(--air-ink); border: 1px solid var(--air-line); box-shadow: var(--air-shadow-dialog); max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); overflow: auto; }
-  [role=menu] { position: fixed; z-index: var(--air-z-dialog); width: 14rem; padding: 6px; border-radius: var(--air-radius-menu); }
+  [role=menu], dialog { background: var(--site-surface); color: var(--site-ink); border: 1px solid var(--site-line); box-shadow: var(--site-shadow-dialog); max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); overflow: auto; }
+  [role=menu] { position: fixed; z-index: var(--site-z-dialog); width: 14rem; padding: 6px; border-radius: var(--site-radius-menu); }
   [role=menuitem] { width: 100%; display: block; border: 0; background: transparent; padding: 12px; text-align: start; border-radius: 7px; }
-  [role=menuitem]:is(:hover, :focus) { background: var(--air-surface-hover); }
-  button[data-remove]:not(.air-button) { color: var(--air-danger); }
-  dialog { width: 23rem; padding: 24px; margin: auto; border-radius: var(--air-radius-dialog); }
+  [role=menuitem]:is(:hover, :focus) { background: var(--site-surface-hover); }
+  button[data-remove]:not(.site-button) { color: var(--site-danger); }
+  dialog { width: 23rem; padding: 24px; margin: auto; border-radius: var(--site-radius-dialog); }
   dialog::backdrop { background: #0a163752; }
   dialog h2, .instructions h2 { margin: 0; font-size: 1.3rem; }
   .choices { justify-content: flex-end; margin-block-start: 22px; }
@@ -191,12 +191,12 @@ import {places} from "../../places";
   [data-settings] [type=checkbox] { width: 1.25rem; height: 1.25rem; margin: 0; }
   [data-settings] [type=range] { width: 100%; margin: 8px 0 0; }
   [data-settings] p { margin: 12px 0 0; }
-  #size-help { color: var(--air-ink-secondary); font-size: var(--air-text-label); }
-  [role=radiogroup] { display: flex; flex-wrap: wrap; gap: 3px; background: var(--air-surface-soft); border-radius: 10px; padding: 3px; }
+  #size-help { color: var(--site-ink-secondary); font-size: var(--site-text-label); }
+  [role=radiogroup] { display: flex; flex-wrap: wrap; gap: 3px; background: var(--site-surface-soft); border-radius: 10px; padding: 3px; }
   [role=radio] { background: transparent; border: 0; border-radius: 8px; padding: 8px 12px; flex: 1 0 5.75em; touch-action: pan-y pinch-zoom; }
-  [role=radio][aria-checked=true] { background: var(--air-surface); box-shadow: 0 1px 4px #07173526; font-weight: 600; }
-  [role=radio][data-pressed] { background: var(--air-accent-soft); }
-  [role=radio]:focus { outline: 2px solid var(--air-accent); }
+  [role=radio][aria-checked=true] { background: var(--site-surface); box-shadow: 0 1px 4px #07173526; font-weight: 600; }
+  [role=radio][data-pressed] { background: var(--site-accent-soft); }
+  [role=radio]:focus { outline: 2px solid var(--site-accent); }
   @media (any-pointer: coarse) {
     [role=option], [role=menuitem], [data-settings] :is(label:has(input), input[type=range], button),
     .choices button, [data-open-settings] { min-height: 44px; }

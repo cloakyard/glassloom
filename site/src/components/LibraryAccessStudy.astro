@@ -20,7 +20,7 @@ const image = (path: string) => {
   <h2>Using the library through assistive controls</h2>
   <p>A Windows UI Automation client sets the search value, selects rows and invokes dialog buttons. Compare what appears in the window with the SwiftUI reference. Both runs use light appearance.</p>
   <fieldset class="picker"><legend>Library action</legend>
-    <div class="air-segments">{steps.map(([state, label]) => <label class="air-segment">
+    <div class="site-picker">{steps.map(([state, label]) => <label class="site-option">
       <input type="radio" name="library-assistive" value={state} checked={state === "list-focus"} /><span>{label}</span>
     </label>)}</div>
   </fieldset>
@@ -45,7 +45,7 @@ const image = (path: string) => {
   #library-accessibility:not(:has([value="list-focus"]:checked)) [data-access="list-focus"],
   #library-accessibility:not(:has([value="reviewed"]:checked)) [data-access="reviewed"],
   #library-accessibility:not(:has([value="removed"]:checked)) [data-access="removed"] { display: none; }
-  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
-  .comparisons span { display: block; margin-block-end: var(--air-space-8); font-size: var(--air-text-label); }
-  .comparisons img { width: 100%; height: auto; border-radius: var(--air-radius-control); }
+  .comparisons { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .comparisons span { display: block; margin-block-end: 8px; font-size: var(--site-text-label); }
+  .comparisons img { width: 100%; height: auto; border-radius: var(--site-radius-control); }
 </style>

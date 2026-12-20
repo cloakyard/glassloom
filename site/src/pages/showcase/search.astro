@@ -3,9 +3,9 @@ import Frame from "../../layouts/Frame.astro";
 import "../../../../ports/web/layout.css";
 ---
 <Frame title="Place search" description="Try search suggestions, keyboard navigation and filters over a glass landscape.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Place search</h1>
-    <p class="air-page-lede">Type “la” and use the arrow keys to preview a place. Press Enter to choose it. Try “laz” to see how to recover from an empty search.</p>
+    <p class="site-lede">Type “la” and use the arrow keys to preview a place. Press Enter to choose it. Try “laz” to see how to recover from an empty search.</p>
   </header>
   <noscript>Enable JavaScript to search. <a href="/showcase/studies/#search-completion">See the desktop recording.</a></noscript>
   <div id="finder" hidden>
@@ -56,7 +56,7 @@ import "../../../../ports/web/layout.css";
     </section>
     <p id="keys"><span id="hint">Arrows browse suggestions.</span> Tab to the scope and use Left or Right. Control + Page Down and Page Up also work when the browser passes them through. Escape closes suggestions, then clears the search.</p>
     <p>Library matches any part of a name. Switch to Toolbar and type “l” to browse eight suggestions by prefix.</p>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/studies/#search-completion">Search recording</a>
       <a href="/source/web-search.txt">Browser measurements</a>
       <span id="renderer"></span>
@@ -136,12 +136,12 @@ import "../../../../ports/web/layout.css";
   root.hidden = false;
 </script>
 <style>
-  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
-  #finder { padding-bottom: 64px; overflow-wrap: anywhere; color: var(--air-ink); font-size: var(--air-text-body); }
+  .site-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #finder { padding-bottom: 64px; overflow-wrap: anywhere; color: var(--site-ink); font-size: var(--site-text-body); }
   .workspace {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 32%);
-    border: 1px solid var(--air-line); border-radius: var(--air-radius-panel);
-    overflow: hidden; background: var(--air-surface);
+    border: 1px solid var(--site-line); border-radius: var(--site-radius-panel);
+    overflow: hidden; background: var(--site-surface);
   }
   .scene {
     position: relative; isolation: isolate; background: #16466e; min-height: 450px;
@@ -153,37 +153,37 @@ import "../../../../ports/web/layout.css";
     box-shadow: 0 8px 30px #02172c35, inset 0 0 0 1px #ffffff48;
   }
   .panel { padding: 8px; }
-  .editor { display: flex; align-items: center; padding: 4px 8px 4px 12px; gap: 8px; background: var(--air-surface); border-radius: 22px; }
+  .editor { display: flex; align-items: center; padding: 4px 8px 4px 12px; gap: 8px; background: var(--site-surface); border-radius: 22px; }
   canvas:not([hidden]) + .panel .editor { background: light-dark(#ffffff68, #07102445); }
   .editor svg { flex: none; }
-  .editor:focus-within, label:focus-within { outline: 2px solid var(--air-accent); }
+  .editor:focus-within, label:focus-within { outline: 2px solid var(--site-accent); }
   input, button, select { font: inherit; color: inherit; min-width: 0; }
   #query { flex: 1; width: 0; padding: 0; border: none; font-size: 1rem; height: 2.25em; background: transparent; outline: none; }
-  #query::placeholder { color: var(--air-ink-secondary); }
-  select, button { max-width: 100%; padding: 8px 12px; border-radius: 18px; cursor: pointer; background: var(--air-surface-soft); border: 1px solid var(--air-line); }
+  #query::placeholder { color: var(--site-ink-secondary); }
+  select, button { max-width: 100%; padding: 8px 12px; border-radius: 18px; cursor: pointer; background: var(--site-surface-soft); border: 1px solid var(--site-line); }
   #clear { line-height: 0; padding: 4px; border: none; border-radius: 50%; }
   [data-scopes]:not([hidden]) { display: flex; gap: 6px; margin-top: 8px; }
   label {
     display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
     flex: 1; min-width: 0; padding: 6px 4px; border-radius: 16px;
   }
-  label input { margin: 0; accent-color: var(--air-accent); cursor: pointer; flex: none; }
-  label:has(input:checked) { background: var(--air-surface); color: var(--air-ink); }
-  #restore { color: var(--air-on-action); background: var(--air-action); }
+  label input { margin: 0; accent-color: var(--site-accent); cursor: pointer; flex: none; }
+  label:has(input:checked) { background: var(--site-surface); color: var(--site-ink); }
+  #restore { color: var(--site-on-action); background: var(--site-action); }
   .library { min-width: 0; padding: clamp(14px, 2vw, 24px); }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   h2, h3 { margin: 0; font-size: 1.25rem; }
-  #renderer, p, li span { color: var(--air-ink-secondary); }
+  #renderer, p, li span { color: var(--site-ink-secondary); }
   #status { margin: .5em 0; }
   #restored { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   ul { padding: 0; margin: 0; list-style: none; max-height: max(340px, 19em); overflow-y: auto; }
-  li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--air-line); }
+  li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--site-line); }
   li canvas { width: 64px; max-width: 33%; height: auto; border-radius: 10px; }
   li span { display: block; }
   .gl-unavailable { min-height: 280px; }
   #restore { margin-top: .5em; }
   #keys { margin-top: 1.5em; }
-  .air-page-actions { margin-top: 24px; }
+  .site-actions { margin-top: 24px; }
   @media(max-width: 760px) {
     .workspace { grid-template-columns: minmax(0, 1fr); }
     .scene { min-height: max(320px, 19em); }

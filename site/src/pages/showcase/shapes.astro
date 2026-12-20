@@ -4,9 +4,9 @@ import DocumentGlass from "../../components/DocumentGlass.astro";
 import "../../../../ports/web/documents.css";
 ---
 <Frame title="Glass shapes" description="Resize a single glass control and compare continuous corners with a circular capsule.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Glass shapes</h1>
-    <p class="air-page-lede">Turn the lens upright or shrink it to a near square. The radius follows the shorter side. Choose All nine to compare the same lens across three backdrops and move the color boundaries together.</p>
+    <p class="site-lede">Turn the lens upright or shrink it to a near square. The radius follows the shorter side. Choose All nine to compare the same lens across three backdrops and move the color boundaries together.</p>
   </header>
   <noscript>Enable JavaScript to try the shapes.</noscript>
   <section class="gl-documents" id="shapes" aria-label="Glass shapes" hidden>
@@ -55,7 +55,7 @@ import "../../../../ports/web/documents.css";
     <DocumentGlass />
     <p id="legend" hidden>The middle row uses the default shape. Above it, the radius stays at 16 pixels. Below it, the backdrop stays still and the radius grows from 16 to 32 pixels. Scroll sideways on narrow screens.</p>
     <p>Opaque mode uses a solid CSS capsule. The corner comparison is available with WebGPU or WebGL 2.</p>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/studies/#shape-outlines">Desktop recordings</a>
       <a href="/source/web-shapes.txt">Browser measurements</a>
     </div>
@@ -177,7 +177,7 @@ import "../../../../ports/web/documents.css";
   });
 </script>
 <style>
-  .air-page-intro { padding-bottom: 0; }
+  .site-intro { padding-bottom: 0; }
   #stage { display: flex; overflow: auto; min-height: 224px;
     background: linear-gradient(90deg,#1f5c75 calc(50% + var(--edge,100%)),#e9dfcf 0); }
   #stage:has([data-full]) { background: light-dark(#ccd8e2,#121c2a); }

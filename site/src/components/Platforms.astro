@@ -28,7 +28,7 @@ const platforms = [
   <h2 id="platform-title">One material across four platforms</h2>
   <p>Compare Regular glass on the same background in light and dark mode.</p>
   <div class="platform-theme" hidden>
-    <button type="button" class="air-button air-button--quiet" aria-pressed="false">Dark captures</button>
+    <button type="button" class="site-button site-button--quiet" aria-pressed="false">Dark captures</button>
   </div>
   <div class="samples" data-defer-captures>
     {platforms.map(({name, renderer, light, dark, sample, detail, link, href}) => (
@@ -62,17 +62,17 @@ const platforms = [
   toggle.parentElement!.hidden = false;
 </script>
 <style>
-  .platform-theme { margin-block-start: var(--air-space-16); }
+  .platform-theme { margin-block-start: 16px; }
   .platforms { display: block; }
-  .platforms > p { max-width: 68ch; margin: 0; color: var(--air-ink-secondary); }
-  .samples { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--air-space-24); margin-block-start: var(--air-space-32); }
+  .platforms > p { max-width: 68ch; margin: 0; color: var(--site-ink-secondary); }
+  .samples { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-block-start: 32px; }
   .samples > div { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-  .samples h3 { font-size: 1.25rem; font-weight: 500; letter-spacing: -.02em; margin: var(--air-space-16) 0 var(--air-space-8); }
-  .samples h3 span { color: var(--air-ink-secondary); font-size: 1rem; font-weight: 400; }
-  .samples p { font-size: 1rem; margin-block: 0 auto; color: var(--air-ink-secondary); }
-  .samples a { margin-block-start: var(--air-space-12); }
-  .sources { display: flex; flex-wrap: wrap; column-gap: var(--air-space-24); }
-  .crop { width: 100%; aspect-ratio: 266/90; overflow: hidden; border-radius: var(--air-radius-control); position: relative; }
+  .samples h3 { font-size: 1.25rem; font-weight: 500; letter-spacing: -.02em; margin: 16px 0 8px; }
+  .samples h3 span { color: var(--site-ink-secondary); font-size: 1rem; font-weight: 400; }
+  .samples p { font-size: 1rem; margin-block: 0 auto; color: var(--site-ink-secondary); }
+  .samples a { margin-block-start: 12px; }
+  .sources { display: flex; flex-wrap: wrap; column-gap: 24px; }
+  .crop { width: 100%; aspect-ratio: 266/90; overflow: hidden; border-radius: var(--site-radius-control); position: relative; }
   .crop img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
   /* Third row in the four-row Metal study. The Linux sheet uses
      266 × 90 tiles with Regular on Wayland at (354, 232). */

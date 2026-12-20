@@ -15,16 +15,16 @@ const scenes = ["photo", "text"] as const;
   <div class="options">
     <fieldset class="picker">
       <legend>Comparison</legend>
-      <div class="air-segments">
-        <label class="air-segment"><input type="radio" name="group-study" value="diffusion" checked /><span>Diffusion</span></label>
-        <label class="air-segment"><input type="radio" name="group-study" value="reflection" /><span>Reflection</span></label>
+      <div class="site-picker">
+        <label class="site-option"><input type="radio" name="group-study" value="diffusion" checked /><span>Diffusion</span></label>
+        <label class="site-option"><input type="radio" name="group-study" value="reflection" /><span>Reflection</span></label>
       </div>
     </fieldset>
     <fieldset class="picker">
       <legend>Backdrop</legend>
-      <div class="air-segments">
-        <label class="air-segment"><input type="radio" name="group-scene" value="photo" checked /><span>Photo</span></label>
-        <label class="air-segment"><input type="radio" name="group-scene" value="text" /><span>Text</span></label>
+      <div class="site-picker">
+        <label class="site-option"><input type="radio" name="group-scene" value="photo" checked /><span>Photo</span></label>
+        <label class="site-option"><input type="radio" name="group-scene" value="text" /><span>Text</span></label>
       </div>
     </fieldset>
     <label class="magnify"><input type="checkbox" name="group-zoom" /> Magnify the arc 4×</label>
@@ -74,12 +74,12 @@ const scenes = ["photo", "text"] as const;
   </figure>)}
 </section>
 <style>
-  .options, .magnify { display: flex; gap: var(--air-space-12); flex-wrap: wrap; align-items: center; }
+  .options, .magnify { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   .options { align-items: end; }
   .magnify { min-block-size: 44px; }
-  .group-images { display: grid; gap: var(--air-space-12); grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .group-score { margin-block-start: var(--air-space-8); font-variant-numeric: tabular-nums; }
-  .group-view { position: relative; aspect-ratio: 240 / 112; overflow: hidden; margin-block-start: var(--air-space-8); }
+  .group-images { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .group-score { margin-block-start: 8px; font-variant-numeric: tabular-nums; }
+  .group-view { position: relative; aspect-ratio: 240 / 112; overflow: hidden; margin-block-start: 8px; }
   .group-view img {
     position: absolute; max-inline-size: none; inline-size: 300%; block-size: 6500%;
     left: calc(-100% * var(--column)); top: calc(-100% * var(--step, 0));

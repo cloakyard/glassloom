@@ -1,6 +1,6 @@
 # Glassloom showcase
 
-[Liquid Glass](design/contract.md) is the design reference for Glassloom. Check materials and motion against matched SwiftUI recordings. Keep the example controls interactive and label captures, simulations and measured results separately.
+Use only [SwiftUI Liquid Glass, iOS 27 and iPadOS 27](design/contract.md) as design references. Check materials and motion against matched SwiftUI recordings. Keep the example controls interactive and label captures, simulations and measured results separately.
 
 ## Product mark and link previews
 
@@ -34,7 +34,7 @@ The [1200 × 630 social card](public/og.png) pairs the mark with the same contou
 | Integration, roadmap, source and privacy | Use the shared reading layout, native contents disclosure, focusable headings and a 65ch prose measure. Guide and roadmap sections come directly from the project Markdown. The roadmap builds linked progress bars from the five milestone checklists, with a segment for each milestone and a count in text. Wide code samples and tables scroll inside the reading column. |
 | Missing page | The recovery page uses the public shell and links directly to the showcase and guide. Configure a static host to serve `404.html` with HTTP 404 for unknown URLs. |
 
-The system appearance drives the page and its family mark. The recorded image pixels and decorative map retain their own colors. Product composition belongs in `src/styles/site.css`. The build verifies the shared stylesheet, marks and social card template against the [asset manifest](design/bundle.json).
+The system appearance drives the page. Recordings and artwork retain their own colors. [Showcase controls](src/styles/showcase.css) serve both the website and offline examples. [Page layout](src/styles/site.css) and the [social card](design/social.html) belong to Glassloom. The [asset manifest](design/bundle.json) covers only the two Cloakyard marks.
 
 The header and footer link to [Glassloom on GitHub](https://github.com/cloakyard/glassloom) and its MIT license. The showcase also serves a local source reader at `/source/`. Set `PUBLIC_REPOSITORY_URL` at build time to point a fork at its own repository.
 

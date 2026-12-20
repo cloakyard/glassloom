@@ -36,13 +36,13 @@ function captions(page: typeof pages[number]) {
   <p>The left lens covers a vertical column and the right lens covers a horizontal row. Change the page direction to see which view moves when you scroll over a child.</p>
   <fieldset class="picker">
     <legend>Page direction</legend>
-    <div class="air-segments">{pages.map((page, i) =>
-      <label class="air-segment"><input type="radio" name="nested-page" value={page} checked={i === 0} /><span>{page === "vertical" ? "Vertical" : "Horizontal"}</span></label>)}</div>
+    <div class="site-picker">{pages.map((page, i) =>
+      <label class="site-option"><input type="radio" name="nested-page" value={page} checked={i === 0} /><span>{page === "vertical" ? "Vertical" : "Horizontal"}</span></label>)}</div>
   </fieldset>
   <fieldset class="picker">
     <legend>Wheel input</legend>
-    <div class="air-segments">{[...states, ["wheel-stop", "Wheel notch"]].map(([value, label], i) =>
-      <label class="air-segment"><input type="radio" name="nested-wheel" value={value} checked={i === 0} /><span>{label}</span></label>)}</div>
+    <div class="site-picker">{[...states, ["wheel-stop", "Wheel notch"]].map(([value, label], i) =>
+      <label class="site-option"><input type="radio" name="nested-wheel" value={value} checked={i === 0} /><span>{label}</span></label>)}</div>
   </fieldset>
   {pages.map(page => (["light", "dark"] as const).map(theme => {
     const report = mac[page][theme].precise;
@@ -105,10 +105,10 @@ function captions(page: typeof pages[number]) {
   #nested-scroll-routing:not(:has([value="cross-mid-tie"]:checked)) .cross-mid-tie,
   #nested-scroll-routing:not(:has([name="nested-page"][value="vertical"]:checked)) .page-vertical,
   #nested-scroll-routing:not(:has([name="nested-page"][value="horizontal"]:checked)) .page-horizontal { display: none; }
-  .windows { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
-  .windows span, .windows small { display: block; font-size: var(--air-text-label); }
-  .windows span { margin-block-end: var(--air-space-8); }
-  .windows small { margin-block-start: var(--air-space-8); font-variant-numeric: tabular-nums; }
-  .viewport { overflow: hidden; aspect-ratio: 520 / 232; border-radius: var(--air-radius-control); }
+  .windows { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .windows span, .windows small { display: block; font-size: var(--site-text-label); }
+  .windows span { margin-block-end: 8px; }
+  .windows small { margin-block-start: 8px; font-variant-numeric: tabular-nums; }
+  .viewport { overflow: hidden; aspect-ratio: 520 / 232; border-radius: var(--site-radius-control); }
   .viewport img { display: block; width: 100%; height: auto; }
 </style>

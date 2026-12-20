@@ -5,9 +5,9 @@ import "../../../../ports/web/documents.css";
 import "../../studio.css";
 ---
 <Frame title="Writing Desk" description="Edit drafts in separate windows, tune their shared desk and review your work.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Writing Desk</h1>
-    <p class="air-page-lede">Create two drafts. Cut a title in one, paste it into the other and try Undo in each. Save to keep a title after closing its window.</p>
+    <p class="site-lede">Create two drafts. Cut a title in one, paste it into the other and try Undo in each. Save to keep a title after closing its window.</p>
   </header>
   <noscript>Enable JavaScript to open the desk.</noscript>
   <section class="gl-documents" id="studio" aria-label="Writing Desk" hidden>
@@ -34,7 +34,7 @@ import "../../studio.css";
     <DocumentGlass />
     <label><input type="checkbox" id="detached" /> Use browser windows for new drafts, tools and alerts</label>
     <p>Blocked windows open here. Show Tools adjusts the glass on this desk. The drafts and their private clipboard last until reload. Closing a draft discards unsaved edits.</p>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/studies/#studio">Desktop recordings</a>
       <a href="/source/web-studio.txt">Browser measurements</a>
     </div>
@@ -45,7 +45,7 @@ import "../../studio.css";
   mountStudio(document.querySelector<HTMLElement>("#studio")!);
 </script>
 <style>
-  .air-page-intro { padding-bottom: 0; }
+  .site-intro { padding-bottom: 0; }
   #studio button, #studio select { min-height: 44px; }
   .shelf { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(200px,100%),1fr)); gap: 12px; padding: 20px; }
   .gl-paper { margin: 0; align-content: space-between; }

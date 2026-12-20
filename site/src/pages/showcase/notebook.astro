@@ -5,9 +5,9 @@ import "../../../../ports/web/documents.css";
 import "../../../../ports/web/commands.css";
 ---
 <Frame title="Field Notes" description="Edit a field note with shared menu commands, keyboard shortcuts and a customizable glass toolbar.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Field Notes</h1>
-    <p class="air-page-lede">Pin the note to enable Archive Copy in the Notebook menu. Customize the toolbar in View and try the same commands again.</p>
+    <p class="site-lede">Pin the note to enable Archive Copy in the Notebook menu. Customize the toolbar in View and try the same commands again.</p>
   </header>
   <noscript>Enable JavaScript to edit this note.</noscript>
   <section class="gl-documents" id="notebook" aria-label="Field Notes" hidden>
@@ -46,7 +46,7 @@ import "../../../../ports/web/commands.css";
     </div>
     <DocumentGlass />
     <p>Choose a menu, then use the arrow keys or type to find a command. Escape closes the menu. Cut, Copy and Paste use a private clipboard while editing the two fields. Your note and copies last until reload.</p>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/studies/#notebook">Desktop recordings</a>
       <a href="/source/web-notebook.txt">Browser measurements</a>
     </div>
@@ -57,7 +57,7 @@ import "../../../../ports/web/commands.css";
   mountNotebook(document.querySelector<HTMLElement>("#notebook")!);
 </script>
 <style>
-  .air-page-intro { padding-bottom: 0; }
+  .site-intro { padding-bottom: 0; }
   #notebook { max-width: 800px; }
   #commands, #tools, #custom { display: flex; align-items: center; gap: 9px; min-height: 56px; padding-inline: 16px; }
   #commands :global(button) { min-width: 96px; }

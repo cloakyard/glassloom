@@ -8,9 +8,9 @@ const views = ["Full", "Title", "Icons"];
 const tests = [["Width", "horizontal"], ["Height", "vertical"], ["Both", "both"]];
 ---
 <Frame title="Adaptive layout" description="Resize glass controls, switch between alternatives and inspect nested coordinates.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Adaptive layout</h1>
-    <p class="air-page-lede">Narrow the photo controls until only the arrows fit. Change the picture, then widen the bar to see its title and description return.</p>
+    <p class="site-lede">Narrow the photo controls until only the arrows fit. Change the picture, then widen the bar to see its title and description return.</p>
   </header>
   <noscript>Enable JavaScript to resize the controls. <a href="/showcase/studies/#adaptive-layout">View the desktop recordings.</a></noscript>
   <div id="adaptive" hidden>
@@ -74,7 +74,7 @@ const tests = [["Width", "horizontal"], ["Height", "vertical"], ["Both", "both"]
         <p id="coordinates"></p>
       </div>
     </section>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/studies/#adaptive-layout">Desktop recordings</a>
       <a href="/source/web-adaptive.txt">Browser measurements</a>
     </div>
@@ -160,9 +160,9 @@ const tests = [["Width", "horizontal"], ["Height", "vertical"], ["Both", "both"]
   arrange();
 </script>
 <style>
-  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
-  #adaptive { font-size: var(--air-text-body); color: var(--air-ink); padding-bottom: 64px; overflow-wrap: anywhere; }
-  .viewer { border-radius: var(--air-radius-panel); border: 1px solid var(--air-line); background: var(--air-surface); overflow: hidden; }
+  .site-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #adaptive { font-size: var(--site-text-body); color: var(--site-ink); padding-bottom: 64px; overflow-wrap: anywhere; }
+  .viewer { border-radius: var(--site-radius-panel); border: 1px solid var(--site-line); background: var(--site-surface); overflow: hidden; }
   .scene {
     display: grid; position: relative; isolation: isolate; grid-template-columns: minmax(0, 1fr);
     place-items: end center; background: #16466e; min-height: clamp(300px, 36vw, 474px);
@@ -178,7 +178,7 @@ const tests = [["Width", "horizontal"], ["Height", "vertical"], ["Both", "both"]
   .bar button {
     display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
     min-width: 44px; border-radius: 24px; padding: 8px; font-weight: 550;
-    background: var(--air-surface); border: 1px solid var(--air-line);
+    background: var(--site-surface); border: 1px solid var(--site-line);
   }
   .bar button:has(span) { padding-inline: 16px; }
   canvas:not([hidden]) + #controls button { background: light-dark(#ffffff60, #07102440); border-color: transparent; }
@@ -188,13 +188,13 @@ const tests = [["Width", "horizontal"], ["Height", "vertical"], ["Both", "both"]
   strong { font-size: 1.125rem; }
   .settings { width: min(100%, 650px); margin: auto; padding: 20px; }
   .measure { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
-  #width { display: block; width: 100%; margin: 10px 0; cursor: pointer; accent-color: var(--air-accent); }
+  #width { display: block; width: 100%; margin: 10px 0; cursor: pointer; accent-color: var(--site-accent); }
   .comparison { margin-block: 40px; display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr) minmax(0, 584px); }
   .explanation, .drawing { min-width: 0; }
   h2 { margin: 0; }
-  p, #renderer { color: var(--air-ink-secondary); }
-  select { display: block; max-width: 100%; margin-top: 8px; border: 1px solid var(--air-line-control); background: var(--air-surface); border-radius: 10px; padding: 8px; }
-  .viewport { overflow: auto; border-radius: 14px; background: var(--air-surface-soft); }
+  p, #renderer { color: var(--site-ink-secondary); }
+  select { display: block; max-width: 100%; margin-top: 8px; border: 1px solid var(--site-line-control); background: var(--site-surface); border-radius: 10px; padding: 8px; }
+  .viewport { overflow: auto; border-radius: 14px; background: var(--site-surface-soft); }
   #board { position: relative; width: 584px; height: 364px; margin-inline: auto; background: light-dark(#f0f0f0, #292929); }
   .proposal { position: absolute; }
   [data-axis="horizontal"] { left: calc(292px - var(--proposal-width) / 2); top: 46px; width: var(--proposal-width); height: 40px; }

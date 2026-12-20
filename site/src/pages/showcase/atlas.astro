@@ -6,9 +6,9 @@ const sections = [["Logbook", ["Notes", "Route"]], ["Forecast", ["Weather", "Tid
 const options = ["Mini", "Swap", "Hide", "Slim", "Overlay", "Flip", "Frost"];
 ---
 <Frame title="Atlas" description="Plan a coastal walk with a journal, grouped tabs and a glass detail pane that adapts to the available space.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Atlas</h1>
-    <p class="air-page-lede">Follow the coast from North pier. Change stops, check the tides and keep a journal as the map and glass controls move.</p>
+    <p class="site-lede">Follow the coast from North pier. Change stops, check the tides and keep a journal as the map and glass controls move.</p>
   </header>
   <noscript>Enable JavaScript to try the coastal guide.</noscript>
   <div id="study" hidden>
@@ -46,7 +46,7 @@ const options = ["Mini", "Swap", "Hide", "Slim", "Overlay", "Flip", "Frost"];
     <div class="report"><span id="placement" role="status"></span><span id="renderer"></span></div>
     <p>Choose Slim to narrow the chart, then Overlay and Flip to move the detail across it. Mini moves Next stop beside the tabs. Frost changes the glass on both surfaces.</p>
     <p>Swap moves Route before Notes. Hide removes the Forecast section. Bring Forecast back to restore a hidden selection. Edits to the journal last until you reload.</p>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/studies/#atlas">Desktop recordings</a>
       <a href="/source/web-atlas.txt">Browser measurements</a>
     </div>
@@ -161,8 +161,8 @@ const options = ["Mini", "Swap", "Hide", "Slim", "Overlay", "Flip", "Frost"];
   refresh();
 </script>
 <style>
-  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
-  #study { max-width: 704px; margin-inline: auto; padding-bottom: 48px; font-size: var(--air-text-body); color: var(--air-ink-secondary); }
+  .site-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #study { max-width: 704px; margin-inline: auto; padding-bottom: 48px; font-size: var(--site-text-body); color: var(--site-ink-secondary); }
   #atlas {
     display: grid; grid-template-columns: minmax(0, 1fr); position: relative; isolation: isolate;
     grid-template-rows: 46px 54px minmax(0, 1fr) auto; height: 512px; padding: 0 24px 16px;

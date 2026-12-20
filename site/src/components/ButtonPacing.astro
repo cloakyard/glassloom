@@ -20,13 +20,13 @@ const rates = [60, 120];
   <div class="pacing-controls">
     <fieldset class="picker">
       <legend>Requested rate</legend>
-      <div class="air-segments">{rates.map(rate =>
-        <label class="air-segment"><input type="radio" name="pacing-rate" value={rate} checked={rate === 60} /><span>{rate} Hz</span></label>)}</div>
+      <div class="site-picker">{rates.map(rate =>
+        <label class="site-option"><input type="radio" name="pacing-rate" value={rate} checked={rate === 60} /><span>{rate} Hz</span></label>)}</div>
     </fieldset>
     <fieldset class="picker">
       <legend>Test order</legend>
-      <div class="air-segments">{orders.map(({key, name}) =>
-        <label class="air-segment"><input type="radio" name="pacing-order" value={key} checked={key === "first"} /><span>{name}</span></label>)}</div>
+      <div class="site-picker">{orders.map(({key, name}) =>
+        <label class="site-option"><input type="radio" name="pacing-order" value={key} checked={key === "first"} /><span>{name}</span></label>)}</div>
     </fieldset>
   </div>
   {orders.map(({ key, prefix, report }) => rates.map(rate =>

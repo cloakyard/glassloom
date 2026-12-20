@@ -22,8 +22,8 @@ function sample(label: string, path: string, width: number, height: number, top:
   <p>Follow the reflection over the dark stripes on Clear, then compare the gray steps inside Regular in dark mode. X11 and Wayland produced identical pixels on Mesa software Vulkan at 1× and 2×. These are the 2× captures.</p>
   <fieldset class="picker">
     <legend>Surface</legend>
-    <div class="air-segments">
-      {presets.map(style => <label class="air-segment">
+    <div class="site-picker">
+      {presets.map(style => <label class="site-option">
         <input type="radio" name="contrast-view" value={style} checked={style === "clear"} />
         <span>{style[0].toUpperCase() + style.slice(1)}</span>
       </label>)}
@@ -98,12 +98,11 @@ function sample(label: string, path: string, width: number, height: number, top:
 </section>
 
 <style>
-  .air-segments { flex-wrap: wrap; }
-  .detail { font-size: .9rem; display: inline-flex; align-items: center; gap: var(--air-space-8); margin-block-start: var(--air-space-12); cursor: pointer; }
-  .detail input { accent-color: var(--air-accent); margin: 0; }
+  .detail { font-size: .9rem; display: inline-flex; align-items: center; gap: 8px; margin-block-start: 12px; cursor: pointer; }
+  .detail input { accent-color: var(--site-accent); margin: 0; }
   figure { container-type: inline-size; }
-  .comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--air-space-12); font-variant-numeric: tabular-nums; font-size: .9rem; }
-  .crop { position: relative; overflow: hidden; margin-block: var(--air-space-8); }
+  .comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-variant-numeric: tabular-nums; font-size: .9rem; }
+  .crop { position: relative; overflow: hidden; margin-block: 8px; }
   .frame { position: absolute; inset: 0; }
   .crop img { position: absolute; max-inline-size: none; }
   #desktop-contrast:has([name=contrast-detail]:checked) .frame { scale: 2; transform-origin: left top; }

@@ -26,8 +26,8 @@ const steps = [
   <p>Follow the edge of the turquoise wave through the glass. These captures show the Mac example at three slider values. Returning to 65% restored the original drawing pixel for pixel.</p>
   <fieldset class="picker">
     <legend>Wave height</legend>
-    <div class="air-segments">
-      {examples.map(key => <label class="air-segment">
+    <div class="site-picker">
+      {examples.map(key => <label class="site-option">
         <input type="radio" name="path-backdrop" value={key} checked={key === "65"} /><span>{key}%</span>
       </label>)}
     </div>
@@ -39,8 +39,8 @@ const steps = [
   <p>The top row compares circular, continuous and nested corners. Below it, the blue path uses the nonzero fill rule and the green path uses even-odd. The red stroke extends beyond the clip on the two rectangles.</p>
   <fieldset class="picker">
     <legend>SwiftUI comparison</legend>
-    <div class="air-segments">
-      {steps.map(([key, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {steps.map(([key, label]) => <label class="site-option">
         <input type="radio" name="path-frame" value={key} checked={key === "standard"} /><span>{label}</span>
       </label>)}
     </div>
@@ -70,7 +70,7 @@ const steps = [
   #vector-paths:not(:has([value="standard"]:checked)) :global([data-frame="standard"]),
   #vector-paths:not(:has([value="offset"]:checked)) :global([data-frame="offset"]),
   #vector-paths:not(:has([value="reversed"]:checked)) :global([data-frame="reversed"]) { display: none; }
-  .backdrop { overflow: hidden; border-radius: var(--air-radius-control); }
-  .backdrop { aspect-ratio: 560 / 270; margin-block: var(--air-space-16); }
+  .backdrop { overflow: hidden; border-radius: var(--site-radius-control); }
+  .backdrop { aspect-ratio: 560 / 270; margin-block: 16px; }
   .backdrop img { display: block; width: 100%; height: auto; margin-block-start: -13.9%; }
 </style>

@@ -8,7 +8,7 @@ const states = [["rest", "At rest"], ["pressed", "Held down"]] as const;
   <h2>The join between two toolbar buttons</h2>
   <p>Look midway between the arrows. SwiftUI gives the buttons a shared rim. The earlier Glassloom toolbar drew two circles that curved inward at the join.</p>
   <fieldset class="picker"><legend>Button state</legend>
-    <div class="air-segments">{states.map(([state, label]) => <label class="air-segment">
+    <div class="site-picker">{states.map(([state, label]) => <label class="site-option">
       <input type="radio" name="toolbar-contour" value={state} checked={state === "rest"} /><span>{label}</span>
     </label>)}</div>
   </fieldset>
@@ -27,7 +27,7 @@ const states = [["rest", "At rest"], ["pressed", "Held down"]] as const;
   </figure>)}
 </section>
 <style>
-  .labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block-end: var(--air-space-8); text-align: center; font-size: var(--air-text-label); }
+  .labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block-end: 8px; text-align: center; font-size: var(--site-text-label); }
   img { display: block; width: 100%; height: auto; }
   #toolbar-capsule:has([value="rest"]:checked) [data-contour="pressed"],
   #toolbar-capsule:has([value="pressed"]:checked) [data-contour="rest"] { display: none; }

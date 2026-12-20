@@ -21,8 +21,8 @@ const describe = (delta: number) => delta === 0 ? "aligned" : Math.abs(delta) + 
   <p>Follow the right edge of the selection. Adjusting the Linux fallback font brought eight of ten samples closer to SwiftUI. Try Wide and Capitals to see where the gap grew.</p>
   <fieldset class="picker">
     <legend>Selected text</legend>
-    <div class="air-segments">
-      {samples.map(([value, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {samples.map(([value, label]) => <label class="site-option">
         <input type="radio" name="width-sample" value={value} checked={value === "email"} /><span>{label}</span>
       </label>)}
     </div>
@@ -66,9 +66,9 @@ const describe = (delta: number) => delta === 0 ? "aligned" : Math.abs(delta) + 
   #field-typography:not(:has([value="narrow"]:checked)) [data-sample="narrow"],
   #field-typography:not(:has([value="wide"]:checked)) [data-sample="wide"],
   #field-typography:not(:has([value="pairing"]:checked)) [data-sample="pairing"] { display: none; }
-  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
-  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
-  .crop { overflow: hidden; border-radius: var(--air-radius-control); aspect-ratio: 168 / 70; }
+  .comparisons { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--site-text-label); margin-block-end: 8px; overflow-wrap: anywhere; }
+  .crop { overflow: hidden; border-radius: var(--site-radius-control); aspect-ratio: 168 / 70; }
   .metal { --chrome: 32; }
   .crop img {
     max-inline-size: none;

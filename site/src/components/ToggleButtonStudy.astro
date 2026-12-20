@@ -21,8 +21,8 @@ const images = import.meta.glob<string>([
   <p>Soundings controls two map layers. Compare the SwiftUI toggle with Glassloom on macOS and Linux. Each image comes from a window captured at 2×.</p>
   <fieldset class="picker">
     <legend>Button state</legend>
-    <div class="air-segments">
-      {states.map(([id, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {states.map(([id, label]) => <label class="site-option">
         <input type="radio" name="toggle-button" value={id} checked={id === "on"} />
         <span>{label}</span>
       </label>)}
@@ -58,9 +58,9 @@ const images = import.meta.glob<string>([
   #glass-toggle-button:has([value="on"]:checked) [data-phase]:not([data-phase="on"]),
   #glass-toggle-button:has([value="on-down"]:checked) [data-phase]:not([data-phase="on-down"]),
   #glass-toggle-button:has([value="disabled-on"]:checked) [data-phase]:not([data-phase="disabled-on"]) { display: none; }
-  .comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--air-space-8); }
-  .sample { text-align: center; font-size: var(--air-text-label); }
-  .crop { margin-block-start: var(--air-space-8); aspect-ratio: 144 / 76; position: relative; overflow: hidden; }
+  .comparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .sample { text-align: center; font-size: var(--site-text-label); }
+  .crop { margin-block-start: 8px; aspect-ratio: 144 / 76; position: relative; overflow: hidden; }
   .crop img { position: absolute; inline-size: 250%; max-inline-size: none; left: 50%; top: 50%; transform: translate(-50%, -50%); }
   @media (max-width: 36rem) {
     .comparison { grid-template-columns: 1fr; }

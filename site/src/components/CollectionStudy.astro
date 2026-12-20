@@ -14,8 +14,8 @@ const states = [["initial", "Start"], ["center", "Center"], ["end", "End"]] as c
   <p>Each color identifies one of 1,250 items. Choose Center to bring item 61 to the middle of all four views. At End, the last row and column each have an empty spot.</p>
   <fieldset class="picker">
     <legend>Scroll position</legend>
-    <div class="air-segments">
-      {states.map(([value, title]) => <label class="air-segment">
+    <div class="site-picker">
+      {states.map(([value, title]) => <label class="site-option">
         <input type="radio" name="collection-position" value={value} checked={value === "initial"} /><span>{title}</span>
       </label>)}
     </div>

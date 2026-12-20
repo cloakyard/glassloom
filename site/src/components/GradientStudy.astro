@@ -28,8 +28,8 @@ const steps = [
   <p>Change the backdrop and watch the boundary between colors bend under the Regular sample. These three captures come from the Glassloom example on Mac.</p>
   <fieldset class="picker">
     <legend>Backdrop</legend>
-    <div class="air-segments">
-      {examples.map(key => <label class="air-segment">
+    <div class="site-picker">
+      {examples.map(key => <label class="site-option">
         <input type="radio" name="gradient-backdrop" value={key} checked={key === "angular"} /><span>{key[0].toUpperCase()+key.slice(1)}</span>
       </label>)}
     </div>
@@ -42,8 +42,8 @@ const steps = [
   <DrawingComparison study="gradients">
   <fieldset class="picker">
     <legend>SwiftUI comparison</legend>
-    <div class="air-segments">
-      {steps.map(([key, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {steps.map(([key, label]) => <label class="site-option">
         <input type="radio" name="gradient-frame" value={key} checked={key === "standard"} /><span>{label}</span>
       </label>)}
     </div>
@@ -85,11 +85,11 @@ const steps = [
   #gradient-fills:not(:has([value="standard"]:checked)) [data-fill="standard"],
   #gradient-fills:not(:has([value="shifted"]:checked)) [data-fill="shifted"],
   #gradient-fills:not(:has([value="translucent"]:checked)) [data-fill="translucent"] { display: none; }
-  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
-  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
-  .crop, .backdrop { overflow: hidden; border-radius: var(--air-radius-control); }
+  .comparisons { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--site-text-label); margin-block-end: 8px; overflow-wrap: anywhere; }
+  .crop, .backdrop { overflow: hidden; border-radius: var(--site-radius-control); }
   .crop { aspect-ratio: 560 / 318; }
   .crop img { display: block; margin-block-start: -5.36%; }
-  .backdrop { aspect-ratio: 560 / 208; margin-block: var(--air-space-16); }
+  .backdrop { aspect-ratio: 560 / 208; margin-block: 16px; }
   .backdrop img { display: block; width: 100%; height: auto; margin-block-start: -19.3%; }
 </style>

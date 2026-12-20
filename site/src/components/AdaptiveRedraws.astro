@@ -15,18 +15,18 @@ const scale = Math.max(...orders.flatMap(([, , report]) => Object.values(report.
   <div class="pacing-controls">
     <fieldset class="picker">
       <legend>Requested rate</legend>
-      <div class="air-segments">{rates.map(rate =>
-        <label class="air-segment"><input type="radio" name="adaptive-rate" value={rate} checked={rate === 60} /><span>{rate} Hz</span></label>)}</div>
+      <div class="site-picker">{rates.map(rate =>
+        <label class="site-option"><input type="radio" name="adaptive-rate" value={rate} checked={rate === 60} /><span>{rate} Hz</span></label>)}</div>
     </fieldset>
     <fieldset class="picker">
       <legend>Resting position</legend>
-      <div class="air-segments">{phases.map(([phase, label]) =>
-        <label class="air-segment"><input type="radio" name="adaptive-phase" value={phase} checked={phase === "isolated"} /><span>{label}</span></label>)}</div>
+      <div class="site-picker">{phases.map(([phase, label]) =>
+        <label class="site-option"><input type="radio" name="adaptive-phase" value={phase} checked={phase === "isolated"} /><span>{label}</span></label>)}</div>
     </fieldset>
     <fieldset class="picker">
       <legend>Launch order</legend>
-      <div class="air-segments">{orders.map(([key, label]) =>
-        <label class="air-segment"><input type="radio" name="adaptive-order" value={key} checked={key === "reverse"} /><span>{label}</span></label>)}</div>
+      <div class="site-picker">{orders.map(([key, label]) =>
+        <label class="site-option"><input type="radio" name="adaptive-order" value={key} checked={key === "reverse"} /><span>{label}</span></label>)}</div>
     </fieldset>
   </div>
   {orders.map(([order, , report]) => rates.map(rate => phases.map(([phase]) =>
@@ -64,11 +64,11 @@ const scale = Math.max(...orders.flatMap(([, , report]) => Object.values(report.
   #adaptive-redraws:has([name=adaptive-rate][value="120"]:checked) [data-rate="60"],
   #adaptive-redraws:has([value=return]:checked) [data-phase=isolated],
   #adaptive-redraws:has([value=isolated]:checked) [data-phase=return] { display: none; }
-  .submission { margin-block-end: var(--air-space-24); font-size: var(--air-text-body); font-variant-numeric: tabular-nums; }
+  .submission { margin-block-end: 24px; font-size: var(--site-text-body); font-variant-numeric: tabular-nums; }
   .submission strong { font-weight: 500; }
-  .submission > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--air-space-12); }
-  .submission > span { color: var(--air-ink-secondary); }
+  .submission > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; }
+  .submission > span { color: var(--site-ink-secondary); }
   .missed { display: block; }
-  .track { height: var(--air-space-8); margin-block: var(--air-space-8); background: var(--air-line); }
-  .track span { display: block; height: 100%; background: var(--air-accent); }
+  .track { height: 8px; margin-block: 8px; background: var(--site-line); }
+  .track span { display: block; height: 100%; background: var(--site-accent); }
 </style>

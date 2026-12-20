@@ -15,13 +15,13 @@ const steps = Array.from({ length: 8 }, (_, i) => i + 1);
   <div class="pacing-controls">
     <fieldset class="picker">
       <legend>Requested rate</legend>
-      <div class="air-segments">{rates.map(rate =>
-        <label class="air-segment"><input type="radio" name="restart-rate" value={rate} checked={rate === 120} /><span>{rate} Hz</span></label>)}</div>
+      <div class="site-picker">{rates.map(rate =>
+        <label class="site-option"><input type="radio" name="restart-rate" value={rate} checked={rate === 120} /><span>{rate} Hz</span></label>)}</div>
     </fieldset>
     <fieldset class="picker">
       <legend>GPUI redraws</legend>
-      <div class="air-segments">{policies.map(({app, label}) =>
-        <label class="air-segment"><input type="radio" name="restart-policy" value={app} checked={app === "gpui"} /><span>{label}</span></label>)}</div>
+      <div class="site-picker">{policies.map(({app, label}) =>
+        <label class="site-option"><input type="radio" name="restart-policy" value={app} checked={app === "gpui"} /><span>{label}</span></label>)}</div>
     </fieldset>
   </div>
   {rates.map(rate => policies.map(({app}) =>
@@ -68,10 +68,10 @@ const steps = Array.from({ length: 8 }, (_, i) => i + 1);
   #scroll-restart:has([value=gpui]:checked) [data-policy]:not([data-policy=gpui]),
   #scroll-restart:has([value=updates-direct]:checked) [data-policy]:not([data-policy=updates-direct]),
   #scroll-restart:has([value=updates]:checked) [data-policy]:not([data-policy=updates]) { display: none; }
-  .restart-row { margin-block-end: var(--air-space-24); font-size: var(--air-text-body); font-variant-numeric: tabular-nums; }
-  .restart-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--air-space-8); }
+  .restart-row { margin-block-end: 24px; font-size: var(--site-text-body); font-variant-numeric: tabular-nums; }
+  .restart-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
   .restart-label span:first-child { font-weight: 500; }
-  .restart-steps { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--air-space-8); }
-  .restart-steps span { padding-block: var(--air-space-8); border-bottom: 3px solid var(--air-line); text-align: center; color: var(--air-ink-muted); }
-  .restart-steps .observed { border-color: var(--air-accent); color: var(--air-ink); }
+  .restart-steps { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+  .restart-steps span { padding-block: 8px; border-bottom: 3px solid var(--site-line); text-align: center; color: var(--site-ink-muted); }
+  .restart-steps .observed { border-color: var(--site-accent); color: var(--site-ink); }
 </style>

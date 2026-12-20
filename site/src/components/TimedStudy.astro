@@ -20,12 +20,12 @@ const modes = [
   <p>On macOS the bar eases into its final position after the deadline. The recordings show SwiftUI above Glassloom. Select Windows to compare the stepped timer before and after the wake-up fix.</p>
   <fieldset class="picker">
     <legend>Timer comparison</legend>
-    <div class="air-segments">
-      {modes.map(({ title, state }) => <label class="air-segment">
+    <div class="site-picker">
+      {modes.map(({ title, state }) => <label class="site-option">
         <input type="radio" name="timer-window" value={state} checked={state === "active"} />
         <span>Mac · {title.toLowerCase()}</span>
       </label>)}
-      <label class="air-segment"><input type="radio" name="timer-window" value="windows" /><span>Windows · stepped</span></label>
+      <label class="site-option"><input type="radio" name="timer-window" value="windows" /><span>Windows · stepped</span></label>
     </div>
   </fieldset>
   {modes.map(({ state, path, report }) => <div data-window={state}>
@@ -62,17 +62,16 @@ const modes = [
   #timed-progress:has([value="active"]:checked) [data-window]:not([data-window="active"]),
   #timed-progress:has([value="inactive"]:checked) [data-window]:not([data-window="inactive"]),
   #timed-progress:has([value="windows"]:checked) [data-window]:not([data-window="windows"]) { display: none; }
-  .air-segments { flex-wrap: wrap; }
-  .tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-8); }
-  .tracks span { display: block; text-align: center; margin-block-end: var(--air-space-8); }
+  .tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tracks span { display: block; text-align: center; margin-block-end: 8px; }
   .crop { aspect-ratio: 264 / 40; position: relative; overflow: hidden; }
   .crop img { position: absolute; inline-size: 136.364%; max-inline-size: none; left: -18.182%; top: -125%; }
   figure { container-type: inline-size; }
   .measurement-study video {
     inline-size: 100%;
-    block-size: calc(50cqi + var(--air-space-64));
+    block-size: calc(50cqi + 64px);
     object-fit: contain;
     object-position: center top;
-    background: var(--air-surface-soft);
+    background: var(--site-surface-soft);
   }
 </style>

@@ -17,8 +17,8 @@ const draws = [["before", "Previous GPUI"], ["swiftui", "SwiftUI"], ["after", "C
   <p>Clear used to draw a white line across the top of the glass. Now the reflection follows the color beneath it and narrows as the edge curves. Compare the same strip of each capture.</p>
   <fieldset class="picker">
     <legend>Backdrop</legend>
-    <div class="air-segments">
-      {scenes.map(([id, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {scenes.map(([id, label]) => <label class="site-option">
         <input type="radio" name="rim-scene" value={id} checked={id === "steps"} />
         <span>{label}</span>
       </label>)}
@@ -46,10 +46,9 @@ const draws = [["before", "Previous GPUI"], ["swiftui", "SwiftUI"], ["after", "C
 </section>
 
 <style>
-  .air-segments { flex-wrap: wrap; }
-  .whole { display: inline-flex; align-items: center; gap: var(--air-space-8); margin-block-start: var(--air-space-12); cursor: pointer; font-size: .9rem; }
-  .whole input { accent-color: var(--air-accent); margin: 0; }
-  .rim-row { display: grid; align-items: center; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--air-space-12); margin-block-start: var(--air-space-12); }
+  .whole { display: inline-flex; align-items: center; gap: 8px; margin-block-start: 12px; cursor: pointer; font-size: .9rem; }
+  .whole input { accent-color: var(--site-accent); margin: 0; }
+  .rim-row { display: grid; align-items: center; grid-template-columns: 8rem minmax(0, 1fr); gap: 12px; margin-block-start: 12px; }
   .rim-row span { font-size: .9rem; font-weight: 500; }
   .crop { overflow: hidden; aspect-ratio: 6 / 1; }
   .crop img { inline-size: 180%; max-inline-size: none; transform: translate(-4%, -4%); }
@@ -60,7 +59,7 @@ const draws = [["before", "Previous GPUI"], ["swiftui", "SwiftUI"], ["after", "C
   #clear-rim:has([value="shifted"]:checked) [data-rim-scene]:not([data-rim-scene="shifted"]),
   #clear-rim:has([value="2b8a85"]:checked) [data-rim-scene]:not([data-rim-scene="2b8a85"]) { display: none; }
   @media (max-width: 32rem) {
-    .rim-row { grid-template-columns: minmax(0, 1fr); gap: var(--air-space-4); }
+    .rim-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     .crop { aspect-ratio: 5 / 1; }
   }
 </style>

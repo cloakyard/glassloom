@@ -3,9 +3,9 @@ import Frame from "../../layouts/Frame.astro";
 import "../../../../ports/web/layout.css";
 ---
 <Frame title="Tint studio" description="Edit a color over black and white, try it under glass and move a popover around the canvas.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Tint studio</h1>
-    <p class="air-page-lede">Choose Tint to mix a color. Lower the opacity to see it over white and black. Done saves the change here. Escape brings the previous color back.</p>
+    <p class="site-lede">Choose Tint to mix a color. Lower the opacity to see it over white and black. Done saves the change here. Escape brings the previous color back.</p>
   </header>
   <noscript>Enable JavaScript to edit a tint. <a href="/showcase/studies/#palette">See the recorded samples.</a></noscript>
   <div id="palette" hidden>
@@ -46,7 +46,7 @@ import "../../../../ports/web/layout.css";
         <small id="mode"></small>
       </div>
     </section>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/studies/#palette">Compare desktop captures</a>
       <a href="/showcase/drawing/">Try gradients under glass</a>
       <a href="/source/web-palette.txt">Browser measurements</a>
@@ -123,15 +123,15 @@ import "../../../../ports/web/layout.css";
   root.hidden = false;
 </script>
 <style>
-  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
-  #palette { color: var(--air-ink); padding-bottom: 64px; overflow-wrap: anywhere; }
+  .site-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #palette { color: var(--site-ink); padding-bottom: 64px; overflow-wrap: anywhere; }
   .studio { display: grid; grid-template-columns: minmax(0, 760px) minmax(208px, 260px); gap: clamp(22px, 4vw, 48px); }
   .board { position: relative; isolation: isolate; height: max(540px, 24rem); border-radius: 22px; overflow: hidden; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
   #lens { position: absolute; top: 50%; left: 50%; width: min(72%, 308px); height: 74px; transform: translate(-50%, -50%); border-radius: 37px; }
-  canvas[hidden] + #lens { background: var(--air-surface); border: 1px solid var(--air-line); }
-  button, select { font: inherit; font-size: .95rem; color: inherit; cursor: pointer; background: var(--air-surface); border: 1px solid var(--air-line-control); border-radius: 18px; }
-  button:hover { background: var(--air-surface-hover); }
+  canvas[hidden] + #lens { background: var(--site-surface); border: 1px solid var(--site-line); }
+  button, select { font: inherit; font-size: .95rem; color: inherit; cursor: pointer; background: var(--site-surface); border: 1px solid var(--site-line-control); border-radius: 18px; }
+  button:hover { background: var(--site-surface-hover); }
   .board button { position: absolute; width: min(40%, max(88px, 5.5rem)); min-height: max(36px, 2.25rem); transform: translate(-50%,-50%); }
   #details { top: 90px; left: 50%; }
   [data-anchor="moved"] #details { left: min(76%, 50% + 90px); }
@@ -140,10 +140,10 @@ import "../../../../ports/web/layout.css";
   [data-anchor="right"] #details { top: 50%; left: min(25%, 160px); }
   [data-anchor="left"] #details { top: 50%; left: max(75%, 100% - 160px); }
   #edit, #reset { top: calc(100% - 90px); }
-  #edit { left: min(24%, 100px); background: var(--air-action); color: var(--air-on-action); }
+  #edit { left: min(24%, 100px); background: var(--site-action); color: var(--site-on-action); }
   #reset { left: max(76%, 100% - 100px); }
   #totals { position: absolute; bottom: 16px; width: 100%; text-align: center; font-size: .875rem; }
-  dialog { width: max(264px,16.5rem); min-height: min(216px, 40vh); --gl-panel: var(--air-surface); --gl-ink: var(--air-ink); font-size: .875rem; }
+  dialog { width: max(264px,16.5rem); min-height: min(216px, 40vh); --gl-panel: var(--site-surface); --gl-ink: var(--site-ink); font-size: .875rem; }
   .info { display: grid; gap: 8px; }
   .info label { justify-content: space-between; }
   .info input, .info select { width: 52%; min-width: 0; height: 27px; }
@@ -151,11 +151,11 @@ import "../../../../ports/web/layout.css";
   .chip { background: var(--tint); border-radius: 9px; }
   .info .chip { height: 70px; margin-inline: 13px; }
   .options.gl-column { align-items: stretch; gap: 16px; }
-  .options .chip { width: 40px; height: 40px; border: 1px solid var(--air-line); }
-  .options output { font-family: var(--air-font-mono); }
+  .options .chip { width: 40px; height: 40px; border: 1px solid var(--site-line); }
+  .options output { font-family: var(--site-font-mono); }
   .options h2 { font-size: 1.3rem; font-weight: 550; margin: 0; }
-  .options p, small { color: var(--air-ink-secondary); margin: 0; line-height: 1.6; }
-  input { accent-color: var(--air-accent); }
+  .options p, small { color: var(--site-ink-secondary); margin: 0; line-height: 1.6; }
+  input { accent-color: var(--site-accent); }
   @media (max-width: 58rem) { .studio { grid-template-columns: minmax(0, 760px); } }
   @media (max-width: 36rem) {
     [data-anchor="flip"] #details, [data-anchor="above"] #details { top: calc(100% - 170px); }

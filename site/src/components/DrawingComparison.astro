@@ -91,15 +91,15 @@ const height = study === "shapes" ? 352 : 360;
 <div class="drawing-comparison">
   <fieldset class="picker">
     <legend>Compare with SwiftUI</legend>
-    <div class="air-segments">{["Mac and Linux", "Windows"].map((label, index) =>
-      <label class="air-segment"><input type="radio" name={study + "-platform"} value={label} checked={index === 0} /><span>{label}</span></label>)}</div>
+    <div class="site-picker">{["Mac and Linux", "Windows"].map((label, index) =>
+      <label class="site-option"><input type="radio" name={study + "-platform"} value={label} checked={index === 0} /><span>{label}</span></label>)}</div>
   </fieldset>
   <div class="other-platforms"><slot /></div>
   <div class="windows-drawing">
     <fieldset class="picker">
       <legend>{ { images: "Bitmap layout", gradients: "Color stops", shapes: "Shape treatment" }[study] }</legend>
-      <div class="air-segments">{stages.map(([key, label], index) =>
-        <label class="air-segment"><input type="radio" name={study + "-windows-frame"} value={"win-" + key} checked={index === 0} /><span>{label}</span></label>)}</div>
+      <div class="site-picker">{stages.map(([key, label], index) =>
+        <label class="site-option"><input type="radio" name={study + "-windows-frame"} value={"win-" + key} checked={index === 0} /><span>{label}</span></label>)}</div>
     </fieldset>
     {(["light", "dark"] as const).map(theme => <figure class={"capture-" + theme}>
       {study === "images" && <div class="edge drawing-pair detail">{[
@@ -148,11 +148,11 @@ const height = study === "shapes" ? 352 : 360;
   .windows-drawing:not(:has([value="win-shift-2"]:checked)) .shift-2,
   .windows-drawing:not(:has([value="win-curves"]:checked)) .curves,
   .windows-drawing:not(:has([value="win-clipped"]:checked)) .clipped { display: none; }
-  .drawing-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--air-space-16); }
-  .drawing-pair div > span { display: block; margin-block-end: var(--air-space-8); font-size: var(--air-text-label); }
+  .drawing-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 16px; }
+  .drawing-pair div > span { display: block; margin-block-end: 8px; font-size: var(--site-text-label); }
   .detail { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
-  .edge-crop { display: block; overflow: hidden; position: relative; aspect-ratio: 22 / 16; border-radius: var(--air-radius-control); }
+  .edge-crop { display: block; overflow: hidden; position: relative; aspect-ratio: 22 / 16; border-radius: var(--site-radius-control); }
   .edge-crop img { position: absolute; inline-size: calc(100% * 560 / 22); max-inline-size: none; block-size: auto;
     left: calc(-100% * 20 / 22); top: calc(-100% * 264 / 16); image-rendering: pixelated; }
-  .drawing-pair img { border-radius: var(--air-radius-control); }
+  .drawing-pair img { border-radius: var(--site-radius-control); }
 </style>

@@ -40,9 +40,9 @@ const images = import.meta.glob<string>(
   <p class="study-links"><a href="/source/stepper.txt">Compare all 14 states</a><a href="/source/stepper-linux-light.txt">Linux input results</a><a href="/guide/#add-a-stepper">Use GlassStepper</a></p>
 </section>
 <style>
-  .samples { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: var(--air-space-8); align-items: center; }
+  .samples { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; }
   .samples span { text-align: center; font-weight: 500; font-size: .875rem; }
-  .samples .renderer { text-align: start; padding-inline-end: var(--air-space-8); }
+  .samples .renderer { text-align: start; padding-inline-end: 8px; }
   .crop { aspect-ratio: 120 / 96; overflow: hidden; position: relative; }
   .crop img { position: absolute; inline-size: 600%; max-inline-size: none; left: 50%; top: 50%; transform: translate(-50%, -50%); }
   @media (max-width: 42rem) {

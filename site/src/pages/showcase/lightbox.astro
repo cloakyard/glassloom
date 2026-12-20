@@ -7,9 +7,9 @@ import "../../../../ports/web/commands.css";
 const river = await readFile("../crates/glassloom/examples/fieldwork/river.jpg");
 ---
 <Frame title="Lightbox" description="Try capture commands for different sample devices and reorganize a glass toolbar.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Lightbox</h1>
-    <p class="air-page-lede">Select a sample device and open Capture. The menu shows which actions the device supports. Switch to a panel to cycle through the sources.</p>
+    <p class="site-lede">Select a sample device and open Capture. The menu shows which actions the device supports. Switch to a panel to cycle through the sources.</p>
   </header>
   <noscript>Enable JavaScript to use the capture controls.</noscript>
   <section id="lightbox" class="gl-documents" aria-label="Lightbox" hidden>
@@ -43,7 +43,7 @@ const river = await readFile("../crates/glassloom/examples/fieldwork/river.jpg")
     <DocumentGlass />
     <p>Layout moves Sidebar to the right, hides it, replaces it with Clear and restores it. Press L for layout, D for device, V for menu or panel and A for Capture.</p>
     <p>This demo uses local sample images. It never requests camera, scanner or tablet access.</p>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/studies/#lightbox">Desktop recordings</a>
       <a href="/source/web-lightbox.txt">Browser measurements</a>
     </div>
@@ -54,7 +54,7 @@ const river = await readFile("../crates/glassloom/examples/fieldwork/river.jpg")
   mountLightbox(document.querySelector<HTMLElement>("#lightbox")!);
 </script>
 <style>
-  .air-page-intro { padding-bottom: 0; }
+  .site-intro { padding-bottom: 0; }
   #lightbox { max-width: 680px; }
   #actions, .choices, #summary { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 6px 14px; }
   #actions { justify-content: space-between; padding-block: 14px; }

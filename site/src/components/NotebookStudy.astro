@@ -23,16 +23,16 @@ const hosts = [["mac", "Mac"], ["wayland", "Linux · Wayland"], ["windows", "Win
   <p>Compare the same window before and after a command. Follow the active selection as you edit the note or change its workspace.</p>
   <fieldset class="picker">
     <legend>Command</legend>
-    <div class="air-segments">
-      {changes.map(([title, key]) => <label class="air-segment">
+    <div class="site-picker">
+      {changes.map(([title, key]) => <label class="site-option">
         <input type="radio" name="note-command" value={key} checked={key === "notebook"} /><span>{title}</span>
       </label>)}
     </div>
   </fieldset>
   <fieldset class="picker">
     <legend>Recorded on</legend>
-    <div class="air-segments">
-      {hosts.map(([key, title]) => <label class="air-segment">
+    <div class="site-picker">
+      {hosts.map(([key, title]) => <label class="site-option">
         <input type="radio" name="note-platform" value={key} checked={key === "mac"} /><span>{title}</span>
       </label>)}
     </div>
@@ -77,8 +77,8 @@ const hosts = [["mac", "Mac"], ["wayland", "Linux · Wayland"], ["windows", "Win
       The final Clear frame matches the first Clear frame pixel for pixel in all eight Linux runs.</p>
     <fieldset class="picker">
       <legend>Wayland · 1×</legend>
-      <div class="air-segments">
-        {strengths.map(([key, label]) => <label class="air-segment">
+      <div class="site-picker">
+        {strengths.map(([key, label]) => <label class="site-option">
           <input type="radio" name="note-strength" value={key} checked={key === "regular"} /><span>{label}</span>
         </label>)}
       </div>
@@ -95,15 +95,15 @@ const hosts = [["mac", "Mac"], ["wayland", "Linux · Wayland"], ["windows", "Win
   </div>
 </section>
 <style>
-  .air-segment { flex: 1 0 auto; }
-  .window-pair { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
-  .window-pair strong { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); }
-  #note-material img { width: min(100%, 800px); height: auto; border-radius: var(--air-radius-control); margin-block: var(--air-space-16); }
+  .site-option { flex: 1 0 auto; }
+  .window-pair { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .window-pair strong { display: block; font-size: var(--site-text-label); margin-block-end: 8px; }
+  #note-material img { width: min(100%, 800px); height: auto; border-radius: var(--site-radius-control); margin-block: 16px; }
   #note-material:not(:has([value="clear"]:checked)) [data-strength="clear"],
   #note-material:not(:has([value="regular"]:checked)) [data-strength="regular"],
   #note-material:not(:has([value="frosted"]:checked)) [data-strength="frosted"],
   #note-material:not(:has([value="return"]:checked)) [data-strength="return"] { display: none; }
-  .window-crop { aspect-ratio: 800 / 460; overflow: hidden; border-radius: var(--air-radius-control); }
+  .window-crop { aspect-ratio: 800 / 460; overflow: hidden; border-radius: var(--site-radius-control); }
   .window-pair img { display: block; width: 100%; height: auto; }
   .window-pair img[data-host="mac"] { margin-block-start: -4%; }
   #notebook:not(:has([value="mac"]:checked)) [data-host="mac"],

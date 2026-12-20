@@ -37,9 +37,9 @@ const images = import.meta.glob<string>([
   <p class="study-links"><a href="/source/checkbox.txt">Mac comparison</a><a href="/source/checkbox-navigation.txt">Keyboard replay</a><a href="/source/checkbox-linux-light.txt">Linux input</a><a href="/guide/#add-a-checkbox">Use GlassCheckbox</a></p>
 </section>
 <style>
-  .samples { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: var(--air-space-8); align-items: center; }
+  .samples { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; }
   .samples span { text-align: center; font-size: .875rem; font-weight: 500; }
-  .samples .renderer { text-align: start; padding-inline-end: var(--air-space-8); }
+  .samples .renderer { text-align: start; padding-inline-end: 8px; }
   .crop { aspect-ratio: 120 / 84; position: relative; overflow: hidden; }
   .crop img { position: absolute; inline-size: 600%; max-inline-size: none; left: 50%; top: 50%; transform: translate(-50%, -50%); }
   @media (max-width: 42rem) {

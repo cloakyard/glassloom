@@ -23,8 +23,8 @@ function image(path: string) {
   <p>Compare the rims over the gray steps, then follow the orange road behind the inactive surface. The Windows column shows Direct3D 11 pixels read back from WARP, the Windows software renderer, at 2×.</p>
   <fieldset class="picker">
     <legend>Window state</legend>
-    <div class="air-segments">
-      {conditions.map(([state, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {conditions.map(([state, label]) => <label class="site-option">
         <input type="radio" name="windows-condition" value={state} checked={state === "standard"} />
         <span>{label}</span>
       </label>)}
@@ -32,8 +32,8 @@ function image(path: string) {
   </fieldset>
   <fieldset class="picker">
     <legend>Glass material</legend>
-    <div class="air-segments">
-      {styles.map(style => <label class="air-segment">
+    <div class="site-picker">
+      {styles.map(style => <label class="site-option">
         <input type="radio" name="windows-style" value={style} checked={style === "clear"} />
         <span>{style[0].toUpperCase() + style.slice(1)}</span>
       </label>)}
@@ -85,7 +85,6 @@ function image(path: string) {
 </section>
 
 <style>
-  .air-segments { flex-wrap: wrap; }
   .native { aspect-ratio: 544 / 192; overflow: hidden; }
   /* Match verify-windows.py's crop at (428, 269) in the 1400 × 794 source. */
   .native img.full {
@@ -96,8 +95,8 @@ function image(path: string) {
   #windows-shader:has([value=standard]:checked) [data-condition]:not([data-condition=standard]),
   #windows-shader:has([value=increased]:checked) [data-condition]:not([data-condition=increased]),
   #windows-shader:has([value=inactive]:checked) [data-condition]:not([data-condition=inactive]) { display: none; }
-  .windows-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-12); }
-  .windows-pair span { display: block; margin-block-start: var(--air-space-8); font-weight: 500; text-align: center; }
+  .windows-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .windows-pair span { display: block; margin-block-start: 8px; font-weight: 500; text-align: center; }
   .scores { font-variant-numeric: tabular-nums; }
   #windows-shader:has([value="clear"]:checked) [data-style]:not([data-style="clear"]),
   #windows-shader:has([value="regular"]:checked) [data-style]:not([data-style="regular"]),

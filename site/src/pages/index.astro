@@ -34,9 +34,9 @@ const references = [
     <div class="hero-copy">
       <h1 id="title">Liquid Glass for Rust apps.</h1>
       <p>Build buttons, sliders and toolbars in GPUI. Tune how the glass bends light and blurs moving content while labels stay sharp.</p>
-      <div class="air-page-actions">
-        <a class="air-button air-button--primary" href="#motion">Try the glass <Icon name="arrow" size={16} /></a>
-        <a class="air-button air-button--quiet" href="#film"><Icon name="play" size={16} /> Watch Orbit · 44s</a>
+      <div class="site-actions">
+        <a class="site-button site-button--primary" href="#motion">Try the glass <Icon name="arrow" size={16} /></a>
+        <a class="site-button site-button--quiet" href="#film"><Icon name="play" size={16} /> Watch Orbit · 44s</a>
       </div>
       <nav class="jump" aria-label="Explore Glassloom">
         <a class="text-link" href="#compare">Compare glass <Icon name="arrow" size={16} /></a>
@@ -57,17 +57,17 @@ const references = [
       <p>Follow the orange line as it bends at the rim. Switch materials to see how much detail stays visible behind the label.</p>
       <fieldset class="picker">
         <legend>Glass material</legend>
-        <div class="air-segments">{references.map(({name, level}) =>
-          <label class="air-segment"><input type="radio" name="material" value={level} checked={level === 0} /><span>{name}</span></label>)}</div>
+        <div class="site-picker">{references.map(({name, level}) =>
+          <label class="site-option"><input type="radio" name="material" value={level} checked={level === 0} /><span>{name}</span></label>)}</div>
       </fieldset>
       <div hidden class="strength-control">
         <label for="strength">Glass strength</label>
         <div class="strength-value">
-          <input class="air-field" id="strength-value" aria-label="Glass strength in percent" aria-describedby="strength-error" type="number" inputmode="numeric" min="0" max="100" step="5" required value="0" />
+          <input class="site-field" id="strength-value" aria-label="Glass strength in percent" aria-describedby="strength-error" type="number" inputmode="numeric" min="0" max="100" step="5" required value="0" />
           <span aria-hidden="true">%</span>
         </div>
         <input id="strength" type="range" min="0" max="100" step="5" value="0" />
-        <p class="air-help air-help--error" id="strength-error" hidden>Enter 0 to 100 in steps of 5.</p>
+        <p class="site-help site-help--error" id="strength-error" hidden>Enter 0 to 100 in steps of 5.</p>
       </div>
       <CaptureAppearance />
       <a class="text-link" href="/showcase/">See more controls <Icon name="arrow" size={16} /></a>
@@ -115,9 +115,9 @@ const references = [
   <section class="chapter closing" aria-labelledby="use-title">
     <div><h2 id="use-title">Add Glassloom to a GPUI window</h2>
       <p class="release"><span>{series}</span><a href="https://crates.io/crates/glassloom">Get Glassloom on crates.io</a></p></div>
-    <div class="air-page-actions">
-      <a class="air-button air-button--primary" href="/docs/start-a-standalone-app/">Build your first app <Icon name="link" size={16} /></a>
-      <a class="air-button air-button--quiet" href="/docs/">Read the documentation <Icon name="link" size={16} /></a>
+    <div class="site-actions">
+      <a class="site-button site-button--primary" href="/docs/start-a-standalone-app/">Build your first app <Icon name="link" size={16} /></a>
+      <a class="site-button site-button--quiet" href="/docs/">Read the documentation <Icon name="link" size={16} /></a>
     </div>
   </section>
 </Frame>

@@ -26,8 +26,8 @@ const systems = [
   <p>Fold Projects, then reopen it. Watch the highlight on Design and the arrow beside it. Insert shows a separate edit to Favorites.</p>
   <fieldset class="picker">
     <legend>Sidebar state</legend>
-    <div class="air-segments">
-      {states.map(([value, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {states.map(([value, label]) => <label class="site-option">
         <input type="radio" name="sidebar-position" value={value} checked={value === "parent"} /><span>{label}</span>
       </label>)}
     </div>
@@ -73,12 +73,12 @@ const systems = [
   #sidebar-selection:not(:has([value="folded"]:checked)) .folded,
   #sidebar-selection:not(:has([value="reopened"]:checked)) .reopened,
   #sidebar-selection:not(:has([value="inserted"]:checked)) .inserted { display: none; }
-  .windows { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
-  .windows span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
-  .viewport { overflow: hidden; aspect-ratio: 248 / 302; border-radius: var(--air-radius-control); }
+  .windows { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .windows span { display: block; font-size: var(--site-text-label); margin-block-end: 8px; overflow-wrap: anywhere; }
+  .viewport { overflow: hidden; aspect-ratio: 248 / 302; border-radius: var(--site-radius-control); }
   .windows .viewport img { inline-size: calc(100% * 520 / 248); max-inline-size: none; }
   .metal img { margin-block-start: calc(-100% * 32 / 248); }
-  .scroll-test { margin-block-start: var(--air-space-16); }
+  .scroll-test { margin-block-start: 16px; }
   .scroll-test .windows { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
   .viewport.short-sidebar { aspect-ratio: 248 / 192; }
 </style>

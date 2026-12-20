@@ -34,8 +34,8 @@ const panes = (theme: string) => [
   <p>Compare selection, sorting and resizing after the same inputs. For edits, the SwiftUI reference shows the layout after an AppKit menu command or a host update. Choose Hold, then Drop last to see when the move takes effect.</p>
   <fieldset class="picker">
     <legend>Table interaction</legend>
-    <div class="air-segments">
-      {stages.map(([stage, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {stages.map(([stage, label]) => <label class="site-option">
         <input type="radio" name="table-state" value={stage} checked={stage === "child"} />
         <span>{label}</span>
       </label>)}
@@ -64,11 +64,11 @@ const panes = (theme: string) => [
 </section>
 <style>
   [data-table] > figure { margin: 0; }
-  .table-captures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--air-space-16); }
+  .table-captures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 16px; }
   .table-captures figure { margin: 0; min-width: 0; }
-  .table-captures .content { aspect-ratio: 560 / 328; display: flex; align-items: end; overflow: hidden; border-radius: var(--air-radius-control); }
+  .table-captures .content { aspect-ratio: 560 / 328; display: flex; align-items: end; overflow: hidden; border-radius: var(--site-radius-control); }
   .table-captures img { display: block; width: 100%; height: auto; }
-  .table-captures figcaption { margin-block-start: var(--air-space-8); }
+  .table-captures figcaption { margin-block-start: 8px; }
   #table-rows:not(:has([value="child"]:checked)) [data-table="child"],
   #table-rows:not(:has([value="numeric"]:checked)) [data-table="numeric"],
   #table-rows:not(:has([value="reverse"]:checked)) [data-table="reverse"],

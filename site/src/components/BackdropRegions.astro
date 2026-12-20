@@ -12,8 +12,8 @@ const ms = (n: number) => (n / 1000).toFixed(2) + " ms";
   <p>A Regular capsule bends light inward. Glassloom can copy a smaller area around the panel while keeping room for blur. The slider thumb bends light outward and still needs the same margin.</p>
   <fieldset class="picker">
     <legend>Window width in pixels</legend>
-    <div class="air-segments">{first.windows.map(({width}) =>
-      <label class="air-segment"><input name="region-width" type="radio" value={width} checked={width === 1280} /><span>{width}</span></label>
+    <div class="site-picker">{first.windows.map(({width}) =>
+      <label class="site-option"><input name="region-width" type="radio" value={width} checked={width === 1280} /><span>{width}</span></label>
     )}</div>
   </fieldset>
   {first.windows.map((row, i) => {
@@ -60,12 +60,11 @@ const ms = (n: number) => (n / 1000).toFixed(2) + " ms";
 </section>
 
 <style>
-  .air-segments { flex-wrap: wrap; }
-  .windows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-12); }
-  .windows span { display: block; text-align: center; font-weight: 500; margin-block-start: var(--air-space-8); }
-  svg { display: block; width: 100%; background: var(--air-surface-soft); outline: 1px solid var(--air-line); }
+  .windows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .windows span { display: block; text-align: center; font-weight: 500; margin-block-start: 8px; }
+  svg { display: block; width: 100%; background: var(--site-surface-soft); outline: 1px solid var(--site-line); }
   .prior { fill: none; stroke: currentColor; stroke-dasharray: 4 3; stroke-opacity: .72; vector-effect: non-scaling-stroke; }
-  .copy { fill: var(--air-accent-soft); stroke: var(--air-accent); vector-effect: non-scaling-stroke; }
+  .copy { fill: var(--site-accent-soft); stroke: var(--site-accent); vector-effect: non-scaling-stroke; }
   td { font-variant-numeric: tabular-nums; }
   #linux-regions:has([value="360"]:checked) [data-region]:not([data-region="360"]),
   #linux-regions:has([value="720"]:checked) [data-region]:not([data-region="720"]),

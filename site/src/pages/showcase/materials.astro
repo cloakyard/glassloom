@@ -8,9 +8,9 @@ const dials = [
 ] as const;
 ---
 <Frame title="Background materials" description="Tune five standard materials over the same backdrop and compare the colors with SwiftUI.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Background materials</h1>
-    <p class="air-page-lede">Watch the stripes soften as the material gets thicker. Swap the colors to see how much of the backdrop comes through.</p>
+    <p class="site-lede">Watch the stripes soften as the material gets thicker. Swap the colors to see how much of the backdrop comes through.</p>
   </header>
   <noscript>Enable JavaScript to tune the materials. <a href="/showcase/studies/#material">See desktop captures.</a></noscript>
   <div id="materials" hidden>
@@ -41,7 +41,7 @@ const dials = [
         <small id="mode" role="status"></small>
       </div>
     </section>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/studies/#material">Compare with SwiftUI</a>
       <a href="/showcase/folders/">See materials under glass buttons</a>
       <a href="/source/web-material.txt">Browser measurements</a>
@@ -118,8 +118,8 @@ const dials = [
   refresh();
 </script>
 <style>
-  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
-  #materials { color: var(--air-ink); padding-bottom: 64px; overflow-wrap: anywhere; }
+  .site-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #materials { color: var(--site-ink); padding-bottom: 64px; overflow-wrap: anywhere; }
   .studio { display: grid; grid-template-columns: minmax(0, 640px) minmax(245px, 320px); align-items: start; gap: clamp(24px, 4vw, 56px); }
   figure { margin: 0; min-width: 0; }
   .chart { position: relative; isolation: isolate; min-height: 30rem; border-radius: 20px; overflow: hidden; }
@@ -130,16 +130,16 @@ const dials = [
   .gl-material span { display: block; margin-top: .375rem; font-size: .8125rem; line-height: 1.125rem; }
   .gl-material i { position: absolute; width: min(12%, 24px); height: 12px; left: min(73%, max(30.922%, 10rem)); top: 20px; background: currentColor; }
   .gl-material i:last-child { top: 48px; }
-  figcaption, small { color: var(--air-ink-secondary); font-size: var(--air-text-body); line-height: 1.55; }
+  figcaption, small { color: var(--site-ink-secondary); font-size: var(--site-text-body); line-height: 1.55; }
   figcaption { margin-top: 16px; }
   .controls.gl-column { align-items: stretch; gap: 14px; min-width: 0; }
   h2 { font-size: 1.3rem; margin: 0; font-weight: 550; letter-spacing: -.025em; }
   label { cursor: pointer; font-size: 1rem; }
   output { font-variant-numeric: tabular-nums; }
-  input { accent-color: var(--air-accent); }
+  input { accent-color: var(--site-accent); }
   input[type=range] { width: 100%; min-width: 0; height: 24px; margin: 4px 0 0; vertical-align: middle; }
-  button { color: inherit; background: var(--air-surface); font: inherit; padding: 12px; border-radius: 12px; cursor: pointer; border: 1px solid var(--air-line-control); }
-  button:hover { background: var(--air-surface-hover); }
+  button { color: inherit; background: var(--site-surface); font: inherit; padding: 12px; border-radius: 12px; cursor: pointer; border: 1px solid var(--site-line-control); }
+  button:hover { background: var(--site-surface-hover); }
   @media (max-width: 58rem) { .studio { grid-template-columns: minmax(0, 640px); } }
   @media (max-width: 36rem) { .gl-material i { left: 73%; } }
 </style>

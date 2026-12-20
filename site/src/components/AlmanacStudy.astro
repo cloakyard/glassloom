@@ -52,15 +52,15 @@ const dimensions = () => [688, 484];
   </Fragment>
 </WindowStudy>
 <style>
-  .native-study { margin-block-end: var(--air-space-16); }
+  .native-study { margin-block-end: 16px; }
   .native-step {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-    gap: var(--air-space-8) var(--air-space-16);
-    margin-block: var(--air-space-16);
-    font-size: var(--air-text-label);
+    gap: 8px 16px;
+    margin-block: 16px;
+    font-size: var(--site-text-label);
   }
-  .native-step svg { display: block; width: 100%; margin-block-start: var(--air-space-8); }
+  .native-step svg { display: block; width: 100%; margin-block-start: 8px; }
   .native-step small { grid-column: 1 / -1; font-size: inherit; }
   .native-study summary { cursor: pointer; font-weight: 600; }
 </style>

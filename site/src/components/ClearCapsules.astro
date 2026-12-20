@@ -15,7 +15,7 @@ const draws = [["SwiftUI", "after", "swiftui"], ["Earlier Glassloom", "before", 
   <p>Follow the blue and gold bands through the top and bottom of each capsule. These Mac captures use the same backdrop at three sizes.</p>
   <fieldset class="picker">
     <legend>Capsule size in points</legend>
-    <div class="air-segments">{sizes.map(({id, w, h}) => <label class="air-segment">
+    <div class="site-picker">{sizes.map(({id, w, h}) => <label class="site-option">
       <input type="radio" name="clear-size" value={id} checked={id === "small"} /><span>{w} × {h}</span>
     </label>)}</div>
   </fieldset>
@@ -46,9 +46,8 @@ const draws = [["SwiftUI", "after", "swiftui"], ["Earlier Glassloom", "before", 
   #clear-capsules:not(:has([value="small"]:checked)) [data-clear-size="small"],
   #clear-capsules:not(:has([value="medium"]:checked)) [data-clear-size="medium"],
   #clear-capsules:not(:has([value="large"]:checked)) [data-clear-size="large"] { display: none; }
-  .air-segments { flex-wrap: wrap; }
-  .capsules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--air-space-12); }
-  .capsules span { display: block; margin-block-end: var(--air-space-8); font-size: var(--air-text-label); }
-  .crop { position: relative; overflow: hidden; border-radius: var(--air-radius-control); }
+  .capsules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 12px; }
+  .capsules span { display: block; margin-block-end: 8px; font-size: var(--site-text-label); }
+  .crop { position: relative; overflow: hidden; border-radius: var(--site-radius-control); }
   .crop img { position: absolute; inline-size: var(--w); max-inline-size: none; block-size: auto; left: var(--x); top: var(--y); }
 </style>

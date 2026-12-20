@@ -4,9 +4,9 @@ import report from "../../../../evidence/web/glass/results.json";
 const locks = [["drop", "Drop", "D"], ["sound", "All sounds", "A"], ["previews", "Previews", "V"], ["section", "Both alerts", "B"]];
 ---
 <Frame title="Glassloom on the Web" description="Try WebGPU or WebGL 2 glass and keyboard navigation in a live Settings form.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Glassloom on the Web</h1>
-    <p class="air-page-lede">Try the same sound picker and volume controls as the desktop Settings study. Your changes stay on this page.</p>
+    <p class="site-lede">Try the same sound picker and volume controls as the desktop Settings study. Your changes stay on this page.</p>
   </header>
   <noscript>Enable JavaScript to try the controls. <a href="/showcase/studies/#preferences">See the desktop recordings.</a></noscript>
   <section class="web-trial" aria-label="Interactive settings" hidden>
@@ -90,13 +90,13 @@ const locks = [["drop", "Drop", "D"], ["sound", "All sounds", "A"], ["previews",
   mountScene(trial);
 </script>
 <style>
-  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
-  .air-page-intro p { margin-bottom: 0; }
+  .site-intro { padding-block: clamp(16px, 3vw, 36px); }
+  .site-intro p { margin-bottom: 0; }
   .web-trial { overflow-wrap: anywhere; }
   .scene, aside, fieldset { min-inline-size: 0; }
-  .study-links { display: flex; flex-wrap: wrap; gap: var(--air-space-16); }
+  .study-links { display: flex; flex-wrap: wrap; gap: 16px; }
   .web-trial:not([hidden]) { display: grid; gap: clamp(24px, 5vw, 72px); grid-template-columns: minmax(0, 2.3fr) minmax(16rem, 1fr); align-items: center; }
-  .scene { position: relative; isolation: isolate; display: grid; place-items: center; border-radius: var(--air-radius-panel); padding: clamp(14px, 4vw, 54px); overflow: hidden; }
+  .scene { position: relative; isolation: isolate; display: grid; place-items: center; border-radius: var(--site-radius-panel); padding: clamp(14px, 4vw, 54px); overflow: hidden; }
   canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; z-index: -1; }
   form { font: 0.875rem/1.4 system-ui, sans-serif; inline-size: min(100%, 27rem); min-width: 0; border-radius: 24px; background: light-dark(#eceef2, #23242a); color: light-dark(#131721, #fff); padding: clamp(16px, 3vw, 28px); box-shadow: 0 12px 36px #10233d30; }
   #lens:not([hidden]) + form { background: light-dark(#ffffff4f, #10132355); }
@@ -115,7 +115,7 @@ const locks = [["drop", "Drop", "D"], ["sound", "All sounds", "A"], ["previews",
     [type=range], [type=number], form label:has([role=switch]) { min-height: 44px; }
     form [role=radio] { min-width: 44px; min-height: 44px; }
   }
-  [type=number] { width: 4.3em; font: inherit; padding: 4px 6px; background: light-dark(white, #333843); color: inherit; border-radius: 6px; border: 1px solid var(--air-line-control); }
+  [type=number] { width: 4.3em; font: inherit; padding: 4px 6px; background: light-dark(white, #333843); color: inherit; border-radius: 6px; border: 1px solid var(--site-line-control); }
   [role=switch] { appearance: none; flex: none; width: 44px; height: 26px; margin: 0; background: #818896; border-radius: 20px; padding: 3px; }
   [role=switch]::before { display: block; content: ""; width: 20px; height: 20px; background: white; box-shadow: 0 1px 4px #0003; border-radius: 50%; }
   [role=switch]:checked { background: #086cd5; }
@@ -128,13 +128,13 @@ const locks = [["drop", "Drop", "D"], ["sound", "All sounds", "A"], ["previews",
   form :focus-visible, [role=radio]:focus { outline: 3px solid light-dark(#166dd1, #93caff); outline-offset: 2px; }
   form p { margin: 14px 0 0 6px; color: inherit; }
   output { font-variant-numeric: tabular-nums; }
-  aside { font-size: var(--air-text-body); }
+  aside { font-size: var(--site-text-body); }
   aside h2, .notes h2 { margin: 0; font-size: 1.25rem; }
-  aside p { margin-block: 8px; color: var(--air-ink-secondary); }
+  aside p { margin-block: 8px; color: var(--site-ink-secondary); }
   fieldset { padding: 0; border: 0; }
   legend { font-weight: 600; padding: 0; }
-  kbd { margin-inline-start: auto; font: inherit; color: var(--air-ink-secondary); }
-  .notes { margin-block: var(--air-space-32); max-width: 72ch; }
+  kbd { margin-inline-start: auto; font: inherit; color: var(--site-ink-secondary); }
+  .notes { margin-block: 32px; max-width: 72ch; }
   .notes p { margin-block: 12px; }
   @media(max-width: 760px) { .web-trial:not([hidden]) { grid-template-columns: minmax(0, 1fr); } }
   @media(forced-colors: active) {

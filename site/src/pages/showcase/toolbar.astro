@@ -9,9 +9,9 @@ const groups = [
 ] as const;
 ---
 <Frame title="Adaptive toolbar" description="Resize a toolbar over glass and follow grouped commands into the More menu.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Adaptive toolbar</h1>
-    <p class="air-page-lede">Make the toolbar narrower to move commands into More. Switch the reading direction and try the same commands from the other side.</p>
+    <p class="site-lede">Make the toolbar narrower to move commands into More. Switch the reading direction and try the same commands from the other side.</p>
   </header>
   <noscript>Enable JavaScript to resize the toolbar.</noscript>
   <div id="demo" hidden>
@@ -58,7 +58,7 @@ const groups = [
         <p id="share" hidden></p>
       </div>
     </section>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/adaptive/">Explore adaptive layout</a>
       <a href="/source/web-toolbar.txt">Browser measurements</a>
     </div>
@@ -153,9 +153,9 @@ const groups = [
   show();
 </script>
 <style>
-  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
-  #demo { color: var(--air-ink); font-size: var(--air-text-body); padding-bottom: 64px; overflow-wrap: anywhere; }
-  .viewer { border-radius: var(--air-radius-panel); border: 1px solid var(--air-line); background: var(--air-surface); overflow: hidden; }
+  .site-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #demo { color: var(--site-ink); font-size: var(--site-text-body); padding-bottom: 64px; overflow-wrap: anywhere; }
+  .viewer { border-radius: var(--site-radius-panel); border: 1px solid var(--site-line); background: var(--site-surface); overflow: hidden; }
   .scene {
     position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr; gap: 100px; padding: clamp(12px, 2.5vw, 36px);
@@ -167,19 +167,19 @@ const groups = [
     max-width: 100%;
   }
   #commands { width: 640px; justify-self: center; align-self: start; }
-  .gl-control-group, [data-more] { background: var(--air-surface); }
+  .gl-control-group, [data-more] { background: var(--site-surface); }
   canvas:not([hidden]) + #commands :is(.gl-control-group, [data-more]) { background: light-dark(#ffffff60, #07102440); }
-  button[aria-pressed="true"] { color: var(--air-accent); background: var(--air-accent-soft); }
+  button[aria-pressed="true"] { color: var(--site-accent); background: var(--site-accent-soft); }
   [data-more] { font: bold 22px/1 system-ui; }
   .caption { justify-self: start; align-self: end; padding: 16px 24px; min-width: min(12rem, 100%); }
   h2 { font-size: 1.35rem; margin: 0; }
   #place { font-size: 1.8rem; line-height: 1.2; margin-block: 4px; }
   .settings { width: min(100%, 680px); margin: auto; padding: 20px; }
   .row, label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-  input { margin: 0; accent-color: var(--air-accent); cursor: pointer; }
+  input { margin: 0; accent-color: var(--site-accent); cursor: pointer; }
   #width { width: 100%; min-height: 44px; }
   label:has(#rtl) { min-height: 44px; }
-  #renderer, p { color: var(--air-ink-secondary); }
-  #last { color: var(--air-ink); font-weight: 600; }
+  #renderer, p { color: var(--site-ink-secondary); }
+  #last { color: var(--site-ink); font-weight: 600; }
   .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 32px; margin-block: 32px; }
 </style>

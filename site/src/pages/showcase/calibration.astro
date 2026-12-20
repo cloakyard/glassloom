@@ -20,9 +20,9 @@ const settings = [
 ] as const;
 ---
 <Frame title="Glass calibration" description="Compare Glassloom with SwiftUI on the same backdrop. Tune a light and dark glass profile and take it into a Rust app.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Glass calibration</h1>
-    <p class="air-page-lede">Follow the contour lines as they bend at the rim. Adjust the glass in your browser and compare it with a SwiftUI capture at 2×.</p>
+    <p class="site-lede">Follow the contour lines as they bend at the rim. Adjust the glass in your browser and compare it with a SwiftUI capture at 2×.</p>
   </header>
   <noscript>Turn on JavaScript to compare the live surface with SwiftUI.</noscript>
   <section id="lab" aria-label="Calibration workbench" data-captures={encodeURIComponent(JSON.stringify(paths))} hidden>
@@ -68,10 +68,10 @@ const settings = [
       })}
     </div>
     <div class="actions">
-      <button id="save" class="air-button air-button--primary">Save profiles</button>
-      <button id="open" class="air-button">Load profiles</button>
+      <button id="save" class="site-button site-button--primary">Save profiles</button>
+      <button id="open" class="site-button">Load profiles</button>
       <input type="file" id="file" hidden />
-      <button id="reset" class="air-button air-button--quiet">Reset both</button>
+      <button id="reset" class="site-button site-button--quiet">Reset both</button>
     </div>
     <p id="notice" role="status">Edits affect the selected appearance. Save both profiles in one .calibration file for your Rust app.</p>
     <details>
@@ -81,7 +81,7 @@ const settings = [
       <p>The difference view multiplies each absolute channel difference by four. Black means a match. Unmeasured pixels are left blank. Browser color management and the graphics backend can change these readings. The scores describe a single frame on this device.</p>
       <p>Profile files are read locally. Loading replaces both appearances and keeps parameters outside these eight controls. Reset restores all parameters to their defaults.</p>
     </details>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/layers/">Glass in motion</a>
       <a href="/#accuracy">Mac measurements</a>
       <a href="/source/web-guide.txt">Browser guide</a>
@@ -93,23 +93,23 @@ const settings = [
   mountCalibration(document.querySelector<HTMLElement>("#lab")!);
 </script>
 <style>
-  .air-page-intro { padding-block: clamp(18px, 3vw, 32px); }
-  .air-page-intro p { margin-bottom: 0; max-width: 62ch; }
-  #lab { font-size: var(--air-text-body); overflow-wrap: anywhere; margin-bottom: 48px; }
+  .site-intro { padding-block: clamp(18px, 3vw, 32px); }
+  .site-intro p { margin-bottom: 0; max-width: 62ch; }
+  #lab { font-size: var(--site-text-body); overflow-wrap: anywhere; margin-bottom: 48px; }
   .options, .sliders, .specimens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px clamp(12px, 2.4vw, 30px); }
   .contrast { min-height: 44px; margin-block: 6px 10px; cursor: pointer; }
-  .contrast span { color: var(--air-ink-secondary); }
-  input[type=checkbox] { accent-color: var(--air-accent); }
+  .contrast span { color: var(--site-ink-secondary); }
+  input[type=checkbox] { accent-color: var(--site-accent); }
   .specimens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   label, figcaption, .readout, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
   figcaption, .sliders label { justify-content: space-between; }
-  select { width: 100%; min-height: 44px; border: 1px solid var(--air-line-control); padding: 6px 9px; border-radius: 10px; background: var(--air-surface); color: inherit; font: inherit; }
+  select { width: 100%; min-height: 44px; border: 1px solid var(--site-line-control); padding: 6px 9px; border-radius: 10px; background: var(--site-surface); color: inherit; font: inherit; }
   .source { position: relative; height: 0; overflow: hidden; visibility: hidden; }
   .source canvas, #anchor { position: absolute; inset: 0 auto auto 0; width: 700px; height: 397px; max-width: none; }
   #anchor { left: 226px; top: 144.5px; width: 248px; height: 76px; }
   figure { margin: 0; }
   figcaption { margin-bottom: 8px; }
-  .sample { position: relative; container-type: inline-size; border-radius: 14px; overflow: hidden; background: var(--air-line); }
+  .sample { position: relative; container-type: inline-size; border-radius: 14px; overflow: hidden; background: var(--site-line); }
   .sample canvas { width: 100%; height: auto; display: block; }
   #label:not([hidden]) { position: absolute; inset: 10.417% 4.412%; display: grid; place-items: center; font: 600 7.1cqw/1 system-ui; letter-spacing: -.045em; color: #000; border-radius: 999px; }
   #label.dark { color: #fff; }
@@ -119,10 +119,10 @@ const settings = [
   .readout strong { display: inline-block; min-width: 5.5ch; }
   .readout label, summary { min-height: 44px; line-height: 1.5; cursor: pointer; }
   .readout label { margin-left: auto; }
-  p, figcaption span, output { color: var(--air-ink-secondary); }
+  p, figcaption span, output { color: var(--site-ink-secondary); }
   #explanation, #notice { margin: 5px 0; }
   h2 { font-size: 1.35rem; margin: 26px 0 16px; }
-  input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--air-accent); }
+  input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--site-accent); }
   output { font-variant-numeric: tabular-nums; }
   .actions { margin: 16px 0 12px; }
   .actions button { min-height: 44px; }

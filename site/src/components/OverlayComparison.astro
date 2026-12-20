@@ -23,7 +23,7 @@ const steps = kind === "menu" ? [
 <div class="overlay-comparison">
   <fieldset class="picker">
     <legend>Compare with SwiftUI</legend>
-    <div class="air-segments">{["Mac", "Windows"].map(platform => <label class="air-segment">
+    <div class="site-picker">{["Mac", "Windows"].map(platform => <label class="site-option">
       <input type="radio" name={kind + "-platform"} value={platform} checked={platform === "Mac"} />
       <span>{platform}</span>
     </label>)}</div>
@@ -32,7 +32,7 @@ const steps = kind === "menu" ? [
   <div class="windows-panel">
     <fieldset class="picker">
       <legend>{kind === "menu" ? "Menu input" : "Sheet input"}</legend>
-      <div class="air-segments">{steps.map(([stage, label], index) => <label class="air-segment">
+      <div class="site-picker">{steps.map(([stage, label], index) => <label class="site-option">
         <input type="radio" name={kind + "-input"} value={stage} checked={index === 0} />
         <span>{label}</span>
       </label>)}</div>
@@ -72,7 +72,7 @@ const steps = kind === "menu" ? [
   .windows-panel:not(:has([value="open"]:checked)) .open,
   .windows-panel:not(:has([value="tab"]:checked)) .tab,
   .windows-panel:not(:has([value="escape"]:checked)) .escape { display: none; }
-  .overlay-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--air-space-16); }
-  .overlay-pair div > span { display: block; margin-block-end: var(--air-space-8); font-size: var(--air-text-label); }
-  .overlay-pair img { border-radius: var(--air-radius-control); }
+  .overlay-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 16px; }
+  .overlay-pair div > span { display: block; margin-block-end: 8px; font-size: var(--site-text-label); }
+  .overlay-pair img { border-radius: var(--site-radius-control); }
 </style>

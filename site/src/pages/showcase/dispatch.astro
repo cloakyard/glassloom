@@ -21,9 +21,9 @@ const route = [
 ];
 ---
 <Frame title="Dispatch" description="Swipe across an inbox, resize a glass sheet and open a full-screen trip reader with touch or keyboard.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Dispatch</h1>
-    <p class="air-page-lede">Swipe a message to reveal actions. A long swipe pins or archives it. Tap a message to open its itinerary, then drag the handle to adjust the sheet.</p>
+    <p class="site-lede">Swipe a message to reveal actions. A long swipe pins or archives it. Tap a message to open its itinerary, then drag the handle to adjust the sheet.</p>
   </header>
   <noscript>Enable JavaScript to open the inbox.</noscript>
   <section class="gl-documents" id="dispatch" aria-label="Dispatch" hidden>
@@ -76,7 +76,7 @@ const route = [
     </dialog>
     <DocumentGlass />
     <p>Mirror swaps the action edges. Frost switches between clear and frosted glass. Reset brings back archived messages. The inbox stays on this page.</p>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/studies/#dispatch">Desktop recordings</a>
       <a href="/source/web-dispatch.txt">Browser measurements</a>
     </div>
@@ -87,7 +87,7 @@ const route = [
   mountDispatch(document.querySelector<HTMLElement>("#dispatch")!);
 </script>
 <style>
-  .air-page-intro { padding-bottom: 0; }
+  .site-intro { padding-bottom: 0; }
   #dispatch { max-width: 704px; }
   .mast, .tools, .message, .trip-tools, .stop { display: flex; align-items: center; gap: 12px; }
   .mast { padding: 0 28px; min-height: 54px; justify-content: space-between; flex-wrap: wrap; }

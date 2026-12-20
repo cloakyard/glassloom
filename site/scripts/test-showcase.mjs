@@ -187,7 +187,7 @@ async function checkTimings(page) {
 }
 
 async function checkSmallMarks(page) {
-  await page.locator(".air-page-mark").evaluate(async mark => {
+  await page.locator(".site-mark").evaluate(async mark => {
     await mark.decode();
     if (mark.width !== 36 || mark.height !== 36) throw Error("Header mark resized");
     // Decode the selected files at their physical size. A 512 px source can
@@ -222,8 +222,8 @@ async function checkShell(page, route, width, textSize) {
   assert.equal(await page.locator("h1").count(), 1);
   assert.match(await page.title(), /Glassloom/);
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), new URL(route, "https://glassloom.cloakyard.com").href);
-  assert.equal(await page.locator(".air-page-brand span").textContent(), "Glassloom");
-  assert.equal(await page.locator(".air-page-brand").getAttribute("aria-label"), "Glassloom home");
+  assert.equal(await page.locator(".site-brand span").textContent(), "Glassloom");
+  assert.equal(await page.locator(".site-brand").getAttribute("aria-label"), "Glassloom home");
   const repo = process.env.PUBLIC_REPOSITORY_URL?.replace(/\/$/, "") || "https://github.com/cloakyard/glassloom";
   assert.equal(await page.locator("footer nav a").nth(1).getAttribute("href"), repo);
   assert.equal(await page.locator("footer nav a").nth(2).getAttribute("href"), repo + "/blob/main/LICENSE");
@@ -347,9 +347,14 @@ async function checkShell(page, route, width, textSize) {
     assert.doesNotMatch(await page.locator("main").innerText(), /release candidate|awaiting publication/i);
     assert(!/\b0\.1\b/.test(await page.locator("main").innerText()));
     assert.equal(await page.locator("#chapters summary").innerText(), "Chapters and transcript");
-    assert(await page.locator("#performance .air-segment").evaluateAll(labels =>
-      labels.length === 6 && labels.every(label => label.offsetHeight >= 44 && label.offsetWidth >= 44)),
-      "Metal selectors must remain readable touch targets");
+    assert.equal(await page.locator("#performance .site-option").count(), 6);
+    // A laptop can alternate between touch and a fine pointer without a resize.
+    const controls = page.locator(".site-option input, #strength, #strength-value");
+    await page.locator("#strength").waitFor();
+    assert(await controls.evaluateAll(items => items.every(el => {
+      const box = el.getBoundingClientRect();
+      return box.width >= 44 && box.height >= 44;
+    })), "Material, appearance and timing controls need full touch targets");
     const type = await page.locator("h1").evaluate(el => {
       const style = getComputedStyle(el);
       return { size: parseFloat(style.fontSize), weight: style.fontWeight };
@@ -357,7 +362,7 @@ async function checkShell(page, route, width, textSize) {
     const expected = Math.min(4.5 * textSize, Math.max(2.5 * textSize, width * 0.055));
     assert(Math.abs(type.size - expected) < 0.05);
     assert.equal(type.weight, "400");
-    const wordsFit = await page.locator(".air-segment span").evaluateAll(labels =>
+    const wordsFit = await page.locator(".site-option span").evaluateAll(labels =>
       labels.every(label => label.offsetHeight < parseFloat(getComputedStyle(label).lineHeight) * 1.5));
     assert(wordsFit, "Material or appearance label broke inside a word");
     assert.equal(await page.locator("#measurements, main .measurement-study").count(), 0);
@@ -694,7 +699,7 @@ async function checkShell(page, route, width, textSize) {
         items.every(a => document.getElementById(a.hash.slice(1))?.getAttribute("tabindex") === "-1")));
     }
   } else {
-    const targets = await page.locator(".air-contents a").evaluateAll(links => links.map(a =>
+    const targets = await page.locator(".site-contents a").evaluateAll(links => links.map(a =>
       document.getElementById(a.hash.slice(1))?.getAttribute("tabindex")));
     assert(targets.length && targets.every(value => value === "-1"), route);
   }
@@ -3952,13 +3957,13 @@ async function checkStaticLanding(browser) {
     await page.goto(origin);
     // Check the actual request on a 2× phone with scripting disabled.
     // Firefox can defer detached Image.decode() indefinitely in this mode.
-    const src = await page.locator(".air-page-mark").evaluate(img => img.currentSrc);
+    const src = await page.locator(".site-mark").evaluate(img => img.currentSrc);
     const png = await (await page.request.get(src)).body();
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [72, 72]);
     // The benchmark has a static reading when its selectors cannot run.
     assert.equal(await page.locator("#performance [data-run]:visible").count(), 1);
     assert.equal(await page.locator("#performance form").isVisible(), false);
-    assert(await page.locator(".air-segment:visible").evaluateAll(labels =>
+    assert(await page.locator(".site-option:visible").evaluateAll(labels =>
       labels.length === 8 && labels.every(label => label.getBoundingClientRect().height >= 44)));
     await page.locator(".mobile-nav summary").click();
     assert(await page.locator(".mobile-nav a").first().isVisible());
@@ -4014,7 +4019,7 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex");
     assert.equal(await page.locator('link[rel="canonical"]').count(), 0);
     assert.equal(await page.locator("main h1").innerText(), "Page not found");
-    assert.equal(await page.locator("main .air-button--primary").getAttribute("href"), "/");
+    assert.equal(await page.locator("main .site-button--primary").getAttribute("href"), "/");
     await checkComponents(page);
     await checkLibrarySpeech(page);
     await checkDisplayStep(page);

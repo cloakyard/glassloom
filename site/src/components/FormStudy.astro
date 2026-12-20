@@ -28,8 +28,8 @@ const frames = [
   <p>Compare the switch before and after a click. Then choose Wide or Narrow to see the layout without text. The longest label sets the column for all three blue values.</p>
   <fieldset class="picker">
     <legend>Form comparison</legend>
-    <div class="air-segments">
-      {frames.map(([value, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {frames.map(([value, label]) => <label class="site-option">
         <input type="radio" name="form-frame" value={value} checked={value === "settings"} /><span>{label}</span>
       </label>)}
     </div>
@@ -80,15 +80,15 @@ const frames = [
   #settings-form:not(:has([value="compact"]:checked)) .compact,
   #settings-form:not(:has([value="mirrored"]:checked)) .mirrored,
   #settings-form:not(:has(:is([value="settings"], [value="silent"]):checked)) .panel { display: none; }
-  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
-  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
-  .crop { overflow: hidden; border-radius: var(--air-radius-control); aspect-ratio: 520 / 336; --start: 8; }
+  .comparisons { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--site-text-label); margin-block-end: 8px; overflow-wrap: anywhere; }
+  .crop { overflow: hidden; border-radius: var(--site-radius-control); aspect-ratio: 520 / 336; --start: 8; }
   .metal { --chrome: 32; }
   .crop img { margin-block-start: calc(-100% * (var(--start) + var(--chrome, 0)) / 520); }
   #settings-form:has(:is([value="settings"], [value="silent"]):checked) .crop { aspect-ratio: 400 / 154; --start: 99; }
   .crop :is(.settings, .silent) { width: 130%; max-width: none; margin-inline-start: -15%; margin-block-start: calc(-100% * (var(--start) + var(--chrome, 0)) / 400); }
-  .drag { margin-block-start: var(--air-space-16); }
+  .drag { margin-block-start: 16px; }
   .drag .comparisons { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
-  .switch-crop { overflow: hidden; aspect-ratio: 172 / 48; border-radius: var(--air-radius-control); }
+  .switch-crop { overflow: hidden; aspect-ratio: 172 / 48; border-radius: var(--site-radius-control); }
   .switch-crop img { width: calc(100% * 520 / 172); max-width: none; margin-inline-start: calc(-100% * 78 / 172); margin-block-start: calc(-100% * 182 / 172); }
 </style>

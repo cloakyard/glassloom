@@ -3,9 +3,9 @@ import Frame from "../../layouts/Frame.astro";
 import "../../../../ports/web/layout.css";
 ---
 <Frame title="Glass at the scroll edge" description="Scroll behind pinned glass controls. Change the edge treatment and resize the inspector.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Glass at the scroll edge</h1>
-    <p class="air-page-lede">Scroll the samples under the buttons. Choose a sample and open Details to tune the glass or resize the inspector.</p>
+    <p class="site-lede">Scroll the samples under the buttons. Choose a sample and open Details to tune the glass or resize the inspector.</p>
   </header>
   <noscript>Enable JavaScript to try the scroll controls.</noscript>
   <div id="study" hidden>
@@ -53,7 +53,7 @@ import "../../../../ports/web/layout.css";
     </div>
     <p>The soft edge grows denser as rows slide behind the bar. The hard edge has a distinct boundary. Hidden leaves the controls in place.</p>
     <p>Drag the inspector divider or focus it and use Left and Right. Home and End set its minimum and maximum widths. Tap the width field or press Enter on the divider to edit the exact size. On narrow screens Details fills the palette. Choose Done to return. Escape cancels a drag or closes Details.</p>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/studies/#scroll-bars">Desktop recordings</a>
       <a href="/source/web-scroll-bars.txt">Browser measurements</a>
     </div>
@@ -190,9 +190,9 @@ import "../../../../ports/web/layout.css";
   });
 </script>
 <style>
-  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
-  #study { max-width: 720px; margin: auto; font-size: var(--air-text-body); color: var(--air-ink); overflow-wrap: anywhere; padding-bottom: 64px; }
-  #layout { isolation: isolate; background: var(--air-surface); box-shadow: 0 0 0 1px var(--air-line); }
+  .site-intro { padding-block: clamp(16px, 3vw, 36px); }
+  #study { max-width: 720px; margin: auto; font-size: var(--site-text-body); color: var(--site-ink); overflow-wrap: anywhere; padding-bottom: 64px; }
+  #layout { isolation: isolate; background: var(--site-surface); box-shadow: 0 0 0 1px var(--site-line); }
   #frame { position: relative; height: 400px; overflow: hidden; isolation: isolate; }
   #layout[data-gl-inspector-only] #panel { min-height: 400px; }
   #samples, canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -211,21 +211,21 @@ import "../../../../ports/web/layout.css";
   #frame[data-horizontal] #start { inset-inline-start: 0; }
   #frame[data-horizontal] #end { inset-inline-end: 0; }
   button, select {
-    color: inherit; font: inherit; cursor: pointer; border-radius: 20px; background: var(--air-surface-soft);
-    padding: 8px 14px; max-width: 100%; min-width: 0; border: 1px solid var(--air-line);
+    color: inherit; font: inherit; cursor: pointer; border-radius: 20px; background: var(--site-surface-soft);
+    padding: 8px 14px; max-width: 100%; min-width: 0; border: 1px solid var(--site-line);
   }
-  .pinned button { font-weight: 550; min-height: 36px; background: var(--air-surface); }
+  .pinned button { font-weight: 550; min-height: 36px; background: var(--site-surface); }
   canvas:not([hidden]) ~ .pinned button { background: light-dark(#ffffffb0, #171721be); border-color: transparent; }
   #pane-size { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #panel { background: light-dark(#f3f3f5, #252528); }
   .content { padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-height: 400px; overflow: auto; }
   #swatch { height: 44px; border-radius: 8px; }
-  #done { justify-self: center; color: var(--air-on-action); background: var(--air-accent); }
-  input { margin: 0; cursor: pointer; max-width: 100%; accent-color: var(--air-accent); }
+  #done { justify-self: center; color: var(--site-on-action); background: var(--site-accent); }
+  input { margin: 0; cursor: pointer; max-width: 100%; accent-color: var(--site-accent); }
   .tools, label, .jumps { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .tools { justify-content: space-between; margin-block: 16px; }
-  p, #renderer { color: var(--air-ink-secondary); }
-  .air-page-actions { margin-top: 32px; }
+  p, #renderer { color: var(--site-ink-secondary); }
+  .site-actions { margin-top: 32px; }
   @media (any-pointer: coarse) {
     .tools :is(button, label, select), #panel :is(button, input[type=range]) { min-height: 44px; }
   }

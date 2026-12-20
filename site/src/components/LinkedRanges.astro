@@ -33,8 +33,8 @@ const samples = (scale: number, stage: string) => [
   <p>Follow a slider, stepper and gauge as they change the same glass preview. X11 starts a fresh window at each scale. Windows receives simulated DPI changes in one window on a 96 DPI desktop.</p>
   <fieldset class="picker">
     <legend>Application scale</legend>
-    <div class="air-segments">
-      {scales.map(scale => <label class="air-segment">
+    <div class="site-picker">
+      {scales.map(scale => <label class="site-option">
         <input type="radio" name="linked-scale" value={scale * 100} checked={scale === 1.25} />
         <span>{scale * 100}%</span>
       </label>)}
@@ -42,8 +42,8 @@ const samples = (scale: number, stage: string) => [
   </fieldset>
   <fieldset class="picker">
     <legend>Drag sequence</legend>
-    <div class="air-segments">
-      {stages.map(([stage, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {stages.map(([stage, label]) => <label class="site-option">
         <input type="radio" name="linked-stage" value={stage} checked={stage === "high"} />
         <span>{label}</span>
       </label>)}
@@ -66,10 +66,10 @@ const samples = (scale: number, stage: string) => [
   <p>The contrast score measures the average RGB difference between the stripe and the glass beside it, from 0 to 255. Lower values mean the stripe is harder to see. Both renderers used software graphics.</p>
 </section>
 <style>
-  .linked-samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--air-space-16); }
+  .linked-samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 16px; }
   .linked-samples figure { margin: 0; }
-  .linked-samples img { display: block; width: 100%; height: auto; border-radius: var(--air-radius-control); }
-  .linked-samples figcaption { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: var(--air-space-8); margin-block-start: var(--air-space-8); }
+  .linked-samples img { display: block; width: 100%; height: auto; border-radius: var(--site-radius-control); }
+  .linked-samples figcaption { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-block-start: 8px; }
   .linked-samples strong { font-variant-numeric: tabular-nums; }
   #linked-ranges:not(:has([value="middle"]:checked)) [data-gesture="middle"],
   #linked-ranges:not(:has([value="high"]:checked)) [data-gesture="high"],

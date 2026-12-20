@@ -32,8 +32,8 @@ function capture(theme: typeof themes[number], index: number, renderer: "swiftui
   <p>Watch the colors behind the capsule fade as the macOS tint increases. Both sides show the same chart. Switch the capture appearance to see how much later the dark glass changes.</p>
   <fieldset class="picker">
     <legend>macOS tint</legend>
-    <div class="air-segments">
-      {stops.map(tint => <label class="air-segment">
+    <div class="site-picker">
+      {stops.map(tint => <label class="site-option">
         <input name="system-tint" type="radio" value={tint} checked={tint === 50} />
         <span>{tint === "reduced" ? "Reduce Transparency" : tint + "%"}</span>
       </label>)}
@@ -67,8 +67,8 @@ function capture(theme: typeof themes[number], index: number, renderer: "swiftui
   <p>With Reduce Transparency on, SwiftUI gives Clear a dark face even in light mode. Glassloom can pair that face with white text. Choose a material to see how the label changes against the same neutral steps.</p>
   <fieldset class="picker">
     <legend>Opaque material</legend>
-    <div class="air-segments">
-      {presets.map(([stop, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {presets.map(([stop, label]) => <label class="site-option">
         <input name="opaque-material" type="radio" value={stop} checked={stop === "0"} />
         <span>{label}</span>
       </label>)}
@@ -104,15 +104,14 @@ function capture(theme: typeof themes[number], index: number, renderer: "swiftui
   #opaque-foreground:has([value="0"]:checked) [data-opaque]:not([data-opaque="0"]),
   #opaque-foreground:has([value="50"]:checked) [data-opaque]:not([data-opaque="50"]),
   #opaque-foreground:has([value="100"]:checked) [data-opaque]:not([data-opaque="100"]) { display: none; }
-  .air-segments { flex-wrap: wrap; }
   #system-tint:has([value="0"]:checked) [data-tint]:not([data-tint="0"]),
   #system-tint:has([value="25"]:checked) [data-tint]:not([data-tint="25"]),
   #system-tint:has([value="50"]:checked) [data-tint]:not([data-tint="50"]),
   #system-tint:has([value="75"]:checked) [data-tint]:not([data-tint="75"]),
   #system-tint:has([value="100"]:checked) [data-tint]:not([data-tint="100"]),
   #system-tint:has([value="reduced"]:checked) [data-tint]:not([data-tint="reduced"]) { display: none; }
-  .tint-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-12); }
-  .tint-pair span { display: block; margin-block: var(--air-space-8); text-align: center; font-weight: 500; }
+  .tint-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .tint-pair span { display: block; margin-block: 8px; text-align: center; font-weight: 500; }
   /* Show the same 660 × 244 pixel area centered at (700, 365) in each original. */
   .crop { aspect-ratio: 660 / 244; overflow: hidden; position: relative; }
   .crop img { position: absolute; inline-size: 212.1212%; max-inline-size: none; left: -56.0606%; top: -99.5902%; }

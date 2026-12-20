@@ -9,8 +9,8 @@ const trials = study.runs.filter(r => r.width === 3840 && r.target_hz === 120);
   <p>GPUI normally gives Metal three buffers for drawing a window. Limiting the queue to two can bring a finished frame to the screen sooner. It can also leave the app waiting for a free buffer.</p>
   <fieldset class="picker">
     <legend>24 buttons · 4K · 120 Hz requested</legend>
-    <div class="air-segments">{scenes.map(([key, label]) =>
-      <label class="air-segment"><input name="buffer-scene" type="radio" value={key} checked={key === "shared"} /><span>{label}</span></label>)}</div>
+    <div class="site-picker">{scenes.map(([key, label]) =>
+      <label class="site-option"><input name="buffer-scene" type="radio" value={key} checked={key === "shared"} /><span>{label}</span></label>)}</div>
   </fieldset>
   {scenes.map(([key]) => {
     const runs = trials.filter(r => r.mode === key);
@@ -42,5 +42,4 @@ const trials = study.runs.filter(r => r.width === 3840 && r.target_hz === 120);
   #metal-buffering:has([value=independent]:checked) [data-scene]:not([data-scene=independent]),
   #metal-buffering:has([value=opaque]:checked) [data-scene]:not([data-scene=opaque]) { display: none; }
   td { font-variant-numeric: tabular-nums; }
-  .air-segments { flex-wrap: wrap; }
 </style>

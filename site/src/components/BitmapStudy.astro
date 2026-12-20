@@ -25,7 +25,7 @@ const systems = [["SwiftUI", "swiftui"], ["Glassloom on Mac", "gpui"], ["Glasslo
   <DrawingComparison study="images">
   <fieldset class="picker">
     <legend>Image treatment</legend>
-    <div class="air-segments">{stages.map(({ key, label }) => <label class="air-segment">
+    <div class="site-picker">{stages.map(({ key, label }) => <label class="site-option">
       <input type="radio" name="bitmap-treatment" value={key} checked={key === "crop"} /><span>{label}</span>
     </label>)}</div>
   </fieldset>
@@ -66,8 +66,8 @@ const systems = [["SwiftUI", "swiftui"], ["Glassloom on Mac", "gpui"], ["Glasslo
   #bitmap-images:not(:has([value="tint"]:checked)) [data-bitmap="tint"],
   #bitmap-images:not(:has([value="previous"]:checked)) [data-bitmap="previous"],
   #bitmap-images:not(:has([value="glass"]:checked)) [data-bitmap="glass"] { display: none; }
-  .bitmaps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--air-space-12); }
-  .bitmaps span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); }
-  .bitmap-crop { overflow: hidden; position: relative; border-radius: var(--air-radius-control); }
+  .bitmaps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 12px; }
+  .bitmaps span { display: block; font-size: var(--site-text-label); margin-block-end: 8px; }
+  .bitmap-crop { overflow: hidden; position: relative; border-radius: var(--site-radius-control); }
   .bitmap-crop img { position: absolute; inline-size: var(--w); max-inline-size: none; block-size: auto; left: var(--x); top: var(--y); }
 </style>

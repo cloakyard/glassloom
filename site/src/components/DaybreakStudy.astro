@@ -71,22 +71,22 @@ const dimensions = () => [704, 484];
 </WindowStudy>
 <style>
   .edge-study { container-type: inline-size; }
-  .native-study { margin-block-end: var(--air-space-16); }
+  .native-study { margin-block-end: 16px; }
   .native-step {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    gap: var(--air-space-8) var(--air-space-16);
-    margin-block: var(--air-space-16);
-    font-size: var(--air-text-label);
+    gap: 8px 16px;
+    margin-block: 16px;
+    font-size: var(--site-text-label);
   }
-  .native-step svg { display: block; width: 100%; margin-block-start: var(--air-space-8); }
+  .native-step svg { display: block; width: 100%; margin-block-start: 8px; }
   .native-step small { grid-column: 1 / -1; font-size: inherit; }
   .native-study summary, .edge-study summary { cursor: pointer; font-weight: 600; }
   .edges {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
-    margin-block: var(--air-space-16);
+    margin-block: 16px;
   }
   @container (min-width: 560px) {
     .edges { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -94,6 +94,6 @@ const dimensions = () => [704, 484];
   @container (max-width: 271px) {
     .edges { grid-template-columns: 1fr; }
   }
-  .edges strong { font-size: var(--air-text-label); }
-  .edges svg { display: block; margin-top: var(--air-space-8); }
+  .edges strong { font-size: var(--site-text-label); }
+  .edges svg { display: block; margin-top: 8px; }
 </style>

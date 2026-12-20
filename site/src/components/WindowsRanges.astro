@@ -20,8 +20,8 @@ const stages = [
   <p>Compare the pixels in two Windows examples with the values reported to assistive technology. Each example stays open through the full sequence at 96 DPI.</p>
   <fieldset class="picker">
     <legend>Input sequence</legend>
-    <div class="air-segments">
-      {stages.map(([key, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {stages.map(([key, label]) => <label class="site-option">
         <input type="radio" name="range-stage" value={key} checked={key === "raise"} /><span>{label}</span>
       </label>)}
     </div>
@@ -53,9 +53,9 @@ const stages = [
   })}
 </section>
 <style>
-  .samples { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
-  .samples img { display: block; width: 100%; height: auto; border-radius: var(--air-radius-control); }
-  .samples span { display: flex; justify-content: space-between; margin-block-start: var(--air-space-8); }
+  .samples { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .samples img { display: block; width: 100%; height: auto; border-radius: var(--site-radius-control); }
+  .samples span { display: flex; justify-content: space-between; margin-block-start: 8px; }
   .samples strong { font-variant-numeric: tabular-nums; }
   #windows-ranges:not(:has([value="rest"]:checked)) [data-range="rest"],
   #windows-ranges:not(:has([value="raise"]:checked)) [data-range="raise"],

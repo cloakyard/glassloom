@@ -47,8 +47,8 @@ const frames = editing ? [
   </>}
   <fieldset class="picker">
     <legend>{editing ? "Undo and pointer step" : "Editing step"}</legend>
-    <div class="air-segments">
-      {frames.map(([value, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {frames.map(([value, label]) => <label class="site-option">
         <input type="radio" name={id + "-frame"} value={value} checked={value === (editing ? "undo-edit" : "three")} /><span>{label}</span>
       </label>)}
     </div>
@@ -111,9 +111,9 @@ const frames = editing ? [
   #single-line-fields:not(:has([value="three"]:checked)) [data-step="three"],
   #single-line-fields:not(:has([value="select"]:checked)) [data-step="select"],
   #single-line-fields:not(:has([value="previous"]:checked)) [data-step="previous"] { display: none; }
-  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
-  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); overflow-wrap: anywhere; }
-  .crop { overflow: hidden; border-radius: var(--air-radius-control); aspect-ratio: 416 / 206; }
+  .comparisons { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--site-text-label); margin-block-end: 8px; overflow-wrap: anywhere; }
+  .crop { overflow: hidden; border-radius: var(--site-radius-control); aspect-ratio: 416 / 206; }
   .metal { --chrome: 32; }
   .metal img { margin-block-start: calc(-100% * 32 / 416); }
   /* Magnify the same field coordinates in every renderer, including Mac title bar compensation. */

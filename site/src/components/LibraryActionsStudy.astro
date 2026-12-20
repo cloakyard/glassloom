@@ -20,7 +20,7 @@ const steps = [
   <h2>Which row gets the action?</h2>
   <p>Select Larch, then secondary-click Lagoon. The alert names the row that will change. Compare its default button with the explicit choice required to remove a place.</p>
   <fieldset class="picker"><legend>Row action</legend>
-    <div class="air-segments">{steps.map(([step,label]) => <label class="air-segment">
+    <div class="site-picker">{steps.map(([step,label]) => <label class="site-option">
       <input type="radio" name="library-action" value={step} checked={step === "other-alert"} /><span>{label}</span>
     </label>)}</div>
   </fieldset>
@@ -49,9 +49,9 @@ const steps = [
   #library-actions:not(:has([value="menu"]:checked)) [data-action="menu"],
   #library-actions:not(:has([value="other-alert"]:checked)) [data-action="other-alert"],
   #library-actions:not(:has([value="confirmation"]:checked)) [data-action="confirmation"] { display: none; }
-  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
-  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); }
-  .crop { overflow: hidden; border-radius: var(--air-radius-control); aspect-ratio: 316 / 198; --x: 182; --y: 104; }
+  .comparisons { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--site-text-label); margin-block-end: 8px; }
+  .crop { overflow: hidden; border-radius: var(--site-radius-control); aspect-ratio: 316 / 198; --x: 182; --y: 104; }
   .crop[data-action="menu"] { --x: 20; --y: 145; }
   .crop img { display: block; inline-size: calc(100% * 680 / 316); max-inline-size: none; max-width: none; block-size: auto; margin-inline-start: calc(-100% * var(--x) / 316); margin-block-start: calc(-100% * var(--y) / 316); }
 </style>

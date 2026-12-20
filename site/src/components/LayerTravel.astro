@@ -20,16 +20,16 @@ function strip(theme: string, file: string) {
   <div class="settings">
     <fieldset class="picker">
       <legend>Front toolbar</legend>
-      <div class="air-segments">
-        {sides.map((side, index) => <label class="air-segment">
+      <div class="site-picker">
+        {sides.map((side, index) => <label class="site-option">
           <input name="layer-front" type="radio" value={side} checked={index === 0} /><span>{side}</span>
         </label>)}
       </div>
     </fieldset>
     <fieldset class="picker">
       <legend>Photo offset</legend>
-      <div class="air-segments">
-        {shifts.map(value => <label class="air-segment">
+      <div class="site-picker">
+        {shifts.map(value => <label class="site-option">
           <input name="layer-shift" type="radio" value={value} checked={value === "32"} /><span>{value} pt</span>
         </label>)}
       </div>
@@ -59,8 +59,8 @@ function strip(theme: string, file: string) {
   <p>The two Metal views use the same moving backdrop. The buttons overlap by 8 pt, separate by up to 32 pt, then return to their original spacing. The green mark should stay sharp.</p>
   <fieldset class="picker">
     <legend>Backdrop</legend>
-    <div class="air-segments">
-      {scenes.map(([value, label], i) => <label class="air-segment">
+    <div class="site-picker">
+      {scenes.map(([value, label], i) => <label class="site-option">
         <input name="layer-scene" type="radio" value={value} checked={i === 0} /><span>{label}</span>
       </label>)}
     </div>
@@ -81,11 +81,11 @@ function strip(theme: string, file: string) {
   </figure>)}
 </section>
 <style>
-  .settings, .comparisons, .orders { display: grid; gap: var(--air-space-12); }
+  .settings, .comparisons, .orders { display: grid; gap: 12px; }
   .settings { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
   .comparisons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .orders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lens { position: relative; aspect-ratio: 160 / 144; overflow: hidden; margin-block-start: var(--air-space-8); }
+  .lens { position: relative; aspect-ratio: 160 / 144; overflow: hidden; margin-block-start: 8px; }
   .lens img { position: absolute; max-inline-size: none; left: calc(-100% * var(--column)); }
   .comparisons .lens img {
     inline-size: 300%; block-size: 600%;
@@ -95,7 +95,7 @@ function strip(theme: string, file: string) {
   .orders .lens img {
     inline-size: 200%; block-size: 6600%; top: calc(-100% * var(--step, 0));
   }
-  .score { margin-block-start: var(--air-space-8); font-variant-numeric: tabular-nums; }
+  .score { margin-block-start: 8px; font-variant-numeric: tabular-nums; }
   #layer-travel:has([name=layer-front][value=Left]:checked) { --order: 1; }
   #layer-travel:has([name=layer-shift][value="0"]:checked) { --shift: 0; }
   #layer-travel:has([name=layer-shift][value="64"]:checked) { --shift: 2; }

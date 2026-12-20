@@ -23,8 +23,8 @@ const steps = [
   <p>Follow the selection and toolbar as you resize the library, open another window and return to the first. Each window keeps its own search and selection.</p>
   <fieldset class="picker">
     <legend>Window action</legend>
-    <div class="air-segments">
-      {steps.map(([state, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {steps.map(([state, label]) => <label class="site-option">
         <input type="radio" name="library-window-action" value={state} checked={state === "narrow"} /><span>{label}</span>
       </label>)}
     </div>
@@ -61,9 +61,9 @@ const steps = [
   #library-windows:not(:has([value="narrow"]:checked)) [data-step="narrow"],
   #library-windows:not(:has([value="second"]:checked)) [data-step="second"],
   #library-windows:not(:has([value="restored"]:checked)) [data-step="restored"] { display: none; }
-  .comparisons { display: grid; gap: var(--air-space-16); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
-  .comparisons span { display: block; font-size: var(--air-text-label); margin-block-end: var(--air-space-8); }
-  .window { overflow: hidden; border-radius: var(--air-radius-control); aspect-ratio: 500 / 252; }
+  .comparisons { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+  .comparisons span { display: block; font-size: var(--site-text-label); margin-block-end: 8px; }
+  .window { overflow: hidden; border-radius: var(--site-radius-control); aspect-ratio: 500 / 252; }
   .window[data-step="second"] { aspect-ratio: 680 / 252; }
   .window img { display: block; width: 100%; height: auto; }
 </style>

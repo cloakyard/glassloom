@@ -20,7 +20,7 @@ const stages = [
   <h2>Which button owns the overlap?</h2>
   <p>Two buttons can share a glass bridge while the space between them ignores clicks. When three circles overlap, a click in the shared area activates the button drawn in front. Compare the same layouts on SwiftUI and Windows.</p>
   <fieldset class="picker"><legend>Button layout</legend>
-    <div class="air-segments">{stages.map(([label], i) => <label class="air-segment">
+    <div class="site-picker">{stages.map(([label], i) => <label class="site-option">
       <input type="radio" name="windows-toolbar-state" value={i} checked={i === 2} /><span>{label}</span>
     </label>)}</div>
   </fieldset>
@@ -49,9 +49,8 @@ const stages = [
   </div>)}
 </section>
 <style>
-  .air-segments { flex-wrap: wrap; }
-  .toolbar-samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--air-space-8); }
-  .toolbar-samples span { display: block; text-align: center; font-size: .875rem; margin-block-end: var(--air-space-8); }
+  .toolbar-samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .toolbar-samples span { display: block; text-align: center; font-size: .875rem; margin-block-end: 8px; }
   .crop { overflow: hidden; position: relative; aspect-ratio: 192 / 68; }
   .crop img { position: absolute; max-inline-size: none; }
   #windows-toolbar:has([value="0"]:checked) [data-stage]:not([data-stage="0"]),

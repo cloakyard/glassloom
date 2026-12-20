@@ -67,8 +67,8 @@ const items = compact ? highlights.filter(h => ["glass-switch", "toolbar-refract
       <div>
         <h2 id={id}>{title}</h2>
         <p>{description}</p>
-        <div class="air-page-actions">
-          <button class="air-button" type="button" hidden aria-describedby={id}>Play</button>
+        <div class="site-actions">
+          <button class="site-button" type="button" hidden aria-describedby={id}>Play</button>
           {!compact && <a class="text-link" href={`/showcase/studies/#${id}`} aria-describedby={id}>Inspect this test <Icon name="arrow" size={16} /></a>}
         </div>
       </div>

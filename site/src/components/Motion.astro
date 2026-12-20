@@ -7,9 +7,9 @@ import Icon from "./Icon.astro";
 <section id="motion" tabindex="-1" aria-label="Glass in motion">
   <fieldset class="picker">
     <legend>Glass in motion</legend>
-    <div class="air-segments">
+    <div class="site-picker">
       {["Merge", "Stretch", "Refract"].map((choice, i) =>
-        <label class="air-segment">
+        <label class="site-option">
           <input type="radio" name="example" value={choice} checked={!i} />
           <span>{choice}</span>
         </label>)}
@@ -26,7 +26,7 @@ import Icon from "./Icon.astro";
       <a class="text-link" href="/showcase/layers/">Try overlapping layers <Icon name="arrow" size={16} /></a>
     </div>
     <figure>
-      <div class="spacing-view air-radius-panel" data-frames={spacing}>
+      <div class="spacing-view site-media" data-frames={spacing}>
         <img loading="lazy" width="768" height="432" src={bridge} alt="Glass sun and moon controls join over a lake at sunset" />
       </div>
     </figure>
@@ -64,12 +64,12 @@ import Icon from "./Icon.astro";
   window.addEventListener("pageshow", showGap);
 </script>
 <style>
-  #motion { border-top: 1px solid var(--air-line); padding-top: var(--air-space-48); scroll-margin-top: var(--air-space-24); }
+  #motion { border-top: 1px solid var(--site-line); padding-top: 48px; scroll-margin-top: 24px; }
   .picker { margin-top: 0; }
   .picker legend { font-weight: 500; font-size: 1.125rem; }
-  .bridge, #motion :global(.compact) { border: none; padding-top: var(--air-space-24); align-items: center; }
+  .bridge, #motion :global(.compact) { border: none; padding-top: 24px; align-items: center; }
   figure { margin: 0; }
-  .spacing { margin-top: var(--air-space-24); }
+  .spacing { margin-top: 24px; }
   .spacing label { display: flex; justify-content: space-between; font-weight: 500; }
   output { font-variant-numeric: tabular-nums; }
   input[type=range] { display: block; width: 100%; min-height: 44px; margin: 0; }

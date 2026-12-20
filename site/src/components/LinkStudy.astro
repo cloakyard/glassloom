@@ -27,8 +27,8 @@ const captures = import.meta.glob<string>([
   <p>Watch the blue text in the first row. The labels below show an icon with a title, a title alone and an icon alone. The test intercepted each destination so the windows stayed open.</p>
   <fieldset class="picker">
     <legend>Link state</legend>
-    <div class="air-segments">
-      {states.map(([id, name]) => <label class="air-segment">
+    <div class="site-picker">
+      {states.map(([id, name]) => <label class="site-option">
         <input type="radio" name="link-state" value={id} checked={id === "rest"} />
         <span>{name}</span>
       </label>)}
@@ -66,9 +66,9 @@ const captures = import.meta.glob<string>([
   #links-and-labels:has([value="focus"]:checked) [data-link]:not([data-link="focus"]),
   #links-and-labels:has([value="disabled"]:checked) [data-link]:not([data-link="disabled"]),
   #links-and-labels:has([value="changed-ax"]:checked) [data-link]:not([data-link="changed-ax"]) { display: none; }
-  .comparison { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--air-space-8); }
-  .sample { text-align: center; font-size: var(--air-text-label); }
-  .crop { margin-block-start: var(--air-space-8); aspect-ratio: 160 / 300; overflow: hidden; position: relative; }
+  .comparison { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .sample { text-align: center; font-size: var(--site-text-label); }
+  .crop { margin-block-start: 8px; aspect-ratio: 160 / 300; overflow: hidden; position: relative; }
   .crop img { position: absolute; inline-size: 225%; max-inline-size: none; left: 50%; top: 50%; transform: translate(-50%, -46%); }
   @media (max-width: 36rem) {
     .comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }

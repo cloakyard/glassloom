@@ -17,7 +17,7 @@ const steps = [
   <h2>Dragging a toolbar button</h2>
   <p>Press Next, drag away, then choose where to release. Follow the visible selection as the calibrated face returns to rest.</p>
   <fieldset class="picker"><legend>Pointer gesture</legend>
-    <div class="air-segments">{steps.map(([state, label]) => <label class="air-segment">
+    <div class="site-picker">{steps.map(([state, label]) => <label class="site-option">
       <input type="radio" name="toolbar-gesture" value={state} checked={state === "pressed"} /><span>{label}</span>
     </label>)}</div>
   </fieldset>
@@ -55,9 +55,9 @@ const steps = [
   #toolbar-drag:not(:has([value="pressed"]:checked)) [data-gesture="pressed"],
   #toolbar-drag:not(:has([value="cancelled"]:checked)) [data-gesture="cancelled"],
   #toolbar-drag:not(:has([value="committed"]:checked)) [data-gesture="committed"] { display: none; }
-  .frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--air-space-16); }
-  .frames span, small { display: block; font-size: var(--air-text-label); }
-  .clip { margin-block: var(--air-space-8); overflow: hidden; aspect-ratio: 96 / 46; border-radius: var(--air-radius-control); }
+  .frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 16px; }
+  .frames span, small { display: block; font-size: var(--site-text-label); }
+  .clip { margin-block: 8px; overflow: hidden; aspect-ratio: 96 / 46; border-radius: var(--site-radius-control); }
   .clip img { display: block; width: calc(100% * 680 / 96); max-width: none; max-inline-size: none; height: auto;
     margin-inline-start: calc(-100% * var(--left) / 96); margin-block-start: calc(-100% * 3 / 96); }
 </style>

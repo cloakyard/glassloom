@@ -13,18 +13,18 @@ const stages = [["view", "View updates"], ["window", "Window stream"], ["display
   <div class="pacing-controls">
     <fieldset class="picker">
       <legend>Requested rate</legend>
-      <div class="air-segments">{rates.map(rate =>
-        <label class="air-segment"><input type="radio" name="pair-rate" value={rate} checked={rate === 60} /><span>{rate} Hz</span></label>)}</div>
+      <div class="site-picker">{rates.map(rate =>
+        <label class="site-option"><input type="radio" name="pair-rate" value={rate} checked={rate === 60} /><span>{rate} Hz</span></label>)}</div>
     </fieldset>
     <fieldset class="picker">
       <legend>Input spacing</legend>
-      <div class="air-segments">{modes.map(([mode, name]) =>
-        <label class="air-segment"><input type="radio" name="pair-mode" value={mode} checked={mode === "short"} /><span>{name}</span></label>)}</div>
+      <div class="site-picker">{modes.map(([mode, name]) =>
+        <label class="site-option"><input type="radio" name="pair-mode" value={mode} checked={mode === "short"} /><span>{name}</span></label>)}</div>
     </fieldset>
     <fieldset class="picker">
       <legend>Recording</legend>
-      <div class="air-segments">{recordings.map(([key, label]) =>
-        <label class="air-segment"><input type="radio" name="pair-stream" value={key} checked={key === "dual"} /><span>{label}</span></label>)}</div>
+      <div class="site-picker">{recordings.map(([key, label]) =>
+        <label class="site-option"><input type="radio" name="pair-stream" value={key} checked={key === "dual"} /><span>{label}</span></label>)}</div>
     </fieldset>
   </div>
   {recordings.map(([stream, , report]) => rates.map(rate => modes.map(([mode]) =>
@@ -70,16 +70,16 @@ const stages = [["view", "View updates"], ["window", "Window stream"], ["display
   #input-pairs:has([name=pair-rate][value="120"]:checked) [data-pair-rate="60"],
   #input-pairs:has([name=pair-mode][value=short]:checked) [data-pair-mode=even],
   #input-pairs:has([name=pair-mode][value=even]:checked) [data-pair-mode=short] { display: none; }
-  .pair-run { margin-block-end: var(--air-space-24); font-size: var(--air-text-body); font-variant-numeric: tabular-nums; }
-  .pair-run > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--air-space-12); }
-  .gap-match { display: block; margin-block-start: var(--air-space-4); }
+  .pair-run { margin-block-end: 24px; font-size: var(--site-text-body); font-variant-numeric: tabular-nums; }
+  .pair-run > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+  .gap-match { display: block; margin-block-start: 4px; }
   .pair-run strong { font-weight: 500; }
-  .pair-run small, .pair-run > div:first-child span { color: var(--air-ink-secondary); font-size: inherit; }
-  .pair-count { display: grid; grid-template-columns: min(10em, 40%) 1fr auto; align-items: center; gap: var(--air-space-12); margin-block: var(--air-space-8); overflow-wrap: anywhere; }
-  .pair-track { height: var(--air-space-8); background: var(--air-line); }
-  .pair-track span { display: block; height: 100%; background: var(--air-accent); }
+  .pair-run small, .pair-run > div:first-child span { color: var(--site-ink-secondary); font-size: inherit; }
+  .pair-count { display: grid; grid-template-columns: min(10em, 40%) 1fr auto; align-items: center; gap: 12px; margin-block: 8px; overflow-wrap: anywhere; }
+  .pair-track { height: 8px; background: var(--site-line); }
+  .pair-track span { display: block; height: 100%; background: var(--site-accent); }
   @media (max-width: 30rem) {
-    .pair-count { grid-template-columns: 1fr auto; gap: var(--air-space-4); }
+    .pair-count { grid-template-columns: 1fr auto; gap: 4px; }
     .pair-track { grid-column: 1 / -1; grid-row: 2; }
   }
 </style>

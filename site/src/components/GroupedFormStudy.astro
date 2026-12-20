@@ -86,8 +86,8 @@ const reference = [["wide", "Settings"], ["markers", "Wide markers"], ["narrow",
     <p>These sound rows come from the same X11 recording at 1×. Follow the blue outline for keyboard focus and the solid fill for the saved choice.</p>
     <fieldset class="picker">
       <legend>Interaction</legend>
-      <div class="air-segments">
-        {interruptions.map(([title, key], i) => <label class="air-segment">
+      <div class="site-picker">
+        {interruptions.map(([title, key], i) => <label class="site-option">
           <input type="radio" name="preferences-interruption" value={key} checked={i === 0} /><span>{title}</span>
         </label>)}
       </div>
@@ -120,21 +120,21 @@ const reference = [["wide", "Settings"], ["markers", "Wide markers"], ["narrow",
 </WindowStudy>
 <style>
   summary { cursor: pointer; font-weight: 550; }
-  .form-access, .form-choices { margin-block: var(--air-space-16); }
-  .form-access p, .form-choices p { margin-block: var(--air-space-12); }
+  .form-access, .form-choices { margin-block: 16px; }
+  .form-access p, .form-choices p { margin-block: 12px; }
   .form-choices:not(:has([value="preview"]:checked)) [data-interruption="preview"],
   .form-choices:not(:has([value="hold"]:checked)) [data-interruption="hold"],
   .form-choices:not(:has([value="choose-drop"]:checked)) [data-interruption="choose-drop"] { display: none; }
   .form-access ol { margin: 0; padding: 0; list-style: none; }
-  .form-access li { padding-block: var(--air-space-12); border-block: 1px solid var(--air-line); }
+  .form-access li { padding-block: 12px; border-block: 1px solid var(--site-line); }
   .form-access li + li { border-block-start: 0; }
-  .form-access dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--air-space-8); margin: var(--air-space-8) 0 0; }
-  .form-access dt, .form-access span { font-size: var(--air-text-label); color: var(--air-ink-secondary); font-weight: 400; }
+  .form-access dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 8px; margin: 8px 0 0; }
+  .form-access dt, .form-access span { font-size: var(--site-text-label); color: var(--site-ink-secondary); font-weight: 400; }
   .form-access dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
   .reference-row { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin-block: 20px; }
   .reference-row img { display: block; width: 100%; height: auto; }
   /* Keep the complete sound row at (90, 279) in each 640 × 536 capture. */
-  .sound-row { aspect-ratio: 460 / 44; overflow: hidden; margin-block-start: var(--air-space-8); }
+  .sound-row { aspect-ratio: 460 / 44; overflow: hidden; margin-block-start: 8px; }
   .sound-row img {
     inline-size: calc(100% * 640 / 460);
     max-inline-size: none;

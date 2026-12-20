@@ -12,9 +12,9 @@ const folders = [
 ];
 ---
 <Frame title="Photo navigation" description="Open an album, save a photo path and switch folders with glass tabs and a collapsible sidebar.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Photo navigation</h1>
-    <p class="air-page-lede">Open an album and view a photo. Switch to Folders, choose Favorites and return to Library to pick up where you left off.</p>
+    <p class="site-lede">Open an album and view a photo. Switch to Folders, choose Favorites and return to Library to pick up where you left off.</p>
   </header>
   <noscript>Enable JavaScript to try navigation. <a href="/showcase/studies/#navigation-path">Compare the desktop recordings.</a></noscript>
   <section aria-label="Photo browser" class="browser" hidden>
@@ -54,7 +54,7 @@ const folders = [
   <section class="guide" aria-labelledby="restore">
     <h2 id="restore">Return to a saved photo</h2>
     <p>Home saves the current path and returns to Library. Restore opens that path in one step. Browser Back and Forward revisit your choices in this tab, including folder changes. On a narrow screen, Show sidebar brings the folders into view.</p>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/studies/#navigation-path">Compare with SwiftUI</a>
       <a href="/source/web-navigation.txt">Browser measurements</a>
       <a href="/showcase/library/">Place Library</a>
@@ -112,40 +112,40 @@ const folders = [
   root.hidden = false;
 </script>
 <style>
-  .air-page-intro { padding-block: clamp(16px, 3vw, 36px); }
+  .site-intro { padding-block: clamp(16px, 3vw, 36px); }
   .browser, .readout, .guide { overflow-wrap: anywhere; }
   .browser:not([hidden]) {
     isolation: isolate; position: relative; display: flex; flex-direction: column;
     align-items: center; min-height: clamp(420px, 48vw, 600px); padding: clamp(14px, 2.5vw, 30px);
-    border-radius: var(--air-radius-panel); overflow: hidden; background: #16466e;
+    border-radius: var(--site-radius-panel); overflow: hidden; background: #16466e;
   }
   .browser > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
-  .browser button { font: inherit; font-size: var(--air-text-body); font-weight: 550; color: inherit; border: 0; background: transparent; border-radius: 22px; padding: 8px clamp(12px, 2vw, 24px); min-height: 44px; max-width: 100%; cursor: pointer; }
-  .browser button:enabled:hover { background: var(--air-surface-hover); }
-  .browser button:focus-visible { outline: 3px solid var(--air-accent); outline-offset: -3px; }
+  .browser button { font: inherit; font-size: var(--site-text-body); font-weight: 550; color: inherit; border: 0; background: transparent; border-radius: 22px; padding: 8px clamp(12px, 2vw, 24px); min-height: 44px; max-width: 100%; cursor: pointer; }
+  .browser button:enabled:hover { background: var(--site-surface-hover); }
+  .browser button:focus-visible { outline: 3px solid var(--site-accent); outline-offset: -3px; }
   .browser .glass:not([hidden]) {
     display: flex; flex-wrap: wrap; justify-content: center; max-width: 100%; gap: 2px;
-    background: var(--air-surface); padding: 4px; color: var(--air-ink); border-radius: 26px;
+    background: var(--site-surface); padding: 4px; color: var(--site-ink); border-radius: 26px;
     box-shadow: 0 6px 20px #00143338, inset 0 0 0 1px #ffffff52;
   }
   #lens:not([hidden]) ~ .glass, #lens:not([hidden]) ~ * .glass { background: light-dark(#ffffff73, #0715278c); }
   #stack .glass button:disabled { opacity: .55; cursor: default; }
-  .browser [aria-selected=true] { background: var(--air-surface); box-shadow: 0 2px 7px #06182b26; }
+  .browser [aria-selected=true] { background: var(--site-surface); box-shadow: 0 2px 7px #06182b26; }
   .browser [role=tablist] { width: min(15rem, 100%); }
   .browser [role=tab] { flex: 1 1 6.25rem; }
   [role=tabpanel]:not([hidden]), .detail { display: flex; flex: 1; width: 100%; align-items: center; gap: 24px; }
   #stack, .detail { flex-direction: column; justify-content: flex-end; }
   .caption { text-align: center; padding-top: 140px; }
   .caption h2 { margin: 0; color: white; font-size: clamp(2rem, 5vw, 4rem); text-shadow: 0 2px 12px #05162c69; font-weight: 500; letter-spacing: -.04em; line-height: 1.1; }
-  .browser .open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--air-surface); margin-top: 20px; }
+  .browser .open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--site-surface); margin-top: 20px; }
   .open:disabled { cursor: default; }
-  .open:focus-visible { box-shadow: 0 0 0 2px var(--air-surface); }
+  .open:focus-visible { box-shadow: 0 0 0 2px var(--site-surface); }
   #split:not([hidden]) { align-items: stretch; gap: 16px; padding-top: 18px; }
   #split[data-compact] { flex-direction: column; }
-  #sidebar:not([hidden]) { align-self: center; flex-direction: column; gap: 6px; flex: none; width: 160px; padding: 6px; border-radius: var(--air-radius-panel); }
+  #sidebar:not([hidden]) { align-self: center; flex-direction: column; gap: 6px; flex: none; width: 160px; padding: 6px; border-radius: var(--site-radius-panel); }
   #lens:not([hidden]) ~ * #sidebar { background: light-dark(#ffffffad, #071527ae); }
   #sidebar button { padding: 10px; border-radius: 12px; }
-  #sidebar button:disabled { cursor: default; background: var(--air-accent-soft); color: var(--air-accent); }
+  #sidebar button:disabled { cursor: default; background: var(--site-accent-soft); color: var(--site-accent); }
   #sidebar canvas { display: block; width: 100%; height: 64px; border-radius: 8px; margin-bottom: 8px; }
   [data-compact] #sidebar:not([hidden]) { width: 100%; flex-flow: row wrap; }
   [data-compact] #sidebar button { flex: 1; }
@@ -153,10 +153,10 @@ const folders = [
   .detail { min-width: 0; }
   .browser .glass[data-toggle-sidebar]:not([hidden]) { padding: 12px 24px; min-height: 52px; }
   [aria-expanded=true] span:last-child, [aria-expanded=false] span:first-child { display: none; }
-  .readout { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--air-ink-secondary); font-size: var(--air-text-body); margin-top: 14px; }
+  .readout { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--site-ink-secondary); font-size: var(--site-text-body); margin-top: 14px; }
   .guide { margin: 36px 0 64px; max-width: 72ch; }
   .guide h2 { font-size: 1.4rem; font-weight: 500; }
-  .guide p { color: var(--air-ink-secondary); }
+  .guide p { color: var(--site-ink-secondary); }
   @media (forced-colors: active) {
     .browser button { border: 1px solid ButtonText; }
     .browser [aria-selected=true], #sidebar button:disabled { border: 3px solid Highlight; }

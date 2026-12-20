@@ -5,9 +5,9 @@ import "../../../../ports/web/documents.css";
 import "../../../../ports/web/share.css";
 ---
 <Frame title="Postcard" description="Preview a message or URL, copy the value or choose a destination through the browser share sheet.">
-  <header class="air-page-intro">
+  <header class="site-intro">
     <h1>Postcard</h1>
-    <p class="air-page-lede">Choose how a message or link appears in the preview. Share opens a review step where you can copy the value or choose a destination.</p>
+    <p class="site-lede">Choose how a message or link appears in the preview. Share opens a review step where you can copy the value or choose a destination.</p>
   </header>
   <noscript>Enable JavaScript to preview a postcard.</noscript>
   <section class="gl-documents" id="postcard" aria-label="Postcard" hidden>
@@ -24,7 +24,7 @@ import "../../../../ports/web/share.css";
     <dialog class="gl-file-dialog" aria-label="Review postcard"></dialog>
     <DocumentGlass />
     <p>The picture and icon stay in the preview. Choose sends the displayed text or link to your browser’s share picker. If the picker is unavailable, use Copy or select the value on the card.</p>
-    <div class="air-page-actions">
+    <div class="site-actions">
       <a href="/showcase/studies/#postcard">Desktop recordings</a>
       <a href="/source/web-postcard.txt">Browser measurements</a>
     </div>
@@ -96,7 +96,7 @@ import "../../../../ports/web/share.css";
   window.addEventListener("pagehide",e => { if (!e.persisted) share.destroy(); });
 </script>
 <style>
-  .air-page-intro { padding-bottom: 0; }
+  .site-intro { padding-bottom: 0; }
   #postcard { max-width: 640px; }
   .mast, #options { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 16px 22px; }
   .mast strong { font-size: 18px; }

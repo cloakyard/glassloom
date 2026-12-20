@@ -23,7 +23,7 @@ async function bundle(name,width,base,logo,license) {
   const page = parse(await read(`dist/showcase/${name}/index.html`));
   const main = querySelector(page,"main");
   const title = querySelector(page,"title").children[0].value;
-  for (const selector of [".air-page-actions",".study-links","noscript a"]) {
+  for (const selector of [".site-actions",".study-links","noscript a"]) {
     for (const item of querySelectorAll(main,selector)) {
       const parent = item.parent;
       // Place search reports its renderer alongside the study links.
@@ -73,15 +73,15 @@ async function bundle(name,width,base,logo,license) {
 <title>${title}</title>
 <style>
 ${css.join("\n")}
-.air-page-width { max-inline-size: ${width}px; }
+.site-width { max-inline-size: ${width}px; }
 .brand { display: flex; align-items: center; gap: 10px; padding-top: 1.4rem; font-size: 1.15rem; font-weight: 600; }
-.air-page .air-page-intro { padding-block: 1.75rem .25rem; }
-.air-page .air-page-lede { margin-bottom: 0; }
-.air-page h1 { margin: 6px 0 14px; }
+.site-page .site-intro { padding-block: 1.75rem .25rem; }
+.site-page .site-lede { margin-bottom: 0; }
+.site-page h1 { margin: 6px 0 14px; }
 </style>
 </head>
-<body class="air-page">
-<div class="air-page-width brand"><img src="data:image/png;base64,${logo}" alt="" width="36" height="36">Glassloom</div>
+<body class="site-page">
+<div class="site-width brand"><img src="data:image/png;base64,${logo}" alt="" width="36" height="36">Glassloom</div>
 ${await render(main)}
 <script>${js}</script>
 </body>
@@ -127,7 +127,7 @@ export async function buildOfflineEditor(destination) {
 
 export async function buildOffline(directory) {
   const assets = await Promise.all([
-    read("src/styles/air.css"), readFile("public/brand/glassloom-72.png", "base64"), read("../LICENSE"),
+    read("src/styles/showcase.css"), readFile("public/brand/glassloom-72.png", "base64"), read("../LICENSE"),
   ]);
   await mkdir(directory);
   for (const [name,width] of Object.entries(demos)) {

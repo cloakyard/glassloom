@@ -45,9 +45,9 @@ const initial = choices.map(({options}) => options[1][0]).join("-");
       {choices.map(({name, label, options}) => (
         <fieldset class="picker">
           <legend>{label}</legend>
-          <div class="air-segments">
+          <div class="site-picker">
             {options.map(([value, title], i) => (
-              <label class="air-segment"><input type="radio" name={name} value={value} checked={i === 1}/><span>{title}</span></label>
+              <label class="site-option"><input type="radio" name={name} value={value} checked={i === 1}/><span>{title}</span></label>
             ))}
           </div>
         </fieldset>
@@ -91,22 +91,22 @@ const initial = choices.map(({options}) => options[1][0]).join("-");
 
 <style>
   section { overflow-wrap: anywhere; }
-  form:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--air-space-16); }
-  form { margin-top: var(--air-space-24); }
+  form:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+  form { margin-top: 24px; }
   fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
   legend { padding: 0; }
-  .picker .air-segment { min-block-size: 44px; min-inline-size: 44px; white-space: nowrap; }
-  .comparison { background: var(--air-surface-soft); padding: var(--air-space-24); border-radius: var(--air-radius-panel); font-variant-numeric: tabular-nums; }
+  .picker .site-option { white-space: nowrap; }
+  .comparison { background: var(--site-surface-soft); padding: 24px; border-radius: var(--site-radius-panel); font-variant-numeric: tabular-nums; }
   .comparison strong { font-size: 1.5rem; line-height: 1.2; letter-spacing: -.02em; }
-  .comparison p { margin: var(--air-space-8) 0 0; color: var(--air-ink-secondary); font-size: var(--air-text-body); }
-  .result, .comparison .latency { margin-top: var(--air-space-24); }
-  .result { display: grid; grid-template-columns: 1fr auto; gap: var(--air-space-8); }
+  .comparison p { margin: 8px 0 0; color: var(--site-ink-secondary); font-size: var(--site-text-body); }
+  .result, .comparison .latency { margin-top: 24px; }
+  .result { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
   .result b { font-weight: 500; }
-  .result i { grid-column: 1 / -1; height: .5rem; background: var(--air-ink-secondary); border-radius: var(--air-radius-chip); }
-  .result + .result i { background: var(--air-accent); }
+  .result i { grid-column: 1 / -1; height: .5rem; background: var(--site-ink-secondary); border-radius: var(--site-radius-chip); }
+  .result + .result i { background: var(--site-accent); }
   @container (max-width: 26rem) {
-    form:not([hidden]) { gap: var(--air-space-8); }
-    .picker .air-segment { padding-inline: var(--air-space-4); }
-    .comparison { padding: var(--air-space-16); }
+    form:not([hidden]) { gap: 8px; }
+    .picker .site-option { padding-inline: 4px; }
+    .comparison { padding: 16px; }
   }
 </style>

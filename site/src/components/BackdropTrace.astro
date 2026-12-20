@@ -20,15 +20,15 @@ const line = (samples: Sample[]) =>
   <p>In this run the first move appeared after {swiftui[0].ms.toFixed(1)} ms in SwiftUI and {gpui[0].ms.toFixed(1)} ms in Glassloom, measured from the first command to the window capture timestamp.</p>
 </div>
 <style>
-  .trace { margin-block: var(--air-space-16); max-width: 34rem; }
-  .trace p { color: var(--air-ink); }
+  .trace { margin-block: 16px; max-width: 34rem; }
+  .trace p { color: var(--site-ink); }
   svg { display: block; width: 100%; height: auto; }
-  text { font-size: 11px; fill: var(--air-ink-secondary); }
-  .grid { stroke: var(--air-line); stroke-width: 1; }
+  text { font-size: 11px; fill: var(--site-ink-secondary); }
+  .grid { stroke: var(--site-line); stroke-width: 1; }
   path { fill: none; stroke-width: 2; }
-  .native { stroke: var(--air-ink); }
-  .metal { stroke: var(--air-accent); stroke-dasharray: 5 3; }
-  .legend { display: flex; gap: var(--air-space-16); font-size: var(--air-text-label); }
-  .legend span::before { content: ""; display: inline-block; width: 1.2em; margin-inline-end: .4em; vertical-align: middle; border-top: 2px solid var(--air-ink); }
-  .legend span + span::before { border-color: var(--air-accent); border-top-style: dashed; }
+  .native { stroke: var(--site-ink); }
+  .metal { stroke: var(--site-accent); stroke-dasharray: 5 3; }
+  .legend { display: flex; gap: 16px; font-size: var(--site-text-label); }
+  .legend span::before { content: ""; display: inline-block; width: 1.2em; margin-inline-end: .4em; vertical-align: middle; border-top: 2px solid var(--site-ink); }
+  .legend span + span::before { border-color: var(--site-accent); border-top-style: dashed; }
 </style>

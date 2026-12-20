@@ -21,8 +21,8 @@ const steps = [
   <p>Take one point away from a perfect fit. The top tile checks width, the lower left checks height and the lower right checks both. Each tries blue, then green, then red. <a href="/showcase/adaptive/">Try all eight sizes in your browser.</a></p>
   <fieldset class="picker">
     <legend>Available space</legend>
-    <div class="air-segments">
-      {steps.map(([key, label]) => <label class="air-segment">
+    <div class="site-picker">
+      {steps.map(([key, label]) => <label class="site-option">
         <input type="radio" name="adaptive-frame" value={key} checked={key === "narrow"} /><span>{label}</span>
       </label>)}
     </div>

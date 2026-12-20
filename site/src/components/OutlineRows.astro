@@ -59,10 +59,10 @@ const focus = state.rows.find(r => r.focused)?.name ?? (state.focused ? "outline
   </div>
 </details>
 <style>
-  details { margin-block: var(--air-space-16); min-width: 0; }
+  details { margin-block: 16px; min-width: 0; }
   summary { cursor: pointer; font-weight: 550; }
   .outline-grid { overflow-x: auto; max-width: 100%; }
-  table { width: 100%; border-collapse: collapse; font-size: var(--air-text-label); font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-size: var(--site-text-label); font-variant-numeric: tabular-nums; }
   th, td { text-align: start; padding: .5rem .6rem; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); white-space: nowrap; }
   [data-focused=true] { background: color-mix(in srgb, currentColor 8%, transparent); }
 </style>
