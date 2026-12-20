@@ -107,6 +107,13 @@ function region(left, top, right, bottom, width, height) {
   return {x, y, width: Math.min(width, Math.ceil(right)) - x, height: Math.min(height, Math.ceil(bottom)) - y};
 }
 
+// Project from the original grid at every level. Odd dimensions round
+// down on allocation, so dividing coordinates by two can miss a texel.
+function project(bounds, width, height, w, h) {
+  return region(bounds.x * w / width, bounds.y * h / height,
+    (bounds.x + bounds.width) * w / width, (bounds.y + bounds.height) * h / height, w, h);
+}
+
 function layer(lens, width, height) {
   const values = lensParameters(lens);
   const {x, y, scale = 1, clip, group} = lens;
@@ -188,39 +195,44 @@ function covers(outer, inner) {
     && outer.y + outer.height >= inner.y + inner.height;
 }
 
-// A drag often exposes just a few more pixels per frame. On a retained
-// backdrop, extend only the advancing edges. Bound the extra work for
-// small lenses. When a retained panel already spans nearly a whole axis,
-// covering both margins avoids rebuilding every level on a small reversal.
+// Look ahead on advancing edges. Keep up to the same distance behind the
+// lens when those pixels are already valid. Otherwise slight reversals,
+// or alternating horizontal and vertical steps, repeatedly lose an edge.
+function margin(advance, limit) {
+  return advance > 0 ? limit : Math.min(-advance, limit);
+}
+
 function extendFilter(previous, rect, width, height, panel) {
   const moving = previous && intersects(previous, rect);
   if (!moving && !panel) return rect;
+  const old = moving ? previous : rect;
   const {x, y, width: w, height: h} = rect;
   const fullX = panel && width - w <= Math.min(32, width / 16);
   const fullY = panel && height - h <= Math.min(32, height / 16);
   const dx = Math.min(32, w / 8), dy = Math.min(32, h / 8);
-  return region(fullX ? 0 : x - (moving && x < previous.x ? dx : 0),
-    fullY ? 0 : y - (moving && y < previous.y ? dy : 0),
-    fullX ? width : x + w + (moving && x + w > previous.x + previous.width ? dx : 0),
-    fullY ? height : y + h + (moving && y + h > previous.y + previous.height ? dy : 0), width, height);
+  return region(fullX ? 0 : x - margin(old.x - x, dx),
+    fullY ? 0 : y - margin(old.y - y, dy),
+    fullX ? width : x + w + margin(x + w - old.x - old.width, dx),
+    fullY ? height : y + h + margin(y + h - old.y - old.height, dy), width, height);
 }
 
-// Keep a single upload per move. If one edge advanced, the rest of the
-// sampling rectangle is already in the texture at the same coordinates.
-// Crossing a corner or expanding both sides needs the complete rectangle.
-function exposedStrip(previous, rect) {
-  if (!intersects(previous, rect)) return rect;
+// The overlap already holds this artwork at exactly the same coordinates.
+// Give the corners to the horizontal strips so no pixel is uploaded twice.
+function exposedStrips(previous, rect) {
   const {x, y, width, height} = rect;
-  const right = previous.x + previous.width, bottom = previous.y + previous.height;
-  if (y >= previous.y && y + height <= bottom) {
-    if (x < previous.x && x + width <= right) return {...rect, width: previous.x - x};
-    if (x >= previous.x && x + width > right) return {...rect, x: right, width: x + width - right};
+  const left = Math.max(x, previous.x), right = Math.min(x + width, previous.x + previous.width);
+  const top = Math.max(y, previous.y), bottom = Math.min(y + height, previous.y + previous.height);
+  if (left >= right || top >= bottom) return;
+  const strips = [];
+  if (y < top) strips.push({x, y, width, height: top - y});
+  if (bottom < y + height) strips.push({x, y: bottom, width, height: y + height - bottom});
+  if (x < left) strips.push({x, y: top, width: left - x, height: bottom - top});
+  if (right < x + width) strips.push({x: right, y: top, width: x + width - right, height: bottom - top});
+  // A second canvas upload must save at least half the area. Bound the
+  // call count on large jumps and when a finish expands on all sides.
+  if (strips.length === 1 || (strips.length === 2 && (right - left) * (bottom - top) >= width * height / 2)) {
+    return strips;
   }
-  if (x >= previous.x && x + width <= right) {
-    if (y < previous.y && y + height <= bottom) return {...rect, height: previous.y - y};
-    if (y >= previous.y && y + height > bottom) return {...rect, y: bottom, height: y + height - bottom};
-  }
-  return rect;
 }
 
 // The final batch reads one snapshot. Its lenses may move or change finish
@@ -238,11 +250,10 @@ export function planSnapshot(batches, painting, previous, overlaySource, allocat
     // A moving lens on a static photo should not trigger another upload
     // for every pixel. Look ahead only on edges that just advanced.
     const region = reuse ? prior : extendFilter(prior, bounds, overlaySource.width, overlaySource.height, false);
-    // A deeper texture can replace the old one. Only patch a surviving
-    // allocation, and still filter the entire new region after a patch.
-    const upload = prior && !reuse && batches[0].depth < allocatedLevels
-      ? exposedStrip(prior, region) : region;
-    return {painting, lower:[], store:true, reuse, region, upload};
+    // A deeper texture can replace the old one. Only patch a surviving allocation.
+    const patches = prior && !reuse && batches[0].depth < allocatedLevels
+      ? exposedStrips(prior, region) : undefined;
+    return {painting, lower:[], store:true, reuse, region, patches};
   }
   if (painting === undefined) return;
   if (previous?.region) previous = undefined;
@@ -497,20 +508,25 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       const encoder = device.createCommandEncoder();
       const frame = context.getCurrentTexture();
       const target = frame.createView();
-      // Retain keyed art and the valid prefix of the blur pyramid. The
-      // usual footprint check below still rejects out-of-bounds samples.
+      // Only the uploaded rectangle and its filtered levels are valid for
+      // an overlay. A complete composition still needs the entire texture.
       if (previous) {
         for (let mipLevel = 0; mipLevel <= (filtered?.depth ?? 0); mipLevel++) {
-          encoder.copyTextureToTexture({texture:previous, mipLevel}, {texture:backdrop, mipLevel},
-            {width:Math.max(1,width >> mipLevel), height:Math.max(1,height >> mipLevel)});
+          const w = Math.max(1, width >> mipLevel), h = Math.max(1, height >> mipLevel);
+          const rect = retained.region ? project(retained.region, width, height, w, h)
+            : {x:0, y:0, width:w, height:h};
+          const origin = {x:rect.x, y:rect.y};
+          encoder.copyTextureToTexture({texture:previous, mipLevel, origin}, {texture:backdrop, mipLevel, origin},
+            {width:rect.width, height:rect.height});
         }
       }
       const base = retained && !retained.lower.length;
       if (!retained?.reuse) {
-        filtered = undefined;
+        if (!retained?.patches) filtered = undefined;
         if (retained?.region) {
-          const {x, y, width, height} = retained.upload;
-          device.queue.copyExternalImageToTexture({source, origin:{x,y}}, {texture:backdrop, origin:{x,y}}, {width,height});
+          for (const {x, y, width, height} of retained.patches ?? [retained.region]) {
+            device.queue.copyExternalImageToTexture({source, origin:{x,y}}, {texture:backdrop, origin:{x,y}}, {width,height});
+          }
         } else device.queue.copyExternalImageToTexture({source}, {texture: base ? backdrop : frame}, {width, height});
       }
       if (!retained?.region && (base || retained?.reuse)) {
@@ -537,9 +553,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
             }
           } else {
             // First use only needs the projected sampling footprint.
-            const rect = region(bounds.x * u / width, bounds.y * v / height,
-              (bounds.x + bounds.width) * u / width,
-              (bounds.y + bounds.height) * v / height, u, v);
+            const rect = project(bounds, width, height, u, v);
             pass.setScissorRect(rect.x, rect.y, rect.width, rect.height);
             pass.draw(3);
           }
@@ -565,8 +579,14 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           if (!base && !retained.reuse) {
             encoder.copyTextureToTexture({texture: frame}, {texture: backdrop}, {width, height});
           }
-          // A partial upload includes the look-ahead margin. Filter it
-          // once so small steps inside that margin need no extra passes.
+          // Preserve the intersection at every valid blur level. Propagate
+          // the strips through the same linear taps as overlapping layers.
+          // Deeper levels left untouched by a shallower finish are stale.
+          if (retained.patches && filtered) {
+            const refresh = Math.min(filtered.depth, depth);
+            filter(retained.patches, 0, refresh);
+            filtered = {rect:footprint, depth:refresh};
+          }
           if (depth) {
             const inside = filtered && covers(filtered.rect, footprint);
             const readyDepth = inside ? filtered.depth : 0;

@@ -195,7 +195,10 @@ function initialize(gl, canvas, overlay) {
     if (copy) bindSnapshot();
     const previous = snapshot;
     snapshot = texture(levels);
-    if (copy) gl.copyTexSubImage2D(tex, 0, 0, 0, 0, 0, width, height);
+    if (copy) {
+      const rect = retained.region ?? {x:0, y:0, width, height};
+      gl.copyTexSubImage2D(tex, 0, rect.x, rect.y, rect.x, rect.y, rect.width, rect.height);
+    }
     if (sourceFrame) {
       gl.deleteFramebuffer(sourceFrame);
       sourceFrame = undefined;
@@ -233,11 +236,12 @@ function initialize(gl, canvas, overlay) {
       if (base && !retained.region) damage.push({x:0, y:0, width, height});
       gl.bindTexture(tex, base ? snapshot : target);
       if (retained?.region) {
-        const {x,y,width,height} = retained.upload;
-        gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, x);
-        gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y);
         try {
-          gl.texSubImage2D(tex, 0, x, y, width, height, gl.RGBA, gl.UNSIGNED_BYTE, source);
+          for (const {x,y,width,height} of retained.patches ?? [retained.region]) {
+            gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, x);
+            gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y);
+            gl.texSubImage2D(tex, 0, x, y, width, height, gl.RGBA, gl.UNSIGNED_BYTE, source);
+          }
         } finally {
           // Foreground canvases always start at their own origin.
           gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);

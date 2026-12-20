@@ -117,8 +117,25 @@ export async function checkOverlay(page, src, backend) {
         return blit.apply(this,args);
       };
     }
-    let pixels = 0, frames = 0, full, partial;
+    // Texture growth copies existing pixels on the GPU. Count it separately
+    // from uploads, and compare WebGPU scissor work with the fresh render.
+    const encoder = gl ? proto : GPUCommandEncoder.prototype;
+    const copyName = gl ? "copyTexSubImage2D" : "copyTextureToTexture";
+    const copy = encoder[copyName];
+    let copied = 0, shaded = 0, fresh = 0;
+    encoder[copyName] = function(...args) {
+      copied += gl ? args[6]*args[7] : args[2].width*args[2].height;
+      return copy.apply(this,args);
+    };
+    const pass = gl ? null : GPURenderPassEncoder.prototype;
+    const scissor = pass?.setScissorRect;
+    if (pass) pass.setScissorRect = function(x,y,w,h) {
+      shaded += w*h;
+      return scissor.call(this,x,y,w,h);
+    };
+    let pixels = 0, calls = 0, frames = 0, full, partial;
     proto[method] = function(...args) {
+      calls++;
       if (!gl) pixels += args[2].width * args[2].height;
       else if (args.length === 7) pixels += args[6].width * args[6].height;
       else pixels += args[4]*args[5];
@@ -171,9 +188,10 @@ export async function checkOverlay(page, src, backend) {
     }
     const reference = mount(false), candidate = mount(true);
     async function compare() {
+      shaded = 0;
       const expected = await reference.draw();
-      pixels = 0;
-      blits = 0;
+      fresh = shaded;
+      pixels = calls = copied = shaded = blits = 0;
       const actual = await candidate.draw();
       const mismatch = actual.findIndex((value,i) => value !== expected[i]);
       if (mismatch >= 0 || actual.length !== expected.length) {
@@ -193,6 +211,18 @@ export async function checkOverlay(page, src, backend) {
         if (blits) throw Error("Independent overlay copied the frame for presentation");
       }
       if (await compare()) throw Error("Repeated a stationary upload");
+      // Deepen the blur twice inside the Clear footprint. The second
+      // replacement also needs the previous filtered levels on an odd grid.
+      finish = {radius:19,strength:.5};
+      if (await compare() || copied !== partial) throw Error("Excess copy on blur growth: "+copied);
+      const regularCopy = copied;
+      Object.assign(first.style,{left:"112px",top:"150px",width:"60px",height:"24px"});
+      finish = {standard:{thickness:"regular"}};
+      if (await compare() || copied < partial || copied >= full) throw Error("Excess copy on material growth: "+copied);
+      const deeperCopy = copied;
+      Object.assign(first.style,{left:"97.5px",top:"143px",width:"90px",height:"38px"});
+      finish = undefined;
+      await compare();
       // Cross the uploaded edge once, then take seven more one-pixel
       // steps inside the new footprint without reading the photo again.
       let motionUploads = 0, motionPixels = 0;
@@ -204,8 +234,8 @@ export async function checkOverlay(page, src, backend) {
       }
       if (motionUploads !== 1) throw Error("Small moves needed "+motionUploads+" uploads");
       if (motionPixels >= partial/4) throw Error("Reuploaded the covered area "+motionPixels);
-      // Reverse once and repeat vertically. Crossing a corner needs a
-      // fresh rectangle, as does changing the photo under a moving lens.
+      // Reverse once and repeat vertically. A photo change invalidates
+      // every previously covered pixel, even after a diagonal step.
       for (const [axis,value] of [["left",94],["top",137],["top",146]]) {
         first.style[axis] = value+"px";
         const exposed = await compare();
@@ -231,6 +261,35 @@ export async function checkOverlay(page, src, backend) {
       revision++;
       const capsule = await compare();
       if (!capsule || capsule >= full/4 || blits) throw Error("Excess capsule work "+capsule);
+      // Move a Regular capsule one pixel along each axis. Even on a corner
+      // step, the blur should shade less area than the fresh render.
+      let diagonalPixels = 0, diagonalUploads = 0;
+      for (let step=1;step<=48;step++) {
+        first.style.left = (97.5+step)+"px";
+        first.style.top = (143-step)+"px";
+        diagonalPixels += await compare();
+        diagonalUploads += calls;
+        if (calls > 2 || blits || (!gl && shaded >= fresh)) throw Error("Excess diagonal work at "+step);
+      }
+      if (!diagonalPixels || diagonalPixels >= 2*capsule || diagonalUploads > 10)
+        throw Error("Excess diagonal uploads: "+diagonalPixels+" pixels in "+diagonalUploads+" calls");
+      for (const step of [46,48,45,47]) {
+        first.style.left = (97.5+step)+"px";
+        first.style.top = (143-step)+"px";
+        if (await compare()) throw Error("Lost the trailing edge during a reversal");
+      }
+      // Clear changes the base without updating the blur. A Regular lens
+      // inside those new strips must rebuild the missing levels from it.
+      finish.strength = 0;
+      Object.assign(first.style,{left:"161px",top:"72px"});
+      await compare();
+      if (calls !== 2) throw Error("Expected two newly exposed edges");
+      finish.strength = .5;
+      Object.assign(first.style,{left:"204px",top:"35px"});
+      if (await compare()) throw Error("Reuploaded a covered blur footprint");
+      first.style.left = "97.5px";
+      first.style.top = "143px";
+      await compare();
       finish = {standard:{thickness:"thin"}};
       revision++;
       const material = await compare();
@@ -260,12 +319,14 @@ export async function checkOverlay(page, src, backend) {
       await compare();
       candidate.surface.setBackdrop(null);
       if (candidate.art.width !== 1 || candidate.art.height !== 1) throw Error("Retained revoked art");
-      return {frames,full,partial,motionUploads,motionPixels,capsule,material};
+      return {frames,full,partial,regularCopy,deeperCopy,motionUploads,motionPixels,diagonalUploads,diagonalPixels,capsule,material};
     } finally {
       reference.surface.destroy();
       candidate.surface.destroy();
       host.remove();
       proto[method] = upload;
+      encoder[copyName] = copy;
+      if (pass) pass.setScissorRect = scissor;
       if (gl) {
         proto.texStorage2D = allocate;
         proto.blitFramebuffer = blit;
