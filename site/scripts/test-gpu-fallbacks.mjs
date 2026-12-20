@@ -178,8 +178,8 @@ export async function checkGPUFallbacks(browser, url, assets) {
       await page.close();
     }
   }
-  // Suspend during the first shader fetch, then again during device setup.
-  // Neither suspended request may prevent a fresh one from drawing.
+  // Freeze and navigate away during separate shader fetches, then
+  // suspend during device setup. A late response must never take over.
   const page = await browser.newPage();
   try {
     await page.addInitScript(() => {
@@ -196,17 +196,20 @@ export async function checkGPUFallbacks(browser, url, assets) {
       };
     });
     let hold;
-    const pending = new Promise(resolve => hold = resolve);
-    await page.route("**/*.wgsl", route => hold(route), {times:1});
+    const intercepted = () => new Promise(resolve => { hold = resolve; });
+    await page.route("**/*.wgsl", route => hold(route), {times:2});
     const resume = () => page.evaluate(() => {
       window.dispatchEvent(new PageTransitionEvent("pagehide", {persisted:true}));
       window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted:true}));
     });
-    await page.goto(url);
-    const interrupted = await pending;
+    const [initial] = await Promise.all([intercepted(),page.goto(url)]);
+    const [replacement] = await Promise.all([intercepted(),page.waitForRequest("**/*.wgsl"),page.evaluate(() => {
+      document.dispatchEvent(new Event("freeze"));
+      document.dispatchEvent(new Event("resume"));
+    })]);
     await resume();
     await page.waitForFunction(() => window.resumeRequest !== undefined);
-    await interrupted.abort();
+    await Promise.all([initial.abort(),replacement.abort()]);
     await page.context().setOffline(true);
     await resume();
     await page.getByText("WebGPU · Shared glass shader", {exact: true}).waitFor();

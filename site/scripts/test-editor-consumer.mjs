@@ -174,9 +174,15 @@ export async function checkRevocation(page, src, backend = "WebGPU", cycles = 3)
     for (let i=0;i<cycles;i++) {
       cycle = i+1;
       approved = "A";
-      let ready, unblock, solid = false;
+      let ready, unblock, solid = false, revokeOnPresent = false;
       const waiting = new Promise(resolve => unblock = resolve);
-      const api = mountSurface({art,canvas,target,material:()=>({radius:12}),...source("A"),
+      const api = mountSurface({art,canvas,...source("A"),
+        layers:[{target,material:()=>({radius:12}),present({live}) {
+          if (live && revokeOnPresent) {
+            revokeOnPresent = false;
+            protect();
+          }
+        }}],
         opaque:()=>solid, shader() { ready = true; return waiting; },
         onState(s) {
           state = s;
@@ -230,6 +236,12 @@ export async function checkRevocation(page, src, backend = "WebGPU", cycles = 3)
         await device.lost;
       }
       await show("B","device recovery");
+      // An app can enter a protected tool as a layer is presented. The
+      // interrupted frame must never report a live backend afterwards.
+      revokeOnPresent = true;
+      api.invalidate();
+      await until(() => !revokeOnPresent, "revoke during presentation");
+      if (state.backend || !canvas.hidden) throw Error("A revoked frame became live again");
       solid = true;
       approved = "A";
       api.setBackdrop(source("A"));
@@ -1018,7 +1030,8 @@ export async function checkEditorPackage(browser, url, assets) {
   page.on("pageerror",e => errors.push(e.message));
   const title = page.locator("#title");
   const draft = "Work in progress";
-  const live = () => page.waitForFunction(() => document.querySelector("output").value === "WebGPU");
+  const live = () => page.waitForFunction(() => document.querySelector("output").value === "WebGPU" &&
+    !document.querySelector("#glass").hidden);
   try {
     await page.addInitScript(() => {
       const request = GPUAdapter.prototype.requestDevice;
@@ -1080,12 +1093,38 @@ export async function checkEditorPackage(browser, url, assets) {
     await title.evaluate(el => el.setSelectionRange(2,6));
     await page.context().setOffline(false);
     install(2);
-    await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
-    await page.waitForFunction(async () => !!(await navigator.serviceWorker.ready).waiting);
-    await page.evaluate(() => devices[0].destroy());
-    await page.waitForFunction(() => devices.length === 2);
+    const registration = await page.evaluateHandle(async () => {
+      const owner = navigator.serviceWorker.controller;
+      const app = await navigator.serviceWorker.ready;
+      await app.update();
+      return {app,owner};
+    });
+    // Poll the actual worker state. update() can finish while the new
+    // worker is still filling its cache and needs the network.
+    await page.waitForFunction(({app}) => app.waiting?.state === "installed",registration);
+    // A freeze without navigation must release the device, even when a
+    // waiting update and an offline draft share the current application.
+    await page.context().setOffline(true);
+    await page.evaluate(() => {
+      document.dispatchEvent(new Event("freeze"));
+      if (document.querySelector("[data-gl-live]") ||
+          [...document.querySelectorAll("#art,#glass")].some(el => el.width !== 1 || el.height !== 1))
+        throw Error("Frozen editor retained a live layer or full-sized canvas");
+      devices[0].lost.then(() => window.released = true);
+    });
+    await page.waitForFunction(() => window.released);
+    await page.evaluate(() => document.dispatchEvent(new Event("resume")));
     await live();
+    assert.deepEqual(await title.evaluate(el => [el.value,el.selectionStart,el.selectionEnd,el === document.activeElement]),
+      [draft,2,6,true]);
+    assert(await page.locator("#lens").isChecked());
+    assert(await registration.evaluate(({app,owner}) => app.waiting?.state === "installed" &&
+      app.active === owner && navigator.serviceWorker.controller === owner));
+    // A normal suspension must not consume the one device-loss recovery.
     await page.evaluate(() => devices[1].destroy());
+    await page.waitForFunction(() => devices.length === 3);
+    await live();
+    await page.evaluate(() => devices[2].destroy());
     await page.waitForFunction(() => document.querySelector("output").value === "Solid");
     assert.deepEqual(await title.evaluate(el => [el.value,el.selectionStart,el.selectionEnd,el === document.activeElement]),
       [draft,2,6,true]);

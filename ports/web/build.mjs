@@ -58,13 +58,19 @@ export function loadShader() {
   if (shader) return shader;
   const url = new URL("./${filename}", import.meta.url);
   const controller = new AbortController();
+  function detach() {
+    globalThis.removeEventListener?.("pagehide", cancel);
+    globalThis.document?.removeEventListener("freeze", cancel);
+  }
   function cancel() {
+    detach();
     shader = undefined;
     controller.abort();
   }
   // A returning page must not wait for a suspended connection. An old
   // rejection must not evict a replacement started by pageshow.
   globalThis.addEventListener?.("pagehide", cancel, {once:true});
+  globalThis.document?.addEventListener("freeze", cancel, {once:true});
   shader = fetch(url, {integrity: "sha256-${digest.toString("base64")}", signal:controller.signal})
     .then(response => {
       if (!response.ok) throw new Error("Glass shader request failed with " + response.status);
@@ -74,7 +80,7 @@ export function loadShader() {
       if (!controller.signal.aborted) shader = undefined;
       throw error;
     })
-    .finally(() => globalThis.removeEventListener?.("pagehide", cancel));
+    .finally(detach);
   return shader;
 }
 `;

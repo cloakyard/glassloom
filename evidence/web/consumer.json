@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-6f5367d6b9965fa5",
+  "version": "glassloom-3bb2df95a5501bdd",
   "sha256": "7cb5d0e2d182bdb9705a7e6bdbfd0f11b3335e893931fc72c60e9895fa73e449",
   "reproducible": true,
   "browsers": {
@@ -602,6 +602,7 @@
           "frames": 115,
           "errors": [],
           "resumes": 12,
+          "tabRestores": 12,
           "pageRestores": 12,
           "growth": {
             "paints": 1,
@@ -692,6 +693,7 @@
           "frames": 115,
           "errors": [],
           "resumes": 12,
+          "tabRestores": 12,
           "pageRestores": 12,
           "growth": {
             "paints": 1,

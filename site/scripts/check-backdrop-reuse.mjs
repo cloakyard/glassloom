@@ -40,7 +40,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
         const {mountSurface, loadShader} = await import(src);
         const gl = backend === "WebGL 2";
         if (gl) Object.defineProperty(navigator, "gpu", {value:undefined});
-        let work, opaque = false, resumes = 0, pageRestores = 0;
+        let work, opaque = false, resumes = 0, tabRestores = 0, pageRestores = 0;
         // Count explicitly owned resources, excluding the browser's
         // swapchain. Keep the original handles until release to detect
         // missing cleanup even when garbage collection would mask it.
@@ -329,6 +329,41 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
               if (work.compiles) throw new Error(backend + " recompiled on resume " + i);
               resumes++;
             }
+            // Headless documents stay visible. Simulate the visibility signal
+            // and keep rAF running so unwanted work cannot hide behind throttling.
+            function visibility(hidden) {
+              if (hidden) Object.defineProperty(document,"hidden",{value:true,configurable:true});
+              else delete document.hidden;
+              document.dispatchEvent(new Event("visibilitychange"));
+            }
+            for (let i = 0; i < cycles; i++) {
+              work = {paints:0,compiles:0,draws:0,uploads:0,writes:0};
+              surface.invalidate();
+              const tabFirst = i % 2 === 0;
+              if (tabFirst) visibility(true);
+              else {
+                canvas.hidden = true;
+                surface.setSuspended(true);
+              }
+              if (!canvas.hidden || !singlePixel(canvas) || !singlePixel(art) || textures() ||
+                  [...live.values()].includes("Framebuffer")) throw Error(backend + " retained hidden pixels " + i);
+              // Clearing either pause alone must not wake the other.
+              if (tabFirst) {
+                surface.setSuspended(true);
+                visibility(false);
+              } else {
+                visibility(true);
+                surface.setSuspended(false);
+              }
+              surface.invalidate();
+              await tick();
+              if (Object.values(work).some(Boolean)) throw Error(backend + " resumed too early " + i);
+              if (tabFirst) surface.setSuspended(false);
+              else visibility(false);
+              await restored("tab restore " + (i+1));
+              if (work.compiles || work.paints !== 1) throw Error(backend + " repeated setup or paint " + i);
+              tabRestores++;
+            }
             // A page entering the back/forward cache must free pipelines
             // as well as images. Queue work immediately before and during
             // suspension and keep the artwork key unchanged on return.
@@ -336,11 +371,15 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
               work = {paints:0,uploads:0,draws:0};
               surface.invalidate();
               window.dispatchEvent(new PageTransitionEvent("pagehide", {persisted:true}));
+              document.dispatchEvent(new Event("freeze"));
+              if (i%2) document.dispatchEvent(new Event("resume"));
+              else window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted:true}));
               surface.invalidate();
               await tick();
               if (!canvas.hidden || !singlePixel(canvas) || !singlePixel(art) || live.size ||
                   Object.values(work).some(Boolean)) throw new Error(backend + " retained work on pagehide " + i);
-              window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted:true}));
+              if (i%2) window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted:true}));
+              else document.dispatchEvent(new Event("resume"));
               await restored("page restore " + (i+1));
               pageRestores++;
             }
@@ -452,7 +491,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
           if (changed.reason !== "webgl-source") throw Error("Accepted a changed shader after WebGL restore");
         }
         if (!reference[0].some((v,i) => v !== reference[4][i])) throw new Error("Clear and Frosted were identical");
-        return {frames:reference.length,errors,resumes,pageRestores,growth:cached.growth,baseline:fresh.sweep,reused:cached.sweep,
+        return {frames:reference.length,errors,resumes,tabRestores,pageRestores,growth:cached.growth,baseline:fresh.sweep,reused:cached.sweep,
           drag:{baseline:fresh.drag,reused:cached.drag},
           deeper:{baseline:fresh.deeper,reused:cached.deeper},
           overlap:{baseline:fresh.overlap,reused:cached.overlap},
@@ -461,6 +500,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
           ...(gl ? {restoredPixels:cached.restoredPixels, fullRestorePixels:cached.fullRestorePixels} : {})};
       }, {backend, src, cycles});
       assert.equal(result.resumes, cycles);
+      assert.equal(result.tabRestores, cycles);
       assert.equal(result.pageRestores, cycles);
       assert.equal(shaderRequests, 1);
       assert.deepEqual(result.errors, [], backend + " differed from a full repaint");
@@ -483,7 +523,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
         backend + " repeated static foreground or panel work");
       if (backend === "WebGL 2") assert(result.restoredPixels > 0 && result.restoredPixels < result.fullRestorePixels);
       report[backend] = {...result,shaderRequests};
-      if (cycles === 100) console.log(backend, result.resumes, "resumes and", result.pageRestores, "page restores passed");
+      if (cycles === 100) console.log(backend, result.resumes, "panel,", result.tabRestores, "tab and", result.pageRestores, "page restores passed");
     } finally { await page.close(); }
   }
   return report;

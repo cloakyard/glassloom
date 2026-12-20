@@ -110,9 +110,10 @@ const explanations = {
 export function mountSurface({art, canvas, target, shader, paintBackdrop, backdropKey, material,
   layers = [{target, material}], scrollSource, profiles, active, appearance, increaseContrast = false, pixelRatio,
   maxBackdropPixels = 4096 * 4096, opaque = () => false, webgl = true, overlay = false, diagnostic, onState = () => {}}) {
-  const reduced = matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
-  const contrast = matchMedia("(prefers-contrast: more)");
-  const dark = matchMedia("(prefers-color-scheme: dark)");
+  const doc = art.ownerDocument, win = doc.defaultView;
+  const reduced = win.matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
+  const contrast = win.matchMedia("(prefers-contrast: more)");
+  const dark = win.matchMedia("(prefers-color-scheme: dark)");
   const isDark = () => appearance ? appearance() === "dark" : dark.matches;
   // An app may request extra contrast, but cannot lower the system preference.
   const isIncreased = () => contrast.matches ||
@@ -123,21 +124,26 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   if (!Number.isSafeInteger(maxBackdropPixels) || maxBackdropPixels < 1) {
     throw new RangeError("Expected a positive integer backdrop pixel budget");
   }
-  let renderer = null, painting, backdropLost = false;
+  let renderer = null, painting, backdropLost = false, showing = false;
   let revision = 0;
   let webgpuReason = null, webgpuBound = false;
   let pending = null, failure = null, compatibility = false, frame = 0, paused = false;
+  let suspended = false, pageHidden = false, frozen = false;
 
   function present(live, dark = isDark(), increased = isIncreased()) {
-    if (!live && !canvas.hidden) {
+    const current = revision;
+    if (!live && (showing || !canvas.hidden)) {
       // Release the drawing buffer even if a device loss already tore
       // down the renderer. A solid panel still displays the backdrop.
       renderer?.releaseFrames();
       resizeCanvas(canvas, 1, 1);
     }
-    canvas.hidden = !live;
+    showing = live;
+    if (canvas.hidden !== !live) canvas.hidden = !live;
     for (const anchor of layers) {
       anchor.present?.({live, dark, contrast: increased});
+      // A layer can synchronously revoke the artwork or suspend the view.
+      if (current !== revision) return;
     }
   }
 
@@ -148,7 +154,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     // Assigning the same width resets a one-pixel source too.
     if (art.width === 1 && art.height === 1) art.width = 1;
     else resizeCanvas(art, 1, 1);
-    if (!canvas.hidden) present(false);
+    // The app can hide its canvas before suspending the surface.
+    if (showing || !canvas.hidden) present(false);
     else resizeCanvas(canvas, 1, 1);
   }
 
@@ -207,7 +214,14 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     }
   }
   function schedule() {
-    if (paintBackdrop && !frame && !paused && !backdropLost) frame = requestAnimationFrame(paint);
+    if (paintBackdrop && !frame && !paused && !backdropLost) frame = win.requestAnimationFrame(paint);
+  }
+  function stopFrames({keepSetup = false} = {}) {
+    revision++;
+    if (!keepSetup) cancelSetup();
+    win.cancelAnimationFrame(frame);
+    frame = 0;
+    releaseCanvases();
   }
   // Opacity controls the lens, not permission to sample a document. Drop
   // both callbacks and all keyed pixels before a new source can be used.
@@ -217,13 +231,9 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (source !== null && (typeof paint !== "function" || (key != null && typeof key !== "function"))) {
       throw new TypeError("Expected a backdrop painter and optional key, or null");
     }
-    revision++;
     paintBackdrop = paint;
     backdropKey = key;
-    cancelAnimationFrame(frame);
-    frame = 0;
-    if (!paint) cancelSetup();
-    releaseCanvases();
+    stopFrames({keepSetup:!!paint});
     if (!paint) report("Opaque", null, "", null);
     else schedule();
   }
@@ -261,6 +271,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       painting = undefined;
     }
     const dark = isDark(), increased = isIncreased();
+    if (current !== revision) return;
     // Scroll edges and other backdrop hooks paint into the source itself.
     // They need a clean base even when the host's artwork has not changed.
     const key = backdropKey && !layers.some(layer => layer.backdrop) ? backdropKey() : undefined;
@@ -304,6 +315,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       } catch (error) { fallback(error); }
     }
     present(visible && !solid && !!renderer, dark, increased);
+    if (current !== revision) return;
     const backend = webgpuReason ? "WebGL 2" : "WebGPU";
     const mode = solid ? "Opaque" : failure ? "Opaque · WebGPU unavailable"
       : renderer ? backend + " · Shared glass shader" : "Checking " + backend + "…";
@@ -336,9 +348,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   // renderer. The next frame must upload fresh pixels even for a stable key.
   art.addEventListener("contextlost", () => {
     backdropLost = true;
+    revision++;
     painting = undefined;
     cancelSetup();
-    cancelAnimationFrame(frame);
+    win.cancelAnimationFrame(frame);
     frame = 0;
     present(false);
     if (!paused) report("Opaque · Backdrop unavailable","backdrop-lost",explanations["backdrop-lost"],null);
@@ -362,36 +375,53 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   for (const pref of [dark, contrast, reduced]) pref.addEventListener("change", schedule, options);
   const unsubscribe = profiles?.subscribe(schedule);
   if (typeof active === "function") {
-    window.addEventListener("focus", schedule, options);
-    window.addEventListener("blur", schedule, options);
+    win.addEventListener("focus", schedule, options);
+    win.addEventListener("blur", schedule, options);
   }
-  if (pixelRatio === undefined) watchScale(art.ownerDocument.defaultView, schedule, events.signal);
-  window.addEventListener("resize", schedule, options);
+  if (pixelRatio === undefined) watchScale(win, schedule, events.signal);
+  win.addEventListener("resize", schedule, options);
   scrollSource?.addEventListener("scroll", schedule, {...options, passive: true});
-  function suspend() {
-    paused = true;
-    cancelSetup();
-    cancelAnimationFrame(frame);
-    frame = 0;
-    renderer?.destroy();
-    renderer = null;
-    releaseCanvases();
+  // A hidden tab can freeze before it becomes visible again. Keep compiled
+  // pipelines for a short absence, but release the device on freeze or exit.
+  // Each owner clears only its own reason for stopping.
+  function syncActivity() {
+    const next = suspended || doc.hidden || pageHidden || frozen;
+    if (pageHidden || frozen) {
+      renderer?.destroy();
+      renderer = null;
+    }
+    if (next === paused) return;
+    paused = next;
+    if (paused) stopFrames();
+    else schedule();
   }
-  window.addEventListener("pagehide", suspend, options);
-  window.addEventListener("pageshow", () => { paused = false; schedule(); }, options);
+  doc.addEventListener("visibilitychange", syncActivity, options);
+  doc.addEventListener("freeze", () => { frozen = true; syncActivity(); }, options);
+  doc.addEventListener("resume", () => { frozen = false; syncActivity(); }, options);
+  win.addEventListener("pagehide", () => { pageHidden = true; syncActivity(); }, options);
+  win.addEventListener("pageshow", () => { pageHidden = false; syncActivity(); }, options);
   present(false);
+  syncActivity();
   schedule();
   return {
     invalidate: schedule,
     setBackdrop,
+    setSuspended(value) {
+      if (events.signal.aborted) return;
+      if (typeof value !== "boolean") throw new TypeError("Expected a boolean suspension state");
+      suspended = value;
+      syncActivity();
+    },
     destroy() {
       if (events.signal.aborted) return;
-      revision++;
       paintBackdrop = backdropKey = undefined;
       events.abort();
       observer.disconnect();
       unsubscribe?.();
-      suspend();
+      paused = true;
+      renderer?.destroy();
+      renderer = null;
+      stopFrames();
       for (const layer of layers) layer.destroy?.();
     },
   };
