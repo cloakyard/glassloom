@@ -335,8 +335,13 @@ export async function checkGlassFader(page,expected,gpu) {
           await page.waitForFunction(() => document.querySelector("#volume").value === "50");
           await slider.evaluate(el => el.style.removeProperty("height"));
           await touch("touchEnd");
-        } else await touch("touchCancel");
-        assert.equal(await slider.getAttribute("aria-valuetext"),"50% Regular");
+        } else {
+          // The protocol can acknowledge cancellation before the renderer
+          // dispatches pointercancel. Wait for the actual rollback.
+          await touch("touchCancel");
+          await page.waitForFunction(() => document.querySelector("#volume").value === "50");
+        }
+        assert.equal(await slider.getAttribute("aria-valuetext"),"50% Regular",action);
         assert.deepEqual(await page.evaluate(() => window.commits),[]);
         assert(regular.equals(await pixels()), action+" left stale glass after cancelling");
       }

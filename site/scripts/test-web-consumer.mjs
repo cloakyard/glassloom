@@ -377,6 +377,7 @@ try {
             await checkDockLens(editor, "/demo/" + version + "/index.mjs", backend);
             results.protection[backend] = await checkRevocation(editor, "/demo/" + version + "/index.mjs", backend,
               process.argv.includes("--stress") ? 100 : 3);
+            if (process.argv.includes("--stress")) console.log(backend, results.protection[backend].cycles, "artwork revocations passed");
           } finally { await editor.close(); }
         }
         results.backdropReuse = await checkBackdropReuse(browser, url, "/demo/" + version + "/index.mjs",

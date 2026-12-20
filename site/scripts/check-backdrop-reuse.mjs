@@ -271,12 +271,12 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
             const active = live.size;
             const tick = () => new Promise(requestAnimationFrame);
             const singlePixel = el => el.width === 1 && el.height === 1;
-            const restored = () => new Promise((ok,fail) => {
-              const timeout = setTimeout(() => fail(new Error(backend + " did not resume")), 5000);
+            const restored = phase => new Promise((ok,fail) => {
+              const timeout = setTimeout(() => fail(new Error(backend + " did not resume after " + phase)), 5000);
               resolve = pixels => {
                 clearTimeout(timeout);
                 if (canvas.hidden || live.size !== active || pixels.length !== expected.length ||
-                    pixels.some((v,j) => v !== expected[j])) return fail(new Error(backend + " stale first frame"));
+                    pixels.some((v,j) => v !== expected[j])) return fail(new Error(backend + " stale first frame after " + phase));
                 ok();
               };
               reject = fail;
@@ -297,7 +297,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
               opaque = false;
               art.style.width = "419px";
               surface.invalidate();
-              await restored();
+              await restored((i % 2 === 0 ? "opaque" : "collapse") + " cycle " + (i+1));
               if (work.compiles) throw new Error(backend + " recompiled on resume " + i);
               resumes++;
             }
@@ -313,7 +313,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
               if (!canvas.hidden || !singlePixel(canvas) || !singlePixel(art) || live.size ||
                   Object.values(work).some(Boolean)) throw new Error(backend + " retained work on pagehide " + i);
               window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted:true}));
-              await restored();
+              await restored("page restore " + (i+1));
               pageRestores++;
             }
             // Let the final ResizeObserver callback run, then check quiescence.
@@ -448,6 +448,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
         backend + " repeated static foreground or panel work");
       if (backend === "WebGL 2") assert(result.restoredPixels > 0 && result.restoredPixels < result.fullRestorePixels);
       report[backend] = result;
+      if (cycles === 100) console.log(backend, result.resumes, "resumes and", result.pageRestores, "page restores passed");
     } finally { await page.close(); }
   }
   return report;
