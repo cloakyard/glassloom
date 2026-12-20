@@ -289,7 +289,9 @@ npm --prefix site ci
 npm --prefix site run build:offline -- --editor ../field-notes.html
 ```
 
-Edit the note and narrow the window until the tabs appear. Drag **Edit** toward **Preview** and press Escape. The draft should stay in place. Enable **Tab lens** with WebGPU or WebGL 2 active, then repeat and release over **Preview** to see the note.
+Edit the note and narrow the window until the tabs appear. On a phone, select a few words and rotate with the keyboard open. The field should stay visible with its selection intact. If space is tight, scroll the panel to reach **Save text**.
+
+Drag **Edit** toward **Preview** and press Escape. The draft should stay in place. Enable **Tab lens** with WebGPU or WebGL 2 active, then repeat and release over **Preview** to see the note.
 
 Open **All sections** with the search button, Ctrl+K or ⌘K. Choose **Type**, drag the size slider and press Escape to cancel.
 

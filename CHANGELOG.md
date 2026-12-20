@@ -16,6 +16,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- Web inspectors keep the active text field in view when the on-screen keyboard shrinks or pans the viewport. In short windows the heading, fields and actions scroll together.
 - Web tool search stays above the on-screen keyboard on compact layouts. Switching to the sidebar keeps the query. Escape after a shortcut restores focus and the previous text selection.
 - Web surfaces can restore glass offline after a device or context loss once the page has loaded the verified shader. Surfaces using the same package share one download.
 - Web sliders drop a drag when the panel moves across the track or the app redirects focus on press. Arrow keys resume from the saved value after a move.
