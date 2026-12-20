@@ -19,7 +19,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 - Web tables respect focus returned to a cell editor. Updating the rows during selection cancels the drag, even when the same rows come back.
 - A browser freeze now cancels active Web gestures, including slider previews, pane resizes, row moves, swipes and pull to refresh. Releasing after resume cannot commit the interrupted edit.
-- Web editors discard unfinished graphics setup on a browser freeze. Revoking artwork during presentation keeps the controls opaque.
+- Web editors discard unfinished graphics setup on a browser freeze. Revoking artwork mid-frame stops later layers from reading it and clears any pixels the current painter writes before returning.
+- WebGL 2 releases per-layer buffers when a surface pauses, becomes opaque or loses its last visible layer. Resuming reuses the linked shaders.
 - Refreshing a Web editor with the same selection preserves sidebar scrolling and tab drags. In wide layouts, changing the remembered tab keeps both writing panels visible.
 - Web inspectors keep the active text field in view when the on-screen keyboard shrinks or pans the viewport. In short windows the heading, fields and actions scroll together.
 - Web tool search stays above the on-screen keyboard on compact layouts. Switching to the sidebar keeps the query. Escape after a shortcut restores focus and the previous text selection.

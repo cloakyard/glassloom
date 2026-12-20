@@ -92,7 +92,7 @@ The p95 frame interval, intervals over 25 ms and JavaScript heap samples describ
 
 ### Revoke artwork before switching files
 
-An opaque control can still paint its background. To stop access, call `surface.setBackdrop(null)` **before** replacing an image or entering a protected tool. This cancels scheduled paints, drops the painter and key, clears the source canvas and hides the glass. Controls and focus remain mounted.
+An opaque control can still paint its background. Call `surface.setBackdrop(null)` **before** replacing an image or entering a protected tool. This drops the painter and key, clears the source canvas and hides the glass. Controls and focus remain mounted.
 
 ```js
 surface.setBackdrop(null)
@@ -101,7 +101,9 @@ photos.clear() // If photos is a createAsyncImage controller.
 
 `photos.clear()` cancels an outstanding load and forgets the image, key and error. A late completion cannot replace the next photo. Use `photos.cancel()` only when the previous image should stay visible. If your app owns an `ImageBitmap`, close it after revoking the surface.
 
-After authorizing a new viewport-sized preview, pass `surface.setBackdrop({paintBackdrop, backdropKey})`. The first frame must repaint even when the key matches the old file. Keep the painter synchronous. Cancel outstanding app-side decodes separately and check the document identity before binding their results. For PDF, résumé and private fields, use a procedural background or leave the source revoked. Never give the renderer the document, export pixels or a private foreground layer.
+If a callback revokes artwork, return from it immediately. Glassloom skips the remaining material callbacks for that frame and clears any pixels a synchronous backdrop painter writes before returning. Cancel app-side decodes separately and check the document identity before binding their results.
+
+After authorizing a new viewport-sized preview, pass `surface.setBackdrop({paintBackdrop, backdropKey})`. The first frame repaints even when the key matches the old file. For PDF, résumé and private fields, use a procedural background or leave the source revoked. Never give the renderer the document, export pixels or a private foreground layer.
 
 ### Reuse an unchanged backdrop
 
@@ -275,7 +277,19 @@ node site/scripts/test-web-consumer.mjs --chromium-only --stress
 
 Per renderer, the standard run exercises three artwork revocation cycles and 12 cycles each of panel collapse or opacity, overlapping app and tab pauses, and page suspension. Browser lifecycle events are simulated. Stress mode runs 100 of each. To test the extracted ZIP, run **Glass profiles and browser optics** on `dev` in GitHub Actions with `stress` enabled.
 
-The test compares the first restored frame with a full repaint, checks canvas dimensions and counts live resources. Six idle frames must submit no work. Use a device profiler for GPU memory.
+The test compares the first restored frame with a full repaint, checks canvas dimensions and counts live resources. Six idle frames must submit no work.
+
+### Measure recovery memory
+
+Run the backdrop replay alone in Chromium with SwiftShader. Add `--stress` for 100 cycles per renderer.
+
+```sh
+node site/scripts/test-web-consumer.mjs --measure-recovery
+```
+
+Compare `bufferBytes` and `textureBytes` before and after restoration. Both should be zero at `suspended` and `destroyed`. These counts cover requested frame storage, including blur levels. They exclude canvas buffers, driver padding and caches.
+
+`jsHeapBytes` includes the test harness. On Linux, `rendererPssBytes` and `gpuProcessPssBytes` report proportional resident memory for the test browser's processes when available. Shared pages count proportionally. These measurements overlap, so keep them separate. Use a device profiler for physical GPU memory.
 
 ### Backing resolution
 
@@ -291,7 +305,7 @@ WebGPU gets one replacement per mounted surface, including a loss during pipelin
 
 The packaged `loadShader()` shares one download across surfaces using the same module. Once verified, the shader stays available for offline recovery in that document. A fresh page load still needs the package assets. A failed download or integrity check leaves the affected surface opaque. A later call can retry.
 
-On `dev`, switching to another browser tab automatically pauses the hidden document. To pause an editor that stays mounted behind another panel, call `surface.setSuspended(true)`. Both paths cancel unfinished setup, shrink the canvases to one pixel and release frame textures. Compiled pipelines stay available. Call `surface.setSuspended(false)` to clear the app pause. Painting resumes when the page is also active and visible.
+On `dev`, switching to another browser tab automatically pauses the hidden document. To pause an editor that stays mounted behind another panel, call `surface.setSuspended(true)`. Both paths cancel unfinished setup, shrink the canvases to one pixel and release frame textures and layer buffers. Compiled pipelines stay available. Call `surface.setSuspended(false)` to clear the app pause. Painting resumes when the page is also active and visible.
 
 A browser freeze or `pagehide` also releases the renderer. On return the first frame repaints the current backdrop even if its key is unchanged. A late device from an earlier request is discarded. Pausing retains access to artwork. [Revoke it](#revoke-artwork-before-switching-files) before entering a protected tool.
 
