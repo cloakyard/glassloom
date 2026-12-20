@@ -49,6 +49,12 @@ export async function checkPaneConsumer(page, src) {
     const reset = remount.value;
     const contact = (target, type, x) => target.dispatchEvent(new PointerEvent(type, {
       bubbles:true, cancelable:true, pointerType:"touch", pointerId:9, isPrimary:true, clientX:x, clientY:30}));
+    // The app can redirect focus to a draft before capture starts.
+    remount.divider.addEventListener("focus", () => editor.focus(), {once:true});
+    contact(remount.divider, "pointerdown", 260);
+    contact(remount.divider, "pointerup", 190);
+    if (document.activeElement !== editor || remount.value !== reset || remount.preferred !== null ||
+        changes.length !== 1 || sizeInput.valueAsNumber !== reset) throw Error("Redirected press resized the split");
     contact(remount.divider, "pointerdown", 260);
     contact(remount.divider, "pointermove", 220);
     const preview = [remount.value, remount.preferred];
@@ -73,8 +79,30 @@ export async function checkPaneConsumer(page, src) {
     sizeInput.value = "500";
     sizeInput.dispatchEvent(new Event("change"));
     sizing.push(sizeInput.value, remount.preferred);
+    // ArrowLeft grows the RTL pane. Step from the newly available half
+    // width, even before the observer sees the wider, padded container.
+    root.style.boxSizing = "border-box";
+    root.style.paddingInline = "8px";
+    root.style.width = "536.5px";
+    remount.divider.focus();
+    remount.divider.dispatchEvent(new KeyboardEvent("keydown", {key:"ArrowLeft", bubbles:true}));
+    await settle();
+    if (remount.preferred !== 267.75 || remount.value !== 267.75 || sizeInput.valueAsNumber !== 267.75 ||
+        remount.divider.getAttribute("aria-valuenow") !== "267.75") throw Error("Key used the previous split width");
+    // A contact can start between a layout change and its first resize
+    // notification. Only a further change should interrupt the preview.
+    remount.update(null);
+    root.style.width = "536.33px";
+    contact(remount.divider, "pointerdown", 260);
+    const start = remount.value;
+    await settle();
+    contact(remount.divider, "pointermove", 220);
+    if (Math.abs(start - 259.665) > 0.01 || remount.value !== start + 40) throw Error("Lost the fractional grab");
     root.style.width = "520px";
     await settle();
+    contact(remount.divider, "pointerup", 190);
+    if (remount.value !== 251.5 || remount.preferred !== null) throw Error("Drag survived a second resize");
+    root.style.paddingInline = root.style.boxSizing = "";
     remount.destroy();
     sizing.push(sizeInput.value, sizeInput.step, sizeInput.required, sizeInput.hasAttribute("max"));
     sizeInput.remove();
@@ -187,7 +215,7 @@ export async function checkPaneConsumer(page, src) {
     preview: [299.5, null, 259.5, null, 259.5, null],
     sizes: [[256,200], [200,200], [256,256], [190,256], [165,256], [256,256], [212,212]],
     commits: [256,212], rejected: false, disposed: false, full, narrow: [167, 112, 110, 191, 167, 240], clipped: [88, 112, 110, 191, 88, 240],
-    restored: full, draft: [true, "draft", 1, 3], rtl: [248, 272, true], changes: [248],
+    restored: full, draft: [true, "draft", 1, 3], rtl: [248, 272, true], changes: [248,267.75],
     savedSize: 248, invalid: false, reset: 259.5, clean: [2, false, true],
     placements: ["beside", "below", "trailing overlay", "bottom overlay", "beside"], cover: [472, 0, true, true]});
 }

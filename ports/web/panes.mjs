@@ -47,9 +47,9 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
       event.preventDefault();
       divider.removeAttribute("data-keyboard");
       divider.focus({preventScroll:true});
-      if (signal.aborted) return false;
+      if (signal.aborted || !divider.isConnected || divider.getRootNode().activeElement !== divider) return false;
       begin();
-      const {current, preferred} = range();
+      const {current, preferred} = range({measure:true});
       drag = {start:current, original:preferred, sign:direction(), bounds:bounds(), pointer:event.pointerType};
     },
     move({axis,dx,dy}) {
@@ -96,7 +96,7 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
     // Revoke pointer capture so a late release cannot commit twice.
     if (drag) cancel();
     if (signal.aborted) return;
-    const {current, limit, min:lower = min} = range();
+    const {current, limit, min:lower = min} = range({measure:true});
     let value;
     if (event.key === "Home") value = lower;
     else if (event.key === "End") value = limit;
@@ -201,7 +201,17 @@ export function mountSplitPanes(root, {axis = "horizontal", min = 0, secondMin =
   // Only the visible value follows a preview. Keep the last accepted
   // preference (including null for equal shares) until release.
   let preferred = initial, draft = initial, current, limit;
-  let span = horizontal ? root.clientWidth : root.clientHeight;
+  // A key or press can arrive before ResizeObserver delivers the new
+  // content box. Match its fractional CSS pixels, including padded hosts.
+  function measureSpan() {
+    const style = root.ownerDocument.defaultView.getComputedStyle(root);
+    const size = parseFloat(horizontal ? style.width : style.height);
+    if (!Number.isFinite(size)) return 0;
+    if (style.boxSizing !== "border-box") return size;
+    const inset = side => parseFloat(style["padding"+side]) + parseFloat(style["border"+side+"Width"]);
+    return Math.max(0, size - (horizontal ? inset("Left")+inset("Right") : inset("Top")+inset("Bottom")));
+  }
+  let span = measureSpan(), measuredEarly = true;
   const events = new AbortController();
   function layout() {
     limit = Math.max(min, span - 1 - secondMin);
@@ -216,14 +226,28 @@ export function mountSplitPanes(root, {axis = "horizontal", min = 0, secondMin =
   }
   root.style.setProperty("--gl-trailing-min", secondMin + "px");
   const {cancel, sync} = bindDivider(divider, {horizontal, sizeInput, pane: first, container: root, min, step, signal: events.signal,
-    range: () => ({current, preferred, limit}), resize,
+    range({measure = false} = {}) {
+      if (measure) {
+        const next = measureSpan();
+        if (next !== span) {
+          span = next;
+          measuredEarly = true;
+          layout();
+        }
+      }
+      return {current, preferred, limit};
+    }, resize,
     commit(value) {
       preferred = value;
       onResize(value);
     }});
   const observer = new ResizeObserver(([entry]) => {
     const next = horizontal ? entry.contentRect.width : entry.contentRect.height;
-    if (span === next) return;
+    // Computed style can serialize 520.328125px as 520.328px. Compare
+    // like measurements before interrupting a drag that already saw it.
+    const unchanged = span === next || (measuredEarly && span === measureSpan());
+    measuredEarly = false;
+    if (unchanged) return;
     cancel();
     span = next;
     layout();

@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-6b8d7fec5b005c60",
+  "version": "glassloom-ed279b95488feaf4",
   "sha256": "7cb5d0e2d182bdb9705a7e6bdbfd0f11b3335e893931fc72c60e9895fa73e449",
   "reproducible": true,
   "browsers": {
@@ -565,13 +565,13 @@
       },
       "protection": {
         "WebGPU": {
-          "cycles": 100,
+          "cycles": 3,
           "stale": 0,
           "revoked": 0,
           "idle": 0
         },
         "WebGL 2": {
-          "cycles": 100,
+          "cycles": 3,
           "stale": 0,
           "revoked": 0,
           "idle": 0
@@ -595,8 +595,8 @@
         "WebGPU": {
           "frames": 115,
           "errors": [],
-          "resumes": 100,
-          "pageRestores": 100,
+          "resumes": 12,
+          "pageRestores": 12,
           "growth": {
             "paints": 1,
             "uploads": 1,
@@ -684,8 +684,8 @@
         "WebGL 2": {
           "frames": 115,
           "errors": [],
-          "resumes": 100,
-          "pageRestores": 100,
+          "resumes": 12,
+          "pageRestores": 12,
           "growth": {
             "paints": 1,
             "uploads": 1,
