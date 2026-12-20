@@ -12,7 +12,8 @@ ART = Path(__file__).resolve().parents[1] / "reference/groups"
 
 def check_capsule(directory, render, style, theme, *, contrast=False):
     """Grade the 2× charts and, for Regular, a shorter capsule at both scales."""
-    from fixture import capsule_masks, center_y, check_contrast_capsule, read_rgb, transect_offset
+    from fixture import (capsule_masks, center_y, check_contrast_capsule,
+                         check_regular_capsule, read_rgb, transect_offset)
 
     scores = {}
     strength = {"clear": 0., "regular": .5}[style]
@@ -29,15 +30,15 @@ def check_capsule(directory, render, style, theme, *, contrast=False):
         actual = render(source, cy, strength, contrast=contrast)
         error = np.abs(actual.astype(float) - swift)
         row = {key: round(float(error[mask].mean()), 3) for key, mask in masks.items()}
-        # The flat steps isolate the crest. The shifted chart tests ray
-        # placement independently of the chart used to adjust it.
+        # The flat steps isolate the crest. The shifted chart puts different
+        # colors and line crossings under the same shoulder.
         steps = chart == "steps-backdrop"
         if contrast:
             check_contrast_capsule(row, style, steps=steps)
         elif style == "regular":
-            assert row["rim"] < (9 if steps else 11), (chart, row)
-            assert row["shoulders"] < (11 if steps else 15), (chart, row)
-            assert row["interior"] < (5 if steps else 6), (chart, row)
+            check_regular_capsule(row, steps=steps, dark=theme == "dark")
+            if chart == "backdrop-shifted":
+                scores.update(scaled_regular(render, source, swift, cy, theme))
         else:
             assert row["rim"] < (4 if steps else 8), (chart, row)
             assert row["interior"] < (2 if steps else 4.5), (chart, row)
@@ -48,6 +49,32 @@ def check_capsule(directory, render, style, theme, *, contrast=False):
         scores[chart] = row
     if style == "regular" and not contrast:
         scores.update(short_capsule(render, theme))
+    return scores
+
+
+def scaled_regular(render, source, swift, cy, theme):
+    """Check the shifted rim against the resampled 2× crop at desktop scales."""
+    from fixture import capsule_masks
+
+    # Match the 272 × 96 pt Web and D3D11 crop. Round the origin once so
+    # the backdrop and lens stay registered on odd-sized render targets.
+    width, height = 272, 96
+    x, y = source.width // 2 - width, round(cy) - height
+    native = Image.fromarray(swift[y:y+2*height, x:x+2*width].astype("uint8"))
+    scores = {}
+    rim_limits = (9.4, 9.2, 9) if theme == "dark" else (12, 11, 10.5)
+    for scale, limit in zip((1, 1.25, 1.5), rim_limits, strict=True):
+        size = tuple(round(n * scale / 2) for n in source.size)
+        backdrop = source.resize(size, Image.Resampling.LANCZOS)
+        w, h = round(width * scale), round(height * scale)
+        left, top = round(x * scale / 2), round(y * scale / 2)
+        actual = render(backdrop, top + h/2, .5, cx=left + w/2, scale=scale)
+        expected = np.asarray(native.resize((w, h), Image.Resampling.LANCZOS))
+        _, masks = capsule_masks(expected, h/2, scale=scale)
+        delta = np.abs(actual[top:top+h, left:left+w].astype(float) - expected)
+        row = {key: round(float(delta[mask].mean()), 3) for key, mask in masks.items()}
+        assert row["rim"] < limit and row["interior"] < 6.5, (theme, scale, row)
+        scores[f"shifted-{scale}x"] = row
     return scores
 
 

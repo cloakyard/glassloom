@@ -8,7 +8,8 @@ import tempfile
 import numpy as np
 from PIL import Image
 
-from fixture import capsule_masks, center_y, check_contrast_capsule, read_rgb, transect_offset
+from fixture import (capsule_masks, center_y, check_contrast_capsule,
+                     check_regular_capsule, read_rgb, transect_offset)
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "evidence/web/glass"
@@ -95,6 +96,9 @@ def grade(folder, webgl=False, webgpu=ARCHIVE, *, custom=False):
         if lens["contrast"] and not custom:
             check_contrast_capsule({k: scores["swiftui_" + k] for k in masks},
                                    "clear" if lens["strength"] == 0 else "regular", steps="steps" in spec["id"])
+        elif not custom and lens["strength"] == .5:
+            check_regular_capsule({k: scores["swiftui_" + k] for k in masks},
+                                  steps="steps" in spec["id"], dark=lens["dark"])
         # The newer WGSL contrast fit intentionally differs from the old Metal fit.
         # Preserve the same comparison limit and report all mismatches separately.
         if not spec["lens"]["contrast"]:

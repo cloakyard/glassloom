@@ -1,6 +1,6 @@
 {
   "light/x11-1/material": {
-    "rgb": "5f72451130d3c9c9b1b775067adcee24400de07e2f19ac0a8213cabf49065f76",
+    "rgb": "0d8a6dd36d811bec11f715322f5ec903db309b0d71bc1b150d0ad5f174c6e2af",
     "focus": [
       "inactive-clear fixture strength=0 active=false scale=1 bare=false dark=false",
       "standard-clear fixture strength=0 active=false scale=1 bare=false dark=false",
@@ -457,7 +457,7 @@
     ]
   },
   "light/x11-2/material": {
-    "rgb": "92fc0e54c86f7c701c3bb5ea748e5caaa232f2e2f6b68497581dd5b9d006ca24",
+    "rgb": "1369a2fb62d399cabcb9a763cf0f663ac7f12791cb2681620e30fe8066b3bbc7",
     "focus": [
       "inactive-clear fixture strength=0 active=false scale=2 bare=false dark=false",
       "standard-clear fixture strength=0 active=false scale=2 bare=false dark=false",
@@ -914,7 +914,7 @@
     ]
   },
   "light/wayland-1/material": {
-    "rgb": "5f72451130d3c9c9b1b775067adcee24400de07e2f19ac0a8213cabf49065f76",
+    "rgb": "0d8a6dd36d811bec11f715322f5ec903db309b0d71bc1b150d0ad5f174c6e2af",
     "focus": [
       "inactive-clear fixture strength=0 active=false scale=1 bare=false dark=false",
       "standard-clear fixture strength=0 active=false scale=1 bare=false dark=false",
@@ -1415,7 +1415,7 @@
     ]
   },
   "light/wayland-2/material": {
-    "rgb": "92fc0e54c86f7c701c3bb5ea748e5caaa232f2e2f6b68497581dd5b9d006ca24",
+    "rgb": "1369a2fb62d399cabcb9a763cf0f663ac7f12791cb2681620e30fe8066b3bbc7",
     "focus": [
       "inactive-clear fixture strength=0 active=false scale=2 bare=false dark=false",
       "standard-clear fixture strength=0 active=false scale=2 bare=false dark=false",
@@ -1912,7 +1912,7 @@
     ]
   },
   "dark/x11-1/material": {
-    "rgb": "0a947e9bbd5cecd00279458fd72189d45d28fa8b7b579167d17fe76116b2d92c",
+    "rgb": "e93e46f465c540136b27f059855d2ca07f6a425a0d4a70933d1d71af45471501",
     "focus": [
       "inactive-clear fixture strength=0 active=false scale=1 bare=false dark=true",
       "standard-clear fixture strength=0 active=false scale=1 bare=false dark=true",
@@ -2369,7 +2369,7 @@
     ]
   },
   "dark/x11-2/material": {
-    "rgb": "91fcdaa7608c3fbd7e5f5c715450e67697500fa0f72108b6e6209a98f24e77ac",
+    "rgb": "11e3a12018b02aa9f796bfd5e6e82425c1a198f24164546c3b931e7245f97b5d",
     "focus": [
       "inactive-clear fixture strength=0 active=false scale=2 bare=false dark=true",
       "standard-clear fixture strength=0 active=false scale=2 bare=false dark=true",
@@ -2826,7 +2826,7 @@
     ]
   },
   "dark/wayland-1/material": {
-    "rgb": "0a947e9bbd5cecd00279458fd72189d45d28fa8b7b579167d17fe76116b2d92c",
+    "rgb": "e93e46f465c540136b27f059855d2ca07f6a425a0d4a70933d1d71af45471501",
     "focus": [
       "inactive-clear fixture strength=0 active=false scale=1 bare=false dark=true",
       "standard-clear fixture strength=0 active=false scale=1 bare=false dark=true",
@@ -3327,7 +3327,7 @@
     ]
   },
   "dark/wayland-2/material": {
-    "rgb": "91fcdaa7608c3fbd7e5f5c715450e67697500fa0f72108b6e6209a98f24e77ac",
+    "rgb": "11e3a12018b02aa9f796bfd5e6e82425c1a198f24164546c3b931e7245f97b5d",
     "focus": [
       "inactive-clear fixture strength=0 active=false scale=2 bare=false dark=true",
       "standard-clear fixture strength=0 active=false scale=2 bare=false dark=true",

@@ -11,11 +11,11 @@
     },
     "maxima": {
       "metal_interior": 7.601,
-      "metal_rim": 16.33,
+      "metal_rim": 17.941,
       "swiftui_interior": 5.344,
-      "swiftui_rim": 9.689,
-      "metal_shoulders": 27.179,
-      "swiftui_shoulders": 12.272
+      "swiftui_rim": 8.815,
+      "metal_shoulders": 27.343,
+      "swiftui_shoulders": 12.181
     },
     "aboveMetalLimit": [
       "dark-increased-steps-backdrop-regular"
@@ -29,11 +29,11 @@
       },
       "light-standard-backdrop-regular": {
         "metal_interior": 2.619,
-        "metal_rim": 16.137,
-        "metal_shoulders": 26.091,
+        "metal_rim": 17.598,
+        "metal_shoulders": 27.165,
         "swiftui_interior": 5.147,
-        "swiftui_rim": 9.25,
-        "swiftui_shoulders": 9.773
+        "swiftui_rim": 8.237,
+        "swiftui_shoulders": 8.853
       },
       "light-standard-backdrop-shifted-clear": {
         "metal_interior": 2.499,
@@ -43,11 +43,11 @@
       },
       "light-standard-backdrop-shifted-regular": {
         "metal_interior": 2.768,
-        "metal_rim": 16.257,
-        "metal_shoulders": 25.368,
+        "metal_rim": 17.941,
+        "metal_shoulders": 27.098,
         "swiftui_interior": 5.06,
-        "swiftui_rim": 9.504,
-        "swiftui_shoulders": 12.272
+        "swiftui_rim": 8.815,
+        "swiftui_shoulders": 12.181
       },
       "light-standard-steps-backdrop-clear": {
         "metal_interior": 0.554,
@@ -57,11 +57,11 @@
       },
       "light-standard-steps-backdrop-regular": {
         "metal_interior": 0.749,
-        "metal_rim": 16.104,
-        "metal_shoulders": 27.179,
+        "metal_rim": 17.195,
+        "metal_shoulders": 27.343,
         "swiftui_interior": 4.037,
-        "swiftui_rim": 6.808,
-        "swiftui_shoulders": 7.147
+        "swiftui_rim": 6.147,
+        "swiftui_shoulders": 6.4
       },
       "light-increased-backdrop-clear": {
         "swiftui_interior": 1.645,
@@ -107,11 +107,11 @@
       },
       "dark-standard-backdrop-regular": {
         "metal_interior": 2.388,
-        "metal_rim": 8.809,
-        "metal_shoulders": 11.299,
+        "metal_rim": 11.498,
+        "metal_shoulders": 12.065,
         "swiftui_interior": 4.822,
-        "swiftui_rim": 8.708,
-        "swiftui_shoulders": 7.168
+        "swiftui_rim": 6.902,
+        "swiftui_shoulders": 5.143
       },
       "dark-standard-backdrop-shifted-clear": {
         "metal_interior": 3.229,
@@ -121,11 +121,11 @@
       },
       "dark-standard-backdrop-shifted-regular": {
         "metal_interior": 2.247,
-        "metal_rim": 9.287,
-        "metal_shoulders": 14.24,
+        "metal_rim": 11.809,
+        "metal_shoulders": 16.55,
         "swiftui_interior": 5.344,
-        "swiftui_rim": 9.689,
-        "swiftui_shoulders": 11.654
+        "swiftui_rim": 7.628,
+        "swiftui_shoulders": 8.8
       },
       "dark-standard-steps-backdrop-clear": {
         "metal_interior": 0.318,
@@ -135,11 +135,11 @@
       },
       "dark-standard-steps-backdrop-regular": {
         "metal_interior": 0.371,
-        "metal_rim": 9.967,
-        "metal_shoulders": 13.225,
+        "metal_rim": 12.364,
+        "metal_shoulders": 14.08,
         "swiftui_interior": 3.527,
-        "swiftui_rim": 7.802,
-        "swiftui_shoulders": 8.178
+        "swiftui_rim": 6.751,
+        "swiftui_shoulders": 7.761
       },
       "dark-increased-backdrop-clear": {
         "swiftui_interior": 1.645,
@@ -189,14 +189,14 @@
     },
     "maxima": {
       "webgpu_interior": 0.07,
-      "webgpu_rim": 0.069,
+      "webgpu_rim": 0.074,
       "metal_interior": 7.595,
-      "metal_rim": 16.33,
+      "metal_rim": 17.941,
       "swiftui_interior": 5.337,
-      "swiftui_rim": 9.691,
-      "webgpu_shoulders": 0.062,
-      "metal_shoulders": 27.185,
-      "swiftui_shoulders": 12.269
+      "swiftui_rim": 8.809,
+      "webgpu_shoulders": 0.073,
+      "metal_shoulders": 27.349,
+      "swiftui_shoulders": 12.174
     },
     "aboveMetalLimit": [
       "dark-increased-steps-backdrop-regular"
@@ -212,14 +212,14 @@
       },
       "light-standard-backdrop-regular": {
         "webgpu_interior": 0.054,
-        "webgpu_rim": 0.058,
-        "webgpu_shoulders": 0.053,
+        "webgpu_rim": 0.064,
+        "webgpu_shoulders": 0.064,
         "metal_interior": 2.642,
-        "metal_rim": 16.132,
-        "metal_shoulders": 26.087,
+        "metal_rim": 17.596,
+        "metal_shoulders": 27.17,
         "swiftui_interior": 5.142,
-        "swiftui_rim": 9.245,
-        "swiftui_shoulders": 9.754
+        "swiftui_rim": 8.228,
+        "swiftui_shoulders": 8.842
       },
       "light-standard-backdrop-shifted-clear": {
         "webgpu_interior": 0.0,
@@ -231,14 +231,14 @@
       },
       "light-standard-backdrop-shifted-regular": {
         "webgpu_interior": 0.055,
-        "webgpu_rim": 0.055,
+        "webgpu_rim": 0.06,
         "webgpu_shoulders": 0.046,
         "metal_interior": 2.78,
-        "metal_rim": 16.263,
-        "metal_shoulders": 25.374,
+        "metal_rim": 17.941,
+        "metal_shoulders": 27.105,
         "swiftui_interior": 5.053,
-        "swiftui_rim": 9.508,
-        "swiftui_shoulders": 12.269
+        "swiftui_rim": 8.809,
+        "swiftui_shoulders": 12.174
       },
       "light-standard-steps-backdrop-clear": {
         "webgpu_interior": 0.0,
@@ -250,14 +250,14 @@
       },
       "light-standard-steps-backdrop-regular": {
         "webgpu_interior": 0.026,
-        "webgpu_rim": 0.017,
-        "webgpu_shoulders": 0.028,
+        "webgpu_rim": 0.018,
+        "webgpu_shoulders": 0.033,
         "metal_interior": 0.733,
-        "metal_rim": 16.112,
-        "metal_shoulders": 27.185,
+        "metal_rim": 17.204,
+        "metal_shoulders": 27.349,
         "swiftui_interior": 4.032,
-        "swiftui_rim": 6.811,
-        "swiftui_shoulders": 7.147
+        "swiftui_rim": 6.152,
+        "swiftui_shoulders": 6.403
       },
       "light-increased-backdrop-clear": {
         "webgpu_interior": 0.0,
@@ -323,14 +323,14 @@
       },
       "dark-standard-backdrop-regular": {
         "webgpu_interior": 0.067,
-        "webgpu_rim": 0.069,
-        "webgpu_shoulders": 0.061,
+        "webgpu_rim": 0.074,
+        "webgpu_shoulders": 0.073,
         "metal_interior": 2.415,
-        "metal_rim": 8.805,
-        "metal_shoulders": 11.288,
+        "metal_rim": 11.497,
+        "metal_shoulders": 12.069,
         "swiftui_interior": 4.822,
-        "swiftui_rim": 8.709,
-        "swiftui_shoulders": 7.156
+        "swiftui_rim": 6.904,
+        "swiftui_shoulders": 5.14
       },
       "dark-standard-backdrop-shifted-clear": {
         "webgpu_interior": 0.0,
@@ -342,14 +342,14 @@
       },
       "dark-standard-backdrop-shifted-regular": {
         "webgpu_interior": 0.07,
-        "webgpu_rim": 0.068,
-        "webgpu_shoulders": 0.062,
+        "webgpu_rim": 0.074,
+        "webgpu_shoulders": 0.059,
         "metal_interior": 2.265,
-        "metal_rim": 9.293,
-        "metal_shoulders": 14.244,
+        "metal_rim": 11.802,
+        "metal_shoulders": 16.549,
         "swiftui_interior": 5.337,
-        "swiftui_rim": 9.691,
-        "swiftui_shoulders": 11.648
+        "swiftui_rim": 7.627,
+        "swiftui_shoulders": 8.794
       },
       "dark-standard-steps-backdrop-clear": {
         "webgpu_interior": 0.0,
@@ -361,14 +361,14 @@
       },
       "dark-standard-steps-backdrop-regular": {
         "webgpu_interior": 0.024,
-        "webgpu_rim": 0.028,
-        "webgpu_shoulders": 0.051,
+        "webgpu_rim": 0.022,
+        "webgpu_shoulders": 0.044,
         "metal_interior": 0.374,
-        "metal_rim": 9.967,
-        "metal_shoulders": 13.217,
+        "metal_rim": 12.365,
+        "metal_shoulders": 14.068,
         "swiftui_interior": 3.523,
-        "swiftui_rim": 7.803,
-        "swiftui_shoulders": 8.175
+        "swiftui_rim": 6.751,
+        "swiftui_shoulders": 7.744
       },
       "dark-increased-backdrop-clear": {
         "webgpu_interior": 0.0,

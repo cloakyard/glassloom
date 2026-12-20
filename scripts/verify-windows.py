@@ -5,7 +5,7 @@ import json
 
 import numpy as np
 from PIL import Image
-from fixture import capsule_masks, check_contrast_capsule
+from fixture import capsule_masks, check_contrast_capsule, check_regular_capsule
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -58,9 +58,8 @@ def measure(directory, mode, warp=False, state="standard", *, recorded=False):
             if style == "clear":
                 assert diff[rim].mean() < 4 and diff[inside].mean() < 2, (mode, style, result[style])
             elif style == "regular":
-                shoulder = diff[masks["shoulders"]].mean()
-                assert shoulder < 11 and diff[rim].mean() < 9 and diff[inside].mean() < 5, (
-                    mode, style, result[style], shoulder)
+                result[style]["shoulders"] = round(float(diff[masks["shoulders"]].mean()), 2)
+                check_regular_capsule(result[style], steps=True, dark=mode == "dark")
         if state == "increased" and style != "frosted" and not recorded:
             result[style]["shoulders"] = round(float(diff[masks["shoulders"]].mean()), 2)
             check_contrast_capsule(result[style], style, steps=True)

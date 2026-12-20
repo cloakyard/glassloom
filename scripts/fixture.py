@@ -53,6 +53,15 @@ def capsule_masks(bare, center, *, scale=None, shoulders=False):
     return distance <= 0, masks
 
 
+def check_regular_capsule(scores, *, steps, dark):
+    """Independent 2× limits for active Regular glass at standard contrast."""
+    limits = (6, 8.5, 10.5) if dark else (6, 9.1, 13.5)
+    if steps:
+        limits = (5, 7.6, 9.9)
+    for region, limit in zip(("interior", "rim", "shoulders"), limits, strict=True):
+        assert scores[region] < limit, (dark, steps, region, scores, limit)
+
+
 def check_contrast_capsule(scores, style, *, steps):
     """Independent 2× limits for active Increase Contrast glass against SwiftUI."""
     limits = {"clear": (1.5, 3.5, 5) if steps else (2.5, 4.5, 9),
