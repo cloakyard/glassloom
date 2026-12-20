@@ -306,6 +306,17 @@ export async function checkRail(page, src) {
     assert.equal((await rail.boundingBox()).width,60);
     assert.equal((await first.boundingBox()).height,44);
     assert.equal((await first.locator("svg").boundingBox()).width,20);
+    await page.evaluate(async key => {
+      const {api} = catalog, list = api.rail.querySelector(".gl-icons");
+      list.scrollTop = list.scrollHeight;
+      const bottom = list.scrollTop;
+      if (!bottom || !api.update("0") || list.scrollTop !== bottom)
+        throw Error("Replaying the selected tool interrupted browsing");
+      api.update(key);
+      api.update("0");
+      if (list.scrollTop > 1) throw Error("A new selection should reveal the first tool");
+      await new Promise(done => requestAnimationFrame(done));
+    }, String(names.length-1));
     await first.evaluate(el => {
       el.addEventListener("pointerenter", () => {
         const start = performance.now();
@@ -326,6 +337,13 @@ export async function checkRail(page, src) {
     const top = (await opener.boundingBox()).y;
     await first.press("End");
     assert(await last.evaluate(el => el === document.activeElement));
+    // A scroll can synthesize pointerenter under the resting mouse.
+    await first.evaluate(el => {
+      const {x,y} = el.parentElement.getBoundingClientRect();
+      document.elementFromPoint(x+25,y+22).closest("button").dispatchEvent(
+        new PointerEvent("pointerenter",{pointerType:"mouse",clientX:x+25,clientY:y+22}));
+    });
+    assert(await hint.isVisible());
     assert.equal(await hint.textContent(),names.at(-1));
     assert(await last.isDisabled());
     await page.keyboard.press("Enter");
@@ -718,6 +736,7 @@ async function checkDockMotion(page, first, second, a, b) {
         clientX:box.left+20,clientY:box.top+20}));
       send("pointerdown",a);
       send("pointermove",b);
+      views.dock.update({selection:"t0"});
       if (Math.abs(views.marker.getBoundingClientRect().left-b.left) > 1 || views.dock.value !== "t0")
         throw Error("Reduced motion should step to the target without switching panels");
       if (pointerType === "touch") target.setAttribute("aria-disabled","true");
@@ -725,6 +744,12 @@ async function checkDockMotion(page, first, second, a, b) {
       send("pointerup",b);
       target.removeAttribute("aria-disabled");
       target.style.order = "";
+      send("pointerdown",a);
+      send("pointermove",b);
+      views.dock.update({selection:"t1"});
+      send("pointerup",a);
+      if (views.dock.value !== "t1" || !views.aligned()) throw Error("A late release overrode app navigation");
+      views.dock.update({selection:"t0"});
     }
   });
   assert.deepEqual(await page.evaluate(() => views.changes),["t1","t0"]);
@@ -814,6 +839,16 @@ export async function checkDestinations(page, src) {
       await page.mouse.move(b.x+25,b.y+22);
       await page.mouse.down();
       await page.mouse.move(a.x+25,a.y+22,{steps:3});
+      await page.evaluate(() => {
+        const {host,root,dock} = views;
+        const observer = new MutationObserver(() => {});
+        observer.observe(host,{attributes:true,childList:true,subtree:true});
+        dock.update({selection:"t1",hiddenSections:[],order:["t0","t1"],minimized:false});
+        const writes = observer.takeRecords();
+        observer.disconnect();
+        if (writes.length || !root.hasAttribute("data-gl-tracking"))
+          throw Error("Replaying a dock snapshot interrupted the drag or rewrote the editor");
+      });
       if (interrupt) await page.keyboard.press("Escape");
       await page.mouse.up();
       assert.deepEqual(await page.evaluate(() => views.changes),interrupt ? ["t1"] : ["t1","t0"]);
@@ -833,10 +868,22 @@ export async function checkDestinations(page, src) {
       assert(await page.locator("nav").isHidden());
       assert(await page.locator("#p0").isVisible() && await page.locator("#p1").isVisible());
       await page.evaluate(() => {
-        views.dock.update({selection:"t1"});
         const field = views.host.querySelector("input");
         field.focus();
         field.setSelectionRange(1,3);
+        const observer = new MutationObserver(() => {});
+        observer.observe(views.host,{subtree:true,attributeFilter:["hidden"]});
+        views.dock.update({selection:"t1"});
+        const hidden = observer.takeRecords();
+        observer.disconnect();
+        if (hidden.length || document.activeElement !== field || views.dock.value !== "t1")
+          throw Error("Remembering a destination should leave both writing panels mounted and visible");
+      });
+      await second.evaluate(el => el.disabled = true);
+      assert(await page.locator("#p1").isHidden() && await page.locator("#p0").isVisible());
+      await second.evaluate(el => el.disabled = false);
+      assert(await page.locator("#p1").isVisible() && await page.locator("#p0").isVisible());
+      await page.evaluate(() => {
         views.host.style.width = "360px";
       });
       await page.locator(".gl-destinations[data-gl-space=phone]").waitFor();

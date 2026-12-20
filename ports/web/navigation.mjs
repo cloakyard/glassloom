@@ -15,6 +15,10 @@ function keyed(root, attribute) {
 }
 
 export function mountTabs(group, onChange = () => {}) {
+  return bindTabs(group, onChange, () => false);
+}
+
+function bindTabs(group, onChange, showTogether) {
   const events = new AbortController();
   const {signal} = events;
   const tabs = [...group.querySelectorAll('button[role="tab"]')];
@@ -23,34 +27,46 @@ export function mountTabs(group, onChange = () => {}) {
     throw new Error("Each tab must control a distinct panel");
   }
   // Read the live order so Home, End and arrow keys follow reordered sections.
+  const known = new Set(tabs);
   const enabled = () => [...group.querySelectorAll('button[role="tab"]')].filter(tab =>
-    tabs.includes(tab) && availableTab(tab));
-  let active;
+    known.has(tab) && availableTab(tab));
+  const choice = key => tabs.find(tab => tab.id === key && group.contains(tab) && availableTab(tab));
+  let active, joined = false;
   function activate(next) {
-    if (next === active) return false;
-    const focused = group.getRootNode().activeElement;
-    const refocus = tabs.includes(focused) || panels[tabs.indexOf(active)]?.contains(focused);
+    const changed = next !== active, together = showTogether();
+    if (!changed && !together && !joined) return false;
+    const focused = changed && !together && group.getRootNode().activeElement;
+    const refocus = focused && (known.has(focused) || panels[tabs.indexOf(active)]?.contains(focused));
+    joined = together;
     active = next;
     tabs.forEach((tab, i) => {
-      tab.setAttribute("aria-selected", String(tab === active));
-      tab.tabIndex = tab === active ? 0 : -1;
-      panels[i].hidden = tab !== active;
+      const selected = tab === active;
+      if (changed) {
+        const state = String(selected), index = selected ? "0" : "-1";
+        if (tab.getAttribute("aria-selected") !== state) tab.setAttribute("aria-selected", state);
+        if (tab.getAttribute("tabindex") !== index) tab.setAttribute("tabindex", index);
+      }
+      // A hidden tab bar can still own two visible writing panes. Never
+      // transiently hide a live field when the remembered choice changes.
+      const hidden = joined ? !group.contains(tab) || !availableTab(tab) : !selected;
+      if (panels[i].hidden !== hidden) panels[i].hidden = hidden;
     });
     if (refocus) active?.focus();
-    return true;
+    return changed;
   }
   function update(key) {
-    const next = enabled().find(tab => tab.id === key);
+    const next = choice(key);
     return !!next && activate(next);
   }
-  const initial = enabled().find(tab => tab.getAttribute("aria-selected") === "true") ?? enabled()[0];
+  const choices = enabled();
+  const initial = choices.find(tab => tab.getAttribute("aria-selected") === "true") ?? choices[0];
   if (!initial || tabs.some(tab => !tab.id) || new Set(tabs.map(tab => tab.id)).size !== tabs.length) {
     throw new Error("Tabs need unique IDs and an enabled choice");
   }
-  update(initial.id);
+  activate(initial);
   for (const tab of tabs) tab.addEventListener("click", () => {
-    if (!availableTab(tab)) return;
-    if (update(tab.id)) onChange(tab.id);
+    if (!group.contains(tab) || !availableTab(tab)) return;
+    if (activate(tab)) onChange(tab.id);
     tab.focus();
   }, {signal});
   group.addEventListener("keydown", event => {
@@ -69,12 +85,11 @@ export function mountTabs(group, onChange = () => {}) {
     else return;
     event.preventDefault();
     const tab = choices[index];
-    if (update(tab.id)) onChange(tab.id);
+    if (activate(tab)) onChange(tab.id);
   }, {signal});
   return {get value() { return active?.id; }, update,
     refresh(key = active?.id) {
-      const choices = enabled();
-      activate(choices.find(tab => tab.id === key) ?? choices[0]);
+      activate(choice(key) ?? enabled()[0]);
     },
     destroy: () => events.abort()};
 }
@@ -91,13 +106,13 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
     throw new TypeError("Expected named sections with direct tab buttons");
   }
   const accessory = root.querySelector(":scope > [data-gl-accessory]");
-  let destroyed = false, editor;
+  let destroyed = false, editor, joined = false;
   function select(key) {
     selection = key;
     editor?.sync();
     onChange(key);
   }
-  const tabs = mountTabs(root, select);
+  const tabs = bindTabs(root, select, () => joined);
   // Explicitly choosing the temporary fallback replaces a hidden key.
   function reselect(event) {
     const tab = event.target.closest('button[role="tab"]');
@@ -105,28 +120,48 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
   }
   root.addEventListener("click", reselect);
   selection ??= tabs.value;
-  function update(changes = {}) {
+  hiddenSections = new Set(hiddenSections);
+  function update(changes = {}, layoutChanged = false) {
     if (destroyed) return;
     const focused = root.getRootNode().activeElement;
     const refocus = members.some(row => row.includes(focused));
+    const previous = tabs.value;
+    let changed = layoutChanged || (changes.selection != null && changes.selection !== selection);
     selection = changes.selection ?? selection;
     minimized = changes.minimized ?? minimized;
-    hiddenSections = [...(changes.hiddenSections ?? hiddenSections)];
-    order = [...(changes.order ?? order)];
-    const priority = tab => order.includes(tab.id) ? order.indexOf(tab.id) : order.length;
+    if (changes.hiddenSections) hiddenSections = new Set(changes.hiddenSections);
+    const ranks = changes.order && new Map();
+    if (changes.order) for (const id of changes.order) {
+      if (!ranks.has(id)) ranks.set(id, ranks.size);
+    }
+    const priority = tab => ranks.get(tab.id) ?? ranks.size;
     sections.forEach((section, i) => {
       const row = members[i];
-      section.hidden = hiddenSections.includes(names[i]) || !row.some(tab => section.contains(tab) && !tab.hidden);
-      if (!changes.order && root.hasAttribute("data-gl-dock")) return;
+      const hidden = hiddenSections.has(names[i]) || !row.some(tab => section.contains(tab) && !tab.hidden);
+      if (section.hidden !== hidden) {
+        section.hidden = hidden;
+        changed = true;
+      }
+      if (!ranks) return;
       const sorted = row.filter(tab => section.contains(tab)).sort((a, b) => priority(a) - priority(b));
-      sorted.forEach((tab, index) => {
-        const next = section.querySelectorAll(':scope > button[role="tab"]')[index];
-        if (next !== tab) section.insertBefore(tab, next);
-      });
+      let next = section.querySelector(':scope > button[role="tab"]');
+      for (const tab of sorted) {
+        if (tab !== next) {
+          section.insertBefore(tab, next);
+          changed = true;
+        } else {
+          do { next = next.nextElementSibling; } while (next && !next.matches('button[role="tab"]'));
+        }
+      }
     });
     const visible = sections.some(el => !el.hidden);
-    root.dataset.glDock = !visible && !accessory ? "empty" : minimized && visible ? "inline" : "expanded";
+    const placement = !visible && !accessory ? "empty" : minimized && visible ? "inline" : "expanded";
+    if (root.dataset.glDock !== placement) {
+      root.dataset.glDock = placement;
+      changed = true;
+    }
     tabs.refresh(selection);
+    if (!changed && previous === tabs.value) return;
     editor?.sync();
     if (refocus) {
       const current = root.querySelector('[role="tab"][aria-selected="true"]');
@@ -134,7 +169,10 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
     }
   }
   update({order});
-  if (adaptive) editor = bindEditorDock(root,members.flat(),update,adaptive);
+  if (adaptive) editor = bindEditorDock(root,members.flat(),(changes,together) => {
+    joined = together;
+    update(changes,true);
+  },adaptive);
   return {indicator:editor?.marker, get value() { return tabs.value; }, get selection() { return selection; },
     get placement() { return root.dataset.glDock; }, update,
     destroy() {

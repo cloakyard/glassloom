@@ -42,7 +42,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   }
   function position() {
     if (signal.aborted) return;
-    const box = selected()?.getBoundingClientRect();
+    const box = root.hidden ? null : selected()?.getBoundingClientRect();
     if (box?.width && box.height) place(box,root.getBoundingClientRect());
     else if (!marker.hidden) {
       marker.hidden = true;
@@ -84,7 +84,6 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       if (!drag || !axis) return;
       const {items,start,left,right,area} = drag;
       if (axis !== "x" || !usable(start.node) || drag.rtl !== root.matches(":dir(rtl)") || !matches(root,area)) {
-        reset();
         cancel();
         return;
       }
@@ -118,11 +117,9 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     cancel:reset,
   });
   function sync() {
-    cancel();
-    if (showTogether) panels.forEach((panel,i) => {
-      panel.hidden = joined ? !usable(tabs[i]) : tabs[i] !== selected();
-    });
-    position();
+    // Cancelling a contact already restores the indicator in reset().
+    if (drag) cancel();
+    else position();
   }
   root.addEventListener("keydown",cancel,{signal});
   root.addEventListener("focusout",e => {
@@ -136,15 +133,12 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     }
   }
   const sizes = new win.ResizeObserver(() => {
-    if (drag) {
-      if (matches(root,drag.area) && drag.items.every(({node,box}) => matches(node,box))) return;
-      cancel();
-    }
-    position();
+    if (drag && matches(root,drag.area) && drag.items.every(({node,box}) => matches(node,box))) return;
+    sync();
     settle();
   });
   sizes.observe(root);
-  const changes = new win.MutationObserver(() => { refresh(); settle(); });
+  const changes = new win.MutationObserver(() => { refresh({},joined); settle(); });
   // Direction can change on the editor or document without resizing any
   // tab. Also reconcile removed and reinserted destinations at the source.
   for (let el = root; el; el = el.parentElement ?? el.getRootNode().host) {
@@ -167,10 +161,11 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const panel = panels[tabs.indexOf(selected())];
       (fallbackFocus ?? panel?.querySelector("input,textarea,button,a[href],[tabindex]"))?.focus({preventScroll:true});
     }
-    root.hidden = original || joined;
-    refresh(current >= 0 ? {selection:tabs[current].id} : {});
-    sync();
+    if (root.hidden !== (original || joined)) root.hidden = original || joined;
+    refresh(current >= 0 ? {selection:tabs[current].id} : {},joined);
   });
+  // The initial layout callback runs before the dock is returned to its host.
+  position();
   return {sync,marker,destroy() {
     events.abort();
     sizes.disconnect();
@@ -181,6 +176,9 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     if (!styled) root.classList.remove("gl-destinations");
     root.removeAttribute("data-gl-space");
     release();
-    if (joined) panels.forEach((panel,i) => panel.hidden = tabs[i] !== selected());
+    if (joined) {
+      const current = selected();
+      panels.forEach((panel,i) => panel.hidden = tabs[i] !== current);
+    }
   }};
 }

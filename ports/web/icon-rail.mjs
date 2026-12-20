@@ -61,16 +61,19 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
   function hide() {
     win.clearTimeout(timer);
     win.clearTimeout(hideTimer);
-    hint.hidden = true;
+    if (!hint.hidden) hint.hidden = true;
     shown = null;
   }
   function show(b, now) {
-    hide();
+    if (shown !== b || !now) hide();
+    else win.clearTimeout(hideTimer);
     shown = b;
     function position() {
       if (shown !== b || dialog.open || !b.getClientRects().length) return;
-      hint.textContent = b.getAttribute("aria-label");
-      hint.hidden = false;
+      if (hint.hidden) {
+        hint.textContent = b.getAttribute("aria-label");
+        hint.hidden = false;
+      }
       const r = b.getBoundingClientRect(), h = hint.getBoundingClientRect();
       const left = r.right + 12 + h.width > win.innerWidth || (b.matches(":dir(rtl)") && r.left > h.width + 12);
       const x = left ? r.left - 12 - h.width : r.right + 12;
@@ -86,10 +89,20 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
   }
   listen(hint, "pointerenter", () => win.clearTimeout(hideTimer));
   listen(hint, "pointerleave", hideSoon);
+  // Keyboard scrolling can move a new icon under a stationary pointer.
+  // Only real pointer travel should replace a keyboard label with hover.
+  let pointerX, pointerY;
+  listen(rail, "pointermove", e => {
+    if (e.pointerType === "touch" || (e.clientX === pointerX && e.clientY === pointerY)) return;
+    pointerX = e.clientX;
+    pointerY = e.clientY;
+    if (pointed && pointed !== shown && shown?.matches(":focus-visible")) show(pointed,false);
+  });
   function help(b) {
     listen(b, "pointerenter", e => {
-      if (e.pointerType === "touch" || (b === shown && !hint.hidden)) return;
+      if (e.pointerType === "touch") return;
       pointed = b;
+      if ((b === shown && !hint.hidden) || shown?.matches(":focus-visible")) return;
       show(b, false);
     });
     listen(b, "pointerleave", () => {
@@ -143,23 +156,24 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
       else node.removeAttribute("aria-current");
     }
   }
+  function reveal() {
+    if (list.contains(rail.getRootNode().activeElement)) return;
+    rove(Math.max(0,active));
+    // Never move the surrounding document to reveal a restored selection.
+    if (active < 0 || list.hidden) return;
+    const box = list.getBoundingClientRect(), item = buttons[active].getBoundingClientRect();
+    if (item.top < box.top) list.scrollTop += item.top - box.top;
+    else if (item.bottom > box.bottom) list.scrollTop += item.bottom - box.bottom;
+  }
   function update(id) {
     if (signal.aborted || (id != null && !indices.has(id))) return false;
     const index = indices.get(id) ?? -1;
-    if (active !== index) {
-      if (active >= 0) mark(active,false);
-      if (index >= 0) mark(index,true);
-      active = index;
-    }
-    if (!list.contains(rail.getRootNode().activeElement)) {
-      rove(Math.max(0,index));
-      // Never move the surrounding document to reveal a restored selection.
-      if (index >= 0 && !list.hidden) {
-        const box = list.getBoundingClientRect(), item = buttons[index].getBoundingClientRect();
-        if (item.top < box.top) list.scrollTop += item.top - box.top;
-        else if (item.bottom > box.bottom) list.scrollTop += item.bottom - box.bottom;
-      }
-    }
+    // Replaying the current selection must leave manual browsing alone.
+    if (active === index) return true;
+    if (active >= 0) mark(active,false);
+    if (index >= 0) mark(index,true);
+    active = index;
+    reveal();
     return true;
   }
   function filter() {
@@ -242,7 +256,7 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
     list.hidden = compact;
     popup.reposition();
     hide();
-    if (!compact && active >= 0) update(items[active].id);
+    if (!compact && active >= 0) reveal();
   });
   if (!update(selected)) update(null);
   // A keyboard shortcut can come from an in-progress text edit. Let the
