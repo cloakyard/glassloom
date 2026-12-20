@@ -1,0 +1,132 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1466,6 +1466,13 @@
+     reach = min(1.0, r / (45.0 * q.glass_scale)) * (1.0 - sqrt(t * (2.0 - t)));
+   }
+-  bool capsule = q.glass_members == 1 && !button && q.glass_bend > 0.0
+-      && radius == min(memberHalf.x, memberHalf.y) && !(q.glass_flags & 4) && !q.glass_increased_contrast;
++  bool capsuleShape = q.glass_members == 1 && !(q.glass_flags & 2) && q.glass_bend > 0.0
++      && radius == min(memberHalf.x, memberHalf.y) && !(q.glass_flags & 4);
++  bool capsule = capsuleShape && !q.glass_increased_contrast;
++  bool horizontal = capsuleShape && !continuous && !(q.glass_flags & 1) && radius > 0.0;
++  // Both shoulders need room to turn. Keep the crest on the edge
++  // when the capsule is shallow or the straight run is short.
++  float flat = halfSize.x - radius;
++  float shoulderRoom = smoothstep(20.0 * q.glass_scale, 38.0 * q.glass_scale, min(radius, 0.5 * flat));
++  float contrastSpan = horizontal && q.glass_increased_contrast ? shoulderRoom : 0.0;
+   float capsuleWeight = capsule ? saturate(1.0 - abs(2.0 * q.glass_strength - 1.0)) : 0.0;
+   if (capsule && continuous && q.glass_strength < 0.5 && q.glass_bend > 1.25 * radius) {
+@@ -1481,8 +1488,8 @@
+   // The circular Clear edge reaches farther than the face. Keep the
+   // original snapshot bound and fade out for compact lenses and Regular.
+-  bool circularClear = capsule && !continuous && radius > 0.0 && q.glass_strength < 0.5;
++  bool circularClear = (capsule || contrastSpan > 0.0) && !continuous && radius > 0.0 && q.glass_strength < 0.5;
+   if (circularClear) {
+     float room = smoothstep(0.50 * q.glass_bend, 0.80 * q.glass_bend, radius);
+-    float amount = room * (1.0 - 2.0 * q.glass_strength);
++    float amount = room * (1.0 - 2.0 * q.glass_strength) * (capsule ? 1.0 : contrastSpan);
+     reach = saturate(reach * (1.0 + (0.10 - 0.20 * depth) * amount));
+   }
+@@ -1568,4 +1575,7 @@
+     float chroma = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
+     clear = mix(clear, saturate(0.955 * color + 0.126), 1.0 - smoothstep(0.025, 0.18, chroma));
++  } else if (contrastSpan > 0.0 && regularMix < 1.0) {
++    // Preserve color separation before the contrast transform compresses the face.
++    clear = mix(clear, 1.22 * color - 0.15 * dot(color, float3(1.0)) + 0.222, contrastSpan);
+   }
+   if (minify) {
+@@ -1803,15 +1813,10 @@
+   float regularSpan = 0.0;
+   float regularShift = 0.0;
+-  if (capsule && !continuous && (q.glass_flags & 1) == 0 && radius > 0.0 &&
+-      (circularClear || -distance / rimScale < 2.0 || distance > -1.2 * q.glass_scale)) {
+-    float flat = halfSize.x - radius;
++  if (horizontal && (circularClear || -distance / rimScale < 2.0 || distance > -1.2 * q.glass_scale)) {
+     float along = (abs(local.x) - flat) / radius;
+     straight = smoothstep(0.0, 0.52 * radius, flat);
+     shoulder = 0.70 * smoothstep(-0.52, 0.30, along) * (1.0 - smoothstep(0.12, 0.56, along));
+-    // Both shoulders need room to turn. Keep the crest on the edge
+-    // when the capsule is shallow or the straight run is short.
+-    float room = smoothstep(20.0 * q.glass_scale, 38.0 * q.glass_scale, min(radius, 0.5 * flat));
+-    regularShift = shoulder * room;
+-    regularSpan = straight * (q.glass_dark ? mix(0.35, 1.0, room) : 1.0);
++    regularShift = shoulder * shoulderRoom;
++    regularSpan = straight * (q.glass_dark ? mix(0.35, 1.0, shoulderRoom) : 1.0);
+   }
+   if (!continuous && capsuleWeight > 0.0) {
+@@ -1822,13 +1827,39 @@
+   color *= 1.0 - 0.06 * (1.0 - rimWeight) * (1.0 - facing) * line;
+   float3 lit = mix(color, float3(1.0), strength * facing * max(line * highlight, glow * haloGain));
+-  // Preserve the hue of the Clear reflection before the contrast transform.
+-  // Fade back to the existing halo inside the outer two points.
+-  if (q.glass_increased_contrast != 0 && !minify && regularMix < 1.0) {
+-      float inset = max(-distance / q.glass_scale, 0.0);
+-      float crest = facing * saturate(2.0 * (1.05 - inset));
+-      float halo = 0.25 * facing * facing * exp(-0.5 * inset);
+-      float3 reflection = faceColor + (0.02 + 0.40 * faceColor) * crest + halo;
+-      float weight = (1.0 - regularMix) * saturate(2.0 * (1.75 - inset));
+-      lit = mix(lit, reflection, weight);
++  constexpr float contrastClearInset = 0.086;
++  float finishDistance = distance;
++  if (q.glass_increased_contrast && !minify && frostedMix < 1.0) {
++    // Move the reflection and antialiased outline together. Replace
++    // the fixed Clear inset only where the shoulders can turn.
++    float clearWeight = (1.0 - regularMix) * contrastSpan;
++    float regularWeight = regularMix * (1.0 - frostedMix);
++    float regularTurn = shoulder * (1.0 - smoothstep(1.5, 2.0, -distance / rimScale));
++    float turn = 0.93 * shoulder * clearWeight + (q.glass_dark ? 0.69 : 0.97) * regularTurn * contrastSpan * regularWeight;
++    float inset = max(-distance / rimScale - turn, 0.0);
++    finishDistance += (turn - contrastClearInset * clearWeight) * q.glass_scale;
++    float flank = 1.0 - abs(normal.y);
++    float shade = q.glass_dark ? 0.57 * flank * flank : 0.15 * coverage;
++    shadow = 0.57 * flank * flank * clearWeight + shade * contrastSpan * regularWeight;
++    float falloff = 0.0;
++    if (!q.glass_dark || regularMix < 1.0) falloff = exp(-0.5 * inset);
++    if (regularMix < 1.0) {
++      float crest = facing * saturate(2.0 * (mix(1.05, 1.0, contrastSpan) - inset));
++      float halo = facing * facing * falloff;
++      float3 peak = mix(0.02 + 0.40 * faceColor, 0.25 * (1.0 + faceColor), contrastSpan);
++      float3 sheen = mix(float3(0.25), 0.125 * (1.0 + faceColor), contrastSpan);
++      float weight = (1.0 - regularMix) * mix(saturate(2.0 * (1.75 - inset)), 1.0, contrastSpan);
++      lit = mix(lit, faceColor + peak * crest + sheen * halo, weight);
++    }
++    if (!q.glass_dark && regularWeight > 0.0) {
++      float weight = regularWeight * saturate(4.0 * (2.0 + distance / rimScale));
++      float3 peak = mix(0.125 + 0.22 * faceColor, 0.15 + 0.35 * faceColor, contrastSpan);
++      float3 sheen = mix(0.03 + 0.175 * faceColor, 0.05 + 0.15 * faceColor, contrastSpan);
++      float3 crest = peak * saturate(2.0 * (mix(1.12, 0.99, contrastSpan) - inset));
++      float3 halo = sheen * falloff;
++      lit = mix(lit, faceColor + facing * facing * facing * (crest + halo), weight);
++      facing *= 1.0 - weight;
++    }
++    // The colored Clear crest replaces the neutral finish highlight.
++    facing *= 1.0 - clearWeight - (q.glass_dark ? contrastSpan * regularWeight * (0.08 + 0.42 * regularTurn) : 0.0);
+   } else if (clearRim) {
+     // The Clear crest follows the hue beneath it. Its broad halo peaks at mid-gray.
+@@ -1846,15 +1877,4 @@
+     edgeShift = shift * (1.0 - regularMix);
+     shadow = 0.57 * (1.0 - n) * (1.0 - n) * (1.0 - regularMix);
+-  }
+-  // In light high contrast the Regular reflection follows the face tint
+-  // and fades quickly around the shoulders. Crossfade both highlights.
+-  if (q.glass_increased_contrast != 0 && !q.glass_dark && !minify) {
+-    float inset = -min(distance, 0.0) / rimScale;
+-    float weight = regularMix * (1.0 - frostedMix) * saturate(4.0 * (2.0 - inset));
+-    float3 crest = (0.125 + 0.22 * faceColor) * saturate(2.0 * (1.12 - inset));
+-    float3 halo = (0.03 + 0.175 * faceColor) * exp(-0.5 * inset);
+-    float3 reflection = faceColor + facing * facing * facing * (crest + halo);
+-    lit = mix(lit, reflection, weight);
+-    facing *= 1.0 - weight;
+   }
+   float amount = regularSpan * capsuleWeight;
+@@ -1931,7 +1951,7 @@
+     float3 regularEdge = q.glass_dark ? float3(0.304, 0.671, 0.027) : float3(1, 0.685, 0.012);
+     float3 frostedEdge = q.glass_dark ? float3(0.317, 0.709, 0) : float3(1, 1.56, 0);
+-    float3 edge = mix(mix(float3(0.294, 0.247, 0.086), regularEdge, regularMix), frostedEdge, frostedMix);
+-    color = mix(color, float3(1), edge.x * facing * exp(min(distance, 0.0) / (q.glass_scale * edge.y)));
+-    coverage = saturate(0.5 - distance - edge.z * q.glass_scale);
++    float3 edge = mix(mix(float3(0.294, 0.247, contrastClearInset), regularEdge, regularMix), frostedEdge, frostedMix);
++    color = mix(color, float3(1), edge.x * facing * exp(min(finishDistance, 0.0) / (q.glass_scale * edge.y)));
++    coverage = saturate(0.5 - finishDistance - edge.z * q.glass_scale);
+   }
+   float alpha = coverage + (1.0 - coverage) * shadow;

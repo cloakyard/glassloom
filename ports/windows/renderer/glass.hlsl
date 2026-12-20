@@ -34,6 +34,7 @@ struct GlassRim {
     float light;
 };
 
+static const float contrast_clear_inset = 0.086;
 static const bool ordinary_surface = false;
 
 Texture2D<float4> backdrop : register(t0);
@@ -44,35 +45,35 @@ struct FragmentInput_fragment {
     float4 position_1 : SV_Position;
 };
 
-float3 glass_member(float2 local_60, float2 half_size, float radius_1)
+float3 glass_member(float2 local_63, float2 half_size, float radius_1)
 {
     float2 normal_1 = (float2)0;
 
-    float2 q = ((abs(local_60) - half_size) + (radius_1).xx);
+    float2 q = ((abs(local_63) - half_size) + (radius_1).xx);
     float2 arc = max(q, (0.0).xx);
     normal_1 = ((q.x > q.y) ? float2(1.0, 0.0) : float2(0.0, 1.0));
     if ((dot(arc, arc) > 1e-6)) {
         normal_1 = normalize(arc);
     }
     float2 _e25 = normal_1;
-    return float3((_e25 * float2(sign(local_60))), ((length(arc) + min(max(q.x, q.y), 0.0)) - radius_1));
+    return float3((_e25 * float2(sign(local_63))), ((length(arc) + min(max(q.x, q.y), 0.0)) - radius_1));
 }
 
-float3 continuous_member(float2 local_61, float2 half_size_1, float radius_2, float3 circular)
+float3 continuous_member(float2 local_64, float2 half_size_1, float radius_2, float3 circular)
 {
-    bool local_62 = (bool)0;
+    bool local_65 = (bool)0;
 
-    float2 q_1 = (((abs(local_61) - half_size_1) / (radius_2).xx) + (1.0).xx);
+    float2 q_1 = (((abs(local_64) - half_size_1) / (radius_2).xx) + (1.0).xx);
     bool swap_axes = (q_1.x > q_1.y);
     float2 p = (swap_axes ? q_1.yx : q_1);
     float room = (swap_axes ? half_size_1.y : half_size_1.x);
     float extension = clamp(((room / radius_2) - 1.0), 0.0, 0.528665);
     if (!((p.x <= -(extension)))) {
-        local_62 = (p.y < 0.3);
+        local_65 = (p.y < 0.3);
     } else {
-        local_62 = true;
+        local_65 = true;
     }
-    bool _e35 = local_62;
+    bool _e35 = local_65;
     if (_e35) {
         return circular;
     }
@@ -96,7 +97,7 @@ float3 continuous_member(float2 local_61, float2 half_size_1, float radius_2, fl
     float2 g = (u + (t * ((2.0 * v) + ((t * 3.0) * w_1))));
     float2 n = normalize(float2(-(g.y), g.x));
     float2 delta = ((p - a) - (t * (u + (t * (v + (t * w_1))))));
-    float2 normal_2 = ((swap_axes ? n.yx : n) * float2(sign(local_61)));
+    float2 normal_2 = ((swap_axes ? n.yx : n) * float2(sign(local_64)));
     return float3(normal_2, (dot(delta, n) * radius_2));
 }
 
@@ -111,16 +112,16 @@ float3 dark_contrast_regular(float3 wide, float3 detail, float w, float d, bool 
 
 float3 glass_saturation(float3 color_1)
 {
-    bool local_63 = (bool)0;
+    bool local_66 = (bool)0;
 
     float _e3 = material.saturation;
     if (!((_e3 == 1.0))) {
         float _e11 = material.increased_contrast;
-        local_63 = (_e11 > 0.5);
+        local_66 = (_e11 > 0.5);
     } else {
-        local_63 = true;
+        local_66 = true;
     }
-    bool _e15 = local_63;
+    bool _e15 = local_66;
     if (_e15) {
         return color_1;
     }
@@ -277,65 +278,70 @@ float4 fragment(FragmentInput_fragment fragmentinput_fragment) : SV_Target0
     bool local_28 = (bool)0;
     bool local_29 = (bool)0;
     bool local_30 = (bool)0;
+    bool local_31 = (bool)0;
+    bool local_32 = (bool)0;
+    bool local_33 = (bool)0;
+    bool local_34 = (bool)0;
+    bool local_35 = (bool)0;
     float frost = (float)0;
     float3 color = (0.0).xxx;
     float energy = 0.0;
     float3 chroma_luma = (0.0).xxx;
-    bool local_31 = (bool)0;
+    bool local_36 = (bool)0;
     float3 clear = (float3)0;
     float3 regular = (float3)0;
     float3 frosted = (float3)0;
     float facing = (float)0;
     float strength = (float)0;
     float3 clear_1 = (float3)0;
-    bool local_32 = (bool)0;
-    bool local_33 = (bool)0;
-    bool local_34 = (bool)0;
-    bool local_35 = (bool)0;
-    float detail_lod = (float)0;
-    bool local_36 = (bool)0;
     bool local_37 = (bool)0;
     bool local_38 = (bool)0;
     bool local_39 = (bool)0;
-    float3 regular_1 = (float3)0;
-    float3 frosted_1 = (float3)0;
     bool local_40 = (bool)0;
-    float shift = (float)0;
-    float weight = (float)0;
     bool local_41 = (bool)0;
+    float detail_lod = (float)0;
     bool local_42 = (bool)0;
-    float amount = (float)0;
-    float3 textured = (float3)0;
     bool local_43 = (bool)0;
     bool local_44 = (bool)0;
     bool local_45 = (bool)0;
+    float3 regular_1 = (float3)0;
+    float3 frosted_1 = (float3)0;
+    bool local_46 = (bool)0;
+    float shift = (float)0;
+    float weight = (float)0;
+    bool local_47 = (bool)0;
+    bool local_48 = (bool)0;
+    float amount = (float)0;
+    float3 textured = (float3)0;
+    bool local_49 = (bool)0;
+    bool local_50 = (bool)0;
+    bool local_51 = (bool)0;
     float3 reflection = (float3)0;
     float straight = 0.0;
     float shoulder = 0.0;
     float regular_span = 0.0;
     float regular_shift = 0.0;
-    bool local_46 = (bool)0;
-    bool local_47 = (bool)0;
-    bool local_48 = (bool)0;
-    bool local_49 = (bool)0;
-    bool local_50 = (bool)0;
-    bool local_51 = (bool)0;
     bool local_52 = (bool)0;
-    float edge_shift = 0.0;
-    float3 lit_ = (float3)0;
     bool local_53 = (bool)0;
     bool local_54 = (bool)0;
     bool local_55 = (bool)0;
+    float edge_shift = 0.0;
+    float3 lit_ = (float3)0;
+    float finish_distance = (float)0;
     bool local_56 = (bool)0;
     bool local_57 = (bool)0;
+    float falloff = 0.0;
+    bool local_58 = (bool)0;
+    bool local_59 = (bool)0;
+    bool local_60 = (bool)0;
     float peak = (float)0;
     float reflection_1 = (float)0;
     float halo_gain = (float)0;
     float decay = (float)0;
-    bool local_58 = (bool)0;
+    bool local_61 = (bool)0;
     float3 tint = (float3)0;
     float halo = (float)0;
-    bool local_59 = (bool)0;
+    bool local_62 = (bool)0;
 
     uint w, h;
     backdrop.GetDimensions(w, h);
@@ -346,7 +352,7 @@ float4 fragment(FragmentInput_fragment fragmentinput_fragment) : SV_Target0
     bool vertical = ((flags & 1u) != 0u);
     float2 _e21 = material.center_;
     float2 screen = (position.xy - _e21);
-    float2 local_64 = (vertical ? screen.yx : screen);
+    float2 local_67 = (vertical ? screen.yx : screen);
     float2 _e27 = material.half_size;
     float2 _e30 = material.half_size;
     float2 half_size_2 = (vertical ? _e30.yx : _e27);
@@ -360,7 +366,7 @@ float4 fragment(FragmentInput_fragment fragmentinput_fragment) : SV_Target0
     float _e48 = material.center_offset;
     float2 offset = float2((trio ? 0.0 : _e48), 0.0);
     member_half = (half_size_2 - offset);
-    relative = (local_64 + offset);
+    relative = (local_67 + offset);
     float _e62 = material.members;
     pitch = ((2.0 * offset.x) / max((_e62 - 1.0), 1.0));
     float _e71 = material.members;
@@ -391,7 +397,7 @@ float4 fragment(FragmentInput_fragment fragmentinput_fragment) : SV_Target0
         float3 r = (_e108 * 0.5);
         float _e116 = material.center_offset;
         float center_ = ((r.x - r.z) + _e116);
-        bool left = (local_64.x < center_);
+        bool left = (local_67.x < center_);
         radius = (left ? r.x : r.y);
         other_radius = (left ? r.y : r.z);
         float _e126 = radius;
@@ -399,7 +405,7 @@ float4 fragment(FragmentInput_fragment fragmentinput_fragment) : SV_Target0
         float _e128 = other_radius;
         other_half = (_e128).xx;
         float start = (left ? (r.x - half_size_2.x) : center_);
-        relative.x = (local_64.x - start);
+        relative.x = (local_67.x - start);
         pitch = ((left ? center_ : (half_size_2.x - r.z)) - start);
     }
     float2 _e142 = relative;
@@ -591,7 +597,7 @@ float4 fragment(FragmentInput_fragment fragmentinput_fragment) : SV_Target0
             float chroma = (max(filtered.x, max(filtered.y, filtered.z)) - min(filtered.x, min(filtered.y, filtered.z)));
             float _e515 = distance_;
             float _e520 = material.scale;
-            float falloff = saturate((1.0 + ((0.5 - _e515) / (0.53 * _e520))));
+            float falloff_1 = saturate((1.0 + ((0.5 - _e515) / (0.53 * _e520))));
             float _e528 = normal.y;
             float side = ((1.0 - smoothstep(0.3, 0.75, abs(_e528))) * (1.0 - smoothstep(0.02, 0.09, chroma)));
             float _e543 = material.strength;
@@ -599,7 +605,7 @@ float4 fragment(FragmentInput_fragment fragmentinput_fragment) : SV_Target0
             float amount_1 = smoothstep(0.0, 0.35, min(_e543, (1.0 - _e546)));
             float _e553 = shadow;
             float _e556 = normal.y;
-            shadow = lerp(_e553, ((shade * falloff) * (1.0 - (0.8 * abs(_e556)))), (amount_1 * side));
+            shadow = lerp(_e553, ((shade * falloff_1) * (1.0 - (0.8 * abs(_e556)))), (amount_1 * side));
         }
         if ((group_weight > 0.0)) {
             float _e571 = material.group_shadow;
@@ -706,590 +712,642 @@ float4 fragment(FragmentInput_fragment fragmentinput_fragment) : SV_Target0
     }
     float _e845 = material.members;
     if ((_e845 == 1.0)) {
-        local_20 = !(button);
+        local_20 = ((flags & 2u) == 0u);
     } else {
         local_20 = false;
     }
-    bool _e852 = local_20;
-    if (_e852) {
-        float _e857 = material.bend;
-        local_21 = (_e857 > 0.0);
+    bool _e855 = local_20;
+    if (_e855) {
+        float _e860 = material.bend;
+        local_21 = (_e860 > 0.0);
     } else {
         local_21 = false;
     }
-    bool _e861 = local_21;
-    if (_e861) {
-        float _e864 = radius;
-        float _e866 = member_half.x;
-        float _e868 = member_half.y;
-        local_22 = (_e864 == min(_e866, _e868));
+    bool _e864 = local_21;
+    if (_e864) {
+        float _e867 = radius;
+        float _e869 = member_half.x;
+        float _e871 = member_half.y;
+        local_22 = (_e867 == min(_e869, _e871));
     } else {
         local_22 = false;
     }
-    bool _e872 = local_22;
-    if (_e872) {
-        float _e877 = material.inactive;
-        local_23 = (_e877 < 0.5);
+    bool _e875 = local_22;
+    if (_e875) {
+        float _e880 = material.inactive;
+        local_23 = (_e880 < 0.5);
     } else {
         local_23 = false;
     }
-    bool _e881 = local_23;
-    if (_e881) {
-        float _e886 = material.increased_contrast;
-        local_24 = (_e886 < 0.5);
+    bool capsule_shape = local_23;
+    if (capsule_shape) {
+        float _e889 = material.increased_contrast;
+        local_24 = (_e889 < 0.5);
     } else {
         local_24 = false;
     }
     bool capsule = local_24;
-    float _e893 = material.strength;
-    float capsule_weight = (capsule ? saturate((1.0 - abs(((2.0 * _e893) - 1.0)))) : 0.0);
-    if (capsule) {
-        local_25 = continuous;
+    if (capsule_shape) {
+        local_25 = !(continuous);
     } else {
         local_25 = false;
     }
-    bool _e907 = local_25;
-    if (_e907) {
-        float _e912 = material.strength;
-        local_26 = (_e912 < 0.5);
+    bool _e898 = local_25;
+    if (_e898) {
+        local_26 = !(vertical);
     } else {
         local_26 = false;
     }
-    bool _e916 = local_26;
-    if (_e916) {
-        float _e921 = material.bend;
-        float _e922 = radius;
-        local_27 = (_e921 > (1.25 * _e922));
+    bool _e903 = local_26;
+    if (_e903) {
+        float _e906 = radius;
+        local_27 = (_e906 > 0.0);
     } else {
         local_27 = false;
     }
-    bool _e927 = local_27;
-    if (_e927) {
-        float _e928 = radius;
-        float _e933 = material.bend;
-        float limit = ((1.25 * _e928) / _e933);
-        float _e935 = distance_;
-        float _e939 = radius;
-        float _e944 = material.scale;
-        float t_3 = saturate(((-(_e935) * sqrt(limit)) / max((0.55 * _e939), _e944)));
-        float clear_reach = (limit * (1.0 - sqrt((t_3 * (2.0 - t_3)))));
-        float _e955 = reach;
-        float _e956 = radius;
-        float _e960 = material.bend;
-        float _e964 = material.strength;
-        reach = lerp(clear_reach, ((_e955 * _e956) / _e960), (2.0 * _e964));
-    } else {
-        if ((capsule_weight > 0.0)) {
-            float _e970 = reach;
-            float _e971 = radius;
-            float _e974 = material.bend;
-            reach = (_e970 * lerp(1.0, min(1.0, (_e971 / _e974)), capsule_weight));
-        }
-    }
-    if (capsule) {
-        local_28 = !(continuous);
+    bool horizontal = local_27;
+    float _e912 = radius;
+    float flat = (half_size_2.x - _e912);
+    float _e916 = material.scale;
+    float _e921 = material.scale;
+    float _e924 = radius;
+    float shoulder_room = smoothstep((20.0 * _e916), (38.0 * _e921), min(_e924, (0.5 * flat)));
+    if (horizontal) {
+        float _e933 = material.increased_contrast;
+        local_28 = (_e933 > 0.5);
     } else {
         local_28 = false;
     }
-    bool _e985 = local_28;
-    if (_e985) {
-        float _e988 = radius;
-        local_29 = (_e988 > 0.0);
+    bool _e937 = local_28;
+    float contrast_span = (_e937 ? shoulder_room : 0.0);
+    float _e942 = material.strength;
+    float capsule_weight = (capsule ? saturate((1.0 - abs(((2.0 * _e942) - 1.0)))) : 0.0);
+    if (capsule) {
+        local_29 = continuous;
     } else {
         local_29 = false;
     }
-    bool _e992 = local_29;
-    if (_e992) {
-        float _e997 = material.strength;
-        local_30 = (_e997 < 0.5);
+    bool _e956 = local_29;
+    if (_e956) {
+        float _e961 = material.strength;
+        local_30 = (_e961 < 0.5);
     } else {
         local_30 = false;
     }
-    bool circular_clear = local_30;
-    if (circular_clear) {
-        float _e1004 = material.bend;
-        float _e1009 = material.bend;
-        float _e1012 = radius;
-        float room_1 = smoothstep((0.5 * _e1004), (0.8 * _e1009), _e1012);
-        float _e1016 = material.strength;
-        float amount_2 = (room_1 * (1.0 - (2.0 * _e1016)));
-        float _e1022 = reach;
-        reach = saturate((_e1022 * (1.0 + ((0.1 - (0.2 * depth)) * amount_2))));
+    bool _e965 = local_30;
+    if (_e965) {
+        float _e970 = material.bend;
+        float _e971 = radius;
+        local_31 = (_e970 > (1.25 * _e971));
+    } else {
+        local_31 = false;
     }
-    float _e1034 = material.bend;
-    bool minify = (_e1034 < 0.0);
-    float2 _e1037 = normal;
-    float _e1038 = reach;
-    float2 _e1042 = material.half_size;
-    float2 ray = (minify ? (screen / max(_e1042, (1.0).xx)) : (_e1037 * _e1038));
-    float _e1051 = material.bend;
-    float2 sample_at = (position.xy - (ray * _e1051));
-    float _e1056 = material.frost;
-    frost = _e1056;
-    if (button) {
-        float _e1060 = material.strength;
-        float amount_3 = (1.0 - (0.91 * (1.0 - saturate(((2.0 * _e1060) - 1.0)))));
-        float _e1074 = material.scale;
-        float _e1077 = frost;
-        frost = max((0.45 * _e1074), (_e1077 * amount_3));
-        float _e1082 = material.dark;
-        if ((_e1082 < 0.5)) {
-            float _e1085 = frost;
-            float _e1088 = material.scale;
-            float _e1093 = material.strength;
-            frost = max(_e1085, ((0.75 * _e1088) * saturate((_e1093 / 0.35))));
+    bool _e976 = local_31;
+    if (_e976) {
+        float _e977 = radius;
+        float _e982 = material.bend;
+        float limit = ((1.25 * _e977) / _e982);
+        float _e984 = distance_;
+        float _e988 = radius;
+        float _e993 = material.scale;
+        float t_3 = saturate(((-(_e984) * sqrt(limit)) / max((0.55 * _e988), _e993)));
+        float clear_reach = (limit * (1.0 - sqrt((t_3 * (2.0 - t_3)))));
+        float _e1004 = reach;
+        float _e1005 = radius;
+        float _e1009 = material.bend;
+        float _e1013 = material.strength;
+        reach = lerp(clear_reach, ((_e1004 * _e1005) / _e1009), (2.0 * _e1013));
+    } else {
+        if ((capsule_weight > 0.0)) {
+            float _e1019 = reach;
+            float _e1020 = radius;
+            float _e1023 = material.bend;
+            reach = (_e1019 * lerp(1.0, min(1.0, (_e1020 / _e1023)), capsule_weight));
         }
     }
-    float _e1099 = frost;
-    float lod_1 = log2(max(_e1099, 1.0));
-    float _e1103 = frost;
-    float spread_1 = (_e1103 * (1.0 + (0.5 * group_weight)));
+    if (!(capsule)) {
+        local_32 = (contrast_span > 0.0);
+    } else {
+        local_32 = true;
+    }
+    bool _e1036 = local_32;
+    if (_e1036) {
+        local_33 = !(continuous);
+    } else {
+        local_33 = false;
+    }
+    bool _e1041 = local_33;
+    if (_e1041) {
+        float _e1044 = radius;
+        local_34 = (_e1044 > 0.0);
+    } else {
+        local_34 = false;
+    }
+    bool _e1048 = local_34;
+    if (_e1048) {
+        float _e1053 = material.strength;
+        local_35 = (_e1053 < 0.5);
+    } else {
+        local_35 = false;
+    }
+    bool circular_clear = local_35;
+    if (circular_clear) {
+        float _e1060 = material.bend;
+        float _e1065 = material.bend;
+        float _e1068 = radius;
+        float room_1 = smoothstep((0.5 * _e1060), (0.8 * _e1065), _e1068);
+        float _e1072 = material.strength;
+        float amount_2 = ((room_1 * (1.0 - (2.0 * _e1072))) * (capsule ? 1.0 : contrast_span));
+        float _e1081 = reach;
+        reach = saturate((_e1081 * (1.0 + ((0.1 - (0.2 * depth)) * amount_2))));
+    }
+    float _e1093 = material.bend;
+    bool minify = (_e1093 < 0.0);
+    float2 _e1096 = normal;
+    float _e1097 = reach;
+    float2 _e1101 = material.half_size;
+    float2 ray = (minify ? (screen / max(_e1101, (1.0).xx)) : (_e1096 * _e1097));
+    float _e1110 = material.bend;
+    float2 sample_at = (position.xy - (ray * _e1110));
+    float _e1115 = material.frost;
+    frost = _e1115;
+    if (button) {
+        float _e1119 = material.strength;
+        float amount_3 = (1.0 - (0.91 * (1.0 - saturate(((2.0 * _e1119) - 1.0)))));
+        float _e1133 = material.scale;
+        float _e1136 = frost;
+        frost = max((0.45 * _e1133), (_e1136 * amount_3));
+        float _e1141 = material.dark;
+        if ((_e1141 < 0.5)) {
+            float _e1144 = frost;
+            float _e1147 = material.scale;
+            float _e1152 = material.strength;
+            frost = max(_e1144, ((0.75 * _e1147) * saturate((_e1152 / 0.35))));
+        }
+    }
+    float _e1158 = frost;
+    float lod_1 = log2(max(_e1158, 1.0));
+    float _e1162 = frost;
+    float spread_1 = (_e1162 * (1.0 + (0.5 * group_weight)));
     {
         float2 uv_2 = ((sample_at + (float2(-1.0, -1.0) * spread_1)) / uv_scale);
-        float4 _e1140 = backdrop.SampleLevel(filtering, uv_2, lod_1);
-        float3 tap = _e1140.xyz;
-        float3 _e1142 = color;
-        color = (_e1142 + (0.0625 * tap));
+        float4 _e1199 = backdrop.SampleLevel(filtering, uv_2, lod_1);
+        float3 tap = _e1199.xyz;
+        float3 _e1201 = color;
+        color = (_e1201 + (0.0625 * tap));
         if (group) {
             float3 chroma_1 = (tap - (dot(tap, (0.33333334).xxx)).xxx);
-            float _e1150 = energy;
-            energy = (_e1150 + (0.0625 * dot(chroma_1, chroma_1)));
-            float3 _e1154 = chroma_luma;
-            chroma_luma = (_e1154 + ((0.0625 * chroma_1) * dot(tap, float3(0.2126, 0.7152, 0.0722))));
+            float _e1209 = energy;
+            energy = (_e1209 + (0.0625 * dot(chroma_1, chroma_1)));
+            float3 _e1213 = chroma_luma;
+            chroma_luma = (_e1213 + ((0.0625 * chroma_1) * dot(tap, float3(0.2126, 0.7152, 0.0722))));
         }
     }
     {
         float2 uv_3 = ((sample_at + (float2(0.0, -1.0) * spread_1)) / uv_scale);
-        float4 _e1186 = backdrop.SampleLevel(filtering, uv_3, lod_1);
-        float3 tap_1 = _e1186.xyz;
-        float3 _e1188 = color;
-        color = (_e1188 + (0.125 * tap_1));
+        float4 _e1245 = backdrop.SampleLevel(filtering, uv_3, lod_1);
+        float3 tap_1 = _e1245.xyz;
+        float3 _e1247 = color;
+        color = (_e1247 + (0.125 * tap_1));
         if (group) {
             float3 chroma_2 = (tap_1 - (dot(tap_1, (0.33333334).xxx)).xxx);
-            float _e1196 = energy;
-            energy = (_e1196 + (0.125 * dot(chroma_2, chroma_2)));
-            float3 _e1200 = chroma_luma;
-            chroma_luma = (_e1200 + ((0.125 * chroma_2) * dot(tap_1, float3(0.2126, 0.7152, 0.0722))));
+            float _e1255 = energy;
+            energy = (_e1255 + (0.125 * dot(chroma_2, chroma_2)));
+            float3 _e1259 = chroma_luma;
+            chroma_luma = (_e1259 + ((0.125 * chroma_2) * dot(tap_1, float3(0.2126, 0.7152, 0.0722))));
         }
     }
     {
         float2 uv_4 = ((sample_at + (float2(1.0, -1.0) * spread_1)) / uv_scale);
-        float4 _e1232 = backdrop.SampleLevel(filtering, uv_4, lod_1);
-        float3 tap_2 = _e1232.xyz;
-        float3 _e1234 = color;
-        color = (_e1234 + (0.0625 * tap_2));
+        float4 _e1291 = backdrop.SampleLevel(filtering, uv_4, lod_1);
+        float3 tap_2 = _e1291.xyz;
+        float3 _e1293 = color;
+        color = (_e1293 + (0.0625 * tap_2));
         if (group) {
             float3 chroma_3 = (tap_2 - (dot(tap_2, (0.33333334).xxx)).xxx);
-            float _e1242 = energy;
-            energy = (_e1242 + (0.0625 * dot(chroma_3, chroma_3)));
-            float3 _e1246 = chroma_luma;
-            chroma_luma = (_e1246 + ((0.0625 * chroma_3) * dot(tap_2, float3(0.2126, 0.7152, 0.0722))));
+            float _e1301 = energy;
+            energy = (_e1301 + (0.0625 * dot(chroma_3, chroma_3)));
+            float3 _e1305 = chroma_luma;
+            chroma_luma = (_e1305 + ((0.0625 * chroma_3) * dot(tap_2, float3(0.2126, 0.7152, 0.0722))));
         }
     }
     {
         float2 uv_5 = ((sample_at + (float2(-1.0, 0.0) * spread_1)) / uv_scale);
-        float4 _e1278 = backdrop.SampleLevel(filtering, uv_5, lod_1);
-        float3 tap_3 = _e1278.xyz;
-        float3 _e1280 = color;
-        color = (_e1280 + (0.125 * tap_3));
+        float4 _e1337 = backdrop.SampleLevel(filtering, uv_5, lod_1);
+        float3 tap_3 = _e1337.xyz;
+        float3 _e1339 = color;
+        color = (_e1339 + (0.125 * tap_3));
         if (group) {
             float3 chroma_4 = (tap_3 - (dot(tap_3, (0.33333334).xxx)).xxx);
-            float _e1288 = energy;
-            energy = (_e1288 + (0.125 * dot(chroma_4, chroma_4)));
-            float3 _e1292 = chroma_luma;
-            chroma_luma = (_e1292 + ((0.125 * chroma_4) * dot(tap_3, float3(0.2126, 0.7152, 0.0722))));
+            float _e1347 = energy;
+            energy = (_e1347 + (0.125 * dot(chroma_4, chroma_4)));
+            float3 _e1351 = chroma_luma;
+            chroma_luma = (_e1351 + ((0.125 * chroma_4) * dot(tap_3, float3(0.2126, 0.7152, 0.0722))));
         }
     }
     {
         float2 uv_6 = ((sample_at + (float2(0.0, 0.0) * spread_1)) / uv_scale);
-        float4 _e1324 = backdrop.SampleLevel(filtering, uv_6, lod_1);
-        float3 tap_4 = _e1324.xyz;
-        float3 _e1326 = color;
-        color = (_e1326 + (0.25 * tap_4));
+        float4 _e1383 = backdrop.SampleLevel(filtering, uv_6, lod_1);
+        float3 tap_4 = _e1383.xyz;
+        float3 _e1385 = color;
+        color = (_e1385 + (0.25 * tap_4));
         if (group) {
             float3 chroma_5 = (tap_4 - (dot(tap_4, (0.33333334).xxx)).xxx);
-            float _e1334 = energy;
-            energy = (_e1334 + (0.25 * dot(chroma_5, chroma_5)));
-            float3 _e1338 = chroma_luma;
-            chroma_luma = (_e1338 + ((0.25 * chroma_5) * dot(tap_4, float3(0.2126, 0.7152, 0.0722))));
+            float _e1393 = energy;
+            energy = (_e1393 + (0.25 * dot(chroma_5, chroma_5)));
+            float3 _e1397 = chroma_luma;
+            chroma_luma = (_e1397 + ((0.25 * chroma_5) * dot(tap_4, float3(0.2126, 0.7152, 0.0722))));
         }
     }
     {
         float2 uv_7 = ((sample_at + (float2(1.0, 0.0) * spread_1)) / uv_scale);
-        float4 _e1370 = backdrop.SampleLevel(filtering, uv_7, lod_1);
-        float3 tap_5 = _e1370.xyz;
-        float3 _e1372 = color;
-        color = (_e1372 + (0.125 * tap_5));
+        float4 _e1429 = backdrop.SampleLevel(filtering, uv_7, lod_1);
+        float3 tap_5 = _e1429.xyz;
+        float3 _e1431 = color;
+        color = (_e1431 + (0.125 * tap_5));
         if (group) {
             float3 chroma_6 = (tap_5 - (dot(tap_5, (0.33333334).xxx)).xxx);
-            float _e1380 = energy;
-            energy = (_e1380 + (0.125 * dot(chroma_6, chroma_6)));
-            float3 _e1384 = chroma_luma;
-            chroma_luma = (_e1384 + ((0.125 * chroma_6) * dot(tap_5, float3(0.2126, 0.7152, 0.0722))));
+            float _e1439 = energy;
+            energy = (_e1439 + (0.125 * dot(chroma_6, chroma_6)));
+            float3 _e1443 = chroma_luma;
+            chroma_luma = (_e1443 + ((0.125 * chroma_6) * dot(tap_5, float3(0.2126, 0.7152, 0.0722))));
         }
     }
     {
         float2 uv_8 = ((sample_at + (float2(-1.0, 1.0) * spread_1)) / uv_scale);
-        float4 _e1416 = backdrop.SampleLevel(filtering, uv_8, lod_1);
-        float3 tap_6 = _e1416.xyz;
-        float3 _e1418 = color;
-        color = (_e1418 + (0.0625 * tap_6));
+        float4 _e1475 = backdrop.SampleLevel(filtering, uv_8, lod_1);
+        float3 tap_6 = _e1475.xyz;
+        float3 _e1477 = color;
+        color = (_e1477 + (0.0625 * tap_6));
         if (group) {
             float3 chroma_7 = (tap_6 - (dot(tap_6, (0.33333334).xxx)).xxx);
-            float _e1426 = energy;
-            energy = (_e1426 + (0.0625 * dot(chroma_7, chroma_7)));
-            float3 _e1430 = chroma_luma;
-            chroma_luma = (_e1430 + ((0.0625 * chroma_7) * dot(tap_6, float3(0.2126, 0.7152, 0.0722))));
+            float _e1485 = energy;
+            energy = (_e1485 + (0.0625 * dot(chroma_7, chroma_7)));
+            float3 _e1489 = chroma_luma;
+            chroma_luma = (_e1489 + ((0.0625 * chroma_7) * dot(tap_6, float3(0.2126, 0.7152, 0.0722))));
         }
     }
     {
         float2 uv_9 = ((sample_at + (float2(0.0, 1.0) * spread_1)) / uv_scale);
-        float4 _e1462 = backdrop.SampleLevel(filtering, uv_9, lod_1);
-        float3 tap_7 = _e1462.xyz;
-        float3 _e1464 = color;
-        color = (_e1464 + (0.125 * tap_7));
+        float4 _e1521 = backdrop.SampleLevel(filtering, uv_9, lod_1);
+        float3 tap_7 = _e1521.xyz;
+        float3 _e1523 = color;
+        color = (_e1523 + (0.125 * tap_7));
         if (group) {
             float3 chroma_8 = (tap_7 - (dot(tap_7, (0.33333334).xxx)).xxx);
-            float _e1472 = energy;
-            energy = (_e1472 + (0.125 * dot(chroma_8, chroma_8)));
-            float3 _e1476 = chroma_luma;
-            chroma_luma = (_e1476 + ((0.125 * chroma_8) * dot(tap_7, float3(0.2126, 0.7152, 0.0722))));
+            float _e1531 = energy;
+            energy = (_e1531 + (0.125 * dot(chroma_8, chroma_8)));
+            float3 _e1535 = chroma_luma;
+            chroma_luma = (_e1535 + ((0.125 * chroma_8) * dot(tap_7, float3(0.2126, 0.7152, 0.0722))));
         }
     }
     {
         float2 uv_10 = ((sample_at + (float2(1.0, 1.0) * spread_1)) / uv_scale);
-        float4 _e1508 = backdrop.SampleLevel(filtering, uv_10, lod_1);
-        float3 tap_8 = _e1508.xyz;
-        float3 _e1510 = color;
-        color = (_e1510 + (0.0625 * tap_8));
+        float4 _e1567 = backdrop.SampleLevel(filtering, uv_10, lod_1);
+        float3 tap_8 = _e1567.xyz;
+        float3 _e1569 = color;
+        color = (_e1569 + (0.0625 * tap_8));
         if (group) {
             float3 chroma_9 = (tap_8 - (dot(tap_8, (0.33333334).xxx)).xxx);
-            float _e1518 = energy;
-            energy = (_e1518 + (0.0625 * dot(chroma_9, chroma_9)));
-            float3 _e1522 = chroma_luma;
-            chroma_luma = (_e1522 + ((0.0625 * chroma_9) * dot(tap_8, float3(0.2126, 0.7152, 0.0722))));
+            float _e1577 = energy;
+            energy = (_e1577 + (0.0625 * dot(chroma_9, chroma_9)));
+            float3 _e1581 = chroma_luma;
+            chroma_luma = (_e1581 + ((0.0625 * chroma_9) * dot(tap_8, float3(0.2126, 0.7152, 0.0722))));
         }
     }
     if (true) {
-        float _e1538 = material.inactive;
-        local_31 = (_e1538 > 0.5);
+        float _e1597 = material.inactive;
+        local_36 = (_e1597 > 0.5);
     } else {
-        local_31 = false;
+        local_36 = false;
     }
-    bool _e1542 = local_31;
-    if (_e1542) {
+    bool _e1601 = local_36;
+    if (_e1601) {
         float3 luma = float3(0.2126, 0.7152, 0.0722);
-        float _e1552 = material.scale;
-        float4 _e1558 = backdrop.SampleLevel(filtering, (sample_at / uv_scale), log2(max((4.0 * _e1552), 1.0)));
-        float3 detail_1 = _e1558.xyz;
-        float3 _e1560 = color;
-        float w_2 = dot(_e1560, luma);
+        float _e1611 = material.scale;
+        float4 _e1617 = backdrop.SampleLevel(filtering, (sample_at / uv_scale), log2(max((4.0 * _e1611), 1.0)));
+        float3 detail_1 = _e1617.xyz;
+        float3 _e1619 = color;
+        float w_2 = dot(_e1619, luma);
         float d_3 = dot(detail_1, luma);
-        float _e1568 = material.dark;
-        if ((_e1568 > 0.5)) {
-            float3 _e1571 = color;
-            clear = (((0.935 * _e1571) - ((0.259 * w_2)).xxx) + (0.11).xxx);
-            float _e1583 = material.increased_contrast;
-            if ((_e1583 > 0.5)) {
-                float3 _e1586 = color;
-                const float3 _e1588 = dark_contrast_regular(_e1586, detail_1, w_2, d_3, true);
-                regular = _e1588;
+        float _e1627 = material.dark;
+        if ((_e1627 > 0.5)) {
+            float3 _e1630 = color;
+            clear = (((0.935 * _e1630) - ((0.259 * w_2)).xxx) + (0.11).xxx);
+            float _e1642 = material.increased_contrast;
+            if ((_e1642 > 0.5)) {
+                float3 _e1645 = color;
+                const float3 _e1647 = dark_contrast_regular(_e1645, detail_1, w_2, d_3, true);
+                regular = _e1647;
             } else {
-                float3 _e1591 = color;
-                regular = (((((0.074 * detail_1) + (1.013 * _e1591)) + ((0.026 * d_3)).xxx) - (((0.125 + (0.421 * w_2)) * w_2)).xxx) + (0.09).xxx);
+                float3 _e1650 = color;
+                regular = (((((0.074 * detail_1) + (1.013 * _e1650)) + ((0.026 * d_3)).xxx) - (((0.125 + (0.421 * w_2)) * w_2)).xxx) + (0.09).xxx);
             }
-            float3 _e1611 = color;
-            frosted = (((((0.078 * detail_1) + (0.712 * _e1611)) - ((0.018 * d_3)).xxx) - (((0.358 + (0.16 * w_2)) * w_2)).xxx) + (0.146).xxx);
+            float3 _e1670 = color;
+            frosted = (((((0.078 * detail_1) + (0.712 * _e1670)) - ((0.018 * d_3)).xxx) - (((0.358 + (0.16 * w_2)) * w_2)).xxx) + (0.146).xxx);
         } else {
-            float3 _e1629 = color;
-            clear = (((0.888 * _e1629) - ((0.246 * w_2)).xxx) + (0.292).xxx);
-            float3 _e1641 = color;
-            regular = (((((0.357 * detail_1) + (0.781 * _e1641)) - ((0.222 * d_3)).xxx) - (((0.358 + (0.046 * w_2)) * w_2)).xxx) + (0.405).xxx);
-            float3 _e1661 = color;
-            frosted = (((((0.161 * detail_1) + (0.557 * _e1661)) - ((0.087 * d_3)).xxx) - (((0.388 + (0.022 * w_2)) * w_2)).xxx) + (0.678).xxx);
+            float3 _e1688 = color;
+            clear = (((0.888 * _e1688) - ((0.246 * w_2)).xxx) + (0.292).xxx);
+            float3 _e1700 = color;
+            regular = (((((0.357 * detail_1) + (0.781 * _e1700)) - ((0.222 * d_3)).xxx) - (((0.358 + (0.046 * w_2)) * w_2)).xxx) + (0.405).xxx);
+            float3 _e1720 = color;
+            frosted = (((((0.161 * detail_1) + (0.557 * _e1720)) - ((0.087 * d_3)).xxx) - (((0.388 + (0.022 * w_2)) * w_2)).xxx) + (0.678).xxx);
         }
-        float3 _e1679 = clear;
-        float3 _e1681 = regular;
-        float _e1685 = material.strength;
-        float3 _e1690 = frosted;
-        float _e1694 = material.strength;
-        color = lerp(lerp(saturate(_e1679), saturate(_e1681), saturate((2.0 * _e1685))), saturate(_e1690), saturate(((2.0 * _e1694) - 1.0)));
-        float _e1703 = material.increased_contrast;
-        if ((_e1703 > 0.5)) {
-            float _e1714 = material.dark;
-            float2 regular_fit_1 = ((_e1714 > 0.5) ? float2(0.3263, -0.0054117646) : float2(0.3527, 0.613451));
-            float _e1726 = material.dark;
-            float2 frosted_fit_1 = ((_e1726 > 0.5) ? float2(0.152, 0.07972549) : float2(0.1696, 0.78035295));
-            float _e1735 = material.strength;
-            float _e1742 = material.strength;
-            float2 fit_1 = lerp(lerp(float2(1.0, 0.0), regular_fit_1, saturate((2.0 * _e1735))), frosted_fit_1, saturate(((2.0 * _e1742) - 1.0)));
-            float3 _e1749 = color;
-            color = saturate(((_e1749 * fit_1.x) + (fit_1.y).xxx));
+        float3 _e1738 = clear;
+        float3 _e1740 = regular;
+        float _e1744 = material.strength;
+        float3 _e1749 = frosted;
+        float _e1753 = material.strength;
+        color = lerp(lerp(saturate(_e1738), saturate(_e1740), saturate((2.0 * _e1744))), saturate(_e1749), saturate(((2.0 * _e1753) - 1.0)));
+        float _e1762 = material.increased_contrast;
+        if ((_e1762 > 0.5)) {
+            float _e1773 = material.dark;
+            float2 regular_fit_1 = ((_e1773 > 0.5) ? float2(0.3263, -0.0054117646) : float2(0.3527, 0.613451));
+            float _e1785 = material.dark;
+            float2 frosted_fit_1 = ((_e1785 > 0.5) ? float2(0.152, 0.07972549) : float2(0.1696, 0.78035295));
+            float _e1794 = material.strength;
+            float _e1801 = material.strength;
+            float2 fit_1 = lerp(lerp(float2(1.0, 0.0), regular_fit_1, saturate((2.0 * _e1794))), frosted_fit_1, saturate(((2.0 * _e1801) - 1.0)));
+            float3 _e1808 = color;
+            color = saturate(((_e1808 * fit_1.x) + (fit_1.y).xxx));
         }
-        float3 _e1756 = color;
-        const float3 _e1757 = glass_saturation(_e1756);
-        float _e1760 = material.brightness;
-        float _e1766 = distance_;
-        return lerp(original, float4(saturate((_e1757 + (_e1760).xxx)), 1.0), saturate((0.5 - _e1766)));
+        float3 _e1815 = color;
+        const float3 _e1816 = glass_saturation(_e1815);
+        float _e1819 = material.brightness;
+        float _e1825 = distance_;
+        return lerp(original, float4(saturate((_e1816 + (_e1819).xxx)), 1.0), saturate((0.5 - _e1825)));
     }
-    float _e1771 = distance_;
-    const GlassRim _e1772 = glass_rim(_e1771);
-    float _e1774 = normal.y;
-    facing = pow(abs(_e1774), 2.4);
-    float _e1781 = material.strength;
-    float regular_mix_1 = saturate((2.0 * _e1781));
-    float _e1787 = material.strength;
-    float frosted_mix_1 = saturate(((2.0 * _e1787) - 1.0));
-    float _e1794 = normal.y;
-    strength = lerp(1.0, (0.58 - (0.06 * _e1794)), regular_mix_1);
+    float _e1830 = distance_;
+    const GlassRim _e1831 = glass_rim(_e1830);
+    float _e1833 = normal.y;
+    facing = pow(abs(_e1833), 2.4);
+    float _e1840 = material.strength;
+    float regular_mix_1 = saturate((2.0 * _e1840));
+    float _e1846 = material.strength;
+    float frosted_mix_1 = saturate(((2.0 * _e1846) - 1.0));
+    float _e1853 = normal.y;
+    strength = lerp(1.0, (0.58 - (0.06 * _e1853)), regular_mix_1);
     float3 luma_1 = float3(0.2126, 0.7152, 0.0722);
-    float3 _e1806 = color;
-    float3 _e1809 = color;
-    clear_1 = saturate((((1.04 * _e1806) - ((0.15 * dot(_e1809, luma_1))).xxx) + (0.16).xxx));
+    float3 _e1865 = color;
+    float3 _e1868 = color;
+    clear_1 = saturate((((1.04 * _e1865) - ((0.15 * dot(_e1868, luma_1))).xxx) + (0.16).xxx));
     if (!(button)) {
-        local_32 = !(group);
+        local_37 = !(group);
     } else {
-        local_32 = false;
+        local_37 = false;
     }
-    bool _e1825 = local_32;
-    if (_e1825) {
-        local_33 = !(minify);
+    bool _e1884 = local_37;
+    if (_e1884) {
+        local_38 = !(minify);
     } else {
-        local_33 = false;
+        local_38 = false;
     }
-    bool _e1830 = local_33;
-    if (_e1830) {
-        float _e1835 = material.increased_contrast;
-        local_34 = (_e1835 < 0.5);
+    bool _e1889 = local_38;
+    if (_e1889) {
+        float _e1894 = material.increased_contrast;
+        local_39 = (_e1894 < 0.5);
     } else {
-        local_34 = false;
+        local_39 = false;
     }
-    bool _e1839 = local_34;
-    if (_e1839) {
-        local_35 = (regular_mix_1 < 1.0);
+    bool _e1898 = local_39;
+    if (_e1898) {
+        local_40 = (regular_mix_1 < 1.0);
     } else {
-        local_35 = false;
+        local_40 = false;
     }
-    bool clear_rim = local_35;
+    bool clear_rim = local_40;
     if (clear_rim) {
-        float _e1847 = color.x;
-        float _e1849 = color.y;
-        float _e1851 = color.z;
-        float _e1855 = color.x;
-        float _e1857 = color.y;
-        float _e1859 = color.z;
-        float chroma_10 = (max(_e1847, max(_e1849, _e1851)) - min(_e1855, min(_e1857, _e1859)));
-        float3 _e1863 = clear_1;
-        float3 _e1864 = color;
-        clear_1 = lerp(_e1863, saturate(((0.955 * _e1864) + (0.126).xxx)), (1.0 - smoothstep(0.025, 0.18, chroma_10)));
+        float _e1906 = color.x;
+        float _e1908 = color.y;
+        float _e1910 = color.z;
+        float _e1914 = color.x;
+        float _e1916 = color.y;
+        float _e1918 = color.z;
+        float chroma_10 = (max(_e1906, max(_e1908, _e1910)) - min(_e1914, min(_e1916, _e1918)));
+        float3 _e1922 = clear_1;
+        float3 _e1923 = color;
+        clear_1 = lerp(_e1922, saturate(((0.955 * _e1923) + (0.126).xxx)), (1.0 - smoothstep(0.025, 0.18, chroma_10)));
+    } else {
+        if ((contrast_span > 0.0)) {
+            local_41 = (regular_mix_1 < 1.0);
+        } else {
+            local_41 = false;
+        }
+        bool _e1943 = local_41;
+        if (_e1943) {
+            float3 _e1944 = clear_1;
+            float3 _e1945 = color;
+            float3 _e1948 = color;
+            clear_1 = lerp(_e1944, (((1.22 * _e1945) - ((0.15 * dot(_e1948, (1.0).xxx))).xxx) + (0.222).xxx), contrast_span);
+        }
     }
     if (minify) {
-        float3 _e1877 = color;
-        float _e1882 = material.dark;
-        clear_1 = ((0.9 * _e1877) + (((_e1882 > 0.5) ? 0.092 : 0.0)).xxx);
-        float _e1890 = strength;
-        strength = (_e1890 * 0.2);
+        float3 _e1960 = color;
+        float _e1965 = material.dark;
+        clear_1 = ((0.9 * _e1960) + (((_e1965 > 0.5) ? 0.092 : 0.0)).xxx);
+        float _e1973 = strength;
+        strength = (_e1973 * 0.2);
     }
     if ((regular_mix_1 > 0.0)) {
-        float _e1896 = color.x;
-        float _e1898 = color.y;
-        float _e1900 = color.z;
-        float _e1904 = color.x;
-        float _e1906 = color.y;
-        float _e1908 = color.z;
-        float range = (max(_e1896, max(_e1898, _e1900)) - min(_e1904, min(_e1906, _e1908)));
-        float3 _e1912 = color;
-        float tone = dot(_e1912, luma_1);
+        float _e1979 = color.x;
+        float _e1981 = color.y;
+        float _e1983 = color.z;
+        float _e1987 = color.x;
+        float _e1989 = color.y;
+        float _e1991 = color.z;
+        float range = (max(_e1979, max(_e1981, _e1983)) - min(_e1987, min(_e1989, _e1991)));
+        float3 _e1995 = color;
+        float tone = dot(_e1995, luma_1);
         float neutral = ((1.0 - smoothstep(0.04, 0.16, range)) * smoothstep(0.1, 0.22, abs((tone - 0.5))));
-        float _e1929 = material.scale;
-        detail_lod = (0.5 + ((group_weight * neutral) * (log2(max(_e1929, 1.0)) - 0.25)));
-        float _e1939 = distance_;
-        float _e1943 = material.scale;
-        float group_face = (group_weight * smoothstep(2.0, 3.0, (-(_e1939) / _e1943)));
-        float _e1951 = material.scale;
-        float point_lod = log2(max(_e1951, 1.0));
-        float _e1955 = detail_lod;
-        float _e1956 = detail_lod;
-        detail_lod = lerp(_e1955, max(_e1956, point_lod), group_face);
+        float _e2012 = material.scale;
+        detail_lod = (0.5 + ((group_weight * neutral) * (log2(max(_e2012, 1.0)) - 0.25)));
+        float _e2022 = distance_;
+        float _e2026 = material.scale;
+        float group_face = (group_weight * smoothstep(2.0, 3.0, (-(_e2022) / _e2026)));
+        float _e2034 = material.scale;
+        float point_lod = log2(max(_e2034, 1.0));
+        float _e2038 = detail_lod;
+        float _e2039 = detail_lod;
+        detail_lod = lerp(_e2038, max(_e2039, point_lod), group_face);
         if ((group_weight > 0.0)) {
-            float _e1965 = material.bend;
-            local_36 = (_e1965 > 0.0);
+            float _e2048 = material.bend;
+            local_42 = (_e2048 > 0.0);
         } else {
-            local_36 = false;
+            local_42 = false;
         }
-        bool _e1969 = local_36;
-        if (_e1969) {
-            float _e1974 = material.group_filter;
-            if (!((_e1974 > 0.0))) {
-                float _e1982 = material.group_diffusion;
-                local_38 = (_e1982 > 0.0);
+        bool _e2052 = local_42;
+        if (_e2052) {
+            float _e2057 = material.group_filter;
+            if (!((_e2057 > 0.0))) {
+                float _e2065 = material.group_diffusion;
+                local_44 = (_e2065 > 0.0);
             } else {
-                local_38 = true;
+                local_44 = true;
             }
-            bool _e1986 = local_38;
-            local_37 = _e1986;
+            bool _e2069 = local_44;
+            local_43 = _e2069;
         } else {
-            local_37 = false;
+            local_43 = false;
         }
-        bool _e1988 = local_37;
-        if (_e1988) {
-            float _e1989 = distance_;
-            float _e1993 = material.scale;
-            float edge_3 = (group_weight * (1.0 - smoothstep(0.3, 2.0, (-(_e1989) / _e1993))));
-            float _e2003 = material.bend;
-            float _e2004 = radius;
-            float _e2007 = material.scale;
-            float ray_1 = saturate((_e2003 / max(_e2004, _e2007)));
-            float _e2011 = detail_lod;
-            float _e2012 = detail_lod;
-            float _e2019 = material.group_diffusion;
-            detail_lod = lerp(_e2011, max(_e2012, (point_lod + 0.6)), ((edge_3 * ray_1) * _e2019));
-            float _e2022 = detail_lod;
-            float _e2027 = material.group_filter;
-            detail_lod = lerp(_e2022, (1.25 + point_lod), (edge_3 * _e2027));
+        bool _e2071 = local_43;
+        if (_e2071) {
+            float _e2072 = distance_;
+            float _e2076 = material.scale;
+            float edge_3 = (group_weight * (1.0 - smoothstep(0.3, 2.0, (-(_e2072) / _e2076))));
+            float _e2086 = material.bend;
+            float _e2087 = radius;
+            float _e2090 = material.scale;
+            float ray_1 = saturate((_e2086 / max(_e2087, _e2090)));
+            float _e2094 = detail_lod;
+            float _e2095 = detail_lod;
+            float _e2102 = material.group_diffusion;
+            detail_lod = lerp(_e2094, max(_e2095, (point_lod + 0.6)), ((edge_3 * ray_1) * _e2102));
+            float _e2105 = detail_lod;
+            float _e2110 = material.group_filter;
+            detail_lod = lerp(_e2105, (1.25 + point_lod), (edge_3 * _e2110));
         }
         if (button) {
-            float _e2034 = material.dark;
-            local_39 = (_e2034 < 0.5);
+            float _e2117 = material.dark;
+            local_45 = (_e2117 < 0.5);
         } else {
-            local_39 = false;
+            local_45 = false;
         }
-        bool _e2038 = local_39;
-        if (_e2038) {
-            float _e2041 = material.scale;
-            detail_lod = log2(max(_e2041, 1.0));
+        bool _e2121 = local_45;
+        if (_e2121) {
+            float _e2124 = material.scale;
+            detail_lod = log2(max(_e2124, 1.0));
         }
-        float _e2048 = detail_lod;
-        float4 _e2049 = backdrop.SampleLevel(filtering, (sample_at / uv_scale), _e2048);
-        float3 detail_2 = _e2049.xyz;
-        float _e2055 = material.dark;
-        if ((_e2055 > 0.5)) {
-            float3 _e2058 = color;
-            float wide_luma = dot(_e2058, luma_1);
+        float _e2131 = detail_lod;
+        float4 _e2132 = backdrop.SampleLevel(filtering, (sample_at / uv_scale), _e2131);
+        float3 detail_2 = _e2132.xyz;
+        float _e2138 = material.dark;
+        if ((_e2138 > 0.5)) {
+            float3 _e2141 = color;
+            float wide_luma = dot(_e2141, luma_1);
             float detail_luma = dot(detail_2, luma_1);
-            float _e2063 = material.increased_contrast;
-            if ((_e2063 > 0.5)) {
-                local_40 = !(minify);
+            float _e2146 = material.increased_contrast;
+            if ((_e2146 > 0.5)) {
+                local_46 = !(minify);
             } else {
-                local_40 = false;
+                local_46 = false;
             }
-            bool _e2070 = local_40;
-            if (_e2070) {
-                float3 _e2071 = color;
-                const float3 _e2073 = dark_contrast_regular(_e2071, detail_2, wide_luma, detail_luma, false);
-                regular_1 = _e2073;
+            bool _e2153 = local_46;
+            if (_e2153) {
+                float3 _e2154 = color;
+                const float3 _e2156 = dark_contrast_regular(_e2154, detail_2, wide_luma, detail_luma, false);
+                regular_1 = _e2156;
             } else {
-                float3 _e2076 = color;
-                regular_1 = saturate((((((0.217 * detail_2) + (0.882 * _e2076)) - ((0.083 * detail_luma)).xxx) + (0.124).xxx) - (((0.047 + (0.417 * wide_luma)) * wide_luma)).xxx));
+                float3 _e2159 = color;
+                regular_1 = saturate((((((0.217 * detail_2) + (0.882 * _e2159)) - ((0.083 * detail_luma)).xxx) + (0.124).xxx) - (((0.047 + (0.417 * wide_luma)) * wide_luma)).xxx));
             }
-            float3 _e2097 = color;
-            frosted_1 = saturate((((((0.054 * detail_2) + (0.745 * _e2097)) - ((0.006 * detail_luma)).xxx) + (0.161).xxx) - (((0.379 + (0.165 * wide_luma)) * wide_luma)).xxx));
-            float _e2117 = normal.y;
-            float _e2123 = normal.y;
-            strength = lerp(1.0, lerp((0.249 - (0.034 * _e2117)), (0.206 - (0.011 * _e2123)), frosted_mix_1), regular_mix_1);
+            float3 _e2180 = color;
+            frosted_1 = saturate((((((0.054 * detail_2) + (0.745 * _e2180)) - ((0.006 * detail_luma)).xxx) + (0.161).xxx) - (((0.379 + (0.165 * wide_luma)) * wide_luma)).xxx));
+            float _e2200 = normal.y;
+            float _e2206 = normal.y;
+            strength = lerp(1.0, lerp((0.249 - (0.034 * _e2200)), (0.206 - (0.011 * _e2206)), frosted_mix_1), regular_mix_1);
         } else {
-            float3 _e2133 = color;
-            float3 _e2142 = color;
-            regular_1 = saturate((((((0.41 * detail_2) + (0.62 * _e2133)) - ((0.14 * dot(detail_2, luma_1))).xxx) - ((0.29 * dot(_e2142, luma_1))).xxx) + (0.421).xxx));
-            float3 _e2154 = color;
-            float3 _e2163 = color;
-            frosted_1 = saturate((((((0.177 * detail_2) + (0.514 * _e2154)) - ((0.089 * dot(detail_2, luma_1))).xxx) - ((0.353 * dot(_e2163, luma_1))).xxx) + (0.704).xxx));
+            float3 _e2216 = color;
+            float3 _e2225 = color;
+            regular_1 = saturate((((((0.41 * detail_2) + (0.62 * _e2216)) - ((0.14 * dot(detail_2, luma_1))).xxx) - ((0.29 * dot(_e2225, luma_1))).xxx) + (0.421).xxx));
+            float3 _e2237 = color;
+            float3 _e2246 = color;
+            frosted_1 = saturate((((((0.177 * detail_2) + (0.514 * _e2237)) - ((0.089 * dot(detail_2, luma_1))).xxx) - ((0.353 * dot(_e2246, luma_1))).xxx) + (0.704).xxx));
         }
         if (button) {
             float quiet = (1.0 - smoothstep(0.09, 0.22, range));
-            float _e2190 = material.dark;
-            shift = ((_e2190 > 0.5) ? (0.08 * max((tone - 0.5), 0.0)) : (0.15 * (0.52 - tone)));
-            float _e2195 = shift;
-            if ((_e2195 < 0.0)) {
-                float _e2198 = shift;
-                float _e2199 = distance_;
-                float _e2203 = material.scale;
-                shift = (_e2198 * smoothstep(0.8, 2.0, (-(_e2199) / _e2203)));
+            float _e2273 = material.dark;
+            shift = ((_e2273 > 0.5) ? (0.08 * max((tone - 0.5), 0.0)) : (0.15 * (0.52 - tone)));
+            float _e2278 = shift;
+            if ((_e2278 < 0.0)) {
+                float _e2281 = shift;
+                float _e2282 = distance_;
+                float _e2286 = material.scale;
+                shift = (_e2281 * smoothstep(0.8, 2.0, (-(_e2282) / _e2286)));
             }
-            float3 _e2209 = regular_1;
-            float _e2210 = shift;
-            regular_1 = saturate((_e2209 + ((quiet * _e2210)).xxx));
-            float _e2217 = material.dark;
-            if ((_e2217 < 0.5)) {
+            float3 _e2292 = regular_1;
+            float _e2293 = shift;
+            regular_1 = saturate((_e2292 + ((quiet * _e2293)).xxx));
+            float _e2300 = material.dark;
+            if ((_e2300 < 0.5)) {
                 float vivid = (smoothstep(0.43, 0.64, range) * (1.0 - smoothstep(0.42, 0.76, tone)));
                 float dim = (smoothstep(0.08, 0.22, range) * (1.0 - smoothstep(0.18, 0.43, tone)));
-                float3 _e2238 = regular_1;
-                float3 _e2240 = color;
-                regular_1 = saturate((_e2238 + (max(vivid, dim) * ((0.09).xxx + (0.27 * (_e2240 - (tone).xxx))))));
-                float _e2253 = material.scale;
-                float level_width = log2(max((4.0 * _e2253), 1.0));
-                float _e2264 = material.scale;
-                float2 span_1 = (float2(4.0, 3.0) * _e2264);
-                float4 _e2270 = backdrop.SampleLevel(filtering, ((sample_at - span_1) / uv_scale), level_width);
-                float3 low = _e2270.xyz;
-                float4 _e2276 = backdrop.SampleLevel(filtering, ((sample_at + span_1) / uv_scale), level_width);
-                float3 high = _e2276.xyz;
+                float3 _e2321 = regular_1;
+                float3 _e2323 = color;
+                regular_1 = saturate((_e2321 + (max(vivid, dim) * ((0.09).xxx + (0.27 * (_e2323 - (tone).xxx))))));
+                float _e2336 = material.scale;
+                float level_width = log2(max((4.0 * _e2336), 1.0));
+                float _e2347 = material.scale;
+                float2 span_1 = (float2(4.0, 3.0) * _e2347);
+                float4 _e2353 = backdrop.SampleLevel(filtering, ((sample_at - span_1) / uv_scale), level_width);
+                float3 low = _e2353.xyz;
+                float4 _e2359 = backdrop.SampleLevel(filtering, ((sample_at + span_1) / uv_scale), level_width);
+                float3 high = _e2359.xyz;
                 float3 field = (0.5 * (low + high));
                 float value = dot(field, luma_1);
                 float chroma_11 = (max(field.x, max(field.y, field.z)) - min(field.x, min(field.y, field.z)));
                 float shadow_1 = (((1.0 - smoothstep(0.09, 0.22, value)) * smoothstep(0.045, 0.11, chroma_11)) * (1.0 - smoothstep(0.15, 0.26, chroma_11)));
                 float textured_1 = smoothstep(1e-5, 0.00055, dot((high - low), (high - low)));
                 float mid = (smoothstep(0.21, 0.34, value) * (1.0 - smoothstep(0.61, 0.78, value)));
-                float _e2323 = distance_;
-                float _e2327 = material.scale;
-                float interior = smoothstep(0.8, 2.4, (-(_e2323) / _e2327));
-                float3 _e2332 = regular_1;
-                regular_1 = saturate((_e2332 + (interior * ((shadow_1 * ((0.062).xxx + (1.25 * (field - (value).xxx)))) + ((((0.043).xxx + (0.085 * (field - (value).xxx))) * mid) * textured_1)))));
+                float _e2406 = distance_;
+                float _e2410 = material.scale;
+                float interior = smoothstep(0.8, 2.4, (-(_e2406) / _e2410));
+                float3 _e2415 = regular_1;
+                regular_1 = saturate((_e2415 + (interior * ((shadow_1 * ((0.062).xxx + (1.25 * (field - (value).xxx)))) + ((((0.043).xxx + (0.085 * (field - (value).xxx))) * mid) * textured_1)))));
             }
             float2 arm = float2((0.7 * half_size_2.x), 0.0);
-            float _e2361 = material.scale;
-            float broad = log2(max(1.0, min((8.0 * _e2361), (0.6 * half_size_2.y))));
-            float2 _e2375 = material.center_;
-            float4 _e2378 = backdrop.SampleLevel(filtering, ((_e2375 - arm) / uv_scale), broad);
-            float3 a_1 = _e2378.xyz;
-            float2 _e2384 = material.center_;
-            float4 _e2386 = backdrop.SampleLevel(filtering, (_e2384 / uv_scale), broad);
-            float3 b_1 = _e2386.xyz;
-            float2 _e2392 = material.center_;
-            float4 _e2395 = backdrop.SampleLevel(filtering, ((_e2392 + arm) / uv_scale), broad);
-            float3 c_1 = _e2395.xyz;
+            float _e2444 = material.scale;
+            float broad = log2(max(1.0, min((8.0 * _e2444), (0.6 * half_size_2.y))));
+            float2 _e2458 = material.center_;
+            float4 _e2461 = backdrop.SampleLevel(filtering, ((_e2458 - arm) / uv_scale), broad);
+            float3 a_1 = _e2461.xyz;
+            float2 _e2467 = material.center_;
+            float4 _e2469 = backdrop.SampleLevel(filtering, (_e2467 / uv_scale), broad);
+            float3 b_1 = _e2469.xyz;
+            float2 _e2475 = material.center_;
+            float4 _e2478 = backdrop.SampleLevel(filtering, ((_e2475 + arm) / uv_scale), broad);
+            float3 c_1 = _e2478.xyz;
             float3 levels = float3(dot(a_1, luma_1), dot(b_1, luma_1), dot(c_1, luma_1));
             float contrast_1 = (max(levels.x, max(levels.y, levels.z)) - min(levels.x, min(levels.y, levels.z)));
             float3 field_1 = (((a_1 + b_1) + c_1) / (3.0).xxx);
             float chroma_12 = (max(field_1.x, max(field_1.y, field_1.z)) - min(field_1.x, min(field_1.y, field_1.z)));
             weight = (smoothstep(0.18, 0.48, contrast_1) * (1.0 - smoothstep(0.06, 0.17, chroma_12)));
             float3 spread_rgb = max(abs((a_1 - a_1.yzx)), max(abs((b_1 - b_1.yzx)), abs((c_1 - c_1.yzx))));
-            float _e2449 = weight;
-            weight = (_e2449 * (1.0 - smoothstep(0.12, 0.2, max(spread_rgb.x, max(spread_rgb.y, spread_rgb.z)))));
-            float _e2461 = distance_;
-            float _e2465 = material.scale;
-            float inside_1 = smoothstep(1.0, 2.6, (-(_e2461) / _e2465));
-            float _e2478 = material.dark;
-            float bias = ((_e2478 > 0.5) ? (-0.042 * tone) : (0.058 - (0.024 * tone)));
+            float _e2532 = weight;
+            weight = (_e2532 * (1.0 - smoothstep(0.12, 0.2, max(spread_rgb.x, max(spread_rgb.y, spread_rgb.z)))));
+            float _e2544 = distance_;
+            float _e2548 = material.scale;
+            float inside_1 = smoothstep(1.0, 2.6, (-(_e2544) / _e2548));
+            float _e2561 = material.dark;
+            float bias = ((_e2561 > 0.5) ? (-0.042 * tone) : (0.058 - (0.024 * tone)));
             float saturation = max(spread_rgb.x, max(spread_rgb.y, spread_rgb.z));
             float gray_1 = ((1.0 - smoothstep(0.006, 0.045, saturation)) * smoothstep(0.025, 0.14, contrast_1));
             float midtones = (smoothstep(0.365, 0.735, tone) * (1.0 - smoothstep(0.79, 1.0, tone)));
-            float _e2524 = material.dark;
-            float neutral_bias = ((_e2524 > 0.5) ? ((-0.118 * midtones) - (0.019 * tone)) : (((0.104 * (1.0 - smoothstep(0.025, 0.4, tone))) + 0.007) - (0.015 * midtones)));
-            float _e2528 = weight;
-            float correction = lerp((_e2528 * bias), neutral_bias, gray_1);
-            float3 _e2531 = regular_1;
-            regular_1 = saturate((_e2531 + ((lerp(inside_1, 1.0, gray_1) * correction)).xxx));
-            float _e2539 = normal.x;
-            float _e2542 = distance_;
-            float _e2546 = material.scale;
-            float flank = ((gray_1 * abs(_e2539)) * (1.0 - smoothstep(0.6, 2.4, (-(_e2542) / _e2546))));
-            float _e2556 = material.dark;
-            float _e2564 = material.scale;
-            float soft_lod = log2(max(1.0, (((_e2556 > 0.5) ? 8.0 : 2.5) * _e2564)));
-            float4 _e2572 = backdrop.SampleLevel(filtering, (sample_at / uv_scale), soft_lod);
-            float soft = dot(_e2572.xyz, luma_1);
-            float _e2575 = distance_;
-            float _e2579 = material.scale;
-            float inset = (-(_e2575) / _e2579);
+            float _e2607 = material.dark;
+            float neutral_bias = ((_e2607 > 0.5) ? ((-0.118 * midtones) - (0.019 * tone)) : (((0.104 * (1.0 - smoothstep(0.025, 0.4, tone))) + 0.007) - (0.015 * midtones)));
+            float _e2611 = weight;
+            float correction = lerp((_e2611 * bias), neutral_bias, gray_1);
+            float3 _e2614 = regular_1;
+            regular_1 = saturate((_e2614 + ((lerp(inside_1, 1.0, gray_1) * correction)).xxx));
+            float _e2622 = normal.x;
+            float _e2625 = distance_;
+            float _e2629 = material.scale;
+            float flank = ((gray_1 * abs(_e2622)) * (1.0 - smoothstep(0.6, 2.4, (-(_e2625) / _e2629))));
+            float _e2639 = material.dark;
+            float _e2647 = material.scale;
+            float soft_lod = log2(max(1.0, (((_e2639 > 0.5) ? 8.0 : 2.5) * _e2647)));
+            float4 _e2655 = backdrop.SampleLevel(filtering, (sample_at / uv_scale), soft_lod);
+            float soft = dot(_e2655.xyz, luma_1);
+            float _e2658 = distance_;
+            float _e2662 = material.scale;
+            float inset = (-(_e2658) / _e2662);
             float sharp = smoothstep(0.0, 1.25, inset);
             float fine = dot(detail_2, luma_1);
-            float2 _e2589 = material.center_;
-            float4 _e2594 = backdrop.SampleLevel(filtering, ((_e2589 - (0.5 * arm)) / uv_scale), broad);
-            float3 left_1 = _e2594.xyz;
-            float2 _e2600 = material.center_;
-            float4 _e2605 = backdrop.SampleLevel(filtering, ((_e2600 + (0.5 * arm)) / uv_scale), broad);
-            float3 right = _e2605.xyz;
+            float2 _e2672 = material.center_;
+            float4 _e2677 = backdrop.SampleLevel(filtering, ((_e2672 - (0.5 * arm)) / uv_scale), broad);
+            float3 left_1 = _e2677.xyz;
+            float2 _e2683 = material.center_;
+            float4 _e2688 = backdrop.SampleLevel(filtering, ((_e2683 + (0.5 * arm)) / uv_scale), broad);
+            float3 right = _e2688.xyz;
             float3 spread_inner = max(abs((left_1 - left_1.yzx)), abs((right - right.yzx)));
             float chromatic = max(saturation, max(spread_inner.x, max(spread_inner.y, spread_inner.z)));
             float low_1 = min(min(levels.x, levels.y), min(levels.z, min(dot(left_1, luma_1), dot(right, luma_1))));
@@ -1297,515 +1355,516 @@ float4 fragment(FragmentInput_fragment fragmentinput_fragment) : SV_Target0
             float exposure = dot((((((a_1 + b_1) + c_1) + left_1) + right) * 0.2), luma_1);
             float neutral_field = (1.0 - smoothstep(0.006, 0.045, max(chromatic, range)));
             float bright = ((((smoothstep(0.39, 0.47, exposure) * smoothstep(0.19, 0.27, low_1)) * smoothstep(0.54, 0.63, high_1)) * smoothstep(0.055, 0.15, (high_1 - low_1))) * neutral_field);
-            float _e2695 = material.dark;
-            float response = ((_e2695 > 0.5) ? ((0.076 + (tone * (1.35 + (tone * (-1.176 + (0.386 * tone)))))) + (0.4 * (fine - tone))) : ((0.83 + (tone * (-0.32 + (0.51 * tone)))) + (0.38 * (fine - tone))));
-            float3 _e2699 = regular_1;
-            float3 _e2701 = regular_1;
-            float3 _e2702 = regular_1;
-            regular_1 = lerp(_e2699, ((response).xxx + (_e2701 - (dot(_e2702, luma_1)).xxx)), (bright * inside_1));
-            float _e2734 = material.dark;
-            float edge_tone = ((_e2734 > 0.5) ? (((0.19 + (0.23 * soft)) + (0.15 * (1.0 - sharp))) + (lerp(0.08, 0.32, sharp) * fine)) : ((0.76 + (0.15 * soft)) + (lerp(-0.2, 0.07, sharp) * fine)));
-            float3 _e2745 = regular_1;
-            float _e2752 = material.dark;
-            float broad_bias = ((_e2752 > 0.5) ? (0.68 * ((0.12 + (0.62 * soft)) - dot(_e2745, luma_1))) : (0.36 * (soft - tone)));
-            float3 _e2756 = regular_1;
-            float3 _e2759 = regular_1;
-            regular_1 = saturate((_e2756 + (flank * lerp((broad_bias).xxx, ((edge_tone).xxx - _e2759), 0.65))));
+            float _e2778 = material.dark;
+            float response = ((_e2778 > 0.5) ? ((0.076 + (tone * (1.35 + (tone * (-1.176 + (0.386 * tone)))))) + (0.4 * (fine - tone))) : ((0.83 + (tone * (-0.32 + (0.51 * tone)))) + (0.38 * (fine - tone))));
+            float3 _e2782 = regular_1;
+            float3 _e2784 = regular_1;
+            float3 _e2785 = regular_1;
+            regular_1 = lerp(_e2782, ((response).xxx + (_e2784 - (dot(_e2785, luma_1)).xxx)), (bright * inside_1));
+            float _e2817 = material.dark;
+            float edge_tone = ((_e2817 > 0.5) ? (((0.19 + (0.23 * soft)) + (0.15 * (1.0 - sharp))) + (lerp(0.08, 0.32, sharp) * fine)) : ((0.76 + (0.15 * soft)) + (lerp(-0.2, 0.07, sharp) * fine)));
+            float3 _e2828 = regular_1;
+            float _e2835 = material.dark;
+            float broad_bias = ((_e2835 > 0.5) ? (0.68 * ((0.12 + (0.62 * soft)) - dot(_e2828, luma_1))) : (0.36 * (soft - tone)));
+            float3 _e2839 = regular_1;
+            float3 _e2842 = regular_1;
+            regular_1 = saturate((_e2839 + (flank * lerp((broad_bias).xxx, ((edge_tone).xxx - _e2842), 0.65))));
             float shoulder_2 = smoothstep(0.13, 0.84, inset);
-            float _e2791 = material.dark;
-            float glint = ((_e2791 > 0.5) ? ((0.385 - (0.108 * shoulder_2)) + ((0.205 + (0.18 * shoulder_2)) * fine)) : ((0.815 - (0.12 * shoulder_2)) + ((-0.07 + (0.25 * shoulder_2)) * fine)));
+            float _e2874 = material.dark;
+            float glint = ((_e2874 > 0.5) ? ((0.385 - (0.108 * shoulder_2)) + ((0.205 + (0.18 * shoulder_2)) * fine)) : ((0.815 - (0.12 * shoulder_2)) + ((-0.07 + (0.25 * shoulder_2)) * fine)));
             float field_light = ((smoothstep(0.18, 0.4, exposure) * smoothstep(0.095, 0.23, (high_1 - low_1))) * neutral_field);
-            float _e2805 = normal.x;
-            float reflectance = ((field_light * abs(_e2805)) * (1.0 - smoothstep(0.8, 1.9, inset)));
-            float3 _e2814 = regular_1;
-            regular_1 = lerp(_e2814, (glint).xxx, reflectance);
+            float _e2888 = normal.x;
+            float reflectance = ((field_light * abs(_e2888)) * (1.0 - smoothstep(0.8, 1.9, inset)));
+            float3 _e2897 = regular_1;
+            regular_1 = lerp(_e2897, (glint).xxx, reflectance);
             if ((reflectance > 0.0)) {
-                local_41 = (inset < 1.3);
+                local_47 = (inset < 1.3);
             } else {
-                local_41 = false;
+                local_47 = false;
             }
-            bool _e2824 = local_41;
-            if (_e2824) {
-                float _e2829 = material.bend;
-                local_42 = (_e2829 > 0.0);
+            bool _e2907 = local_47;
+            if (_e2907) {
+                float _e2912 = material.bend;
+                local_48 = (_e2912 > 0.0);
             } else {
-                local_42 = false;
+                local_48 = false;
             }
-            bool _e2833 = local_42;
-            if (_e2833) {
-                float _e2836 = material.bend;
-                float _e2840 = distance_;
-                float outward = min(_e2836, max(0.0, (min(half_size_2.x, half_size_2.y) + (5.0 * _e2840))));
-                float2 _e2850 = normal;
-                float4 _e2854 = backdrop.SampleLevel(filtering, ((position.xy + (_e2850 * outward)) / uv_scale), broad);
-                float3 reflected = _e2854.xyz;
-                float _e2858 = material.dark;
-                float gain = (((_e2858 > 0.5) ? 0.3 : 0.43) * saturate((1.0 - (inset / 1.3))));
-                float3 _e2870 = regular_1;
-                regular_1 = (_e2870 + (((((dot(reflected, luma_1) - 0.43) * gain) * reflectance) * _e1772.highlight)).xxx);
+            bool _e2916 = local_48;
+            if (_e2916) {
+                float _e2919 = material.bend;
+                float _e2923 = distance_;
+                float outward = min(_e2919, max(0.0, (min(half_size_2.x, half_size_2.y) + (5.0 * _e2923))));
+                float2 _e2933 = normal;
+                float4 _e2937 = backdrop.SampleLevel(filtering, ((position.xy + (_e2933 * outward)) / uv_scale), broad);
+                float3 reflected = _e2937.xyz;
+                float _e2941 = material.dark;
+                float gain = (((_e2941 > 0.5) ? 0.3 : 0.43) * saturate((1.0 - (inset / 1.3))));
+                float3 _e2953 = regular_1;
+                regular_1 = (_e2953 + (((((dot(reflected, luma_1) - 0.43) * gain) * reflectance) * _e1831.highlight)).xxx);
             }
-            float _e2880 = coverage;
-            coverage = saturate((_e2880 - ((((0.1 * regular_mix_1) * (1.0 - frosted_mix_1)) * reflectance) * (1.0 - smoothstep(0.05, 0.35, inset)))));
-            float _e2895 = coverage;
-            coverage = saturate((_e2895 - ((((0.078 * regular_mix_1) * (1.0 - frosted_mix_1)) * flank) * (1.0 - smoothstep(0.1, 0.4, inset)))));
+            float _e2963 = coverage;
+            coverage = saturate((_e2963 - ((((0.1 * regular_mix_1) * (1.0 - frosted_mix_1)) * reflectance) * (1.0 - smoothstep(0.05, 0.35, inset)))));
+            float _e2978 = coverage;
+            coverage = saturate((_e2978 - ((((0.078 * regular_mix_1) * (1.0 - frosted_mix_1)) * flank) * (1.0 - smoothstep(0.1, 0.4, inset)))));
         }
         if (group) {
-            float _e2910 = distance_;
-            float _e2914 = material.scale;
-            float interior_1 = saturate((-(_e2910) / (12.0 * _e2914)));
-            float3 _e2919 = regular_1;
-            float3 _e2920 = regular_1;
-            float3 chroma_13 = (_e2919 - (dot(_e2920, luma_1)).xxx);
-            float _e2946 = material.dark;
-            float3 correction_1 = ((_e2946 > 0.5) ? ((0.03 * chroma_13) + (((-1.25 + (3.0 * interior_1)) / 255.0)).xxx) : ((0.12 * chroma_13) + (((-7.0 + (3.0 * interior_1)) / 255.0)).xxx));
-            float3 _e2950 = color;
-            float3 contrast_2 = (detail_2 - _e2950);
+            float _e2993 = distance_;
+            float _e2997 = material.scale;
+            float interior_1 = saturate((-(_e2993) / (12.0 * _e2997)));
+            float3 _e3002 = regular_1;
+            float3 _e3003 = regular_1;
+            float3 chroma_13 = (_e3002 - (dot(_e3003, luma_1)).xxx);
+            float _e3029 = material.dark;
+            float3 correction_1 = ((_e3029 > 0.5) ? ((0.03 * chroma_13) + (((-1.25 + (3.0 * interior_1)) / 255.0)).xxx) : ((0.12 * chroma_13) + (((-7.0 + (3.0 * interior_1)) / 255.0)).xxx));
+            float3 _e3033 = color;
+            float3 contrast_2 = (detail_2 - _e3033);
             amount = smoothstep(0.0025, 0.04, dot(contrast_2, contrast_2));
             float d_4 = dot(detail_2, luma_1);
-            float3 _e2958 = color;
-            float w_3 = dot(_e2958, luma_1);
-            float3 _e2966 = color;
-            float3 _e2983 = color;
-            float _e2996 = material.dark;
-            textured = ((_e2996 > 0.5) ? (((((0.72 * detail_2) - ((0.3 * d_4)).xxx) - (0.07 * _e2983)) + ((0.14 * w_3)).xxx) + (0.228).xxx) : (((((0.61 * detail_2) - ((0.39 * d_4)).xxx) + (0.58 * _e2966)) - ((0.22 * w_3)).xxx) + (0.453).xxx));
-            float3 _e3007 = color;
-            float3 _e3024 = color;
-            float _e3037 = material.dark;
-            float3 rich = ((_e3037 > 0.5) ? (((((0.48 * detail_2) - ((0.12 * d_4)).xxx) + (0.62 * _e3024)) - ((0.3 * w_3)).xxx) + (0.126).xxx) : (((((1.04 * detail_2) - ((0.56 * d_4)).xxx) + (0.17 * _e3007)) - ((0.03 * w_3)).xxx) + (0.438).xxx));
             float3 _e3041 = color;
-            float3 _e3042 = color;
-            float3 mean_chroma = (_e3041 - (dot(_e3042, (0.33333334).xxx)).xxx);
-            float _e3048 = energy;
-            float variance = (_e3048 - dot(mean_chroma, mean_chroma));
+            float w_3 = dot(_e3041, luma_1);
+            float3 _e3049 = color;
+            float3 _e3066 = color;
+            float _e3079 = material.dark;
+            textured = ((_e3079 > 0.5) ? (((((0.72 * detail_2) - ((0.3 * d_4)).xxx) - (0.07 * _e3066)) + ((0.14 * w_3)).xxx) + (0.228).xxx) : (((((0.61 * detail_2) - ((0.39 * d_4)).xxx) + (0.58 * _e3049)) - ((0.22 * w_3)).xxx) + (0.453).xxx));
+            float3 _e3090 = color;
+            float3 _e3107 = color;
+            float _e3120 = material.dark;
+            float3 rich = ((_e3120 > 0.5) ? (((((0.48 * detail_2) - ((0.12 * d_4)).xxx) + (0.62 * _e3107)) - ((0.3 * w_3)).xxx) + (0.126).xxx) : (((((1.04 * detail_2) - ((0.56 * d_4)).xxx) + (0.17 * _e3090)) - ((0.03 * w_3)).xxx) + (0.438).xxx));
+            float3 _e3124 = color;
+            float3 _e3125 = color;
+            float3 mean_chroma = (_e3124 - (dot(_e3125, (0.33333334).xxx)).xxx);
+            float _e3131 = energy;
+            float variance = (_e3131 - dot(mean_chroma, mean_chroma));
             float uniform_hue = (1.0 - smoothstep(0.008, 0.026, variance));
-            float3 _e3056 = textured;
-            textured = lerp(_e3056, rich, (uniform_hue * smoothstep(0.22, 0.35, range)));
-            float _e3062 = amount;
-            amount = lerp(_e3062, smoothstep(0.0002, 0.005, dot(contrast_2, contrast_2)), neutral);
-            float _e3078 = material.dark;
-            float ink = ((_e3078 > 0.5) ? ((0.42 * d_4) + 0.185) : ((0.32 * d_4) + 0.69));
-            float3 _e3082 = textured;
-            float3 _e3089 = color;
-            textured = lerp(_e3082, (((ink).xxx + (0.7 * (detail_2 - (d_4).xxx))) + (0.4 * (_e3089 - (w_3).xxx))), neutral);
-            float3 _e3096 = regular_1;
-            float3 _e3098 = textured;
-            float _e3099 = amount;
-            regular_1 = saturate(lerp((_e3096 + correction_1), _e3098, _e3099));
-            float _e3104 = material.dark;
-            if ((_e3104 > 0.5)) {
+            float3 _e3139 = textured;
+            textured = lerp(_e3139, rich, (uniform_hue * smoothstep(0.22, 0.35, range)));
+            float _e3145 = amount;
+            amount = lerp(_e3145, smoothstep(0.0002, 0.005, dot(contrast_2, contrast_2)), neutral);
+            float _e3161 = material.dark;
+            float ink = ((_e3161 > 0.5) ? ((0.42 * d_4) + 0.185) : ((0.32 * d_4) + 0.69));
+            float3 _e3165 = textured;
+            float3 _e3172 = color;
+            textured = lerp(_e3165, (((ink).xxx + (0.7 * (detail_2 - (d_4).xxx))) + (0.4 * (_e3172 - (w_3).xxx))), neutral);
+            float3 _e3179 = regular_1;
+            float3 _e3181 = textured;
+            float _e3182 = amount;
+            regular_1 = saturate(lerp((_e3179 + correction_1), _e3181, _e3182));
+            float _e3187 = material.dark;
+            if ((_e3187 > 0.5)) {
                 float dim_1 = (1.0 - smoothstep(0.28, 0.42, w_3));
                 float texture_weight = (uniform_hue * smoothstep(0.0002, 0.002, variance));
                 float gain_1 = (((dim_1 * texture_weight) * smoothstep(0.1, 0.22, range)) * (1.0 - smoothstep(0.28, 0.4, range)));
-                float3 _e3127 = regular_1;
-                regular_1 = saturate((_e3127 + (gain_1 * ((0.32 * mean_chroma) - (0.018).xxx))));
+                float3 _e3210 = regular_1;
+                regular_1 = saturate((_e3210 + (gain_1 * ((0.32 * mean_chroma) - (0.018).xxx))));
             }
             float3 delta_chroma = (contrast_2 - (dot(contrast_2, (0.33333334).xxx)).xxx);
             float isolated = ((uniform_hue * (1.0 - neutral)) * smoothstep(0.007, 0.055, dot(delta_chroma, delta_chroma)));
             float polarity = ((0.54 * smoothstep(0.08, 0.32, (d_4 - w_3))) - (0.27 * smoothstep(0.08, 0.32, (w_3 - d_4))));
-            float3 _e3162 = regular_1;
-            float _e3165 = material.dark;
-            regular_1 = saturate((_e3162 + (((((_e3165 > 0.5) ? -1.0 : 1.0) * isolated) * polarity) * (contrast_2 - ((0.68 * (d_4 - w_3))).xxx))));
-            float3 _e3181 = chroma_luma;
-            float3 covariance = (_e3181 - (mean_chroma * w_3));
+            float3 _e3245 = regular_1;
+            float _e3248 = material.dark;
+            regular_1 = saturate((_e3245 + (((((_e3248 > 0.5) ? -1.0 : 1.0) * isolated) * polarity) * (contrast_2 - ((0.68 * (d_4 - w_3))).xxx))));
+            float3 _e3264 = chroma_luma;
+            float3 covariance = (_e3264 - (mean_chroma * w_3));
             float muted = (uniform_hue * (1.0 - smoothstep(0.06, 0.26, range)));
-            float _e3192 = material.dark;
-            float3 tint_1 = ((((_e3192 > 0.5) ? -6.0 : 4.0) * muted) * covariance);
-            float3 _e3200 = regular_1;
-            regular_1 = saturate((_e3200 + (group_face * clamp(tint_1, (-0.08).xxx, (0.08).xxx))));
-            float _e3211 = material.group_diffusion;
-            float extent = ((_e3211 > 0.0) ? 2.0 : 1.1);
+            float _e3275 = material.dark;
+            float3 tint_1 = ((((_e3275 > 0.5) ? -6.0 : 4.0) * muted) * covariance);
+            float3 _e3283 = regular_1;
+            regular_1 = saturate((_e3283 + (group_face * clamp(tint_1, (-0.08).xxx, (0.08).xxx))));
+            float _e3294 = material.group_diffusion;
+            float extent = ((_e3294 > 0.0) ? 2.0 : 1.1);
             if ((group_weight > 0.0)) {
-                local_43 = (_e1772.inset < extent);
+                local_49 = (_e1831.inset < extent);
             } else {
-                local_43 = false;
+                local_49 = false;
             }
-            bool _e3224 = local_43;
-            if (_e3224) {
-                float _e3229 = material.bend;
-                local_44 = (_e3229 > 0.0);
+            bool _e3307 = local_49;
+            if (_e3307) {
+                float _e3312 = material.bend;
+                local_50 = (_e3312 > 0.0);
             } else {
-                local_44 = false;
+                local_50 = false;
             }
-            bool _e3233 = local_44;
-            if (_e3233) {
-                local_45 = (_e1772.highlight > 0.0);
+            bool _e3316 = local_50;
+            if (_e3316) {
+                local_51 = (_e1831.highlight > 0.0);
             } else {
-                local_45 = false;
+                local_51 = false;
             }
-            bool _e3240 = local_45;
-            if (_e3240) {
-                float _e3243 = material.bend;
-                float _e3244 = radius;
-                float outward_1 = min(_e3243, (0.7 * _e3244));
-                float _e3250 = material.scale;
-                float broad_1 = log2(max(1.0, (8.0 * _e3250)));
-                float2 _e3259 = normal;
-                float4 _e3263 = backdrop.SampleLevel(filtering, ((position.xy + (_e3259 * outward_1)) / uv_scale), broad_1);
-                float3 reflected_1 = _e3263.xyz;
+            bool _e3323 = local_51;
+            if (_e3323) {
+                float _e3326 = material.bend;
+                float _e3327 = radius;
+                float outward_1 = min(_e3326, (0.7 * _e3327));
+                float _e3333 = material.scale;
+                float broad_1 = log2(max(1.0, (8.0 * _e3333)));
+                float2 _e3342 = normal;
+                float4 _e3346 = backdrop.SampleLevel(filtering, ((position.xy + (_e3342 * outward_1)) / uv_scale), broad_1);
+                float3 reflected_1 = _e3346.xyz;
                 float3 delta_1 = (reflected_1 - detail_2);
                 float level_2 = dot(delta_1, luma_1);
-                float _e3273 = material.dark;
-                float gain_2 = ((_e3273 > 0.5) ? 0.21 : (0.16 - (0.09 * neutral)));
+                float _e3356 = material.dark;
+                float gain_2 = ((_e3356 > 0.5) ? 0.21 : (0.16 - (0.09 * neutral)));
                 float agreement = (1.0 - smoothstep(0.003, 0.012, variance));
-                float3 _e3283 = regular_1;
-                float3 _e3284 = regular_1;
-                float3 diffuse = (-0.1 * (_e3283 - (dot(_e3284, luma_1)).xxx));
+                float3 _e3366 = regular_1;
+                float3 _e3367 = regular_1;
+                float3 diffuse = (-0.1 * (_e3366 - (dot(_e3367, luma_1)).xxx));
                 float3 response_1 = lerp(diffuse, (((gain_2 * level_2)).xxx + (0.34 * (delta_1 - (level_2).xxx))), agreement);
-                float _e3300 = material.bend;
-                float _e3301 = radius;
-                float _e3304 = material.scale;
-                float amount_4 = saturate((_e3300 / max(_e3301, _e3304)));
-                float weight_1 = (((1.0 - smoothstep(0.2, 1.1, _e1772.inset)) * _e1772.highlight) * amount_4);
+                float _e3383 = material.bend;
+                float _e3384 = radius;
+                float _e3387 = material.scale;
+                float amount_4 = saturate((_e3383 / max(_e3384, _e3387)));
+                float weight_1 = (((1.0 - smoothstep(0.2, 1.1, _e1831.inset)) * _e1831.highlight) * amount_4);
                 reflection = (weight_1 * response_1);
-                float _e3321 = material.group_diffusion;
-                if ((_e3321 > 0.0)) {
-                    float3 _e3324 = color;
-                    float3 bounce = (reflected_1 - _e3324);
+                float _e3404 = material.group_diffusion;
+                if ((_e3404 > 0.0)) {
+                    float3 _e3407 = color;
+                    float3 bounce = (reflected_1 - _e3407);
                     float light = dot(bounce, luma_1);
-                    float _e3339 = material.dark;
-                    float3 fill = ((_e3339 > 0.5) ? (0.1 * bounce) : (((0.14 * light)).xxx + (0.17 * (bounce - (light).xxx))));
-                    float shoulder_3 = (((1.0 - smoothstep(0.0, 2.0, _e1772.inset)) * agreement) * (1.0 - neutral));
+                    float _e3422 = material.dark;
+                    float3 fill = ((_e3422 > 0.5) ? (0.1 * bounce) : (((0.14 * light)).xxx + (0.17 * (bounce - (light).xxx))));
+                    float shoulder_3 = (((1.0 - smoothstep(0.0, 2.0, _e1831.inset)) * agreement) * (1.0 - neutral));
                     float ink_1 = (neutral * smoothstep(0.0, 0.02, (abs((w_3 - d_4)) + abs(level_2))));
-                    float _e3363 = material.dark;
-                    float crest_1 = ((ink_1 * ((_e3363 > 0.5) ? 0.036 : -0.004)) * (1.0 - smoothstep(0.3, 0.9, _e1772.inset)));
-                    float3 _e3377 = reflection;
-                    float _e3380 = material.group_diffusion;
-                    reflection = (_e3377 + (((_e3380 * _e1772.highlight) * amount_4) * ((shoulder_3 * fill) + (crest_1).xxx)));
+                    float _e3446 = material.dark;
+                    float crest_1 = ((ink_1 * ((_e3446 > 0.5) ? 0.036 : -0.004)) * (1.0 - smoothstep(0.3, 0.9, _e1831.inset)));
+                    float3 _e3460 = reflection;
+                    float _e3463 = material.group_diffusion;
+                    reflection = (_e3460 + (((_e3463 * _e1831.highlight) * amount_4) * ((shoulder_3 * fill) + (crest_1).xxx)));
                 }
-                float3 _e3389 = regular_1;
-                float3 _e3390 = reflection;
-                regular_1 = saturate((_e3389 + _e3390));
+                float3 _e3472 = regular_1;
+                float3 _e3473 = reflection;
+                regular_1 = saturate((_e3472 + _e3473));
             }
         }
-        float3 _e3393 = clear_1;
-        float3 _e3394 = regular_1;
-        float3 _e3396 = frosted_1;
-        color = lerp(lerp(_e3393, _e3394, regular_mix_1), _e3396, frosted_mix_1);
+        float3 _e3476 = clear_1;
+        float3 _e3477 = regular_1;
+        float3 _e3479 = frosted_1;
+        color = lerp(lerp(_e3476, _e3477, regular_mix_1), _e3479, frosted_mix_1);
     } else {
-        float3 _e3398 = clear_1;
-        color = _e3398;
+        float3 _e3481 = clear_1;
+        color = _e3481;
     }
-    if (capsule) {
-        local_46 = !(continuous);
-    } else {
-        local_46 = false;
-    }
-    bool _e3411 = local_46;
-    if (_e3411) {
-        local_47 = !(vertical);
-    } else {
-        local_47 = false;
-    }
-    bool _e3416 = local_47;
-    if (_e3416) {
-        float _e3419 = radius;
-        local_48 = (_e3419 > 0.0);
-    } else {
-        local_48 = false;
-    }
-    bool _e3423 = local_48;
-    if (_e3423) {
+    if (horizontal) {
         if (!(circular_clear)) {
-            local_50 = (_e1772.inset < 2.0);
+            local_53 = (_e1831.inset < 2.0);
         } else {
-            local_50 = true;
+            local_53 = true;
         }
-        bool _e3433 = local_50;
-        if (!(_e3433)) {
-            float _e3437 = distance_;
-            float _e3440 = material.scale;
-            local_51 = (_e3437 > (-1.2 * _e3440));
+        bool _e3499 = local_53;
+        if (!(_e3499)) {
+            float _e3503 = distance_;
+            float _e3506 = material.scale;
+            local_54 = (_e3503 > (-1.2 * _e3506));
         } else {
-            local_51 = true;
+            local_54 = true;
         }
-        bool _e3445 = local_51;
-        local_49 = _e3445;
-    } else {
-        local_49 = false;
-    }
-    bool _e3447 = local_49;
-    if (_e3447) {
-        float _e3449 = radius;
-        float flat = (half_size_2.x - _e3449);
-        float _e3454 = radius;
-        float along = ((abs(local_64.x) - flat) / _e3454);
-        float _e3456 = radius;
-        straight = smoothstep(0.0, (0.52 * _e3456), flat);
-        shoulder = ((0.7 * smoothstep(-0.52, 0.3, along)) * (1.0 - smoothstep(0.12, 0.56, along)));
-        float _e3474 = material.scale;
-        float _e3479 = material.scale;
-        float _e3482 = radius;
-        float room_2 = smoothstep((20.0 * _e3474), (38.0 * _e3479), min(_e3482, (0.5 * flat)));
-        float _e3487 = shoulder;
-        regular_shift = (_e3487 * room_2);
-        float _e3489 = straight;
-        float _e3495 = material.dark;
-        regular_span = (_e3489 * ((_e3495 > 0.5) ? lerp(0.35, 1.0, room_2) : 1.0));
-    }
-    if (!(continuous)) {
-        local_52 = (capsule_weight > 0.0);
+        bool _e3511 = local_54;
+        local_52 = _e3511;
     } else {
         local_52 = false;
     }
-    bool _e3507 = local_52;
-    if (_e3507) {
-        float _e3508 = regular_span;
-        rim_weight = (capsule_weight * (1.0 - smoothstep((1.0 + (0.6 * _e3508)), 2.0, _e1772.inset)));
+    bool _e3513 = local_52;
+    if (_e3513) {
+        float _e3517 = radius;
+        float along = ((abs(local_67.x) - flat) / _e3517);
+        float _e3519 = radius;
+        straight = smoothstep(0.0, (0.52 * _e3519), flat);
+        shoulder = ((0.7 * smoothstep(-0.52, 0.3, along)) * (1.0 - smoothstep(0.12, 0.56, along)));
+        float _e3535 = shoulder;
+        regular_shift = (_e3535 * shoulder_room);
+        float _e3537 = straight;
+        float _e3543 = material.dark;
+        regular_span = (_e3537 * ((_e3543 > 0.5) ? lerp(0.35, 1.0, shoulder_room) : 1.0));
     }
-    float3 face_color = color;
-    float3 _e3522 = color;
-    float _e3523 = rim_weight;
-    float _e3528 = facing;
-    color = (_e3522 * (1.0 - (((0.06 * (1.0 - _e3523)) * (1.0 - _e3528)) * _e1772.line_)));
-    float3 _e3537 = color;
-    float _e3540 = strength;
-    float _e3541 = facing;
-    lit_ = lerp(_e3537, (1.0).xxx, ((_e3540 * _e3541) * _e1772.light));
-    float _e3549 = material.increased_contrast;
-    if ((_e3549 > 0.5)) {
-        local_53 = !(minify);
-    } else {
-        local_53 = false;
-    }
-    bool _e3556 = local_53;
-    if (_e3556) {
-        local_54 = (regular_mix_1 < 1.0);
-    } else {
-        local_54 = false;
-    }
-    bool _e3562 = local_54;
-    if (_e3562) {
-        float _e3563 = distance_;
-        float _e3567 = material.scale;
-        float inset_1 = max((-(_e3563) / _e3567), 0.0);
-        float _e3571 = facing;
-        float crest_2 = (_e3571 * saturate((2.0 * (1.05 - inset_1))));
-        float _e3578 = facing;
-        float _e3581 = facing;
-        float halo_2 = (((0.25 * _e3578) * _e3581) * exp((-0.5 * inset_1)));
-        float3 reflection_2 = ((face_color + (((0.02).xxx + (0.4 * face_color)) * crest_2)) + (halo_2).xxx);
-        float weight_2 = ((1.0 - regular_mix_1) * saturate((2.0 * (1.75 - inset_1))));
-        float3 _e3604 = lit_;
-        lit_ = lerp(_e3604, reflection_2, weight_2);
-    } else {
-        if (clear_rim) {
-            float _e3607 = normal.y;
-            float n_1 = abs(_e3607);
-            float n2_ = (n_1 * n_1);
-            float n8_ = (((n2_ * n2_) * n2_) * n2_);
-            float round_shift = ((0.53 * smoothstep(0.84, 0.99, n_1)) * (1.0 - smoothstep(0.99, 1.0, n_1)));
-            float _e3624 = shoulder;
-            float _e3625 = straight;
-            float shift_1 = lerp(round_shift, _e3624, _e3625);
-            float inset_2 = (_e1772.inset - shift_1);
-            float crest_3 = (((0.5 * n2_) * (1.0 + n8_)) * saturate((2.0 * (1.05 - inset_2))));
-            float3 peak_1 = (((0.315).xxx + (0.565 * face_color)) * crest_3);
-            float3 halo_3 = ((((0.064).xxx + (0.47 * min(face_color, ((1.0).xxx - face_color)))) * n8_) * exp((-(max(inset_2, 0.0)) / 2.0)));
-            float3 _e3670 = lit_;
-            lit_ = lerp(saturate((face_color + max((peak_1 * _e1772.highlight), (halo_3 * _e1772.halo)))), _e3670, regular_mix_1);
-            edge_shift = (shift_1 * (1.0 - regular_mix_1));
-            float shadow_2 = (((0.57 * (1.0 - n_1)) * (1.0 - n_1)) * (1.0 - regular_mix_1));
-            under = lerp(original, float4(0.0, 0.0, 0.0, 1.0), shadow_2);
-        }
-    }
-    float _e3693 = material.increased_contrast;
-    if ((_e3693 > 0.5)) {
-        float _e3700 = material.dark;
-        local_55 = (_e3700 < 0.5);
+    if (!(continuous)) {
+        local_55 = (capsule_weight > 0.0);
     } else {
         local_55 = false;
     }
-    bool _e3704 = local_55;
-    if (_e3704) {
+    bool _e3555 = local_55;
+    if (_e3555) {
+        float _e3556 = regular_span;
+        rim_weight = (capsule_weight * (1.0 - smoothstep((1.0 + (0.6 * _e3556)), 2.0, _e1831.inset)));
+    }
+    float3 face_color = color;
+    float3 _e3570 = color;
+    float _e3571 = rim_weight;
+    float _e3576 = facing;
+    color = (_e3570 * (1.0 - (((0.06 * (1.0 - _e3571)) * (1.0 - _e3576)) * _e1831.line_)));
+    float3 _e3585 = color;
+    float _e3588 = strength;
+    float _e3589 = facing;
+    lit_ = lerp(_e3585, (1.0).xxx, ((_e3588 * _e3589) * _e1831.light));
+    float _e3595 = distance_;
+    finish_distance = _e3595;
+    float _e3599 = material.increased_contrast;
+    if ((_e3599 > 0.5)) {
         local_56 = !(minify);
     } else {
         local_56 = false;
     }
-    bool _e3709 = local_56;
-    if (_e3709) {
-        float weight_3 = ((regular_mix_1 * (1.0 - frosted_mix_1)) * saturate((4.0 * (2.0 - _e1772.inset))));
-        float inset_3 = max(_e1772.inset, 0.0);
-        float3 crest_4 = (((0.125).xxx + (0.22 * face_color)) * saturate((2.0 * (1.12 - inset_3))));
-        float3 halo_4 = (((0.03).xxx + (0.175 * face_color)) * exp((-0.5 * inset_3)));
-        float _e3743 = facing;
-        float _e3744 = facing;
-        float _e3746 = facing;
-        float3 reflection_3 = (face_color + (((_e3743 * _e3744) * _e3746) * (crest_4 + halo_4)));
-        float3 _e3751 = lit_;
-        lit_ = lerp(_e3751, reflection_3, weight_3);
-        float _e3753 = facing;
-        facing = (_e3753 * (1.0 - weight_3));
-    }
-    float _e3757 = regular_span;
-    float amount_5 = (_e3757 * capsule_weight);
-    float _e3759 = edge_shift;
-    if (!((_e3759 > 0.0))) {
-        local_57 = (amount_5 > 0.0);
+    bool _e3606 = local_56;
+    if (_e3606) {
+        local_57 = (frosted_mix_1 < 1.0);
     } else {
-        local_57 = true;
+        local_57 = false;
     }
-    bool _e3768 = local_57;
-    if (_e3768) {
-        float _e3771 = material.dark;
-        float _e3778 = coverage;
-        float shadow_3 = ((((_e3771 > 0.5) ? 0.0 : 0.13) * amount_5) * _e3778);
-        float4 _e3780 = under;
-        under = lerp(_e3780, float4(0.0, 0.0, 0.0, 1.0), shadow_3);
-        float _e3787 = distance_;
-        float _e3792 = material.scale;
-        float _e3793 = edge_shift;
-        float _e3794 = regular_shift;
-        coverage = saturate(((0.5 - _e3787) - (_e3792 * (_e3793 + (amount_5 * _e3794)))));
-    }
-    float _e3800 = rim_weight;
-    if ((_e3800 > 0.0)) {
-        float inset_4 = max(_e1772.inset, 0.0);
-        float _e3807 = normal.y;
-        float _e3814 = material.dark;
-        peak = ((_e3814 > 0.5) ? (0.36 - (0.025 * _e3807)) : 0.245);
-        if (button) {
-            float _e3822 = material.dark;
-            peak = ((_e3822 > 0.5) ? 0.47 : 0.31);
-        }
-        float _e3828 = peak;
-        float _e3830 = normal.y;
-        float _e3833 = normal.y;
-        reflection_1 = (((_e3828 * _e3830) * _e3833) * saturate((2.5 * (1.1 - inset_4))));
-        float _e3844 = material.dark;
-        halo_gain = ((_e3844 > 0.5) ? 0.16 : 0.11);
-        decay = (inset_4 / 3.0);
-        float3 _e3854 = color;
-        float3 _e3855 = color;
-        float _e3862 = material.dark;
-        if ((_e3862 > 0.5)) {
-            local_58 = !(button);
+    bool _e3612 = local_57;
+    if (_e3612) {
+        float _e3615 = material.dark;
+        bool dark = (_e3615 > 0.5);
+        float clear_weight = ((1.0 - regular_mix_1) * contrast_span);
+        float regular_weight = (regular_mix_1 * (1.0 - frosted_mix_1));
+        float _e3624 = shoulder;
+        float regular_turn = (_e3624 * (1.0 - smoothstep(1.5, 2.0, _e1831.inset)));
+        float _e3632 = shoulder;
+        float turn = (((0.93 * _e3632) * clear_weight) + ((((dark ? 0.69 : 0.97) * regular_turn) * contrast_span) * regular_weight));
+        float inset_1 = max((_e1831.inset - turn), 0.0);
+        float _e3647 = finish_distance;
+        float _e3653 = material.scale;
+        finish_distance = (_e3647 + ((turn - (contrast_clear_inset * clear_weight)) * _e3653));
+        float _e3657 = normal.y;
+        float flank_1 = (1.0 - abs(_e3657));
+        float _e3661 = coverage;
+        float shade_1 = (dark ? ((0.57 * flank_1) * flank_1) : (0.15 * _e3661));
+        float shadow_2 = ((((0.57 * flank_1) * flank_1) * clear_weight) + ((shade_1 * contrast_span) * regular_weight));
+        float4 _e3675 = under;
+        under = lerp(_e3675, float4(0.0, 0.0, 0.0, 1.0), shadow_2);
+        if (!(!(dark))) {
+            local_58 = (regular_mix_1 < 1.0);
         } else {
-            local_58 = false;
+            local_58 = true;
         }
-        bool _e3869 = local_58;
-        tint = (_e3869 ? lerp(_e3855, (0.42).xxx, 0.28) : _e3854);
-        float _e3872 = regular_span;
-        if ((_e3872 > 0.0)) {
-            float _e3877 = material.dark;
-            bool dark = (_e3877 > 0.5);
-            float _e3880 = regular_shift;
-            float crest_inset = max((inset_4 - _e3880), 0.0);
-            float3 _e3886 = color;
-            float3 glint_1 = (dark ? (0.205).xxx : ((0.135).xxx + (0.1 * _e3886)));
-            float _e3893 = reflection_1;
-            float _e3894 = facing;
-            float _e3895 = facing;
-            float _e3903 = regular_span;
-            reflection_1 = lerp(_e3893, ((_e3894 * _e3895) * saturate((1.25 * (1.18 - crest_inset)))), _e3903);
-            float _e3905 = halo_gain;
-            float _e3906 = regular_span;
-            halo_gain = lerp(_e3905, 0.33, _e3906);
-            float _e3909 = decay;
-            float _e3912 = regular_span;
-            decay = lerp(_e3909, (0.5 * crest_inset), _e3912);
-            float3 _e3914 = tint;
-            float _e3915 = regular_span;
-            tint = lerp(_e3914, glint_1, _e3915);
-            float3 _e3917 = color;
-            float _e3921 = regular_span;
-            float3 _e3923 = color;
-            float3 _e3924 = color;
-            color = (_e3917 + (((dark ? 0.03 : 0.16) * _e3921) * (_e3923 - (dot(_e3924, luma_1)).xxx)));
+        bool _e3691 = local_58;
+        if (_e3691) {
+            falloff = exp((-0.5 * inset_1));
         }
-        float _e3930 = halo_gain;
-        float _e3931 = facing;
-        float _e3933 = facing;
-        float _e3935 = decay;
-        halo = (((_e3930 * _e3931) * _e3933) * exp(-(_e3935)));
-        if (continuous) {
-            float _e3941 = color.x;
-            float _e3943 = color.y;
-            float _e3945 = color.z;
-            float _e3949 = color.x;
-            float _e3951 = color.y;
-            float _e3953 = color.z;
-            float chroma_14 = (max(_e3941, max(_e3943, _e3945)) - min(_e3949, min(_e3951, _e3953)));
-            float gray_2 = (1.0 - smoothstep(0.015, 0.105, chroma_14));
-            float _e3963 = member_half.x;
-            float _e3965 = member_half.y;
-            float _e3967 = radius;
-            float roundness = (1.0 - smoothstep(1.0, 1.55, (max(_e3963, _e3965) / _e3967)));
-            float _e3976 = material.scale;
-            float coarse = saturate((2.0 - _e3976));
-            float _e3982 = material.dark;
-            float level_3 = ((_e3982 > 0.5) ? 0.009 : -0.02);
-            float _e3991 = material.dark;
-            float compact = ((_e3991 > 0.5) ? (gray_2 * roundness) : 0.0);
-            float _e3996 = coverage;
-            float _e4000 = coverage;
-            float _e4002 = coverage;
-            coverage = (_e3996 + ((((0.42 * coarse) * compact) * _e4000) * (1.0 - _e4002)));
-            float _e4008 = normal.y;
-            float _e4010 = normal.y;
-            float n2_1 = (_e4008 * _e4010);
-            float3 _e4012 = color;
-            color = (_e4012 + (((gray_2 * level_3) - ((compact * 0.008) * saturate((2.5 - inset_4))))).xxx);
-            float3 _e4023 = tint;
-            float3 _e4024 = color;
-            tint = lerp(_e4023, _e4024, gray_2);
-            float _e4028 = material.dark;
-            peak = ((_e4028 > 0.5) ? 0.58 : 0.35);
-            float _e4044 = material.dark;
-            float neutral_peak = ((_e4044 > 0.5) ? (0.54 - (0.13 * roundness)) : (0.37 - (0.13 * roundness)));
-            float _e4048 = peak;
-            peak = lerp(_e4048, (neutral_peak * (1.0 - ((0.17 * coarse) * (1.0 - roundness)))), gray_2);
-            float _e4058 = peak;
-            float _e4060 = normal.y;
-            float _e4063 = normal.y;
-            reflection_1 = (((_e4058 * _e4060) * _e4063) * saturate((2.0 * ((1.05 + ((0.11 * gray_2) * roundness)) - inset_4))));
-            float _e4075 = reflection_1;
-            reflection_1 = (_e4075 * lerp(1.0, n2_1, compact));
-            float _e4081 = material.dark;
-            float _e4087 = facing;
-            float _e4089 = facing;
-            halo = ((((((_e4081 > 0.5) ? 0.21 : 0.095) * _e4087) * _e4089) * exp((-(inset_4) / 2.1))) * lerp(1.0, n2_1, compact));
+        if ((regular_mix_1 < 1.0)) {
+            float _e3697 = facing;
+            float crest_2 = (_e3697 * saturate((2.0 * (lerp(1.05, 1.0, contrast_span) - inset_1))));
+            float _e3706 = facing;
+            float _e3707 = facing;
+            float _e3709 = falloff;
+            float halo_2 = ((_e3706 * _e3707) * _e3709);
+            float3 peak_1 = lerp(((0.02).xxx + (0.4 * face_color)), (0.25 * ((1.0).xxx + face_color)), contrast_span);
+            float3 glow_1 = lerp((0.25).xxx, (0.125 * ((1.0).xxx + face_color)), contrast_span);
+            float weight_2 = ((1.0 - regular_mix_1) * lerp(saturate((2.0 * (1.75 - inset_1))), 1.0, contrast_span));
+            float3 _e3740 = lit_;
+            lit_ = lerp(_e3740, ((face_color + (peak_1 * crest_2)) + (glow_1 * halo_2)), weight_2);
         }
-        if (button) {
-            float _e4103 = material.dark;
-            local_59 = (_e4103 > 0.5);
+        if (!(dark)) {
+            local_59 = (regular_weight > 0.0);
         } else {
             local_59 = false;
         }
-        bool _e4107 = local_59;
-        if (_e4107) {
-            float _e4109 = color.x;
-            float _e4111 = color.y;
-            float _e4113 = color.z;
-            float _e4117 = color.x;
-            float _e4119 = color.y;
-            float _e4121 = color.z;
-            float chroma_15 = (max(_e4109, max(_e4111, _e4113)) - min(_e4117, min(_e4119, _e4121)));
-            float3 _e4127 = color;
-            tint = lerp((0.55).xxx, _e4127, smoothstep(0.04, 0.24, chroma_15));
-            float _e4132 = peak;
-            float _e4134 = normal.y;
-            float _e4137 = normal.y;
-            reflection_1 = (((_e4132 * _e4134) * _e4137) * saturate((2.0 * (1.04 - inset_4))));
+        bool _e3752 = local_59;
+        if (_e3752) {
+            float weight_3 = (regular_weight * saturate((4.0 * (2.0 - _e1831.inset))));
+            float3 peak_2 = lerp(((0.125).xxx + (0.22 * face_color)), ((0.15).xxx + (0.35 * face_color)), contrast_span);
+            float3 glow_2 = lerp(((0.03).xxx + (0.175 * face_color)), ((0.05).xxx + (0.15 * face_color)), contrast_span);
+            float3 crest_3 = (peak_2 * saturate((2.0 * (lerp(1.12, 0.99, contrast_span) - inset_1))));
+            float _e3790 = falloff;
+            float3 halo_3 = (glow_2 * _e3790);
+            float3 _e3792 = lit_;
+            float _e3793 = facing;
+            float _e3794 = facing;
+            float _e3796 = facing;
+            lit_ = lerp(_e3792, (face_color + (((_e3793 * _e3794) * _e3796) * (crest_3 + halo_3))), weight_3);
+            float _e3802 = facing;
+            facing = (_e3802 * (1.0 - weight_3));
         }
-        float3 _e4145 = lit_;
-        float3 _e4146 = color;
-        float3 _e4147 = tint;
-        float _e4148 = reflection_1;
-        float _e4151 = halo;
-        float _e4158 = rim_weight;
-        lit_ = lerp(_e4145, saturate((_e4146 + (_e4147 * max((_e4148 * _e1772.highlight), (_e4151 * _e1772.halo))))), _e4158);
+        float _e3806 = facing;
+        facing = (_e3806 * ((1.0 - clear_weight) - (dark ? ((contrast_span * regular_weight) * (0.08 + (0.42 * regular_turn))) : 0.0)));
+    } else {
+        if (clear_rim) {
+            float _e3820 = normal.y;
+            float n_1 = abs(_e3820);
+            float n2_ = (n_1 * n_1);
+            float n8_ = (((n2_ * n2_) * n2_) * n2_);
+            float round_shift = ((0.53 * smoothstep(0.84, 0.99, n_1)) * (1.0 - smoothstep(0.99, 1.0, n_1)));
+            float _e3837 = shoulder;
+            float _e3838 = straight;
+            float shift_1 = lerp(round_shift, _e3837, _e3838);
+            float inset_2 = (_e1831.inset - shift_1);
+            float crest_4 = (((0.5 * n2_) * (1.0 + n8_)) * saturate((2.0 * (1.05 - inset_2))));
+            float3 peak_3 = (((0.315).xxx + (0.565 * face_color)) * crest_4);
+            float3 halo_4 = ((((0.064).xxx + (0.47 * min(face_color, ((1.0).xxx - face_color)))) * n8_) * exp((-(max(inset_2, 0.0)) / 2.0)));
+            float3 _e3883 = lit_;
+            lit_ = lerp(saturate((face_color + max((peak_3 * _e1831.highlight), (halo_4 * _e1831.halo)))), _e3883, regular_mix_1);
+            edge_shift = (shift_1 * (1.0 - regular_mix_1));
+            float shadow_3 = (((0.57 * (1.0 - n_1)) * (1.0 - n_1)) * (1.0 - regular_mix_1));
+            under = lerp(original, float4(0.0, 0.0, 0.0, 1.0), shadow_3);
+        }
+    }
+    float _e3904 = regular_span;
+    float amount_5 = (_e3904 * capsule_weight);
+    float _e3906 = edge_shift;
+    if (!((_e3906 > 0.0))) {
+        local_60 = (amount_5 > 0.0);
+    } else {
+        local_60 = true;
+    }
+    bool _e3915 = local_60;
+    if (_e3915) {
+        float _e3918 = material.dark;
+        float _e3925 = coverage;
+        float shadow_4 = ((((_e3918 > 0.5) ? 0.0 : 0.13) * amount_5) * _e3925);
+        float4 _e3927 = under;
+        under = lerp(_e3927, float4(0.0, 0.0, 0.0, 1.0), shadow_4);
+        float _e3934 = distance_;
+        float _e3939 = material.scale;
+        float _e3940 = edge_shift;
+        float _e3941 = regular_shift;
+        coverage = saturate(((0.5 - _e3934) - (_e3939 * (_e3940 + (amount_5 * _e3941)))));
+    }
+    float _e3947 = rim_weight;
+    if ((_e3947 > 0.0)) {
+        float inset_3 = max(_e1831.inset, 0.0);
+        float _e3954 = normal.y;
+        float _e3961 = material.dark;
+        peak = ((_e3961 > 0.5) ? (0.36 - (0.025 * _e3954)) : 0.245);
+        if (button) {
+            float _e3969 = material.dark;
+            peak = ((_e3969 > 0.5) ? 0.47 : 0.31);
+        }
+        float _e3975 = peak;
+        float _e3977 = normal.y;
+        float _e3980 = normal.y;
+        reflection_1 = (((_e3975 * _e3977) * _e3980) * saturate((2.5 * (1.1 - inset_3))));
+        float _e3991 = material.dark;
+        halo_gain = ((_e3991 > 0.5) ? 0.16 : 0.11);
+        decay = (inset_3 / 3.0);
+        float3 _e4001 = color;
+        float3 _e4002 = color;
+        float _e4009 = material.dark;
+        if ((_e4009 > 0.5)) {
+            local_61 = !(button);
+        } else {
+            local_61 = false;
+        }
+        bool _e4016 = local_61;
+        tint = (_e4016 ? lerp(_e4002, (0.42).xxx, 0.28) : _e4001);
+        float _e4019 = regular_span;
+        if ((_e4019 > 0.0)) {
+            float _e4024 = material.dark;
+            bool dark_1 = (_e4024 > 0.5);
+            float _e4027 = regular_shift;
+            float crest_inset = max((inset_3 - _e4027), 0.0);
+            float3 _e4033 = color;
+            float3 glint_1 = (dark_1 ? (0.205).xxx : ((0.135).xxx + (0.1 * _e4033)));
+            float _e4040 = reflection_1;
+            float _e4041 = facing;
+            float _e4042 = facing;
+            float _e4050 = regular_span;
+            reflection_1 = lerp(_e4040, ((_e4041 * _e4042) * saturate((1.25 * (1.18 - crest_inset)))), _e4050);
+            float _e4052 = halo_gain;
+            float _e4053 = regular_span;
+            halo_gain = lerp(_e4052, 0.33, _e4053);
+            float _e4056 = decay;
+            float _e4059 = regular_span;
+            decay = lerp(_e4056, (0.5 * crest_inset), _e4059);
+            float3 _e4061 = tint;
+            float _e4062 = regular_span;
+            tint = lerp(_e4061, glint_1, _e4062);
+            float3 _e4064 = color;
+            float _e4068 = regular_span;
+            float3 _e4070 = color;
+            float3 _e4071 = color;
+            color = (_e4064 + (((dark_1 ? 0.03 : 0.16) * _e4068) * (_e4070 - (dot(_e4071, luma_1)).xxx)));
+        }
+        float _e4077 = halo_gain;
+        float _e4078 = facing;
+        float _e4080 = facing;
+        float _e4082 = decay;
+        halo = (((_e4077 * _e4078) * _e4080) * exp(-(_e4082)));
+        if (continuous) {
+            float _e4088 = color.x;
+            float _e4090 = color.y;
+            float _e4092 = color.z;
+            float _e4096 = color.x;
+            float _e4098 = color.y;
+            float _e4100 = color.z;
+            float chroma_14 = (max(_e4088, max(_e4090, _e4092)) - min(_e4096, min(_e4098, _e4100)));
+            float gray_2 = (1.0 - smoothstep(0.015, 0.105, chroma_14));
+            float _e4110 = member_half.x;
+            float _e4112 = member_half.y;
+            float _e4114 = radius;
+            float roundness = (1.0 - smoothstep(1.0, 1.55, (max(_e4110, _e4112) / _e4114)));
+            float _e4123 = material.scale;
+            float coarse = saturate((2.0 - _e4123));
+            float _e4129 = material.dark;
+            float level_3 = ((_e4129 > 0.5) ? 0.009 : -0.02);
+            float _e4138 = material.dark;
+            float compact = ((_e4138 > 0.5) ? (gray_2 * roundness) : 0.0);
+            float _e4143 = coverage;
+            float _e4147 = coverage;
+            float _e4149 = coverage;
+            coverage = (_e4143 + ((((0.42 * coarse) * compact) * _e4147) * (1.0 - _e4149)));
+            float _e4155 = normal.y;
+            float _e4157 = normal.y;
+            float n2_1 = (_e4155 * _e4157);
+            float3 _e4159 = color;
+            color = (_e4159 + (((gray_2 * level_3) - ((compact * 0.008) * saturate((2.5 - inset_3))))).xxx);
+            float3 _e4170 = tint;
+            float3 _e4171 = color;
+            tint = lerp(_e4170, _e4171, gray_2);
+            float _e4175 = material.dark;
+            peak = ((_e4175 > 0.5) ? 0.58 : 0.35);
+            float _e4191 = material.dark;
+            float neutral_peak = ((_e4191 > 0.5) ? (0.54 - (0.13 * roundness)) : (0.37 - (0.13 * roundness)));
+            float _e4195 = peak;
+            peak = lerp(_e4195, (neutral_peak * (1.0 - ((0.17 * coarse) * (1.0 - roundness)))), gray_2);
+            float _e4205 = peak;
+            float _e4207 = normal.y;
+            float _e4210 = normal.y;
+            reflection_1 = (((_e4205 * _e4207) * _e4210) * saturate((2.0 * ((1.05 + ((0.11 * gray_2) * roundness)) - inset_3))));
+            float _e4222 = reflection_1;
+            reflection_1 = (_e4222 * lerp(1.0, n2_1, compact));
+            float _e4228 = material.dark;
+            float _e4234 = facing;
+            float _e4236 = facing;
+            halo = ((((((_e4228 > 0.5) ? 0.21 : 0.095) * _e4234) * _e4236) * exp((-(inset_3) / 2.1))) * lerp(1.0, n2_1, compact));
+        }
+        if (button) {
+            float _e4250 = material.dark;
+            local_62 = (_e4250 > 0.5);
+        } else {
+            local_62 = false;
+        }
+        bool _e4254 = local_62;
+        if (_e4254) {
+            float _e4256 = color.x;
+            float _e4258 = color.y;
+            float _e4260 = color.z;
+            float _e4264 = color.x;
+            float _e4266 = color.y;
+            float _e4268 = color.z;
+            float chroma_15 = (max(_e4256, max(_e4258, _e4260)) - min(_e4264, min(_e4266, _e4268)));
+            float3 _e4274 = color;
+            tint = lerp((0.55).xxx, _e4274, smoothstep(0.04, 0.24, chroma_15));
+            float _e4279 = peak;
+            float _e4281 = normal.y;
+            float _e4284 = normal.y;
+            reflection_1 = (((_e4279 * _e4281) * _e4284) * saturate((2.0 * (1.04 - inset_3))));
+        }
+        float3 _e4292 = lit_;
+        float3 _e4293 = color;
+        float3 _e4294 = tint;
+        float _e4295 = reflection_1;
+        float _e4298 = halo;
+        float _e4305 = rim_weight;
+        lit_ = lerp(_e4292, saturate((_e4293 + (_e4294 * max((_e4295 * _e1831.highlight), (_e4298 * _e1831.halo))))), _e4305);
     }
     if (minify) {
-        float3 _e4160 = lit_;
-        float _e4161 = facing;
-        const float3 _e4162 = lifted_edge(_e4160, _e4161, _e1772);
-        lit_ = _e4162;
+        float3 _e4307 = lit_;
+        float _e4308 = facing;
+        const float3 _e4309 = lifted_edge(_e4307, _e4308, _e1831);
+        lit_ = _e4309;
     }
-    float4 _e4163 = under;
-    float3 _e4164 = lit_;
-    float _e4165 = distance_;
-    float _e4166 = facing;
-    float _e4167 = coverage;
-    const float4 _e4168 = active_finish(_e4163, _e4164, _e4165, _e4166, regular_mix_1, frosted_mix_1, _e4167);
-    return _e4168;
+    float4 _e4310 = under;
+    float3 _e4311 = lit_;
+    float _e4312 = finish_distance;
+    float _e4313 = facing;
+    float _e4314 = coverage;
+    const float4 _e4315 = active_finish(_e4310, _e4311, _e4312, _e4313, regular_mix_1, frosted_mix_1, _e4314);
+    return _e4315;
 }

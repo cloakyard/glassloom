@@ -134,6 +134,8 @@ fn lifted_edge(lit: vec3f, facing: f32, rim: GlassRim) -> vec3f {
     return color * (1.0 - edge * mix(0.65, select(0.38, 0.04, material.dark > 0.5), facing));
 }
 
+const contrast_clear_inset: f32 = 0.086;
+
 // The full, ordinary and prewarmed lifted paths share the measured active
 // contrast response. The inactive material has its own fit.
 fn active_finish(under: vec4f, lit: vec3f, distance: f32, facing: f32,
@@ -147,7 +149,7 @@ fn active_finish(under: vec4f, lit: vec3f, distance: f32, facing: f32,
         color = saturate(color * fit.x + fit.y);
         let regular_edge = select(vec3f(1, 0.685, 0.012), vec3f(0.304, 0.671, 0.027), material.dark > 0.5);
         let frosted_edge = select(vec3f(1, 1.56, 0), vec3f(0.317, 0.709, 0), material.dark > 0.5);
-        let edge = mix(mix(vec3f(0.294, 0.247, 0.086), regular_edge, regular_mix), frosted_edge, frosted_mix);
+        let edge = mix(mix(vec3f(0.294, 0.247, contrast_clear_inset), regular_edge, regular_mix), frosted_edge, frosted_mix);
         color = mix(color, vec3f(1), edge.x * facing * exp(min(distance, 0.0) / (material.scale * edge.y)));
         coverage = saturate(0.5 - distance - edge.z * material.scale);
     }
@@ -308,8 +310,15 @@ override ordinary_surface: bool = false;
         reach = min(1.0, r / (45.0 * material.scale)) * (1.0 - sqrt(t * (2.0 - t)));
     }
     // @end-general
-    let capsule = material.members == 1.0 && !button && material.bend > 0.0
-        && radius == min(member_half.x, member_half.y) && material.inactive < 0.5 && material.increased_contrast < 0.5;
+    let capsule_shape = material.members == 1.0 && (flags & 2u) == 0u && material.bend > 0.0
+        && radius == min(member_half.x, member_half.y) && material.inactive < 0.5;
+    let capsule = capsule_shape && material.increased_contrast < 0.5;
+    let horizontal = capsule_shape && !continuous && !vertical && radius > 0.0;
+    // Both shoulders need room to turn. Keep the crest on the edge
+    // when the capsule is shallow or the straight run is short.
+    let flat = half_size.x - radius;
+    let shoulder_room = smoothstep(20.0 * material.scale, 38.0 * material.scale, min(radius, 0.5 * flat));
+    let contrast_span = select(0.0, shoulder_room, horizontal && material.increased_contrast > 0.5);
     let capsule_weight = select(0.0, saturate(1.0 - abs(2.0 * material.strength - 1.0)), capsule);
     if capsule && continuous && material.strength < 0.5 && material.bend > 1.25 * radius {
         // Clear has a shorter edge ray and a broader transition into the flat face.
@@ -324,10 +333,10 @@ override ordinary_surface: bool = false;
     // On circular Clear capsules the native edge ray reaches farther than
     // the face ray. Fade out for compact lenses and toward Regular. Clamp
     // to the existing snapshot bounds even at fractional pixel coverage.
-    let circular_clear = capsule && !continuous && radius > 0.0 && material.strength < 0.5;
+    let circular_clear = (capsule || contrast_span > 0.0) && !continuous && radius > 0.0 && material.strength < 0.5;
     if circular_clear {
         let room = smoothstep(0.50 * material.bend, 0.80 * material.bend, radius);
-        let amount = room * (1.0 - 2.0 * material.strength);
+        let amount = room * (1.0 - 2.0 * material.strength) * select(contrast_span, 1.0, capsule);
         reach = saturate(reach * (1.0 + (0.10 - 0.20 * depth) * amount));
     }
     // Negative bend specifies outward displacement at the edge of a minifying lens.
@@ -411,6 +420,9 @@ override ordinary_surface: bool = false;
         // The SwiftUI gray ramp retains more contrast than the colored chart.
         let chroma = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
         clear = mix(clear, saturate(0.955 * color + 0.126), 1.0 - smoothstep(0.025, 0.18, chroma));
+    } else if contrast_span > 0.0 && regular_mix < 1.0 {
+        // Preserve color separation before the contrast transform compresses the face.
+        clear = mix(clear, 1.22 * color - 0.15 * dot(color, vec3f(1.0)) + 0.222, contrast_span);
     }
     if minify {
         clear = 0.90 * color + select(0.0, 0.092, material.dark > 0.5);
@@ -650,17 +662,12 @@ override ordinary_surface: bool = false;
     var shoulder = 0.0;
     var regular_span = 0.0;
     var regular_shift = 0.0;
-    if capsule && !continuous && !vertical && radius > 0.0 &&
-            (circular_clear || rim.inset < 2.0 || distance > -1.2 * material.scale) {
-        let flat = half_size.x - radius;
+    if horizontal && (circular_clear || rim.inset < 2.0 || distance > -1.2 * material.scale) {
         let along = (abs(local.x) - flat) / radius;
         straight = smoothstep(0.0, 0.52 * radius, flat);
         shoulder = 0.70 * smoothstep(-0.52, 0.30, along) * (1.0 - smoothstep(0.12, 0.56, along));
-        // Both shoulders need room to turn. Keep the crest on the edge
-        // when the capsule is shallow or the straight run is short.
-        let room = smoothstep(20.0 * material.scale, 38.0 * material.scale, min(radius, 0.5 * flat));
-        regular_shift = shoulder * room;
-        regular_span = straight * select(1.0, mix(0.35, 1.0, room), material.dark > 0.5);
+        regular_shift = shoulder * shoulder_room;
+        regular_span = straight * select(1.0, mix(0.35, 1.0, shoulder_room), material.dark > 0.5);
     }
     if !continuous && capsule_weight > 0.0 {
         rim_weight = capsule_weight * (1.0 - smoothstep(1.0 + 0.6 * regular_span, 2.0, rim.inset));
@@ -669,15 +676,42 @@ override ordinary_surface: bool = false;
     let face_color = color;
     color *= 1.0 - 0.06 * (1.0 - rim_weight) * (1.0 - facing) * rim.line;
     var lit = mix(color, vec3f(1), strength * facing * rim.light);
-    // Preserve the hue of the Clear reflection before the contrast transform.
-    // Fade back to the existing halo inside the outer two points.
-    if (material.increased_contrast > 0.5 && !minify && regular_mix < 1.0) {
-        let inset = max(-distance / material.scale, 0.0);
-        let crest = facing * saturate(2.0 * (1.05 - inset));
-        let halo = 0.25 * facing * facing * exp(-0.5 * inset);
-        let reflection = face_color + (0.02 + 0.40 * face_color) * crest + halo;
-        let weight = (1.0 - regular_mix) * saturate(2.0 * (1.75 - inset));
-        lit = mix(lit, reflection, weight);
+    var finish_distance = distance;
+    if material.increased_contrast > 0.5 && !minify && frosted_mix < 1.0 {
+        // Move the reflection and antialiased outline together. Replace
+        // the fixed Clear inset only where the shoulders can turn.
+        let dark = material.dark > 0.5;
+        let clear_weight = (1.0 - regular_mix) * contrast_span;
+        let regular_weight = regular_mix * (1.0 - frosted_mix);
+        let regular_turn = shoulder * (1.0 - smoothstep(1.5, 2.0, rim.inset));
+        let turn = 0.93 * shoulder * clear_weight + select(0.97, 0.69, dark) * regular_turn * contrast_span * regular_weight;
+        let inset = max(rim.inset - turn, 0.0);
+        finish_distance += (turn - contrast_clear_inset * clear_weight) * material.scale;
+        let flank = 1.0 - abs(normal.y);
+        let shade = select(0.15 * coverage, 0.57 * flank * flank, dark);
+        let shadow = 0.57 * flank * flank * clear_weight + shade * contrast_span * regular_weight;
+        under = mix(under, vec4f(0, 0, 0, 1), shadow);
+        var falloff = 0.0;
+        if !dark || regular_mix < 1.0 { falloff = exp(-0.5 * inset); }
+        if regular_mix < 1.0 {
+            let crest = facing * saturate(2.0 * (mix(1.05, 1.0, contrast_span) - inset));
+            let halo = facing * facing * falloff;
+            let peak = mix(0.02 + 0.40 * face_color, 0.25 * (1.0 + face_color), contrast_span);
+            let glow = mix(vec3f(0.25), 0.125 * (1.0 + face_color), contrast_span);
+            let weight = (1.0 - regular_mix) * mix(saturate(2.0 * (1.75 - inset)), 1.0, contrast_span);
+            lit = mix(lit, face_color + peak * crest + glow * halo, weight);
+        }
+        if !dark && regular_weight > 0.0 {
+            let weight = regular_weight * saturate(4.0 * (2.0 - rim.inset));
+            let peak = mix(0.125 + 0.22 * face_color, 0.15 + 0.35 * face_color, contrast_span);
+            let glow = mix(0.03 + 0.175 * face_color, 0.05 + 0.15 * face_color, contrast_span);
+            let crest = peak * saturate(2.0 * (mix(1.12, 0.99, contrast_span) - inset));
+            let halo = glow * falloff;
+            lit = mix(lit, face_color + facing * facing * facing * (crest + halo), weight);
+            facing *= 1.0 - weight;
+        }
+        // The colored Clear crest replaces the neutral finish highlight.
+        facing *= 1.0 - clear_weight - select(0.0, contrast_span * regular_weight * (0.08 + 0.42 * regular_turn), dark);
     } else if clear_rim {
         // The Clear crest follows the hue beneath it. Its broad halo peaks at mid-gray.
         let n = abs(normal.y);
@@ -694,18 +728,6 @@ override ordinary_surface: bool = false;
         edge_shift = shift * (1.0 - regular_mix);
         let shadow = 0.57 * (1.0 - n) * (1.0 - n) * (1.0 - regular_mix);
         under = mix(original, vec4f(0, 0, 0, 1), shadow);
-    }
-    // In light high contrast the Regular reflection follows the face tint
-    // and fades quickly around the shoulders. Crossfade the outer two
-    // points, including the white highlight in active_finish.
-    if material.increased_contrast > 0.5 && material.dark < 0.5 && !minify {
-        let weight = regular_mix * (1.0 - frosted_mix) * saturate(4.0 * (2.0 - rim.inset));
-        let inset = max(rim.inset, 0.0);
-        let crest = (0.125 + 0.22 * face_color) * saturate(2.0 * (1.12 - inset));
-        let halo = (0.03 + 0.175 * face_color) * exp(-0.5 * inset);
-        let reflection = face_color + facing * facing * facing * (crest + halo);
-        lit = mix(lit, reflection, weight);
-        facing *= 1.0 - weight;
     }
     let amount = regular_span * capsule_weight;
     if edge_shift > 0.0 || amount > 0.0 {
@@ -770,5 +792,5 @@ override ordinary_surface: bool = false;
     if minify {
         lit = lifted_edge(lit, facing, rim);
     }
-    return active_finish(under, lit, distance, facing, regular_mix, frosted_mix, coverage);
+    return active_finish(under, lit, finish_distance, facing, regular_mix, frosted_mix, coverage);
 }
