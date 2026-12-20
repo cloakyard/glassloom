@@ -17,6 +17,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- Web tables respect focus returned to a cell editor. Updating the rows during selection cancels the drag, even when the same rows come back.
+- A browser freeze now cancels active Web gestures, including slider previews, pane resizes, row moves, swipes and pull to refresh. Releasing after resume cannot commit the interrupted edit.
 - Web editors discard unfinished graphics setup on a browser freeze. Revoking artwork during presentation keeps the controls opaque.
 - Refreshing a Web editor with the same selection preserves sidebar scrolling and tab drags. In wide layouts, changing the remembered tab keeps both writing panels visible.
 - Web inspectors keep the active text field in view when the on-screen keyboard shrinks or pans the viewport. In short windows the heading, fields and actions scroll together.
