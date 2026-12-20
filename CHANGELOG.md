@@ -6,6 +6,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- The Web frame study measures 1, 8 and 24 controls at 1080p and 4K. Run it with [the editor benchmark](docs/integration.md#measure-frame-times).
 - Web surfaces release frame textures when the tab is hidden. Use `surface.setSuspended(true)` to pause a covered panel and `false` to resume it.
 - Field Notes can run from a single HTML file. Try the sidebar, tab lens and precision fields offline with a local photo.
 - The offline toolbar demo supports grouped commands, mirrored layouts and cancelling a resize with Escape. Its slider fits the available space and announces the width in pixels.
@@ -47,6 +48,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
+- Web overlays can skip the artwork between distant controls. A toolbar and bottom dock on a 390 × 740 canvas requested 77% fewer pixels per artwork change in the browser replay.
 - WebGPU and WebGL 2 copy less of the backdrop for Regular capsules and standard materials. With `overlay: true` over visible, opaque artwork, diagonal drags and short reversals reuse existing pixels. Increasing blur copies only the area the overlay has filled.
 - Overlapping overlays reuse the lower glass after the first draw. A moving selection can restore just the dock beneath it. WebGL 2 draws overlapping lenses directly to the canvas without a second full-size color texture, except for joined circles.
 - Metal, opt-in D3D11, Linux, WebGPU and WebGL 2 allocate only the mip levels needed for a new glass backdrop. Increasing frost can grow the texture. Web panes with a stable backdrop key keep their artwork on the GPU during that change.

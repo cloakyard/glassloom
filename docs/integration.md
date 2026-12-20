@@ -4086,6 +4086,23 @@ On an Apple M2 Max, sharing one surface per row of eight buttons reduced p95 GPU
 
 Each layout ran once after 24 warm-up updates. The 4K window extended past the display edges with all controls visible. [Change the workload](https://glassloom.cloakyard.com/#performance) or [inspect the recorded runs](research.md#metal-frame-times).
 
+### Run the Web study on dev
+
+From a full checkout of `dev` with Node.js 24, build into a new directory or use an extracted Web preview. The [browser study](../site/scripts/measure-frames.mjs) moves the same photo one CSS pixel per update behind 1, 8 and 24 controls at 2×. It compares opaque buttons, individual glass and shared rows at 1080p and 4K.
+
+```sh
+npm ci --prefix site
+node site/node_modules/playwright/cli.js install chromium
+node ports/web/build.mjs ../frame-preview
+node site/scripts/measure-editor.mjs ../frame-preview --frames=24 --software
+```
+
+Omit `--software` to try Chromium’s default adapter. Add `--full` to compare full-frame rendering with the default overlay. Choose 1 to 144 updates per layout. With at least 20 updates the report includes p95 alongside the median.
+
+The study allows up to three outstanding frames. `backpressureMs` measures time waiting for a free slot before starting the next update. Read `scheduleMs` from that update to the start of backdrop painting. `paintMs` covers the canvas call and `encodeSubmitMs` covers the remaining host work through submission.
+
+`updateToCompletionMs` ends when JavaScript observes the WebGPU queue or WebGL 2 fence completing. `completionDelayMs` includes queueing and callback delay after submission. `intervalMs` measures animation callback spacing. These browser signals cannot establish when pixels reached the screen. Check `idleDraws` and `idlePaints` for zero over 32 idle callbacks.
+
 ### Run the Metal study
 
 Use a full Glassloom checkout on a 2× Mac with a 120 Hz capable display, Xcode and a graphical session. The probe lives in the repository, outside the starter app. From the checkout root, run the following commands. Leave the 32 test windows active and uncovered as they open in sequence.

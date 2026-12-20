@@ -63,9 +63,11 @@ Pass `overlay: true` to `mountSurface` when the source canvas always paints an *
 
 The renderer uploads the area sampled by the lenses, including space for refraction and blur. Keep `backdropKey` stable while the artwork stays the same. A moving lens can then upload one or two exposed strips and reuse pixels on a short reversal. A large jump or a new key can require the full sampling area again.
 
+For distant controls, the renderer can split the upload across a horizontal or vertical gap. It takes this path when the split saves at least half the pixels and at least 64 KiB of RGBA data. The two regions share one texture. Stronger blur or a new control in the gap can bring them back together.
+
 WebGL 2 draws ordinary lenses directly to the overlay, even when they overlap. It copies each lower lens back into the sampling texture before drawing a lens that reads it. Joined circles still use an intermediate texture to preserve their contour. An empty overlay needs no upload.
 
-In the [overlay replay](../../site/scripts/test-overlay-consumer.mjs), a Regular capsule moves diagonally across a 333 × 247 canvas in 48 steps. WebGPU and WebGL 2 each requested 18,666 pixels in seven uploads. The [browser results](../../evidence/web/consumer.json) count requested pixels. Actual transfer costs depend on the browser and device.
+In the [overlay replay](../../site/scripts/test-overlay-consumer.mjs), a toolbar and bottom dock over a 390 × 740 photo requested 67,132 pixels per artwork change, down from 288,600. Moving the dock two pixels requested 4,448 pixels. Moving it back requested none. The [browser results](../../evidence/web/consumer.json) count requested pixels on WebGPU and WebGL 2. Transfer time depends on the browser and device.
 
 ### Measure the editor
 
@@ -87,6 +89,8 @@ The first run uses the full frame. The second uses the overlay. At 390 × 740 in
 Read `setupPixels` separately from `uploadedPixels` during motion. The last row uses WebGPU texture copies (`copyPixels`) or WebGL 2 presentation copies (`blitPixels`) divided by `submissions`. With unchanged artwork both modes needed zero uploads during the drag. The DOM highlight needed zero glass submissions.
 
 Remove `--software` to test Chromium’s default renderer. Check the adapter before reporting hardware results.
+
+For the 1080p and 4K toolbar study, see [Measure frame times](../../docs/integration.md#measure-frame-times). It uses the same script with `--frames=24` and a full source checkout.
 
 The p95 frame interval, intervals over 25 ms and JavaScript heap samples describe this run. Measure physical presentation, dropped frames and GPU memory separately with device tools. [Editor checks](../../site/scripts/test-editor-consumer.mjs) cover interrupted edits, package upgrades and graphics loss. The cache and service worker exist only in the isolated test. The [layout checks](../../site/scripts/test-editor-layouts-consumer.mjs) exercise photo, PDF and writing controls at 31 sizes in both appearances. Run `node site/scripts/test-web-consumer.mjs` with the site’s Playwright browsers installed to check all three engines.
 
