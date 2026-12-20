@@ -475,12 +475,27 @@ export async function checkInspector(page, src) {
     fire("pointerdown",.5); fire("pointermove",.85); fire("pointerup",.85);
     fire("pointerdown",.5); fire("pointermove",.3);
     window.finishRange = () => fire("pointerup",.3);
+    editor.shiftTray = () => {
+      exposure.update(0);
+      fire("pointerdown",.5); fire("pointermove",.3);
+      if (range.valueAsNumber >= 0) throw Error("Missing preview before tray move");
+      host.style.top = "48px";
+    };
     return commits.length;
   });
   assert.equal(cancellations,2);
   await page.keyboard.press("ArrowRight");
   await page.evaluate(() => finishRange());
   assert.equal(await page.evaluate(() => editor.commits.length),3);
+  // A moved tray invalidates the preview before the browser steps the
+  // thumb. ArrowRight should step from the saved value and commit once.
+  await page.evaluate(() => editor.shiftTray());
+  await page.keyboard.press("ArrowRight");
+  assert.deepEqual(await page.evaluate(() => {
+    finishRange();
+    const {exposure,commits} = editor;
+    return [commits.slice(3),exposure.value,exposure.text.value,exposure.range.valueAsNumber];
+  }),[[.1],.1,"0.1",.1]);
   await page.evaluate(() => {
     const {host,exposure,stroke,layout} = editor;
     exposure.destroy(); stroke.destroy(); layout.destroy(); host.remove();

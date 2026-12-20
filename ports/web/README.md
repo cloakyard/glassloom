@@ -1071,13 +1071,14 @@ For paired fields, use `onBegin` to save the draft after the slider takes focus 
 | During an edit | What your app receives |
 | --- | --- |
 | Drag with a finger or pen | `input` for each new stepped value. The thumb keeps its grip point. A stationary tap on the thumb leaves the value alone. |
-| Release at a changed value | One `change`. A range key can finish a drag from the preview, even at a limit. |
+| Release at a changed value | One `change`. A range key can finish a valid drag from the preview, even at a limit. |
+| The panel moves under the pointer | The next pointer sample or range key discards the preview. Arrow keys step from the restored value. The old release has no effect. |
 | Call `slider.cancel()`, press Escape or lose focus or capture | An `input` restoring the starting value if the preview changed. No `change`. |
 | Call `slider.setValue(number)` | The native range applies its step and limits. Tracking ends silently, even when the supplied value matches the preview. |
 | Reset the form | The browser restores the default. A late release cannot overwrite it. |
 | Call `slider.destroy()` | The controller rolls back a pending preview, restores the original touch action and ignores later `setValue` calls. |
 
-A second finger, window resize, track resize or axis change cancels a drag. Removing and reinserting the field or its panel also cancels it, even at identical bounds. The slider rechecks the track position, direction, limits and step before committing. An app-supplied replacement takes precedence over rollback. Call `slider.destroy()` when retiring the control.
+A second finger, window resize, track resize or axis change cancels a drag. Removing and reinserting the field or its panel also cancels it, even at identical bounds. If a focus handler redirects the press to another control, the slider never starts tracking. An app-supplied replacement takes precedence over rollback. Call `slider.destroy()` when retiring the control.
 
 A pen tip can take over from a finger. The unfinished finger edit rolls back first. A late finger release or a finger resting on the same control leaves the pen in control. Press the barrel button to cancel the stroke. Ordinary mouse input and each browser’s arrow keys stay native.
 

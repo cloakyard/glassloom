@@ -14,6 +14,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- Web sliders drop a drag when the panel moves across the track or the app redirects focus on press. Arrow keys resume from the saved value after a move.
 - The Web logo keeps the glass rim inside the map so its sides stay smooth in browser tabs and the site header.
 - Metal preserves partially covered pixels on the bottom and right edges of glass surfaces at fractional scales.
 - Linux can apply dark mode and high contrast on the first draw while the desktop is still reporting its motion preference.

@@ -47,7 +47,7 @@ export function mountTouchSlider(field, {inset = 8, mouse = false, onBegin, onCa
     // that overhang as travel shifts the entire return stroke by half a thumb.
     const overhang = (valueAsNumber === low || valueAsNumber === high) &&
       (down < origin+inset || down > origin+length-inset);
-    return {min,max,step,form,low,high,direction,writingMode,origin,length,span,reversed,down,grip,
+    return {min,max,step,form,low,high,direction,writingMode,box,origin,span,reversed,down,grip,
       offset:grip && !overhang ? down-center : 0};
   }
   function position(event) {
@@ -64,9 +64,11 @@ export function mountTouchSlider(field, {inset = 8, mouse = false, onBegin, onCa
         field.min !== track.min || field.max !== track.max || field.step !== track.step) return false;
     const style = win.getComputedStyle(field);
     if (style.direction !== track.direction || style.writingMode !== track.writingMode) return false;
+    // A reflow can move a horizontal slider to a different row (or a
+    // vertical one to a different column) without changing its travel.
     const box = field.getBoundingClientRect();
-    return vertical ? box.top === track.origin && box.height === track.length
-      : box.left === track.origin && box.width === track.length;
+    return box.left === track.box.left && box.top === track.box.top &&
+      box.width === track.box.width && box.height === track.box.height;
   }
   function releaseTrack() {
     track?.form?.removeEventListener("reset",formReset);
@@ -139,7 +141,10 @@ export function mountTouchSlider(field, {inset = 8, mouse = false, onBegin, onCa
       if (field.matches(":disabled")) return false;
       event.preventDefault();
       field.focus({preventScroll:true});
-      if (signal.aborted || !field.isConnected || field.type !== "range" || field.matches(":disabled")) return false;
+      // A focus handler can redirect to a different field before the
+      // contact is installed. Its blur cannot cancel a future capture.
+      if (signal.aborted || !field.isConnected || field.getRootNode().activeElement !== field ||
+          field.type !== "range" || field.matches(":disabled")) return false;
       track = measure(event);
       if (!track) return false;
       track.form?.addEventListener("reset",formReset);
@@ -195,6 +200,12 @@ export function mountTouchSlider(field, {inset = 8, mouse = false, onBegin, onCa
     if (start == null && !touching) return;
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","PageUp","PageDown","Home","End"].includes(event.key)) return;
+    // A tray can move without resizing the field. Validate the pointer's
+    // preview before the browser uses it as the base for a keyboard step.
+    if (track && !ownsTrack()) {
+      cancel();
+      if (signal.aborted || field.getRootNode().activeElement !== field) return event.preventDefault();
+    }
     // Native range commands operate on the live preview. End ownership
     // without rolling back or synthesizing a second input/change pair.
     const confirm = start != null && preview !== start && field.value === preview;

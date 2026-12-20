@@ -160,6 +160,28 @@ export async function checkSliderTracking(page,src) {
       grip[name] = finish();
     }
     const interrupted = {};
+    // A tray can shift perpendicular to a held track without changing
+    // its length. The old release must not edit the newly placed control.
+    for (const mode of ["horizontal-tb","vertical-lr"]) {
+      const {field,send,finish} = range(mode);
+      send("pointerdown",108);
+      send("pointermove",158);
+      field.style.marginBlockStart = "60px";
+      send("pointerup",208);
+      send("pointerdown",108);
+      send("pointerup",58);
+      const events = finish();
+      if (events.join() !== "75,50,25,change") throw Error(mode+" shifted slider: "+events.join());
+    }
+    // The app may transfer focus synchronously, before capture begins.
+    const redirected = range();
+    redirected.field.addEventListener("focus", () => redirected.field.blur(), {once:true});
+    redirected.send("pointerdown",108);
+    redirected.send("pointerup",158);
+    redirected.send("pointerdown",108);
+    redirected.send("pointerup",58);
+    const afterRedirect = redirected.finish();
+    if (afterRedirect.join() !== "25,change") throw Error("Lost focus on press: "+afterRedirect.join());
     for (const [name,change] of Object.entries({
       width:f => f.style.width = "120px", origin:f => f.style.marginLeft = "16px",
       direction:f => f.dir = "rtl", step:f => f.step = "5", limit:f => f.max = "200",
