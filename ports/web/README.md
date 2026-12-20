@@ -61,9 +61,11 @@ Destroy each controller before removing its nodes. The application owns undo, fi
 
 Pass `overlay: true` to `mountSurface` when the source canvas always paints an **opaque** background and stays visible directly under the glass canvas. Give both canvases the same CSS size, position and transform. Put text and controls above them. Keep the default for transparent artwork, hidden sources or when the glass canvas alone must contain the whole frame.
 
-The renderer uploads the area sampled by the lenses, including space for refraction and blur. With a stable `backdropKey`, moving past one edge of that area uploads just the exposed strip. Crossing a corner or changing the artwork can require the full sampling area again.
+The renderer uploads the area sampled by the lenses, including space for refraction and blur. Keep `backdropKey` stable while the artwork stays the same. A moving lens can then upload one or two exposed strips and reuse pixels on a short reversal. A large jump or a new key can require the full sampling area again.
 
 WebGL 2 draws independent lenses directly to the overlay. Joined circles and layers that sample one another still use an intermediate texture to preserve the contour and paint order. An empty overlay needs no upload.
+
+In the [overlay replay](../../site/scripts/test-overlay-consumer.mjs), a Regular capsule moves diagonally across a 333 × 247 canvas in 48 steps. WebGPU and WebGL 2 each requested 18,666 pixels in seven uploads. The [browser results](../../evidence/web/consumer.json) count requested pixels. Actual transfer costs depend on the browser and device.
 
 ### Measure the editor
 
