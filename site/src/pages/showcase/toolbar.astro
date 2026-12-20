@@ -37,8 +37,8 @@ const groups = [
         </div>
       </div>
       <div class="settings">
-        <div class="row"><label for="width">Toolbar width</label><output for="width" id="size"></output></div>
-        <input type="range" min="200" max="640" value="640" id="width" />
+        <div class="row"><label for="width">Toolbar width</label><span id="size" aria-hidden="true"></span></div>
+        <input type="range" min="0" max="440" value="440" data-min-width="200" id="width" />
         <div class="row">
           <label><input type="checkbox" id="rtl" /> Right to left</label>
           <span id="renderer"></span>
@@ -48,7 +48,7 @@ const groups = [
     <section class="notes" aria-label="Try the commands">
       <div>
         <h2>Try the menu</h2>
-        <p>Tab to More and press Space. Up and Down move between actions. Right opens a group and Left goes back. In right-to-left mode those two keys swap.</p>
+        <p>Narrow the toolbar, tap More and choose Organize. With a keyboard, press Space to open More. Up and Down move between actions. Right opens a group and Left goes back. In right-to-left mode those two keys swap.</p>
         <p>Pin marks a place. Add puts it in the local album. Share shows a preview below. Nothing leaves this page.</p>
       </div>
       <div>
@@ -66,6 +66,7 @@ const groups = [
 </Frame>
 <script>
   import {mountToolbar} from "../../../../ports/web/toolbar.mjs";
+  import {mountTouchSlider} from "../../../../ports/web/slider.mjs";
   import {materialLayer, mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
   import {landscape, places} from "../../places";
@@ -88,17 +89,27 @@ const groups = [
   });
   root.hidden = false;
   const toolbar = mountToolbar(bar, {onChange() {
-    get("#size").textContent = Math.round(bar.getBoundingClientRect().width) + " px";
+    const width = Math.round(bar.getBoundingClientRect().width);
+    get("#size").textContent = width + " px";
+    slider.setAttribute("aria-valuetext", width + " pixels");
     surface.invalidate();
   }});
   let dragging = false;
-  slider.addEventListener("pointerdown", () => { dragging = true; });
-  for (const event of ["pointerup", "pointercancel"]) {
-    window.addEventListener(event, () => { dragging = false; });
-  }
+  // Orca also speaks the percentage of the track. Start travel at zero
+  // and expose the actual width in pixels through aria-valuetext.
+  const minWidth = Number(slider.dataset.minWidth);
+  const travel = Number(slider.max);
+  let preferred = travel;
+  const stop = () => { dragging = false; };
+  const sizing = mountTouchSlider(slider, {mouse:true, onBegin() { dragging = true; }, onCancel:stop});
+  slider.addEventListener("change", () => {
+    stop();
+    preferred = slider.value === slider.max ? travel : slider.valueAsNumber;
+  });
+  slider.addEventListener("pointerup", stop);
   function arrange() {
     bar.dir = rtl.checked ? "rtl" : "ltr";
-    bar.style.width = slider.value + "px";
+    bar.style.width = minWidth + slider.valueAsNumber + "px";
     toolbar.refresh({live: dragging});
   }
   function show(action = "") {
@@ -127,6 +138,17 @@ const groups = [
   });
   slider.addEventListener("input", arrange);
   rtl.addEventListener("change", arrange);
+  // Keep the full track useful on phones. Rotating must not overwrite
+  // a width chosen before the viewport became narrower.
+  new ResizeObserver(([{contentRect}]) => {
+    const max = Math.max(0, Math.min(travel, Math.floor(contentRect.width) - minWidth));
+    if (max === Number(slider.max)) return;
+    sizing.cancel();
+    slider.max = String(max);
+    slider.disabled = max === 0;
+    sizing.setValue(Math.min(preferred, max));
+    arrange();
+  }).observe(get(".scene"));
   arrange();
   show();
 </script>
@@ -155,7 +177,8 @@ const groups = [
   .settings { width: min(100%, 680px); margin: auto; padding: 20px; }
   .row, label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
   input { margin: 0; accent-color: var(--air-accent); cursor: pointer; }
-  #width { width: 100%; margin: 10px 0; }
+  #width { width: 100%; min-height: 44px; }
+  label:has(#rtl) { min-height: 44px; }
   #renderer, p { color: var(--air-ink-secondary); }
   #last { color: var(--air-ink); font-weight: 600; }
   .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 32px; margin-block: 32px; }

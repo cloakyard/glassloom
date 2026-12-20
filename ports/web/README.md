@@ -217,7 +217,7 @@ npm --prefix site run build:offline -- --editor ../field-notes.html
 
 Open the file in a browser that runs local JavaScript. A file previewer may block scripts. Try **All sections → Type**, change the title size and switch to **Preview**. The editor keeps the draft and selected photo in memory. Save the text before closing or reloading.
 
-To build all 20 demos, choose a new output directory. The tests also need the pinned Playwright browsers.
+To build all 21 demos, choose a new output directory. The tests also need the pinned Playwright browsers.
 
 ```sh
 cd site
@@ -226,7 +226,7 @@ npm run build:offline -- ../touch-demos
 npm run test:offline
 ```
 
-Each HTML file includes its controls, styles, shaders and license. Start with `editor.html` for the responsive editor, `notebook.html` for toolbar commands, `interaction.html` for gesture reporting or `table.html` for the music library.
+Each HTML file includes its controls, styles, shaders and license. Start with `editor.html` for the responsive editor, `toolbar.html` for grouped commands and mirrored layouts, `interaction.html` for gesture reporting or `table.html` for the music library.
 
 The [offline test](../../site/scripts/test-offline.mjs) runs at a 390 px viewport with the network disabled. Chromium simulates two declined WebGPU requests and checks WebGL 2. Firefox and WebKit exercise the solid fallback. To test only the editor, run `npm run test:offline -- --editor` in `site`. Device policies for local downloads can differ.
 
@@ -382,7 +382,9 @@ const tools = document.querySelector("#tools");
 const toolbar = mountToolbar(tools, {titleWidth: 232, trailing: true, backLabel: "Back"});
 ```
 
-Set the label of each icon button with `aria-label`. Attach action listeners to the original buttons. More calls those same buttons, skips disabled commands and uses the group’s name for a submenu. The menu uses a native modal dialog with one menu level visible at a time. Left and Right change levels, reversed under `dir="rtl"`. Escape returns to the parent or closes the menu. When a highlighted action returns inline during resize, it regains focus.
+Label each icon button with `aria-label` and attach its action to the original button. More uses that button and the group’s name for its submenu. Left and Right change levels, reversed under `dir="rtl"`. Escape returns to the parent or closes the menu. When a highlighted action returns inline during resize, it regains focus.
+
+Use `disabled` or `aria-disabled="true"` to keep an unavailable command visible. To remove it from both the toolbar and More, set `hidden` on the **button** and call `toolbar.refresh()`. Glassloom manages the group’s visibility. Empty groups take no space. An open menu rechecks availability when you choose a command and again after returning focus.
 
 Groups with a higher `data-priority` stay inline longer. At equal priority, the last group moves first. Put `data-spacer="16"` on a group for a fixed gap before it. Set `trailing: false` to divide spare space among flexible gaps. The leading and orphaned gaps drop out. The optional `metrics` object overrides sizes in CSS pixels. The defaults match the desktop toolbar with a diameter of 36 and an action gap of 9.
 
@@ -639,6 +641,8 @@ const preview = mountSplitPanes(document.querySelector("#detail"), {
 ```
 
 Sizes are in CSS pixels and exclude the one-pixel rule. Arrow keys move it by `step` (8 by default). Left and Right follow the physical direction in a mirrored layout. Home and End select the limits. Escape cancels a drag. A parent smaller than both minima plus the divider clips the trailing pane.
+
+After a resize, a press or arrow key uses the new content area, excluding the container’s border and padding. If the app redirects focus to a field on press, the divider leaves the pane size unchanged.
 
 `list.value` follows the displayed width during a drag. `list.preferred` keeps the last accepted size through previews and temporary constraints. Store `null` to preserve equal shares as the window changes. Pass `onResize(size)` to save committed edits in the host. Restore with `list.update(size)` or return to equal shares with `list.update(null)`. Both are silent. Call `destroy()` on each split at teardown. Use `mountSplitView` for navigation with a collapsible sidebar.
 
@@ -1239,7 +1243,9 @@ The [replay](../../evidence/web/navigation.json) checks the [17 desktop states a
 
 ## Check Linux input and announcements
 
-The [toolbar replay](../../evidence/web/toolbar-access.json) follows Share from its group into More, opens Organize, skips the disabled Copy command and activates Share. Widening the toolbar restores focus to Share. The opener uses `aria-controls` to identify its dialog. Without the link, WebKitGTK crashed after returning to More with Orca active. WebKitGTK can announce More as a combo box. In Chromium, Orca sometimes omits the first name after changing menu levels. The report preserves missing utterances and checks all three transitions directly through AT-SPI.
+The [toolbar replay](../../evidence/web/toolbar-access.json) follows Share into More, opens Organize, skips disabled Copy and activates Share. Widening the toolbar returns focus to Share. In all three browsers, Orca announced the full width as 640 pixels and 100 percent, then 639 pixels after Left Arrow.
+
+Keep the opener’s `aria-controls` link to its dialog. Without it, WebKitGTK crashed on return to More with Orca active. WebKitGTK can announce More as a combo box. In Chromium, Orca can omit the first name after changing levels, so the replay also checks focus through AT-SPI.
 
 The [search replay](../../evidence/web/search-access.json) uses a private display and reader for each browser. Chromium and Firefox produced the expected speech in 19 checked intervals each. WebKitGTK produced 15, including the empty result, the restored count and the scope on return to the field. Four radio focus and selection checks use AT-SPI directly. Orca did not consistently speak the WebKitGTK radios themselves or the accepted name. The generated speech can repeat a count when the editor regains focus.
 

@@ -26,7 +26,7 @@ async function compareWidths(page, rtl) {
     const groups = [...bar.querySelectorAll(".gl-control-group")];
     const more = bar.querySelector("[data-more]");
     function measure(width) {
-      slider.value = String(width);
+      slider.valueAsNumber = width - Number(slider.dataset.minWidth);
       slider.dispatchEvent(new Event("input", {bubbles: true}));
       const visible = groups.filter(g => !g.hidden).flatMap(g => [...g.children]);
       const inline = visible.map(el => el.dataset.command);
@@ -45,9 +45,10 @@ async function compareWidths(page, rtl) {
       bar.querySelector('[data-command="' + target + '"]').focus();
       runs[target] = sweepWidths.map(measure);
     }
-    slider.dispatchEvent(new PointerEvent("pointerdown", {bubbles: true}));
+    const contact = {bubbles:true, cancelable:true, pointerType:"touch", isPrimary:true, pointerId:23};
+    slider.dispatchEvent(new PointerEvent("pointerdown", contact));
     runs.held = heldWidths.map(measure);
-    slider.dispatchEvent(new PointerEvent("pointerup", {bubbles: true}));
+    slider.dispatchEvent(new PointerEvent("pointercancel", contact));
     measure(640);
     return runs;
   }, {rtl, sweepWidths, heldWidths: edgeRows.map(row => row.width)});
@@ -75,7 +76,7 @@ async function compareWidths(page, rtl) {
 async function navigation(page, rtl) {
   const key = key => page.keyboard.press(key);
   const setWidth = width => page.locator("#width").evaluate((el, value) => {
-    el.value = value;
+    el.valueAsNumber = value - Number(el.dataset.minWidth);
     el.dispatchEvent(new Event("input"));
   }, width);
   const flip = () => page.locator("#rtl").evaluate(el => el.click());
@@ -89,6 +90,20 @@ async function navigation(page, rtl) {
   const press = async (action, step) => { await key(action); await expectFocus(step); };
   const into = rtl ? "ArrowLeft" : "ArrowRight", out = rtl ? "ArrowRight" : "ArrowLeft";
   const bar = page.locator("#commands");
+  // Escape during a real drag restores the width and the inline commands.
+  const slider = page.locator("#width");
+  await slider.scrollIntoViewIfNeeded();
+  const track = await slider.boundingBox();
+  const y = track.y + track.height / 2;
+  await page.mouse.move(track.x + track.width - 8, y);
+  await page.mouse.down();
+  await page.mouse.move(track.x + 8, y);
+  assert(await bar.locator("[data-more]").isVisible());
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  assert.equal(await slider.getAttribute("aria-valuetext"), "640 pixels");
+  assert.equal((await bar.boundingBox()).width, 640);
+  assert(await bar.locator("[data-more]").isHidden());
   await bar.getByRole("button", {name: "Next"}).focus();
   await expectFocus("start");
   await press("Tab", "tab");

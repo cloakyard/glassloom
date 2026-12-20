@@ -2265,6 +2265,8 @@ On a 2× Mac with Keyboard Navigation off, use `./scripts/compare-button --promi
 
 Try the [Web toolbar](../site/src/pages/showcase/toolbar.astro). The [toolbar controller](../ports/web/toolbar.mjs) reads groups in document order. Set `data-spacer="flexible"` or specify a fixed gap in CSS pixels on the following group. Set `data-priority` to keep a group visible for longer. When the browser moves a focused command into More, widening the toolbar returns focus to that command.
 
+On `dev`, open `toolbar.html` from the [offline demos](../ports/web/README.md#take-the-demos-offline). Move the width slider to its minimum and choose **More → Organize → Pin**. Switch to **Right to left** and try **More → Navigation → Next**. To hide a command in your app, set `hidden` on its button and call `toolbar.refresh()`. Glassloom manages the group’s visibility.
+
 Use `GlassToolbar::titled` for a window title, `GlassToolbar::search` for an editable search field or `GlassToolbar::adaptive` for other leading content. All three keep commands reachable as a pane narrows. Define each command once with a stable ID, a label, an icon and an action. The icon appears in the row. The label supplies its accessible name and its text in the More menu.
 
 ```rust

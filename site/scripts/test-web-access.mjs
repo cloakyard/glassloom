@@ -175,7 +175,8 @@ async function replay(engine, dir) {
       await startReader();
     }
     async function step(name, action, expected, label) {
-      const offset = table || interaction ? (await stat(debug)).size : 0;
+      const awaitSpeech = table || interaction || toolbar || splits;
+      const offset = awaitSpeech ? (await stat(debug)).size : 0;
       const start = Date.now();
       if (typeof action === "string") key(action);
       else await action();
@@ -188,10 +189,10 @@ async function replay(engine, dir) {
       // separate batches. Finish both before activating the next page.
       const paneDelay = engine === webkit ? 4200 : 3000;
       await wait(waypoints || inspector ? paneDelay : slow ? 1600 : 740);
-      // Page summaries and virtualized rows can keep AT-SPI busy after
+      // Page summaries, rebuilt menus and rows can keep AT-SPI busy after
       // focus changes. Await the utterance before the next key. The final
       // timestamp checks still reject speech from another action.
-      if (table || interaction) {
+      if (awaitSpeech) {
         const loading = name === "sticky" || name === "first" || (interaction && name === "frost");
         const deadline = loading ? 30000 : interaction ? 4000 : 8500;
         while (Date.now() - start < deadline) {
@@ -254,6 +255,11 @@ async function replay(engine, dir) {
       const when = new Date(start).setHours(+h, +m, +s, +ms);
       const age = (when - start + 86400000) % 86400000;
       if (age > duration) return [];
+      if (toolbar && label.endsWith(" pixels")) {
+        for (const [,percent] of text.matchAll(/(\d+) percent/g)) {
+          assert(Number(percent) <= 100, engine.name() + " impossible width " + text);
+        }
+      }
       if ((waypoints || inspector) && /width [0-9]+ pixels/.test(text)) sizes.push(text);
       if (waypoints && ["highlands", "choose", "note"].includes(name)) {
         // A new button or heading can be correct even while the preceding

@@ -55,11 +55,15 @@
         },
         "back": {
           "target": "Organize",
-          "utterances": []
+          "utterances": [
+            "Organize."
+          ]
         },
         "return": {
           "target": "Pin",
-          "utterances": []
+          "utterances": [
+            "Pin check menu item not checked."
+          ]
         },
         "select": {
           "target": "Share",
@@ -77,6 +81,18 @@
           "target": "Share",
           "utterances": [
             "Share button."
+          ]
+        },
+        "width": {
+          "target": "640 pixels",
+          "utterances": [
+            "Toolbar width horizontal slider 640 pixels 100 percent."
+          ]
+        },
+        "narrow": {
+          "target": "639 pixels",
+          "utterances": [
+            "639 pixels"
           ]
         }
       },
@@ -176,6 +192,18 @@
           "utterances": [
             "Share button."
           ]
+        },
+        "width": {
+          "target": "640 pixels",
+          "utterances": [
+            "Toolbar width slider 640 pixels 100 percent."
+          ]
+        },
+        "narrow": {
+          "target": "639 pixels",
+          "utterances": [
+            "639 pixels"
+          ]
         }
       }
     },
@@ -259,6 +287,18 @@
           "target": "Share",
           "utterances": [
             "Share button."
+          ]
+        },
+        "width": {
+          "target": "640 pixels",
+          "utterances": [
+            "Toolbar width horizontal slider 640 pixels 100 percent."
+          ]
+        },
+        "narrow": {
+          "target": "639 pixels",
+          "utterances": [
+            "639 pixels"
           ]
         }
       }

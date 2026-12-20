@@ -6,7 +6,8 @@ export async function checkToolbarAccess({page, origin, x, key, step, engine}) {
   await page.goto(new URL("/showcase/toolbar/", origin).href);
   const next = page.locator('[data-command="Next"]');
   await next.waitFor();
-  await wait(4100);
+  // Let Orca finish reading the page before sending the focus-mode chord.
+  await wait(12000);
   const id = x("search", "--onlyvisible", "--name", "Adaptive toolbar").split("\n").at(-1);
   x("windowfocus", "--sync", id);
   const focused = node => document.hasFocus() && node === document.activeElement;
@@ -22,7 +23,7 @@ export async function checkToolbarAccess({page, origin, x, key, step, engine}) {
   await step("sticky", () => x("keydown", "Insert", "key", "--delay", "140", "a", "a", "keyup", "Insert"),
     '[data-command="Next"]', "Focus mode is sticky");
   const resize = width => () => page.locator("#width").evaluate((slider, width) => {
-    slider.value = String(width);
+    slider.valueAsNumber = width - Number(slider.dataset.minWidth);
     slider.dispatchEvent(new Event("input"));
   }, width);
   const share = '[data-command="Share"]';
@@ -61,5 +62,8 @@ print(json.dumps([dict(name=node.get_name(), role=node.get_role_name())
   assert.equal(await page.locator("#last").innerText(), "Share · Lake");
   assert.equal(await page.getByRole("dialog").count(), 0);
   await step("restore", resize(640), share, "Share");
+  await step("width", () => page.locator("#width").focus(), "#width", "640 pixels");
+  await step("narrow", "Left", "#width", "639 pixels");
+  assert.equal(await page.locator("#size").innerText(), "639 px");
   if (engine === "chromium") return {menuFocus, limitation: "AT-SPI focus required at each change of level. Orca can omit the first name after the menu changes."};
 }

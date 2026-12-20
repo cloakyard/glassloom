@@ -19,6 +19,36 @@ async function exercise(page,name,live) {
   const expected = live ? "WebGL 2" : {palette:"Lens off",editor:"Solid"}[name] ?? "Opaque";
   await page.waitForFunction(([id,text]) => document.querySelector(id)?.textContent.includes(text),[status,expected]);
   switch (name) {
+  case "toolbar": {
+    const width = async () => (await el("#commands").boundingBox()).width;
+    const full = await width();
+    await tap("#width");
+    const narrow = await width();
+    assert(narrow < full, "A tap in the middle of the track should narrow the toolbar");
+    assert.equal(await el("#width").getAttribute("aria-valuetext"), narrow + " pixels");
+    assert.equal(await el("#size").innerText(), narrow + " px");
+    const openGroup = async name => {
+      await tap("[data-more]");
+      await page.getByRole("menuitem",{name,exact:true}).tap();
+    };
+    await openGroup("Organize");
+    assert(await page.getByRole("menuitem",{name:"Copy"}).isDisabled());
+    await page.getByRole("menuitemcheckbox",{name:"Pin"}).tap();
+    assert.match(await el("#position").innerText(), /Pinned/);
+    await tap("#rtl");
+    await openGroup("Navigation");
+    await page.getByRole("menuitem",{name:"Next"}).tap();
+    assert.match(await el("#last").innerText(), /^Next/);
+    assert.equal(await el("#commands").getAttribute("dir"), "rtl");
+    await page.setViewportSize({width:844,height:390});
+    await page.waitForFunction(() => {
+      const slider = document.querySelector("#width");
+      return Number(slider.max) + Number(slider.dataset.minWidth) === 640;
+    });
+    assert.equal(await width(), narrow);
+    await page.setViewportSize({width:390,height:844});
+    break;
+  }
   case "editor": {
     await checkPhoto(page);
     await tap("#lens");

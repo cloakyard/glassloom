@@ -7,6 +7,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 ### Added
 
 - Field Notes can run from a single HTML file. Try the sidebar, tab lens and precision fields offline with a local photo.
+- The offline toolbar demo supports grouped commands, mirrored layouts and cancelling a resize with Escape. Its slider fits the available space and announces the width in pixels.
 - Web apps can set `increaseContrast: true` on a surface. The calibration page compares both contrast settings with SwiftUI and measures the curved shoulders separately.
 - The Web package includes a searchable icon sidebar and a Field Notes example. Adaptive tabs, a responsive inspector and precision fields are in preview.
 - Web apps can call `surface.setBackdrop(null)` to revoke artwork and `clear()` on the image loader to drop a pending or decoded photo. Field Notes demonstrates switching local backgrounds.
@@ -24,11 +25,12 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - Clear Liquid Glass capsules bend the backdrop closer to the SwiftUI reference. The highlight now turns inward as the straight edge meets each rounded end.
 - Web editors restore unfinished numbers when a slider drag is cancelled or returns to its starting value. A page suspension or control removal during the final preview prevents a stale commit.
 - The tab indicator realigns when the editor changes direction or a destination disappears.
-- Toolbar overflow rechecks native and ARIA availability before activation and skips removed commands.
+- More rechecks disabled, hidden and removed toolbar actions before activation. Empty groups take no space. Keyboard navigation and focus restoration work inside a shadow root.
 - Linux windows retry the current scene once after an outdated or suboptimal surface. A resize can now finish painting without another input event.
 - Native tables cancel a row move if the table shifts or resizes. A late mouse release leaves a replacement column width set by the app intact.
 - Web tables cancel column drags on a layout shift or keyboard takeover. Releasing a row after an app move no longer sends a second request. Touches that span a page suspension or row removal no longer select a row on return.
-- Web dividers now accept keyboard adjustments during a mouse drag. Releasing the primary mouse button while another button stays down cancels the preview.
+- Web dividers allow keyboard takeover during a drag and ignore presses that redirect focus. Releasing the primary mouse button while another button stays down cancels the preview.
+- Web split panes use the latest size for keyboard and pointer adjustments. Fractional widths no longer interrupt a new drag.
 - Native sliders end a drag when the track moves or resizes. A late mouse release no longer overwrites keyboard or accessibility adjustments.
 - Web glass now recovers when the device is lost during startup. The first loss triggers one replacement. A repeated loss leaves controls usable in opaque mode.
 - Oversized Web panels lower their rendering scale to fit the GPU and return to the requested scale when space permits. Set `maxBackdropPixels` on `mountSurface` to adjust the default 16,777,216-pixel budget.
