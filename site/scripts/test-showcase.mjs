@@ -186,6 +186,35 @@ async function checkTimings(page) {
   }
 }
 
+async function checkSmallMarks(page) {
+  await page.locator(".air-page-mark").evaluate(async mark => {
+    await mark.decode();
+    if (mark.width !== 36 || mark.height !== 36) throw Error("Header mark resized");
+    // Decode the selected files at their physical size. A 512 px source can
+    // look fine enlarged but lose the gold trail when scaled down in a tab.
+    for (const size of [16, 32, 36 * devicePixelRatio]) {
+      const image = new Image();
+      image.src = size < 36
+        ? document.querySelector(`link[rel="icon"][sizes="${size}x${size}"]`).href
+        : mark.currentSrc;
+      await image.decode();
+      if (image.width !== size || image.height !== size) throw Error("Wrong resolution " + image.src);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(image, 0, 0);
+      const pixels = ctx.getImageData(0, 0, size, size).data;
+      for (let x = Math.floor(size / 3); x < size * 2 / 3; x++) {
+        let gold = false;
+        for (let i = x * 4; i < pixels.length; i += size * 4) {
+          if (pixels[i] > pixels[i + 1] && pixels[i + 1] > pixels[i + 2] + 25) gold = true;
+        }
+        if (!gold) throw Error(`Missing gold trail at column ${x} of ${image.src}`);
+      }
+    }
+  });
+}
+
 async function checkShell(page, route, width, textSize) {
   await page.setViewportSize({ width, height: 900 });
   await page.goto(new URL(route, origin).href);
@@ -310,10 +339,7 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await film.count(), 1);
     assert.equal(await film.evaluate(v => v.autoplay), false);
     assert((await film.boundingBox()).y >= (await hero.boundingBox()).y + (await hero.boundingBox()).height);
-    const mark = page.locator(".air-page-brand img");
-    await mark.evaluate(img => img.decode());
-    assert.deepEqual(await mark.evaluate(img => [img.naturalWidth, img.naturalHeight, img.offsetWidth, img.offsetHeight]),
-      [512, 512, 36, 36]);
+    if (width === 1440) await checkSmallMarks(page);
     assert(!/\b0\.[12]\b/.test(await page.locator("header").innerText() + await page.locator(".hero").innerText()));
     assert.equal(await page.locator(".release span").innerText(), registryVersion.split(".").slice(0, 2).join("."));
     assert.equal(await page.locator(".release a").getAttribute("href"),
@@ -3921,9 +3947,14 @@ async function checkShowcase(page) {
 }
 
 async function checkStaticLanding(browser) {
-  const page = await browser.newPage({viewport:{width:390,height:844}, javaScriptEnabled:false, hasTouch:true});
+  const page = await browser.newPage({viewport:{width:390,height:844}, deviceScaleFactor:2, javaScriptEnabled:false, hasTouch:true});
   try {
     await page.goto(origin);
+    // Check the actual request on a 2× phone with scripting disabled.
+    // Firefox can defer detached Image.decode() indefinitely in this mode.
+    const src = await page.locator(".air-page-mark").evaluate(img => img.currentSrc);
+    const png = await (await page.request.get(src)).body();
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [72, 72]);
     // The benchmark has a static reading when its selectors cannot run.
     assert.equal(await page.locator("#performance [data-run]:visible").count(), 1);
     assert.equal(await page.locator("#performance form").isVisible(), false);

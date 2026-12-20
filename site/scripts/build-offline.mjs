@@ -78,7 +78,7 @@ ${css.join("\n")}
 </style>
 </head>
 <body class="air-page">
-<div class="air-page-width brand"><img src="data:image/png;base64,${logo}" alt="" width="38" height="38">Glassloom</div>
+<div class="air-page-width brand"><img src="data:image/png;base64,${logo}" alt="" width="36" height="36">Glassloom</div>
 ${await render(main)}
 <script>${js}</script>
 </body>
@@ -88,7 +88,7 @@ ${await render(main)}
 
 export async function buildOffline(directory) {
   const assets = await Promise.all([
-    read("src/styles/air.css"), readFile("public/brand/glassloom.png", "base64"), read("../LICENSE"),
+    read("src/styles/air.css"), readFile("public/brand/glassloom-72.png", "base64"), read("../LICENSE"),
   ]);
   await mkdir(directory);
   for (const [name,width] of Object.entries(demos)) {

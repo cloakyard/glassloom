@@ -22,7 +22,7 @@ const current = (href: string) => path === href.replace(/\/$/, "") ? "page"
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafbfc" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101216" />
-    <link rel="icon" href="/brand/glassloom.png" type="image/png" />
+    <link rel="icon" href="/brand/glassloom.png" sizes="64x64" type="image/png" />
     <title>{pageTitle}</title>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glassloom" />
@@ -38,7 +38,9 @@ const current = (href: string) => path === href.replace(/\/$/, "") ? "page"
     <a class="air-page-skip air-button" href="#main">Skip to content</a>
     <header class="air-page-header air-page-width site-header">
       <a class="air-page-brand" href="/" aria-label="Glassloom home">
-        <img class="air-page-mark" src="/brand/glassloom-circle.webp" width="36" height="36" alt="" />
+        <img class="air-page-mark" src="/brand/glassloom-36.png"
+          srcset="/brand/glassloom-72.png 2x, /brand/glassloom-108.png 3x"
+          width="36" height="36" alt="" />
         <span translate="no">Glassloom</span>
       </a>
       <nav class="air-page-nav desktop-nav" aria-label="Primary navigation">

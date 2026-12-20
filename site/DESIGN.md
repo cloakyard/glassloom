@@ -4,15 +4,17 @@
 
 ## Product mark and link previews
 
-The [circle](../artwork/contour-circle.png) and [rounded rectangle](../artwork/contour.png) adapt the polished tile, teal contours and gold trail from the [hero artwork](src/assets/glass-study.webp). Each shape was generated with its own glass edge using OpenAI image generation. Both WebP exports are 512 × 512. The site displays the circle at 36 × 36 CSS pixels. Documentation, browser tabs, offline demos and link previews use the same circle. Home-screen bookmarks use the rounded rectangle.
+The [circle](../artwork/contour-circle.png) and [rounded rectangle](../artwork/contour.png) share one [source map](../artwork/contour-map.png), adapted from the [hero artwork](src/assets/glass-study.webp) with OpenAI image generation. Keep a band of teal map around the glass tile. Cutting through its highlights makes the side rims look uneven at small sizes.
 
-Run the following with the pinned site dependencies installed. The social command exports all three sizes before it renders the card. The separate [Icon Composer project](../artwork/Glassloom.icon) remains available for native work. Its Mac exporter writes to `target/native-brand`.
+Run these commands with the pinned site dependencies installed. The [exporter](scripts/render-brand.mjs) renders both 512 px shapes, tab icons at 16, 32 and 64 px and a 36 px header mark at 1×, 2× and 3×. The 180 px home-screen icon leaves the mask to the OS. The [native icon](../artwork/Glassloom.icon) has a separate Mac exporter.
 
 ```sh
 npm --prefix site exec -- playwright install chromium
 npm --prefix site run render:social
 npm --prefix site run build
 ```
+
+Check the 16 and 32 px tab icons and the 36 px header at 100% zoom on light and dark backgrounds at 1× and 2×. The gold trail should cross the glass without gaps. If the source changes, realign the crop and the three small-size trail segments in the exporter. The [showcase tests](scripts/test-showcase.mjs) check the selected image sizes and sample the trail through the centre.
 
 The [1200 × 630 social card](public/og.png) pairs the mark with the same contour-map still as the landing page. Edit [the card copy](design/social.json) to change its text. The [card template](design/social.html) uses local assets. The site embeds the image URL and description in every page’s HTML, with a revision derived from the PNG. The build checks the dimensions, file size, published bytes and Open Graph and Twitter Card tags for each route.
 

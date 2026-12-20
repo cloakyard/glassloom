@@ -8,7 +8,7 @@ const read = (file, encoding) => readFile(new URL(file, site), encoding);
 const config = JSON.parse(await read("design/social.json", "utf8"));
 const escape = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-const webp = async (path) => "data:image/webp;base64," + (await read(path)).toString("base64");
+const image = async (path, type) => `data:image/${type};base64,` + await read(path, "base64");
 const values = {
   NAME: escape(config.name),
   HOST: new URL(config.url).hostname,
@@ -16,8 +16,8 @@ const values = {
   SUBTITLE: escape(config.headline[1]),
   DESCRIPTION: config.description.map(escape).join("<br />"),
   ART_ALT: escape(config.artAlt),
-  LOGO: await webp("public/brand/glassloom-circle.webp"),
-  ARTWORK: await webp("src/assets/glass-study.webp"),
+  LOGO: await image("public/brand/glassloom-36.png", "png"),
+  ARTWORK: await image("src/assets/glass-study.webp", "webp"),
   AIR_CSS: await read("src/styles/air.css", "utf8"),
 };
 const template = await read("design/social.html", "utf8");

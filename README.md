@@ -154,7 +154,7 @@ Open [Glass calibration](http://localhost:4321/showcase/calibration/) on the loc
 
 ## Design and assets
 
-The [circular logo](artwork/contour-circle.png) and [rounded rectangular logo](artwork/contour.png) use the [showcase](site/DESIGN.md) hero’s contour map. The [film sources](artwork/film/README.md) include the animated album artwork, player choreography, comparison inputs, music credits and rebuild instructions.
+The [circular logo](artwork/contour-circle.png) and [rounded rectangular logo](artwork/contour.png) share one [contour map](site/DESIGN.md#product-mark-and-link-previews). The [film sources](artwork/film/README.md) include the animated album artwork, player choreography, comparison inputs, music credits and rebuild instructions.
 
 ## Project structure
 
