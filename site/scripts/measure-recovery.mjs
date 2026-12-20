@@ -1,0 +1,80 @@
+import {readFile} from "node:fs/promises";
+import {checkBackdropReuse} from "./check-backdrop-reuse.mjs";
+
+// PSS apportions shared pages across processes. Only sample processes of
+// this Playwright browser. The GPU process includes SwiftShader and its
+// caches, so keep it separate from the frame storage requested below.
+async function processMemory(session) {
+  const totals = {rendererPssBytes:null, gpuProcessPssBytes:null};
+  if (process.platform !== "linux") return totals;
+  const {processInfo} = await session.send("SystemInfo.getProcessInfo");
+  for (const {type,id} of processInfo) {
+    const field = type === "renderer" ? "rendererPssBytes" : type === "GPU" ? "gpuProcessPssBytes" : null;
+    if (!field) continue;
+    try {
+      const rollup = await readFile("/proc/" + id + "/smaps_rollup","utf8");
+      const pss = rollup.match(/^Pss:\s+(\d+) kB/m);
+      if (pss) totals[field] = (totals[field] ?? 0) + Number(pss[1]) * 1024;
+    } catch (error) {
+      if (!["ENOENT","EACCES","EPERM","ESRCH"].includes(error.code)) throw error;
+    }
+  }
+  return totals;
+}
+
+// This replay uses single-sampled RGBA8 or BGRA8 images. Account for
+// every mip, including odd dimensions. No swapchain or driver padding.
+function installMeter(gl) {
+  function textureBytes(width,height,levels) {
+    let bytes = 0;
+    for (let level = 0; level < levels; level++) {
+      bytes += 4 * Math.max(1,width >> level) * Math.max(1,height >> level);
+    }
+    return bytes;
+  }
+  const sizes = new WeakMap();
+  if (gl) {
+    // WebGL handles don't expose their dimensions. Query bindings only
+    // during allocations in this optional run, outside the timing tests.
+    const proto = WebGL2RenderingContext.prototype;
+    function watch(name,binding,bytes) {
+      const allocate = proto[name];
+      proto[name] = function(...args) {
+        const result = allocate.apply(this,args);
+        sizes.set(this.getParameter(binding),bytes(...args));
+        return result;
+      };
+    }
+    watch("bufferData",proto.UNIFORM_BUFFER_BINDING,(_target,size) => size);
+    watch("texStorage2D",proto.TEXTURE_BINDING_2D,(_target,levels,_format,w,h) => textureBytes(w,h,levels));
+    watch("texImage2D",proto.TEXTURE_BINDING_2D,(_target,_level,_internal,_format,_type,source) =>
+      textureBytes(source.width,source.height,1));
+  }
+  window.sampleFrameMemory = async (phase,live) => {
+    let buffers = 0, textures = 0;
+    for (const [resource,kind] of live) {
+      if (kind === "Buffer") buffers += gl ? sizes.get(resource) : resource.size;
+      if (kind === "Texture") textures += gl ? sizes.get(resource)
+        : textureBytes(resource.width,resource.height,resource.mipLevelCount);
+    }
+    const cleared = phase === "suspended" || phase === "destroyed";
+    if (![buffers,textures].every(size => Number.isSafeInteger(size) && (cleared ? size === 0 : size > 0))) {
+      throw Error("Unexpected frame allocation in " + phase + " (" + buffers + " buffer bytes, " + textures + " texture bytes)");
+    }
+    await window.recordMemory({phase,bufferBytes:buffers,textureBytes:textures,
+      jsHeapBytes:performance.memory.usedJSHeapSize});
+  };
+}
+
+export async function measureRecoveryMemory(browser,url,src,cycles) {
+  const session = await browser.newBrowserCDPSession();
+  try {
+    console.log(JSON.stringify({chromium:browser.version(),renderer:"SwiftShader",cycles,src}));
+    await checkBackdropReuse(browser,url,src,cycles,async (page,backend) => {
+      await page.exposeFunction("recordMemory",async sample => {
+        console.log(JSON.stringify({backend,...sample,...await processMemory(session)}));
+      });
+      await page.evaluate(installMeter,backend === "WebGL 2");
+    });
+  } finally { await session.detach(); }
+}

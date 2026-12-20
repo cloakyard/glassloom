@@ -28,13 +28,15 @@ import {checkGPUFallbacks} from "./test-gpu-fallbacks.mjs";
 import {checkDockConsumer, checkPaneConsumer} from "./test-pane-consumer.mjs";
 
 const path = file => new URL("../../" + file, import.meta.url);
-const chromiumOnly = process.argv.includes("--chromium-only");
+const measureRecovery = process.argv.includes("--measure-recovery");
+const chromiumOnly = measureRecovery || process.argv.includes("--chromium-only");
 if (chromiumOnly && process.argv.includes("--write")) throw new Error("Record evidence with all three browsers");
 const builder = fileURLToPath(path("ports/web/build.mjs"));
 const scratch = await mkdtemp(join(tmpdir(), "glassloom-consumer-"));
 const shader = await readFile(path("shaders/glass.wgsl"));
 const sha256 = createHash("sha256").update(shader).digest("hex");
 const flags = ["--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader"];
+if (measureRecovery) flags.push("--enable-precise-memory-info");
 const assets = new Map();
 const reads = [];
 let stale = false;
@@ -96,6 +98,12 @@ try {
     const gpu = engine === chromium;
     const browser = await engine.launch(gpu ? {args: flags} : {});
     try {
+      if (measureRecovery) {
+        const {measureRecoveryMemory} = await import("./measure-recovery.mjs");
+        await measureRecoveryMemory(browser, url, "/demo/" + version + "/index.mjs",
+          process.argv.includes("--stress") ? 100 : 12);
+        continue;
+      }
       const results = report.browsers[engine.name()] = {version: browser.version()};
       const tools = await browser.newPage({hasTouch:true, viewport:{width:820,height:720}});
       try {
