@@ -50,7 +50,7 @@ function label(node) {
 // Rows reference the actual buttons. A menu activation uses the same disabled
 // state and action as the inline command, even if its label is localized.
 function available(command) {
-  return command.isConnected && !command.matches(":disabled") &&
+  return command.isConnected && !command.hidden && !command.matches(":disabled") &&
     !command.closest('[aria-disabled="true" i], [inert]');
 }
 
@@ -65,21 +65,24 @@ function overflowMenu(more, backLabel, signal) {
   more.after(dialog);
   let groups = [], branch;
   const entries = new Map();
+  const focused = () => dialog.getRootNode().activeElement;
   function enabled(item) {
     if (!item) return true; // Back
     if (item.commands) return item.commands.some(enabled);
     return available(item) && groups.some(({node, commands}) =>
       node.parentElement === more.parentElement && item.parentElement === node && commands.includes(item));
   }
-  // Keep the menu live if undo history changes while it is open. Observe only
-  // the source groups, never the proxy buttons we are about to update.
-  const availability = new MutationObserver(() => {
-    const active = dialog.getRootNode().activeElement;
-    for (const [button, item] of entries) button.disabled = !enabled(item);
-    if (!active?.disabled) return;
+  function focusAvailable() {
     const next = menu.querySelector("button:enabled:not([data-back])") ?? menu.querySelector("button:enabled");
     if (next) next.focus();
     else popup.dismiss();
+  }
+  // Keep the menu live if undo history changes while it is open. Observe only
+  // the source groups, never the proxy buttons we are about to update.
+  const availability = new MutationObserver(() => {
+    const active = focused();
+    for (const [button, item] of entries) button.disabled = !enabled(item);
+    if (active?.disabled) focusAvailable();
   });
   function rows(group) {
     branch = group;
@@ -112,18 +115,21 @@ function overflowMenu(more, backLabel, signal) {
   const popup = mountPopover({opener: more, dialog, onOpen() {
     rows(null);
     for (const {node} of groups) availability.observe(node, {childList:true, subtree:true,
-      attributes:true, attributeFilter:["disabled","aria-disabled","inert"]});
-    availability.observe(more.parentElement, {childList:true});
+      attributes:true, attributeFilter:["disabled","aria-disabled","inert","hidden"]});
+    availability.observe(more.parentElement, {childList:true, attributes:true, attributeFilter:["aria-disabled","inert"]});
   }, onClose: () => availability.disconnect()});
   const options = {signal};
   function enter(group) {
     rows(group);
-    (menu.querySelector("button:enabled:not([data-back])") ?? menu.firstChild).focus();
+    focusAvailable();
   }
   function back() {
     const parent = branch;
     rows(null);
-    for (const [button, item] of entries) if (item.node === parent.node) button.focus();
+    for (const [button, item] of entries) {
+      if (item.node === parent.node && !button.disabled) return button.focus();
+    }
+    focusAvailable();
   }
   menu.addEventListener("click", event => {
     const item = entries.get(event.target);
@@ -139,7 +145,7 @@ function overflowMenu(more, backLabel, signal) {
   dialog.addEventListener("keydown", event => {
     const {key} = event;
     const rtl = getComputedStyle(more).direction === "rtl";
-    const active = doc.activeElement;
+    const active = focused();
     const item = entries.get(active);
     if (branch && (key === "Escape" || key === (rtl ? "ArrowRight" : "ArrowLeft"))) back();
     else if (item?.commands && enabled(item) && key === (rtl ? "ArrowLeft" : "ArrowRight")) enter(item);
@@ -156,7 +162,7 @@ function overflowMenu(more, backLabel, signal) {
     get open() { return dialog.open; },
     update(displaced) {
       // Resolve the old highlighted command before changing row membership.
-      const current = entries.get(doc.activeElement);
+      const current = entries.get(focused());
       const changed = displaced.length !== groups.length || displaced.some((slot, i) => {
         const old = groups[i];
         return slot.node !== old.node || slot.commands.length !== old.commands.length ||
@@ -187,13 +193,19 @@ export function mountToolbar(root, {
   let collapsedAt = null, origin = null, lastWidth, liveResize = false;
   function refresh({live} = {}) {
     if (events.signal.aborted || !root.getClientRects().length) return;
-    const slots = [...root.querySelectorAll(":scope > .gl-control-group")].map(node => {
-      const commands = [...node.querySelectorAll(":scope > button")];
+    const slots = [...root.querySelectorAll(":scope > .gl-control-group")].flatMap(node => {
+      // The toolbar hides entire groups to overflow them. A hidden button
+      // inside the group was removed from both presentations by the app.
+      const commands = [...node.querySelectorAll(":scope > button:not([hidden])")];
+      if (!commands.length) {
+        node.hidden = true;
+        return [];
+      }
       const {spacer, priority = 0} = node.dataset;
       const flexible = spacer === "flexible";
       const gap = flexible ? m.flexibleGap : Number(spacer ?? m.groupGap);
-      if (!commands.length || !Number.isFinite(gap) || gap < 0 || !Number.isFinite(Number(priority))) {
-        throw new TypeError("Expected a nonempty group, finite priority and nonnegative spacing");
+      if (!Number.isFinite(gap) || gap < 0 || !Number.isFinite(Number(priority))) {
+        throw new TypeError("Expected finite priority and nonnegative spacing");
       }
       const width = commands.length * m.diameter + (commands.length - 1) * m.actionGap;
       return {node, commands, width, flexible, gap, priority: Number(priority)};

@@ -55,9 +55,67 @@ export async function checkOverflow(page, src) {
   await more.click();
   await page.keyboard.press("Escape");
   assert(await more.evaluate(el => el === document.activeElement));
+  // An editor can hide a protected action in the same task as activation,
+  // then remove the last item in its group while rearranging the toolbar.
+  await more.click();
+  assert.deepEqual(await page.evaluate(() => {
+    const {root,save,clicks} = commands;
+    const proxy = root.querySelector("dialog button:last-child");
+    save.hidden = true;
+    proxy.click();
+    const result = [clicks.length,root.querySelector("dialog").open];
+    save.hidden = false;
+    return result;
+  }),[3,true]);
+  await page.evaluate(() => {
+    const {root,bar,save,undo,redo} = commands;
+    save.remove();
+    undo.hidden = true;
+    redo.disabled = false;
+    bar.refresh();
+    root.style.width = "640px";
+    bar.refresh();
+  });
+  assert(await more.isHidden());
+  assert(await page.evaluate(() => !commands.undo.getClientRects().length && document.activeElement === commands.redo));
+  await page.evaluate(() => {
+    const {root,bar,undo,save} = commands;
+    undo.hidden = false;
+    root.querySelectorAll(".gl-control-group")[2].append(save);
+    root.style.width = "164px";
+    bar.refresh();
+  });
+  await more.click();
+  await page.getByRole("menuitem",{name:"Save"}).press("Enter");
+  assert.deepEqual(await clicks(),["Undo","Undo","Undo","Save"]);
+  // Inside an app's shadow tree, document.activeElement is the host.
+  // If the group becomes unavailable, Back still needs a useful target.
+  await page.evaluate(() => {
+    const {root,undo,redo,bar} = commands;
+    const host = document.body.appendChild(document.createElement("div"));
+    host.attachShadow({mode:"open"}).append(root);
+    undo.removeAttribute("aria-disabled");
+    undo.parentElement.setAttribute("aria-label","History");
+    undo.after(redo);
+    bar.refresh();
+  });
+  const focused = () => page.evaluate(() => commands.root.getRootNode().activeElement?.textContent);
+  await more.click();
+  await page.getByRole("menuitem",{name:"History"}).press("ArrowRight");
+  assert.equal(await focused(),"Undo");
+  await page.evaluate(() => commands.undo.parentElement.inert = true);
+  assert.equal(await focused(),"Back");
+  await page.keyboard.press("Escape");
+  assert.equal(await focused(),"Save");
+  await page.evaluate(() => {
+    commands.undo.parentElement.inert = false;
+    commands.root.style.width = "640px";
+    commands.bar.refresh();
+  });
+  assert.equal(await focused(),"Save");
   await page.evaluate(() => {
     commands.bar.destroy();
-    commands.root.remove();
+    commands.root.getRootNode().host.remove();
     delete window.commands;
   });
 }
