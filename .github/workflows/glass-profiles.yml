@@ -19,7 +19,10 @@ on:
       - 'ports/linux/renderer/copy.wgsl'
       - 'patches/glass_sampling.rs'
       - 'patches/zed-linux-glass-images.patch'
+      - 'patches/zed-linux-glass-batches.patch'
       - 'scripts/prepare-linux'
+      - 'scripts/verify-regions.py'
+      - 'evidence/linux/calibration/group-color/regions/regions.json'
       - '.gitattributes'
       - 'LICENSE'
       - 'ports/web/**'
@@ -87,6 +90,13 @@ jobs:
         run: node site/scripts/test-profiles.mjs --native
       - name: Compare Linux Vulkan backdrops through 100 resize and restore cycles
         run: cargo run --locked --manifest-path ports/linux/Cargo.toml --example backdrop_regions -- --lifecycle
+      - name: Compare clipped, tiny and mixed Linux backdrops with full snapshots
+        run: |
+          mkdir -p "$RUNNER_TEMP/regions"
+          cargo run --locked --manifest-path ports/linux/Cargo.toml --example backdrop_regions > "$RUNNER_TEMP/regions/regions.json"
+          python3 scripts/verify-regions.py "$RUNNER_TEMP/regions" --direct --ordinary --finish --sampling
+      - name: Compare ordered Linux glass batches at 1080p and 4K
+        run: cargo run --locked --manifest-path ports/linux/Cargo.toml --example backdrop_regions -- --batches
 
   optics:
     runs-on: ubuntu-24.04

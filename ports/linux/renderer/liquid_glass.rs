@@ -16,6 +16,65 @@ struct Region {
     bottom: u32,
 }
 
+impl Region {
+    fn paint(lens: &GlassBackdrop, texture: &gpu::Texture) -> Option<Self> {
+        let paint = lens.bounds.dilate(gpui::ScaledPixels(paint_outset(lens)));
+        let rect = paint.intersect(&lens.content_mask.bounds);
+        let x = rect.origin.x.0.floor().max(0.) as u32;
+        let y = rect.origin.y.0.floor().max(0.) as u32;
+        let right = (rect.right().0.ceil() as u32).min(texture.width());
+        let bottom = (rect.bottom().0.ceil() as u32).min(texture.height());
+        (x < right && y < bottom).then_some(Self {
+            x,
+            y,
+            right,
+            bottom,
+        })
+    }
+
+    fn pixels(self) -> u64 {
+        u64::from(self.right - self.x) * u64::from(self.bottom - self.y)
+    }
+
+    fn union(self, other: Self) -> Self {
+        Self {
+            x: self.x.min(other.x),
+            y: self.y.min(other.y),
+            right: self.right.max(other.right),
+            bottom: self.bottom.max(other.bottom),
+        }
+    }
+
+    fn intersection(self, other: Self) -> Option<Self> {
+        let x = self.x.max(other.x);
+        let y = self.y.max(other.y);
+        let right = self.right.min(other.right);
+        let bottom = self.bottom.min(other.bottom);
+        (x < right && y < bottom).then_some(Self {
+            x,
+            y,
+            right,
+            bottom,
+        })
+    }
+
+    // At a 2:1 reduction child i samples parents 2i and 2i+1. An odd
+    // source extent shifts the center forward by less than one parent
+    // pixel, so include 2i+2 as well. Invert that span for [x, right).
+    fn downsample(self) -> Self {
+        Self {
+            x: self.x.saturating_sub(1) / 2,
+            y: self.y.saturating_sub(1) / 2,
+            right: self.right.div_ceil(2),
+            bottom: self.bottom.div_ceil(2),
+        }
+    }
+
+    fn scissor(self, pass: &mut gpu::RenderPass<'_>) {
+        pass.set_scissor_rect(self.x, self.y, self.right - self.x, self.bottom - self.y);
+    }
+}
+
 // The keyline and exterior group shadow are absent on diffuse and
 // high-contrast glass. Copy and rasterize the same extent as Metal.
 fn paint_outset(lens: &GlassBackdrop) -> f32 {
@@ -305,6 +364,7 @@ impl Warmup {
 const PAGE_SLOTS: usize = 32;
 const MATERIAL_BYTES: usize = std::mem::size_of::<[f32; 28]>();
 
+#[derive(Clone, Copy, Default)]
 struct Footprint {
     regions: [Region; MAX_LEVELS],
     levels: usize,
@@ -323,6 +383,70 @@ impl Footprint {
     fn regions(&self) -> &[Region] {
         &self.regions[..self.levels]
     }
+
+    // Read two adjacent footprints up front, then refresh only pixels
+    // the first draw can change under the second. Reject a union that
+    // would increase work at any level, including the repair itself.
+    fn share(&mut self, write: Region, next: &mut Self) {
+        if self.levels != next.levels || self.regions[0].intersection(next.regions[0]).is_none() {
+            return;
+        }
+        let mut joined = *self;
+        let mut repair = Self::default();
+        let mut changed = Some(write);
+        for i in 0..self.levels {
+            let a = self.regions[i];
+            let b = next.regions[i];
+            let combined = a.union(b);
+            let mut cost = combined.pixels();
+            if let Some(patch) = changed.and_then(|r| r.intersection(b)) {
+                cost += patch.pixels();
+                repair.regions[i] = patch;
+                repair.levels += 1;
+                changed = Some(patch.downsample());
+            } else {
+                changed = None;
+            }
+            if cost > a.pixels() + b.pixels() {
+                return;
+            }
+            joined.regions[i] = combined;
+        }
+        *self = joined;
+        *next = repair;
+    }
+}
+
+#[derive(Clone, Copy)]
+struct GlassDraw<'a> {
+    read: Footprint,
+    write: Region,
+    opacity: f32,
+    pipeline: &'a gpu::RenderPipeline,
+    binding: &'a gpu::BindGroup,
+}
+
+// Work backwards so each decision includes any later reads already
+// brought forward. Keep strict scene order. Even distant lenses can
+// share render passes, with separate copies and separate mip scissors.
+fn schedule(draws: &mut [GlassDraw<'_>], emit: &mut impl FnMut(&[GlassDraw<'_>])) {
+    for i in (1..draws.len()).rev() {
+        let (before, after) = draws.split_at_mut(i);
+        let prev = &mut before[i - 1];
+        prev.read.share(prev.write, &mut after[0].read);
+    }
+    let mut start = 0;
+    for i in 1..draws.len() {
+        if let Some(read) = draws[i].read.regions().first()
+            && draws[start..i]
+                .iter()
+                .any(|d| d.write.intersection(*read).is_some())
+        {
+            emit(&draws[start..i]);
+            start = i;
+        }
+    }
+    emit(&draws[start..]);
 }
 
 struct MaterialPage {
@@ -832,7 +956,22 @@ impl GlassTarget {
             &self.sampler,
             Some(buffer.as_entire_buffer_binding()),
         );
-        self.encode(encoder, scene, lens, regions, selected, &group);
+        if let Some(write) = Region::paint(lens, &self.snapshot().texture) {
+            let mut read = Footprint::default();
+            read.regions[..regions.len()].copy_from_slice(regions);
+            read.levels = regions.len();
+            self.encode(
+                encoder,
+                scene,
+                &[GlassDraw {
+                    read,
+                    write,
+                    opacity: lens.opacity,
+                    pipeline: selected,
+                    binding: &group,
+                }],
+            );
+        }
     }
 
     fn select_pipeline(&self, device: &gpu::Device, lens: &GlassBackdrop) -> &gpu::RenderPipeline {
@@ -943,98 +1082,138 @@ impl GlassTarget {
         uploaded
     }
 
+    // Limit lookahead and stack use to one material page. A GPUI paint
+    // boundary always starts a fresh plan, even within a uniform page.
+    fn prepared_batches(
+        &self,
+        first: usize,
+        lenses: &[GlassBackdrop],
+        mut emit: impl FnMut(&[GlassDraw<'_>]),
+    ) {
+        let texture = &self.snapshot().texture;
+        let mut visible = lenses.iter().enumerate().filter_map(|(i, lens)| {
+            let write = Region::paint(lens, texture)?;
+            let index = first + i;
+            let page = &self.materials[index / PAGE_SLOTS];
+            let slot = index % PAGE_SLOTS;
+            let (pipeline, binding) = page.bindings[slot].as_ref().unwrap();
+            Some(GlassDraw {
+                read: page.footprints[slot],
+                write,
+                opacity: lens.opacity,
+                pipeline,
+                binding,
+            })
+        });
+        while let Some(head) = visible.next() {
+            if visible.size_hint().1 == Some(0) {
+                emit(std::slice::from_ref(&head));
+                break;
+            }
+            let mut batch = [head; PAGE_SLOTS];
+            let mut len = 1;
+            for draw in visible.by_ref().take(PAGE_SLOTS - 1) {
+                batch[len] = draw;
+                len += 1;
+            }
+            schedule(&mut batch[..len], &mut emit);
+        }
+    }
+
     pub(crate) fn draw_prepared(
         &self,
         encoder: &mut gpu::CommandEncoder,
         scene: &gpu::TextureView,
-        index: usize,
-        lens: &GlassBackdrop,
+        first: usize,
+        lenses: &[GlassBackdrop],
     ) {
-        let page = &self.materials[index / PAGE_SLOTS];
-        let slot = index % PAGE_SLOTS;
-        let (pipeline, binding) = page.bindings[slot].as_ref().unwrap();
-        self.encode(
-            encoder,
-            scene,
-            lens,
-            page.footprints[slot].regions(),
-            pipeline,
-            binding,
-        );
+        self.prepared_batches(first, lenses, |batch| self.encode(encoder, scene, batch));
     }
 
     fn encode(
         &self,
         encoder: &mut gpu::CommandEncoder,
         scene: &gpu::TextureView,
-        lens: &GlassBackdrop,
-        regions: &[Region],
-        selected: &gpu::RenderPipeline,
-        group: &gpu::BindGroup,
+        draws: &[GlassDraw<'_>],
     ) {
         let snapshot = self.snapshot();
-        // Match the Metal raster extent while keeping the original lens and clip.
-        let paint = lens.bounds.dilate(gpui::ScaledPixels(paint_outset(lens)));
-        let rect = paint.intersect(&lens.content_mask.bounds);
-        let x = rect.origin.x.0.floor().max(0.) as u32;
-        let y = rect.origin.y.0.floor().max(0.) as u32;
-        let right = (rect.right().0.ceil() as u32).min(snapshot.texture.width());
-        let bottom = (rect.bottom().0.ceil() as u32).min(snapshot.texture.height());
-        if right <= x || bottom <= y {
-            return;
+        let mut levels = 0;
+        for draw in draws {
+            let Some(&r) = draw.read.regions().first() else {
+                continue;
+            };
+            levels = levels.max(draw.read.levels);
+            let origin = gpu::Origin3d {
+                x: r.x,
+                y: r.y,
+                z: 0,
+            };
+            encoder.copy_texture_to_texture(
+                gpu::TexelCopyTextureInfo {
+                    origin,
+                    ..scene.texture().as_image_copy()
+                },
+                gpu::TexelCopyTextureInfo {
+                    origin,
+                    ..snapshot.texture.as_image_copy()
+                },
+                gpu::Extent3d {
+                    width: r.right - r.x,
+                    height: r.bottom - r.y,
+                    depth_or_array_layers: 1,
+                },
+            );
         }
-
-        let r = regions[0];
-        let origin = gpu::Origin3d {
-            x: r.x,
-            y: r.y,
-            z: 0,
-        };
-        encoder.copy_texture_to_texture(
-            gpu::TexelCopyTextureInfo {
-                origin,
-                ..scene.texture().as_image_copy()
-            },
-            gpu::TexelCopyTextureInfo {
-                origin,
-                ..snapshot.texture.as_image_copy()
-            },
-            gpu::Extent3d {
-                width: r.right - r.x,
-                height: r.bottom - r.y,
-                depth_or_array_layers: 1,
-            },
-        );
-        for (index, ((source, target), r)) in snapshot.mips.iter().zip(&regions[1..]).enumerate() {
-            let full = r.x == 0
-                && r.y == 0
-                && r.right == (snapshot.texture.width() >> (index + 1)).max(1)
-                && r.bottom == (snapshot.texture.height() >> (index + 1)).max(1);
+        // Finish every parent scissor before sampling it. A sparse
+        // refresh must preserve the unmodified part of a deeper chain.
+        // Very small targets can end at 1×1 before a full-depth request.
+        for (level, (source, target)) in (1..levels).zip(&snapshot.mips) {
+            let regions = draws.iter().filter_map(|d| d.read.regions().get(level));
+            let full = regions.clone().any(|r| {
+                r.x == 0
+                    && r.y == 0
+                    && r.right == (snapshot.texture.width() >> level).max(1)
+                    && r.bottom == (snapshot.texture.height() >> level).max(1)
+            });
             let load = if full {
                 gpu::LoadOp::Clear(gpu::Color::TRANSPARENT)
             } else {
                 gpu::LoadOp::Load
             };
             let mut pass = pass(encoder, target, load);
-            if !full {
-                pass.set_scissor_rect(r.x, r.y, r.right - r.x, r.bottom - r.y);
-            }
             pass.set_pipeline(&self.copy);
             pass.set_bind_group(0, source, &[]);
-            pass.draw(0..3, 0..1);
+            if full {
+                pass.draw(0..3, 0..1);
+            } else {
+                for region in regions {
+                    region.scissor(&mut pass);
+                    pass.draw(0..3, 0..1);
+                }
+            }
         }
         let mut pass = pass(encoder, scene, gpu::LoadOp::Load);
-        pass.set_pipeline(selected);
-        let a = f64::from(lens.opacity);
-        pass.set_blend_constant(gpu::Color {
-            r: a,
-            g: a,
-            b: a,
-            a,
-        });
-        pass.set_scissor_rect(x, y, right - x, bottom - y);
-        pass.set_bind_group(0, group, &[]);
-        pass.draw(0..3, 0..1);
+        let mut pipeline = None;
+        let mut opacity = None;
+        for draw in draws {
+            if pipeline != Some(draw.pipeline) {
+                pass.set_pipeline(draw.pipeline);
+                pipeline = Some(draw.pipeline);
+            }
+            if opacity != Some(draw.opacity) {
+                let a = f64::from(draw.opacity);
+                pass.set_blend_constant(gpu::Color {
+                    r: a,
+                    g: a,
+                    b: a,
+                    a,
+                });
+                opacity = Some(draw.opacity);
+            }
+            draw.write.scissor(&mut pass);
+            pass.set_bind_group(0, draw.binding, &[]);
+            pass.draw(0..3, 0..1);
+        }
     }
 
     pub(crate) fn present(&self, encoder: &mut gpu::CommandEncoder, target: &gpu::TextureView) {

@@ -125,6 +125,19 @@ impl Probe {
             target.size(),
         );
         self.finish(encoder);
+        let data = self.map_read(&buffer);
+        let width = target.width() as usize * 4;
+        if width == pitch as usize {
+            return data.to_vec();
+        }
+        let mut image = Vec::with_capacity(width * target.height() as usize);
+        for row in data.chunks_exact(pitch as usize) {
+            image.extend_from_slice(&row[..width]);
+        }
+        image
+    }
+
+    fn map_read(&self, buffer: &gpu::Buffer) -> gpu::BufferView {
         buffer
             .slice(..)
             .map_async(gpu::MapMode::Read, |r| r.unwrap());
@@ -134,10 +147,41 @@ impl Probe {
                 timeout: Some(Duration::from_secs(30)),
             })
             .unwrap();
-        let data = buffer.slice(..).get_mapped_range().unwrap();
-        data.chunks_exact(pitch as usize)
-            .flat_map(|row| row[..(target.width() * 4) as usize].iter().copied())
-            .collect()
+        buffer.slice(..).get_mapped_range().unwrap()
+    }
+
+    // Resolve both paths together after the last frame. Keep query readback
+    // outside the timed commands. Each sample has two ticks per path.
+    fn elapsed_ns(&self, queries: &gpu::QuerySet, samples: usize) -> [Vec<u64>; 2] {
+        let count = (4 * samples) as u32;
+        let size = u64::from(count) * 8;
+        let buffer = |usage| {
+            self.device.create_buffer(&gpu::BufferDescriptor {
+                label: Some("backdrop timing"),
+                size,
+                usage,
+                mapped_at_creation: false,
+            })
+        };
+        let resolved = buffer(gpu::BufferUsages::QUERY_RESOLVE | gpu::BufferUsages::COPY_SRC);
+        let staged = buffer(gpu::BufferUsages::COPY_DST | gpu::BufferUsages::MAP_READ);
+        let mut encoder = self.device.create_command_encoder(&Default::default());
+        encoder.resolve_query_set(queries, 0..count, &resolved, 0);
+        encoder.copy_buffer_to_buffer(&resolved, 0, &staged, 0, size);
+        self.finish(encoder);
+        let bytes = self.map_read(&staged);
+        let ticks: &[u64] = bytemuck::cast_slice(&bytes);
+        let period = f64::from(self.queue.get_timestamp_period());
+        [0, 2].map(|i| {
+            ticks
+                .chunks_exact(4)
+                .filter_map(|frame| {
+                    // A reset or an unresolved pair cannot yield a duration.
+                    (frame[i + 1] > frame[i])
+                        .then(|| ((frame[i + 1] - frame[i]) as f64 * period).round() as u64)
+                })
+                .collect()
+        })
     }
 
     fn frame(&self, dims: Extent, format: gpu::TextureFormat) -> gpu::TextureView {
@@ -171,6 +215,204 @@ impl Probe {
             .generate_allocator_report()
             .expect("Vulkan allocator report");
         (report.allocations.len(), report.total_allocated_bytes)
+    }
+
+    // Compare one prepared draw per snapshot with the exact same inputs
+    // submitted as a GPUI backdrop range. Alternate which path goes first.
+    fn check_batches(
+        &self,
+        layout: &str,
+        dims: Extent,
+        count: usize,
+        samples: usize,
+    ) -> serde_json::Value {
+        let (w, h) = dims;
+        let format = gpu::TextureFormat::Bgra8Unorm;
+        let mixed = layout == "mixed";
+        let shared = layout == "shared";
+        let mut serial = GlassTarget::for_format(&self.device, format, mixed, None);
+        let mut batched = GlassTarget::for_format(&self.device, format, mixed, Some(&serial));
+        let scene = self.frame(dims, format);
+        let mut input = vec![0; (w * h * 4) as usize];
+        for (i, pixel) in input.chunks_exact_mut(4).enumerate() {
+            let i = i as u32;
+            let v = (i ^ (i / w)).wrapping_mul(0x9e3779b9);
+            pixel.copy_from_slice(&[v as u8, (v >> 10) as u8, (v >> 20) as u8, 255]);
+        }
+        let mut times = [Vec::with_capacity(samples), Vec::with_capacity(samples)];
+        let queries = self
+            .device
+            .features()
+            .contains(gpu::Features::TIMESTAMP_QUERY_INSIDE_ENCODERS)
+            .then(|| {
+                self.device.create_query_set(&gpu::QuerySetDescriptor {
+                    label: Some("ordered glass batches"),
+                    ty: gpu::QueryType::Timestamp,
+                    count: (4 * samples) as u32,
+                })
+            });
+        let mut totals = [[0u64; 4]; 2];
+        // Match the native frame study's 48 pt controls and 84 pt row pitch.
+        let pitch = if layout == "sparse" { 110. } else { 56. };
+        let cols = count.min(8);
+        let rows = count.div_ceil(cols);
+        let members = if shared { cols } else { 1 };
+        let width = pitch * (cols - 1) as f32 + 48.;
+        let n = count / members;
+        // Break the mixed primitive stream at a nonzero slot. The second
+        // range also crosses a material page and a scheduling window.
+        let singles: Vec<_> = (0..n).map(|i| i..i + 1).collect();
+        let cut = if mixed { 3 } else { 0 };
+        let ranges = [0..cut, cut..n];
+        let paths = [singles.as_slice(), &ranges[usize::from(!mixed)..]];
+        for frame in 0..samples + 2 {
+            let scale = if mixed { [1., 1.5, 2.][frame % 3] } else { 2. };
+            let mut lenses = Vec::with_capacity(n);
+            for i in (0..count).step_by(members) {
+                let x = (w as f32 - scale * width) * 0.5
+                    + (i % cols) as f32 * pitch * scale
+                    + (frame % 8) as f32 * 0.5;
+                let y = (h as f32 - scale * (84. * (rows - 1) as f32 + 48.)) * 0.5
+                    + (i / cols) as f32 * 84. * scale;
+                let mut g = lens(dims, x, y, scale, 0.5);
+                g.bounds = rect(
+                    x,
+                    y,
+                    if shared { width * scale } else { 48. * scale },
+                    48. * scale,
+                );
+                g.bend = 45. * scale;
+                g.radius = 24. * scale;
+                g.spacing = -scale;
+                if shared {
+                    g.members = members as u8;
+                    g.center_offset = (width - 48.) * 0.5 * scale;
+                    g.spacing = 32. * scale;
+                } else if mixed {
+                    // Mixed depths and pipelines. The clip changes even on
+                    // identical material slots. Include fully clipped paints.
+                    g = lens(
+                        dims,
+                        (i % 8) as f32 * 41.25 - 3.75,
+                        (i / 8) as f32 * 28.5,
+                        scale,
+                        [0., 0.5, 0.5, 1.][i % 4],
+                    );
+                    g.opacity = if i % 3 == 0 { 0.6 } else { 1. };
+                    g.button = i % 11 == 1;
+                    g.increased_contrast = i % 13 == 0;
+                    if i % 5 == 0 {
+                        g.content_mask.bounds = rect((frame % 7) as f32 * 30., 0., 114.5, 135.);
+                    }
+                }
+                lenses.push(g);
+            }
+            if mixed && frame % 2 == 1 {
+                lenses.reverse();
+            }
+            let mut reference = None;
+            for path in [frame % 2, 1 - frame % 2] {
+                let target = if path == 0 { &mut serial } else { &mut batched };
+                target.prepare_frame(&self.device, &self.queue, dims, true, &lenses);
+                self.queue.write_texture(
+                    scene.texture().as_image_copy(),
+                    &input,
+                    gpu::TexelCopyBufferLayout {
+                        offset: 0,
+                        bytes_per_row: Some(4 * w),
+                        rows_per_image: None,
+                    },
+                    scene.texture().size(),
+                );
+                self.finish(self.device.create_command_encoder(&Default::default()));
+                let stamp = queries
+                    .as_ref()
+                    .filter(|_| frame >= 2)
+                    .map(|set| (set, ((frame - 2) * 4 + path * 2) as u32));
+                let start = Instant::now();
+                let mut encoder = self.device.create_command_encoder(&Default::default());
+                if let Some((set, index)) = stamp {
+                    encoder.write_timestamp(set, index);
+                }
+                for r in paths[path] {
+                    target.draw_prepared(&mut encoder, &scene, r.start, &lenses[r.clone()]);
+                }
+                if let Some((set, index)) = stamp {
+                    encoder.write_timestamp(set, index + 1);
+                }
+                let commands = encoder.finish();
+                let nanos = start.elapsed().as_nanos() as u64;
+                let id = self.queue.submit([commands]).unwrap();
+                self.device
+                    .poll(gpu::PollType::Wait {
+                        submission_index: Some(id),
+                        timeout: Some(Duration::from_secs(30)),
+                    })
+                    .unwrap();
+                let actual = self.read(scene.texture());
+                if let Some(expected) = &reference {
+                    assert!(
+                        &actual == expected,
+                        "batch changed pixels in {layout} {dims:?}, frame {frame}"
+                    );
+                } else {
+                    assert!(actual != input, "missing lenses");
+                    reference = Some(actual);
+                }
+                if frame < 2 {
+                    continue;
+                }
+                times[path].push(nanos);
+                for r in paths[path] {
+                    target.prepared_batches(r.start, &lenses[r.clone()], |batch| {
+                        let work = &mut totals[path];
+                        work[0] += batch.iter().map(|d| d.read.levels).max().unwrap() as u64;
+                        for draw in batch {
+                            if let Some((base, filters)) = draw.read.regions().split_first() {
+                                work[1] += 1;
+                                work[2] += base.pixels();
+                                work[3] += pixels(filters);
+                            }
+                        }
+                    });
+                }
+            }
+            input.rotate_left(4);
+        }
+        for (original, optimized) in totals[0].iter().zip(totals[1]) {
+            assert!(optimized <= *original, "more work in {layout}: {totals:?}");
+        }
+        if layout == "sparse" {
+            assert!(totals[1][0] < totals[0][0]);
+        }
+        if (layout == "toolbar" && count > 1) || shared {
+            assert!(totals[1][2] < totals[0][2] && totals[1][3] < totals[0][3]);
+        }
+        let mut device_times = queries
+            .as_ref()
+            .map(|set| self.elapsed_ns(set, samples))
+            .unwrap_or_default();
+        let summarize = |ns: &mut [u64]| {
+            if ns.len() != samples {
+                return (None, None);
+            }
+            ns.sort_unstable();
+            let median = (ns[(samples - 1) / 2] as f64 + ns[samples / 2] as f64) / 2000.;
+            let p95 = (samples >= 20).then(|| ns[(samples * 95).div_ceil(100) - 1] as f64 / 1000.);
+            (Some(median), p95)
+        };
+        let results = [0, 1].map(|path| {
+            let (encode, encode_tail) = summarize(&mut times[path]);
+            let (vulkan, vulkan_tail) = summarize(&mut device_times[path]);
+            let [passes, copies, base, filtered] = totals[path];
+            json!({
+                "passes": passes, "copies": copies, "base_pixels": base, "filtered_pixels": filtered,
+                "median_encode_us": encode, "p95_encode_us": encode_tail,
+                "median_vulkan_us": vulkan, "p95_vulkan_us": vulkan_tail
+            })
+        });
+        json!({"layout":layout,"extent":dims,"controls":count,"lenses":n,"matching_frames":samples+2,
+            "serial":results[0],"batched":results[1]})
     }
 
     fn check_storage(&self) -> serde_json::Value {
@@ -291,7 +533,7 @@ impl Probe {
                     output.texture().as_image_copy(),
                     frame.texture().size(),
                 );
-                for (i, g) in lenses.iter().enumerate() {
+                for g in lenses {
                     reference.draw_regions(
                         &self.device,
                         &mut encoder,
@@ -300,8 +542,8 @@ impl Probe {
                         &material(g),
                         &full_regions(w, h),
                     );
-                    live.draw_prepared(&mut encoder, scene, i, g);
                 }
+                live.draw_prepared(&mut encoder, scene, 0, lenses);
                 live.present(&mut encoder, &frame);
                 self.finish(encoder);
                 let actual = self.read(frame.texture());
@@ -405,7 +647,7 @@ impl Probe {
                     if path == 0 {
                         target.draw(&self.device, &mut encoder, &scene, g);
                     } else {
-                        target.draw_prepared(&mut encoder, &scene, i, g);
+                        target.draw_prepared(&mut encoder, &scene, i, std::slice::from_ref(g));
                     }
                 }
                 let commands = encoder.finish();
@@ -947,9 +1189,9 @@ impl Probe {
                     &material(glass),
                     &full_regions(w, h),
                 );
-                bounded.draw_prepared(&mut encoder, b, index, glass);
+                bounded.draw_prepared(&mut encoder, b, index, std::slice::from_ref(glass));
                 bounded.present(&mut encoder, &blit);
-                direct.draw_prepared(&mut encoder, c, index, glass);
+                direct.draw_prepared(&mut encoder, c, index, std::slice::from_ref(glass));
                 direct.present(&mut encoder, &frame);
                 self.finish(encoder);
                 let expected = self.read(a.texture());
@@ -1004,13 +1246,39 @@ fn main() {
         display: None,
     });
     let adapter = pollster::block_on(instance.request_adapter(&Default::default())).unwrap();
-    let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())).unwrap();
+    let mut descriptor = gpu::DeviceDescriptor::default();
+    let timing = gpu::Features::TIMESTAMP_QUERY | gpu::Features::TIMESTAMP_QUERY_INSIDE_ENCODERS;
+    if std::env::args().nth(1).as_deref() == Some("--batches")
+        && adapter.features().contains(timing)
+    {
+        descriptor.required_features = timing;
+    }
+    let (device, queue) = pollster::block_on(adapter.request_device(&descriptor)).unwrap();
     let probe = Probe { device, queue };
     if std::env::args().nth(1).as_deref() == Some("--lifecycle") {
         println!(
             "{}",
             json!({"adapter":adapter.get_info().name, "snapshot":probe.check_storage(),
                    "lifecycle":probe.check_lifecycle(100)})
+        );
+        return;
+    }
+    if std::env::args().nth(1).as_deref() == Some("--batches") {
+        let samples = std::env::args().nth(2).map_or(4, |s| s.parse().unwrap());
+        assert!((1..=144).contains(&samples));
+        let mut runs = vec![
+            probe.check_batches("mixed", (373, 179), 39, samples),
+            probe.check_batches("sparse", (1920, 1080), 8, samples),
+        ];
+        for extent in [(1920, 1080), (3840, 2160)] {
+            for count in [1, 8, 24] {
+                runs.push(probe.check_batches("toolbar", extent, count, samples));
+            }
+            runs.push(probe.check_batches("shared", extent, 24, samples));
+        }
+        println!(
+            "{}",
+            json!({"adapter":adapter.get_info().name,"samples":samples,"runs":runs})
         );
         return;
     }

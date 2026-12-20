@@ -1,0 +1,11 @@
+--- a/crates/gpui_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
+@@ -1849,7 +1849,5 @@
+             let Some(range) = boundary else { break };
+             let glass = glass.expect("backdrop frame has a glass target");
+-            for index in range {
+-                glass.draw_prepared(&mut encoder, target, index, &scene.backdrops[index]);
+-            }
++            glass.draw_prepared(&mut encoder, target, range.start, &scene.backdrops[range]);
+             first = false;
+         }
