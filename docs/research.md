@@ -115,7 +115,9 @@ For 112 × 40 pt capsules, the replay reconstructs the bare bands from exposed r
 
 The [128 × 64 pt capsule](../evidence/interaction/shapes/light/swiftui/wide.png) has a shorter straight edge. On a flat teal background at 1×, software Vulkan rim error fell from 11.04 to 8.66 in light mode and 7.68 to 7.07 in dark mode. The grader checks the circular capsule against its own SwiftUI tile and separately compares its silhouette with the default shape.
 
-Run `python3 scripts/check_wgsl.py --regular-capsules` for all three sizes. The shifted chart also runs at 1×, 1.25× and 1.5× against a resampled 2× SwiftUI crop. Add `evidence/macos/dark` for dark appearance or `--hlsl` for the Windows shader on the same adapter. The [Metal replay](../scripts/metal-replay.py) runs the same checks on macOS.
+The shifted chart also runs at 1×, 1.25× and 1.5× against a resampled 2× SwiftUI crop. At 1.25× the capsule is 95 pixels tall and its bottom edge crosses pixel centers. Metal clipped the last row before the shader could apply partial coverage. Rounding the draw bounds outward while keeping the lens and clip fixed reduced light rim error from [14.191](https://github.com/cloakyard/glassloom/actions/runs/50578954386/job/156067558942) to [10.283](https://github.com/cloakyard/glassloom/actions/runs/50579481694/job/156069202579).
+
+Run `python3 scripts/check_wgsl.py --regular-capsules` for all three sizes. Add `evidence/macos/dark` for dark appearance or `--hlsl` for the Windows shader on the same adapter. The [Metal replay](../scripts/metal-replay.py) runs the same checks on macOS.
 
 ### Clear and Regular with Increase Contrast
 
