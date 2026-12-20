@@ -188,7 +188,7 @@ npm --prefix site run test:calibration
 
 #### Measure a saved profile
 
-The [workbench replay](../../evidence/web/calibration.json) measures 36 combinations of material, appearance, window state, contrast and backdrop per renderer in Chromium on SwiftShader. For the light Regular contour chart at 2× it recorded interior and rim errors of 6.39 and 11.05 on WebGPU, and 6.38 and 11.04 on WebGL 2. Each pair measures mean absolute RGB difference from SwiftUI out of 255.
+The [workbench replay](../../evidence/web/calibration.json) measures 36 combinations of material, appearance, window state, contrast and backdrop per renderer in Chromium on SwiftShader. For the light Regular contour chart at 2× it recorded interior and rim errors of 6.39 and 10.29 on WebGPU, and 6.38 and 10.28 on WebGL 2. Each pair measures mean absolute RGB difference from SwiftUI out of 255.
 
 For a repeatable test with the original RGB bytes, run the command below from the repository root with the site dependencies, Playwright Chromium, Pillow and NumPy installed. Substitute a saved profile to check your own changes. The tool renders the same 24 frames on each backend, checks the existing thresholds and writes the settings and both sets of measurements to a new file. It refuses to overwrite recorded results.
 
@@ -196,15 +196,15 @@ For a repeatable test with the original RGB bytes, run the command below from th
 python3 scripts/verify-web-glass.py --calibration evidence/web/profiles/regular.calibration --report regular-results.json
 ```
 
-The optional [Regular profile](../../evidence/web/profiles/regular.calibration) adjusts the light halo and saturation, and the dark rim width, highlight and halo. The fit used the contour map and tonal steps. The shifted map was held out. These [WebGPU results](../../evidence/web/profiles/regular.json) use the same masks as the [defaults](../../evidence/web/glass/results.json).
+The optional [Regular profile](../../evidence/web/profiles/regular.calibration) adjusts the light halo and saturation, and the dark rim width, highlight and halo. The profile was tuned on the contour map and tonal steps. The default shader also used the shifted map. These [WebGPU results](../../evidence/web/profiles/regular.json) use the same masks as the [defaults](../../evidence/web/glass/results.json).
 
 | Regular at 2× with standard contrast | Default interior | Edited interior | Default rim | Edited rim |
 | --- | ---: | ---: | ---: | ---: |
-| Light, shifted contours | 5.392 | 5.060 | 9.620 | 9.504 |
-| Dark, shifted contours | 5.352 | 5.344 | 9.735 | 9.689 |
-| Mean of all six Regular frames | 4.761 | 4.656 | 8.672 | 8.627 |
+| Light, shifted contours | 5.392 | 5.060 | 8.642 | 8.815 |
+| Dark, shifted contours | 5.352 | 5.344 | 7.628 | 7.628 |
+| Mean of all six Regular frames | 4.761 | 4.656 | 7.324 | 7.413 |
 
-The profile improves the average but introduces small tradeoffs. On the dark contour chart, Regular rim error rose from 8.687 to 8.708 on WebGPU. On dark tonal steps, Clear rim error rose from 2.988 to 3.148 on both backends. Check your other materials and window states before applying the preset across an app.
+The profile reduces average interior error, while the defaults give a closer average rim match. On dark tonal steps, the profile also raises Clear rim error from 2.988 to 3.148 on both backends. Check your other materials and window states before applying the preset across an app.
 
 ### Take the demos offline
 
@@ -1281,7 +1281,7 @@ SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime --search
 
 ## What the measurements show
 
-The [24 WebGPU crops](../../evidence/web/glass/results.json) cover two appearances, standard and increased contrast, three backdrops, and Clear and Regular at 2×. The grader locates the native capsule independently and excludes the foreground label. The largest mean absolute RGB difference from SwiftUI was 5.402/255 inside the lens and 9.735/255 at the outer 2 pt rim. On both charts the [Clear capsule](../../docs/research.md#clear-capsule-refraction) must keep median stripe displacement below 0.25 pt at standard contrast and 0.5 pt with [Increase Contrast](../../docs/research.md#clear-and-regular-with-increase-contrast).
+The [24 WebGPU crops](../../evidence/web/glass/results.json) cover two appearances, standard and increased contrast, three backdrops, and Clear and Regular at 2×. The grader locates the native capsule independently and excludes the foreground label. The largest mean absolute RGB difference from SwiftUI was 5.402/255 inside the lens and 8.642/255 at the outer 2 pt rim. On both charts the [Clear capsule](../../docs/research.md#clear-capsule-refraction) must keep median stripe displacement below 0.25 pt at standard contrast and 0.5 pt with [Increase Contrast](../../docs/research.md#clear-and-regular-with-increase-contrast).
 
 For each scene, the [capture check](../../scripts/verify-web-glass.py) compares both renderers with the reviewed WebGPU error against SwiftUI. It also grades the [Regular shoulders](../../docs/research.md#regular-capsule-shoulders) at both contrast settings and the Clear shoulders at increased contrast. An increase of 1/255 or more in any scored region fails that scene. Explicit calibration experiments and baseline updates run separately.
 

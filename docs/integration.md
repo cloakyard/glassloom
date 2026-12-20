@@ -515,7 +515,7 @@ For dark windows set `GLASS_APPEARANCE=dark` alongside `GLASS_SCALE` and replace
 
 ### Linux desktop preferences
 
-The development renderer shares one desktop settings listener across the windows on an X11 or Wayland connection. It gives the initial color scheme, motion and contrast requests up to 100 ms in total. When the portal replies on time, `window.appearance()` already has the requested theme on the first draw. With a slow or missing service a fresh process can start in light mode. Late replies and live changes refresh open windows automatically.
+The development renderer shares one desktop settings listener across the windows on an X11 or Wayland connection. It requests the initial color scheme, motion and contrast preferences concurrently, with a shared 100 ms deadline. The first draw can use the theme and contrast settings while a motion request is still pending. If the portal itself is slow or missing, a fresh process can start in light mode at standard contrast. Late replies and live changes refresh open windows automatically.
 
 The Linux port follows the XDG Settings portal’s `org.freedesktop.appearance contrast` preference. Read `window.increased_contrast()` for the value used by the current frame. Glass surfaces, joined groups and lifted thumbs automatically use the high-contrast finish. When the window loses focus the surface becomes diffuse. Inactive Clear keeps the same diffuse response in either contrast mode. Your profile keeps its rim width, reflection and saturation edits and shows them again when standard contrast returns. A missing contrast preference leaves standard contrast in effect.
 

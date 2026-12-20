@@ -4,13 +4,17 @@ On 20 December 2026, 24 windows ran on Mesa 25.0.7 llvmpipe Vulkan with LLVM 19.
 
 Run `./scripts/compare-linux --preferences OUTPUT` with Docker. To regenerate these strips, run `python3 scripts/verify-desktop-preferences.py OUTPUT --output evidence/interaction/desktop-preferences`. To regrade the saved run, use `python3 scripts/verify-desktop-preferences.py evidence/interaction/desktop-preferences --check-recorded`.
 
+A separate [startup check](../../../ports/linux/preferences-startup.py) holds the motion reply open in a private X11 session. The first render must already use the available dark theme and high contrast. This tests the settings passed to the renderer. Startup latency and the time to the first visible buffer are separate measurements.
+
 The [results](results.json) keep independent RGB digests, the lab’s render sequence, control callbacks and AT-SPI states. Every pair produced identical crops across compositors. Each PNG stacks the crops in time order. The 24 windows contributed 472 samples, with 35 per material window and 12 per control window. The probe waits for the first nonblack buffer at startup, then takes one sample per state after a fixed settling interval. Sway uses the transparent capture cursor so a held pointer cannot cover the thumb. The slider crop excludes its per-frame counter.
 
 ## Material
 
 [Light 1×](light-1-material.png) · [Light 2×](light-2-material.png) · [Dark 1×](dark-1-material.png) · [Dark 2×](dark-2-material.png)
 
-The first lab render used the requested theme and high contrast in all eight launches. Each strip follows the same [frame order](frames.json).
+All eight recorded material windows started with the requested theme and high contrast. Each strip follows the same [frame order](frames.json).
+
+Under CPU contention, two additional cold X11 launches exceeded the wait for a visible buffer. A separate X11 run at 1× rendered twice at standard contrast before switching to high contrast. All 35 settled crops matched the repeat with less load. The 100 ms settings deadline still allows a fallback first draw when the portal is late.
 
 | Rows | What to look for |
 | --- | --- |

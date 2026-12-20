@@ -99,23 +99,23 @@ Run `python3 scripts/check_wgsl.py --clear-capsules` to compare the full and str
 
 ### Regular capsule shoulders
 
-On `dev`, the bright line on a horizontal Regular capsule turns inward where the straight edge meets each rounded end. The inset grows smoothly between 40 and 76 pt in height if the straight edge is long enough. Shorter capsules keep the line near the edge, with a softer highlight in dark mode. Clear and Frosted endpoints stay unchanged.
+On `dev`, the bright line on a horizontal Regular capsule turns inward where the straight edge meets each rounded end. The inset grows smoothly between 40 and 76 pt in height if the straight edge is long enough. Shorter capsules keep the line near the edge, with a softer highlight in dark mode. Along the outer 2 pt, the blur samples color closer to the edge while fine detail follows the refracted ray. They meet again at the interior. This uses the same nine blur samples and leaves Clear and Frosted unchanged.
 
-These are mean absolute RGB differences from SwiftUI out of 255 in the outer 2 pt of a 248 × 76 pt capsule. Chromium used SwiftShader at 2× and standard contrast. [WebGPU before](https://github.com/cloakyard/glassloom/blob/5059d3394d0c5b63901e56be374821df79dce093/evidence/web/glass/results.json) · [WebGPU after](../evidence/web/glass/results.json) · [WebGL 2](../evidence/web/webgl/results.json)
+These are mean absolute RGB differences from SwiftUI out of 255 in the outer 2 pt of a 248 × 76 pt capsule. Chromium used SwiftShader at 2× and standard contrast. [WebGPU before](https://github.com/cloakyard/glassloom/blob/f73425810385d3e14c0c648ad4855b83e061f2f9/evidence/web/glass/results.json) · [WebGPU after](../evidence/web/glass/results.json) · [WebGL 2](../evidence/web/webgl/results.json)
 
 | Backdrop | Light before | Light after | Dark before | Dark after |
 | --- | ---: | ---: | ---: | ---: |
-| Original chart | 14.915 | 9.265 | 11.039 | 8.687 |
-| Shifted chart | 15.223 | 9.620 | 11.883 | 9.735 |
-| Tonal steps | 11.690 | 6.933 | 11.783 | 7.792 |
+| Original chart | 9.265 | 7.982 | 8.687 | 6.827 |
+| Shifted chart | 9.620 | 8.642 | 9.735 | 7.628 |
+| Tonal steps | 6.933 | 6.181 | 7.792 | 6.681 |
 
-All six rims improved on each backend. The scored interiors stayed pixel-identical. A separate check isolates the rim within 19 pt horizontally of each join. In that region the light shifted chart improved from 28.007 to 12.619 on WebGPU.
+All six rims improved on each backend. The scored interiors stayed pixel-identical. A separate check isolates the rim within 19 pt horizontally of each join. On the shifted chart, WebGPU error there fell from 11.967 to 9.041 in dark mode and 12.619 to 12.298 in light mode. All three backdrops informed this adjustment.
 
 For 112 × 40 pt capsules, the replay reconstructs the bare bands from exposed rows and columns of the [SwiftUI scroll recordings](../evidence/interaction/scroll-glass/regular-rim/mac). Across 16 positions, mean rim error on software Vulkan fell from 12.59 to 11.25 at 1× and 12.98 to 11.31 at 2×. The 1× reference averages each block of four native pixels. The [per-position limits](../evidence/interaction/scroll-glass/regular-rim/replay-rim.json) store the two scores in that order, with a tolerance below one RGB level. These comparisons measure still frames at registered offsets. Live scrolling on hardware remains open.
 
 The [128 × 64 pt capsule](../evidence/interaction/shapes/light/swiftui/wide.png) has a shorter straight edge. On a flat teal background at 1×, software Vulkan rim error fell from 11.04 to 8.66 in light mode and 7.68 to 7.07 in dark mode. The grader checks the circular capsule against its own SwiftUI tile and separately compares its silhouette with the default shape.
 
-Run `python3 scripts/check_wgsl.py --regular-capsules` for all three sizes. Add `evidence/macos/dark` for dark appearance or `--hlsl` for the Windows shader on the same adapter. The [Metal replay](../scripts/metal-replay.py) runs the same checks on macOS.
+Run `python3 scripts/check_wgsl.py --regular-capsules` for all three sizes. The shifted chart also runs at 1×, 1.25× and 1.5× against a resampled 2× SwiftUI crop. Add `evidence/macos/dark` for dark appearance or `--hlsl` for the Windows shader on the same adapter. The [Metal replay](../scripts/metal-replay.py) runs the same checks on macOS.
 
 ### Clear and Regular with Increase Contrast
 
