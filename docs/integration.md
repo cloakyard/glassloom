@@ -282,6 +282,13 @@ Keep the server running while you edit. Press Ctrl+C to stop it. To serve the sa
 
 For the [Web editor preview](https://github.com/cloakyard/glassloom/issues/25), use a fresh checkout with `--branch dev` in step 1. Build and serve it as above, then open [Field Notes](http://127.0.0.1:8080/editor.html). The published 0.2 ZIP contains the slider. The editor is available from the development branch.
 
+To try Field Notes offline on a phone, run the following from the repository root on `dev`. Use a new output filename. Copy just `field-notes.html` to the phone and open it in a browser that runs local JavaScript. The file includes both renderers. If neither is available, the editor uses solid controls.
+
+```sh
+npm --prefix site ci
+npm --prefix site run build:offline -- --editor ../field-notes.html
+```
+
 Edit the note and narrow the window until the tabs appear. Drag **Edit** toward **Preview** and press Escape. The draft should stay in place. Enable **Tab lens** with WebGPU or WebGL 2 active, then repeat and release over **Preview** to see the note.
 
 Open **All sections** with the search button, Ctrl+K or ⌘K. Choose **Type**, drag the size slider and press Escape to cancel.

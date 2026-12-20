@@ -4,7 +4,8 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {pathToFileURL} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
-import {buildOffline} from "./build-offline.mjs";
+import {buildOffline, buildOfflineEditor} from "./build-offline.mjs";
+import {checkPhoto} from "./test-editor-consumer.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 
 async function exercise(page,name,live) {
@@ -14,10 +15,27 @@ async function exercise(page,name,live) {
     await page.waitForFunction(() => !document.querySelector("#glass").disabled);
     await tap("#glass");
   }
-  const status = {web:"#render-status",palette:"#mode",library:"[data-renderer]"}[name] ?? "#renderer";
-  const expected = live ? "WebGL 2" : name === "palette" ? "Lens off" : "Opaque";
+  const status = {web:"#render-status",palette:"#mode",library:"[data-renderer]",editor:"output"}[name] ?? "#renderer";
+  const expected = live ? "WebGL 2" : {palette:"Lens off",editor:"Solid"}[name] ?? "Opaque";
   await page.waitForFunction(([id,text]) => document.querySelector(id)?.textContent.includes(text),[status,expected]);
   switch (name) {
+  case "editor": {
+    await checkPhoto(page);
+    await tap("#lens");
+    await tap(".gl-find");
+    await tap('.gl-result[data-key="type"]');
+    const size = page.getByRole("spinbutton");
+    await size.press("ArrowUp");
+    await tap("#preview");
+    const heading = el("article h1");
+    assert.equal(await heading.innerText(),"Private draft");
+    assert.equal(await heading.evaluate(node => node.style.fontSize),"37px");
+    await tap("#edit");
+    await tap("#undo");
+    assert.equal(await size.inputValue(),"36");
+    assert(await el("#undo").isDisabled());
+    break;
+  }
   case "interaction": {
     const read = () => el("#report").evaluate(node => JSON.parse(node.value));
     const settled = value => page.waitForFunction(value => {
@@ -458,22 +476,23 @@ async function check(engine,directory,names) {
         assert.deepEqual(errors,[]);
         // Firefox does not emit a request for the local document itself.
         assert.equal(page.url(),file);
-        // Daybreak decodes its own canvas through a local object URL.
-        // It never needs a sibling file or a connection.
-        const landscape = url => name === "daybreak" && url.startsWith("blob:");
-        assert.deepEqual(requests.splice(0).filter(url => url !== file && !landscape(url)),[]);
+        // Locally generated artwork and selected photos use object URLs.
+        const local = url => ["daybreak","editor"].includes(name) && url.startsWith("blob:");
+        assert.deepEqual(requests.splice(0).filter(url => url !== file && !local(url)),[]);
       } catch (error) {
         console.error(engine.name(),name,errors,requests,await page.locator("#mode,#renderer,#render-status").allTextContents());
         throw error;
       }
     }
-    console.log(engine.name(),names.length,"offline touch demos passed",live ? "WebGL 2" : "opaque");
+    console.log(engine.name(),names.length,names.length === 1 ? "offline editor passed" : "offline touch demos passed",live ? "WebGL 2" : "opaque");
   } finally { await browser.close(); }
 }
 
 const temp = await mkdtemp(join(tmpdir(),"glassloom-offline-"));
 try {
   const directory = join(temp,"demos");
-  const names = await buildOffline(directory);
-  for (const engine of [chromium,firefox,webkit]) await check(engine,directory,names);
+  const editorOnly = process.argv.includes("--editor");
+  if (editorOnly) await buildOfflineEditor(join(temp,"editor.html"));
+  const names = editorOnly ? ["editor"] : await buildOffline(directory);
+  for (const engine of [chromium,firefox,webkit]) await check(engine,editorOnly ? temp : directory,names);
 } finally { await rm(temp,{recursive:true,force:true}); }

@@ -208,7 +208,16 @@ The profile reduces average interior error, while the defaults give a closer ave
 
 ### Take the demos offline
 
-After installing the pinned site tools, build a fresh copy of the showcase. Choose an output directory that does not exist yet.
+To take just the Field Notes editor to a phone, install the pinned site dependencies and build one self-contained HTML file. Run from the repository root and choose a new filename.
+
+```sh
+npm --prefix site ci
+npm --prefix site run build:offline -- --editor ../field-notes.html
+```
+
+Open the file in a browser that runs local JavaScript. A file previewer may block scripts. Try **All sections → Type**, change the title size and switch to **Preview**. The editor keeps the draft and selected photo in memory. Save the text before closing or reloading.
+
+To build all 20 demos, choose a new output directory. The tests also need the pinned Playwright browsers.
 
 ```sh
 cd site
@@ -217,7 +226,9 @@ npm run build:offline -- ../touch-demos
 npm run test:offline
 ```
 
-Each HTML file includes the controls, styles, shaders and license. The nineteen standalone demos include Glass in motion (`interaction.html`), Glass calibration (`calibration.html`), Waypoints (`waypoints.html`), Dispatch (`dispatch.html`), Daybreak (`daybreak.html`), Atlas (`atlas.html`), Quill (`quill.html`), Place Search (`search.html`), Settings (`web.html`), Place Library (`library.html`), Glass shapes, Almanac, Folder browser (`folders.html`), Music library (`table.html`), Writing Desk, Field Notes, Palette, the split notebook (`splits.html`) and the scrolling inspector (`scroll-bars.html`). A file previewer may block scripts. Open the file in a browser that permits local JavaScript. The [offline test](../../site/scripts/test-offline.mjs) runs with the network disabled at a 390-pixel viewport. Chromium simulates two declined WebGPU requests and checks WebGL 2. Firefox and WebKit use the opaque fallback. Device policies for local downloads can differ from these tests.
+Each HTML file includes its controls, styles, shaders and license. Start with `editor.html` for the responsive editor, `notebook.html` for toolbar commands, `interaction.html` for gesture reporting or `table.html` for the music library.
+
+The [offline test](../../site/scripts/test-offline.mjs) runs at a 390 px viewport with the network disabled. Chromium simulates two declined WebGPU requests and checks WebGL 2. Firefox and WebKit exercise the solid fallback. To test only the editor, run `npm run test:offline -- --editor` in `site`. Device policies for local downloads can differ.
 
 ### Check motion and touch on a device
 

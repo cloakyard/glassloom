@@ -6,6 +6,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- Field Notes can run from a single HTML file. Try the sidebar, tab lens and precision fields offline with a local photo.
 - Web apps can set `increaseContrast: true` on a surface. The calibration page compares both contrast settings with SwiftUI and measures the curved shoulders separately.
 - The Web package includes a searchable icon sidebar and a Field Notes example. Adaptive tabs, a responsive inspector and precision fields are in preview.
 - Web apps can call `surface.setBackdrop(null)` to revoke artwork and `clear()` on the image loader to drop a pending or decoded photo. Field Notes demonstrates switching local backgrounds.

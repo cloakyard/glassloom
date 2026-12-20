@@ -1,7 +1,10 @@
 // Package the built showcase, including its own WebGPU and WebGL shaders.
 // A file opened by a phone's Downloads app cannot import sibling modules.
 import assert from "node:assert/strict";
-import {mkdir,readFile,writeFile} from "node:fs/promises";
+import {execFileSync} from "node:child_process";
+import {createHash} from "node:crypto";
+import {mkdir,mkdtemp,readFile,rm,writeFile} from "node:fs/promises";
+import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {build} from "esbuild";
 import {parse,render} from "ultrahtml";
@@ -86,6 +89,42 @@ ${await render(main)}
 `;
 }
 
+// Field Notes comes from the standalone Web package, outside Astro. Keep
+// its controls and the exact matching shader together in a single download.
+export async function buildOfflineEditor(destination) {
+  const temp = await mkdtemp(join(tmpdir(),"glassloom-editor-"));
+  try {
+    const app = join(temp,"app");
+    const version = execFileSync(process.execPath,["../ports/web/build.mjs",app],{encoding:"utf8"}).trim();
+    const fromPackage = file => read(join(app,version,file));
+    const shader = await readFile("../shaders/glass.wgsl");
+    const digest = createHash("sha256").update(shader).digest("hex").slice(0,16);
+    const source = await fromPackage("glass-"+digest+".wgsl");
+    assert.equal(source,shader.toString());
+    // Supply the inline shader at the same API boundary as the HTTP loader.
+    await writeFile(join(app,"inline.mjs"),`export * from "./${version}/index.mjs";
+      export async function loadShader() { return ${JSON.stringify(source)}; }`);
+    const entry = await read(join(app,"editor.mjs"));
+    const contents = entry.replace(`./${version}/index.mjs`,"./inline.mjs");
+    assert.notEqual(contents,entry);
+    const {outputFiles:[script]} = await build({
+      stdin:{contents,resolveDir:app}, bundle:true, format:"iife", minify:true, write:false,
+      define:{"import.meta.url":"location.href"},
+    });
+    assert.doesNotMatch(script.text,/<\/script/i);
+    let html = await read(join(app,"editor.html"));
+    for (const name of ["layout.css","editor.css"]) {
+      const css = await fromPackage(name);
+      html = html.replace(`<link rel="stylesheet" href="./${version}/${name}">`,() => `<style>${css}</style>`);
+    }
+    const license = await fromPackage("LICENSE");
+    html = html.replace('<script type="module" src="./editor.mjs"></script>',
+      () => `<!-- ${license.trim()} -->\n<script>${script.text}</script>`);
+    assert.doesNotMatch(html,/<(?:script|link)\b[^>]*(?:src|href)=/i);
+    await writeFile(destination,html,{flag:"wx"});
+  } finally { await rm(temp,{recursive:true,force:true}); }
+}
+
 export async function buildOffline(directory) {
   const assets = await Promise.all([
     read("src/styles/air.css"), readFile("public/brand/glassloom-72.png", "base64"), read("../LICENSE"),
@@ -95,11 +134,19 @@ export async function buildOffline(directory) {
     const html = await bundle(name,width,...assets);
     await writeFile(join(directory,name+".html"),html,{flag:"wx"});
   }
-  return Object.keys(demos);
+  await buildOfflineEditor(join(directory,"editor.html"));
+  return [...Object.keys(demos),"editor"];
 }
 
 if (import.meta.main) {
-  assert.equal(process.argv.length,3,"Run npm run build:offline -- <new directory> after npm run build");
-  const names = await buildOffline(process.argv[2]);
-  console.log(`Built ${names.length} offline demos in ${process.argv[2]}`);
+  const args = process.argv.slice(2);
+  if (args.length === 2 && args[0] === "--editor") {
+    await buildOfflineEditor(args[1]);
+    console.log(`Built the offline editor at ${args[1]}`);
+  } else {
+    assert(args.length === 1 && args[0] !== "--editor",
+      "Run npm run build:offline -- <new directory> or npm run build:offline -- --editor <new file>");
+    const names = await buildOffline(args[0]);
+    console.log(`Built ${names.length} offline demos in ${args[0]}`);
+  }
 }
