@@ -1,0 +1,86 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1500,4 +1500,27 @@
+   float2 sampleAt = pixel - ray * q.glass_bend;
+
++  // Clear and Regular turn inward at the same shoulder. The effect
++  // disappears as the straight section shrinks to a circle.
++  float straight = 0.0;
++  float shoulder = 0.0;
++  float regularSpan = 0.0;
++  float regularShift = 0.0;
++  if (horizontal && (circularClear || distance > -2.0 * q.glass_scale * max(1.0, q.glass_finish.rim_width))) {
++    float along = (abs(local.x) - flat) / radius;
++    straight = smoothstep(0.0, 0.52 * radius, flat);
++    shoulder = 0.70 * smoothstep(-0.52, 0.30, along) * (1.0 - smoothstep(0.12, 0.56, along));
++    regularShift = shoulder * shoulderRoom;
++    regularSpan = straight * (q.glass_dark ? mix(0.35, 1.0, shoulderRoom) : 1.0);
++  }
++  // The fine ray keeps the contour lines bent. The broader blur picks
++  // up nearby color at the crest and rejoins that ray within two points.
++  float2 diffuseAt = sampleAt;
++  if (horizontal && capsuleWeight > 0.0 && shoulderRoom > 0.0 && distance > -2.0 * q.glass_scale) {
++    float insetPt = max(-distance / q.glass_scale, 0.0);
++    float fade = 1.0 - smoothstep(1.25, 2.0, insetPt);
++    float localColor = (1.0 - 0.4 * saturate(insetPt)) * (1.0 - 1.4 * regularShift);
++    diffuseAt = mix(sampleAt, pixel, capsuleWeight * shoulderRoom * fade * localColor);
++  }
++
+   // Integrate an area at each tap to suppress aliasing on fine contour lines.
+   float2 textureSize = float2(backdrop.get_width(), backdrop.get_height());
+@@ -1517,5 +1540,5 @@
+     for (int x = -1; x <= 1; x++) {
+       float w = (x == 0 ? 2.0 : 1.0) * (y == 0 ? 2.0 : 1.0) / 16.0;
+-      float2 uv = (sampleAt + float2(x, y) * spread) / textureSize;
++      float2 uv = (diffuseAt + float2(x, y) * spread) / textureSize;
+       float3 tap = backdrop.sample(linear, uv, level(lod)).rgb;
+       color += w * tap;
+@@ -1807,17 +1830,4 @@
+     color = clear;
+   }
+-  // Clear and Regular turn inward at the same shoulder. The effect
+-  // disappears as the straight section shrinks to a circle.
+-  float straight = 0.0;
+-  float shoulder = 0.0;
+-  float regularSpan = 0.0;
+-  float regularShift = 0.0;
+-  if (horizontal && (circularClear || -distance / rimScale < 2.0 || distance > -1.2 * q.glass_scale)) {
+-    float along = (abs(local.x) - flat) / radius;
+-    straight = smoothstep(0.0, 0.52 * radius, flat);
+-    shoulder = 0.70 * smoothstep(-0.52, 0.30, along) * (1.0 - smoothstep(0.12, 0.56, along));
+-    regularShift = shoulder * shoulderRoom;
+-    regularSpan = straight * (q.glass_dark ? mix(0.35, 1.0, shoulderRoom) : 1.0);
+-  }
+   if (!continuous && capsuleWeight > 0.0) {
+     rimWeight = capsuleWeight * (1.0 - smoothstep(1.0 + 0.6 * regularSpan, 2.0, -distance / rimScale));
+@@ -1880,5 +1890,7 @@
+   float amount = regularSpan * capsuleWeight;
+   if (edgeShift > 0.0 || amount > 0.0) {
+-    shadow += (1.0 - shadow) * (q.glass_dark ? 0.0 : 0.13) * amount * coverage;
++    float side = 1.0 - abs(normal.y);
++    float shade = (q.glass_dark ? 0.075 : 0.13) + 0.48 * side * side;
++    shadow += (1.0 - shadow) * mix(q.glass_dark ? 0.0 : 0.13, shade, shoulderRoom) * amount * coverage;
+     coverage = saturate(0.5 - distance - q.glass_scale * (edgeShift + amount * regularShift));
+   }
+@@ -1894,12 +1906,17 @@
+     float3 tint = q.glass_dark && !button ? mix(color, float3(0.42), 0.28) : color;
+     if (regularSpan > 0.0) {
+-      // The Regular crest follows the light face and levels off in dark mode.
++      // The broader crest carries the face hue and softens as it turns.
+       float crestInset = max(inset - regularShift, 0.0);
+-      float3 glint = q.glass_dark ? float3(0.205) : float3(0.135) + 0.10 * color;
+-      reflection = mix(reflection, facing * facing * saturate(1.25 * (1.18 - crestInset)), regularSpan);
++      float3 chroma = color - dot(color, luma);
++      float3 compact = q.glass_dark ? float3(0.205) : float3(0.135) + 0.10 * color;
++      float3 wide = q.glass_dark ? float3(0.205) : float3(0.10) + 0.145 * color;
++      float turn = 1.0 - (q.glass_dark ? 0.40 : 0.20) * regularShift;
++      float3 glint = mix(compact, (wide + 0.18 * chroma) * turn, shoulderRoom);
++      float crest = saturate(1.25 * (1.18 + 0.02 * shoulderRoom - crestInset));
++      reflection = mix(reflection, facing * facing * crest, regularSpan);
+       haloScale = mix(haloScale, 0.33, regularSpan);
+       decay = mix(decay, 0.5 * crestInset, regularSpan);
+       tint = mix(tint, glint, regularSpan);
+-      color += (q.glass_dark ? 0.03 : 0.16) * regularSpan * (color - dot(color, luma));
++      color += (q.glass_dark ? 0.03 : 0.16) * regularSpan * chroma;
+     }
+     float halo = haloScale * facing * facing * exp(-decay);

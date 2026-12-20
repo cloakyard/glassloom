@@ -67,7 +67,8 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-glass-clear-shoulder.patch" \
         "$PWD/patches/gpui-0.2.2-glass-regular-rim.patch" \
         "$PWD/patches/gpui-0.2.2-glass-regular-span.patch" \
-        "$PWD/patches/gpui-0.2.2-glass-contrast-shoulders.patch"
+        "$PWD/patches/gpui-0.2.2-glass-contrast-shoulders.patch" \
+        "$PWD/patches/gpui-0.2.2-glass-regular-diffusion.patch"
     target="$tree/src/platform/mac/glass_pacing.rs"
     cmp -s patches/glass_pacing.rs "$target" || cp patches/glass_pacing.rs "$target"
     for file in touch_momentum.rs touch_scroll.rs touch_route.rs; do

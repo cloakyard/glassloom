@@ -343,6 +343,28 @@ override ordinary_surface: bool = false;
     let minify = material.bend < 0.0;
     let ray = select(normal * reach, screen / max(material.half_size, vec2f(1.0)), minify);
     let sample_at = position.xy - ray * material.bend;
+    // On a horizontal capsule the crest turns inward before the normal
+    // leaves the straight edge. Fade this displacement out toward a circle.
+    var straight = 0.0;
+    var shoulder = 0.0;
+    var regular_span = 0.0;
+    var regular_shift = 0.0;
+    if horizontal && (circular_clear || distance > -2.0 * material.scale * max(1.0, material.rim_width)) {
+        let along = (abs(local.x) - flat) / radius;
+        straight = smoothstep(0.0, 0.52 * radius, flat);
+        shoulder = 0.70 * smoothstep(-0.52, 0.30, along) * (1.0 - smoothstep(0.12, 0.56, along));
+        regular_shift = shoulder * shoulder_room;
+        regular_span = straight * select(1.0, mix(0.35, 1.0, shoulder_room), material.dark > 0.5);
+    }
+    // The fine ray keeps the contour lines bent. The broader blur picks
+    // up nearby color at the crest and rejoins that ray within two points.
+    var diffuse_at = sample_at;
+    if horizontal && capsule_weight > 0.0 && shoulder_room > 0.0 && distance > -2.0 * material.scale {
+        let inset_pt = max(-distance / material.scale, 0.0);
+        let fade = 1.0 - smoothstep(1.25, 2.0, inset_pt);
+        let local_color = (1.0 - 0.4 * saturate(inset_pt)) * (1.0 - 1.4 * regular_shift);
+        diffuse_at = mix(sample_at, position.xy, capsule_weight * shoulder_room * fade * local_color);
+    }
     // Keep the sharper response of small controls at the default glass strength.
     var frost = material.frost;
     // @general-only
@@ -362,7 +384,7 @@ override ordinary_surface: bool = false;
     for (var y = -1; y <= 1; y++) {
         for (var x = -1; x <= 1; x++) {
             let weight = select(1., 2., x == 0) * select(1., 2., y == 0) / 16.;
-            let uv = (sample_at + vec2f(f32(x), f32(y)) * spread) / uv_scale;
+            let uv = (diffuse_at + vec2f(f32(x), f32(y)) * spread) / uv_scale;
             let tap = textureSampleLevel(backdrop, filtering, uv, lod).rgb;
             color += weight * tap;
             // @general-only
@@ -656,19 +678,6 @@ override ordinary_surface: bool = false;
     } else {
         color = clear;
     }
-    // On a horizontal capsule the crest turns inward before the normal
-    // leaves the straight edge. Fade this displacement out toward a circle.
-    var straight = 0.0;
-    var shoulder = 0.0;
-    var regular_span = 0.0;
-    var regular_shift = 0.0;
-    if horizontal && (circular_clear || rim.inset < 2.0 || distance > -1.2 * material.scale) {
-        let along = (abs(local.x) - flat) / radius;
-        straight = smoothstep(0.0, 0.52 * radius, flat);
-        shoulder = 0.70 * smoothstep(-0.52, 0.30, along) * (1.0 - smoothstep(0.12, 0.56, along));
-        regular_shift = shoulder * shoulder_room;
-        regular_span = straight * select(1.0, mix(0.35, 1.0, shoulder_room), material.dark > 0.5);
-    }
     if !continuous && capsule_weight > 0.0 {
         rim_weight = capsule_weight * (1.0 - smoothstep(1.0 + 0.6 * regular_span, 2.0, rim.inset));
     }
@@ -732,8 +741,9 @@ override ordinary_surface: bool = false;
     let amount = regular_span * capsule_weight;
     if edge_shift > 0.0 || amount > 0.0 {
         // Keep the antialiased edge continuous through Clear and Regular.
-        // Only the uncovered part of the light rim darkens the backdrop.
-        let shadow = select(0.13, 0.0, material.dark > 0.5) * amount * coverage;
+        let side = 1.0 - abs(normal.y);
+        let shade = select(0.13, 0.075, material.dark > 0.5) + 0.48 * side * side;
+        let shadow = mix(select(0.13, 0.0, material.dark > 0.5), shade, shoulder_room) * amount * coverage;
         under = mix(under, vec4f(0, 0, 0, 1), shadow);
         coverage = saturate(0.5 - distance - material.scale * (edge_shift + amount * regular_shift));
     }
@@ -747,16 +757,20 @@ override ordinary_surface: bool = false;
         var decay = inset / 3.0;
         var tint = select(color, mix(color, vec3f(0.42), 0.28), material.dark > 0.5 && !button);
         if regular_span > 0.0 {
-            // The Regular crest is broader at the shoulder. Its intensity
-            // tracks the face in light mode and levels off on dark glass.
+            // The broader crest carries the face hue and softens as it turns.
             let dark = material.dark > 0.5;
             let crest_inset = max(inset - regular_shift, 0.0);
-            let glint = select(vec3f(0.135) + 0.10 * color, vec3f(0.205), dark);
-            reflection = mix(reflection, facing * facing * saturate(1.25 * (1.18 - crest_inset)), regular_span);
+            let chroma = color - dot(color, luma);
+            let compact = select(vec3f(0.135) + 0.10 * color, vec3f(0.205), dark);
+            let wide = select(vec3f(0.10) + 0.145 * color, vec3f(0.205), dark);
+            let turn = 1.0 - select(0.20, 0.40, dark) * regular_shift;
+            let glint = mix(compact, (wide + 0.18 * chroma) * turn, shoulder_room);
+            let crest = saturate(1.25 * (1.18 + 0.02 * shoulder_room - crest_inset));
+            reflection = mix(reflection, facing * facing * crest, regular_span);
             halo_gain = mix(halo_gain, 0.33, regular_span);
             decay = mix(decay, 0.5 * crest_inset, regular_span);
             tint = mix(tint, glint, regular_span);
-            color += select(0.16, 0.03, dark) * regular_span * (color - dot(color, luma));
+            color += select(0.16, 0.03, dark) * regular_span * chroma;
         }
         var halo = halo_gain * facing * facing * exp(-decay);
         if continuous {
