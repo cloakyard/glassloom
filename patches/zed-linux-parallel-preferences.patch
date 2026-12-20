@@ -1,0 +1,65 @@
+--- a/crates/gpui_linux/src/linux/xdg_desktop_portal.rs
++++ b/crates/gpui_linux/src/linux/xdg_desktop_portal.rs
+@@ -80,29 +80,41 @@
+
+ async fn listen(sender: Sender<Event>, ready: mpsc::Sender<()>) -> anyhow::Result<()> {
+     let settings = Settings::new().await?;
+-    // Subscribe before the snapshot so a change during the other reads isn't lost.
+-    let appearance_changed = settings.receive_color_scheme_changed().await;
+-
+-    if let Ok(initial_appearance) = settings.color_scheme().await {
+-        sender.send(Event::WindowAppearance(
+-            window_appearance_from_color_scheme(initial_appearance),
+-        ))?;
+-        let _ = ready.send(());
+-    }
+     const INTERFACE: &str = "org.gnome.desktop.interface";
+     const ANIMATIONS: &str = "enable-animations";
+-    let animations_changed = settings
+-        .receive_setting_changed_with_args::<bool>(INTERFACE, ANIMATIONS)
+-        .await;
+-    if let Ok(enabled) = settings.read::<bool>(INTERFACE, ANIMATIONS).await {
+-        sender.send(motion(!enabled))?;
+-        let _ = ready.send(());
+-    }
+-    let contrast_changed = settings.receive_contrast_changed().await;
+-    if let Ok(value) = settings.contrast().await {
+-        sender.send(contrast(value))?;
+-        let _ = ready.send(());
+-    }
++    // All three preferences share the same first-frame deadline. Subscribe
++    // before each read and queue its result as soon as it arrives, even if
++    // another portal request is still pending.
++    let (appearance_changed, animations_changed, contrast_changed) = futures::try_join!(
++        async {
++            let changes = settings.receive_color_scheme_changed().await;
++            if let Ok(scheme) = settings.color_scheme().await {
++                sender.send(Event::WindowAppearance(
++                    window_appearance_from_color_scheme(scheme),
++                ))?;
++                let _ = ready.send(());
++            }
++            anyhow::Ok(changes)
++        },
++        async {
++            let changes = settings
++                .receive_setting_changed_with_args::<bool>(INTERFACE, ANIMATIONS)
++                .await;
++            if let Ok(enabled) = settings.read::<bool>(INTERFACE, ANIMATIONS).await {
++                sender.send(motion(!enabled))?;
++                let _ = ready.send(());
++            }
++            anyhow::Ok(changes)
++        },
++        async {
++            let changes = settings.receive_contrast_changed().await;
++            if let Ok(value) = settings.contrast().await {
++                sender.send(contrast(value))?;
++                let _ = ready.send(());
++            }
++            anyhow::Ok(changes)
++        },
++    )?;
+     drop(ready);
+     if let Ok(initial_theme) = settings
+         .read::<String>("org.gnome.desktop.interface", "cursor-theme")
