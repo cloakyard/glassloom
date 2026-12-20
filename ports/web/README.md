@@ -147,9 +147,11 @@ Both renderers still present every frame. The [recorded counts](../../evidence/w
 
 ### Tune a shared glass profile
 
-Run the showcase and open [Glass calibration](http://localhost:4321/showcase/calibration/) or open `calibration.html` from the offline build below. Start with Regular. Follow the orange line while you vary refraction. Use tonal steps to check the brightness change on neutral colors. The inactive window uses the steps capture automatically. Frosted compares against thick material over Regular glass.
+Run the showcase and open [Glass calibration](http://localhost:4321/showcase/calibration/) or open `calibration.html` from the offline build below. Start with Regular. Follow the orange line while you vary refraction. Use tonal steps to check the brightness change on neutral colors. For inactive windows the workbench selects the available SwiftUI backdrop automatically. It uses tonal steps at standard contrast and contours at increased contrast. Frosted compares against thick material over Regular glass.
 
-**Show difference ×4** displays four times the absolute difference in each color channel. Black pixels match. The areas outside the capsule and behind its text are excluded. The two numbers always use the original values out of 255. Check both the interior and the outer 2 pt. Scores are hidden for opaque output and when the browser requests increased contrast. Color management can change the readings. The [automated shader replay](../../scripts/verify-web-glass.py) uses raw capture bytes.
+**Increase contrast** switches the surface and reference together. The switch stays on when the browser requests more contrast. Saturation, rim width, highlight and halo use fixed values in this mode. Switching back restores your edits. The contrast setting stays out of saved profiles.
+
+**Show difference ×4** displays four times the absolute difference in each color channel. Black pixels match. The areas outside the capsule and behind its text are excluded. All three scores use the original values out of 255. The shoulder score isolates the outer 2 pt within 19 pt horizontally of each join between the straight edge and a rounded end. Opaque output hides the scores. Color management can change the readings. The [automated shader replay](../../scripts/verify-web-glass.py) uses raw capture bytes.
 
 **Save profiles** writes `glassloom.calibration`. Rust can read it with `text.parse::<GlassProfiles>()?.apply(cx)`. The desktop [calibration workbench](../../docs/integration.md#try-the-calibration-workbench) can edit it further. Load either a single v1 profile or paired v2 profiles. Invalid files leave both appearances untouched. Missing values take the framework defaults. The eight sliders edit only the selected appearance. Other settings, including those used only on desktop, survive the round trip.
 
@@ -173,6 +175,7 @@ surface.destroy(); // When the host view is removed
 | --- | --- |
 | `profiles` | The surface uses the selected appearance for all layers. Explicit finish values override the resolved values. The exported `glassParameters` lists each key, default and range. |
 | `active` | Defaults to true. Supply a boolean or a callback. A callback also listens to window focus and blur. |
+| `increaseContrast` | Pass `true` or a callback returning a boolean to request increased contrast across all layers. Call `invalidate()` after changing a callback input. The browser’s request for increased contrast always wins. Forced colors and reduced transparency still use solid output. |
 | `appearance`, `pixelRatio` | Defaults follow the browser. The comparison sets the appearance callback to return `"light"` or `"dark"` and fixes the scale to 2. The scale is capped at 3. Call `invalidate()` when changing an external input. |
 | `role` in a material | Choose `surface`, `button`, `menu`, `slider` or `switch`. A group uses the surface role. The host supplies button `pressed` state and thumb `lift` from 0 to 1. Set `refracts: false` to disable displacement. |
 
@@ -185,7 +188,7 @@ npm --prefix site run test:calibration
 
 #### Measure a saved profile
 
-The [workbench replay](../../evidence/web/calibration.json) measures the browser’s decoded pixels in Chromium on SwiftShader. For the light Regular contour chart at 2× it recorded interior and rim errors of 6.39 and 11.05 on WebGPU, and 6.38 and 11.04 on WebGL 2. Each pair measures mean absolute RGB difference from SwiftUI out of 255.
+The [workbench replay](../../evidence/web/calibration.json) measures 36 combinations of material, appearance, window state, contrast and backdrop per renderer in Chromium on SwiftShader. For the light Regular contour chart at 2× it recorded interior and rim errors of 6.39 and 11.05 on WebGPU, and 6.38 and 11.04 on WebGL 2. Each pair measures mean absolute RGB difference from SwiftUI out of 255.
 
 For a repeatable test with the original RGB bytes, run the command below from the repository root with the site dependencies, Playwright Chromium, Pillow and NumPy installed. Substitute a saved profile to check your own changes. The tool renders the same 24 frames on each backend, checks the existing thresholds and writes the settings and both sets of measurements to a new file. It refuses to overwrite recorded results.
 

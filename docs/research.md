@@ -131,7 +131,7 @@ Chromium rendered a 248 × 76 pt capsule at 2× on SwiftShader. The table shows 
 
 All 12 rims improved on each renderer. On the shifted chart, Clear’s median stripe displacement fell from 0.992 to 0.229 pt. On WebGPU the largest Clear interior error fell from 3.634 to 1.645/255. Dark Regular’s interior error rose by at most 0.004/255. The [live Linux study](#linux-desktop-contrast) also checks focus changes and both corner shapes.
 
-Run `python3 scripts/check_wgsl.py evidence/macos/contrast/increased/light --clear-capsules`. Substitute `dark` for `light` or `--regular-capsules` for `--clear-capsules`. Add `--hlsl` for the translated Windows shader. These checks use recorded SwiftUI frames. Live motion on physical GPUs remains open.
+Run `python3 scripts/check_wgsl.py evidence/macos/contrast/increased/light --clear-capsules`. Substitute `dark` for `light` or `--regular-capsules` for `--clear-capsules`. Add `--hlsl` for the translated Windows shader. These checks use recorded SwiftUI frames. The [Metal replay](https://github.com/cloakyard/glassloom/actions/runs/50572549353) measured 3.161/255 on the shifted Clear rim and 0.229 pt median displacement. Live motion on physical GPUs remains open.
 
 ### Repeat the comparison
 

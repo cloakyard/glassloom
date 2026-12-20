@@ -3762,7 +3762,7 @@ Start on a contour background. Set the halo to zero to isolate the highlight, th
 
 #### Try the calibration workbench
 
-For a quick comparison, start the [showcase](https://github.com/cloakyard/glassloom/tree/dev/site) with `npm --prefix site run dev` and open `/showcase/calibration/`. The browser uses the same profile keys as Rust. Choose a material, adjust the finish, then compare the rim against the interior on tonal steps. **Save profiles** exports both appearances. You can load the result directly in your app.
+For a quick comparison, start the [showcase](https://github.com/cloakyard/glassloom/tree/dev/site) with `npm --prefix site run dev` and open `/showcase/calibration/`. The browser uses the same profile keys as Rust. Choose a material and compare the interior, rim and shoulders on tonal steps. Turn on **Increase contrast** to compare against the matching SwiftUI capture. The workbench keeps your finish edits while the system controls saturation, rim width, highlight and halo. **Save profiles** exports both appearances. You can load the result directly in your app.
 
 ```rust
 use glassloom::{GlassProfiles, gpui::App};
