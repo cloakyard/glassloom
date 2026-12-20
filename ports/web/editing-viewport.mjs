@@ -5,7 +5,7 @@ export function intersect(a, b) {
 
 // A keyboard can shrink the visual viewport, overlay it, or do both.
 // Intersect first so we never subtract a keyboard height twice.
-export function availableArea(win, boundary) {
+export function availableArea(win, boundary, allowSide = false) {
   const viewport = win.visualViewport;
   const left = viewport?.offsetLeft ?? 0, top = viewport?.offsetTop ?? 0;
   const screen = {left, top, right: left + (viewport?.width ?? win.innerWidth),
@@ -14,7 +14,19 @@ export function availableArea(win, boundary) {
   const keys = win.navigator.virtualKeyboard?.boundingRect;
   if (keys?.height && keys.left < area.right && keys.right > area.left &&
       keys.top < area.bottom && keys.bottom > area.top) {
-    if (keys.top - area.top >= area.bottom - keys.bottom) area.bottom = keys.top;
+    const above = keys.top - area.top, below = area.bottom - keys.bottom;
+    // A floating keyboard can leave a usable column on either side.
+    // Only movable panels can take it. A writing field stays in its pane.
+    if (allowSide) {
+      const before = keys.left - area.left, after = area.right - keys.right;
+      const width = Math.max(before,after);
+      if (width >= 280 && width * (area.bottom-area.top) > Math.max(above,below) * (area.right-area.left)) {
+        if (before >= after) area.right = keys.left;
+        else area.left = keys.right;
+        return area;
+      }
+    }
+    if (above >= below) area.bottom = keys.top;
     else area.top = keys.bottom;
   }
   return area;

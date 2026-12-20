@@ -465,6 +465,20 @@ async function checkCatalogViewport(page,key) {
       const dialog = document.querySelector(".gl-index");
       const query = dialog.querySelector("input");
       const list = dialog.querySelector(".gl-results");
+      const checkIdle = async () => {
+        await settle();
+        let reads = 0;
+        for (const el of [api.launcher,dialog]) {
+          const read = el.getBoundingClientRect.bind(el);
+          el.getBoundingClientRect = () => { reads++; return read(); };
+        }
+        try { await settle(); }
+        finally {
+          delete api.launcher.getBoundingClientRect;
+          delete dialog.getBoundingClientRect;
+        }
+        if (reads) throw Error("Idle tool catalog kept measuring layout");
+      };
       view.height = 124;
       view.dispatchEvent(new Event("resize"));
       await settle();
@@ -497,12 +511,7 @@ async function checkCatalogViewport(page,key) {
       view.offsetTop = 57;
       view.dispatchEvent(new Event("scroll"));
       await verify(57,229);
-      let reads = 0;
-      const read = dialog.getBoundingClientRect.bind(dialog);
-      dialog.getBoundingClientRect = () => { reads++; return read(); };
-      await settle();
-      delete dialog.getBoundingClientRect;
-      if (reads) throw Error("Idle compact catalog kept measuring layout");
+      await checkIdle();
       Object.assign(view,{offsetTop:0,height:innerHeight});
       view.dispatchEvent(new Event("resize"));
       await settle();
@@ -512,6 +521,54 @@ async function checkCatalogViewport(page,key) {
       Object.assign(host.style,{top:"0",width:"740px",height:"570px"});
       await verify(0,300);
       if (dialog.dataset.side !== "right") throw Error("Catalog did not return to sidebar");
+      await checkIdle();
+      // Moving a split window doesn't necessarily change any element's size.
+      // Keep following an opener even when part of its rail is clipped.
+      const start = dialog.getBoundingClientRect().left;
+      const root = api.rail.parentElement;
+      Object.assign(root.style,{overflow:"hidden",width:"36px"});
+      await checkIdle();
+      host.style.transform = "translateX(56px)";
+      await verify(0,300);
+      if (Math.abs(dialog.getBoundingClientRect().left-start-56) > 1) throw Error("Lost the moving sidebar");
+      await checkIdle();
+      host.style.transform = root.style.overflow = root.style.width = "";
+      // A floating keyboard can leave only a narrow horizontal strip
+      // above or below it. Use the free column on either side instead.
+      for (const left of [400,0]) {
+        keyboard.boundingRect = new DOMRect(left,70,420,innerHeight-140);
+        keyboard.dispatchEvent(new Event("geometrychange"));
+        await verify(0,innerHeight);
+        const box = dialog.getBoundingClientRect();
+        if (box.height < 300 || (left ? box.right > left : box.left < 420))
+          throw Error("Tool search overlaps the floating keyboard");
+      }
+      keyboard.boundingRect = new DOMRect();
+      Object.assign(view,{offsetLeft:245,offsetTop:70,width:408,height:354,scale:2});
+      view.dispatchEvent(new Event("resize"));
+      await verify(70,424);
+      const zoomed = dialog.getBoundingClientRect();
+      if (zoomed.left < 245 || zoomed.right > 653 || dialog.dataset.side !== "center")
+        throw Error("Search left the zoomed viewport");
+      Object.assign(view,{offsetLeft:0,offsetTop:0,width:innerWidth,height:innerHeight,scale:1});
+      view.dispatchEvent(new Event("resize"));
+      await verify(0,innerHeight);
+      if (dialog.dataset.side !== "right") throw Error("Search did not reattach after zoom");
+      // The keyboard can arrive *after* focus has moved to the last row.
+      query.value = "";
+      query.dispatchEvent(new Event("input"));
+      query.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowUp",bubbles:true}));
+      keyboard.boundingRect = new DOMRect(0,180,innerWidth,innerHeight-180);
+      keyboard.dispatchEvent(new Event("geometrychange"));
+      await settle();
+      const focused = list.lastElementChild.getBoundingClientRect(), visible = list.getBoundingClientRect();
+      if (document.activeElement !== list.lastElementChild || focused.top < visible.top-1 ||
+          focused.bottom > visible.bottom+1 || focused.bottom > 180) throw Error("Keyboard obscured focused tool");
+      query.focus();
+      query.value = "tail";
+      query.dispatchEvent(new Event("input"));
+      query.setSelectionRange(1,3);
+      await verify(0,180);
       query.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",isComposing:true,bubbles:true}));
       if (!dialog.open) throw Error("Composition chose a tool");
       query.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
@@ -519,6 +576,30 @@ async function checkCatalogViewport(page,key) {
   },key);
   assert.deepEqual(await page.evaluate(() => catalog.chosen),[key,key]);
   assert.equal(await page.locator(".gl-index").count(),1);
+  // The top-layer dialog can outlive an editor changing modes. Returning
+  // focus can also revoke access synchronously, before an observer runs.
+  assert.deepEqual(await page.evaluate(() => {
+    const {api,host,chosen} = catalog, {launcher,rail} = api;
+    const dialog = document.querySelector(".gl-index"), row = dialog.querySelector(".gl-result");
+    const source = rail.querySelector(".gl-glyph"), list = source.parentNode;
+    launcher.focus();
+    api.open();
+    host.append(source);
+    row.click();
+    if (!dialog.open) throw Error("Detached tool dismissed search");
+    list.prepend(source);
+    launcher.addEventListener("focus",() => host.inert = true,{once:true});
+    row.click();
+    if (!host.inert || dialog.open) throw Error("Missing editor handoff");
+    host.inert = false;
+    launcher.setAttribute("aria-disabled","true");
+    api.open();
+    if (dialog.open) throw Error("Disabled launcher opened a dialog");
+    launcher.removeAttribute("aria-disabled");
+    api.open();
+    row.click();
+    return chosen;
+  }),[key,key,"0"]);
 }
 
 export async function checkInspector(page, src) {

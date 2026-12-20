@@ -89,18 +89,41 @@ export async function checkCalendarConsumer(page, src) {
     const title = host.appendChild(document.createElement("button"));
     title.textContent = "Choose";
     trip.title = title;
-    trip.menu = api.mountToolbarTitleMenu(title, {label: "Season", value: "a", items: [
+    trip.titles = [];
+    trip.menu = api.mountToolbarTitleMenu(title, {label: "Season", value: "a", onChange:id => trip.titles.push(id), items: [
       {id: "a", label: "Autumn"}, {id: "b", label: "Spring", disabled: true}, {id: "c", label: "Summer"}]});
     title.focus();
   });
   for (const key of ["ArrowDown", "s", "Enter", "Space"]) await page.keyboard.press(key);
   assert.equal(await page.locator(".gl-title-menu [aria-checked=true]:focus").textContent(), "Summer");
+  // A command can be disabled after the menu opens. The host can also
+  // replace the selection while the native dialog is restoring focus.
   assert.deepEqual(await page.evaluate(() => {
-    trip.menu.destroy();
-    const state = [trip.title.textContent, trip.title.hasAttribute("aria-controls"), trip.host.childElementCount];
+    const {title,menu,titles} = trip;
+    const dialog = title.nextElementSibling, first = dialog.querySelector("button");
+    first.setAttribute("aria-disabled","true");
+    first.click();
+    if (!dialog.open) throw Error("Unavailable title dismissed the menu");
+    first.removeAttribute("aria-disabled");
+    title.addEventListener("focus",() => menu.update("c"),{once:true});
+    first.focus();
+    first.click();
+    return [titles,menu.value,title.textContent,document.activeElement === title];
+  }),[["c"],"c","Summer",true]);
+  for (const key of ["ArrowUp","Home","Space"]) await page.keyboard.press(key);
+  assert.deepEqual(await page.evaluate(() => [trip.titles,trip.menu.value]),[["c","a"],"a"]);
+  assert.deepEqual(await page.evaluate(() => {
+    const {title,menu,titles,host} = trip;
+    menu.open();
+    const old = title.nextElementSibling.querySelector("button:last-child");
+    title.addEventListener("focus",() => menu.destroy(),{once:true});
+    old.focus();
+    old.click();
+    old.click();
+    const state = [title.textContent,title.hasAttribute("aria-controls"),host.childElementCount,titles];
     trip.host.remove();
     delete window.trip;
     return state;
-  }), ["Choose", false, 1]);
+  }), ["Choose",false,1,["c","a"]]);
   return {minYear: 1, maxYear: 9999, retainedAcrossPages: selected.dates, skippedMonth: "2024-04"};
 }

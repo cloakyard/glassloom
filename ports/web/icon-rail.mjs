@@ -1,4 +1,4 @@
-import {mountPopover} from "./popover.mjs";
+import {commandAvailable, mountPopover} from "./popover.mjs";
 import {watchEditorSpace} from "./editor-space.mjs";
 
 // The host renders trusted icon nodes, supplies localized strings and owns selection.
@@ -156,14 +156,17 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
       else node.removeAttribute("aria-current");
     }
   }
+  function revealButton(container, button) {
+    const box = container.getBoundingClientRect(), item = button.getBoundingClientRect();
+    if (item.top < box.top) container.scrollTop += item.top - box.top;
+    else if (item.bottom > box.bottom) container.scrollTop += item.bottom - box.bottom;
+  }
   function reveal() {
     if (list.contains(rail.getRootNode().activeElement)) return;
     rove(Math.max(0,active));
     // Never move the surrounding document to reveal a restored selection.
     if (active < 0 || list.hidden) return;
-    const box = list.getBoundingClientRect(), item = buttons[active].getBoundingClientRect();
-    if (item.top < box.top) list.scrollTop += item.top - box.top;
-    else if (item.bottom > box.bottom) list.scrollTop += item.bottom - box.bottom;
+    revealButton(list,buttons[active]);
   }
   function update(id) {
     if (signal.aborted || (id != null && !indices.has(id))) return false;
@@ -201,14 +204,21 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
     mark(i,false);
     if (item.disabled) setDisabled(item.id,true);
     help(b);
-    const available = () => !signal.aborted && !disabled.has(i) && rail.isConnected &&
-      !b.matches(':disabled, [aria-disabled="true" i]') && !row.matches(':disabled, [aria-disabled="true" i]');
+    const id = item.id;
+    function available(node) {
+      if (signal.aborted || disabled.has(i) || rail.parentNode !== root || list.parentNode !== rail ||
+          b.parentNode !== list || rail.closest("[hidden]") || !commandAvailable(b)) return false;
+      // Compact layouts hide the entire icon list. A search filter can
+      // likewise hide just the proxy while its sidebar button stays usable.
+      if (node === row) return results.parentNode === dialog && row.parentNode === results && commandAvailable(row);
+      return !list.hidden && !row.matches(':disabled, [aria-disabled="true" i]');
+    }
     for (const node of [b,row]) listen(node, "click", () => {
-      if (!available() || (node === row ? !dialog.open || row.hidden : list.hidden)) return;
+      if (dialog.open !== (node === row) || !available(node)) return;
       hide();
       if (node === row) popup.dismiss();
       // Focus restoration can revoke the command before the click is delivered.
-      if (available()) onChoose(item.id);
+      if (!dialog.open && available(node)) onChoose(id);
     });
     listen(b, "focus", () => rove(i));
     listen(b, "keydown", e => {
@@ -224,10 +234,16 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
   root.append(rail);
   // Keep both overlays in the same tree as their opener, outside clipped lists.
   (root.getRootNode().host ? root.getRootNode() : doc.body).append(dialog,hint);
-  const popup = mountPopover({opener:launcher, dialog, initial:search,
+  // A virtual keyboard can shrink the results after arrow navigation.
+  // Reveal just the focused row, without scrolling the underlying editor.
+  const resultSize = new win.ResizeObserver(() => {
+    const field = dialog.getRootNode().activeElement;
+    if (dialog.open && field?.parentNode === results) revealButton(results,field);
+  });
+  const popup = mountPopover({opener:launcher, dialog, initial:search, adaptive:true,
     edge:() => list.hidden ? "center" : "trailing",
-    onOpen() { hide(); search.value = ""; filter(); },
-    onClose:hide});
+    onOpen() { hide(); search.value = ""; filter(); resultSize.observe(results); },
+    onClose() { resultSize.disconnect(); hide(); }});
   listen(close, "click", () => popup.dismiss());
   listen(search, "input", e => { if (!e.isComposing) filter(); });
   listen(search, "compositionend", filter);
@@ -268,6 +284,7 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
   return {rail, launcher, update, setDisabled, open, dismiss:popup.dismiss,
     destroy() {
       events.abort();
+      resultSize.disconnect();
       hide();
       popup.destroy();
       rail.remove();

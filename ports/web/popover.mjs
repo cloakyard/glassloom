@@ -28,13 +28,24 @@ function place(anchor, width, height, box, edge, rtl) {
   return {side: "center", left: x, top: y};
 }
 
+// A proxy can be visible while its source group is collapsed. Check the
+// command itself and explicit availability on its ancestors, not its size.
+export function commandAvailable(command) {
+  return command.isConnected && !command.hidden && !command.matches(":disabled") &&
+    !command.closest('[aria-disabled="true" i], [inert]');
+}
+
+// Track roughly one CSS pixel of movement for a partially clipped 44px
+// launcher too. A single 100% threshold cannot see it move along a clip.
+const positionThresholds = Array.from({length:65}, (_,i) => i/64);
 let nextPopover = 0;
 
-export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "bottom", onOpen, onClose}) {
+export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "bottom",
+  adaptive = false, onOpen, onClose}) {
   const events = new AbortController();
   const options = {signal: events.signal};
   const win = opener.ownerDocument.defaultView;
-  let frame = 0, active = false, source, tracking;
+  let frame = 0, active = false, source, tracking, movement;
   function dismiss(reason = "action") {
     if (!active) return;
     active = false;
@@ -42,11 +53,15 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     frame = 0;
     tracking?.abort();
     tracking = undefined;
+    movement?.disconnect();
+    movement = undefined;
     visibility.disconnect();
     const previous = source;
     source = undefined;
-    if (dialog.open) dialog.close(reason);
+    // Native close can synchronously restore focus and replace this
+    // controller. Do not overwrite the next owner's accessibility state.
     opener.setAttribute("aria-expanded", "false");
+    if (dialog.open) dialog.close(reason);
     const target = reason === "anchorHidden" || opener.disabled || !opener.getClientRects().length
       ? fallbackFocus : opener;
     const restore = previous?.isConnected && !previous.matches(":disabled") &&
@@ -69,14 +84,36 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
   function schedule() {
     if (active && !frame) frame = win.requestAnimationFrame(position);
   }
-  // A centered catalog is independent of its launcher's position. Only
-  // changes to the available space need another layout measurement.
+  // A ResizeObserver misses translation and layout shifts that preserve
+  // the launcher's size. Trim the observation root to the last launcher
+  // box so moving out of it requests a new placement, even without scroll.
+  function watchPosition(rect) {
+    const page = opener.ownerDocument.documentElement;
+    const margins = [rect.top, page.clientWidth - rect.right, page.clientHeight - rect.bottom, rect.left];
+    const rootMargin = margins.map(value => -Math.floor(value)+"px").join(" ");
+    movement = new win.IntersectionObserver((entries, observer) => {
+      if (movement !== observer) return;
+      // The initial notification can already be clipped by a scroll
+      // container. Compare actual edges rather than rearming indefinitely.
+      const next = entries.at(-1).boundingClientRect;
+      if (["left","right","top","bottom"].some(edge => Math.abs(next[edge]-rect[edge]) >= 1)) schedule();
+    }, {rootMargin, threshold:positionThresholds});
+    movement.observe(opener);
+  }
   function watchSpace() {
     if (tracking) return;
     tracking = new AbortController();
     const {signal} = tracking;
     const size = new win.ResizeObserver(schedule);
     size.observe(dialog);
+    if (adaptive) {
+      size.observe(opener);
+      const direction = new win.MutationObserver(schedule);
+      for (let node = opener; node; node = node.parentElement ?? node.getRootNode().host) {
+        direction.observe(node,{attributes:true,attributeFilter:["dir"]});
+      }
+      signal.addEventListener("abort", () => direction.disconnect(), {once:true});
+    }
     signal.addEventListener("abort", () => size.disconnect(), {once:true});
     win.addEventListener("resize", schedule, {signal});
     win.visualViewport?.addEventListener("resize", schedule, {signal});
@@ -85,16 +122,26 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
   }
   function followAnchor() {
     if (!dialog.open || !dialog.isConnected) return dismiss("closed");
-    const area = availableArea(win,boundary?.getBoundingClientRect());
+    const area = availableArea(win,boundary?.getBoundingClientRect(),adaptive);
     const preferred = typeof edge === "function" ? edge() : edge;
     const centered = preferred === "center";
-    if (centered && !boundary) watchSpace();
+    if ((centered || adaptive) && !boundary) watchSpace();
     else if (tracking) {
       tracking.abort();
       tracking = undefined;
     }
-    const anchor = centered ? null : intersect(area, opener.getBoundingClientRect());
-    if (anchor && (anchor.left >= anchor.right || anchor.top >= anchor.bottom)) return dismiss("anchorHidden");
+    movement?.disconnect();
+    movement = undefined;
+    const rect = centered ? null : opener.getBoundingClientRect();
+    if (rect && tracking) watchPosition(rect);
+    let anchor = rect && intersect(area, rect);
+    if (anchor && (anchor.left >= anchor.right || anchor.top >= anchor.bottom)) {
+      // Zoom or a keyboard can cover the launcher without removing it.
+      // Keep the live search and its selection until the rail reappears.
+      // The visibility observer still dismisses a lost layout anchor.
+      if (!adaptive || !opener.getClientRects().length) return dismiss("anchorHidden");
+      anchor = null;
+    }
     if (area.right <= area.left || area.bottom <= area.top) return;
     const margin = Math.min(8, (area.right-area.left)/4, (area.bottom-area.top)/4);
     const box = {left: area.left + margin, top: area.top + margin,
@@ -111,15 +158,15 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     set("left", panel.left);
     set("top", panel.top);
     if (dialog.dataset.side !== panel.side) dialog.dataset.side = panel.side;
-    // A moving opener can change position without resizing or scrolling.
-    if (!centered || boundary) schedule();
+    // A custom boundary can move independently of the opener.
+    if (!tracking) schedule();
   }
   const touched = touchActivation(opener, events.signal);
   function open(event) {
-    if (active || events.signal.aborted || opener.disabled || !opener.getClientRects().length) return;
+    if (active || events.signal.aborted || !commandAvailable(opener) || !opener.getClientRects().length) return;
     source = event?.returnFocus;
     if (!source) opener.focus({preventScroll: true});
-    if (events.signal.aborted) return;
+    if (active || events.signal.aborted || !commandAvailable(opener)) return;
     dialog.toggleAttribute("data-gl-touch",touched(event));
     onOpen?.();
     if (events.signal.aborted) return;
