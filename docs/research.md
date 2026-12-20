@@ -99,7 +99,7 @@ Run `python3 scripts/check_wgsl.py --clear-capsules` to compare the full and str
 
 ### Regular capsule shoulders
 
-On `dev`, the bright line on a horizontal Regular capsule turns inward where the straight edge meets each rounded end. The inset grows smoothly between 40 and 76 pt in height. Compact controls retain an edge highlight, softened in dark mode. The change fades toward circular shapes and leaves Clear and Frosted endpoints alone.
+On `dev`, the bright line on a horizontal Regular capsule turns inward where the straight edge meets each rounded end. The inset grows smoothly between 40 and 76 pt in height if the straight edge is long enough. Shorter capsules keep the line near the edge, with a softer highlight in dark mode. Clear and Frosted endpoints stay unchanged.
 
 These are mean absolute RGB differences from SwiftUI out of 255 in the outer 2 pt of a 248 × 76 pt capsule. Chromium used SwiftShader at 2× and standard contrast. [WebGPU before](https://github.com/cloakyard/glassloom/blob/5059d3394d0c5b63901e56be374821df79dce093/evidence/web/glass/results.json) · [WebGPU after](../evidence/web/glass/results.json) · [WebGL 2](../evidence/web/webgl/results.json)
 
@@ -113,7 +113,9 @@ All six rims improved on each backend. The scored interiors stayed pixel-identic
 
 For 112 × 40 pt capsules, the replay reconstructs the bare bands from exposed rows and columns of the [SwiftUI scroll recordings](../evidence/interaction/scroll-glass/regular-rim/mac). Across 16 positions, mean rim error on software Vulkan fell from 12.59 to 11.25 at 1× and 12.98 to 11.31 at 2×. The 1× reference averages each block of four native pixels. The [per-position limits](../evidence/interaction/scroll-glass/regular-rim/replay-rim.json) store the two scores in that order, with a tolerance below one RGB level. These comparisons measure still frames at registered offsets. Live scrolling on hardware remains open.
 
-Run `python3 scripts/check_wgsl.py --regular-capsules` for both sizes. Add `evidence/macos/dark` for dark appearance or `--hlsl` for the Windows shader on the same adapter. The [Metal replay](../scripts/metal-replay.py) runs the same checks on macOS.
+The [128 × 64 pt capsule](../evidence/interaction/shapes/light/swiftui/wide.png) has a shorter straight edge. On a flat teal background at 1×, software Vulkan rim error fell from 11.04 to 8.66 in light mode and 7.68 to 7.07 in dark mode. The grader checks the circular capsule against its own SwiftUI tile and separately compares its silhouette with the default shape.
+
+Run `python3 scripts/check_wgsl.py --regular-capsules` for all three sizes. Add `evidence/macos/dark` for dark appearance or `--hlsl` for the Windows shader on the same adapter. The [Metal replay](../scripts/metal-replay.py) runs the same checks on macOS.
 
 ### Repeat the comparison
 
