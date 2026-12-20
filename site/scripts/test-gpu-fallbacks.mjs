@@ -189,12 +189,16 @@ export async function checkGPUFallbacks(browser, url, assets) {
         const first = ++window.requests === 1;
         const device = await request.apply(this, args);
         if (first) {
+          // Destroying a device synchronously unmaps its buffers. Probe the
+          // stale device directly, even if Chromium defers its lost event.
+          const probe = device.createBuffer({size:4, usage:GPUBufferUsage.COPY_SRC, mappedAtCreation:true});
+          const range = probe.getMappedRange();
           const destroy = device.destroy.bind(device);
           device.destroy = () => {
+            const before = range.byteLength;
             destroy();
-            window.destroyCalled = true;
+            window.release = {before, after:range.byteLength, state:probe.mapState};
           };
-          device.lost.then(info => window.releaseReason = info.reason);
           await new Promise(resolve => window.resumeRequest = resolve);
         }
         return device;
@@ -219,14 +223,12 @@ export async function checkGPUFallbacks(browser, url, assets) {
     await resume();
     await page.getByText("WebGPU · Shared glass shader", {exact: true}).waitFor();
     await page.evaluate(() => window.resumeRequest());
-    // Verify cancellation before sending input. Chromium can defer the
-    // lost notification until the replacement submits another frame.
-    await page.waitForFunction(() => window.destroyCalled);
+    await page.waitForFunction(() => window.release);
+    assert.deepEqual(await page.evaluate(() => window.release), {before:4, after:0, state:"unmapped"});
     await page.locator("#volume").press("ArrowRight");
     await page.setViewportSize({width: 387, height: 764});
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-    await page.waitForFunction(() => window.releaseReason);
-    assert.deepEqual(await page.evaluate(() => [window.requests, window.releaseReason]), [2, "destroyed"]);
+    assert.equal(await page.evaluate(() => window.requests), 2);
     assert(await page.locator("#lens").isVisible());
     assert.equal(await page.locator("output").innerText(), "51%");
     report.resume = {devices: 2, staleDeviceReleased: true, offline: true, volume: "51%"};
