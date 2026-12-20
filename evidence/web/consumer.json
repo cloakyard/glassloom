@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-24a80c8e0e8b705f",
+  "version": "glassloom-991490c987600d34",
   "sha256": "7cb5d0e2d182bdb9705a7e6bdbfd0f11b3335e893931fc72c60e9895fa73e449",
   "reproducible": true,
   "browsers": {
@@ -569,13 +569,13 @@
       },
       "protection": {
         "WebGPU": {
-          "cycles": 100,
+          "cycles": 3,
           "stale": 0,
           "revoked": 0,
           "idle": 0
         },
         "WebGL 2": {
-          "cycles": 100,
+          "cycles": 3,
           "stale": 0,
           "revoked": 0,
           "idle": 0
@@ -583,7 +583,7 @@
       },
       "overlay": {
         "WebGPU": {
-          "frames": 120,
+          "frames": 134,
           "full": 82251,
           "partial": 28368,
           "regularCopy": 28368,
@@ -595,10 +595,12 @@
           "overlapUpload": 57960,
           "overlapCopy": 3906,
           "capsule": 16854,
-          "material": 15300
+          "material": 15300,
+          "separated": 67132,
+          "strip": 4448
         },
         "WebGL 2": {
-          "frames": 120,
+          "frames": 134,
           "full": 82251,
           "partial": 28368,
           "regularCopy": 28368,
@@ -610,16 +612,18 @@
           "overlapUpload": 57960,
           "overlapCopy": 3906,
           "capsule": 16854,
-          "material": 15300
+          "material": 15300,
+          "separated": 67132,
+          "strip": 4448
         }
       },
       "backdropReuse": {
         "WebGPU": {
           "frames": 115,
           "errors": [],
-          "resumes": 100,
-          "tabRestores": 100,
-          "pageRestores": 100,
+          "resumes": 12,
+          "tabRestores": 12,
+          "pageRestores": 12,
           "growth": {
             "paints": 1,
             "uploads": 1,
@@ -708,9 +712,9 @@
         "WebGL 2": {
           "frames": 115,
           "errors": [],
-          "resumes": 100,
-          "tabRestores": 100,
-          "pageRestores": 100,
+          "resumes": 12,
+          "tabRestores": 12,
+          "pageRestores": 12,
           "growth": {
             "paints": 1,
             "uploads": 1,

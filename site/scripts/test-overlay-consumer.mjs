@@ -142,13 +142,14 @@ export async function checkOverlay(page, src, backend) {
       return upload.apply(this,args);
     };
     const host = document.body.appendChild(document.createElement("div"));
-    host.innerHTML = "<div></div><div></div><div></div>";
-    const [first,second,third] = host.children;
+    host.innerHTML = "<div></div><div></div><div></div><div></div>";
+    const [first,second,third,fourth] = host.children;
     first.style.cssText = "position:fixed;left:97.5px;top:143px;width:90px;height:38px";
     second.style.cssText = "position:fixed;left:118px;top:160px;width:42px;height:32px";
     third.style.cssText = "position:fixed;left:8px;top:6px;width:32px;height:26px";
+    fourth.style.cssText = "position:fixed;left:31px;top:22px;width:82px;height:35px";
     let strength = 0, pair = false, clip, foreground, revision = 0, enabled = true, keyed = true;
-    let finish, upper, extra = false;
+    let finish, upper, extra = false, stacked = false;
     function mount(overlay) {
       const art = canvas(), lens = canvas();
       if (overlay) overlayCanvas = lens;
@@ -158,7 +159,8 @@ export async function checkOverlay(page, src, backend) {
       const surface = mountSurface({art,canvas:lens,shader,overlay,
         layers:[{target:third,enabled:() => extra,material:() => ({radius:13,strength:.5})},
           {target:first,enabled:() => enabled,material:() => ({radius:18,strength,clip,foreground,...finish})},
-          {target:second,enabled:() => pair,material:() => ({radius:16,strength:.7,...upper})}],
+          {target:second,enabled:() => pair,material:() => ({radius:16,strength:.7,...upper})},
+          {target:fourth,enabled:() => stacked,material:() => ({radius:17,strength:.4})}],
         backdropKey:() => overlay && keyed ? revision : undefined,
         paintBackdrop(el) {
           const ctx = el.getContext("2d");
@@ -362,10 +364,73 @@ export async function checkOverlay(page, src, backend) {
       first.style.top = "188.5px";
       foreground = icon;
       await compare();
+
+      // A photo can change on every frame under a toolbar and bottom dock.
+      // Verify the gap against a fresh paint before and after moving into it.
+      for (const {art} of [reference,candidate]) {
+        art.style.width = "390px";
+        art.style.height = "740px";
+      }
+      Object.assign(first.style,{left:"12px",top:"16px",width:"366px",height:"48px"});
+      Object.assign(second.style,{left:"90px",top:"670px",width:"210px",height:"50px"});
+      foreground = undefined;
+      finish = {radius:24,strength:.5};
+      upper = {radius:25,strength:.5};
+      pair = keyed = true;
+      const separated = await compare();
+      if (!separated || separated >= 390*740/4 || calls !== 2 || (!gl && shaded >= fresh/2))
+        throw Error("Excess work between the toolbar and dock");
+      if (await compare()) throw Error("Reuploaded stationary controls");
+      revision++;
+      if (await compare() !== separated || calls !== 2) throw Error("Unexpected upload after panning");
+      second.style.top = "668px";
+      const strip = await compare();
+      if (!strip || strip >= separated/4 || calls !== 1) throw Error("Reuploaded a stationary toolbar");
+      second.style.top = "670px";
+      if (await compare()) throw Error("Lost the dock on a short reversal");
+      extra = true;
+      third.style.top = "358px";
+      if (!await compare()) throw Error("Reused unpainted pixels between controls");
+
+      // Two independent stacks must restore both lower lenses without
+      // copying the gap. The last frame came from a single dense region.
+      third.style.top = "661px";
+      third.style.left = "100px";
+      stacked = true;
+      revision++;
+      if (await compare() >= 390*740/2 || calls !== 2) throw Error("Merged distant stacks");
+      if (await compare() || !(copied+blitPixels) || copied+blitPixels >= 390*740/5)
+        throw Error("Restored the gap between lower lenses");
+      upper.strength = 1;
+      await compare();
+      upper.strength = 0;
+      await compare();
+      stacked = extra = false;
+      // Rotate to an odd grid. Regular fits inside the previous Clear
+      // footprints but needs deeper blur. Copy only the valid base pixels.
+      for (const {art} of [reference,candidate]) {
+        art.style.width = "741px";
+        art.style.height = "389px";
+      }
+      Object.assign(first.style,{left:"16px",top:"12px",height:"365px",width:"48px"});
+      Object.assign(second.style,{left:"670px",top:"90px",height:"210px",width:"50px"});
+      upper.strength = finish.strength = 0;
+      const sidebars = await compare();
+      if (!sidebars || sidebars >= 741*389/2 || calls !== 2) throw Error("Merged opposite sidebars");
+      upper.strength = finish.strength = .5;
+      if (await compare() || copied !== sidebars) throw Error("Copied the gap when growing the blur");
+      // At full frost the two regions exceed half the viewport. Use a
+      // single upload, then split again when fresh artwork needs less.
+      upper.strength = finish.strength = 1;
+      if (await compare() !== 741*389 || calls !== 1) throw Error("Unexpected full frost upload");
+      keyed = false;
+      revision++;
+      upper.strength = finish.strength = .5;
+      if (await compare() >= sidebars || calls !== 2) throw Error("Merged unkeyed sidebars");
       candidate.surface.setBackdrop(null);
       if (candidate.art.width !== 1 || candidate.art.height !== 1) throw Error("Retained revoked art");
       return {frames,full,partial,regularCopy,deeperCopy,motionUploads,motionPixels,diagonalUploads,diagonalPixels,
-        overlapUpload,overlapCopy,capsule,material};
+        overlapUpload,overlapCopy,capsule,material,separated,strip};
     } finally {
       reference.surface.destroy();
       candidate.surface.destroy();

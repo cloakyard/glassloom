@@ -235,17 +235,65 @@ function exposedStrips(previous, rect) {
   }
 }
 
-// The visible part of an overlay only includes the writes. The wider
-// sampling bounds, including the blur and refraction, stay off screen.
-export function writeBounds(layers, lower = layers[0].rect) {
-  let left = lower.x, top = lower.y, right = left + lower.width, bottom = top + lower.height;
-  for (const {rect} of layers) {
+function boundsOf(layers, key, seed = layers[0][key]) {
+  let left = seed.x, top = seed.y, right = left + seed.width, bottom = top + seed.height;
+  for (const layer of layers) {
+    const rect = layer[key];
     left = Math.min(left, rect.x);
     top = Math.min(top, rect.y);
     right = Math.max(right, rect.x + rect.width);
     bottom = Math.max(bottom, rect.y + rect.height);
   }
   return {x:left, y:top, width:right-left, height:bottom-top};
+}
+
+// The visible part of an overlay only includes the writes. The wider
+// sampling bounds, including the blur and refraction, stay off screen.
+export function writeBounds(layers, lower) {
+  return boundsOf(layers, "rect", lower);
+}
+
+// A toolbar and a distant dock can span the whole window. Split only
+// across an empty gap in the actual sample footprints, including blur.
+// Keep one upload for nearby controls and for small savings.
+function splitFootprint(batches, bounds) {
+  const area = bounds.width * bounds.height;
+  // Require at least 64 KiB of avoided RGBA traffic and halve the area.
+  if (area < 32768 || (batches.length === 1 && batches[0].layers.length === 1)) return;
+  function split(axis, size) {
+    const middle = bounds[axis] + bounds[size] / 2;
+    const low = [], high = [];
+    for (const batch of batches) {
+      for (const layer of batch.layers) {
+        const {read} = layer;
+        if (!covers(read, layer.rect)) return;
+        if (read[axis] >= middle) high.push(layer);
+        else if (read[axis] + read[size] <= middle) low.push(layer);
+        else return;
+      }
+    }
+    if (!low.length || !high.length) return;
+    const a = boundsOf(low,"read"), b = boundsOf(high,"read");
+    if (a.width * a.height + b.width * b.height <= area / 2) return [a,b];
+  }
+  return split("y","height") ?? split("x","width");
+}
+
+// Keep a stationary band while a lens moves at the opposite edge. Only
+// the exposed strips may overwrite the cached composite. If both bands
+// move or meet, rebuild them rather than sampling an unpainted gap.
+function moveBand(previous, parts, width, height) {
+  const fixed = covers(previous[0],parts[0]) ? 0 : covers(previous[1],parts[1]) ? 1 : -1;
+  if (fixed < 0) return;
+  const moving = 1 - fixed;
+  const next = extendFilter(previous[moving],parts[moving],width,height,false);
+  if (intersects(previous[fixed],next)) return;
+  const patches = exposedStrips(previous[moving],next);
+  if (patches) {
+    parts[fixed] = previous[fixed];
+    parts[moving] = next;
+  }
+  return patches;
 }
 
 // The final batch reads one snapshot. Its lenses may move or change finish
@@ -273,17 +321,39 @@ export function planSnapshot(batches, painting, previous, overlaySource, allocat
     // Every lower scissor was copied back into the snapshot in paint order.
     // With unchanged lower layers, newly exposed strips contain only art.
     const bounds = batches[0].bounds;
-    const prior = same ? previous.region : undefined;
+    const priorParts = same && previous.parts;
+    if (priorParts && batches.every(batch => batch.layers.every(({read}) =>
+      covers(priorParts[0], read) || covers(priorParts[1], read)))) {
+      return {...previous, reuse:true, patches:undefined, compose:false};
+    }
+    // The enclosing rectangle of two uploads is never evidence that
+    // the pixels between them are valid.
+    const prior = same && !priorParts ? previous.region : undefined;
     const covered = !!prior && covers(prior, bounds);
-    const region = covered ? prior : extendFilter(prior, bounds, overlaySource.width, overlaySource.height, false);
-    const patches = prior && !covered && batches[0].remainingDepth < allocatedLevels
-      ? exposedStrips(prior, region) : undefined;
+    const parts = covered ? undefined : splitFootprint(batches, bounds);
+    const {width,height} = overlaySource;
+    const region = covered ? prior : parts ? bounds : extendFilter(prior, bounds, width, height, false);
+    let patches;
+    if (!covered && batches[0].remainingDepth < allocatedLevels) {
+      if (parts && priorParts) patches = moveBand(priorParts,parts,width,height);
+      if (!parts && prior) patches = exposedStrips(prior,region);
+    }
     const reuse = covered || !!patches;
     const restore = same ? previous.restore : lower.length ? writeBounds(lower) : undefined;
+    // Copy only painted lower glass. The space between bands may still
+    // contain pixels from an earlier document revision.
+    let restores;
+    if (restore && parts) {
+      restores = [];
+      for (const part of parts) {
+        const writes = lower.filter(layer => covers(part,layer.rect));
+        if (writes.length) restores.push(writeBounds(writes));
+      }
+    }
     // Never retain live image nodes. A new composite needs the intervening
     // writes through the final batch on both renderers, even on frame one.
     if (painting === undefined) lower.length = 0;
-    return {painting, lower, store:true, region, patches, restore, reuse,
+    return {painting, lower, store:true, region, parts, patches, restore, restores, reuse,
       compose:!reuse && batches.length > 1};
   }
   // A single batch already has a complete source. For overlap, wait for
@@ -531,35 +601,39 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       // Only the uploaded rectangle and its filtered levels are valid for
       // an overlay. A complete composition still needs the entire texture.
       if (previous) {
+        const parts = retained.parts ?? [retained.region];
         for (let mipLevel = 0; mipLevel <= (filtered?.depth ?? 0); mipLevel++) {
           const w = Math.max(1, width >> mipLevel), h = Math.max(1, height >> mipLevel);
-          const rect = retained.region ? project(retained.region, width, height, w, h)
-            : {x:0, y:0, width:w, height:h};
-          const origin = {x:rect.x, y:rect.y};
-          encoder.copyTextureToTexture({texture:previous, mipLevel, origin}, {texture:backdrop, mipLevel, origin},
-            {width:rect.width, height:rect.height});
+          for (const part of parts) {
+            const rect = part ? project(part, width, height, w, h) : {x:0, y:0, width:w, height:h};
+            const origin = {x:rect.x, y:rect.y};
+            encoder.copyTextureToTexture({texture:previous, mipLevel, origin}, {texture:backdrop, mipLevel, origin},
+              {width:rect.width, height:rect.height});
+          }
         }
       }
       const base = retained && batches.length <= 1;
       if (!retained?.reuse || retained.patches) {
         if (!retained?.patches) filtered = undefined;
         if (retained?.region) {
-          for (const {x, y, width, height} of retained.patches ?? [retained.region]) {
+          for (const {x, y, width, height} of retained.patches ?? retained.parts ?? [retained.region]) {
             device.queue.copyExternalImageToTexture({source, origin:{x,y}}, {texture:backdrop, origin:{x,y}}, {width,height});
           }
         } else device.queue.copyExternalImageToTexture({source}, {texture: base ? backdrop : frame}, {width, height});
       }
       if (retained?.reuse && retained.restore) {
-        const {x, y, width, height} = retained.restore;
-        const origin = {x, y};
         startPass(encoder, target, false).end();
-        encoder.copyTextureToTexture({texture:backdrop, origin}, {texture:frame, origin}, {width, height});
+        for (const {x, y, width, height} of retained.restores ?? [retained.restore]) {
+          const origin = {x, y};
+          encoder.copyTextureToTexture({texture:backdrop, origin}, {texture:frame, origin}, {width, height});
+        }
       } else if (!overlay && (base || retained?.reuse)) {
         encoder.copyTextureToTexture({texture: backdrop}, {texture: frame}, {width, height});
       }
       const footprint = retained?.region ?? batches[0]?.bounds;
       function filter(changes, first, end, bounds = footprint) {
         let w = Math.max(1, width >> first), h = Math.max(1, height >> first);
+        const parts = changes ? undefined : retained?.parts ?? [bounds];
         for (let n = first; n < end; n++) {
           const level = levels[n];
           const u = Math.max(1, w >> 1), v = Math.max(1, h >> 1);
@@ -578,9 +652,11 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
             }
           } else {
             // First use only needs the projected sampling footprint.
-            const rect = project(bounds, width, height, u, v);
-            pass.setScissorRect(rect.x, rect.y, rect.width, rect.height);
-            pass.draw(3);
+            for (const part of parts) {
+              const rect = project(part, width, height, u, v);
+              pass.setScissorRect(rect.x, rect.y, rect.width, rect.height);
+              pass.draw(3);
+            }
           }
           pass.end();
           w = u;

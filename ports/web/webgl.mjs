@@ -201,8 +201,9 @@ function initialize(gl, canvas, overlay) {
     const previous = snapshot;
     snapshot = texture(levels);
     if (copy) {
-      const rect = retained.region ?? {x:0, y:0, width, height};
-      gl.copyTexSubImage2D(tex, 0, rect.x, rect.y, rect.x, rect.y, rect.width, rect.height);
+      for (const rect of retained.parts ?? [retained.region ?? {x:0, y:0, width, height}]) {
+        gl.copyTexSubImage2D(tex, 0, rect.x, rect.y, rect.x, rect.y, rect.width, rect.height);
+      }
     }
     if (snapshotFrame) {
       gl.deleteFramebuffer(snapshotFrame);
@@ -276,7 +277,7 @@ function initialize(gl, canvas, overlay) {
       gl.bindTexture(tex, base || overlay ? snapshot : target);
       if (retained?.region) {
         try {
-          for (const {x,y,width,height} of retained.patches ?? [retained.region]) {
+          for (const {x,y,width,height} of retained.patches ?? retained.parts ?? [retained.region]) {
             gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, x);
             gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y);
             gl.texSubImage2D(tex, 0, x, y, width, height, gl.RGBA, gl.UNSIGNED_BYTE, source);
@@ -294,10 +295,12 @@ function initialize(gl, canvas, overlay) {
       gl.clear(gl.COLOR_BUFFER_BIT);
       if (retained.reuse && retained.restore) {
         bindSnapshot();
-        if (direct) present(retained.restore);
-        else {
-          const {x, y, width:w, height:h} = retained.restore;
-          gl.blitFramebuffer(x, y, x+w, y+h, x, y, x+w, y+h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+        for (const rect of retained.restores ?? [retained.restore]) {
+          if (direct) present(rect);
+          else {
+            const {x, y, width:w, height:h} = rect;
+            gl.blitFramebuffer(x, y, x+w, y+h, x, y, x+w, y+h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+          }
         }
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, direct ? null : frame);
       }
