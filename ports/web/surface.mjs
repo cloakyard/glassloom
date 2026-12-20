@@ -108,12 +108,15 @@ const explanations = {
 // Both canvases share a CSS box. Anchors supply geometry in back-to-front order.
 // The host owns the art and controls. Invalidate on content or position changes.
 export function mountSurface({art, canvas, target, shader, paintBackdrop, backdropKey, material,
-  layers = [{target, material}], scrollSource, profiles, active, appearance, pixelRatio,
+  layers = [{target, material}], scrollSource, profiles, active, appearance, increaseContrast = false, pixelRatio,
   maxBackdropPixels = 4096 * 4096, opaque = () => false, webgl = true, overlay = false, diagnostic, onState = () => {}}) {
   const reduced = matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
   const contrast = matchMedia("(prefers-contrast: more)");
   const dark = matchMedia("(prefers-color-scheme: dark)");
   const isDark = () => appearance ? appearance() === "dark" : dark.matches;
+  // An app may request extra contrast, but cannot lower the system preference.
+  const isIncreased = () => contrast.matches ||
+    !!(typeof increaseContrast === "function" ? increaseContrast() : increaseContrast);
   if (pixelRatio !== undefined && (!Number.isFinite(pixelRatio) || pixelRatio <= 0)) {
     throw new RangeError("Expected a positive pixel ratio");
   }
@@ -125,7 +128,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   let webgpuReason = null, webgpuBound = false;
   let pending = null, failure = null, compatibility = false, frame = 0, paused = false;
 
-  function present(live, dark = isDark()) {
+  function present(live, dark = isDark(), increased = isIncreased()) {
     if (!live && !canvas.hidden) {
       // Release the drawing buffer even if a device loss already tore
       // down the renderer. A solid panel still displays the backdrop.
@@ -134,7 +137,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     }
     canvas.hidden = !live;
     for (const anchor of layers) {
-      anchor.present?.({live, dark, contrast: contrast.matches});
+      anchor.present?.({live, dark, contrast: increased});
     }
   }
 
@@ -257,7 +260,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       resizeCanvas(art, w, h);
       painting = undefined;
     }
-    const dark = isDark();
+    const dark = isDark(), increased = isIncreased();
     // Scroll edges and other backdrop hooks paint into the source itself.
     // They need a clean base even when the host's artwork has not changed.
     const key = backdropKey && !layers.some(layer => layer.backdrop) ? backdropKey() : undefined;
@@ -291,7 +294,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           if (!box.width || !box.height) continue;
           const {x, y} = anchorGeometry.relativeTo(backdrop);
           stack.push({profiles, active: isActive, ...anchor.material(box, scale, dark), x, y,
-            width: box.width, height: box.height, scale, dark, contrast: contrast.matches});
+            width: box.width, height: box.height, scale, dark, contrast: increased});
         }
         if (current !== revision) return;
         // With the art canvas visible underneath, an empty overlay has
@@ -300,7 +303,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         if (visible) visible = renderer.draw(art, stack, painting) !== false; // Every write may be clipped.
       } catch (error) { fallback(error); }
     }
-    present(visible && !solid && !!renderer, dark);
+    present(visible && !solid && !!renderer, dark, increased);
     const backend = webgpuReason ? "WebGL 2" : "WebGPU";
     const mode = solid ? "Opaque" : failure ? "Opaque · WebGPU unavailable"
       : renderer ? backend + " · Shared glass shader" : "Checking " + backend + "…";

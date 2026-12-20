@@ -89,15 +89,19 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
           art.style.cssText = "position:fixed;inset:0;width:393px;height:157px";
           for (const el of [first,second]) el.style.cssText = "position:fixed;left:31px;top:37px;width:110px;height:58px";
           let strength = .5, key = 0, visible = true, pair = false, dark = false, resolve, reject;
-          let top = 1, clip, foreground, overlay, revision, lost;
+          let top = 1, clip, foreground, overlay, revision, lost, increased = false;
+          const presented = [];
           const layers = [
-            {target:first, enabled:() => visible, material:() => ({radius:26,strength,clip,foreground,
+            {target:first, enabled:() => visible, present:state => presented[0] = state.contrast,
+              material:() => ({radius:26,strength,clip,foreground,
               foregroundKey:cached ? revision : undefined})},
-            {target:second, enabled:() => pair, material:() => ({radius:16,strength:top,foreground:overlay,
+            {target:second, enabled:() => pair, present:state => presented[1] = state.contrast,
+              material:() => ({radius:16,strength:top,foreground:overlay,
               foregroundKey:cached ? revision : undefined})},
           ];
           const surface = mountSurface({art, canvas, shader:loadShader,
             layers, opaque:() => opaque,
+            increaseContrast:() => increased,
             appearance:() => dark ? "dark" : "light",
             backdropKey:cached ? () => key : undefined,
             paintBackdrop(el, dark) {
@@ -151,6 +155,28 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
           dark = true; await draw();
           art.style.width = "419px"; await draw();
           pair = true; await draw();
+          // Place the first lens beyond the second lens's sampling footprint.
+          // Both can now share a single immutable backdrop.
+          if (cached) {
+            first.style.left = "295px";
+            const standard = await sample();
+            work = {paints:0, uploads:0};
+            for (const value of [true,false]) {
+              increased = value;
+              const pixels = await sample();
+              if (presented[0] !== value || presented[1] !== value || work.paints || work.uploads) {
+                throw new Error(backend + " incorrect contrast state or redundant artwork " +
+                  JSON.stringify({value, presented, work}));
+              }
+              for (const right of [false,true]) {
+                const changed = pixels.some((v,i) => v !== standard[i] &&
+                  ((i >> 2) % canvas.width >= canvas.width / 2) === right);
+                if (changed !== value) throw new Error(backend + " failed to switch or restore both lenses");
+              }
+            }
+            work = null;
+            first.style.left = "249px";
+          }
           second.style.left = "270px"; await draw();
           pair = false; await draw();
           visible = false; await draw();
