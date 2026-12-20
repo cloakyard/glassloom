@@ -60,11 +60,18 @@ try {
         uploads++;
         pixels += args.length === 7 ? args[6].width * args[6].height : args[4]*args[5];
       });
-      // Count one presentation per visible WebGL frame, even with multiple
-      // draw calls. Only a flipped blit copies the scene to the canvas.
-      let blitPixels = 0;
+      // Separate presentation blits from the texture and restore copies.
+      // WebGPU also uses texture copies to put lower glass on the canvas.
+      let blitPixels = 0, copyPixels = 0;
+      observe(globalThis.GPUCommandEncoder,"copyTextureToTexture",(_src,_dst,size) => {
+        copyPixels += size.width*size.height;
+      });
+      observe(globalThis.WebGL2RenderingContext,"copyTexSubImage2D",(...args) => {
+        copyPixels += args[6]*args[7];
+      });
       observe(globalThis.WebGL2RenderingContext,"blitFramebuffer",(x,y,right,bottom,_left,top,_right,end) => {
         if (top > end) blitPixels += (right-x)*(bottom-y);
+        else copyPixels += (right-x)*Math.abs(bottom-y);
       });
       const layout = mountEditorLayout(host);
       let lens = false;
@@ -111,13 +118,13 @@ try {
           photo.click();
           await settle();
         }
-        // A second overlapping frame promotes the lower layer into a
-        // complete keyed snapshot. Report that setup cost separately.
-        const cold = uploads;
+        // Warm both modes for two frames. Full compositions may promote
+        // the lower layer on the second frame. Count setup separately.
+        const cold = uploads, startPixels = pixels;
         for (let i=0;i<2;i++) { surface.invalidate(); await frame(); }
-        const setupUploads = uploads-cold;
+        const setupUploads = uploads-cold, setupPixels = pixels-startPixels;
         const heap = performance.memory.usedJSHeapSize;
-        const initial = {uploads,pixels,paints,submissions,blitPixels};
+        const initial = {uploads,pixels,paints,submissions,blitPixels,copyPixels};
         let previous = await frame();
         const intervals = [];
         if (drag) contact("pointerdown",0);
@@ -146,9 +153,9 @@ try {
         if (drag && (dock.value !== "batch" || Math.abs(dock.indicator.getBoundingClientRect().left-b.left) > 1))
           throw Error("Indicator missed the destination");
         intervals.sort((a,b) => a-b);
-        result[action] = {setupUploads,frames:intervals.length,p95Ms:Number(intervals[Math.ceil(.95*intervals.length)-1].toFixed(2)),
+        result[action] = {setupUploads,setupPixels,frames:intervals.length,p95Ms:Number(intervals[Math.ceil(.95*intervals.length)-1].toFixed(2)),
           uploadedPixels:pixels-initial.pixels,over25Ms:intervals.filter(t => t>25).length,uploads:uploads-initial.uploads,paints:paints-initial.paints,
-          submissions:submissions-initial.submissions,blitPixels:blitPixels-initial.blitPixels,
+          submissions:submissions-initial.submissions,blitPixels:blitPixels-initial.blitPixels,copyPixels:copyPixels-initial.copyPixels,
           jsHeapBytes:[heap,performance.memory.usedJSHeapSize]};
       }
       const quiet = submissions;
@@ -164,6 +171,12 @@ try {
       assert.equal(report.dragHighlight.submissions,0);
       if (backend === "Solid") assert.equal(report.dragLens.submissions,0);
       else assert(report.dragLens.submissions > 0,"Expected live refraction during the drag");
+      if (overlay && backend !== "Solid") {
+        const {submissions,blitPixels,copyPixels} = report.dragLens;
+        assert.equal(report.lens.setupUploads,1,"Repeated the initial overlay upload");
+        assert(report.lens.setupPixels < 390*740/2,"Uploaded the full editor for a dock");
+        assert(blitPixels+copyPixels < submissions*390*740/4,"Copied more than the dock during tracking");
+      }
       for (const sample of [report.lens,report.highlight,report.dragHighlight,report.dragLens]) {
         assert.equal(sample.uploads,0);
         assert.equal(sample.paints,0);

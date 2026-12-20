@@ -106,14 +106,14 @@ export async function checkOverlay(page, src, backend) {
     const method = gl ? "texSubImage2D" : "copyExternalImageToTexture";
     const upload = proto[method];
     const allocate = proto.texStorage2D, blit = proto.blitFramebuffer;
-    let overlayCanvas, allocations = 0, blits = 0;
+    let overlayCanvas, allocations = 0, blitPixels = 0;
     if (gl) {
       proto.texStorage2D = function(...args) {
         if (this.canvas === overlayCanvas) allocations++;
         return allocate.apply(this,args);
       };
       proto.blitFramebuffer = function(...args) {
-        if (this.canvas === overlayCanvas && args[5] > args[7]) blits++;
+        if (this.canvas === overlayCanvas) blitPixels += (args[2]-args[0])*Math.abs(args[3]-args[1]);
         return blit.apply(this,args);
       };
     }
@@ -142,12 +142,13 @@ export async function checkOverlay(page, src, backend) {
       return upload.apply(this,args);
     };
     const host = document.body.appendChild(document.createElement("div"));
-    host.innerHTML = "<div></div><div></div>";
-    const [first,second] = host.children;
+    host.innerHTML = "<div></div><div></div><div></div>";
+    const [first,second,third] = host.children;
     first.style.cssText = "position:fixed;left:97.5px;top:143px;width:90px;height:38px";
     second.style.cssText = "position:fixed;left:118px;top:160px;width:42px;height:32px";
+    third.style.cssText = "position:fixed;left:8px;top:6px;width:32px;height:26px";
     let strength = 0, pair = false, clip, foreground, revision = 0, enabled = true, keyed = true;
-    let finish;
+    let finish, upper, extra = false;
     function mount(overlay) {
       const art = canvas(), lens = canvas();
       if (overlay) overlayCanvas = lens;
@@ -155,8 +156,9 @@ export async function checkOverlay(page, src, backend) {
       art.style.cssText = lens.style.cssText = "position:fixed;inset:0;width:333px;height:247px";
       let resolve, reject;
       const surface = mountSurface({art,canvas:lens,shader,overlay,
-        layers:[{target:first,enabled:() => enabled,material:() => ({radius:18,strength,clip,foreground,...finish})},
-          {target:second,enabled:() => pair,material:() => ({radius:16,strength:.7})}],
+        layers:[{target:third,enabled:() => extra,material:() => ({radius:13,strength:.5})},
+          {target:first,enabled:() => enabled,material:() => ({radius:18,strength,clip,foreground,...finish})},
+          {target:second,enabled:() => pair,material:() => ({radius:16,strength:.7,...upper})}],
         backdropKey:() => overlay && keyed ? revision : undefined,
         paintBackdrop(el) {
           const ctx = el.getContext("2d");
@@ -191,7 +193,7 @@ export async function checkOverlay(page, src, backend) {
       shaded = 0;
       const expected = await reference.draw();
       fresh = shaded;
-      pixels = calls = copied = shaded = blits = 0;
+      pixels = calls = copied = shaded = blitPixels = 0;
       const actual = await candidate.draw();
       const mismatch = actual.findIndex((value,i) => value !== expected[i]);
       if (mismatch >= 0 || actual.length !== expected.length) {
@@ -208,7 +210,7 @@ export async function checkOverlay(page, src, backend) {
         partial = await compare();
         full = reference.art.width*reference.art.height;
         if (!partial || partial >= full/2) throw Error("Unexpected small-lens upload "+partial);
-        if (blits) throw Error("Independent overlay copied the frame for presentation");
+        if (blitPixels) throw Error("Independent overlay copied the frame for presentation");
       }
       if (await compare()) throw Error("Repeated a stationary upload");
       // Deepen the blur twice inside the Clear footprint. The second
@@ -253,6 +255,13 @@ export async function checkOverlay(page, src, backend) {
       clip = undefined;
       first.style.left = "97.5px";
       for (strength of [.5,1,0,.3]) await compare();
+      // The snapshot already has all blur levels. Adding a second lens
+      // must not allocate another full-size WebGL color texture.
+      const beforeOverlap = allocations;
+      pair = true;
+      await compare();
+      if (allocations !== beforeOverlap) throw Error("Allocated a second overlay texture");
+      pair = false;
       // On odd-height buffers, joined contours must keep the original
       // fragment coordinates for both axes of their screen derivatives.
       finish = {group:{spacing:24}};
@@ -260,7 +269,7 @@ export async function checkOverlay(page, src, backend) {
       finish = {radius:19,strength:.5};
       revision++;
       const capsule = await compare();
-      if (!capsule || capsule >= full/4 || blits) throw Error("Excess capsule work "+capsule);
+      if (!capsule || capsule >= full/4 || blitPixels) throw Error("Excess capsule work "+capsule);
       // Move a Regular capsule one pixel along each axis. Even on a corner
       // step, the blur should shade less area than the fresh render.
       let diagonalPixels = 0, diagonalUploads = 0;
@@ -269,7 +278,7 @@ export async function checkOverlay(page, src, backend) {
         first.style.top = (143-step)+"px";
         diagonalPixels += await compare();
         diagonalUploads += calls;
-        if (calls > 2 || blits || (!gl && shaded >= fresh)) throw Error("Excess diagonal work at "+step);
+        if (calls > 2 || blitPixels || (!gl && shaded >= fresh)) throw Error("Excess diagonal work at "+step);
       }
       if (!diagonalPixels || diagonalPixels >= 2*capsule || diagonalUploads > 10)
         throw Error("Excess diagonal uploads: "+diagonalPixels+" pixels in "+diagonalUploads+" calls");
@@ -293,20 +302,56 @@ export async function checkOverlay(page, src, backend) {
       finish = {standard:{thickness:"thin"}};
       revision++;
       const material = await compare();
-      if (!material || material >= full/4 || blits) throw Error("Excess material work "+material);
+      if (!material || material >= full/4 || blitPixels) throw Error("Excess material work "+material);
       finish = undefined;
       // Same key, new sample footprint, a foreground and real layer overlap.
       for (const x of [-12,208.25,270,97.5]) { first.style.left = x+"px"; await compare(); }
       foreground = icon; await compare();
       clip = {x:109,y:148,width:40,height:30}; await compare();
       pair = true; await compare();
+      symbol.clearRect(0,0,icon.width,icon.height);
+      await compare(); // The unkeyed lower foreground changed in place.
+      symbol.fillRect(20,30,140,70);
+      finish = {foregroundKey:1};
+      await compare();
+      if (await compare()) throw Error("Reuploaded clipped keyed artwork");
+      symbol.clearRect(0,0,icon.width,icon.height);
+      finish.foregroundKey++;
+      await compare();
+      symbol.fillRect(20,30,140,70);
+      finish = undefined;
       clip = foreground = undefined;
-      await compare(); await compare(); await compare();
+      const overlapUpload = await compare();
+      if (!overlapUpload || overlapUpload >= full || copied+blitPixels >= full)
+        throw Error("Full-frame work for a small overlapping pair");
+      if (await compare()) throw Error("Repeated overlap setup");
+      const overlapCopy = copied+blitPixels;
+      if (!overlapCopy || overlapCopy >= full/8) throw Error("Excess lower glass copy "+overlapCopy);
+      // Leave and re-enter the cached region without disturbing the lower glass.
+      for (const x of [141,169,196,174,118]) {
+        second.style.left = x+"px";
+        await compare();
+        if (pixels >= overlapUpload || copied+blitPixels !== overlapCopy)
+          throw Error("Rebuilt lower glass during tracking at "+x);
+      }
+      // A distant lower lens must survive even when the upper lens never
+      // samples it. Then overlap all three and switch the last to a group.
+      extra = true;
+      await compare(); await compare();
+      Object.assign(third.style,{left:"96px",top:"149px"});
+      await compare(); await compare();
+      upper = {group:{spacing:24}};
+      second.style.width = "88px";
+      await compare(); await compare();
+      upper = undefined;
+      extra = false;
+      second.style.width = "42px";
+      await compare();
       // The controls no longer touch, but the second lens can still
       // sample the first. Move beyond its full filter footprint next.
       second.style.top = "8px"; await compare();
       first.style.top = "199px"; await compare();
-      if (blits) throw Error("Separated lenses kept copying the frame");
+      if (blitPixels) throw Error("Separated lenses kept copying the frame");
       enabled = pair = false;
       if (await compare()) throw Error("Uploaded artwork with all lenses hidden");
       enabled = true; await compare();
@@ -319,7 +364,8 @@ export async function checkOverlay(page, src, backend) {
       await compare();
       candidate.surface.setBackdrop(null);
       if (candidate.art.width !== 1 || candidate.art.height !== 1) throw Error("Retained revoked art");
-      return {frames,full,partial,regularCopy,deeperCopy,motionUploads,motionPixels,diagonalUploads,diagonalPixels,capsule,material};
+      return {frames,full,partial,regularCopy,deeperCopy,motionUploads,motionPixels,diagonalUploads,diagonalPixels,
+        overlapUpload,overlapCopy,capsule,material};
     } finally {
       reference.surface.destroy();
       candidate.surface.destroy();

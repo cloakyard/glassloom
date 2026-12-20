@@ -235,47 +235,63 @@ function exposedStrips(previous, rect) {
   }
 }
 
+// The visible part of an overlay only includes the writes. The wider
+// sampling bounds, including the blur and refraction, stay off screen.
+export function writeBounds(layers, lower = layers[0].rect) {
+  let left = lower.x, top = lower.y, right = left + lower.width, bottom = top + lower.height;
+  for (const {rect} of layers) {
+    left = Math.min(left, rect.x);
+    top = Math.min(top, rect.y);
+    right = Math.max(right, rect.x + rect.width);
+    bottom = Math.max(bottom, rect.y + rect.height);
+  }
+  return {x:left, y:top, width:right-left, height:bottom-top};
+}
+
 // The final batch reads one snapshot. Its lenses may move or change finish
 // without changing the pixels under them. Compare packed materials and the
 // actual write scissors in paint order. A canvas can change in place.
 export function planSnapshot(batches, painting, previous, overlaySource, allocatedLevels = 0) {
-  // An overlay sits directly above the opaque art canvas. Independent
-  // lenses write their own complete pixels, including the antialias ramp.
-  // Keep the texture origin, mip grid and odd dimensions identical to a
-  // full draw. Only the uploaded region can be reused on the next frame.
-  if (overlaySource && batches.length === 1) {
-    const bounds = batches[0].updates[0];
-    const prior = painting !== undefined && painting === previous?.painting ? previous.region : undefined;
-    const reuse = !!prior && covers(prior, bounds);
-    // A moving lens on a static photo should not trigger another upload
-    // for every pixel. Look ahead only on edges that just advanced.
-    const region = reuse ? prior : extendFilter(prior, bounds, overlaySource.width, overlaySource.height, false);
-    // A deeper texture can replace the old one. Only patch a surviving allocation.
-    const patches = prior && !reuse && batches[0].depth < allocatedLevels
-      ? exposedStrips(prior, region) : undefined;
-    return {painting, lower:[], store:true, reuse, region, patches};
-  }
-  if (painting === undefined) return;
-  if (previous?.region) previous = undefined;
+  if (painting === undefined && !overlaySource) return;
   const lower = [];
   for (let i = 0; i < batches.length-1; i++) {
     for (const layer of batches[i].layers) {
-      if (layer.image && !layer.content) return;
+      if (layer.image && !layer.content) {
+        if (!overlaySource) return;
+        painting = undefined; // Live foreground pixels invalidate the whole composite.
+      }
       lower.push(layer);
     }
   }
-  const same = previous?.painting === painting && lower.length === previous.lower.length &&
+  const same = painting !== undefined && previous?.painting === painting && lower.length === previous.lower.length &&
     lower.every(({values, rect, content}, i) => {
       const before = previous.lower[i];
       if ((content || before.content) && !sameForeground(before.content, content)) return false;
       return covers(before.rect, rect) && covers(rect, before.rect) && sameMaterial(before.values, values);
     });
+  if (overlaySource) {
+    // Every lower scissor was copied back into the snapshot in paint order.
+    // With unchanged lower layers, newly exposed strips contain only art.
+    const bounds = batches[0].bounds;
+    const prior = same ? previous.region : undefined;
+    const covered = !!prior && covers(prior, bounds);
+    const region = covered ? prior : extendFilter(prior, bounds, overlaySource.width, overlaySource.height, false);
+    const patches = prior && !covered && batches[0].remainingDepth < allocatedLevels
+      ? exposedStrips(prior, region) : undefined;
+    const reuse = covered || !!patches;
+    const restore = same ? previous.restore : lower.length ? writeBounds(lower) : undefined;
+    // Never retain live image nodes. A new composite needs the intervening
+    // writes through the final batch on both renderers, even on frame one.
+    if (painting === undefined) lower.length = 0;
+    return {painting, lower, store:true, region, patches, restore, reuse,
+      compose:!reuse && batches.length > 1};
+  }
   // A single batch already has a complete source. For overlap, wait for
   // a repeat before replacing sparse copies with one full snapshot.
   return {painting, lower, store: !lower.length || same, reuse: same && previous.store};
 }
 
-export function prepareLayers(lenses, width, height) {
+export function prepareLayers(lenses, width, height, overlay = false) {
   const batches = [];
   const limit = Math.min(4, Math.floor(Math.log2(Math.max(width, height))));
   let writes = [];
@@ -306,8 +322,12 @@ export function prepareLayers(lenses, width, height) {
       right = Math.max(right, read.x + read.width);
       bottom = Math.max(bottom, read.y + read.height);
     }
-    if (i === 0) batch.updates.push(region(left, top, right, bottom, width, height));
-    else if (batch.updates.length > 1) {
+    // Overlays start with an upload directly into the snapshot. Preserve
+    // every lower write, even when only a future drag will sample it.
+    if (i === 0) {
+      batch.bounds = region(left, top, right, bottom, width, height);
+      if (!overlay) batch.updates.push(batch.bounds);
+    } else if (!overlay && batch.updates.length > 1) {
       const readers = {x: left, y: top, width: right - left, height: bottom - top};
       batch.updates = batch.updates.filter(rect => intersects(rect, readers));
     }
@@ -486,7 +506,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
     function draw(source, lenses, painting) {
       if (disposed) throw new Error("Glass renderer disposed");
       const {width, height} = source;
-      const {batches, depth} = prepareLayers(lenses, width, height);
+      const {batches, depth} = prepareLayers(lenses, width, height, overlay);
       const sameSize = backdrop?.width === width && backdrop.height === height;
       if (overlay && !batches.length) return false;
       retained = planSnapshot(batches, painting, sameSize ? retained : undefined, overlay && source,
@@ -520,8 +540,8 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
             {width:rect.width, height:rect.height});
         }
       }
-      const base = retained && !retained.lower.length;
-      if (!retained?.reuse) {
+      const base = retained && batches.length <= 1;
+      if (!retained?.reuse || retained.patches) {
         if (!retained?.patches) filtered = undefined;
         if (retained?.region) {
           for (const {x, y, width, height} of retained.patches ?? [retained.region]) {
@@ -529,10 +549,15 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           }
         } else device.queue.copyExternalImageToTexture({source}, {texture: base ? backdrop : frame}, {width, height});
       }
-      if (!retained?.region && (base || retained?.reuse)) {
+      if (retained?.reuse && retained.restore) {
+        const {x, y, width, height} = retained.restore;
+        const origin = {x, y};
+        startPass(encoder, target, false).end();
+        encoder.copyTextureToTexture({texture:backdrop, origin}, {texture:frame, origin}, {width, height});
+      } else if (!overlay && (base || retained?.reuse)) {
         encoder.copyTextureToTexture({texture: backdrop}, {texture: frame}, {width, height});
       }
-      const footprint = retained?.region ?? batches[0]?.updates[0];
+      const footprint = retained?.region ?? batches[0]?.bounds;
       function filter(changes, first, end, bounds = footprint) {
         let w = Math.max(1, width >> first), h = Math.max(1, height >> first);
         for (let n = first; n < end; n++) {
@@ -573,7 +598,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
         // Before a level's first reader, only refresh its parents. Build
         // that level once, from all preceding writes. After its final reader
         // it can go stale for the rest of this frame.
-        if (store) {
+        if (store && !retained.compose) {
           // Capture the whole composite once. Earlier sparse snapshots can
           // omit a lower lens that is outside the current sample region.
           if (!base && !retained.reuse) {
@@ -605,8 +630,11 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           if (refresh) filter(updates, 0, refresh);
           if (depth > refresh) filter(null, refresh, depth);
           ready = Math.max(refresh, depth);
+          // The first overlapping overlay already contains every lower
+          // write. Its next frame can reuse these levels immediately.
+          if (store) filtered = {rect:footprint, depth:ready};
         }
-        const pass = startPass(encoder, target, !retained?.region);
+        const pass = startPass(encoder, target, !overlay || batch !== batches[0]);
         for (const layer of layers) {
           const {rect} = layer;
           const slot = prepare(i++, layer);

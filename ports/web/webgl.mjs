@@ -1,6 +1,6 @@
 // WebGL 2 uses the generated GLSL for the same material as WebGPU. Keep all
 // intermediate rows top-first, including local artwork and layer snapshots.
-import {planSnapshot, prepareLayers, resizeCanvas, sameForeground, sameMaterial} from "./glass.mjs";
+import {planSnapshot, prepareLayers, resizeCanvas, sameForeground, sameMaterial, writeBounds} from "./glass.mjs";
 import {fragment, sourceHash} from "./glass-glsl.mjs";
 
 export const vertex = `#version 300 es
@@ -85,7 +85,7 @@ function initialize(gl, canvas, overlay) {
   let capacity = 0, bound = -1;
   let glass, ink, box, uniforms, frame, target, snapshot, artwork;
   let glassHeight, inkHeight, lastHeight = 0;
-  let sourceFrame, retained, filteredDepth = 0, capacityLevels = 0;
+  let snapshotFrame, retained, filteredDepth = 0, capacityLevels = 0;
   const damage = [];
   let width = 0, height = 0, disposed = false;
   function releaseTarget() {
@@ -96,14 +96,14 @@ function initialize(gl, canvas, overlay) {
   }
   function releaseFrames() {
     releaseTarget();
-    gl.deleteFramebuffer(sourceFrame);
+    gl.deleteFramebuffer(snapshotFrame);
     for (const {handle} of images.values()) gl.deleteTexture(handle);
     images.clear();
     retained = undefined;
     damage.length = materials.length = 0;
     gl.deleteTexture(snapshot);
     gl.deleteTexture(artwork);
-    sourceFrame = snapshot = artwork = undefined;
+    snapshotFrame = snapshot = artwork = undefined;
     capacityLevels = filteredDepth = 0;
     bound = -1;
   }
@@ -153,13 +153,13 @@ function initialize(gl, canvas, overlay) {
     gl.texImage2D(tex, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   }
-  function bindSnapshot() {
-    if (!sourceFrame) {
-      sourceFrame = gl.createFramebuffer();
-      if (!sourceFrame) throw new Error("Cannot allocate backdrop framebuffer");
-      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, sourceFrame);
-      gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tex, snapshot, 0);
-    } else gl.bindFramebuffer(gl.READ_FRAMEBUFFER, sourceFrame);
+  function bindSnapshot(binding = gl.READ_FRAMEBUFFER) {
+    if (!snapshotFrame) {
+      snapshotFrame = gl.createFramebuffer();
+      if (!snapshotFrame) throw new Error("Cannot allocate backdrop framebuffer");
+      gl.bindFramebuffer(binding, snapshotFrame);
+      gl.framebufferTexture2D(binding, gl.COLOR_ATTACHMENT0, tex, snapshot, 0);
+    } else gl.bindFramebuffer(binding, snapshotFrame);
   }
   function resize(w, h) {
     if (!w || !h || Math.max(w, h) > limit) throw new RangeError("Unsupported backdrop dimensions");
@@ -168,16 +168,16 @@ function initialize(gl, canvas, overlay) {
     resizeCanvas(canvas, w, h);
     if (gl.drawingBufferWidth !== w || gl.drawingBufferHeight !== h) throw new Error("WebGL canvas was clamped");
     gl.viewport(0, 0, w, h);
-    gl.deleteFramebuffer(sourceFrame);
+    gl.deleteFramebuffer(snapshotFrame);
     releaseTarget();
     gl.deleteTexture(snapshot);
-    sourceFrame = retained = snapshot = undefined;
+    snapshotFrame = retained = snapshot = undefined;
     capacityLevels = 0;
   }
   function bindTarget(direct) {
     if (direct) return gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    // Only ordered compositions need a second full-size color texture.
-    // Keep it across live overlap changes, until resize or suspension.
+    // Only complete frames and joined contours need a second color texture.
+    // Keep it across live material changes, until resize or suspension.
     if (!frame) frame = gl.createFramebuffer();
     if (!frame) throw new Error("Cannot allocate glass framebuffer");
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
@@ -199,18 +199,41 @@ function initialize(gl, canvas, overlay) {
       const rect = retained.region ?? {x:0, y:0, width, height};
       gl.copyTexSubImage2D(tex, 0, rect.x, rect.y, rect.x, rect.y, rect.width, rect.height);
     }
-    if (sourceFrame) {
-      gl.deleteFramebuffer(sourceFrame);
-      sourceFrame = undefined;
+    if (snapshotFrame) {
+      gl.deleteFramebuffer(snapshotFrame);
+      snapshotFrame = undefined;
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, direct ? null : frame);
     }
     gl.deleteTexture(previous);
     capacityLevels = levels;
     filteredDepth = 0;
   }
+  function present({x, y, width:w, height:h}) {
+    gl.blitFramebuffer(x, y, x+w, y+h, x, height-y, x+w, height-y-h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  }
+  function updateSnapshot(updates, direct) {
+    if (!updates.length) return;
+    if (direct) {
+      // Canvas rows run bottom-first. Flip the previous batch's writes
+      // back into the snapshot without allocating an intermediate frame.
+      // A blit obeys the last draw scissor, which can belong to a sibling.
+      gl.disable(gl.SCISSOR_TEST);
+      bindSnapshot(gl.DRAW_FRAMEBUFFER);
+      for (const {x, y, width:w, height:h} of updates) {
+        gl.blitFramebuffer(x, height-y, x+w, height-y-h, x, y, x+w, y+h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      }
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+      gl.enable(gl.SCISSOR_TEST);
+    } else {
+      for (const {x, y, width:w, height:h} of updates) {
+        gl.copyTexSubImage2D(tex, 0, x, y, x, y, w, h);
+      }
+    }
+    filteredDepth = 0;
+  }
   function draw(source, lenses, painting) {
     if (disposed) throw new Error("Glass renderer disposed");
-    const {batches, depth} = prepareLayers(lenses, source.width, source.height);
+    const {batches, depth} = prepareLayers(lenses, source.width, source.height, overlay);
     if (overlay && !batches.length) return false;
     // Each layer gets an aligned range so drawing an overlapping neighbor
     // cannot overwrite the parameters retained for the next frame.
@@ -225,16 +248,18 @@ function initialize(gl, canvas, overlay) {
     let slot = 0;
     if (!snapshot || source.width !== width || source.height !== height) resize(source.width, source.height);
     retained = planSnapshot(batches, painting, retained, overlay && source, capacityLevels);
-    // A single independent batch can draw directly above the opaque art.
+    // Once the lower glass is cached, only the final batch needs to draw.
     // Joined circles need the original dFdy direction and pixel pairing.
-    const direct = !!retained?.region && batches[0].layers.every(layer => layer.values[15] <= 1);
+    const last = batches.at(-1);
+    const direct = overlay && batches.every(batch =>
+      (retained.reuse && batch !== last) || batch.layers.every(layer => layer.values[15] <= 1));
     bindTarget(direct);
     if (depth + 1 > capacityLevels) growSnapshot(depth + 1, direct);
-    const base = retained && !retained.lower.length;
-    if (!retained?.reuse) {
+    const base = retained && batches.length <= 1;
+    if (!retained?.reuse || retained.patches) {
       damage.length = 0;
       if (base && !retained.region) damage.push({x:0, y:0, width, height});
-      gl.bindTexture(tex, base ? snapshot : target);
+      gl.bindTexture(tex, base || overlay ? snapshot : target);
       if (retained?.region) {
         try {
           for (const {x,y,width,height} of retained.patches ?? [retained.region]) {
@@ -250,9 +275,18 @@ function initialize(gl, canvas, overlay) {
       } else gl.texSubImage2D(tex, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
       filteredDepth = 0;
     }
-    if (retained?.region) {
+    if (overlay) {
       // Clear outside the new lenses, including on a move or reversal.
       gl.clear(gl.COLOR_BUFFER_BIT);
+      if (retained.reuse && retained.restore) {
+        bindSnapshot();
+        if (direct) present(retained.restore);
+        else {
+          const {x, y, width:w, height:h} = retained.restore;
+          gl.blitFramebuffer(x, y, x+w, y+h, x, y, x+w, y+h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+        }
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, direct ? null : frame);
+      }
     } else if (base || retained?.reuse) {
       bindSnapshot();
       // The offscreen target survives presentation. Restore exactly the
@@ -274,7 +308,7 @@ function initialize(gl, canvas, overlay) {
     let previousDepth, usedScratch = false;
     for (const batch of batches) {
       const {updates, layers, depth} = batch;
-      const store = retained?.store && batch === batches.at(-1);
+      const store = retained?.store && batch === last;
       if (retained?.reuse && !store) {
         slot += layers.length;
         continue;
@@ -283,19 +317,14 @@ function initialize(gl, canvas, overlay) {
         gl.texParameteri(tex, gl.TEXTURE_MAX_LEVEL, depth);
         previousDepth = depth;
       }
-      if (store && !base && !retained.reuse) {
-        // Keep the complete lower composition, including pixels outside
-        // this frame's read bounds, in the existing snapshot texture.
+      if (!store || retained.compose) updateSnapshot(updates, direct);
+      else if (!base && !retained.reuse) {
+        // A full composition may have culled some earlier writes.
         gl.copyTexSubImage2D(tex, 0, 0, 0, 0, 0, width, height);
         filteredDepth = 0;
-      } else if (!store) {
-        // First copy the sampled region, then only intervening lens writes.
-        for (const {x, y, width: w, height: h} of updates) {
-          gl.copyTexSubImage2D(tex, 0, x, y, x, y, w, h);
-        }
       }
       // WebGL generates the entire level, including future lens positions.
-      if (depth && (!store || depth > filteredDepth)) {
+      if (depth > filteredDepth) {
         gl.generateMipmap(tex);
         filteredDepth = depth;
       }
@@ -351,8 +380,8 @@ function initialize(gl, canvas, overlay) {
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
     // Without a draw call Chromium can discard the first blit following
     // presentation. Initialize the visible buffer when the last lens hides.
-    if (!count) gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.blitFramebuffer(0, 0, width, height, 0, height, width, 0, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    if (overlay || !count) gl.clear(gl.COLOR_BUFFER_BIT);
+    present(overlay ? writeBounds(last.layers, retained.restore) : {x:0, y:0, width, height});
     check();
   }
   try {
