@@ -14,6 +14,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- Metal preserves partially covered pixels on the bottom and right edges of glass surfaces at fractional scales.
 - Linux can apply dark mode and high contrast on the first draw while the desktop is still reporting its motion preference.
 - With Increase Contrast on, Clear capsules preserve more of the backdrop color. Clear and Regular highlights follow the curve into the rounded ends on wide horizontal capsules.
 - Regular Liquid Glass picks up more backdrop color along wide capsule rims. The highlight turns inward at the rounded ends and stays near the edge on compact controls.
