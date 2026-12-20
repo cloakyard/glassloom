@@ -1,6 +1,8 @@
 import {mountTouchSlider} from "./slider.mjs";
 import {watchEditorSpace} from "./editor-space.mjs";
-import {followEditingViewport} from "./editing-viewport.mjs";
+import {availableArea, followEditingViewport} from "./editing-viewport.mjs";
+
+const textInputs = new Set(["text","search","email","url","tel","password","number"]);
 
 // CSS changes the composition without reparenting the field, replacing the
 // active panel or touching the document model. Leave pinch zoom to the UA.
@@ -9,24 +11,51 @@ export function mountEditorLayout(root, {writing = false, onChange} = {}) {
   const win = root.ownerDocument.defaultView;
   const viewport = win.visualViewport, keyboard = win.navigator.virtualKeyboard;
   const original = root.style.getPropertyValue("--gl-visible");
-  let space, followed, tracking;
+  let space, followed, tracking, padding, base, inset = 0;
+  function offset(next) {
+    if (next === inset) return;
+    if (!inset) {
+      padding = root.style.paddingBlockStart;
+      base = parseFloat(win.getComputedStyle(root).paddingBlockStart);
+    }
+    // A browser may pan the visual viewport during editing without
+    // resizing it. Reserve that strip in addition to the host's safe area.
+    root.style.paddingBlockStart = next ? base+next+"px" : padding;
+    inset = next;
+  }
   function fit() {
     const active = root.getRootNode().activeElement;
-    const field = root.contains(active) && active?.matches("textarea,input,[contenteditable]");
-    const area = root.getBoundingClientRect();
-    let edge = win.innerHeight;
-    if (viewport) edge = viewport.offsetTop + viewport.height;
-    const box = keyboard?.boundingRect;
-    if (box?.height && box.left < area.right && box.right > area.left) edge = Math.min(edge,box.top);
-    const occluded = field && (!viewport || viewport.scale === 1) && edge < win.innerHeight - 1;
-    root.style.setProperty("--gl-visible", occluded ? Math.max(0,edge-area.top)+"px" : original);
-    if (followed !== active) {
+    const inside = root.contains(active);
+    // Scrolling a range into view after pointerdown displaces its track
+    // and cancels a valid drag. Only follow controls that edit text.
+    const field = inside && (active.isContentEditable || active.matches("textarea") ||
+      (active.matches("input") && textInputs.has(active.type))) ? active : null;
+    let height = original, top = 0;
+    // A press moves focus to Apply before the click arrives. Keep that
+    // button in place until the keyboard actually retracts.
+    if (inside && (!viewport || viewport.scale === 1) &&
+        (keyboard?.boundingRect?.height || viewport?.height < win.innerHeight - 1)) {
+      // Use the full lower limit, not the previous keyboard-constrained
+      // height. Otherwise the inspector cannot expand as the keyboard moves.
+      const rect = root.getBoundingClientRect();
+      const area = availableArea(win,{left:rect.left,right:rect.right,top:rect.top,bottom:win.innerHeight});
+      if (area.bottom > area.top) {
+        top = area.top - rect.top;
+        if (area.bottom < win.innerHeight - 1) height = area.bottom-rect.top+"px";
+      }
+    }
+    if (followed !== field) {
       tracking?.abort();
-      followed = field ? active : null;
+      followed = field;
       if (field) {
         tracking = new AbortController();
-        followEditingViewport(active,tracking.signal);
+        followEditingViewport(field,tracking.signal,undefined,root);
       }
+    }
+    if (top !== inset || root.style.getPropertyValue("--gl-visible") !== height) {
+      offset(top);
+      root.style.setProperty("--gl-visible",height);
+      if (space) onChange?.(space);
     }
   }
   root.toggleAttribute("data-gl-writing",writing);
@@ -36,6 +65,8 @@ export function mountEditorLayout(root, {writing = false, onChange} = {}) {
     onChange?.(space);
   });
   viewport?.addEventListener("resize",fit,{signal});
+  viewport?.addEventListener("scroll",fit,{signal});
+  win.addEventListener("resize",fit,{signal});
   keyboard?.addEventListener("geometrychange",fit,{signal});
   root.addEventListener("focusin",fit,{signal});
   root.addEventListener("focusout",() => win.queueMicrotask(() => { if (!signal.aborted) fit(); }),{signal});
@@ -43,6 +74,7 @@ export function mountEditorLayout(root, {writing = false, onChange} = {}) {
   return {get space() { return space; }, destroy() {
     events.abort();
     tracking?.abort();
+    offset(0);
     root.removeAttribute("data-gl-editor");
     root.removeAttribute("data-gl-writing");
     root.style.setProperty("--gl-visible",original);

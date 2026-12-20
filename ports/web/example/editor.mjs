@@ -129,7 +129,7 @@ function landscape(canvas,dark) {
   }
 }
 const scenic = {paintBackdrop:landscape,backdropKey:() => true};
-surface = mountSurface({art:get("art"),canvas:get("glass"),shader:loadShader,overlay:true,
+surface = mountSurface({art:get("art"),canvas:get("glass"),shader:loadShader,overlay:true,scrollSource:main,
   opaque:() => get("solid").checked, ...scenic,
   layers:[editorLayer(tools.rail),editorLayer(get("panel")),editorLayer(get("dock")),
     {...editorLayer(dock.indicator,() => ({strength:.15})),enabled:() => get("lens").checked,

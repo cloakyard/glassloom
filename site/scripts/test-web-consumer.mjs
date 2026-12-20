@@ -106,6 +106,9 @@ try {
         await checkInspector(tools,"/demo/"+version+"/index.mjs");
         await checkDestinations(tools,"/demo/"+version+"/index.mjs");
         await checkEditorLayouts(tools,"/demo/"+version+"/index.mjs");
+        // Returning focus from the dock while it disappears must not
+        // create a second resize notification on the same editor.
+        assert.deepEqual((await tools.pageErrors()).map(error => error.message), []);
         // Chromium also exercises photo changes through a cached reload
         // in checkEditorPackage. Keep the same flow working without a GPU.
         if (!gpu) {

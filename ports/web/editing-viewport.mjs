@@ -1,10 +1,32 @@
+export function intersect(a, b) {
+  return {left: Math.max(a.left, b.left), top: Math.max(a.top, b.top),
+    right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom)};
+}
+
+// A keyboard can shrink the visual viewport, overlay it, or do both.
+// Intersect first so we never subtract a keyboard height twice.
+export function availableArea(win, boundary) {
+  const viewport = win.visualViewport;
+  const left = viewport?.offsetLeft ?? 0, top = viewport?.offsetTop ?? 0;
+  const screen = {left, top, right: left + (viewport?.width ?? win.innerWidth),
+    bottom: top + (viewport?.height ?? win.innerHeight)};
+  const area = boundary ? intersect(screen, boundary) : screen;
+  const keys = win.navigator.virtualKeyboard?.boundingRect;
+  if (keys?.height && keys.left < area.right && keys.right > area.left &&
+      keys.top < area.bottom && keys.bottom > area.top) {
+    if (keys.top - area.top >= area.bottom - keys.bottom) area.bottom = keys.top;
+    else area.top = keys.bottom;
+  }
+  return area;
+}
+
 // Mobile browsers can shrink the visual viewport without resizing the
 // layout, or report an overlapping keyboard. Leave zoom, native selection
 // and manual panning to the browser. Never opt a page into keyboard overlay.
-export function followEditingViewport(field, signal, measure) {
+export function followEditingViewport(field, signal, measure, editor) {
   const doc = field.ownerDocument, win = doc.defaultView;
   const view = win.visualViewport, keyboard = win.navigator.virtualKeyboard;
-  if (!view && !keyboard) return;
+  if (!view && !keyboard && !editor) return;
   let frame = 0;
   const focused = () => field.isConnected && field.getRootNode().activeElement === field;
 
@@ -14,13 +36,13 @@ export function followEditingViewport(field, signal, measure) {
     const top = view?.offsetTop ?? 0;
     let bottom = Math.min(win.innerHeight, top + (view?.height ?? win.innerHeight));
     const box = keyboard?.boundingRect;
-    if ((!box || !box.height) && bottom >= win.innerHeight - 1 && top <= 1) return;
+    if (!editor && !box?.height && bottom >= win.innerHeight - 1 && top <= 1) return;
     const fieldBox = field.getBoundingClientRect();
     const caret = measure?.() ?? fieldBox;
     if (!caret.height) return;
     if (box?.height && box.left < caret.right && box.right > caret.left &&
         box.top < caret.bottom && box.bottom > caret.top) bottom = Math.min(box.top, bottom);
-    if (bottom >= win.innerHeight - 1 && top <= 1) return;
+    if (!editor && bottom >= win.innerHeight - 1 && top <= 1) return;
     // Use the smallest displacement that clears the visible line. Spend
     // scroll distance in the containing panel before moving the page.
     let y = caret.top;
@@ -30,17 +52,21 @@ export function followEditingViewport(field, signal, measure) {
       if ((root || /^(auto|scroll)$/.test(style.overflowY)) &&
           node.scrollHeight > node.clientHeight && (node !== field || caret !== fieldBox)) {
         const start = root ? top : node.getBoundingClientRect().top + node.clientTop;
-        const a = Math.max(top, start) + 6;
-        const b = Math.min(bottom, root ? bottom : start + node.clientHeight) - 6;
-        if (b - a >= caret.height) {
+        const first = Math.max(top, start);
+        const last = Math.min(bottom, root ? bottom : start + node.clientHeight);
+        // Preserve breathing room when possible. A full-height field
+        // should still be revealed if it fits without the extra margins.
+        const inset = Math.min(6,(last-first-caret.height)/2);
+        if (inset >= 0) {
+          const a = first + inset, b = last - inset;
           const delta = y < a ? Math.floor(y-a) : Math.ceil(Math.max(0, y+caret.height-b));
-          if (!delta) return;
+          if (!delta && !editor) return;
           const before = node.scrollTop;
-          node.scrollBy({top:delta, behavior:"instant"});
+          if (delta) node.scrollBy({top:delta, behavior:"instant"});
           y -= node.scrollTop - before;
         }
       }
-      if (root || style.position === "fixed") return;
+      if (node === editor || root || style.position === "fixed") return;
     }
   }
 
@@ -48,9 +74,24 @@ export function followEditingViewport(field, signal, measure) {
     if (!frame && focused()) frame = win.requestAnimationFrame(reveal);
   }
   view?.addEventListener("resize", schedule, {signal});
+  if (editor) {
+    // Moving focus from the dock can happen during a host resize. Only
+    // observe descendants here. Observing the host again in its own resize
+    // callback would leave an undeliverable notification in WebKit.
+    const observer = new win.ResizeObserver(schedule);
+    for (const node of [field.closest(".gl-inspector"), field.closest(".gl-body"), field]) {
+      if (node && node !== editor && editor.contains(node)) observer.observe(node);
+    }
+    signal.addEventListener("abort", () => observer.disconnect(), {once:true});
+    view?.addEventListener("scroll", schedule, {signal});
+  }
   keyboard?.addEventListener("geometrychange", schedule, {signal});
-  for (const type of ["focus", "input", "select", "keyup", "compositionend"]) {
-    field.addEventListener(type, schedule, {signal});
+  // A plain editor field keeps the same bounds while typing. Only caret
+  // tracking needs to measure each keystroke or selection change.
+  if (!editor || measure) {
+    for (const type of ["focus", "input", "select", "keyup", "compositionend"]) {
+      field.addEventListener(type, schedule, {signal});
+    }
   }
   signal.addEventListener("abort", () => win.cancelAnimationFrame(frame), {once:true});
   schedule();

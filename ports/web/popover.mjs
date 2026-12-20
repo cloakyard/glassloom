@@ -1,3 +1,4 @@
+import {availableArea, intersect} from "./editing-viewport.mjs";
 import {touchActivation} from "./contact.mjs";
 import {mountTouchSlider} from "./slider.mjs";
 
@@ -25,28 +26,6 @@ function place(anchor, width, height, box, edge, rtl) {
     }
   }
   return {side: "center", left: x, top: y};
-}
-
-function intersect(a, b) {
-  return {left: Math.max(a.left, b.left), top: Math.max(a.top, b.top),
-    right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom)};
-}
-
-// A keyboard can shrink the visual viewport, overlay it, or do both.
-// Intersect first so we never subtract a keyboard height twice.
-function availableArea(win, boundary) {
-  const viewport = win.visualViewport;
-  const left = viewport?.offsetLeft ?? 0, top = viewport?.offsetTop ?? 0;
-  const screen = {left, top, right: left + (viewport?.width ?? win.innerWidth),
-    bottom: top + (viewport?.height ?? win.innerHeight)};
-  const area = boundary ? intersect(screen, boundary.getBoundingClientRect()) : screen;
-  const keys = win.navigator.virtualKeyboard?.boundingRect;
-  if (keys?.height && keys.left < area.right && keys.right > area.left &&
-      keys.top < area.bottom && keys.bottom > area.top) {
-    if (keys.top - area.top >= area.bottom - keys.bottom) area.bottom = keys.top;
-    else area.top = keys.bottom;
-  }
-  return area;
 }
 
 let nextPopover = 0;
@@ -106,7 +85,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
   }
   function followAnchor() {
     if (!dialog.open || !dialog.isConnected) return dismiss("closed");
-    const area = availableArea(win,boundary);
+    const area = availableArea(win,boundary?.getBoundingClientRect());
     const preferred = typeof edge === "function" ? edge() : edge;
     const centered = preferred === "center";
     if (centered && !boundary) watchSpace();

@@ -483,6 +483,9 @@ export async function checkInspector(page, src) {
     const previous = Object.getOwnPropertyDescriptor(window,"visualViewport");
     const view = Object.assign(new EventTarget(),{offsetTop:0,height:innerHeight,scale:1});
     Object.defineProperty(window,"visualViewport",{configurable:true,value:view});
+    const previousKeyboard = Object.getOwnPropertyDescriptor(navigator,"virtualKeyboard");
+    const keyboard = Object.assign(new EventTarget(),{boundingRect:new DOMRect()});
+    Object.defineProperty(navigator,"virtualKeyboard",{configurable:true,value:keyboard});
     const layout = mountEditorLayout(host,{writing:true});
     const commits = [], cancelled = [], values = host.querySelector("#values");
     const exposure = mountPrecisionField(values,{label:"Exposure",unit:"EV",min:-3,max:3,step:.1,value:0,
@@ -494,7 +497,7 @@ export async function checkInspector(page, src) {
     const changes = [];
     for (const type of ["blur","compositionend"]) field.addEventListener(type,() => changes.push(type));
     field.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));
-    window.editor = {exposure,stroke,layout,field,host,commits,cancelled,changes,view,previous};
+    window.editor = {exposure,stroke,layout,field,host,commits,cancelled,changes,view,previous,keyboard,previousKeyboard};
   },src);
   for (const [width,height,space] of [[820,720,"tablet"],[350,580,"phone"],[568,320,"short"],[340,370,"phone"]]) {
     await page.evaluate(([w,h]) => {
@@ -509,7 +512,54 @@ export async function checkInspector(page, src) {
         action.bottom <= host.clientHeight && action.height >= 44, panel.scrollWidth <= panel.clientWidth];
     }),[true,"Local draft",2,7,[],true,true]);
   }
-  await page.evaluate(() => editor.field.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true})));
+  // At landscape keyboard heights the heading and actions cannot both be
+  // pinned. The marked text must remain visible through a pan and rotation.
+  const apply = await page.evaluate(async () => {
+    const {field,host,changes,view,keyboard} = editor;
+    const panel = host.querySelector("aside"), button = panel.lastElementChild;
+    panel.firstElementChild.style.minHeight = "44px";
+    host.style.padding = "14px";
+    field.style.height = "132px";
+    const verify = async (top,bottom) => {
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))));
+      const b = field.getBoundingClientRect();
+      if (b.top < top || b.bottom > bottom || b.height < 44 ||
+          ![b.top+3,b.bottom-3].every(y => document.elementFromPoint(b.x+b.width/2,y) === field) ||
+          field !== document.activeElement || changes.length || field.value !== "Local draft" ||
+          field.selectionStart !== 2 || field.selectionEnd !== 7 || field.selectionDirection !== "backward") {
+        throw Error("Obscured or interrupted text at "+top+"–"+bottom);
+      }
+    };
+    view.height = 172;
+    view.dispatchEvent(new Event("resize"));
+    await verify(0,172);
+    view.offsetTop = 160;
+    view.dispatchEvent(new Event("scroll"));
+    await verify(160,332);
+    Object.assign(view,{height:innerHeight,offsetTop:0});
+    view.dispatchEvent(new Event("resize"));
+    keyboard.boundingRect = new DOMRect(0,172,innerWidth,innerHeight-172);
+    keyboard.dispatchEvent(new Event("geometrychange"));
+    await verify(0,172);
+    keyboard.boundingRect = new DOMRect(0,315,innerWidth,innerHeight-315);
+    keyboard.dispatchEvent(new Event("geometrychange"));
+    await verify(0,315);
+    field.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true}));
+    editor.applied = 0;
+    button.onclick = () => editor.applied++;
+    const box = button.getBoundingClientRect();
+    return {x:box.left+box.width/2,y:box.top+box.height/2};
+  });
+  await page.touchscreen.tap(apply.x,apply.y);
+  assert.deepEqual(await page.evaluate(() => {
+    const {host,keyboard,field,applied} = editor;
+    keyboard.boundingRect = new DOMRect();
+    keyboard.dispatchEvent(new Event("geometrychange"));
+    field.style.removeProperty("height");
+    host.style.removeProperty("padding");
+    host.querySelector("h2").style.removeProperty("min-height");
+    return [applied,host.clientHeight];
+  }),[1,370],"The keyboard moved Apply during the tap");
   const text = page.locator(".gl-precision input[type=text]").first();
   await text.focus();
   assert.deepEqual(await page.evaluate(async () => {
@@ -650,6 +700,8 @@ export async function checkInspector(page, src) {
     exposure.destroy(); stroke.destroy(); layout.destroy(); host.remove();
     if (editor.previous) Object.defineProperty(window,"visualViewport",editor.previous);
     else delete window.visualViewport;
+    if (editor.previousKeyboard) Object.defineProperty(navigator,"virtualKeyboard",editor.previousKeyboard);
+    else delete navigator.virtualKeyboard;
     delete window.editor; delete window.finishRange;
   });
 }
@@ -798,9 +850,46 @@ export async function checkDestinations(page, src) {
   }
 }
 
+// Let Chromium hold a marked range across both layouts. Ending the
+// composition during reflow would append the next syllable as a new edit.
+async function checkNoteComposition(page) {
+  const session = await page.context().newCDPSession(page);
+  const original = page.viewportSize(), note = page.locator("#note");
+  const mark = text => session.send("Input.imeSetComposition",{
+    text, selectionStart:text.length, selectionEnd:text.length,
+  });
+  try {
+    await page.setViewportSize({width:1024,height:630});
+    await page.locator('[data-gl-editor="wide"]').waitFor();
+    const initial = await note.inputValue();
+    await note.focus();
+    await note.evaluate(el => el.setSelectionRange(0,0));
+    await mark("shan");
+    await page.setViewportSize({width:844,height:172});
+    await page.locator('[data-gl-editor="short"]').waitFor();
+    await page.waitForFunction(() => {
+      const field = document.querySelector("#note"), b = field.getBoundingClientRect();
+      return field === document.activeElement && b.height >= 44 &&
+        [b.top+3,b.bottom-3].every(y => document.elementFromPoint(b.x+b.width/2,y) === field);
+    });
+    await mark("shanding");
+    assert.equal(await note.inputValue(),"shanding"+initial);
+    await page.setViewportSize(original);
+    await page.locator('[data-gl-editor="phone"]').waitFor();
+    await session.send("Input.insertText",{text:"山顶"});
+    assert.equal(await note.inputValue(),"山顶"+initial);
+    await note.press("ControlOrMeta+z");
+    assert.equal(await note.inputValue(),initial,"One Undo should remove the entire composition");
+  } finally {
+    await session.detach();
+    await page.setViewportSize(original);
+  }
+}
+
 // Hold a real decode after the browser finishes reading the file. Replacing
 // the photo or cancelling during this gap must keep the previous file out.
 export async function checkPhoto(page) {
+  if (page.context().browser().browserType().name() === "chromium") await checkNoteComposition(page);
   const picker = page.locator("#photo"), remove = page.locator("#remove");
   const title = page.locator("#title");
   await title.fill("Private draft");
@@ -905,10 +994,26 @@ export async function checkEditorPackage(browser, url, assets) {
     await live();
     assert(await page.evaluate(() => !!navigator.serviceWorker.controller));
     const range = page.getByRole("slider"), text = page.locator(".gl-precision input[type=text]");
-    const {x,y,width} = await range.boundingBox();
     for (const interrupted of [true,false]) {
+      if (!interrupted) {
+        // Start the next drag flush with the top of the scrolling body.
+        // A delayed reveal on focus would move the track under the pointer.
+        await page.setViewportSize({width:390,height:368});
+        await range.evaluate(el => {
+          el.blur();
+          const body = el.closest(".gl-body");
+          body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top;
+          if (Math.abs(el.getBoundingClientRect().top-body.getBoundingClientRect().top)>1)
+            throw Error("Slider did not reach the scroll edge");
+        });
+      }
+      const {x,y,width} = await range.boundingBox();
       await page.mouse.move(x+width*.4,y+20);
       await page.mouse.down();
+      if (!interrupted) {
+        await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+        assert.equal((await range.boundingBox()).y,y);
+      }
       await page.mouse.move(x+width*.8,y+20,{steps:4});
       assert.notEqual(await text.inputValue(),"36");
       if (interrupted) await page.keyboard.press("Escape");
@@ -917,6 +1022,7 @@ export async function checkEditorPackage(browser, url, assets) {
       assert.equal(await text.inputValue(),"36");
       assert(await page.locator("#undo").isDisabled());
     }
+    await page.setViewportSize({width:390,height:740});
     await checkPhoto(page);
     await page.locator("#lens").check();
     await title.fill(draft);

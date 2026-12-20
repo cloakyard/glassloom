@@ -197,6 +197,7 @@
   display: grid;
   box-sizing: border-box;
   max-height: var(--gl-visible, none);
+  overflow-y: auto;
   grid-template: "rail tabs inspector" auto "rail stage inspector" minmax(0,1fr) / 60px minmax(0,1fr) clamp(286px,27%,360px);
   gap: 12px;
 }
@@ -216,13 +217,13 @@
 [data-gl-editor=short] {
   grid-template: "stage stage inspector" minmax(0,1fr) "tabs rail inspector" 56px / minmax(0,1fr) 56px clamp(240px,43%,360px);
 }
-[data-gl-editor=phone]:not([data-gl-writing]):has(.gl-inspector :is(input[type=text],textarea,[contenteditable]):focus) {
+[data-gl-editor=phone]:not([data-gl-writing]):has(.gl-inspector :is(input:not([type]),input[type=text],textarea,[contenteditable]):focus) {
   /* Reserve a 44px preview while the keyboard is open. On shorter
      viewports give the inspector 188px before the preview (plus the
      56px dock and two 12px gaps). */
-  grid-template-rows: minmax(clamp(0px, 100% - 268px, 44px),1fr) minmax(0,76%) 56px;
+  grid-template-rows: minmax(clamp(0px, 100% - 268px, 44px),1fr) minmax(80px,76%) 56px;
 }
-[data-gl-editor=tablet]:not([data-gl-writing]):has(.gl-inspector :is(input[type=text],textarea,[contenteditable]):focus) {
+[data-gl-editor=tablet]:not([data-gl-writing]):has(.gl-inspector :is(input:not([type]),input[type=text],textarea,[contenteditable]):focus) {
   grid-template-rows: auto minmax(0,1fr) minmax(0,74%);
 }
 /* A writing form and its preview share one slot when shown as tab panels. */
@@ -234,7 +235,7 @@
   justify-self: center;
 }
 [data-gl-writing]:is([data-gl-editor=phone],[data-gl-editor=short]) {
-  grid-template: "stage stage" minmax(0,1fr) "tabs rail" 56px / minmax(0,1fr) 56px;
+  grid-template: "stage stage" minmax(80px,1fr) "tabs rail" 56px / minmax(0,1fr) 56px;
 }
 [data-gl-writing]:is([data-gl-editor=phone],[data-gl-editor=short]) > :is(.gl-stage,.gl-inspector) {
   grid-row: 1;
@@ -256,6 +257,31 @@
   min-height: 0;
   overscroll-behavior: contain;
   scroll-padding-block: 8px;
+}
+/* Measure the inspector itself. A split window, keyboard or safe area can
+   leave much less room than the layout viewport would suggest. */
+[data-gl-editor] > .gl-inspector:not([hidden]) {
+  container: gl-inspector / size;
+  overflow-y: auto;
+  grid-template-rows: auto 1fr auto;
+  scroll-padding-block: 6px;
+}
+[data-gl-editor] > .gl-inspector > .gl-body {
+  container: gl-body / size;
+  min-height: 56px;
+}
+/* Below one field plus the heading and actions, scroll them together.
+   The editable control stays in the same DOM and composition session. */
+@container gl-inspector (height < 168px) {
+  [data-gl-editor] > .gl-inspector > .gl-body {
+    container: none;
+    overflow: visible;
+    min-height: auto;
+  }
+}
+[data-gl-editor] > .gl-inspector .gl-body textarea {
+  min-height: 44px;
+  max-height: max(44px, 100cqh - 12px);
 }
 .gl-inspector :is(h1,h2,h3) { margin: 0; font-size: 1.25rem; font-weight: 600; }
 .gl-inspector :is(button,input,select), .gl-precision input { min-height: 44px; }
