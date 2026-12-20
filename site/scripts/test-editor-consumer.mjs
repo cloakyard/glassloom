@@ -139,13 +139,14 @@ export async function checkRevocation(page, src, backend = "WebGPU", cycles = 3)
     const method = gl ? "drawArrays" : "submit", submit = proto[method];
     proto[method] = function(...args) { submissions++; return submit.apply(this,args); };
     const host = document.createElement("div");
-    host.innerHTML = '<input value="Local draft"><canvas></canvas><canvas hidden></canvas><div></div>';
+    host.innerHTML = '<input value="Local draft"><canvas></canvas><canvas hidden></canvas><div></div><div></div>';
     document.body.append(host);
-    const [field, art, canvas, target] = host.children;
+    const [field, art, canvas, target, upper] = host.children;
     field.focus();
     field.setSelectionRange(2,5);
     art.style.cssText = canvas.style.cssText = "position:fixed;inset:0;width:100px;height:64px";
     target.style.cssText = "position:fixed;inset:10px auto auto 10px;width:50px;height:40px";
+    upper.style.cssText = "position:fixed;inset:20px auto auto 40px;width:40px;height:28px";
     const read = document.createElement("canvas").getContext("2d",{willReadFrequently:true});
     const ctx = art.getContext("2d",{willReadFrequently:true});
     const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
@@ -154,10 +155,11 @@ export async function checkRevocation(page, src, backend = "WebGPU", cycles = 3)
       target.addEventListener(name,() => {clearTimeout(timer); resolve();},{once:true});
     });
     let approved, stale = 0, revoked = 0, frames = 0, idle = 0, state;
-    function source(id) {
+    function source(id, beforeFill) {
       const check = () => { if (approved !== id) revoked++; };
       return {backdropKey() { check(); return 1; }, paintBackdrop() {
         check();
+        beforeFill?.();
         ctx.fillStyle = id === "A" ? "#ff0000" : "#0000ff";
         ctx.fillRect(0,0,art.width,art.height);
       }};
@@ -174,15 +176,20 @@ export async function checkRevocation(page, src, backend = "WebGPU", cycles = 3)
     for (let i=0;i<cycles;i++) {
       cycle = i+1;
       approved = "A";
-      let ready, unblock, solid = false, revokeOnPresent = false;
+      let ready, unblock, solid = false, hook;
       const waiting = new Promise(resolve => unblock = resolve);
+      function visit(name) {
+        if (!approved) revoked++;
+        if (hook === name) protect();
+      }
+      const lower = {target,
+        enabled() { visit("enabled"); return true; },
+        material() { visit("material"); return {radius:12}; },
+        present({live}) { if (live) visit("present"); },
+      };
       const api = mountSurface({art,canvas,...source("A"),
-        layers:[{target,material:()=>({radius:12}),present({live}) {
-          if (live && revokeOnPresent) {
-            revokeOnPresent = false;
-            protect();
-          }
-        }}],
+        active() { visit("active"); return true; },
+        layers:[lower,{target:upper,material() { visit("upper"); return {radius:10}; }}],
         opaque:()=>solid, shader() { ready = true; return waiting; },
         onState(s) {
           state = s;
@@ -236,12 +243,24 @@ export async function checkRevocation(page, src, backend = "WebGPU", cycles = 3)
         await device.lost;
       }
       await show("B","device recovery");
-      // An app can enter a protected tool as a layer is presented. The
-      // interrupted frame must never report a live backend afterwards.
-      revokeOnPresent = true;
-      api.invalidate();
-      await until(() => !revokeOnPresent, "revoke during presentation");
-      if (state.backend || !canvas.hidden) throw Error("A revoked frame became live again");
+      // A callback can enter a protected tool mid-frame. Even a painter
+      // that finishes its fill after revoking must leave a clear source.
+      for (const phase of ["painter","edge","active","enabled","material","present"]) {
+        hook = phase;
+        const before = submissions;
+        if (hook === "edge") lower.backdrop = () => {
+          visit("edge");
+          ctx.fillRect(0,0,1,1);
+        };
+        if (hook === "painter") api.setBackdrop(source("B", () => visit("painter")));
+        else api.invalidate();
+        await until(() => !approved, "revoke in " + hook);
+        if (revoked || state.backend || !canvas.hidden || ctx.getImageData(0,0,1,1).data[3] ||
+            (hook !== "present" && submissions !== before)) throw Error(backend + " continued after revocation in " + hook);
+        delete lower.backdrop;
+        hook = undefined;
+        await show("B","restore after " + phase);
+      }
       solid = true;
       approved = "A";
       api.setBackdrop(source("A"));

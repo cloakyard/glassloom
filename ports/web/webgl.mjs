@@ -94,18 +94,24 @@ function initialize(gl, canvas, overlay) {
     gl.deleteTexture(target);
     frame = target = undefined;
   }
+  function releaseMaterials() {
+    if (uniforms) gl.deleteBuffer(uniforms);
+    uniforms = undefined;
+    capacity = materials.length = 0;
+    bound = -1;
+  }
   function releaseFrames() {
     releaseTarget();
+    releaseMaterials();
     gl.deleteFramebuffer(snapshotFrame);
     for (const {handle} of images.values()) gl.deleteTexture(handle);
     images.clear();
     retained = undefined;
-    damage.length = materials.length = 0;
+    damage.length = 0;
     gl.deleteTexture(snapshot);
     gl.deleteTexture(artwork);
     snapshotFrame = snapshot = artwork = undefined;
     capacityLevels = filteredDepth = 0;
-    bound = -1;
   }
   function destroy() {
     if (disposed) return;
@@ -113,7 +119,6 @@ function initialize(gl, canvas, overlay) {
     gl.useProgram(null);
     gl.deleteProgram(glass);
     gl.deleteProgram(ink);
-    gl.deleteBuffer(uniforms);
     releaseFrames();
   }
   function check() {
@@ -238,8 +243,17 @@ function initialize(gl, canvas, overlay) {
     // Each layer gets an aligned range so drawing an overlapping neighbor
     // cannot overwrite the parameters retained for the next frame.
     const count = batches.reduce((sum, batch) => sum + batch.layers.length, 0);
-    if (count > capacity || (capacity > 32 && count < capacity / 4)) {
-      capacity = 2 ** Math.ceil(Math.log2(Math.max(1, count)));
+    if (!count) {
+      releaseMaterials();
+    } else if (count > capacity || (capacity > 32 && count < capacity / 4)) {
+      // The buffer belongs to the visible layers. Keep the linked
+      // program through a pause, and rebind storage on the first draw.
+      if (!uniforms) {
+        uniforms = gl.createBuffer();
+        if (!uniforms) throw new Error("Cannot allocate WebGL materials");
+        gl.bindBuffer(block, uniforms);
+      }
+      capacity = 2 ** Math.ceil(Math.log2(count));
       gl.bufferData(block, capacity * stride, gl.DYNAMIC_DRAW);
       materials.length = 0;
       bound = -1;
@@ -391,10 +405,7 @@ function initialize(gl, canvas, overlay) {
     if (gl.getActiveUniformBlockParameter(glass, index, gl.UNIFORM_BLOCK_DATA_SIZE) !== bytes) {
       throw new Error("Unexpected glass uniform layout");
     }
-    uniforms = gl.createBuffer();
-    if (!uniforms) throw new Error("Cannot allocate WebGL resources");
     gl.uniformBlockBinding(glass, index, 0);
-    gl.bindBuffer(block, uniforms);
     gl.disable(gl.DITHER);
     gl.disable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

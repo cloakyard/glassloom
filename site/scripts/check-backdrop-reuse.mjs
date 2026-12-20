@@ -24,7 +24,7 @@ export function traceSetup() {
 
 // Draw the same sequence through two independent surfaces and read each
 // presented frame before the browser discards the drawing buffer.
-export async function checkBackdropReuse(browser, url, src, cycles = 12) {
+export async function checkBackdropReuse(browser, url, src, cycles = 12, instrument) {
   const report = {};
   for (const backend of ["WebGPU", "WebGL 2"]) {
     const page = await browser.newPage();
@@ -36,6 +36,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
       await page.route("**/reuse.html", route => route.fulfill({contentType:"text/html",body:"<body></body>"}));
       await page.goto(new URL("reuse.html", url).href);
       if (backend === "WebGPU") await page.evaluate(traceSetup);
+      await instrument?.(page, backend);
       const result = await page.evaluate(async ({backend, src, cycles}) => {
         const {mountSurface, loadShader} = await import(src);
         const gl = backend === "WebGL 2";
@@ -45,7 +46,11 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
         // swapchain. Keep the original handles until release to detect
         // missing cleanup even when garbage collection would mask it.
         const live = new Map();
+        const measure = window.sampleFrameMemory;
         const textures = () => [...live.values()].filter(type => type === "Texture").length;
+        // A warm renderer can keep linked programs. Textures, uniform
+        // buffers and framebuffer attachments belong to the visible frame.
+        const hasFrameData = () => [...live.values()].some(type => type !== "Program");
         function track(type, resource) {
           const device = gl ? WebGL2RenderingContext.prototype : GPUDevice.prototype;
           const create = device["create"+type];
@@ -296,6 +301,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
             // a zero-sized panel with a forced solid finish on the same device.
             const expected = reference[frame-1];
             const active = live.size;
+            if (measure) await measure("active",live);
             const tick = () => new Promise(requestAnimationFrame);
             const singlePixel = el => el.width === 1 && el.height === 1;
             const restored = phase => new Promise((ok,fail) => {
@@ -315,8 +321,8 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
               if (!opaque) art.style.width = "0px";
               surface.invalidate();
               await tick(); await tick();
-              if (!canvas.hidden || textures() || work.draws || work.uploads) {
-                throw new Error(backend + " kept " + textures() + " textures or drew while hidden");
+              if (!canvas.hidden || hasFrameData() || work.draws || work.uploads) {
+                throw new Error(backend + " kept " + [...live.values()].join(", ") + " or drew while hidden");
               }
               const backdropPixels = opaque ? expected.length / 4 : 1;
               if (!singlePixel(canvas) || art.width * art.height !== backdropPixels) {
@@ -329,6 +335,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
               if (work.compiles) throw new Error(backend + " recompiled on resume " + i);
               resumes++;
             }
+            if (measure) await measure("panel-restored",live);
             // Headless documents stay visible. Simulate the visibility signal
             // and keep rAF running so unwanted work cannot hide behind throttling.
             function visibility(hidden) {
@@ -345,8 +352,10 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
                 canvas.hidden = true;
                 surface.setSuspended(true);
               }
-              if (!canvas.hidden || !singlePixel(canvas) || !singlePixel(art) || textures() ||
-                  [...live.values()].includes("Framebuffer")) throw Error(backend + " retained hidden pixels " + i);
+              if (!canvas.hidden || !singlePixel(canvas) || !singlePixel(art) || hasFrameData()) {
+                throw Error(backend + " retained hidden frame data " + i);
+              }
+              if (measure && i === cycles-1) await measure("suspended",live);
               // Clearing either pause alone must not wake the other.
               if (tabFirst) {
                 surface.setSuspended(true);
@@ -364,6 +373,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
               if (work.compiles || work.paints !== 1) throw Error(backend + " repeated setup or paint " + i);
               tabRestores++;
             }
+            if (measure) await measure("tab-restored",live);
             // A page entering the back/forward cache must free pipelines
             // as well as images. Queue work immediately before and during
             // suspension and keep the artwork key unchanged on return.
@@ -389,6 +399,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
             for (let i=0; i<6; i++) await tick();
             if (Object.values(work).some(Boolean)) throw new Error(backend + " kept working after settling");
             work = null;
+            if (measure) await measure("page-restored",live);
           }
           ink.fillStyle = "orange";
           ink.fillRect(0,0,foreground.width,foreground.height);
@@ -443,7 +454,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
               surface.invalidate();
               await new Promise(requestAnimationFrame);
             }
-            if (!canvas.hidden || !lost || lost.backend || lost.available || Object.values(work).some(Boolean)) {
+            if (!canvas.hidden || hasFrameData() || !lost || lost.backend || lost.available || Object.values(work).some(Boolean)) {
               throw new Error(backend + " submitted work or left glass visible without a backdrop");
             }
             const pixels = await new Promise((ok,fail) => {
@@ -459,6 +470,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
           }
           key = undefined; await draw();
           layers.length = 0; await draw();
+          if ([...live.values()].includes("Buffer")) throw Error(backend + " retained uniforms without layers");
           // Grow a retained composite, not just bare artwork. Resizing
           // drops the old chain. The second paint stores the lower lens.
           art.style.width = "407px";
@@ -480,6 +492,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
           key++; await draw();
           surface.destroy();
           if (live.size) throw new Error(backend + " leaked " + live.size + " GPU resources");
+          if (measure && cached) await measure("destroyed",live);
           host.remove();
           return {growth,sweep,drag,deeper,overlap,artwork,resize,restoredPixels,fullRestorePixels};
         }

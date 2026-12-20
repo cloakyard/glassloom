@@ -147,13 +147,16 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     }
   }
 
-  // Both canvases have independent CSS sizes. Discard the cached key
-  // with the pixels so an unchanged backdrop is repainted on return.
-  function releaseCanvases() {
+  function clearBackdrop() {
     painting = undefined;
     // Assigning the same width resets a one-pixel source too.
     if (art.width === 1 && art.height === 1) art.width = 1;
     else resizeCanvas(art, 1, 1);
+  }
+  // Both canvases have independent CSS sizes. Discard the cached key
+  // with the pixels so an unchanged backdrop is repainted on return.
+  function releaseCanvases() {
+    clearBackdrop();
     // The app can hide its canvas before suspending the surface.
     if (showing || !canvas.hidden) present(false);
     else resizeCanvas(canvas, 1, 1);
@@ -270,8 +273,22 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       resizeCanvas(art, w, h);
       painting = undefined;
     }
-    const dark = isDark(), increased = isIncreased();
+    const dark = isDark();
     if (current !== revision) return;
+    const increased = isIncreased();
+    if (current !== revision) return;
+    let solid;
+    try {
+      solid = paintSource(current, dark);
+    } finally {
+      // The painter or a scroll edge can revoke the source and then
+      // continue drawing into the reset canvas before returning.
+      if (current !== revision) clearBackdrop();
+    }
+    if (current !== revision) return;
+    drawGlass(current, backdrop, scale, dark, increased, solid);
+  }
+  function paintSource(current, dark) {
     // Scroll edges and other backdrop hooks paint into the source itself.
     // They need a clean base even when the host's artwork has not changed.
     const key = backdropKey && !layers.some(layer => layer.backdrop) ? backdropKey() : undefined;
@@ -290,21 +307,30 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       if (current !== revision) return;
       layer.backdrop?.(art, {dark, live: !solid && !!renderer, reduced: reduced.matches});
     }
-    if (current !== revision) return;
+    return solid;
+  }
+  function drawGlass(current, backdrop, scale, dark, increased, solid) {
     let visible = true;
     if (!solid && renderer) {
       try {
         const stack = [];
         const isActive = typeof active === "function" ? active() : active ?? true;
+        if (current !== revision) return;
         for (const anchor of layers) {
-          if (anchor.enabled && !anchor.enabled()) continue;
+          if (anchor.enabled) {
+            const enabled = anchor.enabled();
+            if (current !== revision) return;
+            if (!enabled) continue;
+          }
           // Inactive fit choices stay measurable but must leave no glass behind.
           if (anchor.target.closest("[data-gl-fit] > [inert]")) continue;
           const anchorGeometry = readGeometry(anchor.target);
           const box = anchorGeometry.frame;
           if (!box.width || !box.height) continue;
           const {x, y} = anchorGeometry.relativeTo(backdrop);
-          stack.push({profiles, active: isActive, ...anchor.material(box, scale, dark), x, y,
+          const finish = anchor.material(box, scale, dark);
+          if (current !== revision) return;
+          stack.push({profiles, active: isActive, ...finish, x, y,
             width: box.width, height: box.height, scale, dark, contrast: increased});
         }
         if (current !== revision) return;
@@ -312,8 +338,13 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         // nothing to present. Discard the previous lens and its snapshot.
         visible = !overlay || stack.length > 0;
         if (visible) visible = renderer.draw(art, stack, painting) !== false; // Every write may be clipped.
-      } catch (error) { fallback(error); }
+      } catch (error) {
+        // A superseded callback cannot disable the replacement surface.
+        if (current !== revision) return;
+        fallback(error);
+      }
     }
+    if (current !== revision) return;
     present(visible && !solid && !!renderer, dark, increased);
     if (current !== revision) return;
     const backend = webgpuReason ? "WebGL 2" : "WebGPU";
