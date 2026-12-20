@@ -502,7 +502,31 @@ On the two contour chart positions, Regular's material error is 10.05 and 9.34. 
 
 ### Linux backdrop copies
 
-The development renderer uses the [same optical bounds as Metal and D3D11](../patches/glass_sampling.rs). A single active Regular capsule bends its rays inward by at most one cap radius. It still needs room for blur, the keyline and filtering. A minifying thumb can sample outside the control and retains the wider margin. Linux keeps the full texture dimensions and updates a rectangle within each mip level.
+The Linux renderer starts with the [optical bounds shared with Metal and D3D11](../patches/glass_sampling.rs). A single active Regular capsule bends its rays inward by at most one cap radius. It still needs room for blur, the keyline and filtering. A minifying thumb can sample outside the control and retains the wider margin. Linux keeps the full texture dimensions and updates a rectangle within each mip level.
+
+#### Ordered glass batches
+
+Within a run of glass controls, the [renderer](../ports/linux/renderer/liquid_glass.rs) can copy a shared area and refresh just the pixels an earlier lens changed. It checks the cost at each blur level before combining copies. Distant controls can share render passes while keeping separate copies. An intervening paint always ends the batch. For equal-size Regular groups, the copy margin accounts for the shader’s inward ray, outward reflection and exterior shadow.
+
+Run the [comparison](../ports/linux/examples/backdrop_regions.rs) from the repository root on Linux with Vulkan.
+
+```sh
+./scripts/prepare-linux
+cargo run --locked --manifest-path ports/linux/Cargo.toml --example backdrop_regions -- --batches 24
+```
+
+Two runs on Mesa llvmpipe matched the previous per-lens copies pixel for pixel in **520 frame pairs**. Each run alternated the drawing order of the two methods over ten layouts, with two warmups and 24 measured frames per layout. The mixed scene changes clips, scale, opacity and paint order across 39 lenses. The table shows work per measured frame at 2×.
+
+| Layout | Pixels copied before → after | Fewer filtered pixels | Render passes before → after |
+| --- | ---: | ---: | ---: |
+| 1080p · eight spaced controls | 267,168 → 267,168 | 0% | 40 → 5 |
+| 1080p · three shared rows of eight | 1,336,320 → 747,762 | 43.95% | 15 → 15 |
+| 4K · 24 individual controls | 788,480 → 596,400 | 23.77% | 120 → 110 |
+| 4K · three shared rows of eight | 1,308,672 → 731,982 | 43.94% | 15 → 15 |
+
+The probe reports CPU encoding and optional Vulkan timestamps separately. Median Vulkan time for the spaced controls fell from 20.36 to 6.76 ms and from 19.40 to 6.84 ms. The shared 4K scene varied from 39.01 to 43.48 ms in the first run and from 29.33 to 26.05 ms in the repeat. These are offscreen software measurements. Display latency and hardware GPU performance remain open.
+
+#### Snapshot size and recovery
 
 A new Linux snapshot includes only the mip levels needed by the current lenses. At 3840 × 2160, Vulkan reported **31.64 MiB** for the base level of an isolated BGRA8 snapshot and **42.15 MiB** for all five levels. A Clear scene that reads only the base level saved 24.9%. Reducing frost reuses the deeper allocation until the window changes size or the last lens closes.
 
@@ -598,7 +622,7 @@ The first X11 attempt reported success but the [1×](../evidence/renderer/recove
 
 The [grader](../scripts/verify-recovery.py) requires changed pixels behind the lens between chart positions, matching window sizes and exact RGB equality after replacement. Linux adds two overlapping lenses and a foreground marker in the larger window. Its archived window logs retain fixture and recovery lines, and adapter logs retain the device and driver fields. On the M2 Max at 2×, the mean absolute error against the six corresponding SwiftUI Regular frames was 5.95/255 inside the material and 18.11/255 at the rim in light mode, and 5.53 and 12.87 in dark mode. The central label is excluded from the material score. Matching the pre-loss image preserves those optical differences.
 
-The test covers controlled surface replacement in a live window. A physical GPU reset, suspend and resume, hardware Vulkan and Windows remain separate work.
+With ordered glass batches enabled, the Linux replay also injected `Lost`, `Outdated` and `Suboptimal` before resize, after resize and after restoring the original size. All 144 first frames matched their controls across X11 and Wayland, light and dark appearances and 1× and 2× scales on llvmpipe. A physical GPU reset, suspend and resume, hardware Vulkan and Windows remain separate work.
 
 ### Dark Aqua calibration
 

@@ -56,6 +56,7 @@ const ms = (n: number) => (n / 1000).toFixed(2) + " ms";
     </div>;
   })}
   <p>All {first.direct_comparisons + first.ordinary_comparisons} comparisons matched full-window rendering pixel for pixel in each run on Mesa llvmpipe. This includes clipped capsules and tall buttons at 1×, 1.5× and 2×. Hardware Vulkan and display latency still need testing.</p>
+  <p>In a separate <a href="https://github.com/cloakyard/glassloom/blob/dev/docs/research.md#ordered-glass-batches">toolbar study</a>, three shared rows of eight controls at 4K copied 44% fewer pixels. Eight spaced controls at 1080p used five render passes instead of 40. The 4K timing varied between runs.</p>
   <p class="study-links"><a href="/source/region-prior.txt">Earlier bounds</a><a href="/source/region-inward.txt">First run</a><a href="/source/region-inward-repeat.txt">Repeat</a><a href="/guide/#use-the-linux-wgpu-port">Run on Linux</a></p>
 </section>
 
