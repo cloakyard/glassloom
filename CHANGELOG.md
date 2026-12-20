@@ -24,7 +24,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - WebGL 2 releases per-layer buffers when a surface pauses, becomes opaque or loses its last visible layer. Resuming reuses the linked shaders.
 - Refreshing a Web editor with the same selection preserves sidebar scrolling and tab drags. In wide layouts, changing the remembered tab keeps both writing panels visible.
 - Web inspectors keep the active text field in view when the on-screen keyboard shrinks or pans the viewport. In short windows the heading, fields and actions scroll together.
-- Web tool search stays above the on-screen keyboard on compact layouts. Switching to the sidebar keeps the query. Escape after a shortcut restores focus and the previous text selection.
+- Web tool search keeps the query and focused result visible as the keyboard opens. It can sit beside a floating keyboard and reattach to the sidebar after zoom. A resting sidebar no longer measures the catalog every frame.
+- Web tool search and toolbar title menus reject unavailable commands even when the app changes them during focus return. An app update takes precedence over a pending title selection.
 - Web surfaces can restore glass offline after a device or context loss once the page has loaded the verified shader. Surfaces using the same package share one download.
 - Web sliders drop a drag when the panel moves across the track or the app redirects focus on press. Arrow keys resume from the saved value after a move.
 - The Web logo keeps the glass rim inside the map so its sides stay smooth in browser tabs and the site header.

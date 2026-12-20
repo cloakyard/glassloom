@@ -293,7 +293,7 @@ Edit the note and narrow the window until the tabs appear. On a phone, select a 
 
 Drag **Edit** toward **Preview** and press Escape. The draft should stay in place. Enable **Tab lens** with WebGPU or WebGL 2 active, then repeat and release over **Preview** to see the note.
 
-Open **All sections** with the search button, Ctrl+K or ⌘K. Choose **Type**, drag the size slider and press Escape to cancel.
+Open **All sections** with the search button, Ctrl+K or ⌘K. Search for **Type**, select part of the query and zoom in. The selection should survive even if the search button moves outside the visible area. Choose **Type**, drag the size slider and press Escape to cancel.
 
 Choose **Background** and select a local JPEG, PNG or WebP photo. Compare Liquid Glass with **Solid**, then choose **Remove** to return to the landscape. The photo stays on this device. **Save text** downloads only the title and note.
 

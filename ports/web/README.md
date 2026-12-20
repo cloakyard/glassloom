@@ -44,7 +44,7 @@ Give each item a unique string `id`, a `label` and an `icon` key. Optional field
 
 Arrow keys, Home and End move focus. Enter or Space chooses. Labels appear after 300 ms of hover or immediately on keyboard focus. The search button stays outside the scrolling list and opens the full catalog. Calling `tools.update(id)` with the current tool preserves the scroll position while you browse.
 
-Call `tools.open()` from an app shortcut. Escape returns to the field you were editing with its selection intact. On phones and in short windows the catalog centers above the on-screen keyboard. With more space it moves beside the sidebar without clearing the query. Call `tools.destroy()` before remounting.
+Call `tools.open()` from an app shortcut. Escape returns to the field you were editing with its selection intact. The catalog can move beside a floating keyboard or center in the zoomed viewport. It returns to the sidebar without clearing the query. A keyboard resize keeps the focused result in view. Call `tools.destroy()` before remounting.
 
 ### Preview the inspector and tabs
 
@@ -586,7 +586,9 @@ On a touchscreen, tap anywhere in the day cell. With a coarse pointer and enough
 
 Set `size` to `"large"` (308 × 328 CSS pixels, up to 336 × 366 with a coarse pointer) or `"desktop"` (138 × 148 with a jump to today). Set `locale` for Intl formatting, `labels` for translated `previous`, `next` and `today` actions, `firstWeekday` from 0 (Sunday) to 6 and `dir: "rtl"` to mirror columns and horizontal keys. Pass `layers: [arrival.layer(profile), sessions.layer(profile)]` to `mountSurface` with a shared function such as `const profile = () => ({strength: 0.6})`. Each calendar draws one lens behind its buttons and keeps a solid face when the renderer is unavailable. Invalidate the surface after changing the profile.
 
-`mountToolbarTitleMenu(button, {label, items, value, onChange})` takes a list of unique `{id, label, disabled?}` entries and an enabled ID. Type to find an entry or navigate with arrows. Escape cancels. `mountHelpLink({opener, dialog, label, done})` uses a named button and a caller-owned dialog containing the dismissal button. Both support the popover's optional `boundary` and return focus to the opener. Allow space above and below it so the panel can flip near a viewport edge.
+`mountToolbarTitleMenu(button, {label, items, value, onChange})` takes a list of unique `{id, label, disabled?}` entries and an enabled ID. Type to find an entry or navigate with arrows. Escape cancels. Call `update(id)` to restore a title silently. Updating or destroying the menu during focus return cancels the pending choice.
+
+`mountHelpLink({opener, dialog, label, done})` uses a named button and a caller-owned dialog containing the dismissal button. Both controls support the popover's optional `boundary` and return focus to the opener. Allow space above and below it so the panel can flip near a viewport edge.
 
 The [browser replay](../../evidence/web/almanac.json) follows the 60 [desktop actions](../almanac.steps) and compares six selected day centres with recorded SwiftUI frames. This covers graphical Gregorian selection. Time fields, wheels, other calendar systems and system Help routing remain open.
 
@@ -768,6 +770,8 @@ Reduce Transparency, forced colors and GPU loss select the opaque treatment. Inc
 Open the [tint studio](../../site/src/pages/showcase/palette.astro) at `/showcase/palette/`. Use `mountPopover({opener, dialog, initial, boundary, edge, fallbackFocus, onClose})` with a button and a labeled native dialog. The optional boundary limits placement inside the viewport. The default edge is `bottom`. Anchored panels try the opposite side and then the other axis if space runs out.
 
 Use `top`, `leading`, `trailing` or `center` for other placements. A centered dialog follows the visible viewport and any keyboard bounds the browser reports. If `edge` is a callback, call `reposition()` when its result changes. Use `open({returnFocus: field})` for a shortcut that should return to a specific element. Plain `open()` returns to the opener. Supply `fallbackFocus` if the opener can disappear. Call `dismiss()` to close. The optional `onClose` receives the reason.
+
+Use `adaptive: true` for a searchable panel that should stay open when zoom or a keyboard covers its opener. The panel can move into a wider space beside a floating keyboard when the browser reports its bounds. Without a custom boundary, it follows the opener through browser layout notifications. Removing the opener still dismisses the panel. The editor sidebar enables this automatically.
 
 ```js
 const picker = mountColorPicker({
