@@ -117,6 +117,22 @@ The [128 × 64 pt capsule](../evidence/interaction/shapes/light/swiftui/wide.png
 
 Run `python3 scripts/check_wgsl.py --regular-capsules` for all three sizes. Add `evidence/macos/dark` for dark appearance or `--hlsl` for the Windows shader on the same adapter. The [Metal replay](../scripts/metal-replay.py) runs the same checks on macOS.
 
+### Clear and Regular with Increase Contrast
+
+On `dev`, wide horizontal capsules with circular ends move the highlight and edge coverage together through each turn. Clear preserves more color in the face and bends the edge ray farther. Regular uses a softer highlight in dark mode. The correction fades out on short straight edges and small controls. It adds no texture samples.
+
+Chromium rendered a 248 × 76 pt capsule at 2× on SwiftShader. The table shows mean absolute RGB error against SwiftUI in the outer 2 pt, out of 255. [WebGPU before](https://github.com/cloakyard/glassloom/blob/1ddfd54e0e8a5dddc70d0d320c89fab660435a04/evidence/web/glass/results.json) · [WebGPU after](../evidence/web/glass/results.json) · [WebGL 2](../evidence/web/webgl/results.json)
+
+| Backdrop | Clear, either appearance | Regular, light | Regular, dark |
+| --- | ---: | ---: | ---: |
+| Original chart | 10.315 → 2.868 | 10.288 → 4.938 | 6.354 → 5.557 |
+| Shifted chart | 9.935 → 3.160 | 10.225 → 5.102 | 6.909 → 5.999 |
+| Tonal steps | 8.194 → 2.232 | 9.617 → 4.327 | 6.148 → 4.739 |
+
+All 12 rims improved on each renderer. On the shifted chart, Clear’s median stripe displacement fell from 0.992 to 0.229 pt. On WebGPU the largest Clear interior error fell from 3.634 to 1.645/255. Dark Regular’s interior error rose by at most 0.004/255. The [live Linux study](#linux-desktop-contrast) also checks focus changes and both corner shapes.
+
+Run `python3 scripts/check_wgsl.py evidence/macos/contrast/increased/light --clear-capsules`. Substitute `dark` for `light` or `--regular-capsules` for `--clear-capsules`. Add `--hlsl` for the translated Windows shader. These checks use recorded SwiftUI frames. Live motion on physical GPUs remains open.
+
 ### Repeat the comparison
 
 ```sh
@@ -662,11 +678,7 @@ The live comparison used 90 increased-contrast captures and 134 key-to-inactive 
 
 The [desktop replay](../evidence/interaction/desktop-preferences/README.md) recorded 472 samples in 24 Mesa llvmpipe Vulkan windows. X11 and Wayland produced identical crops in light and dark at 1× and 2×. A second client took focus while the portal changed contrast. All three presets recovered their original pixels on refocus. The joined pair, unequal horizontal trio and vertical trio each responded to the profile, focus and contrast changes. The group checks cover geometry and state changes. Comparable high-contrast SwiftUI group images are still missing.
 
-At increased contrast, the [shared shader](../shaders/glass.wgsl) now preserves the color beneath the Clear crest. The correction fades out by 1.75 pt. We fitted the crest and halo to a 2× SwiftUI color chart. For dark Regular we fitted luminance separately from color detail on that chart and a gray ramp, using interior pixels more than 5 pt from the boundary. The inactive fit uses the same curve with a different offset and color weights from the inactive chart. The tonal steps and shifted chart were held out of the fit.
-
-For light Regular we fitted the strength and color of the narrow crest and the broader reflection separately on the color chart and gray ramp. Both follow the underlying face tint. The reflection fades faster at the shoulders. The outer two points change, and the circular shape stays fixed. On software OpenGL the independent shifted chart gave 10.21/255 rim error for light Regular, down from 11.77. Both WGSL and translated HLSL produced the same scores. The [Metal crest](../patches/gpui-0.2.2-glass-aqua-reflection.patch) and [color fit](../patches/gpui-0.2.2-glass-contrast-optics.patch) use the same coefficients. The earlier Metal captures predate these changes.
-
-On live tonal steps, the largest Clear rim error against SwiftUI fell from 15.98 to 8.09/255. Dark Regular’s worst interior error fell from 7.80 to 1.28/255. The light Regular rim improved from 11.94 to 9.70/255 with circular ends. Changing just the outline to the default continuous capsule brought it to 6.19. The [comparison](../evidence/interaction/desktop-preferences/README.md) keeps both shapes so changes to the reflection can be evaluated separately.
+On live tonal steps, the largest Clear rim error against SwiftUI fell from 15.98 to 5.06/255 across both scales. Dark Regular’s worst interior error fell from 7.80 to 1.28/255. The light Regular rim improved from 11.94 to 4.35/255 with circular ends. Continuous corners measured 6.19/255. The [comparison](../evidence/interaction/desktop-preferences/README.md) grades each outline independently.
 
 On the inactive SwiftUI color chart the orange road crosses the rim closer to its position inside the lens than on the bare backdrop. We swept the sample position along the normal and compared RGB errors by distance from the edge. The shared calibration now scales the edge displacement by `1 / (1 + strength)` on inactive standalone surfaces. It uses the existing ray and blur taps. The [profile control](integration.md#linux-desktop-preferences) can reduce this effect to zero. On the separate full-size inactive Clear tonal steps, the worst rim error fell from 14.35 to 6.95/255 across both appearances and scales. The reduced high-contrast contact sheets are graded separately.
 

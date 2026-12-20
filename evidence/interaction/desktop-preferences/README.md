@@ -1,6 +1,6 @@
 # Linux glass during focus, contrast and motion changes
 
-On 13 December 2026, 24 windows ran on Mesa 25.0.7 llvmpipe Vulkan with LLVM 19.1.7. The study covers X11 under Xvfb and Openbox, and Wayland under headless Sway. Both ran light and dark at 1× and 2×. Each window had an isolated D-Bus session with the GTK settings portal. No host preference changed.
+On 20 December 2026, 24 windows ran on Mesa 25.0.7 llvmpipe Vulkan with LLVM 19.1.7. The study covers X11 under Xvfb and Openbox, and Wayland under headless Sway. Both ran light and dark at 1× and 2×. Each window had an isolated D-Bus session with the GTK settings portal. No host preference changed.
 
 Run `./scripts/compare-linux --preferences OUTPUT` with Docker. To regenerate these strips, run `python3 scripts/verify-desktop-preferences.py OUTPUT --output evidence/interaction/desktop-preferences`. To regrade the saved run, use `python3 scripts/verify-desktop-preferences.py evidence/interaction/desktop-preferences --check-recorded`.
 
@@ -28,12 +28,12 @@ The verifier registers each [SwiftUI](../../macos/contrast/increased/) frame aga
 
 | High-contrast region | Before | After |
 | --- | ---: | ---: |
-| Clear rim, either theme | 15.984 | 8.089 |
-| Dark Regular interior | 7.797 | 1.275 |
-| Dark Regular rim | 9.356 | 6.294 |
-| Light Regular rim | 11.940 | 9.698 |
+| Clear rim, either theme | 15.984 | 5.056 |
+| Dark Regular interior | 7.797 | 1.279 |
+| Dark Regular rim | 9.356 | 4.890 |
+| Light Regular rim | 11.940 | 4.345 |
 
-Clear’s interior error stayed the same. Standard Regular, edited standard Regular and high-contrast Frosted matched their baseline pixels exactly. Keeping the current finish and changing the outline to continuous corners reduced the worst light Regular rim error to 6.194/255. The table compares circular ends throughout.
+The table compares circular ends throughout. Clear’s worst interior error was 0.952/255. High-contrast Frosted matched its baseline exactly. Both standard Regular samples matched outside the outer 2 pt and the antialiased boundary. Continuous corners measured 6.194/255 on the light Regular rim.
 
 ### Inactive Clear
 

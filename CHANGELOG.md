@@ -13,6 +13,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- With Increase Contrast on, Clear capsules preserve more of the backdrop color. Clear and Regular highlights follow the curve into the rounded ends on wide horizontal capsules.
 - Regular Liquid Glass capsules keep the highlight near the edge on compact controls and draw it farther inward around the rounded ends of larger controls.
 - Clear Liquid Glass capsules bend the backdrop closer to the SwiftUI reference. The highlight now turns inward as the straight edge meets each rounded end.
 - Web editors restore unfinished numbers when a slider drag is cancelled or returns to its starting value. A page suspension or control removal during the final preview prevents a stale commit.
