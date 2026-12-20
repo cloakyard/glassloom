@@ -44,7 +44,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
-- WebGPU and WebGL 2 copy less of the backdrop for Regular capsules and standard materials. With `overlay: true` over visible, opaque artwork, diagonal drags and short reversals reuse existing pixels. Increasing blur copies only the area the overlay has filled. WebGL 2 draws independent lenses directly to the canvas.
+- WebGPU and WebGL 2 copy less of the backdrop for Regular capsules and standard materials. With `overlay: true` over visible, opaque artwork, diagonal drags and short reversals reuse existing pixels. Increasing blur copies only the area the overlay has filled.
+- Overlapping overlays reuse the lower glass after the first draw. A moving selection can restore just the dock beneath it. WebGL 2 draws overlapping lenses directly to the canvas without a second full-size color texture, except for joined circles.
 - Metal, opt-in D3D11, Linux, WebGPU and WebGL 2 allocate only the mip levels needed for a new glass backdrop. Increasing frost can grow the texture. Web panes with a stable backdrop key keep their artwork on the GPU during that change.
 - Linux reuses sampling regions for unchanged lenses and releases the backdrop and material buffers when the last glass surface closes.
 - Native surfaces skip optical calculations when rendering a solid treatment.

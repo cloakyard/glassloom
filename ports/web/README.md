@@ -63,7 +63,7 @@ Pass `overlay: true` to `mountSurface` when the source canvas always paints an *
 
 The renderer uploads the area sampled by the lenses, including space for refraction and blur. Keep `backdropKey` stable while the artwork stays the same. A moving lens can then upload one or two exposed strips and reuse pixels on a short reversal. A large jump or a new key can require the full sampling area again.
 
-WebGL 2 draws independent lenses directly to the overlay. Joined circles and layers that sample one another still use an intermediate texture to preserve the contour and paint order. An empty overlay needs no upload.
+WebGL 2 draws ordinary lenses directly to the overlay, even when they overlap. It copies each lower lens back into the sampling texture before drawing a lens that reads it. Joined circles still use an intermediate texture to preserve their contour. An empty overlay needs no upload.
 
 In the [overlay replay](../../site/scripts/test-overlay-consumer.mjs), a Regular capsule moves diagonally across a 333 × 247 canvas in 48 steps. WebGPU and WebGL 2 each requested 18,666 pixels in seven uploads. The [browser results](../../evidence/web/consumer.json) count requested pixels. Actual transfer costs depend on the browser and device.
 
@@ -76,9 +76,17 @@ node site/scripts/measure-editor.mjs ./volume-demo --software --full
 node site/scripts/measure-editor.mjs ./volume-demo --software
 ```
 
-The first run uses the full frame. The second uses the overlay. At 390 × 740 in Chromium with SwiftShader, each 48-frame pan or zoom requested 1,600,992 backdrop pixels with the overlay and 13,852,800 with the full frame. WebGPU and WebGL 2 requested the same areas. The WebGL 2 overlay also skipped the final canvas copy in both sequences. The script reports uploaded pixels and presentation copies separately.
+The first run uses the full frame. The second uses the overlay. At 390 × 740 in Chromium with SwiftShader, WebGPU and WebGL 2 requested the same pixel areas for these operations.
 
-Remove `--software` to test Chromium’s default renderer. Check the adapter before reporting hardware results. The script measures 48 frames each for pan, zoom, switching tabs and dragging a selection. It separates setup uploads from motion. With unchanged artwork, the highlight and second lens both reused the backdrop during the drag. The DOM highlight needed zero glass submissions. Invalidate separately when the visible panels change.
+| Operation | Full frame | Overlay |
+| --- | ---: | ---: |
+| Artwork uploaded for a 48-step pan or zoom | 13,852,800 | 1,600,992 |
+| Artwork uploaded to set up the second lens | 577,200 | 33,354 |
+| Lower glass copied to the canvas per drag submission | 288,600 | 16,080 |
+
+Read `setupPixels` separately from `uploadedPixels` during motion. The last row uses WebGPU texture copies (`copyPixels`) or WebGL 2 presentation copies (`blitPixels`) divided by `submissions`. With unchanged artwork both modes needed zero uploads during the drag. The DOM highlight needed zero glass submissions.
+
+Remove `--software` to test Chromium’s default renderer. Check the adapter before reporting hardware results.
 
 The p95 frame interval, intervals over 25 ms and JavaScript heap samples describe this run. Measure physical presentation, dropped frames and GPU memory separately with device tools. [Editor checks](../../site/scripts/test-editor-consumer.mjs) cover interrupted edits, package upgrades and graphics loss. The cache and service worker exist only in the isolated test. The [layout checks](../../site/scripts/test-editor-layouts-consumer.mjs) exercise photo, PDF and writing controls at 31 sizes in both appearances. Run `node site/scripts/test-web-consumer.mjs` with the site’s Playwright browsers installed to check all three engines.
 
@@ -129,7 +137,8 @@ In [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/), sel
 For the same effect in your app, supply the panel first and the moving lens last in `layers`. Use a stable `backdropKey` for the artwork. Call `surface.invalidate()` when the lens moves. The renderer checks which layers can share a snapshot and handles reuse automatically.
 
 - Independent lenses can share the original artwork immediately.
-- For overlapping layers, the renderer waits for the same lower layers to draw twice before saving a full copy in the existing sampling texture. On subsequent draws it can restore that composition and draw just the top group. WebGPU extends the filtered area in the direction of travel and reuses existing blur levels when possible. WebGL 2 restores the previous lens bounds.
+- With [overlay mode](#limit-backdrop-uploads), the first draw saves the lower glass within the sampled area. The next draw can restore just the visible lower panel and draw the moving lens on top.
+- With a full frame, the renderer saves the lower layers after they draw unchanged twice. Later draws can reuse that composition.
 - A different artwork key, lower material, geometry, clip, layer order or canvas size invalidates the stored composition. Layers that paint directly into the backdrop, including scroll edges, always get a fresh base.
 
 For static symbols, return `{foreground: symbols, foregroundKey: true}` from the layer’s material function alongside its radius and strength. The [overlapping toolbars](https://glassloom.cloakyard.com/showcase/layers/) use this pattern. Each keyed layer keeps a GPU texture. Replacing or resizing the canvas invalidates it. For in-place edits, pass a revision number as `foregroundKey` and increment it before calling `invalidate()`. Omit the key for live artwork. Unkeyed foregrounds upload every draw and keep the layers beneath an overlapping lens live.
