@@ -61,7 +61,7 @@ function sameBox(a,b) {
 export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dragPlan, deferPick, move, open}) {
   const win = grid.ownerDocument.defaultView;
   const options = {signal};
-  let drag, frame;
+  let drag, frame, revision = 0;
   function sync() {
     const height = body.clientHeight, limit = body.scrollHeight - height;
     const track = height - 6;
@@ -125,7 +125,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
   }
   function start(event, data) {
     const capture = event.currentTarget;
-    capture.setPointerCapture(event.pointerId);
+    if (event.isTrusted) capture.setPointerCapture(event.pointerId);
     const top = body.scrollTop;
     const events = new AbortController();
     drag = {...data, id: event.pointerId, capture, start: event.clientY, top, offset: top, events,
@@ -181,44 +181,53 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
       pick(tap.dataset.key,event);
     }
   }
-  const touch = rowTouch(body,key => reader.get(key),(key,event) => {
+  function focusGrid() {
+    // Focus handlers can select a different row, replace the table, or
+    // send focus back to a field before the pointer gets capture.
+    const before = revision;
     grid.focus({preventScroll:true});
-    pick(key,event);
+    return before === revision && !signal.aborted && grid.isConnected &&
+      grid.getRootNode().activeElement === grid;
+  }
+  const touch = rowTouch(body,key => reader.get(key),(key,event) => {
+    if (focusGrid()) pick(key,event);
   },open,signal);
-  const cancel = () => { touch.cancel(); finish(true); };
+  const cancel = () => { revision++; touch.cancel(); finish(true); };
   thumb.addEventListener("pointerdown", event => {
     if (drag || !event.isPrimary || event.button || auxiliaryPen(event)) return;
     event.preventDefault();
-    grid.focus({preventScroll: true});
-    start(event, {ratio: sync()});
+    if (!focusGrid()) return;
+    const ratio = sync();
+    if (ratio) start(event, {ratio});
   }, options);
   body.addEventListener("pointerdown", event => {
     if (drag || !event.isPrimary || event.button || auxiliaryPen(event) || event.target.closest("button,input,textarea,select,a,[contenteditable]")) return;
     const row = event.target.closest(".gl-table-row");
     if (!row || !inside(event.clientX, event.clientY, body.getBoundingClientRect())) return;
+    const id = row.dataset.key;
     const pen = event.pointerType === "pen";
     const handle = event.target.closest(".gl-table-move");
     if (event.pointerType === "touch" || (pen && handle)) {
       if (!handle) return touch.start(event,row);
-      const plan = dragPlan(row.dataset.key);
-      if (plan || deferPick(row.dataset.key)) {
+      const plan = dragPlan(id);
+      if (plan || deferPick(id)) {
         event.preventDefault();
-        grid.focus({preventScroll:true});
-        start(event,{plan,tap:row,grip:{x:event.clientX,slop:pen ? 2 : 10}});
+        if (focusGrid() && reader.get(id) === row)
+          start(event,{plan,tap:row,grip:{x:event.clientX,slop:pen ? 2 : 10}});
       }
       return;
     }
     // The scroll viewport can receive focus. Letting the mouse move focus
     // there after capture would immediately cancel the newly started drag.
     event.preventDefault();
-    grid.focus({preventScroll: true});
-    const id = row.dataset.key;
+    if (!focusGrid() || reader.get(id) !== row) return;
     if (event.shiftKey || event.ctrlKey || event.metaKey) return pick(id, event);
     // Keep the group together until this proves to be a plain click.
-    const tap = deferPick(id) ? row : null;
-    if (!tap) pick(id, event);
-    const plan = dragPlan(id);
-    if (plan || tap) start(event, {plan, tap});
+    if (deferPick(id)) return start(event, {plan:dragPlan(id), tap:row});
+    pick(id,event,() => {
+      const plan = dragPlan(id);
+      if (plan) start(event,{plan});
+    });
   }, options);
   grid.addEventListener("pointermove", track, options);
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {

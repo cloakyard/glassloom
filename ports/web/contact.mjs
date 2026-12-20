@@ -48,8 +48,12 @@ function ignorePalm(element, down) {
   },opts);
 }
 
-export function watchRemoval(element,signal,interrupt) {
+// A frozen document may resume with the same focus, geometry and pointer
+// ID. End the gesture before timers or a late release can continue it.
+export function watchGesture(element,signal,interrupt) {
   const doc = element.ownerDocument, win = doc.defaultView;
+  for (const name of ["blur","pagehide","resize"]) win.addEventListener(name,interrupt,{signal});
+  for (const name of ["visibilitychange","freeze"]) doc.addEventListener(name,interrupt,{capture:true,signal});
   // A renderer can detach and reinsert an entire panel between samples.
   // isConnected and the final bounding box then look unchanged. Watch
   // only the active capture's parent chain, never a whole table subtree.
@@ -75,7 +79,7 @@ export function watchRemoval(element,signal,interrupt) {
 export function watchContact(element,event,options,interrupt) {
   const doc = element.ownerDocument, win = doc.defaultView;
   const pen = event.pointerType === "pen", id = event.pointerId;
-  const checkRemoval = watchRemoval(element,options.signal,interrupt);
+  const checkRemoval = watchGesture(element,options.signal,interrupt);
   // With multiple mouse buttons down, releasing the primary button
   // sends pointermove. The final pointerup may belong to another button.
   const mouse = event.pointerType === "mouse";
@@ -98,8 +102,6 @@ export function watchContact(element,event,options,interrupt) {
     }
     interrupt();
   },options);
-  for (const name of ["blur","pagehide","resize"]) win.addEventListener(name,interrupt,{signal:options.signal});
-  doc.addEventListener("visibilitychange",interrupt,options);
   return checkRemoval;
 }
 
@@ -107,9 +109,9 @@ export function watchContact(element,event,options,interrupt) {
 // activation owns taps. Grids can use implicit capture on the original cell.
 export function bindContact(element, {signal, begin, move, end, cancel, capture = true}) {
   const doc = element.ownerDocument;
-  let contact, suppress = false;
+  let contact, starting, suppress = false;
   function finish(event) {
-    if (!contact) return;
+    if (!contact) return starting?.abort();
     const start = contact;
     if (event && element.isConnected) {
       // The last move can synchronously blur, suspend or reparent the
@@ -144,17 +146,29 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     move(start,event);
   }
   element.addEventListener("pointerdown",event => {
-    if (!event.isPrimary || event.button !== 0 || contact || auxiliaryPen(event)) return;
+    if (!event.isPrimary || event.button !== 0 || contact || starting || auxiliaryPen(event)) return;
     suppress = false;
-    if (begin(event) === false || signal.aborted) return;
-    const listeners = new AbortController();
-    contact = {id:event.pointerId, x:event.clientX, y:event.clientY, dx:0, dy:0, axis:null, listeners};
-    // Only real pointer streams have a browser capture target.
-    if (capture && event.isTrusted) element.setPointerCapture(contact.id);
-    // Only the active control needs global listeners, even in a long list.
+    // Focusing a control or starting a preview can synchronously suspend
+    // the page, remount the view or hand the edit to another control.
+    const listeners = starting = new AbortController();
     const options = {signal:listeners.signal, capture:true};
     const interrupt = () => finish();
-    contact.checkRemoval = watchContact(element,event,options,interrupt);
+    try {
+      const checkRemoval = watchContact(element,event,options,interrupt);
+      if (begin(event) === false || signal.aborted) return;
+      checkRemoval();
+      if (listeners.signal.aborted || !element.isConnected) {
+        suppress = true;
+        cancel();
+        return;
+      }
+      // Only real pointer streams have a browser capture target.
+      if (capture && event.isTrusted) element.setPointerCapture(event.pointerId);
+      contact = {id:event.pointerId, x:event.clientX, y:event.clientY, dx:0, dy:0, axis:null, listeners, checkRemoval};
+    } finally {
+      starting = undefined;
+      if (!contact) listeners.abort();
+    }
     doc.addEventListener("pointermove",e => {
       if (contact.id !== e.pointerId) return;
       if (auxiliaryPen(e)) interrupt();

@@ -30,6 +30,10 @@ export async function checkContactConsumer(page,src) {
     row.dir = "ltr";
     pull(() => { button.disabled = true; });
     button.disabled = false;
+    pull(() => {
+      document.dispatchEvent(new Event("freeze"));
+      document.dispatchEvent(new Event("resume"));
+    });
     // A visible reflow and reversal cannot re-arm a stale release.
     send("pointerdown",280);
     send("pointermove",30);
@@ -93,12 +97,16 @@ export async function checkContactConsumer(page,src) {
   },src);
   const counts = [];
   try {
-    for (const interrupt of ["Escape","replace","none"]) {
+    for (const interrupt of ["Escape","replace","freeze","none"]) {
       await page.mouse.move(80,75);
       await page.mouse.down();
       await page.mouse.move(80,160);
       assert.equal(await host.evaluate(h => h.state.progress),1);
       if (interrupt === "Escape") await page.keyboard.press("Escape");
+      if (interrupt === "freeze") await page.evaluate(() => {
+        document.dispatchEvent(new Event("freeze"));
+        document.dispatchEvent(new Event("resume"));
+      });
       if (interrupt === "replace") await host.evaluate(({panel,content}) => {
         content.remove();
         panel.append(content);
@@ -111,5 +119,5 @@ export async function checkContactConsumer(page,src) {
     await host.dispose();
   }
   assert.deepEqual({...result,counts},{actions:["Archive"],focused:true,width:80,skipped:true,native:[1,true],
-    reopened:[2,true,true],dismissals:3,counts:[[0,0],[0,0],[0,1]]});
+    reopened:[2,true,true],dismissals:3,counts:[[0,0],[0,0],[0,0],[0,1]]});
 }

@@ -691,6 +691,10 @@ export async function checkInspector(page, src) {
       () => range.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true})),
       () => fire("lostpointercapture",.8),
       () => range.blur(),
+      () => {
+        document.dispatchEvent(new Event("freeze"));
+        document.dispatchEvent(new Event("resume"));
+      },
       () => { host.style.width = "330px"; dispatchEvent(new Event("resize")); },
       () => fire("pointerdown",.5,7),
     ]) {

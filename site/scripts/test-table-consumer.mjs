@@ -20,7 +20,10 @@ export async function checkTableConsumer(page, src) {
           built++;
           return document.createElement("input");
         }, patch(el, item) { el.setAttribute("aria-label", item.label); }}],
-      onChange: state => changes.push(state.columns.map(c => c.width)),
+      onChange: state => {
+        changes.push(state.columns.map(c => c.width));
+        window.inventory?.onSelection?.();
+      },
       onMove: request => {
         moves.push(request);
         if (request.row === "row/0") table.update(moveTableRow(rows, request));
@@ -158,7 +161,9 @@ export async function checkTableConsumer(page, src) {
     return [rejected, preserved, hidden, last, clean, table.select("g")];
   }), [true, ["z"], true, false, true, false]);
   const group = await checkGroupMoves(page, src);
-  return {rows: 10000, positions, group, columns: await checkColumnMoves(page, src), interruptedDrags: ["release", "edge", "thumb", "appMove", "headerShift", "headerFocus"],
+  return {rows: 10000, positions, group, columns: await checkColumnMoves(page, src),
+    interruptedDrags: ["release", "edge", "thumb", "appMove", "headerShift", "headerFocus",
+      "redirectFocus", "selectionFocus", "selectionUpdate", "freeze"],
     builtThroughJump: result.jump[1], rowHeights: [result.density[0],result.density[5]],
     editorSelection: result.retained.slice(2, 4)};
 }
@@ -176,11 +181,47 @@ async function interruptDrags(page, grid) {
     await page.mouse.move(x + 63, end);
     assert(await line.isVisible());
   };
-  // A valid app command owns the move even if it delays publishing
-  // the next snapshot. A late release cannot send a second request.
   const row = grid.locator('.gl-table-row[data-key="row/1"]');
   const start = await row.boundingBox();
   const request = {row:"row/1",parent:null,before:"row/0"};
+  // Focus can go back to the editor before selection or inside onChange.
+  // Replacing the snapshot can also leave the same row under the pointer.
+  for (const action of ["redirectFocus","selectionFocus","selectionUpdate","freeze"]) {
+    await grid.evaluate((grid,action) => {
+      const {table,rows} = window.inventory;
+      table.select("row/0");
+      const field = grid.querySelector('.gl-table-row[data-key="row/0"] input');
+      const edit = () => { field.focus({preventScroll:true}); field.setSelectionRange(1,4); };
+      field.value = "draft";
+      edit();
+      if (action === "redirectFocus") grid.addEventListener("focus", edit, {once:true});
+      if (action === "selectionFocus") window.inventory.onSelection = edit;
+      if (action === "selectionUpdate") window.inventory.onSelection = () => table.update(rows);
+    },action);
+    await page.mouse.move(x + 63, start.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(x + 63, y + 10);
+    if (action === "freeze") {
+      assert(await line.isVisible());
+      await page.evaluate(() => {
+        document.dispatchEvent(new Event("freeze"));
+        document.dispatchEvent(new Event("resume"));
+      });
+    }
+    assert(await line.isHidden(),action);
+    await page.mouse.up();
+    const selected = action === "redirectFocus" ? "row/0" : "row/1";
+    assert.deepEqual(await grid.evaluate(grid => {
+      const {table,moves} = window.inventory;
+      delete window.inventory.onSelection;
+      const active = document.getElementById(grid.getAttribute("aria-activedescendant"));
+      const field = document.activeElement;
+      return [moves,table.value.selection,active.dataset.key,active.getAttribute("aria-selected"),
+        field === grid ? null : [field.value,field.selectionStart,field.selectionEnd]];
+    }),[[],[selected],selected,"true",action.endsWith("Focus") ? ["draft",1,4] : null],action);
+  }
+  // A valid app command owns the move even if it delays publishing
+  // the next snapshot. A late release cannot send a second request.
   for (const override of [true,false]) {
     await page.mouse.move(x + 63, start.y + 10);
     await page.mouse.down();
@@ -199,26 +240,58 @@ async function interruptDrags(page, grid) {
   // Start unfocused so removing the host cannot cancel via blur.
   // Restore the same node and key before the observer's microtask.
   await grid.blur();
-  assert.deepEqual(await page.evaluate(() => {
+  assert.deepEqual(await grid.evaluate(grid => {
     const {host, table} = window.inventory;
     const row = host.querySelector('.gl-table-row[data-key="row/0"]');
     const {left,top} = row.getBoundingClientRect();
     const point = type => row.dispatchEvent(new PointerEvent(type, {bubbles:true, isPrimary:true,
       pointerId:13, pointerType:"touch", clientX:left+64, clientY:top+10}));
     const cursors = [];
-    for (const action of ["remount","pagehide","tap"]) {
+    for (const action of ["remount","pagehide","freeze","redirect","tap"]) {
       point("pointerdown");
       if (action === "remount") { host.remove(); document.body.append(host); }
+      if (action === "freeze") {
+        document.dispatchEvent(new Event("freeze"));
+        document.dispatchEvent(new Event("resume"));
+      }
       if (action === "pagehide") {
         for (const name of ["pagehide","pageshow"]) {
           window.dispatchEvent(new PageTransitionEvent(name,{persisted:true}));
         }
       }
+      if (action === "redirect") grid.addEventListener("focus", () => {
+        row.querySelector("input").focus({preventScroll:true});
+      }, {once:true});
       point("pointerup");
       cursors.push(table.value.cursor);
     }
     return cursors;
-  }), ["row/1","row/1","row/0"]);
+  }), ["row/1","row/1","row/1","row/1","row/0"]);
+
+  // The grip takes focus on press, unlike an ordinary touch tap. Follow
+  // each redirected press with a real drop target on the same rows.
+  assert.deepEqual(await grid.evaluate(grid => {
+    const {table,moves} = window.inventory;
+    table.setDensity("comfortable");
+    const field = grid.querySelector('.gl-table-row[data-key="row/0"] input');
+    const grip = grid.querySelector('.gl-table-row[data-key="row/1"] .gl-table-move');
+    const {left,top,width,height} = grip.getBoundingClientRect();
+    const result = [];
+    for (const pointerType of ["pen","touch"]) {
+      for (const redirect of [true,false]) {
+        field.focus({preventScroll:true});
+        if (redirect) grid.addEventListener("focus", () => field.focus({preventScroll:true}), {once:true});
+        const point = (type,y) => grip.dispatchEvent(new PointerEvent(type, {bubbles:true, cancelable:true,
+          pointerType, pointerId:17, isPrimary:true, clientX:left+width/3, clientY:y}));
+        point("pointerdown",top+height/2);
+        point("pointermove",top-height+10);
+        point("pointerup",top-height+10);
+        result.push([document.activeElement === field,moves.splice(0)]);
+      }
+    }
+    table.setDensity("compact");
+    return result;
+  }), [[true,[]],[false,[request]],[true,[]],[false,[request]]]);
 
   // Simulate an ancestor reflow between the last move and the release.
   // No resize notification can reach the table in this interval.
@@ -239,6 +312,17 @@ async function interruptDrags(page, grid) {
   assert.equal(await body.evaluate(el => el.scrollTop), 0);
 
   const thumb = await grid.locator(".gl-table-thumb").boundingBox();
+  await grid.evaluate(grid => {
+    const field = grid.querySelector(".gl-table-row input");
+    field.focus({preventScroll:true});
+    grid.addEventListener("focus", () => field.focus({preventScroll:true}), {once:true});
+  });
+  await page.mouse.move(thumb.x + 5, thumb.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(thumb.x + 5, thumb.y + 30);
+  await page.mouse.up();
+  assert.equal(await body.evaluate(el => el.scrollTop), 0);
+  assert(await grid.evaluate(el => el.querySelector(".gl-table-row input") === document.activeElement));
   await page.mouse.move(thumb.x + 5, thumb.y + 5);
   await page.mouse.down();
   await page.mouse.move(thumb.x + 5, thumb.y + 30);

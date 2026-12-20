@@ -182,6 +182,19 @@ export async function checkSliderTracking(page,src) {
     redirected.send("pointerup",58);
     const afterRedirect = redirected.finish();
     if (afterRedirect.join() !== "25,change") throw Error("Lost focus on press: "+afterRedirect.join());
+    // A focus callback can synchronously pause and resume the entire page.
+    // The original up must not commit a tap on the restored slider.
+    const paused = range();
+    paused.field.addEventListener("focus", () => {
+      document.dispatchEvent(new Event("freeze"));
+      document.dispatchEvent(new Event("resume"));
+    }, {once:true});
+    paused.send("pointerdown",158);
+    paused.send("pointerup",158);
+    paused.send("pointerdown",108);
+    paused.send("pointerup",58);
+    const afterFreeze = paused.finish();
+    if (afterFreeze.join() !== "25,change") throw Error("Interrupted slider start: "+afterFreeze.join());
     for (const [name,change] of Object.entries({
       width:f => f.style.width = "120px", origin:f => f.style.marginLeft = "16px",
       direction:f => f.dir = "rtl", step:f => f.step = "5", limit:f => f.max = "200",

@@ -1,4 +1,4 @@
-import {auxiliaryPen, watchRemoval} from "./contact.mjs";
+import {auxiliaryPen, watchGesture} from "./contact.mjs";
 
 // Share one gesture state between pointer capture and cancellable touch input.
 // Leave native scrolling alone until a downward pull starts at the top edge.
@@ -33,9 +33,8 @@ export function mountRefreshable(target, {refresh, progress, threshold = 64, ena
     if (pointer) target.setPointerCapture(id);
     const listeners = new AbortController();
     const options = {signal:listeners.signal,capture:true};
-    const checkRemoval = watchRemoval(node,listeners.signal,cancel);
+    const checkRemoval = watchGesture(node,listeners.signal,cancel);
     drag = {id, pointer, node, listeners, checkRemoval, x:contact.clientX, y:contact.clientY, claimed:false};
-    win.addEventListener("resize",cancel,options);
     doc.addEventListener("keydown",event => {
       if (event.key !== "Escape" || event.isComposing) return;
       if (drag.claimed) {
@@ -102,8 +101,5 @@ export function mountRefreshable(target, {refresh, progress, threshold = 64, ena
     });
     listen(target, "touchcancel", cancel);
   }
-  listen(win, "blur", cancel);
-  listen(win, "pagehide", cancel);
-  listen(doc, "visibilitychange", cancel);
   return {cancel, destroy() { events.abort(); cancel(); }};
 }

@@ -73,11 +73,14 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     else if (grid.getAttribute("aria-activedescendant") !== active.id) grid.setAttribute("aria-activedescendant", active.id);
     input?.sync();
   }
-  function pick(id, event) {
-    select(id, {toggle: event.ctrlKey || event.metaKey, extend: event.shiftKey});
+  function pick(id, event, beforeChange) {
+    return changeSelection(id, {toggle:event.ctrlKey || event.metaKey, extend:event.shiftKey}, beforeChange);
   }
   // Row actions can use the same anchor and ID checks as modified clicks.
-  function select(id, {toggle = false, extend = false} = {}) {
+  function select(id, options) {
+    return changeSelection(id, options);
+  }
+  function changeSelection(id, {toggle = false, extend = false} = {}, beforeChange) {
     if (signal.aborted) return false;
     const index = reader.indexOf(id), from = reader.indexOf(anchor);
     if (index < 0) return false;
@@ -93,6 +96,9 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     cursor = id;
     syncSelection();
     syncMove();
+    // Let a row press acquire its move before the app can redirect focus,
+    // replace the snapshot or issue a move of its own in onChange.
+    beforeChange?.();
     changed();
     return true;
   }

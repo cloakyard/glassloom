@@ -57,6 +57,15 @@ export async function checkPaneConsumer(page, src) {
         changes.length !== 1 || sizeInput.valueAsNumber !== reset) throw Error("Redirected press resized the split");
     contact(remount.divider, "pointerdown", 260);
     contact(remount.divider, "pointermove", 220);
+    if (remount.value === reset) throw Error("Missing split preview before freeze");
+    document.dispatchEvent(new Event("freeze"));
+    document.dispatchEvent(new Event("resume"));
+    contact(remount.divider, "pointerup", 190);
+    if (remount.value !== reset || remount.preferred !== null || changes.length !== 1 ||
+        sizeInput.valueAsNumber !== reset || remount.divider.hasAttribute("data-dragging") ||
+        remount.divider.getAttribute("aria-valuenow") !== String(reset)) throw Error("Stale split after freeze");
+    contact(remount.divider, "pointerdown", 260);
+    contact(remount.divider, "pointermove", 220);
     const preview = [remount.value, remount.preferred];
     remount.update(null);
     contact(remount.divider, "pointerup", 190);

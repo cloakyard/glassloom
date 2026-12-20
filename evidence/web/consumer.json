@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-92b13c7445a71088",
+  "version": "glassloom-787e791674dacce8",
   "sha256": "7cb5d0e2d182bdb9705a7e6bdbfd0f11b3335e893931fc72c60e9895fa73e449",
   "reproducible": true,
   "browsers": {
@@ -82,7 +82,11 @@
           "thumb",
           "appMove",
           "headerShift",
-          "headerFocus"
+          "headerFocus",
+          "redirectFocus",
+          "selectionFocus",
+          "selectionUpdate",
+          "freeze"
         ],
         "builtThroughJump": 10,
         "rowHeights": [
@@ -971,7 +975,11 @@
           "thumb",
           "appMove",
           "headerShift",
-          "headerFocus"
+          "headerFocus",
+          "redirectFocus",
+          "selectionFocus",
+          "selectionUpdate",
+          "freeze"
         ],
         "builtThroughJump": 10,
         "rowHeights": [
@@ -1478,7 +1486,11 @@
           "thumb",
           "appMove",
           "headerShift",
-          "headerFocus"
+          "headerFocus",
+          "redirectFocus",
+          "selectionFocus",
+          "selectionUpdate",
+          "freeze"
         ],
         "builtThroughJump": 10,
         "rowHeights": [

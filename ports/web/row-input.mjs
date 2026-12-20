@@ -1,4 +1,4 @@
-import {watchRemoval} from "./contact.mjs";
+import {watchGesture} from "./contact.mjs";
 
 const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
 
@@ -27,7 +27,7 @@ export function rowTouch(body, get, select, open, signal, keyOf = row => row.dat
     const key = keyOf(row);
     const events = new AbortController();
     const options = {capture:true,passive:true,signal:events.signal};
-    press = {key,row,x,y,events,checkRemoval:watchRemoval(row,events.signal,cancel)};
+    press = {key,row,x,y,events,checkRemoval:watchGesture(row,events.signal,cancel)};
     win.addEventListener("pointermove", e => {
       if (e.pointerId === pointerId && !valid(e)) cancel();
     }, options);
@@ -40,10 +40,9 @@ export function rowTouch(body, get, select, open, signal, keyOf = row => row.dat
     for (const name of ["pointercancel","lostpointercapture"]) win.addEventListener(name, e => {
       if (e.pointerId === pointerId) cancel();
     }, options);
-    for (const name of ["pointerdown","scroll","resize","keydown","contextmenu","visibilitychange","pagehide"]) {
+    for (const name of ["pointerdown","scroll","keydown","contextmenu"]) {
       win.addEventListener(name,cancel,options);
     }
-    win.addEventListener("blur",cancel,{signal:events.signal});
     if (open) press.timer = win.setTimeout(() => {
       if (!valid(event)) return cancel();
       // A platform contextmenu can arrive before or after the timer. The
