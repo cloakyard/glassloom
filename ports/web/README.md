@@ -262,7 +262,7 @@ For a longer recovery check, run this from the checkout after installing the sit
 node site/scripts/test-web-consumer.mjs --chromium-only --stress
 ```
 
-The standard run revokes artwork three times per renderer, alternates collapse and opaque mode for 12 cycles and simulates 12 page suspensions. Stress mode runs 100 of each. To test the extracted ZIP, run **Glass profiles and browser optics** on `dev` in GitHub Actions with `stress` enabled.
+Per renderer, the standard run exercises three artwork revocation cycles and 12 cycles each of panel collapse or opacity, overlapping app and tab pauses, and page suspension. Browser lifecycle events are simulated. Stress mode runs 100 of each. To test the extracted ZIP, run **Glass profiles and browser optics** on `dev` in GitHub Actions with `stress` enabled.
 
 The test compares the first restored frame with a full repaint, checks canvas dimensions and counts live resources. Six idle frames must submit no work. Use a device profiler for GPU memory.
 
@@ -280,7 +280,9 @@ WebGPU gets one replacement per mounted surface, including a loss during pipelin
 
 The packaged `loadShader()` shares one download across surfaces using the same module. Once verified, the shader stays available for offline recovery in that document. A fresh page load still needs the package assets. A failed download or integrity check leaves the affected surface opaque. A later call can retry.
 
-When the page enters the back-forward cache, the host cancels unfinished setup and releases its renderer. On return it requests a new device and repaints the backdrop. A late device from the previous request is destroyed before it can take over the canvas. The [consumer replay](../../evidence/web/consumer.json) interrupts both a pending shader download and a device request.
+On `dev`, switching to another browser tab automatically pauses the hidden document. To pause an editor that stays mounted behind another panel, call `surface.setSuspended(true)`. Both paths cancel unfinished setup, shrink the canvases to one pixel and release frame textures. Compiled pipelines stay available. Call `surface.setSuspended(false)` to clear the app pause. Painting resumes when the page is also active and visible.
+
+A browser freeze or `pagehide` also releases the renderer. On return the first frame repaints the current backdrop even if its key is unchanged. A late device from an earlier request is discarded. Pausing retains access to artwork. [Revoke it](#revoke-artwork-before-switching-files) before entering a protected tool.
 
 If a panel collapses during setup, the host releases any pending device. A collapsed panel shrinks both canvases to one pixel. An opaque panel keeps the full backdrop. Both release frame textures and keep any compiled pipelines. Forced colors and reduced transparency take precedence over acquiring a device.
 

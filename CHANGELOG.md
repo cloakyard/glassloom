@@ -6,6 +6,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- Web surfaces release frame textures when the tab is hidden. Use `surface.setSuspended(true)` to pause a covered panel and `false` to resume it.
 - Field Notes can run from a single HTML file. Try the sidebar, tab lens and precision fields offline with a local photo.
 - The offline toolbar demo supports grouped commands, mirrored layouts and cancelling a resize with Escape. Its slider fits the available space and announces the width in pixels.
 - Web apps can set `increaseContrast: true` on a surface. The calibration page compares both contrast settings with SwiftUI and measures the curved shoulders separately.
@@ -16,6 +17,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- Web editors discard unfinished graphics setup on a browser freeze. Revoking artwork during presentation keeps the controls opaque.
 - Refreshing a Web editor with the same selection preserves sidebar scrolling and tab drags. In wide layouts, changing the remembered tab keeps both writing panels visible.
 - Web inspectors keep the active text field in view when the on-screen keyboard shrinks or pans the viewport. In short windows the heading, fields and actions scroll together.
 - Web tool search stays above the on-screen keyboard on compact layouts. Switching to the sidebar keeps the query. Escape after a shortcut restores focus and the previous text selection.
