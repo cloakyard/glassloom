@@ -42,7 +42,9 @@ const tools = mountIconRail(slot, {
 
 Give each item a unique string `id`, a `label` and an `icon` key. Optional fields are `group`, `aliases` and `disabled`. Call `tools.setDisabled("crop", true)` to block activation in both the sidebar and open search results. Pass `false` to restore it. Disabled tools remain discoverable. Use `section: true` to mark the current section instead of a pressed tool.
 
-Arrow keys, Home and End move focus. Enter or Space chooses. Labels appear after 300 ms of hover or immediately on keyboard focus. The search button stays outside the scrolling list. It opens the full catalog even on touch. The separate `mountSearch` suggestion limit is unchanged. Use `tools.open()` for an app shortcut and `tools.destroy()` on teardown.
+Arrow keys, Home and End move focus. Enter or Space chooses. Labels appear after 300 ms of hover or immediately on keyboard focus. The search button stays outside the scrolling list and opens the full catalog.
+
+Call `tools.open()` from an app shortcut. Escape returns to the field you were editing with its selection intact. On phones and in short windows the catalog centers above the on-screen keyboard. With more space it moves beside the sidebar without clearing the query. Call `tools.destroy()` before remounting.
 
 ### Preview the inspector and tabs
 
@@ -729,7 +731,9 @@ Reduce Transparency, forced colors and GPU loss select the opaque treatment. Inc
 
 ## Anchor a panel and edit a color
 
-Open the [tint studio](../../site/src/pages/showcase/palette.astro) at `/showcase/palette/`. Use `mountPopover({opener, dialog, initial, boundary, edge, fallbackFocus, onClose})` with a button and a labeled native dialog. The optional boundary limits placement inside the viewport. The default edge is `bottom`. Pass `top`, `leading`, `trailing` or a callback returning an edge. If space runs out the panel flips sides, then tries the other axis. For a very small viewport it fits inside the available area and scrolls. Open and dismiss with `open()` and `dismiss()`. The optional `onClose` receives the dismissal reason. Supply a fallback focus target if the opener can disappear.
+Open the [tint studio](../../site/src/pages/showcase/palette.astro) at `/showcase/palette/`. Use `mountPopover({opener, dialog, initial, boundary, edge, fallbackFocus, onClose})` with a button and a labeled native dialog. The optional boundary limits placement inside the viewport. The default edge is `bottom`. Anchored panels try the opposite side and then the other axis if space runs out.
+
+Use `top`, `leading`, `trailing` or `center` for other placements. A centered dialog follows the visible viewport and any keyboard bounds the browser reports. If `edge` is a callback, call `reposition()` when its result changes. Use `open({returnFocus: field})` for a shortcut that should return to a specific element. Plain `open()` returns to the opener. Supply `fallbackFocus` if the opener can disappear. Call `dismiss()` to close. The optional `onClose` receives the reason.
 
 ```js
 const picker = mountColorPicker({

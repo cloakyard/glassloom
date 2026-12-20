@@ -32,43 +32,91 @@ function intersect(a, b) {
     right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom)};
 }
 
+// A keyboard can shrink the visual viewport, overlay it, or do both.
+// Intersect first so we never subtract a keyboard height twice.
+function availableArea(win, boundary) {
+  const viewport = win.visualViewport;
+  const left = viewport?.offsetLeft ?? 0, top = viewport?.offsetTop ?? 0;
+  const screen = {left, top, right: left + (viewport?.width ?? win.innerWidth),
+    bottom: top + (viewport?.height ?? win.innerHeight)};
+  const area = boundary ? intersect(screen, boundary.getBoundingClientRect()) : screen;
+  const keys = win.navigator.virtualKeyboard?.boundingRect;
+  if (keys?.height && keys.left < area.right && keys.right > area.left &&
+      keys.top < area.bottom && keys.bottom > area.top) {
+    if (keys.top - area.top >= area.bottom - keys.bottom) area.bottom = keys.top;
+    else area.top = keys.bottom;
+  }
+  return area;
+}
+
 let nextPopover = 0;
 
 export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "bottom", onOpen, onClose}) {
   const events = new AbortController();
   const options = {signal: events.signal};
-  let frame = 0, active = false;
+  const win = opener.ownerDocument.defaultView;
+  let frame = 0, active = false, source, tracking;
   function dismiss(reason = "action") {
     if (!active) return;
     active = false;
-    cancelAnimationFrame(frame);
+    win.cancelAnimationFrame(frame);
+    frame = 0;
+    tracking?.abort();
+    tracking = undefined;
     visibility.disconnect();
+    const previous = source;
+    source = undefined;
     if (dialog.open) dialog.close(reason);
     opener.setAttribute("aria-expanded", "false");
     const target = reason === "anchorHidden" || opener.disabled || !opener.getClientRects().length
       ? fallbackFocus : opener;
-    target?.focus({preventScroll: true});
+    const restore = previous?.isConnected && !previous.matches(":disabled") &&
+      !previous.closest("[inert]") && previous.getClientRects().length ? previous : target;
+    restore?.focus({preventScroll: true});
     onClose?.(reason);
   }
-  const visibility = new IntersectionObserver(entries => {
+  const visibility = new win.IntersectionObserver(entries => {
     if (!entries.at(-1).isIntersecting) dismiss("anchorHidden");
   });
   function position() {
+    frame = 0;
+    if (!active) return;
     try { followAnchor(); }
     catch (error) {
       dismiss("error");
       throw error;
     }
   }
+  function schedule() {
+    if (active && !frame) frame = win.requestAnimationFrame(position);
+  }
+  // A centered catalog is independent of its launcher's position. Only
+  // changes to the available space need another layout measurement.
+  function watchSpace() {
+    if (tracking) return;
+    tracking = new AbortController();
+    const {signal} = tracking;
+    const size = new win.ResizeObserver(schedule);
+    size.observe(dialog);
+    signal.addEventListener("abort", () => size.disconnect(), {once:true});
+    win.addEventListener("resize", schedule, {signal});
+    win.visualViewport?.addEventListener("resize", schedule, {signal});
+    win.visualViewport?.addEventListener("scroll", schedule, {signal});
+    win.navigator.virtualKeyboard?.addEventListener("geometrychange", schedule, {signal});
+  }
   function followAnchor() {
     if (!dialog.open || !dialog.isConnected) return dismiss("closed");
-    const viewport = window.visualViewport;
-    const left = viewport?.offsetLeft ?? 0, top = viewport?.offsetTop ?? 0;
-    const screen = {left, top, right: left + (viewport?.width ?? innerWidth),
-      bottom: top + (viewport?.height ?? innerHeight)};
-    const area = boundary ? intersect(screen, boundary.getBoundingClientRect()) : screen;
-    const anchor = intersect(area, opener.getBoundingClientRect());
-    if (anchor.left >= anchor.right || anchor.top >= anchor.bottom) return dismiss("anchorHidden");
+    const area = availableArea(win,boundary);
+    const preferred = typeof edge === "function" ? edge() : edge;
+    const centered = preferred === "center";
+    if (centered && !boundary) watchSpace();
+    else if (tracking) {
+      tracking.abort();
+      tracking = undefined;
+    }
+    const anchor = centered ? null : intersect(area, opener.getBoundingClientRect());
+    if (anchor && (anchor.left >= anchor.right || anchor.top >= anchor.bottom)) return dismiss("anchorHidden");
+    if (area.right <= area.left || area.bottom <= area.top) return;
     const margin = Math.min(8, (area.right-area.left)/4, (area.bottom-area.top)/4);
     const box = {left: area.left + margin, top: area.top + margin,
       right: area.right - margin, bottom: area.bottom - margin};
@@ -78,21 +126,26 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     set("maxWidth", box.right - box.left);
     set("maxHeight", box.bottom - box.top);
     const {width, height} = dialog.getBoundingClientRect();
-    const preferred = typeof edge === "function" ? edge() : edge;
-    const panel = place(anchor, width, height, box, preferred, getComputedStyle(opener).direction === "rtl");
+    const panel = anchor
+      ? place(anchor, width, height, box, preferred, win.getComputedStyle(opener).direction === "rtl")
+      : {side:"center", left:(box.left+box.right-width)/2, top:(box.top+box.bottom-height)/2};
     set("left", panel.left);
     set("top", panel.top);
     if (dialog.dataset.side !== panel.side) dialog.dataset.side = panel.side;
     // A moving opener can change position without resizing or scrolling.
-    frame = requestAnimationFrame(position);
+    if (!centered || boundary) schedule();
   }
   const touched = touchActivation(opener, events.signal);
   function open(event) {
     if (active || events.signal.aborted || opener.disabled || !opener.getClientRects().length) return;
-    opener.focus({preventScroll: true});
+    source = event?.returnFocus;
+    if (!source) opener.focus({preventScroll: true});
+    if (events.signal.aborted) return;
     dialog.toggleAttribute("data-gl-touch",touched(event));
     onOpen?.();
+    if (events.signal.aborted) return;
     dialog.showModal();
+    if (events.signal.aborted) return dialog.close();
     active = true;
     opener.setAttribute("aria-expanded", "true");
     visibility.observe(opener);
@@ -137,7 +190,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
       stops.at(event.shiftKey ? -1 : 0).focus();
     }
   }, options);
-  return {open, dismiss, destroy() {
+  return {open, dismiss, reposition:schedule, destroy() {
     events.abort();
     dismiss("destroy");
     dialog.removeAttribute("data-gl-touch");

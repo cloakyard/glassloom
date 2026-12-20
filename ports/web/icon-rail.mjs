@@ -40,6 +40,7 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
   hint.setAttribute("aria-hidden", "true");
   hint.hidden = true;
   const dialog = make("dialog", "gl-index", fragment);
+  dialog.style.setProperty("--gl-rows",items.length);
   dialog.setAttribute("aria-label", strings.browse);
   const head = make("div", "gl-heading", dialog);
   make("strong", "", head, strings.browse);
@@ -52,7 +53,7 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
   const count = make("div", "gl-count", dialog);
   count.setAttribute("role", "status");
   const results = make("div", "gl-results", dialog);
-  const buttons = [], entries = [];
+  const buttons = [], entries = [], visible = [];
   const indices = new Map(items.map(({id},i) => [id,i]));
   const disabled = new Set();
   const labels = items.map(item => [item.label, item.group, ...(item.aliases ?? [])].join(" ").toLocaleLowerCase());
@@ -163,12 +164,14 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
   }
   function filter() {
     const query = search.value.toLocaleLowerCase().trim().split(/\s+/);
-    let n = 0;
+    visible.length = 0;
     entries.forEach((b,i) => {
-      b.hidden = !query.every(t => labels[i].includes(t));
-      if (!b.hidden) n++;
+      const hidden = !query.every(t => labels[i].includes(t));
+      if (b.hidden !== hidden) b.hidden = hidden;
+      if (!hidden) visible.push(b);
     });
-    count.textContent = strings.count(n, items.length);
+    const summary = strings.count(visible.length, items.length);
+    if (count.textContent !== summary) count.textContent = summary;
     results.scrollTop = 0;
   }
   items.forEach((item,i) => {
@@ -208,7 +211,7 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
   // Keep both overlays in the same tree as their opener, outside clipped lists.
   (root.getRootNode().host ? root.getRootNode() : doc.body).append(dialog,hint);
   const popup = mountPopover({opener:launcher, dialog, initial:search,
-    edge:() => list.hidden ? "top" : "trailing",
+    edge:() => list.hidden ? "center" : "trailing",
     onOpen() { hide(); search.value = ""; filter(); },
     onClose:hide});
   listen(close, "click", () => popup.dismiss());
@@ -223,26 +226,32 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
       popup.dismiss("escape");
       return;
     }
-    const visible = entries.filter(b => !b.hidden);
     if (e.target === search && e.key === "Enter" && visible.length === 1) {
       e.preventDefault();
       visible[0].click();
     } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      const all = [search, ...visible];
-      const i = all.indexOf(dialog.getRootNode().activeElement);
-      all[(i + (e.key === "ArrowDown" ? 1 : -1) + all.length)%all.length].focus();
+      const i = visible.indexOf(dialog.getRootNode().activeElement);
+      const next = e.key === "ArrowDown" ? i+1 : i < 0 ? visible.length-1 : i-1;
+      (visible[next] ?? search).focus();
     }
   });
   watchEditorSpace(container, signal, (space, compact) => {
     if (compact && list.contains(rail.getRootNode().activeElement)) launcher.focus({preventScroll:true});
     rail.dataset.glSpace = space;
     list.hidden = compact;
+    popup.reposition();
     hide();
     if (!compact && active >= 0) update(items[active].id);
   });
   if (!update(selected)) update(null);
-  return {rail, launcher, update, setDisabled, open:() => popup.open(), dismiss:popup.dismiss,
+  // A keyboard shortcut can come from an in-progress text edit. Let the
+  // native modal restore its selection without focusing the launcher first.
+  function open() {
+    const field = rail.getRootNode().activeElement;
+    popup.open({returnFocus:field && field !== doc.body ? field : undefined});
+  }
+  return {rail, launcher, update, setDisabled, open, dismiss:popup.dismiss,
     destroy() {
       events.abort();
       hide();

@@ -284,14 +284,19 @@ export async function checkRail(page, src) {
       const root = host.appendChild(document.createElement("div"));
       root.style.height = "210px";
       const chosen = [];
-      const api = mountIconRail(root, {container:host,
+      const mount = () => mountIconRail(root, {container:host,
         items:names.map((label,i) => ({id:String(i), label, disabled:i === names.length-1, group:i < 4 ? "First" : "More",
           aliases:i === names.length-1 ? ["tail"] : []})),
         strings:{title,browse:"All "+title,search:"Find",close:"Close",count:(n,total) => n+" / "+total},
         icon:() => document.createElementNS("http://www.w3.org/2000/svg","svg"),
         selected:"0",section:title === "Sections",onChoose:id => {chosen.push(id);api.update(id);}});
-      const layer = editorLayer(api.rail);
-      window.catalog = {host,api,chosen,layer};
+      let api = mount();
+      window.catalog = {host,api,chosen,layer:editorLayer(api.rail),remount() {
+        this.layer.destroy();
+        api.destroy();
+        this.api = api = mount();
+        this.layer = editorLayer(api.rail);
+      }};
     },{src,names,title});
     const rail = page.getByRole("navigation",{name:title,exact:true});
     const first = rail.getByRole("button",{name:names[0],exact:true});
@@ -372,6 +377,7 @@ export async function checkRail(page, src) {
     assert(await opener.evaluate(el => el === document.activeElement));
     assert.deepEqual(await page.evaluate(() => catalog.chosen),[String(names.length-1)]);
     await opener.tap();
+    if (!i) await checkCatalogViewport(page,key);
     await page.evaluate(() => {
       catalog.layer.destroy();
       catalog.api.destroy();
@@ -382,6 +388,88 @@ export async function checkRail(page, src) {
     result.push(names.length);
   }
   return result;
+}
+
+// The phone launcher is below the keyboard. Keep a live query through
+// both keyboard models and a switch back to the anchored tablet layout.
+async function checkCatalogViewport(page,key) {
+  await page.evaluate(async key => {
+    const replace = (obj,name,value) => {
+      const old = Object.getOwnPropertyDescriptor(obj,name);
+      Object.defineProperty(obj,name,{value,configurable:true});
+      return () => old ? Object.defineProperty(obj,name,old) : delete obj[name];
+    };
+    const view = Object.assign(new EventTarget(),{offsetTop:0,offsetLeft:0,width:innerWidth,height:innerHeight,scale:1});
+    const keyboard = Object.assign(new EventTarget(),{boundingRect:new DOMRect()});
+    const restoreView = replace(window,"visualViewport",view);
+    const restoreKeys = replace(navigator,"virtualKeyboard",keyboard);
+    const settle = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))));
+    const {host} = catalog;
+    try {
+      const old = catalog.api;
+      Object.assign(host.style,{top:"620px",height:"72px"});
+      catalog.remount();
+      old.open();
+      const {api} = catalog;
+      api.setDisabled(key,false);
+      api.open();
+      const dialog = document.querySelector(".gl-index");
+      const query = dialog.querySelector("input");
+      const list = dialog.querySelector(".gl-results");
+      view.height = 124;
+      view.dispatchEvent(new Event("resize"));
+      await settle();
+      list.scrollTop = list.scrollHeight;
+      const last = list.lastElementChild.getBoundingClientRect();
+      if (last.top < list.getBoundingClientRect().top || last.bottom > view.height ||
+          last.height < 44) throw Error("Cannot scroll to the final tool above the keyboard");
+      query.value = "no such tool";
+      query.dispatchEvent(new Event("input"));
+      const empty = dialog.querySelector('[role="status"]').getBoundingClientRect();
+      if (empty.height < 10 || empty.bottom > view.height) throw Error("Empty search feedback hidden");
+      query.value = "tail";
+      query.dispatchEvent(new Event("input"));
+      query.setSelectionRange(1,3);
+      const verify = async (top,bottom) => {
+        await settle();
+        const panel = dialog.getBoundingClientRect();
+        const row = dialog.querySelector(".gl-result:not([hidden])").getBoundingClientRect();
+        const field = query.getBoundingClientRect(), close = dialog.querySelector(".gl-close").getBoundingClientRect();
+        if (!dialog.open || panel.top < top || panel.bottom > bottom || field.bottom > row.top ||
+            row.bottom > list.getBoundingClientRect().bottom || row.bottom > panel.bottom ||
+            row.height < 44 || close.height < 44 || close.bottom > panel.bottom ||
+            query !== document.activeElement || query.value !== "tail" || query.selectionStart !== 1 ||
+            query.selectionEnd !== 3) throw Error("Catalog clipped or lost focus at "+top+"–"+bottom);
+      };
+      await verify(0,124);
+      view.height = 172;
+      view.dispatchEvent(new Event("resize"));
+      await verify(0,172);
+      view.offsetTop = 57;
+      view.dispatchEvent(new Event("scroll"));
+      await verify(57,229);
+      let reads = 0;
+      const read = dialog.getBoundingClientRect.bind(dialog);
+      dialog.getBoundingClientRect = () => { reads++; return read(); };
+      await settle();
+      delete dialog.getBoundingClientRect;
+      if (reads) throw Error("Idle compact catalog kept measuring layout");
+      Object.assign(view,{offsetTop:0,height:innerHeight});
+      view.dispatchEvent(new Event("resize"));
+      await settle();
+      keyboard.boundingRect = new DOMRect(0,300,innerWidth,innerHeight-300);
+      keyboard.dispatchEvent(new Event("geometrychange"));
+      await verify(0,300);
+      Object.assign(host.style,{top:"0",width:"740px",height:"570px"});
+      await verify(0,300);
+      if (dialog.dataset.side !== "right") throw Error("Catalog did not return to sidebar");
+      query.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",isComposing:true,bubbles:true}));
+      if (!dialog.open) throw Error("Composition chose a tool");
+      query.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+    } finally { restoreKeys(); restoreView(); }
+  },key);
+  assert.deepEqual(await page.evaluate(() => catalog.chosen),[key,key]);
+  assert.equal(await page.locator(".gl-index").count(),1);
 }
 
 export async function checkInspector(page, src) {
@@ -716,6 +804,11 @@ export async function checkPhoto(page) {
   const picker = page.locator("#photo"), remove = page.locator("#remove");
   const title = page.locator("#title");
   await title.fill("Private draft");
+  await title.evaluate(el => el.setSelectionRange(2,7,"backward"));
+  await title.press("Control+k");
+  await page.getByRole("searchbox").press("Escape");
+  assert.deepEqual(await title.evaluate(el => [el === document.activeElement,el.value,
+    el.selectionStart,el.selectionEnd,el.selectionDirection]),[true,"Private draft",2,7,"backward"]);
   await title.press("Control+k");
   const search = page.getByRole("searchbox");
   await search.fill("background");
