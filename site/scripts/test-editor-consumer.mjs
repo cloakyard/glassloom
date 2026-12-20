@@ -162,14 +162,17 @@ export async function checkRevocation(page, src, backend = "WebGPU", cycles = 3)
         ctx.fillRect(0,0,art.width,art.height);
       }};
     }
-    async function until(test) {
+    let cycle;
+    async function until(test, phase) {
       const start = performance.now();
       while (!test()) {
-        if (performance.now()-start > 8000) throw Error(backend+" timed out in "+state?.mode+" "+state?.detail);
+        if (performance.now()-start > 8000) throw Error(backend+" revocation "+cycle+" timed out during "+
+          phase+" ("+(window.pendingSetup?.() || state?.detail || state?.mode)+")");
         await frame();
       }
     }
     for (let i=0;i<cycles;i++) {
+      cycle = i+1;
       approved = "A";
       let ready, unblock, solid = false;
       const waiting = new Promise(resolve => unblock = resolve);
@@ -190,26 +193,26 @@ export async function checkRevocation(page, src, backend = "WebGPU", cycles = 3)
         api.invalidate();
         if (!canvas.hidden || art.width !== 1 || ctx.getImageData(0,0,1,1).data[3]) stale++;
       }
-      async function show(id) {
+      async function show(id, phase) {
         const before = frames;
         approved = id;
         api.setBackdrop(source(id));
-        await until(() => frames > before);
+        await until(() => frames > before, phase);
       }
       // Revoke during setup and allow the old promise to settle late.
-      await until(() => ready);
+      await until(() => ready, "initial shader request");
       protect();
       unblock(code);
-      await show("B");
-      await show("A");
+      await show("B","replacement during setup");
+      await show("A","source change");
       art.style.width = (100+i%2)+"px";
       api.invalidate();
       protect();
       dispatchEvent(new Event("pagehide"));
       dispatchEvent(new Event("pageshow"));
       await frame();
-      await show("B");
-      await show("A");
+      await show("B","page restore");
+      await show("A","source change after page restore");
       if (gl) {
         const loss = canvas.getContext("webgl2").getExtension("WEBGL_lose_context");
         const lost = event(canvas,"webglcontextlost");
@@ -226,11 +229,11 @@ export async function checkRevocation(page, src, backend = "WebGPU", cycles = 3)
         protect();
         await device.lost;
       }
-      await show("B");
+      await show("B","device recovery");
       solid = true;
       approved = "A";
       api.setBackdrop(source("A"));
-      await until(() => art.width > 1 && canvas.hidden);
+      await until(() => art.width > 1 && canvas.hidden, "opaque redraw");
       if (ctx.getImageData(0,0,1,1).data[0] !== 255) throw Error("Opaque backdrop skipped");
       protect();
       const before = submissions;

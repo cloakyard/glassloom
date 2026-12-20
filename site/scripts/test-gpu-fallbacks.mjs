@@ -78,6 +78,7 @@ export async function checkGPUFallbacks(browser, url, assets) {
       if (scenario === "noAdapter") {
         // Lose and restore the actual context. The form must remain editable
         // while opaque and the restored canvas must keep the same context type.
+        await page.context().setOffline(true);
         await page.evaluate(() => {
           const gl = document.querySelector("#lens").getContext("webgl2");
           window.loss = gl.getExtension("WEBGL_lose_context");
@@ -88,6 +89,7 @@ export async function checkGPUFallbacks(browser, url, assets) {
         await page.locator("#volume").press("ArrowRight");
         await page.evaluate(() => window.loss.restoreContext());
         await page.locator("#lens").waitFor();
+        await page.context().setOffline(false);
         assert.equal(await page.locator("output").innerText(), "52%");
         assert.deepEqual(await page.evaluate(() => window.attempts), requests);
         await page.emulateMedia({forcedColors: "active"});
@@ -176,9 +178,8 @@ export async function checkGPUFallbacks(browser, url, assets) {
       await page.close();
     }
   }
-  // Suspend after the adapter responds but before the first device is
-  // delivered. A resumed page must not wait for, or lose its canvas to,
-  // that earlier request. Use real devices for both generations.
+  // Suspend during the first shader fetch, then again during device setup.
+  // Neither suspended request may prevent a fresh one from drawing.
   const page = await browser.newPage();
   try {
     await page.addInitScript(() => {
@@ -194,12 +195,20 @@ export async function checkGPUFallbacks(browser, url, assets) {
         return device;
       };
     });
-    await page.goto(url);
-    await page.waitForFunction(() => window.resumeRequest !== undefined);
-    await page.evaluate(() => {
-      window.dispatchEvent(new PageTransitionEvent("pagehide", {persisted: true}));
-      window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));
+    let hold;
+    const pending = new Promise(resolve => hold = resolve);
+    await page.route("**/*.wgsl", route => hold(route), {times:1});
+    const resume = () => page.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent("pagehide", {persisted:true}));
+      window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted:true}));
     });
+    await page.goto(url);
+    const interrupted = await pending;
+    await resume();
+    await page.waitForFunction(() => window.resumeRequest !== undefined);
+    await interrupted.abort();
+    await page.context().setOffline(true);
+    await resume();
     await page.getByText("WebGPU · Shared glass shader", {exact: true}).waitFor();
     await page.evaluate(() => window.resumeRequest());
     await page.waitForFunction(() => window.released);
@@ -209,7 +218,7 @@ export async function checkGPUFallbacks(browser, url, assets) {
     assert.equal(await page.evaluate(() => window.requests), 2);
     assert(await page.locator("#lens").isVisible());
     assert.equal(await page.locator("output").innerText(), "51%");
-    report.resume = {devices: 2, staleDeviceReleased: true, volume: "51%"};
+    report.resume = {devices: 2, staleDeviceReleased: true, offline: true, volume: "51%"};
   } finally {
     await page.close();
   }

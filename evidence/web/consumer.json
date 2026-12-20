@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-761803ea58ec8528",
+  "version": "glassloom-0d9129aa38c83c7d",
   "sha256": "7cb5d0e2d182bdb9705a7e6bdbfd0f11b3335e893931fc72c60e9895fa73e449",
   "reproducible": true,
   "browsers": {
@@ -685,7 +685,8 @@
               "uploads": 8,
               "writes": 0
             }
-          }
+          },
+          "shaderRequests": 1
         },
         "WebGL 2": {
           "frames": 115,
@@ -777,7 +778,8 @@
             }
           },
           "restoredPixels": 56544,
-          "fullRestorePixels": 493608
+          "fullRestorePixels": 493608,
+          "shaderRequests": 1
         }
       },
       "fallbacks": {
@@ -889,6 +891,7 @@
         "resume": {
           "devices": 2,
           "staleDeviceReleased": true,
+          "offline": true,
           "volume": "51%"
         },
         "collapsed": {

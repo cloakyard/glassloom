@@ -1,7 +1,7 @@
 import {checkDockLens, checkOverlay} from "./test-overlay-consumer.mjs";
 import {checkOverflow, checkRevocation, checkRail, checkInspector, checkDestinations, checkEditorLayouts, checkPhoto, checkEditorPackage} from "./test-editor-consumer.mjs";
 import {checkContactConsumer} from "./test-contact-consumer.mjs";
-import {checkBackdropReuse} from "./check-backdrop-reuse.mjs";
+import {checkBackdropReuse, traceSetup} from "./check-backdrop-reuse.mjs";
 import {checkSurfaceScale, checkSurfaceBudget} from "./check-surface-scale.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
@@ -340,7 +340,18 @@ try {
         assert.deepEqual(errors, []);
         results[mode] = {status: expected, detail: await diagnostic.textContent(),
           volume: "51%", shaderRequests: reads.filter(name => name === shaderPath).length};
-        if (mode !== "stale") {
+        if (mode === "stale") {
+          // An integrity failure must not poison the module. Two new callers
+          // share one retry once the server has the correct bytes again.
+          stale = false;
+          const retry = await page.evaluate(async src => {
+            const {loadShader} = await import(src);
+            const [first,second] = await Promise.all([loadShader(),loadShader()]);
+            return first === second && first;
+          }, "/demo/" + version + "/index.mjs");
+          assert.equal(retry, shader.toString());
+          assert.equal(reads.filter(name => name === shaderPath).length, 2);
+        } else {
           results[mode].fader = await checkGlassFader(page,expected,mode === "webgpu");
           // Load the check from a file URL. No server, imports or fetches.
           await page.context().setOffline(true);
@@ -375,6 +386,7 @@ try {
             await editor.goto(new URL("editor.html",url).href);
             results.overlay[backend] = await checkOverlay(editor, "/demo/" + version + "/index.mjs", backend);
             await checkDockLens(editor, "/demo/" + version + "/index.mjs", backend);
+            if (backend === "WebGPU") await editor.evaluate(traceSetup);
             results.protection[backend] = await checkRevocation(editor, "/demo/" + version + "/index.mjs", backend,
               process.argv.includes("--stress") ? 100 : 3);
             if (process.argv.includes("--stress")) console.log(backend, results.protection[backend].cycles, "artwork revocations passed");

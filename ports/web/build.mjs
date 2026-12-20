@@ -51,11 +51,31 @@ export {mountCanvas, createContainerShape} from "./canvas.mjs";
 export {drawBitmap, tintBitmap, createGradient, createMeshGradient} from "./drawing.mjs";
 export {mountPopover, mountColorPicker, mountHelpLink} from "./popover.mjs";
 
-export async function loadShader() {
+// This module names one immutable shader. Share a pending download and its
+// verified text across surfaces, independently of devices and artwork.
+let shader;
+export function loadShader() {
+  if (shader) return shader;
   const url = new URL("./${filename}", import.meta.url);
-  const response = await fetch(url, {integrity: "sha256-${digest.toString("base64")}"});
-  if (!response.ok) throw new Error("Glass shader request failed with " + response.status);
-  return response.text();
+  const controller = new AbortController();
+  function cancel() {
+    shader = undefined;
+    controller.abort();
+  }
+  // A returning page must not wait for a suspended connection. An old
+  // rejection must not evict a replacement started by pageshow.
+  globalThis.addEventListener?.("pagehide", cancel, {once:true});
+  shader = fetch(url, {integrity: "sha256-${digest.toString("base64")}", signal:controller.signal})
+    .then(response => {
+      if (!response.ok) throw new Error("Glass shader request failed with " + response.status);
+      return response.text();
+    })
+    .catch(error => {
+      if (!controller.signal.aborted) shader = undefined;
+      throw error;
+    })
+    .finally(() => globalThis.removeEventListener?.("pagehide", cancel));
+  return shader;
 }
 `;
 

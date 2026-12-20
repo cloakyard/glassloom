@@ -46,6 +46,9 @@ function program(gl, source) {
   }
 }
 
+// Keep only the immutable string that matched the generated GLSL. A custom
+// loader can return different bytes on any subsequent device or page restore.
+let verifiedSource;
 export async function openWebGLRenderer(canvas, shader, signal, overlay = false) {
   let reason = "webgl-context";
   try {
@@ -55,10 +58,14 @@ export async function openWebGLRenderer(canvas, shader, signal, overlay = false)
     reason = "shader-load";
     const code = typeof shader === "function" ? await shader() : shader;
     signal?.throwIfAborted();
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code));
-    signal?.throwIfAborted();
-    const hash = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("");
-    if (hash !== sourceHash) return {reason: "webgl-source"};
+    if (typeof code !== "string") return {reason: "webgl-source"};
+    if (code !== verifiedSource) {
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code));
+      signal?.throwIfAborted();
+      const hash = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("");
+      if (hash !== sourceHash) return {reason: "webgl-source"};
+      verifiedSource = code;
+    }
     reason = "webgl-pipeline";
     return {renderer: initialize(gl, canvas, overlay && gl.getContextAttributes().alpha)};
   } catch (error) {

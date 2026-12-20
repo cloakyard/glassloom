@@ -1,5 +1,27 @@
 import assert from "node:assert/strict";
 
+// Keep the real browser promises and deadlines. Report any stalled driver
+// calls on a timeout instead of attributing every delay to the first draw.
+export function traceSetup() {
+  const pending = new Map();
+  function watch(proto, name) {
+    const start = proto[name];
+    proto[name] = function(...args) {
+      const request = start.apply(this,args);
+      const stage = args[0]?.fragment?.entryPoint ?? name;
+      pending.set(request, {stage, at:performance.now()});
+      const done = () => pending.delete(request);
+      request.then(done,done);
+      return request;
+    };
+  }
+  watch(navigator.gpu,"requestAdapter");
+  watch(GPUAdapter.prototype,"requestDevice");
+  watch(GPUDevice.prototype,"createRenderPipelineAsync");
+  window.pendingSetup = () => Array.from(pending.values(), ({stage,at}) =>
+    stage+" pending "+Math.round(performance.now()-at)+" ms").join(", ");
+}
+
 // Draw the same sequence through two independent surfaces and read each
 // presented frame before the browser discards the drawing buffer.
 export async function checkBackdropReuse(browser, url, src, cycles = 12) {
@@ -7,8 +29,13 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
   for (const backend of ["WebGPU", "WebGL 2"]) {
     const page = await browser.newPage();
     try {
+      // Both independent surfaces and every resumed device must work from
+      // the first verified response, even if the shader origin disappears.
+      let shaderRequests = 0;
+      await page.route("**/*.wgsl", route => ++shaderRequests === 1 ? route.continue() : route.abort());
       await page.route("**/reuse.html", route => route.fulfill({contentType:"text/html",body:"<body></body>"}));
       await page.goto(new URL("reuse.html", url).href);
+      if (backend === "WebGPU") await page.evaluate(traceSetup);
       const result = await page.evaluate(async ({backend, src, cycles}) => {
         const {mountSurface, loadShader} = await import(src);
         const gl = backend === "WebGL 2";
@@ -272,7 +299,8 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
             const tick = () => new Promise(requestAnimationFrame);
             const singlePixel = el => el.width === 1 && el.height === 1;
             const restored = phase => new Promise((ok,fail) => {
-              const timeout = setTimeout(() => fail(new Error(backend + " did not resume after " + phase)), 5000);
+              const timeout = setTimeout(() => fail(new Error(backend + " did not resume after " + phase +
+                " (" + (window.pendingSetup?.() || "waiting for first frame") + ")")), 5000);
               resolve = pixels => {
                 clearTimeout(timeout);
                 if (canvas.hidden || live.size !== active || pixels.length !== expected.length ||
@@ -417,6 +445,12 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
           return {growth,sweep,drag,deeper,overlap,artwork,resize,restoredPixels,fullRestorePixels};
         }
         const fresh = await run(false), cached = await run(true);
+        if (gl) {
+          // Reusing the stock source must never authorize different bytes.
+          const {openWebGLRenderer} = await import(new URL("./webgl.mjs",new URL(src,location.href)));
+          const changed = await openWebGLRenderer(document.createElement("canvas"), await loadShader() + "\n");
+          if (changed.reason !== "webgl-source") throw Error("Accepted a changed shader after WebGL restore");
+        }
         if (!reference[0].some((v,i) => v !== reference[4][i])) throw new Error("Clear and Frosted were identical");
         return {frames:reference.length,errors,resumes,pageRestores,growth:cached.growth,baseline:fresh.sweep,reused:cached.sweep,
           drag:{baseline:fresh.drag,reused:cached.drag},
@@ -428,6 +462,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
       }, {backend, src, cycles});
       assert.equal(result.resumes, cycles);
       assert.equal(result.pageRestores, cycles);
+      assert.equal(shaderRequests, 1);
       assert.deepEqual(result.errors, [], backend + " differed from a full repaint");
       assert(result.baseline.filters > 0 && result.baseline.uploads === 8 && result.baseline.paints === 8);
       assert.deepEqual(result.reused, {paints:0,uploads:0,filters:0}, backend + " repeated static artwork work");
@@ -447,7 +482,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12) {
       assert.deepEqual(result.artwork.reused, {paints:0,uploads:0,draws:16,filters:0},
         backend + " repeated static foreground or panel work");
       if (backend === "WebGL 2") assert(result.restoredPixels > 0 && result.restoredPixels < result.fullRestorePixels);
-      report[backend] = result;
+      report[backend] = {...result,shaderRequests};
       if (cycles === 100) console.log(backend, result.resumes, "resumes and", result.pageRestores, "page restores passed");
     } finally { await page.close(); }
   }
