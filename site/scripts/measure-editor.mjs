@@ -4,26 +4,32 @@ import assert from "node:assert/strict";
 import {readdir,readFile} from "node:fs/promises";
 import {join} from "node:path";
 import {chromium} from "playwright";
+import {measureFrames} from "./measure-frames.mjs";
 
 const overlay = !process.argv.includes("--full");
-const [folder,mode] = process.argv.slice(2).filter(arg => arg !== "--full");
-if (!folder || mode && mode !== "--software") {
-  throw Error("Usage: node site/scripts/measure-editor.mjs glassloom-web [--software] [--full]");
+const frameArg = process.argv.slice(2).find(arg => arg.startsWith("--frames="));
+const frames = frameArg ? Number(frameArg.slice(9)) : 0;
+const [folder,mode,extra] = process.argv.slice(2).filter(arg => arg !== "--full" && arg !== frameArg);
+if (!folder || extra || mode && mode !== "--software" || frameArg && (!Number.isInteger(frames) || frames < 1 || frames > 144)) {
+  throw Error("Usage: node site/scripts/measure-editor.mjs glassloom-web [--software] [--full] [--frames=1..144]");
 }
 const modules = (await readdir(folder)).filter(name => /^glassloom-[0-9a-f]{16}$/.test(name));
 assert.equal(modules.length,1);
 const base = join(folder,modules[0]);
 const files = new Map();
 for (const name of await readdir(base)) files.set("/"+name,await readFile(join(base,name)));
+if (frames) files.set("/coffee.png",await readFile(new URL("../../reference/groups/coffee.png",import.meta.url)));
 const browser = await chromium.launch({args:["--enable-precise-memory-info",...(mode ? [
   "--enable-unsafe-webgpu","--use-angle=swiftshader","--enable-features=Vulkan","--use-vulkan=swiftshader",
 ] : [])]});
 try {
-  console.log(JSON.stringify({version:modules[0],chromium:browser.version(),mode:mode ?? "default",overlay,viewport:[390,740]}));
+  console.log(JSON.stringify({version:modules[0],chromium:browser.version(),mode:mode ?? "default",overlay,
+    ...(frames ? {frames,scale:2} : {viewport:[390,740]})}));
   for (const backend of ["WebGPU","WebGL 2","Solid"]) {
-    const page = await browser.newPage({viewport:{width:390,height:740}});
+    const page = await browser.newPage({viewport:{width:390,height:740},deviceScaleFactor:frames ? 2 : 1});
     await page.route("**/*",route => {
       const path = new URL(route.request().url()).pathname;
+      if (frames && path === "/") return route.fulfill({contentType:"text/html",body:"<!doctype html><body></body>"});
       if (path === "/") return route.fulfill({contentType:"text/html",body:`<!doctype html>
         <link rel="stylesheet" href="/layout.css"><link rel="stylesheet" href="/editor.css">
         <style>body{margin:0}canvas,main{position:fixed;inset:0;width:100%;height:100%}main{padding:12px}</style>
@@ -33,10 +39,15 @@ try {
         <button id="batch" role="tab" aria-controls="two">Batch</button></div></nav>
         <div class="gl-stage"><div id="one"></div><div id="two" hidden></div></div></main>`});
       if (!files.has(path)) return route.abort();
-      return route.fulfill({contentType:path.endsWith(".css") ? "text/css" :
+      return route.fulfill({contentType:path.endsWith(".png") ? "image/png" : path.endsWith(".css") ? "text/css" :
         path.endsWith(".mjs") ? "text/javascript" : "text/plain",body:files.get(path)});
     });
     await page.goto("http://127.0.0.1/");
+    if (frames) {
+      await measureFrames(page,{backend,overlay,frames,software:!!mode});
+      await page.close();
+      continue;
+    }
     const report = await page.evaluate(async ({backend,overlay}) => {
       if (backend === "WebGL 2") Object.defineProperty(navigator,"gpu",{value:undefined});
       const {loadShader,mountSurface,editorLayer,mountTabDock,mountEditorLayout} = await import("/index.mjs");
