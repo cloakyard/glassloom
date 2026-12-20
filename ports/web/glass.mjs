@@ -148,15 +148,28 @@ function sampleDepth(p) {
   return Math.max(blur, p[8] > 0 ? 1 : 0);
 }
 
+function sampleReach(p) {
+  const scale = p[5], frost = p[7];
+  // Standard materials have no bend. The outermost of the 4 × 4 taps
+  // sits three quarter-steps away. Include the original edge pixels too.
+  if (!p[15]) return Math.max(.5 + .55 * scale, 1 + .75 * frost);
+  // Match Lens::inward_padding in patches/glass_sampling.rs. The active
+  // Regular capsule caps its inward displacement at one radius, so the
+  // center of a tap cannot cross the opposite edge. Keep the full blur.
+  if (p[15] === 1 && !p[19] && !p[10] && !p[11] && p[8] === .5 &&
+      p[6] > 0 && p[4] === Math.min(p[2], p[3])) {
+    return Math.ceil(scale) + 1 + Math.max(frost, 4 * scale);
+  }
+  const bend = p[6] < 0 ? -1.5 * p[6] : p[6];
+  return Math.max(1 + bend + Math.max(1.5 * frost, 4 * scale), 10 * scale);
+}
+
 // The first snapshot and the dependency test must cover the same samples.
 function sampleRegion(p, depth, width, height) {
   if ((p[19] & 3) === 3) return {x: 0, y: 0, width, height}; // transposed button probes
-  // Match patches/glass_sampling.rs. Account for minification, toolbar
-  // spread, the outer shadow and both linear taps on odd-sized mip levels.
-  // A clip restricts writes only. Probes can still reach the entire lens.
-  const bend = p[6] < 0 ? -1.5 * p[6] : p[6];
-  const reach = Math.max(1 + bend + Math.max(1.5 * p[7], 4 * p[5]), 10 * p[5]);
-  const pad = reach + 3 * (1 << depth) + (p[15] > 1 ? p[14] / 4 : 0);
+  // Include both linear taps on odd-sized mip levels. A clip restricts
+  // writes only. Probes can still reach the entire lens.
+  const pad = sampleReach(p) + 3 * (1 << depth) + (p[15] > 1 ? p[14] / 4 : 0);
   const left = p[0] - p[2] - pad, top = p[1] - p[3] - pad;
   const right = p[0] + p[2] + pad, bottom = p[1] + p[3] + pad;
   return region(left, top, right, bottom, width, height);
@@ -192,10 +205,28 @@ function extendFilter(previous, rect, width, height, panel) {
     fullY ? height : y + h + (moving && y + h > previous.y + previous.height ? dy : 0), width, height);
 }
 
+// Keep a single upload per move. If one edge advanced, the rest of the
+// sampling rectangle is already in the texture at the same coordinates.
+// Crossing a corner or expanding both sides needs the complete rectangle.
+function exposedStrip(previous, rect) {
+  if (!intersects(previous, rect)) return rect;
+  const {x, y, width, height} = rect;
+  const right = previous.x + previous.width, bottom = previous.y + previous.height;
+  if (y >= previous.y && y + height <= bottom) {
+    if (x < previous.x && x + width <= right) return {...rect, width: previous.x - x};
+    if (x >= previous.x && x + width > right) return {...rect, x: right, width: x + width - right};
+  }
+  if (x >= previous.x && x + width <= right) {
+    if (y < previous.y && y + height <= bottom) return {...rect, height: previous.y - y};
+    if (y >= previous.y && y + height > bottom) return {...rect, y: bottom, height: y + height - bottom};
+  }
+  return rect;
+}
+
 // The final batch reads one snapshot. Its lenses may move or change finish
 // without changing the pixels under them. Compare packed materials and the
 // actual write scissors in paint order. A canvas can change in place.
-export function planSnapshot(batches, painting, previous, overlaySource) {
+export function planSnapshot(batches, painting, previous, overlaySource, allocatedLevels = 0) {
   // An overlay sits directly above the opaque art canvas. Independent
   // lenses write their own complete pixels, including the antialias ramp.
   // Keep the texture origin, mip grid and odd dimensions identical to a
@@ -207,7 +238,11 @@ export function planSnapshot(batches, painting, previous, overlaySource) {
     // A moving lens on a static photo should not trigger another upload
     // for every pixel. Look ahead only on edges that just advanced.
     const region = reuse ? prior : extendFilter(prior, bounds, overlaySource.width, overlaySource.height, false);
-    return {painting, lower:[], store:true, reuse, region};
+    // A deeper texture can replace the old one. Only patch a surviving
+    // allocation, and still filter the entire new region after a patch.
+    const upload = prior && !reuse && batches[0].depth < allocatedLevels
+      ? exposedStrip(prior, region) : region;
+    return {painting, lower:[], store:true, reuse, region, upload};
   }
   if (painting === undefined) return;
   if (previous?.region) previous = undefined;
@@ -443,7 +478,8 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       const {batches, depth} = prepareLayers(lenses, width, height);
       const sameSize = backdrop?.width === width && backdrop.height === height;
       if (overlay && !batches.length) return false;
-      retained = planSnapshot(batches, painting, sameSize ? retained : undefined, overlay && source);
+      retained = planSnapshot(batches, painting, sameSize ? retained : undefined, overlay && source,
+        sameSize ? levels.length + 1 : 0);
       // A replacement is only needed when the footprint grows or the
       // window changes size. Keep the old image until its copy is submitted.
       if (sameSize && depth <= levels.length) return submit(source, batches);
@@ -473,7 +509,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       if (!retained?.reuse) {
         filtered = undefined;
         if (retained?.region) {
-          const {x, y, width, height} = retained.region;
+          const {x, y, width, height} = retained.upload;
           device.queue.copyExternalImageToTexture({source, origin:{x,y}}, {texture:backdrop, origin:{x,y}}, {width,height});
         } else device.queue.copyExternalImageToTexture({source}, {texture: base ? backdrop : frame}, {width, height});
       }

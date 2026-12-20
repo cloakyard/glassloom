@@ -11,9 +11,12 @@ const foreground = `#version 300 es
 precision highp float;
 uniform highp sampler2D artwork;
 uniform vec4 box;
+uniform float canvasHeight;
 out vec4 color;
 void main() {
-  vec2 uv = (gl_FragCoord.xy - box.xy) / (2.0 * box.zw) + 0.5;
+  vec2 position = gl_FragCoord.xy;
+  if (canvasHeight > 0.0) position.y = canvasHeight - position.y;
+  vec2 uv = (position - box.xy) / (2.0 * box.zw) + 0.5;
   if (any(lessThan(uv, vec2(0))) || any(greaterThanEqual(uv, vec2(1)))) discard;
   color = textureLod(artwork, uv, 0.0);
 }`;
@@ -74,24 +77,26 @@ function initialize(gl, canvas, overlay) {
   const images = new Map();
   let capacity = 0, bound = -1;
   let glass, ink, box, uniforms, frame, target, snapshot, artwork;
+  let glassHeight, inkHeight, lastHeight = 0;
   let sourceFrame, retained, filteredDepth = 0, capacityLevels = 0;
   const damage = [];
   let width = 0, height = 0, disposed = false;
-  function releaseFrames() {
+  function releaseTarget() {
     // A framebuffer keeps its attachment alive even after deleteTexture.
-    // Detach the target but keep the framebuffer and compiled programs.
-    if (target && !disposed) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tex, null, 0);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    }
+    gl.deleteFramebuffer(frame);
+    gl.deleteTexture(target);
+    frame = target = undefined;
+  }
+  function releaseFrames() {
+    releaseTarget();
     gl.deleteFramebuffer(sourceFrame);
     for (const {handle} of images.values()) gl.deleteTexture(handle);
     images.clear();
     retained = undefined;
     damage.length = materials.length = 0;
-    for (const texture of [target, snapshot, artwork]) gl.deleteTexture(texture);
-    sourceFrame = target = snapshot = artwork = undefined;
+    gl.deleteTexture(snapshot);
+    gl.deleteTexture(artwork);
+    sourceFrame = snapshot = artwork = undefined;
     capacityLevels = filteredDepth = 0;
     bound = -1;
   }
@@ -102,7 +107,6 @@ function initialize(gl, canvas, overlay) {
     gl.deleteProgram(glass);
     gl.deleteProgram(ink);
     gl.deleteBuffer(uniforms);
-    gl.deleteFramebuffer(frame);
     releaseFrames();
   }
   function check() {
@@ -158,17 +162,26 @@ function initialize(gl, canvas, overlay) {
     if (gl.drawingBufferWidth !== w || gl.drawingBufferHeight !== h) throw new Error("WebGL canvas was clamped");
     gl.viewport(0, 0, w, h);
     gl.deleteFramebuffer(sourceFrame);
-    gl.deleteTexture(target);
+    releaseTarget();
     gl.deleteTexture(snapshot);
     sourceFrame = retained = snapshot = undefined;
     capacityLevels = 0;
+  }
+  function bindTarget(direct) {
+    if (direct) return gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    // Only ordered compositions need a second full-size color texture.
+    // Keep it across live overlap changes, until resize or suspension.
+    if (!frame) frame = gl.createFramebuffer();
+    if (!frame) throw new Error("Cannot allocate glass framebuffer");
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    if (target) return;
     target = texture(1);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tex, target, 0);
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
       throw new Error("Incomplete glass framebuffer");
     }
   }
-  function growSnapshot(levels) {
+  function growSnapshot(levels, direct) {
     // A retained composite may include several lower panels. Copy its
     // base on the GPU and regenerate the deeper blur in the usual pass.
     const copy = retained?.reuse;
@@ -179,7 +192,7 @@ function initialize(gl, canvas, overlay) {
     if (sourceFrame) {
       gl.deleteFramebuffer(sourceFrame);
       sourceFrame = undefined;
-      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, direct ? null : frame);
     }
     gl.deleteTexture(previous);
     capacityLevels = levels;
@@ -200,17 +213,20 @@ function initialize(gl, canvas, overlay) {
     }
     materials.length = count;
     let slot = 0;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
-    if (!target || source.width !== width || source.height !== height) resize(source.width, source.height);
-    retained = planSnapshot(batches, painting, retained, overlay && source);
-    if (depth + 1 > capacityLevels) growSnapshot(depth + 1);
+    if (!snapshot || source.width !== width || source.height !== height) resize(source.width, source.height);
+    retained = planSnapshot(batches, painting, retained, overlay && source, capacityLevels);
+    // A single independent batch can draw directly above the opaque art.
+    // Joined circles need the original dFdy direction and pixel pairing.
+    const direct = !!retained?.region && batches[0].layers.every(layer => layer.values[15] <= 1);
+    bindTarget(direct);
+    if (depth + 1 > capacityLevels) growSnapshot(depth + 1, direct);
     const base = retained && !retained.lower.length;
     if (!retained?.reuse) {
       damage.length = 0;
       if (base && !retained.region) damage.push({x:0, y:0, width, height});
       gl.bindTexture(tex, base ? snapshot : target);
       if (retained?.region) {
-        const {x,y,width,height} = retained.region;
+        const {x,y,width,height} = retained.upload;
         gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, x);
         gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y);
         try {
@@ -224,7 +240,7 @@ function initialize(gl, canvas, overlay) {
       filteredDepth = 0;
     }
     if (retained?.region) {
-      // The target outlives a frame, so erase the previous lens positions.
+      // Clear outside the new lenses, including on a move or reversal.
       gl.clear(gl.COLOR_BUFFER_BIT);
     } else if (base || retained?.reuse) {
       bindSnapshot();
@@ -238,6 +254,12 @@ function initialize(gl, canvas, overlay) {
     }
     gl.enable(gl.SCISSOR_TEST);
     gl.bindTexture(tex, snapshot);
+    gl.useProgram(glass);
+    const outputHeight = direct ? height : 0;
+    if (lastHeight !== outputHeight) {
+      gl.uniform1f(glassHeight, outputHeight);
+      lastHeight = outputHeight;
+    }
     let previousDepth, usedScratch = false;
     for (const batch of batches) {
       const {updates, layers, depth} = batch;
@@ -268,7 +290,7 @@ function initialize(gl, canvas, overlay) {
       }
       for (const {rect, values, image, content} of layers) {
         if (store && !retained.region) damage.push(rect);
-        gl.scissor(rect.x, rect.y, rect.width, rect.height);
+        gl.scissor(rect.x, direct ? height - rect.y - rect.height : rect.y, rect.width, rect.height);
         if (!sameMaterial(materials[slot], values)) {
           gl.bufferSubData(block, slot * stride, values);
           materials[slot] = values;
@@ -277,14 +299,15 @@ function initialize(gl, canvas, overlay) {
           gl.bindBufferRange(block, 0, uniforms, slot * stride, bytes);
           bound = slot;
         }
-        gl.useProgram(glass);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         if (image) {
           if (!ink) {
             ink = program(gl, foreground);
             box = gl.getUniformLocation(ink, "box");
+            inkHeight = gl.getUniformLocation(ink, "canvasHeight");
           }
           gl.useProgram(ink);
+          if (overlay) gl.uniform1f(inkHeight, outputHeight);
           gl.uniform4fv(box, values.subarray(0, 4));
           if (!content) usedScratch = true;
           bindArtwork(slot, image, content);
@@ -292,6 +315,7 @@ function initialize(gl, canvas, overlay) {
           gl.drawArrays(gl.TRIANGLES, 0, 3);
           gl.disable(gl.BLEND);
           gl.bindTexture(tex, snapshot);
+          gl.useProgram(glass);
         }
         if (!content && images.has(slot)) {
           gl.deleteTexture(images.get(slot).handle);
@@ -312,6 +336,7 @@ function initialize(gl, canvas, overlay) {
       artwork = undefined;
     }
     gl.disable(gl.SCISSOR_TEST);
+    if (direct) return check();
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
     // Without a draw call Chromium can discard the first blit following
     // presentation. Initialize the visible buffer when the last lens hides.
@@ -321,13 +346,13 @@ function initialize(gl, canvas, overlay) {
   }
   try {
     glass = program(gl, fragment);
+    glassHeight = gl.getUniformLocation(glass, "canvasHeight");
     const index = gl.getUniformBlockIndex(glass, "GlassParameters");
     if (gl.getActiveUniformBlockParameter(glass, index, gl.UNIFORM_BLOCK_DATA_SIZE) !== bytes) {
       throw new Error("Unexpected glass uniform layout");
     }
     uniforms = gl.createBuffer();
-    frame = gl.createFramebuffer();
-    if (!frame || !uniforms) throw new Error("Cannot allocate WebGL resources");
+    if (!uniforms) throw new Error("Cannot allocate WebGL resources");
     gl.uniformBlockBinding(glass, index, 0);
     gl.bindBuffer(block, uniforms);
     gl.disable(gl.DITHER);

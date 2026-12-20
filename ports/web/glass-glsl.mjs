@@ -190,8 +190,10 @@ vec4 active_finish(vec4 under_1, vec3 lit_2, float distance_2, float facing_2, f
     return mix(under_1, vec4(clamp((_e110 + vec3(_e113)), vec3(0.0), vec3(1.0)), 1.0), _e119);
 }
 
+uniform float canvasHeight;
 void main() {
     vec4 position = gl_FragCoord;
+    if (canvasHeight > 0.0) position.y = canvasHeight - position.y;
     bool local = false;
     vec2 member_half = vec2(0.0);
     vec2 relative = vec2(0.0);

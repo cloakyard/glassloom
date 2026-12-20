@@ -154,6 +154,12 @@ async function checkSampling({webgl, regions}) {
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   check("empty", 905, 333, []);
   for (const scale of [1, 1.25, 1.5, 2]) {
+    // Exercise the tighter footprints without a nearby wide lens hiding
+    // a missing blur tap. The reference forces full copies and mip passes.
+    check("capsule-" + scale, 905, 333, [{...lens, scale, strength:.5,
+      continuous:scale < 1.5, bend:90, dark:scale > 1}]);
+    check("thin-" + scale, 905, 333, [{...lens, x:243.25, scale, continuous:false,
+      standard:{thickness:"thin", blurScale:1.5}}]);
     check("overlap-" + scale, 905, 333, [
       {...lens, scale, strength: 0},
       {...lens, scale, strength: 1, x: 132, bend: -42, clip: {x: 144, y: 44, width: 47, height: 72}},

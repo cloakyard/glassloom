@@ -60,8 +60,12 @@ try {
         uploads++;
         pixels += args.length === 7 ? args[6].width * args[6].height : args[4]*args[5];
       });
-      // The flipped blit presents a WebGL frame. Other blits restore regions.
-      observe(globalThis.WebGL2RenderingContext,"blitFramebuffer",(...a) => { if (a[5] > a[7]) submissions++; });
+      // Count one presentation per visible WebGL frame, even with multiple
+      // draw calls. Only a flipped blit copies the scene to the canvas.
+      let blitPixels = 0;
+      observe(globalThis.WebGL2RenderingContext,"blitFramebuffer",(x,y,right,bottom,_left,top,_right,end) => {
+        if (top > end) blitPixels += (right-x)*(bottom-y);
+      });
       const layout = mountEditorLayout(host);
       let lens = false;
       const dock = mountTabDock(bar,{adaptive:{container:host,invalidate() {
@@ -71,7 +75,10 @@ try {
       const start = performance.now();
       surface = mountSurface({art,canvas,overlay,shader:loadShader,opaque:() => backend === "Solid",
         layers:[editorLayer(bar),{...editorLayer(dock.indicator),enabled:() => lens}],
-        onState:s => state = s,backdropKey:() => revision,
+        onState(s) {
+          state = s;
+          if (s.backend === "WebGL 2" && !canvas.hidden) submissions++;
+        },backdropKey:() => revision,
         paintBackdrop(el) {
           paints++;
           const ctx = el.getContext("2d");
@@ -110,7 +117,7 @@ try {
         for (let i=0;i<2;i++) { surface.invalidate(); await frame(); }
         const setupUploads = uploads-cold;
         const heap = performance.memory.usedJSHeapSize;
-        const initial = {uploads,pixels,paints,submissions};
+        const initial = {uploads,pixels,paints,submissions,blitPixels};
         let previous = await frame();
         const intervals = [];
         if (drag) contact("pointerdown",0);
@@ -141,7 +148,8 @@ try {
         intervals.sort((a,b) => a-b);
         result[action] = {setupUploads,frames:intervals.length,p95Ms:Number(intervals[Math.ceil(.95*intervals.length)-1].toFixed(2)),
           uploadedPixels:pixels-initial.pixels,over25Ms:intervals.filter(t => t>25).length,uploads:uploads-initial.uploads,paints:paints-initial.paints,
-          submissions:submissions-initial.submissions,jsHeapBytes:[heap,performance.memory.usedJSHeapSize]};
+          submissions:submissions-initial.submissions,blitPixels:blitPixels-initial.blitPixels,
+          jsHeapBytes:[heap,performance.memory.usedJSHeapSize]};
       }
       const quiet = submissions;
       for (let i=0;i<12;i++) await frame();

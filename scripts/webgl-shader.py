@@ -18,10 +18,13 @@ def generate():
         path = Path(directory) / "glass.frag"
         subprocess.run(["naga", "--profile", "es300", "--entry-point", "fragment", SOURCE, path], check=True)
         code = path.read_text()
-    # Intermediate textures are top-first, so gl_FragCoord and all WGSL
-    # coordinates agree. Only the final canvas blit reverses the Y axis.
-    if not code.startswith("#version 300 es") or "vec4 position = gl_FragCoord;" not in code:
+    # Keep WGSL and all sampled textures top-first. A direct overlay has
+    # no presentation blit to flip the rows, so map its fragment center.
+    entry = "void main() {\n    vec4 position = gl_FragCoord;"
+    if not code.startswith("#version 300 es") or code.count(entry) != 1:
         raise ValueError("Unexpected GLSL profile or coordinate convention")
+    code = code.replace(entry, "uniform float canvasHeight;\n" + entry +
+                        "\n    if (canvasHeight > 0.0) position.y = canvasHeight - position.y;")
     if "layout(std140) uniform Material_block_0Fragment" not in code:
         raise ValueError("Expected the shared material uniform block")
     code = code.replace("Material_block_0Fragment", "GlassParameters").rstrip()

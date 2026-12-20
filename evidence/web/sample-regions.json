@@ -11,21 +11,53 @@
         "frame": 301365,
         "copied": 0
       },
+      "capsule-1": {
+        "frame": 301365,
+        "copied": 17120
+      },
+      "thin-1": {
+        "frame": 301365,
+        "copied": 32032
+      },
       "overlap-1": {
         "frame": 301365,
-        "copied": 115115
+        "copied": 113344
+      },
+      "capsule-1.25": {
+        "frame": 301365,
+        "copied": 40527
+      },
+      "thin-1.25": {
+        "frame": 301365,
+        "copied": 39884
       },
       "overlap-1.25": {
         "frame": 301365,
-        "copied": 169328
+        "copied": 166592
+      },
+      "capsule-1.5": {
+        "frame": 301365,
+        "copied": 48392
+      },
+      "thin-1.5": {
+        "frame": 301365,
+        "copied": 47946
       },
       "overlap-1.5": {
         "frame": 301365,
-        "copied": 219114
+        "copied": 215451
+      },
+      "capsule-2": {
+        "frame": 301365,
+        "copied": 66676
+      },
+      "thin-2": {
+        "frame": 301365,
+        "copied": 66887
       },
       "overlap-2": {
         "frame": 301365,
-        "copied": 286713
+        "copied": 281718
       },
       "edge": {
         "frame": 301365,
@@ -37,7 +69,7 @@
       },
       "regular": {
         "frame": 2073600,
-        "copied": 303108
+        "copied": 118020
       },
       "frosted": {
         "frame": 2073600,
@@ -56,21 +88,53 @@
         "frame": 301365,
         "copied": 0
       },
+      "capsule-1": {
+        "frame": 301365,
+        "copied": 17120
+      },
+      "thin-1": {
+        "frame": 301365,
+        "copied": 32032
+      },
       "overlap-1": {
         "frame": 301365,
-        "copied": 115115
+        "copied": 113344
+      },
+      "capsule-1.25": {
+        "frame": 301365,
+        "copied": 40527
+      },
+      "thin-1.25": {
+        "frame": 301365,
+        "copied": 39884
       },
       "overlap-1.25": {
         "frame": 301365,
-        "copied": 169328
+        "copied": 166592
+      },
+      "capsule-1.5": {
+        "frame": 301365,
+        "copied": 48392
+      },
+      "thin-1.5": {
+        "frame": 301365,
+        "copied": 47946
       },
       "overlap-1.5": {
         "frame": 301365,
-        "copied": 219114
+        "copied": 215451
+      },
+      "capsule-2": {
+        "frame": 301365,
+        "copied": 66676
+      },
+      "thin-2": {
+        "frame": 301365,
+        "copied": 66887
       },
       "overlap-2": {
         "frame": 301365,
-        "copied": 286713
+        "copied": 281718
       },
       "edge": {
         "frame": 301365,
@@ -82,7 +146,7 @@
       },
       "regular": {
         "frame": 2073600,
-        "copied": 303108
+        "copied": 118020
       },
       "frosted": {
         "frame": 2073600,
