@@ -301,6 +301,23 @@ impl Probe {
                     g.opacity = if i % 3 == 0 { 0.6 } else { 1. };
                     g.button = i % 11 == 1;
                     g.increased_contrast = i % 13 == 0;
+                    if i % 8 == 2 {
+                        // Small joined circles with changing orientation,
+                        // reflection, shadow and fractional clipping.
+                        g.vertical = i % 16 == 2;
+                        g.dark = frame % 2 == 1;
+                        let (width, height) = if g.vertical { (18., 60.) } else { (60., 18.) };
+                        let origin = g.bounds.origin;
+                        g.bounds = rect(origin.x.0, origin.y.0, width * scale, height * scale);
+                        g.members = 3;
+                        g.radius = 9. * scale;
+                        g.center_offset = 21. * scale;
+                        g.spacing = 12. * scale;
+                        g.bend = [12., 45., 65.][(i / 8) % 3] * scale;
+                        g.group_edge = gpui::GlassGroupEdge::new(1., 1.)
+                            .with_shadow(1.)
+                            .with_diffusion(1.);
+                    }
                     if i % 5 == 0 {
                         g.content_mask.bounds = rect((frame % 7) as f32 * 30., 0., 114.5, 135.);
                     }
@@ -314,6 +331,15 @@ impl Probe {
             for path in [frame % 2, 1 - frame % 2] {
                 let target = if path == 0 { &mut serial } else { &mut batched };
                 target.prepare_frame(&self.device, &self.queue, dims, true, &lenses);
+                if path == 0 {
+                    // Retain the wider pre-batching margin for the control.
+                    // The two paths still read the same material uniforms.
+                    for (index, g) in lenses.iter().enumerate().filter(|(_, g)| g.members > 1) {
+                        let page = &mut target.materials[index / PAGE_SLOTS];
+                        page.footprints[index % PAGE_SLOTS] =
+                            Footprint::from_lens(sampling::Lens::from(&material(g)), dims);
+                    }
+                }
                 self.queue.write_texture(
                     scene.texture().as_image_copy(),
                     &input,

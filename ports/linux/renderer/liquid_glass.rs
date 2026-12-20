@@ -371,8 +371,31 @@ struct Footprint {
 }
 
 impl Footprint {
-    fn new(params: &[f32; 28], (width, height): (u32, u32)) -> Self {
-        let lens = sampling::Lens::from(params);
+    fn new(params: &[f32; 28], extent: (u32, u32)) -> Self {
+        let mut lens = sampling::Lens::from(params);
+        // At Regular strength group_weight is exactly one. For equal
+        // members the group ray in glass.wgsl starts at 1.07 radii per
+        // 45 pt of bend and can only shorten towards the center. The
+        // reflection goes at most 0.70 radii outwards. Account for the
+        // exterior paint here and leave the blur margin to general_padding.
+        // Only this copy of the sampling bounds changes, never the uniforms.
+        if lens.active
+            && lens.strength == 0.5
+            && lens.flags & 2 == 0
+            && params[15] > 1.
+            && params[16..19] == [0.; 3]
+            && lens.scale > 0.
+            && lens.radius > 0.
+            && lens.bend > 0.
+        {
+            let inward = lens.bend * (1.07 * lens.radius / (45. * lens.scale));
+            let reflection = 0.70 * lens.radius;
+            lens.bend = lens.bend.min(inward.max(reflection) + lens.edge());
+        }
+        Self::from_lens(lens, extent)
+    }
+
+    fn from_lens(lens: sampling::Lens, (width, height): (u32, u32)) -> Self {
         let last = lens.sampled_mip().min(width.max(height).ilog2()) as usize;
         Self {
             regions: backdrop_regions(lens, width, height, last),
