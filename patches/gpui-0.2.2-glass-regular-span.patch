@@ -1,0 +1,13 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1809,7 +1809,8 @@
+     straight = smoothstep(0.0, 0.52 * radius, flat);
+     shoulder = 0.70 * smoothstep(-0.52, 0.30, along) * (1.0 - smoothstep(0.12, 0.56, along));
+-    // The compact Regular crest stays at the edge and is softer in dark mode.
+-    float room = smoothstep(20.0 * q.glass_scale, 38.0 * q.glass_scale, radius);
++    // Both shoulders need room to turn. Keep the crest on the edge
++    // when the capsule is shallow or the straight run is short.
++    float room = smoothstep(20.0 * q.glass_scale, 38.0 * q.glass_scale, min(radius, 0.5 * flat));
+     regularShift = shoulder * room;
+     regularSpan = straight * (q.glass_dark ? mix(0.35, 1.0, room) : 1.0);
+   }

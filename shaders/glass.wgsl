@@ -656,9 +656,9 @@ override ordinary_surface: bool = false;
         let along = (abs(local.x) - flat) / radius;
         straight = smoothstep(0.0, 0.52 * radius, flat);
         shoulder = 0.70 * smoothstep(-0.52, 0.30, along) * (1.0 - smoothstep(0.12, 0.56, along));
-        // At 40 pt high the Regular crest hugs the edge. It moves
-        // inward on larger capsules, reaching its full inset at 76 pt.
-        let room = smoothstep(20.0 * material.scale, 38.0 * material.scale, radius);
+        // Both shoulders need room to turn. Keep the crest on the edge
+        // when the capsule is shallow or the straight run is short.
+        let room = smoothstep(20.0 * material.scale, 38.0 * material.scale, min(radius, 0.5 * flat));
         regular_shift = shoulder * room;
         regular_span = straight * select(1.0, mix(0.35, 1.0, room), material.dark > 0.5);
     }
