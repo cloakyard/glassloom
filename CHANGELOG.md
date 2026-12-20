@@ -38,7 +38,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
-- Web apps with a visible, opaque source canvas can opt into `overlay: true` to limit uploads to the area sampled by Liquid Glass.
+- WebGPU and WebGL 2 copy less of the backdrop for Regular capsules and standard materials. With `overlay: true` over visible, opaque artwork, a moving lens can upload only the newly exposed strip. WebGL 2 draws independent lenses directly to the canvas.
 - Metal, opt-in D3D11, Linux, WebGPU and WebGL 2 allocate only the mip levels needed for a new glass backdrop. Increasing frost can grow the texture. Web panes with a stable backdrop key keep their artwork on the GPU during that change.
 - Linux reuses sampling regions for unchanged lenses and releases the backdrop and material buffers when the last glass surface closes.
 - Native surfaces skip optical calculations when rendering a solid treatment.

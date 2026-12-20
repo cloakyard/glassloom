@@ -58,7 +58,9 @@ Destroy each controller before removing its nodes. The application owns undo, fi
 
 Pass `overlay: true` to `mountSurface` when the source canvas always paints an **opaque** background and stays visible directly under the glass canvas. Give both canvases the same CSS size, position and transform. Put text and controls above them. Keep the default for transparent artwork, hidden sources or when the glass canvas alone must contain the whole frame.
 
-The renderer uploads the region sampled by independent lenses, including the extra pixels needed for refraction and blur. A lens moving over keyed artwork can reuse a small margin in the direction of travel. Overlapping layers that sample each other use the full ordered composition. Fully clipped or hidden lenses need no upload when there is nothing else to draw.
+The renderer uploads the area sampled by the lenses, including space for refraction and blur. With a stable `backdropKey`, moving past one edge of that area uploads just the exposed strip. Crossing a corner or changing the artwork can require the full sampling area again.
+
+WebGL 2 draws independent lenses directly to the overlay. Joined circles and layers that sample one another still use an intermediate texture to preserve the contour and paint order. An empty overlay needs no upload.
 
 ### Measure the editor
 
@@ -69,7 +71,7 @@ node site/scripts/measure-editor.mjs ./volume-demo --software --full
 node site/scripts/measure-editor.mjs ./volume-demo --software
 ```
 
-The first run uses the full frame. The second uses the overlay. In Chromium with SwiftShader at 390 × 740, each 48-frame pan or zoom requested 2,700,000 backdrop pixels with the overlay, down from 13,852,800 on both WebGPU and WebGL 2. These counts describe the regions requested by the app. Driver transfers and display latency require hardware measurements.
+The first run uses the full frame. The second uses the overlay. At 390 × 740 in Chromium with SwiftShader, each 48-frame pan or zoom requested 1,600,992 backdrop pixels with the overlay and 13,852,800 with the full frame. WebGPU and WebGL 2 requested the same areas. The WebGL 2 overlay also skipped the final canvas copy in both sequences. The script reports uploaded pixels and presentation copies separately.
 
 Remove `--software` to test Chromium’s default renderer. Check the adapter before reporting hardware results. The script measures 48 frames each for pan, zoom, switching tabs and dragging a selection. It separates setup uploads from motion. With unchanged artwork, the highlight and second lens both reused the backdrop during the drag. The DOM highlight needed zero glass submissions. Invalidate separately when the visible panels change.
 
@@ -1027,10 +1029,10 @@ The initial snapshot covers the combined sampling area of every visible lens, in
 
 [Chromium on SwiftShader](../../evidence/web/sample-regions.json) drew two 91 × 38 pt controls at 2× in a 1920 × 1080 frame. The following counts cover only the first texture copy. Both paths still upload the source artwork. GPU time, memory bandwidth and battery use need separate device measurements.
 
-| Material | Previous pixels | Pixels copied on each backend | Reduction |
+| Material | Full frame | Pixels copied on each backend | Reduction |
 | --- | ---: | ---: | ---: |
 | Clear | 2,073,600 | 176,960 | 91.5% |
-| Regular | 2,073,600 | 303,108 | 85.4% |
+| Regular | 2,073,600 | 118,020 | 94.3% |
 | Frosted | 2,073,600 | 473,124 | 77.2% |
 
 With Playwright and Chromium installed, run the following from the repository root. Each directory holds `browser.json` and `sample-regions.json`.
