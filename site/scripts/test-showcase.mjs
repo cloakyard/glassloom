@@ -636,6 +636,14 @@ async function checkShell(page, route, width, textSize) {
       assert.equal(await library.getByRole("option", {selected: true, name: "Lake"}).count(), 1);
       return;
     }
+    if (route === "/showcase/calibration/") {
+      const lab = page.getByRole("region", {name:"Calibration workbench"});
+      await lab.waitFor();
+      assert(await lab.evaluate(el => el.scrollWidth <= el.clientWidth + 1), "Calibration must reflow");
+      assert.equal(await lab.getByRole("combobox").count(), 4);
+      assert.equal(await lab.getByRole("checkbox", {name:/Increase contrast/}).count(), 1);
+      return;
+    }
     if (route === "/showcase/web/") {
       const form = page.getByRole("form", {name: "Preferences"});
       await form.waitFor();

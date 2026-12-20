@@ -28,29 +28,59 @@ async function replay(backend) {
     },gpu);
     assert.match(adapter,/swiftshader/i);
     const select = (id,value) => page.locator("#"+id).selectOption(value);
+    const contrast = page.locator("#increase-contrast");
+    const scores = () => page.evaluate(() => ["interior","rim-error","shoulder-error"]
+      .map(id => Number(document.getElementById(id).textContent)));
     const frames = {};
-    for (const theme of ["light","dark"]) {
+    for (const increased of [false,true]) for (const theme of ["light","dark"]) {
+      await contrast.setChecked(increased);
       await select("appearance",theme);
       for (const state of ["active","inactive"]) {
         await select("activity",state);
-        for (const scene of state === "active" ? ["chart","steps"] : ["steps"]) {
+        for (const scene of state === "active" ? ["chart","steps"] : [increased ? "chart" : "steps"]) {
           if (state === "active") await select("scene",scene);
+          else assert.equal(await page.locator("#scene").inputValue(),scene);
           for (const preset of ["clear","regular","frosted"]) {
             await select("preset",preset);
             await ready();
-            const name = [theme,state,scene,preset].join("-");
-            const [interior,rim] = await page.evaluate(() => ["interior","rim-error"].map(id => Number(document.getElementById(id).textContent)));
-            assert(interior > 0 && interior < 64 && rim > 0 && rim < 64,name);
-            frames[name] = {interior,rim};
+            const name = (increased ? "increased-" : "") + [theme,state,scene,preset].join("-");
+            const [interior,rim,shoulders] = await scores();
+            assert([interior,rim,shoulders].every(x => x > 0 && x < 64),name);
+            frames[name] = {interior,rim,shoulders};
           }
         }
       }
     }
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await select("activity","active");
+    assert.equal(await page.locator("#scene").inputValue(),"steps");
     await select("scene","chart");
     await select("preset","regular");
     await ready();
+    const increasedScores = await scores();
+    await contrast.uncheck();
+    await ready();
+    // A display change swaps both the capture and the live finish, then
+    // restores the saved tuning. A page cannot lower system contrast.
+    await page.locator("#saturation").fill("0");
+    await page.waitForFunction(n => Number(document.querySelector("#interior").textContent) !== n,
+      frames["dark-active-chart-regular"].interior);
+    const edited = await scores();
+    await page.emulateMedia({contrast:"more"});
+    await page.waitForFunction(() => document.querySelector("#increase-contrast").disabled);
+    await ready();
+    assert(await contrast.isChecked());
+    assert.equal(await page.locator(".sliders input:disabled").count(),5);
+    assert.deepEqual(await scores(),increasedScores);
+    assert(await page.locator("#difference").isEnabled());
+    await page.emulateMedia({contrast:"no-preference"});
+    await page.waitForFunction(() => !document.querySelector("#increase-contrast").disabled);
+    await ready();
+    assert(!await contrast.isChecked());
+    assert.deepEqual(await scores(),edited);
+    await page.locator("#reset").tap();
+    await page.waitForFunction(n => Number(document.querySelector("#interior").textContent) === n,
+      frames["dark-active-chart-regular"].interior);
     const score = () => page.locator("#interior").innerText();
     const before = await score();
     assert.equal(+before,frames["dark-active-chart-regular"].interior);
@@ -88,12 +118,11 @@ async function replay(backend) {
     await load(Buffer.from("glassloom-calibration-v2\ndark.brightness=4\nlight.frost.scale=8\n"));
     await page.getByText("Profiles unchanged.",{exact:false}).waitFor();
     assert.equal(await page.locator("#brightness").inputValue(),"-32");
-    for (const media of [{contrast:"more"},{contrast:"no-preference",forcedColors:"active"}]) {
-      await page.emulateMedia(media);
-      await page.waitForFunction(() => document.querySelector("#interior").textContent === "—");
-      assert(await page.locator("#difference").isDisabled());
-    }
+    await page.emulateMedia({contrast:"more",forcedColors:"active"});
     await page.waitForFunction(() => document.querySelector("#renderer").textContent === "Opaque");
+    assert(await page.locator("#difference").isDisabled());
+    assert(await page.evaluate(() => ["interior","rim-error","shoulder-error"]
+      .every(id => document.getElementById(id).textContent === "—")));
     assert.deepEqual(errors,[]);
     console.log(backend, browser.version(), Object.keys(frames).length, "capsules, difference mask, profile edits and display overrides passed");
     return {chromium:browser.version(),adapter,frames};
@@ -102,7 +131,7 @@ async function replay(backend) {
 
 const report = {WebGPU:await replay("WebGPU"),WebGL2:await replay("WebGL 2")};
 for (const [name,frame] of Object.entries(report.WebGPU.frames)) {
-  for (const region of ["interior","rim"]) {
+  for (const region of ["interior","rim","shoulders"]) {
     assert(Math.abs(frame[region]-report.WebGL2.frames[name][region]) < 1,name+" "+region);
   }
 }
@@ -111,7 +140,7 @@ else {
   const baseline = JSON.parse(await readFile(evidence));
   for (const [backend,{frames}] of Object.entries(report)) {
     for (const [name,frame] of Object.entries(frames)) {
-      for (const region of ["interior","rim"]) {
+      for (const region of ["interior","rim","shoulders"]) {
         assert(frame[region] <= baseline[backend].frames[name][region]+1,[backend,name,region].join(" "));
       }
     }

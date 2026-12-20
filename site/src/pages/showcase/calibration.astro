@@ -7,9 +7,12 @@ const captures = import.meta.glob<string>([
   "../../../../evidence/macos/strength/{swiftui-frosted,steps-swiftui-frosted}.png",
   "../../../../evidence/macos/dark/strength/{swiftui-frosted,steps-swiftui-frosted}.png",
   "../../../../evidence/macos/activation/{light,dark}/steps-{backdrop,swiftui-clear,swiftui-regular,swiftui-frosted}-inactive.png",
+  "../../../../evidence/macos/contrast/increased/{light,dark}/{backdrop,swiftui-clear,swiftui-regular,swiftui-frosted}.png",
+  "../../../../evidence/macos/contrast/increased/{light,dark}/steps-{backdrop,swiftui-clear,swiftui-regular,swiftui-frosted}.png",
+  "../../../../evidence/macos/contrast/increased/inactive/{light,dark}/chart-swiftui-{clear,regular,frosted}-inactive.png",
 ], {eager: true, query: "?url", import: "default"});
 const paths = Object.fromEntries(Object.entries(captures).map(([path, src]) => [path.split("macos/")[1], src]));
-if (Object.keys(paths).length !== 24) throw new Error("Incomplete calibration references");
+if (Object.keys(paths).length !== 46) throw new Error("Incomplete calibration references");
 const settings = [
   ["refraction.scale", "Refraction"], ["frost.scale", "Frost"], ["saturation", "Saturation"],
   ["rim.width.scale", "Rim width"], ["highlight.scale", "Highlight"], ["halo.scale", "Halo"],
@@ -29,6 +32,9 @@ const settings = [
       <label>Window<select id="activity"><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
       <label>Backdrop<select id="scene"><option value="chart">Contours</option><option value="steps">Tonal steps</option></select></label>
     </div>
+    <label class="contrast"><input type="checkbox" id="increase-contrast" /> Increase contrast
+      <span id="system-contrast" hidden>On in system settings</span>
+    </label>
     <div class="source" aria-hidden="true"><canvas id="art"></canvas><canvas id="lens"></canvas><div id="anchor"></div></div>
     <div class="specimens">
       <figure>
@@ -46,6 +52,7 @@ const settings = [
     <div class="readout">
       <span>Interior <strong id="interior">—</strong></span>
       <span>Rim <strong id="rim-error">—</strong></span>
+      <span>Shoulders <strong id="shoulder-error">—</strong></span>
       <label><input type="checkbox" id="difference" disabled /> Show difference ×4</label>
     </div>
     <p id="explanation">Mean absolute RGB error out of 255. Lower is closer to SwiftUI. The rim is the outer 2 pt. The comparison excludes the label.</p>
@@ -69,7 +76,8 @@ const settings = [
     <p id="notice" role="status">Edits affect the selected appearance. Save both profiles in one .calibration file for your Rust app.</p>
     <details>
       <summary>How the comparison works</summary>
-      <p>Both samples use the same 248 × 76 pt capsule. Glassloom renders over the bare Mac backdrop. The SwiftUI image comes from a separate capture. Frosted uses thick material over Regular glass. Inactive captures use tonal steps only.</p>
+      <p>Both samples use the same 248 × 76 pt capsule. Glassloom renders over the bare Mac backdrop. The SwiftUI image comes from a separate capture. Frosted uses thick material over Regular glass. The shoulder score covers the part of the rim within 19 pt horizontally of each join between the straight edge and a rounded end.</p>
+      <p>Inactive windows use tonal steps at standard contrast and contours at increased contrast. Increase contrast follows your system settings. You can also turn it on here without changing the saved profiles.</p>
       <p>The difference view multiplies each absolute channel difference by four. Black means a match. Unmeasured pixels are left blank. Browser color management and the graphics backend can change these readings. The scores describe a single frame on this device.</p>
       <p>Profile files are read locally. Loading replaces both appearances and keeps parameters outside these eight controls. Reset restores all parameters to their defaults.</p>
     </details>
@@ -89,7 +97,10 @@ const settings = [
   .air-page-intro p { margin-bottom: 0; max-width: 62ch; }
   #lab { font-size: var(--air-text-body); overflow-wrap: anywhere; margin-bottom: 48px; }
   .options, .sliders, .specimens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px clamp(12px, 2.4vw, 30px); }
-  .specimens { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 26px; }
+  .contrast { min-height: 44px; margin-block: 6px 10px; cursor: pointer; }
+  .contrast span { color: var(--air-ink-secondary); }
+  input[type=checkbox] { accent-color: var(--air-accent); }
+  .specimens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   label, figcaption, .readout, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
   figcaption, .sliders label { justify-content: space-between; }
   select { width: 100%; min-height: 44px; border: 1px solid var(--air-line-control); padding: 6px 9px; border-radius: 10px; background: var(--air-surface); color: inherit; font: inherit; }

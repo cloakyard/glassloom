@@ -5,75 +5,183 @@
     "frames": {
       "light-active-chart-clear": {
         "interior": 3.98,
-        "rim": 6.5
+        "rim": 6.5,
+        "shoulders": 12.41
       },
       "light-active-chart-regular": {
         "interior": 6.39,
-        "rim": 11.05
+        "rim": 11.05,
+        "shoulders": 11.41
       },
       "light-active-chart-frosted": {
         "interior": 4.12,
-        "rim": 12.28
+        "rim": 12.28,
+        "shoulders": 23.7
       },
       "light-active-steps-clear": {
         "interior": 0.99,
-        "rim": 3.03
+        "rim": 3.03,
+        "shoulders": 5.42
       },
       "light-active-steps-regular": {
         "interior": 4.15,
-        "rim": 6.75
+        "rim": 6.75,
+        "shoulders": 7.4
       },
       "light-active-steps-frosted": {
         "interior": 3.92,
-        "rim": 11.31
+        "rim": 11.31,
+        "shoulders": 22.61
       },
       "light-inactive-steps-clear": {
         "interior": 3.26,
-        "rim": 5.25
+        "rim": 5.25,
+        "shoulders": 8.45
       },
       "light-inactive-steps-regular": {
         "interior": 2.76,
-        "rim": 5.88
+        "rim": 5.88,
+        "shoulders": 13.02
       },
       "light-inactive-steps-frosted": {
         "interior": 2.58,
-        "rim": 6.63
+        "rim": 6.63,
+        "shoulders": 15.84
       },
       "dark-active-chart-clear": {
         "interior": 3.98,
-        "rim": 6.5
+        "rim": 6.5,
+        "shoulders": 12.41
       },
       "dark-active-chart-regular": {
         "interior": 6.17,
-        "rim": 10.51
+        "rim": 10.51,
+        "shoulders": 9.19
       },
       "dark-active-chart-frosted": {
         "interior": 3.84,
-        "rim": 8.86
+        "rim": 8.86,
+        "shoulders": 9.71
       },
       "dark-active-steps-clear": {
         "interior": 0.99,
-        "rim": 3.03
+        "rim": 3.03,
+        "shoulders": 5.42
       },
       "dark-active-steps-regular": {
         "interior": 3.75,
-        "rim": 8.1
+        "rim": 8.1,
+        "shoulders": 8.81
       },
       "dark-active-steps-frosted": {
         "interior": 3.22,
-        "rim": 8.54
+        "rim": 8.54,
+        "shoulders": 12.23
       },
       "dark-inactive-steps-clear": {
         "interior": 3.6,
-        "rim": 4.91
+        "rim": 4.91,
+        "shoulders": 6.73
       },
       "dark-inactive-steps-regular": {
         "interior": 2.91,
-        "rim": 5.5
+        "rim": 5.5,
+        "shoulders": 8.17
       },
       "dark-inactive-steps-frosted": {
         "interior": 3.34,
-        "rim": 5.56
+        "rim": 5.56,
+        "shoulders": 8.89
+      },
+      "increased-light-active-chart-clear": {
+        "interior": 2.5,
+        "rim": 3.65,
+        "shoulders": 6.88
+      },
+      "increased-light-active-chart-regular": {
+        "interior": 3.01,
+        "rim": 5.48,
+        "shoulders": 5.5
+      },
+      "increased-light-active-chart-frosted": {
+        "interior": 1.43,
+        "rim": 8.16,
+        "shoulders": 20.96
+      },
+      "increased-light-active-steps-clear": {
+        "interior": 0.7,
+        "rim": 2.28,
+        "shoulders": 3.43
+      },
+      "increased-light-active-steps-regular": {
+        "interior": 2.99,
+        "rim": 4.35,
+        "shoulders": 4.96
+      },
+      "increased-light-active-steps-frosted": {
+        "interior": 2.62,
+        "rim": 8.53,
+        "shoulders": 21.8
+      },
+      "increased-light-inactive-chart-clear": {
+        "interior": 4.31,
+        "rim": 5.74,
+        "shoulders": 8.47
+      },
+      "increased-light-inactive-chart-regular": {
+        "interior": 2.05,
+        "rim": 7.96,
+        "shoulders": 19.65
+      },
+      "increased-light-inactive-chart-frosted": {
+        "interior": 0.87,
+        "rim": 5.82,
+        "shoulders": 17.85
+      },
+      "increased-dark-active-chart-clear": {
+        "interior": 2.5,
+        "rim": 3.65,
+        "shoulders": 6.88
+      },
+      "increased-dark-active-chart-regular": {
+        "interior": 2.22,
+        "rim": 6.45,
+        "shoulders": 7.27
+      },
+      "increased-dark-active-chart-frosted": {
+        "interior": 1.11,
+        "rim": 5.08,
+        "shoulders": 8.88
+      },
+      "increased-dark-active-steps-clear": {
+        "interior": 0.7,
+        "rim": 2.28,
+        "shoulders": 3.43
+      },
+      "increased-dark-active-steps-regular": {
+        "interior": 1.06,
+        "rim": 4.87,
+        "shoulders": 6.61
+      },
+      "increased-dark-active-steps-frosted": {
+        "interior": 1.17,
+        "rim": 5.58,
+        "shoulders": 10.66
+      },
+      "increased-dark-inactive-chart-clear": {
+        "interior": 3.69,
+        "rim": 4.68,
+        "shoulders": 6.03
+      },
+      "increased-dark-inactive-chart-regular": {
+        "interior": 1.31,
+        "rim": 2.96,
+        "shoulders": 5.03
+      },
+      "increased-dark-inactive-chart-frosted": {
+        "interior": 0.86,
+        "rim": 2.46,
+        "shoulders": 4.66
       }
     }
   },
@@ -83,75 +191,183 @@
     "frames": {
       "light-active-chart-clear": {
         "interior": 3.98,
-        "rim": 6.5
+        "rim": 6.5,
+        "shoulders": 12.41
       },
       "light-active-chart-regular": {
         "interior": 6.38,
-        "rim": 11.04
+        "rim": 11.04,
+        "shoulders": 11.4
       },
       "light-active-chart-frosted": {
         "interior": 4.11,
-        "rim": 12.28
+        "rim": 12.28,
+        "shoulders": 23.7
       },
       "light-active-steps-clear": {
         "interior": 0.99,
-        "rim": 3.03
+        "rim": 3.03,
+        "shoulders": 5.42
       },
       "light-active-steps-regular": {
         "interior": 4.15,
-        "rim": 6.75
+        "rim": 6.75,
+        "shoulders": 7.4
       },
       "light-active-steps-frosted": {
         "interior": 3.93,
-        "rim": 11.31
+        "rim": 11.31,
+        "shoulders": 22.61
       },
       "light-inactive-steps-clear": {
         "interior": 3.27,
-        "rim": 5.25
+        "rim": 5.25,
+        "shoulders": 8.45
       },
       "light-inactive-steps-regular": {
         "interior": 2.76,
-        "rim": 5.89
+        "rim": 5.89,
+        "shoulders": 13.02
       },
       "light-inactive-steps-frosted": {
         "interior": 2.59,
-        "rim": 6.63
+        "rim": 6.63,
+        "shoulders": 15.84
       },
       "dark-active-chart-clear": {
         "interior": 3.98,
-        "rim": 6.5
+        "rim": 6.5,
+        "shoulders": 12.41
       },
       "dark-active-chart-regular": {
         "interior": 6.16,
-        "rim": 10.51
+        "rim": 10.51,
+        "shoulders": 9.18
       },
       "dark-active-chart-frosted": {
         "interior": 3.83,
-        "rim": 8.87
+        "rim": 8.87,
+        "shoulders": 9.71
       },
       "dark-active-steps-clear": {
         "interior": 0.99,
-        "rim": 3.03
+        "rim": 3.03,
+        "shoulders": 5.42
       },
       "dark-active-steps-regular": {
         "interior": 3.75,
-        "rim": 8.1
+        "rim": 8.1,
+        "shoulders": 8.81
       },
       "dark-active-steps-frosted": {
         "interior": 3.22,
-        "rim": 8.54
+        "rim": 8.54,
+        "shoulders": 12.22
       },
       "dark-inactive-steps-clear": {
         "interior": 3.6,
-        "rim": 4.9
+        "rim": 4.9,
+        "shoulders": 6.74
       },
       "dark-inactive-steps-regular": {
         "interior": 2.91,
-        "rim": 5.5
+        "rim": 5.5,
+        "shoulders": 8.17
       },
       "dark-inactive-steps-frosted": {
         "interior": 3.34,
-        "rim": 5.56
+        "rim": 5.56,
+        "shoulders": 8.89
+      },
+      "increased-light-active-chart-clear": {
+        "interior": 2.5,
+        "rim": 3.65,
+        "shoulders": 6.88
+      },
+      "increased-light-active-chart-regular": {
+        "interior": 3,
+        "rim": 5.47,
+        "shoulders": 5.5
+      },
+      "increased-light-active-chart-frosted": {
+        "interior": 1.43,
+        "rim": 8.16,
+        "shoulders": 20.96
+      },
+      "increased-light-active-steps-clear": {
+        "interior": 0.7,
+        "rim": 2.28,
+        "shoulders": 3.43
+      },
+      "increased-light-active-steps-regular": {
+        "interior": 2.99,
+        "rim": 4.35,
+        "shoulders": 4.96
+      },
+      "increased-light-active-steps-frosted": {
+        "interior": 2.62,
+        "rim": 8.53,
+        "shoulders": 21.79
+      },
+      "increased-light-inactive-chart-clear": {
+        "interior": 4.36,
+        "rim": 5.77,
+        "shoulders": 8.48
+      },
+      "increased-light-inactive-chart-regular": {
+        "interior": 2.05,
+        "rim": 7.96,
+        "shoulders": 19.64
+      },
+      "increased-light-inactive-chart-frosted": {
+        "interior": 0.86,
+        "rim": 5.82,
+        "shoulders": 17.85
+      },
+      "increased-dark-active-chart-clear": {
+        "interior": 2.5,
+        "rim": 3.65,
+        "shoulders": 6.88
+      },
+      "increased-dark-active-chart-regular": {
+        "interior": 2.22,
+        "rim": 6.45,
+        "shoulders": 7.27
+      },
+      "increased-dark-active-chart-frosted": {
+        "interior": 1.11,
+        "rim": 5.08,
+        "shoulders": 8.89
+      },
+      "increased-dark-active-steps-clear": {
+        "interior": 0.7,
+        "rim": 2.28,
+        "shoulders": 3.43
+      },
+      "increased-dark-active-steps-regular": {
+        "interior": 1.06,
+        "rim": 4.87,
+        "shoulders": 6.61
+      },
+      "increased-dark-active-steps-frosted": {
+        "interior": 1.17,
+        "rim": 5.58,
+        "shoulders": 10.66
+      },
+      "increased-dark-inactive-chart-clear": {
+        "interior": 3.74,
+        "rim": 4.73,
+        "shoulders": 6.07
+      },
+      "increased-dark-inactive-chart-regular": {
+        "interior": 1.31,
+        "rim": 2.97,
+        "shoulders": 5.03
+      },
+      "increased-dark-inactive-chart-frosted": {
+        "interior": 0.86,
+        "rim": 2.46,
+        "shoulders": 4.66
       }
     }
   }

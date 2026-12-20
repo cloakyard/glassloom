@@ -150,6 +150,9 @@ async function exercise(page,name,live) {
     await el("#activity").selectOption("inactive");
     assert.equal(await el("#scene").inputValue(),"steps");
     assert(await el("#scene").isDisabled());
+    await tap("#increase-contrast");
+    assert.equal(await el("#scene").inputValue(),"chart");
+    assert(await el("#saturation").isDisabled());
     await el("#appearance").selectOption("dark");
     await el("#brightness").fill("24");
     await page.waitForFunction(text => document.querySelector("#renderer").textContent.includes(text),expected);
@@ -158,6 +161,7 @@ async function exercise(page,name,live) {
       await tap("#difference");
       await page.waitForFunction(() => document.querySelector("#label").hidden);
       assert(Number.isFinite(Number(await el("#rim-error").innerText())));
+      assert(Number.isFinite(Number(await el("#shoulder-error").innerText())));
     } else assert.equal(await el("#rim-error").innerText(),"—");
     await tap("#reset");
     assert.equal(await el("#brightness").inputValue(),"0");
