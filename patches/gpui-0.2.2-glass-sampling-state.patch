@@ -1,0 +1,11 @@
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -44,5 +44,7 @@ fn glass_lens(q: &Quad) -> glass_region::Lens {
+         flags: q.glass_flags & 3,
+         single: q.glass_members == 1 && q.glass_center_offset == 0. && q.glass_diameters[0] == 0.,
+-        active: q.glass_flags & 4 == 0 && q.glass_increased_contrast == 0,
++        standard: q.glass_members == 0,
++        inactive: q.glass_flags & 4 != 0,
++        contrast: q.glass_increased_contrast != 0,
+         shadow: q.glass_group_edge.shadow != 0,
+     }

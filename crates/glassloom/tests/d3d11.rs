@@ -606,15 +606,18 @@ fn warp_refreshes_reused_mips_after_clear_frames() -> Result<()> {
     // All passes occupy the same cache entry. Change the pattern every frame
     // so sampling an old blurred image cannot reproduce the reference.
     let steps = [
-        (0., 0.9, 1),
-        // Match the Metal replay at 10% and 2×. The Regular preset has
-        // a tighter crop that would exercise a different cache entry.
-        (0.1, 3.92, 3),
-        (1., 60., 5),
-        (0., 0.9, 1),
-        (1., 60., 5),
+        // Match the Metal replay at 2×. Only the button needs the
+        // additional reflection levels at 10% strength.
+        (0., 0.9, false, 1),
+        (0., 0.9, true, 1),
+        (0.1, 3.92, false, 3),
+        (0.1, 3.92, true, 5),
+        (0., 0.9, true, 1),
+        (1., 60., true, 5),
+        (0., 0.9, false, 1),
+        (1., 60., false, 5),
     ];
-    for (frame, (strength, frost, levels)) in steps.into_iter().enumerate() {
+    for (frame, (strength, frost, button, levels)) in steps.into_iter().enumerate() {
         let input: Vec<u8> = (0..w * h)
             .flat_map(|i| {
                 let value = ((i % w + 3 * (i / w) + frame as u32 * 41) % 256) as u8;
@@ -624,6 +627,7 @@ fn warp_refreshes_reused_mips_after_clear_frames() -> Result<()> {
         let mut draw = circle(128.5, 96.25, 2.);
         draw.params[7] = frost;
         draw.params[8] = strength;
+        draw.params[19] = if button { 2. } else { 0. };
         let pass = glass_d3d11::plan([w, h], &[draw]).next().unwrap();
         assert_eq!(pass.copy, [0, 0, w, h]);
         assert_eq!(pass.mip_levels, levels);

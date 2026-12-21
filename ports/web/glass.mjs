@@ -180,13 +180,19 @@ export function prepareArtwork(batches, images, release) {
   }
 }
 
-// The sharp face samples log2(frost). Non-Clear glass also takes a
-// half-level detail tap. Complex reflections retain all four levels.
+// Match Lens::sampled_mip in patches/glass_sampling.rs. Compare the
+// largest tap span in texels, including the upper trilinear neighbor.
 function sampleDepth(p) {
-  const blur = Math.ceil(Math.log2(Math.max(1, p[7])));
-  if (!p[15]) return blur; // standard material
-  if (p[15] !== 1 || p[19] || p[10] || p[11]) return 4;
-  return Math.max(blur, p[8] > 0 ? 1 : 0);
+  let span = p[7];
+  if (p[15]) {
+    const scale = p[5], button = p[19] & 2;
+    if (p[10]) span = Math.max(span, 4 * scale); // inactive detail
+    else if (p[8] > 0) {
+      span = Math.max(span, 2); // LOD 0.5
+      if (!p[11] && (button || (p[15] > 1 && p[8] < 1))) span = Math.max(span, 8 * scale, 4);
+    } else if (!p[11] && button) span = Math.max(span, Math.fround(Math.fround(0.45) * scale)); // minimum face blur
+  }
+  return span <= 1 ? 0 : span <= 2 ? 1 : span <= 4 ? 2 : span <= 8 ? 3 : 4;
 }
 
 function sampleReach(p) {

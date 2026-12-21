@@ -191,7 +191,7 @@ async function checkSampling({webgl, regions}) {
 
 // Compare the actual composited pixels to a fresh snapshot per layer.
 // Count submitted work separately, so pixel parity alone cannot hide a regression.
-function checkBatches({webgl, batches}) {
+async function checkBatches({webgl, batches}) {
   const bitmap = (width, height) => {
     const image = document.createElement("canvas");
     image.width = width;
@@ -289,6 +289,36 @@ function checkBatches({webgl, batches}) {
   // level is first built in the middle, and never needs a sparse update.
   compare("deepAgain", stack([0.5, 0, 1, 0, 0.5]), [5, webgl ? 3 : 21]);
   compare("clearAgain", row(0), [1, webgl ? 0 : 1]);
+  // A distant Frosted neighbor forces the same snapshot to contain all
+  // four lower levels without changing any pixel under the first lens.
+  const {prepareLayers} = await import("/glass.mjs");
+  const {GlassProfiles} = await import("/profiles.mjs");
+  const profiles = new GlassProfiles();
+  profiles.set("frost.scale", 0.1);
+  const far = {x: 797, y: 51, width: 96, height: 50, radius: 25, strength: 1};
+  for (const [name, depth, options] of [
+    ["button", 3, {role: "button"}],
+    ["clear button", 0, {role: "button", strength: 0}],
+    ["clear button 2x", 0, {role: "button", strength: 0, scale: 2}],
+    ["minimum blur", 1, {role: "button", strength: 0, scale: 2.5, profiles}],
+    ["joined", 3, {group: {}, strength: .5, dark: true}],
+    ["clear join", 0, {group: {}, strength: 0}],
+    ["contrast join", 1, {group: {}, strength: .5, contrast: true, profiles}],
+    ["inactive", 2, {role: "button", active: false, profiles}],
+    ["inactive contrast", 3, {active: false, contrast: true, scale: 2, profiles}],
+  ]) {
+    const lens = {...far, x: 36.5, y: 28, strength: undefined, ...options};
+    const pair = [lens, far];
+    const full = prepareLayers(pair, w, h);
+    if (prepareLayers(lens, w, h).depth !== depth || full.batches.length !== 1 || full.depth !== 4) {
+      throw Error(name + " unexpected filter depth or split batch");
+    }
+    submit(source.canvas, pair);
+    const reference = read();
+    submit(source.canvas, lens);
+    const mismatch = read().findIndex((v, i) => i % (4 * w) < 4 * 400 && v !== reference[i]);
+    if (mismatch >= 0) throw Error(name + " differs from full-depth rendering at byte " + mismatch);
+  }
   if (batches) {
     // Exhaust every four-layer ordering on demand. On this 1× fixture
     // Regular uses levels 1–3, Frosted uses 1–4 and Clear only the base.

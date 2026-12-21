@@ -226,6 +226,8 @@ Use the [behavior coverage table](research.md#liquid-glass-behavior-coverage) to
 
 ## Platform evidence
 
+The [cross-platform capsule audit](research.md#cross-platform-capsule-audit) compares one SwiftUI reference across five rendering paths. The largest light-mode difference is at the turns of the Regular rim. Check those highlights in motion on physical GPUs before claiming a match.
+
 | Platform | Verified | Next measurement |
 | --- | --- | --- |
 | macOS | M2 Max, Metal, GPUI 0.2.2. Clear, Regular and composed Frosted references, in key windows, inactive windows and background apps. Verified 21 strength stops in each state in Aqua and Dark Aqua at 2×. The Metal material follows Increase Contrast across 21 strengths in key and inactive windows. Idle windows followed Increase Contrast and Reduce Transparency in both directions. Calibrated Regular at five tint positions in both appearances. [Circular-ended capsules](research.md#regular-capsule-calibration) now have paired rim and interior measurements at 40 and 76 pt heights. | The [opaque label comparison](research.md#opaque-surfaces-and-labels) covers a standalone capsule on two backdrops. Verify the paired treatment on controls and repeat the contrast and rim checks on another GPU and OS build. Measure larger groups, overlapping controls and animation timing. |

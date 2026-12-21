@@ -12,7 +12,9 @@ pub struct Lens {
     pub radius: f32,
     pub flags: u8,
     pub single: bool,
-    pub active: bool,
+    pub standard: bool,
+    pub inactive: bool,
+    pub contrast: bool,
     pub shadow: bool,
 }
 
@@ -28,27 +30,55 @@ impl From<&[f32; 28]> for Lens {
             radius: p[4],
             flags: p[19] as u8,
             single: p[15] == 1. && p[13] == 0. && p[16] == 0.,
-            active: p[10] == 0. && p[11] == 0.,
+            standard: p[15] == 0.,
+            inactive: p[10] != 0.,
+            contrast: p[11] != 0.,
             shadow: p[27] != 0.,
         }
     }
 }
 
 impl Lens {
-    /// Last level a shader tap can reach, including the second trilinear neighbor.
-    /// Single active surfaces use log2(max(frost, 1)) and, above Clear, a
-    /// detail tap at 0.5. Reflections, contrast and group rays can reach deeper.
+    /// Upper bound for the last trilinear neighbor. Match sampleDepth in
+    /// ports/web/glass.mjs and the order of branches in glass.wgsl and Metal.
     pub fn sampled_mip(&self) -> u32 {
-        if !self.active || !self.single || self.flags != 0 || !self.frost.is_finite() {
+        if !self.frost.is_finite()
+            || !self.strength.is_finite()
+            || !self.scale.is_finite()
+            || self.scale <= 0.
+            || self.flags & !3 != 0
+        {
             return MAX_MIP;
         }
-        if self.strength == 0. && self.frost <= 1. {
+        // Work in texels to keep exact powers of two on their own level.
+        // Standard materials have no detail ray. Inactive glass always
+        // samples a 4 pt neighborhood, including at increased contrast.
+        let mut span = self.frost;
+        if !self.standard {
+            if self.inactive {
+                span = span.max(4. * self.scale);
+            } else if self.strength > 0. {
+                // LOD 0.5 needs two levels. Increased contrast bypasses
+                // the button and joined-group reflection branches.
+                span = span.max(2.);
+                if !self.contrast && (self.flags & 2 != 0 || (!self.single && self.strength < 1.)) {
+                    // Broadest reflection is 8 pt. At subpixel scales the
+                    // group filter can still request LOD 1.25.
+                    span = span.max(8. * self.scale).max(4.);
+                }
+            } else if !self.contrast && self.flags & 2 != 0 {
+                // Clear skips the filtered keyline but retains the minimum
+                // face blur, even with a profile that disables frost.
+                span = span.max(0.45 * self.scale);
+            }
+        }
+        if span <= 1. {
             0
-        } else if self.frost <= 2. {
+        } else if span <= 2. {
             1
-        } else if self.frost <= 4. {
+        } else if span <= 4. {
             2
-        } else if self.frost <= 8. {
+        } else if span <= 8. {
             3
         } else {
             MAX_MIP
@@ -73,7 +103,8 @@ impl Lens {
         // axis, so no displaced center can cross the opposite edge. Exclude
         // reflections, joins, custom centers and uncapped activation states.
         let inward = self.single
-            && self.active
+            && !self.inactive
+            && !self.contrast
             && self.flags == 0
             && self.strength == 0.5
             && self.bend > 0.

@@ -231,7 +231,9 @@ mod tests {
             radius: 48.,
             flags: 0,
             single: true,
-            active: true,
+            standard: false,
+            inactive: false,
+            contrast: false,
             shadow: false,
         }
     }
@@ -297,21 +299,80 @@ mod tests {
         assert_eq!(passes[0].mip_levels, 4);
         let [_, y, _, h] = passes[0].copy;
         assert_eq!((y % 8, h % 8, y + h), (0, 0, 1080));
-        for unsafe_crop in [
-            Lens { flags: 2, ..clear },
+        let check = |lens: Lens, depth: u32| {
+            let pass = plan(viewport, [lens].into_iter()).next().unwrap();
+            assert_eq!(pass.mip_levels, depth + 1);
+            // 1080 is divisible by eight but not sixteen. Only the deepest
+            // filter needs every row to preserve the viewport's texel phase.
+            assert_eq!(pass.copy[3] == 1080, depth == 4);
+        };
+        let button = Lens { flags: 2, ..clear };
+        let group = Lens {
+            single: false,
+            ..clear
+        };
+        let inactive = Lens {
+            inactive: true,
+            ..clear
+        };
+        check(button, 0);
+        check(
             Lens {
-                single: false,
-                ..clear
+                scale: 3.,
+                frost: 0.,
+                ..button
             },
+            1,
+        );
+        check(
             Lens {
-                active: false,
-                ..clear
+                strength: 0.5,
+                ..button
             },
-        ] {
-            assert_eq!(unsafe_crop.footprint(viewport).copy[3], 1080);
-            let pass = plan(viewport, [unsafe_crop].into_iter()).next().unwrap();
-            assert_eq!(pass.mip_levels, 5);
+            4,
+        );
+        check(
+            Lens {
+                contrast: true,
+                strength: 0.5,
+                ..button
+            },
+            1,
+        );
+        check(group, 0);
+        check(
+            Lens {
+                standard: true,
+                strength: 0.5,
+                ..group
+            },
+            0,
+        );
+        for (scale, depth) in [(0.25, 2), (1., 3), (1.25, 4)] {
+            check(
+                Lens {
+                    strength: 0.5,
+                    scale,
+                    ..group
+                },
+                depth,
+            );
         }
+        check(inactive, 3);
+        check(
+            Lens {
+                contrast: true,
+                ..inactive
+            },
+            3,
+        );
+        check(
+            Lens {
+                scale: 2.01,
+                ..inactive
+            },
+            4,
+        );
     }
 
     #[test]
@@ -391,7 +452,10 @@ mod tests {
         for barrier in [
             reflective,
             shadow,
-            Lens { active: false, ..b },
+            Lens {
+                inactive: true,
+                ..b
+            },
             Lens { bend: -40., ..b },
         ] {
             // Only the first and third circles can share, but the second

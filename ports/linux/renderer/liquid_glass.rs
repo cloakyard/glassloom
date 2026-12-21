@@ -379,7 +379,8 @@ impl Footprint {
         // reflection goes at most 0.70 radii outwards. Account for the
         // exterior paint here and leave the blur margin to general_padding.
         // Only this copy of the sampling bounds changes, never the uniforms.
-        if lens.active
+        if !lens.inactive
+            && !lens.contrast
             && lens.strength == 0.5
             && lens.flags & 2 == 0
             && params[15] > 1.

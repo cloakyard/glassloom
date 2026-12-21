@@ -135,6 +135,24 @@ All 12 rims improved on each renderer. On the shifted chart, Clear’s median st
 
 Run `python3 scripts/check_wgsl.py evidence/macos/contrast/increased/light --clear-capsules`. Substitute `dark` for `light` or `--regular-capsules` for `--clear-capsules`. Add `--hlsl` for the translated Windows shader. These checks use recorded SwiftUI frames. The [Metal replay](https://github.com/cloakyard/glassloom/actions/runs/50572549353) measured 3.161/255 on the shifted Clear rim and 0.229 pt median displacement. Live motion on physical GPUs remains open.
 
+### Cross-platform capsule audit
+
+How close is Regular glass to SwiftUI? The table compares the same shifted chart under a 248 × 76 pt capsule. Each number is the mean absolute RGB error out of 255 in that region. The [SwiftUI reference](../evidence/macos/conditions.json) used a key window at rest, macOS 27.2.1, 2×, standard contrast and no pointer or touch input.
+
+| Replay | Light interior | Light rim | Dark interior | Dark rim |
+| --- | ---: | ---: | ---: | ---: |
+| [Metal on macOS 26.7.3](https://github.com/cloakyard/glassloom/actions/runs/50579481694/job/156069202579), Apple Paravirtual | 5.397 | 8.629 | 5.351 | 7.637 |
+| Linux WGSL on llvmpipe | 5.658 | 8.747 | 5.436 | 7.792 |
+| Windows HLSL translated to Vulkan on the same adapter | 5.658 | 8.747 | 5.436 | 7.792 |
+| [WebGPU](../evidence/web/glass/results.json) on SwiftShader | 5.392 | 8.642 | 5.352 | 7.628 |
+| [WebGL 2](../evidence/web/webgl/results.json) on SwiftShader | 5.388 | 8.634 | 5.344 | 7.626 |
+
+The light rim scores differ by just 0.113 across these replays. All still miss the SwiftUI highlight where the straight edge meets the curve. Error there reaches 12.550/255 on llvmpipe. The [Windows WARP readbacks](#native-windows-readback) exercise D3D11 separately. Physical GPUs, moving content and touch on iOS 27 and iPadOS 27 still need matched captures.
+
+The browser report also flags a 7.601/255 WebGPU interior difference from an older Metal capture on dark tonal steps with Increase Contrast. Against SwiftUI, the same region scores 0.989 on WebGPU and 0.992 in the linked Metal replay. Those two scores measure fit to SwiftUI independently.
+
+To repeat on Linux, use the [Regular capsule commands](#regular-capsule-shoulders) and run `python3 scripts/verify-web-glass.py --capture` with and without `--webgl`. This run used Debian 13, llvmpipe with LLVM 19.1.7 and Chromium 160.
+
 ### Repeat the comparison
 
 ```sh
@@ -205,7 +223,11 @@ The largest RGB difference against either ordered reference was 1/255. The check
 
 #### Sampling only the required levels
 
-The shared Metal and D3D11 planner now checks the deepest texture level an active, standalone surface can sample. A default Clear lens at 2× samples the original pixels. A Regular lens at 1× reads through level three. Both can trim a 1,080-pixel axis. The planner still aligns the origin to 16 pixels so two lenses can safely share a larger copy. Reflections on buttons, joins, inactive windows and increased contrast keep the conservative four-level bound.
+The [desktop planner](../patches/glass_sampling.rs) and [browser renderer](../ports/web/glass.mjs) bound the deepest texture level each lens can read. A default Clear button at 2× needs only the original pixels. At both strength endpoints the neutral keyline contributes nothing, so the shader skips its filtered sample. Active Regular buttons and joins can reflect an 8 pt neighborhood. Increase Contrast disables those reflections. Inactive glass still reads 4 pt of detail.
+
+For a centered 96 × 50 pt light button at default strength on a 1920 × 1080 drawable at 1×, the [Metal and D3D11 planner](../patches/glass_region.rs) requests 256 × 256 pixels, down from 256 × 1080. The third level divides 1080 evenly. The previous fourth level required every row to preserve texel alignment. At 3840 × 2160 and 2× the same button still needs all four levels. These are copy counts. A deeper cached native texture can still generate extra levels when filtering.
+
+The [browser check](../site/scripts/capture-web-glass.mjs) pairs each lens with a distant Frosted surface to force a full chain, then removes it and checks every byte around the original lens. The eight button, group and window-state cases matched on both WebGPU and WebGL 2.
 
 The [Metal replay](https://github.com/cloakyard/glassloom/actions/runs/50293953269/job/155130840230) places two 48 pt controls over a photograph, one at a fractional center and one at the lower right. The table compares the [previous planner](https://github.com/cloakyard/glassloom/blob/674685726ed38a66cd4f37dd9c6b5829e2cf7c92/patches/glass_region.rs) with the [new planner](../patches/glass_region.rs) on the same [inputs](../scripts/metal-replay.py). The last column compares the new pixels to ordered, full-frame copies.
 

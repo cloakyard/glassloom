@@ -181,8 +181,13 @@ def compare_regions(metal, output):
     # stale chain from a previous Frosted frame cannot match by accident.
     source = art.resize((256, 192))
     reuse = []
-    for i, (strength, levels) in enumerate(((0., 1), (.1, 3), (1., 5), (0., 1), (1., 5))):
-        lens = lens_parameters(256, 96.25, strength, cx=128.5, dark=False, scale=2, continuous=(48, 48, 24))
+    # At 2× the Clear button needs only the base, but its reflections
+    # already need the full chain at 10%. Exercise both sides of cache growth.
+    steps = [(0., False, 1), (0., True, 1), (.1, False, 3), (.1, True, 5),
+             (0., True, 1), (1., True, 5), (0., False, 1), (1., False, 5)]
+    for i, (strength, button, levels) in enumerate(steps):
+        lens = lens_parameters(256, 96.25, strength, cx=128.5, dark=False, scale=2,
+                               button=button, continuous=(48, 48, 24))
         [row] = metal.schedule(256, 192, [lens], "planned", False)
         assert list(row)[2:] == [0, 0, 256, 192, levels]
         scene = Image.fromarray(np.roll(np.asarray(source), i * 32, axis=1))

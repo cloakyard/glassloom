@@ -6,6 +6,11 @@
 mod calibration;
 
 #[cfg(not(test))]
+#[allow(dead_code)]
+#[path = "../../../patches/glass_sampling.rs"]
+mod sampling;
+
+#[cfg(not(test))]
 fn main() {
     use calibration::{Environment, GlassProfiles, Lens};
     use serde_json::json;
@@ -47,7 +52,21 @@ fn main() {
                             );
                             let edge = params.group_edge;
                             let finish = params.finish;
+                            let mut packed = [0.; 28];
+                            packed[8] = strength;
+                            packed[10] = if active { 0. } else { 1. };
+                            packed[15] = if role == "group" { 2. } else { 1. };
+                            packed[19] = if params.button_rim { 2. } else { 0. };
+                            let depths = [0.25, 1., 1.25, 2.].map(|scale| {
+                                packed[5] = scale;
+                                packed[7] = params.frost * scale;
+                                [0., 1.].map(|contrast| {
+                                    packed[11] = contrast;
+                                    sampling::Lens::from(&packed).sampled_mip()
+                                })
+                            });
                             cases.push(json!({
+                                "depths": depths,
                                 "role": role, "active": active, "refracts": refracts, "dark": dark,
                                 "strength": strength, "bend": params.bend, "frost": params.frost,
                                 "brightness": params.brightness, "button": params.button_rim,

@@ -243,7 +243,8 @@ override ordinary_surface: bool = false;
         }
         var shadow = rim_weight * edge * saturate(0.5 + 0.55 * material.scale - distance);
         // @general-only
-        if button && abs(normal.y) < 0.75 {
+        // The neutral keyline has zero weight at both strength endpoints.
+        if button && material.strength > 0.0 && material.strength < 1.0 && abs(normal.y) < 0.75 {
             // A neutral keyline transmits the local one-point average. Convert
             // that target back to shadow opacity over the sharp background.
             let filtered = textureSampleLevel(backdrop, filtering, position.xy / uv_scale, log2(max(1.0, material.scale))).rgb;

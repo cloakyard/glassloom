@@ -6,7 +6,7 @@ import {readFileSync} from "node:fs";
 import "../../ports/web/profile-schema.mjs";
 import {GlassProfiles} from "../../ports/web/profiles.mjs";
 import {glassParameters} from "../../ports/web/parameters.mjs";
-import {lensParameters} from "../../ports/web/glass.mjs";
+import {lensParameters, prepareLayers} from "../../ports/web/glass.mjs";
 
 const v1 = "glassloom-calibration-v1\n";
 const v2 = "glassloom-calibration-v2\n";
@@ -80,10 +80,13 @@ if (process.argv.includes("--native")) {
       close(values[12], row.brightness);
       assert.equal(values[10], Number(!active));
       assert.equal(values[19], row.button ? 2 : 0);
+      const depths = [.25, 1, 1.25, 2].map(scale => [false, true].map(contrast =>
+        prepareLayers({...lens, scale, contrast}, 1024, 768).depth));
+      assert.deepEqual(depths, row.depths, `profile ${i} ${role} at ${strength} active=${active} dark=${dark}`);
       row.finish.forEach((v, k) => close(values[21 + k], v));
       assert.deepEqual([20, 25, 26, 27].map(k => Math.round(values[k] * 255)), row.edge, role);
       total++;
     }
   }
-  console.log(`${total} browser lenses matched the Rust resolver across ${results.length} profiles.`);
+  console.log(`${total} browser lenses and ${total * 8} filter depths matched Rust across ${results.length} profiles.`);
 }
