@@ -1,5 +1,5 @@
-/* Optional editor controls. Load after layout.css. A readable local face
-   remains over both bright and dark artwork, including on software fallback. */
+/* Standalone sidebar and inspector. For the tab dock load layout.css first.
+   A readable local face remains over bright and dark artwork on fallback. */
 :is(.gl-rail,.gl-index,.gl-name,.gl-destinations,.gl-inspector,.gl-precision) {
   --gl-face: var(--gl-editor-face, light-dark(#f7f8fa, #20242c));
   --gl-text: var(--gl-editor-text, light-dark(#171c25, #f7f8fc));
@@ -124,6 +124,12 @@
   border-radius: 19px;
 }
 .gl-index.gl-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
   container: gl-index / size;
   width: min(374px, 94vw);
   /* Size short catalogs to their original rows. Filtering must not move the field. */
@@ -253,6 +259,8 @@
   justify-self: center;
 }
 .gl-inspector:not([hidden]) {
+  position: relative;
+  flex: none;
   display: grid;
   grid-template-rows: auto minmax(0,1fr) auto;
   min-height: 0;

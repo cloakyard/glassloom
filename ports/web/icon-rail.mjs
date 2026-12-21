@@ -2,7 +2,7 @@ import {commandAvailable, mountPopover} from "./popover.mjs";
 import {editorBreakpoints, editorDefaults, watchEditorSpace} from "./editor-space.mjs";
 
 // The host renders trusted icon nodes, supplies localized strings and owns selection.
-export function mountIconRail(root, {items, strings, icon, onChoose, selected, section = false,
+export function mountIconRail(root, {items, strings, icon, onChoose, onIndexReady, selected, section = false,
   delay = editorDefaults.delay, breakpoints, container = root.ownerDocument.documentElement}) {
   const sizes = editorBreakpoints(breakpoints);
   if (!items.length || new Set(items.map(item => item.id)).size !== items.length ||
@@ -45,7 +45,6 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
   dialog.setAttribute("aria-label", strings.browse);
   const head = make("div", "gl-heading", dialog);
   make("strong", "", head, strings.browse);
-  const close = button(head, strings.close, "X", "gl-close");
   const search = make("input", "", dialog);
   search.type = "search";
   search.placeholder = strings.search;
@@ -56,8 +55,9 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
   const results = make("div", "gl-results", dialog);
   const buttons = [], entries = [], visible = [];
   const indices = new Map(items.map(({id},i) => [id,i]));
+  const positions = new WeakMap();
   const disabled = new Set();
-  const labels = items.map(item => [item.label, item.group, ...(item.aliases ?? [])].join(" ").toLocaleLowerCase());
+  const labels = [];
   let active, focused, pointed, shown, timer, hideTimer;
   function hide() {
     win.clearTimeout(timer);
@@ -99,22 +99,30 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
     pointerY = e.clientY;
     if (pointed && pointed !== shown && shown?.matches(":focus-visible")) show(pointed,false);
   });
-  function help(b) {
-    listen(b, "pointerenter", e => {
-      if (e.pointerType === "touch") return;
-      pointed = b;
-      if ((b === shown && !hint.hidden) || shown?.matches(":focus-visible")) return;
-      show(b, false);
-    });
-    listen(b, "pointerleave", () => {
-      pointed = null;
-      if (shown === b && !b.matches(":focus-visible")) hideSoon();
-    });
-    listen(b, "focus", () => { if (b.matches(":focus-visible")) show(b, true); });
-    listen(b, "blur", () => { if (b === shown && b !== pointed) hide(); });
-    listen(b, "pointerdown", hide);
-  }
-  help(launcher);
+  // Capture the button's own enter/leave, ignoring crossings between
+  // paths in a glyph. The rail needs one set of listeners at any size.
+  const isTool = b => b === launcher || positions.has(b);
+  listen(rail, "pointerenter", e => {
+    const b = e.target;
+    if (!isTool(b) || e.pointerType === "touch") return;
+    pointed = b;
+    if ((b === shown && !hint.hidden) || shown?.matches(":focus-visible")) return;
+    show(b, false);
+  },{capture:true});
+  listen(rail, "pointerleave", ({target:b}) => {
+    if (!isTool(b)) return;
+    if (pointed === b) pointed = null;
+    if (shown === b && !b.matches(":focus-visible")) hideSoon();
+  },{capture:true});
+  listen(rail, "focus", ({target:b}) => {
+    if (!isTool(b)) return;
+    if (b !== launcher) rove(positions.get(b));
+    if (b.matches(":focus-visible")) show(b, true);
+  },{capture:true});
+  listen(rail, "blur", ({target:b}) => {
+    if (b === shown && b !== pointed) hide();
+  },{capture:true});
+  listen(rail, "pointerdown", hide);
   listen(doc, "keydown", e => {
     if (e.key === "Escape" && shown && !e.isComposing && !dialog.open && !e.defaultPrevented) {
       const visible = !hint.hidden;
@@ -144,18 +152,22 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
     if (disabled.has(i) === unavailable) return true;
     if (unavailable) disabled.add(i);
     else disabled.delete(i);
-    for (const node of [buttons[i],entries[i]]) {
-      if (unavailable) node.setAttribute("aria-disabled","true");
-      else node.removeAttribute("aria-disabled");
-    }
+    setAvailability(buttons[i],unavailable);
+    if (entries[i]) setAvailability(entries[i],unavailable);
     return true;
   }
+  function setAvailability(node, unavailable) {
+    if (unavailable) node.setAttribute("aria-disabled","true");
+    else node.removeAttribute("aria-disabled");
+  }
+  function markNode(node, selected) {
+    if (!section) node.setAttribute("aria-pressed",String(selected));
+    else if (selected) node.setAttribute("aria-current","page");
+    else node.removeAttribute("aria-current");
+  }
   function mark(i, selected) {
-    for (const node of [buttons[i],entries[i]]) {
-      if (!section) node.setAttribute("aria-pressed",String(selected));
-      else if (selected) node.setAttribute("aria-current","page");
-      else node.removeAttribute("aria-current");
-    }
+    markNode(buttons[i],selected);
+    if (entries[i]) markNode(entries[i],selected);
   }
   function revealButton(container, button) {
     const box = container.getBoundingClientRect(), item = button.getBoundingClientRect();
@@ -181,10 +193,11 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
     return true;
   }
   function filter() {
-    const query = search.value.toLocaleLowerCase().trim().split(/\s+/);
+    const value = search.value.trim().toLocaleLowerCase();
+    const query = value && value.split(/\s+/);
     visible.length = 0;
     entries.forEach((b,i) => {
-      const hidden = !query.every(t => labels[i].includes(t));
+      const hidden = !!query && !query.every(t => labels[i].includes(t));
       if (b.hidden !== hidden) b.hidden = hidden;
       if (!hidden) visible.push(b);
     });
@@ -195,39 +208,60 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
   items.forEach((item,i) => {
     const b = button(list,item.label,item.icon,"gl-glyph");
     buttons.push(b);
+    positions.set(b,i);
     if (i && items[i-1].group !== item.group) b.classList.add("gl-break");
-    const row = button(results,item.label,item.icon,"gl-result");
-    entries.push(row);
-    make("span", "", row, item.label);
-    if (item.group) make("small", "", row, item.group);
-    b.dataset.key = row.dataset.key = item.id;
+    b.dataset.key = item.id;
     b.tabIndex = -1;
     mark(i,false);
     if (item.disabled) setDisabled(item.id,true);
-    help(b);
-    const id = item.id;
-    function available(node) {
-      if (signal.aborted || disabled.has(i) || rail.parentNode !== root || list.parentNode !== rail ||
-          b.parentNode !== list || rail.closest("[hidden]") || !commandAvailable(b)) return false;
-      // Compact layouts hide the entire icon list. A search filter can
-      // likewise hide just the proxy while its sidebar button stays usable.
-      if (node === row) return results.parentNode === dialog && row.parentNode === results && commandAvailable(row);
-      return !list.hidden && !row.matches(':disabled, [aria-disabled="true" i]');
-    }
-    for (const node of [b,row]) listen(node, "click", () => {
-      if (dialog.open !== (node === row) || !available(node)) return;
-      hide();
-      if (node === row) popup.dismiss();
-      // Focus restoration can revoke the command before the click is delivered.
-      if (!dialog.open && available(node)) onChoose(id);
+  });
+  function populate() {
+    if (entries.length) return;
+    const close = button(head, strings.close, "X", "gl-close");
+    listen(close, "click", () => popup.dismiss());
+    const fragment = doc.createDocumentFragment();
+    items.forEach((item,i) => {
+      const row = button(fragment,item.label,item.icon,"gl-result");
+      entries.push(row);
+      positions.set(row,i);
+      row.dataset.key = item.id;
+      make("span", "", row, item.label);
+      if (item.group) make("small", "", row, item.group);
+      labels.push([item.label,item.group,...(item.aliases ?? [])].join(" ").toLocaleLowerCase());
+      markNode(row,active === i);
+      if (disabled.has(i)) setAvailability(row,true);
     });
-    listen(b, "focus", () => rove(i));
-    listen(b, "keydown", e => {
-      const j = {ArrowUp:i-1, ArrowDown:i+1, Home:0, End:items.length-1}[e.key];
-      if (!Number.isInteger(j) || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
-      e.preventDefault();
-      buttons[(j+items.length)%items.length].focus();
-    });
+    results.append(fragment);
+    onIndexReady?.();
+  }
+  function available(i,proxy) {
+    const b = buttons[i], row = entries[i];
+    if (signal.aborted || disabled.has(i) || rail.parentNode !== root || list.parentNode !== rail ||
+        b.parentNode !== list || rail.closest("[hidden]") || !commandAvailable(b)) return false;
+    // Compact layouts hide the icon list. A search filter can hide just
+    // the proxy while its sidebar button stays usable.
+    if (proxy) return results.parentNode === dialog && row.parentNode === results && commandAvailable(row);
+    return !list.hidden && !row?.matches(':disabled, [aria-disabled="true" i]');
+  }
+  function choose(e) {
+    const node = e.target.closest("button");
+    const i = positions.get(node), proxy = e.currentTarget === results;
+    if (i === undefined || node !== (proxy ? entries[i] : buttons[i]) ||
+        dialog.open !== proxy || !available(i,proxy)) return;
+    hide();
+    if (proxy) popup.dismiss();
+    // Focus restoration can revoke the command before the click is delivered.
+    if (!dialog.open && available(i,proxy)) onChoose(items[i].id);
+  }
+  listen(list,"click",choose);
+  listen(results,"click",choose);
+  listen(list,"keydown",e => {
+    const i = positions.get(e.target);
+    if (i === undefined || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+    const j = {ArrowUp:i-1, ArrowDown:i+1, Home:0, End:items.length-1}[e.key];
+    if (!Number.isInteger(j)) return;
+    e.preventDefault();
+    buttons[(j+items.length)%items.length].focus();
   });
   listen(list, "focusout", e => {
     if (!list.contains(e.relatedTarget)) rove(Math.max(0,active));
@@ -243,9 +277,8 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
   });
   const popup = mountPopover({opener:launcher, dialog, initial:search, adaptive:true,
     edge:() => list.hidden ? "center" : "trailing",
-    onOpen() { hide(); search.value = ""; filter(); resultSize.observe(results); },
+    onOpen() { hide(); populate(); search.value = ""; filter(); resultSize.observe(results); },
     onClose() { resultSize.disconnect(); hide(); }});
-  listen(close, "click", () => popup.dismiss());
   listen(search, "input", e => { if (!e.isComposing) filter(); });
   listen(search, "compositionend", filter);
   listen(dialog, "keydown", e => {

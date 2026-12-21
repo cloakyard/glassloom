@@ -16,6 +16,73 @@ const base = "/editor/";
 const options = {root,base,configFile:false,publicDir:false,logLevel:"error"};
 const flags = ["--enable-unsafe-webgpu","--use-angle=swiftshader","--enable-features=Vulkan","--use-vulkan=swiftshader"];
 
+async function verifyReconfiguration(page,url,backend) {
+  await page.addInitScript(backend => {
+    const observe = (proto,key) => {
+      const original = proto[key];
+      proto[key] = function(...args) {
+        document.body.dataset.setups = String(Number(document.body.dataset.setups ?? 0)+1);
+        return original.apply(this,args);
+      };
+    };
+    if (backend === "WebGPU") observe(GPUAdapter.prototype,"requestDevice");
+    else {
+      Object.defineProperty(navigator,"gpu",{value:undefined});
+      observe(WebGL2RenderingContext.prototype,"createProgram");
+    }
+  },backend);
+  await page.goto(url);
+  const press = name => page.getByRole("button",{name,exact:true}).click();
+  const state = () => page.evaluate(() => ({
+    paints:Number(document.body.dataset.paints), setups:Number(document.body.dataset.setups),
+  }));
+  await press("Enable");
+  await page.waitForSelector("[data-panel='0'][data-gl-live]");
+  const before = await state();
+  assert(before.setups > 0);
+  for (let i = 1; i <= 4; i++) {
+    const old = await page.locator("[data-panel]").elementHandle();
+    await press("Swap");
+    await page.waitForSelector("[data-panel='"+i+"'][data-gl-live]");
+    assert.equal(await old.getAttribute("data-gl-live"),null);
+    if (i === 4) {
+      await page.evaluate(async old => {
+        const settle = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+        await settle();
+        const frames = document.body.dataset.frames;
+        old.dispatchEvent(new Event("scroll"));
+        await settle();
+        assertFrame(false);
+        document.querySelector("[data-panel]").dispatchEvent(new Event("scroll"));
+        await settle();
+        assertFrame(true);
+        function assertFrame(changed) {
+          if ((document.body.dataset.frames !== frames) !== changed) throw Error("Wrong scroll source");
+        }
+      },old);
+    }
+    await old.dispose();
+  }
+  const swapped = await state();
+  await press("Budget");
+  await page.waitForFunction(() => document.querySelector("canvas").width === 64 &&
+    document.querySelector("[data-panel]").hasAttribute("data-gl-live"));
+  const resized = await state();
+  await press("Pause");
+  assert(await page.evaluate(() => [...document.querySelectorAll("canvas")].every(el => el.width === 1)));
+  await press("Swap");
+  await press("Revoke");
+  await press("Pause");
+  assert.deepEqual(await state(),resized);
+  await press("Replace");
+  await page.waitForSelector("[data-panel='5'][data-gl-live]");
+  const restored = await state();
+  assert.deepEqual(swapped,before,"changing panels rebuilt the renderer or repainted keyed artwork");
+  assert.deepEqual(resized,{...before,paints:before.paints+1});
+  assert.deepEqual(restored,{...before,paints:before.paints+2});
+  console.log(backend,"four panel swaps, budget change and protected resume",restored);
+}
+
 async function verifyPrivacy(page,url) {
   await page.goto(url);
   const button = name => page.getByRole("button",{name});
@@ -63,14 +130,19 @@ async function verifyHost(page,url,total,development) {
   assert.equal(await page.locator("body").getAttribute("data-mounts"),development ? "2" : "1");
   assert.equal(await rail.count(),1);
   assert.equal(await rail.locator("svg").count(),total+1);
+  assert.equal(await page.locator(".gl-index svg,.gl-result").count(),0);
+  const send = name => page.evaluate(name => window.dispatchEvent(new Event(name)),name);
   await field.fill("1.");
   await field.evaluate(el => el.setSelectionRange(0,2,"backward"));
+  await send("catalog");
+  await page.waitForSelector(".gl-glyph[aria-disabled=true]");
   await field.press("Control+k");
   const search = page.getByRole("searchbox");
   await search.fill("last");
   const result = page.getByRole("dialog").getByRole("button",{name:catalog.split("|").at(-1),exact:true});
-  const send = name => page.evaluate(name => window.dispatchEvent(new Event(name)),name);
-  await send("catalog");
+  await page.locator(".gl-result svg").first().waitFor({state:"attached"});
+  assert.equal(await page.locator(".gl-index svg").count(),total+1);
+  const firstRow = await page.locator(".gl-result").first().elementHandle();
   await page.waitForSelector(".gl-result:not([hidden])[aria-disabled=true]");
   await search.press("Enter");
   assert.equal(await search.inputValue(),"last");
@@ -83,6 +155,8 @@ async function verifyHost(page,url,total,development) {
   await field.press("Enter");
   await field.press("Control+k");
   await search.fill("last");
+  assert(await firstRow.evaluate(row => row === document.querySelector(".gl-result")));
+  await firstRow.dispose();
   await result.click();
   await page.waitForFunction(() => document.querySelector("output").textContent.includes("tool"));
   assert.equal(await status.textContent(),"commit 1, tool "+total+" at 2");
@@ -168,13 +242,14 @@ async function test(variant,main,development) {
     for (const engine of development ? [chromium] : [chromium,firefox,webkit]) {
       const browser = await engine.launch(engine === chromium ? {args:flags} : {});
       try {
-        const cases = privacy ? ["revoke"] : glass ? (engine === chromium ? ["WebGPU","WebGL 2","solid"] : ["solid"]) : [26,22,13];
+        const cases = privacy ? ["revoke","WebGPU","WebGL 2"] : glass ? (engine === chromium ? ["WebGPU","WebGL 2","solid"] : ["solid"]) : [26,22,13];
         for (const item of cases) {
           const page = await browser.newPage({viewport:{width:1080,height:720},hasTouch:true});
           const errors = [];
           page.on("pageerror",e => errors.push(e.message));
           try {
-            if (privacy) await verifyPrivacy(page,url);
+            if (privacy && item === "revoke") await verifyPrivacy(page,url);
+            else if (privacy) await verifyReconfiguration(page,url,item);
             else if (glass) await verifyGlass(page,url,item);
             else await verifyHost(page,url,item,development);
             assert.deepEqual(errors,[]);

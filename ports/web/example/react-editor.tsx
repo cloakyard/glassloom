@@ -1,7 +1,6 @@
-import {useLayoutEffect, useRef, useState} from "react";
+import {useCallback, useLayoutEffect, useRef, useState} from "react";
 import {IconRail, PrecisionField, useEditorLayout, type IconRailHandle} from "./glassloom/react.mjs";
 import {useEditorGlass} from "./glassloom/react-glass.mjs";
-import "./glassloom/layout.css";
 import "./glassloom/editor.css";
 import "./react-editor.css";
 
@@ -26,7 +25,20 @@ function icon(name: keyof typeof paths) {
 
 // The app explicitly authorizes a procedural landscape. No document or
 // writing field supplies pixels. Keep the painter stable during adjustments.
+function ridge(i: number) {
+  const path = new Path2D();
+  path.moveTo(0,1);
+  for (let j=0;j<=500;j++) {
+    const x = j/500;
+    path.lineTo(x,.49+i*.116+Math.sin(x*7+i*3)*.12+Math.cos(x*28+i)*.024+Math.sin(x*129)*.006);
+  }
+  path.lineTo(1,1);
+  return path;
+}
 function landscape() {
+  // Paths are in unit coordinates. Resize and tone changes only affect
+  // the transform and fill, so build them once per authorized landscape.
+  let ridges: Path2D[] | undefined;
   const source = {
     tone:initial,
     backdropKey:(): Tone => source.tone,
@@ -57,17 +69,11 @@ function landscape() {
       ctx.beginPath();
       ctx.ellipse(.38,.41,radius/w,radius/h,0,0,Math.PI*2);
       ctx.fill();
-      const ridges = [tint(135,108,121),tint(85,86,106),tint(49,73,98),tint(20,45,65)];
-      for (const [i,fill] of ridges.entries()) {
+      const colors = [tint(135,108,121),tint(85,86,106),tint(49,73,98),tint(20,45,65)];
+      ridges ??= colors.map((_,i) => ridge(i));
+      for (const [i,fill] of colors.entries()) {
         ctx.fillStyle = fill;
-        ctx.beginPath();
-        ctx.moveTo(0,1);
-        for (let j=0;j<=500;j++) {
-          const x = j/500;
-          ctx.lineTo(x,.49+i*.116+Math.sin(x*7+i*3)*.12+Math.cos(x*28+i)*.024+Math.sin(x*129)*.006);
-        }
-        ctx.lineTo(1,1);
-        ctx.fill();
+        ctx.fill(ridges[i]);
       }
       ctx.restore();
     },
@@ -81,15 +87,18 @@ export default function ToneEditor() {
   const rail = useRef<IconRailHandle>(null);
   const [tool,choose] = useState<Tool>("light");
   const [history,save] = useState([initial]);
-  const [preview,show] = useState<Tone | null>(null);
   const [source,authorize] = useState<ReturnType<typeof landscape> | null>(landscape);
   const value = history.at(-1)!;
-  const tone = preview ?? value;
   const glass = useEditorGlass({art,canvas,layers:[rail,panel],scrollSource:root,backdrop:source});
   useEditorLayout(root,{onChange:glass.invalidate});
-  useLayoutEffect(() => {
-    if (source) { source.tone = tone; glass.invalidate(); }
-  },[source,tone,glass]);
+  // A live drag only changes the painter. React owns committed history.
+  const display = useCallback((tone: Tone) => {
+    if (!source || (tone.light === source.tone.light && tone.color === source.tone.color)) return;
+    source.tone = tone;
+    glass.invalidate();
+  },[source,glass]);
+  useLayoutEffect(() => display(value),[display,value,tool]);
+  const preview = (n: number) => display({...value,[tool]:n});
   return <div className="tone-editor">
     <canvas aria-hidden="true" ref={art} />
     <canvas aria-hidden="true" ref={canvas} hidden />
@@ -102,7 +111,7 @@ export default function ToneEditor() {
       <IconRail ref={rail} items={tools} icon={icon} selected={tool}
         strings={{title:"Adjustments",browse:"All adjustments",search:"Search adjustments",
           close:"Close",count:(shown,total) => shown+" of "+total}}
-        onChoose={id => { if (id !== tool) { show(null); choose(id); } }} />
+        onChoose={choose} />
       <div className="gl-stage" />
       <aside ref={panel} className="gl-inspector">
         <h2>Adjust</h2>
@@ -110,13 +119,13 @@ export default function ToneEditor() {
           <PrecisionField key={tool} value={value[tool]} resetValue={0}
             {...(tool === "light" ? {label:"Exposure",min:-3,max:3,step:.1,unit:"EV"}
               : {label:"Saturation",min:-100,max:100,step:1,unit:"%"})}
-            onPreview={n => show({...value,[tool]:n})}
-            onCancel={() => show(null)}
-            onCommit={n => { save([...history.slice(-49),{...value,[tool]:n}]); show(null); }} />
+            onPreview={preview}
+            onCancel={preview}
+            onCommit={n => save([...history.slice(-49),{...value,[tool]:n}])} />
         </div>
         <footer>
           <button type="button" disabled={history.length === 1}
-            onClick={() => { show(null); save(history.slice(0,-1)); }}>Undo</button>
+            onClick={() => save(history.slice(0,-1))}>Undo</button>
           <button type="button" onClick={() => {
             if (source) { glass.revoke(); authorize(null); }
             else authorize(landscape());

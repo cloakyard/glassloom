@@ -15,20 +15,31 @@ function Host() {
   const [backdrop,replace] = useState(source);
   const [visible,toggle] = useState(true);
   const [count,refresh] = useState(0);
+  const [live,enable] = useState(false);
+  const [revision,swap] = useState(0);
+  const [small,limit] = useState(false);
+  const [paused,pause] = useState(false);
   const art = useRef<HTMLCanvasElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const glass = useEditorGlass({art,canvas,backdrop,layers:[panel],maxBackdropPixels:16384,
-    opaque:true,appearance:"dark",onState:() => {
+  const glass = useEditorGlass({art,canvas,backdrop,layers:[panel],scrollSource:panel,
+    maxBackdropPixels:small ? 4096 : 16384, suspended:paused,
+    opaque:!live,appearance:"dark",onState:() => {
       document.body.dataset.frames = String(Number(document.body.dataset.frames ?? 0)+1);
     }});
   const size = {width:512,height:512};
   return <>
-    <div ref={panel}>
+    <div>
       <button onClick={() => refresh(n => n+1)}>Refresh {count}</button>
       <button onClick={() => toggle(!visible)}>Toggle</button>
       <button onClick={() => { glass.revoke(); refresh(n => n+1); }}>Revoke</button>
       <button onClick={() => replace(source())}>Replace</button>
+      <button onClick={() => enable(true)}>Enable</button>
+      <button onClick={() => swap(n => n+1)}>Swap</button>
+      <button onClick={() => limit(!small)}>Budget</button>
+      <button onClick={() => pause(!paused)}>Pause</button>
     </div>
+    <div key={revision} ref={panel} data-panel={revision}
+      style={{position:"absolute",top:80,left:48+revision*10,width:280,height:180,borderRadius:20}} />
     {visible && <><canvas ref={art} style={size}/><canvas ref={canvas} style={size} hidden/></>}
   </>;
 }

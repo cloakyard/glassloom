@@ -2,7 +2,6 @@
 import {StrictMode, useLayoutEffect, useRef, useState} from "react";
 import {createRoot} from "react-dom/client";
 import {IconRail, PrecisionField, useEditorLayout, type IconRailHandle} from "./glassloom/react.mjs";
-import "./glassloom/layout.css";
 import "./glassloom/editor.css";
 
 const labels = decodeURIComponent(location.search.slice(1)).split("|");

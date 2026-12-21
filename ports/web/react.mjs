@@ -56,6 +56,7 @@ export function IconRail(props) {
       items,selected,section,delay,breakpoints,container:box,
       strings:{...strings,count:(shown,total) => committed.current.strings.count(shown,total)},
       onChoose:id => committed.current.onChoose(id),
+      onIndexReady:() => setSlots(next),
       icon(key) {
         const node = root.ownerDocument.createElement("span");
         node.className = "gl-rail-icon";
@@ -64,7 +65,9 @@ export function IconRail(props) {
       },
     });
     current.current = {controller,items,strings,box,section,delay,breakpoints};
-    setSlots(next);
+    // Publish a snapshot now. The controller adds search portals once,
+    // on first open, without mutating the array React is rendering.
+    setSlots(next.slice());
   });
   useImperativeHandle(ref, () => ({
     get rail() { return current.current?.controller.rail; },
