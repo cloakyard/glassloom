@@ -16,6 +16,52 @@ const base = "/editor/";
 const options = {root,base,configFile:false,publicDir:false,logLevel:"error"};
 const flags = ["--enable-unsafe-webgpu","--use-angle=swiftshader","--enable-features=Vulkan","--use-vulkan=swiftshader"];
 
+// Change the deadline without remounting, then revoke during a retry.
+// A stale button must never be able to reauthorize artwork.
+async function verifyRetry(page,url) {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator,"gpu",{value:undefined});
+    const download = window.fetch;
+    window.shaders = [];
+    window.fetch = (url,options) => {
+      if (String(url).endsWith(".wgsl") && window.shaders.push(options.signal) <= 2) {
+        return new Promise((_, reject) => options.signal.addEventListener("abort",
+          () => reject(options.signal.reason),{once:true}));
+      }
+      return download(url,options);
+    };
+  });
+  await page.goto(url);
+  const press = name => page.getByRole("button",{name,exact:true}).click();
+  const retry = async accepted => {
+    await press("Retry");
+    assert.equal(await page.locator("body").getAttribute("data-accepted"),String(accepted));
+  };
+  await press("Deadline");
+  await press("Enable");
+  await page.waitForFunction(() => window.shaders.length === 1);
+  await press("Deadline"); // Disable only for the next attempt.
+  await page.clock.fastForward(5000);
+  await page.waitForSelector("body[data-can-retry=true]");
+  assert(await page.evaluate(() => window.shaders[0].aborted));
+  await press("Pause");
+  await retry(false);
+  await press("Pause");
+  await retry(true);
+  await page.waitForFunction(() => window.shaders.length === 2);
+  await page.clock.fastForward(32000);
+  await retry(false);
+  assert(!await page.evaluate(() => window.shaders[1].aborted));
+  await press("Revoke");
+  await retry(false);
+  assert(await page.evaluate(() => window.shaders[1].aborted));
+  assert(await page.evaluate(() => [...document.querySelectorAll("canvas")].every(el => el.width === 1)));
+  await press("Replace");
+  await page.waitForSelector("[data-gl-live]");
+  assert.equal(await page.evaluate(() => window.shaders.length),3);
+}
+
 async function verifyReconfiguration(page,url,backend) {
   await page.addInitScript(backend => {
     const observe = (proto,key) => {
@@ -242,13 +288,14 @@ async function test(variant,main,development) {
     for (const engine of development ? [chromium] : [chromium,firefox,webkit]) {
       const browser = await engine.launch(engine === chromium ? {args:flags} : {});
       try {
-        const cases = privacy ? ["revoke","WebGPU","WebGL 2"] : glass ? (engine === chromium ? ["WebGPU","WebGL 2","solid"] : ["solid"]) : [26,22,13];
+        const cases = privacy ? ["revoke","retry","WebGPU","WebGL 2"] : glass ? (engine === chromium ? ["WebGPU","WebGL 2","solid"] : ["solid"]) : [26,22,13];
         for (const item of cases) {
           const page = await browser.newPage({viewport:{width:1080,height:720},hasTouch:true});
           const errors = [];
           page.on("pageerror",e => errors.push(e.message));
           try {
             if (privacy && item === "revoke") await verifyPrivacy(page,url);
+            else if (privacy && item === "retry") await verifyRetry(page,url);
             else if (privacy) await verifyReconfiguration(page,url,item);
             else if (glass) await verifyGlass(page,url,item);
             else await verifyHost(page,url,item,development);

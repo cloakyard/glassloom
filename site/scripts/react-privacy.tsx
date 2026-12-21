@@ -19,11 +19,13 @@ function Host() {
   const [revision,swap] = useState(0);
   const [small,limit] = useState(false);
   const [paused,pause] = useState(false);
+  const [timeout,setTimeoutMs] = useState<number>();
   const art = useRef<HTMLCanvasElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const glass = useEditorGlass({art,canvas,backdrop,layers:[panel],scrollSource:panel,
     maxBackdropPixels:small ? 4096 : 16384, suspended:paused,
-    opaque:!live,appearance:"dark",onState:() => {
+    startupTimeoutMs:timeout,opaque:!live,appearance:"dark",onState:({canRetry}) => {
+      document.body.dataset.canRetry = String(canRetry);
       document.body.dataset.frames = String(Number(document.body.dataset.frames ?? 0)+1);
     }});
   const size = {width:512,height:512};
@@ -37,6 +39,8 @@ function Host() {
       <button onClick={() => swap(n => n+1)}>Swap</button>
       <button onClick={() => limit(!small)}>Budget</button>
       <button onClick={() => pause(!paused)}>Pause</button>
+      <button onClick={() => setTimeoutMs(timeout === undefined ? 4000 : 0)}>Deadline</button>
+      <button onClick={() => { document.body.dataset.accepted = String(glass.retry()); }}>Retry</button>
     </div>
     <div key={revision} ref={panel} data-panel={revision}
       style={{position:"absolute",top:80,left:48+revision*10,width:280,height:180,borderRadius:20}} />
