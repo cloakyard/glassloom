@@ -51,9 +51,20 @@ try {
   }, {code: shader, webgl, calibration});
   console.log(browser.version(), adapter);
   await writeFile(join(dir, "browser.json"), JSON.stringify({chromium: browser.version(), adapter}, null, 2) + "\n");
+  // These SwiftUI charts use active individual capsules. Require the fast
+  // path to match every pixel, even if both pass the regional error limits.
+  const compare = !webgl && inputs.length > 0;
+  if (compare) await page.evaluate(async code => {
+    const {openGlassRenderer} = await import("/glass.mjs");
+    window.fastCanvas = document.createElement("canvas");
+    const result = await openGlassRenderer(fastCanvas, code, e => window.failure = e.message,
+      undefined, undefined, false, true);
+    if (!result.renderer?.useGeneral) throw result.error ?? new Error("Missing standalone WebGPU pipeline");
+    window.fastGlass = result.renderer;
+  }, shader);
   for (const {id, lens, crop} of inputs) {
     const image = (await readFile(join(dir, id + "-source.png"))).toString("base64");
-    const result = await page.evaluate(async ({image, lens, crop}) => {
+    const result = await page.evaluate(async ({id, image, lens, crop}) => {
       const source = new Image();
       source.src = "data:image/png;base64," + image;
       await source.decode();
@@ -62,12 +73,26 @@ try {
       // Read the drawing buffer before the next presentation.
       const tile = document.createElement("canvas");
       [tile.width, tile.height] = crop.slice(2);
-      tile.getContext("2d").drawImage(canvas, ...crop, 0, 0, tile.width, tile.height);
+      const ctx = tile.getContext("2d", {willReadFrequently: !!window.fastGlass});
+      ctx.drawImage(canvas, ...crop, 0, 0, tile.width, tile.height);
       const data = tile.toDataURL().split(",")[1];
+      if (window.fastGlass) {
+        const read = () => ctx.getImageData(0, 0, tile.width, tile.height).data;
+        const full = read();
+        fastGlass.draw(source, {...lens, profiles: window.profiles});
+        ctx.globalCompositeOperation = "copy";
+        ctx.drawImage(fastCanvas, ...crop, 0, 0, tile.width, tile.height);
+        const offset = read().findIndex((value, i) => value !== full[i]);
+        if (offset >= 0) throw new Error(id + " standalone mismatch at RGBA byte " + offset);
+      }
       if (window.failure) throw new Error(window.failure);
       return data;
-    }, {image, lens, crop});
+    }, {id, image, lens, crop});
     await writeFile(join(dir, id + ".png"), Buffer.from(result, "base64"));
+  }
+  if (compare) {
+    await page.evaluate(() => fastGlass.destroy());
+    console.log(inputs.length, "standalone WebGPU frames matched the full pipeline");
   }
   if (!motion && !calibration) {
     if (!regions) console.log("Web glass batches", await page.evaluate(checkBatches, {webgl, batches}));

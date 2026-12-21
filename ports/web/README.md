@@ -367,7 +367,9 @@ In the 0.3 build, pass `preferStandalone: true` to `mountSurface` for editors wi
 
 Keep the default for mixed toolbars. If a material later requests `group`, `role: "button"` or an inactive appearance, the controls temporarily use their solid fills while WebGPU compiles the full pipeline on the same device. The surface stays on the full path across page restores. A failed switch follows the [normal recovery policy](#renderer-selection-and-recovery).
 
-Run `node site/scripts/test-web-consumer.mjs --measure-startup` from the repository root. It alternates the order of eight pairs in Chromium on SwiftShader. Each mount uses a fresh device with the same verified shader already downloaded. Times include the first canvas readback and exclude network delivery and physical display latency. The [comparison](../../site/scripts/test-standalone-consumer.mjs) requires matching pixels.
+Run `node site/scripts/test-web-consumer.mjs --measure-startup` from the repository root. It alternates the order of eight pairs. Each mount uses a fresh device with the same verified shader already downloaded. Times include the first canvas readback and exclude network delivery and physical display latency.
+
+Across two runs on Debian 13 with Chromium 161 and SwiftShader, the standalone path was faster in 14 of 16 pairs. Median time fell from 1,384 to 806 ms. Repeat on your hardware before budgeting startup time. The [optics check](../../site/scripts/capture-web-glass.mjs) compares both WebGPU paths pixel for pixel on all 24 SwiftUI reference scenes.
 
 ### Measure recovery memory
 
