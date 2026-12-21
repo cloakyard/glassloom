@@ -66,6 +66,19 @@ gpui_linux = {{ workspace = true, default-features = true }}
 """
 
 
+def stage_slider(destination, release, *, development):
+    # The checkout uses a build-script cfg and a direct Linux dependency.
+    # A registry app has only glassloom, which re-exports the Linux platform.
+    archived = release / "slider.rs"
+    if not development and archived.is_file():
+        shutil.copy(archived, destination)
+        return
+    example = (LIB / "examples/slider.rs").read_text(encoding="utf-8")
+    example = example.replace("gpui_accesskit", 'target_os = "linux"')
+    example = example.replace("gpui_linux::current_platform(", "glassloom::gpui_linux::current_platform(")
+    destination.write_text(example, encoding="utf-8", newline="\n")
+
+
 def stage(work, inputs, *, development):
     from registry_linux import stage_linux
     from tomllib import loads
@@ -103,7 +116,7 @@ pub use gpui_linux;"""))
     readme = archived if not development and archived.is_file() else LIB / "README.md"
     shutil.copy(readme, lib / "README.md")
     (lib / "examples").mkdir()
-    shutil.copy(ROOT / "release" / version / "slider.rs", lib / "examples/slider.rs")
+    stage_slider(lib / "examples/slider.rs", ROOT / "release" / version, development=development)
     # Keep the upstream crate name in [lib] for macro expansion. Only the
     # package name changes. Drop standalone GPUI demos, tests and their assets.
     for name in ("examples", "tests", "docs"):
@@ -204,7 +217,7 @@ def validate_graph(packages, app_name, host, index, version, names, linux):
     return len(expected)
 
 
-def verify_reference(doc, version):
+def verify_reference(doc, version, *, development):
     """Check the public entry points from the same package as the consumer."""
     pages = doc / "glassloom"
     index = (pages / "index.html").read_text(encoding="utf-8")
@@ -216,7 +229,13 @@ def verify_reference(doc, version):
     for target in re.findall(r'href="(\w+)(?:#[^"]*)?"', index):
         if not (pages / target).exists():
             raise ValueError(f"Unresolved link in the packaged Rust API: {target}")
-    for name, methods in (("GlassSlider", ("new",)), ("GlassSurface", ("at_strength", "with_adaptive_foreground"))):
+    required = {"GlassSlider": ["new"], "GlassSurface": ["at_strength", "with_adaptive_foreground"]}
+    if development:
+        required["GlassSurface"].append("with_foreground_over")
+        required["GlassPairMotion"] = ["with_spring"]
+        for name in ("GlassField", "GlassSearch"):
+            required[name] = ["placeholder_color", "set_placeholder_color", "focus_ring", "set_focus_ring"]
+    for name, methods in required.items():
         page = f"struct.{name}.html"
         if f'href="{page}"' not in index:
             raise ValueError(f"The packaged Rust API has no link to {name}")
@@ -261,6 +280,26 @@ def prepare_examples(app, readme, slider, baseline=ROOT / "release/0.2.0"):
     (src / "lib.rs").write_text(docs, encoding="utf-8")
 
 
+def prepare_checks(app, version, *, public, windows):
+    tests = app / "tests"
+    tests.mkdir()
+    for suite in ("api_0_1", "api_0_2"):
+        shutil.copy(LIB / f"tests/{suite}.rs", tests)
+    if not public:
+        shutil.copy(LIB / "tests/api_dev.rs", tests)
+    if windows:
+        binaries = app / "src/bin"
+        binaries.mkdir(exist_ok=True)
+        previous = ROOT / "release/0.2.0/surface.rs"
+        # A development build can still carry the published version number.
+        # Run the matching surface and compile the old app on upgrade.
+        if public and version == "0.2.0":
+            shutil.copy(previous, binaries / "surface.rs")
+        else:
+            shutil.copy(LIB / "examples/surface.rs", binaries)
+            shutil.copy(previous, binaries / "surface_0_2.rs")
+
+
 def consumer(work, index, version, names, linux, *, host_test=False):
     app = work / "consumer"
     app_name = "glassloom-registry-app"
@@ -269,13 +308,8 @@ def consumer(work, index, version, names, linux, *, host_test=False):
     if not public:
         (app / ".cargo").mkdir()
         (app / ".cargo/config.toml").write_text(f'[registries.rehearsal]\nindex = "{index}"\n')
-    (app / "tests").mkdir()
-    for suite in ("api_0_1", "api_0_2"):
-        shutil.copy(LIB / f"tests/{suite}.rs", app / "tests")
-    # New development calls may depend on APIs absent from crates.io.
-    development = LIB / "tests/api_dev.rs"
-    if not public and development.is_file():
-        shutil.copy(development, app / "tests")
+    native_windows = platform.system() == "Windows"
+    prepare_checks(app, version, public=public, windows=native_windows)
     dependency = [f"glassloom@={version}"] if public else ["glassloom", "--registry", "rehearsal"]
     run(app, "cargo", "add", *dependency)
     host = subprocess.check_output(["rustc", "-vV"], text=True).split("host: ")[1].splitlines()[0]
@@ -290,7 +324,6 @@ def consumer(work, index, version, names, linux, *, host_test=False):
     if not package.get("readme"):
         raise ValueError("The registry package needs a README for crates.io")
     prepare_examples(app, root / package["readme"], root / "examples/slider.rs")
-    native_windows = platform.system() == "Windows"
     if not linux and not native_windows and not host_test:
         check_windows(app, names)
     build = Path("/build") if linux else ROOT / "target/registry-consumer-build"
@@ -305,13 +338,10 @@ def consumer(work, index, version, names, linux, *, host_test=False):
     # temporary consumer is removed. Keep only the requested offline copy.
     if host_test or native_windows or public:
         run(app, "cargo", "doc", "--locked", "--no-deps", "--package", "glassloom", env=env)
-        verify_reference(build / "doc", version)
+        verify_reference(build / "doc", version, development=not public)
         if destination := os.environ.get("GLASSLOOM_API_DIR"):
             copy_reference(build / "doc", destination)
     if native_windows:
-        binaries = app / "src/bin"
-        binaries.mkdir(exist_ok=True)
-        shutil.copy(LIB / "examples/surface.rs", binaries)
         output = ROOT / "target/registry-windows-surface"
         for variant, flags in (("opaque", []), ("glass", ["--features", "glassloom/windows-glass"])):
             if flags:

@@ -24,6 +24,7 @@ on:
       - 'release/*/SHA256SUMS'
       - 'release/*/crate-README.md'
       - 'release/*/slider.rs'
+      - 'release/*/surface.rs'
       - 'crates/glassloom/README.md'
       - 'crates/glassloom/src/**'
       - 'crates/glassloom/build.rs'
@@ -227,7 +228,7 @@ jobs:
         if: runner.os == 'Linux'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: Glassloom-0.2.0-Rust-API
+          name: Glassloom-${{ github.event_name == 'push' && 'dev' || inputs.public_install && 'public' || 'candidate' }}-Rust-API
           path: target/registry-api
           if-no-files-found: error
 

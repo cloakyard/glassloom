@@ -84,6 +84,38 @@ class RegistryTests(unittest.TestCase):
                 self.assertEqual([p["version"] for p in packages if p["name"] == "lens"], [expected])
                 self.assertEqual(reviewed.read_bytes(), original)
 
+    def test_windows_surface_matches_the_source_even_before_the_version_bump(self):
+        with tempfile.TemporaryDirectory() as temp:
+            public, candidate = Path(temp) / "public", Path(temp) / "candidate"
+            for app in (public, candidate):
+                (app / "src").mkdir(parents=True)
+                check["prepare_checks"](app, "0.2.0", public=app == public, windows=True)
+            old = public / "src/bin/surface.rs"
+            self.assertEqual(old.read_bytes(), (check["ROOT"] / "release/0.2.0/surface.rs").read_bytes())
+            self.assertEqual([old], list(old.parent.glob("*.rs")))
+            self.assertFalse((public / "tests/api_dev.rs").exists())
+            self.assertTrue((candidate / "tests/api_dev.rs").is_file())
+            self.assertEqual(old.read_bytes(), (candidate / "src/bin/surface_0_2.rs").read_bytes())
+            self.assertEqual((candidate / "src/bin/surface.rs").read_bytes(),
+                             (check["LIB"] / "examples/surface.rs").read_bytes())
+
+    def test_development_starter_uses_the_checkout_and_only_the_public_dependency(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            output = root / "main.rs"
+            # A new version can be rehearsed before its snapshot exists.
+            snapshot = root / "release"
+            check["stage_slider"](output, snapshot, development=True)
+            current = output.read_bytes()
+            self.assertIn(b"glassloom::gpui_linux::current_platform(", current)
+            self.assertNotIn(b"gpui_accesskit", current)
+            snapshot.mkdir()
+            (snapshot / "slider.rs").write_bytes(b"fn main() {}")
+            check["stage_slider"](output, snapshot, development=True)
+            self.assertEqual(output.read_bytes(), current)
+            check["stage_slider"](output, snapshot, development=False)
+            self.assertEqual(output.read_bytes(), b"fn main() {}")
+
     @unittest.skipUnless(shutil.which("cargo"), "requires Cargo")
     def test_updated_examples_cannot_hide_a_broken_upgrade(self):
         with tempfile.TemporaryDirectory() as temp:

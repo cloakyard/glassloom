@@ -1,0 +1,52 @@
+//! Compile as a consumer with only the Glassloom dependency.
+use glassloom::{
+    GlassMaterial, GlassPairMotion, GlassPairSpring, GlassSearch, GlassSecureField, GlassSurface,
+    GlassTextEditor, GlassTextField,
+    gpui::{App, AppContext, Window, px, rgb},
+};
+use std::time::Duration;
+
+// Type-check both construction and changes to live entities without opening
+// a window. All color and entity types must come from the installed renderer.
+#[allow(dead_code)]
+fn configure_editors(window: &mut Window, cx: &mut App) {
+    let (_, ink) = GlassSurface::new(GlassMaterial::Clear, px(16.)).with_foreground_over(
+        rgb(0x72bab1),
+        window,
+        cx,
+    );
+    macro_rules! editor {
+        ($kind:ty) => {{
+            let field = cx.new(|cx| {
+                <$kind>::new("Title", window, cx)
+                    .placeholder_color(ink)
+                    .focus_ring(false)
+            });
+            field.update(cx, |field, cx| {
+                field.set_placeholder_color(None, cx);
+                field.set_focus_ring(true, cx);
+            });
+        }};
+    }
+    editor!(GlassTextField);
+    editor!(GlassSecureField);
+    editor!(GlassTextEditor);
+    editor!(GlassSearch);
+}
+
+#[test]
+fn repeated_toolbar_commands_keep_the_last_valid_destination() {
+    for duration in [Duration::ZERO, Duration::from_millis(280)] {
+        let spring = GlassPairSpring {
+            duration,
+            reversal_impulse: 0.25,
+        };
+        let mut pair = GlassPairMotion::with_spring(px(8.), spring);
+        for step in [4., 4., -2.] {
+            pair.set_target(pair.target() + px(step));
+        }
+        pair.set_target(px(f32::NAN));
+        pair.finish();
+        assert_eq!(pair.target(), px(14.));
+    }
+}
