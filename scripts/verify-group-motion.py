@@ -105,6 +105,19 @@ def compare(native, gpui):
     return scores
 
 
+def native_samples(root):
+    """Read only the SwiftUI captures. The Web replay uses the same command clock as compare()."""
+    rows = []
+    for theme in ("light", "dark"):
+        rec = Recording(root / theme / "swiftui", theme)
+        for name, phase, duration in PHASES:
+            offsets = np.arange(0, duration + 1, 1000 / 60)
+            rows.append(dict(os=rec.os, theme=theme, phase=name, times=offsets.tolist(),
+                             turn=rec.events[3] - rec.events[2] if name == "reverse" else None,
+                             gaps=rec.values[rec.indices(phase, offsets), 0].tolist()))
+    return rows
+
+
 def movie(path, native, gpui):
     # 120 samples per second shown at 30 fps. Hold the end of each gesture briefly.
     font = ImageFont.load_default(size=18)
@@ -135,9 +148,13 @@ def main():
     parser.add_argument("root", type=Path)
     parser.add_argument("--video", action="store_true", help="also export MP4s with FFmpeg")
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--samples", action="store_true", help="print native motion samples for the Web replay")
     modes.add_argument("--reduced", dest="reduced", action="store_const", const="app")
     modes.add_argument("--system-reduced", dest="reduced", action="store_const", const="system")
     args = parser.parse_args()
+    if args.samples:
+        print(json.dumps(native_samples(args.root)))
+        return
     report = {}
     for theme in ("light", "dark"):
         native, gpui = [Recording(args.root/theme/source, theme, args.reduced) for source in ("swiftui", "gpui")]

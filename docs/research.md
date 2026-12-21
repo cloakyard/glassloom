@@ -3701,6 +3701,21 @@ With motion disabled in the two apps, SwiftUI used a nil animation and GPUI call
 
 We then enabled macOS Reduce Motion and ran `--system-reduced` with the app overrides off. SwiftUI read the environment and chose a nil animation. GPUI’s `GlassPairMotion` read the system preference during layout. On macOS 27.2.1 at 2×, both windows went directly from 32 pt to 4, 32, 4 and 32 pt in both appearances. All 196 complete frames showed an endpoint. SwiftUI presented the new positions 17.2–30.5 ms after each command and GPUI took 17.1–25.8 ms. This tests the fixture’s response to the setting at startup. A change during an in-flight merge remains untested. [System replay](../evidence/interaction/group-motion/reduced-system/results.json) · [SwiftUI environment](../evidence/interaction/group-motion/reduced-system/light/swiftui/timeline.json) · [GPUI timeline](../evidence/interaction/group-motion/reduced-system/light/gpui/timeline.json)
 
+#### Spring travel in the Web dock
+
+The [adaptive dock](../ports/web/editor-dock.mjs) uses the toolbar fixture’s 350 ms smooth spring for selection and return. A direct drag stays under the pointer. The dock and [desktop pair](../crates/glassloom/src/pair_motion.rs) carry forward the speed of successive steps, limiting it to keep the lens inside a nearer destination. Reversals use the measured return impulse above.
+
+In Chromium 160 on Linux, the mean absolute gap error fell from 4.97 pt with the previous CSS curve (`11fb26c9`) to 1.31 pt. The worst sample fell from 19.05 to 5.91 pt. The [replay](../site/scripts/measure-editor.mjs) maps the two tabs to a 32–4 pt gap and seeks the indicator at 60 Hz. It gives equal weight to each approach, separation and interrupted approach in the original, repeat and retarget SwiftUI recordings in both appearances. Each turn uses its recorded command time.
+
+This compares the trajectory against an app-selected SwiftUI animation on macOS 27.2.1 at 2×. The recordings include display latency. Seeking the browser animation excludes it. Matching touch input and presentation timing on iOS 27 and iPadOS 27 still need device recordings.
+
+With the Python measurement environment and the site’s Playwright Chromium installed, run from the repository root with a new output directory.
+
+```sh
+node ports/web/build.mjs target/web-spring
+node site/scripts/measure-editor.mjs target/web-spring --spring
+```
+
 ### Shared toolbar buttons
 
 The public [GlassToolbarGroup](../crates/glassloom/src/toolbar_group.rs) computes the slot positions and the glass geometry from the same diameter and edge gap. The group owns one backdrop. Each button keeps its own circular hit area, action and accessibility peer.

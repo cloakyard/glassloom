@@ -1,6 +1,7 @@
 // Run against a built or extracted Web directory. Frame intervals describe
 // this browser's animation cadence, not physical display presentation times.
 import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
 import {readdir,readFile} from "node:fs/promises";
 import {join} from "node:path";
 import {chromium} from "playwright";
@@ -10,8 +11,10 @@ const overlay = !process.argv.includes("--full");
 const frameArg = process.argv.slice(2).find(arg => arg.startsWith("--frames="));
 const frames = frameArg ? Number(frameArg.slice(9)) : 0;
 const [folder,mode,extra] = process.argv.slice(2).filter(arg => arg !== "--full" && arg !== frameArg);
-if (!folder || extra || mode && mode !== "--software" || frameArg && (!Number.isInteger(frames) || frames < 1 || frames > 144)) {
-  throw Error("Usage: node site/scripts/measure-editor.mjs glassloom-web [--software] [--full] [--frames=1..144]");
+const spring = mode === "--spring";
+if (!folder || extra || (spring ? frameArg || !overlay : mode && mode !== "--software") ||
+    frameArg && (!Number.isInteger(frames) || frames < 1 || frames > 144)) {
+  throw Error("Usage: node site/scripts/measure-editor.mjs glassloom-web [--spring | [--software] [--full] [--frames=1..144]]");
 }
 const modules = (await readdir(folder)).filter(name => /^glassloom-[0-9a-f]{16}$/.test(name));
 assert.equal(modules.length,1);
@@ -19,7 +22,7 @@ const base = join(folder,modules[0]);
 const files = new Map();
 for (const name of await readdir(base)) files.set("/"+name,await readFile(join(base,name)));
 if (frames) files.set("/coffee.png",await readFile(new URL("../../reference/groups/coffee.png",import.meta.url)));
-const browser = await chromium.launch({args:["--enable-precise-memory-info",...(mode ? [
+const browser = await chromium.launch({args:["--enable-precise-memory-info",...(mode === "--software" ? [
   "--enable-unsafe-webgpu","--use-angle=swiftshader","--enable-features=Vulkan","--use-vulkan=swiftshader",
 ] : [])]});
 try {
@@ -43,6 +46,10 @@ try {
         path.endsWith(".mjs") ? "text/javascript" : "text/plain",body:files.get(path)});
     });
     await page.goto("http://127.0.0.1/");
+    if (spring) {
+      await measureSpring(page);
+      break;
+    }
     if (frames) {
       await measureFrames(page,{backend,overlay,frames,software:!!mode});
       await page.close();
@@ -200,3 +207,52 @@ try {
     await page.close();
   }
 } finally { await browser.close(); }
+
+// Compare the indicator's transform to the SwiftUI layout trajectory. Seeking
+// removes browser scheduling latency. The reference retains its capture timing.
+async function measureSpring(page) {
+  const trials = ["","repeat","retarget"].flatMap(run => JSON.parse(execFileSync("python3",
+    ["scripts/verify-group-motion.py",join("evidence/interaction/group-motion",run),"--samples"],
+    {cwd:new URL("../../",import.meta.url),encoding:"utf8"})));
+  const rows = await page.evaluate(async trials => {
+    const {mountTabDock} = await import("/index.mjs");
+    const bar = document.querySelector("nav");
+    const left = node => node.getBoundingClientRect().left;
+    return trials.map(({phase,times,turn,gaps}) => {
+      const dock = mountTabDock(bar,{selection:phase === "separate" ? "batch" : "photo",
+        adaptive:{container:bar.parentElement}});
+      const [first,last] = bar.querySelectorAll("button");
+      const origin = left(first), span = left(last)-origin;
+      // Map the two destinations onto the fixture's 32 and 4 pt gap.
+      const gap = () => 32-28*(left(dock.indicator)-origin)/span;
+      function move(selection) {
+        dock.update({selection});
+        const [animation] = dock.indicator.getAnimations();
+        if (!animation) throw Error("Missing selection motion in "+phase);
+        animation.pause();
+        return animation;
+      }
+      let animation = move(phase === "separate" ? "photo" : "batch"), start = 0;
+      const errors = times.map((time,i) => {
+        if (turn && time >= turn && !start) {
+          animation.currentTime = start = turn;
+          const before = gap();
+          animation = move("photo");
+          animation.currentTime = 0;
+          if (Math.abs(gap()-before) > .05) throw Error("Indicator jumped at the turn");
+        }
+        animation.currentTime = time-start;
+        return Math.abs(gap()-gaps[i]);
+      });
+      dock.destroy();
+      return {phase,mean:errors.reduce((a,b) => a+b)/errors.length,max:Math.max(...errors)};
+    });
+  },trials);
+  for (const phase of ["merge","separate","reverse","all"]) {
+    const group = rows.filter(row => phase === "all" || row.phase === phase);
+    const mean = group.reduce((sum,row) => sum+row.mean,0)/group.length;
+    assert(Number.isFinite(mean));
+    console.log(JSON.stringify({reference:trials[0].os,phase,trials:group.length,
+      gap_mae_pt:mean,worst_gap_pt:Math.max(...group.map(row => row.max))}));
+  }
+}
