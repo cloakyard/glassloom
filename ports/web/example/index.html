@@ -15,7 +15,7 @@
   #lens:not([hidden]) + label { background: light-dark(#ffffff60, #13172280); }
   .fader[data-auto] #lens:not([hidden]) + label { background: transparent; }
   #contrast:not([hidden]) { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  #contrast button { min-height: 44px; padding-inline: 14px; color: inherit; font: inherit; background: Canvas;
+  #contrast button, #retry { min-height: 44px; padding-inline: 14px; color: inherit; font: inherit; background: Canvas;
     border: 1px solid ButtonBorder; border-radius: 24px; cursor: pointer; }
   #contrast [aria-pressed=true] { background: Highlight; color: HighlightText; }
   input { width: 100%; min-height: 44px; margin: 0; }
@@ -47,6 +47,7 @@
   </div>
   <p role="status">Opaque</p>
   <p id="diagnostic" role="status" hidden></p>
+  <button id="retry" aria-describedby="diagnostic" hidden>Retry glass</button>
   <a href="?glass">Try the glass fader</a>
 </main>
 <script type="module" src="./app.mjs"></script>

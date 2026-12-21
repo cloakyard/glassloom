@@ -5,6 +5,7 @@ import {loadShader} from "./glassloom/shader.mjs";
 const volume = document.querySelector("#volume");
 const readout = document.querySelector("output");
 const status = document.querySelector("[role=status]");
+const retry = document.querySelector("#retry");
 const fader = new URLSearchParams(location.search).has("glass");
 const auto = document.querySelector("#auto");
 const labels = document.querySelectorAll("#name, output, #stops span");
@@ -51,8 +52,14 @@ const surface = mountSurface({
     ctx.arc(width / 4, height * 1.23, height * 0.8, 0, 2 * Math.PI);
     ctx.fill();
   },
-  onState({mode}) { status.textContent = mode; },
+  onState({mode,canRetry}) {
+    if (status.textContent !== mode) status.textContent = mode;
+    if (retry.hidden === canRetry) retry.hidden = !canRetry;
+  },
 });
+retry.onclick = () => {
+  if (surface.retry() && document.activeElement === retry) volume.focus({preventScroll:true});
+};
 volume.addEventListener("input", () => {
   showValue();
   if (fader) surface.invalidate();

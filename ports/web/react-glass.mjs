@@ -26,12 +26,13 @@ function editorLayers(view) {
 }
 
 export function useEditorGlass({art,canvas,layers,scrollSource,backdrop,
-  strength,opaque = false,suspended = false,pixelRatio,maxBackdropPixels,
+  strength,opaque = false,suspended = false,pixelRatio,maxBackdropPixels,startupTimeoutMs,
   appearance,increaseContrast = false,onState}) {
   const active = useRef(null), authorized = useRef(null);
   const [revoked] = useState(() => new WeakSet());
   const controls = useMemo(() => ({
     invalidate() { active.current?.surface.invalidate(); },
+    retry() { return active.current?.surface.retry() ?? false; },
     revoke() {
       // File replacement and protected tools must not wait for a React
       // transition. A pending commit cannot re-authorize the same source.
@@ -66,10 +67,10 @@ export function useEditorGlass({art,canvas,layers,scrollSource,backdrop,
     const targets = resolveLayers(layers,view?.targets);
     if (!view) {
       view = {art:art.current,canvas:canvas.current,targets,scroll,strength,opaque,onState,source,
-        pixelRatio,maxBackdropPixels,appearance,increaseContrast};
+        pixelRatio,maxBackdropPixels,startupTimeoutMs,appearance,increaseContrast};
       view.surface = mountSurface({
         art:view.art,canvas:view.canvas,scrollSource:scroll,shader:loadShader,overlay:true,
-        pixelRatio,maxBackdropPixels,appearance:() => view.appearance,
+        pixelRatio,maxBackdropPixels,startupTimeoutMs,appearance:() => view.appearance,
         increaseContrast:() => view.increaseContrast,
         layers:editorLayers(view),
         paintBackdrop:source?.paintBackdrop,backdropKey:source?.backdropKey,
@@ -89,14 +90,16 @@ export function useEditorGlass({art,canvas,layers,scrollSource,backdrop,
     view.opaque = opaque;
     view.surface.setSuspended(suspended);
     if (view.targets !== targets || view.scroll !== scroll ||
-        view.pixelRatio !== pixelRatio || view.maxBackdropPixels !== maxBackdropPixels) {
+        view.pixelRatio !== pixelRatio || view.maxBackdropPixels !== maxBackdropPixels ||
+        view.startupTimeoutMs !== startupTimeoutMs) {
       const replace = view.targets !== targets;
       view.targets = targets;
       view.scroll = scroll;
       view.pixelRatio = pixelRatio;
       view.maxBackdropPixels = maxBackdropPixels;
+      view.startupTimeoutMs = startupTimeoutMs;
       view.surface.setLayout({layers:replace ? editorLayers(view) : undefined,
-        scrollSource:scroll,pixelRatio,maxBackdropPixels});
+        scrollSource:scroll,pixelRatio,maxBackdropPixels,startupTimeoutMs});
     }
     if (view.source !== source) {
       view.source = source;

@@ -1462,7 +1462,7 @@ export async function checkEditorPackage(browser, url, assets) {
     await bad.route("**/*.wgsl",async route => {
       await held;
       await route.fulfill({contentType:"text/plain",body:"stale shader"});
-    });
+    },{times:1});
     await bad.goto(editor);
     await bad.locator("#title").fill(draft);
     fail();
@@ -1470,5 +1470,10 @@ export async function checkEditorPackage(browser, url, assets) {
     await bad.locator("#preview").click();
     assert.equal(await bad.locator("article h1").innerText(),draft);
     assert(await bad.locator("#glass").isHidden());
+    await bad.locator("#edit").click();
+    await bad.getByRole("button",{name:"Retry glass"}).press("Enter");
+    await bad.locator("#glass").waitFor({state:"visible"});
+    assert.equal(await bad.locator("#title").inputValue(),draft);
+    assert(await bad.locator("#solid").evaluate(el => el === document.activeElement));
   } finally { await bad.close(); }
 }

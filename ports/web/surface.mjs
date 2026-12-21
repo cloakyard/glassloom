@@ -136,6 +136,8 @@ const explanations = {
   "webgl-lost": "The WebGL 2 context was lost. Waiting for the browser to restore it.",
   canvas: "The browser could not create a WebGPU canvas.",
   "shader-load": "The glass shader could not be loaded or verified.",
+  "startup-timeout": "Graphics setup timed out. The controls still work without glass.",
+  "webgpu-timeout": "WebGPU did not offer a device in time.",
   "device-request": "The graphics adapter could not start a WebGPU device.",
   pipeline: "WebGPU started, but the glass rendering pipeline could not be created.",
   "device-lost": "The WebGPU device was lost again after recovery.",
@@ -144,6 +146,13 @@ const explanations = {
 };
 
 const defaultPixelBudget = 4096 * 4096;
+const defaultStartupTimeout = 15000;
+
+function validateTimeout(ms) {
+  if (!Number.isInteger(ms) || ms < 0 || ms > 2147483647) {
+    throw new RangeError("Expected a startup timeout in whole milliseconds from 0 to 2147483647");
+  }
+}
 
 function validateResolution(pixelRatio, maxBackdropPixels) {
   if (pixelRatio !== undefined && (!Number.isFinite(pixelRatio) || pixelRatio <= 0)) {
@@ -158,7 +167,8 @@ function validateResolution(pixelRatio, maxBackdropPixels) {
 // The host owns the art and controls. Invalidate on content or position changes.
 export function mountSurface({art, canvas, target, shader, paintBackdrop, backdropKey, material,
   layers = [{target, material}], scrollSource, profiles, active, appearance, increaseContrast = false, adaptiveForeground, pixelRatio,
-  maxBackdropPixels = defaultPixelBudget, opaque = () => false, webgl = true, overlay = false, diagnostic, onState = () => {}}) {
+  maxBackdropPixels = defaultPixelBudget, startupTimeoutMs = defaultStartupTimeout,
+  opaque = () => false, webgl = true, overlay = false, diagnostic, onState = () => {}}) {
   const doc = art.ownerDocument, win = doc.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
   const contrast = win.matchMedia("(prefers-contrast: more)");
@@ -171,9 +181,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   const isIncreased = () => contrast.matches ||
     !!(typeof increaseContrast === "function" ? increaseContrast() : increaseContrast);
   validateResolution(pixelRatio, maxBackdropPixels);
+  validateTimeout(startupTimeoutMs);
   let renderer = null, painting, backdropLost = false, showing = false;
   let revision = 0;
-  let webgpuReason = null, webgpuBound = false;
+  let webgpuReason = null, webgpuBound = false, webglBound = false;
   let pending = null, failure = null, compatibility = false, frame = 0, paused = false;
   let suspended = false, pageHidden = false, frozen = false;
   const foreground = adaptiveForeground ? trackForeground(schedule) : undefined;
@@ -232,16 +243,44 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     schedule();
   }
   function cancelSetup() {
-    pending?.abort();
+    const request = pending;
     pending = null;
+    request?.abort();
   }
-  async function prepare() {
+  async function prepare(code) {
     const request = pending = new AbortController();
     const {signal} = request;
     // A WebGPU device refusal can fall back to WebGL. Use exactly the
     // same shader bytes, including the WebGL source integrity check.
-    let code;
-    const load = () => code ??= typeof shader === "function" ? shader() : shader;
+    let loading = false, timer;
+    async function load() {
+      if (code !== undefined) return code;
+      loading = true;
+      try {
+        code = typeof shader === "function" ? await shader(signal) : await shader;
+        return code;
+      } finally { loading = false; }
+    }
+    // A driver promise may never settle. Abort ownership immediately, even
+    // while compiling, so late devices cannot take over the current canvas.
+    function expire() {
+      if (pending !== request) return;
+      const current = revision;
+      cancelSetup();
+      if (current !== revision) return;
+      if (webgl && !webgpuBound && !webgpuReason && !loading) {
+        webgpuReason = "webgpu-timeout";
+        void prepare(code);
+        schedule();
+      } else fallback(null, "startup-timeout");
+    }
+    function clearTimer() { win.clearTimeout(timer); }
+    function arm() {
+      clearTimer();
+      if (startupTimeoutMs) timer = win.setTimeout(expire, startupTimeoutMs);
+    }
+    signal.addEventListener("abort", clearTimer, {once:true});
+    arm();
     try {
       // A canvas cannot switch context types. Only try WebGL before a
       // WebGPU context has been acquired, and reuse that choice on resume.
@@ -251,6 +290,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         if (signal.aborted) return next.renderer?.destroy();
         if (webgl && !webgpuBound && ["missing-api", "no-adapter", "device-request", "canvas"].includes(next.reason)) {
           webgpuReason = next.reason;
+          arm();
         }
       }
       if (webgpuReason) {
@@ -262,6 +302,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         catch (error) { if (!signal.aborted) fallback(error,"webgl-context"); return; }
         if (signal.aborted) return;
         if (!gl) return fallback(null,"webgl-context");
+        webglBound = true;
         const {openWebGLRenderer} = await import("./webgl.mjs");
         if (signal.aborted || reduced.matches || opaque()) return;
         next = await openWebGLRenderer(canvas, load, signal, overlay, gl);
@@ -275,6 +316,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     } catch (error) {
       if (!signal.aborted) fallback(error, webgpuReason ? "webgl-pipeline" : "gpu-error");
     } finally {
+      clearTimer();
+      signal.removeEventListener("abort", clearTimer);
       if (pending === request) { pending = null; schedule(); }
     }
   }
@@ -461,6 +504,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           "no-adapter": "WebGPU offered no adapter.",
           "missing-api": "WebGPU is unavailable.",
           "device-request": "the adapter could not start a WebGPU device.",
+          "webgpu-timeout": "WebGPU did not offer a device in time.",
           canvas: "the browser could not create a WebGPU canvas.",
         })[webgpuReason]
       : !solid && renderer && compatibility ? "Using a WebGPU compatibility adapter." : "";
@@ -471,8 +515,22 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       diagnostic.textContent = detail;
       diagnostic.hidden = !detail;
     }
-    onState({mode, available: !reduced.matches && !failure && !backdropLost, reason, detail,
+    onState({mode, available: !reduced.matches && !failure && !backdropLost, canRetry:canRetry(reason), reason, detail,
       backend, webgpuReason});
+  }
+  function canRetry(reason) {
+    return !!reason && reason === failure && reason !== "insecure-context" && reason !== "webgl-lost" &&
+      !!paintBackdrop && !paused && !pending && !backdropLost && !reduced.matches;
+  }
+  function retry() {
+    const current = revision;
+    if (!canRetry(failure) || opaque() || current !== revision) return false;
+    // An acquired context fixes the backend for the canvas lifetime.
+    // A manual retry never resets the automatic device-loss allowance.
+    if (!webglBound) webgpuReason = null;
+    failure = null;
+    schedule();
+    return true;
   }
   const observer = new ResizeObserver(scheduleGeometry);
   observer.observe(art);
@@ -529,16 +587,21 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (events.signal.aborted) return;
     const ratio = "pixelRatio" in next ? next.pixelRatio : pixelRatio;
     const budget = "maxBackdropPixels" in next ? next.maxBackdropPixels ?? defaultPixelBudget : maxBackdropPixels;
+    const timeout = "startupTimeoutMs" in next ? next.startupTimeoutMs ?? defaultStartupTimeout : startupTimeoutMs;
     const scroll = "scrollSource" in next ? next.scrollSource : scrollSource;
     const stack = next.layers ?? layers;
     validateResolution(ratio, budget);
-    if (stack === layers && scroll === scrollSource && ratio === pixelRatio && budget === maxBackdropPixels) return;
+    validateTimeout(timeout);
     if (stack !== layers && (!Array.isArray(stack) || stack.some(layer => layer?.target?.nodeType !== 1))) {
       throw new TypeError("Expected an array of layers with element targets");
     }
     if (scroll != null && (typeof scroll.addEventListener !== "function" || typeof scroll.removeEventListener !== "function")) {
       throw new TypeError("Expected a scroll event source");
     }
+    // A new policy applies to the next attempt. Layout edits must not
+    // repeatedly extend a pending driver's deadline.
+    startupTimeoutMs = timeout;
+    if (stack === layers && scroll === scrollSource && ratio === pixelRatio && budget === maxBackdropPixels) return;
     revision++;
     pixelRatio = ratio;
     followDisplay();
@@ -592,6 +655,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   schedule();
   return {
     invalidate: schedule,
+    retry,
     setBackdrop,
     setLayout,
     setSuspended(value) {

@@ -363,8 +363,12 @@ try {
           stale = false;
           const retry = await page.evaluate(async src => {
             const {loadShader} = await import(src);
-            const [first,second] = await Promise.all([loadShader(),loadShader()]);
-            return first === second && first;
+            const a = new AbortController(), b = new AbortController();
+            const first = loadShader(a.signal).then(() => "resolved",error => error.name);
+            const second = loadShader(b.signal);
+            a.abort();
+            const [cancelled,kept] = await Promise.all([first,second]);
+            return cancelled === "AbortError" && kept === await loadShader() && kept;
           }, "/demo/" + version + "/index.mjs");
           assert.equal(retry, shader.toString());
           assert.equal(reads.filter(name => name === shaderPath).length, 2);

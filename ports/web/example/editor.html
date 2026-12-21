@@ -23,7 +23,7 @@
   .gl-body { scrollbar-width: thin; }
   .gl-precision label { margin: 4px 0; }
   .photo { flex-wrap: wrap; justify-content: start; }
-  .photo button { border-radius: 22px; padding-inline: 14px; cursor: pointer; color: inherit; border: 0; background: var(--gl-selected); }
+  .photo button, #retry { border-radius: 22px; padding-inline: 14px; cursor: pointer; color: inherit; border: 0; background: var(--gl-selected); }
   .photo #remove { background: transparent; }
   #notice { display: block; margin: 6px 0 2px; font-size: .875rem; }
   .photo svg { width: 18px; height: 18px; vertical-align: -4px; margin-inline-end: 6px; stroke-width: 1.7; }
@@ -70,6 +70,7 @@
       <div class="options">
         <label><input type="checkbox" id="solid">Solid</label>
         <label><input type="checkbox" id="lens">Tab lens</label>
+        <button id="retry" hidden>Retry glass</button>
       </div>
       <div class="photo" role="group" aria-label="Background">
         <input type="file" id="photo" hidden accept="image/jpeg,image/png,image/webp">

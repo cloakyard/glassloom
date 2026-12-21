@@ -11,12 +11,16 @@ export interface EditorGlassState {
   mode: string;
   backend: "WebGPU" | "WebGL 2" | null;
   available: boolean;
+  /** A manual retry can start a new attempt on this surface. */
+  canRetry: boolean;
   reason: string | null;
   detail: string;
   webgpuReason: string | null;
 }
 export interface EditorGlassControls {
   invalidate(): void;
+  /** Request a new renderer after failure. Returns false when no retry was accepted. */
+  retry(): boolean;
   /** Immediately clear both canvases and revoke this backdrop for the life of the hook. */
   revoke(): void;
 }
@@ -34,6 +38,8 @@ export function useEditorGlass(options: {
   pixelRatio?: number;
   /** Maximum backdrop pixels, independent of the CSS size. Defaults to 4096 × 4096. */
   maxBackdropPixels?: number;
+  /** Per-backend startup deadline for the next attempt. Default 15000 ms. Zero disables the deadline. */
+  startupTimeoutMs?: number;
   /** Solid controls can still paint artwork. Use revoke() before entering a protected tool. */
   opaque?: boolean;
   suspended?: boolean;

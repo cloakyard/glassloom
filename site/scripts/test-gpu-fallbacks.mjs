@@ -270,7 +270,76 @@ export async function checkGPUFallbacks(browser, url, assets) {
     await hidden.close();
   }
   report.startupLoss = await checkStartupLoss(browser, url);
+  report.startupDeadline = await checkStartupDeadline(browser, url);
   return report;
+}
+
+// Hold actual browser resources past the startup deadline, then let
+// them arrive on top of a working replacement. Advance only the clock.
+export async function checkStartupDeadline(browser, url) {
+  const results = {};
+  for (const stage of ["device", "pipeline", "shader"]) {
+    const page = await browser.newPage({viewport:{width:390,height:740}});
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    page.setDefaultTimeout(15000);
+    try {
+      await page.clock.install();
+      if (stage === "pipeline") await page.addInitScript(holdFirstPipeline);
+      else if (stage === "device") await page.addInitScript(() => {
+        const request = GPUAdapter.prototype.requestDevice;
+        window.devices = [];
+        GPUAdapter.prototype.requestDevice = async function(...args) {
+          const device = await request.apply(this,args);
+          window.devices.push(device);
+          device.lost.then(() => window.released = true);
+          await new Promise(resolve => window.finishOld = resolve);
+          return device;
+        };
+      });
+      else await page.addInitScript(() => {
+        Object.defineProperty(navigator,"gpu",{value:undefined});
+        const download = window.fetch;
+        window.downloads = 0;
+        window.fetch = (resource,options) => {
+          if (String(resource).endsWith(".wgsl") && ++window.downloads === 1) {
+            window.firstRequest = options.signal;
+            return new Promise(resolve => window.finishOld = () => resolve(new Response("stale")));
+          }
+          return download(resource,options);
+        };
+      });
+      await page.goto(url);
+      await page.waitForFunction(() => !!window.finishOld);
+      await page.locator("#volume").press("ArrowRight");
+      await page.clock.fastForward(16000);
+      const retry = page.getByRole("button",{name:"Retry glass"});
+      if (stage !== "device") {
+        await retry.waitFor();
+        assert.match(await page.locator("#diagnostic").innerText(),/timed out/);
+        if (stage === "pipeline") await page.waitForFunction(() => window.released);
+        else assert(await page.evaluate(() => window.firstRequest.aborted));
+        await page.clock.fastForward(32000);
+        assert.equal(await page.evaluate(() => window.devices?.length ?? window.downloads),1);
+        await retry.press("Enter");
+      }
+      const backend = stage === "pipeline" ? "WebGPU" : "WebGL 2";
+      await page.getByText(backend+" · Shared glass shader", {exact:true}).waitFor();
+      await page.evaluate(() => window.finishOld());
+      if (stage === "device") await page.waitForFunction(() => window.released);
+      await page.setViewportSize({width:410,height:710});
+      await page.waitForFunction(() => {
+        const canvas = document.querySelector("#lens");
+        return !canvas.hidden && canvas.width === document.querySelector("#art").width;
+      });
+      assert.equal(await page.locator("output").innerText(),"51%");
+      assert(await retry.isHidden());
+      assert.equal(await page.evaluate(() => window.devices?.length ?? window.downloads), stage === "device" ? 1 : 2);
+      assert.deepEqual(errors,[]);
+      results[stage] = backend;
+    } finally { await page.close(); }
+  }
+  return results;
 }
 
 function holdFirstPipeline() {

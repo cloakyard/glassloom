@@ -53,40 +53,9 @@ export {drawBitmap, tintBitmap, createGradient, createMeshGradient} from "./draw
 export {mountPopover, mountColorPicker, mountHelpLink} from "./popover.mjs";
 export {loadShader} from "./shader.mjs";
 `;
-const loader = `
-// This module names one immutable shader. Share a pending download and its
-// verified text across surfaces, independently of devices and artwork.
-let shader;
-export function loadShader() {
-  if (shader) return shader;
-  const url = new URL("./${filename}", import.meta.url);
-  const controller = new AbortController();
-  function detach() {
-    globalThis.removeEventListener?.("pagehide", cancel);
-    globalThis.document?.removeEventListener("freeze", cancel);
-  }
-  function cancel() {
-    detach();
-    shader = undefined;
-    controller.abort();
-  }
-  // A returning page must not wait for a suspended connection. An old
-  // rejection must not evict a replacement started by pageshow.
-  globalThis.addEventListener?.("pagehide", cancel, {once:true});
-  globalThis.document?.addEventListener("freeze", cancel, {once:true});
-  shader = fetch(url, {integrity: "sha256-${digest.toString("base64")}", signal:controller.signal})
-    .then(response => {
-      if (!response.ok) throw new Error("Glass shader request failed with " + response.status);
-      return response.text();
-    })
-    .catch(error => {
-      if (!controller.signal.aborted) shader = undefined;
-      throw error;
-    })
-    .finally(detach);
-  return shader;
-}
-`;
+const loader = `const url = new URL("./${filename}", import.meta.url);
+const integrity = "sha256-${digest.toString("base64")}";
+` + await read("shader-loader.mjs");
 
 const files = new Map([["index.mjs", entry], ["shader.mjs",loader], [filename, shader], ["LICENSE", await read("../../LICENSE")]]);
 files.set("layout.css", await read("layout.css"));
