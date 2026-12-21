@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-801f4f963071ad4b",
+  "version": "glassloom-7b4185e211c09560",
   "sha256": "0d313dd3f231d7df1f22b67907bee2819afaa0bb24ca58e07a470ca4e0baaf1f",
   "reproducible": true,
   "browsers": {
@@ -633,7 +633,8 @@
           "rejoined": 5,
           "throughPanel": 20,
           "steadyAllocations": 1,
-          "scrollBoundsReads": 4
+          "scrollBoundsReads": 4,
+          "stacked": 5
         },
         "WebGL 2": {
           "first": 10,
@@ -644,7 +645,8 @@
           "rejoined": 5,
           "throughPanel": 20,
           "steadyAllocations": 1,
-          "scrollBoundsReads": 4
+          "scrollBoundsReads": 4,
+          "stacked": 5
         }
       },
       "standalone": {
@@ -1005,7 +1007,9 @@
         "startupDeadline": {
           "device": "WebGL 2",
           "pipeline": "WebGPU",
-          "shader": "WebGL 2"
+          "shader": "WebGL 2",
+          "parallel": "WebGL 2",
+          "fence": "WebGL 2"
         }
       }
     },

@@ -12,7 +12,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - The GPU check identifies a stalled WebGPU step and lets you run the check again without reopening the file.
 - Volume and Field Notes can retry glass without reloading the page. The [Web and React APIs](ports/web/README.md#renderer-selection-and-recovery) expose `canRetry`, `retry()` and a configurable startup deadline. A stalled WebGPU adapter can fall back to WebGL 2.
 - The development Web ZIP includes an optional [React 19 starter](ports/web/README.md#try-the-react-editor) with a typed sidebar, precision field, responsive layout and a separate hook for approved artwork. [#25](https://github.com/cloakyard/glassloom/issues/25)
-- Opt into black or white labels over translucent glass with [`adaptiveForeground` on the Web](ports/web/README.md#adapt-text-to-the-glass) or [`GlassSurface::with_foreground_over` on desktop](docs/integration.md#choose-label-contrast-on-desktop). Existing text colors stay unchanged by default.
+- Opt into black or white labels with [`adaptiveForeground` on Web and React](ports/web/README.md#adapt-text-to-the-glass) or [`GlassSurface::with_foreground_over` on desktop](docs/integration.md#choose-label-contrast-on-desktop). Web labels can use `gl-legible` for a solid backing over mixed photos.
 - Configure [editor breakpoints, sizing, colors and tab motion](ports/web/README.md#configure-an-editor) per Web editor. Desktop toolbar pairs accept [shared spring settings](docs/integration.md#animate-the-gap). Existing defaults are unchanged.
 - Desktop text, secure, multiline and search fields support [custom placeholder colors and an optional focus ring](docs/integration.md#style-a-field-inside-a-card). Both can change during an edit. Existing defaults are unchanged. [#26](https://github.com/cloakyard/glassloom/issues/26)
 - The Web frame study measures 1, 8 and 24 controls at 1080p and 4K. Run it with [the editor benchmark](docs/integration.md#measure-frame-times).
@@ -27,6 +27,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- A late GPU read can no longer recolor a label after a keyed artwork change. Stalled label reads release their buffers and restore the original styles.
+- WebGL 2 waits for shader linking without blocking on each shader. Editors can cancel a pending link and retry without losing edits.
 - Web sliders and tables discard interrupted presses even when capture is lost outside the control. Moving, resizing or mirroring a nested split cancels the old drag.
 - Moving or resizing a desktop split view on either axis cancels a pending drag. Releasing the old drag leaves the saved pane sizes intact.
 - Removing the focused tab from a Web editor moves keyboard focus to the selected replacement. Focus elsewhere in the app stays put. [#25](https://github.com/cloakyard/glassloom/issues/25#issuecomment-7909375744)

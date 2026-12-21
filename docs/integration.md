@@ -436,9 +436,9 @@ The 0.2 demo uses `backdropKey: () => true` for a fixed drawing. The development
 
 Serve the [development Web package](#get-the-development-web-package), open [Glass strength](http://127.0.0.1:8080/?glass) and choose **Automatic text contrast**. Move to **Clear**, choose **Switch background**, then try **Frosted**. With WebGPU or WebGL 2 active, the labels can switch between black and white independently.
 
-To opt in, pass `adaptiveForeground: () => enabled && labels` to `mountSurface`, where `labels` is an array or NodeList of transparent text elements. Call `surface.invalidate()` when the setting or label positions change. Opaque mode and forced colors restore the original inline colors.
+Pass `adaptiveForeground: () => enabled && labels` to `mountSurface`, where `labels` is an array or NodeList of transparent text elements. Call `surface.invalidate()` when the setting or label positions change. With React, pass `adaptiveForeground: enabled && [titleRef]` to `useEditorGlass`.
 
-The renderer [samples five points per label](../ports/web/README.md#adapt-text-to-the-glass) asynchronously. Choose a readable initial CSS color. Check the entire text over mixed photos and use a solid backing where needed. On desktop, [supply a known background color](#choose-label-contrast-on-desktop).
+For text over mixed photos, load `layout.css` and add `gl-legible` to the label. A solid backing appears if neither color reaches 4.5∶1 at the [five sample points](../ports/web/README.md#adapt-text-to-the-glass). Check the whole label and choose a readable initial CSS color. Opaque mode, forced colors and stalled reads restore your styles. On desktop, [supply a known background color](#choose-label-contrast-on-desktop).
 
 To increase the contrast of the material itself, set `increaseContrast: true` on `mountSurface` or `useEditorGlass`. This setting applies to all layers and works independently of the label sampling option. The browser’s increased contrast preference takes precedence.
 

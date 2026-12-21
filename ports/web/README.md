@@ -174,13 +174,26 @@ const surface = mountSurface({
 checkbox.addEventListener("change", surface.invalidate);
 ```
 
-Pass an array or NodeList for specific text, or `true` to color each visible layer target. A function can return either setting or `false` on each draw. Invalidate after moving text or changing the setting. Keep labels transparent so the canvas is the background they see. Opaque mode, forced colors, suspension, revocation and teardown restore the original inline colors.
+Pass an array or NodeList for specific text, or `true` to color each visible layer target. A function can return either setting or `false` on each draw. Invalidate after moving text or changing the setting. Use `surface.setLayout({adaptiveForeground: newLabels})` to replace the targets without rebuilding the renderer.
+
+In React, pass label refs to `useEditorGlass`. For a label that crosses bright and dark areas, load `layout.css` and add `gl-legible` to the text itself.
+
+```tsx
+const title = useRef<HTMLSpanElement>(null);
+useEditorGlass({
+  art, canvas, layers: [panel], backdrop,
+  adaptiveForeground: enabled && [title],
+});
+return <div ref={panel}><span className="gl-legible" ref={title}>Exposure</span></div>;
+```
+
+Keep the panel transparent so the label sees the sampled glass. If neither black nor white reaches 4.5∶1 across the samples, `gl-legible` adds a contrasting solid backing without resizing the label. Remove the class for color changes alone. The renderer clears the backing when contrast improves. Opaque mode, forced colors, suspension, revocation and teardown restore the original inline colors.
 
 WebGPU and WebGL 2 read five points per label asynchronously. Each surface reuses one readback buffer, resizes it as the sample count changes and releases it on suspension, solid fallback, revocation, teardown or disabling the feature. Glassloom chooses the stronger minimum contrast in linear sRGB and keeps the previous color when both choices reach 4.5 to 1.
 
 With a stable [backdrop key](#reuse-an-unchanged-backdrop), moving a label or dragging a lens over it only resamples the affected labels. Glassloom checks both the covered and uncovered pixels, including changes that reach a label through another lens. In the [two-label replay](../../site/scripts/test-foreground-consumer.mjs), each renderer read 40 bytes initially, 20 when one label moved and zero across four moves between labels. Changing the glass beneath their shared panel refreshed both.
 
-Allow for a delay while pixels arrive. Provide a legible initial color. A mixed photo, a rim or a CSS tint can leave parts of a label unreadable with either color. Use a solid backing there and check with actual text at the smallest supported size.
+Provide a legible initial color and check real text at the smallest supported size. Five points cannot cover every stroke. A stalled read restores the original styles after two seconds and stops polling. The next invalidation can sample again. Set `foregroundTimeoutMs` on the surface, `setLayout` or the React hook to change the deadline for subsequent reads. Zero disables the deadline.
 
 ### Reuse an unchanged backdrop
 
@@ -396,6 +409,8 @@ Keep the CSS size independent of the canvas attributes. Paint from `art.width` a
 On secure pages, `mountSurface` requests the default WebGPU adapter. If the browser returns null it tries the compatibility feature level once. The host tries [WebGL 2](webgl.mjs) when WebGPU is absent, both requests return null, an adapter refuses a device or the browser cannot create a WebGPU canvas. The fallback must happen before the canvas has a WebGPU context. A rejected adapter request, a shader integrity error or a failed pipeline leaves the controls opaque. Set `webgl: false` to use only WebGPU and opaque rendering. The lower-level `createGlassRenderer` uses WebGPU only.
 
 In the 0.3 development build each renderer gets **15 seconds** for asynchronous setup. If a WebGPU adapter or device stalls before the canvas is bound, WebGL 2 gets its own attempt. A stalled shader download or pipeline leaves the controls opaque. Set `startupTimeoutMs` on `mountSurface` or `useEditorGlass` to change the deadline in milliseconds. Use `0` to disable it. Changing it through `setLayout` or the hook applies to the next attempt. Timers cannot interrupt synchronous work on the browser's main thread.
+
+WebGL 2 submits both shader stages before checking the link. It uses `KHR_parallel_shader_compile` when available. Otherwise it waits for a GPU fence before querying the link status. This gives the browser time to process input, but setup can take longer and the final check may still block.
 
 WebGPU gets one automatic device replacement per mounted surface, including a loss during pipeline creation. Late results are discarded. After a failure, show **Retry glass** when `onState` reports `canRetry`. Call `surface.retry()` from the button or `retry()` from the React hook. A return value of `true` means the request was accepted. Wait for `backend` to confirm recovery. Retrying keeps the current controls and draft in place and preserves the automatic replacement limit.
 
