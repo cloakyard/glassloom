@@ -10,13 +10,14 @@ use glassloom::{
 struct Example;
 
 impl Render for Example {
-    fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        let (surface, foreground) =
-            GlassSurface::new(GlassMaterial::Clear, px(38.)).with_adaptive_foreground(window);
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let backdrop = rgb(0x72bab1);
+        let (surface, foreground) = GlassSurface::new(GlassMaterial::Clear, px(38.))
+            .with_foreground_over(backdrop, window, cx);
         div()
             .relative()
             .size_full()
-            .bg(rgb(0x72bab1))
+            .bg(backdrop)
             .child(
                 div()
                     .absolute()

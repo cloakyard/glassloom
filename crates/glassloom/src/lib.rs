@@ -5,7 +5,8 @@
 //! Add a [`GlassSurface`] as the first child of a sized, relative container.
 //! Paint detailed content behind the container and add labels or controls after
 //! the surface. The host owns input and accessibility. Use
-//! [`GlassSurface::with_adaptive_foreground`] to choose a matching text color.
+//! [`GlassSurface::with_adaptive_foreground`] to pair text with a solid fallback,
+//! or [`GlassSurface::with_foreground_over`] when the backing color is known.
 //!
 //! - [`GlassMaterial`] selects Clear, Regular or Frosted. [`GlassSurface::at_strength`]
 //!   interpolates between them at 0, 0.5 and 1.
@@ -334,13 +335,59 @@ impl GlassSurface {
     /// With explicit opacity or macOS Reduce Transparency, this opts into a
     /// solid tone calibrated per material. Clear uses white text even in Aqua.
     /// Translucent surfaces retain the window's black or white foreground.
-    /// The host still needs to check contrast over its own live backdrop.
+    /// For a known backdrop, use [`Self::with_foreground_over`].
     pub fn with_adaptive_foreground(self, window: &Window) -> (Self, gpui::Rgba) {
         let dark = matches!(
             window.appearance(),
             gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark
         );
         self.resolve_foreground(dark, reduced_transparency(window))
+    }
+
+    /// Opt into black or white text over a known opaque sRGB backdrop.
+    /// Supply the color behind the label each render. This estimates the
+    /// interior of a single glass surface without reading the GPU or window.
+    /// Use both returned values together as with [`Self::with_adaptive_foreground`].
+    ///
+    /// The estimate assumes a locally uniform background. Check mixed artwork,
+    /// small shapes and text near the rim separately. Invalid or translucent
+    /// colors, groups and solid fallbacks retain the usual foreground policy.
+    pub fn with_foreground_over(
+        self,
+        backdrop: gpui::Rgba,
+        window: &Window,
+        cx: &gpui::App,
+    ) -> (Self, gpui::Rgba) {
+        let (surface, fallback) = self.with_adaptive_foreground(window);
+        if surface.paired_tones.is_some()
+            || surface.members != 1
+            || !can_sample_backdrop(surface.opaque, false)
+            || !cfg!(any(
+                target_os = "macos",
+                target_os = "windows",
+                gpui_accesskit
+            ))
+        {
+            return (surface, fallback);
+        }
+        let dark = GlassProfiles::dark(window.appearance());
+        let profile = GlassCalibration::for_window(window, cx);
+        let ink = profile.surface_ink(
+            backdrop,
+            surface.backing_color(dark),
+            surface.strength,
+            dark,
+            window.is_window_active(),
+            !button::standard_contrast(window),
+        );
+        (surface, ink.unwrap_or(fallback))
+    }
+
+    fn backing_color(&self, dark: bool) -> gpui::Rgba {
+        gpui::Rgba {
+            a: self.backing,
+            ..rgb(if dark { 0x19191c } else { 0xf8f8fa })
+        }
     }
 
     fn resolve_foreground(mut self, dark: bool, reduced: bool) -> (Self, gpui::Rgba) {
@@ -562,8 +609,7 @@ impl GlassSurface {
         };
         let sample = can_sample_backdrop(self.opaque, reduced);
         if sample && self.backing > 0. && self.members == 1 && matches!(lens, Lens::Surface) {
-            let mut base = rgb(if dark { 0x19191c } else { 0xf8f8fa });
-            base.a = self.backing;
+            let base = self.backing_color(dark);
             window.paint_quad(gpui::fill(bounds, base).corner_radii(geometry.radius));
         }
         let painted = sample && {

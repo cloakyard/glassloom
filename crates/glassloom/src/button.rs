@@ -45,7 +45,7 @@ fn same_app_handoff(window: &Window) -> bool {
 
 // A small inactive button is a little brighter than an inactive panel.
 // Leave the separate system contrast treatment unchanged.
-fn standard_contrast(_window: &Window) -> bool {
+pub(crate) fn standard_contrast(_window: &Window) -> bool {
     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
     unsafe {
         unsafe extern "C" {

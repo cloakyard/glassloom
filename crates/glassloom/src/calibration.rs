@@ -415,6 +415,89 @@ pub(crate) struct Optics {
 }
 
 impl GlassCalibration {
+    // Interior response of shaders/glass.wgsl on a flat patch: both detail
+    // and blur sample the same sRGB value. Omit refraction and the outer rim.
+    // Apply the optical fit in encoded space, then choose ink in linear light.
+    pub(crate) fn surface_ink(
+        &self,
+        backdrop: Rgba,
+        backing: Rgba,
+        strength: f32,
+        dark: bool,
+        active: bool,
+        contrast: bool,
+    ) -> Option<Rgba> {
+        let host = solid_host(Some(backdrop))?;
+        let Rgba { r, g, b, .. } = quantize(host.blend(backing));
+        let w = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        let blend = |clear: f32, regular: f32, frosted: f32| {
+            let t = strength * 2. - 1.;
+            if t < 0. {
+                regular + (regular - clear) * t
+            } else {
+                regular + (frosted - regular) * t
+            }
+        };
+        let unit = |v: f32| v.clamp(0., 1.);
+        let chroma = r.max(g).max(b) - r.min(g).min(b);
+        let t = unit((chroma - 0.025) / (0.18 - 0.025));
+        let neutral = if contrast {
+            0.
+        } else {
+            1. - t * t * (3. - 2. * t)
+        };
+        let (gain, offset) = if contrast {
+            let (clear, regular, frosted) = match (active, dark) {
+                (true, false) => ((0.41967, -7.288), (0.38221, 152.344), (0.18936, 195.239)),
+                (true, true) => ((0.41967, -7.288), (0.33419, -2.472), (0.17025, 19.152)),
+                (false, false) => ((1., 0.), (0.3527, 156.43), (0.1696, 198.99)),
+                (false, true) => ((1., 0.), (0.3263, -1.38), (0.1520, 20.33)),
+            };
+            (
+                blend(clear.0, regular.0, frosted.0),
+                blend(clear.1, regular.1, frosted.1) / 255.,
+            )
+        } else {
+            (1., 0.)
+        };
+        let face = [r, g, b].map(|v| {
+            let clear = if active {
+                let color = unit(1.04 * v - 0.15 * w + 0.16);
+                color + neutral * (unit(0.955 * v + 0.126) - color)
+            } else if dark {
+                0.935 * v - 0.259 * w + 0.110
+            } else {
+                0.888 * v - 0.246 * w + 0.292
+            };
+            let regular = match (active, dark) {
+                (_, true) if contrast => {
+                    let curve = 0.358 + (0.379 - 0.145 * w) * w;
+                    if active {
+                        curve + 1.245 * (v - w)
+                    } else {
+                        curve - 0.025 + 1.224 * (v - w)
+                    }
+                }
+                (true, true) => 1.099 * v + 0.124 - (0.130 + 0.417 * w) * w,
+                (true, false) => 1.03 * v - 0.43 * w + 0.421,
+                (false, true) => 1.087 * v + 0.090 - (0.099 + 0.421 * w) * w,
+                (false, false) => 1.138 * v + 0.405 - (0.580 + 0.046 * w) * w,
+            };
+            let frosted = match (active, dark) {
+                (true, true) => 0.799 * v + 0.161 - (0.385 + 0.165 * w) * w,
+                (true, false) => 0.691 * v + 0.704 - 0.442 * w,
+                (false, true) => 0.790 * v + 0.146 - (0.376 + 0.160 * w) * w,
+                (false, false) => 0.718 * v + 0.678 - (0.475 + 0.022 * w) * w,
+            };
+            unit(blend(unit(clear), unit(regular), unit(frosted)) * gain + offset)
+        });
+        let gray = 0.2126 * face[0] + 0.7152 * face[1] + 0.0722 * face[2];
+        let saturation = if contrast { 1. } else { self.value(Saturation) };
+        let brightness = self.value(Brightness) / 255.;
+        let [r, g, b] = face.map(|v| unit(gray + (v - gray) * saturation + brightness));
+        Some(contrasting_ink(quantize(Rgba { r, g, b, a: 1. }), 1.))
+    }
+
     pub(crate) fn button_strength(&self, dark: bool) -> f32 {
         self.value(if dark {
             ButtonDarkStrength
@@ -624,6 +707,76 @@ mod tests {
         dark: true,
         ..ACTIVE
     };
+    #[test]
+    fn foreground_tracks_the_rendered_face_instead_of_the_raw_backdrop() {
+        // Center pixels of a 100x100 Glassloom WebGPU lens with radius 18
+        // on a solid sRGB canvas, read before drawing text (Chromium, SwiftShader).
+        let profile = GlassCalibration::default();
+        let transparent = Rgba { a: 0., ..rgb(0) };
+        for (host, strength, dark, active, contrast, pixel) in [
+            (0x000000, 0., false, true, false, 0x202020),
+            (0xffffff, 0., true, true, false, 0xffffff),
+            (0x000000, 1., false, true, false, 0xb4b4b4),
+            (0xffffff, 1., true, true, false, 0x696969),
+            (0xff0000, 0., false, true, false, 0xff2121),
+            (0x0000ff, 0., false, true, false, 0x2626ff),
+            (0x444444, 0.25, true, true, false, 0x5e5e5e),
+            (0xbbbbbb, 0.75, true, true, false, 0x7e7e7e),
+            (0x555555, 0.5, true, false, false, 0x5f5f5f),
+            (0x004488, 0.5, false, false, false, 0x4592e0),
+            (0xffffff, 0., true, true, true, 0x646464),
+            (0x005588, 0.5, false, true, true, 0xb6d7eb),
+            (0xbbbbbb, 0.5, true, true, true, 0x2d2d2d),
+            (0xcccccc, 1., true, false, true, 0x232323),
+            (0x888888, 0.25, false, false, true, 0xc0c0c0),
+        ] {
+            let ink = profile
+                .surface_ink(rgb(host), transparent, strength, dark, active, contrast)
+                .unwrap();
+            let face = luminance(rgb(pixel)) + 0.05;
+            let text = luminance(ink) + 0.05;
+            assert!(
+                face.max(text) / face.min(text) >= 4.5,
+                "{host:06x} at {strength}"
+            );
+            assert_eq!(ink, contrasting_ink(rgb(pixel), 1.));
+        }
+    }
+
+    #[test]
+    fn foreground_respects_backing_and_calibration_and_rejects_unknown_colors() {
+        let mut profile = GlassCalibration::default();
+        let ink = |profile: &GlassCalibration, host, opacity| {
+            profile.surface_ink(
+                host,
+                Rgba {
+                    a: opacity,
+                    ..rgb(0xf8f8fa)
+                },
+                0.,
+                false,
+                true,
+                false,
+            )
+        };
+        assert_eq!(ink(&profile, rgb(0x333333), 0.), Some(rgb(0xffffff)));
+        assert_eq!(ink(&profile, rgb(0x333333), 0.8), Some(rgb(0)));
+        profile.set(Brightness, 64.).unwrap();
+        assert_eq!(ink(&profile, rgb(0x333333), 0.), Some(rgb(0)));
+        assert_eq!(ink(&profile, Rgba { a: 0.5, ..rgb(0) }, 0.), None);
+        assert_eq!(
+            ink(
+                &profile,
+                Rgba {
+                    g: f32::NAN,
+                    ..rgb(0)
+                },
+                0.
+            ),
+            None
+        );
+    }
+
     #[test]
     fn trigger_responds_to_opening_without_sampling_the_window() {
         use WindowAppearance::{Dark, Light, VibrantDark, VibrantLight};

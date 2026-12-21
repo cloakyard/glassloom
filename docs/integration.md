@@ -722,7 +722,17 @@ fn capsule(window: &Window, reduce_transparency: bool) -> impl IntoElement {
 
 Call `with_adaptive_foreground(window)` during each render after setting opacity. Use both returned values together. With explicit opacity or macOS Reduce Transparency, the [paired surface and label](research.md#opaque-surfaces-and-labels) change together as the strength moves. Clear uses a dark face and white text in both appearances. In light mode the label changes to black as the face brightens toward Regular. Existing surfaces without this call keep their original fallback colors.
 
-On translucent glass the helper returns the window’s usual black or white text. Check the label over the actual content behind your surface. The opaque contrast measurements apply to solid fills only.
+On translucent glass this helper follows the window appearance. For a known background color, opt into **automatic text contrast**. Use the same opaque sRGB color you paint behind the label and update it on each render.
+
+```rust
+let backdrop = rgb(0x193342);
+let (surface, foreground) = GlassSurface::new(GlassMaterial::Clear, px(38.))
+    .with_foreground_over(backdrop, window, cx);
+```
+
+The [surface example](../crates/glassloom/examples/surface.rs) applies both values. Glassloom estimates the interior fill using the material strength, content backing, active profile and window state. It picks black or white in linear light without reading the screen. Solid fallbacks retain their existing color pairs. Groups and invalid or translucent hints use the default policy.
+
+The estimate assumes a locally uniform backdrop. On a photo, verify the text over its entire area. Add `content_backing` or use an opaque treatment if neither color works. On the Web, [opt in per label](../ports/web/README.md#adapt-text-to-the-glass) to sample the rendered glass directly.
 
 Radius and bounds are in logical pixels. The crate clamps the radius to half the short side. `GlassSurface` reads the current window appearance as it paints. Dark and vibrant-dark windows use the Dark Aqua calibration. In the Metal and Linux wgpu previews, GPUI also redraws glass when window focus changes. An inactive window softens the backdrop, suppresses the bright rim and keeps the app’s selected strength. Returning focus restores the active treatment. `opaque(true)` selects a solid fill for the same appearance. On macOS the patched window follows Reduce Transparency automatically, even while idle. Other platforms need the host to supply the preference through `.opaque(true)`. A renderer without the backdrop operation defaults to an appearance-based solid fill. This primitive supplies the material only. Give interactive hosts their normal keyboard, focus, action and accessibility behavior. A complete application lives in `crates/glassloom/examples/surface.rs`.
 
