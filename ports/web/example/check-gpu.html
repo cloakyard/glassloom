@@ -15,7 +15,9 @@
   p { margin: .65rem 0 1rem; }
   button { font: inherit; font-weight: 600; padding: .5rem 1rem; min-height: 44px; border: 1px solid currentColor;
     border-radius: .8rem; background: transparent; color: light-dark(#354eb3, #acbdff); cursor: pointer; }
-  #feedback { margin-inline-start: .5rem; font-size: .9rem; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+  button[aria-disabled="true"] { opacity: .6; cursor: wait; }
+  #feedback { font-size: .9rem; }
   textarea { box-sizing: border-box; width: 100%; padding: .75rem; margin-top: .75rem; font: 1rem/1.4 system-ui; }
   dl { padding: .25rem 1rem; border-radius: 1.15rem; background: light-dark(white, #202634); }
   dl div { display: flex; justify-content: space-between; gap: .6rem; padding: .74rem 0; }
@@ -33,8 +35,11 @@
     <h1>Script did not start</h1>
     <p>Open this file in a browser that runs JavaScript.</p>
   </section>
-  <button id="copy" hidden type="button">Copy results</button>
-  <span id="feedback" role="status"></span>
+  <div class="actions">
+    <button id="copy" hidden type="button">Copy results</button>
+    <button id="again" hidden type="button">Run again</button>
+    <span id="feedback" role="status"></span>
+  </div>
   <textarea id="report" aria-label="GPU check results" readonly hidden rows="7"></textarea>
   <dl>
     <div><dt>Address type</dt><dd id="scheme">—</dd></div>
@@ -172,18 +177,30 @@ async function check() {
   record("api", navigator.gpu ? "Present" : "Missing", !!navigator.gpu);
   if (!isSecureContext) return statusText("Page needs HTTPS", "The browser does not trust this page for WebGPU. Try the same check over HTTPS.");
   if (!navigator.gpu) return fallback("WebGPU API missing", "The page is secure. This browser has not made WebGPU available to it.");
-  let device, context, stage = "core";
+  // One deadline covers the entire probe, including both readbacks.
+  // The driver may finish a request long after the next check starts.
+  let device, context, timer, expired = false, stage = "core";
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => { expired = true; reject(new Error("Timeout")); },15000);
+  });
+  function waitFor(request) {
+    record(stage, "Checking…");
+    return Promise.race([request,deadline]);
+  }
   try {
-    let adapter = await navigator.gpu.requestAdapter();
+    let adapter = await waitFor(navigator.gpu.requestAdapter());
     record(stage, adapter ? "Found" : "None", !!adapter);
     if (!adapter) {
       stage = "compat";
-      adapter = await navigator.gpu.requestAdapter({featureLevel: "compatibility"});
+      adapter = await waitFor(navigator.gpu.requestAdapter({featureLevel: "compatibility"}));
       record(stage, adapter ? "Found" : "None", !!adapter);
     }
     if (!adapter) return fallback("No adapter offered", "The browser declined both WebGPU adapter requests.");
     stage = "device";
-    device = await adapter.requestDevice();
+    device = await waitFor(adapter.requestDevice().then(opened => {
+      if (expired) opened.destroy();
+      return opened;
+    }));
     record(stage, "Ready", true);
 
     // Verify a real canvas submission and readback before compiling Glassloom.
@@ -205,7 +222,7 @@ async function check() {
       loadOp: "clear", storeOp: "store"}]}).end();
     encoder.copyTextureToBuffer({texture}, {buffer}, [1, 1]);
     device.queue.submit([encoder.finish()]);
-    await buffer.mapAsync(GPUMapMode.READ);
+    await waitFor(buffer.mapAsync(GPUMapMode.READ));
     const pixel = new Uint8Array(buffer.getMappedRange()).join(",");
     buffer.unmap();
     buffer.destroy();
@@ -218,18 +235,25 @@ async function check() {
     const compile = (fragment, entryPoint) => device.createRenderPipelineAsync({
       layout:"auto", vertex:{module, entryPoint:"vertex"},
       fragment:{module:fragment, entryPoint, targets:[{format}]}});
-    const [pipeline, mip] = await Promise.all([compile(module, "fragment"),
-      compile(device.createShaderModule({code:probe.downsample}), "mip")]);
+    const [pipeline, mip] = await waitFor(Promise.all([compile(module, "fragment"),
+      compile(device.createShaderModule({code:probe.downsample}), "mip")]));
     record(stage, "Compiled", true);
     stage = "gpuGlass";
     const output = drawGlass(device, context, format, pipeline, mip);
-    await output.mapAsync(GPUMapMode.READ);
+    await waitFor(output.mapAsync(GPUMapMode.READ));
     const pixels = new Uint8Array(output.getMappedRange());
     verifyGlass([pixels.subarray(0,256), pixels.subarray(256)]);
     output.unmap();
     record(stage, "Passed", true);
     statusText("Graphics ready", "Clear and Regular glass passed on WebGPU. If the demo is still opaque, check its rendering message.");
   } catch {
+    if (expired) {
+      record(stage, "Timed out", false);
+      const step = document.getElementById(stage).previousElementSibling.textContent;
+      const reason = step + " did not finish within the 15-second check. Try again when the device is ready.";
+      if (!context) return fallback("WebGPU timed out", reason);
+      return statusText("WebGPU timed out", reason);
+    }
     record(stage, "Failed", false);
     if (stage === "gpuGlass") statusText("Glass pixels failed", "The WebGPU shader compiled, but the glass did not return the expected pixels.");
     else if (stage === "shader") statusText("Glass shader failed", "The basic WebGPU test passed. The browser could not build the glass pipeline.");
@@ -237,33 +261,50 @@ async function check() {
     else if (stage === "device") fallback("Device refused", "The browser found a graphics adapter but could not open a device.");
     else statusText("Adapter request failed", "The browser rejected the WebGPU request before any shader ran.");
   } finally {
+    clearTimeout(timer);
     context?.unconfigure();
     device?.destroy();
   }
 }
-check().then(() => {
-  const copy = document.querySelector("#copy");
-  const feedback = document.querySelector("#feedback");
-  const report = document.querySelector("#report");
+const copy = document.querySelector("#copy"), again = document.querySelector("#again");
+const feedback = document.querySelector("#feedback"), report = document.querySelector("#report");
+let run = 0;
+async function start() {
+  if (again.hasAttribute("aria-disabled")) return;
+  again.setAttribute("aria-disabled","true");
+  run++;
+  copy.hidden = report.hidden = true;
+  feedback.textContent = report.value = "";
+  for (const row of document.querySelectorAll("dd")) {
+    delete row.dataset.ok;
+    row.textContent = "—";
+  }
+  await check();
   // Include only the outcome and attempted stages. In particular a local
   // content: URL can include the name and location of a private file.
   const rows = [...document.querySelectorAll("dd[data-ok], #scheme")];
   report.value = ["Glassloom GPU check", document.querySelector("h1").textContent,
     ...rows.map(row => row.previousElementSibling.textContent + " · " + row.textContent)].join("\n");
-  copy.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(report.value);
-      report.hidden = true;
-      feedback.textContent = "Copied";
-    } catch {
-      report.hidden = false;
-      report.focus();
-      report.select();
-      feedback.textContent = "Copy the selected text.";
-    }
-  });
-  copy.hidden = false;
+  copy.hidden = again.hidden = false;
+  again.removeAttribute("aria-disabled");
+}
+copy.addEventListener("click", async () => {
+  const current = run;
+  try {
+    await navigator.clipboard.writeText(report.value);
+    if (current !== run) return;
+    report.hidden = true;
+    feedback.textContent = "Copied";
+  } catch {
+    if (current !== run) return;
+    report.hidden = false;
+    report.focus();
+    report.select();
+    feedback.textContent = "Copy the selected text.";
+  }
 });
+again.addEventListener("click", start);
+start();
 </script>
 </body>
 </html>

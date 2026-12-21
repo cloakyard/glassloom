@@ -271,7 +271,62 @@ export async function checkGPUFallbacks(browser, url, assets) {
   }
   report.startupLoss = await checkStartupLoss(browser, url);
   report.startupDeadline = await checkStartupDeadline(browser, url);
+  await checkProbeDeadline(browser, url);
   return report;
+}
+
+// Only a timeout before the canvas is bound can try WebGL. Finish each
+// stalled request after a successful rerun and check the shareable report.
+export async function checkProbeDeadline(browser, url) {
+  for (const stage of ["device","gpuGlass"]) {
+    const page = await browser.newPage({viewport:{width:360,height:740}});
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    try {
+      await page.clock.install();
+      await page.addInitScript(stage => {
+        const open = GPUAdapter.prototype.requestDevice;
+        const map = GPUBuffer.prototype.mapAsync;
+        const hold = () => new Promise(resolve => window.finishOld = resolve);
+        GPUAdapter.prototype.requestDevice = async function(...args) {
+          const device = await open.apply(this,args);
+          if (!window.finishOld) {
+            device.lost.then(() => window.released = true);
+            if (stage === "device") await hold();
+          }
+          return device;
+        };
+        GPUBuffer.prototype.mapAsync = async function(...args) {
+          await map.apply(this,args);
+          if (stage === "gpuGlass" && this.size === 512 && !window.finishOld) await hold();
+        };
+        Object.defineProperty(navigator,"clipboard",{value:{writeText:() =>
+          new Promise((_,reject) => window.denyCopy = reject)}});
+      },stage);
+      await page.goto(new URL("check-gpu.html?private-file", url).href);
+      await page.waitForFunction(() => !!window.finishOld);
+      await page.clock.fastForward(16000);
+      const copy = page.getByRole("button",{name:"Copy results"});
+      await copy.waitFor();
+      assert.equal(await page.locator("#"+stage).innerText(),"Timed out");
+      assert.equal(await page.locator("#glass").innerText(),stage === "device" ? "Passed" : "—");
+      if (stage === "gpuGlass") await page.waitForFunction(() => window.released);
+      const report = page.locator("#report");
+      assert.match(await report.inputValue(),/Timed out/);
+      assert.doesNotMatch(await report.inputValue(),/private-file|\/\//);
+      await copy.click();
+      await page.getByRole("button",{name:"Run again"}).press("Enter");
+      await page.getByRole("heading",{name:"Graphics ready"}).waitFor();
+      const fresh = await report.inputValue();
+      await page.evaluate(() => { window.finishOld(); window.denyCopy(); });
+      await page.waitForFunction(() => window.released);
+      assert.equal(await report.inputValue(),fresh);
+      assert.match(fresh,/WebGPU glass pixels · Passed/);
+      assert.doesNotMatch(fresh,/Timed out|WebGL 2/);
+      assert(await report.isHidden());
+      assert.deepEqual(errors,[]);
+    } finally { await page.close(); }
+  }
 }
 
 // Hold actual browser resources past the startup deadline, then let
