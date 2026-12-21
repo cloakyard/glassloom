@@ -926,6 +926,25 @@ async function checkDockMotion(page, first, second, a, b) {
         throw Error("The contact did not take over the moving lens");
     }
     if (dock.value !== "t0" || seek(40) <= 0) throw Error("Cancelled drag should spring home");
+    // Catch the returning selection on the way back. Multiple samples in
+    // one display frame should move the lens without measuring the dock
+    // after each transform write.
+    const origin = left(marker);
+    const send = (type,dx) => first.dispatchEvent(new PointerEvent(type,{bubbles:true,
+      pointerId:23,isPrimary:true,pointerType:"touch",buttons:1,
+      clientX:origin+10+dx,clientY:box.top+20}));
+    send("pointerdown",0);
+    const measure = root.getBoundingClientRect;
+    let reads = 0;
+    root.getBoundingClientRect = function() { reads++; return measure.call(this); };
+    try {
+      for (let dx=8;dx<=30;dx+=2) send("pointermove",dx);
+    } finally { delete root.getBoundingClientRect; }
+    if (reads > 1) throw Error("Repeated dock measurements in one frame: "+reads);
+    if (marker.getAnimations().length || Math.abs(left(marker)-origin-30) > 1)
+      throw Error("Catching the returning lens jumped to the underlying tab");
+    send("pointercancel",30);
+    if (dock.value !== "t0" || seek(40) <= 0) throw Error("Caught lens did not spring back");
   });
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.waitForFunction(() => views.aligned() && !views.marker.getAnimations().length);

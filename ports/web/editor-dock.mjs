@@ -2,6 +2,7 @@ import {bindContact} from "./contact.mjs";
 import {editorBreakpoints, editorDefaults, watchEditorSpace} from "./editor-space.mjs";
 
 const translate = (x,y) => "translate("+x+"px,"+y+"px)";
+const contains = (box,x,y) => x >= box.left && x < box.right && y >= box.top && y < box.bottom;
 
 // Validate before bindTabs installs listeners or changes panel visibility.
 export function dockOptions(options) {
@@ -67,17 +68,22 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const now = node.getBoundingClientRect();
     return now.left === box.left && now.top === box.top && now.width === box.width && now.height === box.height;
   };
+  function measureDock() {
+    const {left,top,width,height} = root.getBoundingClientRect();
+    return {left,top,width,height,originX:left+root.clientLeft,originY:top+root.clientTop};
+  }
   function place(box,area,left = box.left) {
-    const x = left-area.left-root.clientLeft, y = box.top-area.top-root.clientTop;
-    if (!marker.hidden && last?.x === x && last.y === y && last.width === box.width &&
+    const x = left-area.originX, y = box.top-area.originY;
+    const tracking = root.hasAttribute("data-gl-tracking");
+    if (!marker.hidden && !(tracking && motion) && last?.x === x && last.y === y && last.width === box.width &&
         last.height === box.height && last.left === area.left && last.top === area.top) return;
-    const animate = !marker.hidden && spring.duration > 0 && !reduced.matches && !root.hasAttribute("data-gl-tracking") &&
+    const animate = !marker.hidden && spring.duration > 0 && !reduced.matches && !tracking &&
       last.y === y && last.x !== x && last.left === area.left && last.top === area.top;
     // Read the actual composited position only when interrupting a spring.
-    const from = animate && motion ? marker.getBoundingClientRect().left-area.left-root.clientLeft : last?.x;
-    const speed = motion?.speed() ?? 0;
+    const from = animate && motion ? marker.getBoundingClientRect().left-area.originX : last?.x;
+    const speed = animate && motion ? motion.speed() : 0;
     stop();
-    marker.hidden = false;
+    if (marker.hidden) marker.hidden = false;
     if (last?.width !== box.width) marker.style.width = box.width+"px";
     if (last?.height !== box.height) marker.style.height = box.height+"px";
     last = {x,y,width:box.width,height:box.height,left:area.left,top:area.top};
@@ -92,7 +98,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   function position() {
     if (signal.aborted) return;
     const box = root.hidden ? null : selected()?.getBoundingClientRect();
-    if (box?.width && box.height) place(box,root.getBoundingClientRect());
+    if (box?.width && box.height) place(box,measureDock());
     else if (!marker.hidden) {
       stop();
       marker.hidden = true;
@@ -141,25 +147,31 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       if (!tabs.includes(tab) || !usable(tab) || joined) return false;
       const items = tabs.filter(usable).map(node => ({node,box:node.getBoundingClientRect()}));
       const start = items.find(item => item.node === tab);
-      drag = {area:root.getBoundingClientRect(), items, start, rtl:root.matches(":dir(rtl)"),
+      drag = {area:measureDock(), items, start, rtl:root.matches(":dir(rtl)"),
         left:Math.min(...items.map(item => item.box.left)), right:Math.max(...items.map(item => item.box.right))};
       if (tab === selected()) root.toggleAttribute("data-gl-pressed",true);
     },
-    move({axis,dx},e) {
+    move({axis,dx,x,y},e) {
       if (!drag || !axis) return;
       const {items,start,left,right,area} = drag;
-      if (axis !== "x" || !usable(start.node) || drag.rtl !== root.matches(":dir(rtl)") || !matches(root,area)) {
+      // Several contact samples can arrive between paints. Reuse the same
+      // geometry for that frame, but always recheck the release synchronously.
+      const time = doc.timeline.currentTime;
+      const check = time == null || time !== drag.checked || e.type === "pointerup";
+      if (axis !== "x" || !usable(start.node) ||
+          (check && (drag.rtl !== root.matches(":dir(rtl)") || !matches(root,area)))) {
         cancel();
         return;
       }
+      drag.checked = time;
       // Follow the contact continuously. A gap, a disabled destination or
       // a release outside the tabs never changes the selected panel.
-      drag.target = items.find(({node,box}) => usable(node) && e.clientX >= box.left &&
-        e.clientX < box.right && e.clientY >= box.top && e.clientY < box.bottom);
-      // A second drag can start while the previous return is composited.
-      // Hand the transform back to the pointer before the first move.
-      if (!root.hasAttribute("data-gl-tracking")) {
-        settle();
+      drag.target = items.find(({node,box}) => contains(box,e.clientX,e.clientY) && usable(node));
+      if (!drag.grip) {
+        // Catch a returning lens where the finger met it. A press outside
+        // the moving lens still follows the tab under the pointer.
+        const visible = motion && marker.getBoundingClientRect();
+        drag.grip = visible && contains(visible,x,y) ? visible : start.box;
         root.toggleAttribute("data-gl-tracking",true);
         root.toggleAttribute("data-gl-pressed",true);
       }
@@ -167,7 +179,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         if (drag.target) place(drag.target.box,area);
         else position();
       } else {
-        place(start.box,area,Math.max(left,Math.min(right-start.box.width,start.box.left+dx)));
+        const grip = drag.grip;
+        place(grip,area,Math.max(left,Math.min(right-grip.width,grip.left+dx)));
       }
     },
     end({axis}) {
