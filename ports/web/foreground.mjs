@@ -1,4 +1,4 @@
-import {sameLayer} from "./glass.mjs";
+import {intersects, sameLayer} from "./glass.mjs";
 
 // Sample the finished glass under the label, before the DOM paints its text.
 // Five interior pixels cost 20 bytes. Ignore transparent parts of an overlay.
@@ -29,15 +29,25 @@ function ink(data, start, bgra, previous) {
   return black > white ? "black" : "white";
 }
 
-function sameLabels(a, b) {
-  return a.length === b.length && a.every((el, i) => el === b[i]);
+function contains(rect, x, y) {
+  return x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height;
 }
 
-function sameFrame(a, b) {
-  return a && b.painting && a.painting === b.painting &&
-    sameLabels(a.labels, b.labels) &&
-    a.points.every(([x,y], i) => x === b.points[i][0] && y === b.points[i][1]) &&
-    a.layers.length === b.layers.length && b.layers.every((layer, i) => sameLayer(a.layers[i], layer));
+// Compare writes in paint order. A moving lens exposes its old pixels as
+// well as covering new ones. A later lens can carry either change farther
+// through refraction, so use the renderer's complete sampling footprint.
+function changedGlass(before, after) {
+  const changes = [];
+  for (let i = 0; i < Math.max(before.length, after.length); i++) {
+    const old = before[i], layer = after[i];
+    if (!old || !layer || !sameLayer(old, layer)) {
+      if (old) changes.push(old.rect);
+      if (layer) changes.push(layer.rect);
+    } else if (changes.some(rect => intersects(rect, layer.read))) {
+      changes.push(layer.rect);
+    }
+  }
+  return changes;
 }
 
 export function trackForeground(schedule) {
@@ -60,8 +70,9 @@ export function trackForeground(schedule) {
     if (!targets) { clear(); return; }
     return (batches, width, height) => {
       const layers = batches.flatMap(batch => batch.layers);
-      const labels = [], points = [];
+      const labels = new Map();
       for (const el of targets) {
+        if (labels.has(el)) continue;
         const box = el.getBoundingClientRect();
         if (!box.width || !box.height) continue;
         const at = (x,y) => [
@@ -69,30 +80,43 @@ export function trackForeground(schedule) {
           Math.floor((box.top - area.top + y * box.height) * height / area.height),
         ];
         const [cx,cy] = at(.5,.5);
-        if (!layers.some(({rect:r}) => cx >= r.x && cx < r.x+r.width && cy >= r.y && cy < r.y+r.height)) continue;
-        labels.push(el);
-        for (const [u,v] of offsets) {
+        if (!layers.some(({rect}) => contains(rect,cx,cy))) continue;
+        labels.set(el, offsets.map(([u,v]) => {
           const [x,y] = at(u,v);
-          points.push(x >= 0 && x < width && y >= 0 && y < height ? [x,y] : [cx,cy]);
-        }
+          return x >= 0 && x < width && y >= 0 && y < height ? [x,y] : [cx,cy];
+        }));
       }
-      if (!labels.length) { clear(); return; }
-      for (const el of managed.keys()) if (!labels.includes(el)) restore(el);
-      const next = {painting, labels, points, layers};
-      if (sameFrame(previous, next)) { dirty = false; return; }
+      if (!labels.size) { clear(); return; }
+      // Retire the sample as well as the inline style, even if another
+      // label is awaiting a transfer. Reordering needs no new read.
+      if (previous) for (const el of previous.labels.keys()) {
+        if (labels.has(el)) continue;
+        previous.labels.delete(el);
+        restore(el);
+      }
+      const changes = painting && previous?.painting === painting && changedGlass(previous.layers, layers);
+      const sampled = [], points = [];
+      for (const [el, pixels] of labels) {
+        const prior = changes && previous.labels.get(el);
+        if (prior && pixels.every(([x,y], i) => x === prior[i][0] && y === prior[i][1] &&
+          !changes.some(rect => contains(rect,x,y)))) continue;
+        sampled.push(el);
+        points.push(...pixels);
+      }
       // One transfer per surface at a time. Coalesce motion, including a
       // final invalidation that arrives before the previous read completes.
-      if (pending && sameLabels(previous.labels, labels)) { dirty = true; return; }
-      if (pending) clear();
-      previous = next;
+      if (pending) { dirty = sampled.length > 0; return; }
+      previous = {painting, labels, layers:painting ? layers : undefined};
+      if (!sampled.length) return;
       const request = {points, finish(data, bgra = false) {
         if (pending !== request) return;
         pending = undefined;
         if (!data) { clear(); return; }
         if (dirty) { dirty = false; schedule(); }
-        for (let i = 0; i < labels.length; i++) {
-          const el = labels[i];
-          if (!el.isConnected) { restore(el); continue; }
+        for (let i = 0; i < sampled.length; i++) {
+          const el = sampled[i];
+          if (!labels.has(el)) continue; // Retired during the transfer.
+          if (!el.isConnected) { labels.delete(el); restore(el); continue; }
           const saved = managed.get(el);
           const color = ink(data, i * offsets.length * 4, bgra, saved?.ink);
           if (!color) { restore(el); continue; }

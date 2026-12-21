@@ -224,7 +224,7 @@ function sampleRegion(p, depth, width, height) {
 
 // A batch shares one immutable backdrop. Foreground art participates in
 // the same dependency test as the lens behind it.
-function intersects(a, b) {
+export function intersects(a, b) {
   return a.x < b.x + b.width && a.y < b.y + b.height
     && a.x + a.width > b.x && a.y + a.height > b.y;
 }
