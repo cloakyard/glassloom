@@ -3,12 +3,15 @@ use gpui::{App, Pixels, Window, px};
 use std::time::Instant;
 
 /// The layout gap of a horizontal pair. Store one instance in the owning view.
-/// An interruption starts at the last gap handed to the layout.
+/// An interruption starts at the last gap handed to the layout. Repeated
+/// commands in the same direction carry the current speed into the next move.
 pub struct GlassPairMotion {
     target: f32,
     from: f32,
     presented: f32,
-    reversing: bool,
+    slope: f32,
+    // Signed derivative of the presented gap with respect to t = omega * seconds.
+    speed: f32,
     start: Instant,
 }
 
@@ -20,7 +23,8 @@ impl GlassPairMotion {
             target: gap,
             from: gap,
             presented: gap,
-            reversing: false,
+            slope: 1.,
+            speed: 0.,
             start: Instant::now(),
         }
     }
@@ -39,7 +43,19 @@ impl GlassPairMotion {
         if !gap.is_finite() || gap == self.target {
             return;
         }
-        self.reversing = (self.target - self.presented) * (gap - self.presented) < 0.;
+        let distance = gap - self.presented;
+        // Match the measured return impulse only on a turn. For a repeated
+        // step keep the presented velocity, capped at omega * distance so a
+        // close destination cannot be crossed. No intermediate paint means
+        // no new momentum, even if several commands arrive in one frame.
+        self.slope = if distance == 0. {
+            self.speed = 0.;
+            1.
+        } else if self.speed * distance < 0. {
+            0.84
+        } else {
+            1. - (self.speed / distance).min(1.)
+        };
         self.from = self.presented;
         self.target = gap;
         self.start = now;
@@ -49,6 +65,7 @@ impl GlassPairMotion {
     pub fn finish(&mut self) {
         self.from = self.target;
         self.presented = self.target;
+        self.speed = 0.;
     }
 
     /// Read once per render and use the same result for layout and the glass surface.
@@ -68,14 +85,14 @@ impl GlassPairMotion {
         // Closed-form critically damped spring matching the 350 ms SwiftUI smooth fixture.
         const OMEGA: f32 = std::f32::consts::TAU / 0.35;
         let t = now.saturating_duration_since(self.start).as_secs_f32() * OMEGA;
-        // A small initial velocity toward the new target closes the measured reversal
-        // delay without shifting the starting position or speeding up the whole spring.
-        let slope = if self.reversing { 0.84 } else { 1. };
-        let remaining = (self.from - self.target) * (1. + slope * t) * (-t).exp();
+        let decay = (-t).exp();
+        let scaled = self.slope * t;
+        let remaining = (self.from - self.target) * (1. + scaled) * decay;
         if reduce_motion || remaining.abs() < 0.02 {
             self.finish();
         } else {
             self.presented = self.target + remaining;
+            self.speed = (self.target - self.from) * (1. - self.slope + scaled) * decay;
         }
         self.presented
     }
@@ -99,6 +116,40 @@ pub(crate) fn reduced_motion(_cx: &App) -> bool {
 mod tests {
     use super::*;
     use std::time::Duration;
+
+    #[test]
+    fn repeated_steps_preserve_layout_velocity_without_overshooting_a_near_target() {
+        for direction in [-1., 1.] {
+            let mut motion = GlassPairMotion::new(px(32.));
+            let start = motion.start;
+            motion.retarget(32. + 14. * direction, start);
+            let step = start + Duration::from_millis(56);
+            let dt = Duration::from_micros(100);
+            let before = motion.advance(step - dt, false);
+            let at = motion.advance(step, false);
+            // An unpainted command between frames must not invent a reversal.
+            motion.retarget(32., step);
+            motion.retarget(32. + 28. * direction, step);
+            assert!((motion.advance(step, false) - at).abs() < 0.00001);
+            let after = motion.advance(step + dt, false);
+            let incoming = (at - before) / dt.as_secs_f32();
+            let outgoing = (after - at) / dt.as_secs_f32();
+            assert!(incoming * direction > 90.);
+            assert!((outgoing - incoming).abs() < 1.);
+
+            let close = after + 0.5 * direction;
+            motion.retarget(close, step + dt);
+            let mut last = after;
+            for ms in 1..=500 {
+                let gap = motion.advance(step + Duration::from_millis(ms), false);
+                assert!((gap - last) * direction >= 0.);
+                assert!((close - gap) * direction >= 0.);
+                last = gap;
+            }
+            assert_eq!(last, close);
+            assert_eq!(motion.speed, 0.);
+        }
+    }
 
     #[test]
     fn reversal_starts_at_the_last_layout_and_reduced_motion_finishes_immediately() {
