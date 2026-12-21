@@ -52,7 +52,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - Linux glass controls can share backdrop copies and blur passes. Overlapping lenses still see earlier paints. The [4K toolbar study](docs/research.md#ordered-glass-batches) measured 44% fewer copied pixels for three shared rows of eight controls.
 - Web overlays can skip the artwork between distant controls. A toolbar and bottom dock on a 390 × 740 canvas requested 77% fewer pixels per artwork change in the browser replay.
 - WebGPU and WebGL 2 copy less of the backdrop for Regular capsules and standard materials. With `overlay: true` over visible, opaque artwork, diagonal drags and short reversals reuse existing pixels. Increasing blur copies only the area the overlay has filled.
-- Overlapping overlays reuse the lower glass after the first draw. A moving selection can restore just the dock beneath it. WebGL 2 draws overlapping lenses directly to the canvas without a second full-size color texture, except for joined circles.
+- WebGPU and WebGL 2 reuse the lower glass from the first drag in both full frames and overlays. Controls sharing a keyed symbol now share one texture per surface. Removing the last lens releases the blur levels.
+- WebGL 2 draws ordinary glass directly to the canvas in both modes, saving one full-size color texture. Joined circles keep the extra pass for contour accuracy.
 - Metal, opt-in D3D11, Linux, WebGPU and WebGL 2 allocate only the mip levels needed for a new glass backdrop. Increasing frost can grow the texture. Web panes with a stable backdrop key keep their artwork on the GPU during that change.
 - Linux reuses sampling regions for unchanged lenses and releases the backdrop and material buffers when the last glass surface closes.
 - Native surfaces skip optical calculations when rendering a solid treatment.

@@ -55,7 +55,7 @@ In a [Metal test on an M2 Max](docs/research.md#metal-frame-times) I moved a pho
 
 Both layouts delivered 120 distinct updates per second. Sharing reduced GPU work, but update-to-screen latency stayed near 40 ms. Each ran once on the built-in display, which clipped the outer edges of the 4K window. [See all 32 measurements](evidence/performance/metal/results.json) · [Build a shared toolbar](crates/glassloom/README.md#give-three-buttons-one-surface)
 
-On the Web, [reuse the backdrop](ports/web/README.md#reuse-an-unchanged-backdrop) while a lens moves. In a [Chromium software GPU replay](evidence/web/consumer.json), eight 4 px moves took **4 WebGPU filter passes instead of 32**. Keeping two foreground images stable across eight backdrop resizes cut uploads from 24 to 8. All 115 frames on each of WebGPU and WebGL 2 matched a full repaint. [Try the moving lens](https://glassloom.cloakyard.com/showcase/interaction/).
+On the Web, [reuse the backdrop](ports/web/README.md#reuse-an-unchanged-backdrop) while a lens moves. In a [Chromium software GPU replay](evidence/web/consumer.json), eight 4 px moves took **4 WebGPU filter passes instead of 32**. WebGPU and WebGL 2 each reused the lower panel from the first drag and matched a full repaint pixel for pixel. [Try the moving lens](https://glassloom.cloakyard.com/showcase/interaction/).
 
 ### Platform support
 

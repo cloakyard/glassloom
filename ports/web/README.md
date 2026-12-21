@@ -65,7 +65,7 @@ The renderer uploads the area sampled by the lenses, including space for refract
 
 For distant controls, the renderer can split the upload across a horizontal or vertical gap. It takes this path when the split saves at least half the pixels and at least 64 KiB of RGBA data. The two regions share one texture. Stronger blur or a new control in the gap can bring them back together.
 
-WebGL 2 draws ordinary lenses directly to the overlay, even when they overlap. It copies each lower lens back into the sampling texture before drawing a lens that reads it. Joined circles still use an intermediate texture to preserve their contour. An empty overlay needs no upload.
+WebGL 2 draws ordinary lenses directly to the canvas in both modes. Before drawing an overlapping lens, it copies the lower glass into the sampling texture. Only joined circles need a second full-size texture to preserve their contour. WebGL 2 releases it when direct drawing resumes. An empty overlay needs no upload.
 
 In the [overlay replay](../../site/scripts/test-overlay-consumer.mjs), a toolbar and bottom dock over a 390 × 740 photo requested 67,132 pixels per artwork change, down from 288,600. Moving the dock two pixels requested 4,448 pixels. Moving it back requested none. The [browser results](../../evidence/web/consumer.json) count requested pixels on WebGPU and WebGL 2. Transfer time depends on the browser and device.
 
@@ -83,7 +83,7 @@ The first run uses the full frame. The second uses the overlay. At 390 × 740 in
 | Operation | Full frame | Overlay |
 | --- | ---: | ---: |
 | Artwork uploaded for a 48-step pan or zoom | 13,852,800 | 1,600,992 |
-| Artwork uploaded to set up the second lens | 577,200 | 33,354 |
+| Artwork uploaded to set up the second lens | 288,600 | 33,354 |
 | Lower glass copied to the canvas per drag submission | 288,600 | 16,080 |
 
 Read `setupPixels` separately from `uploadedPixels` during motion. The last row uses WebGPU texture copies (`copyPixels`) or WebGL 2 presentation copies (`blitPixels`) divided by `submissions`. With unchanged artwork both modes needed zero uploads during the drag. The DOM highlight needed zero glass submissions.
@@ -144,16 +144,16 @@ For the same effect in your app, supply the panel first and the moving lens last
 
 - Independent lenses can share the original artwork immediately.
 - With [overlay mode](#limit-backdrop-uploads), the first draw saves the lower glass within the sampled area. The next draw can restore just the visible lower panel and draw the moving lens on top.
-- With a full frame, the renderer saves the lower layers after they draw unchanged twice. Later draws can reuse that composition.
+- With a full frame, the first draw saves the lower glass across the canvas. The first move can reuse it, even if the upper lens moves beyond its original position.
 - A different artwork key, lower material, geometry, clip, layer order or canvas size invalidates the stored composition. Layers that paint directly into the backdrop, including scroll edges, always get a fresh base.
 
-For static symbols, return `{foreground: symbols, foregroundKey: true}` from the layer’s material function alongside its radius and strength. The [overlapping toolbars](https://glassloom.cloakyard.com/showcase/layers/) use this pattern. Each keyed layer keeps a GPU texture. Replacing or resizing the canvas invalidates it. For in-place edits, pass a revision number as `foregroundKey` and increment it before calling `invalidate()`. Omit the key for live artwork. Unkeyed foregrounds upload every draw and keep the layers beneath an overlapping lens live.
+For a static symbol, return `{foreground: symbols, foregroundKey: true}` alongside the radius and strength in each layer’s material function. The [overlapping toolbars](https://glassloom.cloakyard.com/showcase/layers/) use keyed artwork. Layers on the same surface that use the same canvas and key share one upload and one texture. Each layer keeps its own placement. Two canvases with the same key stay independent.
 
-Resizing the backdrop invalidates its snapshot. Both renderers can keep unchanged keyed foregrounds across that resize. WebGL 2 releases the scratch texture for live artwork on the first draw without it. Call `surface.destroy()` when removing the view to cancel pending draws and release the renderer.
+For in-place edits, give every user of that canvas the same revision number as `foregroundKey`. Increment it before calling `surface.invalidate()`. Replacing or resizing the symbol canvas triggers a fresh upload. Resizing only the backdrop preserves the symbol. Omit the key for live artwork that must upload on every draw.
 
-Both renderers allocate only the blur levels needed for the first draw. Increasing frost can briefly keep two textures alive while the GPU copies the saved backdrop. Reducing frost reuses the larger texture until resize or release.
+Both renderers drop a symbol when its last visible layer disappears. Increasing frost can briefly keep two textures alive while the GPU copies the saved backdrop. Reducing frost reuses the larger texture while glass remains visible. With no lenses, a full frame keeps at most the unfiltered background. WebGPU can draw an unkeyed background straight to the canvas. Call `surface.destroy()` when removing the view.
 
-In the [browser replay](../../site/scripts/check-backdrop-reuse.mjs), a keyed backdrop needed one paint and one upload as the lens went from Clear to Frosted at 1×. Changing frost on the upper of two overlapping panels also preserved the lower panel. All 115 frames matched a full repaint pixel for pixel on each renderer in Chromium with SwiftShader.
+In the [browser replay](../../site/scripts/check-backdrop-reuse.mjs), a keyed backdrop needed one paint and one upload as the lens went from Clear to Frosted at 1×. Changing frost on the upper of two overlapping panels preserved the lower panel. Both renderers matched a full repaint pixel for pixel in Chromium with SwiftShader.
 
 | Work after warm-up | Full repaint | Reuse |
 | --- | ---: | ---: |
