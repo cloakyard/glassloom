@@ -1271,7 +1271,12 @@ export async function checkPhoto(page) {
     const art = document.querySelector("#art");
     return [...art.getContext("2d").getImageData(0,0,1,1).data];
   });
-  const painted = () => page.waitForFunction(() => document.querySelector("#art").width > 1);
+  // A new canvas is already 300 × 150 before the first frame. The landscape
+  // and approved photos both paint an opaque backdrop, even in solid mode.
+  const painted = () => page.waitForFunction(() => {
+    const art = document.querySelector("#art");
+    return art.width > 1 && art.getContext("2d").getImageData(0,0,1,1).data[3] === 255;
+  });
   await painted();
   const original = await color();
   const png = async fill => {
