@@ -56,7 +56,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 ### Changed
 
 - Wide Regular capsules keep more of the backdrop color along the light rim. The dark highlight softens as it rounds each end. The [shoulder adjustment](docs/research.md#regular-capsule-shoulders) uses the existing texture samples on desktop and Web.
-- Updated the desktop, Linux and site dependency locks, including Playwright 1.66.1 and Wrangler 4.176.0.
+- Updated the desktop, Linux and site dependency locks, including Playwright 1.66.1 and Wrangler 4.176.1.
 - Glass buttons, joined controls and inactive windows can use fewer blur levels across desktop and Web. A default Clear button at 2× now skips filtering. See the [copy measurements](docs/research.md#sampling-only-the-required-levels).
 - Web scroll edges reuse keyed artwork while their painted pixels stay unchanged. Editing lens strength over a stationary fade can skip both the backdrop paint and its upload.
 - Linux glass controls can share backdrop copies and blur passes. Overlapping lenses still see earlier paints. The [4K toolbar study](docs/research.md#ordered-glass-batches) measured 44% fewer copied pixels for three shared rows of eight controls.

@@ -313,8 +313,8 @@ To repeat the [Orca checks](../../evidence/web/interaction-access.json), serve t
 
 | Recorded engine | Tested behaviour |
 | --- | --- |
-| Chromium 160 | WebGPU and WebGL 2 on SwiftShader, opaque mode, shader integrity failure, WebGPU device replacement and recovery from WebGL context loss. |
-| Firefox 162 and WebKit 27.2 | Opaque controls with both GPU APIs disabled. Hardware acceleration on these engines remains unverified. |
+| Chromium 161 | WebGPU and WebGL 2 on SwiftShader, opaque mode, shader integrity failure, WebGPU device replacement and recovery from WebGL context loss. |
+| Firefox 162.0.1 and WebKit 27.2 | Opaque controls with both GPU APIs disabled. Hardware acceleration on these engines remains unverified. |
 
 The [consumer test](../../site/scripts/test-web-consumer.mjs) compares two fresh builds byte for byte. In CI, the second build comes from the extracted Web ZIP. It checks every file against `SHA256SUMS`, matches the app against the fresh build and serves the extracted files under a nested path. To repeat this locally, set `GLASSLOOM_WEB_PACKAGE` to the extracted `glassloom-web` directory before running the test.
 
