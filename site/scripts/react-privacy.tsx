@@ -19,10 +19,13 @@ function Host() {
   const [revision,swap] = useState(0);
   const [small,limit] = useState(false);
   const [paused,pause] = useState(false);
+  const [automatic,adapt] = useState(false);
   const [timeout,setTimeoutMs] = useState<number>();
   const art = useRef<HTMLCanvasElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const label = useRef<HTMLSpanElement>(null);
   const glass = useEditorGlass({art,canvas,backdrop,layers:[panel],scrollSource:panel,
+    adaptiveForeground:automatic && [label],foregroundTimeoutMs:3000,
     maxBackdropPixels:small ? 4096 : 16384, suspended:paused,
     startupTimeoutMs:timeout,opaque:!live,appearance:"dark",onState:({canRetry}) => {
       document.body.dataset.canRetry = String(canRetry);
@@ -39,11 +42,14 @@ function Host() {
       <button onClick={() => swap(n => n+1)}>Swap</button>
       <button onClick={() => limit(!small)}>Budget</button>
       <button onClick={() => pause(!paused)}>Pause</button>
+      <button onClick={() => adapt(!automatic)}>Contrast</button>
       <button onClick={() => setTimeoutMs(timeout === undefined ? 4000 : 0)}>Deadline</button>
       <button onClick={() => { document.body.dataset.accepted = String(glass.retry()); }}>Retry</button>
     </div>
     <div key={revision} ref={panel} data-panel={revision}
-      style={{position:"absolute",top:80,left:48+revision*10,width:280,height:180,borderRadius:20}} />
+      style={{position:"absolute",top:80,left:48+revision*10,width:280,height:180,borderRadius:20,display:"grid",placeItems:"center"}}>
+      <span ref={label} style={{color:"wheat"}}>Panel</span>
+    </div>
     {visible && <><canvas ref={art} style={size}/><canvas ref={canvas} style={size} hidden/></>}
   </>;
 }

@@ -35,6 +35,10 @@ export function useEditorGlass(options: {
   /** Defaults to system appearance and the active display's pixel ratio. */
   appearance?: "light" | "dark";
   increaseContrast?: boolean;
+  /** Sample finished glass under these labels, or pass true for all layer targets. Off by default. */
+  adaptiveForeground?: boolean | readonly RefObject<HTMLElement | null>[];
+  /** Deadline for the next label read in milliseconds. Default 2000. Zero disables the deadline. */
+  foregroundTimeoutMs?: number;
   pixelRatio?: number;
   /** Maximum backdrop pixels, independent of the CSS size. Defaults to 4096 × 4096. */
   maxBackdropPixels?: number;

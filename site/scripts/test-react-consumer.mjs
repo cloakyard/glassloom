@@ -86,10 +86,17 @@ async function verifyReconfiguration(page,url,backend) {
   await page.waitForSelector("[data-panel='0'][data-gl-live]");
   const before = await state();
   assert(before.setups > 0);
+  const label = color => page.waitForFunction(color =>
+    document.querySelector("[data-panel] span").style.color === color, color);
+  await label("wheat");
+  await press("Contrast");
+  await label("white");
   for (let i = 1; i <= 4; i++) {
     const old = await page.locator("[data-panel]").elementHandle();
     await press("Swap");
     await page.waitForSelector("[data-panel='"+i+"'][data-gl-live]");
+    await label("white");
+    assert.equal(await old.evaluate(el => el.firstElementChild.style.color),"wheat");
     assert.equal(await old.getAttribute("data-gl-live"),null);
     if (i === 4) {
       await page.evaluate(async old => {
@@ -114,7 +121,9 @@ async function verifyReconfiguration(page,url,backend) {
   await page.waitForFunction(() => document.querySelector("canvas").width === 64 &&
     document.querySelector("[data-panel]").hasAttribute("data-gl-live"));
   const resized = await state();
+  await label("white");
   await press("Pause");
+  await label("wheat");
   assert(await page.evaluate(() => [...document.querySelectorAll("canvas")].every(el => el.width === 1)));
   await press("Swap");
   await press("Revoke");
@@ -122,6 +131,9 @@ async function verifyReconfiguration(page,url,backend) {
   assert.deepEqual(await state(),resized);
   await press("Replace");
   await page.waitForSelector("[data-panel='5'][data-gl-live]");
+  await label("white");
+  await press("Contrast");
+  await label("wheat");
   const restored = await state();
   assert.deepEqual(swapped,before,"changing panels rebuilt the renderer or repainted keyed artwork");
   assert.deepEqual(resized,{...before,paints:before.paints+1});
