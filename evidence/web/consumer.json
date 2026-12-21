@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-82bb6f629e5ac90a",
+  "version": "glassloom-20f40db4459af714",
   "sha256": "0d313dd3f231d7df1f22b67907bee2819afaa0bb24ca58e07a470ca4e0baaf1f",
   "reproducible": true,
   "browsers": {
@@ -524,7 +524,11 @@
         125,
         200,
         300,
-        100
+        100,
+        150,
+        150,
+        200,
+        125
       ],
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
@@ -1478,7 +1482,11 @@
         125,
         200,
         300,
-        100
+        100,
+        150,
+        150,
+        200,
+        125
       ],
       "opaque": {
         "status": "Opaque · WebGPU unavailable",
@@ -1989,7 +1997,11 @@
         125,
         200,
         300,
-        100
+        100,
+        150,
+        150,
+        200,
+        125
       ],
       "opaque": {
         "status": "Opaque · WebGPU unavailable",

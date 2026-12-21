@@ -1,5 +1,9 @@
-import {mountIconRail, mountEditorLayout, mountTabDock, mountPrecisionField,
-  mountSurface, editorLayer, loadShader, createAsyncImage} from "./glassloom/index.mjs";
+import {mountIconRail} from "./glassloom/icon-rail.mjs";
+import {mountEditorLayout, mountPrecisionField} from "./glassloom/editor.mjs";
+import {mountTabDock} from "./glassloom/navigation.mjs";
+import {mountSurface, editorLayer} from "./glassloom/surface.mjs";
+import {loadShader} from "./glassloom/shader.mjs";
+import {createAsyncImage} from "./glassloom/async-image.mjs";
 
 const get = id => document.getElementById(id);
 const main = document.querySelector("main");

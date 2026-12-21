@@ -102,10 +102,9 @@ export async function buildOfflineEditor(destination) {
     const source = await fromPackage("glass-"+digest+".wgsl");
     assert.equal(source,shader.toString());
     // Supply the inline shader at the same API boundary as the HTTP loader.
-    await writeFile(join(app,"inline.mjs"),`export * from "./${version}/index.mjs";
-      export async function loadShader() { return ${JSON.stringify(source)}; }`);
+    await writeFile(join(app,"inline.mjs"),`export async function loadShader() { return ${JSON.stringify(source)}; }`);
     const entry = await read(join(app,"editor.mjs"));
-    const contents = entry.replace(`./${version}/index.mjs`,"./inline.mjs");
+    const contents = entry.replace(`./${version}/shader.mjs`,"./inline.mjs");
     assert.notEqual(contents,entry);
     const {outputFiles:[script]} = await build({
       stdin:{contents,resolveDir:app}, bundle:true, format:"iife", minify:true, write:false,

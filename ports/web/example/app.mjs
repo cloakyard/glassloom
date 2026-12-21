@@ -1,4 +1,6 @@
-import {mountTouchSlider, mountSurface, shapeLayer, loadShader} from "./glassloom/index.mjs";
+import {mountTouchSlider} from "./glassloom/slider.mjs";
+import {mountSurface, shapeLayer} from "./glassloom/surface.mjs";
+import {loadShader} from "./glassloom/shader.mjs";
 
 const volume = document.querySelector("#volume");
 const readout = document.querySelector("output");

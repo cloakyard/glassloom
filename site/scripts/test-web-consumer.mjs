@@ -145,6 +145,10 @@ try {
         else assert.match(await diagnostic.innerText(), mode === "stale" ? /shader.*verified/ : /did not expose WebGPU/);
         assert.equal(await page.locator("#lens").isVisible(), mode === "webgpu");
         assert.equal(reads.filter(name => name === shaderPath).length, mode === "opaque" ? 0 : 1);
+        if (mode === "opaque") {
+          assert.deepEqual(reads.filter(name => /\/(?:webgl|glass-glsl|index)\.mjs$/.test(name)),[],
+            "The solid slider should not fetch the WebGL renderer or the control catalog");
+        }
         await page.getByRole("slider", {name: "Volume"}).press("ArrowRight");
         assert.equal(await page.locator("output").innerText(), "51%");
         assert(reads.includes("/demo/" + version + "/layout.css"));
