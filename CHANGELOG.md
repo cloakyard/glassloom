@@ -6,6 +6,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- Configure [editor breakpoints, sizing, colors and tab motion](ports/web/README.md#configure-an-editor) per Web editor. Desktop toolbar pairs accept [shared spring settings](docs/integration.md#animate-the-gap). Existing defaults are unchanged.
 - Desktop text, secure, multiline and search fields support [custom placeholder colors and an optional focus ring](docs/integration.md#edit-single-line-fields). Both can change during an edit. Existing defaults are unchanged. [#26](https://github.com/cloakyard/glassloom/issues/26)
 - The Web frame study measures 1, 8 and 24 controls at 1080p and 4K. Run it with [the editor benchmark](docs/integration.md#measure-frame-times).
 - Web surfaces release frame textures when the tab is hidden. Use `surface.setSuspended(true)` to pause a covered panel and `false` to resume it.
@@ -19,6 +20,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- Reset restores the Web preview without adding a spurious undo entry. Section search preserves unfinished numbers, disappearing tabs hand off keyboard focus, and open overflow menus reflect toggle changes. [#25](https://github.com/cloakyard/glassloom/issues/25#issuecomment-7903796651)
 - Repeated desktop toolbar steps keep their momentum. Adaptive Web tabs now [spring from their visible position](docs/research.md#spring-travel-in-the-web-dock) when switching or cancelling a drag. Reduce Motion settles an active transition immediately.
 - Web tables respect focus returned to a cell editor. Updating the rows during selection cancels the drag, even when the same rows come back.
 - A browser freeze now cancels active Web gestures, including slider previews, pane resizes, row moves, swipes and pull to refresh. Releasing after resume cannot commit the interrupted edit.

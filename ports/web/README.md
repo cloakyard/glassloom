@@ -42,7 +42,7 @@ const tools = mountIconRail(slot, {
 
 Give each item a unique string `id`, a `label` and an `icon` key. Optional fields are `group`, `aliases` and `disabled`. Call `tools.setDisabled("crop", true)` to block activation in both the sidebar and open search results. Pass `false` to restore it. Disabled tools remain discoverable. Use `section: true` to mark the current section instead of a pressed tool.
 
-Arrow keys, Home and End move focus. Enter or Space chooses. Labels appear after 300 ms of hover or immediately on keyboard focus. The search button stays outside the scrolling list and opens the full catalog. Calling `tools.update(id)` with the current tool preserves the scroll position while you browse.
+Arrow keys, Home and End move focus. Enter or Space chooses. Labels appear after `delay` milliseconds of hover (default 300) or immediately on keyboard focus. The search button stays outside the scrolling list and opens the full catalog. Calling `tools.update(id)` with the current tool preserves the scroll position while you browse.
 
 Call `tools.open()` from an app shortcut. Escape returns to the field you were editing with its selection intact. The catalog can move beside a floating keyboard or center in the zoomed viewport. It returns to the sidebar without clearing the query. A keyboard resize keeps the focused result in view. Call `tools.destroy()` before remounting.
 
@@ -56,6 +56,31 @@ Call `tools.open()` from an app shortcut. Escape returns to the field you were e
 - **Numbers** — `mountPrecisionField(slot, {label: "Exposure", unit: "EV", min: -3, max: 3, step: 0.1, value: 0, onPreview, onCommit, onCancel})` pairs a slider with a decimal draft. Up and Down step a valid number. Enter commits and Escape cancels. Set `commitOnBlur: false` to keep drafts on blur. Cancelling a drag or dragging away and back restores the original text and validation message. Both send the last valid preview to `onCancel`. Call `commit()` before Apply and stop if it returns false. Record only `onCommit` in history. Restore external state with `update(number)`.
 
 Destroy each controller before removing its nodes. The application owns undo, file access, persistence and upgrades. Cache the entire generated module, styles and shader together. Activate updates after the host saves or discards the current draft. Field Notes saves a text file only on request. Its test worker is absent from the package.
+
+### Configure an editor
+
+Share the same breakpoints across the layout, sidebar and dock. Each controller reads its settings at mount. Import `editorDefaults` from the packaged `index.mjs` to inspect the defaults. Overrides are local to one editor.
+
+```js
+const ui = {container: editor, breakpoints: {tablet: 760, wide: 1100}}
+const layout = mountEditorLayout(editor, {...ui, writing: true})
+const tools = mountIconRail(editor, {...ui, items, icon, strings, onChoose, delay: 240})
+const dock = mountTabDock(tabs, {adaptive: {
+  ...ui, showTogether: true, fallbackFocus: titleField,
+  spring: {duration: 420, reversalImpulse: 0.12},
+}})
+```
+
+| Setting | Default and behavior |
+| --- | --- |
+| `breakpoints` | Positive CSS pixels. Short layout takes priority at width ≥ `shortWidth` (520) and height ≤ `shortHeight` (560). Otherwise `tablet` (700) and `wide` (1000) are minimum widths. Keep `tablet < wide`. |
+| `adaptive.spring` | `duration` is the spring period in ms (350). Zero skips animation. `reversalImpulse` (0.16) sets the return speed as a fraction of the non-overshooting limit, from 0 to 1. Reduce Motion always wins. |
+| `adaptive.fallbackFocus` | An element to focus when the dock disappears while focused. Both panes open first. If the element cannot receive focus the dock tries the selected pane and visible controls. |
+| Material | Pass [shared profiles](#tune-a-shared-glass-profile) to the surface. Use CSS for text, solid controls and the overlay painted over live glass. |
+
+Set `--gl-editor-rail-width` (minimum 60px), `--gl-editor-inspector-width` (wide layout), `--gl-editor-dock-width` (default 264px) and `--gl-editor-icon-size` on the container. The compact search button keeps its 44px target. For colors, the `--gl-editor-` prefix accepts `face`, `live-face`, `text`, `focus`, `boundary`, `line`, `selected` and `tint`. Set shared colors on `:root` or the shadow host to include the detached search dialog. Check contrast in both appearances.
+
+Resetting a draft to its committed value restores the host preview through `onCancel` (or `onPreview` when omitted). Resetting a committed change calls `onCommit` once. Opening search with `tools.open()` and dismissing it preserves the draft and selection even with blur commits enabled.
 
 ### Limit backdrop uploads
 

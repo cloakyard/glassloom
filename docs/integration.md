@@ -282,6 +282,8 @@ Keep the server running while you edit. Press Ctrl+C to stop it. To serve the sa
 
 For the [Web editor preview](https://github.com/cloakyard/glassloom/issues/25), use a fresh checkout with `--branch dev` in step 1. Build and serve it as above, then open [Field Notes](http://127.0.0.1:8080/editor.html). The published 0.2 ZIP contains the slider. The editor is available from the development branch.
 
+Share [editor options](https://github.com/cloakyard/glassloom/blob/dev/ports/web/README.md#configure-an-editor) across the rail, layout and dock. Set the breakpoints once per editor. Use `adaptive.spring` for tab travel, CSS custom properties for sizing and colors, and `GlassProfiles` for the underlying glass.
+
 To try Field Notes offline on a phone, run the following from the repository root on `dev`. Use a new output filename. Copy just `field-notes.html` to the phone and open it in a browser that runs local JavaScript. The file includes both renderers. If neither is available, the editor uses solid controls.
 
 ```sh
@@ -2623,6 +2625,20 @@ python3 scripts/verify-content.py evidence/interaction/lines/photos --field
 ### Animate the gap
 
 Store `GlassPairMotion::new(px(8.))` in the host view. On each command, call `set_target` and notify the view. For repeated presses, calculate the next value from `target()` so that each click counts even while the buttons are moving. During render, pass `f32::from(self.motion.gap(window, cx))` as the first argument to the `toolbar` helper above. That one sample drives both the glass and the controls.
+
+On `dev`, pass one `GlassPairSpring` to multiple pairs to share motion settings. The default period is 350 ms and settling can take longer. A zero period disables travel. The reversal impulse defaults to 0.16 of the fastest return that avoids overshoot. Set it to zero to reverse from rest.
+
+```rust
+use glassloom::{GlassPairMotion, GlassPairSpring};
+use gpui::px;
+use std::time::Duration;
+
+let spring = GlassPairSpring {
+    duration: Duration::from_millis(420),
+    reversal_impulse: 0.12,
+};
+let motion = GlassPairMotion::with_spring(px(8.), spring);
+```
 
 Changing the target during a transition starts a new smooth spring from the last displayed gap. The helper requests frames until the gap settles. It jumps to the target when macOS Reduce Motion is enabled or when the [Linux desktop or app](#linux-desktop-preferences) requests reduced motion. Call `finish()` after setting the target for an immediate layout change. [Animated example](../crates/glassloom/examples/toolbar.rs) · [Motion implementation](../crates/glassloom/src/pair_motion.rs)
 
