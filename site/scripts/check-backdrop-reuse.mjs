@@ -26,6 +26,7 @@ export function traceSetup() {
 // presented frame before the browser discards the drawing buffer.
 export async function checkBackdropReuse(browser, url, src, cycles = 12, instrument) {
   const report = {};
+  const failures = [];
   for (const backend of ["WebGPU", "WebGL 2"]) {
     const page = await browser.newPage();
     try {
@@ -47,6 +48,8 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
         // missing cleanup even when garbage collection would mask it.
         const live = new Map();
         const measure = window.sampleFrameMemory;
+        const deadlineMs = 5000;
+        const lateRestores = [];
         const textures = () => [...live.values()].filter(type => type === "Texture").length;
         // A warm renderer can keep linked programs. Textures, uniform
         // buffers and framebuffer attachments belong to the visible frame.
@@ -302,12 +305,20 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             const expected = reference[frame-1];
             const active = live.size;
             if (measure) await measure("active",live);
+            const restoreTimes = measure ? [] : null;
             const tick = () => new Promise(requestAnimationFrame);
             const singlePixel = el => el.width === 1 && el.height === 1;
             const restored = phase => new Promise((ok,fail) => {
+              const start = performance.now();
               const timeout = setTimeout(() => fail(new Error(backend + " did not resume after " + phase +
-                " (" + (window.pendingSetup?.() || "waiting for first frame") + ")")), 5000);
+                " (" + (window.pendingSetup?.() || "waiting for first frame") + ")")), deadlineMs);
               resolve = pixels => {
+                // Synchronous canvas readback can block the timeout itself.
+                // Record late frames before checking their pixels and finish
+                // collecting the memory samples before failing the run.
+                const elapsed = performance.now() - start;
+                if (elapsed > deadlineMs) lateRestores.push(phase + " (" + Math.round(elapsed) + " ms)");
+                restoreTimes?.push(elapsed);
                 clearTimeout(timeout);
                 if (canvas.hidden || live.size !== active || pixels.length !== expected.length ||
                     pixels.some((v,j) => v !== expected[j])) return fail(new Error(backend + " stale first frame after " + phase));
@@ -335,7 +346,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
               if (work.compiles) throw new Error(backend + " recompiled on resume " + i);
               resumes++;
             }
-            if (measure) await measure("panel-restored",live);
+            if (measure) await measure("panel-restored",live,restoreTimes.splice(0));
             // Headless documents stay visible. Simulate the visibility signal
             // and keep rAF running so unwanted work cannot hide behind throttling.
             function visibility(hidden) {
@@ -373,7 +384,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
               if (work.compiles || work.paints !== 1) throw Error(backend + " repeated setup or paint " + i);
               tabRestores++;
             }
-            if (measure) await measure("tab-restored",live);
+            if (measure) await measure("tab-restored",live,restoreTimes.splice(0));
             // A page entering the back/forward cache must free pipelines
             // as well as images. Queue work immediately before and during
             // suspension and keep the artwork key unchanged on return.
@@ -399,7 +410,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             for (let i=0; i<6; i++) await tick();
             if (Object.values(work).some(Boolean)) throw new Error(backend + " kept working after settling");
             work = null;
-            if (measure) await measure("page-restored",live);
+            if (measure) await measure("page-restored",live,restoreTimes.splice(0));
           }
           ink.fillStyle = "orange";
           ink.fillRect(0,0,foreground.width,foreground.height);
@@ -568,6 +579,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           return {growth,sweep,drag,deeper,overlap,artwork,edges,resize,restoredPixels,fullRestorePixels,sharedUploads,bare};
         }
         const fresh = await run(false), cached = await run(true);
+        if (lateRestores.length) throw Error(backend + " exceeded " + deadlineMs + " ms on " + lateRestores.join(", "));
         if (gl) {
           // Reusing the stock source must never authorize different bytes.
           const {openWebGLRenderer} = await import(new URL("./webgl.mjs",new URL(src,location.href)));
@@ -614,7 +626,13 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
       if (!gpu) assert.equal(result.restoredPixels,0,"Ordinary lenses should not restore an intermediate texture");
       report[backend] = {...result,shaderRequests};
       if (cycles === 100) console.log(backend, result.resumes, "panel,", result.tabRestores, "tab and", result.pageRestores, "page restores passed");
+    } catch (error) {
+      // A stalled driver must not prevent collecting the other backend's
+      // measurements. The ordinary consumer test still fails immediately.
+      if (!instrument) throw error;
+      failures.push(error);
     } finally { await page.close(); }
   }
+  if (failures.length) throw new AggregateError(failures,"Recovery measurements failed");
   return report;
 }

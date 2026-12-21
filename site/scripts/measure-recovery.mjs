@@ -50,7 +50,7 @@ function installMeter(gl) {
     watch("texImage2D",proto.TEXTURE_BINDING_2D,(_target,_level,_internal,_format,_type,source) =>
       textureBytes(source.width,source.height,1));
   }
-  window.sampleFrameMemory = async (phase,live) => {
+  window.sampleFrameMemory = async (phase,live,times) => {
     let buffers = 0, textures = 0;
     for (const [resource,kind] of live) {
       if (kind === "Buffer") buffers += gl ? sizes.get(resource) : resource.size;
@@ -61,7 +61,13 @@ function installMeter(gl) {
     if (![buffers,textures].every(size => Number.isSafeInteger(size) && (cleared ? size === 0 : size > 0))) {
       throw Error("Unexpected frame allocation in " + phase + " (" + buffers + " buffer bytes, " + textures + " texture bytes)");
     }
-    await window.recordMemory({phase,bufferBytes:buffers,textureBytes:textures,
+    let firstFrameMs;
+    if (times) {
+      times.sort((a,b) => a-b);
+      const percentile = p => +times[Math.ceil(p*times.length)-1].toFixed(2);
+      firstFrameMs = {samples:times.length,p50:percentile(.5),p95:percentile(.95),max:percentile(1)};
+    }
+    await window.recordMemory({phase,firstFrameMs,bufferBytes:buffers,textureBytes:textures,
       jsHeapBytes:performance.memory.usedJSHeapSize});
   };
 }

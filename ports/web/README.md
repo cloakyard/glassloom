@@ -371,6 +371,8 @@ node site/scripts/test-web-consumer.mjs --measure-recovery
 
 Compare `bufferBytes` and `textureBytes` before and after restoration. Both should be zero at `suspended` and `destroyed`. These counts cover requested frame storage, including blur levels. They exclude canvas buffers, driver padding and caches.
 
+`firstFrameMs` gives the sample count, p50, p95 and maximum wait for the first restored canvas readback. Compare panel, tab and page separately. Only a page restore rebuilds the renderer. Readback includes GPU work and browser scheduling. Physical display latency needs a device trace. If a restore exceeds the five-second test deadline, the other renderer still runs and the command reports failure at the end.
+
 `jsHeapBytes` includes the test harness. On Linux, `rendererPssBytes` and `gpuProcessPssBytes` report proportional resident memory for the test browser's processes when available. Shared pages count proportionally. These measurements overlap, so keep them separate. Use a device profiler for physical GPU memory.
 
 ### Backing resolution
