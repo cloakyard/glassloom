@@ -49,7 +49,7 @@ struct State {
     focus: FocusHandle,
     preferred: Option<Pixels>,
     span: Pixels,
-    offset: Pixels,
+    bounds: Bounds<Pixels>,
     // Keep the preference intact while previewing. Cancelling a drag must
     // restore even an equal split or a temporarily constrained preference.
     grab: Option<Grab>,
@@ -231,6 +231,7 @@ impl GlassSplitView {
 
     /// Observe committed sizes in logical pixels, excluding the divider.
     /// Each completed drag reports at most once. Cancelled drags report nothing.
+    /// Moving or resizing the split view on either axis cancels a pending drag.
     pub fn on_resize(mut self, callback: impl Fn(Pixels, &mut Window, &mut App) + 'static) -> Self {
         self.resize = Some(Rc::new(callback));
         self
@@ -276,7 +277,7 @@ impl RenderOnce for GlassSplitView {
                 focus,
                 preferred: size,
                 span: px(0.),
-                offset: px(0.),
+                bounds: Bounds::default(),
                 grab: None,
                 keyboard: true,
                 #[cfg(gpui_accesskit)]
@@ -384,20 +385,21 @@ impl RenderOnce for GlassSplitView {
             |_, _, _| (),
             move |bounds: Bounds<Pixels>, _, w, cx| {
                 let span = bounds.size.along(axis);
-                let offset = bounds.origin.along(axis);
                 let current = tracking.read(cx);
-                if current.span != span || current.offset != offset {
-                    // AccessKit and UI Automation build their ranges before
-                    // this frame knows its bounds. A static resize can be
-                    // the last frame on X11. Publish the measured span on
-                    // the next frame without waiting for another input.
-                    #[cfg(any(gpui_accesskit, target_os = "windows"))]
-                    if current.span != span {
+                // A parent can move or shorten a nested divider perpendicular
+                // to its drag axis without changing its range.
+                if current.span != span || current.bounds != bounds {
+                    // This frame already laid out the preview and built the
+                    // accessibility range. Restore them even if the pointer
+                    // stays still. Idle scrolling needs no follow-up frame.
+                    if current.grab.is_some()
+                        || (cfg!(any(gpui_accesskit, target_os = "windows"))
+                            && current.span != span)
+                    {
                         w.request_animation_frame();
                     }
                     tracking.update(cx, |s, cx| {
-                        s.offset = offset;
-                        // Scrolling an idle divider needs no extra frame.
+                        s.bounds = bounds;
                         if s.span != span || s.grab.is_some() {
                             s.span = span;
                             s.end(cx);
