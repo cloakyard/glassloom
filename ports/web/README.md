@@ -1,6 +1,6 @@
 # Glassloom in a browser
 
-This experimental JavaScript port shares [glass.wgsl](../../shaders/glass.wgsl) with the desktop renderer. Try [Settings](../../site/src/pages/showcase/web.astro) at `/showcase/web/` and [Place Library](../../site/src/pages/showcase/library.astro) at `/showcase/library/`. It has no runtime package dependencies. Use a secure context such as HTTPS or localhost. The released GPUI crate targets desktop applications.
+This experimental JavaScript port shares [glass.wgsl](../../shaders/glass.wgsl) with the desktop renderer. Try [Settings](../../site/src/pages/showcase/web.astro) at `/showcase/web/` and [Place Library](../../site/src/pages/showcase/library.astro) at `/showcase/library/`. The plain modules have no runtime package dependencies. React support is optional. Use a secure context such as HTTPS or localhost. The released GPUI crate targets desktop applications.
 
 ## Build a standalone app
 
@@ -45,6 +45,27 @@ Give each item a unique string `id`, a `label` and an `icon` key. Optional field
 Arrow keys, Home and End move focus. Enter or Space chooses. Labels appear after `delay` milliseconds of hover (default 300) or immediately on keyboard focus. The search button stays outside the scrolling list and opens the full catalog. Calling `tools.update(id)` with the current tool preserves the scroll position while you browse.
 
 Call `tools.open()` from an app shortcut. Escape returns to the field you were editing with its selection intact. The catalog can move beside a floating keyboard or center in the zoomed viewport. It returns to the sidebar without clearing the query. A keyboard resize keeps the focused result in view. Call `tools.destroy()` before remounting.
+
+### Try the React editor
+
+From inside the generated Web folder or the extracted `glassloom-web` directory, use Node 24 and a new output directory. The generator copies local files. Only the install step downloads packages.
+
+```sh
+node create-react.mjs ../tone-editor
+cd ../tone-editor
+npm install
+npm run build
+npm run dev
+```
+
+Open the local URL printed by Vite. Change Exposure, press Enter and choose Undo. Narrow the window and use search to switch to Saturation. **Hide artwork** clears both canvases while the controls remain usable.
+
+**In an existing React 19 app**, copy the complete `glassloom-<hash>` folder into your source tree. The generated [example](example/react-editor.tsx) and its CSS can sit beside it. Use the actual folder name in imports. Keep the app's existing React and React DOM instances.
+
+- Start with `IconRail` from `react.mjs`. Import `layout.css` then `editor.css`. Pass immutable items, localized strings, an icon function returning SVG elements, `selected` and `onChoose`. Use `section` for document sections. Updating disabled items preserves an open search. Replacing the catalog or its labels rebuilds the rail. Keep selection and command validation in the app.
+- For the inspector, call `useEditorLayout(rootRef)` and give `PrecisionField` the committed value. Use `onPreview` for a temporary change, `onCancel` to discard it and `onCommit` for one history entry. Key the field by document and property when switching editors. The [types](react.d.mts) include refs for search and validation.
+- Document and writing tools can stop here. The controls work without a canvas. For approved artwork, import [`useEditorGlass`](react-glass.d.mts) separately from `react-glass.mjs`. Pass the two canvas refs and layer refs in paint order. Use `maxBackdropPixels` to cap backing resolution. Keep the source object stable, change its `backdropKey()` when pixels change and call `invalidate()`.
+- Call `revoke()` **before** replacing a file or opening a protected tool. Set the backdrop to `null` and clear app-owned decoders and caches. A revoked object stays blocked for the lifetime of the hook, even across canvas replacement. Supply a fresh object for newly approved artwork. Both `opaque` and `suspended` retain permission.
 
 ### Preview the inspector and tabs
 

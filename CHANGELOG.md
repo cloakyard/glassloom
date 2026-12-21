@@ -6,6 +6,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- The development Web ZIP includes an optional [React 19 starter](ports/web/README.md#try-the-react-editor) with a typed sidebar, precision field, responsive layout and a separate hook for approved artwork. [#25](https://github.com/cloakyard/glassloom/issues/25)
 - Opt into black or white labels over translucent glass with [`adaptiveForeground` on the Web](ports/web/README.md#adapt-text-to-the-glass) or [`GlassSurface::with_foreground_over` on desktop](docs/integration.md#put-glass-behind-content). Existing text colors stay unchanged by default.
 - Configure [editor breakpoints, sizing, colors and tab motion](ports/web/README.md#configure-an-editor) per Web editor. Desktop toolbar pairs accept [shared spring settings](docs/integration.md#animate-the-gap). Existing defaults are unchanged.
 - Desktop text, secure, multiline and search fields support [custom placeholder colors and an optional focus ring](docs/integration.md#edit-single-line-fields). Both can change during an edit. Existing defaults are unchanged. [#26](https://github.com/cloakyard/glassloom/issues/26)

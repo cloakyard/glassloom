@@ -303,6 +303,20 @@ Load `editor.css` after `layout.css`. Keep both beside their matching JS and sha
 
 Hidden browser tabs pause automatically. If another panel covers the editor, call `surface.setSuspended(true)` to release frame textures and `surface.setSuspended(false)` to resume. Both suspension and solid mode retain access to artwork. Call `surface.setBackdrop(null)` before switching photos or opening a protected tool. If you use `createAsyncImage`, follow with `clear()` to discard pending and decoded images.
 
+### Try the React editor on dev
+
+With Node 24, run these commands from the parent of the generated or extracted `glassloom-web` directory. Start with a new `tone-editor` folder name.
+
+```sh
+node glassloom-web/create-react.mjs tone-editor
+cd tone-editor
+npm install
+npm run build
+npm run dev
+```
+
+Open the URL printed by Vite. Change Exposure, press Enter and choose Undo. Search for Saturation in a narrow window. For an existing React 19 app, [start with the sidebar](https://github.com/cloakyard/glassloom/blob/dev/ports/web/README.md#try-the-react-editor). The controls work without graphics. The optional glass hook accepts only the artwork you provide. Revoke it before switching files.
+
 ### Make the material follow the slider
 
 Choose **Try the glass fader** under Volume or open [Glass strength](http://127.0.0.1:8080/?glass). The same build includes both examples. Drag up to increase the frost. With the slider focused, press Up to go from 50% to 51% and Down to return to 50%. Home and End follow the browser’s native direction. WebKit reverses these two keys compared with Chromium and Firefox on this vertical slider.

@@ -50,6 +50,20 @@ Choose Remove to restore the landscape. Only the text is exported.
 
 Load editor.css after layout.css to use the sidebar and inspector in your app.
 
+For the optional React 19 example, use Node 24 and a new output directory.
+From the folder containing glassloom-web, run
+
+    node glassloom-web/create-react.mjs tone-editor
+    cd tone-editor
+    npm install
+    npm run build
+    npm run dev
+
+Open the URL printed by Vite. Change Exposure, press Enter and choose Undo.
+For an existing app, see react-editor.tsx and react-editor.css. Import the
+controls from {module}/react.mjs. Only import react-glass.mjs for approved
+artwork. Call revoke() before switching files or entering a protected tool.
+
 For a phone, serve the same folder over HTTPS. Open /check-gpu.html to
 diagnose WebGPU and WebGL 2. Without either renderer, controls stay opaque.
 

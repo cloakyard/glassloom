@@ -27,7 +27,7 @@ Applications can use the experimental surface on macOS Metal and on the separate
 
 **Delivery order.** First protect edits and restore the last valid frame after interruptions. Test the packaged apps and extracted Web ZIP on every relevant change. Next measure frame delivery and optical accuracy on hardware, then repeat the workflow with screen readers. A D3D12 comparison can run independently.
 
-**Web editor adoption · [#25](https://github.com/cloakyard/glassloom/issues/25).** Prioritize command availability, artwork revocation and edit continuity in the extracted ZIP. Deliver the [icon sidebar](../ports/web/README.md#start-with-the-sidebar) first. Keep adaptive tabs, the selection lens and precision inspector in preview. Each app keeps its own processing, history and files.
+**Web editor adoption · [#25](https://github.com/cloakyard/glassloom/issues/25).** The dev ZIP includes a [React 19 starter](../ports/web/README.md#try-the-react-editor). The [consumer test](../site/scripts/test-react-consumer.mjs) exercises the 26, 22 and 13 item catalogs, command availability, draft selection and artwork revocation. The local baseline uses Debian 13 with browser keyboard, mouse and emulated touch input. Next, pilot the sidebar in CloakIMG, CloakPDF and CloakResume. Verify each app's real shortcuts, focus, history and file changes before enabling it by default. Keep adaptive tabs, the selection lens and precision inspector in preview.
 
 ### First changes on dev
 
