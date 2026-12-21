@@ -1,0 +1,52 @@
+.tone-editor {
+  position: relative;
+  isolation: isolate;
+  color-scheme: light dark;
+  background: light-dark(#edf0f4, #15202b);
+}
+.tone-editor > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tone-editor > main {
+  position: relative;
+  height: 100dvh;
+  padding: max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right))
+    max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+}
+/* This sample has two tools and one field. Keep their surfaces close to
+   the controls and leave the artwork visible, even in a portrait window. */
+.tone-editor .gl-rail:is([data-gl-space=wide],[data-gl-space=tablet]) {
+  align-self: start;
+  height: max-content;
+  max-height: 100%;
+}
+.tone-editor [data-gl-editor] > .gl-inspector:not([hidden]) {
+  container: none;
+  align-self: start;
+  max-height: 100%;
+  grid-template-rows: auto auto auto;
+  gap: 12px;
+  padding: 16px;
+}
+.tone-editor :is([data-gl-editor=phone],[data-gl-editor=tablet]) > .gl-inspector:not([hidden]) {
+  align-self: end;
+}
+.tone-editor [data-gl-editor] > .gl-inspector > .gl-body {
+  container: none;
+  min-height: auto;
+  overflow: visible;
+}
+.tone-editor footer { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.tone-editor footer button {
+  font: inherit;
+  color: var(--gl-accent);
+  border: 0;
+  border-radius: 22px;
+  padding: 0 16px;
+  background: var(--gl-selected);
+}
+.tone-editor footer button:disabled { opacity: .55; }

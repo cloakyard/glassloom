@@ -9,5 +9,7 @@
 /crates/glassloom/src/calibration.rs text eol=lf
 /shaders/glass.wgsl text eol=lf
 /ports/web/**/*.mjs text eol=lf
+/ports/web/**/*.mts text eol=lf
+/ports/web/**/*.tsx text eol=lf
 /ports/web/**/*.css text eol=lf
 /ports/web/**/*.html text eol=lf

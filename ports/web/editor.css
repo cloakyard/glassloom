@@ -207,7 +207,9 @@
     var(--gl-rail-width) minmax(0,1fr) var(--gl-editor-inspector-width, clamp(286px,27%,360px));
   gap: 12px;
 }
-[data-gl-editor] > .gl-rail { grid-area: rail; min-height: 0; }
+.gl-rail-slot, .gl-rail-icon, .gl-precision-slot { display: contents; }
+[data-gl-editor] > .gl-rail,
+[data-gl-editor] > .gl-rail-slot > .gl-rail { grid-area: rail; min-height: 0; }
 [data-gl-editor] > .gl-stage { grid-area: stage; min-height: 0; min-width: 0; }
 [data-gl-editor] > .gl-destinations { grid-area: tabs; justify-self: center; }
 [data-gl-editor] > .gl-inspector { grid-area: inspector; }

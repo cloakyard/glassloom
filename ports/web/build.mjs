@@ -88,6 +88,10 @@ export function loadShader() {
 
 const files = new Map([["index.mjs", entry], [filename, shader], ["LICENSE", await read("../../LICENSE")]]);
 files.set("layout.css", await read("layout.css"));
+// React stays optional. No React dependency or import in the plain entry.
+for (const name of ["react.mjs","react.d.mts","react-glass.mjs","react-glass.d.mts"]) {
+  files.set(name, await read(name));
+}
 for (const css of ["editor.css","documents.css","commands.css","presentation.css","share.css"]) files.set(css, await read(css));
 for (const name of ["editor", "editor-dock", "editor-space", "icon-rail", "parameters", "profiles", "glass", "webgl", "glass-glsl", "surface", "foreground", "material", "link", "picker", "calendar", "preferences", "library", "search", "library-settings", "navigation", "navigation-columns", "panes", "collections", "table", "table-input", "row-input", "table-model", "adaptive", "toolbar", "controls", "documents", "launch-view", "text-document", "text-editor", "editing-viewport", "windows", "commands", "extra", "contact", "slider", "swipe", "presentation", "share", "drawing", "animation", "async-image", "refresh", "canvas", "popover"]) {
   files.set(name + ".mjs", await read(name + ".mjs"));
@@ -105,7 +109,9 @@ await mkdir(output);
 await mkdir(join(output, version));
 for (const [name, contents] of files) await writeFile(join(output, version, name), contents);
 await writeFile(join(output, "app.mjs"), app);
-for (const file of ["editor.html","editor.mjs"]) await writeFile(join(output,file), await consumer(file));
+for (const file of ["editor.html","editor.mjs","react-editor.tsx","react-editor.css","create-react.mjs"]) {
+  await writeFile(join(output,file), await consumer(file));
+}
 await writeFile(join(output, "index.html"), html);
 await writeFile(join(output, "check-gpu.html"), check);
 console.log(version);
