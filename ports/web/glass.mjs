@@ -146,6 +146,12 @@ export function sameForeground(before, after) {
     && before.width === after.width && before.height === after.height;
 }
 
+export function sameLayer(before, after) {
+  if ((after.image && !after.content) || (before.image && !before.content)) return false;
+  if ((before.content || after.content) && !sameForeground(before.content, after.content)) return false;
+  return covers(before.rect, after.rect) && covers(after.rect, before.rect) && sameMaterial(before.values, after.values);
+}
+
 // Image identity survives reordering and repeated use by different lenses.
 // Keep one texture per visible keyed source, including lower layers whose
 // composite can be reused. Drop old images before allocating replacements.
@@ -339,11 +345,7 @@ export function planSnapshot(batches, painting, previous, overlaySource, allocat
     }
   }
   const same = painting !== undefined && previous?.painting === painting && lower.length === previous.lower.length &&
-    lower.every(({values, rect, content}, i) => {
-      const before = previous.lower[i];
-      if ((content || before.content) && !sameForeground(before.content, content)) return false;
-      return covers(before.rect, rect) && covers(rect, before.rect) && sameMaterial(before.values, values);
-    });
+    lower.every((layer, i) => sameLayer(previous.lower[i], layer));
   if (overlaySource) {
     // Every lower scissor was copied back into the snapshot in paint order.
     // With unchanged lower layers, newly exposed strips contain only art.
@@ -614,13 +616,14 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       return slot;
     }
 
-    function draw(source, lenses, painting) {
+    function draw(source, lenses, painting, inspect) {
       if (disposed) throw new Error("Glass renderer disposed");
       const {width, height} = source;
       if (!width || !height || Math.max(width, height) > device.limits.maxTextureDimension2D) {
         throw new RangeError("Unsupported backdrop dimensions");
       }
       const {batches, depth} = prepareLayers(lenses, width, height, overlay || painting !== undefined);
+      const request = inspect?.(batches, width, height);
       if (!batches.length) {
         // No glass can sample a blur chain. A live source can go straight
         // to the canvas. Keep at most the base for a keyed source.
@@ -638,17 +641,17 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
         sameSize ? levels.length + 1 : 0);
       // A replacement is only needed when the footprint grows or the
       // window changes size. Keep the old image until its copy is submitted.
-      if (sameSize && depth <= levels.length) return submit(source, batches);
+      if (sameSize && depth <= levels.length) return submit(source, batches, request);
       const previous = retained?.reuse ? backdrop : undefined;
       try {
         resize(width, height, depth + 1, previous);
-        submit(source, batches, previous);
+        submit(source, batches, request, previous);
       } finally {
         previous?.destroy();
       }
     }
 
-    function submit(source, batches, previous) {
+    function submit(source, batches, request, previous) {
       const {width, height} = source;
       const encoder = device.createCommandEncoder();
       const frame = context.getCurrentTexture();
@@ -773,7 +776,20 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
         pass.end();
       }
       trim(i);
+      // Append tiny copies to the existing submission. Never map the frame
+      // texture or block presentation waiting for the label colors.
+      let buffer;
+      if (request) {
+        buffer = device.createBuffer({size:request.points.length * 4,
+          usage:GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ});
+        request.cancel = () => buffer.destroy();
+        request.points.forEach(([x,y],i) => encoder.copyTextureToBuffer(
+          {texture:frame, origin:{x,y}}, {buffer, offset:i * 4}, {width:1, height:1}));
+      }
       device.queue.submit([encoder.finish()]);
+      if (buffer) buffer.mapAsync(GPUMapMode.READ).then(() => {
+        if (buffer.mapState === "mapped") request.finish(new Uint8Array(buffer.getMappedRange()), format === "bgra8unorm");
+      }, () => request.finish()).finally(() => buffer.destroy());
     }
     return {draw, destroy, releaseFrames, adapter: adapter.info, maxDimension: device.limits.maxTextureDimension2D};
   } catch (error) {

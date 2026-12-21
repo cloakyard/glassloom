@@ -89,7 +89,7 @@ export function loadShader() {
 const files = new Map([["index.mjs", entry], [filename, shader], ["LICENSE", await read("../../LICENSE")]]);
 files.set("layout.css", await read("layout.css"));
 for (const css of ["editor.css","documents.css","commands.css","presentation.css","share.css"]) files.set(css, await read(css));
-for (const name of ["editor", "editor-dock", "editor-space", "icon-rail", "parameters", "profiles", "glass", "webgl", "glass-glsl", "surface", "material", "link", "picker", "calendar", "preferences", "library", "search", "library-settings", "navigation", "navigation-columns", "panes", "collections", "table", "table-input", "row-input", "table-model", "adaptive", "toolbar", "controls", "documents", "launch-view", "text-document", "text-editor", "editing-viewport", "windows", "commands", "extra", "contact", "slider", "swipe", "presentation", "share", "drawing", "animation", "async-image", "refresh", "canvas", "popover"]) {
+for (const name of ["editor", "editor-dock", "editor-space", "icon-rail", "parameters", "profiles", "glass", "webgl", "glass-glsl", "surface", "foreground", "material", "link", "picker", "calendar", "preferences", "library", "search", "library-settings", "navigation", "navigation-columns", "panes", "collections", "table", "table-input", "row-input", "table-model", "adaptive", "toolbar", "controls", "documents", "launch-view", "text-document", "text-editor", "editing-viewport", "windows", "commands", "extra", "contact", "slider", "swipe", "presentation", "share", "drawing", "animation", "async-image", "refresh", "canvas", "popover"]) {
   files.set(name + ".mjs", await read(name + ".mjs"));
 }
 const hash = createHash("sha256");

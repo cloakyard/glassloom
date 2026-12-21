@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-5a7e0f0129090005",
+  "version": "glassloom-ac860a560e546b74",
   "sha256": "7cb5d0e2d182bdb9705a7e6bdbfd0f11b3335e893931fc72c60e9895fa73e449",
   "reproducible": true,
   "browsers": {
@@ -617,9 +617,19 @@
           "strip": 4448
         }
       },
+      "foreground": {
+        "WebGPU": {
+          "first": 10,
+          "repeated": 0
+        },
+        "WebGL 2": {
+          "first": 10,
+          "repeated": 0
+        }
+      },
       "backdropReuse": {
         "WebGPU": {
-          "frames": 117,
+          "frames": 139,
           "errors": [],
           "resumes": 12,
           "tabRestores": 12,
@@ -695,6 +705,16 @@
               "filters": 0
             }
           },
+          "edges": {
+            "baseline": {
+              "paints": 8,
+              "uploads": 8
+            },
+            "reused": {
+              "paints": 0,
+              "uploads": 0
+            }
+          },
           "sharedUploads": {
             "live": 3,
             "keyed": 2
@@ -718,7 +738,7 @@
           "shaderRequests": 1
         },
         "WebGL 2": {
-          "frames": 117,
+          "frames": 139,
           "errors": [],
           "resumes": 12,
           "tabRestores": 12,
@@ -792,6 +812,16 @@
               "paints": 0,
               "draws": 16,
               "filters": 0
+            }
+          },
+          "edges": {
+            "baseline": {
+              "paints": 8,
+              "uploads": 8
+            },
+            "reused": {
+              "paints": 0,
+              "uploads": 0
             }
           },
           "sharedUploads": {

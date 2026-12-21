@@ -39,6 +39,8 @@ On Windows replace python3 with py -3.
 Open http://127.0.0.1:8080/ on this computer. Press Right on Volume to go
 from 50% to 51%. Choose **Try the glass fader** and drag up for Frosted or
 down for Clear. The Up and Down keys change strength by one percentage point.
+Enable **Automatic text contrast** and choose **Switch background** at
+Clear to try black and white labels on the same glass panel.
 
 Open http://127.0.0.1:8080/editor.html to try Field Notes. Narrow the
 window until Edit and Preview appear. Drag between them and press Escape

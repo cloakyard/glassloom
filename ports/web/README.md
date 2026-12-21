@@ -134,6 +134,26 @@ If a callback revokes artwork, return from it immediately. Glassloom skips the r
 
 After authorizing a new viewport-sized preview, pass `surface.setBackdrop({paintBackdrop, backdropKey})`. The first frame repaints even when the key matches the old file. For PDF, résumé and private fields, use a procedural background or leave the source revoked. Never give the renderer the document, export pixels or a private foreground layer.
 
+### Adapt text to the glass
+
+In **Try the glass fader**, enable **Automatic text contrast**. Move the slider to Clear, choose **Switch background**, then try Frosted. Glassloom selects black or white for each label independently. The default leaves your CSS alone.
+
+```js
+const labels = panel.querySelectorAll("[data-gl-label]");
+const surface = mountSurface({
+  art, canvas, shader: loadShader, paintBackdrop,
+  layers: [shapeLayer(panel)],
+  adaptiveForeground: () => checkbox.checked && labels,
+});
+checkbox.addEventListener("change", surface.invalidate);
+```
+
+Pass an array or NodeList for specific text, or `true` to color each visible layer target. A function can return either setting or `false` on each draw. Invalidate after moving text or changing the setting. Keep labels transparent so the canvas is the background they see. Opaque mode, forced colors, suspension, revocation and teardown restore the original inline colors.
+
+WebGPU and WebGL 2 read five points under each label after rendering, asynchronously in one buffer. Glassloom chooses the stronger minimum contrast in linear sRGB and keeps the previous color when both choices reach 4.5 to 1. A stable [backdrop key](#reuse-an-unchanged-backdrop) lets identical frames skip the read. The [browser test](../../site/scripts/test-foreground-consumer.mjs) reads 40 bytes for two labels and zero on four unchanged redraws.
+
+Allow for a delay while pixels arrive. Provide a legible initial color. A mixed photo, a rim or a CSS tint can leave parts of a label unreadable with either color. Use a solid backing there and check with actual text at the smallest supported size.
+
 ### Reuse an unchanged backdrop
 
 When you move a slider over a photo, the glass can change on every frame while the photo stays the same. Pass a `backdropKey` function to `mountSurface` so the renderer can reuse the artwork. The [Volume example](example/app.mjs) uses `backdropKey: () => true` because its drawing depends only on canvas size and appearance. Both invalidate automatically.

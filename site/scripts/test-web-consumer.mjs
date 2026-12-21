@@ -2,6 +2,7 @@ import {checkDockLens, checkOverlay} from "./test-overlay-consumer.mjs";
 import {checkOverflow, checkRevocation, checkRail, checkInspector, checkDestinations, checkEditorLayouts, checkEditorIntegrity, checkPhoto, checkEditorPackage} from "./test-editor-consumer.mjs";
 import {checkContactConsumer} from "./test-contact-consumer.mjs";
 import {checkBackdropReuse, traceSetup} from "./check-backdrop-reuse.mjs";
+import {checkForeground} from "./test-foreground-consumer.mjs";
 import {checkSurfaceScale, checkSurfaceBudget} from "./check-surface-scale.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
@@ -391,6 +392,7 @@ try {
         await checkEditorPackage(browser,url,assets);
         results.protection = {};
         results.overlay = {};
+        results.foreground = {};
         for (const backend of ["WebGPU", "WebGL 2"]) {
           const editor = await browser.newPage();
           try {
@@ -398,6 +400,7 @@ try {
             await editor.goto(new URL("editor.html",url).href);
             results.overlay[backend] = await checkOverlay(editor, "/demo/" + version + "/index.mjs", backend);
             await checkDockLens(editor, "/demo/" + version + "/index.mjs", backend);
+            results.foreground[backend] = await checkForeground(editor, "/demo/" + version + "/index.mjs", backend);
             if (backend === "WebGPU") await editor.evaluate(traceSetup);
             results.protection[backend] = await checkRevocation(editor, "/demo/" + version + "/index.mjs", backend,
               process.argv.includes("--stress") ? 100 : 3);

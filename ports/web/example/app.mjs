@@ -4,7 +4,11 @@ const volume = document.querySelector("#volume");
 const readout = document.querySelector("output");
 const status = document.querySelector("[role=status]");
 const fader = new URLSearchParams(location.search).has("glass");
+const auto = document.querySelector("#auto");
+const labels = document.querySelectorAll("#name, output, #stops span");
+let adaptive = false, reverse = false;
 if (fader) {
+  document.querySelector("#contrast").hidden = false;
   document.title = "Glassloom · Glass strength";
   document.querySelector("section").classList.add("fader");
   document.querySelector("section").setAttribute("aria-label", "Material");
@@ -29,8 +33,10 @@ const surface = mountSurface({
     strength: fader ? volume.valueAsNumber / 100 : 0.5,
   }))],
   shader: loadShader,
-  backdropKey: () => true,
+  adaptiveForeground: fader && (() => adaptive && labels),
+  backdropKey: () => reverse,
   paintBackdrop(canvas, dark) {
+    if (reverse) dark = !dark;
     const ctx = canvas.getContext("2d");
     const {width, height} = canvas;
     const gradient = ctx.createLinearGradient(0, 0, width, height);
@@ -48,4 +54,14 @@ const surface = mountSurface({
 volume.addEventListener("input", () => {
   showValue();
   if (fader) surface.invalidate();
+});
+auto.addEventListener("click", () => {
+  adaptive = !adaptive;
+  auto.setAttribute("aria-pressed", String(adaptive));
+  document.querySelector("section").toggleAttribute("data-auto", adaptive);
+  surface.invalidate();
+});
+document.querySelector("#swap").addEventListener("click", () => {
+  reverse = !reverse;
+  surface.invalidate();
 });

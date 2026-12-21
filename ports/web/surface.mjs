@@ -1,6 +1,7 @@
 import {readGeometry, watchScale} from "./adaptive.mjs";
 import {openGlassRenderer, resizeCanvas} from "./glass.mjs";
 import {materialPaint} from "./material.mjs";
+import {trackForeground} from "./foreground.mjs";
 
 // Resolve the fallback's radius on each draw, after media queries and
 // layout have run. The current shader takes one circular radius per lens.
@@ -145,7 +146,7 @@ const explanations = {
 // Both canvases share a CSS box. Anchors supply geometry in back-to-front order.
 // The host owns the art and controls. Invalidate on content or position changes.
 export function mountSurface({art, canvas, target, shader, paintBackdrop, backdropKey, material,
-  layers = [{target, material}], scrollSource, profiles, active, appearance, increaseContrast = false, pixelRatio,
+  layers = [{target, material}], scrollSource, profiles, active, appearance, increaseContrast = false, adaptiveForeground, pixelRatio,
   maxBackdropPixels = 4096 * 4096, opaque = () => false, webgl = true, overlay = false, diagnostic, onState = () => {}}) {
   const doc = art.ownerDocument, win = doc.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
@@ -166,9 +167,11 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   let webgpuReason = null, webgpuBound = false;
   let pending = null, failure = null, compatibility = false, frame = 0, paused = false;
   let suspended = false, pageHidden = false, frozen = false;
+  const foreground = adaptiveForeground ? trackForeground(schedule) : undefined;
 
   function present(live, dark = isDark(), increased = isIncreased()) {
     const current = revision;
+    if (!live) foreground?.clear();
     if (!live && (showing || !canvas.hidden)) {
       // Release the drawing buffer even if a device loss already tore
       // down the renderer. A solid panel still displays the backdrop.
@@ -374,6 +377,9 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (!solid && renderer) {
       try {
         const stack = [];
+        const labels = typeof adaptiveForeground === "function" ? adaptiveForeground() : adaptiveForeground;
+        if (current !== revision) return;
+        const targets = labels === true ? [] : labels;
         const isActive = typeof active === "function" ? active() : active ?? true;
         if (current !== revision) return;
         for (const anchor of layers) {
@@ -384,12 +390,12 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           }
           // Inactive fit choices stay measurable but must leave no glass behind.
           if (anchor.target.closest("[data-gl-fit] > [inert]")) continue;
-          const anchorGeometry = readGeometry(anchor.target);
-          const box = anchorGeometry.frame;
+          const box = anchor.target.getBoundingClientRect();
           if (!box.width || !box.height) continue;
-          const {x, y} = anchorGeometry.relativeTo(backdrop);
+          const x = box.x - backdrop.frame.x, y = box.y - backdrop.frame.y;
           const finish = anchor.material(box, scale, dark);
           if (current !== revision) return;
+          if (labels === true) targets.push(anchor.target);
           stack.push({profiles, active: isActive, ...finish, x, y,
             width: box.width, height: box.height, scale, dark, contrast: increased});
         }
@@ -397,7 +403,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         // With the art canvas visible underneath, an empty overlay has
         // nothing to present. Discard the previous lens and its snapshot.
         visible = !overlay || stack.length > 0;
-        if (visible) visible = renderer.draw(art, stack, painting) !== false; // Every write may be clipped.
+        if (visible) {
+          const inspect = foreground?.inspect(targets, backdrop.frame, painting);
+          visible = renderer.draw(art, stack, painting, inspect) !== false; // Every write may be clipped.
+        }
       } catch (error) {
         // A superseded callback cannot disable the replacement surface.
         if (current !== revision) return;

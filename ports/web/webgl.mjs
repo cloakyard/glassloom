@@ -235,7 +235,42 @@ function initialize(gl, canvas, overlay) {
     }
     filteredDepth = 0;
   }
-  function draw(source, lenses, painting) {
+  // Pack all labels into a single asynchronous read. A zero-timeout fence
+  // keeps slow frames off the input path, even on a software adapter.
+  function sample(request) {
+    const buffer = gl.createBuffer();
+    if (!buffer) return request.finish();
+    const pack = gl.PIXEL_PACK_BUFFER;
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    gl.bindBuffer(pack, buffer);
+    gl.bufferData(pack, request.points.length * 4, gl.STREAM_READ);
+    request.points.forEach(([x,y],i) =>
+      gl.readPixels(x, canvas.height-1-y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, i * 4));
+    gl.bindBuffer(pack, null);
+    const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    let tick;
+    request.cancel = () => {
+      cancelAnimationFrame(tick);
+      gl.deleteSync(fence);
+      gl.deleteBuffer(buffer);
+    };
+    function poll() {
+      const status = fence && gl.clientWaitSync(fence, 0, 0);
+      if (status === gl.TIMEOUT_EXPIRED) { tick = requestAnimationFrame(poll); return; }
+      let bytes;
+      if (status && status !== gl.WAIT_FAILED) {
+        bytes = new Uint8Array(request.points.length * 4);
+        gl.bindBuffer(pack, buffer);
+        gl.getBufferSubData(pack, 0, bytes);
+        gl.bindBuffer(pack, null);
+      }
+      request.cancel();
+      request.finish(bytes);
+    }
+    tick = requestAnimationFrame(poll);
+  }
+  function draw(source, lenses, painting, inspect) {
     if (disposed) throw new Error("Glass renderer disposed");
     const {batches, depth} = prepareLayers(lenses, source.width, source.height, overlay || painting !== undefined);
     if (overlay && !batches.length) {
@@ -395,11 +430,14 @@ function initialize(gl, canvas, overlay) {
       artwork = undefined;
     }
     gl.disable(gl.SCISSOR_TEST);
-    if (direct) return check();
-    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
-    if (overlay) gl.clear(gl.COLOR_BUFFER_BIT);
-    present(overlay ? writeBounds(last.layers, retained.restore) : {x:0, y:0, width, height});
+    if (!direct) {
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+      if (overlay) gl.clear(gl.COLOR_BUFFER_BIT);
+      present(overlay ? writeBounds(last.layers, retained.restore) : {x:0, y:0, width, height});
+    }
     check();
+    const request = inspect?.(batches, canvas.width, canvas.height);
+    if (request) sample(request);
   }
   try {
     glass = program(gl, fragment);
