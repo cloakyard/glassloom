@@ -4,7 +4,9 @@ use crate::editor::contact;
 
 use crate::{
     GlassSurface, GlassTextEditorMetrics, GlassTextFormattingCommand,
-    editor::{Document, EditCommand, Editor, Layout, impl_input},
+    editor::{
+        Document, EditCommand, Editor, InputAppearance, Layout, impl_input, input_appearance,
+    },
     focus::focus,
 };
 #[cfg(gpui_accesskit)]
@@ -99,7 +101,7 @@ pub struct GlassField<const MASKED: bool, const MULTILINE: bool = false> {
     shape: GlassTextInputBorderShape,
     strength: Option<f32>,
     opaque: bool,
-    prompt: SharedString,
+    appearance: InputAppearance,
     focus: FocusHandle,
     editor: Editor,
     layout: Layout,
@@ -241,7 +243,7 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
             shape: Default::default(),
             strength: None,
             opaque: false,
-            prompt: prompt.into(),
+            appearance: InputAppearance::new(prompt),
             focus,
             editor,
             layout: Layout::default(),
@@ -252,6 +254,9 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
             contact: Default::default(),
         }
     }
+
+    input_appearance!();
+
     /// Set the field's height, including its hit area. The minimum is
     /// 24 points for single-line fields and 40 for multiline editors.
     pub fn height(mut self, height: Pixels) -> Self {
@@ -498,7 +503,7 @@ where
                 &self.editor,
                 metrics,
                 &self.focus,
-                &self.prompt,
+                &self.appearance,
                 active,
                 cx.entity(),
             )
@@ -508,7 +513,7 @@ where
                 .line(
                     &self.layout,
                     &self.focus,
-                    &self.prompt,
+                    &self.appearance,
                     M,
                     active,
                     cx.entity(),
@@ -535,7 +540,7 @@ where
                 Some((face, _)) => d.child(face),
                 None => d.bg(rgba(if dark { 0x00000064 } else { 0xffffffcf })),
             })
-            .when(active, |d| {
+            .when(active && self.appearance.focus_ring, |d| {
                 d.child(
                     div()
                         .absolute()
@@ -629,7 +634,7 @@ where
                 Role::Field
             };
             field.child(mac::element(
-                self.prompt.clone(),
+                self.appearance.prompt.clone(),
                 role,
                 &self.editor,
                 &self.layout,
@@ -668,7 +673,7 @@ where
             } else {
                 Role::TextInput
             });
-            node.set_label(self.prompt.to_string());
+            node.set_label(self.appearance.prompt.to_string());
             node.add_action(Action::Focus);
             let id = node_id(&self.focus, w, cx);
             let node = self
@@ -711,8 +716,8 @@ where
             } else {
                 gpui::Role::TextInput
             })
-            .aria_label(self.prompt.clone())
-            .aria_placeholder(self.prompt.clone())
+            .aria_label(self.appearance.prompt.clone())
+            .aria_placeholder(self.appearance.prompt.clone())
             .when(!M && w.is_a11y_active(), |field| {
                 let owner = cx.weak_entity();
                 self.editor.accessible(

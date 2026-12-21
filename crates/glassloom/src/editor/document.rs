@@ -562,7 +562,7 @@ impl Document {
         editor: &Editor,
         metrics: GlassTextEditorMetrics,
         focus: &FocusHandle,
-        prompt: &SharedString,
+        appearance: &super::InputAppearance,
         active: bool,
         owner: Entity<T>,
     ) -> impl IntoElement + use<T> {
@@ -570,7 +570,8 @@ impl Document {
         let preparing = state.clone();
         let handle = focus.clone();
         let text: SharedString = editor.text.clone().into();
-        let hint = prompt.clone();
+        let hint = appearance.prompt.clone();
+        let placeholder_color = appearance.placeholder_color;
         let selection = editor.selection();
         let marked = editor.marked_range();
         let show_cursor = active && editor.cursor_visible();
@@ -636,7 +637,11 @@ impl Document {
                 let mut v = state.borrow_mut();
                 if v.text.is_empty() && !hint.is_empty() {
                     run.len = hint.len();
-                    run.color.a *= 0.52;
+                    if let Some(color) = placeholder_color {
+                        run.color = color;
+                    } else {
+                        run.color.a *= 0.52;
+                    }
                     let line = w
                         .text_system()
                         .shape_line(hint, metrics.font_size, &[run], None);

@@ -33,6 +33,60 @@ mod text_units;
 #[cfg(target_os = "windows")]
 pub(crate) mod windows_text;
 
+// Belongs to the control so replacing a value or opening a document
+// leaves the host's focus and placeholder treatment intact.
+pub(crate) struct InputAppearance {
+    pub(crate) prompt: SharedString,
+    pub(crate) placeholder_color: Option<gpui::Hsla>,
+    pub(crate) focus_ring: bool,
+}
+
+impl InputAppearance {
+    pub(crate) fn new(prompt: impl Into<SharedString>) -> Self {
+        Self {
+            prompt: prompt.into(),
+            placeholder_color: None,
+            focus_ring: true,
+        }
+    }
+}
+
+macro_rules! input_appearance {
+    () => {
+        /// Set the empty field's prompt color, including its alpha. Entered
+        /// text, selection, the caret and accessibility labels are unaffected.
+        pub fn placeholder_color(mut self, color: impl Into<gpui::Hsla>) -> Self {
+            self.appearance.placeholder_color = Some(color.into());
+            self
+        }
+
+        /// Update the prompt color without replacing the edit. Pass `None`
+        /// to restore the default for the current appearance.
+        pub fn set_placeholder_color(&mut self, color: Option<gpui::Hsla>, cx: &mut Context<Self>) {
+            if self.appearance.placeholder_color != color {
+                self.appearance.placeholder_color = color;
+                cx.notify();
+            }
+        }
+
+        /// Show the built-in focus ring (default). Disable it only when a
+        /// containing view draws a visible focus indicator for this control.
+        pub fn focus_ring(mut self, enabled: bool) -> Self {
+            self.appearance.focus_ring = enabled;
+            self
+        }
+
+        /// Change ring visibility without moving focus or hiding the caret.
+        pub fn set_focus_ring(&mut self, enabled: bool, cx: &mut Context<Self>) {
+            if self.appearance.focus_ring != enabled {
+                self.appearance.focus_ring = enabled;
+                cx.notify();
+            }
+        }
+    };
+}
+pub(crate) use input_appearance;
+
 #[derive(Default)]
 pub(crate) struct Editor {
     history: Option<history::History>,
@@ -582,7 +636,7 @@ impl Editor {
         &self,
         layout: &Layout,
         focus: &FocusHandle,
-        prompt: &SharedString,
+        appearance: &InputAppearance,
         masked: bool,
         active: bool,
         owner: Entity<T>,
@@ -591,8 +645,9 @@ impl Editor {
         let layout = layout.clone();
         let focus_handle = focus.clone();
         let empty = self.text.is_empty();
+        let placeholder_color = appearance.placeholder_color;
         let display: Option<SharedString> = if empty {
-            Some(prompt.clone())
+            Some(appearance.prompt.clone())
         } else if masked {
             None
         } else {
@@ -614,10 +669,15 @@ impl Editor {
                     WindowAppearance::Dark | WindowAppearance::VibrantDark
                 );
                 let text = ink.unwrap_or_else(|| rgba(if night { 0xffffffee } else { 0x000000dd }));
-                let hint = rgba(if night { 0xffffff90 } else { 0x00000080 });
                 let line = if let Some(display) = display {
                     let mut run = w.text_style().to_run(display.len());
-                    run.color = if empty { hint } else { text }.into();
+                    run.color = if empty {
+                        placeholder_color.unwrap_or_else(|| {
+                            rgba(if night { 0xffffff90 } else { 0x00000080 }).into()
+                        })
+                    } else {
+                        text.into()
+                    };
                     let system = w.text_system();
                     #[cfg(target_os = "linux")]
                     let size = linux_size(&run.font, || {

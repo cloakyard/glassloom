@@ -1,7 +1,9 @@
 //! A single-line platform input handler and a keyboard-driven search toolbar.
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod mac;
-use crate::editor::{EditCommand, Editor, Layout, contact, impl_input};
+use crate::editor::{
+    EditCommand, Editor, InputAppearance, Layout, contact, impl_input, input_appearance,
+};
 use crate::{GlassMaterial, GlassSurface, focus::focus};
 use gpui::{
     App, Context, EventEmitter, FocusHandle, Focusable, FontWeight, KeyDownEvent, MouseButton,
@@ -26,7 +28,7 @@ type Suggestions = Box<dyn Fn(&str, usize) -> Vec<SharedString>>;
 /// Keep this entity alive between renders. Observe it for query and scope changes,
 /// and subscribe to [GlassSearchSubmit] for explicit submissions.
 pub struct GlassSearch {
-    prompt: SharedString,
+    appearance: InputAppearance,
     focus: FocusHandle,
     editor: Editor,
     layout: Layout,
@@ -68,7 +70,7 @@ impl GlassSearch {
         })
         .detach();
         Self {
-            prompt: prompt.into(),
+            appearance: InputAppearance::new(prompt),
             focus,
             editor: Editor::new(false),
             layout: Default::default(),
@@ -83,6 +85,9 @@ impl GlassSearch {
             cursor: None,
         }
     }
+
+    input_appearance!();
+
     pub fn scopes<S: Into<SharedString>>(mut self, scopes: impl IntoIterator<Item = S>) -> Self {
         self.scopes = scopes.into_iter().map(Into::into).collect();
         self
@@ -494,7 +499,7 @@ impl GlassSearch {
         let label = self.editor.line(
             &self.layout,
             &self.focus,
-            &self.prompt,
+            &self.appearance,
             false,
             active,
             cx.entity(),
@@ -545,7 +550,7 @@ impl GlassSearch {
                 cx.listener(|s, _, _, _| s.dragging = false),
             )
             .child(surface)
-            .when(active, |d| {
+            .when(active && self.appearance.focus_ring, |d| {
                 d.child(
                     div()
                         .absolute()
@@ -593,12 +598,12 @@ impl GlassSearch {
                 )
             });
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-        let field = field.child(mac::element(self, None, self.prompt.clone(), cx));
+        let field = field.child(mac::element(self, None, self.appearance.prompt.clone(), cx));
         #[cfg(target_os = "windows")]
         let field = {
             use crate::windows_access::*;
             let mut node = Node::new(Role::SearchInput);
-            node.set_label(self.prompt.as_ref());
+            node.set_label(self.appearance.prompt.as_ref());
             node.add_action(Action::Focus);
             let id = node_id(&self.focus, w, cx);
             let node = self
@@ -635,7 +640,7 @@ impl GlassSearch {
         #[cfg(gpui_accesskit)]
         let field = field
             .role(gpui::Role::SearchInput)
-            .aria_label(self.prompt.clone())
+            .aria_label(self.appearance.prompt.clone())
             .when(w.is_a11y_active(), |field| {
                 let owner = cx.weak_entity();
                 self.editor.accessible(
