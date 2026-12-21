@@ -55,6 +55,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
+- Dragging a returning tab indicator in the Web editor now picks it up at its visible position. Pointer moves within one frame share the [dock measurement](docs/research.md#spring-travel-in-the-web-dock).
+- [Adaptive text on the Web](ports/web/README.md#adapt-text-to-the-glass) skips GPU reads for unaffected labels when the backdrop key stays the same.
 - Wide Regular capsules keep more of the backdrop color along the light rim. The dark highlight softens as it rounds each end. The [shoulder adjustment](docs/research.md#regular-capsule-shoulders) uses the existing texture samples on desktop and Web.
 - Updated the desktop, Linux and site dependency locks, including Playwright 1.66.1 and Wrangler 4.176.1.
 - Glass buttons, joined controls and inactive windows can use fewer blur levels across desktop and Web. A default Clear button at 2× now skips filtering. See the [copy measurements](docs/research.md#sampling-only-the-required-levels).
