@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 import time
 
-from components import Ranges
+from range_automation import Ranges
 from desktop import desktop
 from touch_input import pen_device, DOWN, UPDATE, UP, CANCELLED, IN_RANGE, IN_CONTACT
 

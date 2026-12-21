@@ -9,7 +9,7 @@ import traceback
 
 import comtypes.client
 
-from components import Ranges
+from range_automation import Ranges
 from field_provider import FieldProvider
 from desktop import desktop
 from touch_checks import (COLUMN, MENU, PEN_SELECTIONS, ROW, calendar_touch, rows_touch, targets_touch, edit_touch,

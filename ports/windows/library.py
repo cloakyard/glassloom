@@ -1,10 +1,10 @@
 """Replay the Glassloom library and surface examples on a Windows desktop."""
 import argparse
-import json
 from pathlib import Path
 
 from desktop import desktop
-from library_workflows import accessibility, actions, navigation, operate, settings_access, settings_return, toolbar_drag
+from library_workflows import accessibility, actions, navigation, settings_access, settings_return, toolbar_drag
+from range_automation import Ranges
 
 
 def replay(executable, output):
@@ -48,21 +48,28 @@ def replay(executable, output):
 
 
 def slider(executable, output):
-    with desktop(executable, output, inspect_controls=True) as (capture, key, _, _, _):
-        def read(step, expected):
-            hwnd = capture(step, "Glass slider", 1, witness_pixels=[((16, 16), (56, 143, 163))])
-            last = json.loads((output / "observations.json").read_text())["states"][-1]
-            control, = [node for node in last["automation"]["controls"]
-                        if node["role"] == "Slider" and node["name"] == "Glass strength"]
-            values = control["range"]
-            assert (values["min"], values["max"], values["step"], values["value"]) == (0, 100, 5, expected), values
-            return hwnd
+    name = "Glass strength"
+    with desktop(executable, output) as (capture, key, _, _, _):
+        def frame(step):
+            return capture(step, "Glass slider", 1, witness_pixels=[((16, 16), (56, 143, 163))])
 
-        window = read("opened", 50)
-        operate(window, "range", "Slider", "Glass strength", "73")
+        window = frame("opened")
+        ranges = Ranges(window, output, name)
+
+        def read(step, expected):
+            row = ranges.record(step)[name]
+            assert ranges.nodes[name].CurrentName == name
+            assert row["control_type"] == ranges.ui.UIA_SliderControlTypeId, row
+            assert row["enabled"] and not row["read_only"], row
+            assert row["limits"] == [0, 100, 5] and row["value"] == expected, row
+
+        read("opened", 50)
+        ranges.set(name, 73)
+        assert frame("rounded") == window
         read("rounded", 75)
-        operate(window, "focus", "Slider", "Glass strength")
+        ranges.focus(name)
         key(window, 0x27)
+        assert frame("arrow-right") == window
         read("arrow-right", 80)
 
 

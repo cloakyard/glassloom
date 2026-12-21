@@ -1,13 +1,13 @@
 """Drive the public examples through real Windows pointer, keyboard and UI Automation input."""
 import argparse
 from contextlib import nullcontext
-import json
 from pathlib import Path
 import time
 import traceback
 
 from appearance import dark_apps
 from desktop import desktop
+from range_automation import Ranges
 
 REFERENCE = Path(__file__).resolve().parents[2] / "reference/interaction"
 CYCLES = {
@@ -48,45 +48,6 @@ def cycle(exe, out, dark):
     if exe.stem == "collections":
         built = {s.removeprefix("build ") for s in log if s.startswith("build ")}
         (out / "built.txt").write_text("\n".join(sorted(built)) + "\n")
-
-
-class Ranges:
-    """Keep the original COM elements across all redraws, including focus changes."""
-
-    def __init__(self, hwnd, out, *names):
-        import comtypes.client
-        ui = comtypes.client.GetModule("UIAutomationCore.dll")
-        self.client = comtypes.client.CreateObject(ui.CUIAutomation, interface=ui.IUIAutomation)
-        root = self.client.ElementFromHandle(hwnd)
-        self.out = out
-        self.history = {}
-        self.nodes = {}
-        self.patterns = {}
-        for name in names:
-            condition = self.client.CreatePropertyCondition(ui.UIA_NamePropertyId, name)
-            matches = root.FindAll(ui.TreeScope_Descendants, condition)
-            assert matches.Length == 1, (name, matches.Length)
-            node = matches.GetElement(0)
-            self.nodes[name] = node
-            self.patterns[name] = node.GetCurrentPattern(ui.UIA_RangeValuePatternId).QueryInterface(
-                ui.IUIAutomationRangeValuePattern)
-
-    def record(self, state):
-        rows = {}
-        for name, node in self.nodes.items():
-            value = self.patterns[name]
-            rect = node.CurrentBoundingRectangle
-            rows[name] = dict(control_type=node.CurrentControlType, orientation=node.CurrentOrientation,
-                              role=node.CurrentLocalizedControlType, size=[rect.right - rect.left, rect.bottom - rect.top],
-                              focused=bool(node.CurrentHasKeyboardFocus), enabled=bool(node.CurrentIsEnabled),
-                              read_only=bool(value.CurrentIsReadOnly), value=value.CurrentValue,
-                              limits=[value.CurrentMinimum, value.CurrentMaximum, value.CurrentSmallChange])
-        self.history[state] = rows
-        (self.out / "ranges.json").write_text(json.dumps(self.history, indent=2) + "\n")
-
-    def set(self, name, number):
-        self.patterns[name].SetValue(number)
-        time.sleep(.2)
 
 
 def splits(exe, out, dark):

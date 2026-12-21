@@ -33,6 +33,7 @@ on:
       - 'ports/linux/build.rs'
       - 'ports/windows/renderer/**'
       - 'ports/windows/library.py'
+      - 'ports/windows/range_automation.py'
       - 'ports/windows/verify-surface.py'
       - 'LICENSE'
       - 'licenses/GPUI-APACHE-2.0.txt'

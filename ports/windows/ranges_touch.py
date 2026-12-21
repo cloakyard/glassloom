@@ -2,7 +2,7 @@
 import json
 import time
 
-from components import Ranges
+from range_automation import Ranges
 from desktop import desktop
 from touch_input import Finger
 

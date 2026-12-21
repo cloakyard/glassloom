@@ -8,7 +8,7 @@ on:
       - 'ports/windows/requirements.txt'
       - '.github/workflows/windows-ranges.yml'
       - 'ports/linked_ranges.py'
-      - 'ports/windows/components.py'
+      - 'ports/windows/range_automation.py'
       - 'ports/windows/ranges.py'
       - 'ports/windows/ranges_touch.py'
       - 'ports/windows/ranges_pen.py'

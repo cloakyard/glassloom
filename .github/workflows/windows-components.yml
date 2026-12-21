@@ -9,6 +9,7 @@ on:
       - 'ports/windows/requirements.txt'
       - '.github/workflows/windows-components.yml'
       - 'ports/windows/components.py'
+      - 'ports/windows/range_automation.py'
       - 'ports/windows/waypoints.py'
       - 'scripts/waypoints_replay.py'
       - 'scripts/pane_replay.py'

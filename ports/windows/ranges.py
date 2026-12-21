@@ -8,7 +8,7 @@ import traceback
 
 from comtypes import COMError
 from appearance import dark_apps
-from components import Ranges
+from range_automation import Ranges
 from desktop import desktop
 from ranges_touch import replay_touch
 
