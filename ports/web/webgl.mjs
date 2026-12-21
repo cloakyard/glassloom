@@ -275,6 +275,7 @@ function initialize(gl, canvas, overlay) {
       request.finish(ready ? bytes : undefined);
     }
     tick = requestAnimationFrame(poll);
+    request.submitted();
   }
   function draw(source, lenses, painting, inspect, reuseOutput = false) {
     if (disposed) throw new Error("Glass renderer disposed");

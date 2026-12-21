@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 
 export async function checkForeground(page, src, backend) {
+  const styles = await page.addStyleTag({url:src.replace("index.mjs","layout.css")});
   const report = await page.evaluate(async ({src,backend}) => {
     const {mountSurface, shapeLayer, loadShader} = await import(src);
     const gl = backend === "WebGL 2";
@@ -132,8 +133,8 @@ export async function checkForeground(page, src, backend) {
       if (!restored() || live.size) throw Error("Solid fallback retained label colors or storage");
       opaque = false;
       await check("black","white","return to glass");
-      // Grow for a larger inspector, then drop its staging area as soon as
-      // the small panel returns. Sample the same pixels in both sizes.
+      // Overlapping labels during a transition share one set of five pixels.
+      // Spread them out before checking growth and subsequent shrinkage.
       const extra = Array.from({length:8},() => {
         const label = north.cloneNode(true);
         label.style.color = "";
@@ -141,17 +142,93 @@ export async function checkForeground(page, src, backend) {
       });
       const beforeGrow = allocations;
       labels = [north,south,...extra];
-      await check("black","white","expanded labels");
+      const beforeStack = copies;
+      await check("black","white","stacked labels");
       await wait(() => extra.every(el => el.style.color === "black"), "larger readback");
+      const stacked = copies-beforeStack;
+      if (allocations !== beforeGrow) throw Error("Reallocated for coincident labels");
+      extra.forEach((el,i) => el.style.left = (20+i*16)+"px");
+      key = 0;
+      await check("white","black","expanded labels");
+      await wait(() => extra.every(el => el.style.color === "white"), "separate samples");
       if (allocations !== beforeGrow+1 || live.size !== 1) throw Error("Did not replace small label buffer");
       labels = [north,south];
+      key = 2;
+      await check("black","white","compact labels");
+      if (!extra.every(el => !el.style.color)) throw Error("Retired labels kept adaptive colors");
       for (const label of extra) label.remove();
-      key = 0;
-      await check("white","black","compact labels");
       if (allocations !== beforeGrow+2 || live.size !== 1) throw Error("Retained oversized label buffer");
+
+      // This label spans white and black. A color alone cannot reach 4.5:1.
+      north.classList.add("gl-legible");
+      north.style.height = "40px";
+      north.style.top = "40px";
+      const box = north.getBoundingClientRect();
+      key = 0;
+      surface.invalidate();
+      await wait(() => north.dataset.glContrastBacking, "mixed photo");
+      const face = north.style.color === "black" ? "rgb(255, 255, 255)" : "rgb(0, 0, 0)";
+      const after = north.getBoundingClientRect();
+      if (getComputedStyle(north).backgroundColor !== face || south.dataset.glContrastBacking ||
+          box.width !== after.width || box.height !== after.height) throw Error("Incorrect contrast backing or changed layout");
+      north.style.top = "8px";
+      await check("white","black","single tone");
+      await wait(() => !north.dataset.glContrastBacking, "unneeded backing");
+      north.style.top = "40px";
+      surface.invalidate();
+      await wait(() => north.dataset.glContrastBacking, "second mixed photo");
       enabled = false;
       surface.invalidate(); await tick();
-      if (!restored() || live.size) throw Error("Toggle retained label colors or storage");
+      if (!restored() || live.size || north.dataset.glContrastBacking) throw Error("Toggle retained label colors or storage");
+
+      // Hold an actual GPU transfer across a photo change, then hold one
+      // through the deadline. A blocked label must not take down the lens.
+      north.style.top = "8px";
+      const reader = gl ? proto : GPUBuffer.prototype;
+      const read = gl ? "clientWaitSync" : "mapAsync";
+      const originalRead = reader[read];
+      let block = true, resume, polls = 0, stale = false;
+      reader[read] = function(...args) {
+        polls++;
+        if (gl) return block ? this.TIMEOUT_EXPIRED : originalRead.apply(this,args);
+        const ready = originalRead.apply(this,args);
+        return block ? Promise.all([ready, new Promise(done => resume = done)]) : ready;
+      };
+      const changes = new MutationObserver(() => { if (north.style.color === "white") stale = true; });
+      changes.observe(north,{attributes:true,attributeFilter:["style"]});
+      try {
+        enabled = true;
+        surface.invalidate();
+        await wait(() => gl ? polls : resume, "pending read");
+        key = 1;
+        surface.invalidate(); await tick();
+        block = false;
+        resume?.();
+        await wait(() => north.style.color === "black" && south.style.color === "white", "replacement photo");
+        if (stale) throw Error("An outdated read flashed white text on white artwork");
+
+        surface.setLayout({foregroundTimeoutMs:250});
+        const completed = polls;
+        block = true;
+        resume = null;
+        key = 0;
+        surface.invalidate();
+        await wait(() => gl ? polls > completed : resume, "stalled transfer");
+        await wait(() => restored() && !live.size, "restore CSS after timeout");
+        const stopped = polls;
+        await tick(); await tick(); await tick();
+        if (polls !== stopped || canvas.hidden || state.backend !== backend) throw Error("Polling or renderer failure after timeout");
+        block = false;
+        surface.setLayout({foregroundTimeoutMs:undefined});
+        key = 1;
+        await check("black","white","new transfer after timeout");
+        resume?.();
+        await tick(); await tick();
+        if (stale || north.style.color !== "black" || live.size !== 1) throw Error("Late read escaped timeout");
+      } finally {
+        changes.disconnect();
+        reader[read] = originalRead;
+      }
       // A layer used as its own label should share one measurement. The
       // independently positioned children above still moved across the art.
       labels = true;
@@ -174,7 +251,7 @@ export async function checkForeground(page, src, backend) {
       surface.setBackdrop(null);
       await tick(); await tick();
       if (!restored() || panel.style.color || live.size) throw Error("Late contrast result or storage escaped revocation");
-      return {first,repeated,crossing,away,moved,rejoined,throughPanel,steadyAllocations,scrollBoundsReads};
+      return {first,repeated,crossing,away,moved,rejoined,throughPanel,steadyAllocations,scrollBoundsReads,stacked};
     } finally {
       surface?.destroy();
       alloc[make] = create;
@@ -184,7 +261,8 @@ export async function checkForeground(page, src, backend) {
       host.remove();
     }
   }, {src,backend});
-  assert.deepEqual(report,{first:10,repeated:0,crossing:10,away:0,moved:5,rejoined:5,throughPanel:20,
+  await styles.evaluate(el => el.remove());
+  assert.deepEqual(report,{first:10,repeated:0,crossing:10,away:0,moved:5,rejoined:5,throughPanel:20,stacked:5,
     steadyAllocations:1,scrollBoundsReads:4},
     backend+" adaptive label samples");
   return report;

@@ -4,6 +4,15 @@
 }
 .gl-material-secondary { color: var(--gl-material-secondary, CanvasText); }
 
+/* Opt in on the text itself. A backing must never resize the control. */
+.gl-legible[data-gl-contrast-backing="light"] { --gl-label-backing: white; }
+.gl-legible[data-gl-contrast-backing="dark"] { --gl-label-backing: black; }
+.gl-legible[data-gl-contrast-backing] {
+  background-color: var(--gl-label-backing);
+  border-radius: .22em;
+  box-shadow: 0 0 0 .12em var(--gl-label-backing);
+}
+
 .gl-popover {
   position: fixed;
   inset: auto;

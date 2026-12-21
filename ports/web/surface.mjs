@@ -147,10 +147,11 @@ const explanations = {
 
 const defaultPixelBudget = 4096 * 4096;
 const defaultStartupTimeout = 15000;
+const defaultForegroundTimeout = 2000;
 
-function validateTimeout(ms) {
+function validateTimeout(ms, task = "startup") {
   if (!Number.isInteger(ms) || ms < 0 || ms > 2147483647) {
-    throw new RangeError("Expected a startup timeout in whole milliseconds from 0 to 2147483647");
+    throw new RangeError("Expected a " + task + " timeout in whole milliseconds from 0 to 2147483647");
   }
 }
 
@@ -168,6 +169,7 @@ function validateResolution(pixelRatio, maxBackdropPixels) {
 export function mountSurface({art, canvas, target, shader, paintBackdrop, backdropKey, material,
   layers = [{target, material}], scrollSource, profiles, active, appearance, increaseContrast = false, adaptiveForeground, pixelRatio,
   maxBackdropPixels = defaultPixelBudget, startupTimeoutMs = defaultStartupTimeout,
+  foregroundTimeoutMs = defaultForegroundTimeout,
   opaque = () => false, webgl = true, overlay = false, preferStandalone = false, diagnostic, onState = () => {}}) {
   const doc = art.ownerDocument, win = doc.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
@@ -182,12 +184,13 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     !!(typeof increaseContrast === "function" ? increaseContrast() : increaseContrast);
   validateResolution(pixelRatio, maxBackdropPixels);
   validateTimeout(startupTimeoutMs);
+  validateTimeout(foregroundTimeoutMs, "foreground");
   let renderer = null, painting, backdropLost = false, showing = false;
   let revision = 0;
   let webgpuReason = null, webgpuBound = false, webglBound = false;
   let pending = null, failure = null, compatibility = false, frame = 0, paused = false;
   let suspended = false, pageHidden = false, frozen = false;
-  const foreground = adaptiveForeground ? trackForeground(schedule) : undefined;
+  let foreground;
 
   // Revocation can run inside either appearance callback. Fall back using
   // the last presented pair without re-entering application code to read it.
@@ -494,7 +497,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           void prepare(undefined, upgrade);
         } else if (visible) {
           const targets = labels === true ? boxes.keys() : labels;
-          const inspect = foreground?.inspect(targets, backdrop.frame, painting, boxes);
+          if (targets) foreground ??= trackForeground(schedule);
+          const inspect = foreground?.inspect(targets, backdrop.frame, painting, boxes, foregroundTimeoutMs);
           visible = renderer.draw(art, stack, painting, inspect, reuseOutput) !== false; // Every write may be clipped.
         }
       } catch (error) {
@@ -599,10 +603,13 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     const ratio = "pixelRatio" in next ? next.pixelRatio : pixelRatio;
     const budget = "maxBackdropPixels" in next ? next.maxBackdropPixels ?? defaultPixelBudget : maxBackdropPixels;
     const timeout = "startupTimeoutMs" in next ? next.startupTimeoutMs ?? defaultStartupTimeout : startupTimeoutMs;
+    const readTimeout = "foregroundTimeoutMs" in next ? next.foregroundTimeoutMs ?? defaultForegroundTimeout : foregroundTimeoutMs;
+    const labels = "adaptiveForeground" in next ? next.adaptiveForeground : adaptiveForeground;
     const scroll = "scrollSource" in next ? next.scrollSource : scrollSource;
     const stack = next.layers ?? layers;
     validateResolution(ratio, budget);
     validateTimeout(timeout);
+    validateTimeout(readTimeout, "foreground");
     if (stack !== layers && (!Array.isArray(stack) || stack.some(layer => layer?.target?.nodeType !== 1))) {
       throw new TypeError("Expected an array of layers with element targets");
     }
@@ -612,8 +619,15 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     // A new policy applies to the next attempt. Layout edits must not
     // repeatedly extend a pending driver's deadline.
     startupTimeoutMs = timeout;
-    if (stack === layers && scroll === scrollSource && ratio === pixelRatio && budget === maxBackdropPixels) return;
+    foregroundTimeoutMs = readTimeout;
+    if (stack === layers && scroll === scrollSource && ratio === pixelRatio && budget === maxBackdropPixels &&
+        labels === adaptiveForeground) return;
     revision++;
+    if (labels !== adaptiveForeground || (stack !== layers && labels === true)) {
+      foreground?.clear();
+      if (!labels) foreground = undefined;
+      adaptiveForeground = labels;
+    }
     pixelRatio = ratio;
     followDisplay();
     maxBackdropPixels = budget;

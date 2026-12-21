@@ -11,6 +11,7 @@ const auto = document.querySelector("#auto");
 const labels = document.querySelectorAll("#name, output, #stops span");
 let adaptive = false, reverse = false;
 if (fader) {
+  for (const label of labels) label.classList.add("gl-legible");
   document.querySelector("#contrast").hidden = false;
   document.title = "Glassloom · Glass strength";
   document.querySelector("section").classList.add("fader");

@@ -7,13 +7,15 @@ const offsets = [[.5,.5],[.2,.3],[.8,.3],[.2,.7],[.8,.7]];
 // Only apps using adaptive ink need the sRGB conversion table.
 let linear;
 
-function ink(data, start, bgra, previous) {
+const backing = "data-gl-contrast-backing";
+
+function ink(data, indices, bgra, previous) {
   linear ??= Float64Array.from({length:256}, (_, byte) => {
     const v = byte / 255;
     return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
   });
   let low = 1, high = 0, total = 0, count = 0;
-  for (let i = start; i < start + offsets.length * 4; i += 4) {
+  for (const i of indices) {
     if (data[i+3] !== 255) continue;
     const y = .2126 * linear[data[i + (bgra ? 2 : 0)]] + .7152 * linear[data[i+1]] +
       .0722 * linear[data[i + (bgra ? 0 : 2)]];
@@ -26,9 +28,9 @@ function ink(data, start, bgra, previous) {
   // Maximize the weakest contrast. Keep a legible choice through the
   // narrow overlap around middle gray so a noisy pixel cannot flash text.
   const black = (low + .05) / .05, white = 1.05 / (high + .05);
-  if (previous && Math.min(black, white) >= 4.5) return previous;
-  if (black === white) return total / count + .05 > Math.sqrt(.0525) ? "black" : "white";
-  return black > white ? "black" : "white";
+  const dark = black === white ? total / count + .05 > Math.sqrt(.0525) : black > white;
+  const color = previous && Math.min(black, white) >= 4.5 ? previous : dark ? "black" : "white";
+  return {color, face: Math.max(black, white) < 4.5 ? (dark ? "light" : "dark") : null};
 }
 
 function contains(rect, x, y) {
@@ -78,17 +80,25 @@ function changedGlass(before, after) {
 
 export function trackForeground(schedule) {
   const managed = new Map();
-  let previous, pending, dirty, storage;
+  let previous, pending, storage, timer;
+
+  function setBacking(el, face) {
+    if (face === null) el.removeAttribute(backing);
+    else el.setAttribute(backing, face);
+  }
 
   function restore(el) {
     const saved = managed.get(el);
     if (saved && el.style.color === saved.ink) el.style.setProperty("color", saved.color, saved.priority);
+    if (saved && saved.face !== saved.original && el.getAttribute(backing) === saved.face) {
+      setBacking(el, saved.original);
+    }
     managed.delete(el);
   }
   function clear() {
     const request = pending;
     pending = previous = undefined;
-    dirty = false;
+    clearTimeout(timer);
     request?.cancel?.();
     storage?.release();
     storage = undefined;
@@ -109,7 +119,7 @@ export function trackForeground(schedule) {
     }
     return storage;
   }
-  function inspect(targets, area, painting, boxes) {
+  function inspect(targets, area, painting, boxes, timeout) {
     if (!targets) { clear(); return; }
     return (batches, width, height) => {
       const layers = batches.flatMap(batch => batch.layers);
@@ -130,37 +140,66 @@ export function trackForeground(schedule) {
         restore(el);
       }
       const changes = painting && previous?.painting === painting && changedGlass(previous.layers, layers);
-      const sampled = [], points = [];
+      const sampled = [];
       for (const [el, pixels] of labels) {
         const prior = changes && previous.labels.get(el);
         if (pixels === prior && (!changes.length ||
           !pixels.some(([x,y]) => changes.some(rect => contains(rect,x,y))))) continue;
         sampled.push(el);
-        points.push(...pixels);
       }
       // One transfer per surface at a time. Coalesce motion, including a
       // final invalidation that arrives before the previous read completes.
-      if (pending) { dirty = sampled.length > 0; return; }
+      if (pending) {
+        pending.dirty = sampled.length > 0;
+        // A changed key or moved label can invalidate a queued read before
+        // it completes. Leave unaffected labels free to accept their result.
+        // A live, unkeyed video still needs updates while frames keep moving.
+        pending.stale = pending.dirty && new Set(painting ? sampled :
+          sampled.filter(el => labels.get(el) !== previous.labels.get(el)));
+        return;
+      }
       previous = {painting, labels, layers:painting ? layers : undefined};
       if (!sampled.length) return;
+      // Repeated positions (stacked labels or tiny bounds) cost one copy
+      // per distinct pixel. Preserve each label's five luminance weights.
+      const points = [], positions = new Map();
+      const indices = sampled.map(el => labels.get(el).map(point => {
+        const key = point[1] * width + point[0];
+        if (!positions.has(key)) {
+          positions.set(key, points.length * 4);
+          points.push(point);
+        }
+        return positions.get(key);
+      }));
       const size = points.length * 4;
-      const request = {points, size, reserve: (owner, allocate) => reserve(owner, size, allocate), finish(data, bgra = false) {
+      // Start the deadline after submission. The first draw itself can
+      // spend time in the driver. Expiration stops fence polling and
+      // restores host styles without scheduling a retry loop.
+      function submitted() {
+        if (timeout && pending === request) timer = setTimeout(() => { if (pending === request) clear(); }, timeout);
+      }
+      const request = {points, size, submitted, reserve: (owner, allocate) => reserve(owner, size, allocate), finish(data, bgra = false) {
         if (pending !== request) return;
         pending = undefined;
+        clearTimeout(timer);
         if (!data) { clear(); return; }
-        if (dirty) { dirty = false; schedule(); }
+        if (request.dirty) schedule();
         for (let i = 0; i < sampled.length; i++) {
           const el = sampled[i];
           if (!labels.has(el)) continue; // Retired during the transfer.
           if (!el.isConnected) { labels.delete(el); restore(el); continue; }
+          if (request.stale && request.stale.has(el)) { labels.set(el, null); continue; }
           const saved = managed.get(el);
-          const color = ink(data, i * offsets.length * 4, bgra, saved?.ink);
-          if (!color) { restore(el); continue; }
-          if (saved?.ink === color) continue;
-          const state = saved ?? {color:el.style.color, priority:el.style.getPropertyPriority("color")};
+          const choice = ink(data, indices[i], bgra, saved?.ink);
+          if (!choice) { restore(el); continue; }
+          const {color, face} = choice;
+          const state = saved ?? {color:el.style.color, priority:el.style.getPropertyPriority("color"),
+            original:el.getAttribute(backing), face:null};
+          if (face !== state.face) setBacking(el, face ?? state.original);
+          if (color !== state.ink) el.style.setProperty("color", color, state.priority);
           state.ink = color;
+          state.face = face;
           managed.set(el, state);
-          el.style.setProperty("color", color, state.priority);
         }
       }};
       pending = request;

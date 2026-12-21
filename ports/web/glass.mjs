@@ -817,6 +817,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           {texture:frame, origin:{x,y}}, {buffer, offset:i * 4}, {width:1, height:1}));
       }
       device.queue.submit([encoder.finish()]);
+      if (buffer) request.submitted();
       if (buffer) buffer.mapAsync(GPUMapMode.READ, 0, request.size).then(() => {
         if (buffer.mapState !== "mapped") return;
         try {
