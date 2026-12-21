@@ -105,11 +105,13 @@ These are mean absolute RGB differences from SwiftUI out of 255 in the outer 2 p
 
 | Backdrop | Light before | Light after | Dark before | Dark after |
 | --- | ---: | ---: | ---: | ---: |
-| Original chart | 9.265 | 7.982 | 8.687 | 6.827 |
-| Shifted chart | 9.620 | 8.642 | 9.735 | 7.628 |
-| Tonal steps | 6.933 | 6.181 | 7.792 | 6.681 |
+| Original chart | 9.265 | 7.983 | 8.687 | 6.812 |
+| Shifted chart | 9.620 | 8.633 | 9.735 | 7.582 |
+| Tonal steps | 6.933 | 6.041 | 7.792 | 6.625 |
 
-All six rims improved on each backend. The scored interiors stayed pixel-identical. A separate check isolates the rim within 19 pt horizontally of each join. On the shifted chart, WebGPU error there fell from 11.967 to 9.041 in dark mode and 12.619 to 12.298 in light mode. All three backdrops informed this adjustment.
+The latest adjustment retains more local color on the light rim and softens the dark highlight as it turns. Within 19 pt horizontally of each join, error fell on all six scenes per renderer. On the shifted chart, WebGPU shoulder error fell from 12.298 to 11.619 in light mode and 9.041 to 8.874 in dark mode. All three backdrops informed the adjustment.
+
+Against the [previous build](https://github.com/cloakyard/glassloom/tree/c5f1c437/evidence/web), the full light rim on the original chart rose by 0.001 on WebGPU and 0.004 on WebGL 2. The other five rim scores fell on both. All Regular interiors and every Clear and Increase Contrast crop matched the earlier pixels exactly. The new captures used Chromium 161 on Debian 13. The [shared check](../scripts/fixture.py) requires light Regular shoulder error below 12.2/255 on both contour charts.
 
 For 112 × 40 pt capsules, the replay reconstructs the bare bands from exposed rows and columns of the [SwiftUI scroll recordings](../evidence/interaction/scroll-glass/regular-rim/mac). Across 16 positions, mean rim error on software Vulkan fell from 12.59 to 11.25 at 1× and 12.98 to 11.31 at 2×. The 1× reference averages each block of four native pixels. The [per-position limits](../evidence/interaction/scroll-glass/regular-rim/replay-rim.json) store the two scores in that order, with a tolerance below one RGB level. These comparisons measure still frames at registered offsets. Live scrolling on hardware remains open.
 
@@ -139,15 +141,17 @@ Run `python3 scripts/check_wgsl.py evidence/macos/contrast/increased/light --cle
 
 How close is Regular glass to SwiftUI? The table compares the same shifted chart under a 248 × 76 pt capsule. Each number is the mean absolute RGB error out of 255 in that region. The [SwiftUI reference](../evidence/macos/conditions.json) used a key window at rest, macOS 27.2.1, 2×, standard contrast and no pointer or touch input.
 
-| Replay | Light interior | Light rim | Dark interior | Dark rim |
-| --- | ---: | ---: | ---: | ---: |
-| [Metal on macOS 26.7.3](https://github.com/cloakyard/glassloom/actions/runs/50579481694/job/156069202579), Apple Paravirtual | 5.397 | 8.629 | 5.351 | 7.637 |
-| Linux WGSL on llvmpipe | 5.658 | 8.747 | 5.436 | 7.792 |
-| Windows HLSL translated to Vulkan on the same adapter | 5.658 | 8.747 | 5.436 | 7.792 |
-| [WebGPU](../evidence/web/glass/results.json) on SwiftShader | 5.392 | 8.642 | 5.352 | 7.628 |
-| [WebGL 2](../evidence/web/webgl/results.json) on SwiftShader | 5.388 | 8.634 | 5.344 | 7.626 |
+Each pair lists **light / dark**. Shoulders are the parts of the rim where the straight edges meet the rounded ends.
 
-The light rim scores differ by just 0.113 across these replays. All still miss the SwiftUI highlight where the straight edge meets the curve. Error there reaches 12.550/255 on llvmpipe. The [Windows WARP readbacks](#native-windows-readback) exercise D3D11 separately. Physical GPUs, moving content and touch on iOS 27 and iPadOS 27 still need matched captures.
+| Replay | Interior | Rim | Shoulders |
+| --- | ---: | ---: | ---: |
+| [Metal on macOS 26.7.3](https://github.com/cloakyard/glassloom/actions/runs/50799677769/job/156770314614), Apple Paravirtual | 5.397 / 5.351 | 8.624 / 7.595 | 11.604 / 8.881 |
+| Linux WGSL on llvmpipe | 5.658 / 5.436 | 8.688 / 7.739 | 11.859 / 8.726 |
+| Windows HLSL translated to Vulkan on llvmpipe | 5.658 / 5.436 | 8.688 / 7.739 | 11.859 / 8.726 |
+| [WebGPU](../evidence/web/glass/results.json) on SwiftShader | 5.392 / 5.352 | 8.633 / 7.582 | 11.619 / 8.874 |
+| [WebGL 2](../evidence/web/webgl/results.json) on SwiftShader | 5.388 / 5.344 | 8.632 / 7.581 | 11.616 / 8.869 |
+
+The light rim scores span just 0.064/255 across these replays, yet every renderer still differs most from SwiftUI at the light shoulder. The software runs used Debian 13 with llvmpipe (LLVM 19.1.7) or Chromium 161 on SwiftShader. The [Windows WARP readbacks](#native-windows-readback) exercise D3D11 separately. Physical GPUs, moving content and touch on iOS 27 and iPadOS 27 still need matched captures.
 
 The browser report also flags a 7.601/255 WebGPU interior difference from an older Metal capture on dark tonal steps with Increase Contrast. Against SwiftUI, the same region scores 0.989 on WebGPU and 0.992 in the linked Metal replay. Those two scores measure fit to SwiftUI independently.
 
