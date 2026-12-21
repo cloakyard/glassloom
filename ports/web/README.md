@@ -25,7 +25,7 @@ On `dev`, open [Field Notes](http://127.0.0.1:4321/editor.html) after the build 
 
 ### Start with the sidebar
 
-Mount the rail in a box with a definite height. Pass the editor as `container` when the app shares a window. Supply a fresh trusted SVG element for each icon, including Search and X. The host chooses the active item and can decline a change while an edit is invalid.
+Mount the rail in a box with a definite height. The sidebar and inspector need only `editor.css`. Pass the editor as `container` when the app shares a window. Supply a fresh trusted SVG element for each icon, including Search and X. Search builds its rows and icons on first open and reuses them. The host chooses the active item and can decline a change while an edit is invalid.
 
 ```js
 const tools = mountIconRail(slot, {
@@ -62,9 +62,9 @@ Open the local URL printed by Vite. Change Exposure, press Enter and choose Undo
 
 **In an existing React 19 app**, copy the complete `glassloom-<hash>` folder into your source tree. The generated [example](example/react-editor.tsx) and its CSS can sit beside it. Use the actual folder name in imports. Keep the app's existing React and React DOM instances.
 
-- Start with `IconRail` from `react.mjs`. Import `layout.css` then `editor.css`. Pass immutable items, localized strings, an icon function returning SVG elements, `selected` and `onChoose`. Use `section` for document sections. Updating disabled items preserves an open search. Replacing the catalog or its labels rebuilds the rail. Keep selection and command validation in the app.
+- Start with `IconRail` from `react.mjs` and import `editor.css`. Pass immutable items, localized strings, an icon function returning SVG elements, `selected` and `onChoose`. Use `section` for document sections. Keep the icon function stable to reuse portals while typing. Updating disabled items preserves an open search. Replacing the catalog or its labels rebuilds the rail.
 - For the inspector, call `useEditorLayout(rootRef)` and give `PrecisionField` the committed value. Use `onPreview` for a temporary change, `onCancel` to discard it and `onCommit` for one history entry. Key the field by document and property when switching editors. The [types](react.d.mts) include refs for search and validation.
-- Document and writing tools can stop here. The controls work without a canvas. For approved artwork, import [`useEditorGlass`](react-glass.d.mts) separately from `react-glass.mjs`. Pass the two canvas refs and layer refs in paint order. Use `maxBackdropPixels` to cap backing resolution. Keep the source object stable, change its `backdropKey()` when pixels change and call `invalidate()`.
+- Document and writing tools can stop here. The controls work without a canvas. For approved artwork, import [`useEditorGlass`](react-glass.d.mts) separately from `react-glass.mjs`. Pass the two canvas refs and layer refs in paint order. Keep the canvases mounted to reuse the renderer across inspector and resolution changes. Keep the source object stable, change its `backdropKey()` when pixels change and call `invalidate()`.
 - Call `revoke()` **before** replacing a file or opening a protected tool. Set the backdrop to `null` and clear app-owned decoders and caches. A revoked object stays blocked for the lifetime of the hook, even across canvas replacement. Supply a fresh object for newly approved artwork. Both `opaque` and `suspended` retain permission.
 
 ### Preview the inspector and tabs
@@ -105,6 +105,8 @@ Set `--gl-editor-rail-width` (minimum 60px), `--gl-editor-inspector-width` (wide
 Resetting a draft to its committed value restores the host preview through `onCancel` (or `onPreview` when omitted). Resetting a committed change calls `onCommit` once. Opening search with `tools.open()` and dismissing it preserves the draft and selection even with blur commits enabled.
 
 ### Limit backdrop uploads
+
+In plain JavaScript call `surface.setLayout({layers, scrollSource, maxBackdropPixels})` to replace the ordered layers, scroll listener or pixel budget in place. Omitted options stay unchanged. Pass a fresh array for layer changes. The surface disposes removed layers and keeps shared ones. Pass `pixelRatio: undefined` to resume display tracking. Layout changes retain permission to paint. [Revoke artwork](#revoke-artwork-before-switching-files) before changing files.
 
 Pass `overlay: true` to `mountSurface` when the source canvas always paints an **opaque** background and stays visible directly under the glass canvas. Give both canvases the same CSS size, position and transform. Put text and controls above them. Keep the default for transparent artwork, hidden sources or when the glass canvas alone must contain the whole frame.
 

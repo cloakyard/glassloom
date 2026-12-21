@@ -299,7 +299,7 @@ Open **All sections** with the search button, Ctrl+K or ⌘K. Search for **Type*
 
 Choose **Background** and select a local JPEG, PNG or WebP photo. Compare Liquid Glass with **Solid**, then choose **Remove** to return to the landscape. The photo stays on this device. **Save text** downloads only the title and note.
 
-Load `editor.css` after `layout.css`. Keep both beside their matching JS and shader. Follow the [sidebar, inspector and privacy guide](https://github.com/cloakyard/glassloom/blob/dev/ports/web/README.md#bring-the-editor-controls-into-an-app).
+The sidebar and inspector need only `editor.css`. For the tab dock, load `layout.css` first. Keep both beside their matching JS and shader. Follow the [sidebar, inspector and privacy guide](https://github.com/cloakyard/glassloom/blob/dev/ports/web/README.md#bring-the-editor-controls-into-an-app).
 
 Hidden browser tabs pause automatically. If another panel covers the editor, call `surface.setSuspended(true)` to release frame textures and `surface.setSuspended(false)` to resume. Both suspension and solid mode retain access to artwork. Call `surface.setBackdrop(null)` before switching photos or opening a protected tool. If you use `createAsyncImage`, follow with `clear()` to discard pending and decoded images.
 
