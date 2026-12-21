@@ -1,9 +1,10 @@
 import {commandAvailable, mountPopover} from "./popover.mjs";
-import {watchEditorSpace} from "./editor-space.mjs";
+import {editorBreakpoints, editorDefaults, watchEditorSpace} from "./editor-space.mjs";
 
 // The host renders trusted icon nodes, supplies localized strings and owns selection.
 export function mountIconRail(root, {items, strings, icon, onChoose, selected, section = false,
-  delay = 300, container = root.ownerDocument.documentElement}) {
+  delay = editorDefaults.delay, breakpoints, container = root.ownerDocument.documentElement}) {
+  const sizes = editorBreakpoints(breakpoints);
   if (!items.length || new Set(items.map(item => item.id)).size !== items.length ||
       items.some(({id,label}) => typeof id !== "string" || !id || !label?.trim()) ||
       !["title","browse","search","close"].every(name => strings[name]?.trim()) ||
@@ -266,7 +267,7 @@ export function mountIconRail(root, {items, strings, icon, onChoose, selected, s
       (visible[next] ?? search).focus();
     }
   });
-  watchEditorSpace(container, signal, (space, compact) => {
+  watchEditorSpace(container, signal, sizes, (space, compact) => {
     if (compact && list.contains(rail.getRootNode().activeElement)) launcher.focus({preventScroll:true});
     rail.dataset.glSpace = space;
     list.hidden = compact;

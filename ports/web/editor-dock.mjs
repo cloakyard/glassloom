@@ -1,15 +1,25 @@
 import {bindContact} from "./contact.mjs";
-import {watchEditorSpace} from "./editor-space.mjs";
+import {editorBreakpoints, editorDefaults, watchEditorSpace} from "./editor-space.mjs";
 
 const translate = (x,y) => "translate("+x+"px,"+y+"px)";
 
-// GlassPairMotion's SwiftUI .smooth(duration: 0.35) response. Speed is
+// Validate before bindTabs installs listeners or changes panel visibility.
+export function dockOptions(options) {
+  const spring = {...editorDefaults.spring,...options.spring};
+  const {duration,reversalImpulse} = spring;
+  if (!Number.isFinite(duration) || duration < 0 || !Number.isFinite(reversalImpulse) ||
+      reversalImpulse < 0 || reversalImpulse > 1)
+    throw new RangeError("Expected nonnegative milliseconds and a reversal impulse from 0 to 1");
+  return {...options,spring,breakpoints:editorBreakpoints(options.breakpoints)};
+}
+
+// GlassPairMotion's critically damped response. Speed is
 // signed travel per unit of normalized time t, not pixels per display frame.
-function glide(marker,from,to,y,speed) {
+function glide(marker,from,to,y,speed,{duration,reversalImpulse}) {
   const distance = to-from;
   if (Math.abs(distance) < .02) return;
-  const omega = 2*Math.PI/350;
-  const slope = speed*distance < 0 ? .84 : 1-Math.min(1,speed/distance);
+  const omega = 2*Math.PI/duration;
+  const slope = speed*distance < 0 ? 1-reversalImpulse : 1-Math.min(1,speed/distance);
   // Sample densely near takeoff and sparsely in the tail. Let the compositor
   // interpolate at the display rate, including on the solid fallback.
   const keys = [];
@@ -37,7 +47,7 @@ export function availableTab(tab) {
 // The indicator has no semantics or hit target. A host can optionally include
 // it after the dock in its surface stack for a second, refracting lens.
 export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocument.documentElement,
-  showTogether = false, invalidate, fallbackFocus} = {}) {
+  showTogether = false, invalidate, fallbackFocus, breakpoints, spring}) {
   const events = new AbortController(), {signal} = events;
   const doc = root.ownerDocument, win = doc.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
@@ -61,7 +71,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const x = left-area.left-root.clientLeft, y = box.top-area.top-root.clientTop;
     if (!marker.hidden && last?.x === x && last.y === y && last.width === box.width &&
         last.height === box.height && last.left === area.left && last.top === area.top) return;
-    const animate = !marker.hidden && !reduced.matches && !root.hasAttribute("data-gl-tracking") &&
+    const animate = !marker.hidden && spring.duration > 0 && !reduced.matches && !root.hasAttribute("data-gl-tracking") &&
       last.y === y && last.x !== x && last.left === area.left && last.top === area.top;
     // Read the actual composited position only when interrupting a spring.
     const from = animate && motion ? marker.getBoundingClientRect().left-area.left-root.clientLeft : last?.x;
@@ -72,7 +82,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     if (last?.height !== box.height) marker.style.height = box.height+"px";
     last = {x,y,width:box.width,height:box.height,left:area.left,top:area.top};
     marker.style.transform = translate(x,y);
-    if (animate) motion = glide(marker,from,x,y,speed);
+    if (animate) motion = glide(marker,from,x,y,speed,spring);
     if (motion) {
       motion.animation.onfinish = motion.animation.oncancel = settle;
       if (invalidate) frame = win.requestAnimationFrame(follow);
@@ -229,7 +239,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       }
     }
   }
-  watchEditorSpace(container,signal,space => {
+  watchEditorSpace(container,signal,breakpoints,space => {
     const focus = root.getRootNode().activeElement;
     // If both panels were visible, keep the one being edited when splitting.
     const current = joined ? panels.findIndex(panel => panel.contains(focus)) : -1;

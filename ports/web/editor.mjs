@@ -1,13 +1,14 @@
 import {mountTouchSlider} from "./slider.mjs";
 import {openingPopoverFrom} from "./popover.mjs";
-import {watchEditorSpace} from "./editor-space.mjs";
+import {editorBreakpoints, watchEditorSpace} from "./editor-space.mjs";
 import {availableArea, followEditingViewport} from "./editing-viewport.mjs";
 
 const textInputs = new Set(["text","search","email","url","tel","password","number"]);
 
 // CSS changes the composition without reparenting the field, replacing the
 // active panel or touching the document model. Leave pinch zoom to the UA.
-export function mountEditorLayout(root, {writing = false, onChange} = {}) {
+export function mountEditorLayout(root, {writing = false, breakpoints, onChange} = {}) {
+  const sizes = editorBreakpoints(breakpoints);
   const events = new AbortController(), {signal} = events;
   const win = root.ownerDocument.defaultView;
   const viewport = win.visualViewport, keyboard = win.navigator.virtualKeyboard;
@@ -60,7 +61,7 @@ export function mountEditorLayout(root, {writing = false, onChange} = {}) {
     }
   }
   root.toggleAttribute("data-gl-writing",writing);
-  watchEditorSpace(root,signal,next => {
+  watchEditorSpace(root,signal,sizes,next => {
     space = next;
     root.dataset.glEditor = space;
     onChange?.(space);

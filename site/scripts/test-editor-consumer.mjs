@@ -963,7 +963,76 @@ async function checkDockMotion(page, first, second, a, b) {
   await page.emulateMedia({reducedMotion:"reduce"});
 }
 
+async function checkEditorOptions(page,src) {
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.evaluate(async src => {
+    const {mountEditorLayout,mountTabDock,mountIconRail,editorDefaults} = await import(src);
+    const host = document.body.appendChild(document.createElement("main"));
+    host.style.cssText = "position:fixed;inset:0 auto auto 0;width:790px;height:640px;" +
+      "--gl-editor-rail-width:72px;--gl-editor-dock-width:300px;--gl-editor-icon-size:24px;" +
+      "--gl-editor-inspector-width:380px;--gl-editor-selected:rgb(20, 48, 70)";
+    host.innerHTML = '<nav><div role="tablist" data-gl-section="views">' +
+      '<button role="tab" id="a" aria-controls="left">Edit</button>' +
+      '<button role="tab" id="b" aria-controls="right">Preview</button></div></nav>' +
+      '<aside class="gl-inspector" id="left"><input disabled></aside>' +
+      '<section id="right" tabindex="0" class="gl-stage">Preview</section>';
+    const [bar,inspector,stage] = host.children;
+    const options = {container:host,breakpoints:{tablet:800,wide:910},
+      spring:{duration:editorDefaults.spring.duration*2,reversalImpulse:0}};
+    for (const bad of [{breakpoints:{tablet:900,wide:800}},{spring:{duration:-1}},{spring:{reversalImpulse:2}}]) {
+      const before = host.innerHTML;
+      try { mountTabDock(bar,{adaptive:bad}); throw Error("Invalid configuration accepted"); }
+      catch (error) { if (!(error instanceof RangeError) || host.innerHTML !== before) throw error; }
+    }
+    const layout = mountEditorLayout(host,{...options,writing:true});
+    const tools = mountIconRail(host,{...options,items:[{id:"crop",label:"Crop",icon:"crop"}],
+      icon:() => document.createElementNS("http://www.w3.org/2000/svg","svg"),onChoose() {},
+      strings:{title:"Tools",browse:"Browse",search:"Search",close:"Close",count:String}});
+    const dock = mountTabDock(bar,{adaptive:{...options,showTogether:true,fallbackFocus:inspector.firstChild}});
+    const [first,last] = bar.querySelectorAll("button"), marker = dock.indicator;
+    const width = node => node.getBoundingClientRect().width;
+    function check(space) {
+      if (layout.space !== space || tools.rail.dataset.glSpace !== space || bar.dataset.glSpace !== space)
+        throw Error("Inconsistent custom layout at "+space);
+    }
+    const frame = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+    await frame();
+    check("phone");
+    host.style.width = "820px";
+    await frame();
+    check("tablet");
+    if (width(tools.rail) !== 72 || width(bar) !== 300 || width(tools.rail.querySelector("svg")) !== 24 ||
+        getComputedStyle(marker).backgroundColor !== "rgb(20, 48, 70)") throw Error("Editor overrides lost");
+    function seek(tab,ms) {
+      dock.update({selection:tab.id});
+      const [animation] = marker.getAnimations();
+      animation.pause();
+      animation.currentTime = ms;
+      return (marker.getBoundingClientRect().left-first.getBoundingClientRect().left) / width(first);
+    }
+    const turn = seek(last,280);
+    if (Math.abs(turn-.7154) > .005 || Math.abs(seek(first,80)/turn-.838) > .005)
+      throw Error("Custom duration or reversal impulse ignored");
+    last.click();
+    host.style.width = "960px";
+    await frame();
+    check("wide");
+    if (document.activeElement !== stage || !bar.hidden || width(inspector) !== 380 || marker.getAnimations().length)
+      throw Error("A disabled focus fallback stranded focus or motion");
+    dock.destroy();
+    host.style.width = "820px";
+    await frame();
+    const instant = mountTabDock(bar,{selection:"a",adaptive:{...options,spring:{duration:0}}});
+    instant.update({selection:"b"});
+    if (instant.indicator.getAnimations().length ||
+        Math.abs(instant.indicator.getBoundingClientRect().left-last.getBoundingClientRect().left)>1)
+      throw Error("Zero duration must place the selection immediately");
+    instant.destroy(); tools.destroy(); layout.destroy(); host.remove();
+  },src);
+}
+
 export async function checkDestinations(page, src) {
+  await checkEditorOptions(page,src);
   await page.emulateMedia({reducedMotion:"reduce"});
   for (const labels of [["Photo","Batch"],["Page","Grid"],["Edit","Preview"]]) {
     await page.evaluate(async ({src,labels}) => {

@@ -1,12 +1,12 @@
 /* Optional editor controls. Load after layout.css. A readable local face
    remains over both bright and dark artwork, including on software fallback. */
 :is(.gl-rail,.gl-index,.gl-name,.gl-destinations,.gl-inspector,.gl-precision) {
-  --gl-face: light-dark(#f7f8fa, #20242c);
-  --gl-text: light-dark(#171c25, #f7f8fc);
-  --gl-focus: light-dark(#003879, #c7f4ff);
-  --gl-boundary: light-dark(#455970, #c2cfdf);
-  --gl-line: light-dark(#15233c38, #ffffff42);
-  --gl-selected: light-dark(#e3e6eb, #393b41);
+  --gl-face: var(--gl-editor-face, light-dark(#f7f8fa, #20242c));
+  --gl-text: var(--gl-editor-text, light-dark(#171c25, #f7f8fc));
+  --gl-focus: var(--gl-editor-focus, light-dark(#003879, #c7f4ff));
+  --gl-boundary: var(--gl-editor-boundary, light-dark(#455970, #c2cfdf));
+  --gl-line: var(--gl-editor-line, light-dark(#15233c38, #ffffff42));
+  --gl-selected: var(--gl-editor-selected, light-dark(#e3e6eb, #393b41));
   --gl-accent: var(--gl-editor-tint, light-dark(#03439b, #b6e5ff));
   color: var(--gl-text);
   font: 500 .9375rem/1.35 var(--gl-font, system-ui, sans-serif);
@@ -19,7 +19,7 @@
   border: none;
 }
 :is(.gl-rail,.gl-destinations,.gl-inspector)[data-gl-live] {
-  background: light-dark(rgb(247 248 250 / .74), rgb(32 36 44 / .78));
+  background: var(--gl-editor-live-face, light-dark(rgb(247 248 250 / .74), rgb(32 36 44 / .78)));
   box-shadow: inset 0 1px 0 #ffffff52, inset 0 0 0 1px #ffffff24, 0 4px 16px #11203216;
 }
 :is(.gl-rail,.gl-index,.gl-destinations,.gl-precision) button {
@@ -41,8 +41,8 @@
 }
 :is(.gl-rail,.gl-index,.gl-destinations) svg {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: var(--gl-editor-icon-size, 20px);
+  height: var(--gl-editor-icon-size, 20px);
   stroke-width: 1.7;
 }
 :is(.gl-rail,.gl-index,.gl-destinations,.gl-precision) button:where(:not(:disabled,[aria-disabled=true])):hover {
@@ -75,13 +75,18 @@
   outline: 2px solid var(--gl-focus);
   outline-offset: -3px;
 }
+/* Keep the rail and its grid track together, including the 44px target
+   and both padding edges when an app requests a narrower rail. */
+:is([data-gl-editor],.gl-rail) {
+  --gl-rail-width: max(60px, var(--gl-editor-rail-width, 60px));
+}
 .gl-rail {
   display: flex;
   flex-direction: column;
-  width: 60px;
+  width: var(--gl-rail-width);
   height: 100%;
   padding: 8px;
-  border-radius: 30px;
+  border-radius: calc(var(--gl-rail-width) / 2);
   gap: 7px;
 }
 .gl-rail:is([data-gl-space=phone],[data-gl-space=short]) {
@@ -198,7 +203,8 @@
   box-sizing: border-box;
   max-height: var(--gl-visible, none);
   overflow-y: auto;
-  grid-template: "rail tabs inspector" auto "rail stage inspector" minmax(0,1fr) / 60px minmax(0,1fr) clamp(286px,27%,360px);
+  grid-template: "rail tabs inspector" auto "rail stage inspector" minmax(0,1fr) /
+    var(--gl-rail-width) minmax(0,1fr) var(--gl-editor-inspector-width, clamp(286px,27%,360px));
   gap: 12px;
 }
 [data-gl-editor] > .gl-rail { grid-area: rail; min-height: 0; }
@@ -206,10 +212,11 @@
 [data-gl-editor] > .gl-destinations { grid-area: tabs; justify-self: center; }
 [data-gl-editor] > .gl-inspector { grid-area: inspector; }
 [data-gl-editor=wide][data-gl-writing] {
-  grid-template-columns: 60px minmax(0,1fr) clamp(340px,36%,474px);
+  grid-template-columns: var(--gl-rail-width) minmax(0,1fr) var(--gl-editor-inspector-width, clamp(340px,36%,474px));
 }
 [data-gl-editor=tablet] {
-  grid-template: "rail tabs" auto "rail stage" minmax(0,1fr) "rail inspector" minmax(0,42%) / 60px minmax(0,1fr);
+  grid-template: "rail tabs" auto "rail stage" minmax(0,1fr) "rail inspector" minmax(0,42%) /
+    var(--gl-rail-width) minmax(0,1fr);
 }
 [data-gl-editor=phone] {
   grid-template: "stage stage" minmax(0,1fr) "inspector inspector" minmax(0,60%) "tabs rail" 56px / minmax(0,1fr) 56px;
@@ -325,7 +332,7 @@
   --gl-tab-gap: 0px;
   position: relative;
   isolation: isolate;
-  width: min(100%, 264px);
+  width: min(100%, var(--gl-editor-dock-width, 264px));
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
@@ -347,8 +354,8 @@
   line-height: 1.1;
 }
 .gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) svg {
-  width: 22px;
-  height: 22px;
+  width: var(--gl-editor-icon-size, 22px);
+  height: var(--gl-editor-icon-size, 22px);
 }
 .gl-destinations[data-gl-dock] [role=tab][aria-selected=true] {
   color: var(--gl-accent);

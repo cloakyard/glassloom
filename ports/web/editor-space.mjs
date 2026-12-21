@@ -1,6 +1,23 @@
+// One set of options can be shared by the layout, dock and tool rail.
+// Each mount snapshots its values so later edits cannot split their layout.
+export const editorDefaults = Object.freeze({
+  breakpoints:Object.freeze({tablet:700,wide:1000,shortWidth:520,shortHeight:560}),
+  spring:Object.freeze({duration:350,reversalImpulse:.16}),
+  delay:300,
+});
+
+export function editorBreakpoints(overrides) {
+  if (overrides === undefined) return editorDefaults.breakpoints;
+  const sizes = {...editorDefaults.breakpoints,...overrides};
+  const {tablet,wide,shortWidth,shortHeight} = sizes;
+  if (![tablet,wide,shortWidth,shortHeight].every(n => Number.isFinite(n) && n > 0) || tablet >= wide)
+    throw new RangeError("Expected positive editor breakpoints with tablet below wide");
+  return sizes;
+}
+
 // Use the editor's own measured space in a split window or embedded app.
 // The host supplies a box with a definite size independent of the controls.
-export function watchEditorSpace(container, signal, layout) {
+export function watchEditorSpace(container, signal, {tablet,wide,shortWidth,shortHeight}, layout) {
   const win = container.ownerDocument.defaultView;
   const viewport = container === container.ownerDocument.documentElement;
   let last;
@@ -8,8 +25,8 @@ export function watchEditorSpace(container, signal, layout) {
     const width = viewport ? win.innerWidth : container.clientWidth;
     const height = viewport ? win.innerHeight : container.clientHeight;
     if (!width || !height) return;
-    const next = height <= 560 && width >= 520 ? "short" : width < 700 ? "phone"
-      : width < 1000 ? "tablet" : "wide";
+    const next = height <= shortHeight && width >= shortWidth ? "short" : width < tablet ? "phone"
+      : width < wide ? "tablet" : "wide";
     if (last !== next) {
       last = next;
       layout(next, next === "phone" || next === "short");

@@ -1,4 +1,4 @@
-import {availableTab, bindEditorDock} from "./editor-dock.mjs";
+import {availableTab, bindEditorDock, dockOptions} from "./editor-dock.mjs";
 import {bindDivider} from "./panes.mjs";
 
 // Controls report user changes. Hosts can restore a snapshot with update()
@@ -98,6 +98,7 @@ function bindTabs(group, onChange, showTogether) {
 // back to the first visible tab until a user chooses another destination.
 export function mountTabDock(root, {selection, hiddenSections = [], order = [], minimized = false, adaptive,
   onChange = () => {}} = {}) {
+  if (adaptive) adaptive = dockOptions(adaptive);
   const sections = [...root.querySelectorAll(":scope > [data-gl-section]")];
   const members = sections.map(section => [...section.querySelectorAll(':scope > button[role="tab"]')]);
   const names = sections.map(section => section.dataset.glSection);
