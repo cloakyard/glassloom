@@ -329,11 +329,54 @@ export async function checkProbeDeadline(browser, url) {
   }
 }
 
+// Link real programs. Hold only the driver completion signal and make
+// synchronous status checks fail while the editor must stay interactive.
+function holdWebGLLink(mode) {
+  Object.defineProperty(navigator,"gpu",{value:undefined});
+  const proto = WebGL2RenderingContext.prototype;
+  const {getExtension, getProgramParameter, clientWaitSync, deleteSync, linkProgram, deleteProgram} = proto;
+  const completion = 0x91b1;
+  const track = window.link = {attempts:0, programs:0, fences:0, polls:0};
+  let blocked = true;
+  function pending() {
+    track.polls++;
+    window.finishOld = () => { blocked = false; };
+  }
+  proto.linkProgram = function(program) {
+    track.attempts++;
+    return linkProgram.call(this,program);
+  };
+  proto.getExtension = function(name) {
+    if (name !== "KHR_parallel_shader_compile") return getExtension.call(this,name);
+    return mode === "parallel" ? {COMPLETION_STATUS_KHR:completion} : null;
+  };
+  proto.getShaderParameter = () => { throw Error("Blocking shader query"); };
+  proto.getProgramParameter = function(program,key) {
+    if (key === completion) { pending(); return !blocked; }
+    if (blocked && key === this.LINK_STATUS) throw Error("Premature link status query");
+    return getProgramParameter.call(this,program,key);
+  };
+  proto.clientWaitSync = function(...args) {
+    if (!blocked) return clientWaitSync.apply(this,args);
+    pending();
+    return this.TIMEOUT_EXPIRED;
+  };
+  proto.deleteSync = function(fence) {
+    if (fence) track.fences++;
+    return deleteSync.call(this,fence);
+  };
+  proto.deleteProgram = function(program) {
+    if (program) track.programs++;
+    return deleteProgram.call(this,program);
+  };
+}
+
 // Hold actual browser resources past the startup deadline, then let
 // them arrive on top of a working replacement. Advance only the clock.
 export async function checkStartupDeadline(browser, url) {
   const results = {};
-  for (const stage of ["device", "pipeline", "shader"]) {
+  for (const stage of ["device", "pipeline", "shader", "parallel", "fence"]) {
+    const link = stage === "parallel" || stage === "fence";
     const page = await browser.newPage({viewport:{width:390,height:740}});
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
@@ -341,6 +384,7 @@ export async function checkStartupDeadline(browser, url) {
     try {
       await page.clock.install();
       if (stage === "pipeline") await page.addInitScript(holdFirstPipeline);
+      else if (link) await page.addInitScript(holdWebGLLink,stage);
       else if (stage === "device") await page.addInitScript(() => {
         const request = GPUAdapter.prototype.requestDevice;
         window.devices = [];
@@ -373,14 +417,19 @@ export async function checkStartupDeadline(browser, url) {
         await retry.waitFor();
         assert.match(await page.locator("#diagnostic").innerText(),/timed out/);
         if (stage === "pipeline") await page.waitForFunction(() => window.released);
-        else assert(await page.evaluate(() => window.firstRequest.aborted));
+        else if (!link) assert(await page.evaluate(() => window.firstRequest.aborted));
+        const polls = await page.evaluate(() => window.link?.polls);
         await page.clock.fastForward(32000);
-        assert.equal(await page.evaluate(() => window.devices?.length ?? window.downloads),1);
+        if (link) {
+          assert.deepEqual(await page.evaluate(() => window.link),
+            {attempts:1,programs:1,fences:stage === "fence" ? 1 : 0,polls});
+          await page.evaluate(() => window.finishOld());
+        } else assert.equal(await page.evaluate(() => window.devices?.length ?? window.downloads),1);
         await retry.press("Enter");
       }
       const backend = stage === "pipeline" ? "WebGPU" : "WebGL 2";
       await page.getByText(backend+" · Shared glass shader", {exact:true}).waitFor();
-      await page.evaluate(() => window.finishOld());
+      if (!link) await page.evaluate(() => window.finishOld());
       if (stage === "device") await page.waitForFunction(() => window.released);
       await page.setViewportSize({width:410,height:710});
       await page.waitForFunction(() => {
@@ -389,7 +438,7 @@ export async function checkStartupDeadline(browser, url) {
       });
       assert.equal(await page.locator("output").innerText(),"51%");
       assert(await retry.isHidden());
-      assert.equal(await page.evaluate(() => window.devices?.length ?? window.downloads), stage === "device" ? 1 : 2);
+      assert.equal(await page.evaluate(() => window.devices?.length ?? window.link?.attempts ?? window.downloads), stage === "device" ? 1 : 2);
       assert.deepEqual(errors,[]);
       results[stage] = backend;
     } finally { await page.close(); }

@@ -21,7 +21,7 @@ void main() {
   color = textureLod(artwork, uv, 0.0);
 }`;
 
-function program(gl, source) {
+function link(gl, source) {
   const result = gl.createProgram();
   if (!result) throw new Error("Cannot allocate WebGL program");
   try {
@@ -31,18 +31,63 @@ function program(gl, source) {
       try {
         gl.shaderSource(shader, code);
         gl.compileShader(shader);
-        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
         gl.attachShader(result, shader);
       } finally {
         gl.deleteShader(shader); // Attached shaders live until their program is freed.
       }
     }
     gl.linkProgram(result);
-    if (!gl.getProgramParameter(result, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(result));
     return result;
   } catch (error) {
     gl.deleteProgram(result);
     throw error;
+  }
+}
+
+// Querying COMPILE_STATUS after each shader serializes the driver work.
+// A linked program already proves that both stages compiled successfully.
+function checkLink(gl, program) {
+  if (gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+  const errors = [gl.getProgramInfoLog(program)];
+  for (const shader of gl.getAttachedShaders(program) ?? []) errors.push(gl.getShaderInfoLog(shader));
+  throw new Error(errors.filter(Boolean).join("\n") || "Cannot link WebGL program");
+}
+
+// Only COMPLETION_STATUS_KHR can tell us whether the link has finished
+// without blocking. Elsewhere wait for the preceding commands to drain.
+// A fence doesn't guarantee that the final LINK_STATUS query won't block.
+async function waitForLink(gl, program, extension, signal) {
+  const fence = extension ? null : gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  const ready = () => extension ? gl.getProgramParameter(program, extension.COMPLETION_STATUS_KHR)
+    : !fence || gl.clientWaitSync(fence, 0, 0) !== gl.TIMEOUT_EXPIRED;
+  try {
+    if (extension && ready()) return;
+    gl.flush();
+    await new Promise((resolve, reject) => {
+      let frame, timer;
+      function abort() {
+        if (frame !== undefined) cancelAnimationFrame(frame);
+        clearTimeout(timer);
+        reject(signal.reason);
+      }
+      function poll() {
+        try {
+          if (!gl.isContextLost() && !ready()) {
+            if (typeof requestAnimationFrame === "function") frame = requestAnimationFrame(poll);
+            else timer = setTimeout(poll, 16);
+            return;
+          }
+          resolve();
+        } catch (error) { reject(error); }
+        signal?.removeEventListener("abort", abort);
+      }
+      signal?.throwIfAborted();
+      signal?.addEventListener("abort", abort, {once:true});
+      // A warm link can finish before the next animation frame.
+      timer = setTimeout(poll, 0);
+    });
+  } finally {
+    if (fence) gl.deleteSync(fence);
   }
 }
 
@@ -68,13 +113,13 @@ export async function openWebGLRenderer(canvas, shader, signal, overlay = false,
       verifiedSource = code;
     }
     reason = "webgl-pipeline";
-    return {renderer: initialize(gl, canvas, overlay && gl.getContextAttributes().alpha)};
+    return {renderer: await initialize(gl, canvas, overlay && gl.getContextAttributes().alpha, signal)};
   } catch (error) {
     return {reason, error};
   }
 }
 
-function initialize(gl, canvas, overlay) {
+async function initialize(gl, canvas, overlay, signal) {
   const tex = gl.TEXTURE_2D, block = gl.UNIFORM_BUFFER;
   const limit = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
     ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
@@ -118,7 +163,7 @@ function initialize(gl, canvas, overlay) {
   function destroy() {
     if (disposed) return;
     disposed = true;
-    gl.useProgram(null);
+    if (glassHeight) gl.useProgram(null);
     gl.deleteProgram(glass);
     gl.deleteProgram(ink);
     releaseFrames();
@@ -416,7 +461,8 @@ function initialize(gl, canvas, overlay) {
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         if (image) {
           if (!ink) {
-            ink = program(gl, foreground);
+            ink = link(gl, foreground);
+            checkLink(gl, ink);
             box = gl.getUniformLocation(ink, "box");
             inkHeight = gl.getUniformLocation(ink, "canvasHeight");
           }
@@ -449,7 +495,11 @@ function initialize(gl, canvas, overlay) {
     if (request) sample(request);
   }
   try {
-    glass = program(gl, fragment);
+    const extension = gl.getExtension("KHR_parallel_shader_compile");
+    glass = link(gl, fragment);
+    await waitForLink(gl, glass, extension, signal);
+    signal?.throwIfAborted();
+    checkLink(gl, glass);
     glassHeight = gl.getUniformLocation(glass, "canvasHeight");
     const index = gl.getUniformBlockIndex(glass, "GlassParameters");
     if (gl.getActiveUniformBlockParameter(glass, index, gl.UNIFORM_BLOCK_DATA_SIZE) !== bytes) {
