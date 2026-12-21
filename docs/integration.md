@@ -488,6 +488,8 @@ Pass `backdropKey` to `mountSurface` when the renderer can reuse the artwork. Ch
 | Canvas edited in place | `backdropKey: () => revision`. Increment `revision` before calling `invalidate()`. |
 | Video or continuously changing content | Omit `backdropKey` and invalidate for each new frame. |
 
+In [0.3 development](#try-glassloom-03), pass the scrolling element as `scrollSource` to `mountSurface`. For a fixed toolbar over stationary artwork, the renderer can skip a draw when a scroll or resize leaves the glass unchanged. Include the scroll offset in the key if it changes the painted pixels. An explicit `surface.invalidate()` still requests a fresh frame.
+
 For a symbol drawn on the glass, pass `foreground: symbols, foregroundKey: revision` from the layer’s material function. Increment `revision` whenever you repaint that canvas. Omit `foregroundKey` for live content.
 
 If an old image shows through a moving control, remove the key and try again. If that fixes it, check which edit failed to change the key. [See the music player example](../ports/web/README.md#reuse-an-unchanged-backdrop).

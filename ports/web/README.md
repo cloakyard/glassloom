@@ -176,7 +176,7 @@ checkbox.addEventListener("change", surface.invalidate);
 
 Pass an array or NodeList for specific text, or `true` to color each visible layer target. A function can return either setting or `false` on each draw. Invalidate after moving text or changing the setting. Keep labels transparent so the canvas is the background they see. Opaque mode, forced colors, suspension, revocation and teardown restore the original inline colors.
 
-WebGPU and WebGL 2 read five points per label after rendering, asynchronously in one buffer. Glassloom chooses the stronger minimum contrast in linear sRGB and keeps the previous color when both choices reach 4.5 to 1.
+WebGPU and WebGL 2 read five points per label asynchronously. Each surface reuses one readback buffer, resizes it as the sample count changes and releases it on suspension, solid fallback, revocation, teardown or disabling the feature. Glassloom chooses the stronger minimum contrast in linear sRGB and keeps the previous color when both choices reach 4.5 to 1.
 
 With a stable [backdrop key](#reuse-an-unchanged-backdrop), moving a label or dragging a lens over it only resamples the affected labels. Glassloom checks both the covered and uncovered pixels, including changes that reach a label through another lens. In the [two-label replay](../../site/scripts/test-foreground-consumer.mjs), each renderer read 40 bytes initially, 20 when one label moved and zero across four moves between labels. Changing the glass beneath their shared panel refreshed both.
 
@@ -208,6 +208,10 @@ function showCover(decodedImage) {
 ```
 
 The host checks the key on each scheduled draw using `Object.is`. Call `invalidate()` when the key or lens changes. If you edit pixels in place, use a revision number and increase it after each edit. For live video or a moving background, omit `backdropKey` or return `undefined` while it moves. Otherwise a stable key can leave stale pixels on screen.
+
+For a fixed toolbar over a scrollable editor, pass the scrolling element as `scrollSource`. The surface checks the geometry on scroll and resize. If the keyed artwork, clips and all glass layers still match, both renderers can keep the displayed frame. A moving label that needs new samples still triggers a draw. Include the scroll offset in your key if scrolling changes the artwork.
+
+Use `surface.invalidate()` when you need a fresh frame, for example before a capture. It takes priority over a scroll in the same frame. The [overlay replay](../../site/scripts/test-overlay-consumer.mjs) checks this with two overlapping lenses and compares changes against a full repaint.
 
 ### Move a lens over a stationary panel
 

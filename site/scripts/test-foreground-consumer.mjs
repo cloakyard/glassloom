@@ -26,6 +26,23 @@ export async function checkForeground(page, src, backend) {
       copies += w*h;
       return original.apply(this,args);
     };
+    // Count only staging storage. WebGL also uses buffers for materials.
+    const alloc = gl ? proto : GPUDevice.prototype, free = gl ? proto : GPUBuffer.prototype;
+    const make = gl ? "bufferData" : "createBuffer", drop = gl ? "deleteBuffer" : "destroy";
+    const create = alloc[make], release = free[drop], live = new Set();
+    let allocations = 0;
+    alloc[make] = function(...args) {
+      const result = create.apply(this,args);
+      if (gl ? args[0] === this.PIXEL_PACK_BUFFER : args[0].usage & GPUBufferUsage.MAP_READ) {
+        allocations++;
+        live.add(gl ? this.getParameter(this.PIXEL_PACK_BUFFER_BINDING) : result);
+      }
+      return result;
+    };
+    free[drop] = function(...args) {
+      live.delete(gl ? args[0] : this);
+      return release.apply(this,args);
+    };
     const tick = () => new Promise(requestAnimationFrame);
     let surface, state, key = 0, enabled = false, strength = 0, opaque = false, labels = [north,south];
     const restored = () => north.style.color === "tomato" && north.style.getPropertyPriority("color") === "important" &&
@@ -39,13 +56,14 @@ export async function checkForeground(page, src, backend) {
         await tick();
       }
     }
-    async function check(a,b,phase) {
-      surface.invalidate();
+    async function check(a,b,phase,scroll = false) {
+      if (scroll) host.dispatchEvent(new Event("scroll"));
+      else surface.invalidate();
       await tick();
       await wait(() => north.style.color === a && south.style.color === b,phase);
     }
     try {
-      surface = mountSurface({art,canvas,pixelRatio:1.5,overlay:true,shader:loadShader,
+      surface = mountSurface({art,canvas,pixelRatio:1.5,overlay:true,shader:loadShader,scrollSource:host,
         appearance:() => "light",opaque:() => opaque,
         layers:[moving("below"),shapeLayer(panel,() => ({strength})),moving("above")],
         adaptiveForeground:() => enabled && labels,
@@ -85,7 +103,7 @@ export async function checkForeground(page, src, backend) {
       await check("black","white","reversed artwork");
       north.style.top = "78px";
       const beforeMove = copies;
-      await check("white","white","moved label");
+      await check("white","white","moved label",true);
       const moved = copies - beforeMove;
       // An accidental BGRA/RGBA swap reverses these two choices.
       key = 2; north.style.top = "20px";
@@ -107,29 +125,67 @@ export async function checkForeground(page, src, backend) {
       surface.invalidate();
       await wait(() => copies >= below+20,"lower lens dependency");
       const throughPanel = copies - below;
+      const steadyAllocations = allocations;
       order = undefined;
       opaque = true;
       surface.invalidate(); await tick();
-      if (!restored()) throw Error("Replaced solid fallback colors");
+      if (!restored() || live.size) throw Error("Solid fallback retained label colors or storage");
       opaque = false;
       await check("black","white","return to glass");
+      // Grow for a larger inspector, then drop its staging area as soon as
+      // the small panel returns. Sample the same pixels in both sizes.
+      const extra = Array.from({length:8},() => {
+        const label = north.cloneNode(true);
+        label.style.color = "";
+        return panel.appendChild(label);
+      });
+      const beforeGrow = allocations;
+      labels = [north,south,...extra];
+      await check("black","white","expanded labels");
+      await wait(() => extra.every(el => el.style.color === "black"), "larger readback");
+      if (allocations !== beforeGrow+1 || live.size !== 1) throw Error("Did not replace small label buffer");
+      labels = [north,south];
+      for (const label of extra) label.remove();
+      key = 0;
+      await check("white","black","compact labels");
+      if (allocations !== beforeGrow+2 || live.size !== 1) throw Error("Retained oversized label buffer");
       enabled = false;
       surface.invalidate(); await tick();
-      if (!restored()) throw Error("Toggle did not restore author colors");
+      if (!restored() || live.size) throw Error("Toggle retained label colors or storage");
+      // A layer used as its own label should share one measurement. The
+      // independently positioned children above still moved across the art.
+      labels = true;
       enabled = true;
+      const measure = panel.getBoundingClientRect;
+      let boundsReads = 0;
+      panel.getBoundingClientRect = function() { boundsReads++; return measure.call(this); };
+      surface.invalidate(); await tick();
+      await wait(() => panel.style.color !== "", "whole layer label");
+      boundsReads = 0;
+      const sampled = copies;
+      for (let i=0;i<4;i++) {
+        host.dispatchEvent(new Event("scroll"));
+        await tick();
+      }
+      const scrollBoundsReads = boundsReads;
+      if (copies !== sampled) throw Error("Repeated label sampling on scroll");
+      key++;
       surface.invalidate(); await tick();
       surface.setBackdrop(null);
       await tick(); await tick();
-      if (!restored()) throw Error("Late contrast result escaped revocation");
-      return {first,repeated,crossing,away,moved,rejoined,throughPanel};
+      if (!restored() || panel.style.color || live.size) throw Error("Late contrast result or storage escaped revocation");
+      return {first,repeated,crossing,away,moved,rejoined,throughPanel,steadyAllocations,scrollBoundsReads};
     } finally {
       surface?.destroy();
+      alloc[make] = create;
+      free[drop] = release;
       proto[method] = original;
       if (gl) delete navigator.gpu;
       host.remove();
     }
   }, {src,backend});
-  assert.deepEqual(report,{first:10,repeated:0,crossing:10,away:0,moved:5,rejoined:5,throughPanel:20},
+  assert.deepEqual(report,{first:10,repeated:0,crossing:10,away:0,moved:5,rejoined:5,throughPanel:20,
+    steadyAllocations:1,scrollBoundsReads:4},
     backend+" adaptive label samples");
   return report;
 }

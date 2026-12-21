@@ -58,6 +58,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
+- WebGPU and WebGL 2 [skip redundant draws](ports/web/README.md#reuse-an-unchanged-backdrop) when scrolling or resizing leaves keyed glass unchanged. Explicit refreshes still redraw.
+- [Automatic label contrast](ports/web/README.md#adapt-text-to-the-glass) reuses one readback buffer per surface and shares layout measurements with the glass beneath each label.
 - The Web editor [reuses its graphics renderer](docs/integration.md#update-an-editor-surface) when a panel or pixel budget changes. Search creates its rows on first use. The [React starter](ports/web/README.md#try-the-react-editor) updates live previews without rendering the whole editor and skips repainting an unchanged preview on commit.
 - The standalone slider and Field Notes load only their own modules. Browsers without a WebGL 2 context skip the fallback renderer download.
 - Dragging a returning tab indicator in the Web editor now picks it up at its visible position. Pointer moves within one frame share the [dock measurement](docs/research.md#spring-travel-in-the-web-dock).

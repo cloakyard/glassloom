@@ -238,13 +238,20 @@ function initialize(gl, canvas, overlay) {
   }
   // Pack all labels into a single asynchronous read. A zero-timeout fence
   // keeps slow frames off the input path, even on a software adapter.
-  function sample(request) {
+  function readback(size) {
     const buffer = gl.createBuffer();
-    if (!buffer) return request.finish();
+    if (!buffer) return;
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
+    gl.bufferData(gl.PIXEL_PACK_BUFFER, size, gl.STREAM_READ);
+    return {buffer, bytes:new Uint8Array(size), release:() => gl.deleteBuffer(buffer)};
+  }
+  function sample(request) {
+    const area = request.reserve(gl, readback);
+    if (!area) return request.finish();
+    const {buffer, bytes} = area;
     const pack = gl.PIXEL_PACK_BUFFER;
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
     gl.bindBuffer(pack, buffer);
-    gl.bufferData(pack, request.points.length * 4, gl.STREAM_READ);
     request.points.forEach(([x,y],i) =>
       gl.readPixels(x, canvas.height-1-y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, i * 4));
     gl.bindBuffer(pack, null);
@@ -254,24 +261,22 @@ function initialize(gl, canvas, overlay) {
     request.cancel = () => {
       cancelAnimationFrame(tick);
       gl.deleteSync(fence);
-      gl.deleteBuffer(buffer);
     };
     function poll() {
       const status = fence && gl.clientWaitSync(fence, 0, 0);
       if (status === gl.TIMEOUT_EXPIRED) { tick = requestAnimationFrame(poll); return; }
-      let bytes;
-      if (status && status !== gl.WAIT_FAILED) {
-        bytes = new Uint8Array(request.points.length * 4);
+      const ready = status && status !== gl.WAIT_FAILED;
+      if (ready) {
         gl.bindBuffer(pack, buffer);
-        gl.getBufferSubData(pack, 0, bytes);
+        gl.getBufferSubData(pack, 0, bytes, 0, request.size);
         gl.bindBuffer(pack, null);
       }
       request.cancel();
-      request.finish(bytes);
+      request.finish(ready ? bytes : undefined);
     }
     tick = requestAnimationFrame(poll);
   }
-  function draw(source, lenses, painting, inspect) {
+  function draw(source, lenses, painting, inspect, reuseOutput = false) {
     if (disposed) throw new Error("Glass renderer disposed");
     const {batches, depth} = prepareLayers(lenses, source.width, source.height, overlay || painting !== undefined);
     if (overlay && !batches.length) {
@@ -304,7 +309,10 @@ function initialize(gl, canvas, overlay) {
     if (!snapshot || source.width !== width || source.height !== height || (!count && capacityLevels > 1)) {
       resize(source.width, source.height);
     }
-    retained = planSnapshot(batches, painting, retained, overlay && source, capacityLevels);
+    const request = inspect?.(batches, canvas.width, canvas.height);
+    const next = planSnapshot(batches, painting, retained, overlay && source, capacityLevels, reuseOutput && !request);
+    if (next && next === retained) return;
+    retained = next;
     // Once the lower glass is cached, only the final batch needs to draw.
     // Joined circles need the original dFdy direction and pixel pairing.
     const last = batches.at(-1);
@@ -437,7 +445,6 @@ function initialize(gl, canvas, overlay) {
       present(overlay ? writeBounds(last.layers, retained.restore) : {x:0, y:0, width, height});
     }
     check();
-    const request = inspect?.(batches, canvas.width, canvas.height);
     if (request) sample(request);
   }
   try {

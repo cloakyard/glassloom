@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-20f40db4459af714",
+  "version": "glassloom-6ed932b373b857c6",
   "sha256": "0d313dd3f231d7df1f22b67907bee2819afaa0bb24ca58e07a470ca4e0baaf1f",
   "reproducible": true,
   "browsers": {
@@ -601,7 +601,8 @@
           "capsule": 16854,
           "material": 15300,
           "separated": 67132,
-          "strip": 4448
+          "strip": 4448,
+          "stationaryDraws": 0
         },
         "WebGL 2": {
           "frames": 134,
@@ -618,7 +619,8 @@
           "capsule": 16854,
           "material": 15300,
           "separated": 67132,
-          "strip": 4448
+          "strip": 4448,
+          "stationaryDraws": 0
         }
       },
       "foreground": {
@@ -629,7 +631,9 @@
           "away": 0,
           "moved": 5,
           "rejoined": 5,
-          "throughPanel": 20
+          "throughPanel": 20,
+          "steadyAllocations": 1,
+          "scrollBoundsReads": 4
         },
         "WebGL 2": {
           "first": 10,
@@ -638,7 +642,9 @@
           "away": 0,
           "moved": 5,
           "rejoined": 5,
-          "throughPanel": 20
+          "throughPanel": 20,
+          "steadyAllocations": 1,
+          "scrollBoundsReads": 4
         }
       },
       "backdropReuse": {

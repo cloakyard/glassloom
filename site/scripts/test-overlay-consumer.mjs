@@ -105,6 +105,12 @@ export async function checkOverlay(page, src, backend) {
     const proto = gl ? WebGL2RenderingContext.prototype : GPUQueue.prototype;
     const method = gl ? "texSubImage2D" : "copyExternalImageToTexture";
     const upload = proto[method];
+    const draw = gl ? "drawArrays" : "submit", submit = proto[draw];
+    let draws = 0;
+    proto[draw] = function(...args) {
+      draws++;
+      return submit.apply(this,args);
+    };
     const allocate = proto.texStorage2D, blit = proto.blitFramebuffer;
     let overlayCanvas, allocations = 0, blitPixels = 0;
     if (gl) {
@@ -152,11 +158,13 @@ export async function checkOverlay(page, src, backend) {
     let finish, upper, extra = false, stacked = false;
     function mount(overlay) {
       const art = canvas(), lens = canvas();
+      const scrollSource = new EventTarget();
+      const scroll = () => scrollSource.dispatchEvent(new Event("scroll"));
       if (overlay) overlayCanvas = lens;
       host.append(art,lens);
       art.style.cssText = lens.style.cssText = "position:fixed;inset:0;width:333px;height:247px";
       let resolve, reject;
-      const surface = mountSurface({art,canvas:lens,shader,overlay,
+      const surface = mountSurface({art,canvas:lens,shader,overlay,scrollSource,
         layers:[{target:third,enabled:() => extra,material:() => ({radius:13,strength:.5})},
           {target:first,enabled:() => enabled,material:() => ({radius:18,strength,clip,foreground,...finish})},
           {target:second,enabled:() => pair,material:() => ({radius:16,strength:.7,...upper})},
@@ -183,20 +191,21 @@ export async function checkOverlay(page, src, backend) {
           resolve(read.getImageData(0,0,art.width,art.height).data);
           resolve = null;
         }});
-      return {art,surface,draw:() => new Promise((ok,fail) => {
+      return {art,surface,scroll,draw:(geometryOnly = false) => new Promise((ok,fail) => {
         const timer = setTimeout(() => fail(Error("No "+backend+" frame")),10000);
         resolve = data => { clearTimeout(timer); ok(data); };
         reject = fail;
-        surface.invalidate();
+        if (geometryOnly) scroll();
+        else surface.invalidate();
       })};
     }
     const reference = mount(false), candidate = mount(true);
-    async function compare() {
+    async function compare(geometryOnly = false) {
       shaded = 0;
       const expected = await reference.draw();
       fresh = shaded;
       pixels = calls = copied = shaded = blitPixels = 0;
-      const actual = await candidate.draw();
+      const actual = await candidate.draw(geometryOnly);
       const mismatch = actual.findIndex((value,i) => value !== expected[i]);
       if (mismatch >= 0 || actual.length !== expected.length) {
         throw Error(backend+" frame "+frames+" differs at "+mismatch+": "+actual[mismatch]+" vs "+expected[mismatch]);
@@ -209,7 +218,7 @@ export async function checkOverlay(page, src, backend) {
       if (gl && allocations !== 1) throw Error("A single overlay needs only its snapshot texture");
       for (let i=0;i<6;i++) {
         revision++;
-        partial = await compare();
+        partial = await compare(true);
         full = reference.art.width*reference.art.height;
         if (!partial || partial >= full/2) throw Error("Unexpected small-lens upload "+partial);
         if (blitPixels) throw Error("Independent overlay copied the frame for presentation");
@@ -218,7 +227,7 @@ export async function checkOverlay(page, src, backend) {
       // Deepen the blur twice inside the Clear footprint. The second
       // replacement also needs the previous filtered levels on an odd grid.
       finish = {radius:19,strength:.5};
-      if (await compare() || copied !== partial) throw Error("Excess copy on blur growth: "+copied);
+      if (await compare(true) || copied !== partial) throw Error("Excess copy on blur growth: "+copied);
       const regularCopy = copied;
       Object.assign(first.style,{left:"112px",top:"150px",width:"60px",height:"24px"});
       finish = {standard:{thickness:"regular"}};
@@ -232,7 +241,7 @@ export async function checkOverlay(page, src, backend) {
       let motionUploads = 0, motionPixels = 0;
       for (let step=1;step<=8;step++) {
         first.style.left = (97.5+step)+"px";
-        const uploaded = await compare();
+        const uploaded = await compare(true);
         if (uploaded) motionUploads++;
         motionPixels += uploaded;
       }
@@ -312,14 +321,14 @@ export async function checkOverlay(page, src, backend) {
       clip = {x:109,y:148,width:40,height:30}; await compare();
       pair = true; await compare();
       symbol.clearRect(0,0,icon.width,icon.height);
-      await compare(); // The unkeyed lower foreground changed in place.
+      await compare(true); // The unkeyed lower foreground changed in place.
       symbol.fillRect(20,30,140,70);
       finish = {foregroundKey:1};
       await compare();
       if (await compare()) throw Error("Reuploaded clipped keyed artwork");
       symbol.clearRect(0,0,icon.width,icon.height);
       finish.foregroundKey++;
-      await compare();
+      await compare(true);
       symbol.fillRect(20,30,140,70);
       finish = undefined;
       clip = foreground = undefined;
@@ -329,6 +338,18 @@ export async function checkOverlay(page, src, backend) {
       if (await compare()) throw Error("Repeated overlap setup");
       const overlapCopy = copied+blitPixels;
       if (!overlapCopy || overlapCopy >= full/8) throw Error("Excess lower glass copy "+overlapCopy);
+      // Both lenses are fixed while the document scrolls. A forced
+      // capture in the same tick must still have a freshly drawn canvas.
+      draws = 0;
+      for (let i=0;i<4;i++) {
+        candidate.scroll();
+        await new Promise(requestAnimationFrame);
+      }
+      const stationaryDraws = draws;
+      if (stationaryDraws) throw Error("Redrew stationary glass during scroll");
+      candidate.scroll();
+      await candidate.draw();
+      if (!draws) throw Error("Scroll swallowed an explicit invalidation");
       // Leave and re-enter the cached region without disturbing the lower glass.
       for (const x of [141,169,196,174,118]) {
         second.style.left = x+"px";
@@ -430,12 +451,13 @@ export async function checkOverlay(page, src, backend) {
       candidate.surface.setBackdrop(null);
       if (candidate.art.width !== 1 || candidate.art.height !== 1) throw Error("Retained revoked art");
       return {frames,full,partial,regularCopy,deeperCopy,motionUploads,motionPixels,diagonalUploads,diagonalPixels,
-        overlapUpload,overlapCopy,capsule,material,separated,strip};
+        overlapUpload,overlapCopy,capsule,material,separated,strip,stationaryDraws};
     } finally {
       reference.surface.destroy();
       candidate.surface.destroy();
       host.remove();
       proto[method] = upload;
+      proto[draw] = submit;
       encoder[copyName] = copy;
       if (pass) pass.setScissorRect = scissor;
       if (gl) {

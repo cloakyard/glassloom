@@ -273,8 +273,18 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       if (pending === request) { pending = null; schedule(); }
     }
   }
+  // Geometry notifications can arrive even when all lenses stay fixed.
+  // Explicit invalidations always take priority, including in the same tick.
+  let geometryOnly = false;
+  function scheduleGeometry() {
+    if (paintBackdrop && !frame && !paused && !backdropLost) {
+      geometryOnly = true;
+      frame = win.requestAnimationFrame(paint);
+    }
+  }
   function schedule() {
-    if (paintBackdrop && !frame && !paused && !backdropLost) frame = win.requestAnimationFrame(paint);
+    scheduleGeometry();
+    geometryOnly = false;
   }
   function stopFrames({keepSetup = false} = {}) {
     revision++;
@@ -299,6 +309,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   }
   function paint() {
     frame = 0;
+    const reuseOutput = geometryOnly && showing && !canvas.hidden;
     const current = revision;
     if (!paintBackdrop || paused) return;
     const backdrop = readGeometry(art);
@@ -343,7 +354,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       if (current !== revision) clearBackdrop();
     }
     if (current !== revision) return;
-    drawGlass(current, backdrop, scale, dark, increased, solid);
+    drawGlass(current, backdrop, scale, dark, increased, solid, reuseOutput);
   }
   function paintSource(current, dark, backdrop) {
     // Custom painters still get clean artwork and run in layer order.
@@ -389,14 +400,16 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     }
     return solid;
   }
-  function drawGlass(current, backdrop, scale, dark, increased, solid) {
+  function drawGlass(current, backdrop, scale, dark, increased, solid, reuseOutput) {
     let visible = true;
     if (!solid && renderer) {
       try {
         const stack = [];
         const labels = typeof adaptiveForeground === "function" ? adaptiveForeground() : adaptiveForeground;
         if (current !== revision) return;
-        const targets = labels === true ? [] : labels;
+        // Reuse this frame's layer measurements for labels on the targets
+        // themselves. Descendant text still needs its own current bounds.
+        const boxes = labels ? new Map() : undefined;
         const isActive = typeof active === "function" ? active() : active ?? true;
         if (current !== revision) return;
         for (const anchor of layers) {
@@ -412,7 +425,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           const x = box.x - backdrop.frame.x, y = box.y - backdrop.frame.y;
           const finish = anchor.material(box, scale, dark);
           if (current !== revision) return;
-          if (labels === true) targets.push(anchor.target);
+          boxes?.set(anchor.target, box);
           stack.push({profiles, active: isActive, ...finish, x, y,
             width: box.width, height: box.height, scale, dark, contrast: increased});
         }
@@ -421,8 +434,9 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         // nothing to present. Discard the previous lens and its snapshot.
         visible = !overlay || stack.length > 0;
         if (visible) {
-          const inspect = foreground?.inspect(targets, backdrop.frame, painting);
-          visible = renderer.draw(art, stack, painting, inspect) !== false; // Every write may be clipped.
+          const targets = labels === true ? boxes.keys() : labels;
+          const inspect = foreground?.inspect(targets, backdrop.frame, painting, boxes);
+          visible = renderer.draw(art, stack, painting, inspect, reuseOutput) !== false; // Every write may be clipped.
         }
       } catch (error) {
         // A superseded callback cannot disable the replacement surface.
@@ -455,7 +469,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     onState({mode, available: !reduced.matches && !failure && !backdropLost, reason, detail,
       backend, webgpuReason});
   }
-  const observer = new ResizeObserver(schedule);
+  const observer = new ResizeObserver(scheduleGeometry);
   observer.observe(art);
   for (const anchor of layers) observer.observe(anchor.target);
   const events = new AbortController();
@@ -502,8 +516,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     watchScale(win, () => { if (pixelRatio === undefined) schedule(); }, events.signal);
   }
   followDisplay();
-  win.addEventListener("resize", schedule, options);
-  scrollSource?.addEventListener("scroll", schedule, {passive:true});
+  win.addEventListener("resize", scheduleGeometry, options);
+  scrollSource?.addEventListener("scroll", scheduleGeometry, {passive:true});
   // A panel replacement or budget change doesn't change the canvas context.
   // Keep the renderer, its pending setup, and any valid keyed artwork alive.
   function setLayout(next) {
@@ -525,9 +539,9 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     followDisplay();
     maxBackdropPixels = budget;
     if (scroll !== scrollSource) {
-      scrollSource?.removeEventListener("scroll",schedule);
+      scrollSource?.removeEventListener("scroll",scheduleGeometry);
       scrollSource = scroll;
-      scrollSource?.addEventListener("scroll",schedule,{passive:true});
+      scrollSource?.addEventListener("scroll",scheduleGeometry,{passive:true});
     }
     if (stack !== layers) {
       const old = layers;
@@ -585,7 +599,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       if (events.signal.aborted) return;
       paintBackdrop = backdropKey = undefined;
       events.abort();
-      scrollSource?.removeEventListener("scroll",schedule);
+      scrollSource?.removeEventListener("scroll",scheduleGeometry);
       observer.disconnect();
       unsubscribe?.();
       paused = true;

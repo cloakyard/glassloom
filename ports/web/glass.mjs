@@ -339,7 +339,7 @@ function moveBand(previous, parts, width, height) {
 // The final batch reads one snapshot. Its lenses may move or change finish
 // without changing the pixels under them. Compare packed materials and the
 // actual write scissors in paint order. A canvas can change in place.
-export function planSnapshot(batches, painting, previous, overlaySource, allocatedLevels = 0) {
+export function planSnapshot(batches, painting, previous, overlaySource, allocatedLevels = 0, reuseOutput = false) {
   if (painting === undefined && !overlaySource) return;
   const lower = [];
   for (let i = 0; i < batches.length-1; i++) {
@@ -352,6 +352,14 @@ export function planSnapshot(batches, painting, previous, overlaySource, allocat
   }
   const same = painting !== undefined && previous?.painting === painting && lower.length === previous.lower.length &&
     lower.every((layer, i) => sameLayer(previous.lower[i], layer));
+  // A scroll or resize can leave every lens fixed. The composed snapshot
+  // already accounts for the lower layers. Keep the final batch as well
+  // so both renderers can leave the presented canvas untouched in that case.
+  // Never retain an unkeyed image, which can change between notifications.
+  const last = batches.at(-1)?.layers;
+  const top = painting !== undefined && last?.every(layer => !layer.image || layer.content) ? last : undefined;
+  if (reuseOutput && same && top && previous.top?.length === top.length &&
+      top.every((layer, i) => sameLayer(previous.top[i], layer))) return previous;
   if (overlaySource) {
     // Every lower scissor was copied back into the snapshot in paint order.
     // With unchanged lower layers, newly exposed strips contain only art.
@@ -359,7 +367,7 @@ export function planSnapshot(batches, painting, previous, overlaySource, allocat
     const priorParts = same && previous.parts;
     if (priorParts && batches.every(batch => batch.layers.every(({read}) =>
       covers(priorParts[0], read) || covers(priorParts[1], read)))) {
-      return {...previous, reuse:true, patches:undefined, compose:false};
+      return {...previous, top, reuse:true, patches:undefined, compose:false};
     }
     // The enclosing rectangle of two uploads is never evidence that
     // the pixels between them are valid.
@@ -388,13 +396,13 @@ export function planSnapshot(batches, painting, previous, overlaySource, allocat
     // Never retain live image nodes. A new composite needs the intervening
     // writes through the final batch on both renderers, even on frame one.
     if (painting === undefined) lower.length = 0;
-    return {painting, lower, region, parts, patches, restore, restores, reuse,
+    return {painting, lower, top, region, parts, patches, restore, restores, reuse,
       compose:!reuse && batches.length > 1};
   }
   // A keyed full frame starts in the snapshot too. Every intervening
   // write is copied back, so the very first drag can reuse the composite.
   if (painting === undefined) lower.length = 0;
-  return {painting, lower, reuse:same, compose:!same && batches.length > 1};
+  return {painting, lower, top, reuse:same, compose:!same && batches.length > 1};
 }
 
 export function prepareLayers(lenses, width, height, snapshotSource = false) {
@@ -628,7 +636,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       return slot;
     }
 
-    function draw(source, lenses, painting, inspect) {
+    function draw(source, lenses, painting, inspect, reuseOutput = false) {
       if (disposed) throw new Error("Glass renderer disposed");
       const {width, height} = source;
       if (!width || !height || Math.max(width, height) > device.limits.maxTextureDimension2D) {
@@ -649,8 +657,10 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       }
       const sameSize = backdrop?.width === width && backdrop.height === height;
       prepareArtwork(batches, images, releaseImage);
-      retained = planSnapshot(batches, painting, sameSize ? retained : undefined, overlay && source,
-        sameSize ? levels.length + 1 : 0);
+      const next = planSnapshot(batches, painting, sameSize ? retained : undefined, overlay && source,
+        sameSize ? levels.length + 1 : 0, reuseOutput && !request);
+      if (next && next === retained) return;
+      retained = next;
       // A replacement is only needed when the footprint grows or the
       // window changes size. Keep the old image until its copy is submitted.
       if (sameSize && depth <= levels.length) return submit(source, batches, request);
@@ -661,6 +671,11 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       } finally {
         previous?.destroy();
       }
+    }
+
+    function readback(size) {
+      const buffer = device.createBuffer({size, usage:GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ});
+      return {buffer, release:() => buffer.destroy()};
     }
 
     function submit(source, batches, request, previous) {
@@ -792,16 +807,19 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       // texture or block presentation waiting for the label colors.
       let buffer;
       if (request) {
-        buffer = device.createBuffer({size:request.points.length * 4,
-          usage:GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ});
-        request.cancel = () => buffer.destroy();
+        buffer = request.reserve(device, readback).buffer;
         request.points.forEach(([x,y],i) => encoder.copyTextureToBuffer(
           {texture:frame, origin:{x,y}}, {buffer, offset:i * 4}, {width:1, height:1}));
       }
       device.queue.submit([encoder.finish()]);
-      if (buffer) buffer.mapAsync(GPUMapMode.READ).then(() => {
-        if (buffer.mapState === "mapped") request.finish(new Uint8Array(buffer.getMappedRange()), format === "bgra8unorm");
-      }, () => request.finish()).finally(() => buffer.destroy());
+      if (buffer) buffer.mapAsync(GPUMapMode.READ, 0, request.size).then(() => {
+        if (buffer.mapState !== "mapped") return;
+        try {
+          request.finish(new Uint8Array(buffer.getMappedRange(0, request.size)), format === "bgra8unorm");
+        } finally {
+          buffer.unmap();
+        }
+      }, () => request.finish());
     }
     return {draw, destroy, releaseFrames, adapter: adapter.info, maxDimension: device.limits.maxTextureDimension2D};
   } catch (error) {

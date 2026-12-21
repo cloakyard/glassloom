@@ -4,17 +4,19 @@ import {intersects, sameLayer} from "./glass.mjs";
 // Five interior pixels cost 20 bytes. Ignore transparent parts of an overlay.
 const offsets = [[.5,.5],[.2,.3],[.8,.3],[.2,.7],[.8,.7]];
 
-function linear(byte) {
-  const v = byte / 255;
-  return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
-}
+// Only apps using adaptive ink need the sRGB conversion table.
+let linear;
 
 function ink(data, start, bgra, previous) {
+  linear ??= Float64Array.from({length:256}, (_, byte) => {
+    const v = byte / 255;
+    return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  });
   let low = 1, high = 0, total = 0, count = 0;
   for (let i = start; i < start + offsets.length * 4; i += 4) {
     if (data[i+3] !== 255) continue;
-    const y = .2126 * linear(data[i + (bgra ? 2 : 0)]) + .7152 * linear(data[i+1]) +
-      .0722 * linear(data[i + (bgra ? 0 : 2)]);
+    const y = .2126 * linear[data[i + (bgra ? 2 : 0)]] + .7152 * linear[data[i+1]] +
+      .0722 * linear[data[i + (bgra ? 0 : 2)]];
     low = Math.min(low, y);
     high = Math.max(high, y);
     total += y;
@@ -31,6 +33,30 @@ function ink(data, start, bgra, previous) {
 
 function contains(rect, x, y) {
   return x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height;
+}
+
+// Keep the exact pixel coordinates while a label stays in place. A pending
+// transfer may still reference the old list, so never update it in place.
+function samplePoints(box, area, width, height, layers, prior) {
+  const left = box.left - area.left, top = box.top - area.top;
+  let pixels = prior, cx, cy;
+  for (let i = 0; i < offsets.length; i++) {
+    const [u,v] = offsets[i];
+    let x = Math.floor((left + u * box.width) * width / area.width);
+    let y = Math.floor((top + v * box.height) * height / area.height);
+    if (!i) {
+      if (!layers.some(({rect}) => contains(rect,x,y))) return;
+      cx = x;
+      cy = y;
+    } else if (x < 0 || x >= width || y < 0 || y >= height) {
+      x = cx;
+      y = cy;
+    }
+    if (prior && prior[i][0] === x && prior[i][1] === y) continue;
+    if (pixels === prior) pixels = prior ? prior.slice() : [];
+    pixels[i] = [x,y];
+  }
+  return pixels;
 }
 
 // Compare writes in paint order. A moving lens exposes its old pixels as
@@ -52,7 +78,7 @@ function changedGlass(before, after) {
 
 export function trackForeground(schedule) {
   const managed = new Map();
-  let previous, pending, dirty;
+  let previous, pending, dirty, storage;
 
   function restore(el) {
     const saved = managed.get(el);
@@ -64,27 +90,36 @@ export function trackForeground(schedule) {
     pending = previous = undefined;
     dirty = false;
     request?.cancel?.();
+    storage?.release();
+    storage = undefined;
     for (const el of managed.keys()) restore(el);
   }
-  function inspect(targets, area, painting) {
+  // Only one read can be in flight. Reuse its staging area until the
+  // device changes or a smaller label set leaves most of it unused.
+  function reserve(owner, size, allocate) {
+    if (storage && (owner !== storage.owner || size > storage.capacity || size * 4 < storage.capacity)) {
+      storage.release();
+      storage = undefined;
+    }
+    if (!storage) {
+      const capacity = 2 ** Math.ceil(Math.log2(size));
+      const area = allocate(capacity);
+      if (!area) return;
+      storage = {owner, capacity, ...area};
+    }
+    return storage;
+  }
+  function inspect(targets, area, painting, boxes) {
     if (!targets) { clear(); return; }
     return (batches, width, height) => {
       const layers = batches.flatMap(batch => batch.layers);
       const labels = new Map();
       for (const el of targets) {
         if (labels.has(el)) continue;
-        const box = el.getBoundingClientRect();
+        const box = boxes?.get(el) ?? el.getBoundingClientRect();
         if (!box.width || !box.height) continue;
-        const at = (x,y) => [
-          Math.floor((box.left - area.left + x * box.width) * width / area.width),
-          Math.floor((box.top - area.top + y * box.height) * height / area.height),
-        ];
-        const [cx,cy] = at(.5,.5);
-        if (!layers.some(({rect}) => contains(rect,cx,cy))) continue;
-        labels.set(el, offsets.map(([u,v]) => {
-          const [x,y] = at(u,v);
-          return x >= 0 && x < width && y >= 0 && y < height ? [x,y] : [cx,cy];
-        }));
+        const pixels = samplePoints(box, area, width, height, layers, previous?.labels.get(el));
+        if (pixels) labels.set(el, pixels);
       }
       if (!labels.size) { clear(); return; }
       // Retire the sample as well as the inline style, even if another
@@ -98,8 +133,8 @@ export function trackForeground(schedule) {
       const sampled = [], points = [];
       for (const [el, pixels] of labels) {
         const prior = changes && previous.labels.get(el);
-        if (prior && pixels.every(([x,y], i) => x === prior[i][0] && y === prior[i][1] &&
-          !changes.some(rect => contains(rect,x,y)))) continue;
+        if (pixels === prior && (!changes.length ||
+          !pixels.some(([x,y]) => changes.some(rect => contains(rect,x,y))))) continue;
         sampled.push(el);
         points.push(...pixels);
       }
@@ -108,7 +143,8 @@ export function trackForeground(schedule) {
       if (pending) { dirty = sampled.length > 0; return; }
       previous = {painting, labels, layers:painting ? layers : undefined};
       if (!sampled.length) return;
-      const request = {points, finish(data, bgra = false) {
+      const size = points.length * 4;
+      const request = {points, size, reserve: (owner, allocate) => reserve(owner, size, allocate), finish(data, bgra = false) {
         if (pending !== request) return;
         pending = undefined;
         if (!data) { clear(); return; }
