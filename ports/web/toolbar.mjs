@@ -70,11 +70,19 @@ function overflowMenu(more, backLabel, signal) {
     if (next) next.focus();
     else popup.dismiss();
   }
+  function sync(button,item) {
+    button.disabled = !enabled(item);
+    const pressed = item?.getAttribute?.("aria-pressed");
+    const toggle = ["true","false","mixed"].includes(pressed);
+    button.setAttribute("role",toggle ? "menuitemcheckbox" : "menuitem");
+    if (toggle) button.setAttribute("aria-checked",pressed);
+    else button.removeAttribute("aria-checked");
+  }
   // Keep the menu live if undo history changes while it is open. Observe only
   // the source groups, never the proxy buttons we are about to update.
   const availability = new MutationObserver(() => {
     const active = focused();
-    for (const [button, item] of entries) button.disabled = !enabled(item);
+    for (const [button, item] of entries) sync(button,item);
     if (active?.disabled) focusAvailable();
   });
   function rows(group) {
@@ -85,12 +93,9 @@ function overflowMenu(more, backLabel, signal) {
     function add(text, item) {
       const button = doc.createElement("button");
       button.type = "button";
-      const toggle = item?.getAttribute?.("aria-pressed");
-      button.setAttribute("role", toggle ? "menuitemcheckbox" : "menuitem");
-      if (toggle) button.setAttribute("aria-checked", toggle);
       button.textContent = text;
       if (item?.commands) button.setAttribute("aria-haspopup", "menu");
-      button.disabled = !enabled(item);
+      sync(button,item);
       if (!item) button.dataset.back = "";
       entries.set(button, item);
       menu.append(button);
@@ -108,7 +113,7 @@ function overflowMenu(more, backLabel, signal) {
   const popup = mountPopover({opener: more, dialog, onOpen() {
     rows(null);
     for (const {node} of groups) availability.observe(node, {childList:true, subtree:true,
-      attributes:true, attributeFilter:["disabled","aria-disabled","inert","hidden"]});
+      attributes:true, attributeFilter:["disabled","aria-disabled","inert","hidden","aria-pressed"]});
     availability.observe(more.parentElement, {childList:true, attributes:true, attributeFilter:["aria-disabled","inert"]});
   }, onClose: () => availability.disconnect()});
   const options = {signal};

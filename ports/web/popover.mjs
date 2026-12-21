@@ -39,6 +39,10 @@ export function commandAvailable(command) {
 // launcher too. A single 100% threshold cannot see it move along a clip.
 const positionThresholds = Array.from({length:65}, (_,i) => i/64);
 let nextPopover = 0;
+// showModal blurs the source synchronously, sometimes without a relatedTarget.
+// Only suspend a blur commit when the caller requested a round trip.
+const transfers = new WeakSet();
+export const openingPopoverFrom = field => transfers.has(field);
 
 export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "bottom",
   adaptive = false, onOpen, onClose}) {
@@ -170,7 +174,10 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     dialog.toggleAttribute("data-gl-touch",touched(event));
     onOpen?.();
     if (events.signal.aborted) return;
-    dialog.showModal();
+    const returning = source;
+    if (returning) transfers.add(returning);
+    try { dialog.showModal(); }
+    finally { if (returning) transfers.delete(returning); }
     if (events.signal.aborted) return dialog.close();
     active = true;
     opener.setAttribute("aria-expanded", "true");

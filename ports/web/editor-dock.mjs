@@ -177,7 +177,11 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     else position();
   }
   root.addEventListener("keydown",cancel,{signal});
+  let lostTab;
   root.addEventListener("focusout",e => {
+    // Chromium can blur a tab synchronously when hidden is set, before
+    // the availability observer gets to choose its replacement.
+    if (!e.relatedTarget && tabs.includes(e.target) && !usable(e.target)) lostTab = e.target;
     if (!root.contains(e.relatedTarget)) cancel();
   },{signal});
   // Resize, mirroring and availability changes are layout corrections.
@@ -188,7 +192,15 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     settle();
   });
   sizes.observe(root);
-  const changes = new win.MutationObserver(() => { refresh({},joined); settle(); });
+  const changes = new win.MutationObserver(() => {
+    refresh({},joined);
+    settle();
+    const focus = root.getRootNode().activeElement;
+    if (lostTab && !usable(lostTab) && !root.hidden && (!focus || focus === doc.body)) {
+      selected()?.focus({preventScroll:true});
+    }
+    lostTab = null;
+  });
   // Direction can change on the editor or document without resizing any
   // tab. Also reconcile removed and reinserted destinations at the source.
   for (let el = root; el; el = el.parentElement ?? el.getRootNode().host) {
@@ -201,18 +213,35 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     sizes.observe(tab);
     changes.observe(tab,{attributes:true, attributeFilter:["hidden","disabled","aria-disabled","dir"]});
   }
+  function focusPane() {
+    const move = node => {
+      if (!node?.isConnected || root.contains(node)) return false;
+      node.focus({preventScroll:true});
+      return node.getRootNode().activeElement === node;
+    };
+    if (move(fallbackFocus)) return;
+    const current = panels[tabs.indexOf(selected())];
+    for (const panel of [current,...panels]) {
+      if (!panel || panel.hidden) continue;
+      if (move(panel)) return;
+      for (const field of panel.querySelectorAll("input,textarea,select,button,a[href],[tabindex],[contenteditable]")) {
+        if (move(field)) return;
+      }
+    }
+  }
   watchEditorSpace(container,signal,space => {
     const focus = root.getRootNode().activeElement;
     // If both panels were visible, keep the one being edited when splitting.
     const current = joined ? panels.findIndex(panel => panel.contains(focus)) : -1;
     joined = showTogether && space === "wide";
     root.dataset.glSpace = space;
-    if (joined && root.contains(focus)) {
-      const panel = panels[tabs.indexOf(selected())];
-      (fallbackFocus ?? panel?.querySelector("input,textarea,button,a[href],[tabindex]"))?.focus({preventScroll:true});
-    }
-    if (root.hidden !== (original || joined)) root.hidden = original || joined;
+    if (!joined && !original && root.hidden) root.hidden = false;
+    // Reveal both panels before transferring focus. The configured field
+    // can belong to the pane that was hidden a moment ago.
     refresh(current >= 0 ? {selection:tabs[current].id} : {},joined);
+    if (joined && root.contains(focus)) focusPane();
+    if (root.hidden !== (original || joined)) root.hidden = original || joined;
+    if (joined) position();
   });
   // The initial layout callback runs before the dock is returned to its host.
   position();

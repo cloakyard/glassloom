@@ -1,5 +1,5 @@
 import {checkDockLens, checkOverlay} from "./test-overlay-consumer.mjs";
-import {checkOverflow, checkRevocation, checkRail, checkInspector, checkDestinations, checkEditorLayouts, checkPhoto, checkEditorPackage} from "./test-editor-consumer.mjs";
+import {checkOverflow, checkRevocation, checkRail, checkInspector, checkDestinations, checkEditorLayouts, checkEditorIntegrity, checkPhoto, checkEditorPackage} from "./test-editor-consumer.mjs";
 import {checkContactConsumer} from "./test-contact-consumer.mjs";
 import {checkBackdropReuse, traceSetup} from "./check-backdrop-reuse.mjs";
 import {checkSurfaceScale, checkSurfaceBudget} from "./check-surface-scale.mjs";
@@ -119,9 +119,10 @@ try {
         assert.deepEqual((await tools.pageErrors()).map(error => error.message), []);
         // Chromium also exercises photo changes through a cached reload
         // in checkEditorPackage. Keep the same flow working without a GPU.
+        await tools.addInitScript(disableGlassAPIs);
+        await tools.goto(new URL("editor.html",url).href);
+        await checkEditorIntegrity(tools);
         if (!gpu) {
-          await tools.addInitScript(disableGlassAPIs);
-          await tools.goto(new URL("editor.html",url).href);
           await tools.context().setOffline(true);
           await checkPhoto(tools);
         }

@@ -1,4 +1,5 @@
 import {mountTouchSlider} from "./slider.mjs";
+import {openingPopoverFrom} from "./popover.mjs";
 import {watchEditorSpace} from "./editor-space.mjs";
 import {availableArea, followEditingViewport} from "./editing-viewport.mjs";
 
@@ -167,8 +168,10 @@ export function mountPrecisionField(root, {label,unit,min,max,step,value,resetVa
       return false;
     }
     const changed = value !== n;
+    const restore = preview !== n;
     update(n);
     if (changed) onCommit?.(n);
+    else if (restore) (onCancel ?? onPreview)?.(n);
     return true;
   }
   function cancel() {
@@ -219,13 +222,19 @@ export function mountPrecisionField(root, {label,unit,min,max,step,value,resetVa
     else commit();
   },{signal});
   text.addEventListener("blur",e => {
-    if (commitOnBlur && e.relatedTarget !== reset && text.value !== String(value)) commit();
+    if (commitOnBlur && e.relatedTarget !== reset && !openingPopoverFrom(text) &&
+        text.value !== String(value)) commit();
   },{signal});
   range.addEventListener("input",() => {
     display(range.valueAsNumber);
     onPreview?.(preview);
   },{signal});
   range.addEventListener("change",() => commit(range.valueAsNumber),{signal});
+  // WebKit can blur the input to the body on a button press. Give Reset
+  // focus explicitly so an intermediate draft never becomes a separate edit.
+  reset.addEventListener("mousedown",e => {
+    if (e.button === 0 && text.getRootNode().activeElement === text) reset.focus({preventScroll:true});
+  },{signal});
   reset.addEventListener("click",() => commit(resetValue),{signal});
   update(value);
   return {text,range,reset,get value() { return value; },update,commit:() => commit(),cancel,

@@ -55,6 +55,21 @@ export async function checkOverflow(page, src) {
   await more.click();
   await page.keyboard.press("Escape");
   assert(await more.evaluate(el => el === document.activeElement));
+  await page.evaluate(() => commands.save.setAttribute("aria-pressed","false"));
+  await more.click();
+  const toggle = page.getByRole("menuitemcheckbox",{name:"Save"});
+  await toggle.focus();
+  for (const state of ["false","true","mixed","false",null]) {
+    await page.evaluate(state => {
+      if (state == null) commands.save.removeAttribute("aria-pressed");
+      else commands.save.setAttribute("aria-pressed",state);
+    },state);
+    const row = state ? toggle : page.getByRole("menuitem",{name:"Save"});
+    assert.deepEqual(await row.evaluate(el => [el === document.activeElement,el.getAttribute("aria-checked")]),
+      [true,state]);
+  }
+  await page.keyboard.press("Escape");
+  assert.deepEqual(await clicks(),["Undo","Undo","Undo"]);
   // An editor can hide a protected action in the same task as activation,
   // then remove the last item in its group while rearranging the toolbar.
   await more.click();
@@ -620,7 +635,18 @@ export async function checkInspector(page, src) {
     const commits = [], cancelled = [], values = host.querySelector("#values");
     const exposure = mountPrecisionField(values,{label:"Exposure",unit:"EV",min:-3,max:3,step:.1,value:0,
       onCommit:n => commits.push(n),onCancel:n => cancelled.push(n)});
-    const stroke = mountPrecisionField(values,{commitOnBlur:false,label:"Stroke",unit:"pt",min:.5,max:10,step:.5,value:1});
+    const edits = [];
+    const stroke = mountPrecisionField(values,{commitOnBlur:false,label:"Stroke",unit:"pt",min:.5,max:10,step:.5,value:1,
+      onPreview:n => edits.push(["preview",n]),onCancel:n => edits.push(["cancel",n]),
+      onCommit:n => edits.push(["commit",n])});
+    stroke.text.value = "2.5";
+    stroke.text.dispatchEvent(new Event("input"));
+    stroke.reset.click();
+    stroke.reset.click();
+    stroke.update(3);
+    stroke.reset.click();
+    if (JSON.stringify(edits) !== JSON.stringify([["preview",2.5],["cancel",1],["commit",1]]))
+      throw Error("Incorrect reset history "+JSON.stringify(edits));
     const field = host.querySelector("textarea");
     field.focus();
     field.setSelectionRange(2,7,"backward");
@@ -967,9 +993,18 @@ export async function checkDestinations(page, src) {
     assert(await page.evaluate(() => views.dock.value === "t1" && views.aligned()));
     await second.evaluate(el => el.hidden = true);
     assert(await second.isHidden());
-    assert(await page.evaluate(() => views.dock.value === "t0" && views.aligned()));
+    assert(await page.evaluate(() => views.dock.value === "t0" && views.aligned() &&
+      document.activeElement.id === "t0"),"Focus must follow a hidden tab");
     await second.evaluate(el => el.hidden = false);
     assert(await page.evaluate(() => views.dock.value === "t1" && views.aligned()));
+    await page.evaluate(() => {
+      const other = document.body.appendChild(document.createElement("button"));
+      other.focus();
+      document.getElementById("t1").hidden = true;
+      views.other = other;
+    });
+    assert(await page.evaluate(() => views.dock.value === "t0" && document.activeElement === views.other));
+    await page.evaluate(() => { views.other.remove(); document.getElementById("t1").hidden = false; });
     await first.evaluate(el => el.setAttribute("aria-disabled","true"));
     await second.press("Home");
     await first.evaluate(el => el.click());
@@ -1084,6 +1119,43 @@ async function checkNoteComposition(page) {
 
 // Hold a real decode after the browser finishes reading the file. Replacing
 // the photo or cancelling during this gap must keep the previous file out.
+export async function checkEditorIntegrity(page) {
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:390,height:844});
+  const number = page.getByRole("spinbutton"), reset = page.locator("#type button");
+  const undo = page.locator("#undo"), preview = page.locator("#preview"), edit = page.locator("#edit");
+  await number.fill("45");
+  await reset.click();
+  assert.equal(await number.inputValue(),"36");
+  assert.equal(await page.getByRole("slider").inputValue(),"36");
+  await preview.click();
+  assert.equal(await page.locator("article h1").evaluate(el => getComputedStyle(el).fontSize),"36px");
+  await edit.click();
+  assert(await undo.isDisabled());
+  await number.fill("45.");
+  await number.evaluate(el => el.setSelectionRange(0,2,"backward"));
+  await number.press("Control+k");
+  await page.getByRole("searchbox").press("Escape");
+  assert.deepEqual(await number.evaluate(el => [el === document.activeElement,el.value,
+    el.selectionStart,el.selectionEnd,el.selectionDirection]),[true,"45.",0,2,"backward"]);
+  assert(await undo.isDisabled());
+  await page.locator("#title").focus();
+  assert(await undo.isEnabled(),"Leaving the field normally must still commit");
+  await reset.click();
+  await undo.click();
+  assert.equal(await number.inputValue(),"45");
+  await undo.click();
+  assert(await undo.isDisabled());
+  await edit.press("ArrowRight");
+  assert(await preview.evaluate(el => document.activeElement === el));
+  await page.setViewportSize({width:1280,height:800});
+  await edit.waitFor({state:"hidden"});
+  assert(await page.locator("#title").evaluate(el => document.activeElement === el),
+    "Joining Preview and Edit must restore focus after revealing Title");
+  await page.setViewportSize({width:390,height:844});
+  await edit.waitFor();
+}
+
 export async function checkPhoto(page) {
   if (page.context().browser().browserType().name() === "chromium") await checkNoteComposition(page);
   const picker = page.locator("#photo"), remove = page.locator("#remove");
