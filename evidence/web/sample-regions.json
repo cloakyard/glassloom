@@ -90,51 +90,51 @@
       },
       "capsule-1": {
         "frame": 301365,
-        "copied": 17120
+        "copied": 0
       },
       "thin-1": {
         "frame": 301365,
-        "copied": 32032
+        "copied": 0
       },
       "overlap-1": {
         "frame": 301365,
-        "copied": 113344
+        "copied": 0
       },
       "capsule-1.25": {
         "frame": 301365,
-        "copied": 40527
+        "copied": 0
       },
       "thin-1.25": {
         "frame": 301365,
-        "copied": 39884
+        "copied": 0
       },
       "overlap-1.25": {
         "frame": 301365,
-        "copied": 166592
+        "copied": 0
       },
       "capsule-1.5": {
         "frame": 301365,
-        "copied": 48392
+        "copied": 0
       },
       "thin-1.5": {
         "frame": 301365,
-        "copied": 47946
+        "copied": 0
       },
       "overlap-1.5": {
         "frame": 301365,
-        "copied": 215451
+        "copied": 0
       },
       "capsule-2": {
         "frame": 301365,
-        "copied": 66676
+        "copied": 0
       },
       "thin-2": {
         "frame": 301365,
-        "copied": 66887
+        "copied": 0
       },
       "overlap-2": {
         "frame": 301365,
-        "copied": 281718
+        "copied": 0
       },
       "edge": {
         "frame": 301365,
@@ -142,15 +142,15 @@
       },
       "clear": {
         "frame": 2073600,
-        "copied": 176960
+        "copied": 0
       },
       "regular": {
         "frame": 2073600,
-        "copied": 118020
+        "copied": 0
       },
       "frosted": {
         "frame": 2073600,
-        "copied": 473124
+        "copied": 0
       }
     }
   }

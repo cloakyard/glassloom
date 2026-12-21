@@ -1051,11 +1051,11 @@ Supply `symbols` as a transparent, origin-clean canvas or ImageBitmap. It fills 
 
 To share a backdrop, submit the controls together. Both renderers track every write since the last snapshot, including foreground art. Before a later lens can sample one of those writes, the renderer refreshes the changed rectangles. A clip limits the output only. A fractional keyline can extend beyond the layout bounds by half a device pixel plus 0.55 CSS pixels.
 
-In the [Chromium replay](https://github.com/cloakyard/glassloom/actions/runs/50294920437/job/155134117563), four separate 96 × 50 controls at 1× share a single backdrop. Clear needs one WebGPU copy and one render pass, or one WebGL 2 copy with no mipmap generation. Regular uses three downsampling passes and one glass pass on WebGPU, or one mipmap generation on WebGL 2. These counts exclude external image uploads. They measure commands on SwiftShader. Device timings need a hardware run.
+In the [ordered replay](../../site/scripts/capture-web-glass.mjs), four separate 96 × 50 controls at 1× share a single backdrop. Clear needs one WebGPU texture copy and one render pass. WebGL 2 presents the background with one blit and draws the glass without mipmaps. Regular uses three downsampling passes and one glass pass on WebGPU, or one mipmap generation on WebGL 2. These command counts exclude external image uploads.
 
-When a panel covers part of a toolbar, the renderer skips earlier writes outside the combined sampling bounds of all remaining layers. The WebGPU renderer filters all changed rectangles at a given level in one pass. The [ordered replay](../../site/scripts/capture-web-glass.mjs) checks individual pixels against a fresh snapshot per layer.
+For an unkeyed full frame, the renderer skips earlier writes outside the sampling bounds of all remaining layers. WebGPU filters all changed rectangles at a given level in one pass. WebGL 2 blits each required write back into the sampling texture. With a stable backdrop key, the first draw preserves all lower writes for future movement.
 
-| Four Regular controls with foreground artwork | WebGPU passes | Texture copies on each backend | WebGL 2 mipmap builds |
+| Four Regular controls with foreground artwork | WebGPU passes | WebGPU copies or WebGL 2 blits | WebGL 2 mipmap builds |
 | --- | ---: | ---: | ---: |
 | Frosted panel over the first pair | 18 → 9 | 5 → 4 | 2 → 2 |
 | Frosted panel over the full row | 18 → 9 | 5 → 5 | 2 → 2 |
@@ -1067,19 +1067,19 @@ A stack can also change filtering depth as it draws. WebGPU builds each level ju
 
 For five overlapping controls with only the middle one Frosted and the others Clear, Chromium 160 on SwiftShader submitted nine WebGPU render passes, down from 25. WebGL 2 generated mipmaps once, down from five times. Both still copied five times. A Regular → Clear → Frosted → Clear → Regular stack used 21 WebGPU passes and three WebGL generations. The [previous renderer](https://github.com/cloakyard/glassloom/tree/8353a523428e544a99e9b8ce9f803472b67d5600/ports/web) used 25 and five respectively. These are command counts. Device timing remains open.
 
-The [pixel check](../../site/scripts/capture-web-glass.mjs) first draws each layer separately to check compositing order. It then forces a full initial copy and full first draw of each WebGPU mip level. The bounded version matched the full reference byte for byte in both renderers across four scales, including clipped minification, layers beyond earlier lenses, an edge group and a frame without lenses after presentation.
+The [pixel check](../../site/scripts/capture-web-glass.mjs) compares direct WebGL 2 draws with a fresh background per layer. For joined circles and WebGPU it forces a full initial copy, including a full first draw of each WebGPU mip level. Both renderers matched their references byte for byte across four scales, including clipped lenses, an edge group and an empty frame after presentation.
 
 ### Browser backdrop copy area
 
-The initial snapshot covers the combined sampling area of every visible lens, including later layers. The renderer accounts for blur, refraction, group joins and the filter footprint at each scale. WebGPU uploads the supplied image to the output frame and copies only that region into the sampling texture. It restricts new filter passes to the projected region. WebGL 2 crops the same first copy and uses its built-in mipmap generator. An empty stack presents the whole background without a snapshot.
+For unkeyed full frames, WebGPU uploads the image to the output frame and copies the combined sampling area into a texture. WebGL 2 uploads directly to the sampling texture and blits the background to the canvas. Joined circles use an intermediate target and a cropped first copy. With a stable backdrop key, WebGPU also starts in the sampling texture and copies the full background to the canvas to enable reuse from the first move.
 
-[Chromium on SwiftShader](../../evidence/web/sample-regions.json) drew two 91 × 38 pt controls at 2× in a 1920 × 1080 frame. The following counts cover only the first texture copy. Both paths still upload the source artwork. GPU time, memory bandwidth and battery use need separate device measurements.
+[Chromium on SwiftShader](../../evidence/web/sample-regions.json) drew two 91 × 38 pt controls at 2× in a 1920 × 1080 frame. The table counts pixels copied into the initial sampling texture. It excludes the artwork upload and the 2,073,600-pixel WebGL 2 presentation blit.
 
-| Material | Full frame | Pixels copied on each backend | Reduction |
-| --- | ---: | ---: | ---: |
-| Clear | 2,073,600 | 176,960 | 91.5% |
-| Regular | 2,073,600 | 118,020 | 94.3% |
-| Frosted | 2,073,600 | 473,124 | 77.2% |
+| Material | WebGPU | WebGL 2 |
+| --- | ---: | ---: |
+| Clear | 176,960 | 0 |
+| Regular | 118,020 | 0 |
+| Frosted | 473,124 | 0 |
 
 With Playwright and Chromium installed, run the following from the repository root. Each directory holds `browser.json` and `sample-regions.json`.
 

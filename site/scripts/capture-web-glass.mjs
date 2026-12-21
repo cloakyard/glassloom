@@ -88,8 +88,8 @@ try {
   await browser.close();
 }
 
-// Replace the first snapshot with a full copy, and shade every texel on
-// first use of a mip. Keep subsequent ordered updates exactly as submitted.
+// Replace a sparse first snapshot with a full copy and shade every texel
+// on first use of a mip. Direct WebGL starts with the full source already.
 // Change the artwork between cases so stale pixels cannot pass by accident.
 async function checkSampling({webgl, regions}) {
   const source = document.createElement("canvas"), output = document.createElement("canvas");
@@ -100,6 +100,7 @@ async function checkSampling({webgl, regions}) {
   const copy = proto[key], begin = proto.beginRenderPass;
   const report = {};
   function check(name, width, height, layers) {
+    const direct = webgl && layers.every(layer => !layer.group);
     source.width = output.width = width;
     source.height = output.height = height;
     const phase = Object.keys(report).length;
@@ -112,6 +113,16 @@ async function checkSampling({webgl, regions}) {
       art.fillRect(0, y, width, 4);
     }
     function draw(full) {
+      if (full && direct) {
+        // Feed the complete preceding frame back as fresh artwork for
+        // each lens. This bypasses all in-place, Y-flipped updates.
+        result.drawImage(source, 0, 0);
+        for (const lens of layers) {
+          glass.draw(output, lens);
+          result.drawImage(canvas, 0, 0);
+        }
+        return result.getImageData(0, 0, width, height).data;
+      }
       let first = null;
       try {
         proto[key] = function(...args) {
@@ -144,7 +155,8 @@ async function checkSampling({webgl, regions}) {
       const input = art.getImageData(0, 0, width, height).data;
       if (cropped.some((v, i) => v !== input[i])) throw Error("Empty stack must preserve the source");
     }
-    if (layers.length ? !report[name].copied : report[name].copied) throw Error(name + " unexpected snapshot");
+    const needsCopy = layers.length > 0 && !direct;
+    if (needsCopy !== (report[name].copied > 0)) throw Error(name + " unexpected snapshot");
   }
   const lens = {x: 61.5, y: 57.25, width: 91, height: 38, radius: 19, continuous: true};
   // Actually present a nonempty frame before hiding all lenses. Two draws
@@ -208,12 +220,23 @@ function checkBatches({webgl, batches}) {
   const counters = {};
   function compare(label, lenses, expected) {
     const proto = webgl ? WebGL2RenderingContext.prototype : GPUCommandEncoder.prototype;
-    const methods = webgl ? ["copyTexSubImage2D", "generateMipmap"] : ["copyTextureToTexture", "beginRenderPass"];
+    // Each ordinary WebGL frame has one presentation blit and one
+    // reverse blit per lower write needed by a later batch.
+    const methods = webgl ? ["blitFramebuffer", "generateMipmap"] : ["copyTextureToTexture", "beginRenderPass"];
     const original = methods.map(key => proto[key]);
     const counts = counters[label] = [0, 0];
     try {
       methods.forEach((key, i) => {
         proto[key] = function(...args) {
+          if (key === "blitFramebuffer") {
+            const [x,y,right,bottom,u,v,endX,endY] = args;
+            if (!counts[i] && (x || y || right !== w || bottom !== h || u || v !== h || endX !== w || endY)) {
+              throw Error(label + " missing direct presentation");
+            }
+            if (counts[i] && (x !== u || h-y !== v || right !== endX || h-bottom !== endY || endY <= v)) {
+              throw Error(label + " misaligned snapshot update");
+            }
+          }
           counts[i]++;
           return original[i].apply(this, args);
         };
