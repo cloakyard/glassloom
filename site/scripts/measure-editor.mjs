@@ -98,7 +98,7 @@ try {
       }}});
       const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
       const start = performance.now();
-      surface = mountSurface({art,canvas,overlay,shader:loadShader,opaque:() => backend === "Solid",
+      surface = mountSurface({art,canvas,overlay,shader:loadShader,preferStandalone:true,opaque:() => backend === "Solid",
         layers:[editorLayer(bar),{...editorLayer(dock.indicator),enabled:() => lens}],
         onState(s) {
           state = s;

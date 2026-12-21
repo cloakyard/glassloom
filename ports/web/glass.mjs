@@ -476,7 +476,7 @@ export async function createGlassRenderer(canvas, shader, onError = console.erro
 
 // Keep the original null/exception contract for direct callers. The surface
 // also needs the failed stage, without inspecting localized browser errors.
-export async function openGlassRenderer(canvas, shader, onError, signal, onBound, overlay = false) {
+export async function openGlassRenderer(canvas, shader, onError, signal, onBound, overlay = false, preferStandalone = false) {
   if (!globalThis.isSecureContext) return {reason: "insecure-context"};
   if (!navigator.gpu) return {reason: "missing-api"};
   let reason = "adapter-request";
@@ -509,14 +509,17 @@ export async function openGlassRenderer(canvas, shader, onError, signal, onBound
     }
     onBound?.();
     reason = "pipeline";
-    const renderer = await initialize(canvas, context, code, adapter, device, onError, signal, overlay);
+    // Use the same WGSL override as the Linux renderer. Custom shaders
+    // without this override retain their original pipeline descriptor.
+    const standalone = preferStandalone && typeof code === "string" && code.includes("override ordinary_surface: bool");
+    const renderer = await initialize(canvas, context, code, adapter, device, onError, signal, overlay, standalone);
     return {renderer, compatibility};
   } catch (error) {
     return {reason, error};
   }
 }
 
-async function initialize(canvas, context, code, adapter, device, onError, signal, overlay) {
+async function initialize(canvas, context, code, adapter, device, onError, signal, overlay, standalone) {
   const slots = [];
   const images = new Map();
   const releaseImage = entry => entry.texture?.destroy();
@@ -564,11 +567,13 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       fragment: {...fragment, targets: [{format, blend}]},
     });
     const over = {srcFactor: "one", dstFactor: "one-minus-src-alpha"};
-    const [glass, mip, ink] = await Promise.all([
-      make({module, entryPoint: "fragment"}),
+    const finish = {module, entryPoint: "fragment"};
+    const [initial, mip, ink] = await Promise.all([
+      make(standalone ? {...finish, constants:{ordinary_surface:1}} : finish),
       make({module: device.createShaderModule({code: downsample}), entryPoint: "mip"}),
       make({module: device.createShaderModule({code: foreground}), entryPoint: "paint"}, {color: over, alpha: over}),
     ]);
+    let glass = initial;
     signal?.throwIfAborted();
     if (disposed) throw new Error("Glass initialization interrupted");
     const sampler = device.createSampler({minFilter: "linear", magFilter: "linear", mipmapFilter: "linear"});
@@ -821,7 +826,27 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
         }
       }, () => request.finish());
     }
-    return {draw, destroy, releaseFrames, adapter: adapter.info, maxDimension: device.limits.maxTextureDimension2D};
+    const renderer = {draw, destroy, releaseFrames, adapter: adapter.info, maxDimension: device.limits.maxTextureDimension2D};
+    if (standalone) renderer.useGeneral = async request => {
+      // Bind groups created with an automatic layout belong to that
+      // pipeline. Drop them before switching, but reuse the device,
+      // configured canvas, verified module, mip and artwork pipelines.
+      request.addEventListener("abort", destroy, {once:true});
+      try {
+        releaseFrames();
+        glass = await make(finish);
+        request.throwIfAborted();
+        if (disposed) throw new Error("Glass pipeline switch interrupted");
+        delete renderer.useGeneral;
+        return renderer;
+      } catch (error) {
+        destroy();
+        throw error;
+      } finally {
+        request.removeEventListener("abort", destroy);
+      }
+    };
+    return renderer;
   } catch (error) {
     destroy();
     throw error;

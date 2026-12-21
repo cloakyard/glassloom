@@ -164,7 +164,7 @@ export async function checkOverlay(page, src, backend) {
       host.append(art,lens);
       art.style.cssText = lens.style.cssText = "position:fixed;inset:0;width:333px;height:247px";
       let resolve, reject;
-      const surface = mountSurface({art,canvas:lens,shader,overlay,scrollSource,
+      const surface = mountSurface({art,canvas:lens,shader,overlay,scrollSource,preferStandalone:overlay,
         layers:[{target:third,enabled:() => extra,material:() => ({radius:13,strength:.5})},
           {target:first,enabled:() => enabled,material:() => ({radius:18,strength,clip,foreground,...finish})},
           {target:second,enabled:() => pair,material:() => ({radius:16,strength:.7,...upper})},

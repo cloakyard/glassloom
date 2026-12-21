@@ -134,7 +134,7 @@ function landscape(canvas,dark) {
 }
 const scenic = {paintBackdrop:landscape,backdropKey:() => true};
 const retry = get("retry");
-surface = mountSurface({art:get("art"),canvas:get("glass"),shader:loadShader,overlay:true,scrollSource:main,
+surface = mountSurface({art:get("art"),canvas:get("glass"),shader:loadShader,overlay:true,preferStandalone:true,scrollSource:main,
   opaque:() => get("solid").checked, ...scenic,
   layers:[editorLayer(tools.rail),editorLayer(get("panel")),editorLayer(get("dock")),
     {...editorLayer(dock.indicator,() => ({strength:.15})),enabled:() => get("lens").checked,

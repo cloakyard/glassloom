@@ -26,11 +26,13 @@ import {checkWindowConsumer} from "./test-window-consumer.mjs";
 import {checkNavigationColumns} from "./test-navigation-columns.mjs";
 import {checkGlassFader, checkSliderTracking, checkTouchConsumer} from "./test-touch-consumer.mjs";
 import {checkGPUFallbacks} from "./test-gpu-fallbacks.mjs";
+import {checkStandalone} from "./test-standalone-consumer.mjs";
 import {checkDockConsumer, checkPaneConsumer} from "./test-pane-consumer.mjs";
 
 const path = file => new URL("../../" + file, import.meta.url);
 const measureRecovery = process.argv.includes("--measure-recovery");
-const chromiumOnly = measureRecovery || process.argv.includes("--chromium-only");
+const measureStartup = process.argv.includes("--measure-startup");
+const chromiumOnly = measureRecovery || measureStartup || process.argv.includes("--chromium-only");
 if (chromiumOnly && process.argv.includes("--write")) throw new Error("Record evidence with all three browsers");
 const builder = fileURLToPath(path("ports/web/build.mjs"));
 const scratch = await mkdtemp(join(tmpdir(), "glassloom-consumer-"));
@@ -99,6 +101,11 @@ try {
     const gpu = engine === chromium;
     const browser = await engine.launch(gpu ? {args: flags} : {});
     try {
+      if (measureStartup) {
+        const runs = await checkStandalone(browser, url, "/demo/" + version + "/index.mjs", 8);
+        console.log(JSON.stringify({version,chromium:browser.version(),renderer:"SwiftShader",runs}));
+        continue;
+      }
       if (measureRecovery) {
         const {measureRecoveryMemory} = await import("./measure-recovery.mjs");
         await measureRecoveryMemory(browser, url, "/demo/" + version + "/index.mjs",
@@ -415,6 +422,7 @@ try {
             if (process.argv.includes("--stress")) console.log(backend, results.protection[backend].cycles, "artwork revocations passed");
           } finally { await editor.close(); }
         }
+        results.standalone = await checkStandalone(browser, url, "/demo/" + version + "/index.mjs");
         results.backdropReuse = await checkBackdropReuse(browser, url, "/demo/" + version + "/index.mjs",
           process.argv.includes("--stress") ? 100 : 12);
         results.fallbacks = await checkGPUFallbacks(browser, url, assets);

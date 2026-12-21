@@ -168,7 +168,7 @@ function validateResolution(pixelRatio, maxBackdropPixels) {
 export function mountSurface({art, canvas, target, shader, paintBackdrop, backdropKey, material,
   layers = [{target, material}], scrollSource, profiles, active, appearance, increaseContrast = false, adaptiveForeground, pixelRatio,
   maxBackdropPixels = defaultPixelBudget, startupTimeoutMs = defaultStartupTimeout,
-  opaque = () => false, webgl = true, overlay = false, diagnostic, onState = () => {}}) {
+  opaque = () => false, webgl = true, overlay = false, preferStandalone = false, diagnostic, onState = () => {}}) {
   const doc = art.ownerDocument, win = doc.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
   const contrast = win.matchMedia("(prefers-contrast: more)");
@@ -247,7 +247,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     pending = null;
     request?.abort();
   }
-  async function prepare(code) {
+  async function prepare(code, useGeneral) {
     const request = pending = new AbortController();
     const {signal} = request;
     // A WebGPU device refusal can fall back to WebGL. Use exactly the
@@ -285,9 +285,12 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       // A canvas cannot switch context types. Only try WebGL before a
       // WebGPU context has been acquired, and reuse that choice on resume.
       let next;
-      if (!webgpuReason) {
-        next = await openGlassRenderer(canvas, load, fallback, signal, () => { webgpuBound = true; }, overlay);
+      if (useGeneral) {
+        next = {renderer:await useGeneral(signal), compatibility};
+      } else if (!webgpuReason) {
+        next = await openGlassRenderer(canvas, load, fallback, signal, () => { webgpuBound = true; }, overlay, preferStandalone);
         if (signal.aborted) return next.renderer?.destroy();
+        if (next.reason === "pipeline") preferStandalone = false;
         if (webgl && !webgpuBound && ["missing-api", "no-adapter", "device-request", "canvas"].includes(next.reason)) {
           webgpuReason = next.reason;
           arm();
@@ -314,7 +317,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         compatibility = next.compatibility;
       }
     } catch (error) {
-      if (!signal.aborted) fallback(error, webgpuReason ? "webgl-pipeline" : "gpu-error");
+      if (!signal.aborted) fallback(error, webgpuReason ? "webgl-pipeline" : useGeneral ? "pipeline" : "gpu-error");
     } finally {
       clearTimer();
       signal.removeEventListener("abort", clearTimer);
@@ -481,7 +484,15 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         // With the art canvas visible underneath, an empty overlay has
         // nothing to present. Discard the previous lens and its snapshot.
         visible = !overlay || stack.length > 0;
-        if (visible) {
+        // Material callbacks can change roles between frames. Switch
+        // before drawing any part of a mixed stack, and stay general
+        // through future restores. The controls remain usable meanwhile.
+        if (renderer.useGeneral && stack.some(lens => !lens.active || lens.group || lens.role === "button")) {
+          preferStandalone = false;
+          const upgrade = renderer.useGeneral;
+          renderer = null;
+          void prepare(undefined, upgrade);
+        } else if (visible) {
           const targets = labels === true ? boxes.keys() : labels;
           const inspect = foreground?.inspect(targets, backdrop.frame, painting, boxes);
           visible = renderer.draw(art, stack, painting, inspect, reuseOutput) !== false; // Every write may be clipped.

@@ -69,7 +69,7 @@ export function useEditorGlass({art,canvas,layers,scrollSource,backdrop,
       view = {art:art.current,canvas:canvas.current,targets,scroll,strength,opaque,onState,source,
         pixelRatio,maxBackdropPixels,startupTimeoutMs,appearance,increaseContrast};
       view.surface = mountSurface({
-        art:view.art,canvas:view.canvas,scrollSource:scroll,shader:loadShader,overlay:true,
+        art:view.art,canvas:view.canvas,scrollSource:scroll,shader:loadShader,overlay:true,preferStandalone:true,
         pixelRatio,maxBackdropPixels,startupTimeoutMs,appearance:() => view.appearance,
         increaseContrast:() => view.increaseContrast,
         layers:editorLayers(view),

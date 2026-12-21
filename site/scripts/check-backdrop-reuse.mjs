@@ -134,7 +134,9 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
               material:() => ({radius:16,strength:top,foreground:overlay,
               foregroundKey:cached ? revision : undefined})},
           ];
-          const surface = mountSurface({art, canvas, shader:loadShader,
+          // Compare every optimized frame and page restore with a fresh
+          // draw through the unrestricted shader.
+          const surface = mountSurface({art, canvas, shader:loadShader,preferStandalone:cached,
             layers, opaque:() => opaque,
             increaseContrast:() => increased,
             appearance:() => dark ? "dark" : "light",

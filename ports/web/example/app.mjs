@@ -35,7 +35,7 @@ const surface = mountSurface({
     continuous: true,
     strength: fader ? volume.valueAsNumber / 100 : 0.5,
   }))],
-  shader: loadShader,
+  shader: loadShader, preferStandalone: true,
   adaptiveForeground: fader && (() => adaptive && labels),
   backdropKey: () => reverse,
   paintBackdrop(canvas, dark) {
