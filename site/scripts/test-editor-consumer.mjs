@@ -299,7 +299,7 @@ export async function checkRevocation(page, src, backend = "WebGPU", cycles = 3)
 
 // The product owns icons, localized strings and the document model. Keep
 // these catalog sizes and long labels representative of the three studies.
-const catalogs = [
+export const catalogs = [
   "Move|Tap to fix|Crop & rotate|Perspective|Adjust|Time of day|Relight|Filters|Levels|Selective color|Spot heal|Portrait blur|Remove BG|Redact|Text|Shapes|Draw|Emoji|Watermark|Pen|Place image|Color picker|Resize|ID photo sheet|Frame|Border",
   "Annotate|Signature|Fill form|Select text|Auto-fill|Organize|Redact|Find & Act|Scrub|Metadata|Crop|Trim headers & footers|Erase|OCR|N-up|Stamp|Page numbers|Header & footer|Bates|QR / barcode|Bookmarks|Attach",
   "Profile|Contact|Experience|Skills|Projects|Education|Certifications|Awards|Languages|Interests & tools|Quick stats|Custom|Job description",

@@ -32,6 +32,7 @@ on:
       - 'site/scripts/check-backdrop-reuse.mjs'
       - 'site/scripts/check-surface-scale.mjs'
       - 'site/scripts/opaque-rendering.mjs'
+      - 'site/scripts/react-*.tsx'
       - 'site/scripts/test-*-consumer.mjs'
       - 'site/scripts/test-editing-viewport.mjs'
       - 'site/scripts/test-gpu-fallbacks.mjs'
@@ -130,6 +131,10 @@ jobs:
         env:
           GLASSLOOM_WEB_PACKAGE: ${{ runner.temp }}/unpacked/glassloom-web
         run: node site/scripts/test-web-consumer.mjs ${{ inputs.stress && '--stress' || '' }}
+      - name: Typecheck and run the React editor from the extracted ZIP
+        env:
+          GLASSLOOM_WEB_PACKAGE: ${{ runner.temp }}/unpacked/glassloom-web
+        run: node site/scripts/test-react-consumer.mjs
       - name: Compare WebGPU and WebGL 2 with the SwiftUI and Metal captures
         run: |
           /usr/bin/python3 scripts/verify-web-glass.py --capture
