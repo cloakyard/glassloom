@@ -743,7 +743,7 @@ override ordinary_surface: bool = false;
     if edge_shift > 0.0 || amount > 0.0 {
         // Keep the antialiased edge continuous through Clear and Regular.
         let side = 1.0 - abs(normal.y);
-        let shade = select(0.13, 0.075, material.dark > 0.5) + 0.48 * side * side;
+        let shade = select(0.115, 0.075, material.dark > 0.5) + 0.48 * side * side;
         let shadow = mix(select(0.13, 0.0, material.dark > 0.5), shade, shoulder_room) * amount * coverage;
         under = mix(under, vec4f(0, 0, 0, 1), shadow);
         coverage = saturate(0.5 - distance - material.scale * (edge_shift + amount * regular_shift));
@@ -763,9 +763,11 @@ override ordinary_surface: bool = false;
             let crest_inset = max(inset - regular_shift, 0.0);
             let chroma = color - dot(color, luma);
             let compact = select(vec3f(0.135) + 0.10 * color, vec3f(0.205), dark);
-            let wide = select(vec3f(0.10) + 0.145 * color, vec3f(0.205), dark);
-            let turn = 1.0 - select(0.20, 0.40, dark) * regular_shift;
-            let glint = mix(compact, (wide + 0.18 * chroma) * turn, shoulder_room);
+            // A wide light crest carries more of the local hue without
+            // brightening pale backdrops twice. Dark crests fade into the turn.
+            let wide = select(vec3f(0.165) + 0.03 * color, vec3f(0.205), dark);
+            let turn = 1.0 - select(0.17, 0.60, dark) * regular_shift;
+            let glint = mix(compact, (wide + select(0.30, 0.18, dark) * chroma) * turn, shoulder_room);
             let crest = saturate(1.25 * (1.18 + 0.02 * shoulder_room - crest_inset));
             reflection = mix(reflection, facing * facing * crest, regular_span);
             halo_gain = mix(halo_gain, 0.33, regular_span);

@@ -21,7 +21,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
-- Reset restores the Web preview without adding a spurious undo entry. Section search preserves unfinished numbers, disappearing tabs hand off keyboard focus, and open overflow menus reflect toggle changes. [#25](https://github.com/cloakyard/glassloom/issues/25#issuecomment-7903796651)
+- Removing the focused tab from a Web editor moves keyboard focus to the selected replacement. Focus elsewhere in the app stays put. [#25](https://github.com/cloakyard/glassloom/issues/25#issuecomment-7909375744)
+- Reset restores the Web preview without adding a spurious undo entry. Section search preserves unfinished numbers, hidden tabs hand off keyboard focus, and open overflow menus reflect toggle changes. [#25](https://github.com/cloakyard/glassloom/issues/25#issuecomment-7903796651)
 - Repeated desktop toolbar steps keep their momentum. Adaptive Web tabs now [spring from their visible position](docs/research.md#spring-travel-in-the-web-dock) when switching or cancelling a drag. Reduce Motion settles an active transition immediately.
 - Web tables respect focus returned to a cell editor. Updating the rows during selection cancels the drag, even when the same rows come back.
 - A browser freeze now cancels active Web gestures, including slider previews, pane resizes, row moves, swipes and pull to refresh. Releasing after resume cannot commit the interrupted edit.
@@ -54,6 +55,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
+- Wide Regular capsules keep more of the backdrop color along the light rim. The dark highlight softens as it rounds each end. The [shoulder adjustment](docs/research.md#regular-capsule-shoulders) uses the existing texture samples on desktop and Web.
+- Updated the desktop, Linux and site dependency locks, including Playwright 1.66.1 and Wrangler 4.176.0.
 - Glass buttons, joined controls and inactive windows can use fewer blur levels across desktop and Web. A default Clear button at 2× now skips filtering. See the [copy measurements](docs/research.md#sampling-only-the-required-levels).
 - Web scroll edges reuse keyed artwork while their painted pixels stay unchanged. Editing lens strength over a stationary fade can skip both the backdrop paint and its upload.
 - Linux glass controls can share backdrop copies and blur passes. Overlapping lenses still see earlier paints. The [4K toolbar study](docs/research.md#ordered-glass-batches) measured 44% fewer copied pixels for three shared rows of eight controls.

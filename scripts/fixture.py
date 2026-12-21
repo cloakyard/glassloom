@@ -55,7 +55,9 @@ def capsule_masks(bare, center, *, scale=None, shoulders=False):
 
 def check_regular_capsule(scores, *, steps, dark):
     """Independent 2× limits for active Regular glass at standard contrast."""
-    limits = (6, 8.5, 10.5) if dark else (6, 9.1, 13.5)
+    # The shifted chart exposes the light crest even when the whole rim
+    # barely changes. The previous crest scored at least 12.28 on that join.
+    limits = (6, 8.5, 10.5) if dark else (6, 9.1, 12.2)
     if steps:
         limits = (5, 7.6, 9.9)
     for region, limit in zip(("interior", "rim", "shoulders"), limits, strict=True):

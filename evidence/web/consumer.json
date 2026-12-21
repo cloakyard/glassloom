@@ -1,10 +1,10 @@
 {
-  "version": "glassloom-b5410c691e0511fc",
-  "sha256": "bb85ffaaac39180288182c18446c4729bfa2c8c2137b4265dadca87fda329e73",
+  "version": "glassloom-2592a8d57d7ae601",
+  "sha256": "0d313dd3f231d7df1f22b67907bee2819afaa0bb24ca58e07a470ca4e0baaf1f",
   "reproducible": true,
   "browsers": {
     "chromium": {
-      "version": "160.0.8195.19",
+      "version": "161.0.8219.4",
       "catalogs": [
         26,
         22,
@@ -976,7 +976,7 @@
       }
     },
     "firefox": {
-      "version": "162.0",
+      "version": "162.0.1",
       "catalogs": [
         26,
         22,

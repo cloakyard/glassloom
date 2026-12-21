@@ -1,0 +1,22 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1903,5 +1903,5 @@
+   if (edgeShift > 0.0 || amount > 0.0) {
+     float side = 1.0 - abs(normal.y);
+-    float shade = (q.glass_dark ? 0.075 : 0.13) + 0.48 * side * side;
++    float shade = (q.glass_dark ? 0.075 : 0.115) + 0.48 * side * side;
+     shadow += (1.0 - shadow) * mix(q.glass_dark ? 0.0 : 0.13, shade, shoulderRoom) * amount * coverage;
+     coverage = saturate(0.5 - distance - q.glass_scale * (edgeShift + amount * regularShift));
+@@ -1921,7 +1921,9 @@
+       float3 chroma = color - dot(color, luma);
+       float3 compact = q.glass_dark ? float3(0.205) : float3(0.135) + 0.10 * color;
+-      float3 wide = q.glass_dark ? float3(0.205) : float3(0.10) + 0.145 * color;
+-      float turn = 1.0 - (q.glass_dark ? 0.40 : 0.20) * regularShift;
+-      float3 glint = mix(compact, (wide + 0.18 * chroma) * turn, shoulderRoom);
++      // A wide light crest carries more of the local hue without
++      // brightening pale backdrops twice. Dark crests fade into the turn.
++      float3 wide = q.glass_dark ? float3(0.205) : float3(0.165) + 0.03 * color;
++      float turn = 1.0 - (q.glass_dark ? 0.60 : 0.17) * regularShift;
++      float3 glint = mix(compact, (wide + (q.glass_dark ? 0.18 : 0.30) * chroma) * turn, shoulderRoom);
+       float crest = saturate(1.25 * (1.18 + 0.02 * shoulderRoom - crestInset));
+       reflection = mix(reflection, facing * facing * crest, regularSpan);

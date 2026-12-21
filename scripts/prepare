@@ -71,7 +71,8 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-glass-regular-diffusion.patch" \
         "$PWD/patches/gpui-0.2.2-glass-pixel-coverage.patch" \
         "$PWD/patches/gpui-0.2.2-glass-sampling-state.patch" \
-        "$PWD/patches/gpui-0.2.2-glass-button-endpoints.patch"
+        "$PWD/patches/gpui-0.2.2-glass-button-endpoints.patch" \
+        "$PWD/patches/gpui-0.2.2-glass-regular-crest.patch"
     target="$tree/src/platform/mac/glass_pacing.rs"
     cmp -s patches/glass_pacing.rs "$target" || cp patches/glass_pacing.rs "$target"
     for file in touch_momentum.rs touch_scroll.rs touch_route.rs; do

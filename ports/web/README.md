@@ -51,6 +51,7 @@ Call `tools.open()` from an app shortcut. Escape returns to the field you were e
 - **Layout** — `mountEditorLayout(editor, {writing: true})` arranges direct children `.gl-rail`, `.gl-destinations`, `.gl-inspector` and `.gl-stage`. Give the editor a definite size and apply safe-area padding once. Put the heading, scrolling `.gl-body` and completion actions in three consecutive children of the inspector. Leave out `writing` for tools beside a stage or in a tablet tray.
 - **Keyboard** — Keep the same fields mounted during rotation. At normal zoom the editor fits the visible viewport and any reported keyboard bounds. In a short inspector, scroll the whole panel to reach the heading or Apply. Pinch zoom stays under browser control.
 - **Navigation** — Pass `adaptive: {container: editor, showTogether: true, invalidate}` to `mountTabDock` for two writing panels. Both stay visible at 1000 px wide and above when taller than 560 px. Omit `showTogether` for mutually exclusive destinations. Below 700 px wide or at most 560 px tall, tabs and search move to the bottom. Keep [destinations](https://developer.apple.com/design/human-interface-guidelines/tab-bars) stable, show an empty state when content is unavailable and keep actions outside the tab list.
+- **Focus** — Hiding, disabling or removing the focused tab moves focus to the selected replacement when the dock stays visible. A control outside the dock keeps focus if it already has it.
 - **Selection** — The indicator follows a drag directly. Release over an available tab to switch panels. Press Escape or release outside to spring back. Repeating the same `dock.update({selection})` keeps the drag active. A new selection switches panels immediately and moves the indicator from its current position. Reduce Motion skips the spring, even during travel. Set `dir="rtl"` on the editor to mirror it. To customize the selected icon and label, set `--gl-editor-tint` and check 4.5∶1 contrast with the indicator under either tab.
 - **Glass** — Add `editorLayer(tools.rail)` and a layer for each visible group to one `mountSurface`. Use `scrollSource: editor` and invalidate the surface from the layout’s `onChange` callback. A keyboard pan can move the layers without changing the layout name. For a refracting selection, add `editorLayer(dock.indicator)` after its group and invalidate from the adaptive callback while the lens is enabled. Keep text and icons in the DOM.
 - **Numbers** — `mountPrecisionField(slot, {label: "Exposure", unit: "EV", min: -3, max: 3, step: 0.1, value: 0, onPreview, onCommit, onCancel})` pairs a slider with a decimal draft. Up and Down step a valid number. Enter commits and Escape cancels. Set `commitOnBlur: false` to keep drafts on blur. Cancelling a drag or dragging away and back restores the original text and validation message. Both send the last valid preview to `onCancel`. Call `commit()` before Apply and stop if it returns false. Record only `onCommit` in history. Restore external state with `update(number)`.
@@ -256,7 +257,7 @@ npm --prefix site run test:calibration
 
 #### Measure a saved profile
 
-The [workbench replay](../../evidence/web/calibration.json) measures 36 combinations of material, appearance, window state, contrast and backdrop per renderer in Chromium on SwiftShader. For the light Regular contour chart at 2× it recorded interior and rim errors of 6.39 and 10.29 on WebGPU, and 6.38 and 10.28 on WebGL 2. Each pair measures mean absolute RGB difference from SwiftUI out of 255.
+The [workbench replay](../../evidence/web/calibration.json) measures 36 combinations of material, appearance, window state, contrast and backdrop per renderer in Chromium on SwiftShader. For the light Regular contour chart at 2× it recorded interior and rim errors of 6.39 and 10.32 on WebGPU, and 6.38 and 10.31 on WebGL 2. Each pair measures mean absolute RGB difference from SwiftUI out of 255.
 
 For a repeatable test with the original RGB bytes, run the command below from the repository root with the site dependencies, Playwright Chromium, Pillow and NumPy installed. Substitute a saved profile to check your own changes. The tool renders the same 24 frames on each backend, checks the existing thresholds and writes the settings and both sets of measurements to a new file. It refuses to overwrite recorded results.
 
@@ -268,9 +269,9 @@ The optional [Regular profile](../../evidence/web/profiles/regular.calibration) 
 
 | Regular at 2× with standard contrast | Default interior | Edited interior | Default rim | Edited rim |
 | --- | ---: | ---: | ---: | ---: |
-| Light, shifted contours | 5.392 | 5.060 | 8.642 | 8.815 |
-| Dark, shifted contours | 5.352 | 5.344 | 7.628 | 7.628 |
-| Mean of all six Regular frames | 4.761 | 4.656 | 7.324 | 7.413 |
+| Light, shifted contours | 5.392 | 5.060 | 8.633 | 8.874 |
+| Dark, shifted contours | 5.352 | 5.344 | 7.582 | 7.612 |
+| Mean of all six Regular frames | 4.761 | 4.656 | 7.279 | 7.410 |
 
 The profile reduces average interior error, while the defaults give a closer average rim match. On dark tonal steps, the profile also raises Clear rim error from 2.988 to 3.148 on both backends. Check your other materials and window states before applying the preset across an app.
 
@@ -1395,7 +1396,7 @@ SITE_URL=http://127.0.0.1:4321 node scripts/test-web-access.mjs --ime --search
 
 ## What the measurements show
 
-The [24 WebGPU crops](../../evidence/web/glass/results.json) cover two appearances, standard and increased contrast, three backdrops, and Clear and Regular at 2×. The grader locates the native capsule independently and excludes the foreground label. The largest mean absolute RGB difference from SwiftUI was 5.402/255 inside the lens and 8.642/255 at the outer 2 pt rim. On both charts the [Clear capsule](../../docs/research.md#clear-capsule-refraction) must keep median stripe displacement below 0.25 pt at standard contrast and 0.5 pt with [Increase Contrast](../../docs/research.md#clear-and-regular-with-increase-contrast).
+The [24 WebGPU crops](../../evidence/web/glass/results.json) cover two appearances, standard and increased contrast, three backdrops, and Clear and Regular at 2×. The grader locates the native capsule independently and excludes the foreground label. The largest mean absolute RGB difference from SwiftUI was 5.402/255 inside the lens and 8.633/255 at the outer 2 pt rim. On both charts the [Clear capsule](../../docs/research.md#clear-capsule-refraction) must keep median stripe displacement below 0.25 pt at standard contrast and 0.5 pt with [Increase Contrast](../../docs/research.md#clear-and-regular-with-increase-contrast).
 
 For each scene, the [capture check](../../scripts/verify-web-glass.py) compares both renderers with the reviewed WebGPU error against SwiftUI. It also grades the [Regular shoulders](../../docs/research.md#regular-capsule-shoulders) at both contrast settings and the Clear shoulders at increased contrast. An increase of 1/255 or more in any scored region fails that scene. Explicit calibration experiments and baseline updates run separately.
 
