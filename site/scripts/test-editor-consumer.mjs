@@ -200,9 +200,14 @@ export async function checkRevocation(page, src, backend = "WebGPU", cycles = 3)
       const lower = {target,
         enabled() { visit("enabled"); return true; },
         material() { visit("material"); return {radius:12}; },
-        present({live}) { if (live) visit("present"); },
+        present({live,dark,contrast}) {
+          if (!dark || !contrast) throw Error("Lost the editor appearance during fallback");
+          if (live) visit("present");
+        },
       };
       const api = mountSurface({art,canvas,...source("A"),
+        appearance() { visit("appearance"); return "dark"; },
+        increaseContrast() { visit("contrast"); return true; },
         active() { visit("active"); return true; },
         layers:[lower,{target:upper,material() { visit("upper"); return {radius:10}; }}],
         opaque:()=>solid, shader() { ready = true; return waiting; },
@@ -260,7 +265,7 @@ export async function checkRevocation(page, src, backend = "WebGPU", cycles = 3)
       await show("B","device recovery");
       // A callback can enter a protected tool mid-frame. Even a painter
       // that finishes its fill after revoking must leave a clear source.
-      for (const phase of ["painter","edge","active","enabled","material","present"]) {
+      for (const phase of ["appearance","contrast","painter","edge","active","enabled","material","present"]) {
         hook = phase;
         const before = submissions;
         if (hook === "edge") lower.backdrop = () => {

@@ -178,8 +178,13 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   let suspended = false, pageHidden = false, frozen = false;
   const foreground = adaptiveForeground ? trackForeground(schedule) : undefined;
 
-  function present(live, dark = isDark(), increased = isIncreased()) {
+  // Revocation can run inside either appearance callback. Fall back using
+  // the last presented pair without re-entering application code to read it.
+  let shownDark, shownContrast;
+  function present(live, dark = shownDark, increased = shownContrast) {
     const current = revision;
+    shownDark = dark;
+    shownContrast = increased;
     if (!live) foreground?.clear();
     if (!live && (showing || !canvas.hidden)) {
       // Release the drawing buffer even if a device loss already tore
@@ -582,7 +587,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   doc.addEventListener("resume", () => { frozen = false; syncActivity(); }, options);
   win.addEventListener("pagehide", () => { pageHidden = true; syncActivity(); }, options);
   win.addEventListener("pageshow", () => { pageHidden = false; syncActivity(); }, options);
-  present(false);
+  present(false, isDark(), isIncreased());
   syncActivity();
   schedule();
   return {

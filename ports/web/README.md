@@ -156,7 +156,7 @@ photos.clear() // If photos is a createAsyncImage controller.
 
 `photos.clear()` cancels an outstanding load and forgets the image, key and error. A late completion cannot replace the next photo. Use `photos.cancel()` only when the previous image should stay visible. If your app owns an `ImageBitmap`, close it after revoking the surface.
 
-If a callback revokes artwork, return from it immediately. Glassloom skips the remaining material callbacks for that frame and clears any pixels a synchronous backdrop painter writes before returning. Cancel app-side decodes separately and check the document identity before binding their results.
+If a callback revokes artwork, return from it immediately. Glassloom skips the remaining material callbacks for that frame and clears any pixels a synchronous backdrop painter writes before returning. The solid fallback keeps the last displayed appearance and contrast without calling `appearance` or `increaseContrast` again during teardown. Cancel app-side decodes separately and check the document identity before binding their results.
 
 After authorizing a new viewport-sized preview, pass `surface.setBackdrop({paintBackdrop, backdropKey})`. The first frame repaints even when the key matches the old file. For PDF, résumé and private fields, use a procedural background or leave the source revoked. Never give the renderer the document, export pixels or a private foreground layer.
 
