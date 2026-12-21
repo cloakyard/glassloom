@@ -247,8 +247,10 @@ async function interruptDrags(page, grid) {
     const point = type => row.dispatchEvent(new PointerEvent(type, {bubbles:true, isPrimary:true,
       pointerId:13, pointerType:"touch", clientX:left+64, clientY:top+10}));
     const cursors = [];
-    for (const action of ["remount","pagehide","freeze","redirect","tap"]) {
+    for (const action of ["remount","pagehide","freeze","capture-loss","redirect","tap"]) {
       point("pointerdown");
+      if (action === "capture-loss") document.body.dispatchEvent(new PointerEvent("lostpointercapture",
+        {bubbles:true, pointerId:13, pointerType:"touch"}));
       if (action === "remount") { host.remove(); document.body.append(host); }
       if (action === "freeze") {
         document.dispatchEvent(new Event("freeze"));
@@ -266,7 +268,7 @@ async function interruptDrags(page, grid) {
       cursors.push(table.value.cursor);
     }
     return cursors;
-  }), ["row/1","row/1","row/1","row/1","row/0"]);
+  }), ["row/1","row/1","row/1","row/1","row/1","row/0"]);
 
   // The grip takes focus on press, unlike an ordinary touch tap. Follow
   // each redirected press with a real drop target on the same rows.

@@ -92,8 +92,15 @@ export function watchContact(element,event,options,interrupt) {
     // Programmatic dispatch can beat the observer's microtask.
     else checkRemoval();
   }, options);
+  // Capture loss can target an ancestor after a remount or occur inside
+  // the focus handler that starts an edit. Observe it before either case.
+  for (const type of ["pointercancel","lostpointercapture"]) win.addEventListener(type,e => {
+    if (e.pointerId === id) interrupt();
+  },options);
   win.addEventListener("pointerdown",e => {
-    if (e.pointerId === id) return;
+    // Pointer IDs can be reused after an up that never reached this
+    // document. The new down must start from the committed value.
+    if (e.pointerId === id) return interrupt();
     // A resting finger over this pen stroke must not steal the preview.
     // Leave unrelated controls, page scrolling and pinch zoom alone.
     if (pen && e.pointerType === "touch" && e.composedPath().includes(element)) {
@@ -153,9 +160,19 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     const listeners = starting = new AbortController();
     const options = {signal:listeners.signal, capture:true};
     const interrupt = () => finish();
+    const id = event.pointerId;
     try {
       const checkRemoval = watchContact(element,event,options,interrupt);
-      if (begin(event) === false || signal.aborted) return;
+      doc.addEventListener("pointerup",e => {
+        if (id === e.pointerId) finish(auxiliaryPen(e) ? undefined : e);
+      },options);
+      doc.addEventListener("keydown",e => {
+        if (e.key !== "Escape" || e.isComposing) return;
+        e.preventDefault();
+        e.stopPropagation();
+        interrupt();
+      },options);
+      if (begin(event,listeners.signal) === false || signal.aborted) return;
       checkRemoval();
       if (listeners.signal.aborted || !element.isConnected) {
         suppress = true;
@@ -163,8 +180,16 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
         return;
       }
       // Only real pointer streams have a browser capture target.
-      if (capture && event.isTrusted) element.setPointerCapture(event.pointerId);
-      contact = {id:event.pointerId, x:event.clientX, y:event.clientY, dx:0, dy:0, axis:null, listeners, checkRemoval};
+      if (capture && event.isTrusted) {
+        try { element.setPointerCapture(id); }
+        catch (error) {
+          suppress = true;
+          cancel();
+          if (error.name !== "NotFoundError") throw error;
+          return;
+        }
+      }
+      contact = {id, x:event.clientX, y:event.clientY, dx:0, dy:0, axis:null, listeners, checkRemoval};
     } finally {
       starting = undefined;
       if (!contact) listeners.abort();
@@ -173,19 +198,6 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
       if (contact.id !== e.pointerId) return;
       if (auxiliaryPen(e)) interrupt();
       else update(contact,e);
-    },options);
-    doc.addEventListener("pointerup",e => {
-      if (contact.id === e.pointerId) finish(auxiliaryPen(e) ? undefined : e);
-    },options);
-    for (const name of ["pointercancel","lostpointercapture"]) doc.addEventListener(name,e => {
-      if (contact.id === e.pointerId) interrupt();
-    },options);
-    doc.addEventListener("keydown",e => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        interrupt();
-      }
     },options);
   },{signal});
   element.addEventListener("click",event => {

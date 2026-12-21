@@ -195,6 +195,26 @@ export async function checkSliderTracking(page,src) {
     paused.send("pointerup",58);
     const afterFreeze = paused.finish();
     if (afterFreeze.join() !== "25,change") throw Error("Interrupted slider start: "+afterFreeze.join());
+    const reused = range();
+    reused.send("pointerdown",108);
+    reused.send("pointermove",158);
+    reused.send("pointerdown",108);
+    reused.send("pointerup",58);
+    const afterReuse = reused.finish();
+    if (afterReuse.join() !== "75,50,25,change") throw Error("Reused slider ID: "+afterReuse.join());
+    for (const event of ["pointercancel","lostpointercapture","Escape"]) {
+      const {field,send,finish} = range();
+      field.addEventListener("focus",() => {
+        if (event === "Escape") field.dispatchEvent(new KeyboardEvent("keydown",{key:event,bubbles:true}));
+        else send(event,108);
+      },{once:true});
+      send("pointerdown",108);
+      send("pointerup",158);
+      send("pointerdown",108);
+      send("pointerup",58);
+      const events = finish();
+      if (events.join() !== "25,change") throw Error("Stale press after "+event+": "+events.join());
+    }
     for (const [name,change] of Object.entries({
       width:f => f.style.width = "120px", origin:f => f.style.marginLeft = "16px",
       direction:f => f.dir = "rtl", step:f => f.step = "5", limit:f => f.max = "200",

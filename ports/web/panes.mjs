@@ -7,14 +7,16 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
   const options = {signal};
   const direction = () => (horizontal && divider.matches(":dir(rtl)") ? -1 : 1) * (trailing ? -1 : 1);
   const arrows = horizontal ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
-  // A pointerup can arrive before ResizeObserver runs. Check the stable
-  // container, never the divider itself (which follows the pointer). Moving
-  // along the other axis leaves the original grab offset valid.
-  function bounds() {
-    const rect = container.getBoundingClientRect();
-    return horizontal ? [rect.left, rect.width] : [rect.top, rect.height];
-  }
+  const bounds = () => container.getBoundingClientRect();
   let drag;
+  // The containing pane can move sideways when a sidebar changes sides.
+  // Only the divider itself should move during the edit.
+  function displaced() {
+    if (!drag) return false;
+    const before = drag.bounds, now = bounds();
+    return direction() !== drag.sign || before.left !== now.left || before.top !== now.top ||
+      before.width !== now.width || before.height !== now.height;
+  }
   divider.tabIndex = 0;
   divider.setAttribute("role", "separator");
   divider.setAttribute("aria-orientation", horizontal ? "vertical" : "horizontal");
@@ -43,7 +45,7 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
   }
   const cancel = bindContact(divider, {
     signal,
-    begin(event) {
+    begin(event,contact) {
       event.preventDefault();
       divider.removeAttribute("data-keyboard");
       divider.focus({preventScroll:true});
@@ -51,11 +53,19 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
       begin();
       const {current, preferred} = range({measure:true});
       drag = {start:current, original:preferred, sign:direction(), bounds:bounds(), pointer:event.pointerType};
+      if (contact.aborted) return;
+      // Only an active drag needs cross-axis resize and ancestor scroll
+      // checks. A stationary contact must not leave a stale preview.
+      const win = container.ownerDocument.defaultView;
+      const check = () => { if (displaced()) cancel(); };
+      const observer = new win.ResizeObserver(check);
+      observer.observe(container);
+      contact.addEventListener("abort",() => observer.disconnect(),{once:true});
+      win.addEventListener("scroll",check,{signal:contact,capture:true,passive:true});
     },
     move({axis,dx,dy}) {
       if (!drag) return;
-      const [origin, span] = bounds();
-      if (direction() !== drag.sign || origin !== drag.bounds[0] || span !== drag.bounds[1]) {
+      if (displaced()) {
         cancel();
         return;
       }
@@ -112,14 +122,15 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
     divider.removeAttribute("data-keyboard");
     cancel();
   }, options);
-  const field = sizeInput && bindSizeInput(sizeInput, divider, signal, min, range, bounds, apply);
+  const field = sizeInput && bindSizeInput(sizeInput, divider, signal, min, range,
+    () => horizontal ? bounds().width : bounds().height, apply);
   return {cancel, sync};
 }
 
 // A labelled native number input is a non-drag alternative. The input can
 // contain a partial number while typing. Only a valid change goes through
 // the same commit path as a key press on the separator.
-function bindSizeInput(input, divider, signal, minimum, range, bounds, apply) {
+function bindSizeInput(input, divider, signal, minimum, range, measureSpan, apply) {
   if (input.localName !== "input" || input.type !== "number") {
     throw new TypeError("Expected a numeric size input");
   }
@@ -139,7 +150,7 @@ function bindSizeInput(input, divider, signal, minimum, range, bounds, apply) {
       input.min = String(values.min ?? minimum);
       input.max = String(values.limit);
     }
-    span = input === input.getRootNode().activeElement ? bounds()[1] : undefined;
+    span = input === input.getRootNode().activeElement ? measureSpan() : undefined;
   }
   function accept() {
     if (input.disabled || signal.aborted) return;
@@ -148,10 +159,10 @@ function bindSizeInput(input, divider, signal, minimum, range, bounds, apply) {
     // A parent resize can precede its observer. Don't commit a draft
     // from the old layout against an unmeasured new set of limits.
     if (Number.isFinite(next) && next >= (values.min ?? minimum) && next <= values.limit &&
-        next !== values.current && (span == null || span === bounds()[1])) apply(next);
+        next !== values.current && (span == null || span === measureSpan())) apply(next);
     else sync(values);
   }
-  input.addEventListener("focus", () => { span = bounds()[1]; }, options);
+  input.addEventListener("focus", () => { span = measureSpan(); }, options);
   input.addEventListener("change", accept, options);
   input.addEventListener("keydown", event => {
     if (event.defaultPrevented || event.isComposing || !["Enter", "Escape"].includes(event.key)) return;

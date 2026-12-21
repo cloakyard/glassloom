@@ -230,13 +230,12 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
     });
   }, options);
   grid.addEventListener("pointermove", track, options);
-  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
-    grid.addEventListener(type, event => {
-      if (drag?.id !== event.pointerId) return;
-      if (type === "pointerup") track(event);
-      finish(type !== "pointerup",event);
-    }, options);
-  }
+  // watchContact observes cancellation and capture loss even off-grid.
+  grid.addEventListener("pointerup", event => {
+    if (drag?.id !== event.pointerId) return;
+    track(event);
+    finish(false,event);
+  }, options);
   grid.addEventListener("keydown", event => {
     if (!drag || event.defaultPrevented || event.isComposing) return;
     if (event.key === "Escape") event.preventDefault();

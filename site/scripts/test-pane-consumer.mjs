@@ -12,7 +12,9 @@ export async function checkPaneConsumer(page, src) {
     const changes = [];
     const options = {label: "Sidebar", min: 88, secondMin: 112, initial: 240, onResize: v => changes.push(v)};
     const columns = mountSplitPanes(root, options);
-    const rows = mountSplitPanes(detail, {axis: "vertical", min: 48, secondMin: 64, initial: 110});
+    const heights = [];
+    const rows = mountSplitPanes(detail, {axis: "vertical", min: 48, secondMin: 64, initial: 110,
+      onResize:value => heights.push(value)});
     const editor = detail.querySelector("input");
     editor.value = "draft";
     editor.focus();
@@ -31,6 +33,32 @@ export async function checkPaneConsumer(page, src) {
     await settle();
     const restored = read();
     const draft = [editor === document.activeElement, editor.value, editor.selectionStart, editor.selectionEnd];
+    // The outer sidebar can displace or shorten the inner rule without
+    // changing its vertical limits. Check both before and after observers.
+    const dragHeight = (type, y) => rows.divider.dispatchEvent(new PointerEvent(type, {
+      bubbles:true, cancelable:true, pointerType:"pen", pointerId:27, isPrimary:true, clientX:263, clientY:y}));
+    for (const interruption of ["mirror","width"]) {
+      dragHeight("pointerdown",110);
+      dragHeight("pointermove",145);
+      if (rows.value !== 145) throw Error("Missing nested height preview");
+      if (interruption === "mirror") root.dir = "rtl";
+      else {
+        root.style.width = "490px";
+        await settle();
+        if (rows.value !== 110) throw Error("A stationary pen retained the old split preview");
+      }
+      dragHeight("pointerup",150);
+      if (rows.value !== 110 || rows.preferred !== 110 || heights.length ||
+          rows.divider.getAttribute("aria-valuenow") !== "110" ||
+          document.activeElement !== rows.divider) throw Error("Stale nested split after "+interruption);
+      root.dir = "ltr";
+      root.style.width = "520px";
+      await settle();
+    }
+    dragHeight("pointerdown",110);
+    dragHeight("pointerup",135);
+    if (heights.join() !== "135" || rows.value !== 135) throw Error("Lost the next height edit");
+    rows.update(110);
     root.dir = "rtl";
     columns.divider.focus();
     columns.divider.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowLeft", bubbles: true}));
