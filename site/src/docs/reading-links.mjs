@@ -179,8 +179,11 @@ export function readingLinks(html) {
     .replaceAll('href="integration.md#build-a-table"', 'href="/docs/build-a-table/"')
     .replaceAll('href="integration.md#enter-a-column-width"', 'href="/docs/build-a-table/#enter-a-column-width"')
     .replaceAll('href="integration.md#run-the-web-preview"', 'href="/docs/run-the-web-preview/"')
+    .replaceAll('href="integration.md#try-glassloom-03"', 'href="/docs/try-glassloom-03/"')
+    .replaceAll('href="integration.md#choose-label-contrast-on-desktop"', 'href="/docs/put-glass-behind-content/#choose-label-contrast-on-desktop"')
+    .replaceAll('href="integration.md#style-a-field-inside-a-card"', 'href="/docs/edit-single-line-fields/#style-a-field-inside-a-card"')
     .replaceAll('href="integration.md#install-from-cratesio"', 'href="/guide/#install-from-cratesio"')
-    .replaceAll('href="roadmap.md#cratesio-release"', 'href="/roadmap/#cratesio-release"')
+    .replaceAll('href="roadmap.md#', 'href="/roadmap/#')
     .replaceAll('href="research.md#brick-redraw-order-on-the-display"', 'href="/showcase/studies/#button-input"')
     .replaceAll('href="research.md#queued-scrolling-after-idle"', 'href="/showcase/studies/#button-input"')
     .replaceAll('href="research.md#one-metal-presentation-path"', 'href="/showcase/studies/#button-input"')
@@ -377,5 +380,5 @@ export function readingLinks(html) {
     // to docs/ in the checkout, a directory that does not exist on the site.
     .replaceAll('href="integration.md#', 'href="/guide/#')
     .replaceAll('href="../', 'href="https://github.com/cloakyard/glassloom/blob/dev/')
-    .replaceAll('href="research.md#', 'href="https://github.com/cloakyard/glassloom/blob/main/docs/research.md#');
+    .replaceAll('href="research.md#', 'href="https://github.com/cloakyard/glassloom/blob/dev/docs/research.md#');
 }

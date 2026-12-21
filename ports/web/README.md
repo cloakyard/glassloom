@@ -4,7 +4,9 @@ This experimental JavaScript port shares [glass.wgsl](../../shaders/glass.wgsl) 
 
 ## Build a standalone app
 
-For a minimal checkout and phone testing, follow [Run the Web preview](https://glassloom.cloakyard.com/docs/run-the-web-preview/). From the repository root, choose a new output directory. On Windows, use `python` for the server command. The [builder](build.mjs) uses Node built-ins. The recorded build used Node 24. The output contains plain HTML, CSS, ES modules, the untouched WGSL file and the MIT license. No npm install is needed for this build.
+This guide covers **0.3 development**. Get the [development ZIP or a minimal checkout](../../docs/integration.md#get-the-development-web-package) for the editors, React starter and automatic label contrast. The [published 0.2 ZIP](../../docs/integration.md#run-the-packaged-slider) contains the slider demos and GPU check.
+
+From the repository root, choose a new output directory. Use Node.js 24 and Python 3 (`py -3` on Windows). The [builder](build.mjs) uses Node built-ins and writes HTML, CSS, ES modules, the untouched WGSL file and the MIT license. The plain Web demo needs no npm install.
 
 ```sh
 node ports/web/build.mjs ./volume-demo
@@ -63,7 +65,7 @@ Open the local URL printed by Vite. Change Exposure, press Enter and choose Undo
 **In an existing React 19 app**, copy the complete `glassloom-<hash>` folder into your source tree. The generated [example](example/react-editor.tsx) and its CSS can sit beside it. Use the actual folder name in imports. Keep the app's existing React and React DOM instances.
 
 - Start with `IconRail` from `react.mjs` and import `editor.css`. Pass immutable items, localized strings, an icon function returning SVG elements, `selected` and `onChoose`. Use `section` for document sections. Keep the icon function stable to reuse portals while typing. Updating disabled items preserves an open search. Replacing the catalog or its labels rebuilds the rail.
-- For the inspector, call `useEditorLayout(rootRef)` and give `PrecisionField` the committed value. Use `onPreview` for a temporary change, `onCancel` to discard it and `onCommit` for one history entry. Key the field by document and property when switching editors. The [types](react.d.mts) include refs for search and validation.
+- For the inspector, call `useEditorLayout(rootRef)` and give `PrecisionField` the committed value. Apply `onPreview` temporarily. Restore the value passed to `onCancel`, which can be an earlier valid draft. Save one history entry in `onCommit`. Key the field by document and property when switching editors. The [types](react.d.mts) include refs for search and validation.
 - Document and writing tools can stop here. The controls work without a canvas. For approved artwork, import [`useEditorGlass`](react-glass.d.mts) separately from `react-glass.mjs`. Pass the two canvas refs and layer refs in paint order. Keep the canvases mounted to reuse the renderer across inspector and resolution changes. Keep the source object stable, change its `backdropKey()` when pixels change and call `invalidate()`.
 - Call `revoke()` **before** replacing a file or opening a protected tool. Set the backdrop to `null` and clear app-owned decoders and caches. A revoked object stays blocked for the lifetime of the hook, even across canvas replacement. Supply a fresh object for newly approved artwork. Both `opaque` and `suspended` retain permission.
 
@@ -182,7 +184,7 @@ Allow for a delay while pixels arrive. Provide a legible initial color. A mixed 
 
 ### Reuse an unchanged backdrop
 
-When you move a slider over a photo, the glass can change on every frame while the photo stays the same. Pass a `backdropKey` function to `mountSurface` so the renderer can reuse the artwork. The [Volume example](example/app.mjs) uses `backdropKey: () => true` because its drawing depends only on canvas size and appearance. Both invalidate automatically.
+When you move a slider over a photo, the glass can change on every frame while the photo stays the same. Pass a `backdropKey` function to `mountSurface` so the renderer can reuse the artwork. The [slider demo](example/app.mjs) uses `backdropKey: () => reverse`. Choosing **Switch background** toggles `reverse` and calls `surface.invalidate()`. Changes in canvas size or appearance trigger a repaint automatically.
 
 For a music player, use the decoded cover image as the key. In this example `art`, `canvas` and `target` are the background canvas, output canvas and player panel. Each new cover is a separate image.
 

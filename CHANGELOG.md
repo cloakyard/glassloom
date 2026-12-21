@@ -4,12 +4,14 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ## Unreleased
 
+[Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
+
 ### Added
 
 - The development Web ZIP includes an optional [React 19 starter](ports/web/README.md#try-the-react-editor) with a typed sidebar, precision field, responsive layout and a separate hook for approved artwork. [#25](https://github.com/cloakyard/glassloom/issues/25)
-- Opt into black or white labels over translucent glass with [`adaptiveForeground` on the Web](ports/web/README.md#adapt-text-to-the-glass) or [`GlassSurface::with_foreground_over` on desktop](docs/integration.md#put-glass-behind-content). Existing text colors stay unchanged by default.
+- Opt into black or white labels over translucent glass with [`adaptiveForeground` on the Web](ports/web/README.md#adapt-text-to-the-glass) or [`GlassSurface::with_foreground_over` on desktop](docs/integration.md#choose-label-contrast-on-desktop). Existing text colors stay unchanged by default.
 - Configure [editor breakpoints, sizing, colors and tab motion](ports/web/README.md#configure-an-editor) per Web editor. Desktop toolbar pairs accept [shared spring settings](docs/integration.md#animate-the-gap). Existing defaults are unchanged.
-- Desktop text, secure, multiline and search fields support [custom placeholder colors and an optional focus ring](docs/integration.md#edit-single-line-fields). Both can change during an edit. Existing defaults are unchanged. [#26](https://github.com/cloakyard/glassloom/issues/26)
+- Desktop text, secure, multiline and search fields support [custom placeholder colors and an optional focus ring](docs/integration.md#style-a-field-inside-a-card). Both can change during an edit. Existing defaults are unchanged. [#26](https://github.com/cloakyard/glassloom/issues/26)
 - The Web frame study measures 1, 8 and 24 controls at 1080p and 4K. Run it with [the editor benchmark](docs/integration.md#measure-frame-times).
 - Web surfaces release frame textures when the tab is hidden. Use `surface.setSuspended(true)` to pause a covered panel and `false` to resume it.
 - Field Notes can run from a single HTML file. Try the sidebar, tab lens and precision fields offline with a local photo.
@@ -56,7 +58,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
-- The Web editor reuses its graphics renderer when a panel or pixel budget changes. Search creates its rows on first use. The [React starter](ports/web/README.md#try-the-react-editor) updates live previews without rendering the whole editor and skips repainting an unchanged preview on commit.
+- The Web editor [reuses its graphics renderer](docs/integration.md#update-an-editor-surface) when a panel or pixel budget changes. Search creates its rows on first use. The [React starter](ports/web/README.md#try-the-react-editor) updates live previews without rendering the whole editor and skips repainting an unchanged preview on commit.
 - The standalone slider and Field Notes load only their own modules. Browsers without a WebGL 2 context skip the fallback renderer download.
 - Dragging a returning tab indicator in the Web editor now picks it up at its visible position. Pointer moves within one frame share the [dock measurement](docs/research.md#spring-travel-in-the-web-dock).
 - [Adaptive text on the Web](ports/web/README.md#adapt-text-to-the-glass) skips GPU reads for unaffected labels when the backdrop key stays the same.

@@ -59,6 +59,18 @@ for (const engine of [chromium, webkit, firefox]) {
       }
       assert(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), platform);
     }
+    // Both source starters must select dev. A default clone gives readers the
+    // published branch, which lacks the editor generator and new Rust APIs.
+    await staticPage.goto("/docs/");
+    await main.getByRole("link", { name: "0.3 development guide", exact: true }).click();
+    await staticPage.waitForURL("**/docs/try-glassloom-03/");
+    const clones = await main.locator("pre").filter({ hasText: "git clone" }).allTextContents();
+    assert.equal(clones.length, 2);
+    for (const clone of clones) assert.match(clone, /git clone[^\n]*--branch dev\b/);
+    assert(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    await main.getByRole("link", { name: "create the tone editor", exact: true }).click();
+    await staticPage.waitForURL("**/docs/run-the-web-preview/#try-the-react-editor-on-dev");
+    await main.locator("#try-the-react-editor-on-dev").waitFor();
     await staticPage.setViewportSize({ width: 1280, height: 720 });
     await staticPage.goto("/docs/");
     await main.getByRole("link", { name: "Cargo setup", exact: true }).click();
@@ -68,7 +80,7 @@ for (const engine of [chromium, webkit, firefox]) {
     // Repository-relative paths would resolve on the documentation host.
     for (const route of ["/guide/", "/roadmap/#glassloom-02"]) {
       await staticPage.goto(route);
-      const unresolved = staticPage.locator('a[href^="../"], a[href^="integration.md"]');
+      const unresolved = staticPage.locator('a[href^="../"], a[href^="integration.md"], a[href^="roadmap.md"], a[href^="research.md"]');
       assert.deepEqual(await unresolved.evaluateAll(links => links.map(a => a.getAttribute("href"))), [], route);
     }
     for (const anchor of ["replay-linked-range-input", "anchor-a-popover-and-edit-a-color"]) {

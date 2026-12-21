@@ -31,10 +31,10 @@ def package(output, *, preview=False):
     label = "development preview" if preview else version
     files["README.md"] = f"""# Glassloom Web {label}
 
-Extract the ZIP. In the folder containing glassloom-web, start a local server.
-On Windows replace python3 with py -3.
+Extract the ZIP. Open a terminal inside glassloom-web, next to this README.
+For the browser demos, start a local server. On Windows replace python3 with py -3.
 
-    python3 -m http.server 8080 --bind 127.0.0.1 --directory glassloom-web
+    python3 -m http.server 8080 --bind 127.0.0.1
 
 Open http://127.0.0.1:8080/ on this computer. Press Right on Volume to go
 from 50% to 51%. Choose **Try the glass fader** and drag up for Frosted or
@@ -51,19 +51,21 @@ Choose Remove to restore the landscape. Only the text is exported.
 The sidebar and inspector need only editor.css. For the tab dock, load
 layout.css before editor.css. Keep both in the matching module folder.
 
-For the optional React 19 example, use Node 24 and a new output directory.
-From the folder containing glassloom-web, run
+For the optional React 19 example, stop the server with Ctrl+C. From the
+same glassloom-web folder, use Node.js 24 and a new sibling directory.
 
-    node glassloom-web/create-react.mjs tone-editor
-    cd tone-editor
+    node create-react.mjs ../tone-editor
+    cd ../tone-editor
     npm install
     npm run build
     npm run dev
 
 Open the URL printed by Vite. Change Exposure, press Enter and choose Undo.
+Choose Hide artwork and check that the controls still respond.
 For an existing app, see react-editor.tsx and react-editor.css. Import the
 controls from {module}/react.mjs. Only import react-glass.mjs for approved
-artwork. Call revoke() before switching files or entering a protected tool.
+artwork. Call revoke() before switching files or entering a protected tool,
+then set the backdrop to null. Use a new object for newly approved artwork.
 
 For a phone, serve the same folder over HTTPS. Open /check-gpu.html to
 diagnose WebGPU and WebGL 2. Without either renderer, controls stay opaque.

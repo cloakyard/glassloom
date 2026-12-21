@@ -20,7 +20,9 @@
 
 Glassloom is a Rust UI library for GPUI. A glass surface samples the content behind it as you scroll or drag. Lines bend at the rim, the backdrop softens, and the text and controls above it stay sharp.
 
-The **developer preview** includes shared appearance profiles, adaptive toolbars and tables. The separate [Web preview](ports/web/README.md) lets you tune a material in the browser and bring the same settings into a desktop app. [Upgrade guide](docs/integration.md#upgrade-to-02) · [Platform checks](docs/roadmap.md#cratesio-release)
+The **0.2 release** includes shared appearance profiles, adaptive toolbars and tables. The separate [Web preview](ports/web/README.md) lets you tune a material in the browser and bring the same settings into a desktop app.
+
+**[Try 0.3 from source](docs/integration.md#try-glassloom-03)** for opt-in label contrast, configurable field focus rings and shared toolbar springs. The [development Web package](docs/integration.md#get-the-development-web-package) includes Field Notes and an optional [React 19 starter](ports/web/README.md#try-the-react-editor).
 
 [Watch the 44-second film](https://glassloom.cloakyard.com/#film) · [18-second vertical cut](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/artwork/film/vertical.mp4) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Documentation](https://glassloom.cloakyard.com/docs/)
 
@@ -106,7 +108,7 @@ For an existing app, run the same `cargo add` command in the package that owns t
 
 ### Try it in a browser
 
-[Move a lens over a glass panel](https://glassloom.cloakyard.com/showcase/interaction/) or [check GPU support](https://glassloom.cloakyard.com/check-gpu/). To run locally, [download and serve the Web ZIP](docs/integration.md#run-the-packaged-slider) or [build from source](docs/integration.md#run-the-web-preview) with Node.js 24. The Web preview runs without Rust.
+[Move a lens over a glass panel](https://glassloom.cloakyard.com/showcase/interaction/) or [check GPU support](https://glassloom.cloakyard.com/check-gpu/). To run locally, [serve the 0.2 Web ZIP](docs/integration.md#run-the-packaged-slider) or [build 0.3 from source](docs/integration.md#get-the-development-web-package) with Node.js 24. The Web preview runs without Rust.
 
 ## Development
 
