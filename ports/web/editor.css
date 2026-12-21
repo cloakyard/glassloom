@@ -377,9 +377,6 @@
 .gl-destinations[data-gl-dock][data-gl-pressed] .gl-selection {
   box-shadow: inset 0 1px 1px #ffffff8c, inset 0 -1px 1px #ffffff36, 0 2px 8px #07132326;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .gl-destinations:not([data-gl-tracking]) .gl-selection { transition: transform 240ms cubic-bezier(.2,.8,.2,1); }
-}
 @media (prefers-contrast: more), (forced-colors: active) {
   .gl-destinations[data-gl-dock] [role=tab][aria-selected=true] { color: CanvasText; }
   .gl-destinations[data-gl-live] .gl-selection[data-gl-live] { background: Canvas; }

@@ -871,6 +871,39 @@ async function checkDockMotion(page, first, second, a, b) {
   assert.deepEqual(await page.evaluate(() => views.changes),["t1","t0"]);
   await page.emulateMedia({reducedMotion:"no-preference"});
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  // Seek the actual composited transform. Keep these checks independent of
+  // display cadence and event delivery on a busy software renderer.
+  await page.evaluate(() => {
+    const {dock,marker,root} = views;
+    const [first,second] = root.querySelectorAll("button");
+    const left = el => el.getBoundingClientRect().left;
+    const distance = left(second)-left(first);
+    function seek(ms) {
+      const [animation,extra] = marker.getAnimations();
+      if (!animation || extra) throw Error("Expected one selection spring");
+      animation.pause();
+      animation.currentTime = ms;
+      return (left(marker)-left(first))/distance;
+    }
+    dock.update({selection:"t1"});
+    const turn = seek(140);
+    if (Math.abs(turn-.7154) > .005) throw Error("Unexpected approach at 140 ms: "+turn);
+    dock.update({selection:"t0"});
+    if (Math.abs(seek(0)-turn) > .005 || Math.abs(seek(40)/turn-.782) > .005)
+      throw Error("Reversal lost the presented position or return impulse");
+
+    const box = first.getBoundingClientRect();
+    for (const type of ["pointerdown","pointermove","pointercancel"]) {
+      first.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:19,isPrimary:true,
+        pointerType:"pen",buttons:1,clientX:box.left+20+(type === "pointermove" ? 24 : 0),clientY:box.top+20}));
+      if (type === "pointermove" && (marker.getAnimations().length || Math.abs(left(marker)-box.left-24) > 1))
+        throw Error("The contact did not take over the moving lens");
+    }
+    if (dock.value !== "t0" || seek(40) <= 0) throw Error("Cancelled drag should spring home");
+  });
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.waitForFunction(() => views.aligned() && !views.marker.getAnimations().length);
+  await page.emulateMedia({reducedMotion:"no-preference"});
   const x = a.x+a.width/2, y = a.y+a.height/2, dx = (b.x-a.x)/3;
   for (const escape of [true,false]) {
     await page.mouse.move(x,y);

@@ -1,6 +1,34 @@
 import {bindContact} from "./contact.mjs";
 import {watchEditorSpace} from "./editor-space.mjs";
 
+const translate = (x,y) => "translate("+x+"px,"+y+"px)";
+
+// GlassPairMotion's SwiftUI .smooth(duration: 0.35) response. Speed is
+// signed travel per unit of normalized time t, not pixels per display frame.
+function glide(marker,from,to,y,speed) {
+  const distance = to-from;
+  if (Math.abs(distance) < .02) return;
+  const omega = 2*Math.PI/350;
+  const slope = speed*distance < 0 ? .84 : 1-Math.min(1,speed/distance);
+  // Sample densely near takeoff and sparsely in the tail. Let the compositor
+  // interpolate at the display rate, including on the solid fallback.
+  const keys = [];
+  let t = 0;
+  for (let i=0;i<=64;i++) {
+    t = (i/16)**2;
+    const remaining = distance*(1+slope*t)*Math.exp(-t);
+    if (Math.abs(remaining) < .02 || i === 64) break;
+    keys.push({offset:t,transform:translate(to-remaining,y)});
+  }
+  for (const key of keys) key.offset /= t;
+  keys.push({offset:1,transform:translate(to,y)});
+  const animation = marker.animate(keys,t/omega);
+  return {animation, speed() {
+    const elapsed = omega*animation.currentTime;
+    return distance*(1-slope+slope*elapsed)*Math.exp(-elapsed);
+  }};
+}
+
 export function availableTab(tab) {
   return !tab.hidden && !tab.matches(':disabled, [aria-disabled="true" i]') &&
     !tab.closest("[data-gl-section][hidden]");
@@ -22,7 +50,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   const styled = root.classList.contains("gl-destinations");
   root.classList.add("gl-destinations");
   root.prepend(marker);
-  let joined = false, drag, last, frame = 0;
+  let joined = false, drag, last, motion, frame = 0;
   const usable = tab => root.contains(tab) && availableTab(tab);
   const selected = () => tabs.find(tab => usable(tab) && tab.getAttribute("aria-selected") === "true");
   const matches = (node,box) => {
@@ -33,11 +61,22 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const x = left-area.left-root.clientLeft, y = box.top-area.top-root.clientTop;
     if (!marker.hidden && last?.x === x && last.y === y && last.width === box.width &&
         last.height === box.height && last.left === area.left && last.top === area.top) return;
+    const animate = !marker.hidden && !reduced.matches && !root.hasAttribute("data-gl-tracking") &&
+      last.y === y && last.x !== x && last.left === area.left && last.top === area.top;
+    // Read the actual composited position only when interrupting a spring.
+    const from = animate && motion ? marker.getBoundingClientRect().left-area.left-root.clientLeft : last?.x;
+    const speed = motion?.speed() ?? 0;
+    stop();
     marker.hidden = false;
     if (last?.width !== box.width) marker.style.width = box.width+"px";
     if (last?.height !== box.height) marker.style.height = box.height+"px";
     last = {x,y,width:box.width,height:box.height,left:area.left,top:area.top};
-    marker.style.transform = "translate("+x+"px,"+y+"px)";
+    marker.style.transform = translate(x,y);
+    if (animate) motion = glide(marker,from,x,y,speed);
+    if (motion) {
+      motion.animation.onfinish = motion.animation.oncancel = settle;
+      if (invalidate) frame = win.requestAnimationFrame(follow);
+    }
     invalidate?.();
   }
   function position() {
@@ -45,21 +84,37 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const box = root.hidden ? null : selected()?.getBoundingClientRect();
     if (box?.width && box.height) place(box,root.getBoundingClientRect());
     else if (!marker.hidden) {
+      stop();
       marker.hidden = true;
       invalidate?.();
     }
   }
-  // No idle animation loop. Track the CSS transition only for hosts that
-  // need the moving shape in their glass renderer.
+  // Only a refracting host needs redraws during compositor travel.
   function follow() {
     frame = 0;
     invalidate?.();
-    if (!signal.aborted && marker.getAnimations().some(a => a.playState === "running")) {
+    if (motion && !frame && motion.animation.playState === "running") {
       frame = win.requestAnimationFrame(follow);
     }
   }
-  if (invalidate) marker.addEventListener("transitionrun",() => {
-    if (!frame) frame = win.requestAnimationFrame(follow);
+  function stop() {
+    if (!motion) return;
+    win.cancelAnimationFrame(frame);
+    frame = 0;
+    motion.animation.onfinish = motion.animation.oncancel = null;
+    motion.animation.cancel();
+    motion = null;
+  }
+  function settle() {
+    if (!motion) return;
+    stop();
+    invalidate?.();
+  }
+  reduced.addEventListener("change",() => {
+    if (!reduced.matches) return;
+    settle();
+    if (drag?.target) place(drag.target.box,drag.area);
+    else if (drag) position();
   },{signal});
   function release() {
     drag = null;
@@ -127,11 +182,6 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   },{signal});
   // Resize, mirroring and availability changes are layout corrections.
   // Only moving between destinations should animate across the dock.
-  function settle() {
-    for (const animation of marker.getAnimations()) {
-      if (animation.transitionProperty === "transform") animation.finish();
-    }
-  }
   const sizes = new win.ResizeObserver(() => {
     if (drag && matches(root,drag.area) && drag.items.every(({node,box}) => matches(node,box))) return;
     sync();
@@ -170,7 +220,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     events.abort();
     sizes.disconnect();
     changes.disconnect();
-    win.cancelAnimationFrame(frame);
+    stop();
     marker.remove();
     root.hidden = original;
     if (!styled) root.classList.remove("gl-destinations");
