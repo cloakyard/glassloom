@@ -453,6 +453,12 @@ export function resizeCanvas(canvas, width, height) {
   if (canvas.height !== height) canvas.height = height;
 }
 
+// Probe only after WebGPU has declined the canvas. Keep context options
+// identical for the direct renderer and the surface's lazy WebGL fallback.
+export function getWebGLContext(canvas, overlay) {
+  return canvas.getContext("webgl2", {alpha:overlay, antialias:false, depth:false, stencil:false});
+}
+
 // Accept the unmodified text of shaders/glass.wgsl or a lazy loader.
 export async function createGlassRenderer(canvas, shader, onError = console.error) {
   const result = await openGlassRenderer(canvas, shader, onError);

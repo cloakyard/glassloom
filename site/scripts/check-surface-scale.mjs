@@ -28,6 +28,26 @@ export async function checkSurfaceScale(page, src) {
         resolution.dispatchEvent(new Event("change"));
         await frame();
       }
+      // A temporary pixel ratio must ignore display changes. Returning
+      // to automatic sizing must read the current scale and keep watching.
+      surface.setLayout({pixelRatio:1.5});
+      await frame();
+      scale = 2;
+      resolution.dispatchEvent(new Event("change"));
+      await frame();
+      try {
+        surface.setLayout({maxBackdropPixels:0,pixelRatio:3});
+        throw Error("Invalid resolution accepted");
+      } catch (error) {
+        if (!(error instanceof RangeError)) throw error;
+      }
+      surface.invalidate();
+      await frame();
+      surface.setLayout({pixelRatio:undefined});
+      await frame();
+      scale = 1.25;
+      resolution.dispatchEvent(new Event("change"));
+      await frame();
       surface.destroy();
       resolution.dispatchEvent(new Event("change"));
       await frame();
@@ -40,7 +60,7 @@ export async function checkSurfaceScale(page, src) {
       else delete window.devicePixelRatio;
     }
   },src);
-  assert.deepEqual(draws,[125,200,300,100]);
+  assert.deepEqual(draws,[125,200,300,100,150,150,200,125]);
   return draws;
 }
 

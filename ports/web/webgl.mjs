@@ -1,6 +1,6 @@
 // WebGL 2 uses the generated GLSL for the same material as WebGPU. Keep all
 // intermediate rows top-first, including local artwork and layer snapshots.
-import {planSnapshot, prepareArtwork, prepareLayers, resizeCanvas, sameForeground, sameMaterial, writeBounds} from "./glass.mjs";
+import {getWebGLContext, planSnapshot, prepareArtwork, prepareLayers, resizeCanvas, sameForeground, sameMaterial, writeBounds} from "./glass.mjs";
 import {fragment, sourceHash} from "./glass-glsl.mjs";
 
 export const vertex = `#version 300 es
@@ -49,10 +49,11 @@ function program(gl, source) {
 // Keep only the immutable string that matched the generated GLSL. A custom
 // loader can return different bytes on any subsequent device or page restore.
 let verifiedSource;
-export async function openWebGLRenderer(canvas, shader, signal, overlay = false) {
+export async function openWebGLRenderer(canvas, shader, signal, overlay = false, context) {
   let reason = "webgl-context";
   try {
-    const gl = canvas.getContext("webgl2", {alpha: overlay, antialias: false, depth: false, stencil: false});
+    signal?.throwIfAborted();
+    const gl = context ?? getWebGLContext(canvas,overlay);
     if (!gl) return {reason};
     // Never substitute the stock material for a custom or stale shader.
     reason = "shader-load";

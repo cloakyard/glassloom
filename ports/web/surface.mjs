@@ -1,5 +1,5 @@
 import {readGeometry, watchScale} from "./adaptive.mjs";
-import {openGlassRenderer, resizeCanvas} from "./glass.mjs";
+import {getWebGLContext, openGlassRenderer, resizeCanvas} from "./glass.mjs";
 import {materialPaint} from "./material.mjs";
 import {trackForeground} from "./foreground.mjs";
 
@@ -143,25 +143,34 @@ const explanations = {
   draw: "WebGPU started, but drawing the glass surface failed.",
 };
 
-// Both canvases share a CSS box. Anchors supply geometry in back-to-front order.
-// The host owns the art and controls. Invalidate on content or position changes.
-export function mountSurface({art, canvas, target, shader, paintBackdrop, backdropKey, material,
-  layers = [{target, material}], scrollSource, profiles, active, appearance, increaseContrast = false, adaptiveForeground, pixelRatio,
-  maxBackdropPixels = 4096 * 4096, opaque = () => false, webgl = true, overlay = false, diagnostic, onState = () => {}}) {
-  const doc = art.ownerDocument, win = doc.defaultView;
-  const reduced = win.matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
-  const contrast = win.matchMedia("(prefers-contrast: more)");
-  const dark = win.matchMedia("(prefers-color-scheme: dark)");
-  const isDark = () => appearance ? appearance() === "dark" : dark.matches;
-  // An app may request extra contrast, but cannot lower the system preference.
-  const isIncreased = () => contrast.matches ||
-    !!(typeof increaseContrast === "function" ? increaseContrast() : increaseContrast);
+const defaultPixelBudget = 4096 * 4096;
+
+function validateResolution(pixelRatio, maxBackdropPixels) {
   if (pixelRatio !== undefined && (!Number.isFinite(pixelRatio) || pixelRatio <= 0)) {
     throw new RangeError("Expected a positive pixel ratio");
   }
   if (!Number.isSafeInteger(maxBackdropPixels) || maxBackdropPixels < 1) {
     throw new RangeError("Expected a positive integer backdrop pixel budget");
   }
+}
+
+// Both canvases share a CSS box. Anchors supply geometry in back-to-front order.
+// The host owns the art and controls. Invalidate on content or position changes.
+export function mountSurface({art, canvas, target, shader, paintBackdrop, backdropKey, material,
+  layers = [{target, material}], scrollSource, profiles, active, appearance, increaseContrast = false, adaptiveForeground, pixelRatio,
+  maxBackdropPixels = defaultPixelBudget, opaque = () => false, webgl = true, overlay = false, diagnostic, onState = () => {}}) {
+  const doc = art.ownerDocument, win = doc.defaultView;
+  const reduced = win.matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
+  const contrast = win.matchMedia("(prefers-contrast: more)");
+  const dark = win.matchMedia("(prefers-color-scheme: dark)");
+  const isDark = () => {
+    const value = appearance?.();
+    return value == null ? dark.matches : value === "dark";
+  };
+  // An app may request extra contrast, but cannot lower the system preference.
+  const isIncreased = () => contrast.matches ||
+    !!(typeof increaseContrast === "function" ? increaseContrast() : increaseContrast);
+  validateResolution(pixelRatio, maxBackdropPixels);
   let renderer = null, painting, backdropLost = false, showing = false;
   let revision = 0;
   let webgpuReason = null, webgpuBound = false;
@@ -240,9 +249,17 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         }
       }
       if (webgpuReason) {
+        // No supported context means no WebGL module or generated GLSL
+        // download. Don't bind a context after the owner revoked access.
+        if (reduced.matches || opaque() || signal.aborted) return;
+        let gl;
+        try { gl = getWebGLContext(canvas,overlay); }
+        catch (error) { if (!signal.aborted) fallback(error,"webgl-context"); return; }
+        if (signal.aborted) return;
+        if (!gl) return fallback(null,"webgl-context");
         const {openWebGLRenderer} = await import("./webgl.mjs");
         if (signal.aborted || reduced.matches || opaque()) return;
-        next = await openWebGLRenderer(canvas, load, signal, overlay);
+        next = await openWebGLRenderer(canvas, load, signal, overlay, gl);
       }
       if (signal.aborted) next.renderer?.destroy();
       else if (!next.renderer) fallback(next.error, next.reason);
@@ -338,7 +355,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       paintBackdrop(art, dark);
       if (current !== revision) return;
     }
-    const solid = opaque() || reduced.matches;
+    const solid = opaque() || reduced.matches || (overlay && layers.length === 0);
     if (current !== revision) return;
     if (solid && pending) cancelSetup();
     if (!solid && !renderer && !failure && !pending) void prepare();
@@ -478,9 +495,60 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     win.addEventListener("focus", schedule, options);
     win.addEventListener("blur", schedule, options);
   }
-  if (pixelRatio === undefined) watchScale(win, schedule, events.signal);
+  let watchingScale = false;
+  function followDisplay() {
+    if (pixelRatio !== undefined || watchingScale) return;
+    watchingScale = true;
+    watchScale(win, () => { if (pixelRatio === undefined) schedule(); }, events.signal);
+  }
+  followDisplay();
   win.addEventListener("resize", schedule, options);
-  scrollSource?.addEventListener("scroll", schedule, {...options, passive: true});
+  scrollSource?.addEventListener("scroll", schedule, {passive:true});
+  // A panel replacement or budget change doesn't change the canvas context.
+  // Keep the renderer, its pending setup, and any valid keyed artwork alive.
+  function setLayout(next) {
+    if (events.signal.aborted) return;
+    const ratio = "pixelRatio" in next ? next.pixelRatio : pixelRatio;
+    const budget = "maxBackdropPixels" in next ? next.maxBackdropPixels ?? defaultPixelBudget : maxBackdropPixels;
+    const scroll = "scrollSource" in next ? next.scrollSource : scrollSource;
+    const stack = next.layers ?? layers;
+    validateResolution(ratio, budget);
+    if (stack === layers && scroll === scrollSource && ratio === pixelRatio && budget === maxBackdropPixels) return;
+    if (stack !== layers && (!Array.isArray(stack) || stack.some(layer => layer?.target?.nodeType !== 1))) {
+      throw new TypeError("Expected an array of layers with element targets");
+    }
+    if (scroll != null && (typeof scroll.addEventListener !== "function" || typeof scroll.removeEventListener !== "function")) {
+      throw new TypeError("Expected a scroll event source");
+    }
+    revision++;
+    pixelRatio = ratio;
+    followDisplay();
+    maxBackdropPixels = budget;
+    if (scroll !== scrollSource) {
+      scrollSource?.removeEventListener("scroll",schedule);
+      scrollSource = scroll;
+      scrollSource?.addEventListener("scroll",schedule,{passive:true});
+    }
+    if (stack !== layers) {
+      const old = layers;
+      layers = stack;
+      const targets = new Set(stack.map(layer => layer.target));
+      for (const {target} of old) {
+        if (target !== art && !targets.has(target)) observer.unobserve(target);
+      }
+      for (const target of targets) observer.observe(target);
+      foreground?.clear();
+      // Don't leave a stale lens over a detached tool. The next paint
+      // decides whether to reuse or release the current frame textures.
+      if (showing) canvas.hidden = true;
+      // A destroy hook can itself change the stack or revoke the artwork.
+      const retained = new Set(stack);
+      for (const layer of old) {
+        if (!retained.has(layer) && (layers === stack || !layers.includes(layer))) layer.destroy?.();
+      }
+    }
+    schedule();
+  }
   // A hidden tab can freeze before it becomes visible again. Keep compiled
   // pipelines for a short absence, but release the device on freeze or exit.
   // Each owner clears only its own reason for stopping.
@@ -506,6 +574,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   return {
     invalidate: schedule,
     setBackdrop,
+    setLayout,
     setSuspended(value) {
       if (events.signal.aborted) return;
       if (typeof value !== "boolean") throw new TypeError("Expected a boolean suspension state");
@@ -516,6 +585,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       if (events.signal.aborted) return;
       paintBackdrop = backdropKey = undefined;
       events.abort();
+      scrollSource?.removeEventListener("scroll",schedule);
       observer.disconnect();
       unsubscribe?.();
       paused = true;

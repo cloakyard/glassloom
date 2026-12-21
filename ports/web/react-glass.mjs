@@ -3,7 +3,27 @@
 // Separate from the solid controls so a document-only app need not bundle
 // a shader, request a graphics device or supply any content to a canvas.
 import {useLayoutEffect, useMemo, useRef, useState} from "react";
-import {editorLayer, loadShader, mountSurface} from "./index.mjs";
+import {editorLayer, mountSurface} from "./surface.mjs";
+import {loadShader} from "./shader.mjs";
+
+// Refs can change even when the caller reuses the same array. Compare live
+// nodes in paint order without allocating a new stack on every keystroke.
+function resolveLayers(refs, previous) {
+  let count = 0, next;
+  for (const {current} of refs) {
+    if (!current) continue;
+    const target = "rail" in current ? current.rail : current;
+    if (!target) continue;
+    if (!next && previous?.[count] !== target) next = previous?.slice(0,count) ?? [];
+    next?.push(target);
+    count++;
+  }
+  return next ?? (previous?.length === count ? previous : previous?.slice(0,count) ?? []);
+}
+
+function editorLayers(view) {
+  return view.targets.map(target => editorLayer(target,() => ({strength:view.strength})));
+}
 
 export function useEditorGlass({art,canvas,layers,scrollSource,backdrop,
   strength,opaque = false,suspended = false,pixelRatio,maxBackdropPixels,
@@ -35,26 +55,23 @@ export function useEditorGlass({art,canvas,layers,scrollSource,backdrop,
   useLayoutEffect(() => {
     // Resolve refs after child layout effects. The host may replace one
     // panel while leaving the art, canvas and ref objects in place.
-    const targets = layers.map(({current}) => current?.rail ?? current).filter(Boolean);
     const scroll = scrollSource?.current;
     let view = active.current;
     const source = authorized.current = backdrop && !revoked.has(backdrop) ? backdrop : null;
-    if (view && (view.art !== art.current || view.canvas !== canvas.current || view.scroll !== scroll ||
-        view.pixelRatio !== pixelRatio || view.maxBackdropPixels !== maxBackdropPixels ||
-        (view.appearance == null) !== (appearance == null) ||
-        view.targets.length !== targets.length || targets.some((el,i) => view.targets[i] !== el))) {
+    if (view && (view.art !== art.current || view.canvas !== canvas.current)) {
       view.surface.destroy();
       active.current = view = null;
     }
     if (!art.current || !canvas.current) return;
+    const targets = resolveLayers(layers,view?.targets);
     if (!view) {
       view = {art:art.current,canvas:canvas.current,targets,scroll,strength,opaque,onState,source,
         pixelRatio,maxBackdropPixels,appearance,increaseContrast};
       view.surface = mountSurface({
         art:view.art,canvas:view.canvas,scrollSource:scroll,shader:loadShader,overlay:true,
-        pixelRatio,maxBackdropPixels,appearance:appearance ? () => view.appearance : undefined,
+        pixelRatio,maxBackdropPixels,appearance:() => view.appearance,
         increaseContrast:() => view.increaseContrast,
-        layers:targets.map(target => editorLayer(target,() => ({strength:view.strength}))),
+        layers:editorLayers(view),
         paintBackdrop:source?.paintBackdrop,backdropKey:source?.backdropKey,
         opaque:() => view.opaque,onState:state => view.onState?.(state),
       });
@@ -71,6 +88,16 @@ export function useEditorGlass({art,canvas,layers,scrollSource,backdrop,
     view.strength = strength;
     view.opaque = opaque;
     view.surface.setSuspended(suspended);
+    if (view.targets !== targets || view.scroll !== scroll ||
+        view.pixelRatio !== pixelRatio || view.maxBackdropPixels !== maxBackdropPixels) {
+      const replace = view.targets !== targets;
+      view.targets = targets;
+      view.scroll = scroll;
+      view.pixelRatio = pixelRatio;
+      view.maxBackdropPixels = maxBackdropPixels;
+      view.surface.setLayout({layers:replace ? editorLayers(view) : undefined,
+        scrollSource:scroll,pixelRatio,maxBackdropPixels});
+    }
     if (view.source !== source) {
       view.source = source;
       view.surface.setBackdrop(source);

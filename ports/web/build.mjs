@@ -51,7 +51,9 @@ export {mountRefreshable} from "./refresh.mjs";
 export {mountCanvas, createContainerShape} from "./canvas.mjs";
 export {drawBitmap, tintBitmap, createGradient, createMeshGradient} from "./drawing.mjs";
 export {mountPopover, mountColorPicker, mountHelpLink} from "./popover.mjs";
-
+export {loadShader} from "./shader.mjs";
+`;
+const loader = `
 // This module names one immutable shader. Share a pending download and its
 // verified text across surfaces, independently of devices and artwork.
 let shader;
@@ -86,7 +88,7 @@ export function loadShader() {
 }
 `;
 
-const files = new Map([["index.mjs", entry], [filename, shader], ["LICENSE", await read("../../LICENSE")]]);
+const files = new Map([["index.mjs", entry], ["shader.mjs",loader], [filename, shader], ["LICENSE", await read("../../LICENSE")]]);
 files.set("layout.css", await read("layout.css"));
 // React stays optional. No React dependency or import in the plain entry.
 for (const name of ["react.mjs","react.d.mts","react-glass.mjs","react-glass.d.mts"]) {
