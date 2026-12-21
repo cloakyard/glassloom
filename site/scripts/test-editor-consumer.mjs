@@ -951,7 +951,8 @@ async function checkDockMotion(page, first, second, a, b) {
   await first.press("ArrowLeft");
   await page.waitForFunction(() => views.aligned() && views.dock.value === "t1");
   await second.evaluate(el => { views.removed = el; el.remove(); });
-  assert(await page.evaluate(() => views.dock.value === "t0" && views.aligned()));
+  assert(await page.evaluate(() => views.dock.value === "t0" && views.aligned() &&
+    document.activeElement.id === "t0"),"Focus must follow a removed tab");
   await page.evaluate(() => {
     views.dock.update({order:["t1","t0"]});
     if (views.removed.isConnected) throw Error("Reordering revived a removed destination");
@@ -1073,7 +1074,14 @@ export async function checkDestinations(page, src) {
       views.other = other;
     });
     assert(await page.evaluate(() => views.dock.value === "t0" && document.activeElement === views.other));
-    await page.evaluate(() => { views.other.remove(); document.getElementById("t1").hidden = false; });
+    await second.evaluate(el => el.hidden = false);
+    await second.evaluate(el => { views.removed = el; el.remove(); });
+    assert(await page.evaluate(() => views.dock.value === "t0" && views.aligned() &&
+      document.activeElement === views.other),"Removing a selected tab stole focus from another control");
+    await page.evaluate(() => {
+      views.root.querySelector("[role=tablist]").append(views.removed);
+      views.other.remove();
+    });
     await first.evaluate(el => el.setAttribute("aria-disabled","true"));
     await second.press("Home");
     await first.evaluate(el => el.click());

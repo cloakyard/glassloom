@@ -187,11 +187,23 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     else position();
   }
   root.addEventListener("keydown",cancel,{signal});
-  let lostTab;
+  // Firefox and WebKit can detach a focused tab without sending focusout.
+  // Keep ownership through unrelated mutations, including changes in direction.
+  const initialFocus = root.getRootNode().activeElement;
+  let focusedTab = tabs.includes(initialFocus) ? initialFocus : null;
+  root.addEventListener("focusin",e => {
+    focusedTab = tabs.includes(e.target) ? e.target : null;
+  },{signal});
   root.addEventListener("focusout",e => {
-    // Chromium can blur a tab synchronously when hidden is set, before
-    // the availability observer gets to choose its replacement.
-    if (!e.relatedTarget && tabs.includes(e.target) && !usable(e.target)) lostTab = e.target;
+    if (e.relatedTarget) focusedTab = null;
+    else if (focusedTab === e.target) {
+      // Chromium blurs *before* detaching. Wait until remove() has
+      // returned to distinguish that from a blur on a surviving tab.
+      const tab = focusedTab;
+      win.queueMicrotask(() => {
+        if (focusedTab === tab && usable(tab) && root.getRootNode().activeElement !== tab) focusedTab = null;
+      });
+    }
     if (!root.contains(e.relatedTarget)) cancel();
   },{signal});
   // Resize, mirroring and availability changes are layout corrections.
@@ -203,13 +215,14 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   });
   sizes.observe(root);
   const changes = new win.MutationObserver(() => {
+    const lostFocus = focusedTab && !usable(focusedTab);
+    if (lostFocus) focusedTab = null;
     refresh({},joined);
     settle();
-    const focus = root.getRootNode().activeElement;
-    if (lostTab && !usable(lostTab) && !root.hidden && (!focus || focus === doc.body)) {
+    // A host may already have moved focus outside the dock or its shadow root.
+    if (lostFocus && !root.hidden && (!doc.activeElement || doc.activeElement === doc.body)) {
       selected()?.focus({preventScroll:true});
     }
-    lostTab = null;
   });
   // Direction can change on the editor or document without resizing any
   // tab. Also reconcile removed and reinserted destinations at the source.
