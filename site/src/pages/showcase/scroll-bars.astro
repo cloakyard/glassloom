@@ -116,7 +116,16 @@ import "../../../../ports/web/layout.css";
     ctx.restore();
   }
   get("study").hidden = false;
+  // A stationary collection can share its artwork across lens edits.
+  // Sub-row scrolling and fractional resizes can leave the range unchanged.
+  let revision = 0;
+  function backdropKey() {
+    const box = samples.getBoundingClientRect();
+    return [revision, samples.scrollLeft, samples.scrollTop, box.width, box.height,
+      direction.checked, axis.checked].join("/");
+  }
   const surface = mountSurface({art, canvas, shader, layers, scrollSource: samples, paintBackdrop,
+    backdropKey,
     opaque: () => opaque.checked,
     onState({mode}: {mode: string}) {
       // Leave the status text alone during a resize. Replacing it can
@@ -125,6 +134,7 @@ import "../../../../ports/web/layout.css";
       if (label.textContent !== mode) label.textContent = mode;
     }});
   function show(id: string) {
+    revision++;
     const item = items.find(item => item.id === id)!;
     get("name").textContent = item.label;
     get("swatch").style.backgroundColor = item.color;
@@ -142,7 +152,7 @@ import "../../../../ports/web/layout.css";
         node.setAttribute("aria-label", item.label);
         return node;
       },
-      onRangeChange: surface.invalidate, onChange: show});
+      onRangeChange() { revision++; surface.invalidate(); }, onChange: show});
     show(picker.selection);
     return picker;
   }

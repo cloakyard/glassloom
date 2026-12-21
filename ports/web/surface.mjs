@@ -40,6 +40,47 @@ export function materialLayer(target, thickness, profile = () => ({})) {
   }};
 }
 
+// Only built-in hooks can describe all their writes before touching the
+// artwork. Keep plans free of DOM references and compare them in paint order.
+const edgePlans = new WeakMap();
+
+function planHooks(layers) {
+  let hooks;
+  for (const {backdrop} of layers) {
+    if (!backdrop) continue;
+    const plan = edgePlans.get(backdrop);
+    if (!plan) return null;
+    (hooks ??= []).push(plan);
+  }
+  return hooks;
+}
+
+function sameEdges(a, b) {
+  if (a === b) return true;
+  if (a?.length !== b?.length) return false;
+  return a.every((edge, i) => {
+    for (const field in edge) if (edge[field] !== b[i][field]) return false;
+    return true;
+  });
+}
+
+function paintEdge(art, {x,y,width,height,scaleX,scaleY,color,alpha,dx,dy,reverse}) {
+  const ctx = art.getContext("2d");
+  ctx.save();
+  ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+  if (alpha === undefined) ctx.fillStyle = color;
+  else {
+    const fade = reverse ? ctx.createLinearGradient(x + dx, y + dy, x, y)
+      : ctx.createLinearGradient(x, y, x + dx, y + dy);
+    fade.addColorStop(0, color);
+    fade.addColorStop(1, color + "00");
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = fade;
+  }
+  ctx.fillRect(x, y, width, height);
+  ctx.restore();
+}
+
 // Draw a fade into the app's 2D backdrop before refraction. Hard edges
 // instead share the ordered shader pass with the controls above them.
 export function scrollEdgeLayer(target, viewport, {edge, axis = "vertical", profile = () => ({})}) {
@@ -49,7 +90,7 @@ export function scrollEdgeLayer(target, viewport, {edge, axis = "vertical", prof
   const horizontal = axis === "horizontal";
   let hard = false, strength;
   const layer = shapeLayer(target, () => ({strength, bend: 0}));
-  return {...layer, enabled: () => hard, backdrop(art, {dark, live, reduced}) {
+  function plan(art, {dark, live, reduced}, source) {
     const settings = profile();
     const {style = "soft", opaque = false} = settings;
     strength = Math.max(0, Math.min(1, settings.strength ?? .5));
@@ -60,28 +101,24 @@ export function scrollEdgeLayer(target, viewport, {edge, axis = "vertical", prof
     const depth = edge === "start" ? pos : limit - pos;
     if (depth <= 0) return;
     if (live && style === "hard" && !opaque) { hard = true; return; }
-    const source = readGeometry(art);
-    const {x, y, width, height} = readGeometry(target).relativeTo(source);
+    source ??= readGeometry(art);
+    const box = target.getBoundingClientRect();
+    const {width, height} = box;
     if (!width || !height) return;
-    const ctx = art.getContext("2d");
-    ctx.save();
-    ctx.setTransform(art.width / source.frame.width, 0, 0, art.height / source.frame.height, 0, 0);
-    const base = dark ? "#1e1e1e" : "#ffffff";
-    if (opaque) ctx.fillStyle = base;
-    else if (style === "hard") ctx.fillStyle = dark ? "#2c2c2c" : "#eaeaea";
-    else {
-      const reverse = (edge === "end") !== (horizontal && viewport.matches(":dir(rtl)"));
-      const dx = horizontal ? width : 0, dy = horizontal ? 0 : height;
-      const fade = reverse ? ctx.createLinearGradient(x + dx, y + dy, x, y)
-        : ctx.createLinearGradient(x, y, x + dx, y + dy);
-      fade.addColorStop(0, base);
-      fade.addColorStop(1, base + "00");
-      ctx.globalAlpha = Math.min(1, depth / (horizontal ? width : height)) * (.64 + .36 * strength);
-      ctx.fillStyle = fade;
-    }
-    ctx.fillRect(x, y, width, height);
-    ctx.restore();
-  }};
+    const fade = !opaque && style !== "hard";
+    const color = !opaque && style === "hard" ? (dark ? "#2c2c2c" : "#eaeaea") : (dark ? "#1e1e1e" : "#ffffff");
+    return {x: box.x - source.frame.x, y: box.y - source.frame.y, width, height,
+      scaleX: art.width / source.frame.width, scaleY: art.height / source.frame.height,
+      color, alpha: fade ? Math.min(1, depth / (horizontal ? width : height)) * (.64 + .36 * strength) : undefined,
+      dx: fade && horizontal ? width : 0, dy: fade && !horizontal ? height : 0,
+      reverse: fade && (edge === "end") !== (horizontal && viewport.matches(":dir(rtl)"))};
+  }
+  function backdrop(art, state) {
+    const write = plan(art, state);
+    if (write) paintEdge(art, write);
+  }
+  edgePlans.set(backdrop, plan);
+  return {...layer, enabled: () => hard, backdrop};
 }
 
 // Keep device identifiers, paths and raw browser errors out of the UI.
@@ -279,7 +316,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (current !== revision) return;
     let solid;
     try {
-      solid = paintSource(current, dark);
+      solid = paintSource(current, dark, backdrop);
     } finally {
       // The painter or a scroll edge can revoke the source and then
       // continue drawing into the reset canvas before returning.
@@ -288,24 +325,47 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (current !== revision) return;
     drawGlass(current, backdrop, scale, dark, increased, solid);
   }
-  function paintSource(current, dark) {
-    // Scroll edges and other backdrop hooks paint into the source itself.
-    // They need a clean base even when the host's artwork has not changed.
-    const key = backdropKey && !layers.some(layer => layer.backdrop) ? backdropKey() : undefined;
+  function paintSource(current, dark, backdrop) {
+    // Custom painters still get clean artwork and run in layer order.
+    const hooks = backdropKey ? planHooks(layers) : null;
+    const key = hooks === null ? undefined : backdropKey();
     if (current !== revision) return;
     if (key === undefined || !painting || !Object.is(key, painting.key) || dark !== painting.dark) {
+      painting = undefined;
       paintBackdrop(art, dark);
       if (current !== revision) return;
-      // A new identity also covers A → B → A changes while glass is hidden.
-      painting = key === undefined ? undefined : {key, dark};
     }
     const solid = opaque() || reduced.matches;
     if (current !== revision) return;
     if (solid && pending) cancelSetup();
     if (!solid && !renderer && !failure && !pending) void prepare();
-    for (const layer of layers) {
-      if (current !== revision) return;
-      layer.backdrop?.(art, {dark, live: !solid && !!renderer, reduced: reduced.matches});
+    if (current !== revision) return;
+    if (key === undefined) {
+      for (const layer of layers) {
+        layer.backdrop?.(art, {dark, live: !solid && !!renderer, reduced: reduced.matches});
+        if (current !== revision) return;
+      }
+      return solid;
+    }
+    let edges;
+    if (hooks) {
+      const state = {dark, live: !solid && !!renderer, reduced: reduced.matches};
+      for (const plan of hooks) {
+        const write = plan(art, state, backdrop);
+        if (current !== revision) return;
+        if (write) (edges ??= []).push(write);
+      }
+    }
+    if (!painting || !sameEdges(edges, painting.edges)) {
+      // A changed or removed fade needs a clean base. Never blend over
+      // the previous frame or keep a second canvas to undo those writes.
+      if (painting) {
+        painting = undefined;
+        paintBackdrop(art, dark);
+        if (current !== revision) return;
+      }
+      if (edges) for (const edge of edges) paintEdge(art, edge);
+      painting = {key, dark, edges};
     }
     return solid;
   }

@@ -38,7 +38,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
       if (backend === "WebGPU") await page.evaluate(traceSetup);
       await instrument?.(page, backend);
       const result = await page.evaluate(async ({backend, src, cycles}) => {
-        const {mountSurface, loadShader} = await import(src);
+        const {mountSurface, scrollEdgeLayer, loadShader} = await import(src);
         const gl = backend === "WebGL 2";
         if (gl) Object.defineProperty(navigator, "gpu", {value:undefined});
         let work, opaque = false, resumes = 0, tabRestores = 0, pageRestores = 0;
@@ -521,11 +521,51 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           }
           work = null;
           key++; await draw();
+
+          // Scrub a lens over a stationary fade, then a live hard edge.
+          // Both should keep the artwork even though the glass changes.
+          const viewport = host.appendChild(document.createElement("div"));
+          viewport.style.cssText = "position:fixed;width:160px;height:60px;overflow:hidden";
+          viewport.innerHTML = '<div style="width:600px;height:300px"></div>';
+          viewport.scrollTop = 32;
+          const settings = {style:"soft"};
+          const edge = scrollEdgeLayer(first,viewport,{edge:"start",profile:() => settings});
+          layers[0] = edge;
+          const edges = {paints:0,uploads:0};
+          for (const style of ["soft","hard"]) {
+            settings.style = style;
+            top = 1; await draw();
+            work = edges;
+            for (const value of [0,.25,.5,1]) { top = value; await draw(); }
+            work = null;
+          }
+          // Every change below must match a new base plus fresh edge paints.
+          settings.style = "soft"; await draw();
+          viewport.scrollTop = 12; await draw();
+          settings.strength = 1; await draw();
+          first.style.top = "23.5px"; await draw();
+          layers.unshift(scrollEdgeLayer(third,viewport,{edge:"end",axis:"horizontal"}));
+          await draw();
+          viewport.dir = "rtl"; await draw();
+          settings.opaque = true; await draw();
+          settings.style = "hidden"; await draw();
+          layers.shift(); await draw();
+          // An arbitrary hook has no cache contract. It can paint new
+          // pixels on each call and must always start with clean artwork.
+          let color = "blue";
+          edge.backdrop = el => {
+            const ctx = el.getContext("2d");
+            ctx.fillStyle = color;
+            ctx.fillRect(10,10,24,24);
+          };
+          await draw();
+          color = "rgba(255,0,0,.5)"; await draw();
+          layers.shift(); await draw();
           surface.destroy();
           if (live.size) throw new Error(backend + " leaked " + live.size + " GPU resources");
           if (measure && cached) await measure("destroyed",live);
           host.remove();
-          return {growth,sweep,drag,deeper,overlap,artwork,resize,restoredPixels,fullRestorePixels,sharedUploads,bare};
+          return {growth,sweep,drag,deeper,overlap,artwork,edges,resize,restoredPixels,fullRestorePixels,sharedUploads,bare};
         }
         const fresh = await run(false), cached = await run(true);
         if (gl) {
@@ -540,6 +580,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           deeper:{baseline:fresh.deeper,reused:cached.deeper},
           overlap:{baseline:fresh.overlap,reused:cached.overlap},
           artwork:{baseline:fresh.artwork,reused:cached.artwork},
+          edges:{baseline:fresh.edges,reused:cached.edges},
           sharedUploads:{live:fresh.sharedUploads,keyed:cached.sharedUploads},
           bare:cached.bare,
           resize:{baseline:fresh.resize,reused:cached.resize},
@@ -564,6 +605,8 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
       assert(result.overlap.baseline.draws >= 16);
       assert.deepEqual(result.overlap.reused, {paints:0,uploads:0,draws:8}, backend + " repeated lower layers");
       assert.equal(result.artwork.baseline.uploads, 24);
+      assert.deepEqual(result.edges, {baseline:{paints:8,uploads:8},reused:{paints:0,uploads:0}},
+        backend + " repeated unchanged scroll-edge artwork");
       assert.equal(result.resize.baseline.uploads,24);
       assert.deepEqual(result.resize.reused, {paints:8,uploads:8,writes:0}, backend + " uploaded unchanged layers on resize");
       assert.deepEqual(result.artwork.reused, {paints:0,uploads:0,draws:16,filters:0},

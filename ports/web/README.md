@@ -185,6 +185,7 @@ In the [browser replay](../../site/scripts/check-backdrop-reuse.mjs), a keyed ba
 | WebGPU filter passes for eight 4 px moves of a Frosted lens | 32 | 4 |
 | WebGPU filter passes for a deeper blur inside an existing region | 4 | 1 |
 | Background uploads for eight moves over a fixed panel, per renderer | 8 | 0 |
+| Background uploads for eight strength changes with stationary scroll edges, per renderer | 8 | 0 |
 | Image uploads for eight moves with artwork on both layers, per renderer | 24 | 0 |
 | WebGPU draw calls for those moves, including filter passes | 64 | 16 |
 | WebGL 2 draw calls for those moves | 32 | 16 |
@@ -575,6 +576,8 @@ const layers = [
 const surface = mountSurface({art, canvas, layers, scrollSource: viewport,
   paintBackdrop, shader: loadShader});
 ```
+
+If you supply `backdropKey`, include the scroll offset, selection and any layout changes that affect your drawing. A small scroll can move pixels without changing the visible rows. Glassloom tracks its own edge fades separately. Custom `backdrop` hooks always receive a fresh drawing.
 
 Redraw the visible content in `paintBackdrop` using the art canvas's 2D context. Edge layers run before the glass controls. Set the same `axis` as the collection. Choose `"soft"` for a fade, `"hard"` for glass with a solid fallback, or `"hidden"` to skip the effect. Reduce Transparency suppresses both effects. Set `opaque: true` in the profile to explicitly paint a solid edge. Call `surface.invalidate()` after changing the profile and `surface.destroy()` on teardown.
 
