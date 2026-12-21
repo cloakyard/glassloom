@@ -6,6 +6,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- Desktop text, secure, multiline and search fields support [custom placeholder colors and an optional focus ring](docs/integration.md#edit-single-line-fields). Both can change during an edit. Existing defaults are unchanged. [#26](https://github.com/cloakyard/glassloom/issues/26)
 - The Web frame study measures 1, 8 and 24 controls at 1080p and 4K. Run it with [the editor benchmark](docs/integration.md#measure-frame-times).
 - Web surfaces release frame textures when the tab is hidden. Use `surface.setSuspended(true)` to pause a covered panel and `false` to resume it.
 - Field Notes can run from a single HTML file. Try the sidebar, tab lens and precision fields offline with a local photo.

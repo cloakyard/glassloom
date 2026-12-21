@@ -796,6 +796,22 @@ fn fields<T: 'static>(window: &mut Window, cx: &mut Context<T>)
 }
 ```
 
+**Fields inside a card (0.3 development).** Use `placeholder_color` to match the card’s secondary text. If the card already shows keyboard focus for this field, disable the field’s outer ring to avoid two outlines. The ring is on by default. The caret, text selection and Tab order stay active.
+
+```rust
+use glassloom::{GlassTextField, gpui::{Context, Hsla, Window}};
+
+fn card_field(window: &mut Window, cx: &mut Context<GlassTextField>, secondary: Hsla)
+    -> GlassTextField
+{
+    GlassTextField::new("Enter name", window, cx)
+        .placeholder_color(secondary)
+        .focus_ring(false)
+}
+```
+
+Choose a color with at least 4.5∶1 contrast against the composited background in each appearance. Glassloom uses the supplied alpha. When the background changes, call `field.set_placeholder_color(Some(secondary), cx)` on the existing entity. Restore the defaults with `field.set_placeholder_color(None, cx)` and `field.set_focus_ring(true, cx)`. The same methods work on `GlassSecureField`, `GlassTextEditor` and `GlassSearch`.
+
 The [example view](../crates/glassloom/examples/fields/scene.rs) subscribes to `GlassFieldSubmit` on each field. The event carries no value. Read the name with `self.name.read(cx).text()`. Both controls support `set_text`, `select_all` and `selection_utf16`. Keyboard movement and deletion work in grapheme clusters. Platform selections use UTF-16 offsets. Tabs and line breaks in inserted text become spaces.
 
 To move by word in Name or search, use Option–Left or Option–Right on Mac and Ctrl–Left or Ctrl–Right on Linux. Hold Shift to extend the selection. Use the same modifier with Backspace or Delete to delete toward the previous word start or the next word end. In a masked field, these shortcuts treat the entire value as one unit to avoid disclosing word boundaries.
