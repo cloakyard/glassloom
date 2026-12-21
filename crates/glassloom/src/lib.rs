@@ -125,7 +125,7 @@ pub use navigation::{
     GlassTabBarMetrics, GlassTabSection, GlassTabView,
 };
 mod pair_motion;
-pub use pair_motion::GlassPairMotion;
+pub use pair_motion::{GlassPairMotion, GlassPairSpring};
 mod picker;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod picker_access;

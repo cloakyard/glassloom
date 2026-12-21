@@ -1,6 +1,28 @@
 //! Time-based motion for two toolbar controls sharing the same gap.
 use gpui::{App, Pixels, Window, px};
-use std::time::Instant;
+use std::time::{Duration, Instant};
+
+/// Reusable motion settings for a pair of toolbar controls.
+/// The defaults match the SwiftUI smooth layout study.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GlassPairSpring {
+    /// Response period. The spring can keep settling past this time.
+    /// Use [Duration::ZERO] for immediate placement.
+    pub duration: Duration,
+    /// Fraction of the maximum non-overshooting speed to use on a turn.
+    /// Zero starts a return from rest. Values are clamped to 0..=1 and
+    /// non-finite inputs use the default.
+    pub reversal_impulse: f32,
+}
+
+impl Default for GlassPairSpring {
+    fn default() -> Self {
+        Self {
+            duration: Duration::from_millis(350),
+            reversal_impulse: 0.16,
+        }
+    }
+}
 
 /// The layout gap of a horizontal pair. Store one instance in the owning view.
 /// An interruption starts at the last gap handed to the layout. Repeated
@@ -12,19 +34,37 @@ pub struct GlassPairMotion {
     slope: f32,
     // Signed derivative of the presented gap with respect to t = omega * seconds.
     speed: f32,
+    omega: f32,
+    reversal_slope: f32,
     start: Instant,
 }
 
 impl GlassPairMotion {
     pub fn new(gap: Pixels) -> Self {
+        Self::with_spring(gap, GlassPairSpring::default())
+    }
+
+    /// Create a pair with app-supplied motion. Reduce Motion still takes priority.
+    pub fn with_spring(gap: Pixels, spring: GlassPairSpring) -> Self {
         let gap = f32::from(gap);
         let gap = if gap.is_finite() { gap } else { 0. };
+        let impulse = if spring.reversal_impulse.is_finite() {
+            spring.reversal_impulse.clamp(0., 1.)
+        } else {
+            GlassPairSpring::default().reversal_impulse
+        };
         Self {
             target: gap,
             from: gap,
             presented: gap,
             slope: 1.,
             speed: 0.,
+            omega: if spring.duration.is_zero() {
+                0.
+            } else {
+                std::f32::consts::TAU / spring.duration.as_secs_f32()
+            },
+            reversal_slope: 1. - impulse,
             start: Instant::now(),
         }
     }
@@ -43,6 +83,11 @@ impl GlassPairMotion {
         if !gap.is_finite() || gap == self.target {
             return;
         }
+        if self.omega == 0. {
+            self.target = gap;
+            self.finish();
+            return;
+        }
         let distance = gap - self.presented;
         // Match the measured return impulse only on a turn. For a repeated
         // step keep the presented velocity, capped at omega * distance so a
@@ -52,7 +97,7 @@ impl GlassPairMotion {
             self.speed = 0.;
             1.
         } else if self.speed * distance < 0. {
-            0.84
+            self.reversal_slope
         } else {
             1. - (self.speed / distance).min(1.)
         };
@@ -82,9 +127,7 @@ impl GlassPairMotion {
     }
 
     fn advance(&mut self, now: Instant, reduce_motion: bool) -> f32 {
-        // Closed-form critically damped spring matching the 350 ms SwiftUI smooth fixture.
-        const OMEGA: f32 = std::f32::consts::TAU / 0.35;
-        let t = now.saturating_duration_since(self.start).as_secs_f32() * OMEGA;
+        let t = now.saturating_duration_since(self.start).as_secs_f32() * self.omega;
         let decay = (-t).exp();
         let scaled = self.slope * t;
         let remaining = (self.from - self.target) * (1. + scaled) * decay;
@@ -115,7 +158,41 @@ pub(crate) fn reduced_motion(_cx: &App) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::Duration;
+
+    #[test]
+    fn custom_response_scales_time_and_controls_the_return_independently() {
+        let start = Instant::now();
+        let mut standard = GlassPairMotion::new(px(32.));
+        let mut slower = GlassPairMotion::with_spring(
+            px(32.),
+            GlassPairSpring {
+                duration: Duration::from_millis(700),
+                reversal_impulse: 0.,
+            },
+        );
+        let mut immediate = GlassPairMotion::with_spring(
+            px(32.),
+            GlassPairSpring {
+                duration: Duration::ZERO,
+                ..Default::default()
+            },
+        );
+        for motion in [&mut standard, &mut slower, &mut immediate] {
+            motion.retarget(4., start);
+        }
+        assert_eq!(immediate.presented, 4.);
+        assert_eq!(immediate.from, immediate.target);
+        let turn = start + Duration::from_millis(140);
+        let later = start + Duration::from_millis(280);
+        let gap = standard.advance(turn, false);
+        assert!((slower.advance(later, false) - gap).abs() < 0.001);
+        standard.retarget(32., turn);
+        slower.retarget(32., later);
+        let fast = standard.advance(turn + Duration::from_millis(40), false);
+        let slow = slower.advance(later + Duration::from_millis(80), false);
+        assert!(gap < slow && slow < fast);
+        assert_eq!(slower.advance(later + Duration::from_millis(81), true), 32.);
+    }
 
     #[test]
     fn repeated_steps_preserve_layout_velocity_without_overshooting_a_near_target() {
