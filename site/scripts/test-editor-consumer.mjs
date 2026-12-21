@@ -364,7 +364,11 @@ export async function checkRail(page, src) {
       await new Promise(done => requestAnimationFrame(done));
     }, String(names.length-1));
     await first.evaluate(el => {
-      el.addEventListener("pointerenter", () => {
+      // The rail starts its delay during capture. Start measuring above
+      // the rail so a busy main thread cannot shorten the measured wait.
+      document.addEventListener("pointerenter", function entered(event) {
+        if (event.target !== el) return;
+        document.removeEventListener("pointerenter", entered, true);
         const start = performance.now();
         const observer = new MutationObserver(() => {
           if (document.querySelector(".gl-name").hidden) return;
@@ -372,11 +376,12 @@ export async function checkRail(page, src) {
           observer.disconnect();
         });
         observer.observe(document.querySelector(".gl-name"), {attributes:true,attributeFilter:["hidden"]});
-      }, {once:true});
+      }, true);
     });
     await first.hover();
     await hint.waitFor();
-    assert(Number(await first.getAttribute("data-delay")) >= 290);
+    const delay = Number(await first.getAttribute("data-delay"));
+    assert(delay >= 290, names[0]+" hover label appeared after "+delay+" ms");
     assert.equal(await hint.textContent(),names[0]);
     await page.keyboard.press("Escape");
     assert(await hint.isHidden());
