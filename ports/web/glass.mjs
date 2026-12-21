@@ -146,6 +146,34 @@ export function sameForeground(before, after) {
     && before.width === after.width && before.height === after.height;
 }
 
+// Image identity survives reordering and repeated use by different lenses.
+// Keep one texture per visible keyed source, including lower layers whose
+// composite can be reused. Drop old images before allocating replacements.
+export function prepareArtwork(batches, images, release) {
+  for (const batch of batches) {
+    for (const layer of batch.layers) {
+      const {content} = layer;
+      if (!content) continue;
+      const {image, width, height} = content;
+      let entry = images.get(image);
+      if (!entry || entry.width !== width || entry.height !== height) {
+        if (entry) release(entry);
+        entry = {width, height};
+        images.set(image, entry);
+      }
+      entry.visible = true;
+      layer.artwork = entry;
+    }
+  }
+  for (const [image, entry] of images) {
+    if (entry.visible) entry.visible = false;
+    else {
+      release(entry);
+      images.delete(image);
+    }
+  }
+}
+
 // The sharp face samples log2(frost). Non-Clear glass also takes a
 // half-level detail tap. Complex reflections retain all four levels.
 function sampleDepth(p) {
@@ -305,7 +333,6 @@ export function planSnapshot(batches, painting, previous, overlaySource, allocat
   for (let i = 0; i < batches.length-1; i++) {
     for (const layer of batches[i].layers) {
       if (layer.image && !layer.content) {
-        if (!overlaySource) return;
         painting = undefined; // Live foreground pixels invalidate the whole composite.
       }
       lower.push(layer);
@@ -353,15 +380,16 @@ export function planSnapshot(batches, painting, previous, overlaySource, allocat
     // Never retain live image nodes. A new composite needs the intervening
     // writes through the final batch on both renderers, even on frame one.
     if (painting === undefined) lower.length = 0;
-    return {painting, lower, store:true, region, parts, patches, restore, restores, reuse,
+    return {painting, lower, region, parts, patches, restore, restores, reuse,
       compose:!reuse && batches.length > 1};
   }
-  // A single batch already has a complete source. For overlap, wait for
-  // a repeat before replacing sparse copies with one full snapshot.
-  return {painting, lower, store: !lower.length || same, reuse: same && previous.store};
+  // A keyed full frame starts in the snapshot too. Every intervening
+  // write is copied back, so the very first drag can reuse the composite.
+  if (painting === undefined) lower.length = 0;
+  return {painting, lower, reuse:same, compose:!same && batches.length > 1};
 }
 
-export function prepareLayers(lenses, width, height, overlay = false) {
+export function prepareLayers(lenses, width, height, snapshotSource = false) {
   const batches = [];
   const limit = Math.min(4, Math.floor(Math.log2(Math.max(width, height))));
   let writes = [];
@@ -392,12 +420,12 @@ export function prepareLayers(lenses, width, height, overlay = false) {
       right = Math.max(right, read.x + read.width);
       bottom = Math.max(bottom, read.y + read.height);
     }
-    // Overlays start with an upload directly into the snapshot. Preserve
+    // Keyed frames and overlays upload directly into the snapshot. Preserve
     // every lower write, even when only a future drag will sample it.
     if (i === 0) {
       batch.bounds = region(left, top, right, bottom, width, height);
-      if (!overlay) batch.updates.push(batch.bounds);
-    } else if (!overlay && batch.updates.length > 1) {
+      if (!snapshotSource) batch.updates.push(batch.bounds);
+    } else if (!snapshotSource && batch.updates.length > 1) {
       const readers = {x: left, y: top, width: right - left, height: bottom - top};
       batch.updates = batch.updates.filter(rect => intersects(rect, readers));
     }
@@ -468,18 +496,22 @@ export async function openGlassRenderer(canvas, shader, onError, signal, onBound
 
 async function initialize(canvas, context, code, adapter, device, onError, signal, overlay) {
   const slots = [];
+  const images = new Map();
+  const releaseImage = entry => entry.texture?.destroy();
   let backdrop, backdropView, levels, retained, filtered;
   let disposed = false, configured = false;
   function trim(count) {
     while (slots.length > count) {
       const slot = slots.pop();
       slot.uniform.destroy();
-      slot.texture?.destroy();
+      slot.scratch?.destroy();
     }
   }
   function releaseFrames() {
     backdrop?.destroy();
     backdrop = backdropView = levels = retained = filtered = undefined;
+    for (const entry of images.values()) releaseImage(entry);
+    images.clear();
     trim(0);
   }
   function destroy() {
@@ -527,9 +559,6 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
     });
 
     function resize(width, height, mipLevelCount, previous) {
-      if (!width || !height || Math.max(width, height) > device.limits.maxTextureDimension2D) {
-        throw new RangeError("Unsupported backdrop dimensions");
-      }
       // Only the glass binding points at the old backdrop. Keep each
       // layer's uniform and local artwork across a window resize.
       for (const slot of slots) slot.glass = null;
@@ -546,7 +575,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
     }
 
     // draw() submits once. Different layers must never alias the last uniform write.
-    function prepare(index, {values, image, content}) {
+    function prepare(index, {values, image, content, artwork}) {
       if (!slots[index]) {
         const uniform = device.createBuffer({size: values.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
         slots[index] = {uniform};
@@ -557,28 +586,54 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
         device.queue.writeBuffer(slot.uniform, 0, values);
         slot.values = values;
       }
-      if (!image) {
-        slot.texture?.destroy();
-        slot.texture = slot.ink = null;
-      } else if (!sameForeground(slot.content, content)) {
-        const {width, height} = image;
-        if (width !== slot.texture?.width || height !== slot.texture.height) {
-          slot.texture?.destroy();
-          slot.texture = device.createTexture({size: {width, height}, format, usage: usage | GPUTextureUsage.TEXTURE_BINDING});
-          slot.ink = bind(ink, slot.texture.createView(), sampler, {buffer: slot.uniform});
-        }
-        device.queue.copyExternalImageToTexture({source: image}, {texture: slot.texture, premultipliedAlpha: true}, {width, height});
+      if (slot.scratch && (!image || artwork || image.width !== slot.scratch.width || image.height !== slot.scratch.height)) {
+        slot.scratch.destroy();
+        slot.scratch = null;
       }
-      slot.content = content;
+      if (!image) {
+        slot.image = slot.ink = null;
+      } else {
+        const {width, height} = image;
+        // Queue uploads all run before the pass. Unkeyed images still
+        // need independent scratch storage for simultaneous draws.
+        let texture = artwork ? artwork.texture : slot.scratch;
+        if (!texture) {
+          texture = device.createTexture({size: {width, height}, format, usage: usage | GPUTextureUsage.TEXTURE_BINDING});
+          if (artwork) artwork.texture = texture;
+          else slot.scratch = texture;
+        }
+        if (slot.image !== texture) {
+          slot.ink = bind(ink, texture.createView(), sampler, {buffer: slot.uniform});
+          slot.image = texture;
+        }
+        if (!sameForeground(artwork?.content, content)) {
+          device.queue.copyExternalImageToTexture({source: image}, {texture, premultipliedAlpha: true}, {width, height});
+          if (artwork) artwork.content = content;
+        }
+      }
       return slot;
     }
 
     function draw(source, lenses, painting) {
       if (disposed) throw new Error("Glass renderer disposed");
       const {width, height} = source;
-      const {batches, depth} = prepareLayers(lenses, width, height, overlay);
+      if (!width || !height || Math.max(width, height) > device.limits.maxTextureDimension2D) {
+        throw new RangeError("Unsupported backdrop dimensions");
+      }
+      const {batches, depth} = prepareLayers(lenses, width, height, overlay || painting !== undefined);
+      if (!batches.length) {
+        // No glass can sample a blur chain. A live source can go straight
+        // to the canvas. Keep at most the base for a keyed source.
+        if (overlay || painting === undefined || levels?.length) releaseFrames();
+        if (overlay) return false;
+        if (painting === undefined) {
+          resizeCanvas(canvas, width, height);
+          device.queue.copyExternalImageToTexture({source}, {texture:context.getCurrentTexture()}, {width, height});
+          return;
+        }
+      }
       const sameSize = backdrop?.width === width && backdrop.height === height;
-      if (overlay && !batches.length) return false;
+      prepareArtwork(batches, images, releaseImage);
       retained = planSnapshot(batches, painting, sameSize ? retained : undefined, overlay && source,
         sameSize ? levels.length + 1 : 0);
       // A replacement is only needed when the footprint grows or the
@@ -612,14 +667,13 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           }
         }
       }
-      const base = retained && batches.length <= 1;
       if (!retained?.reuse || retained.patches) {
         if (!retained?.patches) filtered = undefined;
         if (retained?.region) {
           for (const {x, y, width, height} of retained.patches ?? retained.parts ?? [retained.region]) {
             device.queue.copyExternalImageToTexture({source, origin:{x,y}}, {texture:backdrop, origin:{x,y}}, {width,height});
           }
-        } else device.queue.copyExternalImageToTexture({source}, {texture: base ? backdrop : frame}, {width, height});
+        } else device.queue.copyExternalImageToTexture({source}, {texture: retained ? backdrop : frame}, {width, height});
       }
       if (retained?.reuse && retained.restore) {
         startPass(encoder, target, false).end();
@@ -627,10 +681,15 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           const origin = {x, y};
           encoder.copyTextureToTexture({texture:backdrop, origin}, {texture:frame, origin}, {width, height});
         }
-      } else if (!overlay && (base || retained?.reuse)) {
+      } else if (!overlay && retained) {
         encoder.copyTextureToTexture({texture: backdrop}, {texture: frame}, {width, height});
       }
-      const footprint = retained?.region ?? batches[0]?.bounds;
+      // Round nearly full panels out to the canvas edge on the first
+      // composition. A small drag then needs no new filter passes.
+      // An overlay must stay within the pixels it actually uploaded.
+      const bounds = batches[0]?.bounds;
+      const footprint = retained?.region ?? (retained?.compose
+        ? extendFilter(undefined, bounds, width, height, true) : bounds);
       function filter(changes, first, end, bounds = footprint) {
         let w = Math.max(1, width >> first), h = Math.max(1, height >> first);
         const parts = changes ? undefined : retained?.parts ?? [bounds];
@@ -666,7 +725,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       let i = 0, ready = 0;
       for (const batch of batches) {
         const {updates, layers, depth, remainingDepth} = batch;
-        const store = retained?.store && batch === batches.at(-1);
+        const store = retained && batch === batches.at(-1);
         if (retained?.reuse && !store) {
           i += layers.length;
           continue;
@@ -675,11 +734,6 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
         // that level once, from all preceding writes. After its final reader
         // it can go stale for the rest of this frame.
         if (store && !retained.compose) {
-          // Capture the whole composite once. Earlier sparse snapshots can
-          // omit a lower lens that is outside the current sample region.
-          if (!base && !retained.reuse) {
-            encoder.copyTextureToTexture({texture: frame}, {texture: backdrop}, {width, height});
-          }
           // Preserve the intersection at every valid blur level. Propagate
           // the strips through the same linear taps as overlapping layers.
           // Deeper levels left untouched by a shallower finish are stale.
@@ -692,7 +746,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
             const inside = filtered && covers(filtered.rect, footprint);
             const readyDepth = inside ? filtered.depth : 0;
             if (readyDepth < depth) {
-              const rect = inside ? filtered.rect : extendFilter(filtered?.rect, footprint, width, height, !base);
+              const rect = inside ? filtered.rect : extendFilter(filtered?.rect, footprint, width, height, batches.length > 1);
               filter(null, readyDepth, depth, rect);
               filtered = {rect, depth};
             }
@@ -706,8 +760,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           if (refresh) filter(updates, 0, refresh);
           if (depth > refresh) filter(null, refresh, depth);
           ready = Math.max(refresh, depth);
-          // The first overlapping overlay already contains every lower
-          // write. Its next frame can reuse these levels immediately.
+          // The snapshot already includes every lower write.
           if (store) filtered = {rect:footprint, depth:ready};
         }
         const pass = startPass(encoder, target, !overlay || batch !== batches[0]);

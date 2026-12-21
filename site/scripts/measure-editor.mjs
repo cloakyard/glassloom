@@ -129,8 +129,8 @@ try {
           photo.click();
           await settle();
         }
-        // Warm both modes for two frames. Full compositions may promote
-        // the lower layer on the second frame. Count setup separately.
+        // Count setup separately. A second draw should already reuse the
+        // first composition, including the lower glass under a moving lens.
         const cold = uploads, startPixels = pixels;
         for (let i=0;i<2;i++) { surface.invalidate(); await frame(); }
         const setupUploads = uploads-cold, setupPixels = pixels-startPixels;
@@ -181,12 +181,14 @@ try {
       assert.equal(report.highlight.submissions,0);
       assert.equal(report.dragHighlight.submissions,0);
       if (backend === "Solid") assert.equal(report.dragLens.submissions,0);
-      else assert(report.dragLens.submissions > 0,"Expected live refraction during the drag");
-      if (overlay && backend !== "Solid") {
+      else {
         const {submissions,blitPixels,copyPixels} = report.dragLens;
-        assert.equal(report.lens.setupUploads,1,"Repeated the initial overlay upload");
-        assert(report.lens.setupPixels < 390*740/2,"Uploaded the full editor for a dock");
-        assert(blitPixels+copyPixels < submissions*390*740/4,"Copied more than the dock during tracking");
+        assert(submissions > 0,"Expected live refraction during the drag");
+        assert.equal(report.lens.setupUploads,1,"Repeated the initial artwork upload");
+        if (overlay) {
+          assert(report.lens.setupPixels < 390*740/2,"Uploaded the full editor for a dock");
+          assert(blitPixels+copyPixels < submissions*390*740/4,"Copied more than the dock during tracking");
+        }
       }
       for (const sample of [report.lens,report.highlight,report.dragHighlight,report.dragLens]) {
         assert.equal(sample.uploads,0);

@@ -167,6 +167,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
               errors.push(frame);
             }
             frame++;
+            return pixels;
           }
           // Prime the reference at full depth. The keyed surface starts
           // at Clear and grows one level at a time on the same artwork.
@@ -241,13 +242,12 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           await draw();
           work = null;
 
-          // Slide a control over a stationary panel. Warm the entire travel
-          // area at the deepest blur before counting commands on the drag.
+          // The first move after painting a new pair must already be able
+          // to sample the stationary panel, with no second warmup.
           first.style.cssText += ";left:63px;width:289px;height:105px;top:22px";
           second.style.left = "150px";
           pair = true;
           strength = .5;
-          await draw();
           await draw();
           const overlap = work = {paints:0,uploads:0,draws:0};
           for (const [x,value] of [[152,0],[161,.25],[172,.5],[179,.75],[184,1],[180,.5],[162,0],[150,1]]) {
@@ -421,6 +421,34 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           foreground = clip = undefined;
           await draw(); await draw();
           if (textures() !== withoutArt) throw new Error(backend + " retained removed artwork");
+
+          // A symbol used twice has one source and two different transforms.
+          // Its red upper half catches a vertically inverted screen pass,
+          // even when both the fresh and cached paths have the same bug.
+          foreground = overlay = symbol.canvas;
+          revision = 1;
+          key++;
+          symbol.fillStyle = "red";
+          symbol.fillRect(0,0,foreground.width,foreground.height/2);
+          work = {paints:0,uploads:0};
+          const shared = await draw();
+          const at = 4 * (canvas.width * 50 + 205);
+          if (shared[at] !== 255 || shared[at+1] || shared[at+2]) throw Error(backend + " flipped symbol");
+          const sharedUploads = work.uploads;
+          if (cached && (textures() !== withoutArt + 1 || sharedUploads !== 2)) {
+            throw Error(backend + " duplicated the shared symbol or backdrop");
+          }
+          work = null;
+          symbol.fillStyle = "blue";
+          symbol.fillRect(0,0,foreground.width,foreground.height);
+          revision++;
+          await draw();
+          foreground = undefined;
+          await draw();
+          if (textures() !== withoutArt + 1) throw Error(backend + " lost a visible symbol");
+          overlay = undefined;
+          await draw();
+          if (textures() !== withoutArt) throw Error(backend + " retained the last shared symbol");
           layers.reverse(); await draw(); await draw(); await draw();
           key++; await draw(); await draw(); await draw();
           pair = false; await draw();
@@ -469,10 +497,13 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             work = null;
           }
           key = undefined; await draw();
-          layers.length = 0; await draw();
+          layers.length = 0;
+          allocations = [];
+          await draw();
+          const bare = {textures:textures(), levels:allocations};
+          allocations = undefined;
           if ([...live.values()].includes("Buffer")) throw Error(backend + " retained uniforms without layers");
-          // Grow a retained composite, not just bare artwork. Resizing
-          // drops the old chain. The second paint stores the lower lens.
+          // Grow a retained composite immediately after its first paint.
           art.style.width = "407px";
           key = 1;
           top = 0;
@@ -480,7 +511,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             {target:first, material:() => ({radius:26,strength:0})},
             {target:second, material:() => ({radius:16,strength:top})},
           );
-          await draw(); await draw();
+          await draw();
           work = {paints:0,uploads:0,draws:0,filters:0};
           top = 1; await draw();
           // WebGPU submits a draw per mip. WebGL generates them internally.
@@ -494,7 +525,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           if (live.size) throw new Error(backend + " leaked " + live.size + " GPU resources");
           if (measure && cached) await measure("destroyed",live);
           host.remove();
-          return {growth,sweep,drag,deeper,overlap,artwork,resize,restoredPixels,fullRestorePixels};
+          return {growth,sweep,drag,deeper,overlap,artwork,resize,restoredPixels,fullRestorePixels,sharedUploads,bare};
         }
         const fresh = await run(false), cached = await run(true);
         if (gl) {
@@ -509,6 +540,8 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           deeper:{baseline:fresh.deeper,reused:cached.deeper},
           overlap:{baseline:fresh.overlap,reused:cached.overlap},
           artwork:{baseline:fresh.artwork,reused:cached.artwork},
+          sharedUploads:{live:fresh.sharedUploads,keyed:cached.sharedUploads},
+          bare:cached.bare,
           resize:{baseline:fresh.resize,reused:cached.resize},
           ...(gl ? {restoredPixels:cached.restoredPixels, fullRestorePixels:cached.fullRestorePixels} : {})};
       }, {backend, src, cycles});
@@ -520,8 +553,9 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
       assert(result.baseline.filters > 0 && result.baseline.uploads === 8 && result.baseline.paints === 8);
       assert.deepEqual(result.reused, {paints:0,uploads:0,filters:0}, backend + " repeated static artwork work");
       const gpu = backend === "WebGPU";
-      // WebGL also allocates the single-level working color attachment.
-      assert.deepEqual(result.growth, {paints:1,uploads:1,levels:gpu ? [1,2,3,4,5] : [1,1,2,3,4,5]});
+      assert.deepEqual(result.growth, {paints:1,uploads:1,levels:[1,2,3,4,5]});
+      assert.deepEqual(result.sharedUploads, {live:3,keyed:2});
+      assert.deepEqual(result.bare, gpu ? {textures:0,levels:[]} : {textures:1,levels:[1]});
       assert.equal(result.drag.baseline.filters, gpu ? 32 : 8);
       assert.deepEqual(result.drag.reused, {paints:0,uploads:0,filters:gpu ? 4 : 0}, backend + " refiltered the drag");
       assert.equal(result.deeper.baseline.filters, gpu ? 4 : 1);
@@ -534,7 +568,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
       assert.deepEqual(result.resize.reused, {paints:8,uploads:8,writes:0}, backend + " uploaded unchanged layers on resize");
       assert.deepEqual(result.artwork.reused, {paints:0,uploads:0,draws:16,filters:0},
         backend + " repeated static foreground or panel work");
-      if (backend === "WebGL 2") assert(result.restoredPixels > 0 && result.restoredPixels < result.fullRestorePixels);
+      if (!gpu) assert.equal(result.restoredPixels,0,"Ordinary lenses should not restore an intermediate texture");
       report[backend] = {...result,shaderRequests};
       if (cycles === 100) console.log(backend, result.resumes, "panel,", result.tabRestores, "tab and", result.pageRestores, "page restores passed");
     } finally { await page.close(); }

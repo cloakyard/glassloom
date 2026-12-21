@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-8a5d0461de80263c",
+  "version": "glassloom-7a6dfe22a1df830a",
   "sha256": "7cb5d0e2d182bdb9705a7e6bdbfd0f11b3335e893931fc72c60e9895fa73e449",
   "reproducible": true,
   "browsers": {
@@ -619,7 +619,7 @@
       },
       "backdropReuse": {
         "WebGPU": {
-          "frames": 115,
+          "frames": 117,
           "errors": [],
           "resumes": 12,
           "tabRestores": 12,
@@ -695,6 +695,14 @@
               "filters": 0
             }
           },
+          "sharedUploads": {
+            "live": 3,
+            "keyed": 2
+          },
+          "bare": {
+            "textures": 0,
+            "levels": []
+          },
           "resize": {
             "baseline": {
               "paints": 8,
@@ -710,7 +718,7 @@
           "shaderRequests": 1
         },
         "WebGL 2": {
-          "frames": 115,
+          "frames": 117,
           "errors": [],
           "resumes": 12,
           "tabRestores": 12,
@@ -719,7 +727,6 @@
             "paints": 1,
             "uploads": 1,
             "levels": [
-              1,
               1,
               2,
               3,
@@ -787,6 +794,16 @@
               "filters": 0
             }
           },
+          "sharedUploads": {
+            "live": 3,
+            "keyed": 2
+          },
+          "bare": {
+            "textures": 1,
+            "levels": [
+              1
+            ]
+          },
           "resize": {
             "baseline": {
               "paints": 8,
@@ -799,7 +816,7 @@
               "writes": 0
             }
           },
-          "restoredPixels": 56544,
+          "restoredPixels": 0,
           "fullRestorePixels": 493608,
           "shaderRequests": 1
         }
