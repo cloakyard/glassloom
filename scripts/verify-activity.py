@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from indicator_motion import crops, movie, period
+from indicator_motion import crops, movie, period, sampling_issue
 from fixture import read_rgb
 
 LEVELS = dict(known=25, waiting=25, reduced=25, still=25, resume=25, half=50,
@@ -67,7 +67,8 @@ def linux_run(folder, theme, scale):
 
 
 def motion(times, line, spokes, dark):
-    assert len(times) >= 60 and times[-1]-times[0] >= 3250 and np.diff(times).max() < 160
+    issue = sampling_issue(times)
+    assert issue is None, issue
     # Both ends must light up and dim. Unwrap the brightest (dark mode)
     # or darkest spoke to reject a stationary or counterclockwise spinner.
     assert np.ptp(line[:, [1, -2]], axis=0).min() > 100

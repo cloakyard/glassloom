@@ -3,12 +3,15 @@ import argparse
 from contextlib import nullcontext
 import ctypes
 from pathlib import Path
+import sys
 import time
 
 import numpy as np
-from appearance import dark_apps
 from desktop import desktop
 from window_pixels import client_image, missing_client_band
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+from indicator_motion import sampling_issue
 
 TEAL = (56, 143, 163)
 
@@ -27,6 +30,24 @@ def record_motion(hwnd, folder, phase, seconds, start):
             wheels.append(np.array(frame.crop((164, 114, 196, 146))))
         time.sleep(.013)
     np.savez_compressed(folder / (phase + ".npz"), ms=times, bar=bars, wheel=wheels)
+    return times
+
+
+def record_waiting(hwnd, folder):
+    # Only this continuous animation can be sampled again without replaying
+    # input. Keep the entire missed take. Never join windows or score pixels
+    # to decide which recording to use.
+    rejected = folder / "waiting-rejected.npz"
+    rejected.unlink(missing_ok=True)
+    for attempt in range(2):
+        times = record_motion(hwnd, folder, "waiting", 4.8, time.perf_counter())
+        issue = sampling_issue(times)
+        if issue is None:
+            return
+        if attempt:
+            raise RuntimeError(f"{folder}: waiting recording failed twice. {issue}")
+        (folder / "waiting.npz").replace(rejected)
+        print(f"{folder}: {issue}. Recording waiting motion once more.", flush=True)
 
 
 def indicators(binary, folder):
@@ -41,8 +62,10 @@ def indicators(binary, folder):
                           ("half", "3"), ("restart", "W"), ("finished", 0x23)):
             key(hwnd, ord(vk) if isinstance(vk, str) else vk)
             snap(phase)
-            if phase in ("waiting", "reduced", "resume", "restart"):
-                record_motion(hwnd, folder, phase, 4.8 if phase == "waiting" else 1.0, time.perf_counter())
+            if phase == "waiting":
+                record_waiting(hwnd, folder)
+            elif phase in ("reduced", "resume", "restart"):
+                record_motion(hwnd, folder, phase, 1.0, time.perf_counter())
 
 
 def timers(binary, folder):
@@ -105,6 +128,8 @@ def groups(binary, folder, layout):
 
 
 if __name__ == "__main__":
+    from appearance import dark_apps
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bin", type=Path)
     parser.add_argument("output", type=Path)

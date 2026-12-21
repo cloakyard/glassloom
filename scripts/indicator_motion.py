@@ -5,6 +5,22 @@ import numpy as np
 from PIL import Image
 
 
+def sampling_issue(times):
+    """Check the recorder's timestamps independently of the animation pixels."""
+    times = np.asarray(times)
+    if times.ndim != 1 or not np.isfinite(times).all() or np.any(np.diff(times) <= 0):
+        return "Sample times must be finite and strictly increasing"
+    if len(times) < 60:
+        return f"Only {len(times)} samples, need at least 60"
+    if times[-1] - times[0] < 3250:
+        return f"Only {times[-1]-times[0]:.2f} ms recorded, need at least 3250 ms"
+    gaps = np.diff(times)
+    index = int(gaps.argmax())
+    if gaps[index] >= 160:
+        return f"{gaps[index]:.2f} ms sample gap at {times[index]:.2f} ms, need less than 160 ms"
+    return None
+
+
 def crops(folder, count):
     archive = folder/"motion.npz"
     raw = folder/"frames.bgra"

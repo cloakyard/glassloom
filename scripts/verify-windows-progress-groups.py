@@ -8,7 +8,7 @@ import runpy
 
 import numpy as np
 from PIL import Image, ImageCms
-from indicator_motion import period
+from indicator_motion import period, sampling_issue
 from fixture import read_rgb
 from toolbar_metrics import bridge, face_mask, lane, specimen
 
@@ -146,6 +146,12 @@ def grade_indicators(folder, theme):
         motion[phase] = dict(samples=len(times), spanMs=round(float(np.ptp(times)), 1),
                              maxSampleGapMs=round(float(np.diff(times).max()), 1), barAndWheelChange=change)
         if phase == "waiting":
+            rejected = folder / "waiting-rejected.npz"
+            if rejected.exists():
+                with np.load(rejected, allow_pickle=False) as first:
+                    issue = sampling_issue(first["ms"])
+                assert issue, "A complete waiting recording must never be replaced"
+                motion[phase]["rejectedTake"] = issue
             angle = np.arange(8) * np.pi / 4
             spokes = wheels[:, np.rint(16-11*np.cos(angle)).astype(int),
                             np.rint(16+11*np.sin(angle)).astype(int), 0].astype(float)
