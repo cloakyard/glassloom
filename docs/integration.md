@@ -398,6 +398,8 @@ In an existing React 19 app, copy the whole `glassloom-<hash>` directory into yo
 
 In the [0.3 development build](#get-the-development-web-package), keep both canvases mounted while the user switches tools. A layout change can reuse the renderer. Changing the drawing resolution can still require a new backdrop.
 
+For active panels and individual lenses, pass [`preferStandalone: true`](../ports/web/README.md#reduce-webgpu-startup-time) to `mountSurface` to reduce WebGPU startup work. The React hook already enables it. Keep the default for joined controls, button finishes or views that switch between active and inactive glass.
+
 | Change | Plain JavaScript | React with `useEditorGlass` |
 | --- | --- | --- |
 | Replace a panel or scroll container | Call `surface.setLayout({ layers, scrollSource })` with the new layer array in paint order. Omitted settings stay unchanged. | Update the layer refs or scroll source. |
@@ -468,6 +470,7 @@ Open the [GPU check](https://glassloom.cloakyard.com/check-gpu/) on the same dev
 | **WebGL 2 fallback ready** | Both finishes passed on WebGL 2. Check that Volume reports **WebGL 2**. |
 | **Glass pixels failed** | WebGPU compiled the shader but the rendered pixels failed the check. Use **Copy results** to include the failing stage in a report. |
 | **No adapter offered** | Both WebGPU adapter requests returned empty. Read the WebGL 2 context, shader and pixel rows to see why fallback failed. |
+| **WebGPU timed out** | In the 0.3 build, find the step marked **Timed out** and choose **Run again**. A slow adapter or device can still lead to a successful WebGL 2 fallback. |
 | **Page needs HTTPS** | Use the hosted check or serve the app on a trusted HTTPS origin. |
 
 **Copy results** includes the address scheme and test outcomes. It omits the page address and file path. If the browser blocks clipboard access, copy the selected text manually. See [renderer selection and recovery](../ports/web/README.md#renderer-selection-and-recovery) for when the app tries WebGL 2.

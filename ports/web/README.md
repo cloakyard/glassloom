@@ -361,6 +361,14 @@ Per renderer, the standard run exercises three artwork revocation cycles and 12 
 
 The test compares the first restored frame with a full repaint, checks canvas dimensions and counts live resources. Six idle frames must submit no work.
 
+### Reduce WebGPU startup time
+
+In the 0.3 build, pass `preferStandalone: true` to `mountSurface` for editors with active panels, capsules or overlapping individual lenses. Volume, Field Notes and `useEditorGlass` already do this. WebGPU uses the shared shader's `ordinary_surface` setting to skip code for joined controls, button finishes and inactive windows. The shader download and WebGL 2 path stay the same.
+
+Keep the default for mixed toolbars. If a material later requests `group`, `role: "button"` or an inactive appearance, the controls temporarily use their solid fills while WebGPU compiles the full pipeline on the same device. The surface stays on the full path across page restores. A failed switch follows the [normal recovery policy](#renderer-selection-and-recovery).
+
+Run `node site/scripts/test-web-consumer.mjs --measure-startup` from the repository root. It alternates the order of eight pairs in Chromium on SwiftShader. Each mount uses a fresh device with the same verified shader already downloaded. Times include the first canvas readback and exclude network delivery and physical display latency. The [comparison](../../site/scripts/test-standalone-consumer.mjs) requires matching pixels.
+
 ### Measure recovery memory
 
 Run the backdrop replay alone in Chromium with SwiftShader. Add `--stress` for 100 cycles per renderer.
@@ -409,7 +417,7 @@ Open the [hosted GPU check](https://glassloom.cloakyard.com/check-gpu/) or the g
 
 On failure, read the last attempted row. A dash means the step was skipped. A rejected adapter request or a failure after WebGPU takes the canvas does not start WebGL 2. **Copy results** copies the outcome, address scheme and attempted steps without the URL or file path. If clipboard access is blocked, copy the selected text.
 
-The diagnostic checks a small fixture. Confirm the actual renderer in the app too. Shader delivery, app-specific layer composition and the user's transparency settings can still affect the result.
+The 0.3 check allows 15 seconds for WebGPU, including both pixel reads. A stalled adapter or device request can still lead to **WebGL 2 fallback ready**. Look for **Timed out** on the individual step. Choose **Run again** to clear the old report and retry. The diagnostic checks a small fixture. Confirm the actual renderer in the app too.
 
 Music library, Almanac, Settings and the standalone example display the reason below the renderer status. To show the same message in another app, pass a dedicated, initially hidden element such as `<small id="diagnostic" role="status" hidden></small>` to `mountSurface` as `diagnostic: document.getElementById("diagnostic")`. For a custom or translated message, read `reason` and `detail` in `onState`. A successful draw, a user-selected opaque surface and reduced transparency all have a null failure reason.
 

@@ -8,6 +8,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- Active Web editor surfaces can [start with a smaller WebGPU pipeline](ports/web/README.md#reduce-webgpu-startup-time). Volume, Field Notes and the React hook enable this automatically. A mixed layout switches to the full shader on the same device.
+- The GPU check identifies a stalled WebGPU step and lets you run the check again without reopening the file.
 - Volume and Field Notes can retry glass without reloading the page. The [Web and React APIs](ports/web/README.md#renderer-selection-and-recovery) expose `canRetry`, `retry()` and a configurable startup deadline. A stalled WebGPU adapter can fall back to WebGL 2.
 - The development Web ZIP includes an optional [React 19 starter](ports/web/README.md#try-the-react-editor) with a typed sidebar, precision field, responsive layout and a separate hook for approved artwork. [#25](https://github.com/cloakyard/glassloom/issues/25)
 - Opt into black or white labels over translucent glass with [`adaptiveForeground` on the Web](ports/web/README.md#adapt-text-to-the-glass) or [`GlassSurface::with_foreground_over` on desktop](docs/integration.md#choose-label-contrast-on-desktop). Existing text colors stay unchanged by default.
