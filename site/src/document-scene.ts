@@ -19,7 +19,7 @@ export function documentScene(root: HTMLElement) {
         strength: strength.valueAsNumber / 100, continuous: el.hasAttribute("data-continuous"),
       }));
     });
-    return mountSurface({art, canvas, shader, layers, opaque: () => opaque.checked,
+    return mountSurface({art, canvas, shader, layers, preferStandalone: true, opaque: () => opaque.checked,
       diagnostic: panel ? undefined : get("diagnostic"),
       backdropKey: () => true,
       paintBackdrop(output: HTMLCanvasElement, dark: boolean) {

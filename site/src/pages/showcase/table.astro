@@ -65,7 +65,8 @@ import "../../../../ports/web/layout.css";
   const [art, canvas] = get("specimen").querySelectorAll("canvas");
   get("study").hidden = false;
   mountTouchSlider(strength);
-  const surface = mountSurface({art, canvas, shader, diagnostic: get("diagnostic"), opaque: () => opaque.checked,
+  const surface = mountSurface({art, canvas, shader, preferStandalone: true,
+    diagnostic: get("diagnostic"), opaque: () => opaque.checked,
     layers: [shapeLayer(get("lens"), () => ({strength: strength.valueAsNumber / 100}))],
     backdropKey: () => true,
     paintBackdrop(el: HTMLCanvasElement) {

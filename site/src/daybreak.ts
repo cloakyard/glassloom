@@ -50,7 +50,7 @@ export function mountDaybreak(root: HTMLElement) {
   const buttons = Array.from(deck.querySelectorAll("button"));
   const name = (button: HTMLButtonElement) => button.textContent!.trim();
   const profile = () => ({strength: strength.valueAsNumber / 100});
-  const common = {shader, opaque: () => opaque.checked};
+  const common = {shader, preferStandalone: true, opaque: () => opaque.checked};
   const mesh = document.createElement("canvas");
   mesh.width = 256;
   mesh.height = 111;

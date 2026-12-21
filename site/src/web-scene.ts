@@ -45,7 +45,7 @@ export function mountScene(trial: HTMLElement) {
   const status = trial.querySelector<HTMLElement>("#render-status")!;
   const level = trial.querySelector<HTMLOutputElement>("#level")!;
   const surface = mountSurface({
-    art, canvas, target: form, shader,
+    art, canvas, target: form, shader, preferStandalone: true,
     diagnostic: trial.querySelector("#diagnostic"),
     backdropKey: () => shift.checked,
     paintBackdrop: (source: HTMLCanvasElement, dark: boolean) => coast(source, dark, shift.checked),

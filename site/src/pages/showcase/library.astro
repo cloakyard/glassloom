@@ -115,7 +115,7 @@ import {places} from "../../places";
   let strength = .5;
   root.hidden = false;
   const surface = mountSurface({
-    art: root.querySelector("#art"), canvas: root.querySelector("#lens"), shader,
+    art: root.querySelector("#art"), canvas: root.querySelector("#lens"), shader, preferStandalone: true,
     layers: [shapeLayer(root.querySelector(".capsule"), () => ({strength}))],
     backdropKey: () => place,
     paintBackdrop: (canvas: HTMLCanvasElement, dark: boolean) => landscape(canvas, place, dark),

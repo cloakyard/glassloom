@@ -78,7 +78,7 @@ const groups = [
   const [art, canvas] = root.querySelectorAll("canvas");
   const album = new Set<string>(), pins = new Set<string>();
   let index = 0;
-  const surface = mountSurface({art, canvas, shader,
+  const surface = mountSurface({art, canvas, shader, preferStandalone: true,
     layers: [materialLayer(bar, "regular"),
       ...[...bar.querySelectorAll(".gl-control-group, [data-more]")].map(node =>
         shapeLayer(node, () => ({continuous: true, strength: .58}))),

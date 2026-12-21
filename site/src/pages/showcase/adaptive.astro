@@ -95,7 +95,7 @@ const tests = [["Width", "horizontal"], ["Height", "vertical"], ["Both", "both"]
     ...[...bar.querySelectorAll("button")].map(el => shapeLayer(el, () => ({continuous: true, strength: .58}))),
   ]);
   let place = 0;
-  const surface = mountSurface({art, canvas, layers, shader,
+  const surface = mountSurface({art, canvas, layers, shader, preferStandalone: true,
     backdropKey: () => place,
     paintBackdrop(el: HTMLCanvasElement, dark: boolean) { landscape(el, place, dark); },
     onState({mode}: {mode: string}) { get("renderer").textContent = mode; },
