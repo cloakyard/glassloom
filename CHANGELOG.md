@@ -8,6 +8,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- Volume and Field Notes can retry glass without reloading the page. The [Web and React APIs](ports/web/README.md#renderer-selection-and-recovery) expose `canRetry`, `retry()` and a configurable startup deadline. A stalled WebGPU adapter can fall back to WebGL 2.
 - The development Web ZIP includes an optional [React 19 starter](ports/web/README.md#try-the-react-editor) with a typed sidebar, precision field, responsive layout and a separate hook for approved artwork. [#25](https://github.com/cloakyard/glassloom/issues/25)
 - Opt into black or white labels over translucent glass with [`adaptiveForeground` on the Web](ports/web/README.md#adapt-text-to-the-glass) or [`GlassSurface::with_foreground_over` on desktop](docs/integration.md#choose-label-contrast-on-desktop). Existing text colors stay unchanged by default.
 - Configure [editor breakpoints, sizing, colors and tab motion](ports/web/README.md#configure-an-editor) per Web editor. Desktop toolbar pairs accept [shared spring settings](docs/integration.md#animate-the-gap). Existing defaults are unchanged.
@@ -24,6 +25,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- Web sliders and tables discard interrupted presses even when capture is lost outside the control. Moving, resizing or mirroring a nested split cancels the old drag.
 - Moving or resizing a desktop split view on either axis cancels a pending drag. Releasing the old drag leaves the saved pane sizes intact.
 - Removing the focused tab from a Web editor moves keyboard focus to the selected replacement. Focus elsewhere in the app stays put. [#25](https://github.com/cloakyard/glassloom/issues/25#issuecomment-7909375744)
 - Reset restores the Web preview without adding a spurious undo entry. Section search preserves unfinished numbers, hidden tabs hand off keyboard focus, and open overflow menus reflect toggle changes. [#25](https://github.com/cloakyard/glassloom/issues/25#issuecomment-7903796651)

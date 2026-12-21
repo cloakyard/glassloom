@@ -383,9 +383,11 @@ Keep the CSS size independent of the canvas attributes. Paint from `art.width` a
 
 On secure pages, `mountSurface` requests the default WebGPU adapter. If the browser returns null it tries the compatibility feature level once. The host tries [WebGL 2](webgl.mjs) when WebGPU is absent, both requests return null, an adapter refuses a device or the browser cannot create a WebGPU canvas. The fallback must happen before the canvas has a WebGPU context. A rejected adapter request, a shader integrity error or a failed pipeline leaves the controls opaque. Set `webgl: false` to use only WebGPU and opaque rendering. The lower-level `createGlassRenderer` uses WebGPU only.
 
-WebGPU gets one replacement per mounted surface, including a loss during pipeline creation. A late response from the lost device cannot replace the new frame. A second loss keeps the controls opaque.
+In the 0.3 development build each renderer gets **15 seconds** for asynchronous setup. If a WebGPU adapter or device stalls before the canvas is bound, WebGL 2 gets its own attempt. A stalled shader download or pipeline leaves the controls opaque. Set `startupTimeoutMs` on `mountSurface` or `useEditorGlass` to change the deadline in milliseconds. Use `0` to disable it. Changing it through `setLayout` or the hook applies to the next attempt. Timers cannot interrupt synchronous work on the browser's main thread.
 
-The packaged `loadShader()` shares one download across surfaces using the same module. Once verified, the shader stays available for offline recovery in that document. A fresh page load still needs the package assets. A failed download or integrity check leaves the affected surface opaque. A later call can retry.
+WebGPU gets one automatic device replacement per mounted surface, including a loss during pipeline creation. Late results are discarded. After a failure, show **Retry glass** when `onState` reports `canRetry`. Call `surface.retry()` from the button or `retry()` from the React hook. A return value of `true` means the request was accepted. Wait for `backend` to confirm recovery. Retrying keeps the current controls and draft in place and preserves the automatic replacement limit.
+
+Pass `shader: loadShader` to share a verified download across surfaces using the same module. A custom loader receives an `AbortSignal` as its first argument. The packaged loader stops the fetch when the last waiting surface leaves. The verified shader stays available for offline recovery in that document. A fresh page load still needs the package assets.
 
 On `dev`, switching to another browser tab automatically pauses the hidden document. To pause an editor that stays mounted behind another panel, call `surface.setSuspended(true)`. Both paths cancel unfinished setup, shrink the canvases to one pixel and release frame textures and layer buffers. Compiled pipelines stay available. Call `surface.setSuspended(false)` to clear the app pause. Painting resumes when the page is also active and visible.
 
@@ -415,6 +417,8 @@ Music library, Almanac, Settings and the standalone example display the reason b
 | `missing-api` | The context is secure but the browser has no `navigator.gpu`. Check browser support and device policies. |
 | `no-adapter`, `adapter-request` | The API exists. Chrome can still decline to expose a compatible graphics adapter. Keep driver safety checks enabled. |
 | `canvas`, `device-request` | Use a separate output canvas and check device availability. |
+| `webgpu-timeout` | WebGPU took too long. Check `webgpuReason` alongside `backend` to see if WebGL 2 took over. |
+| `startup-timeout` | Check the shader request and graphics driver. Retry once the connection or device recovers. |
 | `shader-load`, `pipeline` | Check the versioned shader response and digest, then the browser’s shader compilation messages. |
 | `draw`, `gpu-error`, `device-lost` | Check texture dimensions, the backdrop source and the device error in the console. |
 | `webgl-context`, `webgl-pipeline`, `webgl-draw` | Check WebGL 2 availability, shader compilation and texture limits. Use a fresh output canvas for each surface. |
@@ -766,7 +770,7 @@ const preview = mountSplitPanes(document.querySelector("#detail"), {
 
 Sizes are in CSS pixels and exclude the one-pixel rule. Arrow keys move it by `step` (8 by default). Left and Right follow the physical direction in a mirrored layout. Home and End select the limits. Escape cancels a drag. A parent smaller than both minima plus the divider clips the trailing pane.
 
-After a resize, a press or arrow key uses the new content area, excluding the container’s border and padding. If the app redirects focus to a field on press, the divider leaves the pane size unchanged.
+After a resize, a press or arrow key uses the new content area, excluding the container’s border and padding. Redirecting focus on press leaves the pane size unchanged. Moving or resizing the container on either axis or switching its reading direction cancels a drag, even in a nested split.
 
 `list.value` follows the displayed width during a drag. `list.preferred` keeps the last accepted size through previews and temporary constraints. Store `null` to preserve equal shares as the window changes. Pass `onResize(size)` to save committed edits in the host. Restore with `list.update(size)` or return to equal shares with `list.update(null)`. Both are silent. Call `destroy()` on each split at teardown. Use `mountSplitView` for navigation with a collapsible sidebar.
 

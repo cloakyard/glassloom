@@ -404,6 +404,7 @@ In the [0.3 development build](#get-the-development-web-package), keep both canv
 | Limit the backing resolution | Pass `maxBackdropPixels` to `setLayout`. Use `pixelRatio: undefined` to resume display tracking. | Pass the same options to the hook. The default budget is 4096 × 4096 pixels. |
 | Change pixels within the same file | Change the value returned by `backdropKey` and call `surface.invalidate()`. | Keep the backdrop object stable, update its key and call `invalidate()`. |
 | Cover the editor temporarily | Call `surface.setSuspended(true)`, then pass `false` to resume. Hidden tabs pause automatically. | Set `suspended` while the editor is covered. |
+| Recover from a graphics failure | Show **Retry glass** when `onState` reports `canRetry`. Call `surface.retry()` on activation. | Call the hook's `retry()`. Both APIs accept [`startupTimeoutMs`](../ports/web/README.md#renderer-selection-and-recovery), defaulting to 15 seconds per renderer. |
 
 **Before replacing a file or entering a protected tool**, call `surface.setBackdrop(null)`. In React, call `revoke()` synchronously before setting the backdrop to `null`. The hook blocks that object for its lifetime, including after a canvas replacement. Supply a fresh object for newly approved artwork.
 

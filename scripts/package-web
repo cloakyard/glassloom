@@ -69,6 +69,10 @@ then set the backdrop to null. Use a new object for newly approved artwork.
 
 For a phone, serve the same folder over HTTPS. Open /check-gpu.html to
 diagnose WebGPU and WebGL 2. Without either renderer, controls stay opaque.
+If setup stalls, Volume and Field Notes let you choose **Retry glass**
+without reloading or losing edits. In an app, show this action when
+onState reports canRetry and call retry() on the surface or React handle.
+Set startupTimeoutMs to change the default 15-second limit per renderer.
 
 To use the module in your app, copy the entire {module} folder.
 Follow the import in app.mjs and the stylesheet link in index.html.

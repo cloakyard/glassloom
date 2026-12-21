@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-2b5a29cc651c624e",
+  "version": "glassloom-f5318c2c5abefe54",
   "sha256": "0d313dd3f231d7df1f22b67907bee2819afaa0bb24ca58e07a470ca4e0baaf1f",
   "reproducible": true,
   "browsers": {
@@ -992,6 +992,11 @@
           "devices": 2,
           "stalePipelineIgnored": true,
           "opaqueVolume": "51%"
+        },
+        "startupDeadline": {
+          "device": "WebGL 2",
+          "pipeline": "WebGPU",
+          "shader": "WebGL 2"
         }
       }
     },
