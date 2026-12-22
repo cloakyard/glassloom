@@ -83,8 +83,28 @@ jobs:
           name: Orbit-Xcode
           path: ${{ runner.temp }}/Orbit
           if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Orbit-browser-input
+          path: ${{ runner.temp }}/Orbit.html
+          retention-days: 1
+          if-no-files-found: error
+  browser:
+    needs: bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: site/orbit
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: Orbit-browser-input
+          path: ${{ runner.temp }}
       - name: Exercise the exact offline file in three engines
         run: |
+          npm ci --prefix site --ignore-scripts --no-audit --no-fund
           site/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox webkit
           node site/orbit/test.mjs "$RUNNER_TEMP/Orbit.html"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -118,3 +138,47 @@ jobs:
               find "$dir/Orbit.app" -name "$asset" | grep -q .
             done
           done
+      - name: Package the Apple silicon app for local comparison
+        run: |
+          cd "$RUNNER_TEMP/products/macosx"
+          codesign --force --sign - Orbit.app
+          codesign --verify --strict Orbit.app
+          ditto -c -k --keepParent Orbit.app "$RUNNER_TEMP/Orbit-Mac.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Orbit-Mac.zip
+          path: ${{ runner.temp }}/Orbit-Mac.zip
+          archive: false
+          if-no-files-found: error
+
+  replay:
+    needs: bundle
+    runs-on: macos-26
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            reference/Orbit
+            reference/interaction
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: Orbit-Xcode
+          path: Orbit
+      - name: Exercise the SwiftUI player in a live window
+        run: |
+          sw_vers
+          xcodebuild -version
+          mkdir captures
+          xcrun swiftc -parse-as-library -D ORBIT_REPLAY -target arm64-apple-macosx26.0 \
+            Orbit/Orbit/Orbit.swift reference/interaction/ControlRecording.swift reference/Orbit/Replay.swift \
+            -o Orbit/Orbit/replay
+          Orbit/Orbit/replay "$PWD/captures"
+          cat captures/conditions.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: Orbit-Mac-captures
+          path: captures
+          if-no-files-found: error

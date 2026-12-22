@@ -139,7 +139,9 @@ private struct Player: View {
             }
             TimelineView(.animation(minimumInterval: 0.15, paused: !music.playing)) { _ in
                 VStack(spacing: 0) {
-                    Slider(value: $music.position, in: 0...music.duration).accessibilityLabel("Playback position")
+                    Slider(value: $music.position, in: 0...music.duration)
+                        .controlSize(.large).accessibilityLabel("Playback position")
+                        .orbitBounds("slider")
                     HStack {
                         Text(clock(music.position))
                         Spacer()
@@ -187,6 +189,7 @@ private struct Player: View {
         .animation(reduced ? nil : .spring(duration: 0.38, bounce: 0.24), value: music.playing)
         .frame(width: side * 1.22, alignment: .leading).shadow(radius: 7, y: 4)
         .contentShape(.rect)
+        .orbitBounds("sleeve")
         .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .global).updating($offset) { gesture, value, _ in
             if !reduced { value = gesture.translation }
         })
@@ -220,11 +223,106 @@ private struct Player: View {
     }
 }
 
-private struct Orbit: View {
+#if os(macOS)
+// macOS places a system TabView above the content. Keep this comparison
+// surface in the same bottom slot as the handheld player.
+private struct OrbitDock: View {
+    @Binding var selection: Int
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    @GestureState private var finger: CGFloat?
+    private let titles = ["Playing", "Queue", "Favorites"]
+    private let symbols = ["waveform", "list.bullet", "heart"]
+
+    var body: some View {
+        GeometryReader { proxy in
+            let width = proxy.size.width / 3
+            let center = width * (CGFloat(selection) + 0.5)
+            let x = min(proxy.size.width - width/2, max(width/2, finger ?? center))
+            ZStack(alignment: .leading) {
+                Capsule().fill(.primary.opacity(finger == nil ? 0.12 : 0.05))
+                    .frame(width: width, height: 48)
+                    .glassEffect(finger == nil ? .identity : .clear.interactive(), in: .capsule)
+                    .scaleEffect(finger != nil && !reduced ? 1.07 : 1)
+                    .offset(x: x - width/2)
+                    .animation(reduced || finger != nil ? nil : .spring(duration: 0.32, bounce: 0.16), value: x)
+                    .allowsHitTesting(false)
+                HStack(spacing: 0) {
+                    ForEach(0..<3, id: \.self) { i in
+                        Button { selection = i } label: {
+                            VStack(spacing: 2) {
+                                Image(systemName: symbols[i]).font(.system(size: 18, weight: .medium))
+                                Text(titles[i]).font(.system(size: 12, weight: .semibold))
+                            }
+                            .foregroundStyle(Int(x / width) == i ? Color.accentColor : .primary)
+                            .frame(width: width, height: 48).contentShape(.capsule)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(selection == i ? .isSelected : [])
+                    }
+                }
+            }
+            .contentShape(.rect)
+            .simultaneousGesture(DragGesture(minimumDistance: 4)
+                .updating($finger) { drag, value, _ in value = drag.location.x }
+                .onEnded { drag in
+                    let point = drag.location
+                    if CGRect(origin: .zero, size: proxy.size).contains(point) {
+                        selection = min(2, max(0, Int(point.x / width)))
+                    }
+                })
+        }
+        .frame(height: 48).padding(4).frame(maxWidth: 378)
+        .glassEffect(.regular, in: .capsule)
+        .orbitBounds("dock")
+    }
+}
+#endif
+
+private extension View {
+    @ViewBuilder func orbitBounds(_ key: String) -> some View {
+        #if ORBIT_REPLAY
+        onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { OrbitReplay.frames[key] = $0 }
+        #else
+        self
+        #endif
+    }
+}
+
+struct Orbit: View {
     @StateObject private var music = Music()
     @State private var finish = Finish.regular
     @State private var selection = 0
     @State private var dark = true
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    @State private var expanded = false
+
+    #if os(macOS)
+    private var finishes: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Glass").font(.headline).foregroundStyle(.secondary)
+                .padding(.horizontal, 14).padding(.vertical, 10)
+            ForEach(Finish.allCases, id: \.self) { option in
+                Button {
+                    finish = option
+                    expanded = false
+                } label: {
+                    HStack {
+                        Image(systemName: "checkmark").opacity(finish == option ? 1 : 0)
+                        Text(option.rawValue)
+                        Spacer()
+                    }.padding(.horizontal, 14).frame(height: 44).contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(finish == option ? .isSelected : [])
+            }
+        }.font(.system(size: 16, weight: .medium))
+        .padding(8).frame(width: 218)
+        .glassEffect(.regular, in: .rect(cornerRadius: 26))
+        .shadow(color: .black.opacity(0.2), radius: 16, y: 8)
+        .onExitCommand { expanded = false }
+        .orbitBounds("menu")
+    }
+    #endif
 
     private func page(_ id: Int) -> some View {
         ZStack {
@@ -241,15 +339,23 @@ private struct Orbit: View {
                 HStack {
                     Label("Orbit", systemImage: "waveform").font(.title2.bold()).foregroundStyle(.white)
                     Spacer()
+                    #if os(macOS)
+                    Button { expanded.toggle() } label: {
+                        Label(finish.rawValue, systemImage: "square.3.layers.3d")
+                            .font(.system(size: 15, weight: .semibold)).frame(minWidth: 90, minHeight: 34)
+                    }.orbitBounds("finish")
+                    #else
                     Menu {
                         Picker("Glass", selection: $finish) {
                             ForEach(Finish.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                         }
                     } label: { Label(finish.rawValue, systemImage: "square.3.layers.3d") }
+                    #endif
                     Button { dark.toggle() } label: {
                         Image(systemName: dark ? "sun.max" : "moon")
                     }.accessibilityLabel("Switch appearance")
                 }.buttonStyle(.glass).controlSize(.large)
+                    .frame(height: 44).zIndex(1)
                 if id == 0 {
                     Player(music: music, finish: finish)
                 } else {
@@ -280,27 +386,50 @@ private struct Orbit: View {
                     .glassEffect(.regular, in: .rect(cornerRadius: 40))
                     Spacer()
                 }
+                #if os(macOS)
+                OrbitDock(selection: $selection)
+                #endif
                 if music.failure { Text("Unable to play the bundled track.").padding().background(.regularMaterial) }
-            }.padding(16)
+            }.padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 20)
+            #if os(macOS)
+            .overlay(alignment: .topTrailing) {
+                if expanded {
+                    Color.clear.contentShape(.rect).onTapGesture { expanded = false }
+                    finishes.padding(.top, 68).padding(.trailing, 16)
+                        .transition(reduced ? .identity : .scale(scale: 0.45, anchor: UnitPoint(x: 0.52, y: 0)).combined(with: .opacity))
+                }
+            }
+            .animation(reduced ? nil : .spring(duration: 0.32, bounce: 0.16), value: expanded)
+            #endif
         }
     }
 
     var body: some View {
+        #if os(macOS)
+        page(selection).preferredColorScheme(dark ? .dark : .light)
+            .environment(\.colorScheme, dark ? .dark : .light)
+        #else
         TabView(selection: $selection) {
             Tab("Playing", systemImage: "waveform", value: 0) { page(0) }
             Tab("Queue", systemImage: "list.bullet", value: 1) { page(1) }
             Tab("Favorites", systemImage: "heart", value: 2) { page(2) }
         }.preferredColorScheme(dark ? .dark : .light)
+        #endif
     }
 }
 
+#if !ORBIT_REPLAY
 @main struct OrbitApp: App {
     var body: some Scene {
         WindowGroup {
             Orbit()
                 #if os(macOS)
-                .frame(minWidth: 540, minHeight: 700)
+                .frame(minWidth: 360, minHeight: 630)
                 #endif
         }
+        #if os(macOS)
+        .defaultSize(width: 390, height: 724)
+        #endif
     }
 }
+#endif
