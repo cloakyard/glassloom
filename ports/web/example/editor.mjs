@@ -4,9 +4,20 @@ import {mountTabDock} from "./glassloom/navigation.mjs";
 import {mountSurface, editorLayer} from "./glassloom/surface.mjs";
 import {loadShader} from "./glassloom/shader.mjs";
 import {createAsyncImage} from "./glassloom/async-image.mjs";
+import {createSpring} from "./glassloom/spring.mjs";
 
 const get = id => document.getElementById(id);
 const main = document.querySelector("main");
+// Sample the same fitted switch response as the desktop thumb once.
+// The native checkbox still owns toggling, labels, keyboard and focus.
+const omega = Math.hypot(8.4,9.2);
+const toggle = createSpring({duration:2000*Math.PI/omega,bounce:1-8.4/omega});
+const stops = Array.from({length:49},(_,i) => {
+  const u = Math.max(0,(480-i*10)/140);
+  const finish = u >= 1 ? 1 : u*u*(3-2*u);
+  return (1+finish*(toggle.sample(0,1,0,i*10).value-1)).toFixed(5);
+});
+main.style.setProperty("--switch-response","linear("+stops.join(",")+")");
 const output = document.querySelector("output");
 const heading = document.querySelector("article h1");
 const body = document.querySelector("article p");
@@ -153,7 +164,7 @@ function mountEditorSurface(webgpu = true) {
   surface = mountSurface({art:get("art"),canvas:get("glass"),shader:loadShader,webgpu,
     overlay:true,preferStandalone:true,scrollSource:main,opaque:() => get("solid").checked, ...backdrop,
     layers:[editorLayer(tools.rail),editorLayer(get("panel")),editorLayer(get("dock")),
-      {...editorLayer(dock.indicator,() => ({strength:.15})),enabled:() => get("lens").checked,
+      {...editorLayer(dock.indicator,() => ({strength:get("dock").hasAttribute("data-gl-pressed") ? .55 : .22})),enabled:() => get("lens").checked,
         present({live}) { dock.indicator.toggleAttribute("data-gl-live",live && get("lens").checked); }}],
     onState({backend,detail,canRetry}) {
       const mode = backend ?? "Solid";

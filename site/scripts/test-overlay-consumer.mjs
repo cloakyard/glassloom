@@ -54,6 +54,22 @@ export async function checkDockLens(page, src, backend) {
         if (!pixels || reason) throw Error(reason ?? backend+" did not draw");
         const same = (x,y) => x.length === y.length && x.every((v,i) => v === y[i]);
         const initial = pixels;
+        // The lifted face moves independently of the tab's translation.
+        // Compare cached and fresh artwork at the *same* measured size.
+        const face = dock.indicator.querySelector(".gl-selection-face");
+        async function settled(padding) {
+          const until = performance.now()+4000;
+          for (;;) {
+            const box = face.getBoundingClientRect();
+            if (box.width === a.width+2*padding && box.height === a.height+2*padding) {
+              await frame();
+              const next = face.getBoundingClientRect();
+              if (next.width === box.width && next.height === box.height && next.x === box.x) return;
+            }
+            if (performance.now() > until) throw Error(backend+" lens did not settle at inset "+padding);
+            await frame();
+          }
+        }
         async function compare(phase) {
           const actual = pixels;
           revision++;
@@ -69,12 +85,13 @@ export async function checkDockLens(page, src, backend) {
           send("pointermove",.5);
           await frame();
           if (same(pixels,initial)) throw Error(backend+" did not refract during tracking");
+          await settled(3);
           await compare("during drag");
           send("pointermove",.75);
           await frame();
           send(cancel ? "pointercancel" : "pointerup",1);
           for (const animation of dock.indicator.getAnimations()) await animation.finished;
-          await frame(); await frame();
+          await settled(0);
           if (reason || same(pixels,initial) !== cancel) throw Error(backend+" incorrect selection after release");
           await compare(cancel ? "after cancellation" : "after release");
         }

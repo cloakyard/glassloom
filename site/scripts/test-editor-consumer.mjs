@@ -948,6 +948,7 @@ async function checkDockMotion(page, first, second, a, b) {
         clientX:box.left+20,clientY:box.top+20}));
       send("pointerdown",a);
       send("pointermove",b);
+      if (views.layer.target.style.transform) throw Error("Reduced motion lifted the tab face");
       views.dock.update({selection:"t0"});
       if (Math.abs(views.marker.getBoundingClientRect().left-b.left) > 1 || views.dock.value !== "t0")
         throw Error("Reduced motion should step to the target without switching panels");
@@ -967,6 +968,38 @@ async function checkDockMotion(page, first, second, a, b) {
   assert.deepEqual(await page.evaluate(() => views.changes),["t1","t0"]);
   await page.emulateMedia({reducedMotion:"no-preference"});
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  // Exercise the actual layer sent to the shader. The label may follow the
+  // contact but neither focus nor the active panel may change on preview.
+  await page.evaluate(() => {
+    const [a,b] = views.root.querySelectorAll("button");
+    const highlight = getComputedStyle(b).webkitTapHighlightColor;
+    if (highlight && highlight !== "rgba(0, 0, 0, 0)" && highlight !== "transparent")
+      throw Error("Browser tap rectangle is enabled");
+    views.contact = (type,button) => {
+      const box = button.getBoundingClientRect();
+      a.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:77,pointerType:"touch",
+        isPrimary:true,buttons:1,clientX:box.left+box.width/2,clientY:box.top+20}));
+    };
+    views.contact("pointerdown",a);
+    views.contact("pointermove",b);
+    if (!b.hasAttribute("data-gl-highlight") || getComputedStyle(a).color === getComputedStyle(b).color ||
+        a.getAttribute("aria-selected") !== "true" || document.querySelector("#p0").hidden)
+      throw Error("Touch preview leaked into selection or lost the destination tint");
+  });
+  await page.waitForFunction(() => views.layer.target.getBoundingClientRect().height >
+    views.marker.getBoundingClientRect().height+3);
+  await page.evaluate(() => {
+    const {layer,marker,root,contact} = views;
+    const face = layer.target.getBoundingClientRect(), box = marker.getBoundingClientRect();
+    if (face.width > box.width+8.1 || Math.abs(face.x+face.width/2-box.x-box.width/2) > .1)
+      throw Error("Lifting shifted the grip or escaped the inset");
+    contact("pointercancel",root.firstElementChild);
+    if (root.querySelector("[data-gl-highlight]")) throw Error("Cancelled preview stayed highlighted");
+    delete views.contact;
+  });
+  await page.waitForFunction(() => views.aligned() && !views.layer.target.style.transform &&
+    !views.marker.getAnimations().length);
+  assert.deepEqual(await page.evaluate(() => views.changes),["t1","t0"]);
   // Seek the actual composited transform. Keep these checks independent of
   // display cadence and event delivery on a busy software renderer.
   await page.evaluate(() => {
@@ -1070,7 +1103,7 @@ async function checkEditorOptions(page,src) {
     const options = {container:host,breakpoints:{tablet:800,wide:910},
       spring:{duration:editorDefaults.spring.duration*2,reversalImpulse:0}};
     for (const bad of [{breakpoints:{tablet:900,wide:800}},{spring:{duration:-1}},
-      {spring:{reversalImpulse:2}},{spring:{velocityWindow:-1}}]) {
+      {spring:{reversalImpulse:2}},{spring:{velocityWindow:-1}},{spring:{bounce:1}},{spring:{lift:5}}]) {
       const before = host.innerHTML;
       try { mountTabDock(bar,{adaptive:bad}); throw Error("Invalid configuration accepted"); }
       catch (error) { if (!(error instanceof RangeError) || host.innerHTML !== before) throw error; }
@@ -1093,7 +1126,8 @@ async function checkEditorOptions(page,src) {
     await frame();
     check("tablet");
     if (width(tools.rail) !== 72 || width(bar) !== 300 || width(tools.rail.querySelector("svg")) !== 24 ||
-        getComputedStyle(marker).backgroundColor !== "rgb(20, 48, 70)") throw Error("Editor overrides lost");
+        getComputedStyle(marker.querySelector(".gl-selection-face")).backgroundColor !== "rgb(20, 48, 70)")
+      throw Error("Editor overrides lost");
     function seek(tab,ms) {
       dock.update({selection:tab.id});
       const [animation] = marker.getAnimations();

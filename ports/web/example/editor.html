@@ -6,10 +6,11 @@
 <link rel="stylesheet" href="./glassloom/layout.css">
 <link rel="stylesheet" href="./glassloom/editor.css">
 <style>
-  :root { color-scheme: light dark; font: 1rem system-ui,sans-serif; }
+  :root { color-scheme: light dark; font: 1rem system-ui,sans-serif; --gl-font: -apple-system, system-ui, sans-serif; }
   body { margin: 0; background: light-dark(#e9edf1,#111820); }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   main {
+    -webkit-tap-highlight-color: transparent;
     position: relative;
     height: 100dvh;
     padding: max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right))
@@ -17,32 +18,85 @@
   }
   header, footer, .options, .photo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   header { min-height: 44px; }
-  output { font-size: .875rem; }
-  label, #type { display: grid; gap: 8px; }
-  .gl-body > label { margin: 8px 0 16px; }
+  #panel h2 { font-size: 1.65rem; letter-spacing: -.04em; font-weight: 700; }
+  output, #notice { font-size: .8125rem; color: light-dark(#354758,#dae5f1); }
+  output { font-variant-numeric: tabular-nums; }
+  label, #type { display: grid; gap: 6px; }
+  .gl-body > label { margin: 10px 0 14px; font-size: .875rem; font-weight: 600; }
   .gl-body { scrollbar-width: thin; }
+  #title, #note, #type input[type=text] {
+    font-weight: 400;
+    line-height: 1.4;
+    padding: 10px 13px;
+    border: 1px solid var(--gl-line);
+    border-radius: 15px;
+    background: light-dark(#ffffffbd,#11172299);
+  }
+  #title { font-size: 1.125rem; font-weight: 600; letter-spacing: -.015em; }
+  #type { padding-block: 6px 4px; border-block: 1px solid var(--gl-line); }
+  #type button, .photo #remove { color: var(--gl-accent); font-weight: 600; }
+  #type input[type=range] { accent-color: light-dark(#0763cf,#63afff); }
   .gl-precision label { margin: 4px 0; }
   .photo { flex-wrap: wrap; justify-content: start; }
   .photo button, #retry { border-radius: 22px; padding-inline: 14px; cursor: pointer; color: inherit; border: 0; background: var(--gl-selected); }
   .photo #remove { background: transparent; }
-  #notice { display: block; margin: 6px 0 2px; font-size: .875rem; }
+  #notice { display: block; margin: 6px 0 2px; }
   .photo svg { width: 18px; height: 18px; vertical-align: -4px; margin-inline-end: 6px; stroke-width: 1.7; }
-  #dock [aria-selected=true] .outline, #dock [aria-selected=false] .filled { display: none; }
-  textarea { width: 100%; height: clamp(6rem,17vh,12rem); resize: vertical; }
+  #dock .filled, #dock [data-gl-highlight] .outline,
+  #dock:not(:has([data-gl-highlight])) [aria-selected=true] .outline { display: none; }
+  #dock [data-gl-highlight] .filled,
+  #dock:not(:has([data-gl-highlight])) [aria-selected=true] .filled { display: inline; }
+  textarea { width: 100%; height: clamp(6rem,15vh,12rem); resize: vertical; }
   button, input { font: inherit; }
   footer button { padding: 0 16px; border: 0; border-radius: 24px; background: #075ac2; color: white; cursor: pointer; }
   footer button:first-child { background: transparent; color: inherit; }
   footer button:disabled { opacity: .55; cursor: default; }
-  .options { border-top: 1px solid var(--gl-line); margin: 8px 0 6px; padding-top: 4px; flex-wrap: wrap; justify-content: start; gap: 14px; }
-  .options label { display: flex; align-items: center; margin: 0; }
-  .options input { width: 18px; margin: 0; }
+  .options { display: grid; grid-template-columns: minmax(0,1fr); gap: 0; margin: 6px 0 12px; }
+  .options label { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; cursor: pointer; min-height: 48px; }
+  .options input { width: 50px; margin: 0; cursor: pointer; accent-color: #18874c; }
+  @media (forced-colors: none) and (prefers-contrast: no-preference) {
+    .options input {
+      appearance: none;
+      position: relative;
+      flex: none;
+      border: none;
+      background: transparent;
+      border-radius: 22px;
+    }
+    .options input::before, .options input::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      border-radius: 100px;
+    }
+    .options input::before { inset-inline: 0; height: 30px; margin-top: -15px; background: light-dark(#75818e,#69727c); }
+    .options input:checked::before { background: light-dark(#18834a,#19864b); }
+    .options input::after {
+      inset-inline-start: 3px;
+      height: 24px;
+      width: 26px;
+      margin-top: -12px;
+      background: white;
+      box-shadow: 0 1px 4px #00132544;
+    }
+    .options input:checked::after { transform: translateX(18px); }
+    .options input:checked:dir(rtl)::after { transform: translateX(-18px); }
+    @media (prefers-reduced-motion: no-preference) {
+      .options input::before { transition: background-color .16s; }
+      .options input::after { transition: transform .48s var(--switch-response,ease-out),scale .15s; }
+      .options label:active input::after { scale: 1.18 1.12; }
+    }
+  }
+  @media (forced-colors: active), (prefers-contrast: more) {
+    #title, #note, #type input[type=text] { background: Canvas; color: CanvasText; border-color: CanvasText; }
+  }
   .gl-stage:not([hidden]) { display: grid; place-items: center; }
   .gl-stage article {
     width: min(88%, 520px);
     max-height: 95%;
     overflow: auto;
     box-sizing: border-box;
-    border-radius: 5px;
+    border-radius: 22px;
     padding: clamp(20px, 5vw, 64px);
     background: #fffdf7;
     color: #202f32;
@@ -68,8 +122,8 @@
       <label>Note<textarea id="note">The trail opened onto a still lake. For a moment the whole valley held the last light of the day.</textarea></label>
       <div id="type"></div>
       <div class="options">
-        <label><input type="checkbox" id="solid">Solid</label>
-        <label><input type="checkbox" id="lens">Tab lens</label>
+        <label><input type="checkbox" role="switch" id="solid">Solid controls</label>
+        <label><input type="checkbox" role="switch" id="lens" checked>Tab lens</label>
         <button id="retry" hidden>Retry glass</button>
       </div>
       <div class="photo" role="group" aria-label="Background">

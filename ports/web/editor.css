@@ -45,8 +45,16 @@
   height: var(--gl-editor-icon-size, 20px);
   stroke-width: 1.7;
 }
-:is(.gl-rail,.gl-index,.gl-destinations,.gl-precision) button:where(:not(:disabled,[aria-disabled=true])):hover {
-  background-color: color-mix(in srgb, currentColor 9%, transparent);
+:is(.gl-rail,.gl-index,.gl-destinations,.gl-precision,.gl-inspector) :is(button,label,input,svg) {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  :is(.gl-rail,.gl-index,.gl-destinations,.gl-precision) button:where(:not(:disabled,[aria-disabled=true])):hover {
+    background-color: color-mix(in srgb, currentColor 9%, transparent);
+  }
+}
+:is(.gl-rail,.gl-index,.gl-precision,.gl-inspector) button:enabled:active {
+  opacity: .68;
 }
 :is(.gl-rail,.gl-index,.gl-destinations) button[aria-disabled=true] {
   cursor: not-allowed;
@@ -350,6 +358,7 @@
 .gl-destinations[data-gl-dock] > [data-gl-section]::before { display: none; }
 .gl-destinations[data-gl-dock] > [data-gl-section]:not([hidden]) { flex-wrap: nowrap; }
 .gl-destinations[data-gl-dock] [data-gl-section] > [role=tab] {
+  appearance: none;
   min-width: 44px;
   gap: 6px;
   line-height: 1.15;
@@ -367,36 +376,43 @@
   width: var(--gl-editor-icon-size, 22px);
   height: var(--gl-editor-icon-size, 22px);
 }
-.gl-destinations[data-gl-dock] [role=tab][aria-selected=true] {
+.gl-destinations[data-gl-dock]:not(:has([data-gl-highlight])) [role=tab][aria-selected=true],
+.gl-destinations[data-gl-dock] [role=tab][data-gl-highlight] {
   color: var(--gl-accent);
-  font-weight: 650;
 }
 .gl-destinations[data-gl-dock] [role=tab]:is([aria-selected=true],:active):hover,
 .gl-destinations[data-gl-tracking] [role=tab]:hover { background: none; }
-.gl-destinations [aria-selected=true] svg { stroke-width: 2.1; }
+.gl-destinations:not(:has([data-gl-highlight])) [aria-selected=true] svg,
+.gl-destinations [data-gl-highlight] svg { stroke-width: 2.1; }
 .gl-selection {
   position: absolute;
   inset: 0 auto auto 0;
   z-index: -1;
   pointer-events: none;
   border-radius: var(--gl-tab-radius);
+}
+.gl-selection-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  pointer-events: none;
   background: var(--gl-selected);
   box-shadow: inset 0 1px 1px #ffffff38, 0 1px 3px #07132312;
 }
-.gl-destinations[data-gl-live] .gl-selection {
+.gl-destinations[data-gl-live] .gl-selection-face {
   background: light-dark(#ffffffc7, #ffffff10);
 }
 /* Let the shared shader supply the rim when the selection refracts. */
-.gl-destinations[data-gl-live] .gl-selection[data-gl-live] {
+.gl-destinations[data-gl-live] .gl-selection[data-gl-live] .gl-selection-face {
   background: light-dark(#ffffff88, #ffffff10);
   box-shadow: none;
 }
-.gl-destinations[data-gl-dock][data-gl-pressed] .gl-selection {
-  box-shadow: inset 0 1px 1px #ffffff8c, inset 0 -1px 1px #ffffff36, 0 2px 8px #07132326;
+.gl-destinations[data-gl-dock][data-gl-pressed] .gl-selection .gl-selection-face {
+  box-shadow: inset 0 1px 1px #ffffffbc, inset 0 -1px 1px #ffffff66, 0 2px 8px #07132326;
 }
 @media (prefers-contrast: more), (forced-colors: active) {
-  .gl-destinations[data-gl-dock] [role=tab][aria-selected=true] { color: CanvasText; }
-  .gl-destinations[data-gl-live] .gl-selection[data-gl-live] { background: Canvas; }
+  .gl-destinations[data-gl-dock] [role=tab]:is([aria-selected=true],[data-gl-highlight]) { color: CanvasText !important; }
+  .gl-destinations[data-gl-live] .gl-selection[data-gl-live] .gl-selection-face { background: Canvas; }
   .gl-destinations [aria-selected=true] { outline: 2px solid Highlight; outline-offset: -1px; }
   .gl-destinations [aria-selected=true]:focus-visible { outline-offset: -5px; }
 }

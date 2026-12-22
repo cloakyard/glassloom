@@ -720,7 +720,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
 // Match one solid DOM group to one lens in the host's ordered surface.
 // Controls keep their own readable fill until a live frame is presented.
 export function editorLayer(target, finish) {
-  return {...shapeLayer(target, finish),
+  // The dock's hit geometry stays fixed while its inner lens stretches.
+  const face = target.firstElementChild;
+  const lens = face?.classList.contains("gl-selection-face") ? face : target;
+  return {...shapeLayer(lens, finish),
     present({live}) { target.toggleAttribute("data-gl-live", live); },
     destroy() { target.removeAttribute("data-gl-live"); }};
 }

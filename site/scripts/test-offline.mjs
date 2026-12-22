@@ -113,7 +113,49 @@ async function exercise(page,name,live) {
   case "editor": {
     assert.equal(await el("#device-check").count(),0);
     await checkPhoto(page);
+    const lens = page.getByRole("switch",{name:"Tab lens"});
+    const face = el("#dock .gl-selection[data-gl-live] .gl-selection-face");
+    assert(await lens.isChecked());
+    if (live) await face.waitFor();
     await tap("#lens");
+    assert(!await lens.isChecked());
+    await face.waitFor({state:"detached"});
+    await lens.tap();
+    if (live) await face.waitFor();
+    // Drag without the compatibility click that would normally set the
+    // browser's focus modality. Keyboard navigation must keep its ring.
+    const tapped = await page.evaluate(() => {
+      const from = document.querySelector("#edit"), to = document.querySelector("#preview");
+      const send = (type,tab) => {
+        const box = tab.getBoundingClientRect();
+        from.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:7,isPrimary:true,
+          pointerType:"touch",buttons:type === "pointerup" ? 0 : 1,
+          clientX:box.left+box.width/2,clientY:box.top+box.height/2}));
+      };
+      send("pointerdown",from);
+      send("pointermove",to);
+      send("pointerup",to);
+      if (!to.matches(':focus[aria-selected="true"]')) throw Error("Lost drag destination");
+      const outline = getComputedStyle(to).outlineStyle;
+      // After a drag Chrome can deliver the direct tap with no click.
+      // If it does send one, it must not trigger a second activation.
+      let clicks = 0;
+      const count = () => clicks++;
+      from.addEventListener("click",count);
+      send("pointerdown",from);
+      send("pointerup",from);
+      const immediate = from.matches(':focus[aria-selected="true"]') && clicks === 1;
+      from.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:1}));
+      from.removeEventListener("click",count);
+      return {outline,immediate,clicks};
+    });
+    assert(tapped.immediate);
+    assert.equal(tapped.clicks,1);
+    if (live) assert.equal(tapped.outline,"none");
+    await page.keyboard.press("ArrowRight");
+    assert(await el("#preview").evaluate(e => e.matches(':focus-visible[aria-selected="true"]')));
+    await page.keyboard.press("ArrowLeft");
+    assert(await el("#edit").evaluate(e => e.matches(':focus-visible[aria-selected="true"]')));
     await tap(".gl-find");
     await tap('.gl-result[data-key="type"]');
     const size = page.getByRole("spinbutton");

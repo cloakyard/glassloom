@@ -8,12 +8,65 @@ const contains = (box,x,y) => x >= box.left && x < box.right && y >= box.top && 
 // Validate before bindTabs installs listeners or changes panel visibility.
 export function dockOptions(options) {
   const spring = {...editorDefaults.spring,...options.spring};
-  const {duration,reversalImpulse,velocityWindow} = spring;
+  const {duration,reversalImpulse,velocityWindow,lift,bounce} = spring;
   if (!Number.isFinite(velocityWindow) || velocityWindow < 0 || !Number.isFinite(reversalImpulse) ||
       reversalImpulse < 0 || reversalImpulse > 1)
     throw new RangeError("Expected a nonnegative velocity window and a reversal impulse from 0 to 1");
   spring.response = createSpring({duration});
+  if (!Number.isFinite(lift) || lift < 0 || lift > 4)
+    throw new RangeError("Expected a lens lift within the four pixel inset");
+  spring.press = createSpring({duration:duration*.65,bounce});
   return {...options,spring,breakpoints:editorBreakpoints(options.breakpoints)};
+}
+
+// The inner face can lift and stretch without moving the contact bounds
+// or scaling the selection's translation. The GPU reads this
+// same face. A stationary finger needs no frames after the lift settles.
+function lensFeedback(face,win,spring,invalidate) {
+  let frame = 0, start = 0, from = 0, target = 0, speed = 0, width, height;
+  let travel = 0, lastMove = 0;
+  const sample = now => spring.press.sample(from,target,speed,Math.max(0,now-start));
+  function draw(now) {
+    frame = 0;
+    const point = sample(now);
+    const moving = now-start < 2*spring.duration &&
+      (Math.abs(point.value-target) > .001 || Math.abs(point.velocity) > .05);
+    const lift = moving ? point.value : target;
+    const residual = travel ? travel*Math.exp(-Math.max(0,now-lastMove)/65) : 0;
+    const stretch = residual > .01 ? residual : 0;
+    const pad = Math.max(-1,Math.min(4,spring.lift*lift));
+    const x = Math.min(4,pad+stretch), y = pad-.35*stretch;
+    if (moving || stretch) frame = win.requestAnimationFrame(draw);
+    else { from = target; speed = travel = 0; }
+    face.style.transform = !frame && !target ? "" : "scale("+(1+2*x/width)+","+(1+2*y/height)+")";
+    invalidate?.();
+  }
+  function retarget(next,box) {
+    if (target === next) return;
+    if (box) { width = box.width; height = box.height; }
+    const now = win.performance.now();
+    const current = sample(now);
+    from = current.value;
+    speed = current.velocity;
+    start = now;
+    target = next;
+    if (!frame) frame = win.requestAnimationFrame(draw);
+  }
+  return {
+    press(box) { if (spring.lift && spring.duration) retarget(1,box); },
+    move(velocity) {
+      if (!target) return;
+      travel = Math.min(1,Math.abs(velocity)/650)*Math.min(1,spring.lift);
+      lastMove = win.performance.now();
+      if (!frame) frame = win.requestAnimationFrame(draw);
+    },
+    release() { retarget(0); },
+    reset() {
+      win.cancelAnimationFrame(frame);
+      from = target = speed = travel = frame = 0;
+      face.style.transform = "";
+    },
+  };
 }
 
 // Both edges travel together. If the destination changes width, interpolate
@@ -65,6 +118,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   const panels = tabs.map(tab => root.getRootNode().getElementById(tab.getAttribute("aria-controls")));
   const marker = doc.createElement("i");
   marker.className = "gl-selection";
+  const face = doc.createElement("span");
+  face.className = "gl-selection-face";
+  marker.append(face);
+  const lens = lensFeedback(face,win,spring,invalidate);
   marker.setAttribute("aria-hidden","true");
   marker.hidden = true;
   const original = root.hidden;
@@ -82,9 +139,9 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const {left,top,width,height} = root.getBoundingClientRect();
     return {left,top,width,height,originX:left+root.clientLeft,originY:top+root.clientTop};
   }
-  function place(box,area,left = box.left) {
+  function place(box,area,left = box.left,direct = false) {
     const x = left-area.originX, y = box.top-area.originY;
-    const tracking = root.hasAttribute("data-gl-tracking");
+    const tracking = direct || root.hasAttribute("data-gl-tracking");
     if (!marker.hidden && !(tracking && motion) && last?.x === x && last.y === y && last.width === box.width &&
         last.height === box.height && last.left === area.left && last.top === area.top) return;
     const animate = !marker.hidden && spring.duration > 0 && !reduced.matches && !tracking &&
@@ -113,6 +170,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     if (box?.width && box.height) place(box,measureDock());
     else if (!marker.hidden) {
       stop();
+      lens.reset();
       marker.hidden = true;
       invalidate?.();
     }
@@ -140,11 +198,21 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   }
   reduced.addEventListener("change",() => {
     if (!reduced.matches) return;
+    lens.reset();
+    invalidate?.();
     settle();
     if (drag?.target) place(drag.target.box,drag.area);
     else if (drag) position();
   },{signal});
+  function highlight(tab) {
+    if (drag.highlight === tab) return;
+    drag.highlight?.removeAttribute("data-gl-highlight");
+    drag.highlight = tab;
+    tab?.setAttribute("data-gl-highlight","");
+  }
   function release() {
+    if (drag) highlight(null);
+    lens.release();
     drag = null;
     root.removeAttribute("data-gl-tracking");
     root.removeAttribute("data-gl-pressed");
@@ -162,7 +230,21 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       drag = {area:measureDock(), items, start, rtl:root.matches(":dir(rtl)"),
         time:e.timeStamp, speed:0, offset:0,
         left:Math.min(...items.map(item => item.box.left)), right:Math.max(...items.map(item => item.box.right))};
-      if (tab === selected()) root.toggleAttribute("data-gl-pressed",true);
+      if (e.pointerType === "touch" || e.pointerType === "pen") {
+        // Stop a moving selection at contact, before the horizontal gesture
+        // threshold. Otherwise a slow grab catches it several frames late.
+        const visible = motion && marker.getBoundingClientRect();
+        if (visible && contains(visible,e.clientX,e.clientY)) {
+          drag.grip = visible;
+          place(visible,drag.area,visible.left,true);
+        } else if (tab !== selected()) {
+          place(start.box,drag.area);
+        }
+        drag.direct = true;
+        highlight(tab);
+        if (!reduced.matches) lens.press(start.box);
+      }
+      if (drag.direct || tab === selected()) root.toggleAttribute("data-gl-pressed",true);
     },
     move({axis,dx,x,y},e) {
       if (!drag || !axis) return;
@@ -180,14 +262,15 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // Follow the contact continuously. A gap, a disabled destination or
       // a release outside the tabs never changes the selected panel.
       drag.target = items.find(({node,box}) => contains(box,e.clientX,e.clientY) && usable(node));
-      if (!drag.grip) {
+      if (!root.hasAttribute("data-gl-tracking")) {
         // Catch a returning lens where the finger met it. A press outside
         // the moving lens still follows the tab under the pointer.
         const visible = motion && marker.getBoundingClientRect();
-        drag.grip = visible && contains(visible,x,y) ? visible : start.box;
+        drag.grip ??= visible && contains(visible,x,y) ? visible : start.box;
         root.toggleAttribute("data-gl-tracking",true);
         root.toggleAttribute("data-gl-pressed",true);
       }
+      highlight(drag.target?.node ?? selected());
       if (reduced.matches) {
         if (drag.target) place(drag.target.box,area);
         else position();
@@ -202,22 +285,34 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
           drag.speed += (speed-drag.speed)*-Math.expm1(-dt/spring.velocityWindow);
           drag.time = e.timeStamp;
           drag.offset = at-grip.left;
+          if (e.type !== "pointerup") lens.move(drag.speed);
         }
         place(grip,area,at);
       }
     },
-    end({axis}) {
+    end({axis},event) {
+      // A browser can omit the compatibility click on a tap immediately
+      // after a drag. Own direct taps at release and consume any later click.
+      const direct = drag?.direct;
+      const tap = direct && !axis;
+      if (!tap && !axis) return release();
       // A synchronous relayout can beat both observers on the last sample.
-      const target = drag?.target;
-      const next = target && matches(target.node,target.box) && matches(drag.start.node,drag.start.box)
-        ? target.node : null;
-      const commit = axis === "x" && next && usable(next);
+      const target = tap ? drag.start : drag?.target;
+      const next = target?.node;
+      const commit = next && usable(next) && matches(next,target.box) &&
+        (tap ? contains(target.box,event.clientX,event.clientY) && matches(root,drag.area)
+             : axis === "x" && matches(drag.start.node,drag.start.box));
       releaseSpeed = commit ? drag.speed : 0;
       release();
       try {
-        if (commit) next.click();
+        if (commit) {
+          // Keep keyboard focus without painting a ring on touch release.
+          if (direct) next.focus({preventScroll:true,focusVisible:false});
+          if (!signal.aborted && usable(next)) next.click();
+        }
         position();
       } finally { releaseSpeed = 0; }
+      return false;
     },
     cancel:reset,
   });
@@ -313,6 +408,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     sizes.disconnect();
     changes.disconnect();
     stop();
+    lens.reset();
     marker.remove();
     root.hidden = original;
     if (!styled) root.classList.remove("gl-destinations");
