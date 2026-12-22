@@ -11,6 +11,7 @@ on:
       - 'reference/interaction/project.yml'
       - 'scripts/compare-touch'
       - 'scripts/sample-touch.py'
+      - 'scripts/test_touch_motion.py'
       - 'scripts/verify-touch-switch.py'
       - 'crates/glassloom/src/spring.rs'
       - 'ports/web/spring.mjs'
@@ -19,6 +20,20 @@ permissions:
   contents: read
 
 jobs:
+  touch-timing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Check gesture timing and recording geometry
+        run: |
+          python3 -m venv "$RUNNER_TEMP/touch"
+          "$RUNNER_TEMP/touch/bin/pip" install pillow numpy
+          "$RUNNER_TEMP/touch/bin/python" scripts/test_touch_motion.py
+
   spring:
     runs-on: macos-26
     timeout-minutes: 12
@@ -32,10 +47,26 @@ jobs:
             ports/web
             scripts
       - name: Record the host and available simulator runtimes
+        id: apple
         run: |
           sw_vers
           xcodebuild -version
           xcrun simctl list runtimes
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, subprocess
+          devices = json.loads(subprocess.check_output(
+              ["xcrun", "simctl", "list", "devices", "available", "--json"]))["devices"]
+          runtimes = sorted((r for r in devices if ".SimRuntime.iOS-27-" in r),
+                            key=lambda r: tuple(map(int, r.split("iOS-")[1].split("-"))), reverse=True)
+          for family in ("iPhone", "iPad"):
+              # Use only a disposable runner's idle device. A 26.x SDK check
+              # alone must never show up as a passing phone or tablet replay.
+              device = next((d for r in runtimes for d in devices[r]
+                             if d["state"] == "Shutdown" and
+                             (".SimDeviceType."+family+"-") in d.get("deviceTypeIdentifier", "")), None)
+              if device:
+                  print(f'{family}={device["udid"]}')
+          PY
       - name: Compare Rust and Web position and velocity with SwiftUI
         run: scripts/check-springs
       - name: Typecheck the touch fixture with the installed simulator SDK
@@ -46,3 +77,19 @@ jobs:
           target="$(uname -m)-apple-ios26.0-simulator"
           xcrun swiftc -sdk "$sdk" -target "$target" -parse-as-library -typecheck Controls.swift TouchApp.swift
           xcrun swiftc -sdk "$sdk" -target "$target" -typecheck -F "$platform/Developer/Library/Frameworks" TouchTests.swift
+      - name: Compare springs on an iOS 27 simulator
+        if: steps.apple.outputs.iPhone != ''
+        env:
+          DEVICE: ${{ steps.apple.outputs.iPhone }}
+        run: |
+          trap 'xcrun simctl shutdown "$DEVICE"' EXIT
+          xcrun simctl bootstatus "$DEVICE" -b
+          scripts/check-springs "$DEVICE"
+      - name: Compare springs on an iPadOS 27 simulator
+        if: steps.apple.outputs.iPad != ''
+        env:
+          DEVICE: ${{ steps.apple.outputs.iPad }}
+        run: |
+          trap 'xcrun simctl shutdown "$DEVICE"' EXIT
+          xcrun simctl bootstatus "$DEVICE" -b
+          scripts/check-springs "$DEVICE"

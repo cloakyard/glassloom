@@ -33,8 +33,28 @@ def contacts(points):
     if (not np.isfinite(times).all() or not np.isfinite(xy).all() or times[0] != 0
             or np.any(np.diff(times) < 0) or times[-1] <= 0):
         raise ValueError("Invalid input timestamps or coordinates")
-    return {"samples": len(points), "duration": float(times[-1]),
-            "travelPt": float(np.linalg.norm(np.diff(xy, axis=0), axis=1).sum())}
+    # Use the measured path, even when a quick reversal ends back at the
+    # starting coordinate. Stationary holds add no distance. Never interpolate
+    # through the dwell before the first move or after the last one.
+    travel = np.cumsum(np.linalg.norm(np.diff(xy, axis=0), axis=1))
+    if travel[-1] <= 0 or not np.isfinite(travel[-1]):
+        raise ValueError("No measurable drag")
+    half = travel[-1]/2
+    i = int(np.searchsorted(travel, half))
+    middle = times[i+1]
+    if 0 < i < len(travel)-1:
+        fraction = (half-travel[i-1])/(travel[i]-travel[i-1])
+        middle = times[i]+fraction*(times[i+1]-times[i])
+    return {"samples": len(points), "duration": float(times[-1]), "travelPt": float(travel[-1]),
+            "firstMove": float(times[1]), "halfTravel": float(middle)}
+
+
+def align_drag(trace, down, move, up):
+    # Align the first move to its marker. Check all three markers independently
+    # before comparing a control to a delivered input sample.
+    if abs(trace["duration"]-(up-down)) > .1 or abs(trace["firstMove"]-(move-down)) > .1:
+        raise ValueError("Contact and movie markers differ by over 100 ms")
+    return min(up, move+(trace["halfTravel"]-trace["firstMove"]))
 
 
 def sample(movie, output):
@@ -68,17 +88,15 @@ def sample(movie, output):
         path = output/f"gesture-{len(timeline)+1}.json"
         trace = contacts(json.loads(path.read_text()))
         trace["file"] = path.name
-        if abs(trace["duration"]-(up-down)) > .1:
-            raise ValueError(f"{name}: contact duration differs from the movie by over 100 ms")
+        mid = align_drag(trace, down, move, up)
         raw = pts[(pts >= down-.12) & (pts <= up+.5)]
         timeline[name] = {"down": down, "movementBegan": move, "up": up, "frames": {},
                           "input": trace, "presentationSeconds": raw.tolist()}
-        # XCTest holds the final position for 500 ms before lifting.
-        for phase, moment in [("rest", down-0.12), ("held", move-0.1), ("mid", (move+up-0.5)/2),
+        for phase, moment in [("rest", down-0.12), ("held", move-0.1), ("mid", mid),
                               ("dragged", up-0.12), ("releasing", up+0.06), ("released", up+0.5)]:
             index = int(np.argmin(abs(pts-moment)))
             timeline[name]["frames"][phase] = float(pts[index])
-            selected[index] = (name, phase, offset)
+            selected.setdefault(index, []).append((name, phase, offset))
     with tempfile.TemporaryDirectory() as tmp:
         expression = "+".join(f"eq(n\\,{i})" for i in sorted(selected))
         subprocess.run([*ffmpeg, "-vf", "select="+expression, "-fps_mode", "passthrough",
@@ -87,11 +105,11 @@ def sample(movie, output):
         if len(files) != len(selected):
             raise ValueError("Movie samples are incomplete")
         for index, file in zip(sorted(selected), files):
-            name, phase, offset = selected[index]
             with Image.open(file) as frame:
-                x, y = frame.width/2, frame.height/2 + offset*scale
-                box = tuple(round(v) for v in (x-160*scale, y-39*scale, x+160*scale, y+39*scale))
-                frame.crop(box).save(output / f"{name}-{phase}.png")
+                for name, phase, offset in selected[index]:
+                    x, y = frame.width/2, frame.height/2 + offset*scale
+                    box = tuple(round(v) for v in (x-160*scale, y-39*scale, x+160*scale, y+39*scale))
+                    frame.crop(box).save(output / f"{name}-{phase}.png")
     if len(gestures) == 6:
         start = gestures[4][0] - 0.25
         duration = gestures[5][2] + 0.55 - start
