@@ -228,6 +228,11 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
             .position(|k| Some(k) == selected.as_ref())
             .unwrap_or_default();
         let lens = lens::BarLens::new(&self.id, &keys, current, self.lens, w, cx);
+        let landing = lens::Landing::Dock {
+            radius: m.selection_radius,
+            opaque: dock.opaque,
+        };
+        let [face, _, accent] = landing.tones(dark(w), 0.);
         let titles = self
             .tabs
             .iter()
@@ -334,10 +339,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
                         rgba(0)
                     })
                     .when(chosen, |d| d.track_focus(&handle))
-                    .when(chosen && !lens.moving, |d| {
-                        d.bg(rgba(if dark(w) { 0xffffff22 } else { 0xffffff88 }))
-                            .text_color(rgb(if dark(w) { 0x72caff } else { 0x0050b4 }))
-                    })
+                    .when(chosen && !lens.moving, |d| d.bg(face).text_color(accent))
                     .when(!chosen && !lens.moving, |d| {
                         d.hover(|h| h.bg(rgba(0x7482942b)))
                     })
@@ -393,12 +395,8 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
             }
             strip = strip.child(group.child(row));
         }
-        strip = strip.child(lens.overlay(
-            titles,
-            self.select.clone(),
-            Some(handle.clone()),
-            dock.opaque,
-        ));
+        strip =
+            strip.child(lens.overlay(titles, self.select.clone(), Some(handle.clone()), landing));
         let select = self.select;
         let mut panel = div()
             .relative()

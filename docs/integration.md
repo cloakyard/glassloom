@@ -1317,7 +1317,9 @@ Use `.pop()` for Back. It returns `None` at the root. Save the vector from `.pop
 
 The [two-tab example](../crates/glassloom/examples/navigation/scene.rs) keeps the selected tab, folder and path in the host. Pass the selected key to `GlassTabView::new`, update it in the callback and call `cx.notify()`. Add each page with `.tab(GlassTab::new(key, title, build))`. Use unique, stable keys. On Windows, UI Automation clients can read the selected tab and use `SelectionItem.Select()` to switch pages. Selecting the current tab keeps the path and does not call the selection handler again. Only the selected builder runs. When activating a focused `GlassNavigationLink` removes it from the page, Glassloom moves focus through the remaining tab order. Give distinct controls stable IDs and keep Back mounted when it survives the page change. In a flat view a missing tab key leaves the body empty. Keep any state you need after switching tabs in the host or a retained entity.
 
-Both desktop tab layouts use `GlassTabLens`. Drag across two labels to preview the destination. The page changes only on release over a tab. A gap or cancellation returns the lens to the host selection. Tune the effect with `.tab_lens(GlassTabLens { magnification: 1.17, ..Default::default() })`. The default spring period is 350 ms. Set `duration` to `Duration::ZERO` for instant placement. The [Web equivalent](../ports/web/README.md#magnify-labels-under-a-moving-tab) uses two layers on one surface.
+Both desktop tab layouts use `GlassTabLens`. Drag across two labels to preview the destination. The lens resists a pull past either end. A flick carries speed into the landing and a pause lets that speed decay. The page changes only on release over a tab. A gap or cancellation returns the lens to the host selection.
+
+Tune the effect with `.tab_lens(GlassTabLens { magnification: 1.17, ..Default::default() })`. The default `expansion` adds 21% to the width and 37% to the height at full lift without changing the hit targets. The default spring period is 350 ms. Set `duration` to `Duration::ZERO` for instant placement. The [Web equivalent](../ports/web/README.md#magnify-labels-under-a-moving-tab) uses two layers on one surface.
 
 Give the view a bounded parent. Set `GlassNavigationSplitView::new(sidebar, detail).sidebar_width(px(176.))` to reserve a column. Pass `.detail_only(true)` to remove it and let the detail fill the view. See the [SwiftUI comparison](research.md#navigation-and-restoration) for the two-column baseline.
 
@@ -3134,7 +3136,7 @@ div().size_full().bg(background).child(
 )
 ```
 
-A menu reveals from its trigger or contact point after window placement. A branch starts at its parent row. Keyboard focus and scroll bounds are available immediately. To change the 400 ms opening time, pass `GlassMenuSurface::default().reveal_duration(duration)` to `.surface(...)`. Use `Duration::ZERO` to skip the reveal. Closing removes the commands immediately.
+A menu reveals from its trigger or contact point after window placement. Both edges move away from the trigger before the near edge springs back and the commands appear. A branch starts at its parent row. Keyboard focus and scroll bounds are available immediately. To change the 400 ms opening time, pass `GlassMenuSurface::default().reveal_duration(duration)` to `.surface(...)`. Use `Duration::ZERO` to skip the reveal. Closing removes the commands immediately.
 
 Use `GlassMenuSurface` when a custom popover or material preview needs to share the menu’s glass, corners and shadow. Its `element` returns a GPUI div. Size it or supply children. The element draws the material only. Use `GlassMenu` for commands, submenus, keyboard tracking and accessibility.
 

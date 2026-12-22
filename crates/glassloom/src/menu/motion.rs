@@ -15,6 +15,8 @@ pub(super) struct Reveal {
     lead: f32,
     across: f32,
     near: f32,
+    carry: f32,
+    round: f32,
     pub ink: f32,
 }
 
@@ -40,14 +42,19 @@ impl Reveal {
                 spring.at_seconds(0., 1., 0., 0.4 * t.max(0.)).value as f32
             }
         };
+        // Carry both ends away from the trigger together for the
+        // first few frames. The trailing edge then returns separately.
+        let u = (time / 78.).min(1.) as f32;
         Some(Self {
             source,
             horizontal,
             reverse,
-            lead: progress(16., 280.),
-            across: progress(36., 276.),
-            near: progress(72., 264.),
-            ink: progress(88., 240.).clamp(0., 1.),
+            carry: u * u * (3. - 2. * u),
+            lead: progress(18., 316.),
+            across: progress(27., 299.),
+            near: progress(83., 230.),
+            round: progress(112., 234.),
+            ink: progress(98., 204.).clamp(0., 1.),
         })
     }
 
@@ -59,9 +66,9 @@ impl Reveal {
             let from = (at - start + (extent - seed) * 0.5).clamp(px(0.), length - seed);
             let to = length - from - seed;
             let (a, b) = if along {
-                let drift = (length * 0.23).min(px(36.)) * self.lead * (1. - self.near);
-                let near = |v: Pixels| v * (1. - self.near) + drift;
-                let far = |v: Pixels| v * (1. - self.lead);
+                let travel = ((if self.reverse { from } else { to }) * 0.2).min(px(48.));
+                let near = |v: Pixels| v * (1. - self.near) + travel * (self.carry - self.near);
+                let far = |v: Pixels| v * (1. - self.lead) - travel * (self.carry - self.lead);
                 if self.reverse {
                     (far(from), near(to))
                 } else {
@@ -105,7 +112,7 @@ impl Reveal {
 
     pub fn radius(self, bounds: Bounds<Pixels>, target: Pixels) -> Pixels {
         let limit = bounds.size.width.min(bounds.size.height) * 0.5;
-        (target + (px(80.) - target) * (1. - self.near)).clamp(px(0.), limit)
+        (target + (px(80.) - target) * (1. - self.round)).clamp(px(0.), limit)
     }
 }
 
@@ -160,9 +167,14 @@ impl Element for RevealingList {
         w: &mut Window,
         cx: &mut App,
     ) {
-        let mask = ContentMask {
-            bounds: self.1.bounds(bounds),
-        };
+        // A square paint mask would flash the first highlighted row
+        // outside the moving glass. Inscribe it while the rim is round.
+        let mut visible = self.1.bounds(bounds);
+        let inset = self.1.radius(visible, px(0.)) * (1. - std::f32::consts::FRAC_1_SQRT_2);
+        visible.origin += point(inset, inset);
+        visible.size.width -= inset * 2.;
+        visible.size.height -= inset * 2.;
+        let mask = ContentMask { bounds: visible };
         w.with_content_mask(Some(mask), |w| self.0.paint(w, cx));
     }
 }
@@ -170,6 +182,30 @@ impl Element for RevealingList {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_near_edge_returns_before_the_corners_and_commands_finish() {
+        let panel = Bounds::new(point(px(12.), px(32.)), size(px(224.), px(300.)));
+        let source = Bounds::new(point(px(192.), px(32.)), size(px(44.), px(44.)));
+        let at = |t| {
+            Reveal::sample(
+                source,
+                false,
+                false,
+                Duration::from_millis(t),
+                Duration::from_millis(400),
+            )
+            .unwrap()
+        };
+        let drop = at(80);
+        let mid = at(140);
+        assert_eq!(drop.ink, 0.);
+        assert!(drop.bounds(panel).top() > mid.bounds(panel).top());
+        assert!(mid.bounds(panel).bottom() > drop.bounds(panel).bottom());
+        assert!(mid.radius(mid.bounds(panel), px(20.)) > px(44.));
+        assert!(mid.ink > 0. && mid.ink < 1.);
+        assert_eq!(at(390).bounds(panel), panel);
+    }
 
     #[test]
     fn flipped_and_nested_reveals_keep_their_anchor_then_clear_the_far_edge() {

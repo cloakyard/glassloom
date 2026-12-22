@@ -180,6 +180,8 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
             .left(px(3.))
             .right(px(3.))
             .overflow_hidden();
+        let landing = lens::Landing::Flat;
+        let [top, bottom, ink] = landing.tones(night, 0.);
         let bar = div()
             .flex()
             .h(px(23.))
@@ -187,7 +189,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
             .rounded(px(6.))
             .text_size(px(13.))
             .line_height(px(16.))
-            .text_color(rgba(if night { 0xffffffdf } else { 0x000000d9 }))
+            .text_color(ink)
             .bg(rgb(if night { 0x393939 } else { 0xdedede }));
         #[cfg(gpui_accesskit)]
         let bar = bar.id("tab-list").role(gpui::Role::TabList);
@@ -232,19 +234,14 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
                 .min_w(px(71.))
                 .px(px(12.))
                 .h_full()
-                .rounded(px(5.))
+                .rounded(landing.resting_radius())
                 .border_1()
                 .border_color(rgba(0))
                 .when(selected && !moving, |d| {
-                    let (top, bottom) = if night {
-                        (0x515151, 0x595959)
-                    } else {
-                        (0xeeeeee, 0xeaeaea)
-                    };
                     d.bg(linear_gradient(
                         180.,
-                        linear_color_stop(rgb(top), 0.),
-                        linear_color_stop(rgb(bottom), 1.),
+                        linear_color_stop(top, 0.),
+                        linear_color_stop(bottom, 1.),
                     ))
                     .border_color(rgba(if night { 0xffffff26 } else { 0x00000024 }))
                     .shadow_sm()
@@ -284,7 +281,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
             bar = bar.child(item.child(div().when(moving, |d| d.opacity(0.)).child(tab.title)));
         }
         if let Some(lens) = lens {
-            bar = bar.child(lens.overlay(titles, self.select, None, false));
+            bar = bar.child(lens.overlay(titles, self.select, None, landing));
         }
         div()
             .id(self.id)

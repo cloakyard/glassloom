@@ -27,7 +27,7 @@ impl Default for GlassTabLens {
         Self {
             duration: Duration::from_millis(350),
             magnification: 1.17,
-            expansion: size(0.19, 0.33),
+            expansion: size(0.21, 0.37),
         }
     }
 }
@@ -56,6 +56,55 @@ impl GlassTabLens {
 type Rect = Bounds<Pixels>;
 type Position = Point<Pixels>;
 
+// The floating lens is shared, but each layout has its own resting
+// selection. Use the same palette on both sides of the handoff.
+#[derive(Clone, Copy)]
+pub(super) enum Landing {
+    Flat,
+    Dock { radius: Pixels, opaque: bool },
+}
+
+impl Landing {
+    pub fn resting_radius(self) -> Pixels {
+        match self {
+            Self::Flat => px(5.),
+            Self::Dock { radius, .. } => radius,
+        }
+    }
+
+    fn radius(self, height: Pixels, lift: f32) -> Pixels {
+        let round = height * 0.5;
+        let rest = self.resting_radius().min(round);
+        rest + (round - rest) * lift
+    }
+
+    pub fn tones(self, night: bool, lift: f32) -> [gpui::Rgba; 3] {
+        let accent = rgb(if night { 0x72caff } else { 0x0050b4 });
+        let mut face = rgba(if night { 0x00000070 } else { 0xffffff88 });
+        face.a *= 1. - 0.76 * lift;
+        if matches!(self, Self::Dock { .. }) {
+            return [face, face, accent];
+        }
+        let (top, bottom) = if night {
+            (0x515151, 0x595959)
+        } else {
+            (0xeeeeee, 0xeaeaea)
+        };
+        let ink = rgba(if night { 0xffffffdf } else { 0x000000d9 });
+        let mix = |a: gpui::Rgba, b: gpui::Rgba| gpui::Rgba {
+            r: a.r + (b.r - a.r) * lift,
+            g: a.g + (b.g - a.g) * lift,
+            b: a.b + (b.b - a.b) * lift,
+            a: a.a + (b.a - a.a) * lift,
+        };
+        [
+            mix(rgb(top), face),
+            mix(rgb(bottom), face),
+            mix(ink, accent),
+        ]
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Frame {
     rect: Rect,
@@ -69,6 +118,20 @@ struct Grip {
     origin: Rect,
     at: Position,
     touch: bool,
+    time: Instant,
+}
+
+impl Grip {
+    fn left(self, boxes: &[Rect]) -> Pixels {
+        let raw = self.origin.left() + (self.at.x - self.start.x);
+        let end = boxes.last().unwrap().right() - self.origin.size.width;
+        let edge = raw.min(end).max(boxes[0].left());
+        let limit = f32::from(self.origin.size.width * 0.14).min(16.);
+        if limit <= 0. {
+            return edge;
+        }
+        edge + px(limit * (f32::from(raw - edge) / limit).tanh())
+    }
 }
 
 #[derive(Default)]
@@ -78,6 +141,7 @@ struct Motion {
     current: usize,
     grip: Option<Grip>,
     press: Option<(Instant, f32)>,
+    velocity: f64,
     last: Option<Frame>,
     leg: Option<(Instant, Frame)>,
 }
@@ -106,19 +170,24 @@ impl Motion {
             origin,
             at,
             touch,
+            time: now,
         });
+        self.velocity = 0.;
         self.press = Some((now, self.last.map_or(0., |f| f.lift)));
         self.start(now);
     }
 
     fn release(&mut self, now: Instant) {
-        if self.grip.take().is_some() {
+        if let Some(grip) = self.grip.take() {
+            let paused = now.saturating_duration_since(grip.time).as_secs_f64();
+            self.velocity *= (-paused / 0.04).exp();
             self.start(now);
         }
     }
 
     fn cancel(&mut self, now: Instant) {
         self.press = None;
+        self.velocity = 0.;
         self.release(now);
     }
 
@@ -129,7 +198,16 @@ impl Motion {
             if dy > px(6.) && dy > dx && (grip.at.x - grip.start.x).abs() < px(3.) {
                 self.cancel(now);
             } else {
+                // Measure travel of the resisted face, not travel of the
+                // finger outside the track. Same 40 ms filter as Web.
+                let previous = grip.left(&self.boxes);
+                let dt = now.saturating_duration_since(grip.time).as_secs_f64();
                 grip.at = at;
+                if dt > 0. {
+                    let velocity = f64::from(f32::from(grip.left(&self.boxes) - previous)) / dt;
+                    self.velocity += (velocity - self.velocity) * -(-dt / 0.04).exp_m1();
+                    grip.time = now;
+                }
             }
         }
     }
@@ -142,7 +220,10 @@ impl Motion {
                 ..Self::default()
             };
         } else if current != self.current {
-            self.grip = None;
+            if self.grip.take().is_some() {
+                self.velocity = 0.;
+                self.press = None;
+            }
             self.current = current;
             self.start(now);
         }
@@ -157,8 +238,7 @@ impl Motion {
             let delta = grip.at.x - grip.start.x;
             if delta.abs() >= px(3.) {
                 drag = true;
-                let end = self.boxes.last().unwrap().right() - to.size.width;
-                to.origin.x = (to.left() + delta).min(end).max(self.boxes[0].left());
+                to.origin.x = grip.left(&self.boxes);
                 if style.duration.is_zero() {
                     to = self.boxes[self.target(grip.at).unwrap_or(self.current)];
                 }
@@ -175,7 +255,16 @@ impl Motion {
                 let spring = GlassSpring::new(period.mul_f64(factor), bounce).unwrap();
                 spring.sample(0., 1., 0., t).value as f32
             };
-            let travel = if drag { 1. } else { progress(1., 0.) };
+            let distance = f64::from(f32::from(to.left() - from.rect.left()));
+            let travel = if drag {
+                1.
+            } else if self.grip.is_none() && distance != 0. {
+                let spring = GlassSpring::smooth(period);
+                let launch = spring.launch(distance, self.velocity, 0.16);
+                spring.sample(0., 1., launch / distance, t).value as f32
+            } else {
+                progress(1., 0.)
+            };
             let pressure = progress(0.65, 0.25);
             let mix = |a: Pixels, b: Pixels| a + (b - a) * travel;
             next.rect.origin.x = mix(from.rect.left(), to.left());
@@ -208,6 +297,9 @@ impl Motion {
             if period.is_zero() || t.as_secs_f64() >= period.as_secs_f64() * 1.9 {
                 self.leg = None;
                 self.press = None;
+                if self.grip.is_none() {
+                    self.velocity = 0.;
+                }
                 next = Frame { rect: to, lift };
             }
         }
@@ -284,7 +376,7 @@ impl BarLens {
         tabs: Vec<(K, SharedString)>,
         select: Select<K>,
         focus: Option<FocusHandle>,
-        opaque: bool,
+        landing: Landing,
     ) -> impl IntoElement + use<K> {
         canvas(
             |_, _, _| (),
@@ -305,6 +397,7 @@ impl BarLens {
                         s.boxes = boxes;
                         s.grip = None;
                         s.press = None;
+                        s.velocity = 0.;
                         s.leg = None;
                     }
                     s.sample(Instant::now(), style)
@@ -313,7 +406,7 @@ impl BarLens {
                     w.request_animation_frame();
                 }
                 if moving {
-                    draw(frame, style, &hits.borrow(), &tabs, opaque, w, cx);
+                    draw(frame, style, &hits.borrow(), &tabs, landing, w, cx);
                 }
                 let down = state.clone();
                 let targets = hits.clone();
@@ -443,7 +536,7 @@ fn draw<K>(
     style: GlassTabLens,
     boxes: &[Hitbox],
     tabs: &[(K, SharedString)],
-    opaque: bool,
+    landing: Landing,
     w: &mut Window,
     cx: &mut App,
 ) {
@@ -466,22 +559,51 @@ fn draw<K>(
         .left()
         .min(mask.right() - lens.size.width)
         .max(mask.left());
-    let radius = lens.size.height * 0.5;
+    let lift = amount.min(1.);
+    let radius = landing.radius(lens.size.height, lift);
     let night = dark(w);
-    if amount > 0. && !opaque && !crate::reduced_transparency(w) {
+    let opaque = matches!(landing, Landing::Dock { opaque: true, .. });
+    if lift > 0. && !opaque && !crate::reduced_transparency(w) {
         GlassSurface::at_strength(0., radius).paint_lens(
             lens,
-            Lens::Switch {
-                lift: amount.min(1.) * 0.25,
-            },
+            Lens::Switch { lift: lift * 0.25 },
             w,
             GlassCalibration::for_window(w, cx),
         );
     }
-    w.paint_quad(
-        gpui::fill(lens, rgba(if night { 0xffffff22 } else { 0xffffff88 })).corner_radii(radius),
-    );
-    let accent = rgb(if night { 0x72caff } else { 0x0050b4 });
+    // The held lens loses the opaque selection fill. Keep a narrow
+    // specular shoulder so the clear face reads over a flat backdrop.
+    let edge = rgba(if night { 0xffffff40 } else { 0xffffffaf });
+    let [top, bottom, accent] = landing.tones(night, lift);
+    let face = if matches!(landing, Landing::Flat) {
+        gpui::fill(
+            lens,
+            linear_gradient(
+                180.,
+                linear_color_stop(top, 0.),
+                linear_color_stop(bottom, 1.),
+            ),
+        )
+    } else {
+        gpui::fill(lens, top)
+    };
+    w.paint_quad(face.corner_radii(radius));
+    if amount > 0. {
+        let mut light = edge;
+        light.a *= lift;
+        let fade = gpui::Rgba { a: 0., ..light };
+        w.paint_quad(
+            gpui::fill(
+                lens,
+                linear_gradient(
+                    180.,
+                    linear_color_stop(light, 0.),
+                    linear_color_stop(fade, 0.2),
+                ),
+            )
+            .corner_radii(radius),
+        );
+    }
     let zoom = 1. + (style.magnification - 1.) * amount;
     // Shape sharp text at the optical size. Clip each side separately so
     // the moving boundary can split two labels without a second hit target.
@@ -601,6 +723,92 @@ mod tests {
         assert_eq!(s.sample(held, style), frame);
         assert_eq!(s.sample(held + Duration::from_secs(1), style), home);
         assert!(s.leg.is_none() && s.grip.is_none());
+    }
+
+    #[test]
+    fn flat_and_custom_dock_share_the_lift_but_land_on_their_own_selection() {
+        let flat = Landing::Flat;
+        let dock = Landing::Dock {
+            radius: px(8.),
+            opaque: false,
+        };
+        let mut motion = two_tabs();
+        let now = Instant::now();
+        let style = GlassTabLens::default();
+        let at = motion.sample(now, style).rect.center();
+        motion.begin(0, at, true, now);
+        let held = now + Duration::from_millis(350);
+        motion.sample(held, style);
+        motion.release(held);
+        let lift = |motion: &mut Motion, ms| {
+            motion
+                .sample(held + Duration::from_millis(ms), style)
+                .lift
+                .min(1.)
+        };
+        let (start, mid, end) = (
+            lift(&mut motion, 0),
+            lift(&mut motion, 50),
+            lift(&mut motion, 700),
+        );
+        assert!(start > 0.99 && mid > 0. && mid < start && end == 0.);
+        let height = px(28.);
+        assert_eq!(dock.radius(height, end), px(8.));
+        assert!(flat.radius(height, mid) < dock.radius(height, mid));
+        assert!(dock.radius(height, mid) < dock.radius(height, start));
+        for night in [false, true] {
+            let idle = flat.tones(night, end)[2];
+            let moving = flat.tones(night, mid)[2];
+            let accent = dock.tones(night, end)[2];
+            let tint = (moving.g - idle.g) / (accent.g - idle.g);
+            assert!(0. < tint && tint < 1.);
+            assert_eq!(dock.tones(night, mid)[2], accent);
+        }
+    }
+
+    #[test]
+    fn pull_resists_at_both_ends_and_never_extends_the_hit_region() {
+        let now = Instant::now();
+        let style = GlassTabLens::default();
+        for (index, sign) in [(0, -1.), (1, 1.)] {
+            let mut s = two_tabs();
+            s.current = index;
+            let home = s.sample(now, style);
+            let start = home.rect.center();
+            s.begin(index, start, true, now);
+            let position = start + point(px(sign * 300.), px(0.));
+            let held = now + Duration::from_millis(150);
+            s.track(position, held);
+            let shown = s.sample(held, style);
+            let pull = (shown.rect.left() - home.rect.left()) * sign;
+            assert!(pull > px(10.) && pull <= px(16.));
+            assert_eq!(s.target(position), None);
+            s.cancel(held);
+            assert_eq!(s.sample(held, style), shown);
+            assert_eq!(s.sample(held + Duration::from_secs(1), style), home);
+        }
+    }
+
+    #[test]
+    fn a_flick_carries_speed_but_a_paused_finger_releases_from_rest() {
+        let now = Instant::now();
+        let style = GlassTabLens::default();
+        let release = |pause| {
+            let mut s = two_tabs();
+            let start = s.sample(now, style).rect.center();
+            s.begin(0, start, true, now);
+            let moved = now + Duration::from_millis(50);
+            s.track(start + point(px(75.), px(0.)), moved);
+            let up = moved + Duration::from_millis(pause);
+            let at = s.sample(up, style);
+            s.release(up);
+            s.sync(s.keys.clone(), 1, up);
+            assert_eq!(s.sample(up, style).rect, at.rect);
+            let x = s.sample(up + Duration::from_millis(40), style).rect.left();
+            assert!(at.rect.left() < x && x < s.boxes[1].left());
+            x
+        };
+        assert!(release(0) > release(400) + px(6.));
     }
 
     #[test]

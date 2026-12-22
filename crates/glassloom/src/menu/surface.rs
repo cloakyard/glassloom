@@ -98,7 +98,11 @@ impl GlassMenuSurface {
                     w.paint_drop_shadows(bounds, radius.into(), &[shadow]);
                     #[cfg(not(gpui_accesskit))]
                     w.paint_shadows(bounds, radius.into(), &[shadow]);
-                    GlassSurface::at_strength(self.strength, radius)
+                    // Begin with clearer material over the opener, then
+                    // diffuse the backdrop as the commands come into focus.
+                    let strength =
+                        reveal.map_or(self.strength, |f| self.strength * (0.4 + 0.6 * f.ink));
+                    GlassSurface::at_strength(strength, radius)
                         .opaque(self.opaque)
                         .paint_lens(
                             bounds,
