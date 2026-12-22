@@ -35,6 +35,10 @@ For a device comparison, record the OS build, browser, viewport, scale, refresh 
 
 ## Verify the offline file
 
+The [Orbit workflow](../../.github/workflows/orbit.yml) runs the full check on the first relevant `dev` push at least seven days after the last passing build. It watches the player, media, Web renderer, shared shader, calibration and build dependencies. A skipped check links to the previous build and leaves its date unchanged.
+
+For an immediate check after a risky change, include `[orbit]` in the last commit message of a push that touches a watched file. Once the workflow is on the default branch, you can also use **Actions → Orbit reference → Run workflow** and select `dev`. To test an existing HTML file locally, run the following from the repository root.
+
 ```sh
 cd site
 npx playwright install chromium firefox webkit
@@ -43,4 +47,4 @@ node orbit/test.mjs ../Orbit.html
 
 The test runs with networking disabled. Chromium checks WebGPU and WebGL 2 separately, including a simulated missing adapter, touch cancellation, catching the sleeve mid-return, changed panel pixels and idle GPU submissions during playback. Firefox and WebKit check solid controls, keyboard selection and small layouts.
 
-The [Orbit workflow](../../.github/workflows/orbit.yml) also compiles unsigned arm64 builds for macOS, the iOS simulator and iPhone and iPad devices. It checks that every build contains both images and all three tracks. A device comparison still requires running the app.
+The workflow also compiles unsigned arm64 builds for macOS, the iOS simulator and iPhone and iPad devices. It checks that every build contains both images and all three tracks. A device comparison still requires running the app.

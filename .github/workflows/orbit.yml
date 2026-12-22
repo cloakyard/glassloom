@@ -8,6 +8,11 @@ on:
       - 'reference/Orbit/**'
       - 'site/orbit/*.mjs'
       - 'site/orbit/player.*'
+      - 'ports/web/*.mjs'
+      - 'ports/web/*.css'
+      - 'shaders/glass.wgsl'
+      - 'crates/glassloom/src/calibration.rs'
+      - 'site/package*.json'
       - 'artwork/film/camp.png'
       - 'artwork/film/woodland.png'
       - 'artwork/film/samples/**'
@@ -16,8 +21,43 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: orbit-${{ github.ref }}
+
 jobs:
+  cadence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      actions: read
+    outputs:
+      skip: ${{ steps.recent.outputs.skip }}
+    steps:
+      - name: Check for a passing Orbit build in the last seven days
+        id: recent
+        if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[orbit]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Only a real build uploads the project. Skipped checks must never
+          # restart the clock, and a failed browser or Apple job needs a retry.
+          api="repos/$GITHUB_REPOSITORY/actions"
+          last=$(gh api "$api/artifacts?name=Orbit-Xcode&per_page=100" | jq -r '
+            [.artifacts[] | select(.workflow_run.head_branch == "dev" and
+              (.created_at | fromdateiso8601) > (now - 7*86400))]
+            | max_by(.created_at) | .workflow_run.id // empty')
+          if [[ -n "$last" ]]; then
+            result=$(gh api "$api/runs/$last" --jq .conclusion)
+            if [[ "$result" == success ]]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "Skipped this revision. [Last passing Orbit build]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$last)" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+        shell: bash
+
   bundle:
+    needs: cadence
+    if: needs.cadence.outputs.skip != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
