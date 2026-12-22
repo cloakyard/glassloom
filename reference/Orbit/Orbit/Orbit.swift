@@ -146,7 +146,9 @@ private struct Player: View {
                 // Track the user's value independently of the decoder clock.
                 // Seek once on release. Keyboard edits can arrive without a drag.
                 let position = preview ?? music.position
-                let value = Binding<Double>(get: { position }, set: { next in
+                // The system slider can read back a write within the same
+                // tracking event, before the next TimelineView update.
+                let value = Binding<Double>(get: { preview ?? music.position }, set: { next in
                     if scrubbing { preview = next } else { music.position = next }
                 })
                 VStack(spacing: 0) {
@@ -158,9 +160,12 @@ private struct Player: View {
                         }
                     })
                     .controlSize(.large).accessibilityLabel("Playback position")
-                    .orbitBounds("slider").frame(height: 44)
+                    .frame(height: 44).orbitBounds("slider")
                     #if ORBIT_REPLAY
-                    .onChange(of: position, initial: true) { _, seconds in OrbitReplay.seconds = seconds }
+                    .onChange(of: position, initial: true) { _, seconds in
+                        OrbitReplay.seconds = seconds
+                        if scrubbing { OrbitReplay.preview = seconds }
+                    }
                     #endif
                     HStack {
                         Text(clock(position))
@@ -427,7 +432,6 @@ struct Orbit: View {
         .glassEffect(.regular, in: .rect(cornerRadius: 26))
         .shadow(color: .black.opacity(0.2), radius: 16, y: 8)
         .onExitCommand { expanded = false }
-        .orbitBounds("menu")
     }
     #endif
 
@@ -476,6 +480,7 @@ struct Orbit: View {
                         Color.clear.contentShape(.rect).onTapGesture { expanded = false }
                         finishes
                             .transition(reduced ? .identity : .scale(scale: 0.45, anchor: UnitPoint(x: 0.52, y: 0)).combined(with: .opacity))
+                            .orbitBounds("menu")
                             .padding(.top, 68).padding(.trailing, 14)
                     }
                 }

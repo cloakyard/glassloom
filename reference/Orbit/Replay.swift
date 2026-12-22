@@ -10,6 +10,7 @@ private final class PlayerWindow: NSWindow {
 @main enum OrbitReplay {
     static var frames: [String: CGRect] = [:]
     static var seconds: Double = 0
+    static var preview: Double = 0
 
     @MainActor static func main() {
         let app = NSApplication.shared
@@ -32,26 +33,25 @@ private final class PlayerWindow: NSWindow {
                       let menu = targets["finish"], let sleeve = targets["sleeve"], window.isKeyWindow
                 else { throw ReplayError(message: "Missing Orbit controls \(targets)") }
                 // Do not depend on the main actor while the native slider is tracking.
-                try await record(recording, directory, slider, dock, menu, sleeve)
+                let popover = try await record(recording, directory, slider, dock, menu, sleeve)
                 let workspace = NSWorkspace.shared
-                guard let popover = frames["menu"], popover.minY >= menu.maxY,
-                      popover.minY < menu.maxY + 20, popover.minX < menu.midX,
-                      popover.maxX > menu.midX else {
-                    throw ReplayError(message: "Finish menu missed its trigger \(frames)")
-                }
                 let data: [String: Any] = [
                     "os": ProcessInfo.processInfo.operatingSystemVersionString,
                     "input": "AppKit mouse", "scale": scale, "key": window.isKeyWindow,
                     "reduceMotion": workspace.accessibilityDisplayShouldReduceMotion,
                     "reduceTransparency": workspace.accessibilityDisplayShouldReduceTransparency,
                     "increaseContrast": workspace.accessibilityDisplayShouldIncreaseContrast,
-                    "seekSeconds": seconds, "menu": NSStringFromRect(popover),
+                    "previewSeconds": preview, "seekSeconds": seconds, "menu": NSStringFromRect(popover),
                     "frames": targets.mapValues { NSStringFromRect($0) }
                 ]
                 try JSONSerialization.data(withJSONObject: data, options: [.prettyPrinted, .sortedKeys])
                     .write(to: directory.appendingPathComponent("conditions.json"))
-                guard (8...13).contains(seconds) else {
-                    throw ReplayError(message: "Slider did not seek near one quarter (\(seconds) s)")
+                guard popover.minY >= menu.maxY, popover.minY < menu.maxY + 20,
+                      popover.minX < menu.midX, popover.maxX > menu.midX else {
+                    throw ReplayError(message: "Finish menu \(popover) missed its trigger \(menu)")
+                }
+                guard (8...13).contains(seconds), abs(preview - seconds) < 0.5 else {
+                    throw ReplayError(message: "Slider \(slider) previewed \(preview) s and sought to \(seconds) s")
                 }
                 app.terminate(nil)
             } catch {
@@ -63,7 +63,7 @@ private final class PlayerWindow: NSWindow {
     }
 
     static func record(_ r: ControlRecording, _ out: URL, _ rail: CGRect, _ dock: CGRect,
-                       _ menu: CGRect, _ sleeve: CGRect) async throws {
+                       _ menu: CGRect, _ sleeve: CGRect) async throws -> CGRect {
         func shot(_ name: String, after ms: Int) async throws {
             try await Task.sleep(for: .milliseconds(ms))
             try await r.capture(to: out.appendingPathComponent(name + ".png"))
@@ -77,11 +77,16 @@ private final class PlayerWindow: NSWindow {
         try await click(menu.midX, menu.midY)
         try await shot("opening", after: 60)
         try await shot("menu", after: 450)
+        // Dismissal and tab switching both replace global geometry with
+        // intermediate animation frames. Capture the open menu now.
+        guard let popover = await MainActor.run(body: { frames["menu"] }) else {
+            throw ReplayError(message: "Finish menu did not open")
+        }
         try await click(28, 132)
         try await Task.sleep(for: .milliseconds(500))
         let start = rail.minX + 12, end = rail.minX + rail.width * 0.25
         r.mouse(.leftMouseDown, start, rail.midY)
-        try await Task.sleep(for: .milliseconds(140))
+        try await shot("press", after: 240)
         for i in 1...10 {
             r.mouse(.leftMouseDragged, start + (end-start)*CGFloat(i)/10, rail.midY)
             try await Task.sleep(for: .milliseconds(20))
@@ -96,12 +101,13 @@ private final class PlayerWindow: NSWindow {
         r.mouse(.leftMouseUp, sleeve.midX, sleeve.midY + 230)
         try await Task.sleep(for: .milliseconds(800))
         r.mouse(.leftMouseDown, dock.minX + dock.width/6, dock.midY)
-        try await Task.sleep(for: .milliseconds(100))
+        try await shot("tab", after: 240)
         r.mouse(.leftMouseDragged, dock.minX + dock.width/3, dock.midY)
         try await shot("lens", after: 200)
         r.mouse(.leftMouseDragged, dock.midX, dock.midY)
         try await Task.sleep(for: .milliseconds(80))
         r.mouse(.leftMouseUp, dock.midX, dock.midY)
         try await shot("queue", after: 650)
+        return popover
     }
 }
