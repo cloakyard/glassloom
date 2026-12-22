@@ -24,7 +24,7 @@ The **0.2 release** includes shared appearance profiles, adaptive toolbars and t
 
 **[Try 0.3 from source](docs/integration.md#try-glassloom-03)** for opt-in label contrast, configurable field focus rings and shared toolbar springs. The [development Web package](docs/integration.md#get-the-development-web-package) includes Field Notes and an optional [React 19 starter](ports/web/README.md#try-the-react-editor).
 
-[Watch the 44-second film](https://glassloom.cloakyard.com/#film) · [18-second vertical cut](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/artwork/film/vertical.mp4) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Documentation](https://glassloom.cloakyard.com/docs/)
+[Play Orbit offline](site/orbit/README.md) · [Watch the 44-second film](https://glassloom.cloakyard.com/#film) · [18-second vertical cut](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/artwork/film/vertical.mp4) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Documentation](https://glassloom.cloakyard.com/docs/)
 
 ### How close is it to macOS Liquid Glass?
 

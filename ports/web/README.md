@@ -328,6 +328,8 @@ The profile reduces average interior error, while the defaults give a closer ave
 
 ### Take the demos offline
 
+For a playable Liquid Glass example, [build Orbit](../../site/orbit/README.md). The separate music player includes its soundtrack and works without a server. Drag its album sleeve across the landscape, then compare Clear and Frosted on the same track.
+
 To take just the Field Notes editor to a phone, install the pinned site dependencies and build one self-contained HTML file. Run from the repository root and choose a new filename.
 
 ```sh
