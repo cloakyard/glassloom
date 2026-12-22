@@ -51,7 +51,10 @@ async function check(engine,backend) {
     });
     await tap("#finish");
     await el("#settings").waitFor();
-    if (live) await page.waitForFunction(()=>window.menuMotion.includes(true));
+    // transitionrun can fire before the first painted frame. Closing then
+    // cancels the opening transition and leaves no distance to animate back.
+    if (live) await page.waitForFunction(()=>window.menuMotion.includes(true) &&
+      !document.querySelector("#settings").getAnimations().length);
     await page.keyboard.press("Escape");
     await el("#settings").waitFor({state:"hidden"});
     if (live) assert(await page.evaluate(()=>window.menuMotion.includes(false)),"Finish menu disappeared mid-transition");
