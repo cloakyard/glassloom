@@ -36,7 +36,6 @@ def grade(folder, dark):
     scale = first["scale"]
     assert scale in (1, 2) and first["appearance"] == appearance, first
     assert first["keyWindow"] and first["applicationActive"], first
-    assert not first["increaseContrast"] and not first["reduceTransparency"], first
 
     def load(name):
         filename = f"{name}.png"
@@ -44,7 +43,8 @@ def grade(folder, dark):
         return read(folder / filename, scale)
 
     idle = load("idle")
-    report = dict(os=first["os"], scale=scale)
+    report = {key: first[key] for key in
+              ("os", "scale", "reduceTransparency", "increaseContrast", "reduceMotion")}
     # The two 112 pt rows each contain a 304 × 64 pt card and a 24 pt input.
     for index, name in enumerate(("title", "artist")):
         row = slice(index * 112 * scale, (index + 1) * 112 * scale)
@@ -59,7 +59,13 @@ def grade(folder, dark):
         face = sample(idle, 260, 53)
         card = sample(idle, 200, 32)
         background = sample(idle, 200, 12)
-        assert np.max(abs(card - background)) > 8, (name, "missing card tint")
+        # This fixture composites an explicit RGBA fill inside the app. A
+        # system material can be solid on the same desktop. Check the actual
+        # blend on both cards, independently of the recorded OS preferences.
+        tint = 0 if dark else 255
+        expected = background + (tint - background) * ([102, 128][index] / 255)
+        assert np.max(abs(card - expected)) <= 3 and np.max(abs(card - background)) > 8, (
+            name, "wrong card tint", background, card, expected)
         # Use the cores of at least ten square points of glyphs. Thin antialiased
         # edges are blends with the face. One stray dark pixel must never pass.
         prompt = crop(idle, 76, 46, 184, 66)
