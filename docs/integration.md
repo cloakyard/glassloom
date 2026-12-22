@@ -366,11 +366,11 @@ Copy just `field-notes.html` from the repository root to the phone and open it i
 
 Edit the note and narrow the window until the tabs appear. On a phone, select a few words and rotate with the keyboard open. The field should stay visible with its selection intact. If space is tight, scroll the panel to reach **Save text**.
 
-Drag **Edit** toward **Preview** and press Escape. The draft should stay in place. Enable **Tab lens** with WebGPU or WebGL 2 active, then repeat and release over **Preview** to see the note.
+Hold **Edit** and slide toward **Preview**. The lens lifts under your finger and the icon and label change tint. The draft stays visible until you release over **Preview**. Release outside the tabs or press Escape to cancel. **Tab lens** starts on and adds refraction with WebGPU or WebGL 2. Reduce Motion skips the lift and spring.
 
 Open **All sections** with the search button, Ctrl+K or ⌘K. Search for **Type**, select part of the query and zoom in. The selection should survive even if the search button moves outside the visible area. Choose **Type**, drag the size slider and press Escape to cancel.
 
-Choose **Background** and select a local JPEG, PNG or WebP photo. Compare Liquid Glass with **Solid**, then choose **Remove** to return to the landscape. The photo stays on this device. **Save text** downloads only the title and note.
+Choose **Background** and select a local JPEG, PNG or WebP photo. Compare Liquid Glass with **Solid controls**, then choose **Remove** to return to the landscape. The photo stays on this device. **Save text** downloads only the title and note.
 
 The sidebar and inspector need only `editor.css`. For the tab dock, load `layout.css` first. Keep both beside their matching JS and shader. Follow the [sidebar, inspector and privacy guide](https://github.com/cloakyard/glassloom/blob/dev/ports/web/README.md#bring-the-editor-controls-into-an-app).
 
@@ -4065,7 +4065,7 @@ python3 scripts/verify-web-glass.py --calibration target/glassloom.calibration -
 
 In the [workbench](#try-the-calibration-workbench), press **M** or choose **Slider**. Pick **Fast drag** from the phase menu, then press **P** to play or pause. Playback starts at ¼×. Use **[** and **]** to step through SwiftUI frames or drag the timeline to a specific millisecond. Seeking pauses playback.
 
-Pause during a reversal and adjust `thumb.stretch` or `slider.growth`. Press **B** to compare the same instant with the defaults. The [edited example](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/motion/edited.png) exaggerates both settings to make the change easy to see.
+Pause during a reversal and adjust `thumb.stretch` or `slider.growth`. The live thumb carries its current stretch and the rate of change into a turn or release. The value still follows the pointer. Press **B** to compare the same instant with the defaults. The [edited example](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/motion/edited.png) exaggerates both settings to make the change easy to see.
 
 | Row | What it shows |
 | --- | --- |
