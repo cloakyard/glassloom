@@ -19,13 +19,19 @@ export function mountDeviceCheck(version, mountEditorSurface) {
       #device-check[open] { display:flex; flex-direction:column; gap:.75rem; }
       #device-check::backdrop { background:rgb(0 0 0 / .33); }
       #device-check h2 { font-size:1.15rem; margin:0; }
+      #device-check header { flex-wrap:wrap; }
       #device-check header button { border:0; border-radius:1.5rem; padding-inline:.75rem;
-        background:var(--gl-selected); color:inherit; cursor:pointer; white-space:nowrap; }
+        background:var(--gl-editor-selected,light-dark(#e3e6eb,#393b41));
+        color:var(--gl-editor-tint,light-dark(#03439b,#b6e5ff)); font-weight:500; cursor:pointer; }
       #device-check p { font-size:.92rem; line-height:1.4; margin:0; }
       #device-check textarea { box-sizing:border-box; width:100%; min-height:6rem; height:19rem;
         padding:.75rem; border-radius:.875rem; font:1rem/1.4 system-ui,sans-serif; resize:none; }
       #device-check footer { flex-wrap:wrap; flex-shrink:0; margin:0; }
       #device-check button { min-height:44px; }
+      @media (max-width:22rem) {
+        #device-check[open] { padding:1rem; }
+        #device-check h2 { font-size:1rem; }
+      }
       @media (max-height:30rem) {
         #device-check[open] { padding:1rem; gap:.5rem; }
         #device-check header + p { display:none; }
