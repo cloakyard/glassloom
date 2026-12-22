@@ -348,13 +348,24 @@ fn warp_renders_swiftui_contrast_and_focus_fixtures() -> Result<()> {
             root.clone()
         };
         let high = root.join("contrast/increased").join(theme);
-        for (state, source) in [
-            ("", standard.join("steps-backdrop.png")),
-            ("increased", high.join("steps-backdrop.png")),
-            ("inactive", high.join("backdrop.png")),
+        for (state, chart) in [
+            ("", "steps-backdrop"),
+            ("increased", "steps-backdrop"),
+            ("inactive", "backdrop"),
+            ("", "backdrop"),
+            ("", "backdrop-shifted"),
+            ("increased", "backdrop"),
+            ("increased", "backdrop-shifted"),
         ] {
             let inactive = state == "inactive";
-            let backdrop = image::open(source)?.into_rgba8();
+            // Active color charts have paired SwiftUI and WebGPU crops for
+            // Clear and Regular. Keep existing step and inactive paths stable.
+            let paired = !inactive && chart != "steps-backdrop";
+            if paired && output.is_none() {
+                continue;
+            }
+            let folder = if state.is_empty() { &standard } else { &high };
+            let backdrop = image::open(folder.join(format!("{chart}.png")))?.into_rgba8();
             let (width, height) = backdrop.dimensions();
             assert_eq!((width, height), (1400, 794));
             let canvas = Canvas::new(&device, &context, width, height)?;
@@ -367,6 +378,9 @@ fn warp_renders_swiftui_contrast_and_focus_fixtures() -> Result<()> {
                 ("regular", 0.5, 8., 12.),
                 ("frosted", 1., 30., 32.),
             ] {
+                if paired && style == "frosted" {
+                    continue;
+                }
                 let mut params = [0.; 28];
                 params[..12].copy_from_slice(&[
                     700.,
@@ -399,7 +413,10 @@ fn warp_renders_swiftui_contrast_and_focus_fixtures() -> Result<()> {
                     px.swap(0, 2);
                 }
                 if let Some(out) = &output {
-                    let dir = Path::new(out).join(state).join(theme);
+                    let mut dir = Path::new(out).join(state).join(theme);
+                    if paired {
+                        dir.push(chart);
+                    }
                     std::fs::create_dir_all(&dir)?;
                     let rendered = image::RgbaImage::from_raw(width, height, rgba)
                         .context("Invalid WARP readback")?;

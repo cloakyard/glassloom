@@ -79,15 +79,30 @@ if __name__ == "__main__":
     parser.add_argument("--check-recorded", action="store_true")
     parser.add_argument("--warp", action="store_true", help="grade the native D3D11 test output against the original SwiftUI images")
     parser.add_argument("--contrast", action="store_true", help="include active and inactive high-contrast WARP readbacks")
+    parser.add_argument("--web-capsules", action="store_true", help="also compare 24 active WARP crops to SwiftUI and WebGPU")
     args = parser.parse_args()
     if args.contrast and not args.warp:
         parser.error("--contrast requires --warp")
+    if args.web_capsules and (not args.contrast or args.check_recorded):
+        parser.error("--web-capsules requires new --warp --contrast readbacks")
     results = {mode: measure(args.directory / mode, mode, args.warp, recorded=args.check_recorded)
                for mode in ("light", "dark")}
     if args.contrast:
         for state in ("increased", "inactive"):
             results[state] = {mode: measure(args.directory / state / mode, mode, True, state, recorded=args.check_recorded)
                               for mode in ("light", "dark")}
+    if args.web_capsules:
+        from fixture import read_rgb
+        from glass_replay import check_web_capsules
+
+        def readback(theme, contrast, chart, style):
+            folder = args.directory / ("increased" if contrast else "") / theme
+            if chart != "steps-backdrop":
+                folder /= chart
+            return read_rgb(folder, f"{style}-hlsl")
+
+        swift, web = check_web_capsules(readback=readback)
+        (args.directory / "capsules.json").write_text(json.dumps({"swiftui": swift, "webgpu": web}, indent=2)+"\n")
     path = args.directory / "summary.json"
     if args.check_recorded:
         assert results == json.loads(path.read_text())

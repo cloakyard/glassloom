@@ -72,6 +72,8 @@ on:
       - 'reference/interaction/sidebar*.steps'
       - 'crates/glassloom/Cargo.toml'
       - 'scripts/verify-windows.py'
+      - 'scripts/glass_replay.py'
+      - 'evidence/web/glass/*.png'
       - 'scripts/verify-library*.py'
       - 'scripts/verify-windows-library.py'
       - 'scripts/verify-windows-fields.py'
@@ -135,7 +137,9 @@ on:
       - 'crates/glassloom/src/**'
       - 'Cargo.lock'
       - 'evidence/macos/**/steps-*.png'
-      - 'evidence/macos/contrast/increased/*/backdrop.png'
+      - 'evidence/macos/**/backdrop*.png'
+      - 'evidence/macos/**/swiftui-clear*.png'
+      - 'evidence/macos/**/swiftui-regular*.png'
       - 'evidence/macos/contrast/increased/inactive/*/chart-swiftui-*.png'
       - 'evidence/interaction/library*/light/swiftui/**'
       - 'patches/*.patch'
@@ -215,7 +219,13 @@ jobs:
             /evidence/macos/steps-*.png
             /evidence/macos/dark/steps-*.png
             /evidence/macos/contrast/increased/*/steps-*.png
-            /evidence/macos/contrast/increased/*/backdrop.png
+            /evidence/macos/backdrop*.png
+            /evidence/macos/swiftui-*.png
+            /evidence/macos/dark/backdrop*.png
+            /evidence/macos/dark/swiftui-*.png
+            /evidence/macos/contrast/increased/*/backdrop*.png
+            /evidence/macos/contrast/increased/*/swiftui-*.png
+            /evidence/web/glass/*.png
             /evidence/macos/contrast/increased/inactive/*/chart-swiftui-*.png
             /evidence/macos/strength/steps-swiftui-frosted.png
             /evidence/macos/dark/strength/steps-swiftui-frosted.png
@@ -269,7 +279,7 @@ jobs:
           grep -Fx 'test warp_reads_prior_paints_and_respects_clip_and_opacity ... ok' target/windows-study/warp.txt
           grep -Fx 'test warp_renders_swiftui_contrast_and_focus_fixtures ... ok' target/windows-study/warp.txt
           grep -Fx 'test warp_tracks_moving_button_backdrops ... ok' target/windows-study/warp.txt
-          python scripts/verify-windows.py target/windows-study/warp --warp --contrast
+          python scripts/verify-windows.py target/windows-study/warp --warp --contrast --web-capsules
           python scripts/button_optics.py target/windows-study/warp/motion
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

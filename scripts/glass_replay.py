@@ -11,8 +11,10 @@ from PIL import Image
 ART = Path(__file__).resolve().parents[1] / "reference/groups"
 
 
-def check_web_capsules(render):
+def check_web_capsules(render=None, *, readback=None):
     """Grade the same desktop draw against SwiftUI and the reviewed WebGPU crop."""
+    if (render is None) == (readback is None):
+        raise ValueError("Supply either a live renderer or a crop reader")
     refs = Path(__file__).resolve().parents[1] / "evidence/macos"
     native, web = {}, {}
     for contrast in (False, True):
@@ -23,8 +25,9 @@ def check_web_capsules(render):
                 folder = refs / ("dark" if theme == "dark" else "")
                 if contrast:
                     folder = refs / "contrast/increased" / theme
-                draw = partial(render, dark=theme == "dark")
-                native[name][theme] = check_capsule(folder, draw, style, theme, contrast=contrast, web=web)
+                draw = partial(render, dark=theme == "dark") if render is not None else None
+                native[name][theme] = check_capsule(folder, draw, style, theme, contrast=contrast,
+                                                    web=web, readback=readback)
     assert len(web) == 24
     maxima = {region: max(row.get(region, 0) for row in web.values())
               for region in ("interior", "rim", "shoulders")}
@@ -33,7 +36,7 @@ def check_web_capsules(render):
     return native, web
 
 
-def check_capsule(directory, render, style, theme, *, contrast=False, web=None):
+def check_capsule(directory, render, style, theme, *, contrast=False, web=None, readback=None):
     """Grade the 2× charts and, for Regular, a shorter capsule at both scales."""
     from fixture import (capsule_masks, center_y, check_contrast_capsule,
                          check_regular_capsule, read_rgb, transect_offset)
@@ -49,20 +52,25 @@ def check_capsule(directory, render, style, theme, *, contrast=False, web=None):
         assert source.width == 1400
         bare = np.asarray(source)
         cy = center_y(bare, swift)
-        _, masks = capsule_masks(bare, cy, shoulders=contrast or style == "regular")
-        actual = render(source, cy, strength, contrast=contrast)
+        # Register the 272 × 96 pt crop to the native chart before reading
+        # any renderer output. Windows saves this extent directly from WARP.
+        x, y = source.width // 2 - 272, round(cy - 96)
+        area = np.s_[y:y+192, x:x+544]
+        if readback is None:
+            actual = render(source, cy, strength, contrast=contrast)[area]
+        else:
+            assert (x, y, cy) == (428, 269, 365), (directory, chart, cy)
+            actual = readback(theme, contrast, chart, style)
+        assert actual.shape == (192, 544, 3), (theme, chart, style, actual.shape)
+        _, masks = capsule_masks(bare[area], cy-y, scale=2, shoulders=contrast or style == "regular")
         if web is not None:
-            # Register to the same chart, never to the result being graded.
-            # The Web archive retains 272 × 96 pt around the 2× lens.
             key = f"{theme}-{'increased' if contrast else 'standard'}-{chart}-{style}"
-            x, y = source.width // 2 - 272, round(cy - 96)
-            area = np.s_[y:y+192, x:x+544]
             browser = read_rgb(Path(__file__).resolve().parents[1] / "evidence/web/glass", key)
             assert browser.shape == (192, 544, 3) and np.array_equal(browser[:2], bare[area][:2, :, :3]), key
-            delta = np.abs(actual[area].astype(float) - browser)
-            web[key] = {region: round(float(delta[mask[area]].mean()), 3) for region, mask in masks.items()}
+            delta = np.abs(actual.astype(float) - browser)
+            web[key] = {region: round(float(delta[mask].mean()), 3) for region, mask in masks.items()}
             assert web[key]["interior"] < 4, (key, "WebGPU", web[key])
-        error = np.abs(actual.astype(float) - swift)
+        error = np.abs(actual.astype(float) - swift[area])
         row = {key: round(float(error[mask].mean()), 3) for key, mask in masks.items()}
         # The flat steps isolate the crest. The shifted chart puts different
         # colors and line crossings under the same shoulder.
@@ -71,17 +79,17 @@ def check_capsule(directory, render, style, theme, *, contrast=False, web=None):
             check_contrast_capsule(row, style, steps=steps)
         elif style == "regular":
             check_regular_capsule(row, steps=steps, dark=theme == "dark")
-            if chart == "backdrop-shifted":
+            if chart == "backdrop-shifted" and render is not None:
                 scores.update(scaled_regular(render, source, swift, cy, theme))
         else:
             assert row["rim"] < (4 if steps else 8), (chart, row)
             assert row["interior"] < (2 if steps else 4.5), (chart, row)
         if style == "clear" and not steps:
-            offset = transect_offset(actual, swift, cy, 2, increased_contrast=contrast)
+            offset = transect_offset(actual, swift[area], cy-y, 2, increased_contrast=contrast)
             assert offset < (.5 if contrast else .25), (chart, offset)
             row["median_offset_pt"] = round(offset, 3)
         scores[chart] = row
-    if style == "regular" and not contrast:
+    if style == "regular" and not contrast and render is not None:
         scores.update(short_capsule(render, theme))
     return scores
 
