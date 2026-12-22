@@ -123,21 +123,50 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
       frame = win.requestAnimationFrame(tick);
     }
   }
-  function start(event, data) {
-    const capture = event.currentTarget;
-    if (event.isTrusted) capture.setPointerCapture(event.pointerId);
-    const top = body.scrollTop;
+  // Moving focus can synchronously suspend the page, detach the viewport
+  // or end this contact. Guard the press before focus, then keep the same
+  // listeners for the entire drag, including virtualized edge scrolling.
+  function press(event, box, ready, capture = event.currentTarget) {
+    const rtl = grid.matches(":dir(rtl)");
     const events = new AbortController();
-    drag = {...data, id: event.pointerId, capture, start: event.clientY, top, offset: top, events,
-      box: body.getBoundingClientRect(), rtl: grid.matches(":dir(rtl)")};
-    // Keep capture on the viewport as rows unmount during edge scrolling.
     const opts = {signal: events.signal, capture:true};
-    watchContact(capture,event,opts,cancel);
-    win.addEventListener("scroll", e => {
-      if (e.target !== body) currentBox();
-    }, opts);
-    if (data.grip) {
-      body.addEventListener("contextmenu", e => {
+    const checkRemoval = watchContact(capture,event,opts,() => {
+      if (drag?.events === events) cancel();
+      else events.abort();
+    });
+    const released = e => {
+      if (e.pointerId === event.pointerId) events.abort();
+    };
+    win.addEventListener("pointerup",released,opts);
+    try {
+      if (grid.getRootNode().activeElement !== grid) {
+        const before = revision;
+        grid.focus({preventScroll:true});
+        checkRemoval();
+        if (events.signal.aborted || signal.aborted || before !== revision ||
+            !grid.isConnected || grid.getRootNode().activeElement !== grid ||
+            !sameBox(box,body.getBoundingClientRect()) || rtl !== grid.matches(":dir(rtl)")) return;
+      }
+      ready(start);
+    } finally {
+      if (drag?.events !== events) events.abort();
+    }
+    function start(data) {
+      if (events.signal.aborted || signal.aborted || drag) return;
+      win.removeEventListener("pointerup",released,true);
+      if (event.isTrusted) {
+        try { capture.setPointerCapture(event.pointerId); }
+        catch (error) {
+          if (error.name !== "NotFoundError") throw error;
+          return;
+        }
+      }
+      const top = body.scrollTop;
+      drag = {...data, id: event.pointerId, capture, start: event.clientY, top, offset: top, events, box, rtl};
+      win.addEventListener("scroll", e => {
+        if (e.target !== body) currentBox();
+      }, opts);
+      if (data.grip) body.addEventListener("contextmenu", e => {
         e.preventDefault();
         e.stopImmediatePropagation();
       }, opts);
@@ -181,29 +210,30 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
       pick(tap.dataset.key,event);
     }
   }
-  function focusGrid() {
-    // Focus handlers can select a different row, replace the table, or
-    // send focus back to a field before the pointer gets capture.
-    const before = revision;
-    grid.focus({preventScroll:true});
-    return before === revision && !signal.aborted && grid.isConnected &&
-      grid.getRootNode().activeElement === grid;
-  }
   const touch = rowTouch(body,key => reader.get(key),(key,event) => {
-    if (focusGrid()) pick(key,event);
+    // Touch selection waits for release on the window. Keep watching the
+    // original row if its tap still needs to move focus.
+    if (grid.getRootNode().activeElement === grid) return pick(key,event);
+    const row = reader.get(key);
+    press(event,body.getBoundingClientRect(),() => {
+      if (reader.get(key) === row) pick(key,event);
+    },row);
   },open,signal);
   const cancel = () => { revision++; touch.cancel(); finish(true); };
   thumb.addEventListener("pointerdown", event => {
     if (drag || !event.isPrimary || event.button || auxiliaryPen(event)) return;
     event.preventDefault();
-    if (!focusGrid()) return;
-    const ratio = sync();
-    if (ratio) start(event, {ratio});
+    press(event,body.getBoundingClientRect(),start => {
+      const ratio = sync();
+      if (ratio) start({ratio});
+    });
   }, options);
   body.addEventListener("pointerdown", event => {
     if (drag || !event.isPrimary || event.button || auxiliaryPen(event) || event.target.closest("button,input,textarea,select,a,[contenteditable]")) return;
     const row = event.target.closest(".gl-table-row");
-    if (!row || !inside(event.clientX, event.clientY, body.getBoundingClientRect())) return;
+    if (!row) return;
+    const box = body.getBoundingClientRect();
+    if (!inside(event.clientX, event.clientY, box)) return;
     const id = row.dataset.key;
     const pen = event.pointerType === "pen";
     const handle = event.target.closest(".gl-table-move");
@@ -212,21 +242,25 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
       const plan = dragPlan(id);
       if (plan || deferPick(id)) {
         event.preventDefault();
-        if (focusGrid() && reader.get(id) === row)
-          start(event,{plan,tap:row,grip:{x:event.clientX,slop:pen ? 2 : 10}});
+        press(event,box,start => {
+          if (reader.get(id) === row)
+            start({plan,tap:row,grip:{x:event.clientX,slop:pen ? 2 : 10}});
+        });
       }
       return;
     }
     // The scroll viewport can receive focus. Letting the mouse move focus
     // there after capture would immediately cancel the newly started drag.
     event.preventDefault();
-    if (!focusGrid() || reader.get(id) !== row) return;
-    if (event.shiftKey || event.ctrlKey || event.metaKey) return pick(id, event);
-    // Keep the group together until this proves to be a plain click.
-    if (deferPick(id)) return start(event, {plan:dragPlan(id), tap:row});
-    pick(id,event,() => {
-      const plan = dragPlan(id);
-      if (plan) start(event,{plan});
+    press(event,box,start => {
+      if (reader.get(id) !== row) return;
+      if (event.shiftKey || event.ctrlKey || event.metaKey) return pick(id, event);
+      // Keep the group together until this proves to be a plain click.
+      if (deferPick(id)) return start({plan:dragPlan(id), tap:row});
+      pick(id,event,() => {
+        const plan = dragPlan(id);
+        if (plan) start({plan});
+      });
     });
   }, options);
   grid.addEventListener("pointermove", track, options);

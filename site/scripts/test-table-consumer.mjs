@@ -163,7 +163,8 @@ export async function checkTableConsumer(page, src) {
   const group = await checkGroupMoves(page, src);
   return {rows: 10000, positions, group, columns: await checkColumnMoves(page, src),
     interruptedDrags: ["release", "edge", "thumb", "appMove", "headerShift", "headerFocus",
-      "redirectFocus", "selectionFocus", "selectionUpdate", "freeze"],
+      "redirectFocus", "selectionFocus", "selectionUpdate", "freeze", "focusFreeze",
+      "focusCaptureLoss", "focusRelease", "focusShift"],
     builtThroughJump: result.jump[1], rowHeights: [result.density[0],result.density[5]],
     editorSelection: result.retained.slice(2, 4)};
 }
@@ -186,7 +187,7 @@ async function interruptDrags(page, grid) {
   const request = {row:"row/1",parent:null,before:"row/0"};
   // Focus can go back to the editor before selection or inside onChange.
   // Replacing the snapshot can also leave the same row under the pointer.
-  for (const action of ["redirectFocus","selectionFocus","selectionUpdate","freeze"]) {
+  for (const action of ["redirectFocus","selectionFocus","selectionUpdate","freeze","focusFreeze"]) {
     await grid.evaluate((grid,action) => {
       const {table,rows} = window.inventory;
       table.select("row/0");
@@ -195,6 +196,10 @@ async function interruptDrags(page, grid) {
       field.value = "draft";
       edit();
       if (action === "redirectFocus") grid.addEventListener("focus", edit, {once:true});
+      if (action === "focusFreeze") grid.addEventListener("focus", () => {
+        document.dispatchEvent(new Event("freeze"));
+        document.dispatchEvent(new Event("resume"));
+      }, {once:true});
       if (action === "selectionFocus") window.inventory.onSelection = edit;
       if (action === "selectionUpdate") window.inventory.onSelection = () => table.update(rows);
     },action);
@@ -210,7 +215,7 @@ async function interruptDrags(page, grid) {
     }
     assert(await line.isHidden(),action);
     await page.mouse.up();
-    const selected = action === "redirectFocus" ? "row/0" : "row/1";
+    const selected = ["redirectFocus","focusFreeze"].includes(action) ? "row/0" : "row/1";
     assert.deepEqual(await grid.evaluate(grid => {
       const {table,moves} = window.inventory;
       delete window.inventory.onSelection;
@@ -247,7 +252,7 @@ async function interruptDrags(page, grid) {
     const point = type => row.dispatchEvent(new PointerEvent(type, {bubbles:true, isPrimary:true,
       pointerId:13, pointerType:"touch", clientX:left+64, clientY:top+10}));
     const cursors = [];
-    for (const action of ["remount","pagehide","freeze","capture-loss","redirect","tap"]) {
+    for (const action of ["remount","pagehide","freeze","capture-loss","redirect","focusFreeze","tap"]) {
       point("pointerdown");
       if (action === "capture-loss") document.body.dispatchEvent(new PointerEvent("lostpointercapture",
         {bubbles:true, pointerId:13, pointerType:"touch"}));
@@ -264,11 +269,15 @@ async function interruptDrags(page, grid) {
       if (action === "redirect") grid.addEventListener("focus", () => {
         row.querySelector("input").focus({preventScroll:true});
       }, {once:true});
+      if (action === "focusFreeze") grid.addEventListener("focus", () => {
+        document.dispatchEvent(new Event("freeze"));
+        document.dispatchEvent(new Event("resume"));
+      }, {once:true});
       point("pointerup");
       cursors.push(table.value.cursor);
     }
     return cursors;
-  }), ["row/1","row/1","row/1","row/1","row/1","row/0"]);
+  }), ["row/1","row/1","row/1","row/1","row/1","row/1","row/0"]);
 
   // The grip takes focus on press, unlike an ordinary touch tap. Follow
   // each redirected press with a real drop target on the same rows.
@@ -280,20 +289,31 @@ async function interruptDrags(page, grid) {
     const {left,top,width,height} = grip.getBoundingClientRect();
     const result = [];
     for (const pointerType of ["pen","touch"]) {
-      for (const redirect of [true,false]) {
+      for (const interrupt of ["redirect","capture-loss","release","shift","drop"]) {
         field.focus({preventScroll:true});
-        if (redirect) grid.addEventListener("focus", () => field.focus({preventScroll:true}), {once:true});
+        if (interrupt === "redirect") grid.addEventListener("focus", () => field.focus({preventScroll:true}), {once:true});
+        if (interrupt === "capture-loss") grid.addEventListener("focus", () => {
+          document.body.dispatchEvent(new PointerEvent("lostpointercapture", {pointerId:17, pointerType, bubbles:true}));
+        }, {once:true});
         const point = (type,y) => grip.dispatchEvent(new PointerEvent(type, {bubbles:true, cancelable:true,
           pointerType, pointerId:17, isPrimary:true, clientX:left+width/3, clientY:y}));
+        if (interrupt === "release") grid.addEventListener("focus", () => point("pointerup",top), {once:true});
+        if (interrupt === "shift") grid.addEventListener("focus", () => {
+          window.inventory.host.style.top = "6px";
+        }, {once:true});
         point("pointerdown",top+height/2);
         point("pointermove",top-height+10);
         point("pointerup",top-height+10);
-        result.push([document.activeElement === field,moves.splice(0)]);
+        window.inventory.host.style.top = "0";
+        result.push([pointerType,interrupt,document.activeElement === field,moves.splice(0)]);
       }
     }
     table.setDensity("compact");
     return result;
-  }), [[true,[]],[false,[request]],[true,[]],[false,[request]]]);
+  }), ["pen","touch"].flatMap(type => [
+    [type,"redirect",true,[]], [type,"capture-loss",false,[]], [type,"release",false,[]],
+    [type,"shift",false,[]], [type,"drop",false,[request]]
+  ]));
 
   // Simulate an ancestor reflow between the last move and the release.
   // No resize notification can reach the table in this interval.
