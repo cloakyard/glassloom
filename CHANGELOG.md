@@ -9,7 +9,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 ### Added
 
 - [Orbit](site/orbit/README.md) brings the film’s player to an offline HTML file. Drag the sleeve, scrub three tracks and compare the same artwork with a native SwiftUI reference.
-- Web menus open from the button or contact point. In Orbit, hold the finish button and slide to a choice to preview it before lifting.
+- Desktop and Web menus open from the button or contact point. In Orbit, hold the finish button and slide to a choice to preview it before lifting.
+- Desktop tabs and the Web `tabDockLayers` helper magnify the lettering under a moving selection. The current destination stays visible while dragging.
 - [Sample and retarget a spring](docs/integration.md#retarget-a-custom-spring) with `GlassSpring` on desktop or `createSpring` on Web. Both expose position and velocity.
 - Active Web editors [start with a smaller WebGPU or WebGL 2 shader](ports/web/README.md#reduce-shader-startup-work). Volume, Field Notes and the React hook omit group, button and inactive shading before compilation. Mixed layouts switch to the full shader without another download.
 - The GPU check identifies a stalled WebGPU step and lets you run the check again without reopening the file.

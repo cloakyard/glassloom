@@ -152,7 +152,25 @@ pub(crate) fn reduced_motion(_cx: &App) -> bool {
         }
         gpg_reduce_motion()
     }
-    #[cfg(not(any(target_os = "macos", gpui_accesskit)))]
+    #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
+    {
+        use windows::Win32::UI::WindowsAndMessaging::{
+            SPI_GETCLIENTAREAANIMATION, SystemParametersInfoW,
+        };
+        // SPI_GETCLIENTAREAANIMATION writes a Win32 BOOL. Read the live
+        // preference so a change can also finish a running transition.
+        let mut enabled = 1_i32;
+        let result = unsafe {
+            SystemParametersInfoW(
+                SPI_GETCLIENTAREAANIMATION,
+                0,
+                Some(std::ptr::addr_of_mut!(enabled).cast()),
+                Default::default(),
+            )
+        };
+        result.is_ok() && enabled == 0
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows", gpui_accesskit)))]
     false
 }
 

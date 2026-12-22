@@ -7,9 +7,11 @@ use gpui::{
 use std::rc::Rc;
 mod columns;
 mod dock;
+mod lens;
 mod metrics;
 pub use columns::{GlassNavigationColumn, GlassNavigationSplitView, GlassNavigationVisibility};
 pub use dock::{GlassTabAccessoryPlacement, GlassTabSection};
+pub use lens::GlassTabLens;
 pub use metrics::{GlassTabBarLayout, GlassTabBarMetrics};
 
 /// A typed path above an implicit root. Repeated destinations are valid.
@@ -132,6 +134,7 @@ pub struct GlassTabView<K: Eq + Clone + Into<ElementId> + 'static> {
     tabs: Vec<GlassTab<K>>,
     select: Select<K>,
     dock: Option<dock::Dock>,
+    lens: GlassTabLens,
 }
 
 impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
@@ -146,7 +149,14 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
             tabs: Vec::new(),
             select: Rc::new(select),
             dock: None,
+            lens: GlassTabLens::default(),
         }
+    }
+
+    /// Configure the moving selection independently of layout or hit targets.
+    pub fn tab_lens(mut self, lens: GlassTabLens) -> Self {
+        self.lens = lens;
+        self
     }
 
     pub fn tab(mut self, tab: GlassTab<K>) -> Self {
@@ -194,7 +204,18 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
                 |_, _, _| {},
             ))
         };
-        let mut bar = bar;
+        let keys: Vec<_> = self.tabs.iter().map(|t| t.key.clone()).collect();
+        let titles: Vec<_> = self
+            .tabs
+            .iter()
+            .map(|t| (t.key.clone(), t.title.clone()))
+            .collect();
+        let lens = keys
+            .iter()
+            .position(|k| *k == self.selected)
+            .map(|current| lens::BarLens::new(&self.id, &keys, current, self.lens, w, _cx));
+        let moving = lens.as_ref().is_some_and(|lens| lens.moving);
+        let mut bar = bar.relative();
         for tab in self.tabs {
             let selected = tab.key == self.selected;
             if selected {
@@ -214,7 +235,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
                 .rounded(px(5.))
                 .border_1()
                 .border_color(rgba(0))
-                .when(selected, |d| {
+                .when(selected && !moving, |d| {
                     let (top, bottom) = if night {
                         (0x515151, 0x595959)
                     } else {
@@ -229,7 +250,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
                     .shadow_sm()
                 })
                 .when(!selected, |d| {
-                    d.hover(|h| h.bg(rgba(0x80808018)))
+                    d.when(!moving, |d| d.hover(|h| h.bg(rgba(0x80808018))))
                         .on_click(move |_, w, cx| select(pointer_key.clone(), w, cx))
                 });
             #[cfg(gpui_accesskit)]
@@ -257,7 +278,13 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
                     },
                 ))
             };
-            bar = bar.child(item.child(tab.title));
+            let item = item
+                .relative()
+                .when_some(lens.as_ref(), |d, lens| d.child(lens.target()));
+            bar = bar.child(item.child(div().when(moving, |d| d.opacity(0.)).child(tab.title)));
+        }
+        if let Some(lens) = lens {
+            bar = bar.child(lens.overlay(titles, self.select, None, false));
         }
         div()
             .id(self.id)

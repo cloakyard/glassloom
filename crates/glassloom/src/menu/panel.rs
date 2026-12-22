@@ -150,7 +150,7 @@ impl Panels {
             let outside = state.clone();
             let release = state.clone();
             let drop_outside = state.clone();
-            let top = position.map_or(state.read(cx).trigger_y, |point| point.y);
+            let top = position.map_or(state.read(cx).trigger.top(), |point| point.y);
             let height = px(10.)
                 + row_height * items.len() as f32
                 + px(11.) * items.iter().filter(|item| item.divider).count() as f32;
@@ -171,9 +171,42 @@ impl Panels {
                 below
             })
             .max(px(1.));
+            let reveal = if crate::pair_motion::reduced_motion(cx) {
+                None
+            } else {
+                let s = state.read(cx);
+                let source = if depth == 0 {
+                    self.position.map_or(s.trigger, |origin| Bounds {
+                        origin,
+                        size: Default::default(),
+                    })
+                } else {
+                    let parent = &s.scrolls[depth - 1];
+                    let y = position.unwrap().y + px(5.);
+                    let x = if left {
+                        parent.bounds().left()
+                    } else {
+                        parent.bounds().right()
+                    };
+                    Bounds {
+                        origin: point(x, y),
+                        size: gpui::size(px(0.), row_height),
+                    }
+                };
+                motion::Reveal::sample(
+                    source,
+                    depth > 0,
+                    if depth > 0 { left } else { flip },
+                    s.reveals[depth].elapsed(),
+                    self.surface.duration,
+                )
+            };
+            if reveal.is_some() {
+                window.request_animation_frame();
+            }
             let panel = self
                 .surface
-                .panel(window, cx, move |w| {
+                .panel(window, cx, reveal, move |w| {
                     if let Some((list, i, bounds, offset, row)) = anchor
                         && (list.bounds() != bounds
                             || list.offset() != offset
@@ -578,7 +611,14 @@ impl Panels {
                     },
                 )),
             }
-            .child(panel.child(list));
+            .child(if let Some(frame) = reveal {
+                panel.child(motion::RevealingList(
+                    list.opacity(frame.ink).into_any_element(),
+                    frame,
+                ))
+            } else {
+                panel.child(list)
+            });
             panels.push(
                 div()
                     .absolute()

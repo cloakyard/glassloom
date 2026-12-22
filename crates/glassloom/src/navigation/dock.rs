@@ -227,6 +227,12 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
             .iter()
             .position(|k| Some(k) == selected.as_ref())
             .unwrap_or_default();
+        let lens = lens::BarLens::new(&self.id, &keys, current, self.lens, w, cx);
+        let titles = self
+            .tabs
+            .iter()
+            .map(|t| (t.key.clone(), t.title.clone()))
+            .collect();
         let tabs_h = if keys.is_empty() {
             px(0.)
         } else {
@@ -240,6 +246,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
             .bottom(layout.content_inset)
             .overflow_hidden();
         let mut strip = div()
+            .relative()
             .flex()
             .w_full()
             .h(tabs_h)
@@ -321,17 +328,19 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
                     .line_height(m.tab_height - px(4.))
                     .rounded(m.selection_radius)
                     .border(px(2.))
-                    .border_color(if active && chosen {
+                    .border_color(if active && chosen && !lens.held {
                         rgb(0xb9e7ff)
                     } else {
                         rgba(0)
                     })
-                    .when(chosen, |d| {
-                        d.track_focus(&handle)
-                            .bg(rgb(0x115daf))
-                            .text_color(rgb(0xffffff))
+                    .when(chosen, |d| d.track_focus(&handle))
+                    .when(chosen && !lens.moving, |d| {
+                        d.bg(rgba(if dark(w) { 0xffffff22 } else { 0xffffff88 }))
+                            .text_color(rgb(if dark(w) { 0x72caff } else { 0x0050b4 }))
                     })
-                    .when(!chosen, |d| d.hover(|h| h.bg(rgba(0x7482942b))))
+                    .when(!chosen && !lens.moving, |d| {
+                        d.hover(|h| h.bg(rgba(0x7482942b)))
+                    })
                     .on_click(move |_, w, cx| {
                         focus(&stop, w, cx);
                         if !chosen {
@@ -372,10 +381,24 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
                         },
                     ))
                 };
-                row = row.child(item.child(div().w_full().truncate().child(tab.title)));
+                row = row.child(
+                    item.child(lens.target()).child(
+                        div()
+                            .w_full()
+                            .truncate()
+                            .when(lens.moving, |d| d.opacity(0.))
+                            .child(tab.title),
+                    ),
+                );
             }
             strip = strip.child(group.child(row));
         }
+        strip = strip.child(lens.overlay(
+            titles,
+            self.select.clone(),
+            Some(handle.clone()),
+            dock.opaque,
+        ));
         let select = self.select;
         let mut panel = div()
             .relative()
@@ -419,20 +442,16 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
                 }
             }
         });
-        div()
-            .id(self.id)
-            .relative()
-            .size_full()
-            .overflow_hidden()
-            .child(body)
-            .child(
-                div()
-                    .absolute()
-                    .bottom_0()
-                    .left_0()
-                    .right_0()
-                    .child(panel.child(strip)),
-            )
+        // Only the page is clipped. The floating selection may extend
+        // outside the dock's padding at the first and last destinations.
+        div().id(self.id).relative().size_full().child(body).child(
+            div()
+                .absolute()
+                .bottom_0()
+                .left_0()
+                .right_0()
+                .child(panel.child(strip)),
+        )
     }
 }
 

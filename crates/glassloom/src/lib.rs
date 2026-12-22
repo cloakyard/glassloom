@@ -123,7 +123,7 @@ pub use menu::{GlassMenu, GlassMenuItems, GlassMenuSurface};
 pub use navigation::{
     GlassNavigationColumn, GlassNavigationLink, GlassNavigationSplitView, GlassNavigationStack,
     GlassNavigationVisibility, GlassTab, GlassTabAccessoryPlacement, GlassTabBarLayout,
-    GlassTabBarMetrics, GlassTabSection, GlassTabView,
+    GlassTabBarMetrics, GlassTabLens, GlassTabSection, GlassTabView,
 };
 mod pair_motion;
 pub use pair_motion::{GlassPairMotion, GlassPairSpring};

@@ -2,6 +2,7 @@
 mod aim;
 mod contact;
 mod model;
+mod motion;
 mod panel;
 mod surface;
 use crate::{GlassCommandMenu, GlassLayoutDirection, button::PressAction};
@@ -49,7 +50,8 @@ struct State {
     scrolls: Vec<ScrollHandle>,
     #[cfg(target_os = "windows")]
     menu_ids: Vec<MenuIds>,
-    trigger_y: gpui::Pixels,
+    trigger: gpui::Bounds<gpui::Pixels>,
+    reveals: Vec<std::time::Instant>,
     first_enabled: Option<usize>,
     app_menu: Option<GlassCommandMenu>,
     snapshot: Option<GlassMenuItems>,
@@ -86,7 +88,8 @@ impl State {
             scrolls: vec![ScrollHandle::new()],
             #[cfg(target_os = "windows")]
             menu_ids: vec![MenuIds::new()],
-            trigger_y: px(0.),
+            trigger: Default::default(),
+            reveals: Vec::new(),
             first_enabled: None,
             app_menu: None,
             snapshot: None,
@@ -147,6 +150,7 @@ impl State {
             cx.notify();
         }
         if !tracking.open {
+            self.reveals.clear();
             self.touch_rows = false;
             self.snapshot = None;
         }
@@ -166,6 +170,7 @@ impl State {
                     .zip(&self.tracking.path)
                     .take_while(|(a, b)| a == b)
                     .count();
+                self.reveals.truncate(common + 1);
                 self.scrolls.truncate(common + 1);
                 self.scrolls
                     .resize_with(tracking.path.len() + 1, ScrollHandle::new);
@@ -175,6 +180,10 @@ impl State {
                     self.menu_ids
                         .resize_with(tracking.path.len() + 1, MenuIds::new);
                 }
+            }
+            if tracking.open {
+                self.reveals
+                    .resize_with(tracking.path.len() + 1, std::time::Instant::now);
             }
             self.tracking = tracking;
             cx.notify();
@@ -524,10 +533,10 @@ fn peer(
     .size_full()
 }
 
-fn record_top(state: &Entity<State>, top: gpui::Pixels, cx: &mut App) {
-    if state.read(cx).trigger_y != top {
+fn record_trigger(state: &Entity<State>, bounds: gpui::Bounds<gpui::Pixels>, cx: &mut App) {
+    if state.read(cx).trigger != bounds {
         state.update(cx, |s, cx| {
-            s.trigger_y = top;
+            s.trigger = bounds;
             if s.tracking.open {
                 cx.notify();
             }
@@ -671,7 +680,7 @@ impl RenderOnce for GlassMenu {
                     canvas(
                         |_, _, _| (),
                         move |bounds, _, w, cx| {
-                            record_top(&geometry, bounds.top(), cx);
+                            record_trigger(&geometry, bounds, cx);
                             let center = bounds.center();
                             let mut path = PathBuilder::stroke(px(1.6));
                             let sign = if rtl { -1. } else { 1. };
@@ -742,8 +751,17 @@ impl RenderOnce for GlassMenu {
                             if !disabled && !opaque && !tracking.open {
                                 w.prepare_glass(bounds, gpui::GlassPreparation::SURFACE);
                             }
-                            record_top(&geometry, bounds.top(), cx);
-                            let c = bounds.center();
+                            record_trigger(&geometry, bounds, cx);
+                            // Measure the entire button for the reveal. Only
+                            // the chevron is inset at the trailing edge.
+                            let c = point(
+                                if rtl {
+                                    bounds.left() + px(13.)
+                                } else {
+                                    bounds.right() - px(13.)
+                                },
+                                bounds.center().y,
+                            );
                             let mut path = PathBuilder::stroke(px(1.6));
                             path.move_to(c + point(px(-3.4), px(-1.6)));
                             path.line_to(c + point(px(0.), px(1.6)));
@@ -754,16 +772,8 @@ impl RenderOnce for GlassMenu {
                         },
                     )
                     .absolute()
-                    .map(|el| {
-                        if rtl {
-                            el.left(px(8.))
-                        } else {
-                            el.right(px(8.))
-                        }
-                    })
-                    .top_0()
-                    .w(px(10.))
-                    .h_full(),
+                    .inset_0()
+                    .size_full(),
                 )
                 .when(focused, |el| {
                     el.child(
