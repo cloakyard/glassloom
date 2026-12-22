@@ -270,6 +270,7 @@ export async function checkGPUFallbacks(browser, url, assets) {
     await hidden.close();
   }
   report.startupLoss = await checkStartupLoss(browser, url);
+  report.webglLoss = await checkWebGLLoss(browser, url);
   report.startupDeadline = await checkStartupDeadline(browser, url);
   await checkProbeDeadline(browser, url);
   return report;
@@ -369,6 +370,64 @@ function holdWebGLLink(mode) {
     if (program) track.programs++;
     return deleteProgram.call(this,program);
   };
+}
+
+// Lose the real context while linking, then lose it again after a paint.
+// Only an explicit retry may start another program after the second loss.
+export async function checkWebGLLoss(browser, url) {
+  const page = await browser.newPage({viewport:{width:390,height:740}});
+  page.setDefaultTimeout(12000);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  const lens = page.locator("#lens"), volume = page.locator("#volume");
+  const retry = page.getByRole("button", {name:"Retry glass"});
+  const attempts = () => page.evaluate(() => window.link.attempts);
+  async function lose() {
+    await page.evaluate(() => {
+      const gl = document.querySelector("#lens").getContext("webgl2");
+      window.loss = gl.getExtension("WEBGL_lose_context");
+      window.loss.loseContext();
+    });
+    await page.getByText(/WebGL 2 context was lost/).waitFor();
+    assert(await lens.isHidden());
+    assert(await retry.isHidden());
+    await volume.press("ArrowRight");
+  }
+  async function restore() {
+    await page.evaluate(() => new Promise(resolve => {
+      document.querySelector("#lens").addEventListener("webglcontextrestored", () => resolve(), {once:true});
+      window.loss.restoreContext();
+    }));
+  }
+  try {
+    await page.addInitScript(holdWebGLLink, "parallel");
+    await page.goto(url);
+    await page.waitForFunction(() => !!window.finishOld);
+    await page.context().setOffline(true);
+    await lose();
+    await page.evaluate(() => window.finishOld());
+    await restore();
+    await lens.waitFor();
+    assert.equal(await attempts(), 2);
+    assert.equal(await page.evaluate(() => window.link.programs), 1);
+    for (const before of [2, 3]) {
+      await lose();
+      await page.setViewportSize(before === 2 ? {width:740,height:390} : {width:390,height:740});
+      await restore();
+      await page.evaluate(async () => {
+        for (let i = 0; i < 6; i++) await new Promise(requestAnimationFrame);
+      });
+      assert.equal(await attempts(), before, "WebGL restarted without user input");
+      assert(await lens.isHidden());
+      await retry.press("Enter");
+      await lens.waitFor();
+      assert.equal(await attempts(), before + 1);
+      assert(await volume.evaluate(el => el === document.activeElement));
+    }
+    assert.equal(await page.locator("output").innerText(), "53%");
+    assert.deepEqual(errors, []);
+    return {automaticRestores:1, manualRestores:2, volume:"53%"};
+  } finally { await page.close(); }
 }
 
 // Hold actual browser resources past the startup deadline, then let

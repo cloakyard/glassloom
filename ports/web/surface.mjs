@@ -134,6 +134,7 @@ const explanations = {
   "webgl-pipeline": "The browser could not load or compile the WebGL 2 glass shader.",
   "webgl-draw": "Drawing the WebGL 2 surface failed.",
   "webgl-lost": "The WebGL 2 context was lost. Waiting for the browser to restore it.",
+  "webgl-recovery-limit": "The WebGL 2 context was lost again. Retry glass when ready.",
   canvas: "The browser could not create a WebGPU canvas.",
   "shader-load": "The glass shader could not be loaded or verified.",
   "startup-timeout": "Graphics setup timed out. The controls still work without glass.",
@@ -230,15 +231,20 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     else resizeCanvas(canvas, 1, 1);
   }
 
-  // Allow one replacement per page. A failing adapter must never start a retry loop.
+  // Both backends get one automatic replacement per mounted surface.
+  // Neither a page restore nor a manual retry replenishes this allowance.
   let attemptedRecovery = false;
+  function claimRecovery() {
+    if (attemptedRecovery) return false;
+    attemptedRecovery = true;
+    return true;
+  }
   function fallback(error, reason = webgpuReason ? "webgl-draw" : "draw") {
     // Device loss can beat pipeline creation. Detach that request now so
     // its late completion cannot overwrite a replacement or block a retry.
     if (reason === "device-lost" || reason === "gpu-error") cancelSetup();
-    const recover = reason === "device-lost" && !attemptedRecovery;
+    const recover = reason === "device-lost" && claimRecovery();
     if (error && !recover) console.warn("Glassloom switched to an opaque surface", reason, error);
-    if (recover) attemptedRecovery = true;
     renderer?.destroy();
     renderer = null;
     present(false);
@@ -541,7 +547,6 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     const current = revision;
     if (!canRetry(failure) || opaque() || current !== revision) return false;
     // An acquired context fixes the backend for the canvas lifetime.
-    // A manual retry never resets the automatic device-loss allowance.
     if (!webglBound) webgpuReason = null;
     failure = null;
     schedule();
@@ -578,7 +583,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   }, options);
   canvas.addEventListener("webglcontextrestored", () => {
     if (failure !== "webgl-lost") return;
-    failure = null;
+    // Only offer Retry once the browser can accept a new program.
+    failure = claimRecovery() ? null : "webgl-recovery-limit";
     schedule();
   }, options);
   for (const pref of [dark, contrast, reduced]) pref.addEventListener("change", schedule, options);
