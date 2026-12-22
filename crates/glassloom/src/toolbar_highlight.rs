@@ -146,6 +146,7 @@ pub(crate) struct Lift {
     held: bool,
     start: Instant,
     from: f32,
+    speed: f32,
 }
 
 impl Lift {
@@ -154,16 +155,23 @@ impl Lift {
             held: false,
             start: Instant::now(),
             from: 0.,
+            speed: 0.,
         }
     }
 
-    fn sample(&self, now: Instant) -> (f32, bool) {
+    fn duration(&self) -> f32 {
+        if self.held { 0.09 } else { 0.125 }
+    }
+
+    fn sample(&self, now: Instant) -> (f32, f32, bool) {
         let target = if self.held { 1. } else { 0. };
-        let duration = if self.held { 0.09 } else { 0.125 };
-        let t = (now.duration_since(self.start).as_secs_f32() / duration).min(1.);
+        let elapsed = now.saturating_duration_since(self.start).as_secs_f32();
+        let (value, speed) =
+            crate::spring::lift(self.from, target, self.speed, elapsed, self.duration());
         (
-            target + (self.from - target) * (1. - t).powi(3),
-            t < 1. && self.from != target,
+            value,
+            speed,
+            elapsed < self.duration() && self.from != target,
         )
     }
 
@@ -172,14 +180,24 @@ impl Lift {
         if reduced || !window.is_window_active() {
             self.held = false;
             self.from = 0.;
+            self.speed = 0.;
             return 0.;
         }
         if held != self.held {
-            self.from = self.sample(now).0;
+            let (from, speed, moving) = self.sample(now);
+            self.from = from;
             self.held = held;
             self.start = now;
+            // From rest preserve the measured cubic ease-out.
+            self.speed = if moving {
+                speed
+            } else if held {
+                3. / self.duration()
+            } else {
+                -3. / self.duration()
+            };
         }
-        let (value, moving) = self.sample(now);
+        let (value, _, moving) = self.sample(now);
         if moving {
             window.request_animation_frame();
         }

@@ -1,0 +1,185 @@
+//! Continuous-time response shared by the switch and toolbar. See also
+//! `ports/web/spring.mjs` and the SwiftUI reference in SpringSamples.swift.
+use std::time::Duration;
+
+/// One position and its instantaneous velocity in units per second.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GlassSpringSample {
+    pub value: f64,
+    pub velocity: f64,
+}
+
+// Unlike horizontal travel, material lift also drives opacity. Keep the
+// measured finite press/release durations and never overshoot 0...1. A turn
+// retains the incoming derivative, dissipating it in the first half of the
+// new transition. Both value and derivative meet the base curve there.
+pub(crate) fn lift(from: f32, to: f32, velocity: f32, t: f32, duration: f32) -> (f32, f32) {
+    if t >= duration || from == to {
+        return (to, 0.);
+    }
+    let delta = to - from;
+    let u = t / duration;
+    let travel = u * u * (3. - 2. * u);
+    let speed = 6. * delta * u * (1. - u) / duration;
+    let window = if velocity * delta < 0. {
+        // Near a stop, shorten the braking time instead of clipping the
+        // incoming velocity. The added pulse peaks at 4/27 of speed × window.
+        let margin = if velocity > 0. { 1. - from } else { from };
+        (duration * 0.5).min(3. * margin / velocity.abs())
+    } else {
+        duration
+    };
+    if window == 0. {
+        return (from + delta * travel, speed);
+    }
+    // For travel toward the target, bound the first Bézier control point.
+    let velocity = velocity.clamp(-3. * from / window, 3. * (1. - from) / window);
+    let v = (1. - t / window).max(0.);
+    (
+        (from + delta * travel + velocity * t * v * v).clamp(0., 1.),
+        speed + velocity * v * (3. * v - 2.),
+    )
+}
+
+/// A scalar spring with the duration and nonnegative bounce of SwiftUI's Spring.
+/// Evaluate from the original input timestamp at any refresh rate. To retarget,
+/// pass the current sample's value and velocity as the new initial conditions.
+#[derive(Clone, Copy, Debug)]
+pub struct GlassSpring {
+    decay: f64,
+    frequency: f64,
+}
+
+impl GlassSpring {
+    /// A critically damped response. Zero duration gives immediate placement.
+    pub fn smooth(duration: Duration) -> Self {
+        let decay = if duration.is_zero() {
+            0.
+        } else {
+            std::f64::consts::TAU / duration.as_secs_f64()
+        };
+        Self {
+            decay,
+            frequency: 0.,
+        }
+    }
+
+    /// The duration is the response period. Settling may take longer.
+    /// Returns `None` unless bounce is finite and in `0..1`.
+    pub fn new(duration: Duration, bounce: f64) -> Option<Self> {
+        if !(0.0..1.0).contains(&bounce) {
+            return None;
+        }
+        let omega = Self::smooth(duration).decay;
+        Some(Self {
+            decay: omega * (1. - bounce),
+            frequency: omega * (bounce * (2. - bounce)).sqrt(),
+        })
+    }
+
+    // Measured desktop switch travel, in radians per second. Keep the
+    // original fitted constants without rounding them through Duration.
+    pub(crate) const SWITCH: Self = Self {
+        decay: 8.4,
+        frequency: 9.2,
+    };
+
+    /// Limit a new smooth layout step to the fastest launch that cannot
+    /// cross its target. Only deliberate turns get the return impulse.
+    pub(crate) fn launch(self, distance: f64, velocity: f64, reversal: f64) -> f64 {
+        let limit = self.decay * distance;
+        if distance * velocity < 0. {
+            limit * reversal
+        } else {
+            velocity.abs().min(limit.abs()).copysign(distance)
+        }
+    }
+
+    /// Sample without advancing or allocating any animation state.
+    pub fn sample(self, from: f64, to: f64, velocity: f64, elapsed: Duration) -> GlassSpringSample {
+        self.at_seconds(from, to, velocity, elapsed.as_secs_f64())
+    }
+
+    pub(crate) fn at_seconds(self, from: f64, to: f64, velocity: f64, t: f64) -> GlassSpringSample {
+        let d = self.decay;
+        let w = self.frequency;
+        if d == 0. {
+            return GlassSpringSample {
+                value: to,
+                velocity: 0.,
+            };
+        }
+        if t == 0. {
+            return GlassSpringSample {
+                value: from,
+                velocity,
+            };
+        }
+        let (s, c) = if w == 0. {
+            (t, 1.)
+        } else {
+            let (sin, cos) = (w * t).sin_cos();
+            (sin / w, cos)
+        };
+        let envelope = (-d * t).exp();
+        let a = from - to;
+        GlassSpringSample {
+            value: to + envelope * (a * c + (velocity + d * a) * s),
+            velocity: envelope * (velocity * c - ((d * d + w * w) * a + d * velocity) * s),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sampled_velocity_restarts_the_same_curve_between_refreshes() {
+        for bounce in [0., 1e-12, 0.15, 0.30, 0.8] {
+            let spring = GlassSpring::new(Duration::from_millis(350), bounce).unwrap();
+            for hz in [60, 120] {
+                let step = Duration::from_secs_f64(1. / f64::from(hz));
+                let mut state = GlassSpringSample {
+                    value: 32.,
+                    velocity: 90.,
+                };
+                for n in 1..=hz {
+                    state = spring.sample(state.value, 4., state.velocity, step);
+                    let direct = spring.sample(32., 4., 90., step * n);
+                    assert!((state.value - direct.value).abs() < 1e-9);
+                    assert!((state.velocity - direct.velocity).abs() < 1e-8);
+                }
+            }
+        }
+        assert!(GlassSpring::new(Duration::ZERO, f64::NAN).is_none());
+        assert!(GlassSpring::new(Duration::ZERO, 1.).is_none());
+        let stopped = GlassSpring::smooth(Duration::ZERO).sample(32., 4., 9., Duration::ZERO);
+        assert_eq!((stopped.value, stopped.velocity), (4., 0.));
+    }
+
+    #[test]
+    fn a_press_keeps_its_measured_curve_and_a_turn_brakes_before_the_stop() {
+        // Switch, slider and paired toolbar button at their original timings.
+        for (rise, drop, slope) in [(0.205, 0.205, 0.), (0.125, 0.125, 1.), (0.09, 0.125, 3.)] {
+            for n in 1..100 {
+                let u = n as f32 / 100.;
+                let (from, v) = lift(0., 1., slope / rise, u * rise, rise);
+                let expected = match slope {
+                    0. => u * u * (3. - 2. * u),
+                    1. => u * (1. + u - u * u),
+                    _ => 1. - (1. - u).powi(3),
+                };
+                assert!((from - expected).abs() < 1e-6);
+                let turn = lift(from, 0., v, 0., drop);
+                assert_eq!(turn.0, from);
+                assert!((turn.1 - v).abs() < 1e-5);
+                for i in 0..=100 {
+                    let (value, speed) = lift(from, 0., v, drop * (i as f32 / 100.), drop);
+                    assert!((0.0..=1.0).contains(&value) && speed.is_finite());
+                }
+                assert_eq!(lift(from, 0., v, drop, drop), (0., 0.));
+            }
+        }
+    }
+}

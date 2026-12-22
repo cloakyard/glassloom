@@ -9,6 +9,7 @@ use std::time::Instant;
 pub struct GlassSliderThumb {
     pointer: Option<(Pixels, Instant)>,
     lift: Option<(Instant, GlassSliderThumbFrame)>,
+    lift_speed: f32,
     // Recent signed travel controls stretch. Distance controls recoil even
     // when a quick reversal cancels the signed travel.
     travel: f32,
@@ -78,6 +79,21 @@ impl GlassSliderThumbFrame {
 }
 
 impl GlassSliderThumb {
+    const LIFT: f32 = 0.125;
+
+    fn lift_at(&self, now: Instant, target: f32) -> (f32, f32) {
+        let Some((start, from)) = self.lift else {
+            return (target, 0.);
+        };
+        crate::spring::lift(
+            from.lift,
+            target,
+            self.lift_speed,
+            now.saturating_duration_since(start).as_secs_f32(),
+            Self::LIFT,
+        )
+    }
+
     pub fn press(&mut self, x: Pixels) {
         self.press_at(x, Instant::now());
     }
@@ -89,6 +105,11 @@ impl GlassSliderThumb {
         *self = Self {
             pointer: Some((x, now)),
             lift: Some((now, shape)),
+            lift_speed: if shape.lift == 0. {
+                1. / Self::LIFT
+            } else {
+                self.lift_at(now, if self.is_pressed() { 1. } else { 0. }).1
+            },
             ..Self::default()
         };
     }
@@ -138,6 +159,7 @@ impl GlassSliderThumb {
             let (shape, _) = self.geometry(now, false);
             *self = Self {
                 lift: Some((now, shape)),
+                lift_speed: self.lift_at(now, 1.).1,
                 ..Self::default()
             };
         }
@@ -216,7 +238,7 @@ impl GlassSliderThumb {
         let (u, from) = match self.lift {
             Some((start, from)) => {
                 let elapsed = now.saturating_duration_since(start).as_secs_f32();
-                ((elapsed / 0.125).min(1.), from)
+                ((elapsed / Self::LIFT).min(1.), from)
             }
             None => (1., target),
         };
@@ -226,7 +248,7 @@ impl GlassSliderThumb {
             u * u * (3. - 2. * u)
         };
         let mut shape = GlassSliderThumbFrame {
-            lift: from.lift + (target.lift - from.lift) * progress,
+            lift: self.lift_at(now, target.lift).0,
             strain: from.strain * (1. - progress),
         };
         let mut moving = u < 1.;
@@ -302,6 +324,28 @@ mod tests {
             thumb.geometry(at(380), false),
             (GlassSliderThumbFrame::REST, false)
         );
+    }
+
+    #[test]
+    fn quick_release_and_repress_carry_the_presented_lift_velocity() {
+        let start = Instant::now();
+        let mut thumb = GlassSliderThumb::default();
+        thumb.press_at(px(10.), start);
+        for (ms, pressed) in [(42, false), (90, true)] {
+            let now = start + Duration::from_millis(ms);
+            let step = Duration::from_micros(50);
+            let before = thumb.sample_at(now - step, false).lift;
+            let at = thumb.sample_at(now, false).lift;
+            if pressed {
+                thumb.press_at(px(10.), now);
+            } else {
+                thumb.release_at(now);
+            }
+            let after = thumb.sample_at(now + step, false).lift;
+            assert_eq!(thumb.sample_at(now, false).lift, at);
+            assert!((at - before).abs() > 1e-4);
+            assert!(((at - before) - (after - at)).abs() < 4e-6);
+        }
     }
 
     #[test]

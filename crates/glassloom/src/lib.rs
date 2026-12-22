@@ -127,6 +127,8 @@ pub use navigation::{
 };
 mod pair_motion;
 pub use pair_motion::{GlassPairMotion, GlassPairSpring};
+mod spring;
+pub use spring::{GlassSpring, GlassSpringSample};
 mod picker;
 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
 mod picker_access;

@@ -1,4 +1,5 @@
 //! Time-based motion for two toolbar controls sharing the same gap.
+use crate::GlassSpring;
 use gpui::{App, Pixels, Window, px};
 use std::time::{Duration, Instant};
 
@@ -31,11 +32,13 @@ pub struct GlassPairMotion {
     target: f32,
     from: f32,
     presented: f32,
-    slope: f32,
-    // Signed derivative of the presented gap with respect to t = omega * seconds.
-    speed: f32,
-    omega: f32,
-    reversal_slope: f32,
+    response: GlassSpring,
+    // Both speeds are in points per second. An unpainted retarget must
+    // never overwrite the last presented velocity.
+    launch: f64,
+    speed: f64,
+    reversal: f64,
+    instant: bool,
     start: Instant,
 }
 
@@ -57,14 +60,11 @@ impl GlassPairMotion {
             target: gap,
             from: gap,
             presented: gap,
-            slope: 1.,
+            response: GlassSpring::smooth(spring.duration),
+            launch: 0.,
             speed: 0.,
-            omega: if spring.duration.is_zero() {
-                0.
-            } else {
-                std::f32::consts::TAU / spring.duration.as_secs_f32()
-            },
-            reversal_slope: 1. - impulse,
+            reversal: f64::from(impulse),
+            instant: spring.duration.is_zero(),
             start: Instant::now(),
         }
     }
@@ -83,7 +83,7 @@ impl GlassPairMotion {
         if !gap.is_finite() || gap == self.target {
             return;
         }
-        if self.omega == 0. {
+        if self.instant {
             self.target = gap;
             self.finish();
             return;
@@ -93,14 +93,12 @@ impl GlassPairMotion {
         // step keep the presented velocity, capped at omega * distance so a
         // close destination cannot be crossed. No intermediate paint means
         // no new momentum, even if several commands arrive in one frame.
-        self.slope = if distance == 0. {
+        if distance == 0. {
             self.speed = 0.;
-            1.
-        } else if self.speed * distance < 0. {
-            self.reversal_slope
-        } else {
-            1. - (self.speed / distance).min(1.)
-        };
+        }
+        self.launch = self
+            .response
+            .launch(f64::from(distance), self.speed, self.reversal);
         self.from = self.presented;
         self.target = gap;
         self.start = now;
@@ -127,15 +125,17 @@ impl GlassPairMotion {
     }
 
     fn advance(&mut self, now: Instant, reduce_motion: bool) -> f32 {
-        let t = now.saturating_duration_since(self.start).as_secs_f32() * self.omega;
-        let decay = (-t).exp();
-        let scaled = self.slope * t;
-        let remaining = (self.from - self.target) * (1. + scaled) * decay;
-        if reduce_motion || remaining.abs() < 0.02 {
+        let sample = self.response.sample(
+            f64::from(self.from),
+            f64::from(self.target),
+            self.launch,
+            now.saturating_duration_since(self.start),
+        );
+        if reduce_motion || (sample.value - f64::from(self.target)).abs() < 0.02 {
             self.finish();
         } else {
-            self.presented = self.target + remaining;
-            self.speed = (self.target - self.from) * (1. - self.slope + scaled) * decay;
+            self.presented = sample.value as f32;
+            self.speed = sample.velocity;
         }
         self.presented
     }

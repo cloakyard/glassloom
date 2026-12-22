@@ -19,6 +19,7 @@ struct Transition {
 }
 
 impl Transition {
+    const LIFT: f32 = 0.205;
     const HELD_END: f32 = 0.70;
     const FINISH: f32 = 0.14;
 
@@ -95,14 +96,14 @@ impl Transition {
 
     // Damped displacement and its derivative, in track lengths and lengths/second.
     fn spring(self, t: f32) -> (f32, f32) {
-        const DECAY: f32 = 8.4;
-        const RATE: f32 = 9.2;
-        let (sin, cos) = (RATE * t).sin_cos();
-        let envelope = (-DECAY * t).exp();
-        let a = self.from - self.to;
-        let b = (self.velocity + DECAY * a) / RATE;
-        let offset = envelope * (a * cos + b * sin);
-        let speed = envelope * RATE * (b * cos - a * sin) - DECAY * offset;
+        let sample = crate::GlassSpring::SWITCH.at_seconds(
+            f64::from(self.from - self.to),
+            0.,
+            f64::from(self.velocity),
+            f64::from(t),
+        );
+        let offset = sample.value as f32;
+        let speed = sample.velocity as f32;
         let left = self.spring_end - t;
         if self.spring_end < Self::HELD_END && left < Self::FINISH {
             // Differentiate the envelope as well as the spring. A new drag
@@ -117,16 +118,17 @@ impl Transition {
 
     fn sample(self, now: Instant, spring: bool) -> (f32, bool) {
         let t = now.saturating_duration_since(self.start).as_secs_f32();
-        let end = if spring { self.spring_end } else { 0.205 };
+        let end = if spring { self.spring_end } else { Self::LIFT };
         if (self.from == self.to && self.velocity == 0.) || t >= end {
             return (self.to, false);
         }
         if spring {
             return (self.spring(t).0, true);
         }
-        let u = t / end;
-        let progress = u * u * (3. - 2. * u);
-        (self.from + (self.to - self.from) * progress, true)
+        (
+            crate::spring::lift(self.from, self.to, self.velocity, t, end).0,
+            true,
+        )
     }
 
     // If software Vulkan held the queue across a paint, preserve the middle
@@ -150,6 +152,9 @@ impl Transition {
             let velocity = if spring && moving {
                 let t = now.saturating_duration_since(self.start).as_secs_f32();
                 self.spring(t).1 * (self.to - from).abs().min(1.)
+            } else if moving {
+                let t = now.saturating_duration_since(self.start).as_secs_f32();
+                crate::spring::lift(self.from, self.to, self.velocity, t, Self::LIFT).1
             } else {
                 0.
             };
