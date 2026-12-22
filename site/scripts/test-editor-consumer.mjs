@@ -1322,7 +1322,7 @@ export async function checkEditorIntegrity(page) {
   await edit.waitFor();
 }
 
-export async function checkPhoto(page) {
+export async function checkPhoto(page, switchRenderer) {
   if (page.context().browser().browserType().name() === "chromium") await checkNoteComposition(page);
   const picker = page.locator("#photo"), remove = page.locator("#remove");
   const title = page.locator("#title");
@@ -1363,6 +1363,7 @@ export async function checkPhoto(page) {
   const red = await png("red"), blue = await png("blue");
   await picker.setInputFiles(red);
   await painted();
+  if (switchRenderer) await switchRenderer("WebGL 2");
   assert.deepEqual(await color(),[255,0,0,255]);
   await page.evaluate(() => {
     const decode = HTMLImageElement.prototype.decode;
@@ -1386,6 +1387,7 @@ export async function checkPhoto(page) {
   assert.deepEqual(await color(),[0,0,255,255]);
   await remove.click();
   await painted();
+  if (switchRenderer) await switchRenderer("Auto");
   assert.deepEqual(await color(),original);
   await picker.setInputFiles({...blue,buffer:Buffer.from("invalid")});
   await page.getByText(/Could not open/).waitFor();

@@ -37,7 +37,7 @@ async function exercise(page,name,live) {
     for (const [width,height] of [[320,568],[844,390]]) {
       await page.setViewportSize({width,height});
       await page.waitForFunction(width => innerWidth === width,width);
-      // The report itself can scroll. Both actions must stay in view.
+      // The report itself can scroll. All actions must stay in view.
       assert(await panel.evaluate(d => d.scrollHeight <= d.clientHeight+1 && d.scrollWidth <= d.clientWidth+1),
         `Clipped report controls at ${width}×${height}`);
     }
@@ -48,6 +48,28 @@ async function exercise(page,name,live) {
     await panel.getByRole("button",{name:"Close"}).tap();
     assert.equal(await el("#title").inputValue(),"Private draft");
     assert.equal(await page.getByRole("slider").inputValue(),"37");
+    await page.setViewportSize({width:390,height:844});
+    const check = page.getByRole("button",{name:"Device check"});
+    // Change context with a local photo, then switch back after revocation.
+    // The old canvas must release its pixels before the replacement appears.
+    await checkPhoto(page,async preference => {
+      const auto = preference === "Auto";
+      const old = await el("#glass").elementHandle();
+      await check.tap();
+      await panel.getByRole("button",{name:auto ? "Use Auto" : "Try WebGL 2"}).tap();
+      assert(await old.evaluate(c => !c.isConnected && c.hidden && c.width === 1 && c.height === 1));
+      await old.dispose();
+      await page.waitForFunction(([mode,auto]) => {
+        const out = document.querySelector("output");
+        return out.value === mode && out.title && out.title.includes("disabled for this surface") !== auto;
+      },[mode,auto]);
+      await check.tap();
+      const next = await field.inputValue();
+      assert(next.includes("Preference · "+preference) && next.includes("Renderer · "+mode),next);
+      assert.doesNotMatch(next,/Private draft|file:|blob:|photo\.png/);
+      await panel.getByRole("button",{name:"Close"}).tap();
+      assert.equal(await page.getByRole("slider").inputValue(),"37");
+    });
     return;
   }
   if (name === "palette" && live) {
@@ -547,7 +569,7 @@ async function check(engine,directory,names) {
         // Firefox does not emit a request for the local document itself.
         assert.equal(page.url(),file);
         // Locally generated artwork and selected photos use object URLs.
-        const local = url => ["daybreak","editor"].includes(name) && url.startsWith("blob:");
+        const local = url => ["daybreak","editor","editor-check"].includes(name) && url.startsWith("blob:");
         assert.deepEqual(requests.splice(0).filter(url => url !== file && !local(url)),[]);
       } catch (error) {
         console.error(engine.name(),name,errors,requests,await page.locator("#mode,#renderer,#render-status").allTextContents());

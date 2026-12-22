@@ -134,17 +134,36 @@ function landscape(canvas,dark) {
 }
 const scenic = {paintBackdrop:landscape,backdropKey:() => true};
 const retry = get("retry");
-surface = mountSurface({art:get("art"),canvas:get("glass"),shader:loadShader,overlay:true,preferStandalone:true,scrollSource:main,
-  opaque:() => get("solid").checked, ...scenic,
-  layers:[editorLayer(tools.rail),editorLayer(get("panel")),editorLayer(get("dock")),
-    {...editorLayer(dock.indicator,() => ({strength:.15})),enabled:() => get("lens").checked,
-      present({live}) { dock.indicator.toggleAttribute("data-gl-live",live && get("lens").checked); }}],
-  onState({backend,detail,canRetry}) {
-    const mode = backend ?? "Solid";
-    if (output.value !== mode) output.value = mode;
-    if (output.title !== detail) output.title = detail;
-    if (retry.hidden === canRetry) retry.hidden = !canRetry;
-  }});
+let backdrop = scenic;
+function setBackdrop(source) {
+  backdrop = source;
+  surface.setBackdrop(source);
+}
+function mountEditorSurface(webgpu = true) {
+  if (surface) {
+    // The context type belongs to the canvas. Only replace the lens,
+    // preserving the current draft, photo permission and editor controls.
+    surface.destroy();
+    const canvas = get("glass");
+    canvas.replaceWith(canvas.cloneNode(false));
+    output.value = "Checking…";
+    output.title = "";
+    retry.hidden = true;
+  }
+  surface = mountSurface({art:get("art"),canvas:get("glass"),shader:loadShader,webgpu,
+    overlay:true,preferStandalone:true,scrollSource:main,opaque:() => get("solid").checked, ...backdrop,
+    layers:[editorLayer(tools.rail),editorLayer(get("panel")),editorLayer(get("dock")),
+      {...editorLayer(dock.indicator,() => ({strength:.15})),enabled:() => get("lens").checked,
+        present({live}) { dock.indicator.toggleAttribute("data-gl-live",live && get("lens").checked); }}],
+    onState({backend,detail,canRetry}) {
+      const mode = backend ?? "Solid";
+      if (output.value !== mode) output.value = mode;
+      if (output.title !== detail) output.title = detail;
+      if (retry.hidden === canRetry) retry.hidden = !canRetry;
+    }});
+  if (!backdrop) surface.setBackdrop(null);
+}
+mountEditorSurface();
 retry.onclick = () => {
   if (surface.retry() && document.activeElement === retry) get("solid").focus({preventScroll:true});
 };
@@ -162,7 +181,7 @@ const photos = createAsyncImage(({phase,image}) => {
   } else if (phase === "failed") {
     restore("Could not open that photo. Try JPEG, PNG or WebP.");
   } else if (phase === "ready") {
-    surface.setBackdrop({backdropKey:() => image,paintBackdrop(canvas,dark) {
+    setBackdrop({backdropKey:() => image,paintBackdrop(canvas,dark) {
       const ctx = canvas.getContext("2d"), {width,height} = canvas;
       const scale = Math.max(width/image.naturalWidth,height/image.naturalHeight);
       const w = image.naturalWidth*scale, h = image.naturalHeight*scale;
@@ -175,12 +194,12 @@ const photos = createAsyncImage(({phase,image}) => {
   }
 });
 function forgetPhoto() {
-  surface.setBackdrop(null);
+  setBackdrop(null);
   photos.clear();
 }
 function restore(message) {
   forgetPhoto();
-  surface.setBackdrop(scenic);
+  setBackdrop(scenic);
   if (document.activeElement === remove) get("background").focus();
   remove.hidden = true;
   notice.textContent = message;

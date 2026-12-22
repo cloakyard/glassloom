@@ -1,9 +1,9 @@
-// Only bundled by --editor-check. Observe the editor without requesting
-// another GPU context, reading the draft or sampling any canvas pixels.
-export function mountDeviceCheck(version) {
+// Only bundled by --editor-check. Reading the report doesn't access
+// the draft, sample pixels or request another graphics context.
+export function mountDeviceCheck(version, mountEditorSurface) {
   const main = document.querySelector("main");
   const output = main.querySelector("output");
-  const glass = document.getElementById("glass");
+  let auto = true;
   const open = document.createElement("button");
   open.type = "button";
   open.textContent = "Device check";
@@ -18,7 +18,9 @@ export function mountDeviceCheck(version) {
         padding:1.25rem; border:0; border-radius:1.75rem; color:CanvasText; background:Canvas; }
       #device-check[open] { display:flex; flex-direction:column; gap:.75rem; }
       #device-check::backdrop { background:rgb(0 0 0 / .33); }
-      #device-check h2 { font-size:1.25rem; margin:0; }
+      #device-check h2 { font-size:1.15rem; margin:0; }
+      #device-check header button { border:0; border-radius:1.5rem; padding-inline:.75rem;
+        background:var(--gl-selected); color:inherit; cursor:pointer; white-space:nowrap; }
       #device-check p { font-size:.92rem; line-height:1.4; margin:0; }
       #device-check textarea { box-sizing:border-box; width:100%; min-height:6rem; height:19rem;
         padding:.75rem; border-radius:.875rem; font:1rem/1.4 system-ui,sans-serif; resize:none; }
@@ -26,10 +28,10 @@ export function mountDeviceCheck(version) {
       #device-check button { min-height:44px; }
       @media (max-height:30rem) {
         #device-check[open] { padding:1rem; gap:.5rem; }
-        #device-check h2 + p { display:none; }
+        #device-check header + p { display:none; }
       }
     </style>
-    <h2 id="check-title">Device check</h2>
+    <header><h2 id="check-title">Device check</h2><button type="button">Try WebGL 2</button></header>
     <p>Try the slider, rotate the screen and return from another tab. Reopen this report to see changes.</p>
     <textarea readonly aria-label="Device report"></textarea>
     <p role="status">This report stays on your device. It excludes text, photos and file names.</p>
@@ -38,7 +40,13 @@ export function mountDeviceCheck(version) {
   const report = dialog.querySelector("textarea");
   const status = dialog.querySelector('[role="status"]');
   const hint = status.textContent;
-  const [close,copy] = dialog.querySelectorAll("button");
+  const [change,close,copy] = dialog.querySelectorAll("button");
+  change.onclick = () => {
+    auto = !auto;
+    change.textContent = auto ? "Try WebGL 2" : "Use Auto";
+    dialog.close();
+    mountEditorSurface(auto);
+  };
   const inputs = new Set(), layouts = new Set();
   let hidden = document.hidden, returns = 0, edits = 0, zoom = 1;
   function sample() {
@@ -64,8 +72,10 @@ export function mountDeviceCheck(version) {
   });
   open.onclick = () => {
     sample();
+    const glass = document.getElementById("glass");
     report.value = [
       "Field Notes · " + version,
+      "Preference · " + (auto ? "Auto" : "WebGL 2 only"),
       "Renderer · " + output.value,
       output.title,
       !glass.hidden && "Glass · " + glass.width + " × " + glass.height + " px",

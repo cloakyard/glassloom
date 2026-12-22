@@ -108,7 +108,7 @@ export async function buildOfflineEditor(destination,{deviceCheck = false} = {})
     assert.notEqual(contents,entry);
     if (deviceCheck) {
       await writeFile(join(app,"device-check.mjs"),await read("scripts/device-check.mjs"));
-      contents += `\nimport {mountDeviceCheck} from "./device-check.mjs";mountDeviceCheck("${version}");`;
+      contents += `\nimport {mountDeviceCheck} from "./device-check.mjs";mountDeviceCheck("${version}",mountEditorSurface);`;
     }
     const {outputFiles:[script]} = await build({
       stdin:{contents,resolveDir:app}, bundle:true, format:"iife", minify:true, write:false,
