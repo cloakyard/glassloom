@@ -78,10 +78,22 @@ Open the local URL printed by Vite. Change Exposure, press Enter and choose Undo
 - **Navigation** — Pass `adaptive: {container: editor, showTogether: true, invalidate}` to `mountTabDock` for two writing panels. Both stay visible at 1000 px wide and above when taller than 560 px. Omit `showTogether` for mutually exclusive destinations. Below 700 px wide or at most 560 px tall, tabs and search move to the bottom. Keep [destinations](https://developer.apple.com/design/human-interface-guidelines/tab-bars) stable, show an empty state when content is unavailable and keep actions outside the tab list.
 - **Focus** — Hiding, disabling or removing the focused tab moves focus to the selected replacement when the dock stays visible. A control outside the dock keeps focus if it already has it.
 - **Selection** — Touch or press with a pen to lift the indicator. Catch it during a return spring to drag from its visible position. Tint previews the destination while the current panel stays open. Release over an available tab to switch panels. Press Escape or release outside to spring back. Repeating the same `dock.update({selection})` keeps the drag active. A new selection switches panels immediately and moves the indicator from its current position. Set `dir="rtl"` on the editor to mirror it. Check `--gl-editor-tint` for 4.5∶1 contrast with the indicator under either tab.
-- **Glass** — Add `editorLayer(tools.rail)` and a layer for each visible group to one `mountSurface`. Use `scrollSource: editor` and invalidate the surface from the layout’s `onChange` callback. A keyboard pan can move the layers without changing the layout name. For a refracting selection, add `editorLayer(dock.indicator)` after its group and invalidate from the adaptive callback while the lens is enabled. The layer follows the lifting face without resizing the hit target. Field Notes enables **Tab lens** by default.
+- **Glass** — Add `editorLayer(tools.rail)` and a layer for each visible group to one `mountSurface`. Use `scrollSource: editor` and invalidate the surface from the layout’s `onChange` callback. A keyboard pan can move the layers without changing the layout name. For magnified tabs, add `...tabDockLayers(dock)` once to the surface layers and pass an `invalidate` callback to the adaptive dock. This pair draws both bar and selection. Field Notes enables **Tab lens** by default.
 - **Numbers** — `mountPrecisionField(slot, {label: "Exposure", unit: "EV", min: -3, max: 3, step: 0.1, value: 0, onPreview, onCommit, onCancel})` pairs a slider with a decimal draft. Up and Down step a valid number. Enter commits and Escape cancels. Set `commitOnBlur: false` to keep drafts on blur. Cancelling a drag or dragging away and back restores the original text and validation message. Both send the last valid preview to `onCancel`. Call `commit()` before Apply and stop if it returns false. Record only `onCommit` in history. Restore external state with `update(number)`.
 
 Destroy each controller before removing its nodes. The application owns undo, file access, persistence and upgrades. Cache the entire generated module, styles and shader together. Activate updates after the host saves or discards the current draft. Field Notes saves a text file only on request. Its test worker is absent from the package.
+
+### Magnify labels under a moving tab
+
+Import `tabDockLayers` from the packaged `index.mjs` and load both layout.css and editor.css. Keep one short label per button. For icons, wrap the text in a span and draw the same SVG symbol in `paintIcon(ctx, tab, selected)` using a 24 × 24 coordinate system. [Field Notes](example/editor.mjs) shows both outline and filled paths.
+
+```js
+let surface
+const dock = mountTabDock(tabs, {adaptive: {container: editor, invalidate: () => surface?.invalidate()}})
+surface = mountSurface({...options, layers: [...tabDockLayers(dock, {zoom: 1.17})]})
+```
+
+The pair caches neutral and accented lettering separately. The optical boundary moves through both labels without moving their hit targets. Set `overhangX` and `overhangY` to adjust extra width and height beyond the press inset, or pass `enabled: () => false` for the ordinary indicator. Invalidate the surface after changing the setting. Destroy the surface before the dock.
 
 ### Configure an editor
 

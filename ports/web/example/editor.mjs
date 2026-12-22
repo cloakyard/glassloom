@@ -1,6 +1,7 @@
 import {mountIconRail} from "./glassloom/icon-rail.mjs";
 import {mountEditorLayout, mountPrecisionField} from "./glassloom/editor.mjs";
 import {mountTabDock} from "./glassloom/navigation.mjs";
+import {tabDockLayers} from "./glassloom/dock-lens.mjs";
 import {mountSurface, editorLayer} from "./glassloom/surface.mjs";
 import {loadShader} from "./glassloom/shader.mjs";
 import {createAsyncImage} from "./glassloom/async-image.mjs";
@@ -58,6 +59,7 @@ function icon(key) {
   return svg;
 }
 for (const id of ["edit","preview","background"]) get(id).prepend(icon(id));
+const symbols = new Map(["edit","preview"].map(id=>[id,[new Path2D(paths[id]),new Path2D(selectedPaths[id])]]));
 
 let surface;
 const invalidate = () => surface?.invalidate();
@@ -163,9 +165,13 @@ function mountEditorSurface(webgpu = true) {
   }
   surface = mountSurface({art:get("art"),canvas:get("glass"),shader:loadShader,webgpu,
     overlay:true,preferStandalone:true,scrollSource:main,opaque:() => get("solid").checked, ...backdrop,
-    layers:[editorLayer(tools.rail),editorLayer(get("panel")),editorLayer(get("dock")),
-      {...editorLayer(dock.indicator,() => ({strength:get("dock").hasAttribute("data-gl-pressed") ? .55 : .22})),enabled:() => get("lens").checked,
-        present({live}) { dock.indicator.toggleAttribute("data-gl-live",live && get("lens").checked); }}],
+    layers:[editorLayer(tools.rail),editorLayer(get("panel")),
+      ...tabDockLayers(dock,{enabled:()=>get("lens").checked,paintIcon(ctx,tab,selected) {
+        const [outline,filled] = symbols.get(tab.id);
+        ctx.lineWidth = 1.8;
+        if (selected) ctx.fill(filled,"evenodd");
+        else ctx.stroke(outline);
+      }})],
     onState({backend,detail,canRetry}) {
       const mode = backend ?? "Solid";
       if (output.value !== mode) output.value = mode;

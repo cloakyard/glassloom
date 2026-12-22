@@ -1,3 +1,4 @@
+import {artwork,capsule,tabDockLayers} from "./glassloom/dock-lens.mjs";
 import {bindContact} from "./glassloom/contact.mjs";
 import {menuTiming} from "./glassloom/menu-motion.mjs";
 import {createLift,createSpring} from "./glassloom/spring.mjs";
@@ -16,9 +17,6 @@ const lenses = {
   thumb:{width:24,height:16},
   touch:{width:56,height:32,stretch:4,zoom:1.32},
   pointer:{width:28,height:22,stretch:3,zoom:1.18},
-  // Extra optical overhang beyond the shared 3px press inset. At full
-  // lift the lens spans about 1.2 tab widths and 1.15 dock heights.
-  tabs:{zoom:1.15,settleWidth:.16,overhangX:.13,overhangY:.18},
 };
 // The parent already diffuses the photograph. The lens must keep the
 // lettering and the endpoint of the track sharp as it moves over them.
@@ -171,34 +169,6 @@ export function mountSleeve(invalidate) {
   return interrupt;
 }
 
-// Small keyed textures let the lens see the same artwork that the user
-// sees. Never capture a page, upload a whole player per move or read pixels.
-function artwork() {
-  const foreground = document.createElement("canvas");
-  const ctx = foreground.getContext("2d");
-  let previous, revision = 0;
-  return ({width,height},scale,key,paint) => {
-    const w = Math.max(1,Math.round(width*scale)), h = Math.max(1,Math.round(height*scale));
-    if (previous!==key || foreground.width!==w || foreground.height!==h) {
-      previous = key;
-      if (foreground.width!==w) foreground.width = w;
-      if (foreground.height!==h) foreground.height = h;
-      ctx.save();
-      ctx.setTransform(w/width,0,0,h/height,0,0);
-      ctx.clearRect(0,0,width,height);
-      paint(ctx,width,height);
-      ctx.restore();
-      revision++;
-    }
-    return {foreground,foregroundKey:revision};
-  };
-}
-
-function capsule(ctx,w,h) {
-  ctx.beginPath();
-  ctx.roundRect(0,0,w,h,h/2);
-}
-
 function scrubLayers() {
   const rail = get("rail"), thumb = get("thumb"), seek = get("seek");
   const ink = artwork(), gleam = artwork();
@@ -266,90 +236,12 @@ function maskPanel(panel,controls) {
   };
 }
 
-function dockLayers(bar,dock,finish) {
-  const {indicator} = dock;
-  const ink = artwork(), plain = artwork(), tinted = artwork();
-  const tabs = [...bar.querySelectorAll("[role=tab]")].map(tab => ({
-    tab, glyph:new Path2D(tab.querySelector("path").getAttribute("d")),
-  }));
-  const face = indicator.firstElementChild;
-  let lift = 0;
-  const travelling = () => !reduced.matches && (!!face.style.transform || indicator.getAnimations().length>0);
-  const smooth = t => t*t*(3-2*t);
-  const layer = editorLayer(bar,(box,scale) => {
-    const active = bar.querySelector("[data-gl-highlight]") ?? bar.querySelector('[aria-selected=true]');
-    const font = getComputedStyle(active);
-    const style = getComputedStyle(bar);
-    const color = style.color, accent = style.getPropertyValue("--accent").trim();
-    const wash = style.getPropertyValue("--wash").trim();
-    const lifted = travelling();
-    const key = [color,wash,accent,font.fontSize,font.fontFamily,font.fontWeight].join("/");
-    function paint(ctx,w,h,all) {
-      capsule(ctx,w,h);
-      ctx.fillStyle = wash;
-      ctx.fill();
-      for (const {tab,glyph} of tabs) {
-        const b = tab.getBoundingClientRect(), selected = all ?? tab===active;
-        const x = b.x-box.x, y = b.y-box.y;
-        ctx.save();
-        ctx.translate(x,y);
-        if (selected && !lifted) {
-          capsule(ctx,b.width,b.height);
-          ctx.fillStyle = document.documentElement.dataset.theme==="dark" ? "#ffffff29" : "#ffffffa8";
-          ctx.fill();
-        }
-        const graphic = tab.querySelector("svg").getBoundingClientRect();
-        const label = tab.querySelector("span").getBoundingClientRect();
-        ctx.fillStyle = ctx.strokeStyle = selected ? accent : color;
-        ctx.font = font.fontWeight+" "+font.fontSize+" "+font.fontFamily;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(tab.textContent.trim(),b.width/2,label.y-b.y+label.height/2);
-        ctx.translate(graphic.x-b.x,graphic.y-b.y);
-        ctx.scale(graphic.width/24,graphic.height/24);
-        ctx.lineCap = ctx.lineJoin = "round";
-        ctx.lineWidth = selected ? 2.2 : 1.9;
-        ctx.stroke(glyph);
-        if (selected && tab.id==="saved") ctx.fill(glyph);
-        ctx.restore();
-      }
-    }
-    if (!lifted) {
-      if (face.style.scale) face.style.scale = "";
-      return {...finish(),...ink(box,scale,key+active.id,paint)};
-    }
-    // Keep the optical overhang separate from the logical grip and the
-    // return spring. A quick tap can outlive the original press pulse.
-    const target = active.getBoundingClientRect(), marker = indicator.getBoundingClientRect();
-    const distance = Math.abs(marker.x+marker.width/2-target.x-target.width/2)/target.width;
-    lift = Math.max(dock.lift,smooth(Math.min(1,distance/lenses.tabs.settleWidth)));
-    face.style.scale = (1+lenses.tabs.overhangX*lift)+" "+(1+lenses.tabs.overhangY*lift);
-    const lens = face.getBoundingClientRect();
-    // Cache both sets of lettering. Only the portion under the moving
-    // aperture changes colour, even when it straddles two symbols.
-    const base = plain(box,scale,key,(...args)=>paint(...args,false));
-    const accentInk = tinted(box,scale,key,(...args)=>paint(...args,true));
-    const pixel = n=>Math.round(n*scale)/scale;
-    const rect = [lens.x-box.x,lens.y-box.y,lens.width,lens.height].map(pixel);
-    return {...finish(),...ink(box,scale,key+rect.join("/"),(ctx,w,h)=>{
-      ctx.drawImage(base.foreground,0,0,w,h);
-      ctx.beginPath();
-      ctx.roundRect(...rect,rect[3]/2);
-      ctx.clip();
-      ctx.clearRect(0,0,w,h);
-      ctx.drawImage(accentInk.foreground,0,0,w,h);
-    })};
-  });
-  return [layer,{...editorLayer(indicator,()=>{
-    return {role:"switch",strength:0,profiles:reading,lift:.06+.19*lift,
-      magnification:1+(lenses.tabs.zoom-1)*lift};
-  }),enabled:travelling}];
-}
-
 export function mountGlass(dock,scene) {
   const root = document.documentElement;
   const settings = get("settings"), bar = get("dock"), panel = get("player");
   const mask = maskPanel(panel,[bar,get("theme"),get("finish")]);
+  const glyphs = new Map([...bar.querySelectorAll("[role=tab]")].map(tab=>
+    [tab,new Path2D(tab.querySelector("path").getAttribute("d"))]));
   const photo = new Image();
   let strength = .5, solid = false, loaded = false, covered = false;
   const finish = () => ({strength});
@@ -386,7 +278,14 @@ export function mountGlass(dock,scene) {
       ...scrubLayers(),
       {...editorLayer(get("finish"),finish),enabled:()=>!covered},
       editorLayer(get("theme"),finish),
-      ...dockLayers(bar,dock,()=>({strength:Math.max(.42,strength)})),
+      ...tabDockLayers(dock,{
+        finish:()=>({strength:Math.max(.42,strength)}),
+        paintIcon(ctx,tab,selected) {
+          ctx.lineWidth = selected ? 2.2 : 1.9;
+          ctx.stroke(glyphs.get(tab));
+          if (selected && tab.id==="saved") ctx.fill(glyphs.get(tab));
+        },
+      }),
     ],
     onState({backend,mode,detail,canRetry}) {
       const text = backend || (mode.startsWith("Checking") ? "Checking…" : "Solid");

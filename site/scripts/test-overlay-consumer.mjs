@@ -10,7 +10,7 @@ export async function checkDockLens(page, src, backend) {
   }
   try {
     await page.evaluate(async ({src,backend}) => {
-      const {mountSurface,editorLayer,mountTabDock,loadShader} = await import(src);
+      const {mountSurface,editorLayer,mountTabDock,tabDockLayers,loadShader} = await import(src);
       if (backend === "WebGL 2") Object.defineProperty(navigator,"gpu",{value:undefined,configurable:true});
       const host = document.body.appendChild(document.createElement("div"));
       host.style.cssText = "position:fixed;left:8px;top:8px;width:264px;height:56px";
@@ -87,6 +87,30 @@ export async function checkDockLens(page, src, backend) {
           if (same(pixels,initial)) throw Error(backend+" did not refract during tracking");
           await settled(3);
           await compare("during drag");
+          if (cancel) {
+            // Sample the packaged ink layer at the midpoint. Both labels
+            // must contain the accent before selection changes.
+            bar.style.setProperty("--gl-editor-tint","#ff0000");
+            const [base,lens] = tabDockLayers(dock);
+            const box = bar.getBoundingClientRect();
+            const first = base.material(box,1,false);
+            const raised = face.getBoundingClientRect();
+            const glass = lens.material(raised,1,false);
+            if (glass.magnification<1.1 || raised.height<=box.height || dock.value!==photo.id)
+              throw Error("Dock lost its magnification between labels");
+            const ctx = first.foreground.getContext("2d");
+            for (const tab of [a,b]) {
+              const {data} = ctx.getImageData(tab.x-box.x,tab.y-box.y,tab.width,tab.height);
+              if (!data.some((r,i)=>i%4===0 && r>200 && data[i+1]<60 && data[i+2]<60))
+                throw Error("Moving accent missed a neighboring label");
+            }
+            if (first.foregroundKey!==base.material(box,1,false).foregroundKey)
+              throw Error("A stationary lens rebuilt its artwork");
+            base.destroy();
+            lens.destroy();
+            bar.style.removeProperty("--gl-editor-tint");
+            if (face.style.scale) throw Error("Detached lens left a scaled target");
+          }
           send("pointermove",.75);
           await frame();
           send(cancel ? "pointercancel" : "pointerup",1);

@@ -31,6 +31,11 @@ export async function checkActionConsumer(page,src) {
       const hit = (x,y) => popup.contains(document.elementFromPoint(x,y));
       if (document.activeElement !== popup || !hit(box.right-12,box.bottom-10) ||
           hit(box.left+18,box.top+18)) throw new Error("Menu missed its opener after flipping");
+      reveal.currentTime = 130;
+      const soft = getComputedStyle(popup).filter;
+      reveal.currentTime = 360;
+      if (soft === getComputedStyle(popup).filter || !hit(box.left+18,box.top+18))
+        throw new Error("Menu did not sharpen and expand to its far edge");
     }
     const order = [...root.querySelectorAll('[role="menuitem"]')].map(el => el.getAttribute("aria-label"));
     source = {};

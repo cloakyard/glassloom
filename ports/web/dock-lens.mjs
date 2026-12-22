@@ -1,0 +1,142 @@
+import {editorLayer} from "./surface.mjs";
+import {GlassProfiles} from "./profiles.mjs";
+
+// Small keyed textures let the lens see the same artwork that the user
+// sees. Never capture a page, upload a whole player per move or read pixels.
+export function artwork(doc = document) {
+  const foreground = doc.createElement("canvas");
+  const ctx = foreground.getContext("2d");
+  let previous, revision = 0;
+  return ({width,height},scale,key,paint) => {
+    const w = Math.max(1,Math.round(width*scale)), h = Math.max(1,Math.round(height*scale));
+    if (previous!==key || foreground.width!==w || foreground.height!==h) {
+      previous = key;
+      if (foreground.width!==w) foreground.width = w;
+      if (foreground.height!==h) foreground.height = h;
+      ctx.save();
+      ctx.setTransform(w/width,0,0,h/height,0,0);
+      ctx.clearRect(0,0,width,height);
+      paint(ctx,width,height);
+      ctx.restore();
+      revision++;
+    }
+    return {foreground,foregroundKey:revision};
+  };
+}
+
+export function capsule(ctx,w,h) {
+  ctx.beginPath();
+  ctx.roundRect(0,0,w,h,h/2);
+}
+
+// Keep the semantic tabs in place. The renderer owns their ink only while
+// this pair is live. Draw both variants once per layout, never a DOM image.
+export function tabDockLayers(dock, {
+  enabled = () => true, finish = () => ({}), paintIcon,
+  zoom = 1.17, overhangX = .13, overhangY = .18, settleWidth = .16,
+} = {}) {
+  const marker = dock.indicator;
+  if (!marker?.parentElement) throw new TypeError("Expected a mounted adaptive tab dock");
+  if (![zoom,overhangX,overhangY,settleWidth].every(Number.isFinite) ||
+      zoom<1 || overhangX<0 || overhangY<0 || settleWidth<=0)
+    throw new RangeError("Invalid tab lens geometry");
+  const bar = marker.parentElement, face = marker.firstElementChild;
+  const doc = bar.ownerDocument, win = doc.defaultView;
+  const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
+  const ink = artwork(doc), plain = artwork(doc), tinted = artwork(doc);
+  const reading = new GlassProfiles();
+  reading.set("frost.active.clear",0);
+  let lift = 0, moving = false;
+  function reset() {
+    bar.removeAttribute("data-gl-tab-ink");
+    face.style.scale = "";
+    moving = false;
+  }
+  const layer = editorLayer(bar,(box,scale,dark)=>{
+    const material = finish(box,scale,dark);
+    moving = false;
+    if (!enabled() || marker.hidden) {
+      reset();
+      return material;
+    }
+    const active = bar.querySelector("[data-gl-highlight]") ?? bar.querySelector('[aria-selected="true"]');
+    if (!active) { reset(); return material; }
+    const tabs = [...bar.querySelectorAll('[data-gl-section]:not([hidden]) > [role="tab"]:not([hidden])')];
+    const font = win.getComputedStyle(active), style = win.getComputedStyle(bar);
+    const color = style.color, accent = font.color;
+    const wash = style.getPropertyValue("--gl-tab-wash").trim() || (dark ? "#20242cc7" : "#f7f8fabd");
+    const key = JSON.stringify([color,wash,accent,dark,font.fontSize,font.fontFamily,font.fontWeight,
+      style.direction,bar.dataset.glSpace,tabs.map(t=>[t.id,t.textContent,t.offsetLeft,t.offsetWidth])]);
+    const lifted = !reduced.matches && (!!face.style.transform || marker.getAnimations().length>0);
+    function paint(ctx,w,h,all) {
+      capsule(ctx,w,h);
+      ctx.fillStyle = wash;
+      ctx.fill();
+      ctx.font = font.fontWeight+" "+font.fontSize+" "+font.fontFamily;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.direction = style.direction;
+      for (const tab of tabs) {
+        const b = tab.getBoundingClientRect();
+        if (!b.width || !b.height) continue;
+        const selected = all ?? (tab===active);
+        ctx.save();
+        ctx.translate(b.x-box.x,b.y-box.y);
+        if (selected && !lifted) {
+          capsule(ctx,b.width,b.height);
+          ctx.fillStyle = dark ? "#ffffff29" : "#ffffffa8";
+          ctx.fill();
+        }
+        ctx.fillStyle = ctx.strokeStyle = selected ? accent : color;
+        const range = doc.createRange();
+        range.selectNodeContents(tab.querySelector("span") ?? tab);
+        const label = range.getBoundingClientRect();
+        ctx.fillText(tab.textContent.trim(),label.x-b.x+label.width/2,label.y-b.y+label.height/2,b.width);
+        const graphic = tab.querySelector("svg")?.getBoundingClientRect();
+        if (paintIcon && graphic?.width) {
+          ctx.translate(graphic.x-b.x,graphic.y-b.y);
+          ctx.scale(graphic.width/24,graphic.height/24);
+          ctx.lineCap = ctx.lineJoin = "round";
+          paintIcon(ctx,tab,selected);
+        }
+        ctx.restore();
+      }
+    }
+    if (!lifted) {
+      if (face.style.scale) face.style.scale = "";
+      return {...material,...ink(box,scale,key+active.id,paint)};
+    }
+    const target = active.getBoundingClientRect(), grip = marker.getBoundingClientRect();
+    const distance = Math.abs(grip.x+grip.width/2-target.x-target.width/2)/Math.max(1,target.width);
+    // A held lens follows pressure. On release keep it up during the
+    // glide and let the last fraction of a tab carry the landing.
+    const t = bar.hasAttribute("data-gl-pressed") ? 0 : Math.min(1,distance/settleWidth);
+    lift = Math.max(dock.lift,t*t*(3-2*t));
+    face.style.scale = (1+overhangX*lift)+" "+(1+overhangY*lift);
+    const lens = face.getBoundingClientRect();
+    const base = plain(box,scale,key,(...args)=>paint(...args,false));
+    const accentInk = tinted(box,scale,key,(...args)=>paint(...args,true));
+    const rect = [lens.x-box.x,lens.y-box.y,lens.width,lens.height].map(n=>Math.round(n*scale)/scale);
+    moving = true;
+    return {...material,...ink(box,scale,key+rect.join("/"),(ctx,w,h)=>{
+      ctx.drawImage(base.foreground,0,0,w,h);
+      ctx.beginPath();
+      ctx.roundRect(...rect,rect[3]/2);
+      ctx.clip();
+      ctx.clearRect(0,0,w,h);
+      ctx.drawImage(accentInk.foreground,0,0,w,h);
+    })};
+  });
+  const lens = editorLayer(marker,()=>({role:"switch",strength:0,profiles:reading,
+    lift:.06+.19*lift,magnification:1+(zoom-1)*lift}));
+  return [{...layer,
+    present(state) {
+      layer.present(state);
+      if (!state.live || !enabled() || marker.hidden) reset();
+      else bar.toggleAttribute("data-gl-tab-ink",true);
+    },
+    destroy() { reset(); layer.destroy(); },
+  },{...lens,enabled:()=>moving,
+    present({live}) { lens.present({live:live && enabled()}); },
+  }];
+}

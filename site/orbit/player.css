@@ -252,7 +252,7 @@ ul { list-style:none; padding:0; margin:16px 0 }
 #mini { gap:4px; margin:16px 0 0; border-top:1px solid var(--track); padding-top:15px }
 #mini .thumb { width:38px; height:38px }
 #return { gap:12px; font-weight:650; padding-right:6px; border-radius:13px }
-#dock { --gl-editor-dock-width:378px; flex:none; width:min(100%,378px) }
+#dock { --gl-tab-wash:var(--wash); --gl-editor-dock-width:378px; flex:none; width:min(100%,378px) }
 #dock [data-gl-section] button { flex-direction:column; gap:2px; font-size:.735rem; font-weight:600; letter-spacing:-.005em }
 #dock svg { width:22px; height:22px }
 #dock .gl-selection-face { background:var(--soft) }
@@ -260,9 +260,6 @@ ul { list-style:none; padding:0; margin:16px 0 }
   background:transparent;
   box-shadow:inset 0 1px 1px #ffffff50,0 6px 18px #100b1924;
 }
-/* The rendered dock owns these pixels. Keep the real buttons in the
-   accessibility tree and preserve their focus outlines and hit targets. */
-#dock[data-gl-live] button :is(span,svg) { opacity:0; transform:none; transition:none }
 #dock[data-gl-live] .gl-selection .gl-selection-face { background:none; box-shadow:none }
 #dock[data-gl-live][data-gl-pressed] { box-shadow:0 6px 18px #100b1924 }
 #dock[data-gl-live][data-gl-pressed] .gl-selection .gl-selection-face {

@@ -307,6 +307,10 @@ async function check(engine,backend) {
       assert(await el("#glass").isHidden());
       await choose("Regular");
       await waitForGlass();
+      // The touch menu owns the trigger's material until its last closing
+      // frame. Measure idle playback only once that layer has been restored.
+      await dismissed();
+      await page.waitForFunction(()=>document.querySelector("#finish").hasAttribute("data-gl-live"));
       await tap("#playing .play");
       await page.waitForFunction(()=>document.body.hasAttribute("data-playing"));
       const state = () => page.evaluate(()=>[window.submits,document.querySelector("audio").currentTime]);
