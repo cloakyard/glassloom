@@ -1298,6 +1298,8 @@ Run `./scripts/compare-fields` on a 2× Mac. For Linux run `./scripts/compare-li
 
 The [field cards example](integration.md#style-a-field-inside-a-card) places 13 pt prompts on two tinted cards over blue and amber backgrounds. The [Mac check](../scripts/verify-field-cards.py) verifies the 40% and 50% blends from captured pixels. It measures sRGB contrast between the prompt’s strongest 10 square points of ink and the field face, then checks the focus stroke against both neighboring colors. Re-enabling the built-in ring supplies a double-outline comparison.
 
+The [hosted Mac replay](https://github.com/cloakyard/glassloom/actions/runs/50968751911/job/157391057934) passed with simulated keyboard input on macOS 26.7.3 at 1× using Apple Paravirtual Metal. The lower of the two cards measured 9.69∶1 for prompt text and 5.52∶1 for focus in Light, and 12.82∶1 and 6.08∶1 in Dark. Reduce Transparency and Reduce Motion were on. Increase Contrast was off. Check the live glass on a physical Retina display separately.
+
 On Debian 13 with Mesa 25.0.7 software Vulkan, simulated mouse and keyboard input passed on X11 and Wayland at 1× and 2×. The lowest observed prompt and focus ratios were 8.33∶1 and 5.52∶1. Run `./scripts/compare-linux --field-cards` to [check AT-SPI](../ports/linux/field_cards.py) alongside the visible outline. Select a draft, switch to Dark, undo, then return to Light. Both the selection during the switch and the restored prompt must match.
 
 ### Linked range controls
