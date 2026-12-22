@@ -37,6 +37,15 @@ function installMeter(gl) {
     // WebGL handles don't expose their dimensions. Query bindings only
     // during allocations in this optional run, outside the timing tests.
     const proto = WebGL2RenderingContext.prototype;
+    // Observe the renderer's own link checks. An extra status query can
+    // make the driver wait for compilation and perturb the next draw.
+    const setup = window.setupTimes = {};
+    const get = proto.getProgramParameter;
+    proto.getProgramParameter = function(program,parameter) {
+      const result = get.call(this,program,parameter);
+      if (parameter === this.LINK_STATUS && result) setup.linked = performance.now();
+      return result;
+    };
     function watch(name,binding,bytes) {
       const allocate = proto[name];
       proto[name] = function(...args) {
@@ -84,23 +93,31 @@ function installMeter(gl) {
     const firstFrameMs = {samples,p50:percentile(.5),p95:percentile(.95),max:percentile(1)};
     // Report a single observed frame. Marginal percentiles from different
     // cycles cannot explain which stage held up that particular frame.
-    const slow = times.at(-1);
-    const slowestFrameMs = {phase:slow.phase};
-    let at = slow.start;
-    if (!gl && phase === "page-restored") {
-      for (const t of times) {
-        if (!(t.start <= t.requestAdapter && t.requestAdapter <= t.requestDevice &&
-              t.requestDevice <= t.createRenderPipelineAsync && t.createRenderPipelineAsync <= t.ready))
-          throw Error("Missing or stale WebGPU setup timings on " + t.phase);
-      }
-      slowestFrameMs.throughAdapter = ms(slow.requestAdapter-at);
-      slowestFrameMs.device = ms(slow.requestDevice-slow.requestAdapter);
-      slowestFrameMs.pipelines = ms(slow.createRenderPipelineAsync-slow.requestDevice);
-      at = slow.createRenderPipelineAsync;
+    const page = phase === "page-restored";
+    for (const t of times) {
+      const setup = !page ? [] : gl ? [t.linked] : [t.requestAdapter,t.requestDevice,t.createRenderPipelineAsync];
+      const marks = [t.start,...setup,t.ready,t.copied,t.end];
+      if (!marks.every((v,i) => Number.isFinite(v) && (!i || v >= marks[i-1])))
+        throw Error("Missing or stale frame timings on " + t.phase);
     }
-    slowestFrameMs.throughDraw = ms(slow.ready-at);
-    slowestFrameMs.readback = ms(slow.end-slow.ready);
-    return {firstFrameMs,slowestFrameMs};
+    function breakdown(t) {
+      const result = {phase:t.phase};
+      let at = t.start;
+      if (page && gl) {
+        result.throughLink = ms(t.linked-at);
+        at = t.linked;
+      } else if (page) {
+        result.throughAdapter = ms(t.requestAdapter-at);
+        result.device = ms(t.requestDevice-t.requestAdapter);
+        result.pipelines = ms(t.createRenderPipelineAsync-t.requestDevice);
+        at = t.createRenderPipelineAsync;
+      }
+      result.throughDraw = ms(t.ready-at);
+      result.canvasCopy = ms(t.copied-t.ready);
+      result.pixelRead = ms(t.end-t.copied);
+      return result;
+    }
+    return {firstFrameMs,slowestFrameMs:breakdown(times.at(-1)),lateFramesMs:times.filter(t => t.late).map(breakdown)};
   }
   window.sampleFrameMemory = async (phase,live,times) => {
     await window.recordMemory({phase,...(times && summarize(phase,times)),...storage(live,phase),

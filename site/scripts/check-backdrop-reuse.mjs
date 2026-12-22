@@ -166,7 +166,8 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
               read.canvas.width = canvas.width;
               read.canvas.height = canvas.height;
               read.drawImage(canvas,0,0);
-              resolve(read.getImageData(0,0,canvas.width,canvas.height).data,ready);
+              const copied = measure && performance.now();
+              resolve(read.getImageData(0,0,canvas.width,canvas.height).data,ready,copied);
             },
           });
           let frame = 0;
@@ -338,13 +339,13 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
               const start = performance.now();
               const timeout = setTimeout(() => fail(new Error(backend + " did not resume after " + phase +
                 " (" + (window.pendingSetup?.() || "waiting for first frame") + ")")), deadlineMs);
-              resolve = (pixels,ready) => {
+              resolve = (pixels,ready,copied) => {
                 // Synchronous canvas readback can block the timeout itself.
                 // Record late frames before checking their pixels and finish
                 // collecting the memory samples before failing the run.
                 const end = performance.now(), elapsed = end - start;
                 if (elapsed > deadlineMs) lateRestores.push(phase + " (" + Math.round(elapsed) + " ms)");
-                restoreTimes?.push({phase,start,ready,end,...window.setupTimes});
+                restoreTimes?.push({phase,start,ready,copied,end,late:elapsed > deadlineMs,...window.setupTimes});
                 clearTimeout(timeout);
                 if (canvas.hidden || live.size !== active || pixels.length !== target.length ||
                     pixels.some((v,j) => v !== target[j])) return fail(new Error(backend + " stale first frame after " + phase));
