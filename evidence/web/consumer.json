@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-baa4607f4b22b145",
+  "version": "glassloom-3919b2bb82c38747",
   "sha256": "0d313dd3f231d7df1f22b67907bee2819afaa0bb24ca58e07a470ca4e0baaf1f",
   "reproducible": true,
   "browsers": {
@@ -664,11 +664,12 @@
       },
       "backdropReuse": {
         "WebGPU": {
-          "frames": 139,
+          "frames": 150,
           "errors": [],
           "resumes": 12,
           "tabRestores": 12,
           "pageRestores": 12,
+          "rotations": 12,
           "growth": {
             "paints": 1,
             "uploads": 1,
@@ -751,8 +752,20 @@
             }
           },
           "sharedUploads": {
-            "live": 3,
+            "live": 2,
             "keyed": 2
+          },
+          "stream": {
+            "independent": {
+              "paints": 8,
+              "uploads": 24,
+              "definitions": 4
+            },
+            "shared": {
+              "paints": 0,
+              "uploads": 16,
+              "definitions": 2
+            }
           },
           "bare": {
             "textures": 0,
@@ -773,11 +786,12 @@
           "shaderRequests": 1
         },
         "WebGL 2": {
-          "frames": 139,
+          "frames": 150,
           "errors": [],
           "resumes": 12,
           "tabRestores": 12,
           "pageRestores": 12,
+          "rotations": 12,
           "growth": {
             "paints": 1,
             "uploads": 1,
@@ -860,8 +874,20 @@
             }
           },
           "sharedUploads": {
-            "live": 3,
+            "live": 2,
             "keyed": 2
+          },
+          "stream": {
+            "independent": {
+              "paints": 8,
+              "uploads": 24,
+              "definitions": 2
+            },
+            "shared": {
+              "paints": 0,
+              "uploads": 16,
+              "definitions": 2
+            }
           },
           "bare": {
             "textures": 1,
@@ -1007,6 +1033,11 @@
           "devices": 2,
           "stalePipelineIgnored": true,
           "opaqueVolume": "51%"
+        },
+        "webglLoss": {
+          "automaticRestores": 1,
+          "manualRestores": 2,
+          "volume": "53%"
         },
         "startupDeadline": {
           "device": "WebGL 2",
