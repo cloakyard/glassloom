@@ -53,6 +53,8 @@ Choose Remove to restore the landscape. Only the text is exported.
 
 The sidebar and inspector need only editor.css. For the tab dock, load
 layout.css before editor.css. Keep both in the matching module folder.
+To change tools without closing search, keep their IDs stable and pass
+a new array to the sidebar's setItems method or the React items prop.
 
 For the optional React 19 example, stop the server with Ctrl+C. From the
 same glassloom-web folder, use Node.js 24 and a new sibling directory.
@@ -77,6 +79,9 @@ If setup stalls, Volume and Field Notes let you choose **Retry glass**
 without reloading or losing edits. In an app, show this action when
 onState reports canRetry and call retry() on the surface or React handle.
 Set startupTimeoutMs to change the default 15-second limit per renderer.
+For active panels, set preferStandalone to true on mountSurface to start
+with a smaller shader. Field Notes enables this for WebGPU and WebGL 2.
+To test only WebGL 2, pass webgpu: false when mounting a fresh canvas.
 
 To use the module in your app, copy the entire {module} folder.
 Follow the import in app.mjs and the stylesheet link in index.html.
