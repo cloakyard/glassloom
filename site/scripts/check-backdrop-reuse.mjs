@@ -4,13 +4,19 @@ import assert from "node:assert/strict";
 // calls on a timeout instead of attributing every delay to the first draw.
 export function traceSetup() {
   const pending = new Map();
+  const completed = window.setupTimes = {};
   function watch(proto, name) {
     const start = proto[name];
     proto[name] = function(...args) {
       const request = start.apply(this,args);
       const stage = args[0]?.fragment?.entryPoint ?? name;
       pending.set(request, {stage, at:performance.now()});
-      const done = () => pending.delete(request);
+      const done = () => {
+        pending.delete(request);
+        // Three pipelines compile concurrently. Retain the last completion
+        // time, so their waits never get counted three times.
+        if (window.sampleFrameMemory) completed[name] = performance.now();
+      };
       request.then(done,done);
       return request;
     };
@@ -156,10 +162,11 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
               if (state.reason) reject(new Error(state.detail));
               if (!state.backend) return;
               if (state.backend !== backend) return reject(new Error(state.mode));
+              const ready = measure && performance.now();
               read.canvas.width = canvas.width;
               read.canvas.height = canvas.height;
               read.drawImage(canvas,0,0);
-              resolve(read.getImageData(0,0,canvas.width,canvas.height).data);
+              resolve(read.getImageData(0,0,canvas.width,canvas.height).data,ready);
             },
           });
           let frame = 0;
@@ -331,13 +338,13 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
               const start = performance.now();
               const timeout = setTimeout(() => fail(new Error(backend + " did not resume after " + phase +
                 " (" + (window.pendingSetup?.() || "waiting for first frame") + ")")), deadlineMs);
-              resolve = pixels => {
+              resolve = (pixels,ready) => {
                 // Synchronous canvas readback can block the timeout itself.
                 // Record late frames before checking their pixels and finish
                 // collecting the memory samples before failing the run.
-                const elapsed = performance.now() - start;
+                const end = performance.now(), elapsed = end - start;
                 if (elapsed > deadlineMs) lateRestores.push(phase + " (" + Math.round(elapsed) + " ms)");
-                restoreTimes?.push(elapsed);
+                restoreTimes?.push({phase,start,ready,end,...window.setupTimes});
                 clearTimeout(timeout);
                 if (canvas.hidden || live.size !== active || pixels.length !== target.length ||
                     pixels.some((v,j) => v !== target[j])) return fail(new Error(backend + " stale first frame after " + phase));

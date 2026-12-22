@@ -75,14 +75,35 @@ function installMeter(gl) {
       }
     };
   };
-  window.sampleFrameMemory = async (phase,live,times) => {
-    let firstFrameMs;
-    if (times) {
-      times.sort((a,b) => a-b);
-      const percentile = p => +times[Math.ceil(p*times.length)-1].toFixed(2);
-      firstFrameMs = {samples:times.length,p50:percentile(.5),p95:percentile(.95),max:percentile(1)};
+  function summarize(phase,times) {
+    const samples = times.length;
+    const elapsed = t => t.end-t.start;
+    times.sort((a,b) => elapsed(a)-elapsed(b));
+    const ms = n => +n.toFixed(2);
+    const percentile = p => ms(elapsed(times[Math.ceil(p*samples)-1]));
+    const firstFrameMs = {samples,p50:percentile(.5),p95:percentile(.95),max:percentile(1)};
+    // Report a single observed frame. Marginal percentiles from different
+    // cycles cannot explain which stage held up that particular frame.
+    const slow = times.at(-1);
+    const slowestFrameMs = {phase:slow.phase};
+    let at = slow.start;
+    if (!gl && phase === "page-restored") {
+      for (const t of times) {
+        if (!(t.start <= t.requestAdapter && t.requestAdapter <= t.requestDevice &&
+              t.requestDevice <= t.createRenderPipelineAsync && t.createRenderPipelineAsync <= t.ready))
+          throw Error("Missing or stale WebGPU setup timings on " + t.phase);
+      }
+      slowestFrameMs.throughAdapter = ms(slow.requestAdapter-at);
+      slowestFrameMs.device = ms(slow.requestDevice-slow.requestAdapter);
+      slowestFrameMs.pipelines = ms(slow.createRenderPipelineAsync-slow.requestDevice);
+      at = slow.createRenderPipelineAsync;
     }
-    await window.recordMemory({phase,firstFrameMs,...storage(live,phase),
+    slowestFrameMs.throughDraw = ms(slow.ready-at);
+    slowestFrameMs.readback = ms(slow.end-slow.ready);
+    return {firstFrameMs,slowestFrameMs};
+  }
+  window.sampleFrameMemory = async (phase,live,times) => {
+    await window.recordMemory({phase,...(times && summarize(phase,times)),...storage(live,phase),
       jsHeapBytes:performance.memory.usedJSHeapSize});
   };
 }
