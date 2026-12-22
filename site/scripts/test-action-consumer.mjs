@@ -17,11 +17,26 @@ export async function checkActionConsumer(page,src) {
     const commands = mountCommands(root,{bar,menus:[{label:"File",groups}],apple:false});
     const press = el => el.dispatchEvent(new KeyboardEvent("keydown",{key:"m",ctrlKey:true,bubbles:true,cancelable:true}));
     const scoped = [press(other),press(target)];
+    // Force both a vertical flip and horizontal clamping. The opening
+    // aperture should still meet File, with the whole menu focusable.
+    bar.style.cssText = "position:fixed;bottom:6px;right:6px";
+    const popup = root.querySelector(".gl-command-popup");
+    popup.style.cssText = "position:fixed;inset:auto;margin:0;width:220px;height:160px";
     commands.triggers[0].click();
+    const [reveal] = popup.getAnimations();
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      reveal.pause();
+      reveal.currentTime = 0;
+      const box = popup.getBoundingClientRect();
+      const hit = (x,y) => popup.contains(document.elementFromPoint(x,y));
+      if (document.activeElement !== popup || !hit(box.right-12,box.bottom-10) ||
+          hit(box.left+18,box.top+18)) throw new Error("Menu missed its opener after flipping");
+    }
     const order = [...root.querySelectorAll('[role="menuitem"]')].map(el => el.getAttribute("aria-label"));
     source = {};
     const stale = commands.invoke("scan");
     commands.destroy();
+    if (reveal && reveal.playState !== "idle") throw new Error("Detached menu kept animating");
     scoped.push(press(target));
 
     const swipe = mountSwipeActions(root,{button:target,activate:() => actions.push("tap"),

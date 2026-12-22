@@ -1,4 +1,5 @@
 import {watchGesture} from "./contact.mjs";
+import {menuMotion} from "./menu-motion.mjs";
 
 const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
 
@@ -64,10 +65,12 @@ export function rowMenu(host, {body, selector, itemFor, actions, signal, exclude
   menu.popover = "manual";
   menu.tabIndex = -1;
   host.after(menu);
+  const motion = menuMotion(menu,signal);
   let anchor;
   function close(restore = true) {
     if (!menu.matches(":popover-open")) return;
     anchor = undefined;
+    motion.stop();
     menu.hidePopover();
     menu.replaceChildren();
     delete host.dataset.popup;
@@ -100,6 +103,7 @@ export function rowMenu(host, {body, selector, itemFor, actions, signal, exclude
     menu.showPopover();
     menu.style.left = clamp(inset, x, doc.documentElement.clientWidth - menu.offsetWidth - inset) + "px";
     menu.style.top = clamp(inset, y, doc.documentElement.clientHeight - menu.offsetHeight - inset) + "px";
+    motion.open({left:x,top:y});
     menu.focus({preventScroll: true});
     return true;
   }

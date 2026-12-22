@@ -1,5 +1,6 @@
 import {mountGeometryReader} from "./adaptive.mjs";
 import {commandAvailable as available, mountPopover} from "./popover.mjs";
+import {menuMotion} from "./menu-motion.mjs";
 
 // Match GlassToolbarMetrics in logical pixels. The title budget is separate
 // from the edge insets. A flexible spacer can absorb slack before More.
@@ -56,6 +57,7 @@ function overflowMenu(more, backLabel, signal) {
   menu.setAttribute("role", "menu");
   dialog.append(menu);
   more.after(dialog);
+  const motion = menuMotion(dialog,signal);
   let groups = [], branch;
   const entries = new Map();
   const focused = () => dialog.getRootNode().activeElement;
@@ -115,15 +117,17 @@ function overflowMenu(more, backLabel, signal) {
     for (const {node} of groups) availability.observe(node, {childList:true, subtree:true,
       attributes:true, attributeFilter:["disabled","aria-disabled","inert","hidden","aria-pressed"]});
     availability.observe(more.parentElement, {childList:true, attributes:true, attributeFilter:["aria-disabled","inert"]});
-  }, onClose: () => availability.disconnect()});
+  }, onShow:motion.open, onClose() { motion.stop(); availability.disconnect(); }});
   const options = {signal};
   function enter(group) {
     rows(group);
+    motion.branch(menu,false);
     focusAvailable();
   }
   function back() {
     const parent = branch;
     rows(null);
+    motion.branch(menu,true);
     for (const [button, item] of entries) {
       if (item.node === parent.node && !button.disabled) return button.focus();
     }
@@ -317,7 +321,9 @@ export function mountToolbarTitleMenu(opener, {items, value, label, boundary, on
   opener.classList.add("gl-title-button");
   opener.after(dialog);
   let prefix = "", lastKey = 0;
-  const popup = mountPopover({opener, dialog, boundary, onOpen() {
+  const events = new AbortController();
+  const motion = menuMotion(dialog,events.signal);
+  const popup = mountPopover({opener, dialog, boundary, onShow:motion.open, onClose:motion.stop, onOpen() {
     revision++;
     prefix = "";
     const selected = buttons.get(value);
@@ -338,7 +344,7 @@ export function mountToolbarTitleMenu(opener, {items, value, label, boundary, on
       open();
     }
   };
-  opener.addEventListener("keydown", expand);
+  opener.addEventListener("keydown", expand, {signal:events.signal});
   dialog.addEventListener("keydown", event => {
     const {key} = event;
     if (!dialog.open || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
@@ -369,7 +375,7 @@ export function mountToolbarTitleMenu(opener, {items, value, label, boundary, on
       if (destroyed) return;
       destroyed = true;
       revision++;
-      opener.removeEventListener("keydown", expand);
+      events.abort();
       popup.destroy();
       dialog.remove();
       opener.replaceChildren(...original);

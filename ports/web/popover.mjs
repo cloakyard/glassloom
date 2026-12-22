@@ -45,7 +45,7 @@ const transfers = new WeakSet();
 export const openingPopoverFrom = field => transfers.has(field);
 
 export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "bottom",
-  adaptive = false, onOpen, onClose}) {
+  adaptive = false, onOpen, onShow, onClose}) {
   const events = new AbortController();
   const options = {signal: events.signal};
   const win = opener.ownerDocument.defaultView;
@@ -183,6 +183,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     opener.setAttribute("aria-expanded", "true");
     visibility.observe(opener);
     position();
+    if (active) onShow?.(opener.getBoundingClientRect());
     if (active) initial?.focus({preventScroll: true});
   }
   // Link the opener before exposing the popup. WebKitGTK with Orca can

@@ -572,6 +572,8 @@ const toolbar = mountToolbar(tools, {titleWidth: 232, trailing: true, backLabel:
 
 Label each icon button with `aria-label` and attach its action to the original button. More uses that button and the group’s name for its submenu. Left and Right change levels, reversed under `dir="rtl"`. Escape returns to the parent or closes the menu. When a highlighted action returns inline during resize, it regains focus.
 
+Toolbar, title, command and row menus reveal from their opener or contact point after placement. Closing cancels the reveal immediately. Reduce Motion skips it. To coordinate a custom surface, import `menuTiming` from `index.mjs`. Pass the result of `menuTiming({duration: 320, bounce: 0.16})` as the timing options to `element.animate()`. The returned duration includes settling time (400 ms with these defaults). Check the user’s motion preference before starting a custom animation.
+
 Use `disabled` or `aria-disabled="true"` to keep an unavailable command visible. To remove it from both the toolbar and More, set `hidden` on the **button** and call `toolbar.refresh()`. Glassloom manages the group’s visibility. Empty groups take no space. An open menu rechecks availability when you choose a command and again after returning focus.
 
 Groups with a higher `data-priority` stay inline longer. At equal priority, the last group moves first. Put `data-spacer="16"` on a group for a fixed gap before it. Set `trailing: false` to divide spare space among flexible gaps. The leading and orphaned gaps drop out. The optional `metrics` object overrides sizes in CSS pixels. The defaults match the desktop toolbar with a diameter of 36 and an action gap of 9.
