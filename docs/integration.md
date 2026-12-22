@@ -4252,6 +4252,12 @@ The check compares the Mac material and refraction captures with SwiftUI, reads 
 
 For a fresh comparison, use the [SwiftUI setup](#compare-a-change-against-swiftui) and run `./scripts/compare-native`, `./scripts/compare-pointer` and `./scripts/check-slider-access` on a Mac with the necessary capture and accessibility access. For Linux, run `./scripts/compare-linux` and `./scripts/compare-linux --slider` in Docker, then repeat each with `GLASS_APPEARANCE=dark`. See [the Linux setup](#use-the-linux-wgpu-port) for the separate dependency and platform requirements.
 
+### Where the backdrop comes from
+
+Both experimental desktop previews sample content that GPUI has already painted into the window. Neither asks the compositor to blur what is behind the app.
+
+On Linux, the wgpu renderer limits backdrop copies to the control bounds and [draws directly into the window](research.md#direct-linux-rendering) on readable Vulkan surfaces. On Windows, opaque surfaces stay the default; with the `windows-glass` feature the D3D11 pass copies the window backdrop under the same sampling rules. WARP readbacks and copy counts already match Metal, so the remaining parity work is hardware verification - optics, clipping, resize, display scaling and presentation latency - not GPUI surface access or backdrop permissions. See the [Windows readbacks](research.md#native-windows-readback), [backdrop copies](research.md#windows-backdrop-copies) and [platform evidence](roadmap.md#platform-evidence).
+
 ### Replay the Metal shader
 
 The development renderer shares backdrop copies between independent controls. The [Metal backdrop study](research.md#sharing-metal-backdrops) compares it with a separate crop for each lens and with full-window copies. To repeat it in a development checkout, use a Mac with Metal, Xcode and Rust, plus a Python environment with NumPy and Pillow. No display recording permission is needed.
