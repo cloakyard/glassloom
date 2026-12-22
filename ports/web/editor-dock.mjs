@@ -34,10 +34,13 @@ function lensFeedback(face,win,spring,invalidate) {
     const stretch = residual > .01 ? residual : 0;
     const pad = Math.max(-1,Math.min(4,spring.lift*lift));
     const x = Math.min(4,pad+stretch), y = pad-.35*stretch;
-    if (moving || stretch) frame = win.requestAnimationFrame(draw);
-    else travel = 0;
-    face.style.transform = !frame && !held ? "" : "scale("+(1+2*x/width)+","+(1+2*y/height)+")";
+    const animate = moving || stretch;
+    face.style.transform = !animate && !held ? "" : "scale("+(1+2*x/width)+","+(1+2*y/height)+")";
+    // Queue the surface before the next sample. Otherwise two consecutive
+    // samples can be coalesced into the same pending paint.
     invalidate?.();
+    if (animate) schedule();
+    else travel = 0;
   }
   function schedule() {
     if (!frame) frame = win.requestAnimationFrame(draw);

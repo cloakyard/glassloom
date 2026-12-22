@@ -39,7 +39,6 @@ export function thumbMotion(invalidate) {
     // momentum, relaxing when the finger stops, even before it lifts.
     const velocity = reduced.matches ? 0 : Math.min(1,Math.abs(speed)/520)*Math.exp(-Math.max(0,now-last)/65);
     const stretch = velocity>.01 ? size.stretch*velocity : 0;
-    if (moving || stretch) schedule();
     if (lift) {
       el.dataset.lift = String(Math.min(1,lift));
       const w = width+(size.width-width+stretch)*lift;
@@ -49,7 +48,9 @@ export function thumbMotion(invalidate) {
       delete el.dataset.lift;
       el.style.transform = "";
     }
+    // Give the surface a frame for this sample before scheduling the next.
     invalidate();
+    if (moving || stretch) schedule();
   }
   function reset() {
     cancelAnimationFrame(frame);
