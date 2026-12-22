@@ -91,9 +91,16 @@ export async function checkDockLens(page, src, backend) {
             // Sample the packaged ink layer at the midpoint. Both labels
             // must contain the accent before selection changes.
             bar.style.setProperty("--gl-editor-tint","#ff0000");
-            const [base,lens] = tabDockLayers(dock);
+            let appearance;
+            const [base,lens] = tabDockLayers(dock,{finish:(_,__,dark)=>{ appearance=dark; return {}; }});
             const box = bar.getBoundingClientRect();
+            base.material(box,1,true);
+            if (appearance!==true) throw Error("Dock lost dark appearance before painting");
             const first = base.material(box,1,false);
+            const plate = base.paintBounds(box);
+            if (plate.width <= box.width || Math.abs(plate.x+plate.width/2-box.x-box.width/2)>.01 ||
+                photo.getBoundingClientRect().x!==a.x || batch.getBoundingClientRect().x!==b.x)
+              throw Error("Optical spread moved the tab targets or lost its center");
             const raised = face.getBoundingClientRect();
             const glass = lens.material(raised,1,false);
             if (glass.magnification<1.1 || raised.height<=box.height || dock.value!==photo.id)
@@ -110,6 +117,10 @@ export async function checkDockLens(page, src, backend) {
             lens.destroy();
             bar.style.removeProperty("--gl-editor-tint");
             if (face.style.scale) throw Error("Detached lens left a scaled target");
+            send("pointermove",-.65);
+            const pull = a.x-dock.indicator.getBoundingClientRect().x;
+            if (pull<4 || pull>16.01 || dock.value!==photo.id)
+              throw Error("Tab end failed to resist an outward pull");
           }
           send("pointermove",.75);
           await frame();

@@ -6,7 +6,7 @@ import {trackForeground} from "./foreground.mjs";
 // Resolve the fallback's radius on each draw, after media queries and
 // layout have run. The current shader takes one circular radius per lens.
 export function shapeLayer(target, finish = () => ({})) {
-  return {target, material(box, scale) {
+  return {target, material(box, scale, dark) {
     const css = getComputedStyle(target);
     const value = css.borderTopLeftRadius;
     if (![css.borderTopRightRadius, css.borderBottomLeftRadius, css.borderBottomRightRadius].every(r => r === value)
@@ -14,7 +14,7 @@ export function shapeLayer(target, finish = () => ({})) {
       throw new RangeError("A glass layer needs one uniform CSS length for all four corners");
     }
     const radius = Math.min(parseFloat(value), box.width / 2, box.height / 2);
-    return {...finish(box, scale), radius};
+    return {...finish(box, scale, dark), radius};
   }};
 }
 
@@ -487,12 +487,15 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           if (anchor.target.closest("[data-gl-fit] > [inert]")) continue;
           const box = anchor.target.getBoundingClientRect();
           if (!box.width || !box.height) continue;
-          const x = box.x - backdrop.frame.x, y = box.y - backdrop.frame.y;
           const finish = anchor.material(box, scale, dark);
           if (current !== revision) return;
+          // Only the optical plate stretches. Keep label measurement and
+          // event routing in the host's original coordinate system.
+          const paint = anchor.paintBounds?.(box) ?? box;
+          const x = paint.x - backdrop.frame.x, y = paint.y - backdrop.frame.y;
           boxes?.set(anchor.target, box);
           stack.push({profiles, active: isActive, ...finish, x, y,
-            width: box.width, height: box.height, scale, dark, contrast: increased});
+            width: paint.width, height: paint.height, scale, dark, contrast: increased});
         }
         if (current !== revision) return;
         // With the art canvas visible underneath, an empty overlay has

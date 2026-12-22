@@ -1,6 +1,6 @@
 import {artwork,capsule,tabDockLayers} from "./glassloom/dock-lens.mjs";
 import {bindContact} from "./glassloom/contact.mjs";
-import {menuTiming} from "./glassloom/menu-motion.mjs";
+import {menuCurves,menuTiming} from "./glassloom/menu-motion.mjs";
 import {createLift,createSpring} from "./glassloom/spring.mjs";
 import {editorLayer,mountSurface} from "./glassloom/surface.mjs";
 import {GlassProfiles} from "./glassloom/profiles.mjs";
@@ -277,7 +277,7 @@ export function mountGlass(dock,scene) {
       }),
       ...scrubLayers(),
       {...editorLayer(get("finish"),finish),enabled:()=>!covered},
-      editorLayer(get("theme"),finish),
+      {...editorLayer(get("theme"),finish),enabled:()=>!covered},
       ...tabDockLayers(dock,{
         finish:()=>({strength:Math.max(.42,strength)}),
         paintIcon(ctx,tab,selected) {
@@ -338,13 +338,15 @@ function mountFinishMenu(menu) {
   const easing = CSS.supports("transition-timing-function",timing.easing) ? timing.easing : "ease-out";
   menu.style.setProperty("--span",timing.duration+"ms");
   menu.style.setProperty("--curve",easing);
+  for (const [name,curve] of Object.entries(menuCurves())) {
+    menu.style.setProperty("--"+name,CSS.supports("transition-timing-function",curve) ? curve : easing);
+  }
 
   function anchor() {
     const box = button.getBoundingClientRect();
     // A touch menu takes over the button. On the Mac and in short
     // landscape windows the button stays available above the menu.
-    // The menu corner is rounder than the theme button behind it. Cover
-    // that button's outer rim as well, or a second arc shows through.
+    // The round opener nests inside the final corner on touch.
     const overlap = touchMenu.matches ? 3 : 0;
     const top = touchMenu.matches ? box.top-overlap : box.bottom+8;
     const end = header.getBoundingClientRect().right+overlap;

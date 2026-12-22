@@ -72,7 +72,7 @@ async function check(engine,backend) {
           return {
             left:box.left+parseFloat(style.left),top:box.top+parseFloat(style.top)+dy,
             right:box.right-parseFloat(style.right),bottom:box.bottom-parseFloat(style.bottom)+dy,
-            radius:parseFloat(style.borderTopLeftRadius),blur:contents.filter,
+            radius:parseFloat(style.borderTopLeftRadius),tip:parseFloat(style.borderTopRightRadius),blur:contents.filter,
             rows:rows.map(r=>r.getBoundingClientRect().height),
             visible:Number(contents.opacity),
           };
@@ -98,6 +98,8 @@ async function check(engine,backend) {
       assert.equal(frames.expanded,false);
       assert.deepEqual(frames.middle.rows,[44,44,44,44]);
       assert(frames.seed.visible===0 && frames.seed.top>frames.middle.top);
+      assert(frames.seed.radius>frames.seed.tip+16 && frames.end.radius===frames.end.tip,
+        "The opener corner should release before the rest of the rim");
       assert(frames.middle.visible>0 && frames.middle.visible<1 && frames.middle.blur!=="none");
       assert(frames.middle.radius>frames.end.radius && frames.end.blur==="none" && frames.end.visible===1);
       assert(frames.middle.bottom>frames.source.bottom && frames.middle.bottom<frames.settled.bottom);

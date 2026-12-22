@@ -283,8 +283,13 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         else position();
       } else {
         const grip = drag.grip;
-        const at = Math.max(left,Math.min(right-grip.width,grip.left+dx));
-        // Filter actual lens travel, excluding motion past the track ends.
+        const raw = grip.left+dx;
+        const edge = Math.max(left,Math.min(right-grip.width,raw));
+        // A held lens pulls beyond either end with diminishing travel.
+        // Never extend the selection hit test or move the buttons.
+        const limit = Math.min(16,grip.width*.14);
+        const at = limit && spring.duration ? edge+limit*Math.tanh((raw-edge)/limit) : edge;
+        // Filter actual lens travel, including the resisted portion.
         // Equal speeds sampled at 60 and 120 Hz give the same response.
         const dt = e.timeStamp-drag.time;
         if (spring.velocityWindow && dt > 0) {

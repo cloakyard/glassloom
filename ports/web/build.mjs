@@ -25,7 +25,7 @@ export {mountLibrary} from "./library.mjs";
 export {mountEditorLayout, mountPrecisionField} from "./editor.mjs";
 export {editorDefaults} from "./editor-space.mjs";
 export {createSpring} from "./spring.mjs";
-export {menuTiming} from "./menu-motion.mjs";
+export {menuTiming, menuCurves} from "./menu-motion.mjs";
 export {mountIconRail} from "./icon-rail.mjs";
 export {mountSearch} from "./search.mjs";
 export {mountLibrarySettings} from "./library-settings.mjs";

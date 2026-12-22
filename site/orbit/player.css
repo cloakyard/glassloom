@@ -74,8 +74,12 @@ button:enabled:active:not(.face,[role=tab]) { background-color:var(--soft) }
 main:has(#settings:popover-open) #finish [data-icon=chevron] svg { transform:rotate(180deg) }
 #finish:active { box-shadow:inset 0 0 0 24px var(--soft) }
 @media (pointer:coarse) and (min-height:480px) {
-  #finish { transition:opacity 100ms 185ms }
-  main:has(#settings:popover-open) #finish { opacity:0; transition-delay:0s }
+  header #finish { width:44px; padding:0; transition:opacity 82ms 188ms }
+  #finish [data-icon=layers] svg { width:22px; height:22px }
+  #finishName,#finish [data-icon=chevron] { display:none }
+  #theme { transition:opacity 110ms 150ms }
+  main:has(#settings:popover-open) #theme { opacity:0; transition:opacity 90ms }
+  main:has(#settings:popover-open) #finish { opacity:0; transition:opacity 46ms }
 }
 /* Keep a stable top-layer box for the choices. Only the glass boundary
    travels. Offset its origin by exactly the initial translation. Releasing
@@ -84,8 +88,7 @@ main:has(#settings:popover-open) #finish [data-icon=chevron] svg { transform:rot
   --drop:36px;
   --source:calc(var(--from-top) + var(--drop)) var(--from-right)
     calc(100% - var(--from-bottom) - var(--drop)) calc(100% - var(--from-left));
-  --fold:215ms cubic-bezier(.42,0,.25,1);
-  --widen:calc(var(--span)*.69) var(--curve) 36ms;
+  --fold:238ms cubic-bezier(.45,0,.28,1);
   --seed:inset(32% 30% 58% 24% round 56px);
   margin:0; position:fixed; inset:var(--menu-top) var(--menu-end) auto auto;
   width:min(var(--menu-width),92vw); padding:0; border:0; overflow:visible;
@@ -100,7 +103,8 @@ main:has(#settings:popover-open) #finish [data-icon=chevron] svg { transform:rot
   background:var(--solid); opacity:0; pointer-events:none;
   box-shadow:inset 0 1px 1px #ffffff8a,inset 0 -1px 1px #ffffff2b,
     inset 0 0 0 1px #ffffff25,0 16px 40px #08081240,0 3px 8px #0808121c;
-  transition:inset var(--fold),border-radius var(--fold),translate 145ms ease-in-out 115ms,opacity 90ms 205ms;
+  transition:top 170ms ease-in-out,bottom var(--fold),left var(--fold),right var(--fold),
+    border-radius var(--fold),translate 137ms ease-in-out 139ms,opacity 76ms 201ms;
 }
 #choices {
   position:relative; padding:8px; border-radius:26px;
@@ -111,13 +115,13 @@ main:has(#settings:popover-open) #finish [data-icon=chevron] svg { transform:rot
 }
 #settings:popover-open::before {
   opacity:1; inset:0; translate:0 0; border-radius:26px;
-  transition:translate 90ms ease-in-out,top calc(var(--span)*.66) var(--curve) 72ms,
-    left var(--widen),right var(--widen),bottom calc(var(--span)*.72) var(--curve) 32ms,
-    border-radius calc(var(--span)*.62) var(--curve) 96ms,opacity 70ms;
+  transition:translate var(--span) var(--carry),top var(--span) var(--unfurl),
+    left var(--span) var(--widen),right var(--span) var(--widen),bottom var(--span) var(--lead),
+    border-radius var(--span) var(--round),border-top-right-radius var(--span) var(--tip),opacity 48ms;
 }
 #settings:popover-open #choices {
   clip-path:inset(0 round 26px); opacity:1; filter:none;
-  transition:clip-path 144ms ease-out 86ms,opacity 102ms 88ms,filter 130ms ease-out 104ms;
+  transition:clip-path 152ms ease-out 82ms,opacity 113ms 88ms,filter 125ms ease-out 111ms;
 }
 @starting-style {
   #settings:popover-open::before {
@@ -127,9 +131,9 @@ main:has(#settings:popover-open) #finish [data-icon=chevron] svg { transform:rot
 }
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   main:has(#finish[data-gl-live]) #settings::before {
-    background:linear-gradient(155deg,#ffffff14,transparent 55%),light-dark(#fffdf88f,#191821a6);
-    -webkit-backdrop-filter:saturate(1.38) blur(14px);
-    backdrop-filter:saturate(1.38) blur(14px);
+    background:linear-gradient(155deg,#ffffff21,transparent 55%),light-dark(#fffdf88f,#191821a6);
+    -webkit-backdrop-filter:saturate(1.38) blur(11px);
+    backdrop-filter:saturate(1.38) blur(11px);
   }
 }
 fieldset { min-width:0; border:0; padding:0; margin:0 }
@@ -261,7 +265,7 @@ ul { list-style:none; padding:0; margin:16px 0 }
   box-shadow:inset 0 1px 1px #ffffff50,0 6px 18px #100b1924;
 }
 #dock[data-gl-live] .gl-selection .gl-selection-face { background:none; box-shadow:none }
-#dock[data-gl-live][data-gl-pressed] { box-shadow:0 6px 18px #100b1924 }
+#dock[data-gl-live][data-gl-pressed] { box-shadow:none }
 #dock[data-gl-live][data-gl-pressed] .gl-selection .gl-selection-face {
   box-shadow:inset 0 1px 1px #ffffff59,inset 0 -1px 1px #ffffff30,0 4px 12px #09091436;
 }

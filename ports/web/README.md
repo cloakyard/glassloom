@@ -93,7 +93,9 @@ const dock = mountTabDock(tabs, {adaptive: {container: editor, invalidate: () =>
 surface = mountSurface({...options, layers: [...tabDockLayers(dock, {zoom: 1.17})]})
 ```
 
-The pair caches neutral and accented lettering separately. The optical boundary moves through both labels without moving their hit targets. Set `overhangX` and `overhangY` to adjust extra width and height beyond the press inset, or pass `enabled: () => false` for the ordinary indicator. Invalidate the surface after changing the setting. Destroy the surface before the dock.
+The pair caches neutral and accented lettering separately. The optical boundary moves through both labels without moving their hit targets. At full lift the lens expands beyond the press inset by `overhangX` (default 0.155) and `overhangY` (0.22) as fractions of its width and height. The bar widens about its center by up to `spread` (0.05, or 5% of the bar width), limited by available space. Set `spread: 0` to keep the bar still while the lens moves.
+
+Pass `enabled: () => false` for the ordinary indicator. Invalidate the surface after changing the setting. Destroy the surface before the dock.
 
 ### Configure an editor
 
@@ -585,6 +587,8 @@ const toolbar = mountToolbar(tools, {titleWidth: 232, trailing: true, backLabel:
 Label each icon button with `aria-label` and attach its action to the original button. More uses that button and the group’s name for its submenu. Left and Right change levels, reversed under `dir="rtl"`. Escape returns to the parent or closes the menu. When a highlighted action returns inline during resize, it regains focus.
 
 Toolbar, title, command and row menus reveal from their opener or contact point after placement. Closing cancels the reveal immediately. Reduce Motion skips it. To coordinate a custom surface, import `menuTiming` from `index.mjs`. Pass the result of `menuTiming({duration: 320, bounce: 0.16})` as the timing options to `element.animate()`. The returned duration includes settling time (400 ms with these defaults). Check the user’s motion preference before starting a custom animation.
+
+For a persistent popover that can reverse while closing, `menuCurves()` from `index.mjs` returns six CSS `linear()` easing functions. Run them together over `menuTiming().duration`. Use `carry` for the initial movement away from the button, `lead` for the far edge, `widen` for the sides and `unfurl` for the returning edge. The nearest corner uses `tip` and the others use `round`. See [Orbit’s transitions](../../site/orbit/player.css) for the clip geometry, fallback and reduced motion rules.
 
 Use `disabled` or `aria-disabled="true"` to keep an unavailable command visible. To remove it from both the toolbar and More, set `hidden` on the **button** and call `toolbar.refresh()`. Glassloom manages the group’s visibility. Empty groups take no space. An open menu rechecks availability when you choose a command and again after returning focus.
 

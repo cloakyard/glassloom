@@ -33,12 +33,12 @@ export function capsule(ctx,w,h) {
 // this pair is live. Draw both variants once per layout, never a DOM image.
 export function tabDockLayers(dock, {
   enabled = () => true, finish = () => ({}), paintIcon,
-  zoom = 1.17, overhangX = .13, overhangY = .18, settleWidth = .16,
+  zoom = 1.17, overhangX = .155, overhangY = .22, settleWidth = .16, spread = .05,
 } = {}) {
   const marker = dock.indicator;
   if (!marker?.parentElement) throw new TypeError("Expected a mounted adaptive tab dock");
-  if (![zoom,overhangX,overhangY,settleWidth].every(Number.isFinite) ||
-      zoom<1 || overhangX<0 || overhangY<0 || settleWidth<=0)
+  if (![zoom,overhangX,overhangY,settleWidth,spread].every(Number.isFinite) ||
+      zoom<1 || overhangX<0 || overhangY<0 || settleWidth<=0 || spread<0 || spread>1)
     throw new RangeError("Invalid tab lens geometry");
   const bar = marker.parentElement, face = marker.firstElementChild;
   const doc = bar.ownerDocument, win = doc.defaultView;
@@ -46,15 +46,17 @@ export function tabDockLayers(dock, {
   const ink = artwork(doc), plain = artwork(doc), tinted = artwork(doc);
   const reading = new GlassProfiles();
   reading.set("frost.active.clear",0);
-  let lift = 0, moving = false;
+  let lift = 0, moving = false, outset = 0;
   function reset() {
     bar.removeAttribute("data-gl-tab-ink");
     face.style.scale = "";
+    outset = 0;
     moving = false;
   }
   const layer = editorLayer(bar,(box,scale,dark)=>{
     const material = finish(box,scale,dark);
     moving = false;
+    outset = 0;
     if (!enabled() || marker.hidden) {
       reset();
       return material;
@@ -84,7 +86,7 @@ export function tabDockLayers(dock, {
         ctx.translate(b.x-box.x,b.y-box.y);
         if (selected && !lifted) {
           capsule(ctx,b.width,b.height);
-          ctx.fillStyle = dark ? "#ffffff29" : "#ffffffa8";
+          ctx.fillStyle = dark ? "#00000070" : "#ffffffa8";
           ctx.fill();
         }
         ctx.fillStyle = ctx.strokeStyle = selected ? accent : color;
@@ -112,11 +114,17 @@ export function tabDockLayers(dock, {
     // glide and let the last fraction of a tab carry the landing.
     const t = bar.hasAttribute("data-gl-pressed") ? 0 : Math.min(1,distance/settleWidth);
     lift = Math.max(dock.lift,t*t*(3-2*t));
+    outset = lift*Math.min(box.width*spread/2,box.height*.2,
+      Math.max(0,Math.min(box.left,win.innerWidth-box.right)-1));
+    const stretch = 1+2*outset/box.width;
     face.style.scale = (1+overhangX*lift)+" "+(1+overhangY*lift);
     const lens = face.getBoundingClientRect();
     const base = plain(box,scale,key,(...args)=>paint(...args,false));
     const accentInk = tinted(box,scale,key,(...args)=>paint(...args,true));
-    const rect = [lens.x-box.x,lens.y-box.y,lens.width,lens.height].map(n=>Math.round(n*scale)/scale);
+    // The texture keeps a fixed allocation and the plate grows around
+    // its midpoint. Invert that stretch for the moving ink aperture.
+    const rect = [(lens.x-box.x+outset)/stretch,lens.y-box.y,lens.width/stretch,lens.height]
+      .map(n=>Math.round(n*scale)/scale);
     moving = true;
     return {...material,...ink(box,scale,key+rect.join("/"),(ctx,w,h)=>{
       ctx.drawImage(base.foreground,0,0,w,h);
@@ -128,8 +136,11 @@ export function tabDockLayers(dock, {
     })};
   });
   const lens = editorLayer(marker,()=>({role:"switch",strength:0,profiles:reading,
-    lift:.06+.19*lift,magnification:1+(zoom-1)*lift}));
+    rim:.66,highlight:1.22,lift:.06+.24*lift,magnification:1+(zoom-1)*lift}));
   return [{...layer,
+    paintBounds(box) {
+      return outset ? {x:box.x-outset,y:box.y,width:box.width+2*outset,height:box.height} : box;
+    },
     present(state) {
       layer.present(state);
       if (!state.live || !enabled() || marker.hidden) reset();
