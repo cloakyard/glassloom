@@ -70,7 +70,7 @@ jobs:
           xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
           if [[ -n "$xcode" ]]; then export DEVELOPER_DIR="$xcode/Contents/Developer"; fi
           xcodebuild -version
-          for sdk in macosx iphonesimulator; do
+          for sdk in macosx iphonesimulator iphoneos; do
             dir="$RUNNER_TEMP/products/$sdk"
             xcodebuild -quiet -project Orbit.xcodeproj -target Orbit -sdk "$sdk" -arch arm64 \
               -configuration Debug CONFIGURATION_BUILD_DIR="$dir" CODE_SIGNING_ALLOWED=NO build

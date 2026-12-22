@@ -13,22 +13,30 @@ private struct Song: Identifiable {
     let landscape: CGImage
 }
 
-private func tile(_ name: String, _ index: Int) -> CGImage {
+private func artwork(_ name: String) -> CGImage {
     guard let url = Bundle.main.url(forResource: name, withExtension: "webp"),
           let source = CGImageSourceCreateWithURL(url as CFURL, nil),
           let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
     else { fatalError("Build the Orbit project with its bundled artwork") }
+    return image
+}
+
+private func tile(_ image: CGImage, _ index: Int) -> CGImage {
     let side = image.width / 2
     return image.cropping(to: CGRect(x: index % 2 * side, y: index / 2 * side, width: side, height: side))!
 }
 
 @MainActor
 private final class Music: NSObject, ObservableObject, AVAudioPlayerDelegate {
-    let songs = [
-        Song(id: 0, name: "First Light", artist: "June Vale", file: "light", art: tile("camp", 0), landscape: tile("woodland", 1)),
-        Song(id: 1, name: "Blue Hour", artist: "June Vale", file: "hour", art: tile("camp", 1), landscape: tile("woodland", 3)),
-        Song(id: 2, name: "Canopy", artist: "The Quiet Sea", file: "canopy", art: tile("woodland", 0), landscape: tile("woodland", 2))
-    ]
+    // Crops retain their parent. Share the two source images across all songs.
+    let songs: [Song] = {
+        let camp = artwork("camp"), woods = artwork("woodland")
+        return [
+            Song(id: 0, name: "First Light", artist: "June Vale", file: "light", art: tile(camp, 0), landscape: tile(woods, 1)),
+            Song(id: 1, name: "Blue Hour", artist: "June Vale", file: "hour", art: tile(camp, 1), landscape: tile(woods, 3)),
+            Song(id: 2, name: "Canopy", artist: "The Quiet Sea", file: "canopy", art: tile(woods, 0), landscape: tile(woods, 2))
+        ]
+    }()
     @Published var index = 0
     @Published var playing = false
     @Published var favorites = Set<Int>()
@@ -98,6 +106,14 @@ private struct Player: View {
     @Environment(\.accessibilityReduceTransparency) private var opaque
     @Environment(\.colorScheme) private var appearance
     @GestureState private var offset = CGSize.zero
+    @State private var panel = CGSize.zero
+
+    private func travel(_ delta: CGFloat, room: CGFloat) -> CGFloat {
+        let edge = max(0, room / 2)
+        guard abs(delta) > edge else { return delta }
+        let stretch = 26 * tanh((abs(delta) - edge) / 78)
+        return delta.sign == .minus ? -(edge + stretch) : edge + stretch
+    }
 
     private func clock(_ time: Double) -> String {
         String(format: "%d:%02d", Int(time)/60, Int(time)%60)
@@ -162,12 +178,16 @@ private struct Player: View {
     private func sleeve(_ side: CGFloat) -> some View {
         ZStack(alignment: .leading) {
             Circle().fill(AngularGradient(colors: [.black, .gray, .black, .black, .gray, .black], center: .center))
-                .frame(width: side * 0.97, height: side * 0.97).offset(x: side * 0.25)
+                .frame(width: side * 0.97, height: side * 0.97)
+                .offset(x: side * (music.playing && !reduced ? 0.27 : 0.25))
             Image(decorative: music.current.art, scale: 1).resizable()
                 .frame(width: side, height: side).clipShape(.rect(cornerRadius: side * 0.07))
+                .offset(x: music.playing && !reduced ? -side * 0.02 : 0)
         }
+        .animation(reduced ? nil : .spring(duration: 0.38, bounce: 0.24), value: music.playing)
         .frame(width: side * 1.22, alignment: .leading).shadow(radius: 7, y: 4)
-        .gesture(DragGesture(coordinateSpace: .global).updating($offset) { gesture, value, _ in
+        .contentShape(.rect)
+        .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .global).updating($offset) { gesture, value, _ in
             if !reduced { value = gesture.translation }
         })
     }
@@ -191,7 +211,9 @@ private struct Player: View {
                 }
                 .glassEffect(opaque || finish == .solid ? .identity : finish == .clear ? .clear : .regular, in: shape)
                 .shadow(color: .black.opacity(0.16), radius: 20, y: 10)
-                .offset(offset)
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { panel = $0 }
+                .offset(x: reduced ? 0 : travel(offset.width, room: proxy.size.width - panel.width),
+                        y: reduced ? 0 : travel(offset.height, room: proxy.size.height - panel.height))
                 .animation(reduced || offset != .zero ? nil : .spring(duration: 0.38, bounce: 0.24), value: offset)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -209,8 +231,11 @@ private struct Orbit: View {
             GeometryReader { proxy in
                 Image(decorative: music.current.landscape, scale: 1).resizable().scaledToFill()
                     .frame(width: proxy.size.width, height: proxy.size.height).clipped()
-                    .overlay(LinearGradient(colors: [.black.opacity(0.48),.clear,.black.opacity(0.35)],
-                                            startPoint: .top, endPoint: .bottom))
+                    .overlay(LinearGradient(stops: [
+                        .init(color: Color(red: 16/255, green: 14/255, blue: 35/255, opacity: 168/255), location: 0),
+                        .init(color: Color(red: 17/255, green: 8/255, blue: 24/255, opacity: 24/255), location: 0.3),
+                        .init(color: Color(red: 4/255, green: 7/255, blue: 21/255, opacity: 112/255), location: 1)
+                    ], startPoint: .top, endPoint: .bottom))
             }.ignoresSafeArea()
             VStack {
                 HStack {

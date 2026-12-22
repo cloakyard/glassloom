@@ -4,6 +4,7 @@ import {editorLayer,mountSurface} from "./glassloom/surface.mjs";
 
 const get = id => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const contrast = matchMedia("(prefers-contrast: more)");
 const spring = createSpring({duration:380,bounce:.24});
 
 // An ordinary playback tick only moves the solid DOM dot. During a scrub,
@@ -34,6 +35,16 @@ export function thumbMotion(invalidate) {
     cancelAnimationFrame(frame);
     draw(now);
   };
+}
+
+// A catch can start in the elastic margin. Resist continued outward
+// movement from that exact point without compressing its offset twice.
+function travel(start,delta,limit) {
+  const value = start+delta, direction = Math.sign(value);
+  const edge = Math.max(limit,direction*start);
+  if (Math.abs(value)<=edge) return value;
+  const slack = Math.max(0,26-(edge-limit));
+  return direction*(edge+slack*Math.tanh((Math.abs(value)-edge)/78));
 }
 
 // Direct travel, bounded at the edge. Only the return needs a running clock.
@@ -78,9 +89,7 @@ export function mountSleeve(invalidate) {
     },
     move({dx,dy},event) {
       if (!grip || reduced.matches) return;
-      const bound = (v,max) => Math.sign(v)*(Math.min(Math.abs(v),max)+
-        26*Math.tanh(Math.max(0,Math.abs(v)-max)/78));
-      const left = bound(grip.x+dx,grip.maxX), top = bound(grip.y+dy,grip.maxY);
+      const left = travel(grip.x,dx,grip.maxX), top = travel(grip.y,dy,grip.maxY);
       const dt = event.timeStamp-grip.time;
       if (dt>0) {
         const rate = (to,from,last) => {
@@ -120,7 +129,7 @@ export function mountGlass(dock,scene) {
     const tile = scene(), size = photo.width/2;
     // Keep the neighboring tile out of the linear filter at screen edges.
     const scale = Math.max(w,h)/(size-4), sw = w/scale, sh = h/scale;
-    ctx.drawImage(photo,size*(tile%2)+(size-sw)/2,size*Math.floor(tile/2)+(size-sh)*.54,sw,sh,0,0,w,h);
+    ctx.drawImage(photo,size*(tile%2)+(size-sw)/2,size*Math.floor(tile/2)+(size-sh)/2,sw,sh,0,0,w,h);
     // A scrim for the white wordmark. The very same pixels feed the lenses.
     const fade = ctx.createLinearGradient(0,0,0,h);
     fade.addColorStop(0,"#100e23a8");
@@ -133,7 +142,7 @@ export function mountGlass(dock,scene) {
     art:get("art"),canvas:get("glass"),shader:async()=>orbitFiles.shader,
     overlay:true,preferStandalone:true,maxBackdropPixels:2500000,
     paintBackdrop,backdropKey:()=>loaded ? scene() : -1,
-    appearance:()=>root.dataset.theme,opaque:()=>solid || matchMedia("(prefers-contrast:more)").matches,
+    appearance:()=>root.dataset.theme,opaque:()=>solid || contrast.matches,
     layers:[
       editorLayer(get("finish"),finish), editorLayer(get("theme"),finish),
       editorLayer(panel,()=>({strength,continuous:true})),

@@ -80,10 +80,35 @@ async function check(engine,backend) {
       await page.waitForFunction(()=>!document.querySelector("#player").style.transform);
       assert.equal((await el("#player").boundingBox()).y,origin.y);
 
+      // Re-grip in the elastic margin before the first spring frame.
+      // Keep the sequence in a single task so even slow GPUs catch it.
+      const [stretched,caught] = await el("#sleeve").evaluate(handle=>{
+        const panel = document.querySelector("#player");
+        const left = () => panel.getBoundingClientRect().left;
+        const home = left();
+        function send(type,clientX) {
+          handle.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:81,pointerType:"touch",
+            isPrimary:true,clientX,clientY:260,buttons:type==="pointerup"?0:1}));
+        }
+        send("pointerdown",110);
+        send("pointermove",200);
+        send("pointerup",200);
+        const stretched = left()-home;
+        send("pointerdown",200);
+        send("pointermove",201);
+        const caught = left()-home;
+        send("pointercancel",201);
+        return [stretched,caught];
+      });
+      assert(stretched>15 && caught>=stretched && caught<=stretched+1,"Sleeve jumped on re-grip");
+      await page.waitForFunction(()=>!document.querySelector("#player").style.transform);
+
       const rail = await point("#seek");
       await touch("touchStart",rail);
       await touch("touchMove",[rail[0]+70,rail[1]]);
       await page.waitForFunction(()=>document.querySelector("#thumb").getBoundingClientRect().height>20);
+      assert(await el("#seek").evaluate(e=>!e.matches(":focus-visible") &&
+        getComputedStyle(e).webkitTapHighlightColor==="rgba(0, 0, 0, 0)"),"Scrub showed a touch rectangle");
       assert(Number(await el("#seek").inputValue())>22);
       await touch("touchCancel");
       await page.waitForFunction(()=>!document.querySelector("#thumb").style.transform);
@@ -146,6 +171,6 @@ async function check(engine,backend) {
 }
 
 const matrix = [[chromium,"WebGL 2"],[chromium,"WebGPU"],[webkit,"Solid"],[firefox,"Solid"]];
-for (const [engine,backend] of matrix) {
-  if (!process.argv[3] || process.argv[3]===backend) await check(engine,backend);
-}
+const modes = matrix.filter(([,backend])=>!process.argv[3] || process.argv[3]===backend);
+assert(modes.length,"Choose WebGL 2, WebGPU or Solid");
+for (const [engine,backend] of modes) await check(engine,backend);

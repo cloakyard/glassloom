@@ -192,7 +192,7 @@ function select(i,playing,remember = true) {
   get("song").textContent = get("current").textContent = track.name;
   get("artist").textContent = track.artist;
   document.querySelector(".cover").setAttribute("aria-label",track.name+" album sleeve");
-  for (const node of document.querySelectorAll("#sleeve :is(.cover,.label),#mini .thumb")) cover(node,track);
+  for (const node of document.querySelectorAll("#sleeve .cover,#mini .thumb")) cover(node,track);
   lists();
   surface.invalidate();
   if (playing) play();
