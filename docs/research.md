@@ -145,17 +145,20 @@ Each pair lists **light / dark**. Shoulders are the parts of the rim where the s
 
 | Replay | Interior | Rim | Shoulders |
 | --- | ---: | ---: | ---: |
-| [Metal on macOS 26.7.3](https://github.com/cloakyard/glassloom/actions/runs/50799677769/job/156770314614), Apple Paravirtual | 5.397 / 5.351 | 8.624 / 7.595 | 11.604 / 8.881 |
+| [Metal on macOS 26.7.3](https://github.com/cloakyard/glassloom/actions/runs/50986354565/job/157406167235), Apple Paravirtual | 5.397 / 5.351 | 8.624 / 7.595 | 11.604 / 8.881 |
 | Linux WGSL on llvmpipe | 5.658 / 5.436 | 8.688 / 7.739 | 11.859 / 8.726 |
+| [Windows D3D11 on WARP](https://github.com/cloakyard/glassloom/actions/runs/50986354522/job/157406167599) | 5.311 / 5.371 | 8.556 / 7.626 | 11.259 / 8.532 |
 | Windows HLSL translated to Vulkan on llvmpipe | 5.658 / 5.436 | 8.688 / 7.739 | 11.859 / 8.726 |
 | [WebGPU](../evidence/web/glass/results.json) on SwiftShader | 5.392 / 5.352 | 8.633 / 7.582 | 11.619 / 8.874 |
 | [WebGL 2](../evidence/web/webgl/results.json) on SwiftShader | 5.388 / 5.344 | 8.632 / 7.581 | 11.616 / 8.869 |
 
-The light rim scores span just 0.064/255 across these replays, yet every renderer still differs most from SwiftUI at the light shoulder. The software runs used Debian 13 with llvmpipe (LLVM 19.1.7) or Chromium 161 on SwiftShader. The [Windows WARP readbacks](#native-windows-readback) exercise D3D11 separately. Physical GPUs, moving content and touch on iOS 27 and iPadOS 27 still need matched captures.
+The light rim scores span 0.132/255. Every renderer still differs most from SwiftUI at the light shoulder. The software runs used Windows Server 2022 with WARP or Debian 13 with llvmpipe (LLVM 19.1.7) or Chromium 161 on SwiftShader. Physical GPUs and moving content on iOS 27 and iPadOS 27 still need matched captures.
 
-The browser report also flags a 7.601/255 WebGPU interior difference from an older Metal capture on dark tonal steps with Increase Contrast. Against SwiftUI, the same region scores 0.989 on WebGPU and 0.992 in the linked Metal replay. Those two scores measure fit to SwiftUI independently.
+**Agreement with WebGPU.** The [shared replay](../scripts/glass_replay.py) locates the lens in SwiftUI before comparing each desktop draw with the same 24 reviewed WebGPU crops. It covers Clear and Regular, both appearances, both contrast settings and three charts. The largest interior difference was 0.117/255 for Metal, 1.875 for D3D11 WARP and 2.188 for both Linux shader variants and the HLSL translation on Vulkan. Each comparison also has to pass the separate SwiftUI limits.
 
-To repeat on Linux, use the [Regular capsule commands](#regular-capsule-shoulders) and run `python3 scripts/verify-web-glass.py --capture` with and without `--webgl`. This run used Debian 13, llvmpipe with LLVM 19.1.7 and Chromium 160.
+The [browser archive](../evidence/web/glass/results.json) flags a 7.601/255 difference from an older Metal capture on dark Regular tonal steps with Increase Contrast. The current Metal draw differs from WebGPU by 0.008/255 in that region. Against SwiftUI, WebGPU scores 0.989 and Metal 0.992.
+
+On Linux run `python3 scripts/check_wgsl.py --web-capsules` and repeat with `--hlsl` for the translated shader. Use the [Windows instructions](integration.md#reproduce-the-windows-renderer-tests) for native D3D11. To capture the browser side, run `python3 scripts/verify-web-glass.py --capture` with and without `--webgl`.
 
 ### Repeat the comparison
 
