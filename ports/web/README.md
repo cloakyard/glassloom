@@ -100,11 +100,13 @@ const dock = mountTabDock(tabs, {adaptive: {
 | Setting | Default and behavior |
 | --- | --- |
 | `breakpoints` | Positive CSS pixels. Short layout takes priority at width ≥ `shortWidth` (520) and height ≤ `shortHeight` (560). Otherwise `tablet` (700) and `wide` (1000) are minimum widths. Keep `tablet < wide`. |
-| `adaptive.spring` | `duration` is the spring period in ms (350). Zero skips animation. `reversalImpulse` (0.16) sets the return speed as a fraction of the non-overshooting limit, from 0 to 1. Reduce Motion always wins. |
+| `adaptive.spring` | `duration` is the spring period in ms (350). Zero skips animation. `reversalImpulse` (0.16) sets the return speed as a fraction of the non-overshooting limit, from 0 to 1. `velocityWindow` (40 ms) smooths the speed of a committed drag. Set it to zero to release from rest. Reduce Motion always wins. |
 | `adaptive.fallbackFocus` | An element to focus when the dock disappears while focused. Both panes open first. If the element cannot receive focus the dock tries the selected pane and visible controls. |
 | Material | Pass [shared profiles](#tune-a-shared-glass-profile) to the surface. Use CSS for text, solid controls and the overlay painted over live glass. |
 
 Set `--gl-editor-rail-width` (minimum 60px), `--gl-editor-inspector-width` (wide layout), `--gl-editor-dock-width` (default 264px) and `--gl-editor-icon-size` on the container. The compact search button keeps its 44px target. For colors, the `--gl-editor-` prefix accepts `face`, `live-face`, `text`, `focus`, `boundary`, `line`, `selected` and `tint`. Set shared colors on `:root` or the shadow host to include the detached search dialog. Check contrast in both appearances.
+
+For a custom animation, import `createSpring` from the packaged `index.mjs`. Call `createSpring({duration: 350, bounce: 0.15}).sample(from, to, velocity, elapsed)`. Both times are in milliseconds. Bounce defaults to zero and must be at least zero and less than one. On interruption, pass the returned `value` and `velocity` (units per second) into the next spring and restart its clock. Set duration to zero when the user prefers reduced motion. The dock uses a constrained smooth spring so the indicator stays within its track.
 
 Resetting a draft to its committed value restores the host preview through `onCancel` (or `onPreview` when omitted). Resetting a committed change calls `onCommit` once. Opening search with `tools.open()` and dismissing it preserves the draft and selection even with blur commits enabled.
 

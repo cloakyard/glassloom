@@ -8,6 +8,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- [Sample and retarget a spring](docs/integration.md#retarget-a-custom-spring) with `GlassSpring` on desktop or `createSpring` on Web. Both expose position and velocity.
 - Active Web editors [start with a smaller WebGPU or WebGL 2 shader](ports/web/README.md#reduce-shader-startup-work). Volume, Field Notes and the React hook omit group, button and inactive shading before compilation. Mixed layouts switch to the full shader without another download.
 - The GPU check identifies a stalled WebGPU step and lets you run the check again without reopening the file.
 - Volume and Field Notes can retry glass without reloading the page. The [Web and React APIs](ports/web/README.md#renderer-selection-and-recovery) expose `canRetry`, `retry()` and a configurable startup deadline. A stalled WebGPU adapter can fall back to WebGL 2.
@@ -27,6 +28,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- Interrupting a switch, slider or toolbar lift preserves momentum. The Web dock carries drag speed into a selection and follows the visible lens when grabbed mid-animation.
 - Web editor sidebars preserve keyboard focus and search text when tools change. Pass a new `items` array in React or call `tools.setItems(next)` in JavaScript. Removing a command during focus restoration cancels its action.
 - A late GPU read can no longer recolor a label after a keyed artwork change. Stalled label reads release their buffers and restore the original styles.
 - WebGL 2 waits for shader linking without blocking on each shader. Editors can cancel a pending link and retry without losing edits.

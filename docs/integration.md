@@ -2801,7 +2801,22 @@ let spring = GlassPairSpring {
 let motion = GlassPairMotion::with_spring(px(8.), spring);
 ```
 
-Changing the target during a transition starts a new smooth spring from the last displayed gap. The helper requests frames until the gap settles. It jumps to the target when macOS Reduce Motion is enabled or when the [Linux desktop or app](#linux-desktop-preferences) requests reduced motion. Call `finish()` after setting the target for an immediate layout change. [Animated example](../crates/glassloom/examples/toolbar.rs) · [Motion implementation](../crates/glassloom/src/pair_motion.rs)
+Changing the target starts at the last displayed gap. A shorter step in the same direction keeps as much speed as the new distance allows without overshooting. The helper requests frames until the gap settles. It jumps to the target when macOS Reduce Motion is enabled or when the [Linux desktop or app](#linux-desktop-preferences) requests reduced motion. Call `finish()` after setting the target for an immediate layout change. [Animated example](../crates/glassloom/examples/toolbar.rs) · [Motion implementation](../crates/glassloom/src/pair_motion.rs)
+
+### Retarget a custom spring
+
+On `dev`, [`GlassSpring`](../crates/glassloom/src/spring.rs) samples a single value at the elapsed time since the last command. For a new target, sample the old trajectory at the time of interruption and carry **both** values into the next one. This example turns back after 93 ms and samples the return 16 ms later.
+
+```rust
+use glassloom::GlassSpring;
+use std::time::Duration;
+
+let spring = GlassSpring::new(Duration::from_millis(350), 0.15).unwrap();
+let turn = spring.sample(0., 32., 0., Duration::from_millis(93));
+let next = spring.sample(turn.value, 0., turn.velocity, Duration::from_millis(16));
+```
+
+Velocity is in units per second. Bounce ranges from zero (critical damping) to just below one. Use `GlassSpring::smooth(duration)` for zero bounce. Unlike a constrained toolbar gap, a free spring can coast past a target. The sampler reads no system preferences. For reduced motion, use `Duration::ZERO` and skip scheduling frames. The [Web sampler](../ports/web/README.md#configure-an-editor) takes milliseconds.
 
 Use `./scripts/compare-groups --motion` under the same conditions as the settled comparison. With the desktop preference off, `--reduced` exercises an app-level request for immediate changes in both windows. With macOS Reduce Motion already enabled, `--system-reduced` checks the system preference and the SwiftUI environment. Set `PYTHON` to an environment with NumPy and Pillow with WebP support. To grade the saved frames again, run `python3 scripts/verify-group-motion.py evidence/interaction/group-motion/retarget`. Run `python3 scripts/verify-group-motion.py evidence/interaction/group-motion/reduced-system --system-reduced` to check the saved system replay without changing any settings. Add `--video` to regenerate the quarter-speed clips with FFmpeg and a recent Pillow version. [Motion measurements](research.md#toolbar-motion-and-interruption)
 
@@ -3864,7 +3879,9 @@ python3 scripts/verify-button-traversal.py "$study/linux/dark" --linux dark
 
 Run `./scripts/compare-pointer` on a Mac running macOS 26 or newer with the matching Xcode SDK, a graphical session, standard contrast, Reduce Motion off and Reduce Transparency off. The command captures only the fixture windows. It checks button actions, final selection and thumb geometry. To select a Python environment with NumPy and Pillow, set `PYTHON` as in the material comparison below.
 
-Run `./scripts/compare-touch` with XcodeGen, FFmpeg (including ffprobe), the same Python dependencies and the iOS 26.2 simulator runtime installed. It creates a disposable iPhone 17 Pro, runs the SwiftUI gestures with standard and reduced motion, and deletes that simulator when finished. Each command prints the location of the screenshots and measured results. The touch run also retains cropped movies, the XCTest result bundles and sampled timestamps.
+To compare the [spring solvers](../scripts/check-springs) with SwiftUI, run `./scripts/check-springs` on a Mac with Xcode, Rust 2024 edition support and Node.js. Pass the UDID of a booted iPhone or iPad simulator running 27.x to sample that runtime instead. Find the UDID with `xcrun simctl list devices booted`. This checks position and velocity at fixed times, including 60 and 120 Hz. It does not measure screen refresh or touch latency.
+
+For actual control motion, run `./scripts/compare-touch` with XcodeGen, FFmpeg (including ffprobe), the same Python dependencies and a 27.x simulator runtime installed. The script uses the newest installed 27.x runtime and a disposable iPhone 17 Pro by default. For iPad, copy the device type identifier from `xcrun simctl list devicetypes | grep iPad` and run `GLASS_IOS_DEVICE_TYPE="<identifier>" ./scripts/compare-touch`. It records standard and reduced motion, keeps the contact traces, video timestamps and XCTest results under `target/`, then deletes the simulator. Verify timing on hardware separately.
 
 ## Give users an appearance setting
 
