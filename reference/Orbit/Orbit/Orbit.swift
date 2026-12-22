@@ -110,6 +110,8 @@ private struct Player: View {
     @Environment(\.colorScheme) private var appearance
     @GestureState private var offset = CGSize.zero
     @State private var panel = CGSize.zero
+    @State private var scrubbing = false
+    @State private var preview: Double?
 
     private func travel(_ delta: CGFloat, room: CGFloat) -> CGFloat {
         let edge = max(0, room / 2)
@@ -140,18 +142,33 @@ private struct Player: View {
                         .frame(width: 44, height: 44)
                 }.accessibilityLabel(saved ? "Remove favorite" : "Add favorite")
             }
-            TimelineView(.animation(minimumInterval: 0.15, paused: !music.playing)) { _ in
+            TimelineView(.animation(minimumInterval: 0.15, paused: !music.playing || scrubbing)) { _ in
+                // Track the user's value independently of the decoder clock.
+                // Seek once on release. Keyboard edits can arrive without a drag.
+                let position = preview ?? music.position
+                let value = Binding<Double>(get: { position }, set: { next in
+                    if scrubbing { preview = next } else { music.position = next }
+                })
                 VStack(spacing: 0) {
-                    Slider(value: $music.position, in: 0...music.duration)
-                        .controlSize(.large).accessibilityLabel("Playback position")
-                        .orbitBounds("slider").frame(height: 44)
+                    Slider(value: value, in: 0...music.duration, onEditingChanged: { editing in
+                        scrubbing = editing
+                        if !editing, let target = preview {
+                            music.position = target
+                            preview = nil
+                        }
+                    })
+                    .controlSize(.large).accessibilityLabel("Playback position")
+                    .orbitBounds("slider").frame(height: 44)
+                    #if ORBIT_REPLAY
+                    .onChange(of: position, initial: true) { _, seconds in OrbitReplay.seconds = seconds }
+                    #endif
                     HStack {
-                        Text(clock(music.position))
+                        Text(clock(position))
                         Spacer()
-                        Text("−" + clock(max(0, music.duration - music.position)))
+                        Text("−" + clock(max(0, music.duration - position)))
                     }.font(.system(size: 13).monospacedDigit()).padding(.top, -9)
                 }
-            }
+            }.onChange(of: music.index) { preview = nil; scrubbing = false }
             HStack(spacing: 0) {
                 control("shuffle", "Shuffle", music.shuffle) { music.shuffle.toggle() }
                 Spacer()
@@ -161,7 +178,7 @@ private struct Player: View {
                     Image(systemName: music.playing ? "pause.fill" : "play.fill")
                         .font(.system(size: 24)).frame(width: 64, height: 64)
                         .foregroundStyle(appearance == .dark ? Color.black : .white)
-                        .background(.primary, in: Circle())
+                        .background(appearance == .dark ? Color.white : Color.black, in: Circle())
                 }.accessibilityLabel(music.playing ? "Pause" : "Play")
                 Spacer()
                 control("forward.fill", "Next track") { music.skip() }
@@ -429,10 +446,13 @@ struct Orbit: View {
             }.padding(.horizontal, 14).padding(.top, 16).padding(.bottom, 20)
             #if os(macOS)
             .overlay(alignment: .topTrailing) {
-                if expanded {
-                    Color.clear.contentShape(.rect).onTapGesture { expanded = false }
-                    finishes.padding(.top, 68).padding(.trailing, 14)
-                        .transition(reduced ? .identity : .scale(scale: 0.45, anchor: UnitPoint(x: 0.52, y: 0)).combined(with: .opacity))
+                ZStack(alignment: .topTrailing) {
+                    if expanded {
+                        Color.clear.contentShape(.rect).onTapGesture { expanded = false }
+                        finishes
+                            .transition(reduced ? .identity : .scale(scale: 0.45, anchor: UnitPoint(x: 0.52, y: 0)).combined(with: .opacity))
+                            .padding(.top, 68).padding(.trailing, 14)
+                    }
                 }
             }
             .animation(reduced ? nil : .spring(duration: 0.32, bounce: 0.16), value: expanded)

@@ -179,6 +179,24 @@ jobs:
             SWIFT_ACTIVE_COMPILATION_CONDITIONS=ORBIT_REPLAY CODE_SIGNING_ALLOWED=NO build
           app="$RUNNER_TEMP/replay/Orbit.app"
           codesign --force --sign - "$app"
+          # Some disposable hosted images start in both reduced modes.
+          # Request standard rendering only on that VM, restore its defaults
+          # on exit, and trust the live NSWorkspace readings in the capture.
+          if [[ "$RUNNER_ENVIRONMENT" == github-hosted ]]; then
+            changed=()
+            restore() {
+              for key in "${changed[@]}"; do
+                defaults write com.apple.universalaccess "$key" -bool true
+              done
+            }
+            trap restore EXIT
+            for key in reduceTransparency reduceMotion; do
+              if [[ "$(defaults read com.apple.universalaccess "$key" 2>/dev/null || true)" == 1 ]] &&
+                 defaults write com.apple.universalaccess "$key" -bool false; then
+                changed+=("$key")
+              fi
+            done
+          fi
           "$app/Contents/MacOS/Orbit" "$PWD/captures"
           cat captures/conditions.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

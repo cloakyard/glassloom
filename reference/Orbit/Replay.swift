@@ -9,6 +9,7 @@ private final class PlayerWindow: NSWindow {
 
 @main enum OrbitReplay {
     static var frames: [String: CGRect] = [:]
+    static var seconds: Double = 0
 
     @MainActor static func main() {
         let app = NSApplication.shared
@@ -33,16 +34,25 @@ private final class PlayerWindow: NSWindow {
                 // Do not depend on the main actor while the native slider is tracking.
                 try await record(recording, directory, slider, dock, menu, sleeve)
                 let workspace = NSWorkspace.shared
+                guard let popover = frames["menu"], popover.minY >= menu.maxY,
+                      popover.minY < menu.maxY + 20, popover.minX < menu.midX,
+                      popover.maxX > menu.midX else {
+                    throw ReplayError(message: "Finish menu missed its trigger \(frames)")
+                }
                 let data: [String: Any] = [
                     "os": ProcessInfo.processInfo.operatingSystemVersionString,
                     "input": "AppKit mouse", "scale": scale, "key": window.isKeyWindow,
                     "reduceMotion": workspace.accessibilityDisplayShouldReduceMotion,
                     "reduceTransparency": workspace.accessibilityDisplayShouldReduceTransparency,
                     "increaseContrast": workspace.accessibilityDisplayShouldIncreaseContrast,
+                    "seekSeconds": seconds, "menu": NSStringFromRect(popover),
                     "frames": targets.mapValues { NSStringFromRect($0) }
                 ]
                 try JSONSerialization.data(withJSONObject: data, options: [.prettyPrinted, .sortedKeys])
                     .write(to: directory.appendingPathComponent("conditions.json"))
+                guard (8...13).contains(seconds) else {
+                    throw ReplayError(message: "Slider did not seek near one quarter (\(seconds) s)")
+                }
                 app.terminate(nil)
             } catch {
                 FileHandle.standardError.write(Data("\(error.localizedDescription)\n".utf8))
@@ -69,11 +79,15 @@ private final class PlayerWindow: NSWindow {
         try await shot("menu", after: 450)
         try await click(28, 132)
         try await Task.sleep(for: .milliseconds(500))
-        r.mouse(.leftMouseDown, rail.minX + 10, rail.midY)
+        let start = rail.minX + 12, end = rail.minX + rail.width * 0.25
+        r.mouse(.leftMouseDown, start, rail.midY)
         try await Task.sleep(for: .milliseconds(140))
-        r.mouse(.leftMouseDragged, rail.minX + rail.width * 0.25, rail.midY)
+        for i in 1...10 {
+            r.mouse(.leftMouseDragged, start + (end-start)*CGFloat(i)/10, rail.midY)
+            try await Task.sleep(for: .milliseconds(20))
+        }
         try await shot("scrub", after: 240)
-        r.mouse(.leftMouseUp, rail.minX + rail.width * 0.25, rail.midY)
+        r.mouse(.leftMouseUp, end, rail.midY)
         try await shot("seek", after: 450)
         r.mouse(.leftMouseDown, sleeve.midX, sleeve.midY)
         try await Task.sleep(for: .milliseconds(80))
