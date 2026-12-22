@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-3919b2bb82c38747",
+  "version": "glassloom-bdcd952776e22801",
   "sha256": "0d313dd3f231d7df1f22b67907bee2819afaa0bb24ca58e07a470ca4e0baaf1f",
   "reproducible": true,
   "browsers": {
@@ -660,7 +660,11 @@
           true,
           false,
           false
-        ]
+        ],
+        "moduleBytes": {
+          "full": 50922,
+          "standalone": 27507
+        }
       },
       "backdropReuse": {
         "WebGPU": {
