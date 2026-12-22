@@ -6,10 +6,21 @@ private final class PlayerWindow: NSWindow {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
 
+    // The recording posts events to this window without moving the host
+    // cursor. AppKit tracking may also poll the pointer between events.
+    var recordedLocation: NSPoint?
+    override var mouseLocationOutsideOfEventStream: NSPoint {
+        recordedLocation ?? super.mouseLocationOutsideOfEventStream
+    }
+
     override func sendEvent(_ event: NSEvent) {
         if event.type == .leftMouseDown, let host = contentView {
             let hit = host.hitTest(event.locationInWindow)
             print("Mouse down", event.locationInWindow, "target", hit.map { String(describing: type(of: $0)) } ?? "none")
+            if let slider = hit as? NSSlider {
+                print("Slider enabled", slider.isEnabled, "range", slider.minValue, slider.maxValue,
+                      "local point", slider.convert(event.locationInWindow, from: nil), "bounds", slider.bounds)
+            }
         }
         super.sendEvent(event)
     }
@@ -85,19 +96,32 @@ private final class PlayerWindow: NSWindow {
         try await shot("rest", after: 200)
         // Enter the native control before pressing. Use whole window
         // points at 1×, matching AppKit's normal mouse delivery.
-        let start = rail.minX + 12, end = rail.minX + 12 + (rail.width - 24) * 0.25
+        let start = rail.midX, end = rail.minX + 12 + (rail.width - 24) * 0.25
         let y = rail.midY.rounded()
-        r.mouse(.mouseMoved, start, y, clicks: 0)
+        func point(_ type: NSEvent.EventType, _ x: CGFloat) {
+            let location = NSPoint(x: x, y: r.height - y)
+            let loop = CFRunLoopGetMain()
+            CFRunLoopPerformBlock(loop, CFRunLoopMode.commonModes.rawValue) {
+                MainActor.assumeIsolated {
+                    (NSApp.window(withWindowNumber: r.windowID) as? PlayerWindow)?.recordedLocation = location
+                }
+            }
+            r.mouse(type, x, y, clicks: type == .mouseMoved ? 0 : 1)
+        }
+        point(.mouseMoved, start)
         try await Task.sleep(for: .milliseconds(200))
-        r.mouse(.leftMouseDown, start, y)
+        point(.leftMouseDown, start)
         try await shot("press", after: 240)
         for i in 1...10 {
-            r.mouse(.leftMouseDragged, start + (end-start)*CGFloat(i)/10, y)
+            point(.leftMouseDragged, start + (end-start)*CGFloat(i)/10)
             try await Task.sleep(for: .milliseconds(20))
         }
         try await shot("scrub", after: 240)
-        r.mouse(.leftMouseUp, end, y)
+        point(.leftMouseUp, end)
         try await shot("seek", after: 450)
+        await MainActor.run {
+            (NSApp.window(withWindowNumber: r.windowID) as? PlayerWindow)?.recordedLocation = nil
+        }
         try await click(menu.midX, menu.midY)
         try await shot("opening", after: 60)
         try await shot("menu", after: 450)
