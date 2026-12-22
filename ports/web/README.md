@@ -332,6 +332,14 @@ npm --prefix site run build:offline -- --editor ../field-notes.html
 
 Open the file in a browser that runs local JavaScript. A file previewer may block scripts. Try **All sections → Type**, change the title size and switch to **Preview**. The editor keeps the draft and selected photo in memory. Save the text before closing or reloading.
 
+To check a phone without browser developer tools, build the diagnostic edition instead.
+
+```sh
+npm --prefix site run build:offline -- --editor-check ../field-notes-check.html
+```
+
+Move the slider, rotate the phone, pinch to zoom and switch tabs. Return and tap **Device check**. The snapshot shows the renderer, any fallback reason, canvas and viewport sizes, peak zoom, input types, slider changes and returns from a hidden tab. Reopen it after more changes. **Copy report** selects the text for manual copying if clipboard access fails. The report stays local and excludes draft text, photos and file names.
+
 To build all 21 demos, choose a new output directory. The tests also need the pinned Playwright browsers.
 
 ```sh
@@ -378,13 +386,13 @@ The test compares the first restored frame with a full repaint, checks canvas di
 
 ### Reduce WebGPU startup time
 
-In the 0.3 build, pass `preferStandalone: true` to `mountSurface` for editors with active panels, capsules or overlapping individual lenses. Volume, Field Notes and `useEditorGlass` already do this. WebGPU uses the shared shader's `ordinary_surface` setting to skip code for joined controls, button finishes and inactive windows. The shader download and WebGL 2 path stay the same.
+Pass `preferStandalone: true` to `mountSurface` for editors with active panels, capsules or overlapping individual lenses. Volume, Field Notes and `useEditorGlass` already do this. WebGPU uses the same `ordinary_surface` setting and marked shader sections as Linux. Omitting group, button and inactive shading before compilation reduces the WGSL module from 50,922 to 27,507 bytes. The verified download and WebGL 2 path stay the same.
 
 Keep the default for mixed toolbars. If a material later requests `group`, `role: "button"` or an inactive appearance, the controls temporarily use their solid fills while WebGPU compiles the full pipeline on the same device. The surface stays on the full path across page restores. A failed switch follows the [normal recovery policy](#renderer-selection-and-recovery).
 
 Run `node site/scripts/test-web-consumer.mjs --measure-startup` from the repository root. It alternates the order of eight pairs. Each mount uses a fresh device with the same verified shader already downloaded. Times include the first canvas readback and exclude network delivery and physical display latency.
 
-Across two runs on Debian 13 with Chromium 161 and SwiftShader, the standalone path was faster in 14 of 16 pairs. Median time fell from 1,384 to 806 ms. Repeat on your hardware before budgeting startup time. The [optics check](../../site/scripts/capture-web-glass.mjs) compares both WebGPU paths pixel for pixel on all 24 SwiftUI reference scenes.
+Compare the medians on your target device. The reduction in shader bytes measures compiler input. Startup time also depends on device creation, GPU work and scheduling. The [optics check](../../site/scripts/capture-web-glass.mjs) compares both WebGPU paths pixel for pixel on all 24 SwiftUI reference scenes.
 
 ### Measure recovery memory
 
@@ -396,7 +404,9 @@ node site/scripts/test-web-consumer.mjs --measure-recovery
 
 The replay checks `bufferBytes` and `textureBytes` against the original frame for that orientation on every restore. Both must be zero at `suspended` and `destroyed`. These counts cover requested frame storage, including blur levels. They exclude canvas buffers, driver padding and caches.
 
-`firstFrameMs` gives the sample count, p50, p95 and maximum wait for the first restored canvas readback. Each rotation contributes two samples, portrait and landscape. Panel, tab and page restores contribute one each. Only a page restore rebuilds the renderer. Readback includes GPU work and browser scheduling. Physical display latency needs a device trace. If a restore exceeds the five-second test deadline, the other renderer still runs and the command reports failure at the end.
+`firstFrameMs` gives the sample count, p50, p95 and maximum wait for the first restored canvas readback. Each rotation contributes two samples, portrait and landscape. Panel, tab and page restores contribute one each. Only a page restore rebuilds the renderer.
+
+`slowestFrameMs` identifies the slowest cycle in each phase. For a WebGPU page restore, `throughAdapter` includes scheduling and adapter selection, `device` ends at device creation and `pipelines` includes module creation and the wait for all three concurrent pipelines. `throughDraw` covers the remaining time until the surface reports a draw. `readback` includes waiting for GPU work and copying canvas pixels. Physical display latency needs a device trace. If a restore exceeds five seconds, the test still runs the other renderer before reporting failure.
 
 `jsHeapBytes` includes the test harness. On Linux, `rendererPssBytes` and `gpuProcessPssBytes` report proportional resident memory for the test browser's processes when available. Shared pages count proportionally. These measurements overlap, so keep them separate. Use a device profiler for physical GPU memory.
 
@@ -1470,5 +1480,7 @@ For each scene, the [capture check](../../scripts/verify-web-glass.py) compares 
 The 12 standard frames stayed below the 4/255 Metal interior limit. For increased contrast, only the corrected Metal tonal steps are archived. Dark Regular differed from those older Metal steps by 7.601/255 and from SwiftUI by 0.989/255. The [later WGSL contrast fit](../../docs/research.md#clear-and-regular-with-increase-contrast) targets SwiftUI. The report keeps the Metal mismatch visible. The [motion archive](../../evidence/web/motion/results.json) compares every visible SwiftUI step at 2×. Of 512 requested steps over text and photography in light and dark, the native recording presented 506. The browser rendered all 65 positions in both directions and returned to identical pixels. The largest mean absolute RGB differences were 7.543/255 on the face and 9.365/255 at the rim. The current face was closer to SwiftUI than a one-step delay in all four runs. The comparison measures pixels at registered positions. It cannot measure presentation latency.
 
 For overlap the replay checks three photos, three offsets, both appearances and both shadow settings. It renders each toolbar alone and in both orders. The lowest correlation with the SwiftUI change in paint order was 0.835. Separately, twelve four-layer draws at four device scales matched full redraws byte for byte. The [browser test](../../site/scripts/test-layers.mjs) checks scrolling, swapping twice, resize, fallback and the recorded comparison.
+
+Run `python3 scripts/verify-web-motion.py --capture` from the repository root to compare both renderers with SwiftUI and each other. Across 516 scrolling frames and 72 paint orders on SwiftShader, the largest regional mean difference between WebGL 2 and WebGPU was 0.469/255 in the overlap. The replay also checks nested clips at 1×, 1.25×, 1.5× and 2×.
 
 SwiftShader is a software adapter. Physical GPU performance and recovery, arbitrary group shapes, physical touch, VoiceOver, Narrator and Rust/Wasm integration remain open.
