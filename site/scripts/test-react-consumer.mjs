@@ -205,6 +205,22 @@ async function verifyHost(page,url,total,development) {
   await search.press("Enter");
   assert.equal(await search.inputValue(),"last");
   assert.equal(await status.textContent(),"");
+  // Reorder the retained result, change another icon and remove two tools
+  // while the user's search and the draft behind the modal are both live.
+  await search.evaluate(el => el.setSelectionRange(1,3,"backward"));
+  const query = await search.elementHandle(), retained = await result.elementHandle();
+  for (const alternate of [true,false]) {
+    await send("replaceTools");
+    await page.waitForFunction(n => document.querySelectorAll(".gl-result").length === n,alternate ? total-2 : total);
+    const keys = alternate ? total-2 : total;
+    assert.equal(await page.locator(".gl-rail-icon svg").count(),2*(keys+1));
+    assert.equal(await page.locator('[data-symbol="revised"]').count(),alternate ? 2 : 0);
+    assert.deepEqual(await query.evaluate(el => [document.activeElement === el,el.value,
+      el.selectionStart,el.selectionEnd,el.selectionDirection]),[true,"last",1,3,"backward"]);
+    assert(await retained.evaluate(el => el === document.querySelector(".gl-result:not([hidden])")));
+  }
+  await query.dispose();
+  await retained.dispose();
   await send("catalog");
   await page.waitForSelector(".gl-result:not([hidden]):not([aria-disabled])");
   await search.press("Escape");

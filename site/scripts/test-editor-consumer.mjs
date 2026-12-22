@@ -451,7 +451,10 @@ export async function checkRail(page, src) {
     assert(await opener.evaluate(el => el === document.activeElement));
     assert.deepEqual(await page.evaluate(() => catalog.chosen),[String(names.length-1)]);
     await opener.tap();
-    if (!i) await checkCatalogViewport(page,key);
+    if (!i) {
+      await checkCatalogViewport(page,key);
+      await checkChangingCatalog(page);
+    }
     await page.evaluate(() => {
       catalog.layer.destroy();
       catalog.api.destroy();
@@ -462,6 +465,63 @@ export async function checkRail(page, src) {
     result.push(names.length);
   }
   return result;
+}
+
+async function checkChangingCatalog(page) {
+  const chosen = await page.evaluate(() => {
+    const {api,chosen} = catalog;
+    chosen.length = 0;
+    const a = {id:"a",label:"Crop"}, b = {id:"b",label:"Hue"}, c = {id:"c",label:"Ink"};
+    const list = api.rail.querySelector(".gl-icons");
+    api.setItems([a,b,c]);
+    api.update(b.id);
+    const hue = list.children[1];
+    hue.focus();
+    api.setItems([b,c,a]);
+    if (document.activeElement !== hue || list.firstElementChild !== hue || hue.tabIndex !== 0 ||
+        hue.getAttribute("aria-pressed") !== "true") throw Error("Lost focused tool while reordering");
+    api.setItems([a,c]);
+    if (document.activeElement !== list.firstElementChild || list.querySelector('[aria-pressed=true]'))
+      throw Error("Removed tool retained selection or dropped keyboard focus");
+    api.update(a.id);
+    list.children[1].focus();
+    api.setItems([a,b]);
+    if (document.activeElement !== list.children[1] || list.children[1].tabIndex !== 0 ||
+        list.children[0].tabIndex !== -1 || list.children[0].getAttribute("aria-pressed") !== "true")
+      throw Error("Keyboard position jumped to the selection after removal");
+    api.setItems([a,c]);
+    api.launcher.focus();
+    api.open();
+    const dialog = document.querySelector(".gl-index"), input = dialog.querySelector("input");
+    input.value = "in";
+    input.dispatchEvent(new Event("input"));
+    const ink = dialog.querySelector('[data-key="c"]');
+    ink.focus();
+    api.setItems([{...c,label:"Ink color",group:"Drawing"},b,a]);
+    if (document.activeElement !== ink || ink.hidden || ink.getAttribute("aria-label") !== "Ink color" ||
+        ink.querySelector("small")?.textContent !== "Drawing") throw Error("Lost a matching result");
+    api.setItems([a,b]);
+    if (document.activeElement !== input || input.value !== "in" || ink.isConnected)
+      throw Error("Missing search after removal of a result");
+    input.value = "未";
+    input.dispatchEvent(new InputEvent("input",{isComposing:true}));
+    api.setItems([c,b,a]);
+    if (dialog.querySelector(".gl-result:not([hidden])")?.dataset.key !== "c")
+      throw Error("Catalog read uncommitted search text");
+    input.dispatchEvent(new CompositionEvent("compositionend"));
+    if (dialog.querySelector(".gl-result:not([hidden])")) throw Error("Ignored a committed query");
+    input.value = "";
+    input.dispatchEvent(new Event("input"));
+    // Closing the dialog can synchronously remove the chosen ID. Never
+    // direct the click to the new occupant of that position.
+    api.launcher.addEventListener("focus",() => api.setItems([b,a]),{once:true});
+    dialog.querySelector(".gl-result").click();
+    if (dialog.open || list.children.length !== 2) throw Error("Missing focus handoff");
+    api.open();
+    dialog.querySelector(".gl-result").click();
+    return chosen;
+  });
+  assert.deepEqual(chosen,["b"]);
 }
 
 // The phone launcher is below the keyboard. Keep a live query through

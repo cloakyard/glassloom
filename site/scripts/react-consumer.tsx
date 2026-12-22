@@ -12,6 +12,7 @@ function Editor() {
   const tools = useRef<IconRailHandle>(null);
   const [selected,select] = useState("1");
   const [revision,refresh] = useState(0);
+  const [alternate,swap] = useState(false);
   const [value,commit] = useState(0);
   const [preview,show] = useState(0);
   const [events,log] = useState<string[]>([]);
@@ -19,14 +20,24 @@ function Editor() {
   useLayoutEffect(() => {
     document.body.dataset.mounts = String(++mounts);
     const change = () => refresh(n => n+1);
+    const replace = () => swap(value => !value);
     window.addEventListener("catalog",change);
-    return () => window.removeEventListener("catalog",change);
+    window.addEventListener("replaceTools",replace);
+    return () => {
+      window.removeEventListener("catalog",change);
+      window.removeEventListener("replaceTools",replace);
+    };
   },[]);
   // A host can reconstruct equivalent arrays and callbacks while typing.
   const items = labels.map((label,i) => ({
     id:String(i+1),label,group:i<5 ? "Basic" : "More",icon:"tool",
     aliases:[i === total-1 ? "last" : "other"], disabled:revision%2 === 1 && i === total-1,
   }));
+  if (alternate) {
+    items.splice(1,2);
+    items[0] = {...items[0],icon:"revised",label:"Revised"};
+    items.unshift({...items.pop()!,group:"Pinned"});
+  }
   return <main ref={root} style={{height:"100dvh"}} onKeyDown={e => {
     if (e.ctrlKey && e.key === "k") { e.preventDefault(); tools.current?.open(); }
   }}>

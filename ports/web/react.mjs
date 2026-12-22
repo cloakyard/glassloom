@@ -41,9 +41,11 @@ export function IconRail(props) {
     // the modal on each keystroke would lose focus, scroll and composition.
     if (old && old.box === box && old.section === section && old.delay === delay &&
         ["tablet","wide","shortHeight","shortWidth"].every(k => old.breakpoints?.[k] === breakpoints?.[k]) &&
-        ["title","browse","search","close"].every(k => old.strings[k] === strings[k]) &&
-        sameCatalog(old.items,items)) {
-      if (old.items !== items) items.forEach((item,i) => {
+        ["title","browse","search","close"].every(k => old.strings[k] === strings[k])) {
+      if (!sameCatalog(old.items,items)) {
+        old.controller.setItems(items);
+        old.publish();
+      } else if (old.items !== items) items.forEach((item,i) => {
         if (!!item.disabled !== !!old.items[i].disabled) old.controller.setDisabled(item.id,!!item.disabled);
       });
       old.items = items;
@@ -51,22 +53,26 @@ export function IconRail(props) {
       return;
     }
     old?.controller.destroy();
-    const next = [];
+    let next = [], serial = 0;
+    function publish() {
+      // Dispose portals for removed commands without remounting icons
+      // that survived a reorder. Keep React's previous snapshot immutable.
+      next = next.filter(({node}) => node.closest(".gl-rail,.gl-index"));
+      setSlots(next.slice());
+    }
     const controller = mountIconRail(root, {
       items,selected,section,delay,breakpoints,container:box,
       strings:{...strings,count:(shown,total) => committed.current.strings.count(shown,total)},
       onChoose:id => committed.current.onChoose(id),
-      onIndexReady:() => setSlots(next),
+      onIndexReady:publish,
       icon(key) {
         const node = root.ownerDocument.createElement("span");
         node.className = "gl-rail-icon";
-        next.push({node,key});
+        next.push({node,key,id:serial++});
         return node;
       },
     });
-    current.current = {controller,items,strings,box,section,delay,breakpoints};
-    // Publish a snapshot now. The controller adds search portals once,
-    // on first open, without mutating the array React is rendering.
+    current.current = {controller,items,strings,box,section,delay,breakpoints,publish};
     setSlots(next.slice());
   });
   useImperativeHandle(ref, () => ({
@@ -77,7 +83,7 @@ export function IconRail(props) {
   }), []);
   // Portals keep app icon components in the same React tree, including
   // the dialog outside the editor's scroll clip. No extra roots or HTML.
-  const glyphs = useMemo(() => slots.map(({node,key},i) => createPortal(icon(key),node,i)), [slots,icon]);
+  const glyphs = useMemo(() => slots.map(({node,key,id}) => createPortal(icon(key),node,id)), [slots,icon]);
   return createElement("div",{ref:host,className:"gl-rail-slot"},glyphs);
 }
 

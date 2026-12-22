@@ -1,13 +1,33 @@
 import {commandAvailable, mountPopover} from "./popover.mjs";
 import {editorBreakpoints, editorDefaults, watchEditorSpace} from "./editor-space.mjs";
 
+function validateItems(items) {
+  if (!Array.isArray(items) || !items.length || new Set(items.map(item => item.id)).size !== items.length ||
+      items.some(({id,label}) => typeof id !== "string" || !id || typeof label !== "string" || !label.trim()))
+    throw new TypeError("Expected unique named commands");
+}
+
+// Moving a focused button with insertBefore can blur it, including on
+// WebKit. Place its siblings around it without detaching the focus owner.
+function order(parent, nodes, focus) {
+  const pivot = nodes.indexOf(focus);
+  let before = pivot < 0 ? null : focus;
+  for (let i = (pivot < 0 ? nodes.length : pivot)-1; i >= 0; i--) {
+    if (nodes[i].parentNode !== parent || nodes[i].nextSibling !== before) parent.insertBefore(nodes[i],before);
+    before = nodes[i];
+  }
+  if (pivot >= 0) for (let i = pivot+1; i < nodes.length; i++) {
+    const after = nodes[i-1].nextSibling;
+    if (after !== nodes[i]) parent.insertBefore(nodes[i],after);
+  }
+}
+
 // The host renders trusted icon nodes, supplies localized strings and owns selection.
 export function mountIconRail(root, {items, strings, icon, onChoose, onIndexReady, selected, section = false,
   delay = editorDefaults.delay, breakpoints, container = root.ownerDocument.documentElement}) {
   const sizes = editorBreakpoints(breakpoints);
-  if (!items.length || new Set(items.map(item => item.id)).size !== items.length ||
-      items.some(({id,label}) => typeof id !== "string" || !id || !label?.trim()) ||
-      !["title","browse","search","close"].every(name => strings[name]?.trim()) ||
+  validateItems(items);
+  if (!["title","browse","search","close"].every(name => strings[name]?.trim()) ||
       typeof strings.count !== "function" || typeof onChoose !== "function" ||
       !Number.isFinite(delay) || delay < 0) throw new TypeError("Expected unique named commands and localized labels");
   const doc = root.ownerDocument, win = doc.defaultView;
@@ -20,13 +40,16 @@ export function mountIconRail(root, {items, strings, icon, onChoose, onIndexRead
     parent.append(node);
     return node;
   }
+  function symbol(key) {
+    const glyph = icon(key);
+    glyph.setAttribute("aria-hidden", "true");
+    return glyph;
+  }
   function button(parent, label, key, cls) {
     const b = make("button", cls, parent);
     b.type = "button";
     b.setAttribute("aria-label", label);
-    const glyph = icon(key);
-    glyph.setAttribute("aria-hidden", "true");
-    b.append(glyph);
+    b.append(symbol(key));
     return b;
   }
   const fragment = doc.createDocumentFragment();
@@ -192,9 +215,14 @@ export function mountIconRail(root, {items, strings, icon, onChoose, onIndexRead
     reveal();
     return true;
   }
+  let query;
   function filter() {
     const value = search.value.trim().toLocaleLowerCase();
-    const query = value && value.split(/\s+/);
+    query = value && value.split(/\s+/);
+    applyFilter();
+    results.scrollTop = 0;
+  }
+  function applyFilter() {
     visible.length = 0;
     entries.forEach((b,i) => {
       const hidden = !!query && !query.every(t => labels[i].includes(t));
@@ -203,36 +231,96 @@ export function mountIconRail(root, {items, strings, icon, onChoose, onIndexRead
     });
     const summary = strings.count(visible.length, items.length);
     if (count.textContent !== summary) count.textContent = summary;
-    results.scrollTop = 0;
+  }
+  function command(item,previous,b,i,row) {
+    if (!b) {
+      b = button(fragment,item.label,item.icon,row ? "gl-result" : "gl-glyph");
+      b.dataset.key = item.id;
+      if (row) make("span","",b,item.label);
+    } else {
+      if (previous.icon !== item.icon) b.firstElementChild.replaceWith(symbol(item.icon));
+      if (previous.label !== item.label) {
+        b.setAttribute("aria-label",item.label);
+        if (row) b.children[1].textContent = item.label;
+      }
+    }
+    if (row) {
+      if (previous?.group !== item.group) {
+        b.children[2]?.remove();
+        if (item.group) make("small","",b,item.group);
+      }
+      labels[i] = [item.label,item.group,...(item.aliases ?? [])].join(" ").toLocaleLowerCase();
+    } else {
+      b.classList.toggle("gl-break",i > 0 && items[i-1].group !== item.group);
+      b.tabIndex = i === focused ? 0 : -1;
+    }
+    positions.set(b,i);
+    markNode(b,active === i);
+    setAvailability(b,disabled.has(i));
+    return b;
   }
   items.forEach((item,i) => {
-    const b = button(list,item.label,item.icon,"gl-glyph");
-    buttons.push(b);
-    positions.set(b,i);
-    if (i && items[i-1].group !== item.group) b.classList.add("gl-break");
-    b.dataset.key = item.id;
-    b.tabIndex = -1;
-    mark(i,false);
-    if (item.disabled) setDisabled(item.id,true);
+    if (item.disabled) disabled.add(i);
+    buttons.push(command(item,null,null,i,false));
   });
+  list.append(...buttons);
   function populate() {
     if (entries.length) return;
     const close = button(head, strings.close, "X", "gl-close");
     listen(close, "click", () => popup.dismiss());
-    const fragment = doc.createDocumentFragment();
-    items.forEach((item,i) => {
-      const row = button(fragment,item.label,item.icon,"gl-result");
-      entries.push(row);
-      positions.set(row,i);
-      row.dataset.key = item.id;
-      make("span", "", row, item.label);
-      if (item.group) make("small", "", row, item.group);
-      labels.push([item.label,item.group,...(item.aliases ?? [])].join(" ").toLocaleLowerCase());
-      markNode(row,active === i);
-      if (disabled.has(i)) setAvailability(row,true);
-    });
-    results.append(fragment);
+    items.forEach((item,i) => entries.push(command(item,null,null,i,true)));
+    results.append(...entries);
     onIndexReady?.();
+  }
+  function setItems(next) {
+    if (signal.aborted) return false;
+    validateItems(next);
+    const focus = rail.getRootNode().activeElement;
+    const inList = list.contains(focus), inResults = results.contains(focus);
+    const keys = new Map(next.map((item,i) => [item.id,i]));
+    const previous = items, oldButtons = buttons.splice(0), oldRows = entries.splice(0);
+    const oldFocus = positions.get(focus);
+    active = keys.get(previous[active]?.id) ?? -1;
+    focused = inList ? keys.get(previous[oldFocus]?.id) ?? Math.min(oldFocus,next.length-1) : Math.max(0,active);
+    items = next;
+    hide();
+    pointed = null;
+    disabled.clear();
+    labels.length = 0;
+    next.forEach((item,i) => {
+      const j = indices.get(item.id);
+      if (item.disabled) disabled.add(i);
+      buttons.push(command(item,previous[j],oldButtons[j],i,false));
+      if (oldRows.length) entries.push(command(item,previous[j],oldRows[j],i,true));
+    });
+    indices.clear();
+    keys.forEach((i,key) => indices.set(key,i));
+    previous.forEach(({id},i) => {
+      if (keys.has(id)) return;
+      for (const b of [oldButtons[i],oldRows[i]]) if (b) {
+        positions.delete(b);
+        b.remove();
+      }
+    });
+    order(list,buttons,focus);
+    dialog.style.setProperty("--gl-rows",items.length);
+    if (entries.length) {
+      order(results,entries,focus);
+      // Keep the committed query, even while an IME is composing text.
+      if (dialog.open) applyFilter();
+      else visible.length = 0;
+    }
+    if (inList) {
+      const b = buttons[focused];
+      b.focus({preventScroll:true});
+      revealButton(list,b);
+      if (b.matches(":focus-visible")) show(b,true);
+    } else if (inResults && dialog.open) {
+      if (!visible.includes(focus)) search.focus({preventScroll:true});
+      else revealButton(results,focus);
+    }
+    if (dialog.open) popup.reposition();
+    return true;
   }
   function available(i,proxy) {
     const b = buttons[i], row = entries[i];
@@ -251,7 +339,8 @@ export function mountIconRail(root, {items, strings, icon, onChoose, onIndexRead
     hide();
     if (proxy) popup.dismiss();
     // Focus restoration can revoke the command before the click is delivered.
-    if (!dialog.open && available(i,proxy)) onChoose(items[i].id);
+    const current = positions.get(node);
+    if (!dialog.open && current !== undefined && available(current,proxy)) onChoose(items[current].id);
   }
   listen(list,"click",choose);
   listen(results,"click",choose);
@@ -264,7 +353,9 @@ export function mountIconRail(root, {items, strings, icon, onChoose, onIndexRead
     buttons[(j+items.length)%items.length].focus();
   });
   listen(list, "focusout", e => {
-    if (!list.contains(e.relatedTarget)) rove(Math.max(0,active));
+    // A removed button can blur synchronously during setItems. Its
+    // replacement inherits the keyboard position, even when unselected.
+    if (positions.has(e.target) && !list.contains(e.relatedTarget)) rove(Math.max(0,active));
   });
   root.append(rail);
   // Keep both overlays in the same tree as their opener, outside clipped lists.
@@ -315,7 +406,7 @@ export function mountIconRail(root, {items, strings, icon, onChoose, onIndexRead
     const field = rail.getRootNode().activeElement;
     popup.open({returnFocus:field && field !== doc.body ? field : undefined});
   }
-  return {rail, launcher, update, setDisabled, open, dismiss:popup.dismiss,
+  return {rail, launcher, update, setItems, setDisabled, open, dismiss:popup.dismiss,
     destroy() {
       events.abort();
       resultSize.disconnect();
