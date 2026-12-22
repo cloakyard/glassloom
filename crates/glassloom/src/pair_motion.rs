@@ -108,6 +108,7 @@ impl GlassPairMotion {
     pub fn finish(&mut self) {
         self.from = self.target;
         self.presented = self.target;
+        self.launch = 0.;
         self.speed = 0.;
     }
 
