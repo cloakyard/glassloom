@@ -479,6 +479,29 @@ export async function checkOverlay(page, src, backend) {
       revision++;
       upper.strength = finish.strength = .5;
       if (await compare() >= sidebars || calls !== 2) throw Error("Merged unkeyed sidebars");
+      // Measure a 6 px calibration mark through the optical center. Matching
+      // two renderers alone would miss a lens that shrank the mark on both.
+      Object.assign(first.style,{left:"20px",top:"10px",width:"100px",height:"44px"});
+      Object.assign(second.style,{left:"42px",top:"12px",width:"56px",height:"40px"});
+      symbol.fillStyle = "#000";
+      symbol.fillRect(0,0,icon.width,icon.height);
+      symbol.fillStyle = "#fff";
+      symbol.fillRect(141,0,18,icon.height);
+      foreground = icon;
+      keyed = true;
+      finish = {foregroundKey:19};
+      upper = {role:"slider",lift:1,strength:0};
+      function lineWidth() {
+        const row = read.getImageData(58,32,24,1).data;
+        return row.reduce((sum,v,i)=>sum+Number(i%4===0 && v>127),0);
+      }
+      await compare();
+      const normal = lineWidth();
+      upper.magnification = 1.5;
+      if (await compare()) throw Error("Changing magnification uploaded new artwork");
+      const magnified = lineWidth();
+      if (normal>6 || magnified<8 || magnified>10)
+        throw Error(backend+" failed to magnify the center mark: "+normal+" → "+magnified);
       candidate.surface.setBackdrop(null);
       if (candidate.art.width !== 1 || candidate.art.height !== 1) throw Error("Retained revoked art");
       return {frames,full,partial,regularCopy,deeperCopy,motionUploads,motionPixels,diagonalUploads,diagonalPixels,

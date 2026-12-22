@@ -14,6 +14,11 @@ export function lensParameters(lens) {
   // A per-layer finish overrides the profile. Inactivity and the no-refraction
   // setting still win, including the radius limit on a small background lens.
   const bend = active && lens.refracts !== false ? lens.bend ?? optics.bend : optics.bend;
+  const zoom = lens.magnification ?? 1;
+  if (!Number.isFinite(zoom) || zoom < 1 || (zoom !== 1 &&
+      (standard || group || !["slider","switch"].includes(lens.role)))) {
+    throw new RangeError("Magnification requires a standalone slider or switch and a scale of at least one");
+  }
   const {members = 2, vertical = false, spacing = 32, falloff = optics.falloff,
     filter = optics.filter, diffusion = optics.diffusion, shadow = optics.shadow} = group ?? {};
   const diameter = vertical ? width : height;
@@ -54,7 +59,7 @@ export function lensParameters(lens) {
     Math.min(radius, width / 2, height / 2) * scale, scale, bend * scale, frost * scale,
     s, Number(dark), Number(!active), Number(contrast), brightness, group ? span * scale / 2 : 0,
     group ? spacing * scale : continuous ? -scale : 0, group ? members : 1,
-    0, 0, 0, Number(vertical) | (button ? 2 : 0), edge(diffusion), rim, highlight, halo, saturation,
+    0, 0, bend < 0 ? 1 - 1/zoom : 0, Number(vertical) | (button ? 2 : 0), edge(diffusion), rim, highlight, halo, saturation,
     edge(falloff), edge(filter), edge(shadow, s > 0 && s < 1),
   ]);
 }

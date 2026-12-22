@@ -14,7 +14,7 @@ struct Material {
     center_offset: f32,
     spacing: f32,
     members: f32,
-    diameters: vec3f,
+    diameters: vec3f, // group diameters, or (0, 0, 1 - 1/zoom) for one lifted lens
     layout_flags: f32, // bit 0 vertical, bit 1 standalone button
     group_diffusion: f32,
     rim_width: f32,
@@ -343,7 +343,15 @@ override ordinary_surface: bool = false;
     // Negative bend specifies outward displacement at the edge of a minifying lens.
     let minify = material.bend < 0.0;
     let ray = select(normal * reach, screen / max(material.half_size, vec2f(1.0)), minify);
-    let sample_at = position.xy - ray * material.bend;
+    var sample_at = position.xy - ray * material.bend;
+    // A reading lens enlarges the track or glyph under its center. Ease
+    // back into the edge ray across the bevel so the magnified crop never
+    // ends at a straight seam. Reuse the same filtered backdrop taps.
+    if minify && material.members == 1.0 && material.diameters.z > 0.0 {
+        let bevel = min(5.0 * material.scale, 0.42 * radius);
+        let face = smoothstep(0.0, max(1.0, bevel), -distance);
+        sample_at = mix(sample_at, position.xy - screen * material.diameters.z, face);
+    }
     // On a horizontal capsule the crest turns inward before the normal
     // leaves the straight edge. Fade this displacement out toward a circle.
     var straight = 0.0;
