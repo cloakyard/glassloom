@@ -102,7 +102,9 @@ export async function checkGPUFallbacks(browser, url, assets) {
       // The independent check must distinguish a failed canvas readback
       // from a working device that rejects Glassloom's shader.
       await page.goto(new URL("check-gpu.html", page.url()).href);
-      await page.getByRole("heading", {name: headings[scenario], exact: true}).waitFor();
+      // The device probe has a 15 s deadline of its own. Its WebGL
+      // fallback also links a shader and reads back two frames.
+      await page.getByRole("heading", {name: headings[scenario], exact: true}).waitFor({timeout:30000});
       assert.deepEqual(await page.evaluate(() => window.attempts), requests);
       if (scenario === "pipeline" || scenario === "compatibility") assert.equal(await page.locator("#pixel").innerText(), "Passed");
       if (scenario === "compatibility") {

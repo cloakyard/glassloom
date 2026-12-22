@@ -51,8 +51,11 @@ export async function checkForeground(page, src, backend) {
       south.style.color === "";
     async function wait(test, phase) {
       const start = performance.now();
+      // Let mountSurface report its own 15 s startup failure. Keep the
+      // tighter limit for foreground updates after setup.
+      const limit = phase === "startup" ? 20000 : 10000;
       while (!test()) {
-        if (state?.reason || performance.now()-start > 10000) {
+        if (state?.reason || performance.now()-start > limit) {
           throw Error([backend,phase,state?.mode,north.style.color,south.style.color,copies].join(" / "));
         }
         await tick();
