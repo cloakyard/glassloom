@@ -171,10 +171,15 @@ jobs:
           sw_vers
           xcodebuild -version
           mkdir captures
-          xcrun swiftc -parse-as-library -D ORBIT_REPLAY -target arm64-apple-macosx26.0 \
-            Orbit/Orbit/Orbit.swift reference/interaction/ControlRecording.swift reference/Orbit/Replay.swift \
-            -o Orbit/Orbit/replay
-          Orbit/Orbit/replay "$PWD/captures"
+          # Build the actual application bundle so Bundle.main resolves
+          # the same resources as it does when launched from Finder.
+          cp reference/interaction/ControlRecording.swift reference/Orbit/Replay.swift Orbit/Orbit/
+          xcodebuild -quiet -project Orbit/Orbit.xcodeproj -target Orbit -sdk macosx \
+            -configuration Debug CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/replay" \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS=ORBIT_REPLAY CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/replay/Orbit.app"
+          codesign --force --sign - "$app"
+          "$app/Contents/MacOS/Orbit" "$PWD/captures"
           cat captures/conditions.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
