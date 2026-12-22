@@ -970,6 +970,8 @@ fn card_field(window: &mut Window, cx: &mut Context<GlassTextField>, secondary: 
 
 Choose a color with at least 4.5∶1 contrast against the composited background in each appearance. Glassloom uses the supplied alpha. When the background changes, call `field.set_placeholder_color(Some(secondary), cx)` on the existing entity. Restore the defaults with `field.set_placeholder_color(None, cx)` and `field.set_focus_ring(true, cx)`. The same methods work on `GlassSecureField`, `GlassTextEditor` and `GlassSearch`.
 
+Try the [two-card example](../crates/glassloom/examples/field_cards/scene.rs) on Mac with `cargo run --locked -p glassloom --example field_cards` or on Linux with `cargo run --locked --manifest-path ports/linux/Cargo.toml --example field_cards`. Click Track title, then press Tab and Shift–Tab. Only the focused card should gain a blue outline. The example reserves space for the outline and updates the prompt color on appearance changes without replacing either field.
+
 ### Handle field input
 
 The [example view](../crates/glassloom/examples/fields/scene.rs) subscribes to `GlassFieldSubmit` on each field. The event carries no value. Read the name with `self.name.read(cx).text()`. Both controls support `set_text`, `select_all` and `selection_utf16`. Keyboard movement and deletion work in grapheme clusters. Platform selections use UTF-16 offsets. Tabs and line breaks in inserted text become spaces.

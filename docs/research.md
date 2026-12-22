@@ -1294,6 +1294,12 @@ The original Linux fields exposed roles and focus without a Text interface. The 
 
 Run `./scripts/compare-fields` on a 2× Mac. For Linux run `./scripts/compare-linux --fields` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --fields` against the archived SwiftUI samples.
 
+### Translucent field cards
+
+The [field cards example](integration.md#style-a-field-inside-a-card) places 13 pt prompts on two tinted cards over blue and amber backgrounds. The [Mac check](../scripts/verify-field-cards.py) verifies the 40% and 50% blends from captured pixels. It measures sRGB contrast between the prompt’s strongest 10 square points of ink and the field face, then checks the focus stroke against both neighboring colors. Re-enabling the built-in ring supplies a double-outline comparison.
+
+On Debian 13 with Mesa 25.0.7 software Vulkan, simulated mouse and keyboard input passed on X11 and Wayland at 1× and 2×. The lowest observed prompt and focus ratios were 8.33∶1 and 5.52∶1. Run `./scripts/compare-linux --field-cards` to [check AT-SPI](../ports/linux/field_cards.py) alongside the visible outline. Select a draft, switch to Dark, undo, then return to Light. Both the selection during the switch and the restored prompt must match.
+
 ### Linked range controls
 
 A [single example](../crates/glassloom/examples/ranges.rs) drives a slider, stepper, gauge and glass preview from one stepped range. The [Windows run](https://github.com/cloakyard/glassloom/actions/runs/49099783755) used the D3D11 software renderer in light and dark. The [X11 run](../evidence/interaction/ranges/x11/environment.json) used light appearance with Mesa software Vulkan. Both ran the [same gestures](../ports/linked_ranges.py). Each run kept the original accessibility objects through redraws.
