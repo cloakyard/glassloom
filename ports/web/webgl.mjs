@@ -456,7 +456,7 @@ async function initialize(gl, canvas, overlay, signal, standalone) {
         gl.generateMipmap(tex);
         filteredDepth = depth;
       }
-      for (const {rect, values, image, content, artwork: entry} of layers) {
+      for (const {rect, values, image, content, artwork: entry, foregroundOnly} of layers) {
         if (store && !direct && !overlay) damage.push(rect);
         gl.scissor(rect.x, direct ? height - rect.y - rect.height : rect.y, rect.width, rect.height);
         if (!sameMaterial(materials[slot], values)) {
@@ -467,7 +467,7 @@ async function initialize(gl, canvas, overlay, signal, standalone) {
           gl.bindBufferRange(block, 0, uniforms, slot * stride, bytes);
           bound = slot;
         }
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (!foregroundOnly) gl.drawArrays(gl.TRIANGLES, 0, 3);
         if (image) {
           if (!ink) {
             ink = link(gl, foreground);

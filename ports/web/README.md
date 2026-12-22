@@ -246,6 +246,8 @@ For a static symbol, return `{foreground: symbols, foregroundKey: true}` alongsi
 
 For in-place edits, give every user of that canvas the same revision number as `foregroundKey`. Increment it before calling `surface.invalidate()`. Replacing or resizing the symbol canvas triggers a fresh upload. Resizing only the backdrop preserves the symbol.
 
+For a narrow track inside a panel, add a layer with its own bounds between the panel and the thumb. Return `{radius: 0, foreground: trackCanvas, foregroundKey: revision, foregroundOnly: true}` from its material callback. It paints into the current pass without adding a second glass surface. The thumb can then refract the track. In overlay mode, keep the track inside the underlying panel. [Orbit](../../site/orbit/glass.mjs) switches to this path during a scrub and leaves ordinary playback in the DOM.
+
 For a live canvas, omit the key and invalidate the surface when pixels change. Each draw starts with fresh pixels. Within that draw, WebGPU uploads each live canvas once. WebGL 2 shares the upload until a different live source uses its scratch texture. Keyed symbols can appear between placements without breaking reuse.
 
 Both renderers drop a symbol when its last visible layer disappears. Increasing frost can briefly keep two textures alive while the GPU copies the saved backdrop. Reducing frost reuses the larger texture while glass remains visible. With no lenses, a full frame keeps at most the unfiltered background. WebGPU can draw an unkeyed background straight to the canvas. Call `surface.destroy()` when removing the view.

@@ -172,7 +172,7 @@ export async function checkOverlay(page, src, backend) {
     third.style.cssText = "position:fixed;left:8px;top:6px;width:32px;height:26px";
     fourth.style.cssText = "position:fixed;left:31px;top:22px;width:82px;height:35px";
     let strength = 0, pair = false, clip, foreground, revision = 0, enabled = true, keyed = true;
-    let finish, upper, extra = false, stacked = false;
+    let finish, upper, extra = false, stacked = false, splitInk = false;
     function mount(overlay) {
       const art = canvas(), lens = canvas();
       const scrollSource = new EventTarget();
@@ -183,7 +183,10 @@ export async function checkOverlay(page, src, backend) {
       let resolve, reject;
       const surface = mountSurface({art,canvas:lens,shader,overlay,scrollSource,preferStandalone:overlay,
         layers:[{target:third,enabled:() => extra,material:() => ({radius:13,strength:.5})},
-          {target:first,enabled:() => enabled,material:() => ({radius:18,strength,clip,foreground,...finish})},
+          {target:first,enabled:() => enabled,material:() => ({radius:18,strength,clip,
+            foreground:overlay && splitInk ? undefined : foreground,...finish})},
+          {target:first,enabled:() => overlay && splitInk,
+            material:() => ({radius:0,foregroundOnly:true,clip,foreground,...finish})},
           {target:second,enabled:() => pair,material:() => ({radius:16,strength:.7,...upper})},
           {target:fourth,enabled:() => stacked,material:() => ({radius:17,strength:.4})}],
         backdropKey:() => overlay && keyed ? revision : undefined,
@@ -343,6 +346,17 @@ export async function checkOverlay(page, src, backend) {
       finish = {foregroundKey:1};
       await compare();
       if (await compare()) throw Error("Reuploaded clipped keyed artwork");
+      // A separately composited track under a moving thumb must look
+      // exactly like the same pixels painted directly into the panel.
+      splitInk = true;
+      upper = {role:"slider",strength:0,lift:1};
+      await compare();
+      second.style.left = "127px";
+      if (await compare()) throw Error("Moving the thumb reuploaded stationary artwork");
+      second.style.left = "118px";
+      upper = undefined;
+      splitInk = false;
+      await compare();
       symbol.clearRect(0,0,icon.width,icon.height);
       finish.foregroundKey++;
       await compare(true);

@@ -133,12 +133,13 @@ function layer(lens, width, height) {
     bottom = Math.min(bottom, Math.round((clip.y + clip.height) * scale));
   }
   const rect = region(left, top, right, bottom, width, height);
-  const {foreground: image, foregroundKey: key} = lens;
+  const {foreground: image, foregroundKey: key, foregroundOnly = false} = lens;
+  if (foregroundOnly && !image) throw new TypeError("A foreground-only layer needs artwork");
   // The same canvas can be resized or repainted in place. Keep its dimensions
   // at draw time, and only trust the caller about pixel edits with a key.
   const content = image && key !== undefined
     ? {image, key, width: image.width, height: image.height} : undefined;
-  return {rect, values, image, content};
+  return {rect, values, image, content, foregroundOnly};
 }
 
 export function sameForeground(before, after) {
@@ -147,6 +148,7 @@ export function sameForeground(before, after) {
 }
 
 export function sameLayer(before, after) {
+  if (before.foregroundOnly !== after.foregroundOnly) return false;
   if ((after.image && !after.content) || (before.image && !before.content)) return false;
   if ((before.content || after.content) && !sameForeground(before.content, after.content)) return false;
   return covers(before.rect, after.rect) && covers(after.rect, before.rect) && sameMaterial(before.values, after.values);
@@ -412,10 +414,12 @@ export function prepareLayers(lenses, width, height, snapshotSource = false) {
   for (const lens of Array.isArray(lenses) ? lenses : [lenses]) {
     const item = layer(lens, width, height);
     if (item.rect.width <= 0 || item.rect.height <= 0) continue;
-    const level = Math.min(limit, sampleDepth(item.values));
-    const read = sampleRegion(item.values, level, width, height);
+    // Ink on a panel blends in its existing pass. Only subsequent glass
+    // needs the resulting pixels in a new snapshot.
+    const level = item.foregroundOnly ? 0 : Math.min(limit, sampleDepth(item.values));
+    const read = item.foregroundOnly ? item.rect : sampleRegion(item.values, level, width, height);
     item.read = read;
-    if (!writes.length || writes.some(r => intersects(r, read))) {
+    if (!writes.length || (!item.foregroundOnly && writes.some(r => intersects(r, read)))) {
       batches.push({updates: writes, layers: [], depth: 0});
       writes = [];
     }
@@ -824,7 +828,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           const {rect} = layer;
           if (layer.image && !layer.artwork) liveImages ??= new Map();
           const slot = prepare(i++, layer, liveImages);
-          render(pass, glass, slot.glass, rect);
+          if (!layer.foregroundOnly) render(pass, glass, slot.glass, rect);
           if (slot.ink) render(pass, ink, slot.ink, rect);
         }
         pass.end();
