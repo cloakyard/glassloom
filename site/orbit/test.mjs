@@ -43,22 +43,74 @@ async function check(engine,backend) {
     console.log(engine.name(),backend,"ready");
     assert.equal(await el("#song").innerText(),"First Light");
     assert.equal(await el("#player").evaluate(e=>e.hasAttribute("data-gl-live")),live);
-    await el("#settings").evaluate(menu=>{
-      window.menuMotion = [];
-      menu.addEventListener("transitionrun",e=>{
-        if (e.target===menu && e.propertyName==="transform") window.menuMotion.push(menu.matches(":popover-open"));
-      });
-    });
+    const menu = el("#settings");
+    const dismissed = () => menu.waitFor({state:"hidden"});
     await tap("#finish");
-    await el("#settings").waitFor();
-    // transitionrun can fire before the first painted frame. Closing then
-    // cancels the opening transition and leaves no distance to animate back.
-    if (live) await page.waitForFunction(()=>window.menuMotion.includes(true) &&
-      !document.querySelector("#settings").getAnimations().length);
+    await menu.waitFor();
+    assert.equal(await el("#graphics").evaluate(e=>e.open),false,"Opening tap also expanded the first row");
+    if (!live) assert.equal(await menu.evaluate(m=>m.getAnimations({subtree:true}).length),0);
+    await tap("#renderer");
+    assert(await el("#graphics").evaluate(e=>e.open));
     await page.keyboard.press("Escape");
-    await el("#settings").waitFor({state:"hidden"});
-    if (live) assert(await page.evaluate(()=>window.menuMotion.includes(false)),"Finish menu disappeared mid-transition");
-    else assert.deepEqual(await page.evaluate(()=>window.menuMotion),[]);
+    await dismissed();
+
+    // Sample actual presentation frames rather than relying on event
+    // delivery, which can skip a whole transition under software rendering.
+    if (live) {
+      const frames = await menu.evaluate(m=>{
+        const button = document.querySelector("#finish");
+        const rows = [...m.querySelectorAll("label")];
+        button.click();
+        const box = m.getBoundingClientRect(), source = button.getBoundingClientRect();
+        const animations = m.getAnimations({subtree:true});
+        for (const a of animations) a.pause();
+        function sample(t) {
+          for (const a of animations) a.currentTime = t;
+          const style = getComputedStyle(m,"::before");
+          const dy = parseFloat(style.translate.split(" ")[1]) || 0;
+          const contents = getComputedStyle(document.querySelector("#choices"));
+          return {
+            left:box.left+parseFloat(style.left),top:box.top+parseFloat(style.top)+dy,
+            right:box.right-parseFloat(style.right),bottom:box.bottom-parseFloat(style.bottom)+dy,
+            radius:parseFloat(style.borderTopLeftRadius),blur:contents.filter,
+            rows:rows.map(r=>r.getBoundingClientRect().height),
+            visible:Number(contents.opacity),
+          };
+        }
+        const start = sample(0), seed = sample(80), middle = sample(140), end = sample(400);
+        for (const a of animations) a.finish();
+        const settled = m.getBoundingClientRect();
+        m.hidePopover();
+        const closing = m.getAnimations({subtree:true});
+        for (const a of closing) { a.pause(); a.currentTime = 85; }
+        const inset = () => parseFloat(getComputedStyle(m,"::before").bottom);
+        const returning = inset(), interactive = getComputedStyle(m).pointerEvents;
+        button.click();
+        return {source:source.toJSON(),start,seed,middle,end,settled:settled.toJSON(),interactive,
+          returning,resumed:inset(),expanded:document.querySelector("#graphics").open};
+      });
+      for (const edge of ["left","top","right","bottom"])
+        assert(Math.abs(frames.start[edge]-frames.source[edge])<1,"Menu lost its origin on "+edge);
+      assert.deepEqual([frames.settled.width,frames.settled.height],[224,228]);
+      const theme = await el("#theme").boundingBox();
+      assert(frames.settled.top<theme.y && frames.settled.right>theme.x+theme.width,
+        "The theme button rim should sit inside the menu");
+      assert.equal(frames.expanded,false);
+      assert.deepEqual(frames.middle.rows,[44,44,44,44]);
+      assert(frames.seed.visible===0 && frames.seed.top>frames.middle.top);
+      assert(frames.middle.visible>0 && frames.middle.visible<1 && frames.middle.blur!=="none");
+      assert(frames.middle.radius>frames.end.radius && frames.end.blur==="none" && frames.end.visible===1);
+      assert(frames.middle.bottom>frames.source.bottom && frames.middle.bottom<frames.settled.bottom);
+      assert.equal(frames.interactive,"none");
+      assert(frames.returning>0 && Math.abs(frames.resumed-frames.returning)<1,"Reopen snapped");
+      await page.keyboard.press("Escape");
+      await dismissed();
+    }
+    await el("#finish").press("ArrowDown");
+    assert(await el("#settings input:checked").evaluate(e=>e===document.activeElement));
+    await page.keyboard.press("Enter");
+    await dismissed();
+    assert(await el("#finish").evaluate(e=>e===document.activeElement));
     await tap("#heart");
     await tap("#saved");
     assert.equal(await el("#savedPanel li:visible").count(),1);
@@ -78,6 +130,57 @@ async function check(engine,backend) {
       };
       const touch = (type,[x,y]=[])=>gesture.send("Input.dispatchTouchEvent",{type,
         touchPoints:x===undefined?[]:[{x,y}]});
+      // Exercise a real captured touch, including the compatibility
+      // click after a hold. Changing the finish requires release inside.
+      const originButton = await point("#finish");
+      await touch("touchStart",originButton);
+      await menu.waitFor();
+      await touch("touchEnd");
+      assert(await menu.evaluate(m=>m.matches(":popover-open")));
+      const frosted = await point('#settings input[value="Frosted"]');
+      await page.keyboard.press("Escape");
+      await dismissed();
+      for (const release of ["touchCancel","touchEnd"]) {
+        await touch("touchStart",originButton);
+        await touch("touchMove",frosted);
+        await el("#settings [data-tracking]").waitFor();
+        assert.equal(await el("#settings [data-tracking]").innerText(),"Frosted");
+        assert.equal(await el("#settings input:checked").inputValue(),"Regular");
+        await touch(release);
+        await dismissed();
+        assert.equal(await el("#settings [data-tracking]").count(),0);
+        assert.equal(await el("#settings input:checked").inputValue(),release==="touchEnd"?"Frosted":"Regular");
+      }
+      // A rapid second tap may deliver only pointer events. A delayed
+      // compatibility click must not toggle the menu back to closed.
+      await el("#finish").evaluate(button=>{
+        const b = button.getBoundingClientRect();
+        const contact = {bubbles:true,cancelable:true,pointerId:91,isPrimary:true,pointerType:"touch",
+          clientX:b.x+b.width/2,clientY:b.y+b.height/2};
+        for (const name of ["pointerdown","pointerup"])
+          button.dispatchEvent(new PointerEvent(name,contact));
+        const menu = document.querySelector("#settings");
+        if (!menu.matches(":popover-open")) throw Error("Touch release required a click");
+        button.dispatchEvent(new PointerEvent("click",{...contact,detail:1}));
+        if (!menu.matches(":popover-open")) throw Error("Compatibility click closed the menu");
+        menu.hidePopover();
+      });
+      await dismissed();
+      await tap("#finish");
+      await el("#settings [data-slide]").waitFor();
+      await page.waitForFunction(()=>!document.querySelector("#settings").getAnimations({subtree:true}).length);
+      const resting = await menu.boundingBox();
+      await touch("touchStart",await point('#settings input[value="Clear"]'));
+      await touch("touchMove",await point('#settings input[value="Regular"]'));
+      const travel = (await menu.boundingBox()).y-resting.y;
+      assert(travel>0 && travel<14,"Menu should follow a drag with bounded travel");
+      assert.equal(await el("#settings input:checked").inputValue(),"Frosted");
+      assert.equal(await el("#settings [data-tracking]").innerText(),"Regular");
+      await touch("touchEnd");
+      await dismissed();
+      assert.equal(await menu.evaluate(m=>m.style.translate),"");
+      await page.waitForFunction(()=>document.querySelector("#finishName").textContent==="Regular");
+
       // Hide only the DOM paint, leaving geometry and the shader untouched.
       // A CSS keyline or straight progress stroke on top of the lens would
       // change these interior pixels, even if every hit target is correct.
@@ -106,7 +209,12 @@ async function check(engine,backend) {
       assert(await el("#playing").isVisible(),"Pressing the active tab changed panels");
       const queue = await point("#queue");
       await touch("touchMove",[(tab[0]+queue[0])/2,tab[1]]);
-      await page.waitForFunction(()=>document.querySelector("#dock").hasAttribute("data-gl-tracking"));
+      await page.waitForFunction(()=>{
+        const bar = document.querySelector("#dock");
+        const face = bar.querySelector(".gl-selection-face").getBoundingClientRect();
+        return bar.hasAttribute("data-gl-tracking") && face.height>bar.offsetHeight+4 &&
+          face.width>bar.querySelector("#listen").offsetWidth*1.12;
+      });
       const lens = await el(".gl-selection-face").boundingBox();
       assert(Math.abs(lens.x + lens.width/2 - (tab[0]+queue[0])/2)<2);
       await touch("touchMove",queue);
@@ -116,6 +224,7 @@ async function check(engine,backend) {
       // The lift and the return across the dock are independent springs.
       await page.waitForFunction(()=>!document.querySelector("[data-gl-highlight]") &&
         !document.querySelector(".gl-selection-face").style.transform &&
+        !document.querySelector(".gl-selection-face").style.scale &&
         !document.querySelector(".gl-selection").getAnimations().length);
       assert.equal(await el("#listen").getAttribute("aria-selected"),"true");
 
@@ -222,6 +331,29 @@ async function check(engine,backend) {
     for (const [width,height] of [[320,568],[844,390],[820,1180],[1280,800]]) {
       await page.setViewportSize({width,height});
       await page.waitForFunction(w=>innerWidth===w,width);
+      if (width===320) {
+        await tap("#finish");
+        await menu.waitFor();
+        assert(await menu.evaluate(m=>{
+          const title = document.querySelector("h1").getBoundingClientRect(), box = m.getBoundingClientRect();
+          const choices = m.querySelector("#choices");
+          return (box.top>=title.bottom || box.left>=title.right+8) && box.right<=innerWidth &&
+            choices.scrollWidth<=choices.clientWidth;
+        }),"Finish menu overlapped the title or clipped a row");
+        await page.keyboard.press("Escape");
+        await dismissed();
+      }
+      if (height===390 && !live) {
+        await tap("#finish");
+        await tap("#renderer");
+        await page.waitForFunction(()=>{
+          const list = document.querySelector("#choices");
+          return list.scrollHeight>list.clientHeight && !list.querySelector("[data-slide]");
+        });
+        await tap('#settings input[value="Solid"]');
+        await dismissed();
+        assert.equal(await el("#settings input:checked").inputValue(),"Solid");
+      }
       assert(await page.evaluate(()=>{
         const p = document.querySelector("#player"), dock = document.querySelector("#dock");
         return p.scrollWidth<=p.clientWidth && p.scrollHeight<=p.clientHeight+1 &&

@@ -1,4 +1,5 @@
 import {bindContact} from "./glassloom/contact.mjs";
+import {menuTiming} from "./glassloom/menu-motion.mjs";
 import {createLift,createSpring} from "./glassloom/spring.mjs";
 import {editorLayer,mountSurface} from "./glassloom/surface.mjs";
 import {GlassProfiles} from "./glassloom/profiles.mjs";
@@ -6,6 +7,7 @@ import {GlassProfiles} from "./glassloom/profiles.mjs";
 const get = id => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const contrast = matchMedia("(prefers-contrast: more)");
+const touchMenu = matchMedia("(pointer:coarse) and (min-height:480px)");
 const spring = createSpring({duration:380,bounce:.24});
 
 // Dimensions in CSS pixels. A finger obscures much more of the timeline
@@ -14,7 +16,9 @@ const lenses = {
   thumb:{width:24,height:16},
   touch:{width:56,height:32,stretch:4,zoom:1.32},
   pointer:{width:28,height:22,stretch:3,zoom:1.18},
-  tabs:{zoom:1.14,settleWidth:.16},
+  // Extra optical overhang beyond the shared 3px press inset. At full
+  // lift the lens spans about 1.2 tab widths and 1.15 dock heights.
+  tabs:{zoom:1.15,settleWidth:.16,overhangX:.13,overhangY:.18},
 };
 // The parent already diffuses the photograph. The lens must keep the
 // lettering and the endpoint of the track sharp as it moves over them.
@@ -264,29 +268,28 @@ function maskPanel(panel,controls) {
 
 function dockLayers(bar,dock,finish) {
   const {indicator} = dock;
-  const ink = artwork();
+  const ink = artwork(), plain = artwork(), tinted = artwork();
   const tabs = [...bar.querySelectorAll("[role=tab]")].map(tab => ({
     tab, glyph:new Path2D(tab.querySelector("path").getAttribute("d")),
   }));
   const face = indicator.firstElementChild;
-  let activeBox, barLeft;
+  let lift = 0;
   const travelling = () => !reduced.matches && (!!face.style.transform || indicator.getAnimations().length>0);
+  const smooth = t => t*t*(3-2*t);
   const layer = editorLayer(bar,(box,scale) => {
-    barLeft = box.x;
     const active = bar.querySelector("[data-gl-highlight]") ?? bar.querySelector('[aria-selected=true]');
     const font = getComputedStyle(active);
     const style = getComputedStyle(bar);
     const color = style.color, accent = style.getPropertyValue("--accent").trim();
     const wash = style.getPropertyValue("--wash").trim();
     const lifted = travelling();
-    const key = [active.id,lifted,color,wash,accent,font.fontSize,font.fontFamily].join("/");
-    return {...finish(),...ink(box,scale,key,(ctx,w,h) => {
+    const key = [color,wash,accent,font.fontSize,font.fontFamily,font.fontWeight].join("/");
+    function paint(ctx,w,h,all) {
       capsule(ctx,w,h);
       ctx.fillStyle = wash;
       ctx.fill();
       for (const {tab,glyph} of tabs) {
-        const b = tab.getBoundingClientRect(), selected = tab===active;
-        if (selected) activeBox = {center:b.x-box.x+b.width/2,width:b.width};
+        const b = tab.getBoundingClientRect(), selected = all ?? tab===active;
         const x = b.x-box.x, y = b.y-box.y;
         ctx.save();
         ctx.translate(x,y);
@@ -310,21 +313,34 @@ function dockLayers(bar,dock,finish) {
         if (selected && tab.id==="saved") ctx.fill(glyph);
         ctx.restore();
       }
+    }
+    if (!lifted) {
+      if (face.style.scale) face.style.scale = "";
+      return {...finish(),...ink(box,scale,key+active.id,paint)};
+    }
+    // Keep the optical overhang separate from the logical grip and the
+    // return spring. A quick tap can outlive the original press pulse.
+    const target = active.getBoundingClientRect(), marker = indicator.getBoundingClientRect();
+    const distance = Math.abs(marker.x+marker.width/2-target.x-target.width/2)/target.width;
+    lift = Math.max(dock.lift,smooth(Math.min(1,distance/lenses.tabs.settleWidth)));
+    face.style.scale = (1+lenses.tabs.overhangX*lift)+" "+(1+lenses.tabs.overhangY*lift);
+    const lens = face.getBoundingClientRect();
+    // Cache both sets of lettering. Only the portion under the moving
+    // aperture changes colour, even when it straddles two symbols.
+    const base = plain(box,scale,key,(...args)=>paint(...args,false));
+    const accentInk = tinted(box,scale,key,(...args)=>paint(...args,true));
+    const pixel = n=>Math.round(n*scale)/scale;
+    const rect = [lens.x-box.x,lens.y-box.y,lens.width,lens.height].map(pixel);
+    return {...finish(),...ink(box,scale,key+rect.join("/"),(ctx,w,h)=>{
+      ctx.drawImage(base.foreground,0,0,w,h);
+      ctx.beginPath();
+      ctx.roundRect(...rect,rect[3]/2);
+      ctx.clip();
+      ctx.clearRect(0,0,w,h);
+      ctx.drawImage(accentInk.foreground,0,0,w,h);
     })};
   });
-  // The symbols stay in their cached texture while the lens moves over it.
-  const smooth = t => t*t*(3-2*t);
-  return [layer,{...editorLayer(indicator,box=>{
-    // At the midpoint the bevel crosses two different labels. Ease the
-    // zoom down there instead of pulling half of each word toward the rim.
-    const center = box.x+box.width/2-barLeft;
-    const distance = Math.abs(center-activeBox.center)/activeBox.width;
-    const focus = 1-smooth(Math.min(1,2*distance));
-    // A tap can end while the lens is still over the previous tab.
-    // Let travel carry the optical lift until the final approach. The
-    // same curve runs backwards if the user catches a returning lens.
-    const approach = smooth(Math.min(1,distance/lenses.tabs.settleWidth));
-    const lift = focus*Math.max(dock.lift,approach);
+  return [layer,{...editorLayer(indicator,()=>{
     return {role:"switch",strength:0,profiles:reading,lift:.06+.19*lift,
       magnification:1+(lenses.tabs.zoom-1)*lift};
   }),enabled:travelling}];
@@ -335,7 +351,7 @@ export function mountGlass(dock,scene) {
   const settings = get("settings"), bar = get("dock"), panel = get("player");
   const mask = maskPanel(panel,[bar,get("theme"),get("finish")]);
   const photo = new Image();
-  let strength = .5, solid = false, loaded = false;
+  let strength = .5, solid = false, loaded = false, covered = false;
   const finish = () => ({strength});
   const stops = Array.from({length:50},(_,i) => spring.sample(0,1,0,i*13).value.toFixed(4));
   root.style.setProperty("--response","linear("+stops.join(",")+")");
@@ -368,12 +384,12 @@ export function mountGlass(dock,scene) {
         return {strength,continuous:true};
       }),
       ...scrubLayers(),
-      editorLayer(get("finish"),finish), editorLayer(get("theme"),finish),
+      {...editorLayer(get("finish"),finish),enabled:()=>!covered},
+      editorLayer(get("theme"),finish),
       ...dockLayers(bar,dock,()=>({strength:Math.max(.42,strength)})),
     ],
     onState({backend,mode,detail,canRetry}) {
-      const text = backend ? "Glassloom · "+backend : mode === "Opaque" ? "Solid controls" :
-        mode.startsWith("Checking") ? mode : "Solid controls · graphics unavailable";
+      const text = backend || (mode.startsWith("Checking") ? "Checking…" : "Solid");
       if (get("renderer").textContent !== text) get("renderer").textContent = text;
       const note = detail || (mode === "Opaque" && !solid ? "Accessibility settings are active." : "");
       if (get("detail").textContent !== note) {
@@ -386,26 +402,18 @@ export function mountGlass(dock,scene) {
       if (get("finishName").textContent !== name) get("finishName").textContent = name;
     },
   });
-  function anchorMenu() {
-    const button = get("finish").getBoundingClientRect();
-    settings.style.setProperty("--menu-top",button.bottom+8+"px");
-    settings.style.setProperty("--anchor",button.width/2+get("theme").offsetWidth+10+"px");
+  // The button and the menu share a single material on touch. A popover
+  // stops matching :popover-open before its closing transition finishes.
+  // Change the shader stack only at the two display boundaries.
+  function syncCover() {
+    const visible = touchMenu.matches && settings.getClientRects().length>0;
+    if (visible===covered) return;
+    covered = visible;
+    surface.invalidate();
   }
-  settings.addEventListener("beforetoggle",event => {
-    if (event.newState==="open") anchorMenu();
-  });
-  settings.addEventListener("toggle",() => {
-    if (!settings.matches(":popover-open")) get("graphics").open = false;
-  });
-  window.addEventListener("resize",()=>{
-    if (settings.matches(":popover-open")) anchorMenu();
-  });
-  settings.addEventListener("click",event=>{
-    if (event.target.matches("input") && event.detail) settings.hidePopover();
-  });
-  settings.addEventListener("keydown",event=>{
-    if (event.key==="Enter" && event.target.matches("input")) settings.hidePopover();
-  });
+  new ResizeObserver(syncCover).observe(settings);
+  touchMenu.addEventListener("change",syncCover);
+  mountFinishMenu(settings);
   photo.onload = () => { loaded = true; surface.invalidate(); };
   photo.src = orbitFiles.media.woodland;
   get("retry").onclick = () => surface.retry();
@@ -417,4 +425,176 @@ export function mountGlass(dock,scene) {
     surface.invalidate();
   };
   return surface;
+}
+
+// Preserve popovertarget for the keyboard and mouse. A hold or downward
+// pull can continue into a choice without lifting and tapping again.
+function mountFinishMenu(menu) {
+  const button = get("finish"), header = button.parentElement;
+  const choices = get("choices"), graphics = get("graphics");
+  const group = menu.querySelector("fieldset");
+  const labels = [...menu.querySelectorAll("label")];
+  const open = () => menu.matches(":popover-open");
+  const timing = menuTiming();
+  const easing = CSS.supports("transition-timing-function",timing.easing) ? timing.easing : "ease-out";
+  menu.style.setProperty("--span",timing.duration+"ms");
+  menu.style.setProperty("--curve",easing);
+
+  function anchor() {
+    const box = button.getBoundingClientRect();
+    // A touch menu takes over the button. On the Mac and in short
+    // landscape windows the button stays available above the menu.
+    // The menu corner is rounder than the theme button behind it. Cover
+    // that button's outer rim as well, or a second arc shows through.
+    const overlap = touchMenu.matches ? 3 : 0;
+    const top = touchMenu.matches ? box.top-overlap : box.bottom+8;
+    const end = header.getBoundingClientRect().right+overlap;
+    const room = end-header.querySelector("h1").getBoundingClientRect().right-16;
+    menu.style.setProperty("--menu-width",(touchMenu.matches ? Math.max(180,Math.min(224,room)) : 224)+"px");
+    menu.style.setProperty("--menu-top",top+"px");
+    menu.style.setProperty("--menu-end",document.documentElement.clientWidth-end+"px");
+    menu.style.setProperty("--from-top",box.top-top+"px");
+    menu.style.setProperty("--from-bottom",box.bottom-top+"px");
+    menu.style.setProperty("--from-right",end-box.right+"px");
+    menu.style.setProperty("--from-left",end-box.left+"px");
+  }
+  touchMenu.addEventListener("change",()=>{ if (open()) anchor(); });
+  const resize = new ResizeObserver(()=>{
+    anchor();
+    // Prefer native scrolling when there isn't room for the full list.
+    group.toggleAttribute("data-slide",choices.scrollHeight<=choices.clientHeight);
+  });
+  menu.addEventListener("beforetoggle",event=>{
+    choices.inert = event.newState==="closed";
+    if (event.newState==="open") {
+      if (!menu.getClientRects().length) {
+        graphics.open = false;
+        choices.scrollTop = 0;
+      }
+      anchor();
+      resize.observe(header);
+      resize.observe(button);
+      resize.observe(choices);
+      resize.observe(graphics);
+      resize.observe(group);
+    } else {
+      openingContact = false;
+      relax();
+      resize.disconnect();
+      anchor();
+    }
+  });
+  button.addEventListener("keydown",event=>{
+    if (event.key!=="ArrowDown" && event.key!=="ArrowUp" || event.isComposing) return;
+    event.preventDefault();
+    if (!open()) menu.showPopover({source:button});
+    menu.querySelector("input:checked").focus({preventScroll:true});
+  });
+  menu.addEventListener("keydown",event=>{
+    if (event.key==="Enter" && event.target.matches("input") && !event.isComposing) {
+      event.preventDefault();
+      menu.hidePopover();
+      button.focus({preventScroll:true});
+    }
+  });
+  menu.addEventListener("click",event=>{
+    if (event.target.matches("input") && event.detail) menu.hidePopover();
+  });
+
+  // With Reduce Motion, WebKit can send the opener's compatibility
+  // click to a newly exposed row at the same coordinates. A fresh
+  // pointerdown inside the menu always belongs to the next action.
+  let openingContact = false;
+  function openFromContact() {
+    openingContact = true;
+    menu.showPopover({source:button});
+  }
+  menu.addEventListener("pointerdown",()=>{ openingContact = false; },true);
+  menu.addEventListener("click",event=>{
+    if (openingContact && event.detail && contains(button,event)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+    openingContact = false;
+  },true);
+
+  let tracking = false, active, timer;
+  // Give the entire sheet a little travel under a finger. The layout
+  // stays fixed and the browser reports the displaced row boxes for hits.
+  function pull(dx,dy) {
+    menu.toggleAttribute("data-pulling",true);
+    menu.style.translate = 8*Math.tanh(dx/180)+"px "+14*Math.tanh(dy/210)+"px";
+  }
+  function relax() {
+    menu.removeAttribute("data-pulling");
+    menu.style.translate = "";
+    highlight();
+  }
+  function highlight(next) {
+    if (active===next) return;
+    active?.removeAttribute("data-tracking");
+    active = next;
+    active?.setAttribute("data-tracking","");
+  }
+  function show() {
+    clearTimeout(timer);
+    if (tracking || open()) return;
+    tracking = true;
+    openFromContact();
+  }
+  function contains(element,{clientX:x,clientY:y}) {
+    const box = element.getBoundingClientRect();
+    return x>=box.left && x<box.right && y>=box.top && y<box.bottom;
+  }
+  const slide = {
+    signal:new AbortController().signal,
+    begin(event,signal) {
+      if (event.currentTarget===group)
+        return open() && event.target.matches("input") && group.hasAttribute("data-slide");
+      if (open()) return false;
+      timer = setTimeout(show,260);
+      signal.addEventListener("abort",()=>clearTimeout(timer),{once:true});
+    },
+    move({dx,dy,axis},event) {
+      if (!tracking && axis) {
+        clearTimeout(timer);
+        if (open()) tracking = true;
+        else if (axis==="y" && dy>=6) show();
+      }
+      if (!tracking || !open() || !axis) return;
+      if (event.pointerType==="touch" && !reduced.matches && group.hasAttribute("data-slide"))
+        pull(dx,dy);
+      // Pointer capture keeps events on the trigger. Hit-test the rows
+      // themselves, independent of the growing glass boundary.
+      highlight(contains(choices,event) ? labels.find(label=>contains(label,event)) : undefined);
+    },
+    end(_,event) {
+      if (!tracking) return;
+      tracking = false;
+      const chosen = active?.control;
+      relax();
+      if (open()) {
+        if (chosen) chosen.click();
+        if (chosen || !contains(button,event)) menu.hidePopover();
+      }
+      return false;
+    },
+    cancel() {
+      relax();
+      if (tracking && open()) menu.hidePopover();
+      tracking = false;
+    },
+  };
+  bindContact(button,{...slide,end(state,event) {
+    if (tracking) return slide.end(state,event);
+    // A tap just after a drag can arrive without a compatibility click.
+    // Own the release and consume any delayed click from the same finger.
+    if (!state.axis && (event.pointerType==="touch" || event.pointerType==="pen")) {
+      if (!open() && contains(button,event)) openFromContact();
+      return false;
+    }
+  }});
+  // Normal taps still belong to the native radio, including its focus
+  // behavior. Only a drag consumes the browser's subsequent click.
+  bindContact(group,{...slide,capture:false});
 }

@@ -14,9 +14,9 @@ node site/orbit/build.mjs Orbit.html
 Open **Orbit.html** in a browser that runs local JavaScript. You can also copy just that file to a phone. If a file viewer blocks scripts, serve the file over HTTPS. The local player sends no network requests.
 
 1. Hold the timeline away from the thumb. The lens and time should preview your touch immediately. Drag, pause, then lift to seek. Press Escape during a drag to cancel. Tap **Play** and save a track with the heart. Favorites and playback history last until you reload.
-2. Open the finish menu at the top. Check the active renderer, then switch between **Clear**, **Regular** and **Frosted**. Use the sun or moon to change appearance without changing the photo. **Solid** keeps the controls usable without refraction.
+2. Tap the finish button or hold it and slide down. The checkmark stays on the current finish until you lift over a choice. Release outside the menu and button to cancel. When all rows fit, you can also slide between them after opening. With a keyboard, press ↓ on the button, use the arrow keys to change the finish and press Enter to close. **Solid** disables refraction. The sun or moon changes appearance without changing the photo.
 3. Drag the record sleeve. Watch a bright edge of the landscape pass under the player. Let go, then catch it on the return. Reduce Motion keeps the player still.
-4. Hold **Playing**, then slide toward **Queue**. The lens enlarges the focused icon and label, easing off as it crosses between them. The player stays visible until release. Release on Queue to switch, or release outside the bar to cancel. Try an immediate tap back. With a keyboard, use the arrow keys on the tabs and scrubber.
+4. Hold **Playing**, then slide slowly toward **Queue**. Halfway across, the lens should magnify and tint parts of both tabs. The player stays visible until release. Release on Queue to switch, or release outside the bar to cancel. With a keyboard, use the arrow keys on the tabs and scrubber.
 
 The [Web renderer](../../ports/web/README.md) refracts the supplied landscape, the scrubber track and the dock’s symbols and labels. The browser composites the finish menu over the artwork. Expand the renderer name in that menu for details. WebGL 2 can take over when WebGPU offers no adapter. Reduced transparency, increased contrast and graphics failures can also select solid controls.
 
@@ -30,6 +30,10 @@ open Orbit/Orbit.xcodeproj
 On a Mac with Xcode 26 or newer, select the Orbit scheme and a Mac, iPhone or iPad destination, then press **⌘R**. For a physical iPhone or iPad, choose your signing team under **Signing & Capabilities** and use an available bundle identifier. The project includes the media and requires no package downloads.
 
 Start with **First Light** paused in dark appearance. The Mac window defaults to a 390 × 724 pt content area. Set the Web viewport to the same size. Compare the finish menu, the slider at one quarter, the player passing behind the dock and the selection halfway to **Queue**. Inspect the player rim and center separately.
+
+In the Mac replay on macOS 26.7.3 (25G342, AppKit mouse, 1×, Reduce Motion off), the menu settled at 224 × 228 pt, 7 pt below the button. With a mouse or a short landscape viewport, the Web menu uses the same size at default text scale, an 8 px gap and 44 px rows. It uses the [Mac example’s spring settings](../../reference/Orbit/Orbit/Orbit.swift).
+
+On a touch phone in portrait, the glass takes over the button, moves down and broadens as the labels come into focus. Try sliding across rows, cancelling and reopening during dismissal. The surface should reverse from its current edge. These motions approximate 60 fps iPhone Dialer recordings in light and dark appearances (touch, OS build unknown). Only the light recording showed the menu. No recording is bundled.
 
 The native player uses SwiftUI's Clear and Regular glass. Frosted combines Regular with a thick material, as in the [native reference](../../reference/SwiftUIGlass.swift). The Mac uses SwiftUI glass for a bottom dock and an expanding menu. iPhone and iPad use the system tab view and menu. All three use the system slider. The finish setting affects the native player panel. The Web version also adapts the toolbar and keeps a minimum frost on the dock for legibility.
 
