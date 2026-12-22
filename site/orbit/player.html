@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Orbit · Glassloom</title>
+<!-- styles -->
+</head>
+<body>
+<canvas id="art" aria-hidden="true"></canvas><canvas id="glass" hidden aria-hidden="true"></canvas>
+<main>
+  <header>
+    <h1><span data-icon="wave"></span>Orbit</h1>
+    <button class="face" id="finish" popovertarget="settings" aria-label="Glass settings" aria-describedby="finishName">
+      <span data-icon="layers"></span><span id="finishName">Regular</span><span data-icon="chevron"></span>
+    </button>
+    <button class="face" id="theme" aria-label="Use light appearance" data-icon="sun"></button>
+  </header>
+  <section popover id="settings" aria-label="Glass settings">
+    <h2>Glass</h2>
+    <fieldset>
+      <legend class="sr">Finish</legend>
+      <label><input type="radio" name="finish" value="Clear">Clear</label>
+      <label><input type="radio" name="finish" value="Regular" checked>Regular</label>
+      <label><input type="radio" name="finish" value="Frosted">Frosted</label>
+      <label><input type="radio" name="finish" value="Solid">Solid</label>
+    </fieldset>
+    <p id="renderer" role="status">Starting graphics…</p>
+    <p id="detail" hidden></p>
+    <button id="retry" hidden>Retry graphics</button>
+    <p>Drag the record sleeve to see the glass move over the landscape. Release to let it settle.</p>
+  </section>
+  <div id="stage">
+    <div id="player" class="face">
+      <section id="playing" role="tabpanel" aria-labelledby="listen">
+        <div id="sleeve">
+          <div class="record" aria-hidden="true"><div class="label"></div></div>
+          <div class="cover" role="img"></div>
+        </div>
+        <div id="controls">
+          <div class="title">
+            <div aria-live="polite" aria-atomic="true"><h2 id="song"></h2><div id="artist"></div></div>
+            <button id="heart" aria-label="Favorite" aria-pressed="false" data-icon="heart"></button>
+          </div>
+          <div class="timeline">
+            <div id="scrub">
+              <span id="rail" aria-hidden="true"><span id="thumb"></span></span>
+              <input id="seek" type="range" min="0" max="44" step="0.1" value="0" aria-label="Playback position">
+            </div>
+            <div class="times" aria-hidden="true"><span id="elapsed">0:00</span><span id="remaining">−0:44</span></div>
+          </div>
+          <div class="transport">
+            <button id="shuffle" aria-label="Shuffle" aria-pressed="false" data-icon="shuffle"></button>
+            <button id="previous" aria-label="Previous track" data-icon="back"></button>
+            <button class="play" aria-label="Play" data-icon="play"></button>
+            <button id="next" aria-label="Next track" data-icon="forward"></button>
+            <button id="repeat" aria-label="Repeat track" aria-pressed="false" data-icon="repeat"></button>
+          </div>
+        </div>
+      </section>
+      <section id="queuePanel" role="tabpanel" aria-labelledby="queue" hidden><h2>Queue</h2><ul></ul></section>
+      <section id="savedPanel" role="tabpanel" aria-labelledby="saved" hidden>
+        <h2>Favorites</h2><ul></ul><p id="empty">Tap the heart on a track to keep it here.</p>
+      </section>
+      <div id="mini" hidden>
+        <button id="return" aria-label="Show now playing"><span class="thumb"></span><span id="current"></span></button>
+        <button class="play" aria-label="Play" data-icon="play"></button>
+      </div>
+    </div>
+  </div>
+  <nav id="dock" aria-label="Music">
+    <div role="tablist" data-gl-section="music" aria-label="Music">
+      <button role="tab" id="listen" aria-controls="playing" data-icon="wave">Playing</button>
+      <button role="tab" id="queue" aria-controls="queuePanel" data-icon="queue">Queue</button>
+      <button role="tab" id="saved" aria-controls="savedPanel" data-icon="heart">Favorites</button>
+    </div>
+  </nav>
+  <p id="message" hidden role="alert"></p>
+</main>
+<audio id="audio" preload="metadata"></audio>
+<!-- app -->
+</body>
+</html>

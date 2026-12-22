@@ -6,41 +6,73 @@ on:
     paths:
       - '.github/workflows/orbit.yml'
       - 'reference/Orbit/**'
-      - 'site/orbit/native.mjs'
-      - 'site/orbit/media.mjs'
-      - 'site/orbit/music.mjs'
+      - 'site/orbit/*.mjs'
+      - 'site/orbit/player.*'
+      - 'artwork/film/camp.png'
+      - 'artwork/film/woodland.png'
+      - 'artwork/film/samples/**'
+      - 'site/public/media/glassloom-0.2-preview.mp4'
 
 permissions:
   contents: read
 
 jobs:
-  apple:
-    runs-on: macos-26
-    timeout-minutes: 15
+  bundle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /LICENSE
-            /reference/Orbit/
-            /site/orbit/
-            /site/public/media/glassloom-0.2-preview.mp4
-            /artwork/film/*.png
-            /artwork/film/samples/
-      - name: Assemble the standalone Xcode project
+            reference/Orbit
+            site/orbit
+            site/public/media
+            artwork/film/samples
+            ports/web
+            crates/glassloom/src
+            shaders
+      - name: Assemble the standalone Xcode project and offline player
         run: |
-          sw_vers
-          xcodebuild -version
-          command -v ffmpeg || brew install ffmpeg
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y ffmpeg; }
+          npm ci --prefix site --ignore-scripts --no-audit --no-fund
           node site/orbit/native.mjs "$RUNNER_TEMP/Orbit"
+          node site/orbit/build.mjs "$RUNNER_TEMP/Orbit.html"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Orbit-Xcode
+          path: ${{ runner.temp }}/Orbit
+          if-no-files-found: error
+      - name: Exercise the exact offline file in three engines
+        run: |
+          site/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox webkit
+          node site/orbit/test.mjs "$RUNNER_TEMP/Orbit.html"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Orbit.html
+          path: ${{ runner.temp }}/Orbit.html
+          archive: false
+          if-no-files-found: error
+  apple:
+    needs: bundle
+    # Cross-compile against the Apple SDKs. No UI is measured on this host.
+    runs-on: macos-15-intel
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: Orbit-Xcode
+          path: Orbit
       - name: Build for Mac, iPhone and iPad
         run: |
-          cd "$RUNNER_TEMP/Orbit"
+          cd Orbit
+          sw_vers
+          xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          if [[ -n "$xcode" ]]; then export DEVELOPER_DIR="$xcode/Contents/Developer"; fi
+          xcodebuild -version
           for sdk in macosx iphonesimulator; do
             dir="$RUNNER_TEMP/products/$sdk"
-            xcodebuild -quiet -project Orbit.xcodeproj -target Orbit -sdk "$sdk" \
+            xcodebuild -quiet -project Orbit.xcodeproj -target Orbit -sdk "$sdk" -arch arm64 \
               -configuration Debug CONFIGURATION_BUILD_DIR="$dir" CODE_SIGNING_ALLOWED=NO build
             for asset in camp.webp woodland.webp light.mp3 hour.mp3 canopy.mp3; do
               find "$dir/Orbit.app" -name "$asset" | grep -q .
