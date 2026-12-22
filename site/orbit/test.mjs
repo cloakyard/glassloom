@@ -43,6 +43,19 @@ async function check(engine,backend) {
     console.log(engine.name(),backend,"ready");
     assert.equal(await el("#song").innerText(),"First Light");
     assert.equal(await el("#player").evaluate(e=>e.hasAttribute("data-gl-live")),live);
+    await el("#settings").evaluate(menu=>{
+      window.menuMotion = [];
+      menu.addEventListener("transitionrun",e=>{
+        if (e.target===menu && e.propertyName==="transform") window.menuMotion.push(menu.matches(":popover-open"));
+      });
+    });
+    await tap("#finish");
+    await el("#settings").waitFor();
+    if (live) await page.waitForFunction(()=>window.menuMotion.includes(true));
+    await page.keyboard.press("Escape");
+    await el("#settings").waitFor({state:"hidden"});
+    if (live) assert(await page.evaluate(()=>window.menuMotion.includes(false)),"Finish menu disappeared mid-transition");
+    else assert.deepEqual(await page.evaluate(()=>window.menuMotion),[]);
     await tap("#heart");
     await tap("#saved");
     assert.equal(await el("#savedPanel li:visible").count(),1);
@@ -51,7 +64,8 @@ async function check(engine,backend) {
     assert.equal(await el("#queuePanel li").count(),3);
     await tap("#listen");
     await page.waitForFunction(()=>!document.querySelector(".gl-selection-face").style.transform &&
-      !document.querySelector(".gl-selection").getAnimations().length);
+      !document.querySelector(".gl-selection").getAnimations().length &&
+      !document.querySelector("#player").getAnimations().length);
 
     if (live) {
       const gesture = await page.context().newCDPSession(page);
@@ -61,9 +75,24 @@ async function check(engine,backend) {
       };
       const touch = (type,[x,y]=[])=>gesture.send("Input.dispatchTouchEvent",{type,
         touchPoints:x===undefined?[]:[{x,y}]});
+      // Hide only the DOM paint, leaving geometry and the shader untouched.
+      // A CSS keyline or straight progress stroke on top of the lens would
+      // change these interior pixels, even if every hit target is correct.
+      const assertBehind = async (selector,clip) => {
+        const shown = await page.screenshot({clip});
+        await el(selector).evaluate(e=>e.style.visibility="hidden");
+        const hidden = await page.screenshot({clip});
+        await el(selector).evaluate(e=>e.style.visibility="");
+        assert(shown.equals(hidden),selector+" painted over the foreground glass");
+      };
       const tab = await point("#listen");
       await touch("touchStart",tab);
-      await touch("touchMove",await point("#queue"));
+      const queue = await point("#queue");
+      await touch("touchMove",[(tab[0]+queue[0])/2,tab[1]]);
+      await page.waitForFunction(()=>document.querySelector("#dock").hasAttribute("data-gl-tracking"));
+      const lens = await el(".gl-selection-face").boundingBox();
+      assert(Math.abs(lens.x + lens.width/2 - (tab[0]+queue[0])/2)<2);
+      await touch("touchMove",queue);
       await page.waitForSelector("#queue[data-gl-highlight]");
       assert(await el("#playing").isVisible());
       await touch("touchCancel");
@@ -74,8 +103,11 @@ async function check(engine,backend) {
       const [x,y] = await point("#sleeve");
       const origin = await el("#player").boundingBox();
       await touch("touchStart",[x,y]);
-      await touch("touchMove",[x+50,y+45]);
-      await page.waitForFunction(top=>document.querySelector("#player").getBoundingClientRect().top>top+35,origin.y);
+      await touch("touchMove",[x+12,y+240]);
+      const dock = await el("#dock").boundingBox();
+      await page.waitForFunction(top=>document.querySelector("#player").getBoundingClientRect().bottom>top+18,dock.y);
+      await assertBehind("#player",{x:Math.round(dock.x)+36,y:Math.round(dock.y)+3,
+        width:Math.floor(dock.width)-72,height:32});
       await touch("touchEnd");
       await page.waitForFunction(()=>!document.querySelector("#player").style.transform);
       assert.equal((await el("#player").boundingBox()).y,origin.y);
@@ -106,10 +138,12 @@ async function check(engine,backend) {
       const rail = await point("#seek");
       await touch("touchStart",rail);
       await touch("touchMove",[rail[0]+70,rail[1]]);
-      await page.waitForFunction(()=>document.querySelector("#thumb").getBoundingClientRect().height>20);
+      await page.waitForFunction(()=>Math.abs(document.querySelector("#thumb").getBoundingClientRect().height-24)<.01);
       assert(await el("#seek").evaluate(e=>!e.matches(":focus-visible") &&
         getComputedStyle(e).webkitTapHighlightColor==="rgba(0, 0, 0, 0)"),"Scrub showed a touch rectangle");
       assert(Number(await el("#seek").inputValue())>22);
+      const [cx,cy] = await point("#thumb");
+      await assertBehind("#rail",{x:Math.round(cx)-8,y:Math.round(cy)-5,width:16,height:10});
       await touch("touchCancel");
       await page.waitForFunction(()=>!document.querySelector("#thumb").style.transform);
       assert.equal(await el("#seek").inputValue(),"0");

@@ -18,11 +18,12 @@ export function thumbMotion(invalidate) {
     const p = sample(now);
     const moving = !reduced.matches && now-start < 500 &&
       (Math.abs(p.value-to)>.001 || Math.abs(p.velocity)>.05);
-    const lift = moving ? p.value : to;
+    const lift = Math.max(0,moving ? p.value : to);
     frame = moving ? requestAnimationFrame(draw) : 0;
     if (!moving) { from = to; speed = 0; }
-    el.toggleAttribute("data-lift",lift>0);
-    el.style.transform = lift ? "scale("+(1+13*lift/14)+","+(1+8*lift/14)+")" : "";
+    if (lift) el.dataset.lift = String(Math.min(1,lift));
+    else delete el.dataset.lift;
+    el.style.transform = lift ? "scale("+(1+20*lift/14)+","+(1+10*lift/14)+")" : "";
     invalidate();
   }
   return next => {
@@ -112,9 +113,150 @@ export function mountSleeve(invalidate) {
   return interrupt;
 }
 
+// Small keyed textures let the lens see the same artwork that the user
+// sees. Never capture a page, upload a whole player per move or read pixels.
+function artwork() {
+  const foreground = document.createElement("canvas");
+  const ctx = foreground.getContext("2d");
+  let previous, revision = 0;
+  return ({width,height},scale,key,paint) => {
+    const w = Math.max(1,Math.round(width*scale)), h = Math.max(1,Math.round(height*scale));
+    if (previous!==key || foreground.width!==w || foreground.height!==h) {
+      previous = key;
+      if (foreground.width!==w) foreground.width = w;
+      if (foreground.height!==h) foreground.height = h;
+      ctx.save();
+      ctx.setTransform(w/width,0,0,h/height,0,0);
+      ctx.clearRect(0,0,width,height);
+      paint(ctx,width,height);
+      ctx.restore();
+      revision++;
+    }
+    return {foreground,foregroundKey:revision};
+  };
+}
+
+function capsule(ctx,w,h) {
+  ctx.beginPath();
+  ctx.roundRect(0,0,w,h,h/2);
+}
+
+function scrubLayers() {
+  const rail = get("rail"), thumb = get("thumb"), seek = get("seek");
+  const ink = artwork(), gleam = artwork();
+  const enabled = () => thumb.hasAttribute("data-lift");
+  return [
+    {...editorLayer(rail,(box,scale) => {
+      const fraction = seek.valueAsNumber/Number(seek.max);
+      const style = getComputedStyle(rail);
+      const filled = style.color, unfilled = style.getPropertyValue("--track").trim();
+      return {foregroundOnly:true,...ink(box,scale,filled+unfilled+fraction,(ctx,w,h) => {
+        capsule(ctx,w,h);
+        ctx.clip();
+        ctx.fillStyle = unfilled;
+        ctx.fillRect(0,0,w,h);
+        ctx.fillStyle = filled;
+        ctx.fillRect(0,0,w*fraction,h);
+      })};
+    }),enabled},
+    {...editorLayer(thumb,(box,scale) => {
+      const lift = Number(thumb.dataset.lift);
+      // A lifted thumb stays clear even when its enclosing player is frosted.
+      return {role:"slider",strength:0,lift,...gleam(box,scale,lift,(ctx,w,h) => {
+        capsule(ctx,w,h);
+        ctx.clip();
+        const shine = ctx.createLinearGradient(0,0,0,h);
+        shine.addColorStop(0,"#ffffffac");
+        shine.addColorStop(.18,"#ffffff27");
+        shine.addColorStop(.55,"#ffffff09");
+        shine.addColorStop(.9,"#ffffff24");
+        shine.addColorStop(1,"#ffffffad");
+        ctx.fillStyle = shine;
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,"+(1-lift)+")";
+        ctx.fill();
+      })};
+    }),enabled},
+  ];
+}
+
+// The shader draws the player first. Cut the same rounded openings in
+// the DOM paint above it so the CSS rim, tint and shadow cannot cross
+// a foreground control. Only the underlying glass feeds those lenses.
+function maskPanel(panel,controls) {
+  let previous = "";
+  return box => {
+    let holes = "";
+    for (const control of controls) {
+      const {x,y,width,height} = control.getBoundingClientRect();
+      const left = x-box.x, top = y-box.y, r = height/2;
+      if (!height || top>box.height+90 || top+height < -90 ||
+        left>box.width+90 || left+width < -90) continue;
+      const flat = Math.max(0,width-height);
+      holes += "M"+(left+r)+" "+top+"h"+flat+"a"+r+" "+r+" 0 0 1 0 "+height+
+        "h"+(-flat)+"a"+r+" "+r+" 0 0 1 0 "+(-height)+"Z";
+    }
+    const clip = holes ? 'path(evenodd,"M-128 -128H'+(box.width+128)+'V'+(box.height+128)+'H-128Z'+holes+'")' : "";
+    if (previous!==clip) panel.style.clipPath = previous = clip;
+  };
+}
+
+function dockLayers(bar,indicator,finish) {
+  const ink = artwork();
+  const tabs = [...bar.querySelectorAll("[role=tab]")].map(tab => ({
+    tab, glyph:new Path2D(tab.querySelector("path").getAttribute("d")),
+  }));
+  const face = indicator.firstElementChild;
+  const travelling = () => bar.hasAttribute("data-gl-pressed") ||
+    !!face.style.transform || indicator.getAnimations().length>0;
+  const layer = editorLayer(bar,(box,scale) => {
+    const active = bar.querySelector("[data-gl-highlight]") ?? bar.querySelector('[aria-selected=true]');
+    const font = getComputedStyle(active);
+    const style = getComputedStyle(bar);
+    const color = style.color, accent = style.getPropertyValue("--accent").trim();
+    const wash = style.getPropertyValue("--wash").trim();
+    const lifted = travelling();
+    const key = [active.id,lifted,color,wash,accent,font.fontSize,font.fontFamily].join("/");
+    return {...finish(),...ink(box,scale,key,(ctx,w,h) => {
+      capsule(ctx,w,h);
+      ctx.fillStyle = wash;
+      ctx.fill();
+      for (const {tab,glyph} of tabs) {
+        const b = tab.getBoundingClientRect(), selected = tab===active;
+        const x = b.x-box.x, y = b.y-box.y;
+        ctx.save();
+        ctx.translate(x,y);
+        if (selected && !lifted) {
+          capsule(ctx,b.width,b.height);
+          ctx.fillStyle = document.documentElement.dataset.theme==="dark" ? "#ffffff29" : "#ffffffa8";
+          ctx.fill();
+        }
+        const graphic = tab.querySelector("svg").getBoundingClientRect();
+        const label = tab.querySelector("span").getBoundingClientRect();
+        ctx.fillStyle = ctx.strokeStyle = selected ? accent : color;
+        ctx.font = font.fontWeight+" "+font.fontSize+" "+font.fontFamily;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(tab.textContent.trim(),b.width/2,label.y-b.y+label.height/2);
+        ctx.translate(graphic.x-b.x,graphic.y-b.y);
+        ctx.scale(graphic.width/24,graphic.height/24);
+        ctx.lineCap = ctx.lineJoin = "round";
+        ctx.lineWidth = selected ? 2.2 : 1.9;
+        ctx.stroke(glyph);
+        if (selected && tab.id==="saved") ctx.fill(glyph);
+        ctx.restore();
+      }
+    })};
+  });
+  // The lifted lens takes the switch material's outward ray. Its stroke
+  // and the refracted symbols are composited in the same frame.
+  return [layer,{...editorLayer(indicator,()=>({role:"switch",strength:0,lift:.72})),enabled:travelling}];
+}
+
 export function mountGlass(dock,scene) {
   const root = document.documentElement;
   const settings = get("settings"), bar = get("dock"), panel = get("player");
+  const mask = maskPanel(panel,[bar,get("theme"),get("finish")]);
   const photo = new Image();
   let strength = .5, solid = false, loaded = false;
   const finish = () => ({strength});
@@ -144,12 +286,13 @@ export function mountGlass(dock,scene) {
     paintBackdrop,backdropKey:()=>loaded ? scene() : -1,
     appearance:()=>root.dataset.theme,opaque:()=>solid || contrast.matches,
     layers:[
+      editorLayer(panel,box=>{
+        mask(box);
+        return {strength,continuous:true};
+      }),
+      ...scrubLayers(),
       editorLayer(get("finish"),finish), editorLayer(get("theme"),finish),
-      editorLayer(panel,()=>({strength,continuous:true})),
-      {...editorLayer(get("thumb"),()=>({role:"slider",strength,lift:1})),
-        enabled:()=>get("thumb").hasAttribute("data-lift")},
-      editorLayer(bar,finish),
-      editorLayer(dock.indicator,()=>({strength:bar.hasAttribute("data-gl-pressed") ? .55 : .22})),
+      ...dockLayers(bar,dock.indicator,()=>({strength:Math.max(.42,strength)})),
     ],
     onState({backend,mode,detail,canRetry}) {
       const text = backend ? "Glassloom · "+backend : mode === "Opaque" ? "Solid controls" :
@@ -165,6 +308,26 @@ export function mountGlass(dock,scene) {
         settings.querySelector("input:checked").value;
       if (get("finishName").textContent !== name) get("finishName").textContent = name;
     },
+  });
+  function anchorMenu() {
+    const button = get("finish").getBoundingClientRect();
+    settings.style.setProperty("--menu-top",button.bottom+8+"px");
+    settings.style.setProperty("--anchor",button.width/2+get("theme").offsetWidth+10+"px");
+  }
+  settings.addEventListener("beforetoggle",event => {
+    if (event.newState==="open") anchorMenu();
+  });
+  settings.addEventListener("toggle",() => {
+    if (!settings.matches(":popover-open")) get("graphics").open = false;
+  });
+  window.addEventListener("resize",()=>{
+    if (settings.matches(":popover-open")) anchorMenu();
+  });
+  settings.addEventListener("click",event=>{
+    if (event.target.matches("input") && event.detail) settings.hidePopover();
+  });
+  settings.addEventListener("keydown",event=>{
+    if (event.key==="Enter" && event.target.matches("input")) settings.hidePopover();
   });
   photo.onload = () => { loaded = true; surface.invalidate(); };
   photo.src = orbitFiles.media.woodland;

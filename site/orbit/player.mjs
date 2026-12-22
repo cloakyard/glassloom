@@ -54,10 +54,38 @@ const dock = mountTabDock(get("dock"),{
 });
 surface = mountGlass(dock,()=>tracks[index].scene);
 const center = mountSleeve(surface.invalidate);
+const panel = get("player"), motion = matchMedia("(prefers-reduced-motion: reduce)");
+let height = panel.getBoundingClientRect().height, resizing, entering;
+new ResizeObserver(([entry])=>{
+  height = entry.borderBoxSize[0].blockSize;
+}).observe(panel);
+function stopSwap() {
+  resizing?.cancel();
+  entering?.cancel();
+  resizing = entering = null;
+}
+motion.addEventListener("change",stopSwap);
+window.addEventListener("resize",stopSwap);
 function showPanel(tab) {
   center();
-  get("player").scrollTop = 0;
+  // Retarget an interrupted change at the height on screen. ResizeObserver
+  // keeps the glass surface in sync while the browser animates the bounds.
+  const from = resizing ? panel.getBoundingClientRect().height : height;
+  stopSwap();
+  panel.scrollTop = 0;
   get("mini").hidden = tab === "listen";
+  if (!motion.matches) {
+    const to = panel.getBoundingClientRect().height;
+    if (Math.abs(from-to)>.5 && CSS.supports("animation-timing-function","linear(0,1)")) {
+      resizing = panel.animate([{height:from+"px"},{height:to+"px"}],{
+        duration:440,easing:getComputedStyle(root).getPropertyValue("--response").trim(),
+      });
+      resizing.onfinish = () => { resizing = null; surface.invalidate(); };
+    }
+    const content = get(get(tab).getAttribute("aria-controls"));
+    entering = content.animate([{opacity:.12,transform:"translateY(5px)"},{opacity:1,transform:"none"}],
+      {duration:200,easing:"ease-out"});
+  }
   surface.invalidate();
 }
 function returnToPlayer() {

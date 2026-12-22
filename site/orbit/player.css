@@ -4,7 +4,7 @@
   --gl-font:-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;
   font:500 1rem/1.25 var(--gl-font);
   --ink:#fff;
-  --accent:#ffdfcf;
+  --accent:#ffd7ac;
   --like:#ff847e;
   --solid:#232327;
   --wash:rgb(10 9 16 / .3);
@@ -42,7 +42,7 @@ main {
   padding:max(16px,env(safe-area-inset-top)) max(var(--gap),env(safe-area-inset-right))
     max(20px,env(safe-area-inset-bottom)) max(var(--gap),env(safe-area-inset-left));
 }
-header { width:100%; display:flex; align-items:center; gap:10px }
+header { position:relative; z-index:1; width:100%; display:flex; align-items:center; gap:10px }
 h1 { display:flex; gap:9px; align-items:center; margin-right:auto; color:white;
   font-size:1.48rem; font-weight:700; letter-spacing:-.055em; text-shadow:0 1px 6px #11070163 }
 h1 span { display:flex; filter:drop-shadow(0 1px 5px #11070166) }
@@ -64,26 +64,60 @@ button:enabled:active:not(.face,[role=tab]) { background-color:var(--soft) }
   button:enabled:hover:not([role=tab],.face,.play,.row) { background-color:var(--soft) }
 }
 .face { background:var(--solid); box-shadow:0 5px 18px #11070826 }
-.face[data-gl-live],#dock[data-gl-live] {
+.face[data-gl-live] {
   background:var(--wash);
   box-shadow:inset 0 1px 1px #ffffff5e,inset 0 0 0 1px #ffffff24,0 6px 18px #100b1924;
 }
 #finish { padding:0 14px; font-size:.91rem; font-weight:600; gap:7px }
 #finish svg { width:18px; height:18px }
 #finish [data-icon=chevron] svg { width:11px; height:11px }
+/* Let the browser sample the actual sleeve and player beneath the
+   top-layer popover. Its origin tracks the center of the finish button. */
 #settings {
-  margin:0; position:fixed; top:calc(max(16px,env(safe-area-inset-top)) + 54px);
+  margin:0; position:fixed; top:var(--menu-top,68px);
   left:auto; right:max(var(--gap),env(safe-area-inset-right)); border:0;
-  color:var(--ink); background:var(--solid); width:min(294px,92vw); padding:20px;
-  border-radius:28px; box-shadow:0 12px 60px #1009074a; max-height:calc(100dvh - 100px);
+  color:var(--ink); background:var(--solid); width:min(224px,92vw); padding:8px;
+  border-radius:26px; max-height:calc(100dvh - 94px); overscroll-behavior:contain;
+  box-shadow:inset 0 1px 1px #ffffff8a,inset 0 -1px 1px #ffffff2b,
+    inset 0 0 0 1px #ffffff25,0 16px 40px #08081240,0 3px 8px #0808121c;
+  transform-origin:calc(100% - var(--anchor,112px)) -8px;
+  opacity:0; transform:translateY(-12px) scale(.48,.29);
+  transition:opacity .14s,transform .2s cubic-bezier(.35,0,.45,1);
+  transition-behavior:allow-discrete;
+  transition-property:opacity,transform,display,overlay;
+  transition-duration:.13s,.2s,.2s,.2s;
 }
-#settings h2 { font-size:1.22rem; letter-spacing:-.025em }
-fieldset { min-width:0; border:0; padding:0; margin:10px 0; display:grid; grid-template-columns:1fr 1fr; gap:6px }
-#settings label { cursor:pointer; min-height:44px; display:flex; align-items:center; gap:5px;
-  border-radius:16px; padding:0 8px; background:var(--soft); font-size:.93rem }
-#settings input { accent-color:var(--accent) }
-#settings p { font-size:.88rem; line-height:1.4; margin-top:10px }
-#settings #renderer { font-weight:650 }
+#settings:popover-open {
+  opacity:1; transform:none;
+  transition:opacity .14s,transform .52s var(--response,ease-out);
+}
+@starting-style {
+  #settings:popover-open { opacity:0; transform:translateY(-12px) scale(.48,.29) }
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  main:has(#finish[data-gl-live]) #settings {
+    background:linear-gradient(155deg,#ffffff14,transparent 55%),light-dark(#fffdf8c7,#191821b8);
+    -webkit-backdrop-filter:saturate(1.6) blur(24px);
+    backdrop-filter:saturate(1.6) blur(24px);
+  }
+}
+#settings h2 { font-size:.86rem; font-weight:600; letter-spacing:-.01em; opacity:.77; padding:10px 14px 5px }
+fieldset { min-width:0; border:0; padding:0; margin:0 }
+#settings label { position:relative; cursor:pointer; min-height:44px; display:flex; align-items:center; gap:13px;
+  font-size:1rem; font-weight:500; border-radius:16px; padding:0 16px }
+#settings label::before {
+  content:""; width:6px; height:12px; border:solid currentColor; border-width:0 2px 2px 0;
+  opacity:0; transform:translateY(-2px) rotate(45deg);
+}
+#settings label:has(:checked)::before { opacity:1 }
+#settings input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer }
+#settings label:has(:focus-visible) { outline:2px solid currentColor; outline-offset:-2px }
+#settings label:active { background:var(--soft) }
+@media (hover:hover) { #settings label:hover { background:var(--soft) } }
+#graphics { border-top:1px solid var(--soft); margin:4px 7px 0; padding-inline:7px }
+#graphics[open] { padding-bottom:8px }
+#settings p { font-size:.82rem; line-height:1.36; margin:3px 0 9px }
+#renderer { cursor:pointer; font-size:.8rem; font-weight:600; line-height:44px; opacity:.85 }
 #retry { text-decoration:underline }
 .sr { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
 #stage {
@@ -99,9 +133,9 @@ fieldset { min-width:0; border:0; padding:0; margin:10px 0; display:grid; grid-t
   box-shadow:0 18px 54px #160a1352;
 }
 #player[data-gl-live] {
-  box-shadow:inset 0 1.2px 1px #ffffff78,inset 0 0 0 1px #ffffff29,
-    inset 0 -1px 1px #fff4,0 20px 60px #1b101b36,0 4px 14px #130e1226;
+  box-shadow:inset 0 1px 1px #ffffff4d,inset 0 -1px 1px #fff2,0 20px 60px #1b101b36,0 4px 14px #130e1226;
 }
+#player:not([data-gl-live]) { clip-path:none !important }
 #sleeve {
   position:relative; margin:2px auto 0; width:min(100%,var(--art-size)*1.22);
   height:var(--art-size); cursor:grab; touch-action:pinch-zoom;
@@ -142,9 +176,10 @@ h2 { font-size:clamp(1.43rem,6.4vw,1.76rem); letter-spacing:-.043em; font-weight
   translate:-50% -50%; border-radius:999px; box-shadow:0 1px 4px #05040832; background:currentColor;
 }
 #thumb[data-gl-live][data-lift] {
-  background:#ffffff6b;
-  box-shadow:inset 0 0 0 1px #ffffffa1,0 2px 6px #10081133;
+  background:transparent;
+  box-shadow:0 3px 8px #10081142,0 1px 2px #10081126;
 }
+#rail:has(#thumb[data-gl-live][data-lift]) { background:none; height:7px; top:calc(50% - 3.5px) }
 .times { margin-top:-9px; opacity:.9; font-size:.8rem; font-variant-numeric:tabular-nums; pointer-events:none }
 .transport { margin-top:clamp(9px,2cqh,18px); margin-inline:-7px }
 .transport .play {
@@ -154,7 +189,7 @@ h2 { font-size:clamp(1.43rem,6.4vw,1.76rem); letter-spacing:-.043em; font-weight
 .transport .play:active { transform:scale(.93); background:var(--ink) !important }
 .transport .play svg { width:28px; height:28px }
 #previous svg,#next svg { width:30px; height:30px }
-#queuePanel,#savedPanel { min-height:min(294px,100%); padding-top:4px }
+#queuePanel,#savedPanel { min-height:min(294px,100cqh - 160px); padding-top:4px }
 ul { list-style:none; padding:0; margin:16px 0 }
 .row { width:100%; text-align:left; justify-content:start; padding:8px 4px; gap:14px; border-radius:14px }
 .row[aria-current=true] { background:var(--soft) }
@@ -169,7 +204,17 @@ ul { list-style:none; padding:0; margin:16px 0 }
 #dock [data-gl-section] button { flex-direction:column; gap:2px; font-size:.735rem; font-weight:600; letter-spacing:-.005em }
 #dock svg { width:22px; height:22px }
 #dock .gl-selection-face { background:var(--soft) }
-#dock[data-gl-live] .gl-selection-face { background:light-dark(#fffc,#ffffff25) }
+#dock[data-gl-live] {
+  background:transparent;
+  box-shadow:inset 0 1px 1px #ffffff50,0 6px 18px #100b1924;
+}
+/* The rendered dock owns these pixels. Keep the real buttons in the
+   accessibility tree and preserve their focus outlines and hit targets. */
+#dock[data-gl-live] button :is(span,svg) { opacity:0; transform:none; transition:none }
+#dock[data-gl-live] .gl-selection .gl-selection-face { background:none; box-shadow:none }
+#dock[data-gl-live][data-gl-pressed] .gl-selection .gl-selection-face {
+  box-shadow:inset 0 1px 1px #ffffff9c,inset 0 -1px 1px #ffffff59,0 3px 9px #09091440;
+}
 #dock [data-gl-highlight] svg, #dock [aria-selected=true] svg { stroke-width:2.2 }
 #message { position:absolute; bottom:90px; border-radius:18px; background:var(--solid); padding:12px; max-width:85% }
 @container (height < 455px) {

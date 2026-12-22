@@ -18,7 +18,7 @@ Open **Orbit.html** in a browser that runs local JavaScript. You can also copy j
 3. Drag the record sleeve. Watch a bright edge of the landscape pass under the player. Let go, then catch it on the return. Reduce Motion keeps the player still.
 4. Slide from **Playing** toward **Queue**. The selection should follow your finger while the player stays visible. Release on Queue to switch, or release outside the bar to cancel. Try an immediate tap back. With a keyboard, use the arrow keys on the tabs and scrubber.
 
-The player uses the [Web renderer](../../ports/web/README.md), the shared shader, one cached backdrop and the same tab dock and touch slider as other Glassloom apps. Only the supplied landscape feeds refraction. The cover, text and audio stay separate. WebGL 2 can take over when WebGPU offers no adapter. Reduced transparency, increased contrast and graphics failures can also select solid controls.
+The [Web renderer](../../ports/web/README.md) refracts the supplied landscape, the scrubber track and the dock’s symbols and labels. The browser composites the finish menu over the artwork. Expand the renderer name in that menu for details. WebGL 2 can take over when WebGPU offers no adapter. Reduced transparency, increased contrast and graphics failures can also select solid controls.
 
 ## Compare with SwiftUI
 
@@ -29,7 +29,9 @@ open Orbit/Orbit.xcodeproj
 
 On a Mac with Xcode 26 or newer, select the Orbit scheme and a Mac, iPhone or iPad destination, then press **⌘R**. For a physical iPhone or iPad, choose your signing team under **Signing & Capabilities** and use an available bundle identifier. The project includes the media and requires no package downloads.
 
-Use the same track, appearance, display scale and input. Start with **First Light** paused. Compare the player rim and center separately before judging a gesture. The native player uses SwiftUI's Clear and Regular glass. Frosted combines Regular with a thick material, as in the [native reference](../../reference/SwiftUIGlass.swift). The system owns native tab placement and slider behavior. The finish setting affects the native player panel. The Web version also applies it to the toolbar and tab bar.
+Start with **First Light** paused in dark appearance. The Mac window defaults to a 390 × 724 pt content area. Set the Web viewport to the same size. Compare the finish menu, the slider at one quarter, the player passing behind the dock and the selection halfway to **Queue**. Inspect the player rim and center separately.
+
+The native player uses SwiftUI's Clear and Regular glass. Frosted combines Regular with a thick material, as in the [native reference](../../reference/SwiftUIGlass.swift). The Mac uses SwiftUI glass for a bottom dock and an expanding menu. iPhone and iPad use the system tab view and menu. All three use the system slider. The finish setting affects the native player panel. The Web version also adapts the toolbar and keeps a minimum frost on the dock for legibility.
 
 For a device comparison, record the OS build, browser, viewport, scale, refresh rate, accessibility settings and input. Match the panel size before measuring. Simulator and software-renderer checks cannot establish physical-device parity.
 
@@ -47,4 +49,6 @@ node orbit/test.mjs ../Orbit.html
 
 The test runs with networking disabled. Chromium checks WebGPU and WebGL 2 separately, including a simulated missing adapter, touch cancellation, catching the sleeve mid-return, changed panel pixels and idle GPU submissions during playback. Firefox and WebKit check solid controls, keyboard selection and small layouts.
 
-The workflow also compiles unsigned arm64 builds for macOS, the iOS simulator and iPhone and iPad devices. It checks that every build contains both images and all three tracks. A device comparison still requires running the app.
+The workflow checks that the macOS, simulator and device builds contain both images and all three tracks. **Orbit-Mac.zip** contains an ad hoc signed Apple silicon app for macOS 26 or later. It is not notarized. If macOS blocks it, build the included Xcode project from **Orbit-Xcode**.
+
+The separate [Mac replay](../../reference/Orbit/Replay.swift) uses AppKit mouse events in a SwiftUI window and records only that window. **Orbit-Mac-captures** contains the images and the OS, scale, accessibility settings and control positions in `conditions.json`. Use physical devices to judge touch and display timing.

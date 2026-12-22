@@ -25,10 +25,12 @@
       <label><input type="radio" name="finish" value="Frosted">Frosted</label>
       <label><input type="radio" name="finish" value="Solid">Solid</label>
     </fieldset>
-    <p id="renderer" role="status">Starting graphics…</p>
-    <p id="detail" hidden></p>
-    <button id="retry" hidden>Retry graphics</button>
-    <p>Drag the record sleeve to see the glass move over the landscape. Release to let it settle.</p>
+    <details id="graphics">
+      <summary id="renderer">Starting graphics…</summary>
+      <p id="detail" hidden></p>
+      <button id="retry" hidden>Retry graphics</button>
+      <p>Drag the sleeve to move the player. Release to let it settle.</p>
+    </details>
   </section>
   <div id="stage">
     <div id="player" class="face">
@@ -70,9 +72,9 @@
   </div>
   <nav id="dock" aria-label="Music">
     <div role="tablist" data-gl-section="music" aria-label="Music">
-      <button role="tab" id="listen" aria-controls="playing" data-icon="wave">Playing</button>
-      <button role="tab" id="queue" aria-controls="queuePanel" data-icon="queue">Queue</button>
-      <button role="tab" id="saved" aria-controls="savedPanel" data-icon="heart">Favorites</button>
+      <button role="tab" id="listen" aria-controls="playing" data-icon="wave"><span>Playing</span></button>
+      <button role="tab" id="queue" aria-controls="queuePanel" data-icon="queue"><span>Queue</span></button>
+      <button role="tab" id="saved" aria-controls="savedPanel" data-icon="heart"><span>Favorites</span></button>
     </div>
   </nav>
   <p id="message" hidden role="alert"></p>
