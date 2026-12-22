@@ -1,5 +1,5 @@
 import {bindContact} from "./contact.mjs";
-import {createSpring} from "./spring.mjs";
+import {createLift,createSpring} from "./spring.mjs";
 import {editorBreakpoints, editorDefaults, watchEditorSpace} from "./editor-space.mjs";
 
 const translate = (x,y) => "translate("+x+"px,"+y+"px)";
@@ -23,47 +23,51 @@ export function dockOptions(options) {
 // or scaling the selection's translation. The GPU reads this
 // same face. A stationary finger needs no frames after the lift settles.
 function lensFeedback(face,win,spring,invalidate) {
-  let frame = 0, start = 0, from = 0, target = 0, speed = 0, width, height;
+  let frame = 0, held = false, value = 0, width, height;
   let travel = 0, lastMove = 0;
-  const sample = now => spring.press.sample(from,target,speed,Math.max(0,now-start));
+  const response = createLift(spring.press,Math.min(72,spring.duration*.25));
   function draw(now) {
     frame = 0;
-    const point = sample(now);
-    const moving = now-start < 2*spring.duration &&
-      (Math.abs(point.value-target) > .001 || Math.abs(point.velocity) > .05);
-    const lift = moving ? point.value : target;
+    const {lift,moving} = response.sample(now);
+    value = Math.min(1,lift);
     const residual = travel ? travel*Math.exp(-Math.max(0,now-lastMove)/65) : 0;
     const stretch = residual > .01 ? residual : 0;
     const pad = Math.max(-1,Math.min(4,spring.lift*lift));
     const x = Math.min(4,pad+stretch), y = pad-.35*stretch;
     if (moving || stretch) frame = win.requestAnimationFrame(draw);
-    else { from = target; speed = travel = 0; }
-    face.style.transform = !frame && !target ? "" : "scale("+(1+2*x/width)+","+(1+2*y/height)+")";
+    else travel = 0;
+    face.style.transform = !frame && !held ? "" : "scale("+(1+2*x/width)+","+(1+2*y/height)+")";
     invalidate?.();
   }
-  function retarget(next,box) {
-    if (target === next) return;
-    if (box) { width = box.width; height = box.height; }
-    const now = win.performance.now();
-    const current = sample(now);
-    from = current.value;
-    speed = current.velocity;
-    start = now;
-    target = next;
+  function schedule() {
     if (!frame) frame = win.requestAnimationFrame(draw);
   }
   return {
-    press(box) { if (spring.lift && spring.duration) retarget(1,box); },
+    get value() { return value; },
+    press(box) {
+      if (!spring.lift || !spring.duration) return;
+      held = true;
+      width = box.width; height = box.height;
+      response.press(win.performance.now());
+      schedule();
+    },
     move(velocity) {
-      if (!target) return;
+      if (!held) return;
       travel = Math.min(1,Math.abs(velocity)/650)*Math.min(1,spring.lift);
       lastMove = win.performance.now();
-      if (!frame) frame = win.requestAnimationFrame(draw);
+      schedule();
     },
-    release() { retarget(0); },
+    release(cancelled) {
+      if (!held) return;
+      held = false;
+      response.release(win.performance.now(),cancelled);
+      schedule();
+    },
     reset() {
       win.cancelAnimationFrame(frame);
-      from = target = speed = travel = frame = 0;
+      response.reset();
+      held = false;
+      value = travel = frame = 0;
       face.style.transform = "";
     },
   };
@@ -210,15 +214,15 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     drag.highlight = tab;
     tab?.setAttribute("data-gl-highlight","");
   }
-  function release() {
+  function release(cancelled = false) {
     if (drag) highlight(null);
-    lens.release();
+    lens.release(cancelled);
     drag = null;
     root.removeAttribute("data-gl-tracking");
     root.removeAttribute("data-gl-pressed");
   }
   function reset() {
-    release();
+    release(true);
     position();
   }
   const cancel = bindContact(root,{signal,capture:false,
@@ -403,7 +407,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   });
   // The initial layout callback runs before the dock is returned to its host.
   position();
-  return {sync,marker,destroy() {
+  return {sync,marker,get lift() { return lens.value; },destroy() {
     events.abort();
     sizes.disconnect();
     changes.disconnect();

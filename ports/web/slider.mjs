@@ -2,9 +2,11 @@ import {bindContact, sameBox} from "./contact.mjs";
 
 // The native range retains labels, focus, keyboard and ordinary mouse handling.
 // Finger and pen previews use its own range/step sanitization, including decimal steps.
-export function mountTouchSlider(field, {inset = 8, mouse = false, onBegin, onCancel} = {}) {
+export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewOnPress = false,
+  mouse = false, onBegin, onEnd, onCancel} = {}) {
   if (field.tagName !== "INPUT" || field.type !== "range") throw new TypeError("Expected a range input");
   if (!Number.isFinite(inset) || inset < 0) throw new RangeError("Invalid thumb inset");
+  if (!Number.isFinite(gripRadius) || gripRadius < 0) throw new RangeError("Invalid slider grip radius");
   const events = new AbortController(), {signal} = events;
   const original = field.style.touchAction, win = field.ownerDocument.defaultView;
   const isVertical = mode => /^(vertical|sideways)-/.test(mode);
@@ -42,7 +44,7 @@ export function mountTouchSlider(field, {inset = 8, mouse = false, onBegin, onCa
     const fraction = (valueAsNumber-low)/(high-low);
     const down = coordinate(event);
     const center = origin + inset + span*(reversed ? 1-fraction : fraction);
-    const grip = Math.abs(down-center) <= inset;
+    const grip = Math.abs(down-center) <= gripRadius;
     // At a limit the outer half of the thumb is beyond the track. Counting
     // that overhang as travel shifts the entire return stroke by half a thumb.
     const overhang = (valueAsNumber === low || valueAsNumber === high) &&
@@ -67,8 +69,10 @@ export function mountTouchSlider(field, {inset = 8, mouse = false, onBegin, onCa
       sameBox(expected.box,field.getBoundingClientRect());
   }
   function releaseTrack() {
-    track?.form?.removeEventListener("reset",formReset);
+    if (!track) return;
+    track.form?.removeEventListener("reset",formReset);
     track = start = undefined;
+    onEnd?.();
   }
   function formReset(event) {
     if (event.defaultPrevented) return;
@@ -152,7 +156,10 @@ export function mountTouchSlider(field, {inset = 8, mouse = false, onBegin, onCa
       win.clearTimeout(adjusting);
       adjusting = undefined;
       start = preview = field.value;
-      onBegin?.();
+      onBegin?.(event.pointerType);
+      // Give a media scrubber a reversible down preview. A second contact,
+      // scroll or interruption still owns the rollback until pointerup.
+      if (previewOnPress && track && !track.grip && ownsTrack()) write(position(event));
       if (!track) return false;
     },
     move({axis},event) {

@@ -102,6 +102,7 @@ const dock = mountTabDock(tabs, {adaptive: {
 | `breakpoints` | Positive CSS pixels. Short layout takes priority at width ≥ `shortWidth` (520) and height ≤ `shortHeight` (560). Otherwise `tablet` (700) and `wide` (1000) are minimum widths. Keep `tablet < wide`. |
 | `adaptive.spring` | `duration` is the spring period in ms (350). Zero or Reduce Motion skips all tab animation. `reversalImpulse` (0.16) sets the return speed as a fraction of the non-overshooting limit, from 0 to 1. `velocityWindow` (40 ms) smooths the speed of a committed drag. Set it to zero to release from rest. |
 | `adaptive.spring.lift`, `adaptive.spring.bounce` | `lift` adds 0–4 CSS pixels per edge while pressed (3). Set it to zero to disable the effect. `bounce` controls the spring on press and release (0.25, from 0 up to but excluding 1). Travel between tabs stays smooth. |
+| `dock.lift` | Read the current lift from 0 to 1 in the layer's material callback. It follows the spring through release, including quick taps, and stays at zero with Reduce Motion. |
 | `adaptive.fallbackFocus` | An element to focus when the dock disappears while focused. Both panes open first. If the element cannot receive focus the dock tries the selected pane and visible controls. |
 | Material | Pass [shared profiles](#tune-a-shared-glass-profile) to the surface. Use CSS for text, solid controls and the overlay painted over live glass. |
 
@@ -300,6 +301,7 @@ surface.destroy(); // When the host view is removed
 | `increaseContrast` | Pass `true` or a callback returning a boolean to request increased contrast across all layers. Call `invalidate()` after changing a callback input. The browser’s request for increased contrast always wins. Forced colors and reduced transparency still use solid output. |
 | `appearance`, `pixelRatio` | Defaults follow the browser. The comparison sets the appearance callback to return `"light"` or `"dark"` and fixes the scale to 2. The scale is capped at 3. Call `invalidate()` when changing an external input. |
 | `role` in a material | Choose `surface`, `button`, `menu`, `slider` or `switch`. A group uses the surface role. The host supplies button `pressed` state and thumb `lift` from 0 to 1. Set `refracts: false` to disable displacement. |
+| `magnification` | An optional center scale for a lifted `slider` or `switch`. The default of 1 preserves the existing lens. Use a finite value ≥ 1, for example `1 + 0.14 * dock.lift`. The lens samples layers beneath it, including foreground artwork. Place the track or symbols before the lens in the layer list. |
 
 The [parameter generator](profile-schema.mjs) checks the Rust catalog whenever the standalone app builds. Run `node ports/web/profile-schema.mjs --write` after editing the catalog. The [native comparison](../../site/scripts/test-profiles.mjs) exercises 2,592 shader inputs across nine profiles, including group edge rounding and inactive windows. Run it on Linux with the prepared renderer checkout. For the browser replay, build and serve the showcase on port 4321 and run the last command from the repository root.
 
@@ -1277,7 +1279,9 @@ Keep a native `<input type="range">` and its label, step, focus and keyboard beh
 
 Use `direction: ltr` to put the minimum at the top. A horizontal slider follows the text direction. You can switch `writing-mode` on the mounted input. The controller updates the drag axis and keeps pinch zoom and scrolling across the track available. For a custom thumb, pass `{inset: 8}` as the second argument. This distance from the input edge to the thumb center at either limit defaults to eight CSS pixels.
 
-For paired fields, use `onBegin` to save the draft after the slider takes focus and `onCancel` to restore it after rollback.
+For paired fields, use `onBegin(pointerType)` to save the draft after the slider takes focus and `onCancel` to restore it after rollback. Use `onEnd()` to release visual feedback when the slider loses ownership, including taps with no value change.
+
+For a media timeline, pass `previewOnPress: true` to preview a bare-track press immediately. Update the time label on `input` and seek the decoder on `change`. The default waits for finger travel or release. Set `gripRadius` in CSS pixels to make the thumb easier to catch without changing the track limits. It defaults to `inset`.
 
 | During an edit | What your app receives |
 | --- | --- |

@@ -151,6 +151,26 @@ export async function checkSliderTracking(page,src) {
       }
       return {field,slider,send,finish};
     }
+    // A scrubber can preview on contact without committing a seek. A
+    // perpendicular scroll, a lost pointer and a tap all end ownership.
+    {
+      const presses = [];
+      const {field,send,finish} = range("horizontal-tb","ltr",{previewOnPress:true,gripRadius:16,
+        onBegin:type=>presses.push(type),onEnd:()=>presses.push("end")});
+      send("pointerdown",158);
+      if (field.valueAsNumber!==75) throw Error("No press preview");
+      send("pointermove",159,47);
+      send("pointerup",159,47);
+      send("pointerdown",120);
+      send("pointerup",120);
+      send("pointerdown",58);
+      send("pointercancel",58);
+      send("pointerdown",158);
+      send("pointerup",158);
+      const events = finish();
+      if (events.join()!=="75,50,25,50,75,change" || presses.join()!==Array(4).fill("touch,end").join())
+        throw Error("Scrub preview or end sequence: "+events+" / "+presses);
+    }
     const grip = {};
     for (const [name,at,end] of [["tap",114,114],["jitter",112,115],["upper",114,216],["lower",102,0]]) {
       const {field,send,finish} = range();
