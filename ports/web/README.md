@@ -44,6 +44,8 @@ const tools = mountIconRail(slot, {
 
 Give each item a unique string `id`, a `label` and an `icon` key. Optional fields are `group`, `aliases` and `disabled`. Call `tools.setDisabled("crop", true)` to block activation in both the sidebar and open search results. Pass `false` to restore it. Disabled tools remain discoverable. Use `section: true` to mark the current section instead of a pressed tool.
 
+Call `tools.setItems(next)` with a nonempty array of new item records to add, remove, rename or reorder tools. Keep IDs stable. The sidebar keeps surviving buttons, selection and the current search. Removing the focused tool moves focus to its former position or the last tool. Removing a focused search result returns focus to the search field. Each replacement reads availability from the new records. Call `tools.update(id)` to select a replacement if the selected ID disappears.
+
 Arrow keys, Home and End move focus. Enter or Space chooses. Labels appear after `delay` milliseconds of hover (default 300) or immediately on keyboard focus. The search button stays outside the scrolling list and opens the full catalog. Calling `tools.update(id)` with the current tool preserves the scroll position while you browse.
 
 Call `tools.open()` from an app shortcut. Escape returns to the field you were editing with its selection intact. The catalog can move beside a floating keyboard or center in the zoomed viewport. It returns to the sidebar without clearing the query. A keyboard resize keeps the focused result in view. Call `tools.destroy()` before remounting.
@@ -64,7 +66,7 @@ Open the local URL printed by Vite. Change Exposure, press Enter and choose Undo
 
 **In an existing React 19 app**, copy the complete `glassloom-<hash>` folder into your source tree. The generated [example](example/react-editor.tsx) and its CSS can sit beside it. Use the actual folder name in imports. Keep the app's existing React and React DOM instances.
 
-- Start with `IconRail` from `react.mjs` and import `editor.css`. Pass immutable items, localized strings, an icon function returning SVG elements, `selected` and `onChoose`. Use `section` for document sections. Keep the icon function stable to reuse portals while typing. Updating disabled items preserves an open search. Replacing the catalog or its labels rebuilds the rail.
+- Start with `IconRail` from `react.mjs` and import `editor.css`. Pass immutable items, localized strings, an icon function returning SVG elements, `selected` and `onChoose`. Use `section` for document sections. Keep the icon function stable to reuse portals while typing. Pass a new array when tools change. Updating items by ID preserves an open search, including text still being composed. Changing the localized sidebar controls rebuilds the rail.
 - For the inspector, call `useEditorLayout(rootRef)` and give `PrecisionField` the committed value. Apply `onPreview` temporarily. Restore the value passed to `onCancel`, which can be an earlier valid draft. Save one history entry in `onCommit`. Key the field by document and property when switching editors. The [types](react.d.mts) include refs for search and validation.
 - Document and writing tools can stop here. The controls work without a canvas. For approved artwork, import [`useEditorGlass`](react-glass.d.mts) separately from `react-glass.mjs`. Pass the two canvas refs and layer refs in paint order. Keep the canvases mounted to reuse the renderer across inspector and resolution changes. Keep the source object stable, change its `backdropKey()` when pixels change and call `invalidate()`.
 - Call `revoke()` **before** replacing a file or opening a protected tool. Set the backdrop to `null` and clear app-owned decoders and caches. A revoked object stays blocked for the lifetime of the hook, even across canvas replacement. Supply a fresh object for newly approved artwork. Both `opaque` and `suspended` retain permission.
@@ -338,7 +340,7 @@ To check a phone without browser developer tools, build the diagnostic edition i
 npm --prefix site run build:offline -- --editor-check ../field-notes-check.html
 ```
 
-Move the slider, rotate the phone, pinch to zoom and switch tabs. Return and tap **Device check**. The snapshot shows the renderer, any fallback reason, canvas and viewport sizes, peak zoom, input types, slider changes and returns from a hidden tab. Reopen it after more changes. **Copy report** selects the text for manual copying if clipboard access fails. The report stays local and excludes draft text, photos and file names.
+Move the slider, rotate the phone, pinch to zoom and switch tabs. Return and tap **Device check**. The snapshot shows the renderer, any fallback reason, canvas and viewport sizes, peak zoom, input types, slider changes and returns from a hidden tab. Tap **Try WebGL 2** to bypass WebGPU for the same scene. Reopen the report to compare the requested preference with the actual renderer. Tap **Use Auto** to restore the default. The draft, slider and current photo stay in place. **Copy report** selects the text for manual copying if clipboard access fails. The report stays local and excludes draft text, photos and file names.
 
 To build all 21 demos, choose a new output directory. The tests also need the pinned Playwright browsers.
 
@@ -384,15 +386,22 @@ Per renderer, the standard run exercises three artwork revocations and 12 cycles
 
 The test compares the first restored frame with a full repaint, checks canvas dimensions and counts live resources. Six idle frames must submit no work.
 
-### Reduce WebGPU startup time
+### Reduce shader startup work
 
-Pass `preferStandalone: true` to `mountSurface` for editors with active panels, capsules or overlapping individual lenses. Volume, Field Notes and `useEditorGlass` already do this. WebGPU uses the same `ordinary_surface` setting and marked shader sections as Linux. Omitting group, button and inactive shading before compilation reduces the WGSL module from 50,922 to 27,507 bytes. The verified download and WebGL 2 path stay the same.
+Pass `preferStandalone: true` to `mountSurface` for editors with active panels, capsules or overlapping individual lenses. Volume, Field Notes and `useEditorGlass` already do this. The compiler skips group, button and inactive shading. Both variants come from the shared WGSL source.
 
-Keep the default for mixed toolbars. If a material later requests `group`, `role: "button"` or an inactive appearance, the controls temporarily use their solid fills while WebGPU compiles the full pipeline on the same device. The surface stays on the full path across page restores. A failed switch follows the [normal recovery policy](#renderer-selection-and-recovery).
+| Compiler input | Full | Active surfaces |
+| --- | ---: | ---: |
+| WebGPU (WGSL) | 50,922 bytes | 27,507 bytes |
+| WebGL 2 (GLSL fragment) | 79,222 bytes | 46,624 bytes |
 
-Run `node site/scripts/test-web-consumer.mjs --measure-startup` from the repository root. It alternates the order of eight pairs. Each mount uses a fresh device with the same verified shader already downloaded. Times include the first canvas readback and exclude network delivery and physical display latency.
+These are source sizes passed to the driver. Both GLSL variants share one generated module. Switching requires no extra download.
 
-Compare the medians on your target device. The reduction in shader bytes measures compiler input. Startup time also depends on device creation, GPU work and scheduling. The [optics check](../../site/scripts/capture-web-glass.mjs) compares both WebGPU paths pixel for pixel on all 24 SwiftUI reference scenes.
+Keep the default for mixed toolbars. If a material later requests `group`, `role: "button"` or an inactive appearance, the controls temporarily use their solid fills while the renderer compiles the full shader on the same device or WebGL context. The surface stays on the full path across page restores. A failed switch follows the [normal recovery policy](#renderer-selection-and-recovery).
+
+Run `node site/scripts/test-web-consumer.mjs --measure-startup` from the repository root. It alternates the order of eight pairs per backend. Each mount uses a fresh device or context with the shader sources already loaded. Times include the first canvas readback and exclude network delivery and physical display latency.
+
+Compare the medians on your target device. The reduction in shader bytes measures compiler input. Startup time also depends on device creation, GPU work and scheduling. The [optics check](../../site/scripts/capture-web-glass.mjs) compares compact and full shaders pixel for pixel within each backend on all 24 SwiftUI reference scenes.
 
 ### Measure recovery memory
 
@@ -422,7 +431,9 @@ Keep the CSS size independent of the canvas attributes. Paint from `art.width` a
 
 ### Renderer selection and recovery
 
-On secure pages, `mountSurface` requests the default WebGPU adapter. If the browser returns null it tries the compatibility feature level once. The host tries [WebGL 2](webgl.mjs) when WebGPU is absent, both requests return null, an adapter refuses a device or the browser cannot create a WebGPU canvas. The fallback must happen before the canvas has a WebGPU context. A rejected adapter request, a shader integrity error or a failed pipeline leaves the controls opaque. Set `webgl: false` to use only WebGPU and opaque rendering. The lower-level `createGlassRenderer` uses WebGPU only.
+On secure pages, `mountSurface` requests the default WebGPU adapter. If the browser returns null it tries the compatibility feature level once. The host tries [WebGL 2](webgl.mjs) when WebGPU is absent, both requests return null, an adapter refuses a device or the browser cannot create a WebGPU canvas. The fallback must happen before the canvas has a WebGPU context. A rejected adapter request, a shader integrity error or a failed pipeline leaves the controls opaque. The lower-level `createGlassRenderer` uses WebGPU only.
+
+On `dev`, set `webgpu: false` on `mountSurface` to go straight to WebGL 2 on a secure page. Retries keep this choice and `webgpuReason` reads `"webgpu-disabled"`. Set `webgl: false` for WebGPU only. Set both to `false` for solid controls without a GPU request. To change the backend after mounting, destroy the surface and mount a new one with a fresh glass canvas.
 
 In the 0.3 development build each renderer gets **15 seconds** for asynchronous setup. If a WebGPU adapter or device stalls before the canvas is bound, WebGL 2 gets its own attempt. A stalled shader download or pipeline leaves the controls opaque. Set `startupTimeoutMs` on `mountSurface` or `useEditorGlass` to change the deadline in milliseconds. Use `0` to disable it. Changing it through `setLayout` or the hook applies to the next attempt. Timers cannot interrupt synchronous work on the browser's main thread.
 

@@ -390,7 +390,7 @@ Open the URL printed by Vite. Change **Exposure**, press Enter and choose **Undo
 
 In an existing React 19 app, copy the whole `glassloom-<hash>` directory into your source tree. Keep the app’s React and React DOM dependencies. The generated `react-editor.tsx` and `react-editor.css` sit beside that directory and show the exact import paths.
 
-- **Sidebar** — Import `IconRail` from `react.mjs` and load `editor.css`. Keep item IDs stable and pass a new array when availability changes. [Configure search, icons and sections](../ports/web/README.md#try-the-react-editor).
+- **Sidebar** — Import `IconRail` from `react.mjs` and load `editor.css`. Keep item IDs stable and pass a new array when tools or availability change. Search stays open across additions, renames and reordering. [Configure search, icons and sections](../ports/web/README.md#try-the-react-editor).
 - **Inspector** — Give `PrecisionField` the committed value. Apply temporary values in `onPreview`, restore the value passed to `onCancel` and record one history entry in `onCommit`. Key the field by document and property so a draft cannot follow you to a different file.
 - **Optional glass** — The controls work without graphics. To paint approved artwork, import `useEditorGlass` from `react-glass.mjs` and pass both canvas refs and the layer refs in paint order.
 
@@ -398,7 +398,7 @@ In an existing React 19 app, copy the whole `glassloom-<hash>` directory into yo
 
 In the [0.3 development build](#get-the-development-web-package), keep both canvases mounted while the user switches tools. A layout change can reuse the renderer. Changing the drawing resolution can still require a new backdrop.
 
-For active panels and individual lenses, pass [`preferStandalone: true`](../ports/web/README.md#reduce-webgpu-startup-time) to `mountSurface` to reduce WebGPU startup work. The React hook already enables it. Keep the default for joined controls, button finishes or views that switch between active and inactive glass.
+For active panels and individual lenses, pass [`preferStandalone: true`](../ports/web/README.md#reduce-shader-startup-work) to `mountSurface` to reduce startup work on WebGPU and WebGL 2. The React hook already enables it. Keep the default for joined controls, button finishes or views that switch between active and inactive glass.
 
 | Change | Plain JavaScript | React with `useEditorGlass` |
 | --- | --- | --- |
