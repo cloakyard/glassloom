@@ -31,9 +31,10 @@ export async function checkForeground(page, src, backend) {
     const alloc = gl ? proto : GPUDevice.prototype, free = gl ? proto : GPUBuffer.prototype;
     const make = gl ? "bufferData" : "createBuffer", drop = gl ? "deleteBuffer" : "destroy";
     const create = alloc[make], release = free[drop], live = new Set();
-    let allocations = 0;
+    let allocations = 0, queue;
     alloc[make] = function(...args) {
       const result = create.apply(this,args);
+      if (!gl) queue = this.queue;
       if (gl ? args[0] === this.PIXEL_PACK_BUFFER : args[0].usage & GPUBufferUsage.MAP_READ) {
         allocations++;
         live.add(gl ? this.getParameter(this.PIXEL_PACK_BUFFER_BINDING) : result);
@@ -76,6 +77,13 @@ export async function checkForeground(page, src, backend) {
           ctx.fillRect(0,el.height/2,el.width,el.height/2);
         },onState:s => state = s});
       await wait(() => state?.backend === backend,"startup");
+      if (!gl) {
+        // onState reports submission. Finish the disabled reference draw
+        // before timing a separate label read on a cold software driver.
+        let painted = false;
+        queue.onSubmittedWorkDone().then(() => { painted = true; });
+        await wait(() => painted,"first frame without labels");
+      }
       if (!restored() || copies) throw Error("Read pixels or styled text while disabled");
       enabled = true;
       await check("white","black","opposite ends of one lens");
