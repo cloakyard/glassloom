@@ -11,7 +11,8 @@ from PIL import Image
 
 from layer_metrics import ART, backdrop
 from toolbar_layers import OFFSETS, archive, replay_layers
-from toolbar_motion import TRAVEL, comparison_strip, measure
+from toolbar_metrics import layer_masks
+from toolbar_motion import MASKS, TRAVEL, comparison_strip, measure
 
 ROOT = Path(__file__).resolve().parents[1]
 SAVED = ROOT / "evidence/web/motion"
@@ -23,12 +24,49 @@ def pixels(path):
         return np.asarray(image.convert("RGB"))
 
 
-def capture(folder):
+def capture(folder, *, webgl=False):
+    folder.mkdir()
     # The native replay reads RGB bytes without applying a second ICC transform.
     for name in (*PHOTOS, "page-light", "page-dark"):
         Image.fromarray(pixels(ART / (name + ".png"))).save(folder / (name + ".png"))
-    subprocess.run(["node", "site/scripts/capture-web-glass.mjs", folder, "--motion"],
+    flags = ["--webgl"] if webgl else []
+    subprocess.run(["node", "site/scripts/capture-web-glass.mjs", folder, "--motion", *flags],
                    cwd=ROOT, check=True)
+    adapter = json.loads((folder / "browser.json").read_text())["adapter"]
+    assert (adapter.get("api") == "WebGL 2") == webgl, adapter
+
+
+def layer_views(folder, theme, photo):
+    atlas = pixels(folder / f"{theme}-{photo}-layers.png")
+    return atlas.reshape(2, len(OFFSETS), 168, 4, 400, 3).transpose(0, 1, 3, 2, 4, 5)
+
+
+def compare_backends(gpu, gl):
+    """Check each position and paint order before compressing the return trip."""
+    maxima = {}
+
+    def compare(name, left, right, masks):
+        delta = np.abs(left.astype(np.int16) - right)
+        for region, mask in masks.items():
+            errors = delta[..., mask, :].mean(axis=(-2, -1))
+            worst = float(errors.max())
+            if worst >= 1:
+                index = np.unravel_index(errors.argmax(), errors.shape)
+                raise AssertionError(f"{name} {region} {index}: WebGL 2 vs WebGPU {worst:.3f}/255")
+            maxima[region] = max(maxima.get(region, 0), round(worst, 3))
+
+    crossing, overlap = layer_masks()
+    for theme in ("light", "dark"):
+        for scene in ("photo", "text"):
+            name = f"{theme}-{scene}"
+            frames = [pixels(folder / (name + ".png")).reshape(len(TRAVEL), 128, 320, 3)
+                      for folder in (gpu, gl)]
+            compare(name, *frames, MASKS)
+        for photo in PHOTOS:
+            # Both paint orders, with and without shadow, at each offset.
+            views = [layer_views(folder, theme, photo)[:, :, 2:] for folder in (gpu, gl)]
+            compare(f"{theme}-{photo}", *views, {"crossing": crossing, "overlap": overlap})
+    print("WebGL 2 vs WebGPU · worst frame mean absolute RGB differences / 255", maxima)
 
 
 def travel(folder, source, theme, scene):
@@ -74,9 +112,7 @@ def grade(folder, source=None):
             for photo in PHOTOS:
                 art = pixels(ART / (photo + ".png"))
                 paper = np.stack([backdrop(art, i) for i in OFFSETS])
-                atlas = pixels(source / f"{theme}-{photo}-layers.png")
-                views = atlas.reshape(2, 3, 168, 4, 400, 3).transpose(0, 1, 3, 2, 4, 5)
-                archive(target / (photo + "-layers.webp"), paper, views)
+                archive(target / (photo + "-layers.webp"), paper, layer_views(source, theme, photo))
         report["motion"][theme] = {scene: travel(target, source, theme, scene) for scene in ("photo", "text")}
         report["layers"][theme] = replay_layers(theme, folder=target)
     if source:
@@ -88,18 +124,27 @@ def grade(folder, source=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--capture", action="store_true", help="render fresh frames with Chromium SwiftShader")
+    mode.add_argument("--capture", action="store_true", help="compare WebGPU and WebGL 2 on Chromium SwiftShader")
     mode.add_argument("--input", type=Path, help="grade an existing raw browser capture")
     parser.add_argument("--write", action="store_true", help="update the archive after all comparisons pass")
     options = parser.parse_args()
     if options.capture or options.input:
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
+            source = options.input
             if options.capture:
-                capture(work)
+                source, gl = work / "webgpu", work / "webgl"
+                capture(source)
+                capture(gl, webgl=True)
+                compare_backends(source, gl)
+                # Keep just the reviewed WebGPU archive. Require the same
+                # SwiftUI registration and motion tests on the fallback.
+                alternate = work / "graded-webgl"
+                alternate.mkdir()
+                grade(alternate, gl)
             output = work / "graded"
             output.mkdir()
-            grade(output, options.input or work)
+            grade(output, source)
             if options.write:
                 shutil.copytree(output, SAVED, dirs_exist_ok=True)
     elif options.write:

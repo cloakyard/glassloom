@@ -29,6 +29,8 @@ on:
       - 'shaders/glass.wgsl'
       - 'site/package-lock.json'
       - 'site/scripts/capture-web-glass.mjs'
+      - 'site/scripts/web-motion.mjs'
+      - 'site/scripts/measure-recovery.mjs'
       - 'site/scripts/build-offline.mjs'
       - 'site/scripts/test-offline.mjs'
       - 'site/scripts/check-backdrop-reuse.mjs'
@@ -45,6 +47,15 @@ on:
       - 'crates/glassloom/Cargo.toml'
       - 'scripts/fixture.py'
       - 'scripts/verify-web-glass.py'
+      - 'scripts/verify-web-motion.py'
+      - 'scripts/toolbar_motion.py'
+      - 'scripts/toolbar_layers.py'
+      - 'scripts/toolbar_metrics.py'
+      - 'scripts/layer_metrics.py'
+      - 'scripts/scroll_metrics.py'
+      - 'reference/groups/**'
+      - 'evidence/interaction/content/**'
+      - 'evidence/interaction/field/*/swiftui/**'
       - 'evidence/linux/calibration/**/*.calibration'
 
 permissions:
@@ -116,7 +127,13 @@ jobs:
             evidence/macos/contrast/increased/dark
             evidence/macos/contrast/metal
             evidence/web/glass
+            evidence/interaction/content/text
+            evidence/interaction/content/photo
+            evidence/interaction/content/layers
+            evidence/interaction/field/light/swiftui
+            evidence/interaction/field/dark/swiftui
             ports/web
+            reference/groups
             scripts
             shaders
             site/scripts
@@ -144,6 +161,8 @@ jobs:
         run: |
           /usr/bin/python3 scripts/verify-web-glass.py --capture
           /usr/bin/python3 scripts/verify-web-glass.py --capture --webgl
+      - name: Compare both renderers with moving SwiftUI text, photos and overlapping toolbars
+        run: /usr/bin/python3 scripts/verify-web-motion.py --capture
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           path: ${{ runner.temp }}/web/Glassloom-Web-*.zip

@@ -1,4 +1,4 @@
-// Capture real WebGPU pixels. Test flags and the page are owned by capture-web-glass.mjs.
+// Capture WebGPU or WebGL 2 pixels. The host owns the renderer and page.
 import {readFile, writeFile} from "node:fs/promises";
 import {join} from "node:path";
 
