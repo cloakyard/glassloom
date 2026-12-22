@@ -106,6 +106,11 @@ elif [ "${1:-}" = --editing ] || [ "${1:-}" = --typography ]; then
 elif [ "${1:-}" = --fields ]; then
     example=fields
     shift
+elif [ "${1:-}" = --field-cards ]; then
+    example=field_cards
+    shift
+    # One live session observes both preference changes and restores Light.
+    GLASS_APPEARANCE=light
 elif [ "${1:-}" = --library ]; then
     example=library
     shift
@@ -311,6 +316,7 @@ image=glassloom-linux-window
 docker build -t "$image" ports/linux
 binary="/build/debug/examples/$example"
 set -- --example "$example"
+if [ "$example" = field_cards ]; then set -- "$@" --example fixture_pointer; fi
 if [ "$preferences" = 1 ]; then set -- "$@" --example switch --example slider_trace --example fixture_pointer; fi
 if [ "$presentation" = 1 ]; then set -- "$@" --features presentation-probe; fi
 if [ "${fixed_keymap:-0}" = 1 ]; then set -- "$@" --example fixture_keyboard; fi
@@ -570,6 +576,7 @@ for backend in x11 wayland; do
             sidebar) run_window -e GLASS_SIDEBAR=1 ;;
             collections) run_window -e GLASS_COLLECTIONS=1 ;;
             fields) run_window -e GLASS_FIELDS=1 -e GLASS_FIELD_STUDY="$field_study" ;;
+            field_cards) run_window -e GLASS_FIELDS=1 -e GLASS_FIELD_STUDY=cards ;;
             library) run_window -e GLASS_LIBRARY=1 -e GLASS_LIBRARY_TOOLBAR_MOTION="$library_toolbar_motion" -e GLASS_LIBRARY_ACTIONS="$library_actions" -e GLASS_LIBRARY_SETTINGS="$library_settings" ;;
             search) run_window -e GLASS_SEARCH=1 ;;
             navigation) run_window -e GLASS_NAVIGATION=1 ;;
@@ -592,6 +599,10 @@ for backend in x11 wayland; do
         esac
     done
 done
+if [ "$example" = field_cards ]; then
+    echo "Field card focus, selection and appearance checks passed in $out"
+    exit 0
+fi
 if [ "$example" = library ]; then
     if [ "$library_actions" = 1 ] || [ "$library_settings" != 0 ] || [ "$library_toolbar_motion" = 1 ]; then
         study=actions

@@ -50,6 +50,7 @@ if [[ ${GLASS_SHAPES:-0} == 1 ]]; then title='Glass shapes'; fi
 if [[ ${GLASS_SIDEBAR:-0} == 1 ]]; then title='Glass sidebar'; fi
 if [[ ${GLASS_COLLECTIONS:-0} == 1 ]]; then title='Glass collections'; fi
 if [[ ${GLASS_FIELDS:-0} == 1 ]]; then title='Glass fields'; fi
+if [[ ${GLASS_FIELDS:-0} == 1 && ${GLASS_FIELD_STUDY:-} == cards ]]; then title='Track details'; fi
 if [[ ${GLASS_LIBRARY:-0} == 1 ]]; then title="Place Library"; fi
 if [[ ${GLASS_SEARCH:-0} == 1 ]]; then title='Glass search'; fi
 if [[ ${GLASS_NAVIGATION:-0} == 1 ]]; then title='Glass navigation'; fi
@@ -633,7 +634,12 @@ PYTHON
         exit 0
     elif [[ ${GLASS_FIELDS:-0} == 1 ]]; then
         if [[ $backend == wayland ]]; then swaymsg seat seat0 hide_cursor 100 >/dev/null; sleep .2; fi
-        python3 /study/ports/linux/fields.py "$app_pid" "$backend" "$scale" "$geometry" "$out" "${GLASS_FIELD_STUDY:-fields}"
+        if [[ ${GLASS_FIELD_STUDY:-} == cards ]]; then
+            [[ $appearance == light ]] || { echo 'The cards replay switches from light to dark and back.' >&2; exit 2; }
+            "${ATSPI_PYTHON:-python3}" "$(dirname "$0")/field_cards.py" "$app_pid" "$backend" "$scale" "$geometry" "$out"
+        else
+            python3 /study/ports/linux/fields.py "$app_pid" "$backend" "$scale" "$geometry" "$out" "${GLASS_FIELD_STUDY:-fields}"
+        fi
         vulkaninfo --summary >"$out/vulkan.txt" 2>/dev/null
         exit 0
     elif [[ ${GLASS_SEARCH:-0} == 1 ]]; then
