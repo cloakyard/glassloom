@@ -1,4 +1,4 @@
-import {bindContact} from "./contact.mjs";
+import {bindContact, sameBox} from "./contact.mjs";
 
 // The inspector sizes its trailing pane. A split sizes its leading pane.
 // A captured drag always uses the original pointer offset, even at a limit.
@@ -11,11 +11,8 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
   let drag;
   // The containing pane can move sideways when a sidebar changes sides.
   // Only the divider itself should move during the edit.
-  function displaced() {
-    if (!drag) return false;
-    const before = drag.bounds, now = bounds();
-    return direction() !== drag.sign || before.left !== now.left || before.top !== now.top ||
-      before.width !== now.width || before.height !== now.height;
+  function displaced(origin = drag) {
+    return origin && (direction() !== origin.sign || !sameBox(origin.bounds,bounds()));
   }
   divider.tabIndex = 0;
   divider.setAttribute("role", "separator");
@@ -48,11 +45,15 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
     begin(event,contact) {
       event.preventDefault();
       divider.removeAttribute("data-keyboard");
-      divider.focus({preventScroll:true});
-      if (signal.aborted || !divider.isConnected || divider.getRootNode().activeElement !== divider) return false;
+      const origin = {sign:direction(), bounds:bounds()};
+      if (divider.getRootNode().activeElement !== divider) {
+        divider.focus({preventScroll:true});
+        if (contact.aborted || signal.aborted || !divider.isConnected ||
+            divider.getRootNode().activeElement !== divider || displaced(origin)) return false;
+      }
       begin();
       const {current, preferred} = range({measure:true});
-      drag = {start:current, original:preferred, sign:direction(), bounds:bounds(), pointer:event.pointerType};
+      drag = {start:current, original:preferred, ...origin, pointer:event.pointerType};
       if (contact.aborted) return;
       // Only an active drag needs cross-axis resize and ancestor scroll
       // checks. A stationary contact must not leave a stale preview.

@@ -83,6 +83,19 @@ export async function checkPaneConsumer(page, src) {
     contact(remount.divider, "pointerup", 190);
     if (document.activeElement !== editor || remount.value !== reset || remount.preferred !== null ||
         changes.length !== 1 || sizeInput.valueAsNumber !== reset) throw Error("Redirected press resized the split");
+    for (const move of [() => root.style.left = "18px", () => root.dir = "ltr"]) {
+      editor.focus();
+      remount.divider.addEventListener("focus",move,{once:true});
+      contact(remount.divider, "pointerdown", 260);
+      contact(remount.divider, "pointermove", 220);
+      contact(remount.divider, "pointerup", 190);
+      if (document.activeElement !== remount.divider || remount.value !== reset ||
+          remount.preferred !== null || sizeInput.valueAsNumber !== reset || changes.length !== 1 ||
+          remount.divider.getAttribute("aria-valuenow") !== String(reset))
+        throw Error("Split resized after its layout changed during focus");
+      root.style.left = "0px";
+      root.dir = "rtl";
+    }
     contact(remount.divider, "pointerdown", 260);
     contact(remount.divider, "pointermove", 220);
     if (remount.value === reset) throw Error("Missing split preview before freeze");

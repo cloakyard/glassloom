@@ -1,3 +1,9 @@
+// A press belongs to the original target, including its position across
+// the drag axis. Opening a sidebar can move it without changing its size.
+export function sameBox(a,b) {
+  return a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
+}
+
 // A click can be a MouseEvent even when it follows a touch. Keep the last
 // pointer source on this opener only. Keyboard and programmatic opens reset it.
 export function touchActivation(opener, signal) {

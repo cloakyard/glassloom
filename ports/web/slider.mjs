@@ -1,4 +1,4 @@
-import {bindContact} from "./contact.mjs";
+import {bindContact, sameBox} from "./contact.mjs";
 
 // The native range retains labels, focus, keyboard and ordinary mouse handling.
 // Finger and pen previews use its own range/step sanitization, including decimal steps.
@@ -58,17 +58,13 @@ export function mountTouchSlider(field, {inset = 8, mouse = false, onBegin, onCa
     const fraction = Math.max(0,Math.min(1,(at-offset-origin-inset)/span));
     return low + (reversed ? 1-fraction : fraction)*(high-low);
   }
-  function ownsTrack() {
-    if (!track || signal.aborted || !field.isConnected || field.matches(":disabled") ||
-        field.type !== "range" || field.value !== preview || field.form !== track.form ||
-        field.min !== track.min || field.max !== track.max || field.step !== track.step) return false;
+  function ownsTrack(expected = track, value = preview) {
+    if (!expected || signal.aborted || !field.isConnected || field.matches(":disabled") ||
+        field.type !== "range" || field.value !== value || field.form !== expected.form ||
+        field.min !== expected.min || field.max !== expected.max || field.step !== expected.step) return false;
     const style = win.getComputedStyle(field);
-    if (style.direction !== track.direction || style.writingMode !== track.writingMode) return false;
-    // A reflow can move a horizontal slider to a different row (or a
-    // vertical one to a different column) without changing its travel.
-    const box = field.getBoundingClientRect();
-    return box.left === track.box.left && box.top === track.box.top &&
-      box.width === track.box.width && box.height === track.box.height;
+    return style.direction === expected.direction && style.writingMode === expected.writingMode &&
+      sameBox(expected.box,field.getBoundingClientRect());
   }
   function releaseTrack() {
     track?.form?.removeEventListener("reset",formReset);
@@ -132,21 +128,26 @@ export function mountTouchSlider(field, {inset = 8, mouse = false, onBegin, onCa
   }
   const cancelContact = bindContact(field, {
     signal,
-    begin(event) {
+    begin(event,contact) {
       // On hybrid devices native pen dragging can stop at the down point.
       // Keep filtering compatibility events from a displaced finger until
       // it actually lifts, even if the new pointer has already finished.
       finger = event.pointerType === "touch";
       if (!finger && event.pointerType !== "pen" && !((touching || mouse) && event.pointerType === "mouse")) return false;
-      if (field.matches(":disabled")) return false;
+      if (!field.isConnected || field.type !== "range" || field.matches(":disabled")) return false;
       event.preventDefault();
-      field.focus({preventScroll:true});
-      // A focus handler can redirect to a different field before the
-      // contact is installed. Its blur cannot cancel a future capture.
-      if (signal.aborted || !field.isConnected || field.getRootNode().activeElement !== field ||
-          field.type !== "range" || field.matches(":disabled")) return false;
-      track = measure(event);
-      if (!track) return false;
+      const candidate = measure(event);
+      if (!candidate) return false;
+      if (field.getRootNode().activeElement !== field) {
+        // Focus can replace the selection or move the thumb before capture.
+        const value = field.value;
+        field.focus({preventScroll:true});
+        if (contact.aborted || field.getRootNode().activeElement !== field || !ownsTrack(candidate,value)) {
+          preview = field.value;
+          return false;
+        }
+      }
+      track = candidate;
       track.form?.addEventListener("reset",formReset);
       win.clearTimeout(adjusting);
       adjusting = undefined;

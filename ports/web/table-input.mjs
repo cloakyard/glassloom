@@ -1,4 +1,4 @@
-import {auxiliaryPen, bindContact, watchContact} from "./contact.mjs";
+import {auxiliaryPen, bindContact, sameBox, watchContact} from "./contact.mjs";
 import {rowTouch} from "./row-input.mjs";
 
 export const topInset = 5, bottomInset = 10;
@@ -52,10 +52,6 @@ export function bindMoveForm(form, grid, signal, submit) {
     field.select();
     return true;
   }};
-}
-
-function sameBox(a,b) {
-  return a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
 }
 
 export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dragPlan, deferPick, move, open}) {

@@ -125,14 +125,14 @@ export async function checkSliderTracking(page,src) {
     const {mountTouchSlider} = await import(src);
     const host = document.body.appendChild(document.createElement("form"));
     host.style.cssText = "position:fixed;top:0;left:0;width:216px;z-index:50";
-    function range(mode = "horizontal-tb",dir = "ltr") {
+    function range(mode = "horizontal-tb",dir = "ltr",options) {
       const field = host.appendChild(document.createElement("input"));
       field.type = "range";
       field.defaultValue = "50";
       field.dir = dir;
       field.style.cssText = "display:block;margin:0;inline-size:216px;block-size:44px;touch-action:manipulation";
       field.style.writingMode = mode;
-      const slider = mountTouchSlider(field);
+      const slider = mountTouchSlider(field,options);
       const events = [];
       field.oninput = () => events.push(field.valueAsNumber);
       field.onchange = () => events.push("change");
@@ -182,6 +182,31 @@ export async function checkSliderTracking(page,src) {
     redirected.send("pointerup",58);
     const afterRedirect = redirected.finish();
     if (afterRedirect.join() !== "25,change") throw Error("Lost focus on press: "+afterRedirect.join());
+    // Focus can open an inspector, reconfigure the range or load another
+    // selection. The press was aimed at the old thumb in all three cases.
+    for (const [mode,pointer] of [["horizontal-tb","touch"],["vertical-rl","pen"],["horizontal-tb","mouse"]]) {
+      for (const [change,apply] of Object.entries({
+        shift:f => f.style[mode === "vertical-rl" ? "marginLeft" : "marginTop"] = "60px",
+        direction:f => f.dir = "rtl",
+        step:f => f.step = "5", limit:f => f.max = "200", selection:f => f.value = "30",
+      })) {
+        let starts = 0;
+        const {field,send,finish} = range(mode,"ltr",{mouse:true,onBegin:() => starts++});
+        field.addEventListener("focus",() => apply(field),{once:true});
+        send("pointerdown",108,22,pointer);
+        send("pointerup",158,22,pointer);
+        if (starts || field.valueAsNumber !== (change === "selection" ? 30 : 50))
+          throw Error(pointer+" accepted stale slider press after "+change);
+        field.dir = "ltr";
+        field.max = "100";
+        field.value = "50";
+        send("pointerdown",108,22,pointer);
+        send("pointerup",58,22,pointer);
+        const events = finish();
+        if (starts !== 1 || events.join() !== "25,change")
+          throw Error(pointer+" slider failed after "+change+": "+events.join());
+      }
+    }
     // A focus callback can synchronously pause and resume the entire page.
     // The original up must not commit a tap on the restored slider.
     const paused = range();
