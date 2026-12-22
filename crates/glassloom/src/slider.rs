@@ -10,11 +10,13 @@ pub struct GlassSliderThumb {
     pointer: Option<(Pixels, Instant)>,
     lift: Option<(Instant, GlassSliderThumbFrame)>,
     lift_speed: f32,
+    handoff_rate: f32,
     // Recent signed travel controls stretch. Distance controls recoil even
     // when a quick reversal cancels the signed travel.
     travel: f32,
     distance: f32,
     previous: f32,
+    strain_rate: f32,
 }
 
 /// The thumb's motion at one instant. A frame can be repainted with different
@@ -80,19 +82,7 @@ impl GlassSliderThumbFrame {
 
 impl GlassSliderThumb {
     const LIFT: f32 = 0.125;
-
-    fn lift_at(&self, now: Instant, target: f32) -> (f32, f32) {
-        let Some((start, from)) = self.lift else {
-            return (target, 0.);
-        };
-        crate::spring::lift(
-            from.lift,
-            target,
-            self.lift_speed,
-            now.saturating_duration_since(start).as_secs_f32(),
-            Self::LIFT,
-        )
-    }
+    const SETTLED: f32 = 0.361;
 
     pub fn press(&mut self, x: Pixels) {
         self.press_at(x, Instant::now());
@@ -101,14 +91,15 @@ impl GlassSliderThumb {
     /// Start a press at an explicit timestamp. Supply events in time order
     /// on the same clock as [sample_at](Self::sample_at).
     pub fn press_at(&mut self, x: Pixels, now: Instant) {
-        let (shape, _) = self.geometry(now, false);
+        let (shape, lift_speed, handoff_rate, _) = self.motion(now, false);
         *self = Self {
             pointer: Some((x, now)),
             lift: Some((now, shape)),
+            handoff_rate,
             lift_speed: if shape.lift == 0. {
                 1. / Self::LIFT
             } else {
-                self.lift_at(now, if self.is_pressed() { 1. } else { 0. }).1
+                lift_speed
             },
             ..Self::default()
         };
@@ -127,26 +118,63 @@ impl GlassSliderThumb {
             return;
         }
         let age = now.saturating_duration_since(time).as_secs_f32();
-        self.previous = self.strain(age);
-        let memory = (-age / 0.095).exp();
-        let delta = f32::from(x - previous);
+        (self.previous, self.strain_rate) = self.strain(age);
+        // Integrate uniform travel over the event interval instead of
+        // applying it all at the last instant. Cap the discount at 20%
+        // because a long pause before the first sample is mostly dwell.
+        let elapsed = age / 0.095;
+        let lost = -(-elapsed).exp_m1();
+        let memory = 1. - lost;
+        let weight = if elapsed > 0. {
+            (lost / elapsed).max(0.8)
+        } else {
+            1.
+        };
+        let delta = f32::from(x - previous) * weight;
         self.travel = (self.travel * memory + delta).clamp(-70., 70.);
         self.distance = (self.distance * memory + delta.abs()).min(70.);
         self.pointer = Some((x, now));
     }
 
-    fn strain(&self, age: f32) -> f32 {
-        // At 2× the SwiftUI silhouette peaks about 2.5 pt wider, crosses
-        // its held width near 100 ms and recovers by 400 ms after a stop.
-        let stretch = (self.travel.abs() * 0.060).min(2.7);
-        let recoil = (self.distance * 0.041).min(2.4);
-        let ease = |t: f32| {
-            let u = t.clamp(0., 1.);
-            u * u * (3. - 2. * u)
+    // Extra width in points and its derivative. Retarget the moving spring
+    // from the visible shape, even when a new drag interrupts the recoil.
+    fn strain(&self, age: f32) -> (f32, f32) {
+        if self.distance == 0. || age >= Self::SETTLED {
+            return (0., 0.);
+        }
+        let ramp = |start: f32, end: f32| {
+            let u = ((age - start) / (end - start)).clamp(0., 1.);
+            (u * u * (3. - 2. * u), 6. * u * (1. - u) / (end - start))
         };
-        let moving = self.previous + (stretch - self.previous) * (1. - (-age / 0.044).exp());
-        moving * (1. - ease((age - 0.008) / 0.068))
-            - recoil * ease((age - 0.060) / 0.095) * (1. - ease((age - 0.171) / 0.190))
+        // The measured 2× Mac thumb grows by 2.5–3 pt, passes its held
+        // width near 100 ms and narrows by 2.5–3 pt before settling.
+        let recoil = (self.distance * 0.052).min(2.65);
+        if age >= 0.190 {
+            let (restore, speed) = ramp(0.190, Self::SETTLED);
+            return (recoil * (restore - 1.), recoil * speed);
+        }
+        if age >= 0.080 {
+            let (compress, speed) = ramp(0.060, 0.170);
+            return (-recoil * compress, -recoil * speed);
+        }
+        let target = (self.travel.abs() * 0.060).min(2.7);
+        let moving = crate::GlassSpring::smooth(std::time::Duration::from_millis(120)).at_seconds(
+            self.previous.into(),
+            target.into(),
+            self.strain_rate.into(),
+            age.into(),
+        );
+        // While input arrives at 30 Hz or faster, only the spring is
+        // active. After a stop, crossfade into the measured recoil.
+        if age <= 0.034 {
+            return (moving.value as f32, moving.velocity as f32);
+        }
+        let (compress, speed) = ramp(0.060, 0.170);
+        let (fade, slope) = ramp(0.034, 0.080);
+        (
+            moving.value as f32 * (1. - fade) - recoil * compress,
+            moving.velocity as f32 * (1. - fade) - moving.value as f32 * slope - recoil * speed,
+        )
     }
 
     pub fn release(&mut self) {
@@ -156,10 +184,11 @@ impl GlassSliderThumb {
     /// Release or cancel at the supplied timestamp, preserving the current shape.
     pub fn release_at(&mut self, now: Instant) {
         if self.is_pressed() {
-            let (shape, _) = self.geometry(now, false);
+            let (shape, lift_speed, handoff_rate, _) = self.motion(now, false);
             *self = Self {
                 lift: Some((now, shape)),
-                lift_speed: self.lift_at(now, 1.).1,
+                lift_speed,
+                handoff_rate,
                 ..Self::default()
             };
         }
@@ -225,6 +254,13 @@ impl GlassSliderThumb {
         now: Instant,
         reduce_motion: bool,
     ) -> (GlassSliderThumbFrame, bool) {
+        let (shape, _, _, moving) = self.motion(now, reduce_motion);
+        (shape, moving)
+    }
+
+    // Sample both derivatives at the same instant. An interrupted drag,
+    // release or re-press must keep the velocity of the visible silhouette.
+    fn motion(&self, now: Instant, reduce_motion: bool) -> (GlassSliderThumbFrame, f32, f32, bool) {
         let held = self.is_pressed();
         let target = if held {
             GlassSliderThumbFrame::HELD
@@ -232,34 +268,43 @@ impl GlassSliderThumb {
             GlassSliderThumbFrame::REST
         };
         if reduce_motion {
-            return (target, false);
+            return (target, 0., 0., false);
         }
-        // After motion resumes only new travel can deform the held thumb.
-        let (u, from) = match self.lift {
-            Some((start, from)) => {
-                let elapsed = now.saturating_duration_since(start).as_secs_f32();
-                ((elapsed / Self::LIFT).min(1.), from)
-            }
-            None => (1., target),
-        };
-        let progress = if held {
-            u * u * (3. - 2. * u) + u * (1. - u) * (1. - u)
-        } else {
-            u * u * (3. - 2. * u)
-        };
-        let mut shape = GlassSliderThumbFrame {
-            lift: self.lift_at(now, target.lift).0,
-            strain: from.strain * (1. - progress),
-        };
-        let mut moving = u < 1.;
-        if let Some((_, last_move)) = self.pointer {
-            let age = now.saturating_duration_since(last_move).as_secs_f32();
-            if self.distance > 0. && age < 0.361 {
-                shape.strain += self.strain(age) * progress;
-                moving = true;
-            }
+        let age = self.pointer.map_or(Self::SETTLED, |(_, last)| {
+            now.saturating_duration_since(last).as_secs_f32()
+        });
+        let (strain, rate) = self.strain(age);
+        let (t, from) = self.lift.map_or((Self::LIFT, target), |(start, from)| {
+            (now.saturating_duration_since(start).as_secs_f32(), from)
+        });
+        if t >= Self::LIFT {
+            let moving = self.distance > 0. && age < Self::SETTLED;
+            return (GlassSliderThumbFrame { strain, ..target }, 0., rate, moving);
         }
-        (shape, moving)
+        let (lift, lift_speed) =
+            crate::spring::lift(from.lift, target.lift, self.lift_speed, t, Self::LIFT);
+        let u = t / Self::LIFT;
+        let v = 1. - u;
+        let fade = u * u * (3. - 2. * u);
+        let slope = 6. * u * v / Self::LIFT;
+        // A new press follows the measured lift. The outgoing stretch
+        // brakes over a shorter window to avoid a second pulse at release.
+        let blend = fade + u * v * v;
+        let blend_rate = slope + v * (1. - 3. * u) / Self::LIFT;
+        let brake = (1. - t / 0.040).max(0.);
+        let carry = self.handoff_rate * brake;
+        let width = from.strain * (1. - fade) + strain * blend + carry * t * brake;
+        let width_rate =
+            rate * blend + strain * blend_rate - from.strain * slope + carry * (3. * brake - 2.);
+        (
+            GlassSliderThumbFrame {
+                lift,
+                strain: width,
+            },
+            lift_speed,
+            width_rate,
+            true,
+        )
     }
 }
 
@@ -345,6 +390,63 @@ mod tests {
             assert_eq!(thumb.sample_at(now, false).lift, at);
             assert!((at - before).abs() > 1e-4);
             assert!(((at - before) - (after - at)).abs() < 4e-6);
+        }
+    }
+
+    #[test]
+    fn drag_width_and_recoil_follow_speed_across_input_rates() {
+        let now = Instant::now();
+        let trace = |hz: usize, speed: f32| {
+            let mut thumb = GlassSliderThumb::default();
+            thumb.press_at(px(0.), now);
+            std::array::from_fn::<_, 216, _>(|i| {
+                let time = Duration::from_secs_f64((i + 1) as f64 / 240.);
+                let at = now + time;
+                if i < 120 && (i + 1) % (240 / hz) == 0 {
+                    thumb.move_at(px(speed * time.as_secs_f32()), at);
+                }
+                thumb.sample_at(at, false).strain
+            })
+        };
+        for speed in [120., -300., 600.] {
+            let reference = trace(60, speed);
+            for (hz, tolerance) in [(30, 0.25), (120, 0.12), (240, 0.17)] {
+                let result = trace(hz, speed);
+                let worst = reference
+                    .iter()
+                    .zip(result)
+                    .map(|(x, y)| (x - y).abs())
+                    .fold(0., f32::max);
+                assert!(
+                    worst < tolerance,
+                    "{speed} pt/s at {hz} Hz varied by {worst} pt"
+                );
+                assert!(result[119] > 0. && result[163] < 0.);
+                assert_eq!(result[215], 0.);
+            }
+        }
+    }
+
+    #[test]
+    fn turning_dropping_and_regripping_preserve_the_visible_strain_rate() {
+        let start = Instant::now();
+        let mut thumb = GlassSliderThumb::default();
+        thumb.press_at(px(0.), start);
+        thumb.move_at(px(80.), start + Duration::from_millis(200));
+        let step = Duration::from_micros(50);
+        for ms in [228, 284, 292] {
+            let now = start + Duration::from_millis(ms);
+            let before = thumb.sample_at(now - step, false).strain;
+            let at = thumb.sample_at(now, false);
+            match ms {
+                228 => thumb.move_at(px(40.), now),
+                284 => thumb.release_at(now),
+                _ => thumb.press_at(px(40.), now),
+            }
+            let after = thumb.sample_at(now + step, false).strain;
+            assert_eq!(at, thumb.sample_at(now, false));
+            assert!((at.strain - before).abs() > 0.0001);
+            assert!(((after - at.strain) - (at.strain - before)).abs() < 0.00004);
         }
     }
 

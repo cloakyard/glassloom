@@ -40,8 +40,7 @@ impl Transition {
     // edge can take up the full impulse of a fresh drag.
     fn preview(&mut self, to: f32, at: Instant, dragging: bool, instant: bool) {
         let drag = dragging && self.to != to && !instant;
-        let moving = drag && self.sample(at, true).1;
-        self.target(to, at, true, instant);
+        let moving = self.target(to, at, true, instant);
         if drag {
             let distance = to - self.from;
             if moving {
@@ -76,7 +75,7 @@ impl Transition {
         let t = now.saturating_duration_since(self.start).as_secs_f32();
         const DURATION: f32 = 0.33;
         const RELAX: f32 = 0.15;
-        if t >= DURATION {
+        if t >= DURATION || (self.from == self.to && self.strain == 0. && self.strain_rate == 0.) {
             return (0., 0.);
         }
         // Cubic Hermite decay to zero strain and zero strain rate.
@@ -117,18 +116,24 @@ impl Transition {
     }
 
     fn sample(self, now: Instant, spring: bool) -> (f32, bool) {
+        let (value, _, moving) = self.state(now, spring);
+        (value, moving)
+    }
+
+    // A turn needs position, velocity and the running flag at the same time.
+    // Evaluate the exponential and sin/cos only once for all three.
+    fn state(self, now: Instant, spring: bool) -> (f32, f32, bool) {
         let t = now.saturating_duration_since(self.start).as_secs_f32();
         let end = if spring { self.spring_end } else { Self::LIFT };
         if (self.from == self.to && self.velocity == 0.) || t >= end {
-            return (self.to, false);
+            return (self.to, 0., false);
         }
-        if spring {
-            return (self.spring(t).0, true);
-        }
-        (
-            crate::spring::lift(self.from, self.to, self.velocity, t, end).0,
-            true,
-        )
+        let (value, speed) = if spring {
+            self.spring(t)
+        } else {
+            crate::spring::lift(self.from, self.to, self.velocity, t, end)
+        };
+        (value, speed, true)
     }
 
     // If software Vulkan held the queue across a paint, preserve the middle
@@ -142,21 +147,17 @@ impl Transition {
         }
     }
 
-    fn target(&mut self, to: f32, now: Instant, spring: bool, reduced: bool) {
+    fn target(&mut self, to: f32, now: Instant, spring: bool, reduced: bool) -> bool {
         if reduced {
             *self = Self::at(to, now);
         } else if to != self.to {
-            let (from, moving) = self.sample(now, spring);
+            let (from, speed, moving) = self.state(now, spring);
             // Early reversals keep more momentum than turns near the far end.
             // Weight the incoming velocity by the remaining fraction of the track.
-            let velocity = if spring && moving {
-                let t = now.saturating_duration_since(self.start).as_secs_f32();
-                self.spring(t).1 * (self.to - from).abs().min(1.)
-            } else if moving {
-                let t = now.saturating_duration_since(self.start).as_secs_f32();
-                crate::spring::lift(self.from, self.to, self.velocity, t, Self::LIFT).1
+            let velocity = if spring {
+                speed * (self.to - from).abs().min(1.)
             } else {
-                0.
+                speed
             };
             let (strain, strain_rate) = if spring && moving {
                 self.deformation(now)
@@ -172,7 +173,9 @@ impl Transition {
                 strain,
                 strain_rate,
             };
+            return moving;
         }
+        false
     }
 }
 
@@ -304,7 +307,11 @@ impl GlassSwitchThumb {
     fn sample(&self, now: Instant) -> (GlassSwitchFrame, bool) {
         let (lift, rising) = self.lift.sample(now, false);
         let (position, moving) = self.position.sample(now, true);
-        let stretch = self.position.stretch(now) * lift;
+        let stretch = if lift == 0. {
+            0.
+        } else {
+            self.position.stretch(now) * lift
+        };
         (
             GlassSwitchFrame {
                 lift,
