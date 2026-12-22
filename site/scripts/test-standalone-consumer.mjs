@@ -13,7 +13,7 @@ export async function checkStandalone(browser, url, src, pairs = 0) {
     await page.goto(new URL("standalone.html", url).href);
     const result = await page.evaluate(async ({src,pairs}) => {
       const {mountSurface,loadShader} = await import(src);
-      await loadShader();
+      const full = await loadShader();
       const art = document.querySelector("canvas"), target = document.querySelector("div");
       const read = document.createElement("canvas").getContext("2d",{willReadFrequently:true});
       read.canvas.width = 393;
@@ -25,6 +25,15 @@ export async function checkStandalone(browser, url, src, pairs = 0) {
         ctx.fillStyle = "#ffd175";
         for (let x=0;x<393;x+=11) ctx.fillRect(x,0,5,157);
       }};
+      // Inspect the source actually bound to each real pipeline. Passing
+      // an override to the full shader still makes the driver parse it.
+      const sources = new WeakMap(), create = GPUDevice.prototype.createShaderModule;
+      GPUDevice.prototype.createShaderModule = function(desc) {
+        const module = create.call(this,desc);
+        sources.set(module,desc.code);
+        return module;
+      };
+      let compact;
       const compile = GPUDevice.prototype.createRenderPipelineAsync;
       const programs = [], devices = new WeakSet();
       let hold, deviceCount = 0;
@@ -33,6 +42,12 @@ export async function checkStandalone(browser, url, src, pairs = 0) {
         if (desc.fragment.entryPoint !== "fragment") return pipeline;
         if (!devices.has(this)) { devices.add(this); deviceCount++; }
         const standalone = !!desc.fragment.constants?.ordinary_surface;
+        const code = sources.get(desc.fragment.module);
+        if (standalone) {
+          if (!code || code.length >= full.length || code.includes("@general-only"))
+            throw Error("Standalone startup still parses general-only glass");
+          compact = code;
+        } else if (code !== full) throw Error("Missing full shader after material switch");
         programs.push(standalone);
         if (hold && !standalone) return hold(pipeline,this);
         return pipeline;
@@ -131,10 +146,16 @@ export async function checkStandalone(browser, url, src, pairs = 0) {
       resume();
       await draw(active[1]);
       surface.destroy();
-      return {matchedMaterials:expected.size, switches:general.length, replacement:programs.slice(-3)};
+      const bytes = source => new TextEncoder().encode(source).length;
+      return {matchedMaterials:expected.size, switches:general.length, replacement:programs.slice(-3),
+        moduleBytes:{full:bytes(full),standalone:bytes(compact)}};
     },{src,pairs});
     assert.deepEqual(errors,[]);
-    if (!pairs) assert.deepEqual(result,{matchedMaterials:8,switches:3,replacement:[true,false,false]});
+    if (!pairs) {
+      const {moduleBytes,...checks} = result;
+      assert(moduleBytes.standalone > 0 && moduleBytes.standalone < moduleBytes.full);
+      assert.deepEqual(checks,{matchedMaterials:8,switches:3,replacement:[true,false,false]});
+    }
     return result;
   } finally { await page.close(); }
 }

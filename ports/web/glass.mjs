@@ -519,6 +519,22 @@ export async function openGlassRenderer(canvas, shader, onError, signal, onBound
   }
 }
 
+// The override eliminates dead code only after WGSL parsing. Use the same
+// block boundaries as scripts/ordinary_shader.py before creating the
+// module. Unmarked or unbalanced custom sources go to the driver intact.
+function standaloneSource(code) {
+  if (!code.includes("// @general-only")) return code;
+  let from = 0, skipping = false, result = "";
+  for (const match of code.matchAll(/^[ \t]*\/\/ @(general-only|end-general)[ \t]*(?:\r?\n|$)/gm)) {
+    const start = match[1] === "general-only";
+    if (skipping === start) return code;
+    if (start) result += code.slice(from,match.index);
+    else from = match.index + match[0].length;
+    skipping = start;
+  }
+  return skipping ? code : result + code.slice(from);
+}
+
 async function initialize(canvas, context, code, adapter, device, onError, signal, overlay, standalone) {
   const slots = [];
   const images = new Map();
@@ -561,7 +577,9 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
   device.addEventListener("uncapturederror", uncaptured);
   try {
     const format = navigator.gpu.getPreferredCanvasFormat();
-    const module = device.createShaderModule({code});
+    const source = standalone ? standaloneSource(code) : code;
+    const trimmed = source !== code;
+    let module = device.createShaderModule({code:source});
     const make = (fragment, blend) => device.createRenderPipelineAsync({
       layout: "auto", vertex: {module, entryPoint: "vertex"},
       fragment: {...fragment, targets: [{format, blend}]},
@@ -839,7 +857,11 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       request.addEventListener("abort", destroy, {once:true});
       try {
         releaseFrames();
-        glass = await make(finish);
+        // A material change needs the complete fragment and vertex source.
+        // Reuse this device, the two auxiliary pipelines and the verified
+        // download, even if the page has since gone offline.
+        if (trimmed) module = device.createShaderModule({code});
+        glass = await make({module, entryPoint:"fragment"});
         request.throwIfAborted();
         if (disposed) throw new Error("Glass pipeline switch interrupted");
         delete renderer.useGeneral;
