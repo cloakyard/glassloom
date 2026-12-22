@@ -100,6 +100,57 @@ private enum Finish: String, CaseIterable {
     case clear = "Clear", regular = "Regular", frosted = "Frosted", solid = "Solid"
 }
 
+private func clock(_ time: Double) -> String {
+    String(format: "%d:%02d", Int(time)/60, Int(time)%60)
+}
+
+// The native slider always has a live binding, even when audio is paused.
+// Only the playhead needs periodic updates. Stop them during a drag and
+// whenever the player leaves the screen.
+private struct Scrubber: View {
+    @ObservedObject var music: Music
+    @State private var scrubbing = false
+    @State private var playhead = 0.0
+
+    var body: some View {
+        let ticking = music.playing && !scrubbing
+        let value = Binding<Double>(get: { playhead }, set: { next in
+            playhead = next
+            if !scrubbing { music.position = next } // keyboard or accessibility
+            #if ORBIT_REPLAY
+            if scrubbing { OrbitReplay.preview = next }
+            #endif
+        })
+        VStack(spacing: 0) {
+            Slider(value: value, in: 0...music.duration, onEditingChanged: { editing in
+                if scrubbing && !editing {
+                    music.position = playhead
+                    #if ORBIT_REPLAY
+                    OrbitReplay.seconds = music.position
+                    #endif
+                }
+                scrubbing = editing
+            })
+            .controlSize(.large).accessibilityLabel("Playback position")
+            .frame(height: 44).orbitBounds("slider")
+            HStack {
+                Text(clock(playhead))
+                Spacer()
+                Text("−" + clock(max(0, music.duration - playhead)))
+            }.font(.system(size: 13).monospacedDigit()).padding(.top, -9)
+        }
+        .task(id: ticking) {
+            guard !scrubbing else { return }
+            playhead = music.position
+            while ticking && !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(150))
+                guard !Task.isCancelled, !scrubbing else { return }
+                playhead = music.position
+            }
+        }
+    }
+}
+
 private struct Player: View {
     @ObservedObject var music: Music
     let finish: Finish
@@ -110,18 +161,12 @@ private struct Player: View {
     @Environment(\.colorScheme) private var appearance
     @GestureState private var offset = CGSize.zero
     @State private var panel = CGSize.zero
-    @State private var scrubbing = false
-    @State private var preview: Double?
 
     private func travel(_ delta: CGFloat, room: CGFloat) -> CGFloat {
         let edge = max(0, room / 2)
         guard abs(delta) > edge else { return delta }
         let stretch = 26 * tanh((abs(delta) - edge) / 78)
         return delta.sign == .minus ? -(edge + stretch) : edge + stretch
-    }
-
-    private func clock(_ time: Double) -> String {
-        String(format: "%d:%02d", Int(time)/60, Int(time)%60)
     }
 
     private var controls: some View {
@@ -142,38 +187,7 @@ private struct Player: View {
                         .frame(width: 44, height: 44)
                 }.accessibilityLabel(saved ? "Remove favorite" : "Add favorite")
             }
-            TimelineView(.animation(minimumInterval: 0.15, paused: !music.playing || scrubbing)) { _ in
-                // Track the user's value independently of the decoder clock.
-                // Seek once on release. Keyboard edits can arrive without a drag.
-                let position = preview ?? music.position
-                // The system slider can read back a write within the same
-                // tracking event, before the next TimelineView update.
-                let value = Binding<Double>(get: { preview ?? music.position }, set: { next in
-                    if scrubbing { preview = next } else { music.position = next }
-                })
-                VStack(spacing: 0) {
-                    Slider(value: value, in: 0...music.duration, onEditingChanged: { editing in
-                        scrubbing = editing
-                        if !editing, let target = preview {
-                            music.position = target
-                            preview = nil
-                        }
-                    })
-                    .controlSize(.large).accessibilityLabel("Playback position")
-                    .frame(height: 44).orbitBounds("slider")
-                    #if ORBIT_REPLAY
-                    .onChange(of: position, initial: true) { _, seconds in
-                        OrbitReplay.seconds = seconds
-                        if scrubbing { OrbitReplay.preview = seconds }
-                    }
-                    #endif
-                    HStack {
-                        Text(clock(position))
-                        Spacer()
-                        Text("−" + clock(max(0, music.duration - position)))
-                    }.font(.system(size: 13).monospacedDigit()).padding(.top, -9)
-                }
-            }.onChange(of: music.index) { preview = nil; scrubbing = false }
+            Scrubber(music: music).id(music.index)
             HStack(spacing: 0) {
                 control("shuffle", "Shuffle", music.shuffle) { music.shuffle.toggle() }
                 Spacer()
