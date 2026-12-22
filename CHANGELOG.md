@@ -43,7 +43,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - Web tool search keeps the query and focused result visible as the keyboard opens. It can sit beside a floating keyboard and reattach to the sidebar after zoom. A resting sidebar no longer measures the catalog every frame.
 - Web tool search and toolbar title menus reject unavailable commands even when the app changes them during focus return. An app update takes precedence over a pending title selection.
 - Web surfaces can restore glass offline after a device or context loss once the page has loaded the verified shader. Surfaces using the same package share one download.
-- Web sliders drop a drag when the panel moves across the track or the app redirects focus on press. Arrow keys resume from the saved value after a move.
+- Web sliders ignore presses if focusing the control moves the track, redirects focus or changes the value, direction, limits or step. Arrow keys resume from the saved value after a move.
 - The Web logo keeps the glass rim inside the map so its sides stay smooth in browser tabs and the site header.
 - Metal preserves partially covered pixels on the bottom and right edges of glass surfaces at fractional scales.
 - Linux can apply dark mode and high contrast on the first draw while the desktop is still reporting its motion preference.
@@ -56,10 +56,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - Linux windows retry the current scene once after an outdated or suboptimal surface. A resize can now finish painting without another input event.
 - Native tables cancel a row move if the table shifts or resizes. A late mouse release leaves a replacement column width set by the app intact.
 - Web tables cancel column drags on a layout shift or keyboard takeover. Releasing a row after an app move no longer sends a second request. Touches that span a page suspension or row removal no longer select a row on return.
-- Web dividers allow keyboard takeover during a drag and ignore presses that redirect focus. Releasing the primary mouse button while another button stays down cancels the preview.
+- Web dividers allow keyboard takeover during a drag and ignore presses that redirect focus, move the container or mirror the layout. Releasing the primary mouse button while another button stays down cancels the preview.
 - Web split panes use the latest size for keyboard and pointer adjustments. Fractional widths no longer interrupt a new drag.
 - Native sliders end a drag when the track moves or resizes. A late mouse release no longer overwrites keyboard or accessibility adjustments.
-- Web glass now recovers when the device is lost during startup. The first loss triggers one replacement. A repeated loss leaves controls usable in opaque mode.
+- WebGPU and WebGL 2 recover automatically once per mounted surface, including during startup. After a repeated loss, controls stay editable and apps can [offer a manual retry](ports/web/README.md#renderer-selection-and-recovery).
 - Oversized Web panels lower their rendering scale to fit the GPU and return to the requested scale when space permits. Set `maxBackdropPixels` on `mountSurface` to adjust the default 16,777,216-pixel budget.
 - Native glass and standard materials skip invalid canvas bounds. A NaN glass radius resolves to square corners.
 
@@ -78,7 +78,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - Linux glass controls can share backdrop copies and blur passes. Overlapping lenses still see earlier paints. The [4K toolbar study](docs/research.md#ordered-glass-batches) measured 44% fewer copied pixels for three shared rows of eight controls.
 - Web overlays can skip the artwork between distant controls. A toolbar and bottom dock on a 390 × 740 canvas requested 77% fewer pixels per artwork change in the browser replay.
 - WebGPU and WebGL 2 copy less of the backdrop for Regular capsules and standard materials. With `overlay: true` over visible, opaque artwork, diagonal drags and short reversals reuse existing pixels. Increasing blur copies only the area the overlay has filled.
-- WebGPU and WebGL 2 reuse the lower glass from the first drag in both full frames and overlays. Controls sharing a keyed symbol now share one texture per surface. Removing the last lens releases the blur levels.
+- WebGPU and WebGL 2 reuse the lower glass from the first drag in both full frames and overlays. Controls sharing a keyed symbol use one texture per surface. Repeated placements of a [live canvas](ports/web/README.md#move-a-lens-over-a-stationary-panel) can share one upload within a draw. Removing the last lens releases the blur levels.
 - WebGL 2 draws ordinary glass directly to the canvas in both modes, saving one full-size color texture. Joined circles keep the extra pass for contour accuracy.
 - Metal, opt-in D3D11, Linux, WebGPU and WebGL 2 allocate only the mip levels needed for a new glass backdrop. Increasing frost can grow the texture. Web panes with a stable backdrop key keep their artwork on the GPU during that change.
 - Linux reuses sampling regions for unchanged lenses and releases the backdrop and material buffers when the last glass surface closes.

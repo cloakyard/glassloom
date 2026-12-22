@@ -239,7 +239,9 @@ For the same effect in your app, supply the panel first and the moving lens last
 
 For a static symbol, return `{foreground: symbols, foregroundKey: true}` alongside the radius and strength in each layer’s material function. The [overlapping toolbars](https://glassloom.cloakyard.com/showcase/layers/) use keyed artwork. Layers on the same surface that use the same canvas and key share one upload and one texture. Each layer keeps its own placement. Two canvases with the same key stay independent.
 
-For in-place edits, give every user of that canvas the same revision number as `foregroundKey`. Increment it before calling `surface.invalidate()`. Replacing or resizing the symbol canvas triggers a fresh upload. Resizing only the backdrop preserves the symbol. Omit the key for live artwork that must upload on every draw.
+For in-place edits, give every user of that canvas the same revision number as `foregroundKey`. Increment it before calling `surface.invalidate()`. Replacing or resizing the symbol canvas triggers a fresh upload. Resizing only the backdrop preserves the symbol.
+
+For a live canvas, omit the key and invalidate the surface when pixels change. Each draw starts with fresh pixels. Within that draw, WebGPU uploads each live canvas once. WebGL 2 shares the upload until a different live source uses its scratch texture. Keyed symbols can appear between placements without breaking reuse.
 
 Both renderers drop a symbol when its last visible layer disappears. Increasing frost can briefly keep two textures alive while the GPU copies the saved backdrop. Reducing frost reuses the larger texture while glass remains visible. With no lenses, a full frame keeps at most the unfiltered background. WebGPU can draw an unkeyed background straight to the canvas. Call `surface.destroy()` when removing the view.
 
@@ -370,7 +372,7 @@ For a longer recovery check, run this from the checkout after installing the sit
 node site/scripts/test-web-consumer.mjs --chromium-only --stress
 ```
 
-Per renderer, the standard run exercises three artwork revocation cycles and 12 cycles each of panel collapse or opacity, overlapping app and tab pauses, and page suspension. Browser lifecycle events are simulated. Stress mode runs 100 of each. To test the extracted ZIP, run **Glass profiles and browser optics** on `dev` in GitHub Actions with `stress` enabled.
+Per renderer, the standard run exercises three artwork revocations and 12 cycles each of rotation, panel collapse or opacity, overlapping app and tab pauses, and page suspension. Browser lifecycle events are simulated. Stress mode runs 100 of each and [checks memory](#measure-recovery-memory). To test the extracted ZIP, run **Glass profiles and browser optics** on `dev` in GitHub Actions with `stress` enabled.
 
 The test compares the first restored frame with a full repaint, checks canvas dimensions and counts live resources. Six idle frames must submit no work.
 
@@ -392,9 +394,9 @@ Run the backdrop replay alone in Chromium with SwiftShader. Add `--stress` for 1
 node site/scripts/test-web-consumer.mjs --measure-recovery
 ```
 
-Compare `bufferBytes` and `textureBytes` before and after restoration. Both should be zero at `suspended` and `destroyed`. These counts cover requested frame storage, including blur levels. They exclude canvas buffers, driver padding and caches.
+The replay checks `bufferBytes` and `textureBytes` against the original frame for that orientation on every restore. Both must be zero at `suspended` and `destroyed`. These counts cover requested frame storage, including blur levels. They exclude canvas buffers, driver padding and caches.
 
-`firstFrameMs` gives the sample count, p50, p95 and maximum wait for the first restored canvas readback. Compare panel, tab and page separately. Only a page restore rebuilds the renderer. Readback includes GPU work and browser scheduling. Physical display latency needs a device trace. If a restore exceeds the five-second test deadline, the other renderer still runs and the command reports failure at the end.
+`firstFrameMs` gives the sample count, p50, p95 and maximum wait for the first restored canvas readback. Each rotation contributes two samples, portrait and landscape. Panel, tab and page restores contribute one each. Only a page restore rebuilds the renderer. Readback includes GPU work and browser scheduling. Physical display latency needs a device trace. If a restore exceeds the five-second test deadline, the other renderer still runs and the command reports failure at the end.
 
 `jsHeapBytes` includes the test harness. On Linux, `rendererPssBytes` and `gpuProcessPssBytes` report proportional resident memory for the test browser's processes when available. Shared pages count proportionally. These measurements overlap, so keep them separate. Use a device profiler for physical GPU memory.
 
@@ -412,7 +414,9 @@ In the 0.3 development build each renderer gets **15 seconds** for asynchronous 
 
 WebGL 2 submits both shader stages before checking the link. It uses `KHR_parallel_shader_compile` when available. Otherwise it waits for a GPU fence before querying the link status. This gives the browser time to process input, but setup can take longer and the final check may still block.
 
-WebGPU gets one automatic device replacement per mounted surface, including a loss during pipeline creation. Late results are discarded. After a failure, show **Retry glass** when `onState` reports `canRetry`. Call `surface.retry()` from the button or `retry()` from the React hook. A return value of `true` means the request was accepted. Wait for `backend` to confirm recovery. Retrying keeps the current controls and draft in place and preserves the automatic replacement limit.
+Each mounted surface gets one automatic recovery, including a loss during setup. WebGPU requests a replacement device. WebGL 2 waits for the browser to restore its context before rebuilding the shaders. Further losses leave the controls editable in opaque mode.
+
+Show **Retry glass** when `onState` reports `canRetry`. Call `surface.retry()` from the button or `retry()` from the React hook. A return value of `true` means the request was accepted. Wait for `backend` to confirm recovery. Neither a retry nor a page restore resets the automatic recovery limit.
 
 Pass `shader: loadShader` to share a verified download across surfaces using the same module. A custom loader receives an `AbortSignal` as its first argument. The packaged loader stops the fetch when the last waiting surface leaves. The verified shader stays available for offline recovery in that document. A fresh page load still needs the package assets.
 
@@ -452,6 +456,7 @@ Music library, Almanac, Settings and the standalone example display the reason b
 | `webgl-source` | Rebuild the generated GLSL and ship it with its matching WGSL. A custom WGSL shader needs a matching translation. |
 | `backdrop-lost` | The source canvas lost its 2D context. Keep the controls usable. Glassloom pauses draws and repaints the artwork on restoration, even if its key is unchanged. |
 | `webgl-lost` | Continue using the opaque controls while the browser restores the context. |
+| `webgl-recovery-limit` | The context is back after a repeated loss. Offer a manual retry when `canRetry` is true. |
 
 On Android, a downloaded HTML page may open under `content://`. Glassloom checks the browser’s actual secure-context flag. A secure page with the WebGPU API can still receive two null adapter responses. That happens before the glass shader runs.
 
