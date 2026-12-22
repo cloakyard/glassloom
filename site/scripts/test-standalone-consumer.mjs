@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-// A new device per mount, one verified shader download. Time from mount
+// A new device or context per mount, one verified shader download. Time from mount
 // through the first canvas readback, excluding pixel comparison and teardown.
 export async function checkStandalone(browser, url, src, pairs = 0, webgl = false) {
   const page = await browser.newPage();
@@ -16,9 +16,12 @@ export async function checkStandalone(browser, url, src, pairs = 0, webgl = fals
     const result = await page.evaluate(async ({src,pairs,webgl}) => {
       const {mountSurface,loadShader} = await import(src);
       let full = await loadShader();
+      let adapterRequests = 0;
       if (webgl) {
-        Object.defineProperty(navigator,"gpu",{value:undefined});
-        full = (await import(new URL("glass-glsl.mjs",new URL(src,location.href)).href)).glassFragment();
+        if (navigator.gpu) navigator.gpu.requestAdapter = async () => { adapterRequests++; return null; };
+        const base = new URL(src,location.href);
+        await import(new URL("webgl.mjs",base).href);
+        full = (await import(new URL("glass-glsl.mjs",base).href)).glassFragment();
       }
       const art = document.querySelector("canvas"), target = document.querySelector("div");
       const read = document.createElement("canvas").getContext("2d",{willReadFrequently:true});
@@ -90,12 +93,20 @@ export async function checkStandalone(browser, url, src, pairs = 0, webgl = fals
         {role:"slider",lift:.75},{standard:{thickness:"thin"}}];
       const general = [{role:"button",pressed:true},{active:false},{group:{spacing:24}}];
       const expected = new Map();
-      function mount(preferStandalone) {
+      function mount(preferStandalone, denyOnce = false) {
         const canvas = document.createElement("canvas");
+        if (denyOnce) canvas.getContext = () => null;
         let finish = active[0], done, fail;
-        const surface = mountSurface({art,canvas,target,...source,shader:loadShader,preferStandalone,
+        const surface = mountSurface({art,canvas,target,...source,shader:loadShader,preferStandalone,webgpu:!webgl,
           material:() => ({radius:29,...finish}),appearance:() => finish.strength === 1 ? "dark" : "light",
-          onState({reason,detail,backend}) {
+          onState({reason,detail,backend,webgpuReason,canRetry}) {
+            if (webgl && (adapterRequests || webgpuReason !== "webgpu-disabled"))
+              return fail(Error("WebGL selection probed WebGPU"));
+            if (denyOnce && reason === "webgl-context" && canRetry) {
+              delete canvas.getContext;
+              denyOnce = false;
+              if (surface.retry()) return;
+            }
             if (reason) return fail(Error(detail));
             if (!backend || !done) return;
             if (backend !== (webgl ? "WebGL 2" : "WebGPU")) return fail(Error(backend));
@@ -138,7 +149,18 @@ export async function checkStandalone(browser, url, src, pairs = 0, webgl = fals
         return runs;
       }
 
-      const reference = mount(false);
+      if (webgl) {
+        const canvas = document.createElement("canvas");
+        let contexts = 0;
+        canvas.getContext = () => { contexts++; return null; };
+        const state = await new Promise(resolve => {
+          const surface = mountSurface({art,canvas,target,...source,webgpu:false,webgl:false,
+            onState(state) { surface.destroy(); resolve(state); }});
+        });
+        if (adapterRequests || contexts || state.backend || state.available || state.mode !== "Opaque")
+          throw Error("Disabled graphics requested a context");
+      }
+      const reference = mount(false,webgl);
       for (const finish of [...active,...general]) await reference.draw(finish);
       reference.surface.destroy();
       if (programs.join() !== "false") throw Error("Unexpected general pipeline");

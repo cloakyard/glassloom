@@ -129,6 +129,7 @@ const explanations = {
   "missing-api": "This page is secure, but the browser did not expose WebGPU.",
   "adapter-request": "The browser rejected the WebGPU adapter request.",
   "no-adapter": "WebGPU is present, but the browser offered no compatible graphics adapter.",
+  "webgpu-disabled": "WebGPU is disabled for this surface.",
   "webgl-context": "WebGL 2 is also unavailable.",
   "webgl-source": "The WebGL 2 translation does not match the requested glass shader.",
   "webgl-pipeline": "The browser could not load or compile the WebGL 2 glass shader.",
@@ -171,7 +172,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   layers = [{target, material}], scrollSource, profiles, active, appearance, increaseContrast = false, adaptiveForeground, pixelRatio,
   maxBackdropPixels = defaultPixelBudget, startupTimeoutMs = defaultStartupTimeout,
   foregroundTimeoutMs = defaultForegroundTimeout,
-  opaque = () => false, webgl = true, overlay = false, preferStandalone = false, diagnostic, onState = () => {}}) {
+  opaque = () => false, webgpu = true, webgl = true, overlay = false, preferStandalone = false, diagnostic, onState = () => {}}) {
   const doc = art.ownerDocument, win = doc.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
   const contrast = win.matchMedia("(prefers-contrast: more)");
@@ -188,7 +189,9 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   validateTimeout(foregroundTimeoutMs, "foreground");
   let renderer = null, painting, backdropLost = false, showing = false;
   let revision = 0;
-  let webgpuReason = null, webgpuBound = false, webglBound = false;
+  const disabled = !webgpu && !webgl;
+  const initialReason = !webgpu && webgl ? "webgpu-disabled" : null;
+  let webgpuReason = initialReason, webgpuBound = false, webglBound = false;
   let pending = null, failure = null, compatibility = false, frame = 0, paused = false;
   let suspended = false, pageHidden = false, frozen = false;
   let foreground;
@@ -257,6 +260,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     request?.abort();
   }
   async function prepare(code, useGeneral) {
+    if (initialReason && !globalThis.isSecureContext) return fallback(null,"insecure-context");
     const request = pending = new AbortController();
     const {signal} = request;
     // A WebGPU device refusal can fall back to WebGL. Use exactly the
@@ -427,7 +431,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       paintBackdrop(art, dark);
       if (current !== revision) return;
     }
-    const solid = opaque() || reduced.matches || (overlay && layers.length === 0);
+    const solid = disabled || opaque() || reduced.matches || (overlay && layers.length === 0);
     if (current !== revision) return;
     if (solid && pending) cancelSetup();
     if (!solid && !renderer && !failure && !pending) void prepare();
@@ -518,11 +522,12 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     present(visible && !solid && !!renderer, dark, increased);
     if (current !== revision) return;
     const backend = webgpuReason ? "WebGL 2" : "WebGPU";
-    const mode = solid ? "Opaque" : failure ? "Opaque · WebGPU unavailable"
+    const mode = solid ? "Opaque" : failure ? (initialReason ? "Opaque · WebGL 2 unavailable" : "Opaque · WebGPU unavailable")
       : renderer ? backend + " · Shared glass shader" : "Checking " + backend + "…";
     const reason = solid ? null : failure;
     const detail = reason ? (webgpuReason ? explanations[webgpuReason] + " " : "") + explanations[reason]
       : !solid && renderer && webgpuReason ? "Using WebGL 2 because " + ({
+          "webgpu-disabled": "WebGPU is disabled for this surface.",
           "no-adapter": "WebGPU offered no adapter.",
           "missing-api": "WebGPU is unavailable.",
           "device-request": "the adapter could not start a WebGPU device.",
@@ -537,7 +542,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       diagnostic.textContent = detail;
       diagnostic.hidden = !detail;
     }
-    onState({mode, available: !reduced.matches && !failure && !backdropLost, canRetry:canRetry(reason), reason, detail,
+    onState({mode, available: !disabled && !reduced.matches && !failure && !backdropLost, canRetry:canRetry(reason), reason, detail,
       backend, webgpuReason});
   }
   function canRetry(reason) {
@@ -548,7 +553,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     const current = revision;
     if (!canRetry(failure) || opaque() || current !== revision) return false;
     // An acquired context fixes the backend for the canvas lifetime.
-    if (!webglBound) webgpuReason = null;
+    if (!webglBound) webgpuReason = initialReason;
     failure = null;
     schedule();
     return true;

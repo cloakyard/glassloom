@@ -386,7 +386,9 @@ try {
           results[mode].fader = await checkGlassFader(page,expected,mode === "webgpu");
           // Load the check from a file URL. No server, imports or fetches.
           await page.context().setOffline(true);
-          await page.goto(pathToFileURL(join(consumer, "check-gpu.html")).href);
+          // Switching from HTTP to file: can start another browser process.
+          // Match the offline suite for navigation only, keeping the 8s UI deadline.
+          await page.goto(pathToFileURL(join(consumer, "check-gpu.html")).href,{timeout:45000});
           const heading = mode === "webgpu" ? "Graphics ready" : "WebGPU API missing";
           await page.getByRole("heading", {name: heading, exact: true}).waitFor();
           assert.equal(await page.locator("#scheme").textContent(), "file:");
