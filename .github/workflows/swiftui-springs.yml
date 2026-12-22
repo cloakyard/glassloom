@@ -69,14 +69,15 @@ jobs:
           PY
       - name: Compare Rust and Web position and velocity with SwiftUI
         run: scripts/check-springs
-      - name: Typecheck the touch fixture with the installed simulator SDK
+      - name: Build the touch fixture and XCTest bundle with the installed simulator SDK
         working-directory: reference/interaction
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
         run: |
-          sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
-          platform=$(xcrun --sdk iphonesimulator --show-sdk-platform-path)
-          target="$(uname -m)-apple-ios26.0-simulator"
-          xcrun swiftc -sdk "$sdk" -target "$target" -parse-as-library -typecheck Controls.swift TouchApp.swift
-          xcrun swiftc -sdk "$sdk" -target "$target" -typecheck -F "$platform/Developer/Library/Frameworks" TouchTests.swift
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+          xcodebuild -quiet build-for-testing -scheme TouchFixture \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/touch-build"
       - name: Compare springs on an iOS 27 simulator
         if: steps.apple.outputs.iPhone != ''
         env:
