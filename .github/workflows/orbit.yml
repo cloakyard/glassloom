@@ -1,0 +1,48 @@
+name: Orbit reference
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/orbit.yml'
+      - 'reference/Orbit/**'
+      - 'site/orbit/native.mjs'
+      - 'site/orbit/media.mjs'
+      - 'site/orbit/music.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  apple:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /LICENSE
+            /reference/Orbit/
+            /site/orbit/
+            /site/public/media/glassloom-0.2-preview.mp4
+            /artwork/film/*.png
+            /artwork/film/samples/
+      - name: Assemble the standalone Xcode project
+        run: |
+          sw_vers
+          xcodebuild -version
+          command -v ffmpeg || brew install ffmpeg
+          node site/orbit/native.mjs "$RUNNER_TEMP/Orbit"
+      - name: Build for Mac, iPhone and iPad
+        run: |
+          cd "$RUNNER_TEMP/Orbit"
+          for sdk in macosx iphonesimulator; do
+            dir="$RUNNER_TEMP/products/$sdk"
+            xcodebuild -quiet -project Orbit.xcodeproj -target Orbit -sdk "$sdk" \
+              -configuration Debug CONFIGURATION_BUILD_DIR="$dir" CODE_SIGNING_ALLOWED=NO build
+            for asset in camp.webp woodland.webp light.mp3 hour.mp3 canopy.mp3; do
+              find "$dir/Orbit.app" -name "$asset" | grep -q .
+            done
+          done

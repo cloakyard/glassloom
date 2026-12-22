@@ -1,0 +1,281 @@
+import AVFoundation
+import ImageIO
+import SwiftUI
+
+// A native control for the same scene. SwiftUI supplies the material,
+// hit testing, tab selection, press behavior and spring on this side.
+private struct Song: Identifiable {
+    let id: Int
+    let name: String
+    let artist: String
+    let file: String
+    let art: CGImage
+    let landscape: CGImage
+}
+
+private func tile(_ name: String, _ index: Int) -> CGImage {
+    guard let url = Bundle.main.url(forResource: name, withExtension: "webp"),
+          let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+          let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
+    else { fatalError("Build the Orbit project with its bundled artwork") }
+    let side = image.width / 2
+    return image.cropping(to: CGRect(x: index % 2 * side, y: index / 2 * side, width: side, height: side))!
+}
+
+@MainActor
+private final class Music: NSObject, ObservableObject, AVAudioPlayerDelegate {
+    let songs = [
+        Song(id: 0, name: "First Light", artist: "June Vale", file: "light", art: tile("camp", 0), landscape: tile("woodland", 1)),
+        Song(id: 1, name: "Blue Hour", artist: "June Vale", file: "hour", art: tile("camp", 1), landscape: tile("woodland", 3)),
+        Song(id: 2, name: "Canopy", artist: "The Quiet Sea", file: "canopy", art: tile("woodland", 0), landscape: tile("woodland", 2))
+    ]
+    @Published var index = 0
+    @Published var playing = false
+    @Published var favorites = Set<Int>()
+    @Published var shuffle = false
+    @Published var repeating = false { didSet { player?.numberOfLoops = repeating ? -1 : 0 } }
+    @Published var failure = false
+    private var history: [Int] = []
+    private var player: AVAudioPlayer?
+    var current: Song { songs[index] }
+    var duration: Double { player?.duration ?? 1 }
+    var position: Double {
+        get { player?.currentTime ?? 0 }
+        set { objectWillChange.send(); player?.currentTime = newValue }
+    }
+
+    override init() {
+        super.init()
+        load(0, play: false)
+    }
+
+    func load(_ next: Int, play: Bool, remember: Bool = true) {
+        guard let url = Bundle.main.url(forResource: songs[next].file, withExtension: "mp3"),
+              let audio = try? AVAudioPlayer(contentsOf: url)
+        else { failure = true; return }
+        if remember && next != index {
+            history.append(index)
+            if history.count > 40 { history.removeFirst() }
+        }
+        player?.stop()
+        index = next
+        player = audio
+        audio.delegate = self
+        audio.numberOfLoops = repeating ? -1 : 0
+        audio.prepareToPlay()
+        playing = play && audio.play()
+        failure = play && !playing
+    }
+
+    func toggle() {
+        guard let player else { load(index, play: true); return }
+        if player.isPlaying { player.pause(); playing = false }
+        else { playing = player.play(); failure = !playing }
+    }
+
+    func skip(back: Bool = false) {
+        let step = shuffle ? Int.random(in: 1..<songs.count) : 1
+        let next = back ? history.popLast() ?? (index + songs.count - 1) % songs.count : (index + step) % songs.count
+        load(next, play: playing, remember: !back)
+    }
+
+    nonisolated func audioPlayerDidFinishPlaying(_ audio: AVAudioPlayer, successfully ok: Bool) {
+        Task { @MainActor [weak self] in
+            guard let self, self.player === audio else { return }
+            if ok { self.skip() } else { self.playing = false; self.failure = true }
+        }
+    }
+}
+
+private enum Finish: String, CaseIterable {
+    case clear = "Clear", regular = "Regular", frosted = "Frosted", solid = "Solid"
+}
+
+private struct Player: View {
+    @ObservedObject var music: Music
+    let finish: Finish
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    @Environment(\.accessibilityReduceTransparency) private var opaque
+    @Environment(\.colorScheme) private var appearance
+    @GestureState private var offset = CGSize.zero
+
+    private func clock(_ time: Double) -> String {
+        String(format: "%d:%02d", Int(time)/60, Int(time)%60)
+    }
+
+    private var controls: some View {
+        let saved = music.favorites.contains(music.index)
+        return VStack(spacing: 12) {
+            HStack {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(music.current.name).font(.title.bold())
+                    Text(music.current.artist).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button {
+                    if saved { music.favorites.remove(music.index) }
+                    else { music.favorites.insert(music.index) }
+                } label: {
+                    Image(systemName: saved ? "heart.fill" : "heart")
+                        .font(.title2).foregroundStyle(saved ? Color.pink : .primary)
+                        .frame(width: 44, height: 44)
+                }.accessibilityLabel(saved ? "Remove favorite" : "Add favorite")
+            }
+            TimelineView(.animation(minimumInterval: 0.15, paused: !music.playing)) { _ in
+                VStack(spacing: 0) {
+                    Slider(value: $music.position, in: 0...music.duration).accessibilityLabel("Playback position")
+                    HStack {
+                        Text(clock(music.position))
+                        Spacer()
+                        Text("−" + clock(max(0, music.duration - music.position)))
+                    }.font(.caption.monospacedDigit())
+                }
+            }
+            HStack(spacing: 0) {
+                control("shuffle", "Shuffle", music.shuffle) { music.shuffle.toggle() }
+                Spacer()
+                control("backward.fill", "Previous track") { music.skip(back: true) }
+                Spacer()
+                Button { music.toggle() } label: {
+                    Image(systemName: music.playing ? "pause.fill" : "play.fill")
+                        .font(.title).frame(width: 58, height: 58)
+                        .foregroundStyle(appearance == .dark ? Color.black : .white)
+                        .background(.primary, in: Circle())
+                }.accessibilityLabel(music.playing ? "Pause" : "Play")
+                Spacer()
+                control("forward.fill", "Next track") { music.skip() }
+                Spacer()
+                control("repeat", "Repeat track", music.repeating) { music.repeating.toggle() }
+            }
+        }
+        .buttonStyle(.plain)
+        .tint(.primary)
+    }
+
+    private func control(_ icon: String, _ label: String, _ active: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon).font(.title3).frame(width: 44, height: 44)
+                .background(.primary.opacity(active ? 0.15 : 0), in: Circle())
+        }.accessibilityLabel(label).accessibilityAddTraits(active ? .isSelected : [])
+    }
+
+    private func sleeve(_ side: CGFloat) -> some View {
+        ZStack(alignment: .leading) {
+            Circle().fill(AngularGradient(colors: [.black, .gray, .black, .black, .gray, .black], center: .center))
+                .frame(width: side * 0.97, height: side * 0.97).offset(x: side * 0.25)
+            Image(decorative: music.current.art, scale: 1).resizable()
+                .frame(width: side, height: side).clipShape(.rect(cornerRadius: side * 0.07))
+        }
+        .frame(width: side * 1.22, alignment: .leading).shadow(radius: 7, y: 4)
+        .gesture(DragGesture(coordinateSpace: .global).updating($offset) { gesture, value, _ in
+            if !reduced { value = gesture.translation }
+        })
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let wide = proxy.size.height < 390 && proxy.size.width >= 510
+            let side = max(60, min(278, proxy.size.width * 0.69,
+                                   wide ? proxy.size.height * 0.65 : proxy.size.height - 256))
+            let shape = RoundedRectangle(cornerRadius: 40, style: .continuous)
+            let layout = wide ? AnyLayout(HStackLayout(spacing: 24)) : AnyLayout(VStackLayout(spacing: 22))
+            layout { sleeve(side); controls }
+                .padding(24)
+                .frame(maxWidth: wide ? 670 : 394)
+                .background {
+                    if opaque || finish == .solid {
+                        shape.fill(appearance == .dark ? Color(white: 0.13) : .white)
+                    } else if finish == .frosted {
+                        shape.fill(.thickMaterial).opacity(0.7)
+                    }
+                }
+                .glassEffect(opaque || finish == .solid ? .identity : finish == .clear ? .clear : .regular, in: shape)
+                .shadow(color: .black.opacity(0.16), radius: 20, y: 10)
+                .offset(offset)
+                .animation(reduced || offset != .zero ? nil : .spring(duration: 0.38, bounce: 0.24), value: offset)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}
+
+private struct Orbit: View {
+    @StateObject private var music = Music()
+    @State private var finish = Finish.regular
+    @State private var selection = 0
+    @State private var dark = true
+
+    private func page(_ id: Int) -> some View {
+        ZStack {
+            GeometryReader { proxy in
+                Image(decorative: music.current.landscape, scale: 1).resizable().scaledToFill()
+                    .frame(width: proxy.size.width, height: proxy.size.height).clipped()
+                    .overlay(LinearGradient(colors: [.black.opacity(0.48),.clear,.black.opacity(0.35)],
+                                            startPoint: .top, endPoint: .bottom))
+            }.ignoresSafeArea()
+            VStack {
+                HStack {
+                    Label("Orbit", systemImage: "waveform").font(.title2.bold()).foregroundStyle(.white)
+                    Spacer()
+                    Menu {
+                        Picker("Glass", selection: $finish) {
+                            ForEach(Finish.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                        }
+                    } label: { Label(finish.rawValue, systemImage: "square.3.layers.3d") }
+                    Button { dark.toggle() } label: {
+                        Image(systemName: dark ? "sun.max" : "moon")
+                    }.accessibilityLabel("Switch appearance")
+                }.buttonStyle(.glass).controlSize(.large)
+                if id == 0 {
+                    Player(music: music, finish: finish)
+                } else {
+                    Spacer()
+                    let rows = music.songs.filter { id == 1 || music.favorites.contains($0.id) }
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text(id == 1 ? "Queue" : "Favorites").font(.title.bold())
+                        if rows.isEmpty { Text("Tap the heart on a track to keep it here.") }
+                        ForEach(rows) { track in
+                            Button {
+                                music.load(track.id, play: true)
+                                selection = 0
+                            } label: {
+                                HStack {
+                                    Image(decorative: track.art, scale: 1).resizable()
+                                        .frame(width: 48, height: 48).clipShape(.rect(cornerRadius: 9))
+                                    VStack(alignment: .leading) {
+                                        Text(track.name).font(.headline)
+                                        Text(track.artist).foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    if music.index == track.id { Image(systemName: "waveform") }
+                                }.contentShape(.rect)
+                            }.buttonStyle(.plain)
+                        }
+                    }
+                    .padding(24).frame(maxWidth: 394)
+                    .glassEffect(.regular, in: .rect(cornerRadius: 40))
+                    Spacer()
+                }
+                if music.failure { Text("Unable to play the bundled track.").padding().background(.regularMaterial) }
+            }.padding(16)
+        }
+    }
+
+    var body: some View {
+        TabView(selection: $selection) {
+            Tab("Playing", systemImage: "waveform", value: 0) { page(0) }
+            Tab("Queue", systemImage: "list.bullet", value: 1) { page(1) }
+            Tab("Favorites", systemImage: "heart", value: 2) { page(2) }
+        }.preferredColorScheme(dark ? .dark : .light)
+    }
+}
+
+@main struct OrbitApp: App {
+    var body: some Scene {
+        WindowGroup {
+            Orbit()
+                #if os(macOS)
+                .frame(minWidth: 540, minHeight: 700)
+                #endif
+        }
+    }
+}

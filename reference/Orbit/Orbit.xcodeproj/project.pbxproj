@@ -1,0 +1,101 @@
+// !$*UTF8*$!
+{
+  archiveVersion = 1;
+  classes = {};
+  objectVersion = 77;
+  objects = {
+    A10000000000000000000001 = {
+      isa = PBXProject;
+      attributes = { BuildIndependentTargetsInParallel = 1; };
+      buildConfigurationList = A10000000000000000000002;
+      developmentRegion = en;
+      knownRegions = (en, Base);
+      mainGroup = A10000000000000000000003;
+      minimizedProjectReferenceProxies = 1;
+      preferredProjectObjectVersion = 77;
+      productRefGroup = A10000000000000000000004;
+      projectDirPath = "";
+      projectRoot = "";
+      targets = (A10000000000000000000007);
+    };
+    A10000000000000000000002 = {
+      isa = XCConfigurationList;
+      buildConfigurations = (A10000000000000000000011,A10000000000000000000012);
+      defaultConfigurationIsVisible = 0;
+      defaultConfigurationName = Release;
+    };
+    A10000000000000000000003 = {
+      isa = PBXGroup;
+      children = (A10000000000000000000015,A10000000000000000000005,A10000000000000000000004);
+      sourceTree = "<group>";
+    };
+    A10000000000000000000004 = {
+      isa = PBXGroup;
+      children = (A10000000000000000000006);
+      name = Products;
+      sourceTree = "<group>";
+    };
+    A10000000000000000000005 = {
+      isa = PBXFileSystemSynchronizedRootGroup;
+      path = Orbit;
+      sourceTree = "<group>";
+    };
+    A10000000000000000000006 = {
+      isa = PBXFileReference;
+      explicitFileType = wrapper.application;
+      includeInIndex = 0;
+      path = Orbit.app;
+      sourceTree = BUILT_PRODUCTS_DIR;
+    };
+    A10000000000000000000007 = {
+      isa = PBXNativeTarget;
+      buildConfigurationList = A10000000000000000000008;
+      buildPhases = (A10000000000000000000009,A1000000000000000000000A,A1000000000000000000000B);
+      buildRules = ();
+      dependencies = ();
+      fileSystemSynchronizedGroups = (A10000000000000000000005);
+      name = Orbit;
+      productName = Orbit;
+      productReference = A10000000000000000000006;
+      productType = "com.apple.product-type.application";
+    };
+    A10000000000000000000008 = {
+      isa = XCConfigurationList;
+      buildConfigurations = (A10000000000000000000013,A10000000000000000000014);
+      defaultConfigurationIsVisible = 0;
+      defaultConfigurationName = Release;
+    };
+    A10000000000000000000009 = { isa = PBXSourcesBuildPhase; files = (); };
+    A1000000000000000000000A = { isa = PBXFrameworksBuildPhase; files = (); };
+    A1000000000000000000000B = { isa = PBXResourcesBuildPhase; files = (); };
+    A10000000000000000000011 = {
+      isa = XCBuildConfiguration;
+      buildSettings = { SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; };
+      name = Debug;
+    };
+    A10000000000000000000012 = {
+      isa = XCBuildConfiguration;
+      buildSettings = { SWIFT_COMPILATION_MODE = wholemodule; };
+      name = Release;
+    };
+    A10000000000000000000013 = {
+      isa = XCBuildConfiguration;
+      baseConfigurationReference = A10000000000000000000015;
+      buildSettings = {};
+      name = Debug;
+    };
+    A10000000000000000000014 = {
+      isa = XCBuildConfiguration;
+      baseConfigurationReference = A10000000000000000000015;
+      buildSettings = {};
+      name = Release;
+    };
+    A10000000000000000000015 = {
+      isa = PBXFileReference;
+      lastKnownFileType = text.xcconfig;
+      path = Orbit.xcconfig;
+      sourceTree = SOURCE_ROOT;
+    };
+  };
+  rootObject = A10000000000000000000001;
+}
