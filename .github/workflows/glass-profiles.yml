@@ -32,6 +32,7 @@ on:
       - 'site/scripts/web-motion.mjs'
       - 'site/scripts/measure-recovery.mjs'
       - 'site/scripts/build-offline.mjs'
+      - 'site/scripts/device-check.mjs'
       - 'site/scripts/test-offline.mjs'
       - 'site/scripts/check-backdrop-reuse.mjs'
       - 'site/scripts/check-surface-scale.mjs'

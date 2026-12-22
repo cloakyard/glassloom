@@ -91,7 +91,7 @@ ${await render(main)}
 
 // Field Notes comes from the standalone Web package, outside Astro. Keep
 // its controls and the exact matching shader together in a single download.
-export async function buildOfflineEditor(destination) {
+export async function buildOfflineEditor(destination,{deviceCheck = false} = {}) {
   const temp = await mkdtemp(join(tmpdir(),"glassloom-editor-"));
   try {
     const app = join(temp,"app");
@@ -104,8 +104,12 @@ export async function buildOfflineEditor(destination) {
     // Supply the inline shader at the same API boundary as the HTTP loader.
     await writeFile(join(app,"inline.mjs"),`export async function loadShader() { return ${JSON.stringify(source)}; }`);
     const entry = await read(join(app,"editor.mjs"));
-    const contents = entry.replace(`./${version}/shader.mjs`,"./inline.mjs");
+    let contents = entry.replace(`./${version}/shader.mjs`,"./inline.mjs");
     assert.notEqual(contents,entry);
+    if (deviceCheck) {
+      await writeFile(join(app,"device-check.mjs"),await read("scripts/device-check.mjs"));
+      contents += `\nimport {mountDeviceCheck} from "./device-check.mjs";mountDeviceCheck("${version}");`;
+    }
     const {outputFiles:[script]} = await build({
       stdin:{contents,resolveDir:app}, bundle:true, format:"iife", minify:true, write:false,
       define:{"import.meta.url":"location.href"},
@@ -139,12 +143,12 @@ export async function buildOffline(directory) {
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
-  if (args.length === 2 && args[0] === "--editor") {
-    await buildOfflineEditor(args[1]);
+  if (args.length === 2 && ["--editor","--editor-check"].includes(args[0])) {
+    await buildOfflineEditor(args[1],{deviceCheck:args[0] === "--editor-check"});
     console.log(`Built the offline editor at ${args[1]}`);
   } else {
-    assert(args.length === 1 && args[0] !== "--editor",
-      "Run npm run build:offline -- <new directory> or npm run build:offline -- --editor <new file>");
+    assert(args.length === 1 && !args[0].startsWith("--"),
+      "Run npm run build:offline -- <new directory> or npm run build:offline -- --editor|--editor-check <new file>");
     const names = await buildOffline(args[0]);
     console.log(`Built ${names.length} offline demos in ${args[0]}`);
   }

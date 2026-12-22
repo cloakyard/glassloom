@@ -11,6 +11,45 @@ import {disableGlassAPIs} from "./opaque-rendering.mjs";
 async function exercise(page,name,live) {
   const el = selector => page.locator(selector);
   const tap = selector => el(selector).tap();
+  if (name === "editor-check") {
+    const mode = live ? "WebGL 2" : "Solid";
+    await page.waitForFunction(mode => document.querySelector("output").value === mode,mode);
+    await tap("#title");
+    await el("#title").fill("Private draft");
+    await page.getByRole("slider").press("ArrowUp");
+    // WebKit updates innerWidth before delivering resize. Give landscape
+    // a painted frame so the two rotations cannot coalesce into one.
+    await page.setViewportSize({width:844,height:390});
+    await page.waitForFunction(() => innerWidth > innerHeight);
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await page.setViewportSize({width:390,height:844});
+    await page.waitForFunction(() => innerWidth < innerHeight);
+    await page.getByRole("button",{name:"Device check"}).tap();
+    const panel = page.getByRole("dialog",{name:"Device check"});
+    const field = panel.getByLabel("Device report");
+    const report = await field.inputValue();
+    assert(report.includes("Renderer · "+mode),report);
+    if (live) assert.match(report,/WebGPU offered no adapter/);
+    assert.match(report,/Layouts · portrait, landscape/);
+    assert.match(report,/Input · touch, keyboard/);
+    assert.match(report,/Slider changes · 1/);
+    assert.doesNotMatch(report,/Private draft|file:|blob:|Above the tree line/);
+    for (const [width,height] of [[320,568],[844,390]]) {
+      await page.setViewportSize({width,height});
+      await page.waitForFunction(width => innerWidth === width,width);
+      // The report itself can scroll. Both actions must stay in view.
+      assert(await panel.evaluate(d => d.scrollHeight <= d.clientHeight+1 && d.scrollWidth <= d.clientWidth+1),
+        `Clipped report controls at ${width}×${height}`);
+    }
+    await page.evaluate(() => Object.defineProperty(navigator,"clipboard",{value:undefined}));
+    await panel.getByRole("button",{name:"Copy report"}).tap();
+    await panel.getByText("Use Copy on the selected report.").waitFor();
+    assert.equal(await field.evaluate(f => f.selectionEnd-f.selectionStart),report.length);
+    await panel.getByRole("button",{name:"Close"}).tap();
+    assert.equal(await el("#title").inputValue(),"Private draft");
+    assert.equal(await page.getByRole("slider").inputValue(),"37");
+    return;
+  }
   if (name === "palette" && live) {
     await page.waitForFunction(() => !document.querySelector("#glass").disabled);
     await tap("#glass");
@@ -50,6 +89,7 @@ async function exercise(page,name,live) {
     break;
   }
   case "editor": {
+    assert.equal(await el("#device-check").count(),0);
     await checkPhoto(page);
     await tap("#lens");
     await tap(".gl-find");
@@ -514,7 +554,8 @@ async function check(engine,directory,names) {
         throw error;
       }
     }
-    console.log(engine.name(),names.length,names.length === 1 ? "offline editor passed" : "offline touch demos passed",live ? "WebGL 2" : "opaque");
+    console.log(engine.name(),names.includes("editor-check") ? "offline editor and device check passed" :
+      names.length+" offline touch demos passed",live ? "WebGL 2" : "opaque");
   } finally { await browser.close(); }
 }
 
@@ -524,5 +565,9 @@ try {
   const editorOnly = process.argv.includes("--editor");
   if (editorOnly) await buildOfflineEditor(join(temp,"editor.html"));
   const names = editorOnly ? ["editor"] : await buildOffline(directory);
+  if (editorOnly) {
+    await buildOfflineEditor(join(temp,"editor-check.html"),{deviceCheck:true});
+    names.push("editor-check");
+  }
   for (const engine of [chromium,firefox,webkit]) await check(engine,editorOnly ? temp : directory,names);
 } finally { await rm(temp,{recursive:true,force:true}); }
