@@ -27,6 +27,7 @@ on:
       - 'reference/FrameTrace.m'
       - 'scripts/replay-metal'
       - 'scripts/glass_replay.py'
+      - 'evidence/web/glass/*.png'
       - 'scripts/verify-wheel-diagonals.py'
       - 'scripts/verify-nested-scroll.py'
       - 'scripts/verify-scroll-glass.py'
@@ -79,6 +80,7 @@ jobs:
             evidence/macos/dark
             evidence/macos/contrast/increased/light
             evidence/macos/contrast/increased/dark
+            evidence/web/glass
             evidence/interaction/scroll-glass/regular-rim/mac
             evidence/interaction/shapes/light/swiftui
             evidence/interaction/shapes/dark/swiftui

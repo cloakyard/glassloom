@@ -1,4 +1,5 @@
 """Shared inputs for the portable and native GPU replays."""
+from functools import partial
 from pathlib import Path
 import json
 import runpy
@@ -10,7 +11,29 @@ from PIL import Image
 ART = Path(__file__).resolve().parents[1] / "reference/groups"
 
 
-def check_capsule(directory, render, style, theme, *, contrast=False):
+def check_web_capsules(render):
+    """Grade the same desktop draw against SwiftUI and the reviewed WebGPU crop."""
+    refs = Path(__file__).resolve().parents[1] / "evidence/macos"
+    native, web = {}, {}
+    for contrast in (False, True):
+        for style in ("clear", "regular"):
+            name = f"contrast-{style}" if contrast else style
+            native[name] = {}
+            for theme in ("light", "dark"):
+                folder = refs / ("dark" if theme == "dark" else "")
+                if contrast:
+                    folder = refs / "contrast/increased" / theme
+                draw = partial(render, dark=theme == "dark")
+                native[name][theme] = check_capsule(folder, draw, style, theme, contrast=contrast, web=web)
+    assert len(web) == 24
+    maxima = {region: max(row.get(region, 0) for row in web.values())
+              for region in ("interior", "rim", "shoulders")}
+    print("24 desktop frames vs WebGPU · worst mean absolute RGB differences / 255", maxima, flush=True)
+    print("Dark Regular with Increase Contrast vs WebGPU", web["dark-increased-steps-backdrop-regular"], flush=True)
+    return native, web
+
+
+def check_capsule(directory, render, style, theme, *, contrast=False, web=None):
     """Grade the 2× charts and, for Regular, a shorter capsule at both scales."""
     from fixture import (capsule_masks, center_y, check_contrast_capsule,
                          check_regular_capsule, read_rgb, transect_offset)
@@ -28,6 +51,17 @@ def check_capsule(directory, render, style, theme, *, contrast=False):
         cy = center_y(bare, swift)
         _, masks = capsule_masks(bare, cy, shoulders=contrast or style == "regular")
         actual = render(source, cy, strength, contrast=contrast)
+        if web is not None:
+            # Register to the same chart, never to the result being graded.
+            # The Web archive retains 272 × 96 pt around the 2× lens.
+            key = f"{theme}-{'increased' if contrast else 'standard'}-{chart}-{style}"
+            x, y = source.width // 2 - 272, round(cy - 96)
+            area = np.s_[y:y+192, x:x+544]
+            browser = read_rgb(Path(__file__).resolve().parents[1] / "evidence/web/glass", key)
+            assert browser.shape == (192, 544, 3) and np.array_equal(browser[:2], bare[area][:2, :, :3]), key
+            delta = np.abs(actual[area].astype(float) - browser)
+            web[key] = {region: round(float(delta[mask[area]].mean()), 3) for region, mask in masks.items()}
+            assert web[key]["interior"] < 4, (key, "WebGPU", web[key])
         error = np.abs(actual.astype(float) - swift)
         row = {key: round(float(error[mask].mean()), 3) for key, mask in masks.items()}
         # The flat steps isolate the crest. The shifted chart puts different

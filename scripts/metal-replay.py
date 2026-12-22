@@ -13,7 +13,7 @@ from PIL import Image
 
 import toolbar_diffusion
 from button_optics import LAST, verify
-from glass_replay import button_scene, button_tile, check_capsule, check_regular_scroll, lens_parameters
+from glass_replay import button_scene, button_tile, check_web_capsules, check_regular_scroll, lens_parameters
 from stripe_metrics import check_displacement
 from toolbar_layers import capture as split_layers, pair, panel_at, replay_layers
 from layer_travel import check_travel
@@ -260,19 +260,11 @@ def main():
         print(host, flush=True)
         args.output.mkdir(parents=True, exist_ok=True)
         (args.output / "environment.json").write_text(json.dumps(host, indent=2) + "\n")
-        refs = ROOT / "evidence/macos"
-        for contrast in (False, True):
-            for style in ("clear", "regular"):
-                name = f"contrast-{style}" if contrast else style
-                scores = {}
-                for theme in ("light", "dark"):
-                    folder = refs / ("dark" if theme == "dark" else "")
-                    if contrast:
-                        folder = refs / "contrast/increased" / theme
-                    render = partial(metal.render, dark=theme == "dark")
-                    scores[theme] = check_capsule(folder, render, style, theme, contrast=contrast)
-                print(name.title(), "vs SwiftUI", scores, flush=True)
-                (args.output / f"{name}.json").write_text(json.dumps(scores, indent=2) + "\n")
+        native, web = check_web_capsules(metal.render)
+        for name, scores in native.items():
+            print(name.title(), "vs SwiftUI", scores, flush=True)
+            (args.output / f"{name}.json").write_text(json.dumps(scores, indent=2) + "\n")
+        (args.output / "webgpu.json").write_text(json.dumps(web, indent=2) + "\n")
         capture(metal, args.output)
         layers, stripes, compact = {}, {}, {}
         for theme in ("light", "dark"):

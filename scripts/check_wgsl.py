@@ -10,7 +10,8 @@ import tempfile
 import numpy as np
 from PIL import Image, ImageCms, ImageDraw
 import wgpu
-from glass_replay import button_scene, button_tile, check_capsule, check_regular_scroll, lens_parameters, toolbar_tiles
+from glass_replay import (button_scene, button_tile, check_capsule, check_regular_scroll,
+                          check_web_capsules, lens_parameters, toolbar_tiles)
 from ordered_scene import check_ordered_scene
 import toolbar_motion
 import layer_travel
@@ -26,6 +27,8 @@ parser.add_argument("--inactive", type=Path, help="matching raw focus capture fo
 parser.add_argument("--hlsl", action="store_true",
                     help="compile Windows HLSL through glslang and run it on the host WebGPU adapter")
 capsules = parser.add_mutually_exclusive_group()
+capsules.add_argument("--web-capsules", action="store_true",
+                      help="compare all 24 standard and increased contrast charts with SwiftUI and WebGPU")
 for style in ("clear", "regular"):
     capsules.add_argument(f"--{style}-capsules", action="store_const", const=style, dest="capsule",
                           help=f"grade {style.title()} against SwiftUI at the recorded contrast")
@@ -37,6 +40,8 @@ parser.add_argument("--group-refraction-scale", type=float,
 parser.add_argument("--group-edge", nargs=2, type=float, metavar=("FALLOFF", "FILTER"),
                     help="compare two 0–1 group edge blends with the original SwiftUI texture study")
 args = parser.parse_args()
+if args.web_capsules and args.directory != root / "evidence/macos":
+    parser.error("--web-capsules selects the four recorded appearances automatically")
 if args.group_edge is not None:
     if not all(0 <= v <= 1 for v in args.group_edge):
         parser.error("Group edge values must be in the range 0 to 1")
@@ -88,7 +93,7 @@ def read_rgb(name):
 
 
 def encode_glass(commands, texture, output, cy, strength, *, load_op="clear", clip=None,
-                 contrast=increased_contrast, renderer=pipeline, **material):
+                 dark=dark, contrast=increased_contrast, renderer=pipeline, **material):
     parameters = lens_parameters(output.width, cy, strength, dark=dark, contrast=contrast, **material)
     if args.hlsl:
         parameters += bytes(16)  # full-size texture, zero snapshot origin and cbuffer padding
@@ -139,10 +144,14 @@ def render(source, cy, strength, *, stripe_mips=False, **material):
     return np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(float)
 
 
-if args.capsule:
+if args.capsule or args.web_capsules:
     if args.inactive or args.group_diffusion or args.group_refraction_scale is not None or args.export_steps:
         parser.error("Capsule comparisons require an active window and no other studies")
     def check_lenses(label, draw):
+        if args.web_capsules:
+            print(label, flush=True)
+            check_web_capsules(draw)
+            return
         theme = "dark" if dark else "light"
         print(label, check_capsule(directory, draw, args.capsule, theme, contrast=increased_contrast))
         if args.capsule == "regular" and not increased_contrast:
