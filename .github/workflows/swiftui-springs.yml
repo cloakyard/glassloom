@@ -6,6 +6,12 @@ on:
     paths:
       - '.github/workflows/swiftui-springs.yml'
       - 'reference/interaction/SpringSamples.swift'
+      - 'reference/interaction/Touch*.swift'
+      - 'reference/interaction/Controls.swift'
+      - 'reference/interaction/project.yml'
+      - 'scripts/compare-touch'
+      - 'scripts/sample-touch.py'
+      - 'scripts/verify-touch-switch.py'
       - 'crates/glassloom/src/spring.rs'
       - 'ports/web/spring.mjs'
       - 'scripts/check-springs*'
@@ -30,9 +36,13 @@ jobs:
           sw_vers
           xcodebuild -version
           xcrun simctl list runtimes
-          ls /Applications | grep Xcode
-      - name: Sample SwiftUI position and velocity
+      - name: Compare Rust and Web position and velocity with SwiftUI
+        run: scripts/check-springs
+      - name: Typecheck the touch fixture with the installed simulator SDK
+        working-directory: reference/interaction
         run: |
-          xcrun swift reference/interaction/SpringSamples.swift > "$RUNNER_TEMP/springs.txt"
-          awk 'NR%496==2 || NR%496==19 || NR%496==43' "$RUNNER_TEMP/springs.txt"
-          test "$(wc -l < "$RUNNER_TEMP/springs.txt")" -eq 1984
+          sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
+          platform=$(xcrun --sdk iphonesimulator --show-sdk-platform-path)
+          target="$(uname -m)-apple-ios26.0-simulator"
+          xcrun swiftc -sdk "$sdk" -target "$target" -parse-as-library -typecheck Controls.swift TouchApp.swift
+          xcrun swiftc -sdk "$sdk" -target "$target" -typecheck -F "$platform/Developer/Library/Frameworks" TouchTests.swift

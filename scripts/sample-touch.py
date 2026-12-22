@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sample the iPhone 17 Pro fixture by delivered touch phase and movie timestamps."""
+"""Align native phone and tablet captures to the delivered SwiftUI touch phases."""
 import argparse
 import json
 import subprocess
@@ -11,17 +11,44 @@ import numpy as np
 from PIL import Image
 
 
+def recording_geometry(conditions, width, height):
+    # A windowed iPad capture may include other windows or be scaled. Never
+    # treat pixels from one of those recordings as full-screen control points.
+    scale = conditions["scale"]
+    if (scale not in (2, 3) or (width, height) !=
+            (round(conditions["width"]*scale), round(conditions["height"]*scale))):
+        raise ValueError("Use an unscaled, full-screen portrait recording of the fixture")
+    y = round(conditions["markerY"]*scale)
+    if width < 320*scale or height < 480*scale or height <= width or not 2 <= y < height-2:
+        raise ValueError("Fixture or marker outside portrait capture")
+    return scale, y
+
+
+def contacts(points):
+    if (len(points) < 3 or points[0]["phase"] != "down" or points[-1]["phase"] != "up"
+            or any(p["phase"] != "move" for p in points[1:-1])):
+        raise ValueError("Incomplete or cancelled gesture")
+    times = np.array([p["seconds"] for p in points])
+    xy = np.array([[p["x"], p["y"]] for p in points])
+    if (not np.isfinite(times).all() or not np.isfinite(xy).all() or times[0] != 0
+            or np.any(np.diff(times) < 0) or times[-1] <= 0):
+        raise ValueError("Invalid input timestamps or coordinates")
+    return {"samples": len(points), "duration": float(times[-1]),
+            "travelPt": float(np.linalg.norm(np.diff(xy, axis=0), axis=1).sum())}
+
+
 def sample(movie, output):
     def probe(*args):
         return json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0",
                                                    *args, "-of", "json", movie]))
 
-    width = probe("-show_entries", "stream=width")["streams"][0]["width"]
-    scale = width / 402  # iPhone 17 Pro portrait logical width
+    conditions = json.loads((output/"conditions.json").read_text())
+    stream = probe("-show_entries", "stream=width,height")["streams"][0]
+    scale, marker_y = recording_geometry(conditions, stream["width"], stream["height"])
     pts = np.array([float(f["best_effort_timestamp_time"]) for f in
                     probe("-show_entries", "frame=best_effort_timestamp_time")["frames"]])
     ffmpeg = ["ffmpeg", "-loglevel", "fatal", "-i", movie]
-    marker = f"crop=4:4:{int(20*scale)}:{int(694*scale)},scale=1:1"
+    marker = f"crop=4:4:{20*scale-2}:{marker_y-2},scale=1:1"
     samples = np.frombuffer(subprocess.check_output([*ffmpeg, "-vf", marker, "-fps_mode", "passthrough",
                             "-pix_fmt", "rgb24", "-f", "rawvideo", "-"]), dtype=np.uint8).reshape(-1, 3)
     assert len(samples) == len(pts)
@@ -29,15 +56,23 @@ def sample(movie, output):
     runs = [(color, next(indices)[0]) for color, indices in groupby(enumerate(colors), key=lambda v: v[1])]
     gestures = [(pts[d], pts[m], pts[u]) for (a, d), (b, m), (c, u) in zip(runs, runs[1:], runs[2:])
                 if (a, b, c) == (0, 1, 2)]
-    if len(gestures) not in (4, 6):
-        raise ValueError(f"Expected four or six delivered down/move/up sequences, observed {len(gestures)}")
-    output.mkdir(parents=True, exist_ok=True)
+    if len(gestures) != 6:
+        raise ValueError(f"Expected six delivered down/move/up sequences, observed {len(gestures)}")
     timeline = {}
     selected = {}
     for (name, offset), (down, move, up) in zip(
             [("button", -80), ("excursion", -80), ("selection", 0), ("slider", 80),
              ("switch-on", 195), ("switch-off", 195)], gestures):
-        timeline[name] = {"down": down, "movementBegan": move, "up": up, "frames": {}}
+        # Touch and video timestamps have different origins. Keep both clocks
+        # so dropped presentation frames cannot masquerade as fast finger input.
+        path = output/f"gesture-{len(timeline)+1}.json"
+        trace = contacts(json.loads(path.read_text()))
+        trace["file"] = path.name
+        if abs(trace["duration"]-(up-down)) > .1:
+            raise ValueError(f"{name}: contact duration differs from the movie by over 100 ms")
+        raw = pts[(pts >= down-.12) & (pts <= up+.5)]
+        timeline[name] = {"down": down, "movementBegan": move, "up": up, "frames": {},
+                          "input": trace, "presentationSeconds": raw.tolist()}
         # XCTest holds the final position for 500 ms before lifting.
         for phase, moment in [("rest", down-0.12), ("held", move-0.1), ("mid", (move+up-0.5)/2),
                               ("dragged", up-0.12), ("releasing", up+0.06), ("released", up+0.5)]:
@@ -60,7 +95,7 @@ def sample(movie, output):
     if len(gestures) == 6:
         start = gestures[4][0] - 0.25
         duration = gestures[5][2] + 0.55 - start
-        # Preserve the native 3× pixels, with enough room for a drag past either end.
+        # Preserve native pixels, with enough room for a drag past either end.
         crop = f"crop={round(120*scale)}:{round(64*scale)}:(iw-ow)/2:(ih-oh)/2+{round(195*scale)}"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(start), "-i", movie,
                         "-t", str(duration), "-vf", crop, "-an", "-c:v", "libx264", "-crf", "14",

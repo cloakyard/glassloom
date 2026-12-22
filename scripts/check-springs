@@ -1,0 +1,29 @@
+#!/bin/bash
+# macOS, or the UDID of a booted iOS 27 / iPadOS 27 simulator.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+reference=reference/interaction/SpringSamples.swift
+if [[ $# == 0 ]]; then
+    sw_vers
+    xcrun swift "$reference" > "$work/native"
+elif [[ $# == 1 ]]; then
+    xcrun simctl list devices booted --json | python3 -c '
+import json, sys
+for runtime, devices in json.load(sys.stdin)["devices"].items():
+    for d in devices:
+        if d["udid"] == sys.argv[1] and d["state"] == "Booted" and ".SimRuntime.iOS-27-" in runtime:
+            print(runtime, d["name"])
+            sys.exit(0)
+sys.exit("Expected the UDID of a booted iOS or iPadOS 27.x simulator.")' "$1"
+    xcrun --sdk iphonesimulator swiftc -target "$(uname -m)-apple-ios27.0-simulator" \
+        -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" "$reference" -o "$work/sample"
+    xcrun simctl spawn "$1" "$work/sample" > "$work/native"
+else
+    echo "Usage: scripts/check-springs [booted simulator UDID]" >&2
+    exit 2
+fi
+rustc --edition 2024 scripts/check-springs.rs -o "$work/check"
+"$work/check" < "$work/native"
+node scripts/check-springs.mjs < "$work/native"

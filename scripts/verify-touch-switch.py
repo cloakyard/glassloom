@@ -15,7 +15,7 @@ def measure(root, mode, sheet):
     assert not conditions["increaseContrast"] and not conditions["reduceTransparency"]
     scale = conditions["scale"]
     timing = json.loads((folder/"timeline.json").read_text())
-    assert scale == timing["scale"] == 3
+    assert scale == timing["scale"] and scale in (2, 3)
     results = {}
     for name, direction in (("switch-on", 1), ("switch-off", -1)):
         times = timing["movieSeconds"][name]
@@ -28,8 +28,8 @@ def measure(root, mode, sheet):
             w, h = frame.size
             assert (w, h) == (320*scale, 78*scale)
             if name == "switch-on":
-                crop = frame.crop((w//2-150, h//2-81, w//2+150, h//2+81))
-                sheet.paste(crop, (8+i*308, 70 if mode == "standard" else 277))
+                crop = frame.crop((w//2-50*scale, h//2-27*scale, w//2+50*scale, h//2+27*scale))
+                sheet.paste(crop.resize((300,162)), (8+i*308, 70 if mode == "standard" else 277))
             row = np.asarray(frame)[h//2-1:h//2+2].mean(axis=0)
             core = np.flatnonzero(row.min(axis=1) > 230)
             if phase == "held":
@@ -70,4 +70,4 @@ if __name__ == "__main__":
     report = {mode: measure(root, mode, sheet) for mode in ("standard", "reduced")}
     (root/"switch.json").write_text(json.dumps(report, indent=2)+"\n")
     sheet.save(root/"switch.png")
-    print("iPhone switch gestures passed", root)
+    print("SwiftUI touch switch gestures passed", root)

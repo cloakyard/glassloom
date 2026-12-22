@@ -3,6 +3,7 @@ import XCTest
 final class TouchTests: XCTestCase {
     func testNativeGestures() {
         let app = XCUIApplication()
+        XCUIDevice.shared.orientation = .portrait
         app.launch()
         let button = app.buttons["Soundings"]
         XCTAssertTrue(button.waitForExistence(timeout: 10))
