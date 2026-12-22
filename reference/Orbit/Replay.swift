@@ -5,6 +5,14 @@ import SwiftUI
 private final class PlayerWindow: NSWindow {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown, let host = contentView {
+            let hit = host.hitTest(event.locationInWindow)
+            print("Mouse down", event.locationInWindow, "target", hit.map { String(describing: type(of: $0)) } ?? "none")
+        }
+        super.sendEvent(event)
+    }
 }
 
 @main enum OrbitReplay {
@@ -18,6 +26,7 @@ private final class PlayerWindow: NSWindow {
         let window = PlayerWindow(contentRect: CGRect(x: 0, y: 0, width: 390, height: 724),
                                   styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: .darkAqua)
+        window.acceptsMouseMovedEvents = true
         window.contentView = NSHostingView(rootView: Orbit())
         window.center()
         window.makeKeyAndOrderFront(nil)
@@ -74,6 +83,21 @@ private final class PlayerWindow: NSWindow {
             r.mouse(.leftMouseUp, x, y)
         }
         try await shot("rest", after: 200)
+        // Enter the native control before pressing. Use whole window
+        // points at 1×, matching AppKit's normal mouse delivery.
+        let start = rail.minX + 12, end = rail.minX + 12 + (rail.width - 24) * 0.25
+        let y = rail.midY.rounded()
+        r.mouse(.mouseMoved, start, y, clicks: 0)
+        try await Task.sleep(for: .milliseconds(200))
+        r.mouse(.leftMouseDown, start, y)
+        try await shot("press", after: 240)
+        for i in 1...10 {
+            r.mouse(.leftMouseDragged, start + (end-start)*CGFloat(i)/10, y)
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        try await shot("scrub", after: 240)
+        r.mouse(.leftMouseUp, end, y)
+        try await shot("seek", after: 450)
         try await click(menu.midX, menu.midY)
         try await shot("opening", after: 60)
         try await shot("menu", after: 450)
@@ -84,16 +108,6 @@ private final class PlayerWindow: NSWindow {
         }
         try await click(28, 132)
         try await Task.sleep(for: .milliseconds(500))
-        let start = rail.minX + 12, end = rail.minX + rail.width * 0.25
-        r.mouse(.leftMouseDown, start, rail.midY)
-        try await shot("press", after: 240)
-        for i in 1...10 {
-            r.mouse(.leftMouseDragged, start + (end-start)*CGFloat(i)/10, rail.midY)
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        try await shot("scrub", after: 240)
-        r.mouse(.leftMouseUp, end, rail.midY)
-        try await shot("seek", after: 450)
         r.mouse(.leftMouseDown, sleeve.midX, sleeve.midY)
         try await Task.sleep(for: .milliseconds(80))
         r.mouse(.leftMouseDragged, sleeve.midX, sleeve.midY + 230)

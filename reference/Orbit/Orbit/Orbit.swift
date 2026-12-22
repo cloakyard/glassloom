@@ -118,11 +118,15 @@ private struct Scrubber: View {
             playhead = next
             if !scrubbing { music.position = next } // keyboard or accessibility
             #if ORBIT_REPLAY
+            print("Slider input", next, "tracking", scrubbing)
             if scrubbing { OrbitReplay.preview = next }
             #endif
         })
         VStack(spacing: 0) {
             Slider(value: value, in: 0...music.duration, onEditingChanged: { editing in
+                #if ORBIT_REPLAY
+                print("Slider tracking", editing, "position", playhead)
+                #endif
                 if scrubbing && !editing {
                     music.position = playhead
                     #if ORBIT_REPLAY
