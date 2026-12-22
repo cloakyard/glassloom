@@ -10,6 +10,8 @@ mod collection_study;
 #[cfg(target_os = "macos")]
 mod control_study;
 #[cfg(target_os = "macos")]
+mod field_cards;
+#[cfg(target_os = "macos")]
 mod fields_study;
 #[cfg(target_os = "macos")]
 mod form_study;
@@ -501,6 +503,14 @@ fn main() {
         && matches!(appearance.as_str(), "light" | "dark")
     {
         search_study::run(path.into(), appearance == "dark");
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-field-cards"
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        field_cards::run(path.into(), appearance == "dark");
         return;
     }
     #[cfg(target_os = "macos")]

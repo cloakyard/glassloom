@@ -15,6 +15,13 @@ on:
       - 'scripts/renderer-patches.py'
       - 'scripts/metal-replay.py'
       - 'scripts/metal-window.py'
+      - 'scripts/verify-field-cards.py'
+      - 'src/field_cards.rs'
+      - 'crates/glassloom/examples/field_cards.rs'
+      - 'crates/glassloom/examples/field_cards/**'
+      - 'crates/glassloom/src/field.rs'
+      - 'crates/glassloom/src/editor.rs'
+      - 'crates/glassloom/src/editor/**'
       - 'scripts/frame_study.py'
       - 'src/frame_study.rs'
       - 'reference/FrameTrace.m'
@@ -98,6 +105,15 @@ jobs:
           PYTHON="$RUNNER_TEMP/grade/bin/python" ./scripts/replay-metal
       - name: Check the copies made by live GPUI windows
         run: python3 scripts/metal-window.py target/metal-motion --capture target/debug/glassloom-probe
+      - name: Check prompt contrast and keyboard focus on translucent cards
+        run: |
+          "$RUNNER_TEMP/grade/bin/python" scripts/verify-field-cards.py target/field-cards --capture target/debug/glassloom-probe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: field-cards
+          path: target/field-cards/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
