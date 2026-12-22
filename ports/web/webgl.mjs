@@ -1,7 +1,7 @@
 // WebGL 2 uses the generated GLSL for the same material as WebGPU. Keep all
 // intermediate rows top-first, including local artwork and layer snapshots.
 import {getWebGLContext, planSnapshot, prepareArtwork, prepareLayers, resizeCanvas, sameForeground, sameMaterial, writeBounds} from "./glass.mjs";
-import {fragment, sourceHash} from "./glass-glsl.mjs";
+import {glassFragment, sourceHash} from "./glass-glsl.mjs";
 
 export const vertex = `#version 300 es
 void main() {
@@ -94,7 +94,7 @@ async function waitForLink(gl, program, extension, signal) {
 // Keep only the immutable string that matched the generated GLSL. A custom
 // loader can return different bytes on any subsequent device or page restore.
 let verifiedSource;
-export async function openWebGLRenderer(canvas, shader, signal, overlay = false, context) {
+export async function openWebGLRenderer(canvas, shader, signal, overlay = false, context, standalone = false) {
   let reason = "webgl-context";
   try {
     signal?.throwIfAborted();
@@ -113,13 +113,13 @@ export async function openWebGLRenderer(canvas, shader, signal, overlay = false,
       verifiedSource = code;
     }
     reason = "webgl-pipeline";
-    return {renderer: await initialize(gl, canvas, overlay && gl.getContextAttributes().alpha, signal)};
+    return {renderer: await initialize(gl, canvas, overlay && gl.getContextAttributes().alpha, signal, standalone)};
   } catch (error) {
     return {reason, error};
   }
 }
 
-async function initialize(gl, canvas, overlay, signal) {
+async function initialize(gl, canvas, overlay, signal, standalone) {
   const tex = gl.TEXTURE_2D, block = gl.UNIFORM_BUFFER;
   const limit = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
     ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
@@ -503,24 +503,51 @@ async function initialize(gl, canvas, overlay, signal) {
     check();
     if (request) sample(request);
   }
-  try {
+  async function install(compact, request) {
     const extension = gl.getExtension("KHR_parallel_shader_compile");
-    glass = link(gl, fragment);
-    await waitForLink(gl, glass, extension, signal);
-    signal?.throwIfAborted();
+    glass = link(gl, glassFragment(compact));
+    await waitForLink(gl, glass, extension, request);
+    request?.throwIfAborted();
     checkLink(gl, glass);
     glassHeight = gl.getUniformLocation(glass, "canvasHeight");
+    lastHeight = 0;
     const index = gl.getUniformBlockIndex(glass, "GlassParameters");
     if (gl.getActiveUniformBlockParameter(glass, index, gl.UNIFORM_BLOCK_DATA_SIZE) !== bytes) {
       throw new Error("Unexpected glass uniform layout");
     }
     gl.uniformBlockBinding(glass, index, 0);
+  }
+  try {
+    await install(standalone, signal);
+    signal?.throwIfAborted();
     gl.disable(gl.DITHER);
     gl.disable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     check();
-    return {draw, destroy, releaseFrames, maxDimension: limit};
+    const renderer = {draw, destroy, releaseFrames, maxDimension: limit};
+    if (standalone) renderer.useGeneral = async request => {
+      // Keep the bound context and artwork program. Drop the old lens and
+      // its pixels before waiting, even if the next link never completes.
+      request.addEventListener("abort", destroy, {once:true});
+      try {
+        releaseFrames();
+        gl.useProgram(null);
+        gl.deleteProgram(glass);
+        glass = glassHeight = undefined;
+        await install(false, request);
+        request.throwIfAborted();
+        check();
+        delete renderer.useGeneral;
+        return renderer;
+      } catch (error) {
+        destroy();
+        throw error;
+      } finally {
+        request.removeEventListener("abort", destroy);
+      }
+    };
+    return renderer;
   } catch (error) {
     destroy();
     throw error;

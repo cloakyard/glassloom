@@ -103,8 +103,10 @@ try {
     const browser = await engine.launch(gpu ? {args: flags} : {});
     try {
       if (measureStartup) {
-        const runs = await checkStandalone(browser, url, "/demo/" + version + "/index.mjs", 8);
-        console.log(JSON.stringify({version,chromium:browser.version(),renderer:"SwiftShader",runs}));
+        for (const backend of ["WebGPU","WebGL 2"]) {
+          const runs = await checkStandalone(browser, url, "/demo/" + version + "/index.mjs", 8, backend === "WebGL 2");
+          console.log(JSON.stringify({version,chromium:browser.version(),renderer:"SwiftShader",backend,runs}));
+        }
         continue;
       }
       const replay = gpu && (measureRecovery || stress)
@@ -424,6 +426,7 @@ try {
           } finally { await editor.close(); }
         }
         results.standalone = await checkStandalone(browser, url, "/demo/" + version + "/index.mjs");
+        results.standaloneWebgl = await checkStandalone(browser, url, "/demo/" + version + "/index.mjs", 0, true);
         results.backdropReuse = await replay(browser, url, "/demo/" + version + "/index.mjs", stress ? 100 : 12);
         results.fallbacks = await checkGPUFallbacks(browser, url, assets);
       }

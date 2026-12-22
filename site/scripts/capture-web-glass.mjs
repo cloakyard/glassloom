@@ -53,15 +53,16 @@ try {
   await writeFile(join(dir, "browser.json"), JSON.stringify({chromium: browser.version(), adapter}, null, 2) + "\n");
   // These SwiftUI charts use active individual capsules. Require the fast
   // path to match every pixel, even if both pass the regional error limits.
-  const compare = !webgl && inputs.length > 0;
-  if (compare) await page.evaluate(async code => {
-    const {openGlassRenderer} = await import("/glass.mjs");
+  const compare = inputs.length > 0;
+  if (compare) await page.evaluate(async ({code,webgl}) => {
     window.fastCanvas = document.createElement("canvas");
-    const result = await openGlassRenderer(fastCanvas, code, e => window.failure = e.message,
-      undefined, undefined, false, true);
-    if (!result.renderer?.useGeneral) throw result.error ?? new Error("Missing standalone WebGPU pipeline");
+    const result = webgl
+      ? await (await import("/webgl.mjs")).openWebGLRenderer(fastCanvas,code,undefined,false,undefined,true)
+      : await (await import("/glass.mjs")).openGlassRenderer(fastCanvas,code,e => window.failure = e.message,
+        undefined,undefined,false,true);
+    if (!result.renderer?.useGeneral) throw result.error ?? new Error("Missing standalone pipeline");
     window.fastGlass = result.renderer;
-  }, shader);
+  }, {code:shader,webgl});
   for (const {id, lens, crop} of inputs) {
     const image = (await readFile(join(dir, id + "-source.png"))).toString("base64");
     const result = await page.evaluate(async ({id, image, lens, crop}) => {
@@ -92,7 +93,7 @@ try {
   }
   if (compare) {
     await page.evaluate(() => fastGlass.destroy());
-    console.log(inputs.length, "standalone WebGPU frames matched the full pipeline");
+    console.log(inputs.length, "standalone",webgl ? "WebGL 2" : "WebGPU","frames matched the full pipeline");
   }
   if (!motion && !calibration) {
     if (!regions) console.log("Web glass batches", await page.evaluate(checkBatches, {webgl, batches}));

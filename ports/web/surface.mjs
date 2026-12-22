@@ -305,7 +305,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           arm();
         }
       }
-      if (webgpuReason) {
+      if (webgpuReason && !useGeneral) {
         // No supported context means no WebGL module or generated GLSL
         // download. Don't bind a context after the owner revoked access.
         if (reduced.matches || opaque() || signal.aborted) return;
@@ -317,7 +317,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         webglBound = true;
         const {openWebGLRenderer} = await import("./webgl.mjs");
         if (signal.aborted || reduced.matches || opaque()) return;
-        next = await openWebGLRenderer(canvas, load, signal, overlay, gl);
+        next = await openWebGLRenderer(canvas, load, signal, overlay, gl, preferStandalone);
+        if (!signal.aborted && next.reason === "webgl-pipeline") preferStandalone = false;
       }
       if (signal.aborted) next.renderer?.destroy();
       else if (!next.renderer) fallback(next.error, next.reason);

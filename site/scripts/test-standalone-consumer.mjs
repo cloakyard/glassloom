@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 // A new device per mount, one verified shader download. Time from mount
 // through the first canvas readback, excluding pixel comparison and teardown.
-export async function checkStandalone(browser, url, src, pairs = 0) {
+export async function checkStandalone(browser, url, src, pairs = 0, webgl = false) {
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
@@ -10,10 +10,16 @@ export async function checkStandalone(browser, url, src, pairs = 0) {
     await page.route("**/standalone.html", route => route.fulfill({contentType:"text/html",body:
       '<body style="margin:0"><canvas style="position:fixed;width:393px;height:157px"></canvas>' +
       '<div style="position:fixed;left:31.5px;top:37px;width:188px;height:58px"></div></body>'}));
+    let fetches = 0;
+    await page.route("**/*.wgsl",route => ++fetches === 1 ? route.continue() : route.abort());
     await page.goto(new URL("standalone.html", url).href);
-    const result = await page.evaluate(async ({src,pairs}) => {
+    const result = await page.evaluate(async ({src,pairs,webgl}) => {
       const {mountSurface,loadShader} = await import(src);
-      const full = await loadShader();
+      let full = await loadShader();
+      if (webgl) {
+        Object.defineProperty(navigator,"gpu",{value:undefined});
+        full = (await import(new URL("glass-glsl.mjs",new URL(src,location.href)).href)).glassFragment();
+      }
       const art = document.querySelector("canvas"), target = document.querySelector("div");
       const read = document.createElement("canvas").getContext("2d",{willReadFrequently:true});
       read.canvas.width = 393;
@@ -27,31 +33,59 @@ export async function checkStandalone(browser, url, src, pairs = 0) {
       }};
       // Inspect the source actually bound to each real pipeline. Passing
       // an override to the full shader still makes the driver parse it.
-      const sources = new WeakMap(), create = GPUDevice.prototype.createShaderModule;
-      GPUDevice.prototype.createShaderModule = function(desc) {
-        const module = create.call(this,desc);
-        sources.set(module,desc.code);
-        return module;
-      };
-      let compact;
-      const compile = GPUDevice.prototype.createRenderPipelineAsync;
-      const programs = [], devices = new WeakSet();
-      let hold, deviceCount = 0;
-      GPUDevice.prototype.createRenderPipelineAsync = function(desc) {
-        const pipeline = compile.call(this,desc);
-        if (desc.fragment.entryPoint !== "fragment") return pipeline;
-        if (!devices.has(this)) { devices.add(this); deviceCount++; }
-        const standalone = !!desc.fragment.constants?.ordinary_surface;
-        const code = sources.get(desc.fragment.module);
+      const programs = [], devices = new WeakSet(), live = new Set();
+      let compact, hold, deviceCount = 0;
+      function record(device,standalone,code) {
+        if (!devices.has(device)) { devices.add(device); deviceCount++; }
         if (standalone) {
           if (!code || code.length >= full.length || code.includes("@general-only"))
             throw Error("Standalone startup still parses general-only glass");
           compact = code;
         } else if (code !== full) throw Error("Missing full shader after material switch");
         programs.push(standalone);
-        if (hold && !standalone) return hold(pipeline,this);
-        return pipeline;
-      };
+      }
+      if (webgl) {
+        const proto = WebGL2RenderingContext.prototype;
+        const {shaderSource,linkProgram,deleteProgram,getExtension,getProgramParameter} = proto;
+        proto.shaderSource = function(shader,code) {
+          if (code.includes("GlassParameters")) record(this,code !== full,code);
+          return shaderSource.call(this,shader,code);
+        };
+        proto.linkProgram = function(program) {
+          live.add(program);
+          return linkProgram.call(this,program);
+        };
+        proto.deleteProgram = function(program) {
+          live.delete(program);
+          return deleteProgram.call(this,program);
+        };
+        // Stop only the upgrade, after the real program has been submitted.
+        const completion = 0x91b1;
+        proto.getExtension = function(name) {
+          if (hold && name === "KHR_parallel_shader_compile") return {COMPLETION_STATUS_KHR:completion};
+          return getExtension.call(this,name);
+        };
+        proto.getProgramParameter = function(program,key) {
+          if (hold && key === completion) { hold(); return false; }
+          return getProgramParameter.call(this,program,key);
+        };
+      } else {
+        const sources = new WeakMap(), create = GPUDevice.prototype.createShaderModule;
+        GPUDevice.prototype.createShaderModule = function(desc) {
+          const module = create.call(this,desc);
+          sources.set(module,desc.code);
+          return module;
+        };
+        const compile = GPUDevice.prototype.createRenderPipelineAsync;
+        GPUDevice.prototype.createRenderPipelineAsync = function(desc) {
+          const pipeline = compile.call(this,desc);
+          if (desc.fragment.entryPoint !== "fragment") return pipeline;
+          const standalone = !!desc.fragment.constants?.ordinary_surface;
+          record(this,standalone,sources.get(desc.fragment.module));
+          if (hold && !standalone) return hold(pipeline,this);
+          return pipeline;
+        };
+      }
       const active = [{continuous:true,strength:0},{strength:.5},{strength:1},
         {role:"slider",lift:.75},{standard:{thickness:"thin"}}];
       const general = [{role:"button",pressed:true},{active:false},{group:{spacing:24}}];
@@ -64,7 +98,7 @@ export async function checkStandalone(browser, url, src, pairs = 0) {
           onState({reason,detail,backend}) {
             if (reason) return fail(Error(detail));
             if (!backend || !done) return;
-            if (backend !== "WebGPU") return fail(Error(backend));
+            if (backend !== (webgl ? "WebGL 2" : "WebGPU")) return fail(Error(backend));
             read.drawImage(canvas,0,0);
             done(read.getImageData(0,0,393,157).data);
             done = null;
@@ -120,14 +154,19 @@ export async function checkStandalone(browser, url, src, pairs = 0) {
           throw Error("Switch replaced the device or recompiled the original pipeline");
         }
       }
-      // Revoke while a full pipeline is pending. Only a fresh device
-      // may draw approved replacement pixels, even after the old job ends.
+      // Revoke during an upgrade. A replacement must use a fresh program
+      // even if the first compilation completes after the new frame.
       const {surface,canvas,draw,change} = mount(true);
       await draw(active[0]);
       let resume, lost;
       const waiting = new Promise((resolve,reject) => {
         const limit = setTimeout(() => reject(Error("Missing general pipeline")),15000);
         hold = async (pipeline,device) => {
+          if (webgl) {
+            clearTimeout(limit);
+            resolve();
+            return;
+          }
           hold = null;
           const compiled = await pipeline;
           lost = device.lost;
@@ -139,18 +178,23 @@ export async function checkStandalone(browser, url, src, pairs = 0) {
       change(general[0]);
       await waiting;
       surface.setBackdrop(null);
-      await lost;
+      if (webgl) {
+        hold = null;
+        if (live.size) throw Error("Held WebGL programs survived revocation");
+      } else await lost;
       if (!canvas.hidden || art.width !== 1 || canvas.width !== 1) throw Error("Exposed revoked artwork");
       surface.setBackdrop(source);
       await draw(general[0]);
-      resume();
+      resume?.();
       await draw(active[1]);
       surface.destroy();
+      if (live.size) throw Error("Undeleted WebGL glass program");
       const bytes = source => new TextEncoder().encode(source).length;
       return {matchedMaterials:expected.size, switches:general.length, replacement:programs.slice(-3),
         moduleBytes:{full:bytes(full),standalone:bytes(compact)}};
-    },{src,pairs});
+    },{src,pairs,webgl});
     assert.deepEqual(errors,[]);
+    assert.equal(fetches,1);
     if (!pairs) {
       const {moduleBytes,...checks} = result;
       assert(moduleBytes.standalone > 0 && moduleBytes.standalone < moduleBytes.full);
