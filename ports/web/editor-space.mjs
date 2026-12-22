@@ -2,7 +2,7 @@
 // Each mount snapshots its values so later edits cannot split their layout.
 export const editorDefaults = Object.freeze({
   breakpoints:Object.freeze({tablet:700,wide:1000,shortWidth:520,shortHeight:560}),
-  spring:Object.freeze({duration:350,reversalImpulse:.16}),
+  spring:Object.freeze({duration:350,reversalImpulse:.16,velocityWindow:40}),
   delay:300,
 });
 

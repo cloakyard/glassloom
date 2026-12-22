@@ -211,6 +211,35 @@ try {
 // Compare the indicator's transform to the SwiftUI layout trajectory. Seeking
 // removes browser scheduling latency. The reference retains its capture timing.
 async function measureSpring(page) {
+  // Isolate interpolation error from capture latency. Seek the actual
+  // animated DOM bounds, including the shortened tail at the rest position.
+  const cadence = await page.evaluate(async () => {
+    const {mountTabDock} = await import("/index.mjs");
+    const bar = document.querySelector("nav");
+    const dock = mountTabDock(bar,{selection:"photo",adaptive:{container:bar.parentElement}});
+    const [a,b] = [...bar.querySelectorAll("button")].map(el => el.getBoundingClientRect().left);
+    dock.update({selection:"batch"});
+    const [animation] = dock.indicator.getAnimations();
+    animation.pause();
+    const results = [60,120].map(hz => {
+      let sum = 0, worst = 0;
+      for (let i=0;i<=hz;i++) {
+        const t = 2*Math.PI*i/(.35*hz);
+        const expected = b+(a-b)*(1+t)*Math.exp(-t);
+        animation.currentTime = 1000*i/hz;
+        const error = Math.abs(dock.indicator.getBoundingClientRect().left-expected);
+        worst = Math.max(worst,error);
+        sum += error;
+      }
+      return {hz,travel:Math.abs(b-a),meanPx:sum/(hz+1),worstPx:worst};
+    });
+    dock.destroy();
+    return results;
+  });
+  for (const run of cadence) {
+    assert(run.travel > 0 && Number.isFinite(run.worstPx));
+    console.log(JSON.stringify({reference:"350 ms smooth response",...run}));
+  }
   const trials = ["","repeat","retarget"].flatMap(run => JSON.parse(execFileSync("python3",
     ["scripts/verify-group-motion.py",join("evidence/interaction/group-motion",run),"--samples"],
     {cwd:new URL("../../",import.meta.url),encoding:"utf8"})));

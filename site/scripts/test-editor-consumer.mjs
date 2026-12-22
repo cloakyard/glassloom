@@ -1069,7 +1069,8 @@ async function checkEditorOptions(page,src) {
     const [bar,inspector,stage] = host.children;
     const options = {container:host,breakpoints:{tablet:800,wide:910},
       spring:{duration:editorDefaults.spring.duration*2,reversalImpulse:0}};
-    for (const bad of [{breakpoints:{tablet:900,wide:800}},{spring:{duration:-1}},{spring:{reversalImpulse:2}}]) {
+    for (const bad of [{breakpoints:{tablet:900,wide:800}},{spring:{duration:-1}},
+      {spring:{reversalImpulse:2}},{spring:{velocityWindow:-1}}]) {
       const before = host.innerHTML;
       try { mountTabDock(bar,{adaptive:bad}); throw Error("Invalid configuration accepted"); }
       catch (error) { if (!(error instanceof RangeError) || host.innerHTML !== before) throw error; }
@@ -1117,7 +1118,55 @@ async function checkEditorOptions(page,src) {
     if (instant.indicator.getAnimations().length ||
         Math.abs(instant.indicator.getBoundingClientRect().left-last.getBoundingClientRect().left)>1)
       throw Error("Zero duration must place the selection immediately");
-    instant.destroy(); tools.destroy(); layout.destroy(); host.remove();
+    instant.destroy();
+    // Deliver the same 96 pt drag at two input rates. A stationary hold
+    // must dissipate launch speed without changing the selected panel.
+    function release(samples,wait,velocityWindow) {
+      const changes = [];
+      const dock = mountTabDock(bar,{selection:"a",onChange:key => changes.push(key),
+        adaptive:{container:host,spring:{velocityWindow}}});
+      const box = first.getBoundingClientRect();
+      function send(type,dx,time) {
+        const event = new PointerEvent(type,{bubbles:true,pointerId:29,isPrimary:true,
+          pointerType:"touch",buttons:type === "pointerup" ? 0 : 1,
+          clientX:box.left+box.width/2+dx,clientY:box.top+18});
+        Object.defineProperty(event,"timeStamp",{value:time});
+        first.dispatchEvent(event);
+      }
+      send("pointerdown",0,0);
+      for (let i=1;i<=samples;i++) send("pointermove",96*i/samples,100*i/samples);
+      send("pointerup",96,100+wait);
+      if (changes.join() !== "b") throw Error("Release did not commit once");
+      const indicator = dock.indicator;
+      const [animation] = indicator.getAnimations();
+      animation.pause();
+      animation.currentTime = 40;
+      const result = indicator.getBoundingClientRect().left-box.left;
+      if (result > last.getBoundingClientRect().left-box.left) throw Error("Release overshot the last tab");
+      dock.destroy();
+      return result;
+    }
+    const fast = release(6,0,40), dense = release(12,0,40);
+    const held = release(12,400,40), idle = release(12,0,0);
+    if (Math.abs(fast-dense) > .1 || Math.abs(held-idle) > .1 || fast-held < 5)
+      throw Error("Unexpected release speeds "+[fast,dense,held,idle]);
+    // Unequal tab widths must not jump at launch or during a reversal.
+    first.style.flex = "0 0 100px";
+    const unequal = mountTabDock(bar,{selection:"a",adaptive:{container:host}});
+    const bounds = ms => {
+      const [animation] = unequal.indicator.getAnimations();
+      animation.pause();
+      animation.currentTime = ms;
+      return unequal.indicator.getBoundingClientRect();
+    };
+    unequal.update({selection:"b"});
+    const start = bounds(0), moving = bounds(100);
+    unequal.update({selection:"a"});
+    const turnBox = bounds(0);
+    if (Math.abs(start.width-width(first)) > .1 || moving.width <= start.width ||
+        moving.width >= width(last) || Math.abs(turnBox.left-moving.left) > .1 ||
+        Math.abs(turnBox.right-moving.right) > .1) throw Error("Lens edge jumped during a turn");
+    unequal.destroy(); tools.destroy(); layout.destroy(); host.remove();
   },src);
 }
 

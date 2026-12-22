@@ -1,4 +1,5 @@
 import {bindContact} from "./contact.mjs";
+import {createSpring} from "./spring.mjs";
 import {editorBreakpoints, editorDefaults, watchEditorSpace} from "./editor-space.mjs";
 
 const translate = (x,y) => "translate("+x+"px,"+y+"px)";
@@ -7,36 +8,45 @@ const contains = (box,x,y) => x >= box.left && x < box.right && y >= box.top && 
 // Validate before bindTabs installs listeners or changes panel visibility.
 export function dockOptions(options) {
   const spring = {...editorDefaults.spring,...options.spring};
-  const {duration,reversalImpulse} = spring;
-  if (!Number.isFinite(duration) || duration < 0 || !Number.isFinite(reversalImpulse) ||
+  const {duration,reversalImpulse,velocityWindow} = spring;
+  if (!Number.isFinite(velocityWindow) || velocityWindow < 0 || !Number.isFinite(reversalImpulse) ||
       reversalImpulse < 0 || reversalImpulse > 1)
-    throw new RangeError("Expected nonnegative milliseconds and a reversal impulse from 0 to 1");
+    throw new RangeError("Expected a nonnegative velocity window and a reversal impulse from 0 to 1");
+  spring.response = createSpring({duration});
   return {...options,spring,breakpoints:editorBreakpoints(options.breakpoints)};
 }
 
-// GlassPairMotion's critically damped response. Speed is
-// signed travel per unit of normalized time t, not pixels per display frame.
-function glide(marker,from,to,y,speed,{duration,reversalImpulse}) {
+// Both edges travel together. If the destination changes width, interpolate
+// the actual bounds so a refracting layer sees the same pill as the DOM.
+function glide(marker,from,to,y,width,nextWidth,speed,{response,reversalImpulse}) {
   const distance = to-from;
-  if (Math.abs(distance) < .02) return;
-  const omega = 2*Math.PI/duration;
-  const slope = speed*distance < 0 ? 1-reversalImpulse : 1-Math.min(1,speed/distance);
-  // Sample densely near takeoff and sparsely in the tail. Let the compositor
-  // interpolate at the display rate, including on the solid fallback.
+  const span = Math.max(Math.abs(distance),Math.abs(to+nextWidth-from-width));
+  if (span < .02) return;
+  const {omega,sample} = response;
+  const launch = !distance ? 0 : speed*distance < 0 ? omega*reversalImpulse : Math.min(omega,speed/distance);
+  // Match the exact derivative at each key using cubic Hermite segments.
+  // Uniform x control points make the easing parameter linear in time.
   const keys = [];
-  let t = 0;
+  const interval = 250/omega;
+  let previous;
   for (let i=0;i<=64;i++) {
-    t = (i/16)**2;
-    const remaining = distance*(1+slope*t)*Math.exp(-t);
-    if (Math.abs(remaining) < .02 || i === 64) break;
-    keys.push({offset:t,transform:translate(to-remaining,y)});
+    const state = sample(0,1,launch,i*interval);
+    const done = (1-state.value)*span < .02 || i === 64;
+    const progress = done ? 1 : state.value;
+    const key = {transform:translate(from+distance*progress,y)};
+    if (width !== nextWidth) key.width = width+(nextWidth-width)*progress+"px";
+    if (previous) {
+      const factor = interval/(3000*(progress-previous.value));
+      const a = previous.velocity*factor, b = done ? 1 : 1-state.velocity*factor;
+      keys.at(-1).easing = "cubic-bezier("+1/3+","+a+","+2/3+","+b+")";
+    }
+    keys.push(key);
+    if (done) break;
+    previous = state;
   }
-  for (const key of keys) key.offset /= t;
-  keys.push({offset:1,transform:translate(to,y)});
-  const animation = marker.animate(keys,t/omega);
+  const animation = marker.animate(keys,(keys.length-1)*interval);
   return {animation, speed() {
-    const elapsed = omega*animation.currentTime;
-    return distance*(1-slope+slope*elapsed)*Math.exp(-elapsed);
+    return distance*sample(0,1,launch,Math.max(0,animation.currentTime)).velocity;
   }};
 }
 
@@ -61,7 +71,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   const styled = root.classList.contains("gl-destinations");
   root.classList.add("gl-destinations");
   root.prepend(marker);
-  let joined = false, drag, last, motion, frame = 0;
+  let joined = false, drag, last, motion, frame = 0, releaseSpeed = 0;
   const usable = tab => root.contains(tab) && availableTab(tab);
   const selected = () => tabs.find(tab => usable(tab) && tab.getAttribute("aria-selected") === "true");
   const matches = (node,box) => {
@@ -78,17 +88,19 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     if (!marker.hidden && !(tracking && motion) && last?.x === x && last.y === y && last.width === box.width &&
         last.height === box.height && last.left === area.left && last.top === area.top) return;
     const animate = !marker.hidden && spring.duration > 0 && !reduced.matches && !tracking &&
-      last.y === y && last.x !== x && last.left === area.left && last.top === area.top;
+      last.y === y && (last.x !== x || last.width !== box.width) && last.left === area.left && last.top === area.top;
     // Read the actual composited position only when interrupting a spring.
-    const from = animate && motion ? marker.getBoundingClientRect().left-area.originX : last?.x;
-    const speed = animate && motion ? motion.speed() : 0;
+    const visible = animate && motion ? marker.getBoundingClientRect() : null;
+    const from = visible ? visible.left-area.originX : last?.x;
+    const width = visible?.width ?? last?.width;
+    const speed = visible ? motion.speed() : releaseSpeed;
     stop();
     if (marker.hidden) marker.hidden = false;
     if (last?.width !== box.width) marker.style.width = box.width+"px";
     if (last?.height !== box.height) marker.style.height = box.height+"px";
     last = {x,y,width:box.width,height:box.height,left:area.left,top:area.top};
     marker.style.transform = translate(x,y);
-    if (animate) motion = glide(marker,from,x,y,speed,spring);
+    if (animate) motion = glide(marker,from,x,y,width,box.width,speed,spring);
     if (motion) {
       motion.animation.onfinish = motion.animation.oncancel = settle;
       if (invalidate) frame = win.requestAnimationFrame(follow);
@@ -148,6 +160,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const items = tabs.filter(usable).map(node => ({node,box:node.getBoundingClientRect()}));
       const start = items.find(item => item.node === tab);
       drag = {area:measureDock(), items, start, rtl:root.matches(":dir(rtl)"),
+        time:e.timeStamp, speed:0, offset:0,
         left:Math.min(...items.map(item => item.box.left)), right:Math.max(...items.map(item => item.box.right))};
       if (tab === selected()) root.toggleAttribute("data-gl-pressed",true);
     },
@@ -180,7 +193,17 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         else position();
       } else {
         const grip = drag.grip;
-        place(grip,area,Math.max(left,Math.min(right-grip.width,grip.left+dx)));
+        const at = Math.max(left,Math.min(right-grip.width,grip.left+dx));
+        // Filter actual lens travel, excluding motion past the track ends.
+        // Equal speeds sampled at 60 and 120 Hz give the same response.
+        const dt = e.timeStamp-drag.time;
+        if (spring.velocityWindow && dt > 0) {
+          const speed = (at-grip.left-drag.offset)*1000/dt;
+          drag.speed += (speed-drag.speed)*-Math.expm1(-dt/spring.velocityWindow);
+          drag.time = e.timeStamp;
+          drag.offset = at-grip.left;
+        }
+        place(grip,area,at);
       }
     },
     end({axis}) {
@@ -188,9 +211,13 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const target = drag?.target;
       const next = target && matches(target.node,target.box) && matches(drag.start.node,drag.start.box)
         ? target.node : null;
+      const commit = axis === "x" && next && usable(next);
+      releaseSpeed = commit ? drag.speed : 0;
       release();
-      if (axis === "x" && next && usable(next)) next.click();
-      position();
+      try {
+        if (commit) next.click();
+        position();
+      } finally { releaseSpeed = 0; }
     },
     cancel:reset,
   });
