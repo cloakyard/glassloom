@@ -3740,6 +3740,17 @@ With motion disabled in the two apps, SwiftUI used a nil animation and GPUI call
 
 We then enabled macOS Reduce Motion and ran `--system-reduced` with the app overrides off. SwiftUI read the environment and chose a nil animation. GPUI’s `GlassPairMotion` read the system preference during layout. On macOS 27.2.1 at 2×, both windows went directly from 32 pt to 4, 32, 4 and 32 pt in both appearances. All 196 complete frames showed an endpoint. SwiftUI presented the new positions 17.2–30.5 ms after each command and GPUI took 17.1–25.8 ms. This tests the fixture’s response to the setting at startup. A change during an in-flight merge remains untested. [System replay](../evidence/interaction/group-motion/reduced-system/results.json) · [SwiftUI environment](../evidence/interaction/group-motion/reduced-system/light/swiftui/timeline.json) · [GPUI timeline](../evidence/interaction/group-motion/reduced-system/light/gpui/timeline.json)
 
+#### Spring position and velocity
+
+On macOS 26.7.3 with Xcode 26.6, [SwiftUI Spring](../reference/interaction/SpringSamples.swift) supplied 1,984 samples per solver. Each of four responses (smooth, two levels of bounce and the desktop switch fit) started from four input states, including an impulse at the target. We sampled every 1/120 s through one second, then checked 93 ms, 147 ms and two seconds separately. No display or input device was involved.
+
+| Maximum absolute difference from SwiftUI | Position (pt) | Velocity (pt/s) |
+| --- | ---: | ---: |
+| [Rust](../scripts/check-springs.rs), nanosecond timestamps | 1.29 × 10⁻⁷ | 6.52 × 10⁻⁶ |
+| [Web](../scripts/check-springs.mjs), floating-point milliseconds | 2.14 × 10⁻¹⁴ | 1.71 × 10⁻¹³ |
+
+These upper bounds round up. [Repeat the comparison](../scripts/check-springs) on each OS. A control can constrain speed at the end of its track, blend out a lift on release or suppress motion for accessibility. Check those behaviors in recordings before drawing conclusions about the visible response.
+
 #### Spring travel in the Web dock
 
 The dock now interpolates position and velocity together between spring samples. In Linux Chromium 161.0.8219.4, seeking a 128 CSS px move over one second reduced the worst difference from the analytical curve from 0.066 to 0.014 CSS px at 60 Hz and from 0.077 to 0.016 at 120 Hz, compared with `da1040b8`. From the repo root, pass the extracted Web package folder to `node site/scripts/measure-editor.mjs path/to/glassloom-web --spring` to repeat. Against the 18 recorded SwiftUI toolbar transitions on macOS 27.2.1, mean and worst errors still round to 1.31 and 5.91 pt. More accurate interpolation alone did not close the recorded gap. Seeking an animation does not measure display latency.
