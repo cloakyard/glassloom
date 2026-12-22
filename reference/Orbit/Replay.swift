@@ -16,10 +16,12 @@ private final class PlayerWindow: NSWindow {
     override func sendEvent(_ event: NSEvent) {
         if event.type == .leftMouseDown, let host = contentView {
             let hit = host.hitTest(event.locationInWindow)
-            print("Mouse down", event.locationInWindow, "target", hit.map { String(describing: type(of: $0)) } ?? "none")
             if let slider = hit as? NSSlider {
-                print("Slider enabled", slider.isEnabled, "range", slider.minValue, slider.maxValue,
-                      "local point", slider.convert(event.locationInWindow, from: nil), "bounds", slider.bounds)
+                let start = ProcessInfo.processInfo.systemUptime
+                print("Slider press", slider.convert(event.locationInWindow, from: nil), "continuous", slider.isContinuous)
+                super.sendEvent(event)
+                print("Slider press handler returned after", ProcessInfo.processInfo.systemUptime - start)
+                return
             }
         }
         super.sendEvent(event)
@@ -98,12 +100,28 @@ private final class PlayerWindow: NSWindow {
         // points at 1×, matching AppKit's normal mouse delivery.
         let start = rail.midX, end = rail.minX + 12 + (rail.width - 24) * 0.25
         let y = rail.midY.rounded()
+        var previous = start
         func point(_ type: NSEvent.EventType, _ x: CGFloat) {
             let location = NSPoint(x: x, y: r.height - y)
             let loop = CFRunLoopGetMain()
             CFRunLoopPerformBlock(loop, CFRunLoopMode.commonModes.rawValue) {
                 MainActor.assumeIsolated {
                     (NSApp.window(withWindowNumber: r.windowID) as? PlayerWindow)?.recordedLocation = location
+                }
+            }
+            defer { previous = x }
+            // A mouse event made only from its location has zero relative
+            // travel. Supply both forms of motion to the native slider.
+            if type == .leftMouseDragged,
+               let event = NSEvent.mouseEvent(with: type, location: location, modifierFlags: [],
+                   timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: r.windowID, context: nil,
+                   eventNumber: 0, clickCount: 1, pressure: 1),
+               let raw = event.cgEvent {
+                raw.setIntegerValueField(.mouseEventDeltaX, value: Int64(x - previous))
+                if let drag = NSEvent(cgEvent: raw), drag.windowNumber == r.windowID {
+                    print("Slider drag", drag.locationInWindow, "delta", drag.deltaX)
+                    r.post(drag)
+                    return
                 }
             }
             r.mouse(type, x, y, clicks: type == .mouseMoved ? 0 : 1)
@@ -113,8 +131,8 @@ private final class PlayerWindow: NSWindow {
         point(.leftMouseDown, start)
         try await shot("press", after: 240)
         for i in 1...10 {
-            point(.leftMouseDragged, start + (end-start)*CGFloat(i)/10)
-            try await Task.sleep(for: .milliseconds(20))
+            point(.leftMouseDragged, (start + (end-start)*CGFloat(i)/10).rounded())
+            try await Task.sleep(for: .milliseconds(40))
         }
         try await shot("scrub", after: 240)
         point(.leftMouseUp, end)
