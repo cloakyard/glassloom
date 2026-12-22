@@ -13,10 +13,10 @@ node site/orbit/build.mjs Orbit.html
 
 Open **Orbit.html** in a browser that runs local JavaScript. You can also copy just that file to a phone. If a file viewer blocks scripts, serve the file over HTTPS. The local player sends no network requests.
 
-1. Tap **Play**. Scrub the timeline, play the next track and tap the heart. Open **Favorites** to return to it. Favorites and playback history last until you reload.
+1. Hold the timeline away from the thumb. The lens and time should preview your touch immediately. Drag, pause, then lift to seek. Press Escape during a drag to cancel. Tap **Play** and save a track with the heart. Favorites and playback history last until you reload.
 2. Open the finish menu at the top. Check the active renderer, then switch between **Clear**, **Regular** and **Frosted**. Use the sun or moon to change appearance without changing the photo. **Solid** keeps the controls usable without refraction.
 3. Drag the record sleeve. Watch a bright edge of the landscape pass under the player. Let go, then catch it on the return. Reduce Motion keeps the player still.
-4. Slide from **Playing** toward **Queue**. The selection should follow your finger while the player stays visible. Release on Queue to switch, or release outside the bar to cancel. Try an immediate tap back. With a keyboard, use the arrow keys on the tabs and scrubber.
+4. Hold **Playing**, then slide toward **Queue**. The lens enlarges the focused icon and label, easing off as it crosses between them. The player stays visible until release. Release on Queue to switch, or release outside the bar to cancel. Try an immediate tap back. With a keyboard, use the arrow keys on the tabs and scrubber.
 
 The [Web renderer](../../ports/web/README.md) refracts the supplied landscape, the scrubber track and the dock’s symbols and labels. The browser composites the finish menu over the artwork. Expand the renderer name in that menu for details. WebGL 2 can take over when WebGPU offers no adapter. Reduced transparency, increased contrast and graphics failures can also select solid controls.
 

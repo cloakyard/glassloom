@@ -311,45 +311,70 @@ private struct Player: View {
 private struct OrbitDock: View {
     @Binding var selection: Int
     @Environment(\.accessibilityReduceMotion) private var reduced
-    @GestureState private var finger: CGFloat?
+    @GestureState private var contact: DragGesture.Value?
     private let titles = ["Playing", "Queue", "Favorites"]
     private let symbols = ["waveform", "list.bullet", "heart"]
 
+    private func center(_ width: CGFloat) -> CGFloat {
+        let selected = width * (CGFloat(selection) + 0.5)
+        guard let contact else { return selected }
+        // Keep the grab point inside the capsule. A press on its shoulder
+        // must not move the center to the pointer before travel begins.
+        let origin = floor(contact.startLocation.x / width)
+        let start = width * (origin + 0.5)
+        let x = reduced ? width * (floor(contact.location.x / width) + 0.5)
+                        : start + contact.translation.width
+        return min(2.5 * width, max(width / 2, x))
+    }
+
+    private func destination(_ index: Int, width: CGFloat, x: CGFloat, raised: Bool) -> some View {
+        let distance = min(1, 2 * abs(x / width - CGFloat(index) - 0.5))
+        let focus = 1 - distance * distance * (3 - 2 * distance)
+        return Button { selection = index } label: {
+            VStack(spacing: 2) {
+                Image(systemName: symbols[index]).font(.system(size: 18, weight: .medium))
+                Text(titles[index]).font(.system(size: 12, weight: .semibold))
+            }
+            .foregroundStyle(Int(x / width) == index ? Color.accentColor : .primary)
+            .scaleEffect(raised ? 1 + 0.14 * focus : 1)
+            .animation(reduced ? nil : .spring(duration: 0.23, bounce: 0.24), value: raised)
+            .frame(width: width, height: 48).contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selection == index ? .isSelected : [])
+    }
+
     var body: some View {
         GeometryReader { proxy in
-            let width = proxy.size.width / 3
-            let center = width * (CGFloat(selection) + 0.5)
-            let x = min(proxy.size.width - width/2, max(width/2, finger ?? center))
+            let width = max(1, proxy.size.width / 3)
+            let x = center(width)
+            let raised = contact != nil && !reduced
+            let dragging = abs(contact?.translation.width ?? 0) >= 6
             ZStack(alignment: .leading) {
-                Capsule().fill(.primary.opacity(finger == nil ? 0.12 : 0.05))
+                Capsule().fill(.primary.opacity(raised ? 0.05 : 0.12))
                     .frame(width: width, height: 48)
-                    .glassEffect(finger == nil ? .identity : .clear.interactive(), in: .capsule)
-                    .scaleEffect(finger != nil && !reduced ? 1.07 : 1)
+                    .glassEffect(raised ? .clear.interactive() : .identity, in: .capsule)
+                    .scaleEffect(x: raised ? 1 + 6 / width : 1, y: raised ? 1.125 : 1)
+                    .animation(reduced ? nil : .spring(duration: 0.23, bounce: 0.24), value: raised)
                     .offset(x: x - width/2)
-                    .animation(reduced || finger != nil ? nil : .spring(duration: 0.32, bounce: 0.16), value: x)
+                    .animation(reduced || dragging ? nil : .spring(duration: 0.32, bounce: 0.16), value: x)
                     .allowsHitTesting(false)
                 HStack(spacing: 0) {
                     ForEach(0..<3, id: \.self) { i in
-                        Button { selection = i } label: {
-                            VStack(spacing: 2) {
-                                Image(systemName: symbols[i]).font(.system(size: 18, weight: .medium))
-                                Text(titles[i]).font(.system(size: 12, weight: .semibold))
-                            }
-                            .foregroundStyle(Int(x / width) == i ? Color.accentColor : .primary)
-                            .frame(width: width, height: 48).contentShape(.capsule)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(selection == i ? .isSelected : [])
+                        destination(i, width: width, x: x, raised: raised)
                     }
                 }
             }
             .contentShape(.rect)
-            .simultaneousGesture(DragGesture(minimumDistance: 4)
-                .updating($finger) { drag, value, _ in value = drag.location.x }
+            .simultaneousGesture(DragGesture(minimumDistance: 0)
+                .updating($contact) { drag, value, _ in value = drag }
                 .onEnded { drag in
                     let point = drag.location
+                    let dx = abs(drag.translation.width), dy = abs(drag.translation.height)
+                    if dy >= 6 && dy >= dx { return }
                     if CGRect(origin: .zero, size: proxy.size).contains(point) {
-                        selection = min(2, max(0, Int(point.x / width)))
+                        let target = dx < 6 ? drag.startLocation.x : point.x
+                        selection = min(2, max(0, Int(target / width)))
                     }
                 })
         }

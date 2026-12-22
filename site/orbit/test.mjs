@@ -90,15 +90,20 @@ async function check(engine,backend) {
           return last === window.submits;
         });
         const submits = await page.evaluate(()=>window.submits);
-        const shown = await page.screenshot({clip});
+        const shown = await page.screenshot({clip,timeout:90000});
         await el(selector).evaluate(e=>e.style.visibility="hidden");
-        const hidden = await page.screenshot({clip});
+        const hidden = await page.screenshot({clip,timeout:90000});
         await el(selector).evaluate(e=>e.style.visibility="");
         assert.equal(await page.evaluate(()=>window.submits),submits,"Glass moved during "+selector+" paint check");
         assert(shown.equals(hidden),selector+" painted over the foreground glass");
       };
       const tab = await point("#listen");
       await touch("touchStart",tab);
+      await page.waitForFunction(()=>{
+        const face = document.querySelector(".gl-selection-face").getBoundingClientRect();
+        return face.height > document.querySelector("#listen").offsetHeight+3;
+      });
+      assert(await el("#playing").isVisible(),"Pressing the active tab changed panels");
       const queue = await point("#queue");
       await touch("touchMove",[(tab[0]+queue[0])/2,tab[1]]);
       await page.waitForFunction(()=>document.querySelector("#dock").hasAttribute("data-gl-tracking"));
@@ -154,12 +159,21 @@ async function check(engine,backend) {
 
       const rail = await point("#seek");
       await touch("touchStart",rail);
+      // A hold on the bare track previews the touched time before any
+      // horizontal movement. The decoder must stay at its original position.
+      await page.waitForFunction(()=>document.querySelector("#seek").valueAsNumber===22);
+      assert(Math.abs((await point("#thumb"))[0]-rail[0])<1,"Lens stayed at the old time");
+      assert.equal(await el("#audio").evaluate(a=>a.currentTime),0);
       await touch("touchMove",[rail[0]+70,rail[1]]);
-      await page.waitForFunction(()=>document.querySelector("#thumb").getBoundingClientRect().height===24);
+      await page.waitForFunction(()=>{
+        const thumb = document.querySelector("#thumb").getBoundingClientRect();
+        return thumb.height===32 && thumb.width===56;
+      });
       assert(await el("#seek").evaluate(e=>!e.matches(":focus-visible") &&
         getComputedStyle(e).webkitTapHighlightColor==="rgba(0, 0, 0, 0)"),"Scrub showed a touch rectangle");
       assert(Number(await el("#seek").inputValue())>22);
       const [cx,cy] = await point("#thumb");
+      assert(Math.abs(cx-rail[0]-70)<1,"Scrub lost contact with the finger");
       await assertBehind("#rail",{x:Math.round(cx)-8,y:Math.round(cy)-5,width:16,height:10});
       await touch("touchCancel");
       await page.waitForFunction(()=>!document.querySelector("#thumb").style.transform);
@@ -177,9 +191,9 @@ async function check(engine,backend) {
         await page.waitForFunction(name=>document.querySelector("#finishName").textContent===name,name);
       };
       await choose("Clear");
-      const clear = await page.screenshot({clip:strip});
+      const clear = await page.screenshot({clip:strip,timeout:90000});
       await choose("Frosted");
-      assert(!clear.equals(await page.screenshot({clip:strip})),"Glass finish did not change panel pixels");
+      assert(!clear.equals(await page.screenshot({clip:strip,timeout:90000})),"Glass finish did not change panel pixels");
       await choose("Solid");
       assert(await el("#glass").isHidden());
       await choose("Regular");

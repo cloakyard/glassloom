@@ -1,40 +1,93 @@
 import {bindContact} from "./glassloom/contact.mjs";
-import {createSpring} from "./glassloom/spring.mjs";
+import {createLift,createSpring} from "./glassloom/spring.mjs";
 import {editorLayer,mountSurface} from "./glassloom/surface.mjs";
+import {GlassProfiles} from "./glassloom/profiles.mjs";
 
 const get = id => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const contrast = matchMedia("(prefers-contrast: more)");
 const spring = createSpring({duration:380,bounce:.24});
 
-// An ordinary playback tick only moves the solid DOM dot. During a scrub,
-// the shared slider shader sees the actual stretched, lifted bounds.
+// Dimensions in CSS pixels. A finger obscures much more of the timeline
+// than a pointer. Neither press size changes the range's usable travel.
+const lenses = {
+  thumb:{width:24,height:16},
+  touch:{width:56,height:32,stretch:4,zoom:1.32},
+  pointer:{width:28,height:22,stretch:3,zoom:1.18},
+  tabs:{zoom:1.14,settleWidth:.16},
+};
+// The parent already diffuses the photograph. The lens must keep the
+// lettering and the endpoint of the track sharp as it moves over them.
+const reading = new GlassProfiles();
+reading.set("frost.active.clear",0);
+
 export function thumbMotion(invalidate) {
-  const el = get("thumb");
-  const response = createSpring({duration:225,bounce:.19});
-  let from = 0, to = 0, speed = 0, start = 0, frame = 0;
-  const sample = now => response.sample(from,to,speed,Math.max(0,now-start));
+  const el = get("thumb"), rail = get("rail");
+  const {width,height} = lenses.thumb;
+  rail.style.setProperty("--thumb-width",width+"px");
+  rail.style.setProperty("--thumb-height",height+"px");
+  const spring = createLift(createSpring({duration:235,bounce:.24}));
+  let size = lenses.pointer, frame = 0, held = false;
+  let at = 0, last = 0, speed = 0, span = 0;
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
   function draw(now) {
-    const p = sample(now);
-    const moving = !reduced.matches && now-start < 500 &&
-      (Math.abs(p.value-to)>.001 || Math.abs(p.velocity)>.05);
-    const lift = Math.max(0,moving ? p.value : to);
-    frame = moving ? requestAnimationFrame(draw) : 0;
-    if (!moving) { from = to; speed = 0; }
-    if (lift) el.dataset.lift = String(Math.min(1,lift));
-    else delete el.dataset.lift;
-    el.style.transform = lift ? "scale("+(1+20*lift/14)+","+(1+10*lift/14)+")" : "";
+    frame = 0;
+    const {lift,moving} = reduced.matches ? {lift:Number(held)} : spring.sample(now);
+    // Position stays locked to the pointer. Only the silhouette carries
+    // momentum, relaxing when the finger stops, even before it lifts.
+    const velocity = reduced.matches ? 0 : Math.min(1,Math.abs(speed)/520)*Math.exp(-Math.max(0,now-last)/65);
+    const stretch = velocity>.01 ? size.stretch*velocity : 0;
+    if (moving || stretch) schedule();
+    if (lift) {
+      el.dataset.lift = String(Math.min(1,lift));
+      const w = width+(size.width-width+stretch)*lift;
+      const h = height+(size.height-height-.4*stretch)*lift;
+      el.style.transform = "scale("+w/width+","+h/height+")";
+    } else {
+      delete el.dataset.lift;
+      el.style.transform = "";
+    }
     invalidate();
   }
-  return next => {
-    if (next === to) return;
-    const now = performance.now(), state = sample(now);
-    from = state.value;
-    speed = state.velocity;
-    to = next;
-    start = now;
+  function reset() {
     cancelAnimationFrame(frame);
-    draw(now);
+    spring.reset();
+    speed = 0;
+    if (held) spring.press(performance.now());
+    draw(performance.now());
+  }
+  reduced.addEventListener("change",reset);
+  return {
+    inset:width/2,
+    press(type) {
+      held = true;
+      speed = 0;
+      last = 0;
+      span = rail.getBoundingClientRect().width;
+      size = type === "touch" ? lenses.touch : lenses.pointer;
+      el.dataset.contact = type;
+      spring.press(performance.now());
+      schedule();
+    },
+    move(fraction) {
+      if (!held || reduced.matches) return;
+      const now = performance.now(), dt = now-last;
+      if (last && dt>0) {
+        const v = Math.max(-1200,Math.min(1200,(fraction-at)*span*1000/dt));
+        speed += (v-speed)*-Math.expm1(-dt/40);
+        schedule();
+      }
+      last = now;
+      at = fraction;
+    },
+    release() {
+      held = false;
+      spring.release(performance.now());
+      schedule();
+    },
+    cancel() { held = false; reset(); },
   };
 }
 
@@ -156,13 +209,19 @@ function scrubLayers() {
         ctx.fillStyle = unfilled;
         ctx.fillRect(0,0,w,h);
         ctx.fillStyle = filled;
-        ctx.fillRect(0,0,w*fraction,h);
+        if (fraction>0) {
+          capsule(ctx,w*fraction,h);
+          ctx.fill();
+        }
       })};
     }),enabled},
     {...editorLayer(thumb,(box,scale) => {
       const lift = Number(thumb.dataset.lift);
       // A lifted thumb stays clear even when its enclosing player is frosted.
-      return {role:"slider",strength:0,lift,...gleam(box,scale,lift,(ctx,w,h) => {
+      const {zoom} = thumb.dataset.contact === "touch" ? lenses.touch : lenses.pointer;
+      const dark = document.documentElement.dataset.theme==="dark";
+      return {role:"slider",strength:0,profiles:reading,lift,magnification:1+(zoom-1)*lift,
+        ...gleam(box,scale,dark ? lift : -lift,(ctx,w,h) => {
         capsule(ctx,w,h);
         ctx.clip();
         const shine = ctx.createLinearGradient(0,0,0,h);
@@ -173,7 +232,8 @@ function scrubLayers() {
         shine.addColorStop(1,"#ffffffad");
         ctx.fillStyle = shine;
         ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,"+(1-lift)+")";
+        ctx.fillStyle = dark ? "white" : "#19191d";
+        ctx.globalAlpha = 1-lift;
         ctx.fill();
       })};
     }),enabled},
@@ -201,15 +261,17 @@ function maskPanel(panel,controls) {
   };
 }
 
-function dockLayers(bar,indicator,finish) {
+function dockLayers(bar,dock,finish) {
+  const {indicator} = dock;
   const ink = artwork();
   const tabs = [...bar.querySelectorAll("[role=tab]")].map(tab => ({
     tab, glyph:new Path2D(tab.querySelector("path").getAttribute("d")),
   }));
   const face = indicator.firstElementChild;
-  const travelling = () => bar.hasAttribute("data-gl-pressed") ||
-    !!face.style.transform || indicator.getAnimations().length>0;
+  let activeBox, barLeft;
+  const travelling = () => !reduced.matches && (!!face.style.transform || indicator.getAnimations().length>0);
   const layer = editorLayer(bar,(box,scale) => {
+    barLeft = box.x;
     const active = bar.querySelector("[data-gl-highlight]") ?? bar.querySelector('[aria-selected=true]');
     const font = getComputedStyle(active);
     const style = getComputedStyle(bar);
@@ -223,6 +285,7 @@ function dockLayers(bar,indicator,finish) {
       ctx.fill();
       for (const {tab,glyph} of tabs) {
         const b = tab.getBoundingClientRect(), selected = tab===active;
+        if (selected) activeBox = {center:b.x-box.x+b.width/2,width:b.width};
         const x = b.x-box.x, y = b.y-box.y;
         ctx.save();
         ctx.translate(x,y);
@@ -248,9 +311,22 @@ function dockLayers(bar,indicator,finish) {
       }
     })};
   });
-  // The lifted lens takes the switch material's outward ray. Its stroke
-  // and the refracted symbols are composited in the same frame.
-  return [layer,{...editorLayer(indicator,()=>({role:"switch",strength:0,lift:.72})),enabled:travelling}];
+  // The symbols stay in their cached texture while the lens moves over it.
+  const smooth = t => t*t*(3-2*t);
+  return [layer,{...editorLayer(indicator,box=>{
+    // At the midpoint the bevel crosses two different labels. Ease the
+    // zoom down there instead of pulling half of each word toward the rim.
+    const center = box.x+box.width/2-barLeft;
+    const distance = Math.abs(center-activeBox.center)/activeBox.width;
+    const focus = 1-smooth(Math.min(1,2*distance));
+    // A tap can end while the lens is still over the previous tab.
+    // Let travel carry the optical lift until the final approach. The
+    // same curve runs backwards if the user catches a returning lens.
+    const approach = smooth(Math.min(1,distance/lenses.tabs.settleWidth));
+    const lift = focus*Math.max(dock.lift,approach);
+    return {role:"switch",strength:0,profiles:reading,lift:.06+.19*lift,
+      magnification:1+(lenses.tabs.zoom-1)*lift};
+  }),enabled:travelling}];
 }
 
 export function mountGlass(dock,scene) {
@@ -292,7 +368,7 @@ export function mountGlass(dock,scene) {
       }),
       ...scrubLayers(),
       editorLayer(get("finish"),finish), editorLayer(get("theme"),finish),
-      ...dockLayers(bar,dock.indicator,()=>({strength:Math.max(.42,strength)})),
+      ...dockLayers(bar,dock,()=>({strength:Math.max(.42,strength)})),
     ],
     onState({backend,mode,detail,canRetry}) {
       const text = backend ? "Glassloom · "+backend : mode === "Opaque" ? "Solid controls" :

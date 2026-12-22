@@ -157,27 +157,25 @@ function progress(value) {
   get("remaining").textContent = "−"+time(Math.ceil(max-value));
   seek.setAttribute("aria-valuetext",time(value)+" of "+time(max));
 }
-const lift = thumbMotion(surface.invalidate);
-function releaseSeek() {
-  dragging = false;
-  lift(0);
-}
+const thumb = thumbMotion(surface.invalidate);
 seek.addEventListener("pointerdown",event=>{
   if (event.isPrimary && event.button===0) seek.focus({focusVisible:false,preventScroll:true});
 });
 const slider = mountTouchSlider(seek,{
-  inset:7,mouse:true,
-  onBegin() { dragging = true; lift(1); },
+  inset:thumb.inset,gripRadius:16,mouse:true,previewOnPress:true,
+  onBegin(type) { dragging = true; thumb.press(type); },
+  onEnd() { dragging = false; thumb.release(); },
   onCancel() {
-    releaseSeek();
+    thumb.cancel();
     seek.valueAsNumber = audio.currentTime;
     progress(audio.currentTime);
   },
 });
-// A press released without movement does not emit a change event.
-window.addEventListener("pointerup",e=>{ if (e.isPrimary && dragging) releaseSeek(); });
-seek.oninput = () => progress(seek.valueAsNumber);
-seek.onchange = () => { releaseSeek(); audio.currentTime = seek.valueAsNumber; };
+seek.oninput = () => {
+  thumb.move(seek.valueAsNumber/Number(seek.max));
+  progress(seek.valueAsNumber);
+};
+seek.onchange = () => { audio.currentTime = seek.valueAsNumber; };
 audio.ontimeupdate = () => {
   if (!dragging) {
     seek.valueAsNumber = audio.currentTime;
@@ -212,6 +210,7 @@ function select(i,playing,remember = true) {
   index = i;
   const track = tracks[i];
   slider.cancel();
+  thumb.cancel();
   dragging = false;
   audio.src = orbitFiles.media[track.file];
   seek.max = track.seconds;
