@@ -484,7 +484,7 @@ mod tests {
     }
 
     #[test]
-    fn both_atlases_cover_every_frame_and_match_the_recorded_extents() {
+    fn slider_atlases_and_live_stretch_match_the_swiftui_replay() {
         for dark in [false, true] {
             let study = Study::load(dark, Track::Slider).unwrap();
             let (native, recorded) = study.replay.counts();
@@ -496,6 +496,42 @@ mod tests {
                     }
                 }
             }
+            // Compare changes in width at SwiftUI presentation times. The
+            // cut 4 pt above center is narrower than a logical bounding box.
+            let profile = GlassCalibration::default();
+            let replay = &study.replay;
+            let difference = |sample: crate::timeline::Sample| {
+                let Frame::Slider(thumb, _) = sample.frame else {
+                    panic!()
+                };
+                let tile = study.native.tile(sample.native);
+                let visible = study.native.section(&tile).unwrap().width;
+                f32::from(thumb.size(&profile).width) - visible
+            };
+            let legs = ["Slow drag", "Fast drag", "Outward", "Reversal", "Return"];
+            let start = |name| replay.phases().find(|p| p.0 == name).unwrap().1;
+            let held = difference(replay.sample(start(legs[0]).next_down()));
+            let mut total = 0.;
+            for leg in legs {
+                let mut ms = replay.adjacent(start(leg).next_down(), true);
+                let mut error = 0.;
+                let mut count = 0;
+                while ms < replay.duration() {
+                    let sample = replay.sample(ms);
+                    if sample.phase != leg {
+                        break;
+                    }
+                    error += (difference(sample) - held).abs();
+                    count += 1;
+                    ms = replay.adjacent(ms, true);
+                }
+                let mean = error / count as f32;
+                assert!(mean < 0.5, "{leg}, dark={dark}: {mean} pt");
+                total += mean;
+            }
+            // Weight each leg equally so a long hold cannot hide a bad turn.
+            let mean = total / legs.len() as f32;
+            assert!(mean < 0.30, "mean stretch error, dark={dark}: {mean} pt");
         }
     }
 
