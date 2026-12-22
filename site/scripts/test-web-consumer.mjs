@@ -31,6 +31,7 @@ import {checkDockConsumer, checkPaneConsumer} from "./test-pane-consumer.mjs";
 
 const path = file => new URL("../../" + file, import.meta.url);
 const measureRecovery = process.argv.includes("--measure-recovery");
+const stress = process.argv.includes("--stress");
 const measureStartup = process.argv.includes("--measure-startup");
 const chromiumOnly = measureRecovery || measureStartup || process.argv.includes("--chromium-only");
 if (chromiumOnly && process.argv.includes("--write")) throw new Error("Record evidence with all three browsers");
@@ -39,7 +40,7 @@ const scratch = await mkdtemp(join(tmpdir(), "glassloom-consumer-"));
 const shader = await readFile(path("shaders/glass.wgsl"));
 const sha256 = createHash("sha256").update(shader).digest("hex");
 const flags = ["--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader"];
-if (measureRecovery) flags.push("--enable-precise-memory-info");
+if (measureRecovery || stress) flags.push("--enable-precise-memory-info");
 const assets = new Map();
 const reads = [];
 let stale = false;
@@ -106,10 +107,10 @@ try {
         console.log(JSON.stringify({version,chromium:browser.version(),renderer:"SwiftShader",runs}));
         continue;
       }
+      const replay = gpu && (measureRecovery || stress)
+        ? (await import("./measure-recovery.mjs")).measureRecoveryMemory : checkBackdropReuse;
       if (measureRecovery) {
-        const {measureRecoveryMemory} = await import("./measure-recovery.mjs");
-        await measureRecoveryMemory(browser, url, "/demo/" + version + "/index.mjs",
-          process.argv.includes("--stress") ? 100 : 12);
+        await replay(browser, url, "/demo/" + version + "/index.mjs", stress ? 100 : 12);
         continue;
       }
       const results = report.browsers[engine.name()] = {version: browser.version()};
@@ -418,13 +419,12 @@ try {
             results.foreground[backend] = await checkForeground(editor, "/demo/" + version + "/index.mjs", backend);
             if (backend === "WebGPU") await editor.evaluate(traceSetup);
             results.protection[backend] = await checkRevocation(editor, "/demo/" + version + "/index.mjs", backend,
-              process.argv.includes("--stress") ? 100 : 3);
-            if (process.argv.includes("--stress")) console.log(backend, results.protection[backend].cycles, "artwork revocations passed");
+              stress ? 100 : 3);
+            if (stress) console.log(backend, results.protection[backend].cycles, "artwork revocations passed");
           } finally { await editor.close(); }
         }
         results.standalone = await checkStandalone(browser, url, "/demo/" + version + "/index.mjs");
-        results.backdropReuse = await checkBackdropReuse(browser, url, "/demo/" + version + "/index.mjs",
-          process.argv.includes("--stress") ? 100 : 12);
+        results.backdropReuse = await replay(browser, url, "/demo/" + version + "/index.mjs", stress ? 100 : 12);
         results.fallbacks = await checkGPUFallbacks(browser, url, assets);
       }
       console.log(engine.name(), "standalone consumer passed", Object.keys(results).slice(1));

@@ -315,8 +315,10 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             surface.invalidate();
           }
           orient(true); await draw();
+          const portrait = cached && window.frameBudget?.(live,"portrait");
           orient(false); await draw();
           if (cached) {
+            const landscape = window.frameBudget?.(live,"landscape");
             // Keep both keyed images and the lower composition live. Alternate
             // a zero-sized panel with a forced solid finish on the same device.
             const expected = reference[frame-1];
@@ -325,7 +327,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             const restoreTimes = measure ? [] : null;
             const tick = () => new Promise(requestAnimationFrame);
             const singlePixel = el => el.width === 1 && el.height === 1;
-            const restored = (phase, target = expected) => new Promise((ok,fail) => {
+            const restored = (phase, target = expected, check = landscape) => new Promise((ok,fail) => {
               const start = performance.now();
               const timeout = setTimeout(() => fail(new Error(backend + " did not resume after " + phase +
                 " (" + (window.pendingSetup?.() || "waiting for first frame") + ")")), deadlineMs);
@@ -342,11 +344,11 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
                 ok();
               };
               reject = fail;
-            });
+            }).then(() => check?.(phase));
             for (let i = 0; i < cycles; i++) {
               work = {paints:0,uploads:0,compiles:0};
               orient(true);
-              await restored("portrait " + i, reference[frame-2]);
+              await restored("portrait " + i, reference[frame-2], portrait);
               orient(false);
               await restored("landscape " + i);
               if (work.paints !== 2 || work.uploads !== 2 || work.compiles) {

@@ -50,7 +50,9 @@ function installMeter(gl) {
     watch("texImage2D",proto.TEXTURE_BINDING_2D,(_target,_level,_internal,_format,_type,source) =>
       textureBytes(source.width,source.height,1));
   }
-  window.sampleFrameMemory = async (phase,live,times) => {
+  // Count bytes as well as handles. Replacing one texture with a larger
+  // allocation would otherwise look like a stable live resource count.
+  function storage(live,phase) {
     let buffers = 0, textures = 0;
     for (const [resource,kind] of live) {
       if (kind === "Buffer") buffers += gl ? sizes.get(resource) : resource.size;
@@ -61,13 +63,26 @@ function installMeter(gl) {
     if (![buffers,textures].every(size => Number.isSafeInteger(size) && (cleared ? size === 0 : size > 0))) {
       throw Error("Unexpected frame allocation in " + phase + " (" + buffers + " buffer bytes, " + textures + " texture bytes)");
     }
+    return {bufferBytes:buffers,textureBytes:textures};
+  }
+  window.frameBudget = (live,orientation) => {
+    const baseline = storage(live,orientation);
+    return (phase) => {
+      const current = storage(live,phase);
+      if (current.bufferBytes !== baseline.bufferBytes || current.textureBytes !== baseline.textureBytes) {
+        throw Error("Frame storage changed after " + phase + " (" + orientation + " " +
+          JSON.stringify(baseline) + ", got " + JSON.stringify(current) + ")");
+      }
+    };
+  };
+  window.sampleFrameMemory = async (phase,live,times) => {
     let firstFrameMs;
     if (times) {
       times.sort((a,b) => a-b);
       const percentile = p => +times[Math.ceil(p*times.length)-1].toFixed(2);
       firstFrameMs = {samples:times.length,p50:percentile(.5),p95:percentile(.95),max:percentile(1)};
     }
-    await window.recordMemory({phase,firstFrameMs,bufferBytes:buffers,textureBytes:textures,
+    await window.recordMemory({phase,firstFrameMs,...storage(live,phase),
       jsHeapBytes:performance.memory.usedJSHeapSize});
   };
 }
@@ -76,7 +91,7 @@ export async function measureRecoveryMemory(browser,url,src,cycles) {
   const session = await browser.newBrowserCDPSession();
   try {
     console.log(JSON.stringify({chromium:browser.version(),renderer:"SwiftShader",cycles,src}));
-    await checkBackdropReuse(browser,url,src,cycles,async (page,backend) => {
+    return await checkBackdropReuse(browser,url,src,cycles,async (page,backend) => {
       await page.exposeFunction("recordMemory",async sample => {
         console.log(JSON.stringify({backend,...sample,...await processMemory(session)}));
       });

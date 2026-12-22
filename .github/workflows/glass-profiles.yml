@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       stress:
-        description: Run 100 artwork revocations, panel resumes and page restores per Web renderer
+        description: Check memory over 100 rotations and panel, tab and page restores per renderer, plus 100 artwork revocations
         type: boolean
         default: false
   push:
