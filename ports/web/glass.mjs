@@ -602,7 +602,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
     }
 
     // draw() submits once. Different layers must never alias the last uniform write.
-    function prepare(index, {values, image, content, artwork}) {
+    function prepare(index, {values, image, content, artwork}, liveImages) {
       if (!slots[index]) {
         const uniform = device.createBuffer({size: values.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
         slots[index] = {uniform};
@@ -613,7 +613,8 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
         device.queue.writeBuffer(slot.uniform, 0, values);
         slot.values = values;
       }
-      if (slot.scratch && (!image || artwork || image.width !== slot.scratch.width || image.height !== slot.scratch.height)) {
+      const shared = image && !artwork && liveImages.get(image);
+      if (slot.scratch && (!image || artwork || shared || image.width !== slot.scratch.width || image.height !== slot.scratch.height)) {
         slot.scratch.destroy();
         slot.scratch = null;
       }
@@ -621,9 +622,9 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
         slot.image = slot.ink = null;
       } else {
         const {width, height} = image;
-        // Queue uploads all run before the pass. Unkeyed images still
-        // need independent scratch storage for simultaneous draws.
-        let texture = artwork ? artwork.texture : slot.scratch;
+        // All uploads precede the pass. Different live sources need
+        // independent storage, but repeated placements can share one copy.
+        let texture = artwork ? artwork.texture : shared || slot.scratch;
         if (!texture) {
           texture = device.createTexture({size: {width, height}, format, usage: usage | GPUTextureUsage.TEXTURE_BINDING});
           if (artwork) artwork.texture = texture;
@@ -633,9 +634,10 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           slot.ink = bind(ink, texture.createView(), sampler, {buffer: slot.uniform});
           slot.image = texture;
         }
-        if (!sameForeground(artwork?.content, content)) {
+        if (!shared && !sameForeground(artwork?.content, content)) {
           device.queue.copyExternalImageToTexture({source: image}, {texture, premultipliedAlpha: true}, {width, height});
           if (artwork) artwork.content = content;
+          else liveImages.set(image, texture);
         }
       }
       return slot;
@@ -757,7 +759,8 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           h = v;
         }
       }
-      let i = 0, ready = 0;
+      // Never carry a live source or assume its pixels survive the next draw.
+      let i = 0, ready = 0, liveImages;
       for (const batch of batches) {
         const {updates, layers, depth, remainingDepth} = batch;
         const store = retained && batch === batches.at(-1);
@@ -801,7 +804,8 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
         const pass = startPass(encoder, target, !overlay || batch !== batches[0]);
         for (const layer of layers) {
           const {rect} = layer;
-          const slot = prepare(i++, layer);
+          if (layer.image && !layer.artwork) liveImages ??= new Map();
+          const slot = prepare(i++, layer, liveImages);
           render(pass, glass, slot.glass, rect);
           if (slot.ink) render(pass, ink, slot.ink, rect);
         }

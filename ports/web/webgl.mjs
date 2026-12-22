@@ -156,7 +156,7 @@ async function initialize(gl, canvas, overlay, signal) {
     retained = undefined;
     damage.length = 0;
     gl.deleteTexture(snapshot);
-    gl.deleteTexture(artwork);
+    gl.deleteTexture(artwork?.handle);
     snapshotFrame = snapshot = artwork = undefined;
     capacityLevels = filteredDepth = 0;
   }
@@ -185,20 +185,29 @@ async function initialize(gl, canvas, overlay, signal) {
     }
     return handle;
   }
-  // GL uploads and draws are ordered, so live images can share scratch storage.
-  function bindArtwork(image, content, entry) {
-    if (entry) {
-      entry.handle ??= texture(0);
-      gl.bindTexture(tex, entry.handle);
-      if (sameForeground(entry.content, content)) return;
-      entry.content = content;
-    } else {
-      artwork ??= texture(0);
-      gl.bindTexture(tex, artwork);
-    }
+  // GL uploads and draws are ordered. A single scratch texture suffices
+  // for live inputs, even across keyed symbols and multiple glass passes.
+  function bindArtwork(image, content, entry, liveImage) {
+    entry ??= artwork ??= {};
+    entry.handle ??= texture(0);
+    gl.bindTexture(tex, entry.handle);
+    if (content ? sameForeground(entry.content, content) : liveImage === image) return;
+    // Canvas dimensions describe the actual pixel source. For other media,
+    // the displayed dimensions can differ from the decoded frame.
+    const canvas = typeof image.getContext === "function";
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(tex, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    try {
+      if (canvas && entry.storageWidth === image.width && entry.storageHeight === image.height) {
+        gl.texSubImage2D(tex, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      } else {
+        gl.texImage2D(tex, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+        entry.storageWidth = canvas ? image.width : undefined;
+        entry.storageHeight = canvas ? image.height : undefined;
+      }
+      entry.content = content;
+    } finally {
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    }
   }
   function bindSnapshot(binding = gl.READ_FRAMEBUFFER) {
     if (!snapshotFrame) {
@@ -427,7 +436,7 @@ async function initialize(gl, canvas, overlay, signal) {
       gl.uniform1f(glassHeight, outputHeight);
       lastHeight = outputHeight;
     }
-    let previousDepth, usedScratch = false;
+    let previousDepth, liveImage;
     for (const batch of batches) {
       const {updates, layers, depth} = batch;
       const store = retained && batch === last;
@@ -469,8 +478,8 @@ async function initialize(gl, canvas, overlay, signal) {
           gl.useProgram(ink);
           gl.uniform1f(inkHeight, outputHeight);
           gl.uniform4fv(box, values.subarray(0, 4));
-          if (!content) usedScratch = true;
-          bindArtwork(image, content, entry);
+          bindArtwork(image, content, entry, liveImage);
+          if (!content) liveImage = image;
           gl.enable(gl.BLEND);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
           gl.disable(gl.BLEND);
@@ -481,8 +490,8 @@ async function initialize(gl, canvas, overlay, signal) {
       }
     }
     // Do not pin the last video frame after a switch to static artwork.
-    if (artwork && !usedScratch) {
-      gl.deleteTexture(artwork);
+    if (artwork && !liveImage) {
+      gl.deleteTexture(artwork.handle);
       artwork = undefined;
     }
     gl.disable(gl.SCISSOR_TEST);

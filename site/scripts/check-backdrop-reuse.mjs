@@ -42,7 +42,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
         const {mountSurface, scrollEdgeLayer, loadShader} = await import(src);
         const gl = backend === "WebGL 2";
         if (gl) Object.defineProperty(navigator, "gpu", {value:undefined});
-        let work, opaque = false, resumes = 0, tabRestores = 0, pageRestores = 0;
+        let work, opaque = false, resumes = 0, tabRestores = 0, pageRestores = 0, rotations = 0;
         // Count explicitly owned resources, excluding the browser's
         // swapchain. Keep the original handles until release to detect
         // missing cleanup even when garbage collection would mask it.
@@ -85,6 +85,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           count(WebGL2RenderingContext.prototype, "bufferSubData", "writes");
           count(WebGL2RenderingContext.prototype, "texSubImage2D", "uploads");
           count(WebGL2RenderingContext.prototype, "texImage2D", "uploads");
+          count(WebGL2RenderingContext.prototype, "texImage2D", "definitions");
           count(WebGL2RenderingContext.prototype, "generateMipmap", "filters");
           count(WebGL2RenderingContext.prototype, "drawArrays", "draws");
           const proto = WebGL2RenderingContext.prototype, blit = proto.blitFramebuffer;
@@ -99,6 +100,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           count(GPUDevice.prototype, "createRenderPipelineAsync", "compiles");
           count(GPUQueue.prototype, "writeBuffer", "writes");
           count(GPUQueue.prototype, "copyExternalImageToTexture", "uploads");
+          count(GPUDevice.prototype, "createTexture", "definitions");
           count(GPURenderPassEncoder.prototype, "draw", "draws");
           count(GPUCommandEncoder.prototype, "beginRenderPass", "filters",
             pass => pass.colorAttachments[0].loadOp === "clear");
@@ -301,6 +303,19 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             await draw();
           }
           work = null;
+          // Change both backing dimensions while keeping the two drawing
+          // sources, their revision and the overlap intact. Use the fresh
+          // renderer for both references, including the first portrait paint.
+          function orient(portrait) {
+            art.style.width = portrait ? "157px" : "419px";
+            art.style.height = portrait ? "419px" : "157px";
+            first.style.left = portrait ? "8px" : "63px";
+            second.style.left = portrait ? "34px" : "150px";
+            clip.x = portrait ? 8 : 63;
+            surface.invalidate();
+          }
+          orient(true); await draw();
+          orient(false); await draw();
           if (cached) {
             // Keep both keyed images and the lower composition live. Alternate
             // a zero-sized panel with a forced solid finish on the same device.
@@ -310,7 +325,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             const restoreTimes = measure ? [] : null;
             const tick = () => new Promise(requestAnimationFrame);
             const singlePixel = el => el.width === 1 && el.height === 1;
-            const restored = phase => new Promise((ok,fail) => {
+            const restored = (phase, target = expected) => new Promise((ok,fail) => {
               const start = performance.now();
               const timeout = setTimeout(() => fail(new Error(backend + " did not resume after " + phase +
                 " (" + (window.pendingSetup?.() || "waiting for first frame") + ")")), deadlineMs);
@@ -322,12 +337,24 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
                 if (elapsed > deadlineMs) lateRestores.push(phase + " (" + Math.round(elapsed) + " ms)");
                 restoreTimes?.push(elapsed);
                 clearTimeout(timeout);
-                if (canvas.hidden || live.size !== active || pixels.length !== expected.length ||
-                    pixels.some((v,j) => v !== expected[j])) return fail(new Error(backend + " stale first frame after " + phase));
+                if (canvas.hidden || live.size !== active || pixels.length !== target.length ||
+                    pixels.some((v,j) => v !== target[j])) return fail(new Error(backend + " stale first frame after " + phase));
                 ok();
               };
               reject = fail;
             });
+            for (let i = 0; i < cycles; i++) {
+              work = {paints:0,uploads:0,compiles:0};
+              orient(true);
+              await restored("portrait " + i, reference[frame-2]);
+              orient(false);
+              await restored("landscape " + i);
+              if (work.paints !== 2 || work.uploads !== 2 || work.compiles) {
+                throw Error(backend + " redundant artwork or setup on rotation " + JSON.stringify(work));
+              }
+              rotations++;
+            }
+            if (measure) await measure("rotated",live,restoreTimes.splice(0));
             for (let i = 0; i < cycles; i++) {
               work = {compiles:0,draws:0,uploads:0};
               opaque = i % 2 === 0;
@@ -462,6 +489,29 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           overlay = undefined;
           await draw();
           if (textures() !== withoutArt) throw Error(backend + " retained the last shared symbol");
+          // Two unkeyed lenses can share a *single frame* of the same
+          // animated canvas. Compare to independent canvases with identical
+          // pixels, including a resize and changes on every frame.
+          revision = undefined;
+          foreground = symbol.canvas;
+          overlay = cached ? foreground : document.createElement("canvas");
+          const stream = work = {paints:0, uploads:0, definitions:0};
+          for (let i = 0; i < 8; i++) {
+            if (i === 4) foreground.width += 1;
+            symbol.fillStyle = i % 2 ? "#f75317" : "#216acc";
+            symbol.fillRect(0,0,foreground.width,foreground.height);
+            if (!cached) {
+              overlay.width = foreground.width;
+              overlay.height = foreground.height;
+              overlay.getContext("2d").drawImage(foreground,0,0);
+            }
+            await draw();
+            if (cached && textures() !== withoutArt + 1) throw Error(backend + " duplicated live artwork");
+          }
+          work = null;
+          foreground = overlay = undefined;
+          await draw();
+          if (textures() !== withoutArt) throw Error(backend + " retained live artwork");
           layers.reverse(); await draw(); await draw(); await draw();
           key++; await draw(); await draw(); await draw();
           pair = false; await draw();
@@ -578,7 +628,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           if (live.size) throw new Error(backend + " leaked " + live.size + " GPU resources");
           if (measure && cached) await measure("destroyed",live);
           host.remove();
-          return {growth,sweep,drag,deeper,overlap,artwork,edges,resize,restoredPixels,fullRestorePixels,sharedUploads,bare};
+          return {growth,sweep,drag,deeper,overlap,artwork,edges,resize,restoredPixels,fullRestorePixels,sharedUploads,stream,bare};
         }
         const fresh = await run(false), cached = await run(true);
         if (lateRestores.length) throw Error(backend + " exceeded " + deadlineMs + " ms on " + lateRestores.join(", "));
@@ -589,13 +639,14 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           if (changed.reason !== "webgl-source") throw Error("Accepted a changed shader after WebGL restore");
         }
         if (!reference[0].some((v,i) => v !== reference[4][i])) throw new Error("Clear and Frosted were identical");
-        return {frames:reference.length,errors,resumes,tabRestores,pageRestores,growth:cached.growth,baseline:fresh.sweep,reused:cached.sweep,
+        return {frames:reference.length,errors,resumes,tabRestores,pageRestores,rotations,growth:cached.growth,baseline:fresh.sweep,reused:cached.sweep,
           drag:{baseline:fresh.drag,reused:cached.drag},
           deeper:{baseline:fresh.deeper,reused:cached.deeper},
           overlap:{baseline:fresh.overlap,reused:cached.overlap},
           artwork:{baseline:fresh.artwork,reused:cached.artwork},
           edges:{baseline:fresh.edges,reused:cached.edges},
           sharedUploads:{live:fresh.sharedUploads,keyed:cached.sharedUploads},
+          stream:{independent:fresh.stream, shared:cached.stream},
           bare:cached.bare,
           resize:{baseline:fresh.resize,reused:cached.resize},
           ...(gl ? {restoredPixels:cached.restoredPixels, fullRestorePixels:cached.fullRestorePixels} : {})};
@@ -603,13 +654,16 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
       assert.equal(result.resumes, cycles);
       assert.equal(result.tabRestores, cycles);
       assert.equal(result.pageRestores, cycles);
+      assert.equal(result.rotations, cycles);
       assert.equal(shaderRequests, 1);
       assert.deepEqual(result.errors, [], backend + " differed from a full repaint");
       assert(result.baseline.filters > 0 && result.baseline.uploads === 8 && result.baseline.paints === 8);
       assert.deepEqual(result.reused, {paints:0,uploads:0,filters:0}, backend + " repeated static artwork work");
       const gpu = backend === "WebGPU";
       assert.deepEqual(result.growth, {paints:1,uploads:1,levels:[1,2,3,4,5]});
-      assert.deepEqual(result.sharedUploads, {live:3,keyed:2});
+      assert.deepEqual(result.sharedUploads, {live:2,keyed:2});
+      assert.deepEqual(result.stream.independent, {paints:8, uploads:24, definitions:gpu ? 4 : 2});
+      assert.deepEqual(result.stream.shared, {paints:0, uploads:16, definitions:2}, backend + " repeated live uploads or storage");
       assert.deepEqual(result.bare, gpu ? {textures:0,levels:[]} : {textures:1,levels:[1]});
       assert.equal(result.drag.baseline.filters, gpu ? 32 : 8);
       assert.deepEqual(result.drag.reused, {paints:0,uploads:0,filters:gpu ? 4 : 0}, backend + " refiltered the drag");
@@ -627,7 +681,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
         backend + " repeated static foreground or panel work");
       if (!gpu) assert.equal(result.restoredPixels,0,"Ordinary lenses should not restore an intermediate texture");
       report[backend] = {...result,shaderRequests};
-      if (cycles === 100) console.log(backend, result.resumes, "panel,", result.tabRestores, "tab and", result.pageRestores, "page restores passed");
+      if (cycles === 100) console.log(backend, result.rotations, "rotations,", result.resumes, "panel,", result.tabRestores, "tab and", result.pageRestores, "page restores passed");
     } catch (error) {
       // A stalled driver must not prevent collecting the other backend's
       // measurements. The ordinary consumer test still fails immediately.
