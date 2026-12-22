@@ -1,0 +1,22 @@
+// Sample SwiftUI itself, without conflating display latency with the solver.
+// Rows are duration, bounce, start, target, initial velocity, elapsed seconds,
+// position in points and velocity in points per second.
+import SwiftUI
+
+for (duration, bounce) in [(0.35, 0.0), (0.5, 0.15), (0.35, 0.30), (0.25, -0.2)] {
+    let spring = Spring(duration: duration, bounce: bounce)
+    let runs: [(Double, Double, Double)] = [
+        (32, 4, 0), (4, 32, 75), (44, 0, 320), (0, 0, -90)
+    ]
+    for (start, end, velocity) in runs {
+        // The even ticks also cover 60 Hz. Include the last rest sample
+        // and an interruption between refreshes.
+        let times = (0...120).map { Double($0) / 120 } + [0.093, 0.147, 2.0]
+        for t in times {
+            let x = spring.value(fromValue: start, toValue: end, initialVelocity: velocity, time: t)
+            let v = spring.velocity(fromValue: start, toValue: end, initialVelocity: velocity, time: t)
+            precondition(x.isFinite && v.isFinite)
+            print(duration, bounce, start, end, velocity, t, x, v)
+        }
+    }
+}
