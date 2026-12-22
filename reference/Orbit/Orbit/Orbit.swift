@@ -9,6 +9,7 @@ private struct Song: Identifiable {
     let name: String
     let artist: String
     let file: String
+    let seconds: Double
     let art: CGImage
     let landscape: CGImage
 }
@@ -32,9 +33,9 @@ private final class Music: NSObject, ObservableObject, AVAudioPlayerDelegate {
     let songs: [Song] = {
         let camp = artwork("camp"), woods = artwork("woodland")
         return [
-            Song(id: 0, name: "First Light", artist: "June Vale", file: "light", art: tile(camp, 0), landscape: tile(woods, 1)),
-            Song(id: 1, name: "Blue Hour", artist: "June Vale", file: "hour", art: tile(camp, 1), landscape: tile(woods, 3)),
-            Song(id: 2, name: "Canopy", artist: "The Quiet Sea", file: "canopy", art: tile(woods, 0), landscape: tile(woods, 2))
+            Song(id: 0, name: "First Light", artist: "June Vale", file: "light", seconds: 44, art: tile(camp, 0), landscape: tile(woods, 1)),
+            Song(id: 1, name: "Blue Hour", artist: "June Vale", file: "hour", seconds: 40, art: tile(camp, 1), landscape: tile(woods, 3)),
+            Song(id: 2, name: "Canopy", artist: "The Quiet Sea", file: "canopy", seconds: 28, art: tile(woods, 0), landscape: tile(woods, 2))
         ]
     }()
     @Published var index = 0
@@ -102,6 +103,8 @@ private enum Finish: String, CaseIterable {
 private struct Player: View {
     @ObservedObject var music: Music
     let finish: Finish
+    let tab: Int
+    let returnToPlayer: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduced
     @Environment(\.accessibilityReduceTransparency) private var opaque
     @Environment(\.colorScheme) private var appearance
@@ -121,11 +124,11 @@ private struct Player: View {
 
     private var controls: some View {
         let saved = music.favorites.contains(music.index)
-        return VStack(spacing: 12) {
+        return VStack(spacing: 0) {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(music.current.name).font(.title.bold())
-                    Text(music.current.artist).foregroundStyle(.secondary)
+                    Text(music.current.name).font(.system(size: 25, weight: .bold))
+                    Text(music.current.artist).font(.system(size: 16)).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Button {
@@ -133,7 +136,7 @@ private struct Player: View {
                     else { music.favorites.insert(music.index) }
                 } label: {
                     Image(systemName: saved ? "heart.fill" : "heart")
-                        .font(.title2).foregroundStyle(saved ? Color.pink : .primary)
+                        .font(.system(size: 21)).foregroundStyle(saved ? Color.pink : .primary)
                         .frame(width: 44, height: 44)
                 }.accessibilityLabel(saved ? "Remove favorite" : "Add favorite")
             }
@@ -141,12 +144,12 @@ private struct Player: View {
                 VStack(spacing: 0) {
                     Slider(value: $music.position, in: 0...music.duration)
                         .controlSize(.large).accessibilityLabel("Playback position")
-                        .orbitBounds("slider")
+                        .orbitBounds("slider").frame(height: 44)
                     HStack {
                         Text(clock(music.position))
                         Spacer()
                         Text("−" + clock(max(0, music.duration - music.position)))
-                    }.font(.caption.monospacedDigit())
+                    }.font(.system(size: 13).monospacedDigit()).padding(.top, -9)
                 }
             }
             HStack(spacing: 0) {
@@ -156,7 +159,7 @@ private struct Player: View {
                 Spacer()
                 Button { music.toggle() } label: {
                     Image(systemName: music.playing ? "pause.fill" : "play.fill")
-                        .font(.title).frame(width: 58, height: 58)
+                        .font(.system(size: 24)).frame(width: 64, height: 64)
                         .foregroundStyle(appearance == .dark ? Color.black : .white)
                         .background(.primary, in: Circle())
                 }.accessibilityLabel(music.playing ? "Pause" : "Play")
@@ -164,7 +167,7 @@ private struct Player: View {
                 control("forward.fill", "Next track") { music.skip() }
                 Spacer()
                 control("repeat", "Repeat track", music.repeating) { music.repeating.toggle() }
-            }
+            }.padding(.top, 12).padding(.horizontal, -6)
         }
         .buttonStyle(.plain)
         .tint(.primary)
@@ -172,9 +175,62 @@ private struct Player: View {
 
     private func control(_ icon: String, _ label: String, _ active: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: icon).font(.title3).frame(width: 44, height: 44)
+            Image(systemName: icon).font(.system(size: 20)).frame(width: 44, height: 44)
                 .background(.primary.opacity(active ? 0.15 : 0), in: Circle())
         }.accessibilityLabel(label).accessibilityAddTraits(active ? .isSelected : [])
+    }
+
+    private func library(height: CGFloat) -> some View {
+        let rows = music.songs.filter { tab == 1 || music.favorites.contains($0.id) }
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(tab == 1 ? "Queue" : "Favorites").font(.system(size: 25, weight: .bold))
+                .padding(.bottom, 16)
+            ScrollView {
+                VStack(spacing: 0) {
+                    if rows.isEmpty { Text("Tap the heart on a track to keep it here.") }
+                    ForEach(rows) { track in
+                        Button {
+                            music.load(track.id, play: true)
+                            returnToPlayer()
+                        } label: {
+                            HStack(spacing: 14) {
+                                Image(decorative: track.art, scale: 1).resizable()
+                                    .frame(width: 49, height: 49).clipShape(.rect(cornerRadius: 10))
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(track.name)
+                                    Text(track.artist).font(.system(size: 13)).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Text(clock(track.seconds)).font(.system(size: 13).monospacedDigit())
+                            }
+                            .padding(.vertical, 8).padding(.horizontal, 5)
+                            .background(.primary.opacity(track.id == music.index ? 0.13 : 0),
+                                        in: .rect(cornerRadius: 14))
+                            .contentShape(.rect)
+                        }
+                        .accessibilityAddTraits(track.id == music.index ? .isSelected : [])
+                    }
+                }
+            }.scrollBounceBehavior(.basedOnSize)
+            Divider()
+            HStack {
+                Button(action: returnToPlayer) {
+                    HStack(spacing: 12) {
+                        Image(decorative: music.current.art, scale: 1).resizable()
+                            .frame(width: 38, height: 38).clipShape(.rect(cornerRadius: 9))
+                        Text(music.current.name).fontWeight(.semibold)
+                    }
+                }.accessibilityHint("Return to Playing")
+                Spacer()
+                Button { music.toggle() } label: {
+                    Image(systemName: music.playing ? "pause.fill" : "play.fill")
+                        .frame(width: 44, height: 44)
+                }.accessibilityLabel(music.playing ? "Pause" : "Play")
+            }.padding(.top, 15)
+        }
+        .font(.system(size: 16, weight: .medium))
+        .buttonStyle(.plain)
+        .frame(height: min(370, max(166, height - 60)))
     }
 
     private func sleeve(_ side: CGFloat) -> some View {
@@ -198,13 +254,20 @@ private struct Player: View {
     var body: some View {
         GeometryReader { proxy in
             let wide = proxy.size.height < 390 && proxy.size.width >= 510
-            let side = max(60, min(278, proxy.size.width * 0.69,
-                                   wide ? proxy.size.height * 0.65 : proxy.size.height - 256))
+            let side = max(60, min(278, proxy.size.width * 0.72, proxy.size.height * 0.52,
+                                   wide ? 208 : proxy.size.height - 257))
             let shape = RoundedRectangle(cornerRadius: 40, style: .continuous)
             let layout = wide ? AnyLayout(HStackLayout(spacing: 24)) : AnyLayout(VStackLayout(spacing: 22))
-            layout { sleeve(side); controls }
-                .padding(24)
-                .frame(maxWidth: wide ? 670 : 394)
+            // Keep a single glass surface alive as the selected content changes.
+            ZStack {
+                if tab == 0 {
+                    layout { sleeve(side); controls }
+                } else {
+                    library(height: proxy.size.height).id(tab)
+                }
+            }
+                .padding(22)
+                .frame(maxWidth: wide && tab == 0 ? 640 : 394)
                 .background {
                     if opaque || finish == .solid {
                         shape.fill(appearance == .dark ? Color(white: 0.13) : .white)
@@ -214,11 +277,13 @@ private struct Player: View {
                 }
                 .glassEffect(opaque || finish == .solid ? .identity : finish == .clear ? .clear : .regular, in: shape)
                 .shadow(color: .black.opacity(0.16), radius: 20, y: 10)
+                .orbitBounds("panel")
                 .onGeometryChange(for: CGSize.self) { $0.size } action: { panel = $0 }
                 .offset(x: reduced ? 0 : travel(offset.width, room: proxy.size.width - panel.width),
                         y: reduced ? 0 : travel(offset.height, room: proxy.size.height - panel.height))
                 .animation(reduced || offset != .zero ? nil : .spring(duration: 0.38, bounce: 0.24), value: offset)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .animation(reduced ? nil : .spring(duration: 0.38, bounce: 0.24), value: tab)
         }
     }
 }
@@ -316,7 +381,7 @@ struct Orbit: View {
                 .accessibilityAddTraits(finish == option ? .isSelected : [])
             }
         }.font(.system(size: 16, weight: .medium))
-        .padding(8).frame(width: 218)
+        .padding(8).frame(width: 224)
         .glassEffect(.regular, in: .rect(cornerRadius: 26))
         .shadow(color: .black.opacity(0.2), radius: 16, y: 8)
         .onExitCommand { expanded = false }
@@ -335,9 +400,9 @@ struct Orbit: View {
                         .init(color: Color(red: 4/255, green: 7/255, blue: 21/255, opacity: 112/255), location: 1)
                     ], startPoint: .top, endPoint: .bottom))
             }.ignoresSafeArea()
-            VStack {
-                HStack {
-                    Label("Orbit", systemImage: "waveform").font(.title2.bold()).foregroundStyle(.white)
+            VStack(spacing: 0) {
+                HStack(spacing: 10) {
+                    Label("Orbit", systemImage: "waveform").font(.system(size: 23, weight: .bold)).foregroundStyle(.white)
                     Spacer()
                     #if os(macOS)
                     Button { expanded.toggle() } label: {
@@ -356,46 +421,17 @@ struct Orbit: View {
                     }.accessibilityLabel("Switch appearance")
                 }.buttonStyle(.glass).controlSize(.large)
                     .frame(height: 44).zIndex(1)
-                if id == 0 {
-                    Player(music: music, finish: finish)
-                } else {
-                    Spacer()
-                    let rows = music.songs.filter { id == 1 || music.favorites.contains($0.id) }
-                    VStack(alignment: .leading, spacing: 14) {
-                        Text(id == 1 ? "Queue" : "Favorites").font(.title.bold())
-                        if rows.isEmpty { Text("Tap the heart on a track to keep it here.") }
-                        ForEach(rows) { track in
-                            Button {
-                                music.load(track.id, play: true)
-                                selection = 0
-                            } label: {
-                                HStack {
-                                    Image(decorative: track.art, scale: 1).resizable()
-                                        .frame(width: 48, height: 48).clipShape(.rect(cornerRadius: 9))
-                                    VStack(alignment: .leading) {
-                                        Text(track.name).font(.headline)
-                                        Text(track.artist).foregroundStyle(.secondary)
-                                    }
-                                    Spacer()
-                                    if music.index == track.id { Image(systemName: "waveform") }
-                                }.contentShape(.rect)
-                            }.buttonStyle(.plain)
-                        }
-                    }
-                    .padding(24).frame(maxWidth: 394)
-                    .glassEffect(.regular, in: .rect(cornerRadius: 40))
-                    Spacer()
-                }
+                Player(music: music, finish: finish, tab: id) { selection = 0 }
                 #if os(macOS)
                 OrbitDock(selection: $selection)
                 #endif
                 if music.failure { Text("Unable to play the bundled track.").padding().background(.regularMaterial) }
-            }.padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 20)
+            }.padding(.horizontal, 14).padding(.top, 16).padding(.bottom, 20)
             #if os(macOS)
             .overlay(alignment: .topTrailing) {
                 if expanded {
                     Color.clear.contentShape(.rect).onTapGesture { expanded = false }
-                    finishes.padding(.top, 68).padding(.trailing, 16)
+                    finishes.padding(.top, 68).padding(.trailing, 14)
                         .transition(reduced ? .identity : .scale(scale: 0.45, anchor: UnitPoint(x: 0.52, y: 0)).combined(with: .opacity))
                 }
             }
@@ -406,7 +442,8 @@ struct Orbit: View {
 
     var body: some View {
         #if os(macOS)
-        page(selection).preferredColorScheme(dark ? .dark : .light)
+        page(selection).accentColor(dark ? Color(red: 1, green: 0.84, blue: 0.67) : Color(red: 0.48, green: 0.11, blue: 0.1))
+            .preferredColorScheme(dark ? .dark : .light)
             .environment(\.colorScheme, dark ? .dark : .light)
         #else
         TabView(selection: $selection) {
