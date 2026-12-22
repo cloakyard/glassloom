@@ -22,6 +22,8 @@ on:
       - 'patches/zed-linux-glass-batches.patch'
       - 'scripts/prepare-linux'
       - 'scripts/verify-regions.py'
+      - 'scripts/ordinary_shader.py'
+      - 'scripts/webgl-shader.py'
       - 'evidence/linux/calibration/group-color/regions/regions.json'
       - '.gitattributes'
       - 'LICENSE'
@@ -63,6 +65,24 @@ permissions:
   contents: read
 
 jobs:
+  webgl-shader:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/ordinary_shader.py
+            /scripts/webgl-shader.py
+            /shaders/glass.wgsl
+            /ports/web/glass-glsl.mjs
+      - name: Reproduce both WebGL 2 variants from the shared shader
+        run: |
+          cargo install naga-cli --locked --version 31.0.1 --debug
+          python3 scripts/webgl-shader.py --check
+
   profiles:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
