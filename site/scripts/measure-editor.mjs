@@ -240,14 +240,14 @@ async function measureSpring(page) {
     assert(run.travel > 0 && Number.isFinite(run.worstPx));
     console.log(JSON.stringify({reference:"350 ms smooth response",...run}));
   }
-  const trials = ["","repeat","retarget"].flatMap(run => JSON.parse(execFileSync("python3",
+  const studies = ["","repeat","retarget"].map(run => JSON.parse(execFileSync("python3",
     ["scripts/verify-group-motion.py",join("evidence/interaction/group-motion",run),"--samples"],
     {cwd:new URL("../../",import.meta.url),encoding:"utf8"})));
-  const rows = await page.evaluate(async trials => {
+  const {rows,timing} = await page.evaluate(async studies => {
     const {mountTabDock} = await import("/index.mjs");
     const bar = document.querySelector("nav");
     const left = node => node.getBoundingClientRect().left;
-    return trials.map(({phase,times,turn,gaps}) => {
+    function replay({phase,times,turn,gaps},offset) {
       const dock = mountTabDock(bar,{selection:phase === "separate" ? "batch" : "photo",
         adaptive:{container:bar.parentElement}});
       const [first,last] = bar.querySelectorAll("button");
@@ -262,7 +262,8 @@ async function measureSpring(page) {
         return animation;
       }
       let animation = move(phase === "separate" ? "photo" : "batch"), start = 0;
-      const errors = times.map((time,i) => {
+      const errors = times.map((timestamp,i) => {
+        const time = Math.max(0,timestamp-offset);
         if (turn && time >= turn && !start) {
           animation.currentTime = start = turn;
           const before = gap();
@@ -275,13 +276,26 @@ async function measureSpring(page) {
       });
       dock.destroy();
       return {phase,mean:errors.reduce((a,b) => a+b)/errors.length,max:Math.max(...errors)};
-    });
-  },trials);
+    }
+    // Keep the unadjusted comparison as the primary measurement. Estimate
+    // one time shift on the original recording only. Neither the individual
+    // turns nor the repeat recordings can influence that fit.
+    const [original,...repeats] = studies;
+    const held = repeats.flat();
+    const error = (group,ms) => group.reduce((s,r) => s+replay(r,ms).mean,0)/group.length;
+    const rows = studies.flat().map(r => replay(r,0));
+    const fit = Array.from({length:41},(_,ms) => error(original,ms));
+    const offset = fit.indexOf(Math.min(...fit));
+    return {rows,timing:{fit_trials:original.length,held_out_trials:held.length,offset_ms:offset,
+      raw_mae_pt:error(held,0),aligned_mae_pt:error(held,offset)}};
+  },studies);
   for (const phase of ["merge","separate","reverse","all"]) {
     const group = rows.filter(row => phase === "all" || row.phase === phase);
     const mean = group.reduce((sum,row) => sum+row.mean,0)/group.length;
     assert(Number.isFinite(mean));
-    console.log(JSON.stringify({reference:trials[0].os,phase,trials:group.length,
+    console.log(JSON.stringify({reference:studies[0][0].os,phase,trials:group.length,
       gap_mae_pt:mean,worst_gap_pt:Math.max(...group.map(row => row.max))}));
   }
+  assert(Object.values(timing).every(Number.isFinite));
+  console.log(JSON.stringify({diagnostic:"single presentation time offset",...timing}));
 }
