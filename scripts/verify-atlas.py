@@ -98,16 +98,40 @@ def mask(frame, color, tolerance=6):
     return abs(frame.astype(np.int16) - np.array(color, dtype=np.int16)).max(2) <= tolerance
 
 
-def check_bar(frame, scale, step, names, selected, enabled):
-    # The selected label has a blue fill. Find its center, including cases
-    # where the same destination moves without a selection change.
+def check_bar(frame, scale, step, names, selected, enabled, *, solid=False):
     bar = crop(frame, scale, (0, 458, 704, 490))
-    _, x = np.where(mask(bar, [17, 93, 175]))
     centers = [189, 515] if "Hide" in enabled else (
         [82, 188, 298, 405] if "Mini" in enabled else [108, 269, 435, 595])
-    assert x.size > 1350*scale**2, (step, x.size)
-    center = float(np.median(x))/scale
-    assert abs(center - centers[names.index(selected)]) <= 4, (step, selected, center)
+    index = names.index(selected)
+    if solid:
+        # The Web tour uses the non-adaptive, solid selection style.
+        _, x = np.where(mask(bar, [17, 93, 175]))
+        assert x.size > 1350*scale**2, (step, x.size)
+        center = float(np.median(x))/scale
+    else:
+        # Locate saturated blue lettering independently of the expected
+        # destination. Exclude the focus rim and the inline accessory.
+        right = 457 if "Mini" in enabled else 674
+        r, g, b = crop(bar, scale, (0, 5, right, 27)).astype(np.int16).transpose(2, 0, 1)
+        _, x = np.where((b > 168) & (r < 55) & (g < 128) & (b-g > 68) & (g-r > 36))
+        assert 12 < x.size/scale**2 < 420, (step, selected, x.size)
+        # Subpixel antialiasing can leave isolated blue fringes on
+        # black text. A second selected label must still fail.
+        core = x[abs(x-np.median(x)) <= 36*scale]
+        assert core.size >= 0.8*x.size, (step, "multiple accents")
+        x = core
+        assert 14 < np.ptp(x)/scale < 68, (step, "split or missing accent")
+        center = float(x.min() + x.max() + 1)/(2*scale)
+        # A label alone cannot pass. Compare the two faces just inside
+        # their common edge, away from text and the background gradient.
+        other = centers[index ^ 1]
+        seam = (centers[index]+other)//2
+        def face(at):
+            return np.median(crop(bar, scale, (at-4, 9, at+4, 23)).mean(2))
+        direction = 1 if centers[index] > other else -1
+        contrast = face(seam+direction*14) - face(seam-direction*14)
+        assert contrast > 4, (step, selected, "neutral selection", contrast)
+    assert abs(center - centers[index]) <= 4, (step, selected, center)
     return center
 
 
@@ -267,7 +291,7 @@ def web(folder, scale):
         names = TABS[:2] if "Hide" in enabled else TABS.copy()
         if "Swap" in enabled:
             names[:2] = reversed(names[:2])
-        center = check_bar(frame, scale, step, names, TABS[page], enabled)
+        center = check_bar(frame, scale, step, names, TABS[page], enabled, solid=True)
         centers.append(abs(center-reference["selectedTabCenterXPt"][step]))
         if page:
             chart = check_chart(frame, scale, step, page, enabled)
