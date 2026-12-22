@@ -190,6 +190,10 @@ name = "fields"
 path = "../../crates/glassloom/examples/fields.rs"
 
 [[example]]
+name = "field_cards"
+path = "../../crates/glassloom/examples/field_cards.rs"
+
+[[example]]
 name = "scroll_glass"
 path = "../../crates/glassloom/examples/scroll_glass.rs"
 
