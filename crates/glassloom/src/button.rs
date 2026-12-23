@@ -1512,6 +1512,34 @@ mod tests {
     }
 
     #[test]
+    fn regular_prominent_press_matches_mac_samples_over_teal_and_plum() {
+        // Composite over the measured Metal lens, then check the independent
+        // SwiftUI 26.7.3 interior samples at 1×, away from text and reflection.
+        for (dark, pressed, lens, native) in [
+            (false, false, 0x66c0d4, 0x006eeb),
+            (false, true, 0x52acc0, 0x005ad7),
+            (false, false, 0xd995ae, 0x006de9),
+            (true, false, 0x3392a8, 0x0a7efd),
+            (true, true, 0x48a7bd, 0x1e88fd),
+            (true, false, 0xaf6782, 0x097efd),
+        ] {
+            let (face, [edge, _]) = super::regular_prominent(dark, pressed, false);
+            let actual = gpui::rgb(lens).blend(face);
+            let expected = gpui::rgb(native);
+            for (a, b) in [
+                (actual.r, expected.r),
+                (actual.g, expected.g),
+                (actual.b, expected.b),
+            ] {
+                assert!((a - b).abs() * 255. < 5., "{actual:?} {expected:?}");
+            }
+            assert!(face.a < 1. && edge.g > face.g);
+            let (solid, _) = super::regular_prominent(dark, pressed, true);
+            assert_eq!(solid.a, 1.);
+        }
+    }
+
+    #[test]
     fn prominent_press_reverses_with_appearance_and_preserves_custom_accents() {
         for dark in [false, true] {
             let face = |pressed| super::accent_color(0x007affff, dark, pressed, true);
