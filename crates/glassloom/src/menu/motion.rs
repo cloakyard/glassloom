@@ -184,6 +184,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn desktop_trigger_exposes_commands_immediately_unless_customized() {
+        let surface = crate::GlassMenuSurface::default();
+        let source = Bounds::new(point(px(32.), px(10.)), size(px(90.), px(28.)));
+        let start = |period| Reveal::sample(source, false, false, Duration::ZERO, period);
+        assert!(start(surface.opening_time(false, false, 0)).is_none());
+        assert!(start(surface.opening_time(true, false, 0)).is_some());
+        assert!(start(surface.opening_time(false, true, 0)).is_some());
+        assert!(start(surface.opening_time(false, false, 1)).is_some());
+        let custom = surface.reveal_duration(Duration::from_millis(180));
+        assert!(start(custom.opening_time(false, false, 0)).is_some());
+        let instant = surface.reveal_duration(Duration::ZERO);
+        assert!(start(instant.opening_time(true, false, 0)).is_none());
+    }
+
+    #[test]
     fn the_near_edge_returns_before_the_corners_and_commands_finish() {
         let panel = Bounds::new(point(px(12.), px(32.)), size(px(224.), px(300.)));
         let source = Bounds::new(point(px(192.), px(32.)), size(px(44.), px(44.)));

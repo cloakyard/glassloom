@@ -9,7 +9,7 @@ pub struct GlassMenuSurface {
     pub(super) opaque: bool,
     pub(super) backdrop: Option<gpui::Rgba>,
     pub(super) strength: f32,
-    pub(super) duration: std::time::Duration,
+    duration: Option<std::time::Duration>,
 }
 
 impl Default for GlassMenuSurface {
@@ -18,17 +18,31 @@ impl Default for GlassMenuSurface {
             opaque: false,
             backdrop: None,
             strength: 0.5,
-            duration: std::time::Duration::from_millis(400),
+            duration: None,
         }
     }
 }
 
 impl GlassMenuSurface {
-    /// Opening time including settling. Zero opens immediately. The
-    /// platform Reduce Motion setting takes precedence.
+    /// Override the opening time for all inputs, including settling. By
+    /// default a desktop trigger opens at full size. Touch, point anchors
+    /// and branches unfold over 400 ms. Reduce Motion always wins.
     pub fn reveal_duration(mut self, duration: std::time::Duration) -> Self {
-        self.duration = duration;
+        self.duration = Some(duration);
         self
+    }
+
+    pub(super) fn opening_time(
+        self,
+        touch: bool,
+        point: bool,
+        depth: usize,
+    ) -> std::time::Duration {
+        self.duration.unwrap_or(if touch || point || depth > 0 {
+            std::time::Duration::from_millis(400)
+        } else {
+            std::time::Duration::ZERO
+        })
     }
 
     /// Set the material from Clear (0) through Regular (0.5) to Frosted (1).

@@ -198,7 +198,8 @@ impl Panels {
                     depth > 0,
                     if depth > 0 { left } else { flip },
                     s.reveals[depth].elapsed(),
-                    self.surface.duration,
+                    self.surface
+                        .opening_time(s.touch_rows, self.position.is_some(), depth),
                 )
             };
             if reveal.is_some() {

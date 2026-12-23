@@ -3138,7 +3138,7 @@ div().size_full().bg(background).child(
 )
 ```
 
-A menu reveals from its trigger or contact point after window placement. Both edges move away from the trigger before the near edge springs back and the commands appear. A branch starts at its parent row. Keyboard focus and scroll bounds are available immediately. To change the 400 ms opening time, pass `GlassMenuSurface::default().reveal_duration(duration)` to `.surface(...)`. Use `Duration::ZERO` to skip the reveal. Closing removes the commands immediately.
+Mouse and keyboard triggers present the full command list immediately. A touch menu expands from its trigger, a context menu from the contact point and a branch from its parent row. These reveals take 400 ms including settling. Keyboard focus and scroll bounds are available immediately. To set one opening time for all inputs, pass `GlassMenuSurface::default().reveal_duration(duration)` to `.surface(...)`. Use `Duration::ZERO` to skip the reveal. Closing removes the commands immediately.
 
 Use `GlassMenuSurface` when a custom popover or material preview needs to share the menu’s glass, corners and shadow. Its `element` returns a GPUI div. Size it or supply children. The element draws the material only. Use `GlassMenu` for commands, submenus, keyboard tracking and accessibility.
 
