@@ -6,8 +6,8 @@ import subprocess
 import sys
 
 
-def sim(*args):
-    return subprocess.check_output(["xcrun", "simctl", *args], text=True).strip()
+def sim(*args, timeout=60):
+    return subprocess.check_output(["xcrun", "simctl", *args], text=True, timeout=timeout).strip()
 
 
 def select(devices, family):
@@ -49,23 +49,32 @@ def replay(out, family, runtime, kind):
     (out / "device.json").write_text(json.dumps(dict(runtime=runtime, type=kind)))
     device = sim("create", "Orbit " + family, kind, runtime)
     try:
-        sim("bootstatus", device, "-b")
-        runner = ["xcodebuild", "-quiet", "test-without-building", "-scheme", "OrbitWeb",
+        sim("bootstatus", device, "-b", timeout=420)
+        print(f"{family} booted, starting the gesture test", flush=True)
+        runner = ["xcodebuild", "test-without-building", "-scheme", "OrbitWeb",
                   "-destination", "id=" + device, "-derivedDataPath", "build",
                   "-parallel-testing-enabled", "NO"]
         movie = out / "replay.mp4"
         process = subprocess.Popen(["xcrun", "simctl", "io", device, "recordVideo", "--codec=h264", movie])
         try:
-            result = subprocess.run(runner, timeout=240)
+            result = subprocess.run(runner, timeout=420)
         finally:
             process.send_signal(signal.SIGINT)
-            process.wait(timeout=30)
-        data = sim("get_app_container", device, "org.cloakyard.glass.orbitweb", "data")
-        trace = (Path(data) / "Documents/contact.json").read_text()
-        (out / "contact.json").write_text(trace)
+            try:
+                process.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+            # Keep the last recorded interaction even on an XCTest timeout.
+            try:
+                data = sim("get_app_container", device, "org.cloakyard.glass.orbitweb", "data")
+                trace = (Path(data) / "Documents/contact.json").read_bytes()
+                (out / "contact.json").write_bytes(trace)
+            except (OSError, subprocess.SubprocessError) as error:
+                print(f"{family} trace unavailable: {error!r}", file=sys.stderr)
         result.check_returncode()
         assert process.returncode == 0 and movie.stat().st_size > 0
-        verify(json.loads(trace))
+        verify(json.loads((out / "contact.json").read_bytes()))
     finally:
         subprocess.run(["xcrun", "simctl", "shutdown", device], check=False)
         sim("delete", device)
@@ -77,7 +86,9 @@ if __name__ == "__main__":
     (output / "runtimes.txt").write_text(sim("list", "runtimes"))
     devices = json.loads(sim("list", "devices", "available", "--json"))["devices"]
     failed = []
-    for family in ("iPhone", "iPad"):
+    for family in sys.argv[1:] or ("iPhone", "iPad"):
+        if family not in ("iPhone", "iPad"):
+            sys.exit("Expected iPhone or iPad")
         try:
             replay(output / family, family, *select(devices, family))
         except Exception as error:

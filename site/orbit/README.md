@@ -55,6 +55,8 @@ node orbit/test.mjs ../Orbit.html
 
 The test runs with networking disabled. Chromium checks WebGPU and WebGL 2 separately, including a simulated missing adapter, touch cancellation, catching the sleeve mid-return, changed panel pixels and idle GPU submissions during playback. Firefox and WebKit check solid controls, keyboard selection and small layouts.
 
+The [mobile WebKit replay](../../reference/Orbit/WebKit) loads that same offline file in a test host. Separate **Orbit-mobile-WebKit-iPhone** and **Orbit-mobile-WebKit-iPad** jobs select the newest available 27 or 26 simulator runtime. Check each artifact’s `device.json` before comparing `replay.mp4` with `contact.json`. The trace records pointer events and DOM bounds during menu selection, scrubbing, tab travel and rotation. Failed jobs can leave partial captures. These samples include recording overhead. A 26 runtime checks behavior only. Use iOS 27 and iPadOS 27 for design review.
+
 The workflow checks that the macOS, simulator and device builds contain both images and all three tracks. **Orbit-Mac.zip** contains an ad hoc signed Apple silicon app for macOS 26 or later. It is not notarized. If macOS blocks it, build the included Xcode project from **Orbit-Xcode**.
 
 The [Mac replay](../../reference/Orbit/Replay.swift) uses AppKit mouse events and exercises the system slider with Quartz. **Orbit-Mac-captures** has `dark` and `light` folders. Check `conditions.json` for the OS, scale, accessibility settings, control positions and actual seek result. A failed replay can leave partial captures.
