@@ -12,9 +12,16 @@ pub(super) struct Pan {
     caught: bool,
     frame_pending: bool,
     trace: bool,
+    direct_input: bool,
 }
 
 impl Window {
+    /// Match Linux GPUI's focus-visible input signal. Direct contacts
+    /// retain keyboard and accessibility focus without painting its ring.
+    pub fn last_input_was_touch(&self) -> bool {
+        self.pan.direct_input
+    }
+
     /// Report whether a scroll step moved this viewport. A blocked child
     /// still gives ancestors a chance to consume the same step.
     pub fn report_touch_scroll(&mut self, moved: bool) {
@@ -43,6 +50,20 @@ impl Window {
                 default_prevented: false,
             })
         };
+        // Inspect the original input before a tap becomes a mouse event.
+        // Do not switch back for the late lift of an interrupted gesture.
+        let direct = match input {
+            PlatformInput::TouchDrag(drag) if matches!(drag.phase, TouchPhase::Started) => true,
+            PlatformInput::TouchMouseDown(_) => true,
+            PlatformInput::MouseDown(_)
+            | PlatformInput::MouseMove(_)
+            | PlatformInput::KeyDown(_) => false,
+            _ => self.pan.direct_input,
+        };
+        if direct != self.pan.direct_input {
+            self.pan.direct_input = direct;
+            self.refresh();
+        }
         // Clear the pending appearance before a tap, drag or pan takes
         // over. An ordinary mouse move must not disturb a held finger.
         if matches!(

@@ -232,7 +232,7 @@ impl RenderOnce for GlassCheckbox {
                     point(row.left(), row.center().y - px(8.)),
                     size(px(16.), px(16.)),
                 );
-                if focused {
+                if focused && !w.last_input_was_touch() {
                     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                     let ring = crate::picker_access::system_color(dark, true);
                     #[cfg(any(not(target_os = "macos"), gpui_accesskit))]

@@ -301,7 +301,7 @@ impl RenderOnce for GlassStepper {
                         ink.opacity(0.22),
                     ));
                 }
-                if focused {
+                if focused && !w.last_input_was_touch() {
                     w.paint_quad(
                         gpui::outline(bounds.dilate(px(3.)), rgba(0x2484ff99), Default::default())
                             .corner_radii(px(8.))

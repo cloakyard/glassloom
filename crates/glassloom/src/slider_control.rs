@@ -361,7 +361,7 @@ impl RenderOnce for GlassSlider {
                 if animating || offset != target {
                     w.request_animation_frame();
                 }
-                if focused {
+                if focused && !w.last_input_was_touch() {
                     w.paint_quad(
                         gpui::outline(bounds, rgba(0x2484ff98), Default::default())
                             .corner_radii(px(7.))

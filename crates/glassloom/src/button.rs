@@ -1086,7 +1086,7 @@ impl RenderOnce for GlassButton {
                         let shade = rgba(if dark { 0xffffff22 } else { 0x00000022 });
                         window.paint_quad(gpui::fill(bounds, shade).corner_radii(radius));
                     }
-                    if focused {
+                    if focused && !window.last_input_was_touch() {
                         let (width, tint) = if shared_size.is_some() {
                             (px(3.), 0x2484ff82)
                         } else {

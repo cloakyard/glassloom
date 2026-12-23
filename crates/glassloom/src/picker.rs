@@ -614,7 +614,11 @@ impl RenderOnce for GlassSegmentedPicker {
             }
             group = group.child(item.child(label));
         }
-        if !disabled && focus.is_focused(window) && window.is_window_active() {
+        if !disabled
+            && focus.is_focused(window)
+            && window.is_window_active()
+            && !window.last_input_was_touch()
+        {
             let index = cursor_index;
             #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
             let ring = crate::picker_access::system_color(dark, true);

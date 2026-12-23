@@ -740,7 +740,7 @@ impl RenderOnce for GlassSwitch {
             if let Some(last) = s.preparing_at.take()
                 && !self.opaque
                 && motion == GlassSwitchMotion::Glass
-                && s.input.gesture != Gesture::Idle
+                && (preview || s.input.gesture != Gesture::Idle)
                 && checked == s.checked
             {
                 s.input.thumb.lift.resume_lift(last, now);
@@ -802,7 +802,7 @@ impl RenderOnce for GlassSwitch {
                     w.prepare_interactive_glass(bounds);
                 }
                 let center = bounds.center();
-                if focused {
+                if focused && !w.last_input_was_touch() {
                     w.paint_quad(
                         gpui::outline(bounds.dilate(px(3.)), rgba(0x2484ff88), Default::default())
                             .corner_radii(px(15.))
