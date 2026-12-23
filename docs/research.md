@@ -2894,6 +2894,14 @@ For installation results, see the [packaged slider checks](../release/0.2.0/veri
 python3 scripts/verify-slider-travel.py evidence/interaction/slider/travel --check-recorded
 ```
 
+### Desktop pointer tracking
+
+The [Mac replay](../.github/workflows/control-tracking.yml) sends the [same pointer events](../reference/interaction/ControlTracking.swift) to SwiftUI and the public Glassloom controls. Each run saves window images and `tracking.json` with the OS, scale, display preferences, settled values and cumulative change counts. Compare pairs with the same settings. A held frame records appearance only because AppKit can run a modal tracking loop until release.
+
+On [macOS 26.7.3 at 1×](https://github.com/cloakyard/glassloom/actions/runs/51264549544), the SwiftUI controls ran in Aqua and Dark Aqua with standard settings and again with Reduce Motion and Reduce Transparency together. The checkbox and glass toggle changed both bindings on reentry and release. The picker committed Far once. The switch committed once after crossing the midpoint. The stepper changed on mouse-down and stopped repeating after exit, even on reentry or crossing to the other arrow. All five rejected the disabled click.
+
+The [2× switch recordings](#desktop-glass-switch) on macOS 27.2.1 show the exposed track darkening in Aqua and brightening in Dark Aqua during lift. With Reduce Motion the track changed by the first 20 ms sample while the thumb stayed white. Glassloom uses the lift fraction to shade the track and applies the full shade immediately under reduced motion. These pointer checks leave physical touch and display latency open.
+
 ### Desktop segmented picker
 
 The native fixture uses SwiftUI’s single-selection segmented picker with three text options. GPUI’s equivalent drives the Clear, Regular and Frosted choices in the preview. Both applications received the same pointer events on macOS 27.2.1 (26B131), M2 Max at 2×, with the blue accent, standard contrast, Reduce Transparency off and Reduce Motion off. The fixture focused the mounted AppKit segmented control for keyboard input. Keyboard Navigation stayed off throughout. [SwiftUI fixture](../reference/interaction/PickerReference.swift) · [Shared replay](../reference/interaction/PickerReplay.swift) · [Apple’s segmented control guidance](https://developer.apple.com/design/human-interface-guidelines/segmented-controls)

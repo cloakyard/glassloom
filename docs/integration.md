@@ -2978,6 +2978,8 @@ GlassButton::toggle("soundings", "Soundings", self.soundings, move |on, _, cx| {
 
 The regular-size button shows an accent when selected. Off and mixed look alike, as in the [SwiftUI comparison](research.md#glass-toggle-button). Use a checkbox when people need to see a mixed selection. For groups, derive the state with `CheckState::from_values` and apply the requested Boolean to every item. The button supports `.control_size(...)`, `.track_focus(...)`, `.disabled(...)` and `.strength(...)`. Strength controls the glass behind the unselected label. The selected face uses the accent color.
 
+In the development build, a checkbox or toggle button cancels a mouse press if the host renders a different check state before release. This protects changes from a shortcut or another view. If the value stays the same, dragging out and back still activates the control on release.
+
 ```sh
 cargo run --locked -p glassloom --example checkbox -- --button
 # Linux development workspace
@@ -3010,7 +3012,9 @@ On macOS, Windows and Linux, tap the switch to toggle it or drag horizontally to
 
 Disabling the switch cancels a pending gesture by default. To follow the [Mac switch during a temporary interruption](research.md#switch-release-and-interruption), use `.finish_drag_when_disabled(true)`. A drag that already began can then request a change on release **even while disabled**. The thumb turns white on the preview side while disabled and lifts again if you re-enable it before release. New presses, Space and accessibility clicks stay blocked. Keep the default when disabling must prevent any further callback.
 
-The thumb uses Clear by default. Pass your app’s fraction to `.strength(fraction)` for the continuous Clear–Regular–Frosted scale. Use `.opaque(true)` for reduced transparency, `.accent(color)` for a custom tint and `.disabled(true)` to block interaction. Supply a stable `.track_focus(&handle)` if your view needs to focus the switch. On macOS, system Reduce Motion keeps the white thumb and lets it slide without lifting or stretching. On Linux the reduced setting skips travel as well. Use `.reduce_motion(true)` on either platform to disable animation locally. Passing `false` still respects the system setting.
+The thumb uses Clear by default. Pass your app’s fraction to `.strength(fraction)` for the continuous Clear–Regular–Frosted scale. Use `.opaque(true)` for reduced transparency, `.accent(color)` for a custom tint and `.disabled(true)` to block interaction. Supply a stable `.track_focus(&handle)` if your view needs to focus the switch.
+
+On macOS, system Reduce Motion keeps the white thumb and lets it slide without lifting or stretching. Windows and Linux skip travel too. Use `.reduce_motion(true)` to disable animation locally. Passing `false` still respects the system setting. In the development build the track responds to a press immediately when motion is reduced.
 
 ```sh
 # macOS
