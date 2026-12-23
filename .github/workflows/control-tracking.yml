@@ -85,7 +85,7 @@ jobs:
               GLASS_CHECKBOX_BUTTON=1 pair "$1" "$theme" Toggle Checkbox checkbox
               pair "$1" "$theme" Picker Picker picker
               pair "$1" "$theme" Switch Switch switch
-              GLASS_SLIDER_STEPPED=1 pair "$1" "$theme" Slider Slider slider-motion
+              GLASS_SLIDER_QUARTZ=1 GLASS_SLIDER_STEPPED=1 pair "$1" "$theme" Slider Slider slider-motion
             done
           }
           replay initial

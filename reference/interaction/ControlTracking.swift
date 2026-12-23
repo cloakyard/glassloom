@@ -49,6 +49,34 @@ private enum SpecimenKind: String {
     }
 }
 
+// NSSlider checks Quartz's current button state. A standalone posted
+// NSEvent can end tracking at mouse-down even while the replay is dragging.
+// Check ownership in common modes, including inside AppKit's tracking loop.
+@available(macOS 26, *)
+private func sliderPoint(_ recording: ControlRecording, _ p: CGPoint) async throws -> CGPoint {
+    let point: CGPoint? = await withCheckedContinuation { result in
+        let loop = CFRunLoopGetMain()
+        CFRunLoopPerformBlock(loop, CFRunLoopMode.commonModes.rawValue) {
+            MainActor.assumeIsolated {
+                guard NSApp.isActive, let window = NSApp.keyWindow,
+                      window.windowNumber == recording.windowID,
+                      let screen = NSScreen.screens.first else {
+                    result.resume(returning: nil)
+                    return
+                }
+                let local = CGPoint(x: p.x, y: recording.height - p.y)
+                let at = window.convertPoint(toScreen: local)
+                let target = NSWindow.windowNumber(at: at, belowWindowWithWindowNumber: 0)
+                result.resume(returning: target == window.windowNumber
+                    ? CGPoint(x: at.x, y: screen.frame.maxY - at.y) : nil)
+            }
+        }
+        CFRunLoopWakeUp(loop)
+    }
+    guard let point else { throw ReplayError(message: "Slider window is covered") }
+    return point
+}
+
 @available(macOS 26, *)
 private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ directory: URL,
                     _ scale: CGFloat, _ command: @escaping ReadControl) async throws {
@@ -57,8 +85,42 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
     let directional = kind == .picker || kind == .toggleSwitch || kind == .slider
     let start = kind.start, end = kind.destination
     let outside = CGPoint(x: start.x, y: 110)
-    func mouse(_ type: NSEvent.EventType, _ p: CGPoint) {
-        recording.mouse(type, p.x, p.y)
+    let quartz = !touch && kind == .slider
+        && ProcessInfo.processInfo.environment["GLASS_SLIDER_QUARTZ"] == "1"
+    let cursor = quartz ? CGEvent(source: nil)?.location : nil
+    var held: CGPoint?
+    defer {
+        if let held {
+            CGEvent(mouseEventSource: nil, mouseType: .leftMouseUp, mouseCursorPosition: held,
+                    mouseButton: .left)?.post(tap: .cghidEventTap)
+        }
+        if let cursor { CGWarpMouseCursorPosition(cursor) }
+    }
+    func mouse(_ type: NSEvent.EventType, _ p: CGPoint) async throws {
+        guard quartz else {
+            recording.mouse(type, p.x, p.y)
+            return
+        }
+        let at = try await sliderPoint(recording, p)
+        let kind: CGEventType
+        switch type {
+        case .leftMouseDown: kind = .leftMouseDown
+        case .leftMouseUp: kind = .leftMouseUp
+        case .leftMouseDragged: kind = .leftMouseDragged
+        case .mouseMoved: kind = .mouseMoved
+        default: throw ReplayError(message: "Unsupported slider input")
+        }
+        guard let event = CGEvent(mouseEventSource: nil, mouseType: kind,
+                                  mouseCursorPosition: at, mouseButton: .left) else {
+            throw ReplayError(message: "Unable to create slider event")
+        }
+        event.setIntegerValueField(.mouseEventClickState, value: 1)
+        if let held {
+            event.setIntegerValueField(.mouseEventDeltaX, value: Int64(at.x - held.x))
+            event.setIntegerValueField(.mouseEventDeltaY, value: Int64(at.y - held.y))
+        }
+        event.post(tap: .cghidEventTap)
+        held = type == .leftMouseUp || type == .mouseMoved ? nil : at
     }
     func frame(_ name: String, wait: Int = 300, settled: Bool = false) async throws {
         try await Task.sleep(for: .milliseconds(wait))
@@ -118,44 +180,48 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         try await frame("released")
         #endif
     } else {
-        mouse(.leftMouseDown, start)
+        if quartz {
+            try await mouse(.mouseMoved, start)
+            try await Task.sleep(for: .milliseconds(150))
+        }
+        try await mouse(.leftMouseDown, start)
         try await frame("held", wait: 100)
-        mouse(.leftMouseDragged, outside)
+        try await mouse(.leftMouseDragged, outside)
         try await frame("outside", wait: 600)
-        mouse(.leftMouseUp, outside)
+        try await mouse(.leftMouseUp, outside)
         try await frame("cancelled", settled: true)
 
-        mouse(.leftMouseDown, start)
+        try await mouse(.leftMouseDown, start)
         try await Task.sleep(for: .milliseconds(70))
-        mouse(.leftMouseDragged, outside)
+        try await mouse(.leftMouseDragged, outside)
         try await Task.sleep(for: .milliseconds(180))
-        mouse(.leftMouseDragged, end)
+        try await mouse(.leftMouseDragged, end)
         try await frame("returned", wait: 130)
         if kind == .stepper {
             try await frame("returned-hold", wait: 850)
         }
-        mouse(.leftMouseUp, end)
+        try await mouse(.leftMouseUp, end)
         try await frame("released", settled: true)
         if directional {
-            mouse(.leftMouseDown, kind == .slider ? CGPoint(x: 305, y: 170) : end)
+            try await mouse(.leftMouseDown, kind == .slider ? CGPoint(x: 305, y: 170) : end)
             try await frame("selected-hold", wait: 130)
-            mouse(.leftMouseDragged, start)
+            try await mouse(.leftMouseDragged, start)
             try await frame("reverse", wait: 180)
-            mouse(.leftMouseDragged, end)
+            try await mouse(.leftMouseDragged, end)
             try await frame("forward", wait: 180)
-            mouse(.leftMouseUp, end)
+            try await mouse(.leftMouseUp, end)
             try await frame("settled", settled: true)
         }
 
         if kind == .stepper {
             _ = await command(1) // Reset to the middle before crossing the seam.
             try await Task.sleep(for: .milliseconds(240))
-            mouse(.leftMouseDown, start)
+            try await mouse(.leftMouseDown, start)
             try await Task.sleep(for: .milliseconds(90))
             let lower = CGPoint(x: 180, y: 176)
-            mouse(.leftMouseDragged, lower)
+            try await mouse(.leftMouseDragged, lower)
             try await frame("crossed", wait: 850)
-            mouse(.leftMouseUp, lower)
+            try await mouse(.leftMouseUp, lower)
             try await frame("crossed-release", settled: true)
         }
     }
@@ -181,9 +247,9 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         await contact("up", start)
         #endif
     } else {
-        mouse(.leftMouseDown, start)
+        try await mouse(.leftMouseDown, start)
         try await frame("disabled-held", wait: 100)
-        mouse(.leftMouseUp, start)
+        try await mouse(.leftMouseUp, start)
     }
     try await frame("blocked", settled: true)
     if kind == .checkbox || kind == .toggle {
@@ -195,7 +261,8 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
 
     let ws = NSWorkspace.shared
     let report: [String: Any] = ["control": kind.rawValue, "scale": scale,
-        "input": touch ? "simulated GPUIView contacts" : "AppKit mouse events",
+        "input": touch ? "simulated GPUIView contacts"
+            : (quartz ? "Quartz mouse events" : "AppKit mouse events"),
         "os": ProcessInfo.processInfo.operatingSystemVersionString,
         "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
         "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency,
