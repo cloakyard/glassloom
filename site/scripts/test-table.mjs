@@ -107,6 +107,12 @@ async function replay(page, folder, theme, scale, live) {
       }
     }
     if (state === "next") await host.evaluate(el => { window.cascade = el.querySelector('[aria-label="Cascade"]'); });
+    if (action === "shift-f10" || action === "right-click") {
+      // A fast ArrowDown must reveal the focused row immediately at any
+      // display cadence, including a menu opened from a point anchor.
+      assert(await page.getByRole("menu").evaluate(menu =>
+        getComputedStyle(menu).clipPath==="none" && !menu.getAnimations().length));
+    }
     const result = await host.evaluate(observe, state);
     await capture(state);
     if (["edge-drop", "edge-return", "drag", "nested", "branch"].includes(state)) {
