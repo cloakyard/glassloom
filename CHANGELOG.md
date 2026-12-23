@@ -74,7 +74,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 ### Changed
 
 - [Desktop progress bars](docs/integration.md#show-progress-and-capacity) ease between known values and follow frequent updates. Set `.animation_duration(...)` to tune the transition. Reduce Motion and accessibility readings remain immediate.
-- Regular glass buttons on macOS 26 share the unselected toggle’s material. [Give either a uniform backdrop](docs/integration.md#add-a-toggle-button) to adapt glass and lettering together on desktop. Prominent buttons have separate press and rim colors.
+- Regular glass buttons on macOS 26 share the unselected toggle’s material. [Give either a uniform backdrop](docs/integration.md#add-a-toggle-button) to adapt the reflection, press feedback and lettering together on desktop. Prominent buttons have separate press and rim colors.
+- On macOS 26, the lifted Clear switch thumb transmits more of the track in Aqua and keeps the blue accent closer to the system color in Dark Aqua.
 - [Desktop sliders](docs/integration.md#add-a-glass-slider) shade the filled rail on contact and place ticks below it. Mac buttons, checkboxes, steppers, segmented pickers, switches and sliders can request an earlier frame on press.
 - WebGPU and WebGL 2 [skip redundant draws](ports/web/README.md#reuse-an-unchanged-backdrop) when scrolling or resizing leaves keyed glass unchanged. Explicit refreshes still redraw.
 - [Automatic label contrast](ports/web/README.md#adapt-text-to-the-glass) reuses one readback buffer per surface and shares layout measurements with the glass beneath each label.
