@@ -70,10 +70,22 @@ export function tabDockLayers(dock, {
     const key = JSON.stringify([color,wash,accent,dark,font.fontSize,font.fontFamily,font.fontWeight,
       style.direction,bar.dataset.glSpace,tabs.map(t=>[t.id,t.textContent,t.offsetLeft,t.offsetWidth])]);
     const lifted = !reduced.matches && (!!face.style.transform || marker.getAnimations().length>0);
-    function paint(ctx,w,h,all) {
+    function plate(ctx,w,h) {
       capsule(ctx,w,h);
       ctx.fillStyle = wash;
       ctx.fill();
+    }
+    function selection(ctx,x,y,w,h,opacity) {
+      ctx.save();
+      ctx.translate(x,y);
+      capsule(ctx,w,h);
+      ctx.fillStyle = dark ? "#00000070" : "#ffffffa8";
+      ctx.globalAlpha = opacity;
+      ctx.fill();
+      ctx.restore();
+    }
+    function paint(ctx,w,h,all) {
+      if (!lifted) plate(ctx,w,h);
       ctx.font = font.fontWeight+" "+font.fontSize+" "+font.fontFamily;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -84,11 +96,7 @@ export function tabDockLayers(dock, {
         const selected = all ?? (tab===active);
         ctx.save();
         ctx.translate(b.x-box.x,b.y-box.y);
-        if (selected && !lifted) {
-          capsule(ctx,b.width,b.height);
-          ctx.fillStyle = dark ? "#00000070" : "#ffffffa8";
-          ctx.fill();
-        }
+        if (selected && !lifted) selection(ctx,0,0,b.width,b.height,1);
         ctx.fillStyle = ctx.strokeStyle = selected ? accent : color;
         const range = doc.createRange();
         range.selectNodeContents(tab.querySelector("span") ?? tab);
@@ -121,22 +129,36 @@ export function tabDockLayers(dock, {
     const lens = face.getBoundingClientRect();
     const base = plain(box,scale,key,(...args)=>paint(...args,false));
     const accentInk = tinted(box,scale,key,(...args)=>paint(...args,true));
-    // The texture keeps a fixed allocation and the plate grows around
-    // its midpoint. Invert that stretch for the moving ink aperture.
-    const rect = [(lens.x-box.x+outset)/stretch,lens.y-box.y,lens.width/stretch,lens.height]
-      .map(n=>Math.round(n*scale)/scale);
-    moving = true;
-    return {...material,...ink(box,scale,key+rect.join("/"),(ctx,w,h)=>{
+    // Keep the neutral plate under the lettering throughout the handoff.
+    // Invert the spread for *both* ink layers so unoccluded glyphs stay
+    // registered with their buttons as pressure changes.
+    const rect = [lens.x-box.x,lens.y-box.y,lens.width,lens.height];
+    const opacity = 1-lift*lift*(3-2*lift);
+    const resting = [grip.x-box.x,grip.y-box.y,grip.width,grip.height];
+    const frame = [lift,...rect,...resting,outset].join("/");
+    moving = lift>0;
+    return {...material,...ink(box,scale,key+frame,(ctx,w,h)=>{
+      plate(ctx,w,h);
+      ctx.scale(1/stretch,1);
+      ctx.translate(outset,0);
+      if (opacity>0) selection(ctx,...resting,opacity);
+      // Complementary clips let an outline become a filled symbol only
+      // beneath the optical boundary. Keep the wash on a single layer.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(-outset,0,w+2*outset,h);
+      ctx.roundRect(...rect,rect[3]/2);
+      ctx.clip("evenodd");
       ctx.drawImage(base.foreground,0,0,w,h);
+      ctx.restore();
       ctx.beginPath();
       ctx.roundRect(...rect,rect[3]/2);
       ctx.clip();
-      ctx.clearRect(0,0,w,h);
       ctx.drawImage(accentInk.foreground,0,0,w,h);
     })};
   });
   const lens = editorLayer(marker,()=>({role:"switch",strength:0,profiles:reading,
-    rim:.66,highlight:1.22,lift:.06+.24*lift,magnification:1+(zoom-1)*lift}));
+    rim:.66*lift,highlight:1.22*lift,lift:.30*lift,magnification:1+(zoom-1)*lift}));
   return [{...layer,
     paintBounds(box) {
       return outset ? {x:box.x-outset,y:box.y,width:box.width+2*outset,height:box.height} : box;

@@ -113,6 +113,23 @@ export async function checkDockLens(page, src, backend) {
             }
             if (first.foregroundKey!==base.material(box,1,false).foregroundKey)
               throw Error("A stationary lens rebuilt its artwork");
+            // Hold position fixed. Only pressure changes. Sample a clear
+            // patch between the two labels inside the travelling plate.
+            let pressure;
+            const [plateLayer,glassLayer] = tabDockLayers({
+              indicator:dock.indicator, get lift() { return pressure; }
+            });
+            for (const dark of [true,false]) {
+              const samples = [0,.5,1].map(value=>{
+                pressure = value;
+                const {foreground} = plateLayer.material(box,1,dark);
+                return foreground.getContext("2d").getImageData(box.width/2,box.height/2,1,1).data[3];
+              });
+              if (!(samples[0]>samples[1] && samples[1]>samples[2]))
+                throw Error("Tab fill snapped during release "+samples);
+            }
+            plateLayer.destroy();
+            glassLayer.destroy();
             base.destroy();
             lens.destroy();
             bar.style.removeProperty("--gl-editor-tint");

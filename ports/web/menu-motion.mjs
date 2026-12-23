@@ -23,10 +23,13 @@ function samples() {
     // In the 60 Hz touch reference the near edge travels *away* for
     // about five frames, then springs back. The corner closest to the
     // button turns first, while the opposite edge is still round.
-    const u = Math.min(1,ms/78), carry = u*u*(3-2*u);
+    const ramp = span => { const u = Math.min(1,ms/span); return u*u*(3-2*u); };
+    const carry = ramp(78);
     const round = progress(112,234);
-    return {carry,lead:progress(18,316),widen:progress(27,299),unfurl:progress(83,230),
-      round,tip:round+.84*carry*(1-progress(68,180)),
+    // The first drop is taller than it is wide. Draw in the shoulder
+    // nearest the trigger before the body spreads across the commands.
+    return {carry,lead:progress(12,310),widen:progress(43,285),unfurl:progress(83,230),
+      round,tip:round+1.16*ramp(48)*(1-progress(65,190)),
       shadow:24*progress(200,200),opacity:Math.min(1,ms/55),
       filter:"blur("+Math.max(0,3.5*(1-progress(98,204)))+"px)"};
   });
@@ -68,7 +71,7 @@ function reveal(panel,source) {
     const edges = start.map((v,i)=>i===near ? v*(1-unfurl)+travel*(carry-unfurl) :
       Math.abs(i-near)===2 ? v*(1-lead)-travel*(carry-lead) : v*(1-widen));
     const inset = edges.map(v=>(v-shadow).toFixed(2)+"px").join(" ");
-    const corners = start.map((_,i)=>(radius+(18-radius)*(i===corner ? tip : round)).toFixed(2)+"px");
+    const corners = start.map((_,i)=>Math.max(0,radius+(18-radius)*(i===corner ? tip : round)).toFixed(2)+"px");
     return {clipPath:"inset("+inset+" round "+corners.join(" ")+")",opacity,filter};
   });
 }
