@@ -20,11 +20,18 @@ import ScreenCaptureKit
                 return
             }
             var levels = [Int32]()
-            let steps = [0, 1, 25, 50, 73, 99, 100, 37, 0, 73, 25, 0]
+            var steps = [0, 1, 25, 50, 73, 99, 100, 37, 0, 73, 25, 0]
+            // Compare hue independently of the end caps. Keep the original
+            // sequence intact for the standalone accessibility study.
+            let tints: [Int32] = ProcessInfo.processInfo.environment["GLASS_CONTROL_TRACKING"] == "1"
+                ? [0x007aff, 0x34c759, 0xaf52de, 0x808080] : []
+            let firstTint = steps.count
+            steps += Array(repeating: 73, count: tints.count)
             for (index, percent) in steps.enumerated() {
                 // 100...200 selects amber. 300...400 selects rose.
                 let base = (9...10).contains(index) ? 300 : 100
                 _ = command(Int32(base + percent))
+                if index >= firstTint { _ = command(0x01000000 | tints[index - firstTint]) }
                 try await Task.sleep(for: .milliseconds(450))
                 try await recording.capture(to: directory.appendingPathComponent("frame-\(index).png"))
                 levels.append(command(0))
@@ -39,11 +46,12 @@ import ScreenCaptureKit
             }
             guard window.isKeyWindow else { throw ReplayError(message: "Indicator window lost focus") }
             let ws = NSWorkspace.shared
-            let data: [String: Any] = ["levels": levels, "scale": scale,
+            var data: [String: Any] = ["levels": levels, "scale": scale,
                 "os": ProcessInfo.processInfo.operatingSystemVersionString,
                 "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast,
                 "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
                 "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
+            if !tints.isEmpty { data["tints"] = tints }
             try JSONSerialization.data(withJSONObject: data, options: [.prettyPrinted, .sortedKeys])
                 .write(to: directory.appendingPathComponent("input.json"))
             _ = command(9)

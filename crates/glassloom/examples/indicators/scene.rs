@@ -48,8 +48,12 @@ pub fn progress(
 }
 
 pub fn scene(percent: usize, alternate: bool, mode: Mode) -> glassloom::gpui::Div {
+    tinted_scene(percent, if alternate { 0xf04f7a } else { 0xffb333 }, mode)
+}
+
+pub fn tinted_scene(percent: usize, color: u32, mode: Mode) -> glassloom::gpui::Div {
     let fraction = percent as f64 / 100.;
-    let tint = rgb(if alternate { 0xf04f7a } else { 0xffb333 });
+    let tint = rgb(color);
     let row = |y: f32| {
         div()
             .absolute()

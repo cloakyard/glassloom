@@ -12,7 +12,10 @@ from PIL import Image, ImageCms
 # Fixed regions in points, centered on the control. Include the lifted
 # silhouette. Do not dilute small control differences with a whole window.
 REGIONS = {"Picker": (160, 24), "Checkbox": (16, 16), "Switch": (70, 34),
-           "Toggle": (92, 28), "Stepper": (20, 26), "Slider": (284, 40)}
+           "Toggle": (92, 28), "Stepper": (20, 26), "Slider": (284, 40),
+           "Progress": (240, 8), "ProgressRing": (32, 32),
+           "Capacity": (240, 16), "CapacityRing": (58, 58)}
+INDICATOR_Y = {"Progress": 70, "ProgressRing": 130, "Capacity": 190, "CapacityRing": 270}
 POINTER = """rest held outside cancelled returned returned-hold released
              selected-hold reverse forward settled crossed crossed-release""".split()
 CONTACT = """rest held outside cancelled repeat-press steady cancel-press after-press ready
@@ -31,7 +34,9 @@ def read_image(path, scale, control):
         if source.width != 360 * scale or source.height not in (340 * scale, 341 * scale):
             raise ValueError(f"Unexpected window size in {path}: {source.size}")
         # AppKit may add a row above the content. Align to the bottom.
-        x, y = source.width // 2, source.height - 170 * scale
+        x = source.width // 2
+        # The four indicators use absolute offsets from the top of the scene.
+        y = INDICATOR_Y[control] * scale if control in INDICATOR_Y else source.height - 170 * scale
         tile = source.crop((0, y - 48 * scale, source.width, y + 48 * scale)).convert("RGB")
         profile = source.info.get("icc_profile")
         if profile:
@@ -48,6 +53,41 @@ def read_image(path, scale, control):
     y = tile.height // 2
     region = np.array(tile.crop((x-dx, y-dy, x+dx, y+dy)), dtype=np.int16)
     return base64.b64encode(data.getvalue()).decode(), region
+
+
+def indicators(folder):
+    """Read the two settled value sequences without inventing pointer input."""
+    channels = ("swiftui", "gpui")
+    settings, other = [json.loads((folder / c / "input.json").read_text()) for c in channels]
+    if settings != other:
+        raise ValueError(f"Mismatched indicator inputs in {folder}")
+    tints = settings.pop("tints", [])
+    levels = settings.pop("levels")
+    if levels != [0, 1, 25, 50, 73, 99, 100, 37, 0, 73, 25, 0] + [73] * len(tints):
+        raise ValueError(f"Unexpected indicator levels in {folder}")
+    colors = [0xffb333] * 9 + [0xf04f7a] * 2 + [0xffb333] + tints
+    states = {f"frame-{i}": [level] for i, level in enumerate(levels)}
+    titles = {key: f"{levels[i]}% · #{colors[i]:06X}" for i, key in enumerate(states)}
+    scale = settings["scale"]
+    for control in INDICATOR_Y:
+        frames = {c: {} for c in channels}
+        errors = {}
+        for i, key in enumerate(states):
+            crops = []
+            for channel in channels:
+                path = folder / channel / f"{key}.png"
+                frames[channel][key], region = read_image(path, scale, control)
+                crops.append(region)
+                if control == "Progress" and levels[i] >= 25:
+                    # The ring has a different tint response. Validate the
+                    # host change on the flat, fully covered part of the bar.
+                    expected = [(colors[i] >> n) & 255 for n in (16, 8, 0)]
+                    if abs(region[4 * scale, 24 * scale] - expected).max() > 4:
+                        raise ValueError(f"Stale indicator fill in {path}")
+            errors[key] = round(float(np.abs(crops[0] - crops[1]).mean()), 2)
+        yield control, dict(settings=settings, pointer="Programmatic updates", titles=titles,
+                            frames=frames, values={c: states for c in channels}, errors=errors,
+                            region=REGIONS[control], match=True)
 
 
 def sample(folder, control):
@@ -140,9 +180,15 @@ def main():
         if not folder.is_dir():
             continue
         group, theme, control = folder.relative_to(args.artifact).parts
-        if control not in REGIONS or theme not in ("light", "dark"):
+        if theme not in ("light", "dark"):
             raise ValueError(f"Unexpected fixture {folder}")
-        studies.setdefault(group, {}).setdefault(theme, {})[control] = sample(folder, control)
+        controls = studies.setdefault(group, {}).setdefault(theme, {})
+        if control == "Indicators":
+            controls.update(indicators(folder))
+        elif control in REGIONS and control not in INDICATOR_Y:
+            controls[control] = sample(folder, control)
+        else:
+            raise ValueError(f"Unexpected fixture {folder}")
     if not studies:
         parser.error("No captures found")
     touch = {}
@@ -155,7 +201,7 @@ def main():
     template = Path(__file__).with_name("control-states.html").read_text()
     args.output.write_text(template.replace("/*DATA*/", payload))
     samples = [s for modes in studies.values() for controls in modes.values() for s in controls.values()]
-    print(len(samples), "runs,", sum(len(s["errors"]) for s in samples), "pointer pairs,",
+    print(len(samples), "runs,", sum(len(s["errors"]) for s in samples), "paired frames,",
           sum(len(s["frames"].get("contact", {})) for s in samples), "contact frames,",
           sum(not s["match"] for s in samples), "runs with different pointer values or counts")
     if args.check_tracks:

@@ -72,7 +72,9 @@ article>div,article>p{padding:8px 14px}.frame{height:116px}h2{font-size:17px}
 <script>
 const data=/*DATA*/;
 const el=id=>document.getElementById(id);
-const names={Picker:'Segmented picker',Switch:'Switch',Slider:'Stepped slider',Toggle:'Glass toggle',Checkbox:'Checkbox',Stepper:'Stepper'};
+const names={Picker:'Segmented picker',Switch:'Switch',Slider:'Stepped slider',Toggle:'Glass toggle',Checkbox:'Checkbox',Stepper:'Stepper',
+ Progress:'Linear progress',ProgressRing:'Circular progress',Capacity:'Linear capacity',CapacityRing:'Circular capacity'};
+const caption=key=>sample.titles?.[key]||labels[key];
 const labels={
  'repeat-press':'Second press at 100 ms',
  regrip:'Press again during recoil',redrag:'Drag again',
@@ -86,6 +88,7 @@ const controls=()=>studies[el('mode').value][el('theme').value];
 const pointerBaseline=()=>contact&&['swiftui','gpui'].includes(el('baseline').value);
 function format(v) {
  if(!v)return 'Appearance only · button held';
+ if(sample.titles)return v[0]+'% · read-only';
  const [n,count]=v;
  const value=({Picker:['Near','Mid','Far'][n],Switch:n?'On':'Off',Slider:n/100+'%',Stepper:n,Toggle:['Off','Mixed','Mixed','On'][n],Checkbox:['Off','Mixed','Mixed','On'][n]})[el('control').value];
  return value+' · '+count+' binding '+(count===1?'change':'changes');
@@ -94,7 +97,7 @@ function draw(){
  const i=+el('seek').value,stage=steps[i],control=el('control').value;
  el('stage').value=stage;el('count').textContent=(i+1)+' / '+steps.length;
  el('prev').disabled=i===0;el('next').disabled=i===steps.length-1;
- el('seek').setAttribute('aria-valuetext',labels[stage]);
+ el('seek').setAttribute('aria-valuetext',caption(stage));
  const base=el('baseline').value,paired=pointerBaseline();
  document.querySelectorAll('article').forEach((card,j)=>{
   let source=j?'gpui':'swiftui',key=stage,title=j?'Glassloom · Metal':'SwiftUI';
@@ -108,10 +111,10 @@ function draw(){
    }
   }
   card.querySelector('h2').textContent=title;
-  card.querySelector('small').textContent=labels[key];
+  card.querySelector('small').textContent=caption(key);
   const img=card.querySelector('img');
   img.src='data:image/png;base64,'+sample.frames[source][key];
-  img.alt=names[control]+' · '+title+' · '+labels[key];
+  img.alt=names[control]+' · '+title+' · '+caption(key);
   const w=card.clientWidth;
   const factor=large?Math.min(4,(w-22)/(sample.region[0]+8),card.querySelector('.frame').clientHeight/(sample.region[1]+12)):Math.min(1,w/322);
   img.style.width=(360*factor)+'px';
@@ -119,7 +122,7 @@ function draw(){
   card.querySelector('.frame').style.background=w>360*factor?(field||(key.startsWith('plum')?'#a3617a':'#388fa3')):'transparent';
   card.querySelector('p').textContent=format(sample.values[source][key]);
  });
- el('description').textContent=contact?({
+ el('description').textContent=sample.titles?'The host sets the value and tint. Each capture follows a 450 ms wait.':contact?({
   'repeat-press':'Compare this second press with the first hold. Both samples are requested 100 ms after contact.',
   regrip:'A fresh press starts 45 ms after cancellation. The switch should lift from its current position.',
   redrag:'The second drag previews On again. Cancellation must leave the binding unchanged.',
@@ -144,6 +147,7 @@ function show(keep=true){
  const old=el('stage').value;
  sample=controls()[el('control').value];
  const s=sample.settings;
+ el('pointer').textContent=sample.titles?'Value replay':'Pointer';
  el('touch').hidden=!sample.frames.contact;
  contact=contact&&!el('touch').hidden;
  el('comparison').hidden=!contact;
@@ -152,7 +156,7 @@ function show(keep=true){
  el('pointer').setAttribute('aria-pressed',!contact);el('touch').setAttribute('aria-pressed',contact);
  steps=keys(sample.frames[contact?'contact':'gpui']);
  if(pointerBaseline())steps=steps.filter(k=>sample.frames[el('baseline').value][k]);
- options('stage',steps,(k,i)=>(i+1)+' · '+labels[k]);el('seek').max=steps.length-1;
+ options('stage',steps,(k,i)=>(i+1)+' · '+caption(k));el('seek').max=steps.length-1;
  el('seek').value=keep&&steps.includes(old)?steps.indexOf(old):0;
  draw();
 }

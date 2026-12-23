@@ -5,7 +5,7 @@ private final class IndicatorModel: ObservableObject {
     @Published var percent = 0
     @Published var waiting = false
     @Published var timer: (interval: ClosedRange<Date>, down: Bool)?
-    @Published var rose = false
+    @Published var tint = Color(red: 1, green: 0.7, blue: 0.2)
 }
 
 private struct Indicators: View {
@@ -40,8 +40,7 @@ private struct Indicators: View {
             Gauge(value: fraction) { EmptyView() }.accessibilityLabel("Reserve")
                 .gaugeStyle(.accessoryCircularCapacity).offset(y: 100)
         }
-        .tint(model.rose ? Color(red: 0.94, green: 0.31, blue: 0.48)
-                                  : Color(red: 1, green: 0.7, blue: 0.2))
+        .tint(model.tint)
     }
 }
 
@@ -68,10 +67,15 @@ private final class IndicatorsWindow: NSWindow {
             }
             if op == 1 { model.waiting = true }
             if op == 1 || op >= 100 { model.timer = nil }
-            if op >= 100 {
+            if (0x01000000...0x01ffffff).contains(op) {
+                model.tint = Color(.sRGB, red: Double((op >> 16) & 255) / 255,
+                                    green: Double((op >> 8) & 255) / 255,
+                                    blue: Double(op & 255) / 255)
+            } else if op >= 100 {
                 model.waiting = false
-                model.rose = op >= 300
-                model.percent = Int(op) - (model.rose ? 300 : 100)
+                model.tint = op >= 300 ? Color(red: 0.94, green: 0.31, blue: 0.48)
+                                       : Color(red: 1, green: 0.7, blue: 0.2)
+                model.percent = Int(op) - (op >= 300 ? 300 : 100)
             }
             if let timer = model.timer { return timer.down ? -4 : -3 }
             return model.waiting ? -1 : Int32(model.percent)

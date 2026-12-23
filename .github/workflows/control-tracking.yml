@@ -10,6 +10,10 @@ on:
       - 'scripts/control-states.html'
       - 'reference/interaction/ControlTracking.swift'
       - 'reference/interaction/ControlRecording.swift'
+      - 'reference/interaction/IndicatorsReference.swift'
+      - 'reference/interaction/IndicatorsReplay.swift'
+      - 'crates/glassloom/examples/indicators/scene.rs'
+      - 'crates/glassloom/src/indicators.rs'
       - 'reference/interaction/ControlContact.h'
       - 'reference/interaction/DirectTouch.m'
       - 'reference/interaction/SliderReference.swift'
@@ -68,7 +72,7 @@ jobs:
           ./scripts/prepare
           cargo build --locked -p glassloom-probe
       - name: Compare AppKit pointer tracking and replay direct contacts in Glassloom
-        timeout-minutes: 18
+        timeout-minutes: 20
         run: |
           out="$PWD/target/control-tracking"
           mkdir -p "$out"
@@ -78,6 +82,8 @@ jobs:
             xcrun swiftc -D TRACKING_REFERENCE reference/interaction/{ControlRecording,ControlTracking,"${fixture}Reference"}.swift \
               -target "$(uname -m)-apple-macos26.0" -o "$RUNNER_TEMP/$fixture"
           done
+          xcrun swiftc reference/interaction/{ControlRecording,ActivityReplay,IndicatorsReplay,IndicatorsReference}.swift \
+            -target "$(uname -m)-apple-macos26.0" -o "$RUNNER_TEMP/Indicators"
           failed=0
           pair() {
             dir="$out/$1/$2/$3"
@@ -89,6 +95,12 @@ jobs:
           }
           replay() {
             for theme in light dark; do
+              # Four read-only controls share a frame. Never send taps to a gauge.
+              dir="$out/$1/$theme/Indicators"
+              mkdir -p "$dir/swiftui" "$dir/gpui"
+              "$RUNNER_TEMP/Indicators" "$dir/swiftui" "$theme" || failed=1
+              target/debug/glassloom-probe --capture-indicators "$dir/gpui" "$theme" || failed=1
+              diff -u "$dir/swiftui/input.json" "$dir/gpui/input.json" || failed=1
               pair "$1" "$theme" Stepper Stepper stepper
               pair "$1" "$theme" Checkbox Checkbox checkbox
               GLASS_CHECKBOX_BUTTON=1 pair "$1" "$theme" Toggle Checkbox checkbox

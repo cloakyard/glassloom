@@ -283,6 +283,9 @@ impl Render for Specimen {
             );
         }
         if self.control == Control::Indicators {
+            if let Some(color) = self.control_tone {
+                return indicators::tinted_scene(self.selection, color, self.progress);
+            }
             return indicators::scene(self.selection, self.alternate, self.progress);
         }
         if self.control == Control::Stepper {
@@ -650,7 +653,11 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                 } else if op == 3 || op == 4 {
                     v.progress = indicators::Mode::timer(op == 4, false);
                     cx.notify();
+                } else if (0x01000000..=0x01ffffff).contains(&op) {
+                    v.control_tone = Some(op as u32 & 0xffffff);
+                    cx.notify();
                 } else if (100..=200).contains(&op) || (300..=400).contains(&op) {
+                    v.control_tone = None;
                     v.progress = indicators::Mode::Known;
                     v.alternate = op >= 300;
                     v.selection = ((op - 100) % 200) as usize;
