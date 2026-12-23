@@ -29,6 +29,10 @@ bool gpg_reduce_motion(void) {
     return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
 }
 
+bool gpg_macos_26(void) {
+    return NSProcessInfo.processInfo.operatingSystemVersion.majorVersion == 26;
+}
+
 bool gpg_button_increased_contrast(void) {
     return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldIncreaseContrast;
 }

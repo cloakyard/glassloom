@@ -133,17 +133,6 @@ impl GlassCheckbox {
     }
 }
 
-fn accent(dark: bool) -> Hsla {
-    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-    {
-        let system = crate::picker_access::system_color(dark, false);
-        if system != 0x007affff {
-            return rgba(system).into();
-        }
-    }
-    rgb(if dark { 0x107dff } else { 0x0077f8 }).into()
-}
-
 fn mark(bounds: Bounds<Pixels>, value: CheckState, ink: Hsla, w: &mut Window) {
     let center = bounds.center();
     match value {
@@ -218,7 +207,27 @@ impl RenderOnce for GlassCheckbox {
         );
         let ink = Hsla::from(rgb(if dark { 0xffffff } else { 0 }));
         let selected = value != CheckState::Off;
-        let color = self.accent.unwrap_or_else(|| accent(dark));
+        let disabled_tint = disabled
+            && selected
+            && crate::control_style::macos_26()
+            && crate::button::standard_contrast(window);
+        let face_color = if disabled && !disabled_tint {
+            ink.opacity(if selected { 0.075 } else { 0.05 })
+        } else if selected {
+            let color = self
+                .accent
+                .unwrap_or_else(|| crate::control_style::selection(dark));
+            color.opacity(if disabled_tint { 0.44 } else { 1. })
+        } else {
+            ink.opacity(0.1)
+        };
+        let mark_color = if disabled_tint {
+            Hsla::from(rgb(0xffffff)).opacity(0.5)
+        } else if disabled {
+            ink.opacity(0.26)
+        } else {
+            rgb(0xffffff).into()
+        };
         let tracking = state.clone();
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let peer_spec = (self.label.clone(), focus.clone(), self.press.clone());
@@ -243,27 +252,11 @@ impl RenderOnce for GlassCheckbox {
                             .border_widths(px(3.)),
                     );
                 }
-                let face = if disabled {
-                    ink.opacity(if selected { 0.075 } else { 0.05 })
-                } else if selected {
-                    color
-                } else {
-                    ink.opacity(0.1)
-                };
-                w.paint_quad(fill(bounds, face).corner_radii(px(5.)));
+                w.paint_quad(fill(bounds, face_color).corner_radii(px(5.)));
                 if pressed {
                     w.paint_quad(fill(bounds, ink.opacity(0.1)).corner_radii(px(5.)));
                 }
-                mark(
-                    bounds,
-                    value,
-                    if disabled {
-                        ink.opacity(0.26)
-                    } else {
-                        rgb(0xffffff).into()
-                    },
-                    w,
-                );
+                mark(bounds, value, mark_color, w);
                 let visible = row.intersect(&w.content_mask().bounds);
                 if input != Tracking::Idle {
                     let tracking = tracking.clone();

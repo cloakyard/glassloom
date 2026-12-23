@@ -16,6 +16,14 @@ use std::{
 const INITIAL_DELAY: Duration = Duration::from_millis(500);
 const INTERVAL: Duration = Duration::from_millis(100);
 
+fn face_height() -> Pixels {
+    px(if crate::control_style::macos_26() {
+        26.
+    } else {
+        24.
+    })
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Half {
     Up,
@@ -113,14 +121,14 @@ impl GlassStepper {
         }
     }
     /// Reserve a touch area split into equal upper and lower halves around
-    /// the original 20 × 24 face. A 44 × 88 area gives each action 44 × 44.
+    /// the native face. A 44 × 88 area gives each action 44 × 44.
     /// Crossing the seam cancels the tap. Holding never starts mouse repeat.
     pub fn in_touch_target(mut self, size: gpui::Size<Pixels>) -> impl IntoElement {
         let scale = self.scale;
         let value = scale.snap(self.value);
         let change = self.change.clone();
         let disabled = self.disabled;
-        let size = gpui::size(size.width.max(px(20.)), size.height.max(px(24.)));
+        let size = gpui::size(size.width.max(px(20.)), size.height.max(face_height()));
         self.touch_size = Some(size);
         crate::touch::tap_regions(self, size, gpui::Axis::Vertical, 2, move |index, w, cx| {
             let half = if index == 0 { Half::Up } else { Half::Down };
@@ -214,7 +222,9 @@ impl RenderOnce for GlassStepper {
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
-        let opaque = self.opaque || crate::reduced_transparency(window);
+        let opaque =
+            crate::control_style::solid_track(window, self.opaque, self.strength.is_some());
+        let mac26 = crate::control_style::macos_26();
         let material = (self.strength.is_some() || opaque).then(|| {
             GlassSurface::at_strength(self.strength.unwrap_or(0.5), px(5.))
                 .opaque(opaque)
@@ -250,12 +260,18 @@ impl RenderOnce for GlassStepper {
                 } else {
                     Hsla::from(rgb(if dark { 0xffffff } else { 0 }))
                 };
+                // A stationary touch and a mouse hold share the highlight
+                // and seam. Only the latter owns repeat and changes the value.
+                let highlighted =
+                    held.or_else(|| preview.filter(|h| !disabled && h.available(scale, value)));
+                let half_height = bounds.size.height / 2.;
                 for half in [Half::Up, Half::Down] {
                     let up = half == Half::Up;
                     let sign = if up { -1. } else { 1. };
-                    let center = bounds.center() + point(px(0.), px(sign * 6.));
+                    let center =
+                        bounds.center() + point(px(0.), px(sign * if mac26 { 7. } else { 6. }));
                     let enabled = !disabled && half.available(scale, value);
-                    let alpha = if held == Some(half) || (enabled && preview == Some(half)) {
+                    let alpha = if highlighted == Some(half) {
                         0.17
                     } else if material.is_some() {
                         0.
@@ -266,7 +282,12 @@ impl RenderOnce for GlassStepper {
                     };
                     let top = if up { px(5.) } else { px(0.) };
                     let bottom = if up { px(0.) } else { px(5.) };
-                    let rect = Bounds::new(center - point(px(10.), px(6.)), size(px(20.), px(12.)));
+                    let origin = if up {
+                        bounds.origin
+                    } else {
+                        bounds.origin + point(px(0.), half_height)
+                    };
+                    let rect = Bounds::new(origin, size(bounds.size.width, half_height));
                     w.paint_quad(fill(rect, ink.opacity(alpha)).corner_radii(Corners {
                         top_left: top,
                         top_right: top,
@@ -292,13 +313,13 @@ impl RenderOnce for GlassStepper {
                         w.paint_path(path, ink.opacity(if enabled { 0.84 } else { 0.26 }));
                     }
                 }
-                if held.is_none() {
+                if highlighted.is_none() {
                     w.paint_quad(fill(
                         Bounds::new(
-                            bounds.center() - point(px(7.), px(0.5)),
+                            bounds.center() - point(px(7.), px(if mac26 { 0. } else { 0.5 })),
                             size(px(14.), px(1.)),
                         ),
-                        ink.opacity(0.22),
+                        ink.opacity(if mac26 { 0.10 } else { 0.22 }),
                     ));
                 }
                 if focused && !w.last_input_was_touch() {
@@ -339,7 +360,7 @@ impl RenderOnce for GlassStepper {
             .id(self.id)
             .flex_none()
             .w(px(20.))
-            .h(px(24.))
+            .h(face_height())
             .child(face)
             .when(disabled, |el| {
                 // Do not let a click on an unavailable input move keyboard focus

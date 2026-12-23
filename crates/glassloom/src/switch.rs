@@ -372,7 +372,7 @@ impl SwitchStyle {
         Self {
             dark,
             accent,
-            opaque,
+            opaque: crate::control_style::solid_track(window, opaque, false),
             disabled,
             strength,
         }
@@ -395,7 +395,7 @@ impl GlassSwitchFrame {
     /// or installing input handlers. Allow space around the track for the lens.
     pub fn paint(self, center: Point<Pixels>, window: &mut Window, profile: &GlassCalibration) {
         let bounds = Bounds::new(center - point(px(27.), px(12.)), size(px(54.), px(24.)));
-        let style = SwitchStyle::new(window, None, crate::reduced_transparency(window), false, 0.);
+        let style = SwitchStyle::new(window, None, false, false, 0.);
         self.paint_face(bounds, style, false, window, profile);
     }
 
@@ -455,6 +455,8 @@ impl GlassSwitchFrame {
                 let tint = if dark { 0xffffff18 } else { 0x0000001a };
                 w.paint_quad(fill(thumb, rgba(tint)).corner_radii(radius));
             }
+            // The lens resolves Reduce Transparency independently of the
+            // flat track, even when Reduce Motion is off.
             let glass = GlassSurface::at_strength(strength, radius).opaque(opaque);
             let clear = lift * (1. - glass.strength * 2.).max(0.);
             if preparing || !glass.paint_lens(thumb, crate::Lens::Switch { lift }, w, profile) {
@@ -487,8 +489,17 @@ impl GlassSwitchFrame {
             }
         }
         if lift < 1. {
+            let white = if dark && !opaque && crate::control_style::macos_26() {
+                0.85
+            } else {
+                1.
+            };
             w.paint_quad(
-                fill(thumb, Hsla::from(rgb(0xffffff)).opacity(1. - lift)).corner_radii(radius),
+                fill(
+                    thumb,
+                    Hsla::from(rgb(0xffffff)).opacity(white * (1. - lift)),
+                )
+                .corner_radii(radius),
             );
         }
     }
@@ -703,8 +714,7 @@ impl GlassSwitch {
 }
 
 impl RenderOnce for GlassSwitch {
-    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        self.opaque |= crate::reduced_transparency(window);
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let checked = self.checked;
         let disabled = self.disabled;
         let motion = GlassSwitchMotion::resolve(disabled, self.reduce_motion, reduced_motion(cx));

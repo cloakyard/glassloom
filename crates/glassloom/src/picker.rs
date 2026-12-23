@@ -239,7 +239,9 @@ impl GlassSegmentedPicker {
 
 impl RenderOnce for GlassSegmentedPicker {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        self.opaque |= crate::reduced_transparency(window);
+        self.opaque =
+            crate::control_style::solid_track(window, self.opaque, self.strength.is_some());
+        let mac26 = crate::control_style::macos_26();
         let state = window.use_keyed_state(self.id.clone(), cx, |window, cx| {
             let focus = self
                 .focus
@@ -313,21 +315,13 @@ impl RenderOnce for GlassSegmentedPicker {
             })
             .max()
             .unwrap_or_default()
-            + px(24.);
+            + px(if mac26 { 20. } else { 24. });
         let width = self
             .touch_size
             .map_or(width, |minimum| width.max(minimum.width));
-        let accent = self.accent.unwrap_or_else(|| {
-            #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-            {
-                let color = crate::picker_access::system_color(dark, false);
-                if color != 0x007affff {
-                    return rgba(color).into();
-                }
-            }
-            // The blue face differs slightly from the system accent in each appearance.
-            rgb(if dark { 0x117dff } else { 0x0277f8 }).into()
-        });
+        let accent = self
+            .accent
+            .unwrap_or_else(|| crate::control_style::selection(dark));
         let track = match (dark, self.opaque) {
             (true, true) => rgba(0x38383aff),
             (false, true) => rgba(0xe5e5eaff),
@@ -337,8 +331,8 @@ impl RenderOnce for GlassSegmentedPicker {
         // The label and the selection tint attenuate independently. Keep the
         // stronger foreground for solid surfaces and increased contrast.
         let normal = Hsla::from(rgb(if dark { 0xffffff } else { 0 }));
-        let (unselected, unavailable) = if !self.opaque && crate::button::standard_contrast(window)
-        {
+        let standard = !self.opaque && crate::button::standard_contrast(window);
+        let (unselected, unavailable) = if standard {
             (normal.opacity(0.85), normal.opacity(0.26))
         } else {
             (normal, normal.opacity(if dark { 0.53 } else { 0.40 }))
@@ -485,7 +479,14 @@ impl RenderOnce for GlassSegmentedPicker {
                     (false, true) => unavailable,
                 });
             if checked {
-                item = item.bg(accent.opacity(if disabled { 0.7 } else { 1. }));
+                let tint = if !disabled {
+                    1.
+                } else if mac26 && standard {
+                    0.44
+                } else {
+                    0.7
+                };
+                item = item.bg(accent.opacity(tint));
             }
             if pressed {
                 let shade = match (dark, checked) {

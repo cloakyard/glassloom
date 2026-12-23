@@ -815,6 +815,13 @@ fn paint_accent(
         highlight.g = (color.g + 0.17).min(1.);
         highlight.b = (color.b + 0.12).min(1.);
         highlight
+    } else if crate::control_style::macos_26() && standard_contrast(window) {
+        // The disabled Mac 26 toggle blends the system accent halfway
+        // over its own resting material, including its reflection.
+        let mut tint = rgba(system_accent(dark));
+        tint.a *= 0.5;
+        window.paint_quad(gpui::fill(bounds, tint).corner_radii(radius));
+        return;
     } else {
         // Mute a disabled selection without losing the specular edges.
         window.paint_quad(gpui::fill(bounds, rgba(0x80808066)).corner_radii(radius));

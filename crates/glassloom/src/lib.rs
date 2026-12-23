@@ -52,6 +52,7 @@ mod button_access;
 mod checkbox;
 mod collection;
 mod color_picker;
+mod control_style;
 mod document;
 pub use document::GlassDocumentGroup;
 pub mod commands;
