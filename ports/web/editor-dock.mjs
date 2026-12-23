@@ -234,6 +234,9 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       if (!tabs.includes(tab) || !usable(tab) || joined) return false;
       const items = tabs.filter(usable).map(node => ({node,box:node.getBoundingClientRect()}));
       const start = items.find(item => item.node === tab);
+      // Keep the profile through the entire landing, even when pressure
+      // settles before the translation or a click bypasses the press.
+      face.toggleAttribute("data-gl-mouse",e.pointerType==="mouse");
       drag = {area:measureDock(), items, start, rtl:root.matches(":dir(rtl)"),
         time:e.timeStamp, speed:0, offset:0,
         left:Math.min(...items.map(item => item.box.left)), right:Math.max(...items.map(item => item.box.right))};
@@ -249,9 +252,13 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         }
         drag.direct = true;
         highlight(tab);
+      }
+      // Raise the selected tab immediately under a mouse too. An ordinary
+      // mouse click on another tab still belongs to the browser.
+      if (drag.direct || tab === selected()) {
+        root.toggleAttribute("data-gl-pressed",true);
         if (!reduced.matches) lens.press(start.box);
       }
-      if (drag.direct || tab === selected()) root.toggleAttribute("data-gl-pressed",true);
     },
     move({axis,dx,x,y},e) {
       if (!drag || !axis) return;
@@ -274,6 +281,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         // the moving lens still follows the tab under the pointer.
         const visible = motion && marker.getBoundingClientRect();
         drag.grip ??= visible && contains(visible,x,y) ? visible : start.box;
+        if (!reduced.matches && !root.hasAttribute("data-gl-pressed")) lens.press(drag.grip);
         root.toggleAttribute("data-gl-tracking",true);
         root.toggleAttribute("data-gl-pressed",true);
       }

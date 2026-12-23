@@ -106,7 +106,11 @@ export function menuMotion(panel,signal) {
   return {
     stop,
     open(source) {
-      if (reduced.matches) return;
+      // The first visible frame of a SwiftUI Menu on macOS already has
+      // its full command list. Keep the travelling edge for direct touch
+      // and point anchors. Check the current opener on hybrid displays.
+      const touch = panel.hasAttribute("data-touch") || panel.hasAttribute("data-gl-touch");
+      if (reduced.matches || (source.width && !touch)) return stop();
       play(panel,reveal(panel,source),true);
     },
     branch(menu,back) {

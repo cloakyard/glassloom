@@ -90,10 +90,12 @@ Import `tabDockLayers` from the packaged `index.mjs` and load both layout.css an
 ```js
 let surface
 const dock = mountTabDock(tabs, {adaptive: {container: editor, invalidate: () => surface?.invalidate()}})
-surface = mountSurface({...options, layers: [...tabDockLayers(dock, {zoom: 1.17})]})
+surface = mountSurface({...options, layers: tabDockLayers(dock)})
 ```
 
-The pair caches neutral and accented lettering separately. The optical boundary moves through both labels without moving their hit targets. At full lift the lens expands beyond the press inset by `overhangX` (default 0.155) and `overhangY` (0.22) as fractions of its width and height. The bar widens about its center by up to `spread` (0.05, or 5% of the bar width), limited by available space. Set `spread: 0` to keep the bar still while the lens moves.
+The pair caches neutral and accented lettering separately. With a mouse the bar stays still. The lens grows by 3 px per edge and the label under its center magnifies up to 1.14×. At the boundary both labels return to normal size. With touch or pen the lens can magnify parts of two labels up to 1.17×. The buttons stay in place.
+
+For touch and pen, `overhangX` and `overhangY` add 0.155 of the width and 0.22 of the height beyond the press inset. The bar widens about its center by up to `spread` (0.05 of its width), limited by available space. All three default to zero for a mouse. Pass explicit options such as `tabDockLayers(dock, {zoom: 1.1, spread: 0})` to override those values for every input. Set `--gl-tab-selection` on the dock to a canvas color for the resting capsule.
 
 On release, the lens stays raised through the glide. It fades into the selection over the last half of its lift. Keep the layers mounted until the motion settles. Pass `enabled: () => false` for the ordinary indicator. Invalidate the surface after changing the setting. Destroy the surface before the dock.
 
@@ -587,7 +589,9 @@ const toolbar = mountToolbar(tools, {titleWidth: 232, trailing: true, backLabel:
 
 Label each icon button with `aria-label` and attach its action to the original button. More uses that button and the group’s name for its submenu. Left and Right change levels, reversed under `dir="rtl"`. Escape returns to the parent or closes the menu. When a highlighted action returns inline during resize, it regains focus.
 
-Toolbar, title, command and row menus reveal from their opener or contact point after placement. Closing cancels the reveal immediately. Reduce Motion skips it. To coordinate a custom surface, import `menuTiming` from `index.mjs`. Pass the result of `menuTiming({duration: 320, bounce: 0.16})` as the timing options to `element.animate()`. The returned duration includes settling time (400 ms with these defaults). Check the user’s motion preference before starting a custom animation.
+Toolbar, title and command menus open at full size with a mouse or keyboard. Touch expands them from the opener. Row menus expand from their contact point. Closing cancels the reveal immediately. Reduce Motion skips it.
+
+To coordinate a custom surface, import `menuTiming` from `index.mjs`. Pass the result of `menuTiming({duration: 320, bounce: 0.16})` as the timing options to `element.animate()`. The returned duration includes settling time (400 ms with these defaults). Check the user’s motion preference before starting a custom animation.
 
 For a persistent popover that can reverse while closing, `menuCurves()` from `index.mjs` returns six CSS `linear()` easing functions. Run them together over `menuTiming().duration`. Use `carry` for the initial movement away from the button, `lead` for the far edge, `widen` for the sides and `unfurl` for the returning edge. The nearest corner uses `tip` and the others use `round`. See [Orbit’s transitions](../../site/orbit/player.css) for the clip geometry, fallback and reduced motion rules.
 

@@ -1056,6 +1056,10 @@ async function checkDockMotion(page, first, second, a, b) {
   for (const escape of [true,false]) {
     await page.mouse.move(x,y);
     await page.mouse.down();
+    // A mouse used to move only the marker. The ink stayed painted
+    // under the selected tab, leaving two selections during a drag.
+    await page.waitForFunction(() => views.dock.lift>.95 &&
+      views.layer.target.getBoundingClientRect().width > views.marker.getBoundingClientRect().width+5);
     await page.mouse.move(x+dx,y);
     const offset = await page.evaluate(() => {
       const {marker,root,dock} = views;
@@ -1066,7 +1070,8 @@ async function checkDockMotion(page, first, second, a, b) {
     if (escape) await page.keyboard.press("Escape");
     else await page.mouse.move(b.x+20,b.y-20);
     await page.mouse.up();
-    await page.waitForFunction(() => views.aligned() && !views.root.hasAttribute("data-gl-pressed"));
+    await page.waitForFunction(() => views.aligned() && !views.root.hasAttribute("data-gl-pressed") &&
+      !views.layer.target.style.transform && views.dock.lift===0);
   }
   await page.evaluate(() => views.host.dir = "rtl");
   assert(await page.evaluate(() => views.aligned()));

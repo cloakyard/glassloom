@@ -17,12 +17,20 @@ export async function checkActionConsumer(page,src) {
     const commands = mountCommands(root,{bar,menus:[{label:"File",groups}],apple:false});
     const press = el => el.dispatchEvent(new KeyboardEvent("keydown",{key:"m",ctrlKey:true,bubbles:true,cancelable:true}));
     const scoped = [press(other),press(target)];
-    // Force both a vertical flip and horizontal clamping. The opening
-    // aperture should still meet File, with the whole menu focusable.
+    // A desktop command list is fully available on the first paint.
+    // Switch the same trigger to touch and check the flipped reveal.
     bar.style.cssText = "position:fixed;bottom:6px;right:6px";
     const popup = root.querySelector(".gl-command-popup");
     popup.style.cssText = "position:fixed;inset:auto;margin:0;width:220px;height:160px";
     commands.triggers[0].click();
+    const desktop = popup.getBoundingClientRect();
+    if (popup.getAnimations().length || document.activeElement !== popup ||
+        !popup.contains(document.elementFromPoint(desktop.left+18,desktop.top+18)))
+      throw Error("Desktop commands were masked on opening");
+    commands.close();
+    commands.triggers[0].dispatchEvent(new PointerEvent("pointerdown",
+      {pointerType:"touch",isPrimary:true,bubbles:true}));
+    commands.triggers[0].dispatchEvent(new MouseEvent("click",{detail:1,bubbles:true}));
     const [reveal] = popup.getAnimations();
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       reveal.pause();

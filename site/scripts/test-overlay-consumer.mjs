@@ -26,8 +26,8 @@ export async function checkDockLens(page, src, backend) {
       const dock = mountTabDock(bar,{adaptive:{container:host,invalidate:() => surface?.invalidate()}});
       const [photo,batch] = bar.querySelectorAll("button");
       const a = photo.getBoundingClientRect(), b = batch.getBoundingClientRect();
-      function send(type,part) {
-        photo.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerType:"pen",pointerId:3,isPrimary:true,
+      function send(type,part,pointerType="pen") {
+        photo.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerType,pointerId:3,isPrimary:true,
           clientX:a.left+a.width/2+(b.left-a.left)*part,clientY:a.top+20,buttons:type === "pointerup" ? 0 : 1}));
       }
       try {
@@ -77,6 +77,34 @@ export async function checkDockLens(page, src, backend) {
           await frame();
           if (reason || actual === pixels || !same(actual,pixels)) throw Error(backend+" stale selection "+phase);
         }
+        // The same dock can switch from a mouse to a pen. Only direct
+        // contacts need the additional overhang and room around the bar.
+        send("pointerdown",0,"mouse");
+        await settled(3);
+        const [mousePlate,mouseLens] = tabDockLayers(dock);
+        const area = bar.getBoundingClientRect();
+        mousePlate.material(area,1,false);
+        const held = face.getBoundingClientRect();
+        if (!mouseLens.enabled() || mousePlate.paintBounds(area).width!==area.width ||
+            Math.abs(held.width-a.width-6)>.1 || mouseLens.material(held,1,false).magnification<=1)
+          throw Error("Mouse failed to lift the selected tab in place");
+        // Just over the boundary the incoming label owns the accent,
+        // even though the lens still straddles both words.
+        bar.style.setProperty("--gl-editor-tint","#ff0000");
+        send("pointermove",.52,"mouse");
+        await frame();
+        const mouseInk = mousePlate.material(area,1,false).foreground.getContext("2d");
+        const red = tab => mouseInk.getImageData(tab.x-area.x,tab.y-area.y,tab.width,tab.height)
+          .data.some((r,i,pixels)=>i%4===0 && r>200 && pixels[i+1]<60 && pixels[i+2]<60);
+        if (red(a) || !red(b) || mouseLens.material(held,1,false).magnification>1.01 ||
+            dock.value!==photo.id)
+          throw Error("Mouse crossover split a label or switched pages early");
+        bar.style.removeProperty("--gl-editor-tint");
+        send("pointercancel",0,"mouse");
+        mousePlate.destroy();
+        mouseLens.destroy();
+        await settled(0);
+        if (!same(pixels,initial)) throw Error("Mouse cancellation left glass behind");
         for (const cancel of [true,false]) {
           // Prime the snapshot, then let the control schedule the drag.
           surface.invalidate();

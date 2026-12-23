@@ -31,10 +31,9 @@ export function capsule(ctx,w,h) {
 
 // Keep the semantic tabs in place. The renderer owns their ink only while
 // this pair is live. Draw both variants once per layout, never a DOM image.
-export function tabDockLayers(dock, {
-  enabled = () => true, finish = () => ({}), paintIcon,
-  zoom = 1.17, overhangX = .155, overhangY = .22, settleWidth = .16, spread = .05,
-} = {}) {
+export function tabDockLayers(dock, options = {}) {
+  const {enabled = () => true, finish = () => ({}), paintIcon,
+    zoom = 1.17, overhangX = .155, overhangY = .22, settleWidth = .16, spread = .05} = options;
   const marker = dock.indicator;
   if (!marker?.parentElement) throw new TypeError("Expected a mounted adaptive tab dock");
   if (![zoom,overhangX,overhangY,settleWidth,spread].every(Number.isFinite) ||
@@ -46,7 +45,13 @@ export function tabDockLayers(dock, {
   const ink = artwork(doc), plain = artwork(doc), tinted = artwork(doc);
   const reading = new GlassProfiles();
   reading.set("frost.active.clear",0);
-  let lift = 0, moving = false, outset = 0;
+  // The Mac pointer already gets the six-point expansion from the
+  // press spring. A finger needs additional clearance around the grip.
+  // Honor explicit dimensions on both input paths, including hybrids.
+  const direct = {zoom,overhangX,overhangY,spread};
+  const pointer = {zoom:options.zoom ?? 1.14,overhangX:options.overhangX ?? 0,
+    overhangY:options.overhangY ?? 0,spread:options.spread ?? 0};
+  let lift = 0, moving = false, outset = 0, geometry = direct, focus = 1;
   function reset() {
     bar.removeAttribute("data-gl-tab-ink");
     face.style.scale = "";
@@ -67,7 +72,8 @@ export function tabDockLayers(dock, {
     const font = win.getComputedStyle(active), style = win.getComputedStyle(bar);
     const color = style.color, accent = font.color;
     const wash = style.getPropertyValue("--gl-tab-wash").trim() || (dark ? "#20242cc7" : "#f7f8fabd");
-    const key = JSON.stringify([color,wash,accent,dark,font.fontSize,font.fontFamily,font.fontWeight,
+    const fill = style.getPropertyValue("--gl-tab-selection").trim() || (dark ? "#00000070" : "#ffffffa8");
+    const key = JSON.stringify([color,wash,fill,accent,dark,font.fontSize,font.fontFamily,font.fontWeight,
       style.direction,bar.dataset.glSpace,tabs.map(t=>[t.id,t.textContent,t.offsetLeft,t.offsetWidth])]);
     const lifted = !reduced.matches && (!!face.style.transform || marker.getAnimations().length>0);
     function plate(ctx,w,h) {
@@ -79,7 +85,7 @@ export function tabDockLayers(dock, {
       ctx.save();
       ctx.translate(x,y);
       capsule(ctx,w,h);
-      ctx.fillStyle = dark ? "#00000070" : "#ffffffa8";
+      ctx.fillStyle = fill;
       ctx.globalAlpha = opacity;
       ctx.fill();
       ctx.restore();
@@ -122,10 +128,11 @@ export function tabDockLayers(dock, {
     // glide and let the last fraction of a tab carry the landing.
     const t = bar.hasAttribute("data-gl-pressed") ? 0 : Math.min(1,distance/settleWidth);
     lift = Math.max(dock.lift,t*t*(3-2*t));
-    outset = lift*Math.min(box.width*spread/2,box.height*.2,
+    geometry = face.hasAttribute("data-gl-mouse") ? pointer : direct;
+    outset = lift*Math.min(box.width*geometry.spread/2,box.height*.2,
       Math.max(0,Math.min(box.left,win.innerWidth-box.right)-1));
     const stretch = 1+2*outset/box.width;
-    face.style.scale = (1+overhangX*lift)+" "+(1+overhangY*lift);
+    face.style.scale = (1+geometry.overhangX*lift)+" "+(1+geometry.overhangY*lift);
     const lens = face.getBoundingClientRect();
     const base = plain(box,scale,key,(...args)=>paint(...args,false));
     const accentInk = tinted(box,scale,key,(...args)=>paint(...args,true));
@@ -135,7 +142,24 @@ export function tabDockLayers(dock, {
     const rect = [lens.x-box.x,lens.y-box.y,lens.width,lens.height];
     const opacity = 1-lift*lift*(3-2*lift);
     const resting = [grip.x-box.x,grip.y-box.y,grip.width,grip.height];
-    const frame = [lift,...rect,...resting,outset].join("/");
+    // SwiftUI's Mac dock accents a whole destination. Use the moving
+    // center (not the cursor) so an off-center grab keeps its offset.
+    let region = rect;
+    focus = 1;
+    if (geometry===pointer) {
+      const center = grip.x+grip.width/2;
+      focus = 0;
+      region = null;
+      for (const tab of tabs) {
+        const b = tab===active ? target : tab.getBoundingClientRect();
+        if (center<b.left || center>=b.right) continue;
+        const d = Math.min(1,Math.abs(2*(center-b.left)/b.width-1));
+        focus = 1-d*d*(3-2*d);
+        region = [b.x-box.x,b.y-box.y,b.width,b.height];
+        break;
+      }
+    }
+    const frame = [geometry===pointer,lift,...rect,...resting,outset].join("/");
     moving = lift>0;
     return {...material,...ink(box,scale,key+frame,(ctx,w,h)=>{
       plate(ctx,w,h);
@@ -147,22 +171,31 @@ export function tabDockLayers(dock, {
       ctx.save();
       ctx.beginPath();
       ctx.rect(-outset,0,w+2*outset,h);
-      ctx.roundRect(...rect,rect[3]/2);
+      if (region) ctx.roundRect(...region,geometry===pointer ? 0 : region[3]/2);
       ctx.clip("evenodd");
       ctx.drawImage(base.foreground,0,0,w,h);
       ctx.restore();
+      if (!region) return;
       ctx.beginPath();
-      ctx.roundRect(...rect,rect[3]/2);
+      ctx.roundRect(...region,geometry===pointer ? 0 : region[3]/2);
       ctx.clip();
       ctx.drawImage(accentInk.foreground,0,0,w,h);
     })};
   });
-  const lens = editorLayer(marker,()=>{
+  const lens = editorLayer(marker,(_box,_scale,dark)=>{
     // Keep the lettering on a single ray at full size. Cross-fade only
     // the last part of the landing, when the two sizes nearly coincide.
     const t = Math.min(1,2*lift);
+    // At the crossover the label is full size and the rim passes over
+    // it without pulling a second copy of the letters into the glass.
+    // The dark Mac face adds about 10 levels on the measured dock.
+    // Offset the stronger dark transfer of the shared switch shader.
+    if (geometry===pointer) return {role:"switch",strength:0,profiles:reading,
+      lensOpacity:t*t*(3-2*t),bend:-.12,brightness:dark ? -12/255 : 0,
+      rim:.14*lift,highlight:.22*lift,halo:.1*lift,
+      lift:.12*lift,magnification:1+(geometry.zoom-1)*lift*focus};
     return {role:"switch",strength:0,profiles:reading,lensOpacity:t*t*(3-2*t),
-      rim:.66*lift,highlight:1.22*lift,lift:.30*lift,magnification:1+(zoom-1)*lift};
+      rim:.66*lift,highlight:1.22*lift,lift:.30*lift,magnification:1+(geometry.zoom-1)*lift};
   });
   return [{...layer,
     paintBounds(box) {
