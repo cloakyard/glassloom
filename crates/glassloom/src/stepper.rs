@@ -249,7 +249,9 @@ impl RenderOnce for GlassStepper {
                             .then_some(usize::from(half == Half::Down))
                     });
                 }
-                paint_state.update(cx, |s, _| s.bounds = bounds);
+                if paint_state.read(cx).bounds != bounds {
+                    paint_state.update(cx, |s, _| s.bounds = bounds);
+                }
                 let ink = if let Some((surface, ink)) = material {
                     surface.paint_with_calibration(
                         bounds,
@@ -268,8 +270,7 @@ impl RenderOnce for GlassStepper {
                 for half in [Half::Up, Half::Down] {
                     let up = half == Half::Up;
                     let sign = if up { -1. } else { 1. };
-                    let center =
-                        bounds.center() + point(px(0.), px(sign * if mac26 { 7. } else { 6. }));
+                    let center = bounds.center() + point(px(0.), half_height * (0.5 * sign));
                     let enabled = !disabled && half.available(scale, value);
                     let alpha = if highlighted == Some(half) {
                         0.17
@@ -295,8 +296,10 @@ impl RenderOnce for GlassStepper {
                         bottom_right: bottom,
                     }));
                     // Rounded caps and apex, mirrored about the horizontal seam.
-                    // Both glyphs sit slightly off the geometric center.
-                    let p = |x: f32, y: f32| center + point(px(x + 0.2), px(0.2 + y * sign));
+                    // The 26.7.3 chevrons sit just left of center in both
+                    // halves. The 27.2.1 reference has a rightward bias.
+                    let offset = if mac26 { -0.3 } else { 0.2 };
+                    let p = |x: f32, y: f32| center + point(px(x + offset), px(0.2 + y * sign));
                     let mut path = PathBuilder::fill();
                     path.move_to(p(-5.35, -1.8));
                     path.line_to(p(-0.66, 3.0));
