@@ -60,10 +60,10 @@ private enum SpecimenKind: String {
 }
 
 // NSSlider checks Quartz's current button state. A standalone posted
-// NSEvent can end tracking at mouse-down even while the replay is dragging.
+// NSEvent also produced no held stepper frames on the macOS 26 runner.
 // Check ownership in common modes, including inside AppKit's tracking loop.
 @available(macOS 26, *)
-private func sliderPoint(_ recording: ControlRecording, _ p: CGPoint) async throws -> CGPoint {
+private func pointerPoint(_ recording: ControlRecording, _ p: CGPoint) async throws -> CGPoint {
     let point: CGPoint? = await withCheckedContinuation { result in
         let loop = CFRunLoopGetMain()
         CFRunLoopPerformBlock(loop, CFRunLoopMode.commonModes.rawValue) {
@@ -83,7 +83,7 @@ private func sliderPoint(_ recording: ControlRecording, _ p: CGPoint) async thro
         }
         CFRunLoopWakeUp(loop)
     }
-    guard let point else { throw ReplayError(message: "Slider window is covered") }
+    guard let point else { throw ReplayError(message: "Control window is covered") }
     return point
 }
 
@@ -95,8 +95,9 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
     let directional = kind == .picker || kind == .toggleSwitch || kind == .slider
     let start = kind.start, end = kind.destination
     let outside = CGPoint(x: start.x, y: 110)
-    let quartz = !touch && kind == .slider
-        && ProcessInfo.processInfo.environment["GLASS_SLIDER_QUARTZ"] == "1"
+    let env = ProcessInfo.processInfo.environment
+    let quartz = !touch && ((kind == .slider && env["GLASS_SLIDER_QUARTZ"] == "1")
+        || (kind == .stepper && env["GLASS_STEPPER_QUARTZ"] == "1"))
     let cursor = quartz ? CGEvent(source: nil)?.location : nil
     var held: CGPoint?
     defer {
@@ -111,18 +112,18 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
             recording.mouse(type, p.x, p.y)
             return
         }
-        let at = try await sliderPoint(recording, p)
+        let at = try await pointerPoint(recording, p)
         let kind: CGEventType
         switch type {
         case .leftMouseDown: kind = .leftMouseDown
         case .leftMouseUp: kind = .leftMouseUp
         case .leftMouseDragged: kind = .leftMouseDragged
         case .mouseMoved: kind = .mouseMoved
-        default: throw ReplayError(message: "Unsupported slider input")
+        default: throw ReplayError(message: "Unsupported control input")
         }
         guard let event = CGEvent(mouseEventSource: nil, mouseType: kind,
                                   mouseCursorPosition: at, mouseButton: .left) else {
-            throw ReplayError(message: "Unable to create slider event")
+            throw ReplayError(message: "Unable to create control event")
         }
         event.setIntegerValueField(.mouseEventClickState, value: 1)
         if let held {
@@ -162,12 +163,10 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         try await frame("cancelled")
         // Keep the same stream through the second lift. Restarting capture
         // here would make stream startup indistinguishable from lens startup.
-        let repeatLift = kind == .toggleSwitch || kind == .slider
-        if !repeatLift { try await trace.finish(directory) }
         // Keep a stationary finger down beyond the long-press deadline.
         // A second contact must extinguish feedback without a tap or edit.
         let second = CGPoint(x: 75, y: 90)
-        if repeatLift { trace.mark("repeatStart") }
+        trace.mark("repeatStart")
         await contact("down", start)
         // Sample a second press at the same offset as the first. Keep
         // the longer hold on its original clock, excluding capture cost.
@@ -176,13 +175,13 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         try await frame("repeat-press", wait: 100)
         try await clock.sleep(until: deadline)
         try await frame("steady", wait: 0)
-        if repeatLift { trace.mark("repeatExit") }
+        trace.mark("repeatExit")
         await contact("down", second, finger: 2)
         try await frame("cancel-press", wait: 430)
         await contact("up", start)
         await contact("up", second, finger: 2)
         try await frame("after-press", wait: 180)
-        if repeatLift { try await trace.finish(directory) }
+        try await trace.finish(directory)
         await contact("down", start)
         try await frame("ready", wait: 180)
         if directional {

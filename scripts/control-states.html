@@ -200,7 +200,7 @@ function showMotion(){
    for(const [patch,t] of Object.entries(trace.onset)){
     description.textContent+=' · '+patch+(t==null?' change unsampled before exit':' at '+Math.round(t)+' ms');
    }
-   description.title='A strip inside the control must change by more than two levels in a median color channel before exit. This excludes focus outlines.';
+   description.title='The sampled interior must change by more than two color levels before exit. Plain actions use the median change in the original lettering. Focus outlines are excluded.';
   }
   cell.append(svg,description);
   if(trace.holds){
@@ -210,7 +210,8 @@ function showMotion(){
     if(!hold)line.textContent+='No frame sampled after release';
     else{
      line.textContent+=hold.frames+' frames in '+Math.round(hold.duration)+' ms';
-     if(hold.gap!=null)line.textContent+=' · longest gap '+Math.round(hold.gap)+' ms';
+     if(hold.first!=null)line.textContent+=' · first frame at '+Math.round(hold.first)+' ms';
+     if(hold.gap!=null)line.textContent+=' · longest frame gap '+Math.round(hold.gap)+' ms';
      for(const [patch,t] of Object.entries(hold.onset)){
       line.textContent+=' · '+patch+(t==null?' change unsampled':' at '+Math.round(t)+' ms');
      }

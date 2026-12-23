@@ -62,16 +62,30 @@ def first_press(pixels, scale, control, times, baseline, exit_time):
     """Isolate the visible press from a focus ring, later drag or cancellation."""
     # Centers relative to the window midpoint. The slider starts at 60%
     # and the switch starts off. Keep the rail strip clear of the thumb.
-    patches = {"Slider": {"Rail": (-48, 12), "Thumb": (25, 3)},
-               "Switch": {"Thumb": (-9, 3)}, "Checkbox": {"Face": (0, 3)}}
+    patches = {"Slider": {"Rail": (-48, 0, 12), "Thumb": (25, 0, 3)},
+               "Switch": {"Thumb": (-9, 0, 3)}, "Checkbox": {"Face": (0, 0, 3)},
+               "Stepper": {"Upper half": (-6, -6, 1)}, "Picker": {"Segment": (-67, 0, 3)}}
     # Avoid the label, focus outline and rim, including on the capsule.
     if control in ("Glass", "Toggle", "Prominent", "Bordered"):
-        patches[control] = {"Face": (-35, 3)}
+        patches[control] = {"Face": (-35, 0, 3)}
     height, width = pixels.shape[1:3]
     held = (times >= 0) & (times < exit_time)
     result = {}
-    for label, (center, radius) in patches.get(control, {}).items():
-        x, y, dx = width // 2 + center * scale, height // 2, radius * scale
+    if control == "Plain":
+        # A plain action has no filled face. Track the original lettering
+        # against an empty strip outside the label, excluding the focus ring.
+        x, y = width // 2, height // 2
+        box = pixels[:, y-8*scale:y+8*scale, x-33*scale:x+33*scale, :3].astype(np.int16)
+        field = pixels[baseline, y, x-48*scale, :3]
+        ink = np.max(np.abs(box[baseline] - field), axis=2) > 32
+        result["Label"] = None
+        if ink.any():
+            delta = np.abs(box[held][:, ink] - box[baseline, ink])
+            hits = np.flatnonzero(np.median(delta, axis=1).max(axis=1) > 2)
+            if hits.size:
+                result["Label"] = round(float(times[held][hits[0]]) * 1000, 2)
+    for label, (cx, cy, radius) in patches.get(control, {}).items():
+        x, y, dx = width // 2 + cx * scale, height // 2 + cy * scale, radius * scale
         strip = pixels[:, y-scale:y+scale, x-dx:x+dx, :3]
         rgb = np.median(strip, axis=(1, 2))
         changed = np.max(np.abs(rgb - rgb[baseline]), axis=1) > 2
@@ -87,6 +101,7 @@ def lift_timing(pixels, scale, control, times, baseline, end):
     dt = np.diff(held)
     return dict(onset=first_press(pixels, scale, control, times, baseline, end),
                 frames=len(held), duration=round(end * 1000, 2),
+                first=round(float(held[0]) * 1000, 2) if held.size else None,
                 gap=round(float(dt.max()) * 1000, 2) if dt.size else None)
 
 
@@ -114,7 +129,7 @@ def motion(folder, channels, control, scale):
         marks = log["events"]
         repeat = "repeatStart" in marks
         if repeat:
-            if (channel != "contact" or control not in ("Slider", "Switch")
+            if (channel != "contact" or bar
                     or not marks["up"] < marks["repeatStart"] < marks["repeatExit"]):
                 raise ValueError(f"Invalid second lift in {path}")
             # Keep the existing plot and peak confined to the first gesture.

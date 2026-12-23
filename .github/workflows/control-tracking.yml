@@ -104,7 +104,7 @@ jobs:
               "$RUNNER_TEMP/Indicators" "$dir/swiftui" "$theme" || failed=1
               target/debug/glassloom-probe --capture-indicators "$dir/gpui" "$theme" || failed=1
               diff -u "$dir/swiftui/input.json" "$dir/gpui/input.json" || failed=1
-              pair "$1" "$theme" Stepper Stepper stepper
+              GLASS_STEPPER_QUARTZ=1 pair "$1" "$theme" Stepper Stepper stepper
               pair "$1" "$theme" Checkbox Checkbox checkbox
               GLASS_CHECKBOX_BUTTON=1 pair "$1" "$theme" Toggle Checkbox checkbox
               for style in Glass Prominent Plain Bordered; do
