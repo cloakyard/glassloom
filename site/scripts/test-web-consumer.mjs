@@ -21,10 +21,10 @@ import {checkCalendarConsumer} from "./test-calendar-consumer.mjs";
 import {checkAnimationConsumer} from "./test-animation-consumer.mjs";
 import {checkEditingViewport} from "./test-editing-viewport.mjs";
 import {checkDocumentConsumer} from "./test-document-consumer.mjs";
-import {checkActionConsumer} from "./test-action-consumer.mjs";
+import {checkActionConsumer,checkTouchMenus} from "./test-action-consumer.mjs";
 import {checkWindowConsumer} from "./test-window-consumer.mjs";
 import {checkNavigationColumns} from "./test-navigation-columns.mjs";
-import {checkGlassFader, checkSliderTracking, checkTouchConsumer} from "./test-touch-consumer.mjs";
+import {checkGlassFader, checkMediaSlider, checkSliderTracking, checkTouchConsumer} from "./test-touch-consumer.mjs";
 import {checkGPUFallbacks} from "./test-gpu-fallbacks.mjs";
 import {checkStandalone} from "./test-standalone-consumer.mjs";
 import {checkDockConsumer, checkPaneConsumer} from "./test-pane-consumer.mjs";
@@ -121,6 +121,8 @@ try {
         await tools.route("**/tools.html",route => route.fulfill({contentType:"text/html",
           body:'<!doctype html><link rel="stylesheet" href="./'+version+'/layout.css"><body></body>'}));
         await tools.goto(new URL("tools.html",url).href);
+        await checkTouchMenus(tools,"/demo/"+version+"/index.mjs");
+        await checkMediaSlider(tools,"/demo/"+version+"/index.mjs");
         results.catalogs = await checkRail(tools,"/demo/"+version+"/index.mjs");
         await checkInspector(tools,"/demo/"+version+"/index.mjs");
         await checkDestinations(tools,"/demo/"+version+"/index.mjs");

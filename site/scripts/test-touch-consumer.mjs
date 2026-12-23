@@ -1,5 +1,66 @@
 import assert from "node:assert/strict";
 
+// Read the pixels used by the lens and the displayed fallback at the same
+// fractional position. A mirrored label alone would miss a backwards fill.
+export async function checkMediaSlider(page,src) {
+  const result = await page.evaluate(async src => {
+    const {mountMediaSlider} = await import(src);
+    const form = document.body.appendChild(document.createElement("form"));
+    form.style.cssText = "position:fixed;top:0;left:0;width:224px;color:rgb(255,0,0)";
+    form.innerHTML = '<div><input type="range" aria-label="Playhead" min="5" max="25" value="10"></div>';
+    const field = form.querySelector("input");
+    const next = () => new Promise(resolve=>requestAnimationFrame(resolve));
+    const changes = [];
+    field.onchange = () => changes.push(field.valueAsNumber);
+    const slider = mountMediaSlider(field,{spring:{duration:0},touch:{zoom:1.25}});
+    const [rail,lens] = slider.layers;
+    slider.rail.style.setProperty("--gl-media-track","#0000ff");
+    const center = () => {
+      const box = slider.thumb.getBoundingClientRect();
+      return Math.round(box.left+box.width/2-field.getBoundingClientRect().left);
+    };
+    const send = (type,x) => {
+      const b = field.getBoundingClientRect();
+      field.dispatchEvent(new PointerEvent(type,{pointerType:"touch",pointerId:8,
+        isPrimary:true,bubbles:true,cancelable:true,clientX:b.x+x,clientY:b.y+b.height/2}));
+    };
+    for (const dir of ["rtl","ltr"]) {
+      field.dir = dir;
+      const reversed = dir==="rtl";
+      if (center()!==(reversed ? 162 : 62)) throw Error("Wrong resting thumb for "+dir);
+      send("pointerdown",112);
+      await next();
+      if (field.valueAsNumber!==15 || center()!==112 || !lens.enabled()) throw Error("Missing press preview");
+      const held = slider.thumb.getBoundingClientRect();
+      if (held.width!==56 || held.height!==32 || lens.material(held,1).magnification!==1.25)
+        throw Error("Incorrect media lens");
+      const {foreground} = rail.material(slider.rail.getBoundingClientRect(),1);
+      const ctx = foreground.getContext("2d");
+      const red = x => ctx.getImageData(x,2,1,1).data[0];
+      if (red(reversed ? 180 : 40)!==255 || red(reversed ? 40 : 180)!==0)
+        throw Error("The refracted track disagrees with the range direction");
+      send("pointermove",reversed ? 62 : 162);
+      if (field.valueAsNumber!==20) throw Error("Lost the scrubber's grip");
+      send("pointercancel",0);
+      if (field.valueAsNumber!==10 || lens.enabled()) throw Error("Interrupted slider stayed lifted");
+    }
+    send("pointerdown",162);
+    send("pointerup",162);
+    form.reset();
+    await next();
+    if (center()!==62 || lens.enabled()) throw Error("Form reset lost sync");
+    send("pointerdown",112);
+    slider.destroy();
+    send("pointerup",112);
+    await next();
+    if (field.valueAsNumber!==10 || field.previousElementSibling || lens.enabled() || field.style.touchAction)
+      throw Error("Destroy left a pending media edit");
+    form.remove();
+    return changes;
+  },src);
+  assert.deepEqual(result,[20]);
+}
+
 // Test lifecycle changes through the built package. Removing a host or changing
 // its available dates mid-gesture must not commit a preview on late release.
 export async function checkTouchConsumer(page,src) {

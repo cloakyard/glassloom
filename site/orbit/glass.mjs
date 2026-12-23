@@ -1,100 +1,14 @@
-import {artwork,capsule,tabDockLayers} from "./glassloom/dock-lens.mjs";
+import {artwork,tabDockLayers} from "./glassloom/dock-lens.mjs";
 import {bindContact} from "./glassloom/contact.mjs";
 import {menuCurves,menuTiming} from "./glassloom/menu-motion.mjs";
-import {createLift,createSpring} from "./glassloom/spring.mjs";
+import {createSpring} from "./glassloom/spring.mjs";
 import {editorLayer,mountSurface} from "./glassloom/surface.mjs";
-import {GlassProfiles} from "./glassloom/profiles.mjs";
 
 const get = id => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const contrast = matchMedia("(prefers-contrast: more)");
-const touchMenu = matchMedia("(pointer:coarse) and (min-height:480px)");
+const touchMenu = matchMedia("(any-pointer:coarse) and (min-height:480px)");
 const spring = createSpring({duration:380,bounce:.24});
-
-// Dimensions in CSS pixels. A finger obscures much more of the timeline
-// than a pointer. Neither press size changes the range's usable travel.
-const lenses = {
-  thumb:{width:24,height:16},
-  touch:{width:56,height:32,stretch:4,zoom:1.32},
-  pointer:{width:30,height:24,stretch:3,zoom:1.18},
-};
-// The parent already diffuses the photograph. The lens must keep the
-// lettering and the endpoint of the track sharp as it moves over them.
-const reading = new GlassProfiles();
-reading.set("frost.active.clear",0);
-
-export function thumbMotion(invalidate) {
-  const el = get("thumb"), rail = get("rail");
-  const {width} = lenses.thumb;
-  let height = lenses.thumb.height;
-  rail.style.setProperty("--thumb-width",width+"px");
-  rail.style.setProperty("--thumb-height",height+"px");
-  const spring = createLift(createSpring({duration:235,bounce:.24}));
-  let size = lenses.pointer, frame = 0, held = false;
-  let at = 0, last = 0, speed = 0, span = 0;
-  function schedule() {
-    if (!frame) frame = requestAnimationFrame(draw);
-  }
-  function draw(now) {
-    frame = 0;
-    const {lift,moving} = reduced.matches ? {lift:Number(held)} : spring.sample(now);
-    // Position stays locked to the pointer. Only the silhouette carries
-    // momentum, relaxing when the finger stops, even before it lifts.
-    const velocity = reduced.matches ? 0 : Math.min(1,Math.abs(speed)/520)*Math.exp(-Math.max(0,now-last)/65);
-    const stretch = velocity>.01 ? size.stretch*velocity : 0;
-    if (lift) {
-      el.dataset.lift = String(Math.min(1,lift));
-      const w = width+(size.width-width+stretch)*lift;
-      const h = height+(size.height-height-.4*stretch)*lift;
-      el.style.transform = "scale("+w/width+","+h/height+")";
-    } else {
-      delete el.dataset.lift;
-      el.style.transform = "";
-    }
-    // Give the surface a frame for this sample before scheduling the next.
-    invalidate();
-    if (moving || stretch) schedule();
-  }
-  function reset() {
-    cancelAnimationFrame(frame);
-    spring.reset();
-    speed = 0;
-    if (held) spring.press(performance.now());
-    draw(performance.now());
-  }
-  reduced.addEventListener("change",reset);
-  return {
-    inset:width/2,
-    press(type,started) {
-      held = true;
-      speed = 0;
-      last = 0;
-      span = rail.getBoundingClientRect().width-width;
-      height = el.offsetHeight || lenses.thumb.height;
-      size = type === "touch" ? lenses.touch : lenses.pointer;
-      el.dataset.contact = type;
-      spring.press(started);
-      schedule();
-    },
-    move(fraction) {
-      if (!held || reduced.matches || (last && fraction===at)) return;
-      const now = performance.now(), dt = now-last;
-      if (last && dt>0) {
-        const v = Math.max(-1200,Math.min(1200,(fraction-at)*span*1000/dt));
-        speed += (v-speed)*-Math.expm1(-dt/40);
-        schedule();
-      }
-      last = now;
-      at = fraction;
-    },
-    release() {
-      held = false;
-      spring.release(performance.now());
-      schedule();
-    },
-    cancel() { held = false; reset(); },
-  };
-}
 
 // A catch can start in the elastic margin. Resist continued outward
 // movement from that exact point without compressing its offset twice.
@@ -171,56 +85,6 @@ export function mountSleeve(invalidate) {
   return interrupt;
 }
 
-function scrubLayers() {
-  const rail = get("rail"), thumb = get("thumb"), seek = get("seek");
-  const ink = artwork(), gleam = artwork();
-  const enabled = () => thumb.hasAttribute("data-lift");
-  return [
-    {...editorLayer(rail,(box,scale) => {
-      const fraction = seek.valueAsNumber/Number(seek.max);
-      const style = getComputedStyle(rail);
-      const filled = style.color, unfilled = style.getPropertyValue("--track").trim();
-      return {foregroundOnly:true,...ink(box,scale,filled+unfilled+fraction,(ctx,w,h) => {
-        capsule(ctx,w,h);
-        ctx.clip();
-        ctx.fillStyle = unfilled;
-        ctx.fillRect(0,0,w,h);
-        ctx.fillStyle = filled;
-        if (fraction>0) {
-          const inset = Math.min(w,lenses.thumb.width)/2;
-          capsule(ctx,inset+(w-2*inset)*fraction,h);
-          ctx.fill();
-        }
-      })};
-    }),enabled},
-    {...editorLayer(thumb,(box,scale) => {
-      const lift = Number(thumb.dataset.lift);
-      // A lifted thumb stays clear even when its enclosing player is frosted.
-      const touch = thumb.dataset.contact === "touch";
-      const {zoom} = touch ? lenses.touch : lenses.pointer;
-      const dark = document.documentElement.dataset.theme==="dark";
-      return {role:"slider",strength:0,profiles:reading,lift,magnification:1+(zoom-1)*lift,
-        lensOpacity:touch ? 1 : .48,
-        ...gleam(box,scale,[dark,touch,lift].join("/"),(ctx,w,h) => {
-        capsule(ctx,w,h);
-        ctx.clip();
-        const shine = ctx.createLinearGradient(0,0,0,h);
-        shine.addColorStop(0,"#ffffffac");
-        shine.addColorStop(.18,"#ffffff27");
-        shine.addColorStop(.55,"#ffffff09");
-        shine.addColorStop(.9,"#ffffff24");
-        shine.addColorStop(1,"#ffffffad");
-        ctx.fillStyle = shine;
-        ctx.globalAlpha = touch ? 1 : .23;
-        ctx.fill();
-        ctx.fillStyle = dark || !touch ? "white" : "#19191d";
-        ctx.globalAlpha = 1-lift;
-        ctx.fill();
-      })};
-    }),enabled},
-  ];
-}
-
 // The shader draws the player first. Cut the same rounded openings in
 // the DOM paint above it so the CSS rim, tint and shadow cannot cross
 // a foreground control. Only the underlying glass feeds those lenses.
@@ -242,7 +106,7 @@ function maskPanel(panel,controls) {
   };
 }
 
-export function mountGlass(dock,scene) {
+export function mountGlass(dock,scene,slider) {
   const root = document.documentElement;
   const settings = get("settings"), bar = get("dock"), panel = get("player");
   root.dataset.finish = settings.querySelector("input[name=finish]:checked").value;
@@ -296,7 +160,7 @@ export function mountGlass(dock,scene) {
           ctx.fill();
         })};
       }),
-      ...scrubLayers(),
+      ...slider.layers,
       {...editorLayer(get("finish"),finish),enabled:()=>!covered},
       {...editorLayer(get("theme-face"),finish),enabled:()=>!covered},
       ...tabDockLayers(dock,{

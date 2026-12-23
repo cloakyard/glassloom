@@ -1,6 +1,6 @@
 import {mountTabDock} from "./glassloom/navigation.mjs";
-import {mountTouchSlider} from "./glassloom/slider.mjs";
-import {mountGlass,mountSleeve,thumbMotion} from "./glass.mjs";
+import {mountMediaSlider} from "./glassloom/media-slider.mjs";
+import {mountGlass,mountSleeve} from "./glass.mjs";
 
 const get = id => document.getElementById(id);
 const paths = {
@@ -52,7 +52,18 @@ const dock = mountTabDock(get("dock"),{
   adaptive:{container:document.querySelector("main"),invalidate:()=>surface?.invalidate()},
   onChange:showPanel,
 });
-surface = mountGlass(dock,()=>tracks[index].scene);
+const slider = mountMediaSlider(seek,{
+  invalidate:()=>surface?.invalidate(),
+  onBegin() { dragging = true; },
+  onEnd() { dragging = false; },
+  onCancel() {
+    seek.valueAsNumber = audio.currentTime;
+    progress(audio.currentTime);
+  },
+});
+slider.rail.id = "rail";
+slider.thumb.id = "thumb";
+surface = mountGlass(dock,()=>tracks[index].scene,slider);
 const center = mountSleeve(surface.invalidate);
 const panel = get("player"), motion = matchMedia("(prefers-reduced-motion: reduce)");
 let height = panel.getBoundingClientRect().height, resizing, entering;
@@ -151,45 +162,15 @@ for (const id of ["repeat","shuffle"]) {
 function progress(value) {
   const max = Number(seek.max);
   value = Math.max(0,Math.min(max,value));
-  // The track spans the full control. Keep the thumb's center one
-  // half-width inside each end, even when the player resizes.
-  const fraction = value/max;
-  get("rail").style.setProperty("--progress","calc("+100*fraction+"% + "+(1-2*fraction)*thumb.inset+"px)");
-  if (get("thumb").hasAttribute("data-lift")) surface.invalidate();
   get("elapsed").textContent = time(value);
   get("remaining").textContent = "−"+time(max-value);
   seek.setAttribute("aria-valuetext",time(value)+" of "+time(max));
 }
-const thumb = thumbMotion(surface.invalidate);
-let contactStart;
-seek.addEventListener("pointerdown",event=>{
-  if (!event.isPrimary || event.button!==0) return;
-  contactStart = performance.now();
-  seek.focus({focusVisible:false,preventScroll:true});
-});
-const slider = mountTouchSlider(seek,{
-  inset:thumb.inset,gripRadius:16,mouse:true,previewOnPress:true,
-  onBegin(type) { dragging = true; thumb.press(type,contactStart); },
-  onEnd() { dragging = false; thumb.release(); },
-  onCancel() {
-    thumb.cancel();
-    seek.valueAsNumber = audio.currentTime;
-    progress(audio.currentTime);
-  },
-});
-// A grip leaves the value unchanged, so there may be no input event until
-// the first drag. Seed travel after any bare-track preview has been applied.
-seek.addEventListener("pointerdown",event=>{
-  if (event.isPrimary && event.button===0 && dragging) thumb.move(seek.valueAsNumber/Number(seek.max));
-});
-seek.oninput = () => {
-  thumb.move(seek.valueAsNumber/Number(seek.max));
-  progress(seek.valueAsNumber);
-};
+seek.oninput = () => progress(seek.valueAsNumber);
 seek.onchange = () => { audio.currentTime = seek.valueAsNumber; };
 audio.ontimeupdate = () => {
   if (!dragging) {
-    seek.valueAsNumber = audio.currentTime;
+    slider.setValue(audio.currentTime);
     progress(audio.currentTime);
   }
 };
@@ -221,7 +202,6 @@ function select(i,playing,remember = true) {
   index = i;
   const track = tracks[i];
   slider.cancel();
-  thumb.cancel();
   dragging = false;
   audio.src = orbitFiles.media[track.file];
   seek.max = track.seconds;

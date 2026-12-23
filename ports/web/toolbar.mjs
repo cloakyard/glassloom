@@ -118,6 +118,7 @@ function overflowMenu(more, backLabel, signal) {
       attributes:true, attributeFilter:["disabled","aria-disabled","inert","hidden","aria-pressed"]});
     availability.observe(more.parentElement, {childList:true, attributes:true, attributeFilter:["aria-disabled","inert"]});
   }, onShow:motion.open, onClose() { motion.stop(); availability.disconnect(); }});
+  motion.attach(more,() => popup.open({detail:1,pointerType:"touch"}),popup.dismiss);
   const options = {signal};
   function enter(group) {
     rows(group);
@@ -190,9 +191,22 @@ export function mountToolbar(root, {
   const events = new AbortController();
   const popup = overflowMenu(more, backLabel, events.signal);
   const px = n => n + "px";
-  root.style.setProperty("--gl-action-size", px(m.diameter));
   root.style.setProperty("--gl-action-gap", px(m.actionGap));
   let collapsedAt = null, origin = null, lastWidth, liveResize = false;
+  const coarse = root.ownerDocument.defaultView.matchMedia("(any-pointer: coarse)");
+  // Size the layout and the targets together. A trackpad can become the
+  // primary pointer on a tablet while touch remains available.
+  function syncSize() {
+    m.diameter = metrics.diameter ?? (coarse.matches ? 44 : defaults.diameter);
+    root.style.setProperty("--gl-action-size",px(m.diameter));
+    collapsedAt = lastWidth = null;
+    liveResize = false;
+  }
+  syncSize();
+  if (metrics.diameter === undefined) coarse.addEventListener("change",() => {
+    syncSize();
+    refresh();
+  },{signal:events.signal});
   function refresh({live} = {}) {
     if (events.signal.aborted || !root.getClientRects().length) return;
     const slots = [...root.querySelectorAll(":scope > .gl-control-group")].flatMap(node => {
@@ -330,6 +344,7 @@ export function mountToolbarTitleMenu(opener, {items, value, label, boundary, on
     const target = eligible(selected) ? selected : enabled()[0];
     for (const button of buttons.values()) button.autofocus = button === target;
   }});
+  motion.attach(opener,() => popup.open({detail:1,pointerType:"touch"}),popup.dismiss);
   function move(button) {
     button?.focus();
     button?.scrollIntoView({block: "nearest"});

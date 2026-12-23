@@ -37,3 +37,14 @@ for (const hz of [30,60,90,120,144]) {
   pulse.press(catchTime);
   assert(Math.abs(pulse.sample(catchTime).lift-before)<1e-9,"Re-grip jumped");
 }
+
+// At a higher bounce the returning spring crosses the visual floor.
+// Pressing then should respond as promptly as pressing at rest.
+const response = createSpring({duration:200,bounce:.45});
+const catchLift = createLift(response);
+catchLift.press(0);
+catchLift.release(500);
+assert(response.sample(1,0,0,100).value < 0);
+assert.equal(catchLift.sample(600).lift,0);
+catchLift.press(600);
+assert(Math.abs(catchLift.sample(616).lift-response.sample(0,1,0,16).value)<1e-9);

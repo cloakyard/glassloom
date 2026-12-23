@@ -407,8 +407,17 @@
   background: light-dark(#ffffff88, #ffffff10);
   box-shadow: none;
 }
-.gl-destinations[data-gl-dock][data-gl-pressed] .gl-selection .gl-selection-face {
-  box-shadow: inset 0 1px 1px #ffffffbc, inset 0 -1px 1px #ffffff66, 0 2px 8px #07132326;
+/* The rim rises and lands with the lens, including taps shorter than a frame. */
+.gl-selection-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: var(--gl-lens-lift,0);
+  box-shadow: var(--gl-lens-rim,inset 0 1px 1px #ffffffbc, inset 0 -1px 1px #ffffff66, 0 2px 8px #07132326);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-destinations[data-gl-pressed] .gl-selection-face::after { opacity: 1; }
 }
 /* The GPU has the same glyphs at their measured positions. Hide only
    the duplicate paint, leaving focus, semantics and hit regions intact. */

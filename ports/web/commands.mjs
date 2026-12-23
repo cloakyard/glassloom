@@ -168,6 +168,7 @@ export function mountCommands(root, {bar, menus, context = () => null,
     button.onmousedown = e => e.preventDefault();
     const touched = touchActivation(button, events.signal);
     button.onclick = event => open(index,touched(event));
+    motion.attach(button,() => open(index,true),close);
     button.onkeydown = e => {
       if (e.key === "ArrowDown") {
         e.preventDefault();

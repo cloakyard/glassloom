@@ -75,7 +75,7 @@ button:enabled:active:not(.face,[role=tab]) { background-color:var(--soft) }
 #finish [data-icon=chevron] svg { width:11px; height:11px }
 main:has(#settings:popover-open) #finish [data-icon=chevron] svg { transform:rotate(180deg) }
 #finish:active { box-shadow:inset 0 0 0 24px var(--soft) }
-@media (pointer:coarse) and (min-height:480px) {
+@media (any-pointer:coarse) and (min-height:480px) {
   header #finish { width:44px; padding:0; transition:opacity 82ms 188ms }
   #finish [data-icon=layers] svg { width:22px; height:22px }
   #finishName,#finish [data-icon=chevron] { display:none }
@@ -114,7 +114,7 @@ main:has(#settings:popover-open) #finish [data-icon=chevron] svg { transform:rot
     border-radius var(--fold),translate 137ms ease-in-out 139ms,opacity 76ms 201ms,
     rotate var(--fold),transform var(--fold),backdrop-filter 160ms,background-color 160ms;
 }
-@media (pointer:coarse) and (min-height:480px) {
+@media (any-pointer:coarse) and (min-height:480px) {
   #settings { --tilt:14deg }
 }
 /* Blur the revealed part of the ink, including its cut edge. The
@@ -259,22 +259,7 @@ h2 { font-size:clamp(1.43rem,6.4vw,1.76rem); letter-spacing:-.043em; font-weight
 #heart[aria-pressed=true] { color:var(--like) }
 [aria-pressed=true][data-icon=heart] svg,#dock [aria-selected=true][data-icon=heart] svg { fill:currentColor }
 .timeline { margin-top:3px }
-#scrub { height:44px; position:relative }
-#seek { position:absolute; inset:0; margin:0; width:100%; height:100%; opacity:0; cursor:pointer }
-#scrub:has(:focus-visible) { outline:2px solid currentColor; border-radius:12px }
-#rail {
-  --progress:calc(var(--thumb-width)/2); position:absolute; inset:calc(50% - 2.5px) 0 auto; height:5px; border-radius:99px;
-  background:linear-gradient(to right,currentColor var(--progress),var(--track) var(--progress));
-}
-#thumb {
-  position:absolute; top:50%; left:var(--progress); width:var(--thumb-width); height:var(--thumb-height);
-  translate:-50% -50%; border-radius:999px; box-shadow:0 1px 4px #05040832; background:currentColor;
-}
-#thumb[data-gl-live][data-lift] {
-  background:transparent;
-  box-shadow:0 3px 8px #10081142,0 1px 2px #10081126;
-}
-#rail:has(#thumb[data-gl-live][data-lift]) { background:none; height:7px; top:calc(50% - 3.5px) }
+#rail { --gl-media-track:var(--track) }
 .times { margin-top:-9px; opacity:.9; font-size:.8rem; font-variant-numeric:tabular-nums; pointer-events:none }
 .transport { margin-top:clamp(9px,2cqh,18px); margin-inline:-7px }
 .transport .play {
@@ -305,14 +290,14 @@ ul { list-style:none; padding:0; margin:16px 0 }
 }
 #dock[data-gl-live] .gl-selection .gl-selection-face { background:none; box-shadow:none }
 #dock[data-gl-live][data-gl-pressed] { box-shadow:none }
-#dock[data-gl-live][data-gl-pressed] .gl-selection .gl-selection-face {
-  box-shadow:inset 0 1px 1px #ffffff59,inset 0 -1px 1px #ffffff30,0 4px 12px #09091436;
+#dock[data-gl-live] .gl-selection-face {
+  --gl-lens-rim:inset 0 1px 1px #ffffff59,inset 0 -1px 1px #ffffff30,0 4px 12px #09091436;
 }
 #dock [data-gl-highlight] svg, #dock [aria-selected=true] svg { stroke-width:2.2 }
 /* A Mac pointer keeps the source button in place. The SwiftUI reference
    scales the panel about the point under that button. The touch path
    above replaces the opener, with a separate trajectory for each edge. */
-@media (pointer:fine) {
+@media (pointer:fine) and (not (any-pointer:coarse)) {
   :root { --gap:clamp(14px,3.5vw,28px); --edge:clamp(22px,5.4vw,28px) }
   #theme-face { height:28px }
   #theme-face svg { width:14px; height:14px }
@@ -355,8 +340,8 @@ ul { list-style:none; padding:0; margin:16px 0 }
   }
   /* The shader already paints the pointer lens. Reserve the larger
      secondary highlight for touch and pen. */
-  #dock[data-gl-live][data-gl-pressed] .gl-selection .gl-selection-face[data-gl-mouse] {
-    box-shadow:none;
+  #dock[data-gl-live] .gl-selection-face[data-gl-mouse] {
+    --gl-lens-rim:none;
   }
   :root[data-theme=dark] #rail { --track:rgb(255 255 255 / .09) }
   :root[data-theme=light] #rail { --track:rgb(0 0 0 / .14); color:black }
@@ -415,8 +400,6 @@ ul { list-style:none; padding:0; margin:16px 0 }
 @media (forced-colors:active),(prefers-contrast:more) {
   :root, :root[data-theme=light], :root[data-theme=dark]:not([data-finish=Clear]) { --wash:var(--solid) }
   #artist,.times { opacity:1 }
-  #scrub #rail { display:none }
-  #scrub #seek { opacity:1 }
   #dock [aria-selected=true] { outline:2px solid currentColor }
   #dock [aria-selected=true]:focus-visible { outline-offset:-5px }
   #player,.face,#dock,#settings::before { border:1px solid currentColor }

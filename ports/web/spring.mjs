@@ -35,8 +35,10 @@ export function createLift(response, minimumMs = 72) {
   function retarget(next,now) {
     const point = at(now);
     start = now;
-    from = point.value;
-    velocity = point.velocity;
+    // The visible face cannot shrink below rest. A new contact during
+    // the hidden undershoot should start from the displayed surface.
+    from = Math.max(0,point.value);
+    velocity = point.value < 0 ? 0 : point.velocity;
     target = next;
     release = Infinity;
   }

@@ -19,6 +19,7 @@ export {thicknesses} from "./material.mjs";
 export {setLinkDestination} from "./link.mjs";
 export {mountPicker} from "./picker.mjs";
 export {mountDatePicker, mountMultiDatePicker} from "./calendar.mjs";
+export {mountMediaSlider} from "./media-slider.mjs";
 export {mountTouchSlider} from "./slider.mjs";
 export {mountPreferences} from "./preferences.mjs";
 export {mountLibrary} from "./library.mjs";
@@ -67,7 +68,7 @@ for (const name of ["react.mjs","react.d.mts","react-glass.mjs","react-glass.d.m
   files.set(name, await read(name));
 }
 for (const css of ["editor.css","documents.css","commands.css","presentation.css","share.css"]) files.set(css, await read(css));
-for (const name of ["editor", "editor-dock", "dock-lens", "editor-space", "spring", "menu-motion", "icon-rail", "parameters", "profiles", "glass", "webgl", "glass-glsl", "surface", "foreground", "material", "link", "picker", "calendar", "preferences", "library", "search", "library-settings", "navigation", "navigation-columns", "panes", "collections", "table", "table-input", "row-input", "table-model", "adaptive", "toolbar", "controls", "documents", "launch-view", "text-document", "text-editor", "editing-viewport", "windows", "commands", "extra", "contact", "slider", "swipe", "presentation", "share", "drawing", "animation", "async-image", "refresh", "canvas", "popover"]) {
+for (const name of ["editor", "editor-dock", "dock-lens", "editor-space", "spring", "menu-motion", "icon-rail", "parameters", "profiles", "glass", "webgl", "glass-glsl", "surface", "foreground", "material", "link", "picker", "calendar", "preferences", "library", "search", "library-settings", "navigation", "navigation-columns", "panes", "collections", "table", "table-input", "row-input", "table-model", "adaptive", "toolbar", "controls", "documents", "launch-view", "text-document", "text-editor", "editing-viewport", "windows", "commands", "extra", "contact", "slider", "media-slider", "swipe", "presentation", "share", "drawing", "animation", "async-image", "refresh", "canvas", "popover"]) {
   files.set(name + ".mjs", await read(name + ".mjs"));
 }
 const hash = createHash("sha256");

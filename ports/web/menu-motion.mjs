@@ -1,4 +1,5 @@
 import {createSpring} from "./spring.mjs";
+import {bindContact,sameBox} from "./contact.mjs";
 
 // The same response as the SwiftUI Orbit menu. Include the settling
 // tail. The spring period and the length of a CSS animation differ.
@@ -76,10 +77,146 @@ function reveal(panel,source) {
   });
 }
 
+// A finger can slide across a short list without moving keyboard focus.
+// Leave overflowing menus to native scrolling and preserve pinch zoom.
+function trackRows(panel,signal) {
+  const win = panel.ownerDocument.defaultView;
+  const row = node => node?.closest?.('button[role^="menuitem"]:enabled:not([aria-disabled=true])');
+  const fits = () => panel.clientHeight > 0 && panel.scrollHeight <= panel.clientHeight &&
+    panel.scrollWidth <= panel.clientWidth;
+  let start, bounds, active, owner;
+  const hit = event => {
+    const item = row(panel.getRootNode().elementFromPoint(event.clientX,event.clientY));
+    return item && panel.contains(item) ? item : undefined;
+  };
+  function highlight(next) {
+    if (next===active) return;
+    active?.removeAttribute("data-gl-preview");
+    active = next;
+    active?.setAttribute("data-gl-preview","");
+  }
+  function clear() {
+    highlight();
+    panel.removeAttribute("data-gl-sliding");
+    start = bounds = undefined;
+  }
+  const cancel = bindContact(panel,{
+    signal,capture:false,
+    begin(event) {
+      if ((event.pointerType!=="touch" && event.pointerType!=="pen") ||
+          !panel.hasAttribute("data-gl-slide") || !fits()) return false;
+      const item = row(event.target);
+      if (!item || !panel.contains(item)) return false;
+      start = item;
+      bounds = panel.getBoundingClientRect();
+      panel.setAttribute("data-gl-sliding","");
+      highlight(item);
+    },
+    move({axis},event) {
+      if (!axis && event.type!=="pointerup") return;
+      highlight(hit(event));
+    },
+    end({axis}) {
+      const item = active;
+      const valid = item && panel.contains(start) && !start.disabled && fits() &&
+        sameBox(panel.getBoundingClientRect(),bounds);
+      const tap = !axis && !!valid && item===start;
+      clear();
+      // Keep taps on the browser's native click path. A slide owns just
+      // the release row and consumes any later compatibility click.
+      if (axis && valid) item.click();
+      return tap;
+    },
+    cancel:clear,
+  });
+  const measure = () => {
+    const ready = fits();
+    if (!ready) cancel();
+    panel.toggleAttribute("data-gl-slide",ready);
+  };
+  const size = new win.ResizeObserver(measure);
+  function stop() {
+    cancel();
+    if (owner) {
+      owner = undefined;
+      clear();
+    }
+    size.disconnect();
+    panel.removeAttribute("data-gl-slide");
+  }
+  // A single contact can reveal a menu, browse and invoke a command.
+  // Bind to the opener since a finger retains capture through the reveal.
+  function attach(opener,open,close) {
+    let shown, timer, anchor;
+    const expanded = () => opener.getAttribute("aria-expanded")==="true";
+    function show() {
+      win.clearTimeout(timer);
+      if (shown || expanded() || !sameBox(anchor,opener.getBoundingClientRect())) return;
+      open();
+      if (signal.aborted || !expanded()) return;
+      shown = true;
+      owner = opener;
+      bounds = panel.getBoundingClientRect();
+    }
+    opener.setAttribute("data-gl-menu-trigger","");
+    signal.addEventListener("abort",()=>opener.removeAttribute("data-gl-menu-trigger"),{once:true});
+    opener.addEventListener("contextmenu",event => {
+      if (owner===opener) event.preventDefault();
+    },{signal});
+    bindContact(opener,{
+      signal,capture:false,
+      begin(event,lifetime) {
+        if (!(event.buttons&1) || !["touch","pen"].includes(event.pointerType) || expanded()) return false;
+        anchor = opener.getBoundingClientRect();
+        shown = false;
+        timer = win.setTimeout(show,260);
+        lifetime.addEventListener("abort",()=>win.clearTimeout(timer),{once:true});
+      },
+      move({axis},event) {
+        if (!axis) return;
+        if (!shown) {
+          win.clearTimeout(timer);
+          if (axis==="y" && event.type!=="pointerup") show();
+        }
+        if (owner!==opener) return;
+        panel.setAttribute("data-gl-sliding","");
+        highlight(hit(event));
+      },
+      end({axis},event) {
+        if (!shown) return;
+        if (owner!==opener) return false;
+        const item = active;
+        owner = undefined;
+        const valid = expanded() && sameBox(bounds,panel.getBoundingClientRect()) &&
+          sameBox(anchor,opener.getBoundingClientRect());
+        clear();
+        const overButton = event.clientX>=anchor.left && event.clientX<anchor.right &&
+          event.clientY>=anchor.top && event.clientY<anchor.bottom;
+        if (valid && axis && item) item.click();
+        else if (!valid || !overButton) close();
+        return false;
+      },
+      cancel() {
+        if (owner!==opener) return;
+        owner = undefined;
+        clear();
+        close();
+      },
+    });
+  }
+  signal.addEventListener("abort",stop,{once:true});
+  return {stop,attach,watch() {
+    cancel();
+    measure();
+    size.observe(panel);
+  }};
+}
+
 // Ephemeral menus discard their commands on dismissal. Keep no outgoing
 // copy or delayed action, and never cancel an application-owned animation.
 export function menuMotion(panel,signal) {
   const win = panel.ownerDocument.defaultView;
+  const rows = trackRows(panel,signal);
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   let running;
   function stop() {
@@ -104,8 +241,10 @@ export function menuMotion(panel,signal) {
   }
   signal.addEventListener("abort",stop,{once:true});
   return {
-    stop,
+    attach:rows.attach,
+    stop() { rows.stop(); stop(); },
     open(source) {
+      rows.watch();
       // The first visible frame of a SwiftUI Menu on macOS already has
       // its full command list. Keep the travelling edge for direct touch
       // and point anchors. Check the current opener on hybrid displays.
@@ -114,6 +253,7 @@ export function menuMotion(panel,signal) {
       play(panel,reveal(panel,source),true);
     },
     branch(menu,back) {
+      rows.watch();
       if (reduced.matches) return;
       const direction = (win.getComputedStyle(menu).direction === "rtl") !== back ? -1 : 1;
       play(menu,[{translate:direction*12+"px",opacity:.2},{translate:"0px",opacity:1}]);

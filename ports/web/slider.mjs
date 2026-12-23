@@ -145,7 +145,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       if (field.getRootNode().activeElement !== field) {
         // Focus can replace the selection or move the thumb before capture.
         const value = field.value;
-        field.focus({preventScroll:true});
+        field.focus({preventScroll:true,focusVisible:false});
         if (contact.aborted || field.getRootNode().activeElement !== field || !ownsTrack(candidate,value)) {
           preview = field.value;
           return false;

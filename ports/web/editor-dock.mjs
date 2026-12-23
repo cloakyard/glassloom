@@ -29,7 +29,11 @@ function lensFeedback(face,win,spring,invalidate) {
   function draw(now) {
     frame = 0;
     const {lift,moving} = response.sample(now);
-    value = Math.min(1,lift);
+    const pressure = Math.min(1,lift);
+    if (pressure !== value) {
+      value = pressure;
+      face.style.setProperty("--gl-lens-lift",String(value));
+    }
     const residual = travel ? travel*Math.exp(-Math.max(0,now-lastMove)/65) : 0;
     const stretch = residual > .01 ? residual : 0;
     const pad = Math.max(-1,Math.min(4,spring.lift*lift));
@@ -47,11 +51,11 @@ function lensFeedback(face,win,spring,invalidate) {
   }
   return {
     get value() { return value; },
-    press(box) {
+    press(box,started = win.performance.now()) {
       if (!spring.lift || !spring.duration) return;
       held = true;
       width = box.width; height = box.height;
-      response.press(win.performance.now());
+      response.press(started);
       schedule();
     },
     move(velocity) {
@@ -71,6 +75,7 @@ function lensFeedback(face,win,spring,invalidate) {
       response.reset();
       held = false;
       value = travel = frame = 0;
+      face.style.removeProperty("--gl-lens-lift");
       face.style.transform = "";
     },
   };
@@ -232,6 +237,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     begin(e) {
       const tab = e.target.closest('button[role="tab"]');
       if (!tabs.includes(tab) || !usable(tab) || joined) return false;
+      const started = win.performance.now();
       const items = tabs.filter(usable).map(node => ({node,box:node.getBoundingClientRect()}));
       const start = items.find(item => item.node === tab);
       // Keep the profile through the entire landing, even when pressure
@@ -257,7 +263,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // mouse click on another tab still belongs to the browser.
       if (drag.direct || tab === selected()) {
         root.toggleAttribute("data-gl-pressed",true);
-        if (!reduced.matches) lens.press(start.box);
+        if (!reduced.matches) lens.press(drag.grip ?? start.box,started);
       }
     },
     move({axis,dx,x,y},e) {
@@ -323,7 +329,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         (tap ? contains(target.box,event.clientX,event.clientY) && matches(root,drag.area)
              : axis === "x" && matches(drag.start.node,drag.start.box));
       releaseSpeed = commit ? drag.speed : 0;
-      release();
+      release(!commit);
       try {
         if (commit) {
           // Keep keyboard focus without painting a ring on touch release.

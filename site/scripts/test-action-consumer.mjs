@@ -1,8 +1,154 @@
 import assert from "node:assert/strict";
 
+export async function checkTouchMenus(page,src) {
+  await page.evaluate(async src => {
+    const {mountToolbar,mountToolbarTitleMenu} = await import(src);
+    const root = document.body.appendChild(document.createElement("div"));
+    root.className = "gl-toolbar";
+    root.style.cssText = "position:fixed;left:10px;top:10px;width:200px";
+    root.innerHTML = '<button data-toolbar-title></button><div class="gl-control-group">'+
+      '<button>A</button><button>B</button></div><button data-more hidden>More</button>';
+    const [title,a,,more] = root.querySelectorAll("button");
+    const log = [];
+    a.onclick = () => log.push("A");
+    const bar = mountToolbar(root,{titleWidth:80});
+    const touch = matchMedia("(any-pointer: coarse)").matches;
+    if ((touch && (more.offsetWidth!==44 || !a.parentElement.hidden)) ||
+        (!touch && (a.offsetWidth!==36 || !more.hidden))) throw Error("Toolbar overflow disagrees with target size");
+    const picker = mountToolbarTitleMenu(title,{label:"View",value:"One",onChange:id=>log.push(id),
+      items:["One","Two","Three"].map(id=>({id,label:id}))});
+    window.toolbarTest = {log,dispose() {
+      picker.destroy();
+      bar.destroy();
+      const custom = mountToolbar(root,{titleWidth:80,metrics:{diameter:32}});
+      if (a.offsetWidth!==32 || !more.hidden) throw Error("Explicit action diameter ignored");
+      custom.destroy();
+      root.remove();
+      delete window.toolbarTest;
+    }};
+  },src);
+  const title = page.locator(".gl-toolbar [data-toolbar-title]");
+  const menu = page.locator(".gl-title-menu[open]");
+  const center = async locator => {
+    const {x,y,width,height} = await locator.boundingBox();
+    return {x:x+width/2,y:y+height/2};
+  };
+  if (page.context().browser().browserType().name()==="chromium") {
+    const session = await page.context().newCDPSession(page);
+    const send = (type,...touchPoints) => session.send("Input.dispatchTouchEvent",{type,touchPoints});
+    for (const cancel of [true,false]) {
+      const point = await center(title);
+      await send("touchStart",point);
+      if (cancel) await send("touchMove",{...point,y:point.y+25});
+      await menu.waitFor({timeout:2500});
+      await menu.evaluate(panel => Promise.all(panel.getAnimations().map(a => a.finished)));
+      const row = menu.getByText("Two",{exact:true});
+      await send("touchMove",await center(row));
+      await menu.locator("[data-gl-preview]").waitFor({timeout:2000});
+      assert.equal(await title.textContent(),"One");
+      await send(cancel ? "touchCancel" : "touchEnd");
+      await menu.waitFor({state:"detached",timeout:2000});
+      assert.deepEqual(await page.evaluate(()=>toolbarTest.log),cancel ? [] : ["Two"]);
+    }
+    await session.detach();
+  }
+  // Touch selection must not leave a synthetic click that reopens the
+  // menu or breaks subsequent keyboard or assistive activation.
+  await title.tap();
+  await menu.waitFor({timeout:2000});
+  await menu.evaluate(panel => Promise.all(panel.getAnimations().map(a => a.finished)));
+  await menu.getByText("Three",{exact:true}).tap();
+  assert.equal(await title.textContent(),"Three");
+  await title.press("ArrowDown");
+  await page.keyboard.press("Escape");
+  assert.equal(await title.getAttribute("aria-expanded"),"false");
+  await page.evaluate(()=>toolbarTest.dispose());
+}
+
+// A slide owns just its release row. Replay events on the original button
+// as with implicit touch capture, even while the finger travels past it.
+async function checkMenuSlides(page,src) {
+  const style = await page.addStyleTag({url:src.replace("index.mjs","commands.css")});
+  try {
+    const actions = await page.evaluate(async src => {
+      const {mountCommands} = await import(src);
+      const root = document.body.appendChild(document.createElement("div"));
+      const bar = root.appendChild(document.createElement("div"));
+      bar.style.cssText = "position:fixed;left:10px;top:10px";
+      const log = [];
+      const items = ["Copy","Locked","Move","Share"].map(id => ({
+        id,label:id,enabled:() => id!=="Locked",run:() => log.push(id),
+      }));
+      const menu = mountCommands(root,{bar,menus:[{label:"File",groups:[{id:"edits",items}]}]});
+      const popup = root.querySelector(".gl-command-popup");
+      const opener = menu.triggers[0];
+      const send = (el,type,at,pointerType="touch",id=1) => {
+        const rect = at?.getBoundingClientRect();
+        el.dispatchEvent(new PointerEvent(type,{bubbles:true,isPrimary:id===1,pointerType,
+          pointerId:id,clientX:rect ? rect.left+rect.width/2 : 0,clientY:rect ? rect.top+rect.height/2 : 0}));
+      };
+      const click = el => el.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:1,cancelable:true}));
+      const open = () => {
+        send(opener,"pointerdown",opener);
+        click(opener);
+        for (const anim of popup.getAnimations()) anim.finish();
+        return [...popup.querySelectorAll("button")];
+      };
+      const check = expected => {
+        if (popup.querySelector("[data-gl-preview]")!==(expected??null) ||
+            document.activeElement!==popup) throw Error("Incorrect slide preview or menu focus");
+      };
+      let [first,disabled,middle,last] = open();
+      if (getComputedStyle(popup).touchAction!=="pinch-zoom" || first.offsetHeight<44)
+        throw Error("Missing direct touch menu geometry");
+      for (const reason of ["outside","disabled","second","cancel","resize","translate"]) {
+        send(first,"pointerdown",first);
+        check(first);
+        send(first,"pointermove",disabled);
+        check();
+        send(first,"pointermove",last);
+        check(last);
+        if (reason==="second") send(last,"pointerdown",last,"touch",2);
+        if (reason==="cancel") send(first,"pointercancel",last);
+        if (reason==="resize") window.dispatchEvent(new Event("resize"));
+        if (reason==="translate") popup.style.translate = "1px";
+        send(first,"pointerup",reason==="outside" ? null : reason==="disabled" ? disabled : last);
+        popup.style.translate = "";
+        click(first);
+        check();
+        if (log.length || popup.hasAttribute("data-gl-sliding")) throw Error("Failed menu cancellation "+reason);
+      }
+      send(first,"pointerdown",first);
+      send(first,"pointermove",last);
+      send(first,"pointermove",middle);
+      check(middle);
+      send(first,"pointerup",middle);
+      [first,disabled,middle,last] = open();
+      send(first,"pointerdown",first,"pen");
+      send(first,"pointerup",last,"pen");
+      [first] = open();
+      popup.style.maxHeight = "68px";
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (popup.hasAttribute("data-gl-slide") || getComputedStyle(popup).touchAction!=="auto")
+        throw Error("A long menu cannot scroll");
+      send(first,"pointerdown",first);
+      check();
+      send(first,"pointerup",first);
+      click(first);
+      menu.destroy();
+      root.remove();
+      return log;
+    },src);
+    assert.deepEqual(actions,["Move","Share","Copy"]);
+  } finally {
+    await style.evaluate(el => el.remove());
+  }
+}
+
 // Install two independent command contexts. Detaching one must not steal
 // shortcuts, select a stale provider or dismiss another host's presentation.
 export async function checkActionConsumer(page,src) {
+  await checkMenuSlides(page,src);
   const result = await page.evaluate(async src => {
     const {mountCommands,placeCommandGroup,importFromDevices,mountShareLink,mountSwipeActions} = await import(src);
     const root = document.body.appendChild(document.createElement("div"));
