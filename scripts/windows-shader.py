@@ -15,9 +15,9 @@ def generate():
         path = Path(directory)/"glass.hlsl"
         # Expand the fixed 3×3 kernel before Naga adds nested 64-bit loop guards.
         wgsl = (ROOT/"shaders/glass.wgsl").read_text()
-        start = wgsl.index("    for (var y = -1; y <= 1; y++) {")
-        body = wgsl.index("            let weight =", start)
-        closing = "        }\n    }\n"
+        start = wgsl.index("        for (var y = -1; y <= 1; y++) {")
+        body = wgsl.index("                let weight =", start)
+        closing = "            }\n        }\n"
         end = wgsl.index(closing, body)
         taps = "".join(f"    {{ let x = {x}; let y = {y};\n" + wgsl[body:end] + "    }\n"
                        for y in (-1, 0, 1) for x in (-1, 0, 1))

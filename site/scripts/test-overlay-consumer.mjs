@@ -148,11 +148,15 @@ export async function checkDockLens(page, src, backend) {
               indicator:dock.indicator, get lift() { return pressure; }
             });
             for (const dark of [true,false]) {
+              const widths = [];
               const samples = [0,.5,1].map(value=>{
                 pressure = value;
                 const {foreground} = plateLayer.material(box,1,dark);
-                return foreground.getContext("2d").getImageData(box.width/2,box.height/2,1,1).data[3];
+                widths.push(foreground.width);
+                return foreground.getContext("2d").getImageData(foreground.width/2,box.height/2,1,1).data[3];
               });
+              if (new Set(widths).size!==1 || widths[2]!==Math.round(plateLayer.paintBounds(box).width))
+                throw Error("Dock resized its texture during lift or resampled the settled labels");
               if (!(samples[0]>samples[1] && samples[1]>samples[2]))
                 throw Error("Tab fill snapped during release "+samples);
             }
@@ -190,7 +194,7 @@ export async function checkDockLens(page, src, backend) {
 // repaint, including the very first frame after reusing or leaving a region.
 export async function checkOverlay(page, src, backend) {
   const result = await page.evaluate(async ({src,backend}) => {
-    const {mountSurface,loadShader} = await import(src);
+    const {mountSurface,loadShader,GlassProfiles} = await import(src);
     const gl = backend === "WebGL 2";
     if (gl) Object.defineProperty(navigator,"gpu",{value:undefined,configurable:true});
     const shader = await loadShader();
@@ -598,6 +602,23 @@ export async function checkOverlay(page, src, backend) {
       if (!flat.every((v,i)=>v===bare[i]) ||
           !half.every((v,i)=>Math.abs(v-(held[i]+bare[i])/2)<=1))
         throw Error(backend+" did not fade the whole lens back to its source pixels");
+      // One-pixel bars reveal undersampling along the steepest part of
+      // the bevel. Keep the center detail and blend only the squeezed bars.
+      const profiles = new GlassProfiles();
+      profiles.set("frost.active.clear",0);
+      pair = true;
+      upper = {role:"switch",profiles,strength:0,lift:.14,magnification:1.5};
+      symbol.fillStyle = "#000";
+      symbol.fillRect(0,0,icon.width,icon.height);
+      symbol.fillStyle = "#fff";
+      for (let x=0;x<icon.width;x+=6) symbol.fillRect(x,0,3,icon.height);
+      finish = {foregroundKey:20};
+      await compare();
+      const row = read.getImageData(70,32,28,1).data.filter((_,i)=>i%4===0);
+      const contrast = values => Math.max(...values)-Math.min(...values);
+      // Exclude the outermost pixel, which also carries the glass outline.
+      if (contrast(row.slice(0,20))<120 || contrast(row.slice(23,27))>65)
+        throw Error(backend+" lost center detail or aliased the bevel: "+row.join(" "));
       candidate.surface.setBackdrop(null);
       if (candidate.art.width !== 1 || candidate.art.height !== 1) throw Error("Retained revoked art");
       return {frames,full,partial,regularCopy,deeperCopy,motionUploads,motionPixels,diagonalUploads,diagonalPixels,

@@ -129,16 +129,19 @@ export function tabDockLayers(dock, options = {}) {
     const t = bar.hasAttribute("data-gl-pressed") ? 0 : Math.min(1,distance/settleWidth);
     lift = Math.max(dock.lift,t*t*(3-2*t));
     geometry = face.hasAttribute("data-gl-mouse") ? pointer : direct;
-    outset = lift*Math.min(box.width*geometry.spread/2,box.height*.2,
+    const margin = Math.min(box.width*geometry.spread/2,box.height*.2,
       Math.max(0,Math.min(box.left,win.innerWidth-box.right)-1));
-    const stretch = 1+2*outset/box.width;
+    // Reserve the fully spread width for the entire gesture. The texture
+    // stays the same size as pressure changes, and at full lift each ink
+    // pixel maps to one texel even on labels outside the lens.
+    const padding = Math.floor(margin*scale)/scale;
+    outset = lift*padding;
+    const plateBox = padding ? {width:box.width+2*padding,height:box.height} : box;
     face.style.scale = (1+geometry.overhangX*lift)+" "+(1+geometry.overhangY*lift);
     const lens = face.getBoundingClientRect();
     const base = plain(box,scale,key,(...args)=>paint(...args,false));
     const accentInk = tinted(box,scale,key,(...args)=>paint(...args,true));
     // Keep the neutral plate under the lettering throughout the handoff.
-    // Invert the spread for *both* ink layers so unoccluded glyphs stay
-    // registered with their buttons as pressure changes.
     const rect = [lens.x-box.x,lens.y-box.y,lens.width,lens.height];
     const opacity = 1-lift*lift*(3-2*lift);
     const resting = [grip.x-box.x,grip.y-box.y,grip.width,grip.height];
@@ -161,25 +164,26 @@ export function tabDockLayers(dock, options = {}) {
     }
     const frame = [geometry===pointer,lift,...rect,...resting,outset].join("/");
     moving = lift>0;
-    return {...material,...ink(box,scale,key+frame,(ctx,w,h)=>{
+    return {...material,...ink(plateBox,scale,key+frame,(ctx,w,h)=>{
       plate(ctx,w,h);
-      ctx.scale(1/stretch,1);
+      const width = box.width+2*outset;
+      ctx.scale(w/width,1);
       ctx.translate(outset,0);
       if (opacity>0) selection(ctx,...resting,opacity);
       // Complementary clips let an outline become a filled symbol only
       // beneath the optical boundary. Keep the wash on a single layer.
       ctx.save();
       ctx.beginPath();
-      ctx.rect(-outset,0,w+2*outset,h);
+      ctx.rect(-outset,0,width,h);
       if (region) ctx.roundRect(...region,geometry===pointer ? 0 : region[3]/2);
       ctx.clip("evenodd");
-      ctx.drawImage(base.foreground,0,0,w,h);
+      ctx.drawImage(base.foreground,0,0,box.width,h);
       ctx.restore();
       if (!region) return;
       ctx.beginPath();
       ctx.roundRect(...region,geometry===pointer ? 0 : region[3]/2);
       ctx.clip();
-      ctx.drawImage(accentInk.foreground,0,0,w,h);
+      ctx.drawImage(accentInk.foreground,0,0,box.width,h);
     })};
   });
   const lens = editorLayer(marker,(_box,_scale,dark)=>{
@@ -195,7 +199,8 @@ export function tabDockLayers(dock, options = {}) {
       rim:.14*lift,highlight:.22*lift,halo:.1*lift,
       lift:.12*lift,magnification:1+(geometry.zoom-1)*lift*focus};
     return {role:"switch",strength:0,profiles:reading,lensOpacity:t*t*(3-2*t),
-      rim:.66*lift,highlight:1.22*lift,lift:.30*lift,magnification:1+(geometry.zoom-1)*lift};
+      brightness:(dark ? -11 : 32)/255, rim:.48*lift,highlight:(dark ? .42 : .84)*lift,
+      lift:.14*lift,magnification:1+(geometry.zoom-1)*lift};
   });
   return [{...layer,
     paintBounds(box) {

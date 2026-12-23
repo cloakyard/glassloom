@@ -352,12 +352,17 @@ override ordinary_surface: bool = false;
     let ray = select(normal * reach, screen / max(material.half_size, vec2f(1.0)), minify);
     var sample_at = position.xy - ray * material.bend;
     // A reading lens enlarges the track or glyph under its center. Ease
-    // back into the edge ray across the bevel so the magnified crop never
-    // ends at a straight seam. Reuse the same filtered backdrop taps.
-    if minify && material.members == 1.0 && material.diameters.z > 0.0 {
-        let bevel = min(5.0 * material.scale, 0.42 * radius);
-        let face = smoothstep(0.0, max(1.0, bevel), -distance);
-        sample_at = mix(sample_at, position.xy - screen * material.diameters.z, face);
+    // back into the edge ray across the bevel. A single screen pixel can
+    // sweep several source texels there, especially between two labels.
+    let reading = minify && material.members == 1.0 && material.diameters.z > 0.0;
+    var sweep = vec2f(0);
+    if reading {
+        let bevel = max(1.0, min(5.0 * material.scale, 0.42 * radius));
+        let t = saturate(-distance / bevel);
+        let center_ray = position.xy - screen * material.diameters.z;
+        // Derivative of the smoothstep blend along the surface normal.
+        sweep = (sample_at - center_ray) * (6.0 * t * (1.0 - t) / bevel);
+        sample_at = mix(sample_at, center_ray, t * t * (3.0 - 2.0 * t));
     }
     // On a horizontal capsule the crest turns inward before the normal
     // leaves the straight edge. Fade this displacement out toward a circle.
@@ -397,19 +402,35 @@ override ordinary_surface: bool = false;
     // @general-only
     var chroma_luma = vec3f(0.0);
     // @end-general
-    for (var y = -1; y <= 1; y++) {
-        for (var x = -1; x <= 1; x++) {
-            let weight = select(1., 2., x == 0) * select(1., 2., y == 0) / 16.;
-            let uv = (diffuse_at + vec2f(f32(x), f32(y)) * spread) / uv_scale;
-            let tap = textureSampleLevel(backdrop, filtering, uv, lod).rgb;
-            color += weight * tap;
-            // @general-only
-            if group {
-                let chroma = tap - dot(tap, vec3f(1.0 / 3.0));
-                energy += weight * dot(chroma, chroma);
-                chroma_luma += weight * chroma * dot(tap, vec3f(0.2126, 0.7152, 0.0722));
+    if reading && frost == 0.0 {
+        // The zero-spread kernel repeats one sample. Keep that single
+        // sample on the face. Integrate along the bent ray at the rim
+        // without blurring across strokes or requiring another mip.
+        let uv = sample_at / uv_scale;
+        color = textureSampleLevel(backdrop, filtering, uv, 0.0).rgb;
+        if dot(sweep, sweep) > 0.25 {
+            let step_uv = 0.25 * sweep / uv_scale;
+            color = 0.2 * (color
+                + textureSampleLevel(backdrop, filtering, uv - step_uv, 0.0).rgb
+                + textureSampleLevel(backdrop, filtering, uv + step_uv, 0.0).rgb
+                + textureSampleLevel(backdrop, filtering, uv - 2.0 * step_uv, 0.0).rgb
+                + textureSampleLevel(backdrop, filtering, uv + 2.0 * step_uv, 0.0).rgb);
+        }
+    } else {
+        for (var y = -1; y <= 1; y++) {
+            for (var x = -1; x <= 1; x++) {
+                let weight = select(1., 2., x == 0) * select(1., 2., y == 0) / 16.;
+                let uv = (diffuse_at + vec2f(f32(x), f32(y)) * spread) / uv_scale;
+                let tap = textureSampleLevel(backdrop, filtering, uv, lod).rgb;
+                color += weight * tap;
+                // @general-only
+                if group {
+                    let chroma = tap - dot(tap, vec3f(1.0 / 3.0));
+                    energy += weight * dot(chroma, chroma);
+                    chroma_luma += weight * chroma * dot(tap, vec3f(0.2126, 0.7152, 0.0722));
+                }
+                // @end-general
             }
-            // @end-general
         }
     }
     // @general-only
