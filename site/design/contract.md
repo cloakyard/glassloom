@@ -2,6 +2,8 @@
 
 Only SwiftUI Liquid Glass, iOS 27 and iPadOS 27 guide Glassloom’s design. Follow Apple’s [Liquid Glass guidance](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass) for material and hierarchy. Use iOS 27 for phone behavior and iPadOS 27 for tablet, split window and pointer behavior. Keep all components and templates local to Glassloom.
 
+For Web controls, start with the phone and tablet interactions. Check a tablet with touch and a trackpad in the same session. Review the first press, hold, drag in both directions, edge resistance, release, interruption and re-grip before the spring settles. Verify the committed value, keyboard focus and reduced-motion path separately. Record missing device or input coverage.
+
 Compare with SwiftUI at the same size, display scale, appearance and input state. Record the OS version for each capture. Browser emulation can exercise layout and input handling. A claim of device fidelity requires a matching native recording.
 
 ## What to check

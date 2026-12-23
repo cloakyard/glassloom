@@ -589,7 +589,7 @@ const toolbar = mountToolbar(tools, {titleWidth: 232, trailing: true, backLabel:
 
 Label each icon button with `aria-label` and attach its action to the original button. More uses that button and the group’s name for its submenu. Left and Right change levels, reversed under `dir="rtl"`. Escape returns to the parent or closes the menu. When a highlighted action returns inline during resize, it regains focus.
 
-Toolbar, title and command menus open at full size with a mouse or keyboard. Touch expands them from the opener. Row menus expand from their contact point. Closing cancels the reveal immediately. Reduce Motion skips it.
+Menus open at full size with a mouse or keyboard, including Shift+F10 on a row. On touch, tap to expand, or hold the button and slide to a choice. Lift on an enabled row to commit. Lift outside the menu and button to dismiss. Touch row menus expand from their contact point. Short lists also support sliding after opening. Longer lists keep native scrolling. Closing cancels the reveal immediately. Reduce Motion skips it.
 
 To coordinate a custom surface, import `menuTiming` from `index.mjs`. Pass the result of `menuTiming({duration: 320, bounce: 0.16})` as the timing options to `element.animate()`. The returned duration includes settling time (400 ms with these defaults). Check the user’s motion preference before starting a custom animation.
 
@@ -597,7 +597,7 @@ For a persistent popover that can reverse while closing, `menuCurves()` from `in
 
 Use `disabled` or `aria-disabled="true"` to keep an unavailable command visible. To remove it from both the toolbar and More, set `hidden` on the **button** and call `toolbar.refresh()`. Glassloom manages the group’s visibility. Empty groups take no space. An open menu rechecks availability when you choose a command and again after returning focus.
 
-Groups with a higher `data-priority` stay inline longer. At equal priority, the last group moves first. Put `data-spacer="16"` on a group for a fixed gap before it. Set `trailing: false` to divide spare space among flexible gaps. The leading and orphaned gaps drop out. The optional `metrics` object overrides sizes in CSS pixels. The defaults match the desktop toolbar with a diameter of 36 and an action gap of 9.
+Groups with a higher `data-priority` stay inline longer. At equal priority, the last group moves first. Put `data-spacer="16"` on a group for a fixed gap before it. Set `trailing: false` to divide spare space among flexible gaps. The optional `metrics` object overrides sizes in CSS pixels. The default diameter is 36 with a 9 px action gap. It grows to 44 when any coarse pointer is available, including on a tablet with a trackpad. Set `metrics.diameter` to keep a fixed size.
 
 Call `toolbar.refresh()` after changing direction, order or group membership. During a pointer drag call `toolbar.refresh({live: true})` immediately after each change of width. The default `liveRestoreMargin` is zero. Programmed resizes use a `restoreMargin` of 12 to avoid repeatedly collapsing and restoring near the threshold. Use `toolbar.destroy()` on removal. The [replay](../../evidence/web/toolbar.json) checks SwiftUI command visibility, Mac focus routes and mirrored clicks. It applies recorded widths to the DOM and does not time native window resizing.
 
@@ -1319,6 +1319,29 @@ For a media timeline, pass `previewOnPress: true` to preview a bare-track press 
 A second finger, window resize, track resize or axis change cancels a drag. Removing and reinserting the field or its panel also cancels it, even at identical bounds. If a focus handler redirects the press to another control, the slider never starts tracking. An app-supplied replacement takes precedence over rollback. Call `slider.destroy()` when retiring the control.
 
 A pen tip can take over from a finger. The unfinished finger edit rolls back first. A late finger release or a finger resting on the same control leaves the pen in control. Press the barrel button to cancel the stroke. Ordinary mouse input and each browser’s arrow keys stay native.
+
+### Magnify a media timeline
+
+Give a native horizontal range its own wrapper and load `layout.css`. Import `mountMediaSlider` from the generated `index.mjs`. It mounts the touch controller, so use it once per field.
+
+```html
+<div><input id="seek" type="range" aria-label="Playback position"
+  min="0" max="180" step="0.1" value="0"></div>
+```
+
+```js
+const field = document.querySelector("#seek");
+let surface;
+const timeline = mountMediaSlider(field, {invalidate: () => surface?.invalidate()});
+// Include ...timeline.layers after the player panel in mountSurface's layers.
+field.addEventListener("change", () => { audio.currentTime = field.valueAsNumber; });
+```
+
+The thumb expands on contact and stays aligned with the track through reversals. The two optional surface layers refract the fill under the thumb. Without a surface the same range and CSS thumb still work. Use `dir="rtl"` to mirror the timeline.
+
+Set `max` to the track duration after loading metadata. Pause playback updates to the slider between `onBegin` and `onEnd`. Outside that interval use `timeline.setValue(seconds)` for playback updates. Call `timeline.refresh()` after changing range bounds, and `timeline.destroy()` when unmounting. The [Orbit player](../../site/orbit/player.mjs) shows rollback and track changes.
+
+Override `width` and `height` for the resting thumb (24 × 16 px), `touch` or `pointer` for its raised shape (for example `touch: {width: 56, height: 32, zoom: 1.32}`), and `spring` for the response (235 ms, bounce 0.24). Reduce Motion keeps the enlarged thumb stationary relative to the playhead.
 
 ## Search a collection
 
