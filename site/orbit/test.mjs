@@ -31,6 +31,22 @@ async function checkDesktop(browser) {
   await page.evaluate(()=>document.querySelector("#settings").getAnimations({subtree:true}).forEach(a=>a.finish()));
   await page.keyboard.press("Escape");
   await page.locator("#settings").waitFor({state:"hidden"});
+  const track = await page.locator("#rail").boundingBox();
+  const start = await page.locator("#thumb").boundingBox();
+  assert.equal(track.width,(await page.locator("#seek").boundingBox()).width);
+  assert.equal(start.x,track.x);
+  const at = start.x+start.width/2, mid = start.y+start.height/2;
+  await page.mouse.move(at,mid);
+  await page.mouse.down();
+  await page.mouse.move(at+72,mid);
+  await page.waitForFunction(()=>{
+    const thumb = document.querySelector("#thumb").getBoundingClientRect();
+    return Math.abs(thumb.width-30)<.1 && Math.abs(thumb.height-24)<.1;
+  });
+  assert.equal(await page.locator("#elapsed").innerText(),"0:10");
+  assert.equal(await page.locator("#remaining").innerText(),"−0:33");
+  await page.mouse.up();
+  await page.waitForFunction(()=>Math.abs(document.querySelector("#audio").currentTime-10.8)<.15);
   const [tab,queue] = await Promise.all(["#listen","#queue"].map(s=>page.locator(s).boundingBox()));
   const y = tab.y+tab.height/2;
   await page.mouse.move(tab.x+tab.width/2,y);

@@ -151,10 +151,13 @@ for (const id of ["repeat","shuffle"]) {
 function progress(value) {
   const max = Number(seek.max);
   value = Math.max(0,Math.min(max,value));
-  get("rail").style.setProperty("--progress",100*value/max+"%");
+  // The track spans the full control. Keep the thumb's center one
+  // half-width inside each end, even when the player resizes.
+  const fraction = value/max;
+  get("rail").style.setProperty("--progress","calc("+100*fraction+"% + "+(1-2*fraction)*thumb.inset+"px)");
   if (get("thumb").hasAttribute("data-lift")) surface.invalidate();
   get("elapsed").textContent = time(value);
-  get("remaining").textContent = "−"+time(Math.ceil(max-value));
+  get("remaining").textContent = "−"+time(max-value);
   seek.setAttribute("aria-valuetext",time(value)+" of "+time(max));
 }
 const thumb = thumbMotion(surface.invalidate);

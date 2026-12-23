@@ -16,7 +16,7 @@ const spring = createSpring({duration:380,bounce:.24});
 const lenses = {
   thumb:{width:24,height:16},
   touch:{width:56,height:32,stretch:4,zoom:1.32},
-  pointer:{width:28,height:22,stretch:3,zoom:1.18},
+  pointer:{width:30,height:24,stretch:3,zoom:1.18},
 };
 // The parent already diffuses the photograph. The lens must keep the
 // lettering and the endpoint of the track sharp as it moves over them.
@@ -69,7 +69,7 @@ export function thumbMotion(invalidate) {
       held = true;
       speed = 0;
       last = 0;
-      span = rail.getBoundingClientRect().width;
+      span = rail.getBoundingClientRect().width-width;
       height = el.offsetHeight || lenses.thumb.height;
       size = type === "touch" ? lenses.touch : lenses.pointer;
       el.dataset.contact = type;
@@ -187,7 +187,8 @@ function scrubLayers() {
         ctx.fillRect(0,0,w,h);
         ctx.fillStyle = filled;
         if (fraction>0) {
-          capsule(ctx,w*fraction,h);
+          const inset = Math.min(w,lenses.thumb.width)/2;
+          capsule(ctx,inset+(w-2*inset)*fraction,h);
           ctx.fill();
         }
       })};
@@ -195,10 +196,12 @@ function scrubLayers() {
     {...editorLayer(thumb,(box,scale) => {
       const lift = Number(thumb.dataset.lift);
       // A lifted thumb stays clear even when its enclosing player is frosted.
-      const {zoom} = thumb.dataset.contact === "touch" ? lenses.touch : lenses.pointer;
+      const touch = thumb.dataset.contact === "touch";
+      const {zoom} = touch ? lenses.touch : lenses.pointer;
       const dark = document.documentElement.dataset.theme==="dark";
       return {role:"slider",strength:0,profiles:reading,lift,magnification:1+(zoom-1)*lift,
-        ...gleam(box,scale,dark ? lift : -lift,(ctx,w,h) => {
+        lensOpacity:touch ? 1 : .48,
+        ...gleam(box,scale,[dark,touch,lift].join("/"),(ctx,w,h) => {
         capsule(ctx,w,h);
         ctx.clip();
         const shine = ctx.createLinearGradient(0,0,0,h);
@@ -208,8 +211,9 @@ function scrubLayers() {
         shine.addColorStop(.9,"#ffffff24");
         shine.addColorStop(1,"#ffffffad");
         ctx.fillStyle = shine;
+        ctx.globalAlpha = touch ? 1 : .23;
         ctx.fill();
-        ctx.fillStyle = dark ? "white" : "#19191d";
+        ctx.fillStyle = dark || !touch ? "white" : "#19191d";
         ctx.globalAlpha = 1-lift;
         ctx.fill();
       })};
@@ -243,6 +247,7 @@ export function mountGlass(dock,scene) {
   const settings = get("settings"), bar = get("dock"), panel = get("player");
   root.dataset.finish = settings.querySelector("input[name=finish]:checked").value;
   const mask = maskPanel(panel,[bar,get("theme-face"),get("finish")]);
+  const tint = artwork(), thumb = get("thumb");
   const glyphs = new Map([...bar.querySelectorAll("[role=tab]")].map(tab=>
     [tab,new Path2D(tab.querySelector("path").getAttribute("d"))]));
   const photo = new Image();
@@ -276,7 +281,20 @@ export function mountGlass(dock,scene) {
     layers:[
       editorLayer(panel,box=>{
         mask(box);
-        return {strength,continuous:true};
+        const player = {strength,continuous:true};
+        if (!thumb.hasAttribute("data-lift")) return player;
+        // While scrubbing, put the wash below the track and its lens.
+        // A flat tint needs only one texel per CSS pixel. Reuse it for
+        // the entire drag, independently of the playhead and backdrop.
+        const style = getComputedStyle(panel);
+        const wash = style.getPropertyValue("--wash").trim();
+        const radius = parseFloat(style.borderTopLeftRadius);
+        return {...player,...tint(box,1,wash+"/"+radius,(ctx,w,h)=>{
+          ctx.beginPath();
+          ctx.roundRect(0,0,w,h,radius);
+          ctx.fillStyle = wash;
+          ctx.fill();
+        })};
       }),
       ...scrubLayers(),
       {...editorLayer(get("finish"),finish),enabled:()=>!covered},

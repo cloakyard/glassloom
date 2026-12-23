@@ -230,6 +230,7 @@ fieldset { min-width:0; border:0; padding:0; margin:0 }
   box-shadow:inset 0 1px 1px #ffffff4d,inset 0 -1px 1px #fff2,0 20px 60px #1b101b36,0 4px 14px #130e1226;
 }
 #player:not([data-gl-live]) { clip-path:none !important }
+#player[data-gl-live]:has(#thumb[data-lift]) { background:transparent }
 #sleeve {
   position:relative; margin:2px auto 0; width:min(100%,var(--art-size)*1.22);
   height:var(--art-size); cursor:grab; touch-action:pinch-zoom;
@@ -262,7 +263,7 @@ h2 { font-size:clamp(1.43rem,6.4vw,1.76rem); letter-spacing:-.043em; font-weight
 #seek { position:absolute; inset:0; margin:0; width:100%; height:100%; opacity:0; cursor:pointer }
 #scrub:has(:focus-visible) { outline:2px solid currentColor; border-radius:12px }
 #rail {
-  --progress:0%; position:absolute; inset:calc(50% - 2.5px) calc(var(--thumb-width)/2) auto; height:5px; border-radius:99px;
+  --progress:calc(var(--thumb-width)/2); position:absolute; inset:calc(50% - 2.5px) 0 auto; height:5px; border-radius:99px;
   background:linear-gradient(to right,currentColor var(--progress),var(--track) var(--progress));
 }
 #thumb {
@@ -358,11 +359,13 @@ ul { list-style:none; padding:0; margin:16px 0 }
     box-shadow:none;
   }
   :root[data-theme=dark] #rail { --track:rgb(255 255 255 / .09) }
+  :root[data-theme=light] #rail { --track:rgb(0 0 0 / .14); color:black }
   #artist { font-size:1rem; font-weight:600; opacity:.7 }
   .timeline { margin-top:0 }
-  #rail { height:6px; top:calc(50% - 3px) }
-  #thumb { height:20px }
-  #thumb:not([data-lift]) { opacity:.86 }
+  #rail, #rail:has(#thumb[data-gl-live][data-lift]) { height:6px; top:calc(50% - 3px) }
+  #thumb { height:20px; background:white }
+  :root[data-theme=dark] #thumb:not([data-lift]) { background:color-mix(in srgb,white 86%,var(--solid)) }
+  #thumb[data-gl-live][data-lift][data-contact=mouse] { box-shadow:0 2px 5px #10081117 }
   :root[data-theme=dark] #player[data-gl-live],
   :root[data-theme=dark] #dock[data-gl-live],
   :root[data-theme=dark] header .face[data-gl-live] { box-shadow:inset 0 1px 1px #ffffff17,0 10px 20px #08040828 }
