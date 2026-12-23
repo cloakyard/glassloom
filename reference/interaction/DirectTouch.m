@@ -184,8 +184,8 @@ void GLControlContact(NSString *phase, double x, double y, int finger) {
 }
 #else
 // A tap can cross a row boundary without crossing the eight-point
-// movement threshold. Keep both AX observations, but do not spend two
-// 200 ms waits plus their readback time against the 500 ms hold timer.
+// movement threshold. The down and move must not publish a value. Read
+// both synchronously and give the host time to redraw after the lift.
 static BOOL driftingTap(size_t index) {
     if (index + 2 >= steps.count) return NO;
     NSArray *down = steps[index], *move = steps[index + 1], *up = steps[index + 2];
@@ -230,7 +230,13 @@ static void advance(size_t index) {
     NSString *action = steps[index][0];
     int64_t delay = [action isEqual:@"hold"] || [action isEqual:@"still"] ? 600 : 200;
     if ([action isEqual:@"fling"]) delay = 1400;
-    if (tapLift != SIZE_MAX) delay = 80;
+    if (tapLift != SIZE_MAX) {
+        // Two dispatch_after calls can miss the hold deadline under load.
+        // Keep this three-event burst in one main-queue turn. advance still
+        // takes each AX reading and checks the measured duration at lift.
+        advance(index + 1);
+        return;
+    }
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, delay * NSEC_PER_MSEC),
                    dispatch_get_main_queue(), ^{ advance(index + 1); });
 }
