@@ -29,7 +29,9 @@
 .gl-doc-board button { cursor: pointer; position: relative; }
 .gl-doc-board button::after { content: ""; position: absolute; inset: -3px 0; }
 .gl-documents[data-live] [data-gl-lens]:not([aria-pressed="true"]) { background: transparent; border-color: transparent; }
-.gl-doc-board button:enabled:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+@media (hover: hover) {
+  .gl-doc-board button:enabled:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+}
 .gl-doc-board button:disabled { cursor: default; opacity: .52; }
 .gl-doc-board button:is([aria-pressed="true"],[aria-current="true"]), .gl-file-footer button:first-child {
   color: white; background: var(--selected);
@@ -40,7 +42,26 @@
 }
 .gl-document-settings { margin-block: 1.25rem; font-size: .9rem; }
 .gl-document-settings input[type=range] { flex: 1; min-width: 90px; margin: 0; }
-@media (any-pointer: coarse) { .gl-documents input[type=range] { min-height: 44px; } }
+@media (any-pointer: coarse) {
+  /* Keep the visible control and its hit box together when a row wraps.
+     The extra desktop hit slop would overlap adjacent touch rows. */
+  .gl-documents .gl-doc-board button {
+    min-width: 44px;
+    min-height: 44px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .gl-doc-board button::after { inset: 0; border-radius: inherit; pointer-events: none; }
+  .gl-doc-board button:enabled:active::after { background: color-mix(in srgb, currentColor 13%, transparent); }
+  .gl-documents input[type=range], .gl-documents .gl-doc-board :is(select,input[type=text],input:not([type])) {
+    min-height: 44px;
+  }
+  .gl-document-settings label:has(input), .gl-file-options label:has(input) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+  }
+}
 .gl-document-settings small { flex-basis: 100%; }
 .gl-launch-bar { padding: 16px 20px; border-bottom: 1px solid var(--line); }
 .gl-launch-bar button:first-child { margin-right: auto; }

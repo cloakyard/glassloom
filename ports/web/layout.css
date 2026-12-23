@@ -624,6 +624,17 @@
   overflow-wrap: anywhere;
   border-radius: var(--gl-tab-radius, 10px);
 }
+@media (any-pointer: coarse) {
+  [data-gl-dock] [data-gl-section] > [role=tab] {
+    min-width: 44px;
+    min-height: max(44px, var(--gl-tab-height, 44px));
+    -webkit-tap-highlight-color: transparent;
+  }
+  [data-gl-dock] > [data-gl-accessory] button { min-height: 44px; min-width: 44px; }
+  [data-gl-dock]:not(.gl-destinations) [role=tab]:enabled:active {
+    box-shadow: inset 0 0 0 24px color-mix(in srgb, currentColor 12%, transparent);
+  }
+}
 
 /* Fixed-height, virtualized tree grid. The host owns the available height. */
 .gl-table-grid {

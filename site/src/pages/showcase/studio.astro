@@ -47,6 +47,9 @@ import "../../studio.css";
 <style>
   .site-intro { padding-bottom: 0; }
   #studio button, #studio select { min-height: 44px; }
+  @media (any-pointer: coarse) {
+    #studio label:has(#detached) { display: flex; align-items: center; min-height: 44px; gap: 4px; }
+  }
   .shelf { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(200px,100%),1fr)); gap: 12px; padding: 20px; }
   .gl-paper { margin: 0; align-content: space-between; }
   .gl-paper button { justify-self: start; }

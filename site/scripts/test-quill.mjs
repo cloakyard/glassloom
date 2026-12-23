@@ -187,6 +187,12 @@ async function touch(browser, errors) {
     await page.goto(url.href);
     const field = page.locator("#editor");
     await field.waitFor();
+    const small = await page.locator(".tools button:visible, .find input:visible, .gl-document-settings label:has(input)").evaluateAll(
+      nodes => nodes.filter(el => {
+        const {width,height} = el.getBoundingClientRect();
+        return Math.min(width,height)<44;
+      }).map(el => el.getAttribute("aria-label") || el.textContent));
+    assert.deepEqual(small, [], "Touch actions need independent 44px targets");
     await field.evaluate(el => el.scrollIntoView({block:"center"}));
     const {x,y} = await field.evaluate(el => {
       const text = el.previousElementSibling.firstChild, start = text.data.indexOf("Blue");

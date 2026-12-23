@@ -190,6 +190,9 @@ import "../../../../ports/web/documents.css";
   .gl-launch-bar button:first-child { margin-right: 0; }
   .gl-launch-bar button { flex: 1 0 104px; min-height: 44px; }
   .options { display: grid; gap: 12px; padding: 20px; }
+  @media (any-pointer: coarse) {
+    .options label { display: flex; align-items: center; min-height: 44px; gap: 4px; }
+  }
   #tuning { padding: 0 20px 12px; }
   #tuning summary { cursor: pointer; font-weight: 600; line-height: 44px; }
   #tuning output { float: right; font-variant-numeric: tabular-nums; }

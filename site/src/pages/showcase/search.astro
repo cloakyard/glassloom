@@ -160,6 +160,10 @@ import "../../../../ports/web/layout.css";
   input, button, select { font: inherit; color: inherit; min-width: 0; }
   #query { flex: 1; width: 0; padding: 0; border: none; font-size: 1rem; height: 2.25em; background: transparent; outline: none; }
   #query::placeholder { color: var(--site-ink-secondary); }
+  @media (any-pointer: coarse) {
+    #query, select, button, [data-scopes] label { min-height: 44px; }
+    #clear { min-width: 44px; }
+  }
   select, button { max-width: 100%; padding: 8px 12px; border-radius: 18px; cursor: pointer; background: var(--site-surface-soft); border: 1px solid var(--site-line); }
   #clear { line-height: 0; padding: 4px; border: none; border-radius: 50%; }
   [data-scopes]:not([hidden]) { display: flex; gap: 6px; margin-top: 8px; }
