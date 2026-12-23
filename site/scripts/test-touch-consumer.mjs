@@ -39,6 +39,19 @@ export async function checkMediaSlider(page,src) {
       const red = x => ctx.getImageData(x,2,1,1).data[0];
       if (red(reversed ? 180 : 40)!==255 || red(reversed ? 40 : 180)!==0)
         throw Error("The refracted track disagrees with the range direction");
+      // Scrub the presentation pressure without moving the input. The GPU
+      // rail should grow about its center inside a fixed texture.
+      const track = slider.rail.getBoundingClientRect();
+      const coverage = [0,.5,1].map(pressure=>{
+        slider.thumb.dataset.lift = String(pressure);
+        const {foreground} = rail.material(track,2);
+        const bounds = rail.paintBounds(track);
+        if (foreground.height!==14 || bounds.height!==7 || bounds.y!==track.y-1 ||
+            lens.material(held,1).dispersion!==.2*pressure) throw Error("Misaligned optical rail");
+        return foreground.getContext("2d").getImageData(64,0,1,14).data
+          .reduce((n,v,i)=>n+(i%4===3 ? v/255 : 0),0);
+      });
+      if (coverage.some((n,i)=>Math.abs(n-10-2*i)>.1)) throw Error("Abrupt rail expansion "+coverage);
       send("pointermove",reversed ? 62 : 162);
       if (field.valueAsNumber!==20) throw Error("Lost the scrubber's grip");
       send("pointercancel",0);

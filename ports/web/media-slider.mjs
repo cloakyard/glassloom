@@ -85,13 +85,23 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction}) {
   reading.set("frost.active.clear",0);
   const ink = artwork(doc), gleam = artwork(doc);
   const enabled = () => !signal.aborted && thumb.hasAttribute("data-lift");
+  let expansion = 0;
+  // Reserve the raised rail once. Change the coverage inside it, never
+  // the DOM track, so the first live frame and the last share a center.
+  const paintBounds = box => expansion ? {x:box.x,y:box.y-expansion/2,
+    width:box.width,height:box.height+expansion} : box;
   return [
     {...editorLayer(rail,(box,scale) => {
       const amount = fraction();
+      const lift = Number(thumb.dataset.lift);
+      expansion = (thumb.dataset.contact==="touch" ? touch : pointer).trackExpansion;
+      const thickness = box.height+expansion*lift;
       const style = win.getComputedStyle(rail);
       const filled = style.color, unfilled = style.getPropertyValue("--gl-media-track").trim();
       const rtl = style.direction==="rtl";
-      return {foregroundOnly:true,...ink(box,scale,[filled,unfilled,amount,rtl].join("/"),(ctx,w,h) => {
+      return {foregroundOnly:true,...ink(paintBounds(box),scale,[filled,unfilled,amount,rtl,thickness].join("/"),(ctx,w,total) => {
+        const h = thickness;
+        ctx.translate(0,(total-h)/2);
         capsule(ctx,w,h);
         ctx.clip();
         ctx.fillStyle = unfilled;
@@ -104,16 +114,16 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction}) {
           ctx.fill();
         }
       })};
-    }),enabled},
+    }),enabled,paintBounds},
     {...editorLayer(thumb,(box,scale) => {
       const lift = Number(thumb.dataset.lift);
       // A lifted thumb stays clear even when its enclosing player is frosted.
       const direct = thumb.dataset.contact === "touch";
-      const {zoom} = direct ? touch : pointer;
+      const {zoom,dispersion} = direct ? touch : pointer;
       const color = direct ? win.getComputedStyle(thumb).color : "white";
       return {role:"slider",strength:0,profiles:reading,lift,magnification:1+(zoom-1)*lift,
-        lensOpacity:direct ? 1 : .48,
-        ...gleam(box,scale,[color,lift].join("/"),(ctx,w,h) => {
+        lensOpacity:(direct ? 1 : .48)*lift*(2-lift),dispersion:dispersion*lift,
+        ...gleam(box,scale,[color,lift,direct].join("/"),(ctx,w,h) => {
         capsule(ctx,w,h);
         ctx.clip();
         const shine = ctx.createLinearGradient(0,0,0,h);
@@ -138,16 +148,17 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction}) {
 export function mountMediaSlider(field,options = {}) {
   const {width=24,height=16,gripRadius=Math.max(16,width/2),invalidate=()=>{},
     onBegin,onEnd,onCancel} = options;
-  const touch = {width:56,height:32,stretch:4,zoom:1.32,...options.touch};
-  const pointer = {width:30,height:24,stretch:3,zoom:1.18,...options.pointer};
+  const touch = {width:56,height:32,stretch:4,zoom:1.32,dispersion:.2,trackExpansion:2,...options.touch};
+  const pointer = {width:30,height:24,stretch:3,zoom:1.18,dispersion:.1,trackExpansion:0,...options.pointer};
   const response = createSpring({duration:235,bounce:.24,...options.spring});
   const host = field.parentElement, doc = field.ownerDocument, win = doc.defaultView;
   if (!host || host.classList.contains("gl-media-slider") || field.tagName!=="INPUT" ||
       field.type!=="range" || win.getComputedStyle(field).writingMode!=="horizontal-tb")
     throw new TypeError("Expected a horizontal range in its own container");
   if (![width,height,touch.width,touch.height,pointer.width,pointer.height].every(n=>Number.isFinite(n)&&n>0) ||
-      ![gripRadius,touch.stretch,pointer.stretch].every(n=>Number.isFinite(n)&&n>=0) ||
-      ![touch.zoom,pointer.zoom].every(n=>Number.isFinite(n)&&n>=1))
+      ![gripRadius,touch.stretch,pointer.stretch,touch.trackExpansion,pointer.trackExpansion].every(n=>Number.isFinite(n)&&n>=0) ||
+      ![touch.zoom,pointer.zoom].every(n=>Number.isFinite(n)&&n>=1) ||
+      ![touch.dispersion,pointer.dispersion].every(n=>Number.isFinite(n)&&n>=0&&n<=1))
     throw new RangeError("Invalid media slider geometry");
   const events = new AbortController(), {signal} = events;
   const rail = doc.createElement("span"), thumb = doc.createElement("span");

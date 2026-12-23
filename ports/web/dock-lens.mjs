@@ -42,10 +42,11 @@ export function capsule(ctx,w,h) {
 // this pair is live. Draw both variants once per layout, never a DOM image.
 export function tabDockLayers(dock, options = {}) {
   const {enabled = () => true, finish = () => ({}), paintIcon,
-    zoom = 1.17, overhangX = .155, overhangY = .22, settleWidth = .16, spread = .05} = options;
+    zoom = 1.17, dispersion = .2, overhangX = .155, overhangY = .22, settleWidth = .16, spread = .05} = options;
   const marker = dock.indicator;
   if (!marker?.parentElement) throw new TypeError("Expected a mounted adaptive tab dock");
-  if (![zoom,overhangX,overhangY,settleWidth,spread].every(Number.isFinite) ||
+  if (![zoom,dispersion,overhangX,overhangY,settleWidth,spread].every(Number.isFinite) ||
+      dispersion<0 || dispersion>1 ||
       zoom<1 || overhangX<0 || overhangY<0 || settleWidth<=0 || spread<0 || spread>1)
     throw new RangeError("Invalid tab lens geometry");
   const bar = marker.parentElement, face = marker.firstElementChild;
@@ -61,7 +62,13 @@ export function tabDockLayers(dock, options = {}) {
   const pointer = {zoom:options.zoom ?? 1.14,overhangX:options.overhangX ?? 0,
     overhangY:options.overhangY ?? 0,spread:options.spread ?? 0};
   let lift = 0, moving = false, outset = 0, geometry = direct, focus = 1;
+  let flight, previousCenter, launchCenter, launchLift = 0, caught = 0;
+  function land() {
+    flight = previousCenter = undefined;
+    lift = caught = 0;
+  }
   function reset() {
+    land();
     bar.removeAttribute("data-gl-tab-ink");
     face.style.scale = "";
     outset = 0;
@@ -84,7 +91,9 @@ export function tabDockLayers(dock, options = {}) {
     const fill = style.getPropertyValue("--gl-tab-selection").trim() || (dark ? "#00000070" : "#ffffffa8");
     const key = JSON.stringify([color,wash,fill,accent,dark,font.fontSize,font.fontFamily,font.fontWeight,
       style.direction,bar.dataset.glSpace,tabs.map(t=>[t.id,t.textContent,t.offsetLeft,t.offsetWidth,t.offsetTop,t.offsetHeight])]);
-    const lifted = !reduced.matches && (!!face.style.transform || marker.getAnimations().length>0);
+    const pressed = bar.hasAttribute("data-gl-pressed");
+    const animation = !reduced.matches && !pressed && marker.getAnimations()[0];
+    const lifted = !reduced.matches && (!!face.style.transform || animation || (pressed && lift>0));
     function plate(ctx,w,h) {
       capsule(ctx,w,h);
       ctx.fillStyle = wash;
@@ -137,16 +146,32 @@ export function tabDockLayers(dock, options = {}) {
       }
     }
     if (!lifted) {
+      land();
       if (face.style.scale) face.style.scale = "";
       return {...material,...ink(box,scale,key+active.id,paint)};
     }
     target = active.getBoundingClientRect();
     const grip = marker.getBoundingClientRect();
-    const distance = Math.abs(grip.x+grip.width/2-target.x-target.width/2)/Math.max(1,target.width);
-    // A held lens follows pressure. On release keep it up during the
-    // glide and let the last fraction of a tab carry the landing.
-    const t = bar.hasAttribute("data-gl-pressed") ? 0 : Math.min(1,distance/settleWidth);
-    lift = Math.max(dock.lift,t*t*(3-2*t));
+    const center = grip.x+grip.width/2;
+    // Distance to the destination alone would give a tap full pressure
+    // on frame one. Measure both ends of this particular glide, including
+    // reversals, and catch a travelling lens at its displayed pressure.
+    if (flight !== animation) {
+      caught = pressed && flight ? lift : 0;
+      flight = animation;
+      launchCenter = previousCenter ?? center;
+      launchLift = lift;
+    }
+    previousCenter = center;
+    lift = Math.max(dock.lift,caught);
+    if (animation) {
+      const ramp = x => {
+        const t = Math.min(1,Math.abs(center-x)/(Math.max(1,target.width)*settleWidth));
+        return t*t*(3-2*t);
+      };
+      const rise = launchLift+(1-launchLift)*ramp(launchCenter);
+      lift = Math.max(lift,Math.min(rise,ramp(target.x+target.width/2)));
+    }
     geometry = face.hasAttribute("data-gl-mouse") ? pointer : direct;
     const margin = Math.min(box.width*geometry.spread/2,box.height*.2,
       Math.max(0,Math.min(box.left,win.innerWidth-box.right)-1));
@@ -169,7 +194,6 @@ export function tabDockLayers(dock, options = {}) {
     let region = rect;
     focus = 1;
     if (geometry===pointer) {
-      const center = grip.x+grip.width/2;
       focus = 0;
       region = null;
       for (let i=0;i<tabs.length;i++) {
@@ -215,12 +239,12 @@ export function tabDockLayers(dock, options = {}) {
     // The dark Mac face adds about 10 levels on the measured dock.
     // Offset the stronger dark transfer of the shared switch shader.
     if (geometry===pointer) return {role:"switch",strength:0,profiles:reading,
-      lensOpacity:t*t*(3-2*t),bend:-.12,brightness:dark ? -12/255 : 0,
+      lensOpacity:t*t*(3-2*t),bend:-.12,brightness:dark ? -12/255 : 0,dispersion:dispersion*lift*focus,
       rim:.14*lift,highlight:.22*lift,halo:.1*lift,
       lift:.12*lift,magnification:1+(geometry.zoom-1)*lift*focus};
     return {role:"switch",strength:0,profiles:reading,lensOpacity:t*t*(3-2*t),
       brightness:(dark ? -11 : 32)/255, rim:.48*lift,highlight:(dark ? .42 : .84)*lift,
-      lift:.14*lift,magnification:1+(geometry.zoom-1)*lift};
+      lift:.14*lift,magnification:1+(geometry.zoom-1)*lift,dispersion:dispersion*lift};
   });
   return [{...layer,
     paintBounds(box) {

@@ -40,10 +40,17 @@ const tuned = GlassProfiles.parse(v2 + [
   "material.tint.scale=.5", "material.blur.scale=1.2", "light.material.brightness=-12",
 ].join("\n"));
 const box = {x: 15, y: 24, width: 126, height: 42, radius: 21, scale: 1.25};
+const clear = new GlassProfiles();
+clear.set("frost.active.clear",0);
 for (const role of ["slider","switch"]) {
   const raised = {...box,role,lift:1,magnification:1.5};
   assert.equal(lensParameters(raised)[18],Math.fround(1-1/1.5));
   assert.equal(lensParameters({...raised,lensOpacity:.25})[17],.75);
+  const optical = {...raised,strength:0,profiles:clear,dispersion:.1};
+  assert.equal(lensParameters(optical)[16],.125);
+  for (const off of [{contrast:true},{strength:1},{magnification:1},{active:false},{refracts:false},{lift:0}])
+    assert.deepEqual(lensParameters({...optical,...off}),lensParameters({...optical,...off,dispersion:0}));
+  for (const dispersion of [-.1,1.1,NaN]) assert.throws(()=>lensParameters({...optical,dispersion}),RangeError);
   for (const lensOpacity of [-.1,1.1,NaN]) assert.throws(()=>lensParameters({...raised,lensOpacity}),RangeError);
   for (const off of [{lift:0},{active:false},{refracts:false}]) {
     assert.deepEqual(lensParameters({...raised,...off}),lensParameters({...raised,...off,magnification:1}));
@@ -51,6 +58,7 @@ for (const role of ["slider","switch"]) {
   assert.throws(()=>lensParameters({...raised,magnification:.9}),RangeError);
 }
 assert.throws(()=>lensParameters({...box,magnification:1.5}),RangeError);
+assert.throws(()=>lensParameters({...box,group:{},dispersion:.1}),RangeError);
 assert.throws(()=>lensParameters({...box,group:{},lensOpacity:.5}),RangeError);
 const standard = lensParameters({...box, profiles: tuned, standard: {thickness: "regular"}});
 assert.equal(standard[7], 15);

@@ -207,6 +207,32 @@ export async function checkDockLens(page, src, backend) {
           if (reason || same(pixels,initial) !== cancel) throw Error(backend+" incorrect selection after release");
           await compare(cancel ? "after cancellation" : "after release");
         }
+        // Drive the actual compositor animation without relying on frame
+        // delivery speed. A keyboard change starts with no finger pressure.
+        const [plate,optic] = tabDockLayers(dock);
+        const zoom = () => {
+          plate.material(area,1,false);
+          return optic.material(face.getBoundingClientRect(),1,false).magnification;
+        };
+        try {
+          photo.click();
+          const [glide] = dock.indicator.getAnimations();
+          glide.pause();
+          const samples = [0,16,80].map(ms=>{
+            glide.currentTime = ms;
+            return zoom();
+          });
+          if (samples[0]!==1 || samples[1]<=1 || samples[1]>=samples[2] || samples[2]<1.1)
+            throw Error("Tab magnifier jumped on departure "+samples);
+          const grip = dock.indicator.getBoundingClientRect();
+          const at = (grip.left+grip.width/2-a.left-a.width/2)/(b.left-a.left);
+          send("pointerdown",at);
+          if (Math.abs(zoom()-samples[2])>.001) throw Error("Re-grip collapsed the moving lens");
+          send("pointercancel",at);
+        } finally {
+          plate.destroy();
+          optic.destroy();
+        }
       } finally {
         surface?.destroy();
         dock.destroy();
@@ -647,6 +673,36 @@ export async function checkOverlay(page, src, backend) {
       // Exclude the outermost pixel, which also carries the glass outline.
       if (contrast(row.slice(0,20))<120 || contrast(row.slice(23,27))>65)
         throw Error(backend+" lost center detail or aliased the bevel: "+row.join(" "));
+      // Move a clear lens across the edge of a neutral rail. Compare
+      // against dispersion off to exclude the ordinary rim and highlight.
+      const scan = () => read.getImageData(42,12,56,40).data;
+      for (const dark of [true,false]) {
+        symbol.fillStyle = dark ? "#000" : "#fff";
+        symbol.fillRect(0,0,icon.width,icon.height);
+        symbol.fillStyle = dark ? "#444" : "#bbb";
+        symbol.fillRect(0,20,icon.width,110);
+        finish.foregroundKey++;
+        await compare();
+        const neutral = scan();
+        upper.dispersion = .2;
+        if (await compare()) throw Error("Changing dispersion uploaded artwork");
+        const split = scan(), peaks = [0,0,0,0];
+        for (let i=0;i<split.length;i+=4) {
+          const r = split[i]-neutral[i], b = split[i+2]-neutral[i+2];
+          const x = i/4%56, y = Math.floor(i/224);
+          const straight = (x>=16 && x<40) || (y>=16 && y<24);
+          if ((straight && (r || b)) || Math.abs(r+b)>2 || Math.abs(r)>16 ||
+              split[i+1]!==neutral[i+1] || split[i+3]!==neutral[i+3])
+            throw Error(backend+" unexpected split at "+[x,y,r,b]);
+          const corner = Number(x>=28)+2*Number(y>=20);
+          const direction = (corner===0 || corner===3)===dark ? 1 : -1;
+          peaks[corner] = Math.max(peaks[corner],direction*(r-b));
+        }
+        if (Math.min(...peaks)<3) throw Error(backend+" wrong shoulder response "+peaks);
+        upper.dispersion = 0;
+        if (await compare() || !scan().every((v,i)=>v===neutral[i]))
+          throw Error("Disabling dispersion did not restore the full lens");
+      }
       candidate.surface.setBackdrop(null);
       if (candidate.art.width !== 1 || candidate.art.height !== 1) throw Error("Retained revoked art");
       return {frames,full,partial,regularCopy,deeperCopy,motionUploads,motionPixels,diagonalUploads,diagonalPixels,

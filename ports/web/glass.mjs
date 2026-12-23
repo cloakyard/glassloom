@@ -15,10 +15,14 @@ export function lensParameters(lens) {
   // setting still win, including the radius limit on a small background lens.
   const bend = active && lens.refracts !== false ? lens.bend ?? optics.bend : optics.bend;
   const zoom = lens.magnification ?? 1;
+  const dispersion = lens.dispersion ?? 0;
   const opacity = lens.lensOpacity ?? 1;
   const standalone = !standard && !group && (lens.role === "slider" || lens.role === "switch");
   if (!Number.isFinite(zoom) || zoom < 1 || (zoom !== 1 && !standalone)) {
     throw new RangeError("Magnification requires a standalone slider or switch and a scale of at least one");
+  }
+  if (!Number.isFinite(dispersion) || dispersion < 0 || dispersion > 1 || (dispersion && !standalone)) {
+    throw new RangeError("Dispersion requires a standalone slider or switch and a value from zero to one");
   }
   if (!Number.isFinite(opacity) || opacity < 0 || opacity > 1 || (opacity !== 1 && !standalone)) {
     throw new RangeError("Lens opacity requires a standalone slider or switch and a value from zero to one");
@@ -58,12 +62,13 @@ export function lensParameters(lens) {
   // survive disabled refraction, but only between the two end stops.
   const edge = (value, enabled = bend > 0) => group && active && enabled
     ? Math.round(Math.fround(255 * Math.max(0, Math.min(1, Math.fround(value))))) / 255 : 0;
+  const split = active && !contrast && bend < 0 && zoom > 1 && frost === 0 ? dispersion * scale : 0;
   return new Float32Array([
     (x + width / 2) * scale, (y + height / 2) * scale, width * scale / 2, height * scale / 2,
     Math.min(radius, width / 2, height / 2) * scale, scale, bend * scale, frost * scale,
     s, Number(dark), Number(!active), Number(contrast), brightness, group ? span * scale / 2 : 0,
     group ? spacing * scale : continuous ? -scale : 0, group ? members : 1,
-    0, 1 - opacity, bend < 0 ? 1 - 1/zoom : 0, Number(vertical) | (button ? 2 : 0), edge(diffusion), rim, highlight, halo, saturation,
+    split, 1 - opacity, bend < 0 ? 1 - 1/zoom : 0, Number(vertical) | (button ? 2 : 0), edge(diffusion), rim, highlight, halo, saturation,
     edge(falloff), edge(filter), edge(shadow, s > 0 && s < 1),
   ]);
 }

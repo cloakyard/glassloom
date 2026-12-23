@@ -30,7 +30,7 @@
 .gl-media-thumb[data-gl-live][data-lift] {
   background: transparent; box-shadow: 0 3px 8px #10081142,0 1px 2px #10081126;
 }
-.gl-media-rail:has(> [data-gl-live][data-lift]) { background: none; height: 7px; top: calc(50% - 3.5px); }
+.gl-media-rail:has(> [data-gl-live][data-lift]) { background: none; }
 @media (forced-colors: active), (prefers-contrast: more) {
   .gl-media-slider > .gl-media-rail { display: none; }
   .gl-media-slider > input[type=range] { opacity: 1; }

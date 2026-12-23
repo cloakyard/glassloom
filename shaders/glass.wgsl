@@ -14,7 +14,7 @@ struct Material {
     center_offset: f32,
     spacing: f32,
     members: f32,
-    diameters: vec3f, // group diameters, or (0, 1 - opacity, 1 - 1/zoom) for one lens
+    diameters: vec3f, // group diameters, or (dispersion, 1 - opacity, 1 - 1/zoom) for one lens
     layout_flags: f32, // bit 0 vertical, bit 1 standalone button
     group_diffusion: f32,
     rim_width: f32,
@@ -177,7 +177,7 @@ override ordinary_surface: bool = false;
     let local = select(screen, screen.yx, vertical);
     let half_size = select(material.half_size, material.half_size.yx, vertical);
     // Uniform groups carry a half-span. Explicit circles carry the middle shift instead.
-    let trio = !ordinary_surface && material.diameters.x > 0.0;
+    let trio = !ordinary_surface && material.members > 1.0 && material.diameters.x > 0.0;
     let offset = vec2f(select(material.center_offset, 0.0, trio), 0);
     var member_half = half_size - offset;
     // Evaluate the adjacent pair, independent of the total number of tools.
@@ -408,13 +408,28 @@ override ordinary_surface: bool = false;
         // without blurring across strokes or requiring another mip.
         let uv = sample_at / uv_scale;
         color = textureSampleLevel(backdrop, filtering, uv, 0.0).rgb;
-        if dot(sweep, sweep) > 0.25 {
+        let span2 = dot(sweep, sweep);
+        if span2 > 0.25 {
             let step_uv = 0.25 * sweep / uv_scale;
-            color = 0.2 * (color
-                + textureSampleLevel(backdrop, filtering, uv - step_uv, 0.0).rgb
-                + textureSampleLevel(backdrop, filtering, uv + step_uv, 0.0).rgb
-                + textureSampleLevel(backdrop, filtering, uv - 2.0 * step_uv, 0.0).rgb
-                + textureSampleLevel(backdrop, filtering, uv + 2.0 * step_uv, 0.0).rgb);
+            let a = textureSampleLevel(backdrop, filtering, uv - step_uv, 0.0).rgb;
+            let b = textureSampleLevel(backdrop, filtering, uv + step_uv, 0.0).rgb;
+            let c = textureSampleLevel(backdrop, filtering, uv - 2.0 * step_uv, 0.0).rgb;
+            let d = textureSampleLevel(backdrop, filtering, uv + 2.0 * step_uv, 0.0).rgb;
+            let mean = 0.2 * (color + a + b + c + d);
+            // Bias the existing weights in opposite directions along the
+            // ray. Each channel still sums to one. The two centroids are
+            // 1.25 * bias * |sweep| apart, capped in source pixels.
+            // The two shoulders have opposite colour order. Straight
+            // edges stay neutral. Reversing the backdrop gradient also
+            // reverses the split, without a light/dark palette.
+            let turn = 2.0 * normal.x * normal.y;
+            let bias = turn * min(0.14, 0.8 * material.diameters.x * inverseSqrt(span2));
+            let gradient = (d - c) + 0.5 * (b - a);
+            // Bound the residual on high-contrast text and symbols.
+            let refracted = mean + clamp(vec3f(-bias, 0.0, bias) * gradient, vec3f(-0.05), vec3f(0.05));
+            // A slow drag can cross this threshold several times per
+            // stroke. Ease in the filter instead of switching on four taps.
+            color = mix(color, refracted, smoothstep(0.25, 1.0, span2));
         }
     } else {
         for (var y = -1; y <= 1; y++) {
