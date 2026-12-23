@@ -434,6 +434,13 @@ impl Optics {
         let (offset, gain) = if dark { (-2., 0.08) } else { (24., 0.10) };
         self.brightness += clear * offset / 255.;
         self.finish.saturation = (self.finish.saturation * (1. + clear * gain)).min(2.);
+        // At 1× the 26.7.3 rim occupies one row. The wider highlight of
+        // the 27 lens left a second white band inside the lifted glass.
+        // Scale the user's finish instead of replacing it.
+        let width = if dark { 0.50 } else { 0.55 };
+        self.finish.rim_width = (self.finish.rim_width * (1. - clear * (1. - width))).max(0.25);
+        self.finish.highlight *= 1. - clear * if dark { 0.75 } else { 0.85 };
+        self.finish.halo *= 1. - clear * 0.75;
     }
 }
 
@@ -722,12 +729,15 @@ impl GlassCalibration {
         (20. + 7. * growth + strain, 16. + 6. * growth - 0.4 * strain)
     }
 
-    pub(crate) fn switch_size(&self, lift: f32, stretch: f32) -> (f32, f32) {
+    pub(crate) fn switch_size(&self, lift: f32, stretch: f32, mac26: bool) -> (f32, f32) {
         let growth = lift * self.value(SwitchGrowth);
         let stretch = stretch * self.value(ThumbStretch);
+        // The resting 32 × 20 pt cap is unchanged. The outer flank
+        // and horizontal crest each stop a point earlier on macOS 26.
+        let (dx, dy) = if mac26 { (18., 10.) } else { (20., 12.) };
         (
-            32. + 20. * growth + 1.3 * stretch,
-            20. + 12. * growth - 0.75 * stretch,
+            32. + dx * growth + 1.3 * stretch,
+            20. + dy * growth - 0.75 * stretch,
         )
     }
 
@@ -1174,6 +1184,31 @@ mod tests {
                 assert_eq!(corrected, profile.resolve(strength, lens, env));
             }
         }
+    }
+
+    #[test]
+    fn mac26_switch_reflection_fades_to_the_configured_regular_finish() {
+        let mut profile = GlassCalibration::default();
+        let lens = Lens::Switch { lift: 1. };
+        for env in [ACTIVE, DARK] {
+            let resolve = |strength: f32| {
+                let mut optics = profile.resolve(strength, lens, env);
+                optics.apply_mac26_switch(strength, env.dark);
+                optics.finish
+            };
+            let (clear, mid, regular) = (resolve(0.), resolve(0.25), resolve(0.5));
+            assert!(clear.rim_width < mid.rim_width && mid.rim_width < regular.rim_width);
+            assert!(clear.highlight < mid.highlight && mid.highlight < regular.highlight);
+            assert!(clear.halo < mid.halo && mid.halo < regular.halo);
+        }
+        profile.set(RimWidthScale, 0.25).unwrap();
+        profile.set(HighlightScale, 0.).unwrap();
+        profile.set(HaloScale, 0.).unwrap();
+        let mut optics = profile.resolve(0., lens, ACTIVE);
+        optics.apply_mac26_switch(0., false);
+        assert_eq!(optics.finish.rim_width, 0.25);
+        assert_eq!(optics.finish.highlight, 0.);
+        assert_eq!(optics.finish.halo, 0.);
     }
 
     #[test]
@@ -1865,12 +1900,17 @@ mod tests {
     fn thumb_tuning_preserves_rest_and_separates_growth_from_stretch() {
         let mut profile = GlassCalibration::default();
         assert_eq!(profile.slider_size(1., 0.), (27., 22.));
-        assert_eq!(profile.switch_size(1., 0.), (52., 32.));
+        assert_eq!(profile.switch_size(1., 0., false), (52., 32.));
+        assert_eq!(profile.switch_size(1., 0., true), (50., 30.));
+        assert_eq!(profile.switch_size(0.5, 0., true), (41., 25.));
         profile.set(ThumbStretch, 0.).unwrap();
         profile.set(SliderGrowth, 2.).unwrap();
         assert_eq!(profile.slider_size(1., 2.), (34., 28.));
-        assert_eq!(profile.switch_size(1., 1.), (52., 32.));
+        assert_eq!(profile.switch_size(1., 1., false), (52., 32.));
         assert_eq!(profile.slider_size(0., 0.), (20., 16.));
-        assert_eq!(profile.switch_size(0., 0.), (32., 20.));
+        assert_eq!(profile.switch_size(0., 0., false), (32., 20.));
+        assert_eq!(profile.switch_size(0., 0., true), (32., 20.));
+        profile.set(SwitchGrowth, 0.).unwrap();
+        assert_eq!(profile.switch_size(1., 1., true), (32., 20.));
     }
 }

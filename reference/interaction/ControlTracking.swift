@@ -234,6 +234,11 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         trace.mark("start")
         try await mouse(.leftMouseDown, start)
         try await frame("held", wait: 100)
+        if kind == .toggleSwitch {
+            // A still can arrive partway through lift. Pair it with a
+            // stationary lens before the first drag in each direction.
+            try await frame("lifted", wait: 300)
+        }
         trace.mark("exit")
         try await mouse(.leftMouseDragged, outside)
         try await frame("outside", wait: 600)
@@ -262,8 +267,13 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
             try await travel?.start()
             try await mouse(.leftMouseDown, kind == .slider ? CGPoint(x: 305, y: 170) : end)
             try await frame("selected-hold", wait: 130)
+            if kind == .toggleSwitch {
+                try await frame("selected-lifted", wait: 300)
+            }
             if let travel {
-                try await Task.sleep(for: .milliseconds(200))
+                if kind != .toggleSwitch {
+                    try await Task.sleep(for: .milliseconds(200))
+                }
                 travel.mark("reverse")
             }
             try await mouse(.leftMouseDragged, start)

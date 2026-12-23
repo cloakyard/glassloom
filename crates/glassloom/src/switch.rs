@@ -398,7 +398,8 @@ impl SwitchStyle {
 impl GlassSwitchFrame {
     /// Logical thumb bounds before clipping and pixel rounding.
     pub fn size(self, profile: &GlassCalibration) -> Size<Pixels> {
-        let (width, height) = profile.switch_size(self.lift, self.stretch);
+        let (width, height) =
+            profile.switch_size(self.lift, self.stretch, crate::control_style::macos_26());
         size(px(width), px(height))
     }
 
@@ -494,7 +495,11 @@ impl GlassSwitchFrame {
                     .corner_radii(radius)
                     .border_widths(px(0.85)),
                 );
-            } else if dark && clear > 0. && w.is_window_active() {
+            } else if dark
+                && clear > 0.
+                && w.is_window_active()
+                && !(crate::control_style::macos_26() && crate::button::standard_contrast(w))
+            {
                 // The reflected band of a dark Clear lens has a fine
                 // outer stroke above and below it. Leave the two dark
                 // flanks to the lens shader, including during stretch.

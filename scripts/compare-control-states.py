@@ -17,8 +17,8 @@ REGIONS = {"Picker": (160, 24), "Checkbox": (16, 16), "Switch": (70, 34),
            "Progress": (240, 8), "ProgressRing": (32, 32),
            "Capacity": (240, 16), "CapacityRing": (58, 58)}
 INDICATOR_Y = {"Progress": 70, "ProgressRing": 130, "Capacity": 190, "CapacityRing": 270}
-POINTER = """rest held outside cancelled returned returned-hold released
-             selected-hold reverse forward settled crossed crossed-release""".split()
+POINTER = """rest held lifted outside cancelled returned returned-hold released
+             selected-hold selected-lifted reverse forward settled crossed crossed-release""".split()
 CONTACT = """rest held outside cancelled repeat-press steady cancel-press after-press ready
              preview regrip redrag aborted before-second interrupted
              both-up forward reverse middle returned released""".split()
