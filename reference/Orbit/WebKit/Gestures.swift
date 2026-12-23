@@ -31,8 +31,8 @@ final class Gestures: XCTestCase {
         center("Glass settings").tap()
         center("Clear").tap()
         center("Favorite").tap()
-        _ = control("Remove favorite")
-        // Flush the final release and its settling frames.
-        Thread.sleep(forTimeInterval: 1)
+        // This toggle keeps its accessible name. replay.py verifies the
+        // pressed state after WebKit has saved the final settling frames.
+        Thread.sleep(forTimeInterval: 2)
     }
 }

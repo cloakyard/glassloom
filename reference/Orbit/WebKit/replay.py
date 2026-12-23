@@ -29,6 +29,25 @@ def select(devices, family):
     return max(candidates)[2:]
 
 
+def verify_motion(frames):
+    # Check the journey, not just the committed tab and playback time.
+    # Use each device's actual resting geometry, independent of scale.
+    portrait = [f for f in frames if f["viewport"][0] < f["viewport"][1] and f.get("finish") == "Frosted"]
+    playing = [f for f in portrait if f.get("tab") == "listen" and f.get("lens")]
+    queue = [f for f in portrait if f.get("tab") == "queue" and f.get("lens")]
+    assert playing and queue, "Missing Playing or Queue geometry"
+    rest = playing[0]["thumb"][2]
+    assert rest > 0 and max(f["thumb"][2] for f in playing) > rest + 1, "Seek thumb never lifted"
+    assert abs(playing[-1]["thumb"][2] - rest) < 1, "Seek thumb did not settle"
+    start, end = playing[0]["lens"], queue[-1]["lens"]
+    center = lambda box: box[0] + box[2] / 2
+    distance = center(end) - center(start)
+    assert abs(distance) > 1 and abs(end[3] - start[3]) < 1, "Tab lens did not settle on Queue"
+    assert any(f["time"] < queue[0]["time"] and f["lens"][3] > start[3] + 1
+               and 0.05 < (center(f["lens"]) - center(start)) / distance < 0.95
+               for f in playing), "No lifted lens between tabs before release"
+
+
 def verify(trace):
     frames = trace["frames"]
     assert any(e.get("source") == "touch" and e["type"] == "pointermove" for e in trace["events"])
@@ -40,7 +59,12 @@ def verify(trace):
     end = frames[-1]
     assert end["theme"] == "light" and end["finish"] == "Clear" and not end["open"]
     assert end["tab"] == "listen" and float(end["value"]) > 0
-    print(trace["agent"], end["renderer"], len(frames), "DOM frames")
+    assert frames[0]["favorite"] is False and end["favorite"] is True, "Favorite did not toggle"
+    print(trace["agent"], end["renderer"], end["detail"], len(frames), "DOM frames")
+    if not trace["reducedMotion"]:
+        verify_motion(frames)
+    else:
+        print("Reduce Motion enabled, skipped lift and travel checks")
 
 
 def replay(out, family, runtime, kind):

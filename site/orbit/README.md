@@ -45,6 +45,8 @@ For a device comparison, record the OS build, browser, viewport, scale, refresh 
 
 The [Orbit workflow](../../.github/workflows/orbit.yml) runs the full check on the first relevant `dev` push at least seven days after the last passing build. It watches the player, media, Web renderer, shared shader, calibration and build dependencies. A skipped check links to the previous build and leaves its date unchanged.
 
+To test a change to the capture harness against an existing player, include `[replay orbit RUN_ID]` in the last commit of a watched push. Replace `RUN_ID` with the numeric ID of a completed Orbit push on `dev` that still has both **Orbit-browser-input** and **Orbit-Xcode**. The Apple replays use those artifacts with the updated harness. This leaves the build date unchanged and does not test newer player code.
+
 For an immediate check after a risky change, include `[orbit]` in the last commit message of a push that touches a watched file. Once the workflow is on the default branch, you can also use **Actions → Orbit reference → Run workflow** and select `dev`. To test an existing HTML file locally, run the following from the repository root.
 
 ```sh
@@ -55,7 +57,9 @@ node orbit/test.mjs ../Orbit.html
 
 The test runs with networking disabled. Chromium checks WebGPU and WebGL 2 separately, including a simulated missing adapter, touch cancellation, catching the sleeve mid-return, changed panel pixels and idle GPU submissions during playback. Firefox and WebKit check solid controls, keyboard selection and small layouts.
 
-The [mobile WebKit replay](../../reference/Orbit/WebKit) loads that same offline file in a test host. Separate **Orbit-mobile-WebKit-iPhone** and **Orbit-mobile-WebKit-iPad** jobs select the newest available 27 or 26 simulator runtime. Check each artifact’s `device.json` before comparing `replay.mp4` with `contact.json`. The trace records pointer events and DOM bounds during menu selection, scrubbing, tab travel and rotation. Failed jobs can leave partial captures. These samples include recording overhead. A 26 runtime checks behavior only. Use iOS 27 and iPadOS 27 for design review.
+The [mobile WebKit replay](../../reference/Orbit/WebKit) loads the offline file in a test host. The **iPhone** and **iPad** jobs select the newest available 27 or 26 simulator runtime. Check `device.json` for the runtime and `contact.json` for the renderer, fallback reason and accessibility settings before reviewing `replay.mp4`. The trace includes menu bounds, playback position, tab travel, rotation and the Favorite toggle. With standard motion the replay checks that the thumb grows and settles and the lens travels between tabs before selection changes.
+
+Failed jobs can leave partial captures. DOM samples include recording overhead. A 26 runtime checks behavior only. Use iOS 27 and iPadOS 27 for design review and confirm that a glass renderer was active before comparing optics.
 
 The workflow checks that the macOS, simulator and device builds contain both images and all three tracks. **Orbit-Mac.zip** contains an ad hoc signed Apple silicon app for macOS 26 or later. It is not notarized. If macOS blocks it, build the included Xcode project from **Orbit-Xcode**.
 
