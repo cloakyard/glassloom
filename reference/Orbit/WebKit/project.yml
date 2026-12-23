@@ -1,0 +1,37 @@
+name: OrbitWeb
+options:
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  SWIFT_VERSION: "5.0"
+  TARGETED_DEVICE_FAMILY: "1,2"
+  GENERATE_INFOPLIST_FILE: YES
+targets:
+  OrbitWeb:
+    type: application
+    platform: iOS
+    sources:
+      - WebHost.swift
+      - path: Orbit.html
+        buildPhase: resources
+      - path: observe.js
+        buildPhase: resources
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: org.cloakyard.glass.orbitweb
+      INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  OrbitWebTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Gestures.swift]
+    dependencies:
+      - target: OrbitWeb
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: org.cloakyard.glass.orbitwebtests
+schemes:
+  OrbitWeb:
+    build:
+      targets:
+        OrbitWeb: all
+    test:
+      targets: [OrbitWebTests]

@@ -113,6 +113,40 @@ jobs:
           path: ${{ runner.temp }}/Orbit.html
           archive: false
           if-no-files-found: error
+  mobile-webkit:
+    needs: bundle
+    # This simulator-only job is independent of the Apple silicon Metal queue.
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: reference/Orbit/WebKit
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: Orbit-browser-input
+          path: reference/Orbit/WebKit
+      - name: Record the Web player on iPhone and iPad
+        working-directory: reference/Orbit/WebKit
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcrun simctl list runtimes
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+          xcodebuild -quiet build-for-testing -scheme OrbitWeb \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build
+          python3 replay.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: Orbit-mobile-WebKit
+          path: reference/Orbit/WebKit/captures
+          retention-days: 7
+          if-no-files-found: warn
   apple:
     needs: bundle
     # Cross-compile against the Apple SDKs. No UI is measured on this host.

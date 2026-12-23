@@ -1,0 +1,38 @@
+import XCTest
+
+final class Gestures: XCTestCase {
+    func testOrbit() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+        app.launch()
+        func control(_ label: String) -> XCUIElement {
+            let item = app.webViews.firstMatch.descendants(matching: .any)
+                .matching(NSPredicate(format: "label == %@", label)).firstMatch
+            XCTAssertTrue(item.waitForExistence(timeout: 15), label)
+            return item
+        }
+        func center(_ label: String) -> XCUICoordinate {
+            control(label).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        }
+        func drag(_ from: XCUICoordinate, _ to: XCUICoordinate) {
+            from.press(forDuration: 0.45, thenDragTo: to, withVelocity: 180, thenHoldForDuration: 0.35)
+        }
+        center("Glass settings").tap()
+        center("Frosted").tap()
+        let range = control("Playback position")
+        drag(range.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.5)),
+             range.coordinate(withNormalizedOffset: CGVector(dx: 0.68, dy: 0.5)))
+        drag(center("Playing"), center("Queue"))
+        center("Show now playing").tap()
+        center("Use light appearance").tap()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        center("Glass settings").tap()
+        center("Clear").tap()
+        center("Favorite").tap()
+        _ = control("Remove favorite")
+        // Flush the final release and its settling frames.
+        Thread.sleep(forTimeInterval: 1)
+    }
+}

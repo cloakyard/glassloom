@@ -1,0 +1,87 @@
+"""Replay the offline player on private iPhone and iPad simulators in CI."""
+import json
+from pathlib import Path
+import signal
+import subprocess
+import sys
+
+
+def sim(*args):
+    return subprocess.check_output(["xcrun", "simctl", *args], text=True).strip()
+
+
+def select(devices, family):
+    # Use the installed device types as templates. Never boot or erase the
+    # image's existing devices. Both families use the iOS runtime identifier.
+    preferred = {"iPhone": "iPhone 17", "iPad": "iPad (A16)"}[family]
+    candidates = []
+    for runtime, rows in devices.items():
+        suffix = runtime.partition(".SimRuntime.iOS-")[2]
+        if suffix.split("-")[0] not in ("26", "27"):
+            continue
+        version = tuple(map(int, suffix.split("-")))
+        for row in rows:
+            kind = row.get("deviceTypeIdentifier", "")
+            if row.get("isAvailable", True) and ".SimDeviceType." + family + "-" in kind:
+                candidates.append((version, row["name"] == preferred, runtime, kind))
+    if not candidates:
+        raise RuntimeError(f"No available {family} simulator on this image")
+    return max(candidates)[2:]
+
+
+def verify(trace):
+    frames = trace["frames"]
+    assert any(e.get("source") == "touch" and e["type"] == "pointermove" for e in trace["events"])
+    assert any(f["open"] for f in frames)
+    assert any(f.get("finish") == "Frosted" for f in frames)
+    assert any(f.get("tab") == "queue" for f in frames)
+    assert any(f["viewport"][0] < f["viewport"][1] for f in frames)
+    assert any(f["viewport"][0] > f["viewport"][1] for f in frames)
+    end = frames[-1]
+    assert end["theme"] == "light" and end["finish"] == "Clear" and not end["open"]
+    assert end["tab"] == "listen" and float(end["value"]) > 0
+    print(trace["agent"], end["renderer"], len(frames), "DOM frames")
+
+
+def replay(out, family, runtime, kind):
+    out.mkdir()
+    print(f"{family}: {runtime} / {kind}", flush=True)
+    (out / "device.json").write_text(json.dumps(dict(runtime=runtime, type=kind)))
+    device = sim("create", "Orbit " + family, kind, runtime)
+    try:
+        sim("bootstatus", device, "-b")
+        runner = ["xcodebuild", "-quiet", "test-without-building", "-scheme", "OrbitWeb",
+                  "-destination", "id=" + device, "-derivedDataPath", "build",
+                  "-parallel-testing-enabled", "NO"]
+        movie = out / "replay.mp4"
+        process = subprocess.Popen(["xcrun", "simctl", "io", device, "recordVideo", "--codec=h264", movie])
+        try:
+            result = subprocess.run(runner, timeout=240)
+        finally:
+            process.send_signal(signal.SIGINT)
+            process.wait(timeout=30)
+        data = sim("get_app_container", device, "org.cloakyard.glass.orbitweb", "data")
+        trace = (Path(data) / "Documents/contact.json").read_text()
+        (out / "contact.json").write_text(trace)
+        result.check_returncode()
+        assert process.returncode == 0 and movie.stat().st_size > 0
+        verify(json.loads(trace))
+    finally:
+        subprocess.run(["xcrun", "simctl", "shutdown", device], check=False)
+        sim("delete", device)
+
+
+if __name__ == "__main__":
+    output = Path("captures")
+    output.mkdir()
+    (output / "runtimes.txt").write_text(sim("list", "runtimes"))
+    devices = json.loads(sim("list", "devices", "available", "--json"))["devices"]
+    failed = []
+    for family in ("iPhone", "iPad"):
+        try:
+            replay(output / family, family, *select(devices, family))
+        except Exception as error:
+            print(f"{family} failed: {error!r}", file=sys.stderr)
+            failed.append(family)
+    if failed:
+        sys.exit("Failed WebKit replay on " + ", ".join(failed))
