@@ -25,6 +25,36 @@ fn travel(bounds: Bounds<Pixels>) -> Pixels {
     (bounds.size.width - px(30.)).max(px(1.))
 }
 
+// The active rail changes on contact, independently of the spring, value
+// and thumb position. SwiftUI 26.7.3 keeps the unfilled rail unchanged.
+fn rail_accent(base: Hsla, dark: bool, pressed: bool) -> Hsla {
+    if !pressed {
+        return base;
+    }
+    let mut color = gpui::Rgba::from(base);
+    let target = if dark { 1. } else { 0. };
+    for channel in [&mut color.r, &mut color.g, &mut color.b] {
+        *channel += (target - *channel) * 0.096;
+    }
+    color.into()
+}
+
+// The dots follow the stops, including both ends of a non-divisible
+// range. Reject dense or unrepresentably large counts before iterating.
+fn tick_positions(scale: GlassValueRange, length: Pixels) -> impl Iterator<Item = Pixels> {
+    let step = scale.step_size().unwrap_or(0.);
+    let intervals = if step > 0. { scale.intervals(step) } else { 0. };
+    let fits = intervals > 0. && intervals <= f64::from(f32::from(length)) / 5.;
+    let count = if fits { intervals as u32 + 1 } else { 0 };
+    (0..count).filter_map(move |i| {
+        if i + 1 == count {
+            return Some(length);
+        }
+        let at = length * ((f64::from(i) * step / scale.span()) as f32);
+        (length - at >= px(4.)).then_some(at)
+    })
+}
+
 // A short visual response to a continuous edit. Store fractions so a resize
 // scales both ends together. The app and accessibility always get the real value.
 #[derive(Clone, Copy)]
@@ -74,6 +104,7 @@ struct TouchEdit {
 struct State {
     follow: Option<Follow>,
     focus: FocusHandle,
+    pointer_focus: bool,
     thumb: GlassSliderThumb,
     bounds: Bounds<Pixels>,
     scale: GlassValueRange,
@@ -159,7 +190,7 @@ impl GlassSlider {
             editing: None,
             focus: None,
             disabled: false,
-            ticks: false,
+            ticks: crate::control_style::macos_26(),
             smooth_tracking: false,
             strength: 0.,
             opaque: false,
@@ -173,7 +204,8 @@ impl GlassSlider {
         self.scale = self.scale.step(step);
         self
     }
-    /// Show tick marks for stepped values when there is space for them.
+    /// Show tick marks below stepped values when there is space for them.
+    /// On macOS 26 the system style shows them by default.
     pub fn ticks(mut self, show: bool) -> Self {
         self.ticks = show;
         self
@@ -234,7 +266,11 @@ impl RenderOnce for GlassSlider {
                 .focus
                 .unwrap_or_else(|| cx.focus_handle())
                 .tab_stop(true);
-            cx.on_blur(&focus, w, State::end).detach();
+            cx.on_blur(&focus, w, |s: &mut State, w, cx| {
+                s.pointer_focus = false;
+                s.end(w, cx);
+            })
+            .detach();
             cx.observe_window_activation(w, |s: &mut State, w, cx| {
                 if !w.is_window_active() {
                     s.end(w, cx);
@@ -244,6 +280,7 @@ impl RenderOnce for GlassSlider {
             State {
                 follow: None,
                 focus,
+                pointer_focus: false,
                 thumb: Default::default(),
                 bounds: Default::default(),
                 scale,
@@ -292,17 +329,36 @@ impl RenderOnce for GlassSlider {
             (s.thumb, s.follow)
         });
         let focused = !disabled && focus.is_focused(window) && window.is_window_active();
+        let show_ring = focused && !state.read(cx).pointer_focus;
         let dark = matches!(
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
-        let opacity = if disabled { 0.42 } else { 1. };
-        let accent = self
-            .accent
-            .unwrap_or_else(|| rgb(if dark { 0x0a84ff } else { 0x007aff }).into());
-        let track = self
-            .track
-            .unwrap_or_else(|| rgba(if dark { 0xffffff38 } else { 0x00000024 }).into());
+        let mac26 = crate::control_style::macos_26() && crate::button::standard_contrast(window);
+        let contact = !disabled && (thumb.is_pressed() || thumb.previewing_touch());
+        let muted = mac26 && disabled && self.accent.is_none() && self.track.is_none();
+        let opacity = if disabled && !muted { 0.42 } else { 1. };
+        let track = self.track.unwrap_or_else(|| {
+            rgba(match (mac26, dark, muted) {
+                (true, true, true) => 0xffffff1f,
+                (true, false, true) => 0x0000001f,
+                (true, true, false) => 0xffffff1a,
+                (true, false, false) => 0x0000001a,
+                (false, true, _) => 0xffffff38,
+                (false, false, _) => 0x00000024,
+            })
+            .into()
+        });
+        let accent = self.accent.unwrap_or_else(|| {
+            if mac26 {
+                crate::control_style::selection(dark)
+            } else {
+                rgb(if dark { 0x0a84ff } else { 0x007aff }).into()
+            }
+        });
+        let accent = rail_accent(accent, dark, contact);
+        let white = if mac26 && dark { 0.85 } else { 1. };
+        let fixed_thumb = mac26 && reduced && self.opaque;
         let touch_change = self.change.clone();
         let change = self.change;
         let target = state.downgrade();
@@ -361,18 +417,23 @@ impl RenderOnce for GlassSlider {
                 let target = length * scale.fraction(value);
                 let now = Instant::now();
                 let offset = follow.map_or(target, |f| f.offset(target, length, now));
-                let (frame, animating) = thumb.geometry(now, reduced);
+                let (frame, animating) = if fixed_thumb {
+                    (crate::GlassSliderThumbFrame::REST, false)
+                } else {
+                    thumb.geometry(now, reduced)
+                };
                 if animating || offset != target {
                     w.request_animation_frame();
                 }
-                if focused && !w.last_input_was_touch() {
+                if show_ring && !w.last_input_was_touch() {
                     w.paint_quad(
                         gpui::outline(bounds, rgba(0x2484ff98), Default::default())
                             .corner_radii(px(7.))
                             .border_widths(px(2.)),
                     );
                 }
-                for (width, color) in [(length, track), (offset, accent)] {
+                let filled = if muted { px(0.) } else { offset };
+                for (width, color) in [(length, track), (filled, accent)] {
                     if width > px(0.) {
                         w.paint_quad(
                             fill(
@@ -383,29 +444,25 @@ impl RenderOnce for GlassSlider {
                         );
                     }
                 }
-                if self.ticks
-                    && let Some(step) = scale.step_size()
-                {
-                    let intervals = scale.intervals(step);
-                    if intervals <= f64::from(f32::from(length)) / 5. {
-                        for i in 1..intervals as u32 {
-                            let at = length * ((f64::from(i) * step / scale.span()) as f32);
-                            if length - at < px(4.) {
-                                continue;
-                            }
-                            w.paint_quad(fill(
-                                Bounds::new(
-                                    point(x + at - px(0.5), y - px(2.)),
-                                    size(px(1.), px(4.)),
-                                ),
-                                rgba(0xffffff99),
-                            ));
-                        }
+                if self.ticks {
+                    let mark = Hsla::from(rgb(if dark { 0xffffff } else { 0 }))
+                        .opacity(if disabled { 0.075 } else { 0.20 });
+                    // The 21 marks span 252 pt under a 280 pt control.
+                    let scale_factor = w.scale_factor();
+                    for at in tick_positions(scale, length + px(2.)) {
+                        let left = ((x + at - px(2.)) * scale_factor).round() / scale_factor;
+                        w.paint_quad(
+                            fill(
+                                Bounds::new(point(left, y + px(6.)), size(px(2.), px(2.))),
+                                mark,
+                            )
+                            .corner_radii(px(1.)),
+                        );
                     }
                 }
                 frame.paint(
                     point(x + offset, y),
-                    Hsla::from(rgb(0xffffff)).opacity(opacity),
+                    Hsla::from(rgb(0xffffff)).opacity(white * opacity),
                     GlassSurface::at_strength(self.strength, px(16.)).opaque(self.opaque),
                     w,
                     crate::GlassCalibration::for_window(w, _cx),
@@ -599,17 +656,34 @@ impl RenderOnce for GlassSlider {
                         return;
                     }
                     focus::focus(&focus, w, cx);
-                    pressed.update(cx, |s, cx| s.begin(e.position.x, w, cx));
+                    pressed.update(cx, |s, cx| {
+                        // Keep Escape and assistive focus during the edit.
+                        // Ordinary AppKit clicks do not show a keyboard ring.
+                        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                        {
+                            s.pointer_focus = !crate::picker_access::pointer_takes_focus();
+                        }
+                        s.begin(e.position.x, w, cx);
+                    });
                     down(
                         Input::Pointer(scale.at(pressed.read(cx).bounds, e.position.x)),
                         w,
                         cx,
                     );
+                    // The finger can land on the current stop, with no value
+                    // callback to request a frame for the initial highlight.
+                    crate::request_glass_frame(w);
                     cx.stop_propagation();
                 })
                 .on_mouse_up(MouseButton::Left, release.clone())
                 .on_mouse_up_out(MouseButton::Left, release)
                 .on_key_down(move |event: &KeyDownEvent, w, cx| {
+                    if state.read(cx).pointer_focus {
+                        state.update(cx, |s, cx| {
+                            s.pointer_focus = false;
+                            cx.notify();
+                        });
+                    }
                     if event.keystroke.modifiers != Default::default() {
                         return;
                     }
@@ -633,6 +707,44 @@ mod tests {
 
     fn discrete(min: f64, max: f64, step: f64) -> GlassValueRange {
         GlassValueRange::new(min..=max).step(step)
+    }
+
+    #[test]
+    fn contact_shades_the_filled_rail_without_changing_its_alpha() {
+        for (dark, base, held) in [(false, 0x0077f9, 0x006be1), (true, 0x077dff, 0x1e8aff)] {
+            let color = Hsla::from(rgb(base)).opacity(0.7);
+            assert_eq!(rail_accent(color, dark, false), color);
+            let actual = gpui::Rgba::from(rail_accent(color, dark, true));
+            let expected = rgb(held);
+            assert_eq!(actual.a, color.a);
+            for d in [
+                actual.r - expected.r,
+                actual.g - expected.g,
+                actual.b - expected.b,
+            ] {
+                assert!(d.abs() * 255. <= 1.1);
+            }
+        }
+    }
+
+    #[test]
+    fn ticks_keep_the_endpoints_and_skip_a_crowded_last_stop() {
+        let marks = |step| tick_positions(discrete(0., 100., step), px(252.)).collect::<Vec<_>>();
+        let regular = marks(5.);
+        assert_eq!(regular.len(), 21);
+        assert_eq!(
+            [regular[0], regular[10], regular[20]],
+            [px(0.), px(126.), px(252.)]
+        );
+        let short = marks(33.);
+        assert_eq!(short.len(), 4);
+        assert_eq!(short[3], px(252.));
+        assert!(marks(1e-20).is_empty());
+        assert!(
+            tick_positions(GlassValueRange::new(0.0..=1.), px(252.))
+                .next()
+                .is_none()
+        );
     }
 
     #[test]

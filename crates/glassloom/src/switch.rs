@@ -993,6 +993,8 @@ impl RenderOnce for GlassSwitch {
                         return;
                     }
                     state.update(cx, |s, cx| s.track(Gesture::Press(event.position), cx));
+                    // Present the first lift even if the pointer never moves.
+                    crate::request_glass_frame(_w);
                     cx.stop_propagation();
                 })
                 .on_key_down(move |event: &KeyDownEvent, w, cx| {

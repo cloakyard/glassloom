@@ -30,7 +30,7 @@ pub struct GlassSliderThumbFrame {
 }
 
 impl GlassSliderThumbFrame {
-    const REST: Self = Self {
+    pub(super) const REST: Self = Self {
         lift: 0.,
         strain: 0.,
     };
