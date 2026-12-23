@@ -663,7 +663,8 @@ impl GlassButton {
         self
     }
 
-    /// Give a standalone text [toggle](Self::toggle) its uniform sRGB host color.
+    /// Give a standalone text [toggle](Self::toggle) or regular-size glass
+    /// action its uniform sRGB host color.
     /// This tints its default solid face under Reduce Transparency or
     /// [opaque(true)](Self::opaque) without sampling pixels. A custom strength,
     /// increased contrast, an invalid color or a translucent host skips the tint.
@@ -749,6 +750,23 @@ fn toggle_rim(accent: u32, dark: bool, pressed: bool) -> [gpui::Rgba; 2] {
         a: 1.,
     };
     [lift(8., 36., 22.), lift(21., 64., 32.)]
+}
+
+// Regular SwiftUI prominent buttons on 26.7.3. The first pixel of the
+// reflection reacts independently of the interior, especially in Dark Aqua.
+// Preserve the small backdrop contribution when transparency is enabled.
+fn regular_prominent(dark: bool, pressed: bool, opaque: bool) -> (gpui::Rgba, [gpui::Rgba; 2]) {
+    let (face, edge) = match (dark, pressed, opaque) {
+        (false, false, false) => (0x006cecfa, 0x2bb2f5ff),
+        (false, true, false) => (0x0058d8fa, 0x35a6eaff),
+        (true, false, false) => (0x097efefd, 0x00b1feff),
+        (true, true, false) => (0x1d88fefd, 0x00bbfeff),
+        (false, false, true) => (0x0077faff, 0x26b7feff),
+        (false, true, true) => (0x0063e6ff, 0x30acf3ff),
+        (true, false, true) => (0x0078ffff, 0x00a9ffff),
+        (true, true, true) => (0x1483ffff, 0x00b5ffff),
+    };
+    (rgba(face), [rgba(edge); 2])
 }
 
 fn paint_accent(
@@ -937,10 +955,9 @@ impl RenderOnce for GlassButton {
             metrics.radius = 0.;
         }
         let selected = toggle == Some(CheckState::On);
-        // The regular SwiftUI 26 toggle uses a softer live face than an
-        // action. Keep explicit strengths, shared lenses and custom labels.
-        let mac26_toggle = toggle.is_some()
-            && self.size == GlassButtonSize::Regular
+        // The regular SwiftUI action and unselected toggle share a face.
+        // A disabled prominent action also returns to that material.
+        let mac26_regular = self.size == GlassButtonSize::Regular
             && self.shared_size.is_none()
             && self.content.is_none()
             && self.strength.is_none()
@@ -950,17 +967,24 @@ impl RenderOnce for GlassButton {
         let prominent =
             style == GlassButtonStyle::GlassProminent && !disabled && window.is_window_active();
         let tint = (prominent || (selected && !disabled)).then(|| system_accent(dark));
-        let rim = tint
-            .filter(|_| selected && (mac26_toggle || (!self.opaque && standard_contrast(window))))
-            .map(|base| toggle_rim(base, dark, pressed));
-        let accent = tint.map(|base| {
-            let color = accent_color(base, dark, pressed, prominent);
-            if self.opaque {
-                gpui::Rgba { a: 1., ..color }
-            } else {
+        let (accent, rim) = if mac26_regular && prominent && tint == Some(0x007affff) {
+            let (face, rim) = regular_prominent(dark, pressed, self.opaque);
+            (Some(face), Some(rim))
+        } else {
+            let rim = tint
+                .filter(|_| {
+                    selected && (mac26_regular || (!self.opaque && standard_contrast(window)))
+                })
+                .map(|base| toggle_rim(base, dark, pressed));
+            let accent = tint.map(|base| {
+                let mut color = accent_color(base, dark, pressed, prominent);
+                if self.opaque {
+                    color.a = 1.;
+                }
                 color
-            }
-        });
+            });
+            (accent, rim)
+        };
         let paired = style.is_glass()
             && self.opaque
             && self.shared_size.is_none()
@@ -986,16 +1010,16 @@ impl RenderOnce for GlassButton {
         } else {
             (face_material, dark)
         };
-        let solid_toggle = self
+        let solid_face = self
             .opaque_backdrop
             .filter(|_| {
                 paired
-                    && toggle.is_some()
+                    && (toggle.is_some() || self.size == GlassButtonSize::Regular)
                     && self.strength.is_none()
                     && accent.is_none()
                     && standard_contrast(window)
             })
-            .and_then(|host| crate::calibration::opaque_toggle(dark, host, pressed));
+            .and_then(|host| crate::calibration::opaque_button(dark, host, pressed));
         let shared_size = self.shared_size;
         let circular = self.circular;
         let focused = (handoff || retained || (!disabled && focus.is_focused(window)))
@@ -1083,6 +1107,9 @@ impl RenderOnce for GlassButton {
                         }
                         if style == GlassButtonStyle::Bordered {
                             let alpha = match (dark, disabled, pressed) {
+                                (true, false, true) if mac26_regular => 0x2a,
+                                (true, false, false) if mac26_regular => 0x14,
+                                (true, true, _) if mac26_regular => 0x0a,
                                 (false, true, _) => 0x09,
                                 (false, false, true) => 0x2b,
                                 (false, false, false) => 0x13,
@@ -1094,7 +1121,7 @@ impl RenderOnce for GlassButton {
                             window.paint_quad(
                                 gpui::fill(face, rgba(tint | alpha)).corner_radii(radius),
                             );
-                        } else if let Some([fill, rim]) = solid_toggle {
+                        } else if let Some([fill, rim]) = solid_face {
                             window.paint_quad(
                                 gpui::fill(face, fill)
                                     .corner_radii(radius)
@@ -1107,7 +1134,7 @@ impl RenderOnce for GlassButton {
                                 Lens::Button {
                                     pressed: pressed && !paired,
                                     adjust_inactive,
-                                    mac26_toggle: mac26_toggle && !self.opaque,
+                                    mac26_regular: mac26_regular && !prominent && !self.opaque,
                                 },
                                 window,
                                 GlassCalibration::for_window(window, cx),

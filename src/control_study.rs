@@ -382,6 +382,7 @@ impl Render for Specimen {
                     })
                     .control_size(GlassButtonSize::Regular)
                     .style(style)
+                    .opaque_backdrop(host)
                     .track_focus(&self.focus)
                     .disabled(self.disabled),
                 );

@@ -36,7 +36,7 @@ fn main() {
                             Lens::Button {
                                 pressed: true,
                                 adjust_inactive: true,
-                                mac26_toggle: false,
+                                mac26_regular: false,
                             },
                         ),
                     ] {
