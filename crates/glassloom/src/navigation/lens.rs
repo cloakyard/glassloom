@@ -1,7 +1,10 @@
 //! One moving optical selection for the whole bar, including section gaps.
 //! Only the preview moves. A destination still belongs to the host.
 use super::*;
-use crate::{GlassCalibration, GlassSpring, GlassSurface, Lens, pair_motion::reduced_motion};
+use crate::{
+    GlassCalibration, GlassSpring, GlassSpringSample, GlassSurface, Lens,
+    pair_motion::reduced_motion,
+};
 use gpui::{
     Bounds, ContentMask, Entity, Hitbox, HitboxBehavior, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, Point, TouchDragEvent, TouchPhase, canvas, point, size,
@@ -165,6 +168,34 @@ impl Grip {
     }
 }
 
+// Pressure has its own clock. Selection changes can restart lateral travel
+// without restarting the lift or shortening a hold to its last paint.
+#[derive(Clone, Copy)]
+struct Pressure {
+    down: Instant,
+    from: GlassSpringSample,
+    up: Option<Instant>,
+}
+
+impl Pressure {
+    fn sample(self, now: Instant, period: Duration) -> GlassSpringSample {
+        let spring = GlassSpring::new(period.mul_f64(0.65), 0.25).unwrap();
+        let elapsed = now.saturating_duration_since(self.down);
+        let held = self.up.map_or(elapsed, |up| {
+            let minimum = (period / 4).min(Duration::from_millis(72));
+            up.saturating_duration_since(self.down)
+                .max(minimum)
+                .min(elapsed)
+        });
+        let peak = spring.sample(self.from.value, 1., self.from.velocity, held);
+        if elapsed > held {
+            spring.sample(peak.value, 0., peak.velocity, elapsed - held)
+        } else {
+            peak
+        }
+    }
+}
+
 #[derive(Default)]
 struct Motion {
     keys: Vec<ElementId>,
@@ -174,7 +205,8 @@ struct Motion {
     // Keep the pointer's optical profile until the landing finishes,
     // including a cancellation or a release over a different-width tab.
     pointer_lens: Option<GlassTabLens>,
-    press: Option<(Instant, f32)>,
+    press: Option<Pressure>,
+    period: Duration,
     velocity: f64,
     last: Option<Frame>,
     leg: Option<(Instant, Frame)>,
@@ -224,12 +256,34 @@ impl Motion {
             time: now,
         });
         self.velocity = 0.;
-        self.press = Some((now, self.last.map_or(0., |f| f.lift)));
+        let mut from = GlassSpringSample {
+            value: self.last.map_or(0., |f| f.lift.into()),
+            velocity: 0.,
+        };
+        if let Some(press) = self.press {
+            // A re-grip catches the returning spring between paints. When
+            // crossing a gap the travelling lens can already be higher.
+            let point = press.sample(now, self.period);
+            if (0.0..=1.05).contains(&point.value)
+                && (self.last.is_none_or(|f| f.rect == self.boxes[self.current])
+                    || point.value >= from.value)
+            {
+                from = point;
+            }
+        }
+        self.press = Some(Pressure {
+            down: now,
+            from,
+            up: None,
+        });
         self.start(now);
     }
 
     fn release(&mut self, now: Instant) {
         if let Some(grip) = self.grip.take() {
+            if let Some(press) = &mut self.press {
+                press.up = Some(now);
+            }
             let paused = now.saturating_duration_since(grip.time).as_secs_f64();
             self.velocity *= (-paused / 0.04).exp();
             self.start(now);
@@ -281,6 +335,7 @@ impl Motion {
     }
 
     fn sample(&mut self, now: Instant, style: GlassTabLens) -> Frame {
+        self.period = style.duration;
         let mut to = self.boxes[self.current];
         let mut lift = 0.;
         let mut drag = false;
@@ -324,7 +379,7 @@ impl Motion {
                 spring.sample(0., 1., 0., t).value as f32
             };
             let distance = f64::from(f32::from(to.left() - from.rect.left()));
-            let travel = if drag {
+            let travel = if drag || to == from.rect {
                 1.
             } else if self.grip.is_none() && distance != 0. {
                 let spring = GlassSpring::smooth(period);
@@ -333,34 +388,21 @@ impl Motion {
             } else {
                 progress(1., 0.)
             };
-            let pressure = progress(0.65, 0.25);
             let mix = |a: Pixels, b: Pixels| a + (b - a) * travel;
             next.rect.origin.x = mix(from.rect.left(), to.left());
             next.rect.size.width = mix(from.rect.size.width, to.size.width);
-            next.lift = (from.lift + (lift - from.lift) * pressure).clamp(0., 1.05);
-            if self.grip.is_none() && to.size.width > px(0.) {
-                // Down and up can arrive between paints. Preserve the same
-                // minimum pressure pulse as the Web dock without delaying
-                // activation. Carry its speed through the release.
-                if let Some((at, initial)) = self.press {
-                    let held = now.saturating_duration_since(at);
-                    let minimum = (period / 4).min(Duration::from_millis(72));
-                    let spring = GlassSpring::new(period.mul_f64(0.65), 0.25).unwrap();
-                    let peak = spring.sample(initial.into(), 1., 0., held.min(minimum));
-                    let pulse = if held <= minimum {
-                        peak.value
-                    } else {
-                        spring
-                            .sample(peak.value, 0., peak.velocity, held - minimum)
-                            .value
-                    };
-                    next.lift = next.lift.max(pulse.min(1.05) as f32);
-                }
+            let pressure = || progress(0.65, 0.25);
+            next.lift = match self.press {
+                Some(press) => press.sample(now, period).value as f32,
+                None => from.lift + (lift - from.lift) * pressure(),
+            }
+            .clamp(0., 1.05);
+            if self.grip.is_none() && next.rect != to && to.size.width > px(0.) {
                 // Travel carries lift across the gap after a quick tap.
                 let distance = f32::from((next.rect.center().x - to.center().x).abs())
                     / f32::from(to.size.width * 0.16);
                 let u = distance.min(1.);
-                next.lift = next.lift.max(u * u * (3. - 2. * u) * pressure);
+                next.lift = next.lift.max(u * u * (3. - 2. * u) * pressure());
             }
             if period.is_zero() || t.as_secs_f64() >= period.as_secs_f64() * 1.9 {
                 self.leg = None;
@@ -502,6 +544,7 @@ impl BarLens {
                             s.begin(index, e.position, false, Instant::now());
                             cx.notify();
                         });
+                        crate::request_glass_frame(w);
                     }
                 });
                 let mouse = state.clone();
@@ -578,6 +621,7 @@ impl BarLens {
                             s.begin(index, e.position, true, Instant::now());
                             cx.notify();
                         });
+                        crate::request_glass_frame(w);
                     } else {
                         if !state
                             .read(cx)
@@ -986,6 +1030,52 @@ mod tests {
             x
         };
         assert!(release(0) > release(400) + px(6.));
+    }
+
+    #[test]
+    fn tab_pressure_tracks_the_hold_and_regrip_even_if_the_display_skips_both() {
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        for touch in [false, true] {
+            for period in [180, 350, 520] {
+                let style = GlassTabLens {
+                    duration: Duration::from_millis(period),
+                    ..GlassTabLens::default()
+                };
+                let mut dense = two_tabs();
+                let mut sparse = two_tabs();
+                let pos = dense.sample(now, style).rect.center();
+                sparse.sample(now, style);
+                for s in [&mut dense, &mut sparse] {
+                    s.begin(0, pos, touch, now);
+                }
+                for ms in (0..180).step_by(8) {
+                    dense.sample(at(ms), style);
+                }
+                let peak = dense.sample(at(180), style).lift;
+                assert!(peak > 0.9);
+                dense.release(at(180));
+                sparse.release(at(180));
+                let up = dense.sample(at(180), style);
+                assert_eq!(up.lift, peak);
+                assert_eq!(sparse.sample(at(180), style), up);
+                let falling = dense.sample(at(211), style);
+                assert!(falling.lift < peak);
+                for s in [&mut dense, &mut sparse] {
+                    s.begin(0, pos, touch, at(211));
+                    assert_eq!(s.sample(at(211), style), falling);
+                    // Catching the lens should preserve its downward speed.
+                    assert!(s.sample(at(212), style).lift < falling.lift);
+                    s.release(at(214));
+                }
+                for ms in (215..288).step_by(8) {
+                    dense.sample(at(ms), style);
+                }
+                for ms in [289, 320, 410, 1200] {
+                    assert_eq!(dense.sample(at(ms), style), sparse.sample(at(ms), style));
+                }
+            }
+        }
     }
 
     #[test]
