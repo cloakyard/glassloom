@@ -134,7 +134,7 @@ pub struct GlassTabView<K: Eq + Clone + Into<ElementId> + 'static> {
     tabs: Vec<GlassTab<K>>,
     select: Select<K>,
     dock: Option<dock::Dock>,
-    lens: GlassTabLens,
+    lens: Option<GlassTabLens>,
 }
 
 impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
@@ -149,13 +149,15 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
             tabs: Vec::new(),
             select: Rc::new(select),
             dock: None,
-            lens: GlassTabLens::default(),
+            lens: None,
         }
     }
 
-    /// Configure the moving selection independently of layout or hit targets.
+    /// Use one optical profile for every input method. By default a mouse
+    /// gets a compact lens and touch gets more clearance around the finger.
+    /// Neither profile changes layout or hit targets.
     pub fn tab_lens(mut self, lens: GlassTabLens) -> Self {
-        self.lens = lens;
+        self.lens = Some(lens);
         self
     }
 

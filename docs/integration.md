@@ -1319,7 +1319,9 @@ The [two-tab example](../crates/glassloom/examples/navigation/scene.rs) keeps th
 
 Both desktop tab layouts use `GlassTabLens`. Drag across two labels to preview the destination. A fast sweep stretches the lens slightly. Pause to let it round out, or flick to carry speed into the landing. The lens resists a pull past either end. The page changes only on release over a tab. A gap or cancellation returns the lens to the host selection.
 
-Tune the effect with `.tab_lens(GlassTabLens { magnification: 1.17, ..Default::default() })`. The default `expansion` adds 21% to the width and 37% to the height at full lift without changing the hit targets. The default spring period is 350 ms. Set `duration` to `Duration::ZERO` for instant placement. The [Web equivalent](../ports/web/README.md#magnify-labels-under-a-moving-tab) uses two layers on one surface.
+Leave the lens unset for automatic sizing. A mouse adds 3 points per edge and magnifies the label under the center up to 1.14×. The label returns to its normal size at the tab boundary. Touch adds 21% to the width and 37% to the height and magnifies up to 1.17×. Neither changes the hit targets.
+
+Use `.tab_lens(GlassTabLens { magnification: 1.10, ..Default::default() })` to set one size and timing for both input methods. `GlassTabLens::default()` uses the touch dimensions and a 350 ms spring period. Set `duration` to `Duration::ZERO` for instant placement. The [Web equivalent](../ports/web/README.md#magnify-labels-under-a-moving-tab) uses two layers on one surface.
 
 Give the view a bounded parent. Set `GlassNavigationSplitView::new(sidebar, detail).sidebar_width(px(176.))` to reserve a column. Pass `.detail_only(true)` to remove it and let the detail fill the view. See the [SwiftUI comparison](research.md#navigation-and-restoration) for the two-column baseline.
 

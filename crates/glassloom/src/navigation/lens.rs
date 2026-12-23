@@ -110,6 +110,17 @@ struct Frame {
     rect: Rect,
     lift: f32,
     stretch: f32,
+    pointer: bool,
+}
+
+// The Mac dock scales one complete destination about its own center. At
+// the shared edge the incoming label owns the accent but neither grows.
+fn pointer_focus(x: Pixels, tab: Rect) -> Option<f32> {
+    if x < tab.left() || x >= tab.right() {
+        return None;
+    }
+    let d = (2. * f32::from((x - tab.center().x).abs()) / f32::from(tab.size.width)).min(1.);
+    Some(1. - d * d * (3. - 2. * d))
 }
 
 impl Frame {
@@ -160,6 +171,9 @@ struct Motion {
     boxes: Vec<Rect>,
     current: usize,
     grip: Option<Grip>,
+    // Keep the pointer's optical profile until the landing finishes,
+    // including a cancellation or a release over a different-width tab.
+    pointer_lens: Option<GlassTabLens>,
     press: Option<(Instant, f32)>,
     velocity: f64,
     last: Option<Frame>,
@@ -167,6 +181,13 @@ struct Motion {
 }
 
 impl Motion {
+    fn style(&self, configured: Option<GlassTabLens>) -> GlassTabLens {
+        configured
+            .or(self.pointer_lens)
+            .unwrap_or_default()
+            .resolved()
+    }
+
     fn target(&self, p: Position) -> Option<usize> {
         self.boxes
             .iter()
@@ -184,6 +205,16 @@ impl Motion {
             .last
             .filter(|f| self.leg.is_some() && f.rect.contains(&at))
             .map_or(self.boxes[index], |f| f.rect);
+        // The Mac reference adds three points per edge. An expansion
+        // proportional to the full tab would overinflate wide labels.
+        self.pointer_lens = (!touch).then(|| GlassTabLens {
+            magnification: 1.14,
+            expansion: size(
+                6. / f32::from(origin.size.width).max(1.),
+                6. / f32::from(origin.size.height).max(1.),
+            ),
+            ..GlassTabLens::default()
+        });
         self.grip = Some(Grip {
             start: at,
             index,
@@ -283,6 +314,7 @@ impl Motion {
             rect: to,
             lift,
             stretch,
+            pointer: self.pointer_lens.is_some(),
         };
         if let Some((start, from)) = self.leg {
             let t = now.saturating_duration_since(start);
@@ -335,11 +367,13 @@ impl Motion {
                 self.press = None;
                 if self.grip.is_none() {
                     self.velocity = 0.;
+                    self.pointer_lens = None;
                 }
                 next = Frame {
                     rect: to,
                     lift,
                     stretch: if drag { stretch } else { 0. },
+                    pointer: self.pointer_lens.is_some(),
                 };
             }
         }
@@ -361,7 +395,7 @@ impl BarLens {
         id: &ElementId,
         keys: &[K],
         current: usize,
-        mut style: GlassTabLens,
+        configured: Option<GlassTabLens>,
         w: &mut Window,
         cx: &mut App,
     ) -> Self {
@@ -377,9 +411,6 @@ impl BarLens {
                 Motion::default()
             })
         });
-        if reduced_motion(cx) {
-            style.duration = Duration::ZERO;
-        }
         let moving = state.update(cx, |s, _| {
             s.sync(
                 keys.iter().cloned().map(Into::into).collect(),
@@ -388,12 +419,16 @@ impl BarLens {
             );
             s.grip.is_some() || s.leg.is_some()
         });
+        let mut style = state.read(cx).style(configured);
+        if reduced_motion(cx) {
+            style.duration = Duration::ZERO;
+        }
         Self {
             held: state.read(cx).grip.is_some(),
             state,
             hits: Rc::new(RefCell::new(Vec::with_capacity(keys.len()))),
             moving,
-            style: style.resolved(),
+            style,
         }
     }
 
@@ -436,6 +471,7 @@ impl BarLens {
                     if s.boxes != boxes {
                         s.boxes = boxes;
                         s.grip = None;
+                        s.pointer_lens = None;
                         s.press = None;
                         s.velocity = 0.;
                         s.leg = None;
@@ -659,8 +695,8 @@ fn draw<K>(
         );
     }
     let zoom = 1. + (style.magnification - 1.) * amount;
-    // Shape sharp text at the optical size. Clip each side separately so
-    // the moving boundary can split two labels without a second hit target.
+    // Shape each pointer label once. Only direct contact uses two clips
+    // where the optical boundary cuts through the lettering.
     for (hit, (_, label)) in boxes.iter().zip(tabs) {
         let b = hit.bounds;
         if b.size.width <= px(0.) || b.size.height <= px(0.) {
@@ -672,14 +708,18 @@ fn draw<K>(
         };
         // The lens often covers a whole tab. Shape just the visible
         // size in that case and reserve the second line for a crossing.
-        let covered = b.left() >= lens.left() && b.right() <= lens.right();
+        let focus = if frame.pointer {
+            pointer_focus(frame.rect.center().x, b)
+        } else {
+            (b.left() >= lens.left() && b.right() <= lens.right()).then_some(1.)
+        };
         let mut text = w.text_style();
-        if covered {
+        if focus.is_some() {
             text.color = accent.into();
         }
         let line = w.text_system().shape_line(
             label.clone(),
-            px(if covered { 13. * zoom } else { 13. }),
+            px(13. * (1. + (zoom - 1.) * focus.unwrap_or_default())),
             &[text.to_run(label.len())],
             None,
         );
@@ -701,7 +741,8 @@ fn draw<K>(
                 let _ = line.paint(origin, b.size.height, w, cx);
             });
         };
-        if covered || b.right() <= lens.left() || b.left() >= lens.right() {
+        if frame.pointer || focus.is_some() || b.right() <= lens.left() || b.left() >= lens.right()
+        {
             paint(&line, b.center().x, b.left(), b.right(), w, cx);
             continue;
         }
@@ -768,6 +809,41 @@ mod tests {
             ],
             ..Motion::default()
         }
+    }
+
+    #[test]
+    fn pointer_clearance_survives_release_and_yields_to_touch_or_custom_sizing() {
+        let mut s = two_tabs();
+        let now = Instant::now();
+        let at = s.sample(now, s.style(None)).rect.center();
+        s.begin(0, at, false, now);
+        let held = now + Duration::from_secs(1);
+        let style = s.style(None);
+        let frame = s.sample(held, style);
+        assert!(frame.pointer);
+        let [a, b] = [s.boxes[0], s.boxes[1]];
+        assert_eq!(pointer_focus(at.x, a), Some(1.));
+        assert_eq!(pointer_focus(at.x + px(25.), a), Some(0.5));
+        assert_eq!(pointer_focus(a.right(), a), None);
+        assert_eq!(pointer_focus(a.right(), b), None);
+        assert_eq!(pointer_focus(b.left(), b), Some(0.));
+        assert_eq!(pointer_focus(b.center().x, b), Some(1.));
+        let bounds = frame.optical_bounds(style);
+        assert_eq!(bounds.size, size(px(106.), px(50.)));
+        assert_eq!(bounds.center(), at);
+        let custom = GlassTabLens {
+            expansion: size(0., 0.),
+            ..style
+        };
+        assert_eq!(frame.optical_bounds(s.style(Some(custom))), frame.rect);
+        s.release(held);
+        let landing = s.style(None);
+        assert_eq!(s.sample(held, landing).optical_bounds(landing), bounds);
+        s.begin(0, at, true, held);
+        let touch = s.style(None);
+        let raised = s.sample(held + Duration::from_secs(1), touch);
+        assert!(raised.optical_bounds(touch).size.height > bounds.size.height);
+        assert_eq!(raised.rect, frame.rect);
     }
 
     #[test]
@@ -979,7 +1055,8 @@ mod tests {
             Frame {
                 rect: s.boxes[0],
                 lift: 0.,
-                stretch: 0.
+                stretch: 0.,
+                pointer: false,
             }
         );
         assert!(s.leg.is_none());
