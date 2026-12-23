@@ -5,6 +5,7 @@ import sys
 import time
 from atspi_fixture import Atspi, descendants, example_application
 from gi.repository import GLib
+from indicator_fixture import settled_bar
 from pointer_fixture import snapshot
 
 app = example_application(int(sys.argv[1]))
@@ -46,7 +47,11 @@ for phase, key in [("known", "2"), ("waiting", "w"), ("reduced", "r"), ("resume"
     assert row.keys() == names, row
     rows[phase] = row
     for i in range(3):
-        snapshot(backend, geometry, f"{out}/{phase}-{i}.png")
+        path = f"{out}/{phase}-{i}.png"
+        if phase == "known" and i == 0:
+            settled_bar(backend, geometry, path, 25)
+        else:
+            snapshot(backend, geometry, path)
         if i < 2:
             time.sleep(.18)
 print(json.dumps(dict(backend=backend, scale=int(scale), clientsAgree=True, phases=rows), indent=2, sort_keys=True))

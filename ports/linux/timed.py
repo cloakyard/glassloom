@@ -6,6 +6,7 @@ import time
 
 from atspi_fixture import Atspi, descendants, example_application
 from gi.repository import GLib
+from indicator_fixture import settled_bar
 from pointer_fixture import snapshot
 
 pid, backend, scale, geometry, out = sys.argv[1:]
@@ -23,7 +24,11 @@ def press(key):
 def capture(name, start, offset):
     time.sleep(max(0, start + offset - time.monotonic()))
     before = time.monotonic()
-    snapshot(backend, geometry, f"{out}/{name}.png")
+    path = f"{out}/{name}.png"
+    if name == "known":
+        settled_bar(backend, geometry, path, 25)
+    else:
+        snapshot(backend, geometry, path)
     while context.pending():
         context.iteration(False)
     row = {}

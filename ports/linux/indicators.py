@@ -4,7 +4,7 @@ import subprocess
 import sys
 import time
 from atspi_fixture import descendants, eventually, example_application
-from pointer_fixture import snapshot
+from indicator_fixture import settled_bar
 
 pid, backend, scale, geometry, out = sys.argv[1:]
 app = example_application(int(pid))
@@ -26,6 +26,6 @@ for index, (key, percent) in enumerate(zip(("Home", "1", "2", "3", "4", "5", "En
                          min=value.get_minimum_value(), max=value.get_maximum_value())
     # Read the target first, then compare the settled 500 ms fill.
     time.sleep(.65)
-    snapshot(backend, geometry, f"{out}/frame-{index}.png")
+    settled_bar(backend, geometry, f"{out}/frame-{index}.png", percent)
     rows.append(row)
 print(json.dumps(dict(backend=backend, scale=int(scale), frames=rows), indent=2, sort_keys=True))
