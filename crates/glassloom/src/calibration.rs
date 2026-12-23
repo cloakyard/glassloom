@@ -421,6 +421,8 @@ pub(crate) struct Optics {
 #[derive(Clone, Copy)]
 pub(crate) struct ButtonExposure {
     pub white_ink: bool,
+    pub rim: Rgba,
+    pub outside: Rgba,
     brightness: f32,
     saturation: f32,
 }
@@ -436,6 +438,31 @@ impl ButtonExposure {
         let [r, g, b] =
             channels.map(|v| (gray + self.saturation * (v - gray) + self.brightness).clamp(0., 1.));
         quantize(Rgba { r, g, b, a: 1. })
+    }
+
+    // On a known field the narrow SwiftUI reflection continues around
+    // the vertical sides. Preserve the backdrop hue in the bright band.
+    fn reflection(self, face: Rgba, host: Rgba, strength: f32) -> Rgba {
+        let peak = host.r.max(host.g).max(host.b);
+        let chroma = peak - host.r.min(host.g).min(host.b);
+        let vivid = ramp(0.04, 0.35, chroma);
+        let channel = |v: f32, field: f32| {
+            let rise = if self.white_ink {
+                let neutral = 17. / 255. + 0.20 * v;
+                let colored = field - v;
+                neutral + (colored - neutral) * vivid
+            } else {
+                let hue = 1. - ramp(0.24, 0.60, peak - field);
+                0.52 * (1. - v) * hue
+            };
+            (v + rise * strength.max(1.) / 0.85).clamp(0., 1.)
+        };
+        Rgba {
+            r: channel(face.r, host.r),
+            g: channel(face.g, host.g),
+            b: channel(face.b, host.b),
+            a: 0.85 * strength.min(1.),
+        }
     }
 }
 
@@ -575,7 +602,7 @@ impl GlassCalibration {
         let shadow = 1. - ramp(0.18 + 0.33 * neutral, 0.34 + 0.29 * neutral, y);
         let highlight = ramp(0.54 + 0.09 * neutral, 0.63 + 0.23 * neutral, y);
         let amount = shadow + highlight;
-        if amount == 0. {
+        if amount == 0. && !mac26 {
             return None;
         }
         let raw = button_interior([r, g, b], y, chroma, dark);
@@ -588,20 +615,31 @@ impl GlassCalibration {
         } else {
             (0., 1.)
         };
-        // Fit the measured neutral levels (19, 51, 253) in encoded sRGB.
-        let lightness = (19. + 64. * y) * shadow + (253. - 38. * (1. - y)) * highlight;
+        // Use the repeated action and toggle samples after outside release.
+        // Middle gray settled at 88 in both appearances on 26.7.3.
+        let lightness = (19. + 137. * y) * shadow + (253. - 80. * (1. - y)) * highlight;
         let mut result = ButtonExposure {
             white_ink: false,
+            rim: rgb(0),
+            outside: host,
             brightness: (self.value(Brightness) + normal * (1. - amount) + lightness) / 255.
                 - amount * gray,
             // Match the retained color of the amber field in both appearances.
-            saturation: self.value(Saturation) * (gain * (1. - amount) + 0.66 * amount),
+            saturation: self.value(Saturation) * (gain * (1. - amount) + 0.53 * amount),
         };
         let face = result.face(raw, gray);
         result.white_ink = contrasting_ink(face, 1.).r == 1.;
+        // The outer one-point shadow follows the rounded contour. The
+        // darker face leaves slightly more of the host visible.
+        let transmission = if result.white_ink { 0.99 } else { 0.97 };
+        result.outside.r *= transmission;
+        result.outside.g *= transmission;
+        result.outside.b *= transmission;
         if pressed {
             let mut shift = if result.white_ink {
-                self.value(ButtonDarkPress) * (1. - (gray + result.brightness).clamp(0., 1.))
+                let lift = 1. - (gray + result.brightness).clamp(0., 1.);
+                let normal = if mac26 { 13. / 21. } else { 1. };
+                self.value(ButtonDarkPress) * (normal + amount * (lift - normal))
             } else {
                 self.value(ButtonLightPress)
             } / 255.;
@@ -626,6 +664,7 @@ impl GlassCalibration {
                 shift *= 0.5;
             }
         }
+        result.rim = result.reflection(result.face(raw, gray), host, self.value(HighlightScale));
         Some(result)
     }
 
@@ -809,6 +848,10 @@ impl GlassCalibration {
         {
             optics.finish.saturation = exposure.saturation;
             optics.brightness = exposure.brightness;
+            // The face draws one continuous inner reflection. Keep a soft
+            // directional halo below it, without a second horizontal stroke.
+            optics.finish.highlight = 0.;
+            optics.finish.halo *= 0.18;
         } else if let Lens::Button {
             mac26_regular: true,
             pressed,
@@ -1039,7 +1082,7 @@ mod tests {
     fn button_exposure_tracks_the_measured_neutrals_in_either_appearance() {
         let profile = GlassCalibration::default();
         for dark in [false, true] {
-            for (v, expected) in [(0, 19), (128, 51), (255, 253)] {
+            for (v, expected, rim) in [(0, 19, 40), (128, 88, 123), (255, 253, 255)] {
                 let host = rgb(v * 0x010101);
                 let exposure = profile.button_exposure(host, dark, false, true).unwrap();
                 // The pre-finish interior of the unadjusted Metal button.
@@ -1053,11 +1096,19 @@ mod tests {
                 };
                 assert!((base + exposure.brightness * 255. - expected as f32).abs() <= 2.);
                 assert_eq!(exposure.white_ink, v < 255);
+                let edge = rgb(expected * 0x010101).blend(exposure.rim);
+                assert!((edge.r * 255. - rim as f32).abs() <= 2.);
+            }
+            for host in [rgb(0x388fa3), rgb(0xa3617a), rgb(0x4261c7)] {
+                assert!(profile.button_exposure(host, dark, false, false).is_none());
+                let rest = profile.button_exposure(host, dark, false, true).unwrap();
+                let held = profile.button_exposure(host, dark, true, true).unwrap();
+                assert_eq!(rest.white_ink, dark);
+                assert_eq!(held.white_ink, dark);
+                let shift = if dark { 13. } else { -20. };
+                assert!(((held.brightness - rest.brightness) * 255. - shift).abs() < 0.01);
             }
             for host in [
-                rgb(0x388fa3),
-                rgb(0xa3617a),
-                rgb(0x4261c7),
                 Rgba { a: 0.9, ..rgb(0) },
                 Rgba {
                     g: f32::NAN,
@@ -1067,6 +1118,27 @@ mod tests {
                 assert!(profile.button_exposure(host, dark, false, true).is_none());
             }
         }
+    }
+
+    #[test]
+    fn the_continuous_button_edge_respects_profile_edits() {
+        let mut profile = GlassCalibration::default();
+        let resolve = |profile: &GlassCalibration| {
+            profile
+                .button_exposure(rgb(0x808080), true, false, true)
+                .unwrap()
+        };
+        let original = resolve(&profile);
+        profile.set(HighlightScale, 0.).unwrap();
+        let muted = resolve(&profile);
+        assert_eq!(muted.rim.a, 0.);
+        assert_eq!(muted.brightness, original.brightness);
+        profile.set(ButtonDarkStrength, 0.85).unwrap();
+        assert!(
+            profile
+                .button_exposure(rgb(0x808080), true, false, true)
+                .is_none()
+        );
     }
 
     #[test]

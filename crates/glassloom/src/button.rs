@@ -1,6 +1,6 @@
 //! A desktop push button with a live glass face and one action shared by its input paths.
 use crate::{
-    CheckState, GlassCalibration, GlassSurface, Lens,
+    CheckState, GlassCalibration, GlassParameter, GlassSurface, Lens,
     focus::{fallback, focus, snapshot},
 };
 use gpui::{
@@ -1150,17 +1150,38 @@ impl RenderOnce for GlassButton {
                                     .border_color(rim),
                             );
                         } else if style.is_glass() && accent.is_none_or(|color| color.a < 1.) {
-                            face_material.paint_lens(
-                                face,
-                                Lens::Button {
-                                    pressed: pressed && !paired,
-                                    adjust_inactive,
-                                    mac26_regular: mac26_regular && !prominent && !self.opaque,
-                                    exposure,
-                                },
-                                window,
-                                GlassCalibration::for_window(window, cx),
-                            );
+                            let calibration = GlassCalibration::for_window(window, cx);
+                            let lens = Lens::Button {
+                                pressed: pressed && !paired,
+                                adjust_inactive,
+                                mac26_regular: mac26_regular && !prominent && !self.opaque,
+                                exposure,
+                            };
+                            if face_material.paint_lens(face, lens, window, calibration)
+                                && let Some(pair) = exposure
+                            {
+                                // Replace the one-point shader shadow along
+                                // the entire contour. A rectangular clip left
+                                // dark fragments at the four rounded corners.
+                                window.paint_quad(
+                                    gpui::outline(
+                                        face.dilate(px(1.)),
+                                        pair.outside,
+                                        Default::default(),
+                                    )
+                                    .corner_radii(radius + px(1.))
+                                    .border_widths(px(1.)),
+                                );
+                                if pair.rim.a > 0. {
+                                    window.paint_quad(
+                                        gpui::outline(face, pair.rim, Default::default())
+                                            .corner_radii(radius)
+                                            .border_widths(px(
+                                                calibration.value(GlassParameter::RimWidthScale)
+                                            )),
+                                    );
+                                }
+                            }
                         }
                         if selected || prominent {
                             paint_accent(face, radius, dark, accent, rim, window);
