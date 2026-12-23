@@ -2909,13 +2909,24 @@ python3 scripts/compare-control-states.py swiftui-control-tracking controls.html
 python3 scripts/compare-control-states.py swiftui-control-tracking controls.html --touch appkit-touch/touch.json
 ```
 
-The [six-control comparison](https://github.com/cloakyard/glassloom/actions/runs/51286076303) on macOS 26.7.3 at 1× covered Aqua and Dark Aqua with standard settings and with Reduce Motion and Reduce Transparency together. All 180 settled value and change-count pairs agreed. In the [earlier replay](https://github.com/cloakyard/glassloom/actions/runs/51282844429), AppKit events alone left the SwiftUI slider at 60% after the first drag. With the button held through Quartz, both implementations reached 100% on release and recorded three changes after the return drag.
+The [expanded comparison](https://github.com/cloakyard/glassloom/actions/runs/51308538122) recorded 368 pointer pairs and 488 simulated contact frames on macOS 26.7.3 (25G342), arm64 at 1×. All 228 settled pointer observations matched SwiftUI in both value and cumulative changes. The replay also tests a new switch drag 45 ms after cancellation.
 
-The 320 pointer image pairs still show differences. The SwiftUI picker and stepper showed backdrop color with reduced effects. Glassloom drew solid tracks. The disabled SwiftUI checkbox retained its accent here and appeared neutral in the separate macOS 27.2.1 recording at 2×.
+The table compares the [earlier run](https://github.com/cloakyard/glassloom/actions/runs/51299361311) with the expanded run. Each entry is the mean absolute difference from SwiftUI in the control crop, in RGB levels out of 255. Lower is closer. Each shared pointer state and appearance (Aqua and Dark Aqua) has equal weight. Both runs used a teal background with Reduce Motion and Reduce Transparency on and Increase Contrast off.
 
-In the earlier 384-frame touch replay, all 24 controls looked unchanged at the first 100 ms sample. The [press replay](https://github.com/cloakyard/glassloom/actions/runs/51295771864) and [focus refinement](https://github.com/cloakyard/glassloom/actions/runs/51299361311) each captured 480 contact frames and 320 pointer pairs on macOS 26.7.3 at 1×. The same 180 settled pointer observations agreed in each run. A pixel counts as changed if any RGB channel differs by more than one level from rest. Disabled presses use the disabled state as their baseline.
+| Control | Earlier | Refined |
+| --- | ---: | ---: |
+| Stepper | 86.33 | 4.78 |
+| Segmented picker | 69.43 | 6.41 |
+| Switch | 14.21 | 3.30 |
+| Checkbox | 9.01 | 1.40 |
+| Glass toggle | 24.09 | 17.05 |
+| Stepped slider | 6.30 | 6.30 |
 
-In the second run, 22 of 24 configurations showed feedback at 100 ms. Both standard-motion switches still looked unchanged. All 24 changed during a separate 660 ms hold without a binding change. All returned to rest when a second contact interrupted that hold. Disabled controls stayed unchanged. After a horizontal drag and cancellation, the focus outline disappeared. The slider crop went from 1,224 changed pixels to zero in all four configurations. The switch still differed by 56–86 pixels at 300 ms. The [subsequent timing change](https://github.com/cloakyard/glassloom/commit/fd7c484d) starts lift at contact. Its early frames need a separate comparison.
+The flat picker, stepper and switch tracks now retain the background contribution under reduced effects. The disabled checkbox keeps its accent on this Mac. The macOS 27.2.1 reference at 2× was neutral. The unselected glass toggle in Dark Aqua still differs visibly.
+
+Add `--check-tracks` to either command to compare standard and reduced effects over teal and plum. If the SwiftUI crop changes by at most one RGB level on average, the Glassloom crop must stay within two levels of its standard appearance. The earlier light picker changed by 74.58 levels at rest while SwiftUI stayed unchanged. The expanded run passed.
+
+At the first 100 ms simulated touch sample, 22 of 24 configurations showed feedback in the earlier run, 23 in the [next run](https://github.com/cloakyard/glassloom/actions/runs/51304625732) and 21 in the expanded run. In the expanded run, both standard-motion switches and the dark standard-motion slider still looked unchanged at 100 ms. All 24 showed feedback during a separate 660 ms hold without a binding change. All returned to rest on a second contact. Disabled presses stayed unchanged. A pixel counts as changed if any RGB channel differs by more than one level from its resting or disabled baseline.
 
 In a separate Debian 13 run at 1.5× ([9a4d5258](https://github.com/cloakyard/glassloom/commit/9a4d5258)), the Playback example received simulated XInput 2 contacts under Xvfb with software Vulkan. A held checkbox, switch, picker segment, stepper half and Reset button each changed visibly without a callback. Disabled targets stayed unchanged. After a switch drag and reversal, cancellation restored the resting image, including the area previously occupied by a focus ring. The picker also returned to rest on a second contact. These samples followed a 1.3 s hold. Physical touch timing remains unverified.
 
@@ -3436,6 +3447,8 @@ The [Wayland](../evidence/interaction/menu/linux/wayland-touch.json) and [X11](.
 All six runs reported `[0, 1, 3, 99, 2, 39]`. The first three callbacks came from the first touch-sized row, a submenu and the fourth row after a 132 pt scroll. The enclosing view received no scroll events. One outside tap dismissed the menu and only the next reached the outside button. After Escape during a held contact, a fresh tap reached the button underneath (99). Reopening by mouse restored the compact submenu (2). End during a held touch followed by Return chose the last command (39) once.
 
 The test also interrupted a press with another finger, replaced a label during a hold, crossed a row boundary within the movement threshold and reversed a horizontal drag. None invoked a command. These observations cover event routing and layout in the preview. Physical touch accuracy and comparison with a native touch menu remain open.
+
+The [trigger refinement](https://github.com/cloakyard/glassloom/commit/717f4fd6) passed the same 36-step replay at all six scales and backends. In a separate Debian 13 capture at 1.5× under Xvfb with software Vulkan and simulated XInput 2 contacts, a 360 ms press changed 4,783 pixels inside the trigger, up from zero. Cancellation, swiping away and outside dismissal all restored the resting trigger. Previously, dismissal left 1,428 pixels changed around the focus ring. The reveal was slowed sixfold to inspect label clipping, so those frames cannot establish input latency.
 
 #### Nested menu commands
 

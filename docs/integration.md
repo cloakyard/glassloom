@@ -3115,7 +3115,7 @@ Pause on a submenu with the arrow keys or type its prefix to preview the child. 
 
 Hover opens a branch immediately. With a mouse, you can hold the trigger, move through the open panels and release over a command. When moving diagonally toward an open panel, you can cross adjacent rows without closing the panel. Pause over another row to select it.
 
-On the desktop previews, tap the trigger to open 44 pt command rows. Open with the mouse or keyboard for compact 24 pt rows. The row height stays fixed until dismissal, so switching input does not move a command under your finger. Tap a branch to enter it. Lift on the original enabled row to run its command. Tapping outside dismisses the menu and consumes the tap.
+On desktop, touching the trigger shows its pressed state without a keyboard focus ring. Lift to open 44 pt command rows or swipe away to cancel. Open with the mouse or keyboard for compact 24 pt rows. The row height stays fixed until dismissal, so switching input does not move a command under your finger. Tap a branch to enter it. Lift on the original enabled row to run its command. Tapping outside dismisses the menu and consumes the tap.
 
 Drag vertically to scroll a long panel. Moving more than 8 logical pixels cancels the tap even if you return to the starting point. A second finger, a change in keyboard selection or a renamed row also prevents a stale release from choosing a command. In the [Linux menu replay](research.md#touch-in-desktop-menus), try these sequences with `./scripts/compare-touch-wayland --menu` under Sway or `./scripts/compare-touch-x11 --menu` with Xvfb.
 
@@ -3146,7 +3146,7 @@ div().size_full().bg(background).child(
 )
 ```
 
-Mouse and keyboard triggers present the full command list immediately. A touch menu expands from its trigger, a context menu from the contact point and a branch from its parent row. These reveals take 400 ms including settling. Keyboard focus and scroll bounds are available immediately. To set one opening time for all inputs, pass `GlassMenuSurface::default().reveal_duration(duration)` to `.surface(...)`. Use `Duration::ZERO` to skip the reveal. Closing removes the commands immediately.
+Mouse and keyboard triggers present the full command list immediately. A touch menu expands from its trigger, a context menu from the contact point and a branch from its parent row. These reveals take 400 ms including settling. Command labels fade in as the expanding panel makes room for them. Keyboard focus and scroll bounds are available immediately. To set one opening time for all inputs, pass `GlassMenuSurface::default().reveal_duration(duration)` to `.surface(...)`. Use `Duration::ZERO` to skip the reveal. Closing removes the commands immediately.
 
 Use `GlassMenuSurface` when a custom popover or material preview needs to share the menu’s glass, corners and shadow. Its `element` returns a GPUI div. Size it or supply children. The element draws the material only. Use `GlassMenu` for commands, submenus, keyboard tracking and accessibility.
 
@@ -3521,7 +3521,7 @@ let stepper = GlassStepper::new("quantity", "Quantity", 0.0..=20.0, self.value,
 
 Add `stepper` as a child of your layout. The default increment is one. A positive step starts at the lower bound and the final step can be shorter. Pressing changes the value immediately. Holding repeats after half a second, then about every 100 ms. Dragging off the pressed half stops the repeat and keeps changes already made. Each arrow stops at its own limit. Use `.disabled(true)` to block both.
 
-The default 20 × 24 pt face follows the compact Mac control. Use `.strength(fraction)` for a live Clear–Regular–Frosted background or `.opaque(true)` for a solid one. The native comparison covers the default face. With focus, Up and Down change the value and Home and End choose the bounds. Use `.track_focus(&handle)` for a host-owned focus handle. The example routes Tab at the root.
+The default stepper measures 20 × 26 pt on macOS 26 and 20 × 24 pt on other desktop targets. Use `.strength(fraction)` for a live Clear–Regular–Frosted background or `.opaque(true)` for a solid one. The native comparison covers the default face. With focus, Up and Down change the value and Home and End choose the bounds. Use `.track_focus(&handle)` for a host-owned focus handle. The example routes Tab at the root.
 
 ```sh
 cargo run --locked -p glassloom --example stepper
