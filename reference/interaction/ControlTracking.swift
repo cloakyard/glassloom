@@ -210,6 +210,11 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         await contact("up", end)
         await contact("up", second, finger: 2)
         try await frame("both-up")
+        if kind == .toggleSwitch {
+            // The 300 ms still can catch a returning thumb. Preserve
+            // that frame and check again beyond the 480 ms release.
+            try await frame("after-recoil", wait: 300)
+        }
         await contact("down", start)
         if directional {
             await contact("move", end)
@@ -430,7 +435,7 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
                 throw ReplayError(message: "Unexpected slider rollback: \(states)")
             }
         } else {
-            let previews = ["preview", "regrip", "redrag", "aborted", "before-second", "interrupted", "both-up",
+            let previews = ["preview", "regrip", "redrag", "aborted", "before-second", "interrupted", "both-up", "after-recoil",
                             "forward", "reverse", "returned"]
             guard previews.allSatisfy({ states[$0] == nil || states[$0] == rest }),
                   kind != .picker || states["middle"] == rest, states["released"] == expected else {

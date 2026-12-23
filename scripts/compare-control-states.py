@@ -21,7 +21,7 @@ POINTER = """rest held lifted outside cancelled returned returned-hold released
              selected-hold selected-lifted reverse forward settled crossed crossed-release""".split()
 CONTACT = """rest held outside cancelled repeat-press steady cancel-press after-press ready
              preview regrip redrag aborted before-second interrupted
-             both-up forward reverse middle returned released""".split()
+             both-up after-recoil forward reverse middle returned released""".split()
 TAIL = "mixed selected minimum maximum middle disabled disabled-held blocked disabled-mixed disabled-off".split()
 TAIL += ["plum-off", "plum", "plum-disabled"]
 BUTTON_FIELDS = {"black": 0x000000, "gray": 0x808080, "white": 0xffffff,
@@ -357,6 +357,36 @@ def sample(folder, control):
                 region=REGIONS[control], match=values["swiftui"] == values["gpui"])
 
 
+def check_feedback(studies):
+    """Guard actual contact feedback even if every binding is correct."""
+    for mode, themes in studies.items():
+        for theme, controls in themes.items():
+            for control in REGIONS.keys() - INDICATOR_Y.keys():
+                label = f"{mode} {theme} {control}"
+                sample = controls.get(control)
+                if not sample or not sample.get("feedback"):
+                    raise ValueError(f"Missing contact recording for {label}")
+                pixels = sample["feedback"]
+                # Ignore isolated rounding differences. A real press must
+                # affect at least 1% of the crop at either display scale.
+                w, h = sample["region"]
+                area = w * h * sample["settings"]["scale"] ** 2
+                for stage in ("held", "repeat-press", "steady"):
+                    if pixels.get(stage, 0) < .01 * area:
+                        raise ValueError(f"{label} has no visible response at {stage}")
+                clear = ["cancelled", "cancel-press", "after-press", "disabled-held", "blocked"]
+                if control == "Switch":
+                    # Older traces end during recoil. Never grade an
+                    # in-flight thumb against a stationary one.
+                    if "after-recoil" in pixels:
+                        clear.append("after-recoil")
+                else:
+                    clear.extend(("aborted", "both-up"))
+                for stage in clear:
+                    if stage not in pixels or pixels[stage] > .002 * area:
+                        raise ValueError(f"{label} failed to clear feedback at {stage}")
+
+
 def check_tracks(studies):
     """Compare the effect of Reduce Transparency at rest, independently of label rasterization."""
     if "standard" not in studies or "initial" not in studies:
@@ -396,6 +426,8 @@ def main():
     parser.add_argument("--touch", type=Path, help="Optional appkit-touch/touch.json from the same commit")
     parser.add_argument("--check-tracks", action="store_true",
                         help="Require flat tracks to stay stable when the native reference does")
+    parser.add_argument("--check-feedback", action="store_true",
+                        help="Check visible contact feedback, cancellation and disabled states")
     args = parser.parse_args()
     revision = (args.artifact / "host.txt").read_text().splitlines()[-1]
     studies = {}
@@ -429,6 +461,8 @@ def main():
           sum(not s["match"] for s in samples), "runs with different pointer values or counts")
     if args.check_tracks:
         check_tracks(studies)
+    if args.check_feedback:
+        check_feedback(studies)
 
 
 if __name__ == "__main__":

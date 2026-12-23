@@ -142,7 +142,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/report"
           "$RUNNER_TEMP/report/bin/python" -m pip install Pillow numpy
           "$RUNNER_TEMP/report/bin/python" scripts/compare-control-states.py \
-            target/control-tracking target/control-tracking/controls.html --check-tracks
+            target/control-tracking target/control-tracking/controls.html --check-tracks --check-feedback
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
