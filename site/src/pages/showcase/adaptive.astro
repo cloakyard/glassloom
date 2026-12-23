@@ -13,7 +13,7 @@ const tests = [["Width", "horizontal"], ["Height", "vertical"], ["Both", "both"]
     <p class="site-lede">Narrow the photo controls until only the arrows fit. Change the picture, then widen the bar to see its title and description return.</p>
   </header>
   <noscript>Enable JavaScript to resize the controls. <a href="/showcase/studies/#adaptive-layout">View the desktop recordings.</a></noscript>
-  <div id="adaptive" hidden>
+  <div id="adaptive" class="site-adjustments" hidden>
     <section aria-label="Photo viewer" class="viewer">
       <div class="scene">
         <canvas role="img" aria-label="Lake"></canvas>
@@ -81,6 +81,7 @@ const tests = [["Width", "horizontal"], ["Height", "vertical"], ["Both", "both"]
   </div>
 </Frame>
 <script>
+  import {mountTouchSlider} from "../../../../ports/web/slider.mjs";
   import {mountGeometryReader, mountViewThatFits, readGeometry} from "../../../../ports/web/adaptive.mjs";
   import {materialLayer, mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
@@ -89,6 +90,7 @@ const tests = [["Width", "horizontal"], ["Height", "vertical"], ["Both", "both"]
   const root = document.querySelector<HTMLElement>("#adaptive")!;
   const get = (id: string) => root.querySelector<HTMLElement>("#" + id)!;
   const controls = get("controls"), slider = get("width") as HTMLInputElement;
+  mountTouchSlider(slider);
   const [art, canvas] = root.querySelectorAll("canvas");
   const layers = [...controls.querySelectorAll(".bar")].flatMap(bar => [
     materialLayer(bar, "regular"),

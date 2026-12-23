@@ -20,7 +20,7 @@ const steps = Object.values(report.motion).flatMap(theme => Object.values(theme)
       <div class="lens-pair right" aria-hidden="true"><span>○</span><span>◇</span></div>
       <div class="scroll" tabindex="0" role="region" aria-label="Scroll the backdrop"><div></div></div>
     </div>
-    <div class="controls">
+    <div class="controls site-adjustments">
       <h2>Layers</h2>
       <div class="mode" role="status" data-mode>Checking WebGPU…</div>
       <label>Backdrop
@@ -43,7 +43,7 @@ const steps = Object.values(report.motion).flatMap(theme => Object.values(theme)
       <label class="check"><input id="opaque" type="checkbox" />Use an opaque surface</label>
     </div>
   </section>
-  <section class="comparison" aria-labelledby="comparison" style={`--light: url("${light}"); --dark: url("${dark}")`}>
+  <section class="comparison site-adjustments" aria-labelledby="comparison" style={`--light: url("${light}"); --dark: url("${dark}")`}>
     <h2 id="comparison">Scrolling text at 2×</h2>
     <p>Move one point at a time to compare recorded frames. The visible text beside the glass identifies the scroll position in each recording.</p>
     <div class="frames">
@@ -63,10 +63,13 @@ const steps = Object.values(report.motion).flatMap(theme => Object.values(theme)
   </section>
 </Frame>
 <script>
+  import {mountTouchSlider} from "../../../../ports/web/slider.mjs";
   import {mountLayers} from "../../layers";
   const root = document.querySelector<HTMLElement>(".experiment")!;
   mountLayers(root, root.dataset.photo!);
   const slider = document.querySelector<HTMLInputElement>("#step")!;
+  for (const field of root.querySelectorAll<HTMLInputElement>('input[type="range"]')) mountTouchSlider(field);
+  mountTouchSlider(slider);
   const comparison = document.querySelector<HTMLElement>(".comparison")!;
   slider.addEventListener("input", () => {
     comparison.style.setProperty("--position", 100 * slider.valueAsNumber / 64 + "%");

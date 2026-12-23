@@ -20,7 +20,7 @@ const pixels = await readFile("../crates/glassloom/examples/images/coast.rgba");
         </div>
         <figcaption id="caption"></figcaption>
       </figure>
-      <div class="controls gl-column">
+      <div class="controls gl-column site-adjustments">
         <fieldset class="gl-row">
           <legend>Artwork</legend>
           <label><input name="artwork" type="radio" value="gradients" checked /> Gradients</label>
@@ -64,6 +64,7 @@ const pixels = await readFile("../crates/glassloom/examples/images/coast.rgba");
   </div>
 </Frame>
 <script>
+  import {mountTouchSlider} from "../../../../ports/web/slider.mjs";
   import {createGradient, drawBitmap, tintBitmap} from "../../../../ports/web/drawing.mjs";
   import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
@@ -80,6 +81,7 @@ const pixels = await readFile("../crates/glassloom/examples/images/coast.rgba");
   const bytes = Uint8ClampedArray.from(atob(art.dataset.source!), ch => ch.charCodeAt(0));
   original.getContext("2d")!.putImageData(new ImageData(bytes, 64, 40), 0, 0);
   const [image, glass, strength, clip] = ['[value="image"]', "#glass", "#strength", "#clip"].map(field);
+  const slider = mountTouchSlider(strength);
   const alignment = root.querySelector<HTMLSelectElement>("#alignment")!;
   const stops = root.querySelector<HTMLSelectElement>("#stops")!;
   const mode = root.querySelector<HTMLElement>("#mode")!;
@@ -168,6 +170,7 @@ const pixels = await readFile("../crates/glassloom/examples/images/coast.rgba");
   get("#reset").addEventListener("click", () => {
     for (const input of root.querySelectorAll("input")) {
       if (input.type === "radio" || input.type === "checkbox") input.checked = input.defaultChecked;
+      else if (input === strength) slider.setValue(Number(input.defaultValue));
       else input.value = input.defaultValue;
     }
     stops.selectedIndex = alignment.selectedIndex = 0;

@@ -44,6 +44,20 @@
 .site-page :where([hidden]) { display: none !important; }
 .site-page :where(a) { color: var(--site-accent); text-underline-offset: .17em; }
 .site-page :where(button, input, select, textarea) { font: inherit; color: inherit; }
+
+/* Grow the settings around a comparison. Its measured reference drawing
+   keeps the exact coordinates used in the desktop recordings. */
+@media (any-pointer: coarse) {
+  .site-page .site-adjustments :is(input[type=range], input[type=color], select),
+  .site-page .measurement-study .travel input[type=range] { min-height: 44px; }
+  .site-page .site-adjustments label:has(> input:is([type=checkbox],[type=radio])):not(.site-option),
+  .site-page .measurement-study label:has(> input[type=checkbox]) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+}
 .site-page :where(button, summary) { cursor: pointer; }
 .site-page :where(:focus-visible) { outline: 3px solid var(--site-accent); outline-offset: 2px; }
 .site-width { width: min(1200px, 100% - clamp(32px, 7vw, 80px)); margin-inline: auto; }

@@ -268,6 +268,13 @@ import "../../../../ports/web/layout.css";
   #board :global([role=option]) { cursor: pointer; }
   .gl-grid { top: 244px; --gl-columns: repeat(3, 1fr); }
   .gl-grid-row { height: 28px; }
+  @media (any-pointer: coarse) {
+    .row :is(button,select,input), #stage { min-height: 44px; }
+    #v { width: 44px; }
+    #vg { width: 148px; }
+    #h { height: 44px; }
+    #hg { height: 148px; }
+  }
   @media (max-width: 880px) {
     .browser, .study { grid-template-columns: minmax(0, 1fr); }
   }

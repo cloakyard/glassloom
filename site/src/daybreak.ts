@@ -1,6 +1,7 @@
 import {createKeyframes, createPhases, createTimeline} from "../../ports/web/animation.mjs";
 import {createAsyncImage} from "../../ports/web/async-image.mjs";
 import {mountRefreshable} from "../../ports/web/refresh.mjs";
+import {mountTouchSlider} from "../../ports/web/slider.mjs";
 import {createMeshGradient} from "../../ports/web/drawing.mjs";
 import {mountSurface, shapeLayer} from "../../ports/web/surface.mjs";
 import shader from "../../shaders/glass.wgsl?raw";
@@ -47,6 +48,7 @@ export function mountDaybreak(root: HTMLElement) {
   const get = (id: string) => root.querySelector<HTMLElement>("#" + id)!;
   const sky = get("sky"), deck = get("deck"), badge = get("phase"), status = get("status");
   const strength = get("strength") as HTMLInputElement, opaque = get("opaque") as HTMLInputElement;
+  const slider = mountTouchSlider(strength);
   const buttons = Array.from(deck.querySelectorAll("button"));
   const name = (button: HTMLButtonElement) => button.textContent!.trim();
   const profile = () => ({strength: strength.valueAsNumber / 100});
@@ -190,8 +192,8 @@ export function mountDaybreak(root: HTMLElement) {
         case "Missing": loader.refresh("Peaks", new Blob(["invalid image"], {type: "image/png"})); break;
         case "Cancel": loader.cancel(); break;
         case "Refresh": refresh(); break;
-        case "Clear": strength.value = "0"; break;
-        case "Frost": strength.value = "100"; break;
+        case "Clear": slider.setValue(0); break;
+        case "Frost": slider.setValue(100); break;
       }
       finish();
     };

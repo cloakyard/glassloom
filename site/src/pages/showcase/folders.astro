@@ -12,7 +12,7 @@ const indicators = [
     <p class="site-lede">Choose a folder and rearrange your favorites. Close a branch or filter the list to see which selection the browser remembers.</p>
   </header>
   <noscript>Enable JavaScript to try the folder browser. <a href="/showcase/studies/#sidebar-selection">See the desktop recording.</a></noscript>
-  <div id="folders" hidden>
+  <div id="folders" class="site-adjustments" hidden>
     <section class="workspace" aria-label="Folder library">
       <div class="sidebar">
         <input type="search" aria-label="Filter folders" placeholder="Filter folders" aria-controls="tree" />
@@ -99,6 +99,7 @@ const indicators = [
   </div>
 </Frame>
 <script>
+  import {mountTouchSlider} from "../../../../ports/web/slider.mjs";
   import {mountTree, mountForEach} from "../../../../ports/web/collections.mjs";
   import {mountConfirmation, mountSecureField, setIndicator} from "../../../../ports/web/controls.mjs";
   import {materialLayer, mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
@@ -111,6 +112,7 @@ const indicators = [
   const search = field('[type="search"]');
   const code = field('[type="password"]');
   const level = field("#level");
+  mountTouchSlider(level);
   const folder = (id: string, name: string, badge = 0) => ({id, name, badge});
   const inbox = folder("1", "Inbox", 12), saved = folder("2", "Saved"), shared = folder("10", "Shared", 103);
   let favorites = [inbox, saved];
@@ -258,7 +260,7 @@ const indicators = [
   .sidebar input { margin: 12px; width: calc(100% - 24px); }
   .actions button {
     flex: auto; cursor: pointer; border-color: transparent; font-weight: 550;
-    border-radius: 22px; min-height: 42px; background: light-dark(#ffffffa8, #ffffff20);
+    border-radius: 22px; min-height: 44px; background: light-dark(#ffffffa8, #ffffff20);
   }
   .actions button:hover { background: var(--site-surface-hover); }
   #move, #confirm { color: var(--site-on-action); background: var(--site-action); }

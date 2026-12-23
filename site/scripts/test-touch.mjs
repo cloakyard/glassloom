@@ -167,8 +167,16 @@ async function calendar(page) {
   const leap = arrival.locator('[data-date="2024-02-29"]');
   const dimensions = await leap.evaluate(el => [el.offsetWidth,el.offsetHeight,el.firstChild.offsetWidth]);
   assert.deepEqual(dimensions,[44,44,30]);
+  const viewport = page.viewportSize();
+  await page.setViewportSize({width:320,height:640});
+  assert(await grid.evaluate(el => document.documentElement.scrollWidth <= innerWidth &&
+    [...el.querySelectorAll("button")].every(day => {
+      const box = day.getBoundingClientRect();
+      return box.width >= 44 && box.height >= 44 && box.left >= 0 && box.right <= innerWidth;
+    })), "All seven columns must remain tappable on a narrow phone");
   await leap.tap({position:{x:2,y:2}});
   assert.equal(await chosen(),"2024-02-29");
+  await page.setViewportSize(viewport);
   await page.locator("#mirror").tap();
   await gesture(grid,.2,.82);
   assert.equal(await cursor(),"2024-03-15");
@@ -222,6 +230,46 @@ async function menus(page) {
   assert(!await popup.evaluate(el => el.hasAttribute("data-touch")));
   await page.keyboard.press("Escape");
   return {titleRows:[first,keyboard],outside:true,commandSwitch:true};
+}
+
+async function settingsAndSwatches(page) {
+  // Use real showcase fields whose input handlers change the scene. A
+  // cancelled preview must also restore the value seen by the application.
+  for (const [route,selector,output] of [
+    ["adaptive","#width","#size"], ["folders","#level","#percent"], ["layers","#gap","#distance"],
+    ["layers","#step","#point"],
+  ]) {
+    await page.goto(url(route));
+    const control = page.locator(selector);
+    await control.waitFor();
+    await control.scrollIntoViewIfNeeded();
+    // Adaptive reports measured width in a ResizeObserver. Compare its
+    // published layout to the rendered control, including max-width.
+    const layoutReady = () => route === "adaptive" && page.waitForFunction(() =>
+      document.querySelector("#size").textContent ===
+        Math.round(document.querySelector("#controls").getBoundingClientRect().width)+" px");
+    await layoutReady();
+    const before = await control.inputValue();
+    const label = await page.locator(output).textContent();
+    await gesture(control,.5,.22,"hold");
+    assert.notEqual(await control.inputValue(),before,route);
+    await layoutReady();
+    assert.notEqual(await page.locator(output).textContent(),label,route);
+    await page.keyboard.press("Escape");
+    await gesture(control,.5,.84,"late");
+    assert.equal(await control.inputValue(),before,route);
+    await layoutReady();
+    assert.equal(await page.locator(output).textContent(),label,route);
+  }
+  await page.goto(url("collections"));
+  const second = page.locator('#vg [data-gl-index="1"]');
+  await second.tap();
+  assert.equal(await second.getAttribute("aria-selected"),"true");
+  if (await page.evaluate(()=>matchMedia("(any-pointer: coarse)").matches)) {
+    const sizes = await page.locator("#board [role=option]").evaluateAll(cells =>
+      cells.map(el=>[el.offsetWidth,el.offsetHeight]));
+    assert(sizes.length && sizes.every(([w,h])=>w>=44 && h>=44));
+  }
 }
 
 // Feed touches through browser hit testing, native range defaults, capture,
@@ -347,6 +395,21 @@ async function touchscreen(browser, errors) {
     await page.waitForFunction(y => scrollY > y+20,initial);
     assert.equal(await page.locator("#arrival-date").innerText(),"2024-02-29");
     assert.equal(await panel.locator('[tabindex="0"]').getAttribute("data-date"),"2024-02-29");
+    await page.goto(url("collections"));
+    const grid = page.locator("#colors");
+    await grid.scrollIntoViewIfNeeded();
+    const cell = await points(grid);
+    const selected = () => page.locator("#number").innerText();
+    const before = await selected();
+    const start = await grid.evaluate(el => el.scrollTop);
+    const down = cell(.08,76);
+    await send("touchStart",down);
+    assert.equal(await grid.locator("[data-gl-pressed]").count(),1);
+    for (const dy of [-20,-60,-120]) await send("touchMove",{...down,y:down.y+dy});
+    await send("touchEnd");
+    await page.waitForFunction(y => document.querySelector("#colors").scrollTop > y+30,start);
+    assert.equal(await grid.locator("[data-gl-pressed]").count(),0);
+    assert.equal(await selected(),before,"Scrolling must leave the chosen color alone");
     return {pickerAfterInterruptions:"Ping",sliderCommits,penTookOver:true,scrollPreserved:true,month:"2024-02",selected:"2024-02-29",
       interruptions:["second","cancel"]};
   } finally { await page.close(); }
@@ -365,6 +428,7 @@ export async function checkTouch(browser) {
     result.calendar = await calendar(page);
     result.menus = await menus(page);
     result.dividers = await checkDividers(page,chromium);
+    await settingsAndSwatches(page);
     if (chromium) result.emulated = await touchscreen(browser,errors);
     assert.deepEqual(errors,[]);
   } finally { await page.close(); }

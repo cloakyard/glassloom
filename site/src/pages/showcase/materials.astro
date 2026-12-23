@@ -27,7 +27,7 @@ const dials = [
         </div>
         <figcaption>The two small rectangles sample primary and secondary text colors. Each appearance remembers its own settings until you reload.</figcaption>
       </figure>
-      <div class="controls gl-column">
+      <div class="controls gl-column site-adjustments">
         <h2>Adjust <span id="theme"></span> materials</h2>
         {dials.map(([id, label, min, max, value]) => <div>
           <label class="gl-row" for={id}>{label}<span class="gl-spacer"></span><output for={id}></output></label>
@@ -50,6 +50,7 @@ const dials = [
   </div>
 </Frame>
 <script>
+  import {mountTouchSlider} from "../../../../ports/web/slider.mjs";
   import {materialLayer, mountSurface} from "../../../../ports/web/surface.mjs";
   import {thicknesses} from "../../../../ports/web/material.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
@@ -61,15 +62,18 @@ const dials = [
   const chart = get(".chart"), samples = get(".samples");
   const swap = field("#swap"), bare = field("#bare"), solid = field("#solid");
   const dials = [...root.querySelectorAll<HTMLInputElement>('input[type="range"]')];
+  const inputs = dials.map(field => mountTouchSlider(field));
   const profiles = [{}, {}] as Record<string, number>[];
   const theme = matchMedia("(prefers-color-scheme: dark)");
   const contrast = matchMedia("(prefers-contrast: more)");
   const profile = (dark: boolean) => profiles[Number(dark)];
-  function refresh() {
+  function refresh(restore = false) {
     get("#theme").textContent = theme.matches ? "dark" : "light";
-    for (const dial of dials) {
-      const value = profile(theme.matches)[dial.id];
-      dial.value = value === undefined ? dial.defaultValue : String(value * (dial.id === "brightness" ? 1 : 100));
+    for (const [index,dial] of dials.entries()) {
+      if (restore) {
+        const value = profile(theme.matches)[dial.id];
+        inputs[index].setValue(value === undefined ? Number(dial.defaultValue) : value * (dial.id === "brightness" ? 1 : 100));
+      }
       const label = dial.value + (dial.id === "brightness" ? "" : "%");
       get('output[for="' + dial.id + '"]').textContent = label;
       dial.setAttribute("aria-valuetext", label);
@@ -108,14 +112,14 @@ const dials = [
     if (dials.includes(input)) profile(theme.matches)[input.id] = input.valueAsNumber / (input.id === "brightness" ? 1 : 100);
     refresh();
   });
-  theme.addEventListener("change", refresh);
+  theme.addEventListener("change", () => refresh(true));
   get("#restore").addEventListener("click", () => {
     profiles[0] = {}; profiles[1] = {};
     swap.checked = bare.checked = solid.checked = false;
-    refresh();
+    refresh(true);
   });
   root.hidden = false;
-  refresh();
+  refresh(true);
 </script>
 <style>
   .site-intro { padding-block: clamp(16px, 3vw, 36px); }

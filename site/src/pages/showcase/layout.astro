@@ -15,7 +15,7 @@ const labels = [
     <p class="site-lede">Narrow the field guide to see how its text fits. Try a different reading direction or follow the link to a second trail.</p>
   </header>
   <noscript>Enable JavaScript to resize the guide. <a href="/showcase/studies/#stack-layout">See the desktop comparison</a>.</noscript>
-  <div id="study" hidden>
+  <div id="study" class="site-adjustments" hidden>
     <section class="reader" aria-label="Field guide">
       <div class="scene">
         <canvas aria-hidden="true"></canvas>
@@ -100,6 +100,7 @@ const labels = [
   </div>
 </Frame>
 <script>
+  import {mountTouchSlider} from "../../../../ports/web/slider.mjs";
   import {setLinkDestination} from "../../../../ports/web/link.mjs";
   import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
@@ -108,6 +109,7 @@ const labels = [
   const root = document.querySelector<HTMLElement>("#study")!;
   const reader = root.querySelector<HTMLElement>("article")!;
   const width = root.querySelector<HTMLInputElement>("#measure")!;
+  mountTouchSlider(width);
   const destination = root.querySelector<HTMLSelectElement>("#destination")!;
   const compact = root.querySelector<HTMLInputElement>("#compact")!;
   const excerpt = root.querySelector("#excerpt")!;

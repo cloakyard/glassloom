@@ -8,7 +8,7 @@ import "../../../../ports/web/layout.css";
     <p class="site-lede">Choose Tint to mix a color. Lower the opacity to see it over white and black. Done saves the change here. Escape brings the previous color back.</p>
   </header>
   <noscript>Enable JavaScript to edit a tint. <a href="/showcase/studies/#palette">See the recorded samples.</a></noscript>
-  <div id="palette" hidden>
+  <div id="palette" class="site-adjustments" hidden>
     <section class="studio" aria-label="Tint studio">
       <div class="board">
         <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
@@ -55,6 +55,7 @@ import "../../../../ports/web/layout.css";
   </div>
 </Frame>
 <script>
+  import {mountTouchSlider} from "../../../../ports/web/slider.mjs";
   import {mountColorPicker, mountPopover} from "../../../../ports/web/popover.mjs";
   import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
@@ -64,6 +65,7 @@ import "../../../../ports/web/layout.css";
   const board = get(".board"), details = get("#details"), lens = get("#lens");
   const [art, canvas] = board.querySelectorAll("canvas");
   const glass = field("#glass"), strength = field("#strength"), alpha = field("#alpha");
+  mountTouchSlider(strength);
   const anchor = root.querySelector<HTMLSelectElement>("#anchor")!;
   const start = [34, 126, 146, 255];
   let current = "", saved = 0, resets = 0;
@@ -153,6 +155,13 @@ import "../../../../ports/web/layout.css";
   .options.gl-column { align-items: stretch; gap: 16px; }
   .options .chip { width: 40px; height: 40px; border: 1px solid var(--site-line); }
   .options output { font-family: var(--site-font-mono); }
+  @media (any-pointer: coarse) {
+    #palette :is(.board, .info) button {
+      min-height: 44px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #palette :is(.board, .info) button:enabled:active { box-shadow: inset 0 0 0 30px #80808038; }
+  }
   .options h2 { font-size: 1.3rem; font-weight: 550; margin: 0; }
   .options p, small { color: var(--site-ink-secondary); margin: 0; line-height: 1.6; }
   input { accent-color: var(--site-accent); }

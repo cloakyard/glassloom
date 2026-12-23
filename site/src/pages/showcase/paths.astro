@@ -30,7 +30,7 @@ import Frame from "../../layouts/Frame.astro";
       <span id="hit" role="status"></span>
     </div>
     <p id="detail"></p>
-    <div class="line">
+    <div class="line site-adjustments">
       <label><input type="checkbox" id="inspect" /> Glass lens</label>
       <label for="position">Position</label>
       <input type="range" id="position" min="0" max="100" value="50" disabled />
@@ -44,6 +44,7 @@ import Frame from "../../layouts/Frame.astro";
   </section>
 </Frame>
 <script>
+  import {mountTouchSlider} from "../../../../ports/web/slider.mjs";
   import {createContainerShape, mountCanvas} from "../../../../ports/web/canvas.mjs";
   import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
@@ -51,6 +52,7 @@ import Frame from "../../layouts/Frame.astro";
   const get = (id: string) => root.querySelector<HTMLElement>("#" + id)!;
   const art = get("drawing") as HTMLCanvasElement, canvas = root.querySelectorAll("canvas")[1];
   const inspect = get("inspect") as HTMLInputElement, position = get("position") as HTMLInputElement;
+  mountTouchSlider(position);
   const dark = matchMedia("(prefers-color-scheme: dark)");
   const blue = "#2673ff", green = "#1fcc80", red = "#ff4040";
   const state = () => root.querySelector<HTMLInputElement>('input[name=drawing]:checked')!.value;
