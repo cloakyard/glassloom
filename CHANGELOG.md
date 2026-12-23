@@ -32,7 +32,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 ### Fixed
 
 - Field Notes suppresses the rectangular browser tap flash. The tab lens lifts under touch or pen, previews the destination and returns on cancellation. A quick tap after a drag works even when the browser omits the click.
-- Desktop slider stretch varies less between input rates. Switch, slider and toolbar lift preserve momentum on interruption.
+- Desktop slider stretch varies less between input rates. Switch, slider and toolbar lift preserve momentum on interruption. Held switches settle at zero velocity. Toolbar highlights and paired edges start from the input timestamp, even when the first frame arrives late.
 - The Web dock carries drag speed into a selection and follows the visible lens when grabbed mid-animation.
 - Web editor sidebars preserve keyboard focus and search text when tools change. Pass a new `items` array in React or call `tools.setItems(next)` in JavaScript. Removing a command during focus restoration cancels its action.
 - A late GPU read can no longer recolor a label after a keyed artwork change. Stalled label reads release their buffers and restore the original styles.
