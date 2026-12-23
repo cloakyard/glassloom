@@ -6,18 +6,27 @@ import {GlassProfiles} from "./profiles.mjs";
 export function artwork(doc = document) {
   const foreground = doc.createElement("canvas");
   const ctx = foreground.getContext("2d");
-  let previous, revision = 0;
+  let previous, revision = 0, valid = false;
   return ({width,height},scale,key,paint) => {
     const w = Math.max(1,Math.round(width*scale)), h = Math.max(1,Math.round(height*scale));
-    if (previous!==key || foreground.width!==w || foreground.height!==h) {
-      previous = key;
+    if (!valid || previous!==key || foreground.width!==w || foreground.height!==h) {
+      valid = false;
       if (foreground.width!==w) foreground.width = w;
       if (foreground.height!==h) foreground.height = h;
       ctx.save();
       ctx.setTransform(w/width,0,0,h/height,0,0);
       ctx.clearRect(0,0,width,height);
-      paint(ctx,width,height);
-      ctx.restore();
+      try {
+        paint(ctx,width,height);
+        ctx.restore();
+      } catch (error) {
+        // A custom icon may throw inside a nested save or clip. Reset
+        // the stack and discard partial pixels before a same-key retry.
+        foreground.width = w;
+        throw error;
+      }
+      previous = key;
+      valid = true;
       revision++;
     }
     return {foreground,foregroundKey:revision};
@@ -74,7 +83,7 @@ export function tabDockLayers(dock, options = {}) {
     const wash = style.getPropertyValue("--gl-tab-wash").trim() || (dark ? "#20242cc7" : "#f7f8fabd");
     const fill = style.getPropertyValue("--gl-tab-selection").trim() || (dark ? "#00000070" : "#ffffffa8");
     const key = JSON.stringify([color,wash,fill,accent,dark,font.fontSize,font.fontFamily,font.fontWeight,
-      style.direction,bar.dataset.glSpace,tabs.map(t=>[t.id,t.textContent,t.offsetLeft,t.offsetWidth])]);
+      style.direction,bar.dataset.glSpace,tabs.map(t=>[t.id,t.textContent,t.offsetLeft,t.offsetWidth,t.offsetTop,t.offsetHeight])]);
     const lifted = !reduced.matches && (!!face.style.transform || marker.getAnimations().length>0);
     function plate(ctx,w,h) {
       capsule(ctx,w,h);
@@ -90,25 +99,34 @@ export function tabDockLayers(dock, options = {}) {
       ctx.fill();
       ctx.restore();
     }
+    // Both color variants need exactly the same label baseline and icon
+    // position. Measure once, lazily, only when an ink texture needs paint.
+    let layout, target;
+    function measure() {
+      const range = doc.createRange();
+      return tabs.map(tab=>{
+        const b = tab===active && target ? target : tab.getBoundingClientRect();
+        range.selectNodeContents(tab.querySelector("span") ?? tab);
+        const label = range.getBoundingClientRect();
+        const graphic = paintIcon && tab.querySelector("svg")?.getBoundingClientRect();
+        return {tab,b,label,graphic};
+      });
+    }
     function paint(ctx,w,h,all) {
       if (!lifted) plate(ctx,w,h);
       ctx.font = font.fontWeight+" "+font.fontSize+" "+font.fontFamily;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.direction = style.direction;
-      for (const tab of tabs) {
-        const b = tab.getBoundingClientRect();
+      layout ??= measure();
+      for (const {tab,b,label,graphic} of layout) {
         if (!b.width || !b.height) continue;
         const selected = all ?? (tab===active);
         ctx.save();
         ctx.translate(b.x-box.x,b.y-box.y);
         if (selected && !lifted) selection(ctx,0,0,b.width,b.height,1);
         ctx.fillStyle = ctx.strokeStyle = selected ? accent : color;
-        const range = doc.createRange();
-        range.selectNodeContents(tab.querySelector("span") ?? tab);
-        const label = range.getBoundingClientRect();
         ctx.fillText(tab.textContent.trim(),label.x-b.x+label.width/2,label.y-b.y+label.height/2,b.width);
-        const graphic = tab.querySelector("svg")?.getBoundingClientRect();
         if (paintIcon && graphic?.width) {
           ctx.translate(graphic.x-b.x,graphic.y-b.y);
           ctx.scale(graphic.width/24,graphic.height/24);
@@ -122,7 +140,8 @@ export function tabDockLayers(dock, options = {}) {
       if (face.style.scale) face.style.scale = "";
       return {...material,...ink(box,scale,key+active.id,paint)};
     }
-    const target = active.getBoundingClientRect(), grip = marker.getBoundingClientRect();
+    target = active.getBoundingClientRect();
+    const grip = marker.getBoundingClientRect();
     const distance = Math.abs(grip.x+grip.width/2-target.x-target.width/2)/Math.max(1,target.width);
     // A held lens follows pressure. On release keep it up during the
     // glide and let the last fraction of a tab carry the landing.
@@ -153,8 +172,9 @@ export function tabDockLayers(dock, options = {}) {
       const center = grip.x+grip.width/2;
       focus = 0;
       region = null;
-      for (const tab of tabs) {
-        const b = tab===active ? target : tab.getBoundingClientRect();
+      for (let i=0;i<tabs.length;i++) {
+        const tab = tabs[i];
+        const b = layout?.[i].b ?? (tab===active ? target : tab.getBoundingClientRect());
         if (center<b.left || center>=b.right) continue;
         const d = Math.min(1,Math.abs(2*(center-b.left)/b.width-1));
         focus = 1-d*d*(3-2*d);

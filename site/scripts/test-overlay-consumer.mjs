@@ -77,6 +77,34 @@ export async function checkDockLens(page, src, backend) {
           await frame();
           if (reason || actual === pixels || !same(actual,pixels)) throw Error(backend+" stale selection "+phase);
         }
+        // A failed icon draw must not publish a partial plate under the
+        // requested key. Retry at the same size with the same selection.
+        const icon = document.createElementNS("http://www.w3.org/2000/svg","svg");
+        icon.style.cssText = "position:absolute;width:12px;height:12px;left:4px;top:4px";
+        photo.append(icon);
+        const failure = Error("Interrupted icon");
+        let paints = 0;
+        const trial = tabDockLayers(dock,{paintIcon(ctx) {
+          if (++paints === 1) {
+            ctx.save();
+            ctx.translate(500,0);
+            throw failure;
+          }
+          ctx.fillRect(0,0,24,24);
+        }});
+        try {
+          const draw = () => trial[0].material(bar.getBoundingClientRect(),1,false);
+          try { draw(); throw Error("Missing draw error"); }
+          catch (error) { if (error!==failure) throw error; }
+          const recovered = draw();
+          if (paints!==2 || !recovered.foreground.getContext("2d").getTransform().isIdentity)
+            throw Error("Retry reused incomplete artwork or leaked an icon transform");
+          if (draw().foregroundKey!==recovered.foregroundKey || paints!==2)
+            throw Error("Recovered plate did not resume caching");
+        } finally {
+          trial.forEach(layer=>layer.destroy());
+          icon.remove();
+        }
         // The same dock can switch from a mouse to a pen. Only direct
         // contacts need the additional overhang and room around the bar.
         send("pointerdown",0,"mouse");
