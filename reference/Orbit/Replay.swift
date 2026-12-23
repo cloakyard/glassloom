@@ -176,14 +176,33 @@ private final class PlayerWindow: NSWindow {
             }
             if let cursor { CGWarpMouseCursorPosition(cursor) }
         }
-        func send(_ kind: CGEventType, _ x: CGFloat) throws {
-            guard let window = (CGWindowListCopyWindowInfo(.optionIncludingWindow, id)
-                    as? [[String: Any]])?.first,
-                  let bounds = window[kCGWindowBounds as String] as? [String: CGFloat],
-                  let left = bounds["X"], let top = bounds["Y"] else {
-                throw ReplayError(message: "Slider window disappeared")
+        // WindowServer's layer list also includes non-interactive overlays.
+        // Ask AppKit which window would receive the click instead. Run in
+        // common modes so NSSlider's tracking loop can process each sample.
+        func send(_ kind: CGEventType, _ x: CGFloat) async throws {
+            let local = NSPoint(x: x.rounded(), y: r.height - thumb.y.rounded())
+            let point: CGPoint? = await withCheckedContinuation { continuation in
+                let loop = CFRunLoopGetMain()
+                CFRunLoopPerformBlock(loop, CFRunLoopMode.commonModes.rawValue) {
+                    MainActor.assumeIsolated {
+                        guard let window = NSApp.window(withWindowNumber: Int(id)),
+                              window.isKeyWindow, let display = NSScreen.screens.first else {
+                            continuation.resume(returning: nil)
+                            return
+                        }
+                        let screen = window.convertPoint(toScreen: local)
+                        let target = NSWindow.windowNumber(at: screen, belowWindowWithWindowNumber: 0)
+                        guard !system || (NSApp.isActive && target == window.windowNumber) else {
+                            print("Slider target unavailable", kind.rawValue, local, target, window.windowNumber)
+                            continuation.resume(returning: nil)
+                            return
+                        }
+                        continuation.resume(returning: CGPoint(x: screen.x, y: display.frame.maxY - screen.y))
+                    }
+                }
+                CFRunLoopWakeUp(loop)
             }
-            let point = CGPoint(x: left + x.rounded(), y: top + thumb.y.rounded())
+            guard let point else { throw ReplayError(message: "Orbit does not own the slider point") }
             guard let event = CGEvent(mouseEventSource: nil, mouseType: kind,
                                       mouseCursorPosition: point, mouseButton: .left) else {
                 throw ReplayError(message: "Cannot create slider pointer event")
@@ -191,22 +210,6 @@ private final class PlayerWindow: NSWindow {
             event.setIntegerValueField(.mouseEventClickState, value: 1)
             if let held { event.setIntegerValueField(.mouseEventDeltaX, value: Int64(point.x - held.x)) }
             if system {
-                let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
-                    as? [[String: Any]]
-                let first = windows?.first { row in
-                    guard let rect = row[kCGWindowBounds as String] as? [String: CGFloat],
-                          let x = rect["X"], let y = rect["Y"], let w = rect["Width"], let h = rect["Height"],
-                          (row[kCGWindowAlpha as String] as? Double ?? 1) > 0 else { return false }
-                    return CGRect(x: x, y: y, width: w, height: h).contains(point)
-                }
-                // AppKit can present the raised knob in an auxiliary
-                // window. Like LibraryToolbarDrag, check the owner of
-                // the topmost surface, including during modal tracking.
-                let owner = first?[kCGWindowOwnerPID as String] as? pid_t
-                guard owner == getpid(), NSRunningApplication.current.isActive else {
-                    let layer = first?[kCGWindowLayer as String] as? Int ?? -1
-                    throw ReplayError(message: "Slider event \\(kind.rawValue) blocked at \\(point), window layer \\(layer)")
-                }
                 event.post(tap: .cghidEventTap)
             } else {
                 event.postToPid(getpid())
@@ -214,21 +217,21 @@ private final class PlayerWindow: NSWindow {
             if kind == .leftMouseDown || kind == .leftMouseDragged { held = point }
             if kind == .leftMouseUp { held = nil }
         }
-        try send(.mouseMoved, thumb.x)
+        try await send(.mouseMoved, thumb.x)
         try await Task.sleep(for: .milliseconds(150))
         trace.mark("down")
-        try send(.leftMouseDown, thumb.x)
+        try await send(.leftMouseDown, thumb.x)
         try await Task.sleep(for: .milliseconds(240))
         try await r.capture(to: out.appendingPathComponent("press.png"))
         let travel = (rail.midX - thumb.x) / 2
         for i in 1...10 {
             trace.mark("drag-\(i)")
-            try send(.leftMouseDragged, thumb.x + travel * CGFloat(i)/10)
+            try await send(.leftMouseDragged, thumb.x + travel * CGFloat(i)/10)
             try await Task.sleep(for: .milliseconds(40))
         }
         try await Task.sleep(for: .milliseconds(240))
         try await r.capture(to: out.appendingPathComponent("scrub.png"))
         trace.mark("up")
-        try send(.leftMouseUp, thumb.x + travel)
+        try await send(.leftMouseUp, thumb.x + travel)
     }
 }
