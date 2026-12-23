@@ -2,8 +2,8 @@
   "source": "Simulated direct contacts sent to GPUIView",
   "macOS": "26.7.3",
   "arch": "arm64",
-  "revision": "110d6f95b493dcd87fe6ad8f4cecd7bceb2766bf",
-  "run": "49879603073",
+  "revision": "7cedbfebac4f3c22a8be9c4e0f1625eead8e9967",
+  "run": "51282844507",
   "studies": {
     "ranges": [
       {
@@ -3316,7 +3316,23 @@
           "initial"
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3325,7 +3341,23 @@
           84
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3336,7 +3368,23 @@
         "callbacks": [
           "selection title 11 11"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3345,7 +3393,23 @@
           84
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3356,7 +3420,23 @@
         "callbacks": [
           "selection title 0 5"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3367,7 +3447,23 @@
         "callbacks": [
           "selection title 0 11"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3378,7 +3474,23 @@
         "callbacks": [
           "selection title 11 11"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3387,7 +3499,23 @@
           84
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3398,7 +3526,23 @@
         "callbacks": [
           "selection title 6 11"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3409,7 +3553,23 @@
         "callbacks": [
           "selection title 0 11"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3420,7 +3580,23 @@
         "callbacks": [
           "selection title 6 11"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3429,7 +3605,23 @@
           84
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3438,7 +3630,23 @@
           166
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3449,7 +3657,23 @@
         "callbacks": [
           "selection route 12 19"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3460,7 +3684,23 @@
         "callbacks": [
           "selection route 0 19"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3471,7 +3711,23 @@
         "callbacks": [
           "selection route 12 42"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3480,7 +3736,23 @@
           186
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3489,7 +3761,23 @@
           146
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3500,7 +3788,23 @@
         "callbacks": [
           "selection route 0 5"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3512,7 +3816,23 @@
         "callbacks": [
           "selection route 12 42"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3522,7 +3842,23 @@
           2
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3531,7 +3867,23 @@
           146
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3540,7 +3892,23 @@
           276
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3551,7 +3919,23 @@
         "callbacks": [
           "selection code 0 5"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3560,7 +3944,23 @@
           276
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3569,7 +3969,23 @@
           276
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3578,7 +3994,23 @@
           146
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3589,7 +4021,23 @@
         "callbacks": [
           "selection route 11 11"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3598,7 +4046,23 @@
           84
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3609,7 +4073,23 @@
         "callbacks": [
           "selection title 0 5"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3618,7 +4098,23 @@
           84
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3627,7 +4123,23 @@
           92
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3638,7 +4150,23 @@
         "callbacks": [
           "selection title 0 11"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3649,7 +4177,23 @@
         "callbacks": [
           "selection title 0 5"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3658,7 +4202,23 @@
           76
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3669,7 +4229,23 @@
         "callbacks": [
           "selection title 5 11"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3680,7 +4256,23 @@
         "callbacks": [
           "selection title 0 5"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3689,7 +4281,23 @@
           76
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3698,7 +4306,23 @@
           92
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3709,7 +4333,23 @@
         "callbacks": [
           "selection title 0 11"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3718,7 +4358,23 @@
           92
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3727,7 +4383,23 @@
           166
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": false,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": true,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3738,7 +4410,23 @@
         "callbacks": [
           "selection route 12 19"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3747,7 +4435,23 @@
           166
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3756,7 +4460,23 @@
           178
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3767,7 +4487,23 @@
         "callbacks": [
           "selection route 12 42"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3776,7 +4512,23 @@
           198
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3785,7 +4537,23 @@
           156
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3796,7 +4564,23 @@
         "callbacks": [
           "selection route 0 42"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3808,7 +4592,23 @@
         "callbacks": [
           "selection route 12 42"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3818,7 +4618,23 @@
           2
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3827,7 +4643,23 @@
           136
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3836,7 +4668,23 @@
           146
         ],
         "callbacks": [],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       },
       {
         "action": [
@@ -3847,7 +4695,23 @@
         "callbacks": [
           "selection route 11 11"
         ],
-        "accessibility": {}
+        "accessibility": {
+          "Gate code": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": null
+          },
+          "Route": {
+            "focused": true,
+            "role": "AXTextArea",
+            "value": "North shore\nVisible at dawn\nReturn by noon"
+          },
+          "Trail name": {
+            "focused": false,
+            "role": "AXTextField",
+            "value": "Cafe\u0301 trail"
+          }
+        }
       }
     ],
     "touch_targets": [
@@ -6697,6 +7561,1872 @@
         ],
         "callbacks": [
           "playback reset Mixed false 0 1"
+        ],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          170,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          320,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "cancel",
+          320,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          250,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          320,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          320,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          170,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          250,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          250,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          170,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          320,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          320,
+          212
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          320,
+          212
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          170,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          320,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          170,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          170,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          170,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          320,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          260,
+          320,
+          2
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          320,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          260,
+          320,
+          2
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          170,
+          156
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          250,
+          156
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          320,
+          156
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                1
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                0
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          320,
+          156
+        ],
+        "callbacks": [
+          "playback quality Mixed false 2 1"
+        ],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                0
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          320,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                0
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          170,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                0
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          170,
+          210
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                0
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          170,
+          172
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Autoplay": {
+            "enabled": true,
+            "focused": true,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Lossless": {
+            "enabled": false,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 0
+          },
+          "Normalize audio": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 2
+          },
+          "Quality": {
+            "choices": [
+              [
+                "Low",
+                true,
+                0
+              ],
+              [
+                "Auto",
+                false,
+                0
+              ],
+              [
+                "High",
+                true,
+                1
+              ]
+            ],
+            "focused": false,
+            "role": "AXRadioGroup",
+            "value": null
+          },
+          "Repeats": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "value": 1
+          },
+          "Reset": {
+            "focused": false,
+            "role": "AXButton",
+            "value": null
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          170,
+          172
+        ],
+        "callbacks": [
+          "playback quality Mixed false 0 1"
         ],
         "accessibility": {
           "Autoplay": {
@@ -11960,6 +14690,156 @@
       {
         "action": [
           "down",
+          535,
+          171
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02",
+              "Clip 03"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          535,
+          70
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02",
+              "Clip 03"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          535,
+          70
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02",
+              "Clip 03"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
           335,
           83
         ],
@@ -13081,6 +15961,1397 @@
             "height": 44,
             "role": "AXOutline",
             "selected": [],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          335,
+          125
+        ],
+        "callbacks": [
+          "rows clip 2 true manual"
+        ],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          335,
+          214
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 02"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          335,
+          214
+        ],
+        "callbacks": [
+          "rows clip 4 true manual"
+        ],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          335,
+          154
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "hold",
+          335,
+          154
+        ],
+        "callbacks": [
+          "rows menu Clip 3"
+        ],
+        "accessibility": {
+          "Add to selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Select Clip 03": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          335,
+          154
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Add to selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Select Clip 03": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          381,
+          225
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Add to selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clear selection": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Select Clip 03": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Select range": {
+            "enabled": true,
+            "focused": false,
+            "height": 44,
+            "role": "AXMenuItem",
+            "value": null
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          381,
+          225
+        ],
+        "callbacks": [
+          "rows Add Clip 3 {3, 4}"
+        ],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          535,
+          214
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          535,
+          125
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          535,
+          125
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          535,
+          214
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          535,
+          70
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "cancel",
+          535,
+          70
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          535,
+          214
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          535,
+          70
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          341,
+          85,
+          2
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          535,
+          70
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          341,
+          85,
+          2
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          535,
+          214
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          535,
+          70
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          535,
+          70
+        ],
+        "callbacks": [
+          "rows move [3, 4]"
+        ],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 03",
+              "Clip 04",
+              "Clip 01",
+              "Clip 02",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          535,
+          83
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 03",
+              "Clip 04",
+              "Clip 01",
+              "Clip 02",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "move",
+          535,
+          185
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 03",
+              "Clip 04",
+              "Clip 01",
+              "Clip 02",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "up",
+          535,
+          185
+        ],
+        "callbacks": [
+          "rows move [3, 4]"
+        ],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
+            "value": null,
+            "visible": [
+              "Clip 01",
+              "Clip 02",
+              "Clip 03",
+              "Clip 04",
+              "Clip 05"
+            ],
+            "width": 201
+          },
+          "Stations": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Station 02"
+            ],
+            "value": null,
+            "visible": [
+              "Station 01",
+              "Station 02",
+              "Station 03",
+              "Station 04",
+              "Station 05"
+            ]
+          },
+          "Touch spacing": {
+            "enabled": true,
+            "focused": false,
+            "role": "AXCheckBox",
+            "value": 1
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          335,
+          125
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Clips": {
+            "focused": false,
+            "height": 44,
+            "role": "AXOutline",
+            "selected": [
+              "Clip 03",
+              "Clip 04"
+            ],
             "value": null,
             "visible": [
               "Clip 01",
