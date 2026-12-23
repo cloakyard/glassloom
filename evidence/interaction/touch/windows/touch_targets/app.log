@@ -9,3 +9,5 @@ playback repeat Off false 0 3
 playback repeat Off false 0 2
 playback repeat Off false 0 3
 playback reset Mixed false 0 1
+playback quality Mixed false 2 1
+playback quality Mixed false 0 1

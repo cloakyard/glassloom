@@ -15,6 +15,12 @@ rows Range Clip 1 {1, 2, 3}
 rows menu Clip 1
 rows choose Clip 0
 rows clip 2 true manual
+rows clip 4 true manual
+rows menu Clip 3
+rows Add Clip 3 {3, 4}
+rows move [3, 4]
+rows move [3, 4]
+rows clip 2 true manual
 rows move 1
 rows move 3
 rows clip 2 true seconds-asc

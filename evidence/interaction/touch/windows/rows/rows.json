@@ -488,7 +488,7 @@
       "width": 201
     }
   },
-  "release-48": {
+  "release-49": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -519,6 +519,36 @@
     }
   },
   "release-51": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 02",
+        "Station 03",
+        "Station 04",
+        "Station 05"
+      ],
+      "selected": [
+        "Station 02"
+      ],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 01",
+        "Clip 02",
+        "Clip 03",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 02",
+        "Clip 03"
+      ],
+      "height": 44,
+      "width": 201
+    }
+  },
+  "release-54": {
     "Select Clip 03": {
       "role": "MenuItem",
       "height": 44,
@@ -540,7 +570,7 @@
       "enabled": true
     }
   },
-  "release-53": {
+  "release-56": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -569,7 +599,7 @@
       "width": 201
     }
   },
-  "release-56": {
+  "release-59": {
     "Select Clip 01": {
       "role": "MenuItem",
       "height": 44,
@@ -591,7 +621,7 @@
       "enabled": true
     }
   },
-  "release-58": {
+  "release-61": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -622,7 +652,7 @@
       "width": 201
     }
   },
-  "release-61": {
+  "release-64": {
     "Select Clip 01": {
       "role": "MenuItem",
       "height": 44,
@@ -644,7 +674,7 @@
       "enabled": true
     }
   },
-  "release-63": {
+  "release-66": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -667,35 +697,6 @@
         "Clip 05"
       ],
       "selected": [],
-      "height": 44,
-      "width": 201
-    }
-  },
-  "release-65": {
-    "Stations": {
-      "visible": [
-        "Station 01",
-        "Station 02",
-        "Station 03",
-        "Station 04",
-        "Station 05"
-      ],
-      "selected": [
-        "Station 02"
-      ],
-      "height": 44
-    },
-    "Clips": {
-      "visible": [
-        "Clip 01",
-        "Clip 02",
-        "Clip 03",
-        "Clip 04",
-        "Clip 05"
-      ],
-      "selected": [
-        "Clip 02"
-      ],
       "height": 44,
       "width": 201
     }
@@ -729,7 +730,58 @@
       "width": 201
     }
   },
+  "release-70": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 02",
+        "Station 03",
+        "Station 04",
+        "Station 05"
+      ],
+      "selected": [
+        "Station 02"
+      ],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 01",
+        "Clip 02",
+        "Clip 03",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 04"
+      ],
+      "height": 44,
+      "width": 201
+    }
+  },
   "release-73": {
+    "Select Clip 03": {
+      "role": "MenuItem",
+      "height": 44,
+      "enabled": true
+    },
+    "Add to selection": {
+      "role": "MenuItem",
+      "height": 44,
+      "enabled": true
+    },
+    "Select range": {
+      "role": "MenuItem",
+      "height": 44,
+      "enabled": true
+    },
+    "Clear selection": {
+      "role": "MenuItem",
+      "height": 44,
+      "enabled": true
+    }
+  },
+  "release-75": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -752,13 +804,14 @@
         "Clip 05"
       ],
       "selected": [
-        "Clip 02"
+        "Clip 03",
+        "Clip 04"
       ],
       "height": 44,
       "width": 201
     }
   },
-  "release-76": {
+  "release-78": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -781,42 +834,14 @@
         "Clip 05"
       ],
       "selected": [
-        "Clip 02"
+        "Clip 03",
+        "Clip 04"
       ],
       "height": 44,
       "width": 201
     }
   },
-  "release-80": {
-    "Stations": {
-      "visible": [
-        "Station 01",
-        "Station 02",
-        "Station 03",
-        "Station 04",
-        "Station 05"
-      ],
-      "selected": [
-        "Station 02"
-      ],
-      "height": 44
-    },
-    "Clips": {
-      "visible": [
-        "Clip 03",
-        "Clip 01",
-        "Clip 02",
-        "Clip 04",
-        "Clip 05"
-      ],
-      "selected": [
-        "Clip 02"
-      ],
-      "height": 44,
-      "width": 201
-    }
-  },
-  "release-83": {
+  "release-81": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -839,7 +864,8 @@
         "Clip 05"
       ],
       "selected": [
-        "Clip 02"
+        "Clip 03",
+        "Clip 04"
       ],
       "height": 44,
       "width": 201
@@ -868,13 +894,74 @@
         "Clip 05"
       ],
       "selected": [
-        "Clip 02"
+        "Clip 03",
+        "Clip 04"
       ],
       "height": 44,
       "width": 201
     }
   },
-  "release-88": {
+  "release-89": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 02",
+        "Station 03",
+        "Station 04",
+        "Station 05"
+      ],
+      "selected": [
+        "Station 02"
+      ],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 03",
+        "Clip 04",
+        "Clip 01",
+        "Clip 02",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 03",
+        "Clip 04"
+      ],
+      "height": 44,
+      "width": 201
+    }
+  },
+  "release-92": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 02",
+        "Station 03",
+        "Station 04",
+        "Station 05"
+      ],
+      "selected": [
+        "Station 02"
+      ],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 01",
+        "Clip 02",
+        "Clip 03",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 03",
+        "Clip 04"
+      ],
+      "height": 44,
+      "width": 201
+    }
+  },
+  "release-94": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -903,7 +990,210 @@
       "width": 201
     }
   },
-  "release-90": {
+  "release-97": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 02",
+        "Station 03",
+        "Station 04",
+        "Station 05"
+      ],
+      "selected": [
+        "Station 02"
+      ],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 01",
+        "Clip 02",
+        "Clip 03",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 02"
+      ],
+      "height": 44,
+      "width": 201
+    }
+  },
+  "release-102": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 02",
+        "Station 03",
+        "Station 04",
+        "Station 05"
+      ],
+      "selected": [
+        "Station 02"
+      ],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 01",
+        "Clip 02",
+        "Clip 03",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 02"
+      ],
+      "height": 44,
+      "width": 201
+    }
+  },
+  "release-105": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 02",
+        "Station 03",
+        "Station 04",
+        "Station 05"
+      ],
+      "selected": [
+        "Station 02"
+      ],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 01",
+        "Clip 02",
+        "Clip 03",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 02"
+      ],
+      "height": 44,
+      "width": 201
+    }
+  },
+  "release-109": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 02",
+        "Station 03",
+        "Station 04",
+        "Station 05"
+      ],
+      "selected": [
+        "Station 02"
+      ],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 03",
+        "Clip 01",
+        "Clip 02",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 02"
+      ],
+      "height": 44,
+      "width": 201
+    }
+  },
+  "release-112": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 02",
+        "Station 03",
+        "Station 04",
+        "Station 05"
+      ],
+      "selected": [
+        "Station 02"
+      ],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 01",
+        "Clip 02",
+        "Clip 03",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 02"
+      ],
+      "height": 44,
+      "width": 201
+    }
+  },
+  "release-115": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 02",
+        "Station 03",
+        "Station 04",
+        "Station 05"
+      ],
+      "selected": [
+        "Station 02"
+      ],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 01",
+        "Clip 02",
+        "Clip 03",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 02"
+      ],
+      "height": 44,
+      "width": 201
+    }
+  },
+  "release-117": {
+    "Stations": {
+      "visible": [
+        "Station 01",
+        "Station 02",
+        "Station 03",
+        "Station 04",
+        "Station 05"
+      ],
+      "selected": [
+        "Station 02"
+      ],
+      "height": 44
+    },
+    "Clips": {
+      "visible": [
+        "Clip 01",
+        "Clip 02",
+        "Clip 03",
+        "Clip 04",
+        "Clip 05"
+      ],
+      "selected": [
+        "Clip 02"
+      ],
+      "height": 44,
+      "width": 201
+    }
+  },
+  "release-119": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -930,7 +1220,7 @@
       "width": 201
     }
   },
-  "release-92": {
+  "release-121": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -959,7 +1249,7 @@
       "width": 201
     }
   },
-  "release-95": {
+  "release-124": {
     "Select Clip 18": {
       "role": "MenuItem",
       "height": 44,
@@ -981,7 +1271,7 @@
       "enabled": true
     }
   },
-  "release-97": {
+  "release-126": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -1012,7 +1302,7 @@
       "width": 201
     }
   },
-  "release-99": {
+  "release-128": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -1041,7 +1331,7 @@
       "width": 201
     }
   },
-  "release-101": {
+  "release-130": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -1068,7 +1358,7 @@
       "width": 201
     }
   },
-  "release-103": {
+  "release-132": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -1101,7 +1391,7 @@
       "width": 201
     }
   },
-  "release-106": {
+  "release-135": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -1134,7 +1424,7 @@
       "width": 201
     }
   },
-  "release-108": {
+  "release-137": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -1169,7 +1459,7 @@
       "width": 201
     }
   },
-  "release-110": {
+  "release-139": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -1198,7 +1488,7 @@
       "width": 201
     }
   },
-  "release-113": {
+  "release-142": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -1227,7 +1517,7 @@
       "width": 201
     }
   },
-  "release-115": {
+  "release-144": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -1256,7 +1546,7 @@
       "width": 201
     }
   },
-  "release-118": {
+  "release-147": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -1285,7 +1575,7 @@
       "width": 201
     }
   },
-  "release-123": {
+  "release-152": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -1314,7 +1604,7 @@
       "width": 201
     }
   },
-  "release-127": {
+  "release-156": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -1343,7 +1633,7 @@
       "width": 225
     }
   },
-  "release-128": {
+  "release-157": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -1369,7 +1659,7 @@
       "width": 225
     }
   },
-  "release-129": {
+  "release-158": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -1385,17 +1675,17 @@
     },
     "Clips": {
       "visible": [
-        "Clip 12",
         "Clip 13",
         "Clip 14",
-        "Clip 15"
+        "Clip 15",
+        "Clip 16"
       ],
       "selected": [],
       "height": 44,
       "width": 225
     }
   },
-  "release-130": {
+  "release-159": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -1411,17 +1701,17 @@
     },
     "Clips": {
       "visible": [
-        "Clip 12",
         "Clip 13",
         "Clip 14",
-        "Clip 15"
+        "Clip 15",
+        "Clip 16"
       ],
       "selected": [],
       "height": 44,
       "width": 225
     }
   },
-  "release-131": {
+  "release-160": {
     "Stations": {
       "visible": [
         "Station 01",
@@ -1450,7 +1740,7 @@
       "width": 225
     }
   },
-  "release-133": {
+  "release-162": {
     "Stations": {
       "visible": [
         "Station 01",
