@@ -68,7 +68,9 @@ button:enabled:active:not(.face,[role=tab]) { background-color:var(--soft) }
   background:var(--wash);
   box-shadow:inset 0 1px 1px #ffffff5e,inset 0 0 0 1px #ffffff24,0 6px 18px #100b1924;
 }
-#finish { touch-action:pinch-zoom; -webkit-touch-callout:none; padding:0 14px; font-size:.91rem; font-weight:600; gap:7px }
+#theme { background:transparent }
+#theme-face { display:grid; place-items:center; width:44px; height:44px; border-radius:999px }
+#finish { order:1; touch-action:pinch-zoom; -webkit-touch-callout:none; padding:0 14px; font-size:.91rem; font-weight:600; gap:7px }
 #finish svg { width:18px; height:18px }
 #finish [data-icon=chevron] svg { width:11px; height:11px }
 main:has(#settings:popover-open) #finish [data-icon=chevron] svg { transform:rotate(180deg) }
@@ -306,6 +308,75 @@ ul { list-style:none; padding:0; margin:16px 0 }
   box-shadow:inset 0 1px 1px #ffffff59,inset 0 -1px 1px #ffffff30,0 4px 12px #09091436;
 }
 #dock [data-gl-highlight] svg, #dock [aria-selected=true] svg { stroke-width:2.2 }
+/* A Mac pointer keeps the source button in place. The SwiftUI reference
+   scales the panel about the point under that button. The touch path
+   above replaces the opener, with a separate trajectory for each edge. */
+@media (pointer:fine) {
+  :root { --gap:clamp(14px,3.5vw,28px); --edge:clamp(22px,5.4vw,28px) }
+  #theme-face { height:28px }
+  #theme-face svg { width:14px; height:14px }
+  header #finish { order:0; min-width:108px; min-height:46px; margin-block:-1px; font-size:.9375rem }
+  #finish [data-icon=chevron], #settings label span { display:none }
+  #settings label { font-size:1rem; font-weight:500; gap:12px; padding-inline:14px }
+  #settings label::before { margin-inline:3px }
+  #settings {
+    --hinge:clamp(0px,100% - (var(--from-left) + var(--from-right))/2,100%);
+    --panel-motion:var(--span) var(--curve);
+    --seed:inset(0 round 26px);
+  }
+  #settings::before, #settings:popover-open::before {
+    inset:0; border-radius:26px; translate:none;
+    box-shadow:inset 0 1px 1px #ffffff15,0 8px 16px rgb(0 0 0 / .2);
+    transform-origin:var(--hinge) top;
+    transition:transform var(--panel-motion), opacity var(--panel-motion);
+  }
+  #settings::before { transform:scale(.45) }
+  #settings:popover-open::before { transform:scale(1) }
+  #settings #menu-ink, #settings:popover-open #menu-ink {
+    transform-origin:var(--hinge) top; filter:none;
+    transition:opacity var(--panel-motion),transform var(--panel-motion);
+  }
+  #settings #menu-ink { transform:scale(.45) }
+  #settings:popover-open #menu-ink { transform:scale(1) }
+  @starting-style {
+    #settings:popover-open::before { transform:scale(.45); inset:0; border-radius:26px; translate:none }
+    #settings:popover-open #menu-ink { filter:none; transform:scale(.45) }
+  }
+  :root[data-theme=dark]:not([data-finish=Clear]) { --wash:rgb(0 0 0 / .53) }
+  :root[data-theme=dark] #dock { --gl-tab-selection:#ffffff08 }
+  /* In the light Mac capture the selection is slightly darker than
+     the neutral dock. Keep Clear transparent over the landscape. */
+  :root[data-theme=light][data-finish=Regular] #player { --wash:rgb(255 251 248 / .51) }
+  :root[data-theme=light][data-finish=Regular] header { --wash:rgb(255 230 222 / .81) }
+  :root[data-theme=light][data-finish=Regular] #dock {
+    --gl-tab-wash:rgb(255 254 254 / .75);
+    --gl-tab-selection:#00000008;
+  }
+  /* The shader already paints the pointer lens. Reserve the larger
+     secondary highlight for touch and pen. */
+  #dock[data-gl-live][data-gl-pressed] .gl-selection .gl-selection-face[data-gl-mouse] {
+    box-shadow:none;
+  }
+  :root[data-theme=dark] #rail { --track:rgb(255 255 255 / .09) }
+  #artist { font-size:1rem; font-weight:600; opacity:.7 }
+  .timeline { margin-top:0 }
+  #rail { height:6px; top:calc(50% - 3px) }
+  #thumb { height:20px }
+  #thumb:not([data-lift]) { opacity:.86 }
+  :root[data-theme=dark] #player[data-gl-live],
+  :root[data-theme=dark] #dock[data-gl-live],
+  :root[data-theme=dark] header .face[data-gl-live] { box-shadow:inset 0 1px 1px #ffffff17,0 10px 20px #08040828 }
+  @supports (backdrop-filter:blur(1px)) {
+    main:has(#finish[data-gl-live]) #settings::before,
+    main:has(#finish[data-gl-live]) #settings:popover-open::before {
+      background:light-dark(#fffdf88f,#4a210936);
+      backdrop-filter:saturate(1.04) blur(8px) brightness(.58);
+    }
+    :root[data-theme=light] main:has(#finish[data-gl-live]) #settings::before {
+      backdrop-filter:saturate(1.22) blur(11px);
+    }
+  }
+}
 #message { position:absolute; bottom:90px; border-radius:18px; background:var(--solid); padding:12px; max-width:85% }
 @container (height < 455px) {
   #player { --art-size:min(62cqw,calc(100cqh - 221px)); padding:17px 21px; border-radius:30px }
@@ -339,7 +410,7 @@ ul { list-style:none; padding:0; margin:16px 0 }
   #graphics::details-content { transition:none !important }
 }
 @media (forced-colors:active),(prefers-contrast:more) {
-  :root { --wash:var(--solid) }
+  :root, :root[data-theme=light], :root[data-theme=dark]:not([data-finish=Clear]) { --wash:var(--solid) }
   #artist,.times { opacity:1 }
   #scrub #rail { display:none }
   #scrub #seek { opacity:1 }

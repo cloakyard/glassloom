@@ -6,6 +6,47 @@ import {chromium,firefox,webkit} from "playwright";
 const file = pathToFileURL(process.argv[2]).href;
 const flags = ["--use-angle=swiftshader","--enable-unsafe-swiftshader","--enable-unsafe-webgpu",
   "--enable-features=Vulkan","--use-vulkan=swiftshader"];
+async function checkDesktop(browser) {
+  const page = await browser.newPage({offline:true,viewport:{width:390,height:724},reducedMotion:"no-preference"});
+  await page.addInitScript(()=>Object.defineProperty(navigator,"gpu",{value:{requestAdapter:async()=>null}}));
+  await page.goto(file,{waitUntil:"domcontentloaded"});
+  await page.waitForFunction(()=>document.querySelector("#dock").hasAttribute("data-gl-tab-ink"));
+  assert.equal(await page.locator("html").getAttribute("data-finish"),"Regular");
+  const menu = await page.evaluate(()=>{
+    const button = document.querySelector("#finish"), panel = document.querySelector("#settings");
+    button.click();
+    const source = button.getBoundingClientRect(), box = panel.getBoundingClientRect();
+    const animations = panel.getAnimations({subtree:true});
+    for (const a of animations) { a.pause(); a.currentTime = 90; }
+    const plate = getComputedStyle(panel,"::before");
+    const ink = getComputedStyle(document.querySelector("#menu-ink"));
+    return {gap:box.top-source.bottom,size:[box.width,box.height],
+      pivot:box.left+parseFloat(plate.transformOrigin)-source.left-source.width/2,
+      scale:new DOMMatrix(plate.transform).a, labels:new DOMMatrix(ink.transform).a};
+  });
+  assert.deepEqual(menu.size,[224,228]);
+  assert(Math.abs(menu.gap-7)<.1 && Math.abs(menu.pivot)<1,"Menu moved away from the button");
+  assert(menu.scale>.45 && menu.scale<1 && Math.abs(menu.scale-menu.labels)<.001,
+    "Desktop menu and labels must expand together");
+  await page.evaluate(()=>document.querySelector("#settings").getAnimations({subtree:true}).forEach(a=>a.finish()));
+  await page.keyboard.press("Escape");
+  await page.locator("#settings").waitFor({state:"hidden"});
+  const [tab,queue] = await Promise.all(["#listen","#queue"].map(s=>page.locator(s).boundingBox()));
+  const y = tab.y+tab.height/2;
+  await page.mouse.move(tab.x+tab.width/2,y);
+  await page.mouse.down();
+  await page.waitForFunction(()=>document.querySelector(".gl-selection-face").getBoundingClientRect().height>=54);
+  await page.mouse.move(queue.x,y);
+  await page.waitForFunction(()=>document.querySelector("#dock").hasAttribute("data-gl-tracking"));
+  const lens = await page.locator(".gl-selection-face").boundingBox();
+  assert(Math.abs(lens.x+lens.width/2-queue.x)<2 && lens.width<=tab.width+9,
+    "Mouse drag lost the compact lens");
+  await page.mouse.move(queue.x+queue.width/2,y);
+  await page.mouse.up();
+  await page.waitForFunction(()=>document.querySelector("#queue").getAttribute("aria-selected")==="true" &&
+    !document.querySelector(".gl-selection-face").style.transform);
+  await page.close();
+}
 async function check(engine,backend) {
   const browser = await engine.launch(engine===chromium ? {args:flags} : {});
   const live = backend!=="Solid";
@@ -375,6 +416,10 @@ async function check(engine,backend) {
     }
     assert.deepEqual(errors,[]);
     assert.deepEqual(external,[]);
+    if (backend==="WebGL 2") {
+      await page.close();
+      await checkDesktop(browser);
+    }
     console.log(engine.name(),browser.version(),backend,"passed");
   } finally { await browser.close(); }
 }

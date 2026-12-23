@@ -98,7 +98,7 @@ get("theme").onclick = () => {
   const light = root.dataset.theme === "dark";
   root.dataset.theme = light ? "light" : "dark";
   get("theme").setAttribute("aria-label",light ? "Use dark appearance" : "Use light appearance");
-  icon(get("theme"),light ? "moon" : "sun");
+  icon(get("theme-face"),light ? "moon" : "sun");
   surface.invalidate();
 };
 

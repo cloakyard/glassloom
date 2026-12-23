@@ -16,7 +16,7 @@ Open **Orbit.html** in a browser that runs local JavaScript. You can also copy j
 1. Hold the timeline away from the thumb. The lens and time should preview your touch immediately. Drag, pause, then lift to seek. Press Escape during a drag to cancel. Tap **Play** and save a track with the heart. Favorites and playback history last until you reload.
 2. Tap the stacked layers button or hold it and slide down. On a portrait phone, look for the round button at the top right. The checkmark stays on the current finish until you lift over a choice. Release outside the menu and button to cancel. When all rows fit, you can also slide between them after opening. With a keyboard, press ↓ on the button, use the arrow keys to change the finish and press Enter to close. **Solid** disables refraction. The sun or moon changes appearance without changing the photo.
 3. Drag the record sleeve. Watch a bright edge of the landscape pass under the player. Let go, then catch it on the return. Reduce Motion keeps the player still.
-4. Hold **Playing** and pull toward the left edge. The bar widens slightly and the lens resists the pull. Slide slowly toward **Queue**. Halfway across, the lens should magnify and tint parts of both tabs. The player stays visible until release. Release on Queue to switch, or release outside the bar to cancel. With a keyboard, use the arrow keys on the tabs and scrubber.
+4. Hold **Playing** and pull toward the left edge. The lens resists the pull. Slide slowly toward **Queue**. On touch the bar widens and the lens can tint parts of both tabs. With a mouse the accent moves between whole labels and the magnification eases out at the boundary. Release on Queue to switch, or release outside the bar to cancel. With a keyboard, use the arrow keys on the tabs and scrubber.
 
 The [Web renderer](../../ports/web/README.md) refracts the supplied landscape, the scrubber track and the dock’s symbols and labels. The browser composites the finish menu over the artwork. Expand the renderer name in that menu for details. WebGL 2 can take over when WebGPU offers no adapter. Reduced transparency, increased contrast and graphics failures can also select solid controls.
 
@@ -31,7 +31,7 @@ On a Mac with Xcode 26 or newer, select the Orbit scheme and a Mac, iPhone or iP
 
 Start with **First Light** paused in dark appearance. The Mac window defaults to a 390 × 724 pt content area. Set the Web viewport to the same size. Compare the finish menu, the slider at one quarter, the player passing behind the dock and the selection halfway to **Queue**. Inspect the player rim and center separately.
 
-In the Mac replay on macOS 26.7.3 (25G342, AppKit mouse, 1×, Reduce Motion off), the menu settled at 224 × 228 pt, 7 pt below the button. With a mouse or a short landscape viewport, the Web menu uses the same size at default text scale, an 8 px gap and 44 px rows. It uses the [Mac example’s spring settings](../../reference/Orbit/Orbit/Orbit.swift).
+In the Mac replay on macOS 26.7.3 (25G342, AppKit mouse, 1×, Reduce Motion off), the menu settled at 224 × 228 pt, 7 pt below the button. With a fine pointer at the same viewport and default text scale, the Web panel uses the same dimensions, gap and 44 px rows. Its surface and lettering grow together from beneath the button using the [Mac example’s spring settings](../../reference/Orbit/Orbit/Orbit.swift).
 
 On a touch phone in portrait, the glass tilts away from the button before widening. The labels stay upright and the checkmark should remain inside the moving edge. Try sliding across rows, cancelling and reopening during dismissal. Then hold **Playing** and release without moving. Watch the selection fill return as the lens settles.
 
@@ -57,4 +57,8 @@ The test runs with networking disabled. Chromium checks WebGPU and WebGL 2 separ
 
 The workflow checks that the macOS, simulator and device builds contain both images and all three tracks. **Orbit-Mac.zip** contains an ad hoc signed Apple silicon app for macOS 26 or later. It is not notarized. If macOS blocks it, build the included Xcode project from **Orbit-Xcode**.
 
-The separate [Mac replay](../../reference/Orbit/Replay.swift) uses AppKit mouse events in a SwiftUI window and records only that window. **Orbit-Mac-captures** contains the images and the OS, scale, accessibility settings and control positions in `conditions.json`. Use physical devices to judge touch and display timing.
+The [Mac replay](../../reference/Orbit/Replay.swift) uses AppKit mouse events and exercises the system slider with Quartz. **Orbit-Mac-captures** has `dark` and `light` folders. Check `conditions.json` for the OS, scale, accessibility settings, control positions and actual seek result. A failed replay can leave partial captures.
+
+Compare the custom SwiftUI panel in `menu-motion` separately from the SwiftUI Menu fixture in `system-menu`. These and `tab-motion` and `slider-motion` each pair tightly packed `frames.bgra` with a `timeline.json`. Frame offsets are `index × width × height × 4` bytes. Subtract the relevant event’s `ms` from each entry in `frames_ms` to measure elapsed time. ScreenCaptureKit may skip frames. Use physical devices to judge touch and display timing.
+
+In the light macOS 26.7.3 replay (25G342, AppKit mouse, 1×, standard motion and transparency), the first captured frame showing the system menu already contained every row. The capture had no intermediate samples during the press. Glassloom uses a full-size first frame for desktop menu buttons. Orbit’s custom finish panel keeps its spring.

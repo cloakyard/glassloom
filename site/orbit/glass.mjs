@@ -25,7 +25,8 @@ reading.set("frost.active.clear",0);
 
 export function thumbMotion(invalidate) {
   const el = get("thumb"), rail = get("rail");
-  const {width,height} = lenses.thumb;
+  const {width} = lenses.thumb;
+  let height = lenses.thumb.height;
   rail.style.setProperty("--thumb-width",width+"px");
   rail.style.setProperty("--thumb-height",height+"px");
   const spring = createLift(createSpring({duration:235,bounce:.24}));
@@ -69,6 +70,7 @@ export function thumbMotion(invalidate) {
       speed = 0;
       last = 0;
       span = rail.getBoundingClientRect().width;
+      height = el.offsetHeight || lenses.thumb.height;
       size = type === "touch" ? lenses.touch : lenses.pointer;
       el.dataset.contact = type;
       spring.press(performance.now());
@@ -239,7 +241,8 @@ function maskPanel(panel,controls) {
 export function mountGlass(dock,scene) {
   const root = document.documentElement;
   const settings = get("settings"), bar = get("dock"), panel = get("player");
-  const mask = maskPanel(panel,[bar,get("theme"),get("finish")]);
+  root.dataset.finish = settings.querySelector("input[name=finish]:checked").value;
+  const mask = maskPanel(panel,[bar,get("theme-face"),get("finish")]);
   const glyphs = new Map([...bar.querySelectorAll("[role=tab]")].map(tab=>
     [tab,new Path2D(tab.querySelector("path").getAttribute("d"))]));
   const photo = new Image();
@@ -277,7 +280,7 @@ export function mountGlass(dock,scene) {
       }),
       ...scrubLayers(),
       {...editorLayer(get("finish"),finish),enabled:()=>!covered},
-      {...editorLayer(get("theme"),finish),enabled:()=>!covered},
+      {...editorLayer(get("theme-face"),finish),enabled:()=>!covered},
       ...tabDockLayers(dock,{
         finish:()=>({strength:Math.max(.42,strength)}),
         paintIcon(ctx,tab,selected) {
@@ -348,7 +351,7 @@ function mountFinishMenu(menu) {
     // landscape windows the button stays available above the menu.
     // The round opener nests inside the final corner on touch.
     const overlap = touchMenu.matches ? 3 : 0;
-    const top = touchMenu.matches ? box.top-overlap : box.bottom+8;
+    const top = touchMenu.matches ? box.top-overlap : box.bottom+7;
     const end = header.getBoundingClientRect().right+overlap;
     const room = end-header.querySelector("h1").getBoundingClientRect().right-16;
     menu.style.setProperty("--menu-width",(touchMenu.matches ? Math.max(180,Math.min(224,room)) : 224)+"px");
