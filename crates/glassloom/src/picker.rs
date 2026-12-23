@@ -107,7 +107,7 @@ fn track_contact(
                     return;
                 };
                 if event.position == event.start_position {
-                    w.preview_touch(state.entity_id(), index, cx);
+                    crate::touch::preview_press(w, state.entity_id(), index, cx);
                 }
                 // The first offer can be stationary. Register interest now so
                 // the recognizer offers the first movement before scrolling.
@@ -583,8 +583,6 @@ impl RenderOnce for GlassSegmentedPicker {
                         if !crate::picker_access::pointer_takes_focus() {
                             window.prevent_default();
                         }
-                        #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
-                        let _ = window;
                         down.update(cx, |s, cx| {
                             s.set(
                                 Interaction {
@@ -595,6 +593,7 @@ impl RenderOnce for GlassSegmentedPicker {
                                 cx,
                             )
                         });
+                        crate::request_glass_frame(window);
                     })
                     .on_mouse_up(MouseButton::Left, move |_, w, cx| {
                         let armed = up.read(cx).interaction.origin.is_some();

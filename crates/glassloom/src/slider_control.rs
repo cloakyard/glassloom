@@ -448,7 +448,7 @@ impl RenderOnce for GlassSlider {
                     {
                         use crate::touch::{self, Capture, Drag};
                         let update = drag.clone();
-                        touch::on_thumb_press(w, tracking.entity_id(), _hitbox.clone());
+                        touch::on_press(w, tracking.entity_id(), _hitbox.clone(), |_| Some(0));
                         touch::on_drag(
                             w,
                             gpui::Axis::Horizontal,

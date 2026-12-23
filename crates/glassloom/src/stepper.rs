@@ -442,6 +442,7 @@ impl RenderOnce for GlassStepper {
                         cx.notify();
                         s.generation
                     });
+                    crate::request_glass_frame(w);
                     down(Input::Key(half.key()), w, cx);
                     // Hold only a weak handle while asleep. The original gesture
                     // cannot wake up a replacement, or a later press on this view.

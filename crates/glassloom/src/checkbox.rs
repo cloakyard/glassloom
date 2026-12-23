@@ -345,6 +345,7 @@ impl RenderOnce for GlassCheckbox {
                 .on_mouse_down(MouseButton::Left, move |_, w, cx| {
                     w.prevent_default();
                     state.update(cx, |s, cx| s.track(Tracking::down(Some(value)), cx));
+                    crate::request_glass_frame(w);
                     cx.stop_propagation();
                 })
                 .on_mouse_up_out(MouseButton::Left, move |_, _, cx| {

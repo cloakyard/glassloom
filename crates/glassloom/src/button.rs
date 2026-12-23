@@ -1185,11 +1185,12 @@ impl RenderOnce for GlassButton {
                                 let inside = !disabled
                                     && hitbox.is_hovered(window)
                                     && state.read(cx).target.tracks(event.position);
-                                let next = state
-                                    .read(cx)
-                                    .tracking
+                                let current = state.read(cx).tracking;
+                                let next = current
                                     .moved(event.pressed_button == Some(MouseButton::Left), inside);
-                                state.update(cx, |s, cx| s.track(next, cx));
+                                if next != current {
+                                    state.update(cx, |s, cx| s.track(next, cx));
+                                }
                             }
                         });
                     }
@@ -1387,6 +1388,7 @@ impl RenderOnce for GlassButton {
                         cx.stop_propagation();
                     }
                     down.update(cx, |s, cx| s.track(Tracking::down(toggle), cx));
+                    crate::request_glass_frame(window);
                 })
                 .on_mouse_up_out(MouseButton::Left, move |_, _window, cx| {
                     #[cfg(gpui_accesskit)]
