@@ -489,6 +489,9 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
                 record.shifted.set(true);
             }
             40 => {
+                // Moving the parent must withdraw the preview while the
+                // finger is still down. A late lift must not commit it.
+                assert_eq!(sizes, [232, 106]);
                 send(contacts.up(1));
                 record.shifted.set(false);
                 record.direction.set(GlassLayoutDirection::LeftToRight);
@@ -742,8 +745,15 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
             }
         }
         w.refresh();
-        // Wait through a draw before reading the new pane bounds.
-        w.on_next_frame(move |w, _| replay(w, record, contacts, step + 1));
+        // The first draw at the shifted origin detects the stale grab in
+        // paint. Read the restored bounds after the resulting layout pass.
+        w.on_next_frame(move |w, _| {
+            if step == 39 {
+                w.on_next_frame(move |w, _| replay(w, record, contacts, step + 1));
+            } else {
+                replay(w, record, contacts, step + 1);
+            }
+        });
     });
 }
 
