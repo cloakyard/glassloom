@@ -26,6 +26,10 @@ input{width:100%;margin:0;height:38px;accent-color:#215ab3}button,select,input{t
 #score{margin:12px 2px;font-size:15px}summary{font-weight:650;cursor:pointer;padding:6px 0}
 #motion p{margin:5px 0 10px}#motion svg{width:100%;height:110px;display:block;background:#f4f6fa;border-radius:10px}
 #motion small{font-variant-numeric:tabular-nums}#motion section{align-items:start}
+#film figure{margin:0;min-width:0}#film figcaption{font-size:14px;font-variant-numeric:tabular-nums;margin-bottom:6px}
+#film img{position:static;transform:none;display:block;width:100%;border-radius:12px}
+#film section{align-items:start}#film select{flex:1;min-width:120px;margin:0}
+#film output{font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
 pre{white-space:pre-wrap;word-break:break-word;max-height:350px;overflow:auto;font-size:13px;color:#12365e;background:#f4f6fa;padding:12px;border-radius:12px}
 footer{margin-top:20px}label[hidden],button[hidden],[hidden]{display:none}
 @media(max-width:720px){main{padding:20px 14px 40px}section{grid-template-columns:1fr;gap:10px}
@@ -64,6 +68,17 @@ article>div,article>p{padding:8px 14px}.frame{height:116px}h2{font-size:17px}
 <p id="description"></p>
 </div>
 <p id="score"></p>
+<details id="film" hidden>
+<summary>Compare captured frames</summary>
+<div class="row"><select id="leg" aria-label="Gesture"></select><output id="elapsed" for="clock"></output></div>
+<section>
+<figure><figcaption></figcaption><img alt=""></figure>
+<figure><figcaption></figcaption><img alt=""></figure>
+</section>
+<input id="clock" aria-label="Milliseconds since input" type="range" min="0" step="1" value="50">
+<small>Each side holds its last complete frame. A negative timestamp is the resting sample before input.
+These raw window crops show timing. Use the stills above for color comparisons.</small>
+</details>
 <details id="motion" hidden><summary></summary><p></p><section></section></details>
 <details id="trace"><summary>AppKit contact log</summary>
 <p id="tracehost"></p>
@@ -167,8 +182,45 @@ function draw(){
   el('score').textContent+=' In the 2 pt bands along the button edge, the difference is '+inside.toFixed(2)+' inside and '+outside.toFixed(2)+' outside.';
  }
 }
+function showFilm(traces){
+ const panel=el('film'),leg=el('leg'),clock=el('clock');
+ const labels=contact?['First contact','Second contact']:['SwiftUI','Glassloom'];
+ const clips=contact?{press:[traces.contact?.clips?.press,traces.contact?.clips?.repeat]}:
+  Object.fromEntries(['press','reverse','forward'].map(k=>[k,[traces.swiftui?.clips?.[k],traces.gpui?.clips?.[k]]]));
+ const available=keys(clips).filter(k=>clips[k].every(Boolean));
+ panel.hidden=!available.length;
+ if(panel.hidden){clock.oninput=leg.onchange=null;return}
+ const old=leg.value;
+ options('leg',available,k=>({press:contact?'Repeated press':'Initial press',reverse:'Drag left',forward:'Drag right'})[k]);
+ if(available.includes(old))leg.value=old;
+ clock.oninput=()=>{
+  const ms=Number(clock.value);
+  el('elapsed').textContent=ms+' ms';
+  clock.setAttribute('aria-valuetext',ms+' milliseconds');
+  panel.querySelectorAll('figure').forEach((figure,i)=>{
+   const rows=clips[leg.value][i].frames;
+   let n=rows.length-1;
+   while(n>0&&rows[n][0]>ms)n--;
+   const at=rows[n][0];
+   while(n>0&&rows[n][1]===null)n--;
+   const stamp=labels[i]+' · '+at.toFixed(1)+' ms';
+   figure.querySelector('figcaption').textContent=stamp;
+   const img=figure.querySelector('img');
+   img.alt=stamp;
+   const url='data:image/png;base64,'+rows[n][1];
+   if(img.getAttribute('src')!==url)img.src=url;
+  });
+ };
+ leg.onchange=()=>{
+  clock.max=Math.floor(Math.min(...clips[leg.value].map(c=>c.duration)));
+  clock.value=leg.value==='press'?50:500;
+  clock.oninput();
+ };
+ leg.onchange();
+}
 function showMotion(){
  const box=el('motion'),traces=sample.motion||{},bar=!!sample.widths;
+ showFilm(traces);
  box.hidden=!keys(traces).length;
  if(box.hidden)return;
  const series=contact?[['contact','Glassloom · Simulated touch']]:[['swiftui','SwiftUI'],['gpui','Glassloom · Metal']];

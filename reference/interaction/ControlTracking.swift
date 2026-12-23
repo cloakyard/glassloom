@@ -254,14 +254,33 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         try await mouse(.leftMouseUp, end)
         try await frame("released", settled: true)
         if directional {
+            // A still at 180 ms misses the entire return after overshoot.
+            // Start before the press so each direction has its own baseline.
+            let followsSpring = (kind == .toggleSwitch || kind == .slider)
+                && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+            let travel = followsSpring ? ControlTrace(recording, scale: scale) : nil
+            try await travel?.start()
             try await mouse(.leftMouseDown, kind == .slider ? CGPoint(x: 305, y: 170) : end)
             try await frame("selected-hold", wait: 130)
+            if let travel {
+                try await Task.sleep(for: .milliseconds(200))
+                travel.mark("reverse")
+            }
             try await mouse(.leftMouseDragged, start)
             try await frame("reverse", wait: 180)
+            if let travel {
+                try await Task.sleep(for: .milliseconds(550))
+                travel.mark("forward")
+            }
             try await mouse(.leftMouseDragged, end)
             try await frame("forward", wait: 180)
+            if let travel {
+                try await Task.sleep(for: .milliseconds(550))
+                travel.mark("release")
+            }
             try await mouse(.leftMouseUp, end)
             try await frame("settled", settled: true)
+            try await travel?.finish(directory.appendingPathComponent("travel"))
         }
 
         if kind == .stepper {

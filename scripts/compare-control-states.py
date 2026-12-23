@@ -105,6 +105,44 @@ def lift_timing(pixels, scale, control, times, baseline, end):
                 gap=round(float(dt.max()) * 1000, 2) if dt.size else None)
 
 
+def recorded_stream(path, width, height):
+    log = json.loads((path / "clock.json").read_text())
+    times = np.asarray(log["times"])
+    if ((log["width"], log["height"]) != (width, height) or not times.size
+            or not np.isfinite(times).all() or (np.diff(times) < 0).any()):
+        raise ValueError(f"Invalid presentation trace in {path}")
+    pixels = np.fromfile(path / "frames.bgra", dtype=np.uint8).reshape(len(times), height, width, 4)
+    return times, pixels, log["events"]
+
+
+def filmstrip(control, scale, pixels, times, start, stop, duration):
+    """A real baseline and each subsequent presentation. Never fill in a missing frame."""
+    if not start < stop:
+        raise ValueError(f"Invalid {control} recording interval")
+    first = np.searchsorted(times, start) - 1
+    if first < 0:
+        return None
+    end = min(stop, start + duration)
+    last = np.searchsorted(times, end, side="right" if end < stop else "left")
+    half = (40 if control == "Switch" else 150) * scale
+    x = pixels.shape[2] // 2
+    frames = []
+    last_image = None
+    for index in range(first, last):
+        crop = pixels[index, :, x-half:x+half, 2::-1]
+        if last_image is not None and np.array_equal(crop, last_image):
+            # Preserve the presentation time of a repeated image without
+            # embedding an identical PNG for every display tick.
+            image = None
+        else:
+            data = io.BytesIO()
+            Image.fromarray(crop).save(data, format="PNG")
+            image = base64.b64encode(data.getvalue()).decode()
+            last_image = crop
+        frames.append([round(float(times[index] - start) * 1000, 3), image])
+    return dict(duration=round((end - start) * 1000, 3), frames=frames)
+
+
 def motion(folder, channels, control, scale):
     """Measure completed frames on the host clock, independent of still capture time."""
     traces = {}
@@ -113,20 +151,23 @@ def motion(folder, channels, control, scale):
         path = folder / channel / "motion"
         if not path.is_dir():
             continue  # Artifacts predating continuous capture.
-        log = json.loads((path / "clock.json").read_text())
         width, height = (240 * scale, 1) if bar else (300 * scale, 40 * scale)
-        times = np.asarray(log["times"]) - log["events"]["start"]
-        if ((log["width"], log["height"]) != (width, height) or not times.size
-                or not np.isfinite(times).all() or (np.diff(times) < 0).any()):
-            raise ValueError(f"Invalid presentation trace in {path}")
-        pixels = np.fromfile(path / "frames.bgra", dtype=np.uint8).reshape(len(times), height, width, 4)
+        stamps, pixels, marks = recorded_stream(path, width, height)
+        times = stamps - marks["start"]
         before = np.flatnonzero(times < 0)
         if not before.size:
             # Never call a late first sample a resting reference.
             traces[channel] = None
             continue
         baseline = before[-1]
-        marks = log["events"]
+        clips = {}
+        if control in ("Switch", "Slider"):
+            clips["press"] = filmstrip(control, scale, pixels, stamps, marks["start"], marks["exit"], .2)
+            travel = path.parent / "travel/motion"
+            if travel.is_dir():
+                clock, images, legs = recorded_stream(travel, width, height)
+                for name, end in (("reverse", "forward"), ("forward", "release")):
+                    clips[name] = filmstrip(control, scale, images, clock, legs[name], legs[end], .7)
         repeat = "repeatStart" in marks
         if repeat:
             if (channel != "contact" or bar
@@ -137,6 +178,9 @@ def motion(folder, channels, control, scale):
             cutoff = np.searchsorted(times, split)
             second = times - split
             reset = np.flatnonzero((times >= marks["up"] - marks["start"]) & (times < split))
+            if clips and reset.size:
+                clips["repeat"] = filmstrip(control, scale, pixels, stamps, marks["repeatStart"],
+                                            marks["repeatExit"], .2)
             holds = [lift_timing(pixels, scale, control, times, baseline, marks["exit"] - marks["start"]),
                      lift_timing(pixels, scale, control, second, reset[-1], marks["repeatExit"] - marks["repeatStart"])
                      if reset.size else None]
@@ -155,9 +199,10 @@ def motion(folder, channels, control, scale):
             [round(float(t)*1000, 2), float(v)] for t, v in zip(times[baseline:], values[baseline:], strict=True)])
         if repeat:
             traces[channel]["holds"] = holds
+        if clips:
+            traces[channel]["clips"] = clips
         if not bar:
-            onset = first_press(pixels, scale, control, times, baseline,
-                                log["events"]["exit"] - log["events"]["start"])
+            onset = first_press(pixels, scale, control, times, baseline, marks["exit"] - marks["start"])
             if onset:
                 traces[channel]["onset"] = onset
     if traces and traces.keys() != set(channels):
