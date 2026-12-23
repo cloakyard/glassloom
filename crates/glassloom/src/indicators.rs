@@ -8,7 +8,7 @@ use gpui::{
     App, Bounds, ElementId, Hsla, PathBuilder, Pixels, SharedString, Window, WindowAppearance,
     canvas, div, fill, outline, point, prelude::*, px, rgb, size,
 };
-use std::{f32::consts::TAU, ops::RangeInclusive, time::Instant};
+use std::{f32::consts::TAU, ops::RangeInclusive, sync::LazyLock, time::Instant};
 
 /// A progress bar, or a 32 pt circular indicator with [`Self::circular`].
 /// The accessible name is independent of any visible label supplied by the host.
@@ -262,41 +262,28 @@ impl Indicator {
                         };
                         activity::paint(w, _cx, bounds, circular, tint, ink, dark, reduced);
                     } else if circular {
-                        let thickness = if gauge { 5.5 } else { 4.8 };
+                        // SwiftUI's 32 pt progress ring leaves a 22 pt opening.
+                        let thickness = if gauge { 5.5 } else { 5. };
                         let track = if gauge {
-                            tint.opacity(0.35)
+                            // The empty arc is slightly lighter than a plain
+                            // tint overlay in both SwiftUI appearances.
+                            tint.blend(Hsla::from(rgb(0xffffff)).opacity(0.08))
+                                .opacity(0.39)
                         } else {
-                            ink.opacity(if dark { 0.105 } else { 0.06 })
+                            ink.opacity(if dark { 0.11 } else { 0.06 })
                         };
-                        w.paint_quad(
-                            outline(bounds, track, Default::default())
-                                .border_widths(px(thickness))
-                                .corner_radii(bounds.size.width / 2.),
-                        );
-                        let mut color = tint;
-                        if !gauge {
-                            // The Mac progress ring uses a less saturated tint than
-                            // either the capacity ring or the horizontal bar.
-                            let rgb = tint.to_rgb();
-                            let brightness = 0.21 * rgb.r + 0.72 * rgb.g + 0.07 * rgb.b;
-                            // Apply the measured hue shift only near warm tints.
-                            let warmth = (rgb.r - rgb.b.min(rgb.g)).max(0.);
-                            color.h = (color.h + 0.021 * warmth).fract();
-                            color.s *= if dark { 0.68 } else { 0.76 };
-                            color.l *= (if dark {
-                                0.53 + 0.44 * brightness
-                            } else {
-                                0.46 + 0.63 * brightness
-                            })
-                            .min(1.);
-                        }
-                        if inactive {
-                            color = if dark {
+                        ring_track(w, bounds, thickness, track);
+                        let color = if inactive {
+                            if dark {
                                 ink.opacity(0.32)
                             } else {
                                 rgb(0xb9b9b9).into()
-                            };
-                        }
+                            }
+                        } else if gauge || fraction <= 0. {
+                            tint
+                        } else {
+                            progress_tint(tint, dark)
+                        };
                         ring(w, bounds, fraction, thickness, color);
                     } else {
                         bar(w, bounds, fraction, tint, ink, dark, gauge);
@@ -352,10 +339,14 @@ fn bar(
         (false, false) => 0.065,
         (true, false) => 0.08,
         (false, true) => 0.075,
-        (true, true) => 0.105,
+        (true, true) => 0.11,
     };
     w.paint_quad(fill(track, ink.opacity(tone)).corner_radii(radius));
-    let border = |w: &mut Window, color| {
+    let border = |w: &mut Window, color: Hsla| {
+        // The Linux backend snaps any nonzero stroke to at least one
+        // device pixel. Preserve the coverage of a half-point keyline.
+        #[cfg(gpui_accesskit)]
+        let color = color.opacity((0.5 * w.scale_factor()).min(1.));
         w.paint_quad(
             outline(track, color, Default::default())
                 .border_widths(px(0.5))
@@ -363,7 +354,7 @@ fn bar(
         )
     };
     if !gauge {
-        border(w, ink.opacity(0.06));
+        border(w, ink.opacity(if dark { 0.045 } else { 0.06 }));
     }
     let filled = px(filled_width(width.into(), fraction, gauge));
     if filled > px(0.) {
@@ -378,23 +369,82 @@ fn bar(
     }
 }
 
+// The progress ring uses a muted version of the accent. Keep the linear
+// progress bar and both capacity fills in the caller's original tint.
+fn progress_tint(mut tint: Hsla, dark: bool) -> Hsla {
+    let rgb = tint.to_rgb();
+    let brightness = 0.21 * rgb.r + 0.72 * rgb.g + 0.07 * rgb.b;
+    let warmth = (rgb.r - rgb.b.min(rgb.g)).max(0.);
+    tint.h = (tint.h + 0.019 * warmth).fract();
+    tint.s *= if dark {
+        0.68 - 0.14 * (brightness - 0.5).max(0.) * warmth
+    } else {
+        0.76 + 0.065 * warmth
+    };
+    tint.l *= (if dark {
+        0.49 + 0.47 * brightness
+    } else {
+        0.48 + 0.55 * brightness
+    })
+    .min(1.);
+    tint
+}
+
+fn ring_track(w: &mut Window, bounds: Bounds<Pixels>, thickness: f32, color: Hsla) {
+    let stroke = |width, ink| {
+        outline(bounds, ink, Default::default())
+            .border_widths(px(width))
+            .corner_radii(bounds.size.width / 2.)
+    };
+    // On the pixel-snapped backend the 5.5 pt capacity track loses
+    // half a pixel at 1×. Cover just the fractional row, then composite
+    // the narrower stroke to restore the requested alpha in the overlap.
+    #[cfg(gpui_accesskit)]
+    {
+        let scale = w.scale_factor();
+        let pixels = thickness * scale;
+        let edge = pixels.fract();
+        if edge > 0. && pixels > 1. {
+            let outer = color.opacity(edge);
+            let inner = color.opacity((1. - edge) / (1. - outer.a));
+            w.paint_quad(stroke(pixels.ceil() / scale, outer));
+            w.paint_quad(stroke(pixels.floor() / scale, inner));
+            return;
+        }
+    }
+    w.paint_quad(stroke(thickness, color));
+}
+
+// Use the same vertices as the value grows, so existing parts of the
+// stroke stay still. Only the moving end needs a new angle.
+const STEPS: usize = 96;
+static ARC: LazyLock<[(f32, f32); STEPS]> =
+    LazyLock::new(|| std::array::from_fn(|i| (TAU * i as f32 / STEPS as f32).sin_cos()));
+
 fn ring(w: &mut Window, bounds: Bounds<Pixels>, fraction: f32, thickness: f32, tint: Hsla) {
     if fraction <= 0. {
         return;
     }
+    let full = fraction >= 1.;
+    if full && (thickness * w.scale_factor()).fract() == 0. {
+        ring_track(w, bounds, thickness, tint);
+        return;
+    }
     let center = bounds.center();
     let radius = (bounds.size.width - px(thickness)) / 2.;
-    let point_at = |angle: f32| center + point(radius * angle.sin(), -radius * angle.cos());
-    let end = fraction * TAU;
-    let segments = (fraction * 96.).ceil() as usize;
+    let point_at = |(sin, cos): (f32, f32)| center + point(radius * sin, -radius * cos);
+    let start = point_at((0., 1.));
+    let end = point_at((fraction * TAU).sin_cos());
+    let segments = (fraction * STEPS as f32).ceil() as usize;
     let mut path = PathBuilder::stroke(px(thickness));
-    path.move_to(point_at(0.));
-    let full = fraction >= 1.;
-    for i in 1..=segments - usize::from(full) {
-        path.line_to(point_at(end * i as f32 / segments as f32));
+    path.move_to(start);
+    for &vertex in &ARC[1..segments] {
+        path.line_to(point_at(vertex));
     }
     if full {
         path.close();
+    } else {
+        path.line_to(end);
     }
     if let Ok(path) = path.build() {
         w.paint_path(path, tint);
@@ -403,13 +453,10 @@ fn ring(w: &mut Window, bounds: Bounds<Pixels>, fraction: f32, thickness: f32, t
         return;
     }
     let half = px(thickness / 2.);
-    for angle in [0., end] {
+    for cap in [start, end] {
         w.paint_quad(
             fill(
-                Bounds::new(
-                    point_at(angle) - point(half, half),
-                    size(half * 2., half * 2.),
-                ),
+                Bounds::new(cap - point(half, half), size(half * 2., half * 2.)),
                 tint,
             )
             .corner_radii(half),
@@ -490,6 +537,29 @@ mod access {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn progress_ring_follows_the_swiftui_interior_and_preserves_alpha() {
+        // Dominant sRGB fill away from the antialiased caps on macOS 27.2.1.
+        for (input, light, dark) in [
+            (0xffb333, 0xeab125, 0xd3a42e),
+            (0xf04f7a, 0xc22845, 0xb23048),
+        ] {
+            let tint = Hsla::from(rgb(input)).opacity(0.6);
+            for (dark, expected) in [(false, light), (true, dark)] {
+                let actual = progress_tint(tint, dark).to_rgb();
+                let reference = rgb(expected);
+                assert_eq!(actual.a, tint.a);
+                for (a, b) in [
+                    (actual.r, reference.r),
+                    (actual.g, reference.g),
+                    (actual.b, reference.b),
+                ] {
+                    assert!((a - b).abs() * 255. < 3., "{input:x} {actual:?}");
+                }
+            }
+        }
+    }
+
     #[test]
     fn progress_clamps_and_keeps_the_leading_cap() {
         for value in [f64::NAN, -1., 0.] {
