@@ -1,0 +1,54 @@
+name: SwiftUI control tracking
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/control-tracking.yml'
+      - 'reference/interaction/ControlTracking.swift'
+      - 'reference/interaction/ControlRecording.swift'
+      - 'reference/interaction/CheckboxReference.swift'
+      - 'reference/interaction/PickerReference.swift'
+      - 'reference/interaction/StepperReference.swift'
+      - 'reference/interaction/SwitchReference.swift'
+
+permissions:
+  contents: read
+
+jobs:
+  tracking:
+    runs-on: macos-26
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: reference/interaction
+      - name: Record SwiftUI pointer tracking and binding changes
+        run: |
+          out="$PWD/target/control-tracking"
+          mkdir -p "$out"
+          { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } | tee "$out/host.txt"
+          failed=0
+          for fixture in Stepper Checkbox Picker Switch; do
+            xcrun swiftc reference/interaction/{ControlRecording,ControlTracking,"${fixture}Reference"}.swift \
+              -target "$(uname -m)-apple-macos26.0" -o "$RUNNER_TEMP/native"
+            for theme in light dark; do
+              dir="$out/$theme/$fixture"
+              mkdir -p "$dir"
+              "$RUNNER_TEMP/native" "$dir" "$theme" || failed=1
+              if [ "$fixture" = Checkbox ]; then
+                dir="$out/$theme/Toggle"
+                mkdir -p "$dir"
+                GLASS_CHECKBOX_BUTTON=1 "$RUNNER_TEMP/native" "$dir" "$theme" || failed=1
+              fi
+            done
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: swiftui-control-tracking
+          path: target/control-tracking/
+          retention-days: 7
