@@ -416,6 +416,18 @@ pub(crate) struct Optics {
     pub group_edge: gpui::GlassGroupEdge,
 }
 
+impl Optics {
+    // On 26.7.3 the held Clear switch transmits more of the track
+    // than the 27 reference in Aqua. The Dark Aqua difference is smaller
+    // and runs in the opposite direction. Fade this fit out by Regular.
+    pub(crate) fn apply_mac26_switch(&mut self, strength: f32, dark: bool) {
+        let clear = (1. - 2. * strength).max(0.);
+        let (offset, gain) = if dark { (-2., 0.08) } else { (24., 0.10) };
+        self.brightness += clear * offset / 255.;
+        self.finish.saturation = (self.finish.saturation * (1. + clear * gain)).min(2.);
+    }
+}
+
 /// Resolve the label and lens together. The host supplies the uniform
 /// sRGB color behind this control. No sampling task or frame history.
 #[derive(Clone, Copy)]
@@ -1076,6 +1088,33 @@ mod tests {
         assert_eq!(p.value(MenuPanelRadius), 13.);
         assert!(p.set(MenuPanelRadius, f32::NAN).is_err());
         assert!(p.set(MenuPanelRadius, -1.).is_err());
+    }
+
+    #[test]
+    fn lifted_switch_tracks_both_mac26_track_colors_only_near_clear() {
+        let profile = GlassCalibration::default();
+        let lens = Lens::Switch { lift: 1. };
+        // Metal and SwiftUI interiors on the teal field, first with
+        // the pointer held outside and then over the on end of the track.
+        for (env, source, target) in [
+            (ACTIVE, [41., 103., 117.], [58., 127., 144.]),
+            (ACTIVE, [0., 95., 202.], [16., 120., 234.]),
+            (DARK, [107., 171., 185.], [101., 169., 185.]),
+            (DARK, [56., 146., 251.], [43., 147., 255.]),
+        ] {
+            let mut optics = profile.resolve(0., lens, env);
+            optics.apply_mac26_switch(0., env.dark);
+            let y = 0.2126 * source[0] + 0.7152 * source[1] + 0.0722 * source[2];
+            for (channel, expected) in source.into_iter().zip(target) {
+                let value = y + (channel - y) * optics.finish.saturation + 255. * optics.brightness;
+                assert!((value.clamp(0., 255.) - expected).abs() < 5.);
+            }
+            for strength in [0.5, 1.] {
+                let mut corrected = profile.resolve(strength, lens, env);
+                corrected.apply_mac26_switch(strength, env.dark);
+                assert_eq!(corrected, profile.resolve(strength, lens, env));
+            }
+        }
     }
 
     #[test]

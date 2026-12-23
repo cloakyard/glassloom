@@ -360,6 +360,9 @@ impl SwitchStyle {
         );
 
         let accent = accent.unwrap_or_else(|| {
+            if crate::control_style::macos_26() {
+                return crate::control_style::selection(dark);
+            }
             #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
             {
                 let color = crate::picker_access::system_color(dark, false);

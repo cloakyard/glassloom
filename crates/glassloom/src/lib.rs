@@ -616,7 +616,14 @@ impl GlassSurface {
             window.paint_quad(gpui::fill(bounds, base).corner_radii(geometry.radius));
         }
         let painted = sample && {
-            let optics = calibration.resolve(self.strength, lens, env);
+            let mut optics = calibration.resolve(self.strength, lens, env);
+            if matches!(lens, Lens::Switch { .. })
+                && env.active
+                && control_style::macos_26()
+                && button::standard_contrast(window)
+            {
+                optics.apply_mac26_switch(self.strength, dark);
+            }
             window.try_paint_glass_surface(
                 bounds,
                 gpui::GlassLens {
