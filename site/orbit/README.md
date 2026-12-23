@@ -59,7 +59,11 @@ The test runs with networking disabled. Chromium checks WebGPU and WebGL 2 separ
 
 The [mobile WebKit replay](../../reference/Orbit/WebKit) loads the offline file in a test host. The **iPhone** and **iPad** jobs select the newest available 27 or 26 simulator runtime. Check `device.json` for the runtime and `contact.json` for the renderer, fallback reason and accessibility settings before reviewing `replay.mp4`. The trace includes menu bounds, playback position, tab travel, rotation and the Favorite toggle. With standard motion the replay checks that the thumb grows and settles and the lens travels between tabs before selection changes.
 
-Failed jobs can leave partial captures. DOM samples include recording overhead. A 26 runtime checks behavior only. Use iOS 27 and iPadOS 27 for design review and confirm that a glass renderer was active before comparing optics.
+The test waits for all four menu row centres to accept hits after the reveal in each orientation. `exposed` records that hit test and `stable` also requires visible ink and a settled clip. DOM samples include recording overhead. A stalled frame or a Solid fallback cannot verify live optics.
+
+The separate top-edge pull runs on a disposable simulator. Compare `BeforePull.png` and `AfterPull.png` with the intervening frames of `replay.mp4`. The neutral stripes pass under native SwiftUI Clear and Regular capsules. Check that Notification Centre actually appeared before interpreting the motion. Use the PNGs for colour comparisons because the movie can blur colour boundaries.
+
+Failed jobs can leave partial captures. A 26 runtime checks behaviour only. Validate touch on physical iOS 27 and iPadOS 27 devices in both appearances. Record the device, build, scale, renderer and accessibility settings. With private notifications hidden, pause a slow pull midway and reverse it. Inspect the curved shoulder separately from the straight edge. Compare the same positions on the return, then test release and an immediate re-grip.
 
 The workflow checks that the macOS, simulator and device builds contain both images and all three tracks. **Orbit-Mac.zip** contains an ad hoc signed Apple silicon app for macOS 26 or later. It is not notarized. If macOS blocks it, build the included Xcode project from **Orbit-Xcode**.
 

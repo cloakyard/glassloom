@@ -97,7 +97,9 @@ The pair caches neutral and accented lettering separately. During a press it res
 
 For touch and pen, `overhangX` and `overhangY` add 0.155 of the width and 0.22 of the height beyond the press inset. The bar widens about its center by up to `spread` (0.05 of its width), limited by available space. All three default to zero for a mouse. Pass explicit options such as `tabDockLayers(dock, {zoom: 1.1, spread: 0})` to override those values for every input. Set `--gl-tab-selection` on the dock to a canvas color for the resting capsule.
 
-On release, the lens stays raised through the glide. It fades into the selection over the last half of its lift. Keep the layers mounted until the motion settles. Pass `enabled: () => false` for the ordinary indicator. Invalidate the surface after changing the setting. Destroy the surface before the dock.
+The magnifier rises with travel on a quick switch. Catching it mid-glide preserves its current lift. `settleWidth` controls the rise and landing distance as a fraction of the destination width (default 0.16). `dispersion` caps colour separation at the curved edge (default 0.2 CSS px). Set it to zero to keep only magnification and refraction.
+
+Keep both layers mounted until the motion settles. Pass `enabled: () => false` for the ordinary indicator. Invalidate the surface after changing the setting. Destroy the surface before the dock.
 
 ### Configure an editor
 
@@ -319,6 +321,7 @@ surface.destroy(); // When the host view is removed
 | `role` in a material | Choose `surface`, `button`, `menu`, `slider` or `switch`. A group uses the surface role. The host supplies button `pressed` state and thumb `lift` from 0 to 1. Set `refracts: false` to disable displacement. |
 | `magnification` | An optional center scale for a lifted `slider` or `switch`. The default of 1 preserves the existing lens. Use a finite value ≥ 1, for example `1 + 0.14 * dock.lift`. The lens samples layers beneath it, including foreground artwork. Place the track or symbols before the lens in the layer list. |
 | `lensOpacity` | Fade a standalone `slider` or `switch` from the original pixels (0) to the full lens (1, the default). This includes the rim. Foreground artwork on the same layer stays visible. `tabDockLayers` handles the fade automatically. |
+| `dispersion` | Override the maximum red-to-blue separation on one lens, from 0 to 1 CSS px. The `lift.dispersion` profile defaults to 0.2 times the lift for sliders and switches. Other single lenses use `surface.dispersion` (default 0). Requires refraction and either a positive frost radius or an active magnifier. Disabled for inactive and high-contrast rendering. |
 
 The [parameter generator](profile-schema.mjs) checks the Rust catalog whenever the standalone app builds. Run `node ports/web/profile-schema.mjs --write` after editing the catalog. The [native comparison](../../site/scripts/test-profiles.mjs) exercises 2,592 shader inputs across nine profiles, including group edge rounding and inactive windows. Run it on Linux with the prepared renderer checkout. For the browser replay, build and serve the showcase on port 4321 and run the last command from the repository root.
 
@@ -1346,6 +1349,8 @@ The thumb expands on contact and stays aligned with the track through reversals.
 Set `max` to the track duration after loading metadata. Pause playback updates to the slider between `onBegin` and `onEnd`. Outside that interval use `timeline.setValue(seconds)` for playback updates. Call `timeline.refresh()` after changing range bounds, and `timeline.destroy()` when unmounting. The [Orbit player](../../site/orbit/player.mjs) shows rollback and track changes.
 
 Override `width` and `height` for the resting thumb (24 × 16 px), `touch` or `pointer` for its raised shape (for example `touch: {width: 56, height: 32, zoom: 1.32}`), and `spring` for the response (235 ms, bounce 0.24). Reduce Motion keeps the enlarged thumb stationary relative to the playhead.
+
+The rendered rail thickens symmetrically as the thumb lifts. `touch.trackExpansion` adds 2 CSS px at full lift and `pointer.trackExpansion` defaults to 0. The hit area stays fixed. To adjust the optical edge, set `touch.dispersion` (default 0.2 CSS px) or `pointer.dispersion` (default 0.1).
 
 ## Search a collection
 
