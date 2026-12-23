@@ -10,6 +10,31 @@ pub(crate) fn on_press(
     hit: Hitbox,
     part: impl Fn(gpui::Point<Pixels>) -> Option<usize> + 'static,
 ) {
+    watch_press(w, hit, move |at, w, cx| {
+        if let Some(index) = part(at) {
+            w.preview_touch(owner, index, cx);
+        }
+    });
+}
+
+/// The first switch or slider press starts a lens animation. Offer the
+/// pending update to the current AppKit transaction once, before movement.
+/// The regular display link still owns subsequent animation frames.
+pub(crate) fn on_thumb_press(w: &mut Window, owner: gpui::EntityId, hit: Hitbox) {
+    watch_press(w, hit, move |_, w, cx| {
+        w.preview_touch(owner, 0, cx);
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        if w.touch_preview(owner).is_some() {
+            crate::request_glass_frame(w);
+        }
+    });
+}
+
+fn watch_press(
+    w: &mut Window,
+    hit: Hitbox,
+    preview: impl Fn(gpui::Point<Pixels>, &mut Window, &mut App) + 'static,
+) {
     w.on_mouse_event(move |event: &TouchDragEvent, phase, w, cx| {
         let at = event.start_position;
         if phase.bubble()
@@ -19,9 +44,8 @@ pub(crate) fn on_press(
             && at.x < hit.bounds.right()
             && at.y < hit.bounds.bottom()
             && hit.is_hovered_at(at, w)
-            && let Some(index) = part(at)
         {
-            w.preview_touch(owner, index, cx);
+            preview(at, w, cx);
         }
     });
 }

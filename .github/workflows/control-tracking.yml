@@ -17,6 +17,8 @@ on:
       - 'crates/glassloom/src/slider_control.rs'
       - 'crates/glassloom/src/slider.rs'
       - 'crates/glassloom/src/touch.rs'
+      - 'crates/glassloom/src/frame.rs'
+      - 'crates/glassloom/src/frame.m'
       - 'patches/desktop_touch.rs'
       - 'patches/touch_*.rs'
       - 'patches/gpui-0.2.2-touch-*.patch'

@@ -149,7 +149,13 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         // A second contact must extinguish feedback without a tap or edit.
         let second = CGPoint(x: 75, y: 90)
         await contact("down", start)
-        try await frame("steady", wait: 660)
+        // Sample a second press at the same offset as the first. Keep
+        // the longer hold on its original clock, excluding capture cost.
+        let clock = ContinuousClock()
+        let deadline = clock.now.advanced(by: .milliseconds(660))
+        try await frame("repeat-press", wait: 100)
+        try await clock.sleep(until: deadline)
+        try await frame("steady", wait: 0)
         await contact("down", second, finger: 2)
         try await frame("cancel-press", wait: 430)
         await contact("up", start)
@@ -312,7 +318,7 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         let rest = states["rest"]
         let expected: [Int32] = kind == .stepper ? [12, 1] : kind.afterReturn
         guard states["held"] == rest, states["outside"] == rest, states["cancelled"] == rest,
-              states["steady"] == rest, states["cancel-press"] == rest,
+              states["repeat-press"] == rest, states["steady"] == rest, states["cancel-press"] == rest,
               states["after-press"] == rest, states["ready"] == rest,
               states["disabled-held"] == states["disabled"],
               states["released"]?.first == expected.first else {

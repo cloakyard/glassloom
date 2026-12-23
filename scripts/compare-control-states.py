@@ -15,7 +15,7 @@ REGIONS = {"Picker": (160, 24), "Checkbox": (16, 16), "Switch": (70, 34),
            "Toggle": (92, 28), "Stepper": (20, 26), "Slider": (284, 40)}
 POINTER = """rest held outside cancelled returned returned-hold released
              selected-hold reverse forward settled crossed crossed-release""".split()
-CONTACT = """rest held outside cancelled steady cancel-press after-press ready
+CONTACT = """rest held outside cancelled repeat-press steady cancel-press after-press ready
              preview regrip redrag aborted before-second interrupted
              both-up forward reverse middle returned released""".split()
 TAIL = "mixed selected minimum maximum middle disabled disabled-held blocked disabled-mixed disabled-off".split()
