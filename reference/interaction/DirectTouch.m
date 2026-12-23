@@ -172,6 +172,17 @@ static void perform(NSView *view, NSArray *step, NSTimeInterval time) {
     } else abort();
 }
 
+#ifdef GLASSLOOM_CONTROL_PROBE
+#import "ControlContact.h"
+
+// The paired control study owns its clock and reads the Rust binding after
+// each capture. Use exactly the same AppKit responder path as the AX study.
+void GLControlContact(NSString *phase, double x, double y, int finger) {
+    NSView *view = findView(NSApp.keyWindow.contentView);
+    if (!(view.allowedTouchTypes & NSTouchTypeMaskDirect)) abort();
+    perform(view, @[phase, @(x), @(y), @(finger)], NSProcessInfo.processInfo.systemUptime);
+}
+#else
 // A tap can cross a row boundary without crossing the eight-point
 // movement threshold. Keep both AX observations, but do not spend two
 // 200 ms waits plus their readback time against the 500 ms hold timer.
@@ -235,3 +246,4 @@ __attribute__((constructor)) static void installReplay(void) {
         advance(0);
     });
 }
+#endif

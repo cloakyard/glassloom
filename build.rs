@@ -12,8 +12,12 @@ fn main() {
         println!("cargo:rerun-if-changed=reference/ToolbarProbe.m");
         println!("cargo:rerun-if-changed=reference/OutlineProbe.m");
         println!("cargo:rerun-if-changed=reference/appkit.m");
+        println!("cargo:rerun-if-changed=reference/interaction/DirectTouch.m");
+        println!("cargo:rerun-if-changed=reference/interaction/ControlContact.h");
         cc::Build::new()
             .file("reference/appkit.m")
+            .define("GLASSLOOM_CONTROL_PROBE", None)
+            .file("reference/interaction/DirectTouch.m")
             .file("reference/OutlineProbe.m")
             .file("reference/ToolbarProbe.m")
             .flag("-fobjc-arc")
@@ -56,6 +60,8 @@ fn main() {
             .args(["--sdk", "macosx", "swiftc"])
             .args([
                 "-parse-as-library",
+                "-import-objc-header",
+                "reference/interaction/ControlContact.h",
                 "-O",
                 "-target",
                 &format!("{arch}-apple-macosx13.0"),

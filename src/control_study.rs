@@ -339,6 +339,7 @@ impl Render for Specimen {
                     });
                 },
             )
+            .disabled(self.disabled)
             .smooth_tracking(smooth)
             .reduce_motion(schedule.as_deref() == Ok("smooth-reduced"));
             let slider = if stepped { slider.step(500.) } else { slider };
@@ -678,6 +679,11 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
             }
             if v.control == Control::Slider {
                 return match op {
+                    2 => {
+                        v.disabled = true;
+                        cx.notify();
+                        v.selection as i32
+                    }
                     5 => v.actions,
                     6 => v.cancelled,
                     100.. => v
@@ -893,6 +899,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                 unsafe {
                     let start = match control {
                         Control::Picker
+                        | Control::Slider
                         | Control::Stepper
                         | Control::Checkbox
                         | Control::Switch

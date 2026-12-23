@@ -9,10 +9,11 @@ let buttonToggleStudy = ProcessInfo.processInfo.environment["GLASS_CHECKBOX_BUTT
 #endif
 
 private enum SpecimenKind: String {
-    case checkbox, toggle, picker, stepper, toggleSwitch
+    case checkbox, toggle, picker, stepper, toggleSwitch, slider
 
     var start: CGPoint {
         switch self {
+        case .slider: return CGPoint(x: 205, y: 170)
         case .picker: return CGPoint(x: 127, y: 170)
         case .stepper: return CGPoint(x: 180, y: 164)
         case .toggleSwitch: return CGPoint(x: 172, y: 170)
@@ -21,6 +22,7 @@ private enum SpecimenKind: String {
     }
     var destination: CGPoint {
         switch self {
+        case .slider: return CGPoint(x: 333, y: 170)
         case .picker: return CGPoint(x: 233, y: 170)
         case .toggleSwitch: return CGPoint(x: 188, y: 170)
         default: return start
@@ -29,13 +31,20 @@ private enum SpecimenKind: String {
 
     // The stepper commits on mouse-down. A checkbox or glass toggle
     // changes two bindings, the switch and segmented picker change one.
-    var afterExit: [Int32] { self == .stepper ? [12, 1] : [0, 0] }
+    var afterExit: [Int32] {
+        switch self {
+        case .stepper: return [12, 1]
+        case .slider: return [6000, 0]
+        default: return [0, 0]
+        }
+    }
     var afterReturn: [Int32] {
         switch self {
         case .checkbox, .toggle: return [3, 2]
         case .picker: return [2, 1]
         case .toggleSwitch: return [1, 1]
         case .stepper: return [14, 2]
+        case .slider: return [10000, 1]
         }
     }
 }
@@ -44,6 +53,8 @@ private enum SpecimenKind: String {
 private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ directory: URL,
                     _ scale: CGFloat, _ command: @escaping ReadControl) async throws {
     var states = [String: [Int32]]()
+    let touch = ProcessInfo.processInfo.environment["GLASS_TRACK_CONTACT"] == "1"
+    let directional = kind == .picker || kind == .toggleSwitch || kind == .slider
     let start = kind.start, end = kind.destination
     let outside = CGPoint(x: start.x, y: 110)
     func mouse(_ type: NSEvent.EventType, _ p: CGPoint) {
@@ -52,49 +63,139 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
     func frame(_ name: String, wait: Int = 300, settled: Bool = false) async throws {
         try await Task.sleep(for: .milliseconds(wait))
         try await recording.capture(to: directory.appendingPathComponent(name + ".png"))
-        if settled { states[name] = [await command(0), await command(5)] }
+        if settled || touch { states[name] = [await command(0), await command(5)] }
     }
 
     try await frame("rest", settled: true)
-    mouse(.leftMouseDown, start)
-    try await frame("held", wait: 100)
-    mouse(.leftMouseDragged, outside)
-    try await frame("outside", wait: 600)
-    mouse(.leftMouseUp, outside)
-    try await frame("cancelled", settled: true)
-
-    mouse(.leftMouseDown, start)
-    try await Task.sleep(for: .milliseconds(70))
-    mouse(.leftMouseDragged, outside)
-    try await Task.sleep(for: .milliseconds(180))
-    mouse(.leftMouseDragged, end)
-    try await frame("returned", wait: 130)
-    if kind == .stepper {
-        try await frame("returned-hold", wait: 850)
+    #if !TRACKING_REFERENCE
+    @MainActor func contact(_ phase: String, _ p: CGPoint, finger: Int32 = 1) {
+        GLControlContact(phase, p.x, p.y, finger)
     }
-    mouse(.leftMouseUp, end)
-    try await frame("released", settled: true)
-
-    if kind == .stepper {
-        _ = await command(1) // Reset to the middle before crossing the seam.
-        try await Task.sleep(for: .milliseconds(240))
+    #endif
+    if touch {
+        #if TRACKING_REFERENCE
+        throw ReplayError(message: "The AppKit contact stand-in is for GPUIView only")
+        #else
+        // An unclaimed vertical swipe should never be promoted to a tap.
+        await contact("down", start)
+        try await frame("held", wait: 100)
+        await contact("move", outside)
+        try await frame("outside", wait: 140)
+        await contact("up", outside)
+        try await frame("cancelled")
+        await contact("down", start)
+        if directional {
+            await contact("move", end)
+            try await frame("preview", wait: 180)
+        }
+        await contact("cancel", end)
+        try await frame("aborted")
+        let second = CGPoint(x: 75, y: 90)
+        await contact("down", start)
+        if directional {
+            await contact("move", end)
+            try await frame("before-second", wait: 180)
+        }
+        await contact("down", second, finger: 2)
+        try await frame("interrupted", wait: 180)
+        await contact("up", end)
+        await contact("up", second, finger: 2)
+        try await frame("both-up")
+        await contact("down", start)
+        if directional {
+            await contact("move", end)
+            try await frame("forward", wait: 180)
+            await contact("move", start)
+            try await frame("reverse", wait: 180)
+            if kind == .picker {
+                await contact("move", CGPoint(x: 180, y: 170))
+                try await frame("middle", wait: 180)
+            }
+            await contact("move", end)
+        }
+        try await frame("returned", wait: kind == .stepper ? 750 : 130)
+        await contact("up", end)
+        try await frame("released")
+        #endif
+    } else {
         mouse(.leftMouseDown, start)
-        try await Task.sleep(for: .milliseconds(90))
-        let lower = CGPoint(x: 180, y: 176)
-        mouse(.leftMouseDragged, lower)
-        try await frame("crossed", wait: 850)
-        mouse(.leftMouseUp, lower)
-        try await frame("crossed-release", settled: true)
+        try await frame("held", wait: 100)
+        mouse(.leftMouseDragged, outside)
+        try await frame("outside", wait: 600)
+        mouse(.leftMouseUp, outside)
+        try await frame("cancelled", settled: true)
+
+        mouse(.leftMouseDown, start)
+        try await Task.sleep(for: .milliseconds(70))
+        mouse(.leftMouseDragged, outside)
+        try await Task.sleep(for: .milliseconds(180))
+        mouse(.leftMouseDragged, end)
+        try await frame("returned", wait: 130)
+        if kind == .stepper {
+            try await frame("returned-hold", wait: 850)
+        }
+        mouse(.leftMouseUp, end)
+        try await frame("released", settled: true)
+        if directional {
+            mouse(.leftMouseDown, kind == .slider ? CGPoint(x: 305, y: 170) : end)
+            try await frame("selected-hold", wait: 130)
+            mouse(.leftMouseDragged, start)
+            try await frame("reverse", wait: 180)
+            mouse(.leftMouseDragged, end)
+            try await frame("forward", wait: 180)
+            mouse(.leftMouseUp, end)
+            try await frame("settled", settled: true)
+        }
+
+        if kind == .stepper {
+            _ = await command(1) // Reset to the middle before crossing the seam.
+            try await Task.sleep(for: .milliseconds(240))
+            mouse(.leftMouseDown, start)
+            try await Task.sleep(for: .milliseconds(90))
+            let lower = CGPoint(x: 180, y: 176)
+            mouse(.leftMouseDragged, lower)
+            try await frame("crossed", wait: 850)
+            mouse(.leftMouseUp, lower)
+            try await frame("crossed-release", settled: true)
+        }
+    }
+    if kind == .checkbox || kind == .toggle {
+        _ = await command(11)
+        try await frame("mixed", settled: true)
+        _ = await command(13)
+        try await frame("selected", settled: true)
+    } else if kind == .stepper {
+        _ = await command(2)
+        try await frame("minimum", settled: true)
+        _ = await command(3)
+        try await frame("maximum", settled: true)
+        _ = await command(1)
+        try await frame("middle", settled: true)
     }
     _ = await command(kind == .stepper ? 4 : 2)
     try await frame("disabled", settled: true)
-    mouse(.leftMouseDown, start)
-    try await Task.sleep(for: .milliseconds(90))
-    mouse(.leftMouseUp, start)
+    if touch {
+        #if !TRACKING_REFERENCE
+        await contact("down", start)
+        try await frame("disabled-held", wait: 100)
+        await contact("up", start)
+        #endif
+    } else {
+        mouse(.leftMouseDown, start)
+        try await frame("disabled-held", wait: 100)
+        mouse(.leftMouseUp, start)
+    }
     try await frame("blocked", settled: true)
+    if kind == .checkbox || kind == .toggle {
+        _ = await command(11)
+        try await frame("disabled-mixed", settled: true)
+        _ = await command(10)
+        try await frame("disabled-off", settled: true)
+    }
 
     let ws = NSWorkspace.shared
     let report: [String: Any] = ["control": kind.rawValue, "scale": scale,
+        "input": touch ? "simulated GPUIView contacts" : "AppKit mouse events",
         "os": ProcessInfo.processInfo.operatingSystemVersionString,
         "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
         "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency,
@@ -102,9 +203,36 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         "valueAndChanges": states]
     try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys, .prettyPrinted])
         .write(to: directory.appendingPathComponent("tracking.json"))
-    guard states["cancelled"] == kind.afterExit, states["released"] == kind.afterReturn,
-          kind != .stepper || states["crossed-release"] == [12, 3],
-          states["disabled"] == states["blocked"] else {
+    guard states["disabled"] == states["blocked"] else {
+        throw ReplayError(message: "Disabled control accepted input: \(states)")
+    }
+    if touch {
+        let rest = states["rest"]
+        let expected: [Int32] = kind == .stepper ? [12, 1] : kind.afterReturn
+        guard states["held"] == rest, states["outside"] == rest, states["cancelled"] == rest,
+              states["disabled-held"] == states["disabled"],
+              states["released"]?.first == expected.first else {
+            throw ReplayError(message: "Unexpected direct contact: \(states)")
+        }
+        if kind == .slider {
+            // Two preview/rollback pairs, then a forward/reverse/forward drag.
+            guard states["preview"] == [10000, 1], states["aborted"] == [6000, 2],
+                  states["before-second"] == [10000, 3], states["interrupted"] == [6000, 4],
+                  states["both-up"] == [6000, 4], states["forward"] == [10000, 5],
+                  states["reverse"] == [6000, 6], states["returned"] == [10000, 7],
+                  states["released"] == states["returned"] else {
+                throw ReplayError(message: "Unexpected slider rollback: \(states)")
+            }
+        } else {
+            let previews = ["preview", "aborted", "before-second", "interrupted", "both-up",
+                            "forward", "reverse", "returned"]
+            guard previews.allSatisfy({ states[$0] == nil || states[$0] == rest }),
+                  kind != .picker || states["middle"] == rest, states["released"] == expected else {
+                throw ReplayError(message: "Premature touch commit: \(states)")
+            }
+        }
+    } else if states["cancelled"] != kind.afterExit || states["released"] != kind.afterReturn
+        || (kind == .stepper && states["crossed-release"] != [12, 3]) {
         throw ReplayError(message: "Unexpected tracking for \(kind.rawValue): \(states)")
     }
 }
@@ -130,6 +258,11 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
 }
 
 #if TRACKING_REFERENCE
+@MainActor func startSliderReplay(window: NSWindow, directory: URL, stepped: Bool,
+                                  command: @escaping @MainActor (Int32) -> Int32) {
+    precondition(stepped)
+    runTracking(.slider, window, directory, command)
+}
 @MainActor func startStepperReplay(window: NSWindow, directory: URL, command: @escaping @MainActor (Int32) -> Int32) {
     runTracking(.stepper, window, directory, command)
 }
@@ -149,6 +282,7 @@ public func startGPUITracking(_ view: UnsafeRawPointer, _ path: UnsafePointer<CC
     guard #available(macOS 26, *) else { fatalError("Control tracking requires macOS 26") }
     let kind: SpecimenKind
     switch CommandLine.arguments[1] {
+    case "--capture-slider-motion": kind = .slider
     case "--capture-stepper": kind = .stepper
     case "--capture-picker": kind = .picker
     case "--capture-checkbox": kind = buttonToggleStudy ? .toggle : .checkbox

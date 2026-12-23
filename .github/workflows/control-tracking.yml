@@ -8,6 +8,11 @@ on:
       - '.github/workflows/control-tracking.yml'
       - 'reference/interaction/ControlTracking.swift'
       - 'reference/interaction/ControlRecording.swift'
+      - 'reference/interaction/ControlContact.h'
+      - 'reference/interaction/DirectTouch.m'
+      - 'reference/interaction/SliderReference.swift'
+      - 'src/control_study.rs'
+      - 'crates/glassloom/src/slider_control.rs'
       - 'reference/interaction/CheckboxReference.swift'
       - 'reference/interaction/PickerReference.swift'
       - 'reference/interaction/StepperReference.swift'
@@ -51,23 +56,25 @@ jobs:
         run: |
           ./scripts/prepare
           cargo build --locked -p glassloom-probe
-      - name: Replay pointer tracking in SwiftUI and Glassloom
-        timeout-minutes: 7
+      - name: Compare AppKit pointer tracking and replay direct contacts in Glassloom
+        timeout-minutes: 14
         run: |
           out="$PWD/target/control-tracking"
           mkdir -p "$out"
           { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } | tee "$out/host.txt"
-          for fixture in Stepper Checkbox Picker Switch; do
+          xcrun simctl list runtimes > "$out/runtimes.txt"
+          for fixture in Stepper Checkbox Picker Switch Slider; do
             xcrun swiftc -D TRACKING_REFERENCE reference/interaction/{ControlRecording,ControlTracking,"${fixture}Reference"}.swift \
               -target "$(uname -m)-apple-macos26.0" -o "$RUNNER_TEMP/$fixture"
           done
           failed=0
           pair() {
             dir="$out/$1/$2/$3"
-            mkdir -p "$dir/swiftui" "$dir/gpui"
+            mkdir -p "$dir/swiftui" "$dir/gpui" "$dir/contact"
             "$RUNNER_TEMP/$4" "$dir/swiftui" "$2" || failed=1
             target/debug/glassloom-probe "--capture-$5" "$dir/gpui" "$2" || failed=1
             diff -u "$dir/swiftui/tracking.json" "$dir/gpui/tracking.json" || failed=1
+            GLASS_TRACK_CONTACT=1 target/debug/glassloom-probe "--capture-$5" "$dir/contact" "$2" || failed=1
           }
           replay() {
             for theme in light dark; do
@@ -76,6 +83,7 @@ jobs:
               GLASS_CHECKBOX_BUTTON=1 pair "$1" "$theme" Toggle Checkbox checkbox
               pair "$1" "$theme" Picker Picker picker
               pair "$1" "$theme" Switch Switch switch
+              GLASS_SLIDER_STEPPED=1 pair "$1" "$theme" Slider Slider slider-motion
             done
           }
           replay initial

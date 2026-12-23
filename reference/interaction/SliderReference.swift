@@ -3,6 +3,7 @@ import SwiftUI
 
 private final class SliderModel: ObservableObject {
     var edits = [Int32]()
+    @Published var disabled = false
     private let stepped: Bool
     @Published var value: Double {
         didSet {
@@ -25,6 +26,7 @@ private struct SliderSpecimen: View {
                 if stepped { Slider(value: $model.value, in: 0...1, step: 0.05) }
                 else { Slider(value: $model.value, in: 0...1) }
             }
+                .disabled(model.disabled)
                 .accessibilityLabel("Distance")
                 .frame(width: stepped ? 272 : 252)
         }
@@ -41,6 +43,7 @@ private final class SliderWindow: NSWindow {
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
         let stepped = CommandLine.arguments.contains("--stepped")
+            || ProcessInfo.processInfo.environment["GLASS_SLIDER_STEPPED"] == "1"
         let model = SliderModel(stepped: stepped)
         let window = SliderWindow(contentRect: CGRect(x: 0, y: 0, width: 360, height: 340),
                                   styleMask: [.borderless], backing: .buffered, defer: false)
@@ -50,6 +53,7 @@ private final class SliderWindow: NSWindow {
         window.makeKeyAndOrderFront(nil)
         app.activate(ignoringOtherApps: true)
         startSliderReplay(window: window, directory: URL(fileURLWithPath: CommandLine.arguments[1]), stepped: stepped) { op in
+            if op == 2 { model.disabled = true }
             if stepped && op == 5 { return Int32(model.edits.count) }
             if stepped && op >= 100 { return model.edits[Int(op - 100)] }
             return Int32((model.value * 10000).rounded())
