@@ -543,11 +543,16 @@ impl GlassCalibration {
 pub(crate) fn opaque_toggle(dark: bool, host: Rgba, pressed: bool) -> Option<[Rgba; 2]> {
     let mut colors = opaque_tones(dark, solid_host(Some(host))?, 1., 1.);
     if pressed {
-        let shift = if dark { 20. } else { -20. } / 255.;
-        for color in &mut colors {
-            color.r = (color.r + shift).clamp(0., 1.);
-            color.g = (color.g + shift).clamp(0., 1.);
-            color.b = (color.b + shift).clamp(0., 1.);
+        // The outer reflection reacts separately. The teal capture is
+        // consistent with a white wash in Dark Aqua and a fixed cut in Aqua.
+        for (color, (lift, cut)) in colors.iter_mut().zip([(0.08, 20.), (0.10, 11.)]) {
+            for v in [&mut color.r, &mut color.g, &mut color.b] {
+                *v = if dark {
+                    *v + (1. - *v) * lift
+                } else {
+                    (*v - cut / 255.).max(0.)
+                };
+            }
         }
     }
     Some(colors)
@@ -883,21 +888,25 @@ mod tests {
     #[test]
     fn solid_toggle_tracks_the_swiftui_fill_and_keeps_its_ink_during_press() {
         // macOS 26.7.3, Reduce Transparency, 1×. Sample away from the label.
-        for (host, light, dark) in [
-            (0x388fa3, 0xe6f5f9, 0x01181e),
-            (0xa3617a, 0xfbf0f4, 0x210f16),
+        for (host, pressed, light, dark) in [
+            (0x388fa3, false, 0xe6f5f9, 0x01181e),
+            (0x388fa3, true, 0xd2e1e5, 0x152a30),
+            (0xa3617a, false, 0xfbf0f4, 0x210f16),
         ] {
             for (dark, expected) in [(false, light), (true, dark)] {
-                let [face, _] = opaque_toggle(dark, rgb(host), false).unwrap();
-                let [down, _] = opaque_toggle(dark, rgb(host), true).unwrap();
+                let [face, _] = opaque_toggle(dark, rgb(host), pressed).unwrap();
+                // Match the screenshot's 8-bit output after blending.
+                let face = quantize(face);
                 let reference = rgb(expected);
-                for (a, b, c) in [
-                    (face.r, reference.r, down.r),
-                    (face.g, reference.g, down.g),
-                    (face.b, reference.b, down.b),
+                for (a, b) in [
+                    (face.r, reference.r),
+                    (face.g, reference.g),
+                    (face.b, reference.b),
                 ] {
-                    assert!((a - b).abs() * 255. <= 1.01);
-                    assert_eq!(((c - a) * 255.).round(), if dark { 20. } else { -20. });
+                    assert!(
+                        (a - b).abs() * 255. <= 1.01,
+                        "{host:x} {dark} {pressed} {face:?}"
+                    );
                 }
             }
         }
