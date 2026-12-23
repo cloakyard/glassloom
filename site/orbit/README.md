@@ -33,7 +33,9 @@ Start with **First Light** paused in dark appearance. The Mac window defaults to
 
 In the Mac replay on macOS 26.7.3 (25G342, AppKit mouse, 1×, Reduce Motion off), the menu settled at 224 × 228 pt, 7 pt below the button. With a mouse or a short landscape viewport, the Web menu uses the same size at default text scale, an 8 px gap and 44 px rows. It uses the [Mac example’s spring settings](../../reference/Orbit/Orbit/Orbit.swift).
 
-On a touch phone in portrait, the glass takes over the button, moves down and broadens as the labels come into focus. Try sliding across rows, cancelling and reopening during dismissal. The surface should reverse from its current edge. These motions approximate 60 fps iPhone Dialer recordings in light and dark appearances (touch, OS build unknown). Only the light recording showed the menu. No recording is bundled.
+On a touch phone in portrait, the glass tilts away from the button before widening. The labels stay upright and the checkmark should remain inside the moving edge. Try sliding across rows, cancelling and reopening during dismissal. Then hold **Playing** and release without moving. Watch the selection fill return as the lens settles.
+
+These motions approximate the supplied iPhone Dialer recordings at about 60 fps (touch, OS build unknown). Both appearances show the tab gesture. Only the light recording shows the menu. No recording is bundled.
 
 The native player uses SwiftUI's Clear and Regular glass. Frosted combines Regular with a thick material, as in the [native reference](../../reference/SwiftUIGlass.swift). The Mac uses SwiftUI glass for a bottom dock and an expanding menu. iPhone and iPad use the system tab view and menu. All three use the system slider. The finish setting affects the native player panel. The Web version also adapts the toolbar and keeps a minimum frost on the dock for legibility.
 

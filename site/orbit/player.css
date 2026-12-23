@@ -86,10 +86,13 @@ main:has(#settings:popover-open) #finish [data-icon=chevron] svg { transform:rot
    this offset first carries the capsule forward before it widens. */
 #settings {
   --drop:36px;
+  --tilt:0deg;
   --source:calc(var(--from-top) + var(--drop)) var(--from-right)
     calc(100% - var(--from-bottom) - var(--drop)) calc(100% - var(--from-left));
   --fold:238ms cubic-bezier(.45,0,.28,1);
-  --seed:inset(32% 30% 58% 24% round 56px);
+  /* Start inside the tilted shoulder so the checkmark cannot appear
+     over the photo before the glass has reached the leading column. */
+  --seed:inset(36% 22% 55% 52% round 88px);
   margin:0; position:fixed; inset:var(--menu-top) var(--menu-end) auto auto;
   width:min(var(--menu-width),92vw); padding:0; border:0; overflow:visible;
   color:var(--ink); background:transparent; pointer-events:none;
@@ -100,40 +103,73 @@ main:has(#settings:popover-open) #finish [data-icon=chevron] svg { transform:rot
 #settings::before {
   content:""; position:absolute; inset:var(--source); border-radius:84px;
   translate:0 calc(-1 * var(--drop));
+  transform-origin:65% 34%;
+  rotate:calc(-1 * var(--tilt)); transform:rotate(var(--tilt));
   background:var(--solid); opacity:0; pointer-events:none;
   box-shadow:inset 0 1px 1px #ffffff8a,inset 0 -1px 1px #ffffff2b,
     inset 0 0 0 1px #ffffff25,0 16px 40px #08081240,0 3px 8px #0808121c;
   transition:top 170ms ease-in-out,bottom var(--fold),left var(--fold),right var(--fold),
-    border-radius var(--fold),translate 137ms ease-in-out 139ms,opacity 76ms 201ms;
+    border-radius var(--fold),translate 137ms ease-in-out 139ms,opacity 76ms 201ms,
+    rotate var(--fold),transform var(--fold),backdrop-filter 160ms,background-color 160ms;
+}
+@media (pointer:coarse) and (min-height:480px) {
+  #settings { --tilt:14deg }
+}
+/* Blur the revealed part of the ink, including its cut edge. The
+   moving clip stays on the scroll container, inside the filter. */
+#menu-ink {
+  position:relative; opacity:0; filter:blur(3px);
+  transition:opacity 95ms ease-in,filter 100ms;
 }
 #choices {
-  position:relative; padding:8px; border-radius:26px;
+  padding:8px; border-radius:26px;
   max-height:calc(100dvh - var(--menu-top) - max(12px,env(safe-area-inset-bottom)));
   overflow:auto; overscroll-behavior:contain;
-  clip-path:var(--seed); opacity:0; filter:blur(3px);
-  transition:clip-path 130ms ease-in,opacity 95ms ease-in,filter 100ms;
+  clip-path:var(--seed); transition:clip-path 130ms ease-in;
 }
 #settings:popover-open::before {
   opacity:1; inset:0; translate:0 0; border-radius:26px;
+  /* The two rotations cancel at both ends. Their different edge timings
+     tip the glass toward the opener without tilting text or hit targets. */
+  rotate:0deg; transform:rotate(0deg);
   transition:translate var(--span) var(--carry),top var(--span) var(--unfurl),
     left var(--span) var(--widen),right var(--span) var(--widen),bottom var(--span) var(--lead),
+    rotate var(--span) var(--carry),transform var(--span) var(--unfurl),
+    backdrop-filter var(--span) var(--widen),background-color var(--span) var(--widen),
     border-radius var(--span) var(--round),border-top-right-radius var(--span) var(--tip),opacity 48ms;
 }
+#settings:popover-open #menu-ink {
+  opacity:1; filter:none;
+  transition:opacity 113ms 88ms,filter 125ms ease-out 111ms;
+}
 #settings:popover-open #choices {
-  clip-path:inset(0 round 26px); opacity:1; filter:none;
-  transition:clip-path 152ms ease-out 82ms,opacity 113ms 88ms,filter 125ms ease-out 111ms;
+  clip-path:inset(0 round 26px); transition:clip-path 116ms ease-out 96ms;
 }
 @starting-style {
   #settings:popover-open::before {
     opacity:0; inset:var(--source); border-radius:84px; translate:0 calc(-1 * var(--drop));
+    rotate:calc(-1 * var(--tilt)); transform:rotate(var(--tilt));
   }
-  #settings:popover-open #choices { clip-path:var(--seed); opacity:0; filter:blur(3px) }
+  #settings:popover-open #menu-ink { opacity:0; filter:blur(3px) }
+  #settings:popover-open #choices { clip-path:var(--seed) }
 }
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   main:has(#finish[data-gl-live]) #settings::before {
-    background:linear-gradient(155deg,#ffffff21,transparent 55%),light-dark(#fffdf88f,#191821a6);
+    background:linear-gradient(155deg,#ffffff21,transparent 55%),light-dark(#fffdf845,#19182158);
+    -webkit-backdrop-filter:saturate(1.12) blur(2px);
+    backdrop-filter:saturate(1.12) blur(2px);
+  }
+  main:has(#finish[data-gl-live]) #settings:popover-open::before {
+    background-color:light-dark(#fffdf88f,#191821a6);
     -webkit-backdrop-filter:saturate(1.38) blur(11px);
     backdrop-filter:saturate(1.38) blur(11px);
+  }
+  @starting-style {
+    main:has(#finish[data-gl-live]) #settings:popover-open::before {
+      background-color:light-dark(#fffdf845,#19182158);
+      -webkit-backdrop-filter:saturate(1.12) blur(2px);
+      backdrop-filter:saturate(1.12) blur(2px);
+    }
   }
 }
 fieldset { min-width:0; border:0; padding:0; margin:0 }

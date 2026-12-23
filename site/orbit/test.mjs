@@ -68,13 +68,15 @@ async function check(engine,backend) {
           for (const a of animations) a.currentTime = t;
           const style = getComputedStyle(m,"::before");
           const dy = parseFloat(style.translate.split(" ")[1]) || 0;
-          const contents = getComputedStyle(document.querySelector("#choices"));
+          const rotation = new DOMMatrix(style.transform);
+          const tilt = parseFloat(style.rotate) + Math.atan2(rotation.b,rotation.a)*180/Math.PI;
+          const contents = getComputedStyle(document.querySelector("#menu-ink"));
           return {
             left:box.left+parseFloat(style.left),top:box.top+parseFloat(style.top)+dy,
             right:box.right-parseFloat(style.right),bottom:box.bottom-parseFloat(style.bottom)+dy,
             radius:parseFloat(style.borderTopLeftRadius),tip:parseFloat(style.borderTopRightRadius),blur:contents.filter,
             rows:rows.map(r=>r.getBoundingClientRect().height),
-            visible:Number(contents.opacity),
+            visible:Number(contents.opacity),tilt,
           };
         }
         const start = sample(0), seed = sample(80), middle = sample(140), end = sample(400);
@@ -98,6 +100,10 @@ async function check(engine,backend) {
       assert.equal(frames.expanded,false);
       assert.deepEqual(frames.middle.rows,[44,44,44,44]);
       assert(frames.seed.visible===0 && frames.seed.top>frames.middle.top);
+      assert(Math.abs(frames.start.tilt)<.1 && frames.seed.tilt>8 && Math.abs(frames.end.tilt)<.1,
+        "Touch glass should lean out of the button, then settle upright");
+      assert(frames.seed.bottom-frames.seed.top>frames.seed.right-frames.seed.left,
+        "The opening glass spread before the drop");
       assert(frames.seed.radius>frames.seed.tip+16 && frames.end.radius===frames.end.tip,
         "The opener corner should release before the rest of the rim");
       assert(frames.middle.visible>0 && frames.middle.visible<1 && frames.middle.blur!=="none");

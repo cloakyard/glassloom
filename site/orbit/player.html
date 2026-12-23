@@ -17,20 +17,22 @@
     </button>
   </header>
   <section popover id="settings" aria-label="Glass settings">
-    <div id="choices">
-      <details id="graphics">
-        <summary>Glass<span id="renderer">Starting…</span></summary>
-        <p id="detail" hidden></p>
-        <button id="retry" hidden>Retry graphics</button>
-        <p>Drag the sleeve to move the player. Release to let it settle.</p>
-      </details>
-      <fieldset>
-        <legend class="sr">Finish</legend>
-        <label><input type="radio" name="finish" value="Clear"><span aria-hidden="true"></span>Clear</label>
-        <label><input type="radio" name="finish" value="Regular" checked><span aria-hidden="true"></span>Regular</label>
-        <label><input type="radio" name="finish" value="Frosted"><span aria-hidden="true"></span>Frosted</label>
-        <label><input type="radio" name="finish" value="Solid"><span aria-hidden="true"></span>Solid</label>
-      </fieldset>
+    <div id="menu-ink">
+      <div id="choices">
+        <details id="graphics">
+          <summary>Glass<span id="renderer">Starting…</span></summary>
+          <p id="detail" hidden></p>
+          <button id="retry" hidden>Retry graphics</button>
+          <p>Drag the sleeve to move the player. Release to let it settle.</p>
+        </details>
+        <fieldset>
+          <legend class="sr">Finish</legend>
+          <label><input type="radio" name="finish" value="Clear"><span aria-hidden="true"></span>Clear</label>
+          <label><input type="radio" name="finish" value="Regular" checked><span aria-hidden="true"></span>Regular</label>
+          <label><input type="radio" name="finish" value="Frosted"><span aria-hidden="true"></span>Frosted</label>
+          <label><input type="radio" name="finish" value="Solid"><span aria-hidden="true"></span>Solid</label>
+        </fieldset>
+      </div>
     </div>
   </section>
   <div id="stage">
