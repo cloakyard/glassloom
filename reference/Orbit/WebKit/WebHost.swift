@@ -39,6 +39,13 @@ private struct OpticsChart: View {
 private struct WebPlayer: UIViewRepresentable {
     final class Recorder: NSObject, WKScriptMessageHandler {
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            if let phase = (message.body as? [String: String])?["menu"],
+               phase == "portrait" || phase == "landscape" {
+                let name = CFNotificationName(rawValue: "org.cloakyard.glass.menu.\(phase)" as CFString)
+                CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                                                     name, nil, nil, true)
+                return
+            }
             guard let trace = message.body as? String else { return }
             do {
                 let url = URL.documentsDirectory.appendingPathComponent("contact.json")

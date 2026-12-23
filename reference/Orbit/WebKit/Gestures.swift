@@ -50,8 +50,13 @@ final class Gestures: XCTestCase {
         func drag(_ from: XCUICoordinate, _ to: XCUICoordinate) {
             from.press(forDuration: 0.45, thenDragTo: to, withVelocity: 180, thenHoldForDuration: 0.35)
         }
-        center("Glass settings").tap()
-        center("Frosted").tap()
+        func choose(_ finish: String, in phase: String) {
+            let ready = XCTDarwinNotificationExpectation(notificationName: "org.cloakyard.glass.menu.\(phase)")
+            center("Glass settings").tap()
+            wait(for: [ready], timeout: 30)
+            center(finish).tap()
+        }
+        choose("Frosted", in: "portrait")
         let range = control("Playback position")
         drag(range.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.5)),
              range.coordinate(withNormalizedOffset: CGVector(dx: 0.68, dy: 0.5)))
@@ -59,8 +64,7 @@ final class Gestures: XCTestCase {
         center("Show now playing").tap()
         center("Use light appearance").tap()
         XCUIDevice.shared.orientation = .landscapeLeft
-        center("Glass settings").tap()
-        center("Clear").tap()
+        choose("Clear", in: "landscape")
         center("Favorite").tap()
         // This toggle keeps its accessible name. replay.py verifies the
         // pressed state after WebKit has saved the final settling frames.

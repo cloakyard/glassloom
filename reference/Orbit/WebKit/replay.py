@@ -52,13 +52,16 @@ def verify_motion(frames):
 def verify(trace):
     frames = trace["frames"]
     assert any(e.get("source") == "touch" and e["type"] == "pointermove" for e in trace["events"])
-    assert any(f["open"] for f in frames)
+    for phase in ("portrait", "landscape"):
+        assert any(f.get("stable") and (f["viewport"][0] > f["viewport"][1]) == (phase == "landscape")
+                   for f in frames), f"No exposed menu rows in {phase}"
     assert any(f.get("finish") == "Frosted" for f in frames)
     assert any(f.get("tab") == "queue" for f in frames)
     assert any(f["viewport"][0] < f["viewport"][1] for f in frames)
     assert any(f["viewport"][0] > f["viewport"][1] for f in frames)
     end = frames[-1]
-    assert end["theme"] == "light" and end["finish"] == "Clear" and not end["open"]
+    assert end["theme"] == "light", "Appearance did not switch"
+    assert end["finish"] == "Clear" and not end["open"], "Clear did not commit and dismiss"
     assert end["tab"] == "listen" and float(end["value"]) > 0
     assert frames[0]["favorite"] is False and end["favorite"] is True, "Favorite did not toggle"
     print(trace["agent"], end["renderer"], end["detail"], len(frames), "DOM frames")
