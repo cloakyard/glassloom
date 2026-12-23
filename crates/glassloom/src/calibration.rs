@@ -383,6 +383,7 @@ pub(crate) enum Lens {
     Button {
         pressed: bool,
         adjust_inactive: bool,
+        mac26_toggle: bool,
     },
     Menu {
         backdrop: Option<gpui::Rgba>,
@@ -664,7 +665,7 @@ impl GlassCalibration {
             Lens::Menu { .. } => self.value(key),
             _ => 1.,
         };
-        Optics {
+        let mut optics = Optics {
             frost: frost * group_scale(FrostScale, GroupFrostScale) * menu_scale(MenuFrostScale),
             bend: bend * menu_scale(MenuRefractionScale),
             group_edge,
@@ -678,7 +679,26 @@ impl GlassCalibration {
                 .min(2.),
             },
             button_rim: matches!(lens, Lens::Button { .. }),
+        };
+        if let Lens::Button {
+            mac26_toggle: true,
+            pressed,
+            ..
+        } = lens
+            && env.active
+            && strength == Self::BASELINE.button_strength(env.dark)
+        {
+            // The 26.7.3 teal and plum toggle faces retain about half the
+            // action's chroma. Offset the live sample after the material
+            // curve, preserving the ray, blur, host edits and solid fallback.
+            optics.finish.saturation *= 0.5;
+            optics.brightness += if env.dark { -39. } else { 30. } / 255.;
+            if pressed && env.dark {
+                // A 13-level lift at rest instead of the action's 21.
+                optics.brightness -= self.value(ButtonDarkPress) * (8. / 21.) / 255.;
+            }
         }
+        optics
     }
 
     pub(crate) fn brightness(&self, strength: f32, lens: Lens, env: Environment) -> f32 {
@@ -687,6 +707,7 @@ impl GlassCalibration {
             Lens::Button {
                 pressed,
                 adjust_inactive,
+                ..
             } => {
                 if pressed {
                     brightness += self.value(if env.dark {
@@ -886,12 +907,56 @@ mod tests {
     }
 
     #[test]
+    fn live_toggle_matches_the_mac_face_without_changing_the_ray_or_explicit_strength() {
+        // macOS 26.7.3, 1×, standard effects. Use the old unpressed Metal
+        // samples as input to the finish, then compare with SwiftUI.
+        let profile = GlassCalibration::default();
+        for (env, base, pressed, target) in [
+            (ACTIVE, 0x66c0d4, false, 0xaad4de),
+            (ACTIVE, 0x66c0d4, true, 0x96c0ca),
+            (ACTIVE, 0xd995ae, false, 0xdbbdc8),
+            (DARK, 0x3392a8, false, 0x31616c),
+            (DARK, 0x3392a8, true, 0x416e78),
+            (DARK, 0xaf6782, false, 0x6f4958),
+        ] {
+            let lens = |mac26_toggle| Lens::Button {
+                pressed,
+                adjust_inactive: false,
+                mac26_toggle,
+            };
+            let strength = profile.button_strength(env.dark);
+            let face = profile.resolve(strength, lens(true), env);
+            let action = profile.resolve(strength, lens(false), env);
+            assert_eq!((face.bend, face.frost), (action.bend, action.frost));
+            for (amount, state) in [(strength, INACTIVE), (0., env), (1., env)] {
+                assert_eq!(
+                    profile.resolve(amount, lens(true), state),
+                    profile.resolve(amount, lens(false), state)
+                );
+            }
+            let c = rgb(base);
+            let y = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+            let expected = rgb(target);
+            for (v, limit) in [(c.r, expected.r), (c.g, expected.g), (c.b, expected.b)] {
+                let rendered = y + (v - y) * face.finish.saturation + face.brightness;
+                assert!(
+                    (rendered - limit).abs() * 255. <= 3.,
+                    "{base:x} {pressed} {target:x}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn solid_toggle_tracks_the_swiftui_fill_and_keeps_its_ink_during_press() {
         // macOS 26.7.3, Reduce Transparency, 1×. Sample away from the label.
         for (host, pressed, light, dark) in [
             (0x388fa3, false, 0xe6f5f9, 0x01181e),
             (0x388fa3, true, 0xd2e1e5, 0x152a30),
             (0xa3617a, false, 0xfbf0f4, 0x210f16),
+            (0xd59f36, false, 0xfbf2df, 0x211300),
+            (0x4261c7, false, 0xedf2ff, 0x0b142f),
+            (0x808080, false, 0xf2f2f2, 0x141414),
         ] {
             for (dark, expected) in [(false, light), (true, dark)] {
                 let [face, _] = opaque_toggle(dark, rgb(host), pressed).unwrap();
@@ -1019,6 +1084,7 @@ mod tests {
     const BUTTON: Lens = Lens::Button {
         pressed: true,
         adjust_inactive: true,
+        mac26_toggle: false,
     };
 
     #[test]

@@ -937,11 +937,21 @@ impl RenderOnce for GlassButton {
             metrics.radius = 0.;
         }
         let selected = toggle == Some(CheckState::On);
+        // The regular SwiftUI 26 toggle uses a softer live face than an
+        // action. Keep explicit strengths, shared lenses and custom labels.
+        let mac26_toggle = toggle.is_some()
+            && self.size == GlassButtonSize::Regular
+            && self.shared_size.is_none()
+            && self.content.is_none()
+            && self.strength.is_none()
+            && window.is_window_active()
+            && crate::control_style::macos_26()
+            && standard_contrast(window);
         let prominent =
             style == GlassButtonStyle::GlassProminent && !disabled && window.is_window_active();
         let tint = (prominent || (selected && !disabled)).then(|| system_accent(dark));
         let rim = tint
-            .filter(|_| selected && !self.opaque && standard_contrast(window))
+            .filter(|_| selected && (mac26_toggle || (!self.opaque && standard_contrast(window))))
             .map(|base| toggle_rim(base, dark, pressed));
         let accent = tint.map(|base| {
             let color = accent_color(base, dark, pressed, prominent);
@@ -1097,6 +1107,7 @@ impl RenderOnce for GlassButton {
                                 Lens::Button {
                                     pressed: pressed && !paired,
                                     adjust_inactive,
+                                    mac26_toggle: mac26_toggle && !self.opaque,
                                 },
                                 window,
                                 GlassCalibration::for_window(window, cx),
@@ -1215,14 +1226,7 @@ impl RenderOnce for GlassButton {
         let white_ink = if let Some(color) =
             accent.filter(|color| self.opaque || (prominent && color.a == 1.))
         {
-            let linear = |c: f32| {
-                if c <= 0.04045 {
-                    c / 12.92
-                } else {
-                    ((c + 0.055) / 1.055).powf(2.4)
-                }
-            };
-            0.2126 * linear(color.r) + 0.7152 * linear(color.g) + 0.0722 * linear(color.b) < 0.179
+            crate::calibration::contrasting_ink(color, 1.).r == 1.
         } else {
             prominent || white_ink
         };
