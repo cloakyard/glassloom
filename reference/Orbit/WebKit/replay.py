@@ -4,6 +4,7 @@ from pathlib import Path
 import signal
 import subprocess
 import sys
+import tempfile
 
 
 def sim(*args, timeout=60):
@@ -67,6 +68,24 @@ def verify(trace):
         print("Reduce Motion enabled, skipped lift and travel checks")
 
 
+def export_stills(result_bundle, out):
+    # Keep lossless pixels for optical comparisons. XCTest also attaches
+    # unrelated diagnostics, including movies, on failure.
+    with tempfile.TemporaryDirectory() as folder:
+        attachments = Path(folder) / "attachments"
+        subprocess.run(["xcrun", "xcresulttool", "export", "attachments",
+                        "--path", result_bundle, "--output-path", attachments],
+                       check=True, timeout=60)
+        manifest = json.loads((attachments / "manifest.json").read_text())
+        for test in manifest:
+            for item in test["attachments"]:
+                for name in ("BeforePull", "AfterPull"):
+                    if item["suggestedHumanReadableName"].startswith(name):
+                        png = (attachments / item["exportedFileName"]).read_bytes()
+                        if png.startswith(b"\x89PNG\r\n\x1a\n"):
+                            (out / f"{name}.png").write_bytes(png)
+
+
 def replay(out, family, runtime, kind):
     out.mkdir()
     print(f"{family}: {runtime} / {kind}", flush=True)
@@ -75,7 +94,9 @@ def replay(out, family, runtime, kind):
     try:
         sim("bootstatus", device, "-b", timeout=420)
         print(f"{family} booted, starting the gesture test", flush=True)
+        bundle = Path("build") / f"{family}.xcresult"
         runner = ["xcodebuild", "test-without-building", "-scheme", "OrbitWeb",
+                  "-resultBundlePath", bundle,
                   "-destination", "id=" + device, "-derivedDataPath", "build",
                   "-parallel-testing-enabled", "NO"]
         movie = out / "replay.mp4"
@@ -96,8 +117,13 @@ def replay(out, family, runtime, kind):
                 (out / "contact.json").write_bytes(trace)
             except (OSError, subprocess.SubprocessError) as error:
                 print(f"{family} trace unavailable: {error!r}", file=sys.stderr)
+            try:
+                export_stills(bundle, out)
+            except (OSError, subprocess.SubprocessError, ValueError, KeyError) as error:
+                print(f"{family} stills unavailable: {error!r}", file=sys.stderr)
         result.check_returncode()
         assert process.returncode == 0 and movie.stat().st_size > 0
+        assert all((out / f"{phase}Pull.png").exists() for phase in ("Before", "After")), "Missing pull stills"
         verify(json.loads((out / "contact.json").read_bytes()))
     finally:
         subprocess.run(["xcrun", "simctl", "shutdown", device], check=False)

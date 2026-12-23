@@ -1,6 +1,37 @@
 import XCTest
 
 final class Gestures: XCTestCase {
+    // Run only on replay.py's disposable simulator. A delivered gesture
+    // doesn't prove the OS accepted it. Inspect the movie and both stills.
+    #if targetEnvironment(simulator)
+    func testEdgePull() {
+        let app = XCUIApplication()
+        XCUIDevice.shared.orientation = .portrait
+        app.launchArguments.append("-opticsChart")
+        app.launch()
+        defer {
+            XCUIDevice.shared.press(.home)
+            app.terminate()
+        }
+        guard app.descendants(matching: .any)["OpticsChart"].waitForExistence(timeout: 15)
+        else { return XCTFail("Missing optical reference") }
+        func record(_ name: String) {
+            Thread.sleep(forTimeInterval: 0.6)
+            let image = XCTAttachment(data: XCUIScreen.main.screenshot().pngRepresentation,
+                                      uniformTypeIdentifier: "public.png")
+            image.name = name
+            image.lifetime = .keepAlways
+            add(image)
+        }
+        record("BeforePull")
+        let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.22, dy: 0))
+            .withOffset(CGVector(dx: 0, dy: 1))
+        let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.22, dy: 0.78))
+        top.press(forDuration: 0.08, thenDragTo: bottom, withVelocity: 96, thenHoldForDuration: 0.6)
+        record("AfterPull")
+    }
+    #endif
+
     func testOrbit() {
         continueAfterFailure = false
         let app = XCUIApplication()
