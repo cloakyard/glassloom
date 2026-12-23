@@ -2896,11 +2896,13 @@ python3 scripts/verify-slider-travel.py evidence/interaction/slider/travel --che
 
 ### Desktop pointer tracking
 
-The [Mac replay](../.github/workflows/control-tracking.yml) drives SwiftUI and Glassloom on Metal with the [same pointer sequence](../reference/interaction/ControlTracking.swift). The stepped slider uses Quartz to hold the mouse button through a drag. The other five controls receive AppKit mouse events. Compare settled values and cumulative changes in `tracking.json`. While the pointer is down, the replay captures appearance only because AppKit can run a modal tracking loop until release.
+The [Mac replay](../.github/workflows/control-tracking.yml) drives SwiftUI and Glassloom on Metal with the [same pointer sequence](../reference/interaction/ControlTracking.swift). The stepped slider uses Quartz to hold the mouse button through a drag. Other interactive controls receive AppKit mouse events. Compare settled values and cumulative changes in `tracking.json`. A regular glass, prominent, plain or bordered action should fire once on release inside. During a pointer hold, the replay captures appearance only because AppKit can run a modal tracking loop until release.
 
 The **Touch replay** uses simulated contacts on the Glassloom view. It reads the value after each frame, including cancellation, interruption by a second finger and the next successful drag. A slider publishes preview values and restores its original value on cancellation. A segmented picker and a switch wait until release to publish. These checks exercise the AppKit responder. They cannot measure physical touch or provide a SwiftUI touchscreen reference.
 
 Open `controls.html` in the extracted `swiftui-control-tracking` artifact. Choose **Touch replay** and compare a frame with the previous touch, the resting control or a pointer frame from either implementation. The pointer options include only shared states. Both input sequences reach those positions, but their timing and earlier edits can differ.
+
+For read-only progress and capacity controls, **Value replay** pairs host updates at the same value and tint. The extended sequence tests blue, green, purple and gray at 73%. For the glass toggle, compare the 300 ms background sample with the second capture 1.2 s later. The viewer reports how much each rendering changed while the value stayed off. Older runs show only the controls and samples they recorded.
 
 To rebuild the viewer, install Pillow and NumPy and run either command from the checkout. The optional [AppKit contact log](../.github/workflows/appkit-touch.yml) must come from the same commit.
 
@@ -2909,7 +2911,7 @@ python3 scripts/compare-control-states.py swiftui-control-tracking controls.html
 python3 scripts/compare-control-states.py swiftui-control-tracking controls.html --touch appkit-touch/touch.json
 ```
 
-The [expanded comparison](https://github.com/cloakyard/glassloom/actions/runs/51308538122) recorded 368 pointer pairs and 488 simulated contact frames on macOS 26.7.3 (25G342), arm64 at 1×. All 228 settled pointer observations matched SwiftUI in both value and cumulative changes. The replay also tests a new switch drag 45 ms after cancellation.
+The [expanded comparison](https://github.com/cloakyard/glassloom/actions/runs/51308538122) recorded 368 pointer pairs and 488 simulated contact frames on macOS 26.7.3 (25G342), arm64 at 1×. The [repeat-press run](https://github.com/cloakyard/glassloom/actions/runs/51315352604) on the same OS covered the six controls below, with 388 pointer pairs and 512 simulated contact frames. All 248 settled pointer observations matched SwiftUI in both value and cumulative changes.
 
 The table compares the [earlier run](https://github.com/cloakyard/glassloom/actions/runs/51299361311) with the expanded run. Each entry is the mean absolute difference from SwiftUI in the control crop, in RGB levels out of 255. Lower is closer. Each shared pointer state and appearance (Aqua and Dark Aqua) has equal weight. Both runs used a teal background with Reduce Motion and Reduce Transparency on and Increase Contrast off.
 
@@ -2926,7 +2928,9 @@ The flat picker, stepper and switch tracks now retain the background contributio
 
 Add `--check-tracks` to either command to compare standard and reduced effects over teal and plum. If the SwiftUI crop changes by at most one RGB level on average, the Glassloom crop must stay within two levels of its standard appearance. The earlier light picker changed by 74.58 levels at rest while SwiftUI stayed unchanged. The expanded run passed.
 
-At the first 100 ms simulated touch sample, 22 of 24 configurations showed feedback in the earlier run, 23 in the [next run](https://github.com/cloakyard/glassloom/actions/runs/51304625732) and 21 in the expanded run. In the expanded run, both standard-motion switches and the dark standard-motion slider still looked unchanged at 100 ms. All 24 showed feedback during a separate 660 ms hold without a binding change. All returned to rest on a second contact. Disabled presses stayed unchanged. A pixel counts as changed if any RGB channel differs by more than one level from its resting or disabled baseline.
+At the first 100 ms simulated touch sample, 21 of 24 configurations showed feedback in the expanded run. In the repeat-press run all 24 showed feedback on both 100 ms samples and at 660 ms without committing an edit. A second contact cleared the highlight and disabled presses stayed unchanged. A pixel counts as changed if any RGB channel differs by more than one level from its baseline. The dark standard-motion switch changed 196 pixels on the first press and 1,416 on the second. These samples show feedback onset varies.
+
+On Debian 13 with Xvfb and software Vulkan, [the Large button examples](../crates/glassloom/examples/button/grid.rs) received X11 mouse input at 1× and 2× in both appearances. Browse, Details, Remove, Save and the prominent Soundings button returned to their resting pixels on exit, cancellation and release. Disabled presses left the face and counter unchanged. The first light 2× prominent hold still showed the resting image at 370 ms. The repeat showed the press at 370 ms and again 780 ms later. First-frame timing remains open.
 
 In a separate Debian 13 run at 1.5× ([9a4d5258](https://github.com/cloakyard/glassloom/commit/9a4d5258)), the Playback example received simulated XInput 2 contacts under Xvfb with software Vulkan. A held checkbox, switch, picker segment, stepper half and Reset button each changed visibly without a callback. Disabled targets stayed unchanged. After a switch drag and reversal, cancellation restored the resting image, including the area previously occupied by a focus ring. The picker also returned to rest on a second contact. These samples followed a 1.3 s hold. Physical touch timing remains unverified.
 
@@ -2961,9 +2965,26 @@ The [Mac results](../evidence/interaction/indicators/results.json) average absol
 | Linear capacity | 240 × 16 | 0.243 | 0.425 |
 | Accessory circular capacity | 58 × 58 | 0.959 | 0.959 |
 
-SwiftUI keeps a small colored cap on the progress bar at zero. The gauge empties. The ring tint adjustment is approximate and was fitted to amber and rose on this backdrop. The [verifier](../scripts/verify-indicators.py) measures the filled region independently so reversed fills, stale frames and incorrect colors can fail even if the value is right.
+SwiftUI keeps a small colored cap on the progress bar at zero. The gauge empties. The [verifier](../scripts/verify-indicators.py) measures the filled region independently so reversed fills, stale frames and incorrect colors can fail even if the value is right.
 
-All four Mac readings were read-only, with the same names, limits and values. SwiftUI reported AXUnknown for both gauges on this build. Glassloom uses AXLevelIndicator. Both apps reported AXProgressIndicator for progress. Linux reported AT-SPI level bars and progress bars. The [light](../evidence/interaction/indicators/linux/light/results.json) and [dark](../evidence/interaction/indicators/linux/dark/results.json) runs used llvmpipe on X11 and Wayland at 1× and 2×. They compare the filled regions with SwiftUI at the same scale, averaging the native 2× reference down to 1× where needed. These checks cover settled frames and external value queries. Motion, spoken feedback, other tints and backdrops, hardware Vulkan and Windows need separate measurements.
+The [six-tint replay](https://github.com/cloakyard/glassloom/actions/runs/51316669723) on macOS 26.7.3 at 1× exposed a timing difference. At the first 450 ms sample after a change to 73% blue, the SwiftUI bar showed 19 pt in Aqua and 5 pt in Dark Aqua with standard effects. The Glassloom bar already showed 174 pt in both. The original report failed because it checked color 24 pt along the track. The [updated comparison](../scripts/compare-control-states.py) checks the leading cap, reports visible widths separately and verifies the target on a second capture 1.2 s later. The original run contains only the early frames.
+
+All four Mac readings were read-only, with the same names, limits and values. SwiftUI reported AXUnknown for both gauges on this build. Glassloom uses AXLevelIndicator. Both apps reported AXProgressIndicator for progress. Linux reported AT-SPI level bars and progress bars. The [light](../evidence/interaction/indicators/linux/light/results.json) and [dark](../evidence/interaction/indicators/linux/dark/results.json) runs used llvmpipe on X11 and Wayland at 1× and 2×.
+
+#### Linux progress and capacity
+
+The [stroke](https://github.com/cloakyard/glassloom/commit/d50b4c07) and [tint](https://github.com/cloakyard/glassloom/commit/4ec591f1) changes reduced mean absolute sRGB channel error from 1.470 to 0.906 out of 255. This comparison weights 192 settled crops equally across both appearances, two scales, four controls and 12 updates. The Debian 13 run used keyboard input in `indicators --study` under Xvfb with software Vulkan. The macOS 27.2.1 reference was converted to sRGB and averaged in 2 × 2 blocks for 1×.
+
+| Control | Before | Refined |
+| --- | ---: | ---: |
+| Linear progress | 0.764 | 0.514 |
+| Circular progress | 2.238 | 1.356 |
+| Linear capacity | 1.092 | 0.445 |
+| Circular capacity | 1.789 | 1.308 |
+
+Ten samples had higher error at three decimal places. The largest increase was 0.216 at 1% on the light 1× progress ring. The replay checked the visible capacity width before accepting each frame. It cannot establish first-frame timing, spoken feedback or hardware Vulkan performance.
+
+To inspect the six-tint fit in the [example](../crates/glassloom/examples/indicators.rs), use **4**, **7**, **B**, **G**, **P** and **N** in study mode. These set 73% amber, rose, blue, green, purple and gray. In both appearances at 1×, the median of a 2 × 4 px patch inside the right arc was within two levels per channel of the macOS 26.7.3 samples. This measures the fitted colors on teal. Different tints, backdrops and the revised Metal rendering need independent checks.
 
 #### Windows progress and capacity
 
@@ -3055,7 +3076,9 @@ The same two Boolean sources drive a SwiftUI `Toggle` with `.toggleStyle(.button
 
 With Reduce Transparency on macOS 26.7.3 at 1×, the [unselected SwiftUI toggle](https://github.com/cloakyard/glassloom/actions/runs/51308538122) and [menu](https://github.com/cloakyard/glassloom/actions/runs/51311545835) had identical interior colors on teal and plum in both appearances. A [solid toggle](integration.md#add-a-toggle-button) can use the same color calculation without reading the framebuffer. The menu calibration settings remain independent.
 
-On Debian 13 under Xvfb at 1× with software Vulkan, the [opaque example](https://github.com/cloakyard/glassloom/commit/6d00bd1b) received mouse input on teal. A 3 × 12 px strip left of the label was within one RGB level per channel of SwiftUI at rest and while pressed in both appearances. Dragging out and releasing each restored the resting image. Including the lettering and edges, mean absolute RGB error in the 92 × 28 px crop was 16.69–19.00 out of 255. The tinted toggle still needs a new Mac capture.
+In the [macOS 26.7.3 replay](https://github.com/cloakyard/glassloom/actions/runs/51315352604), the reduced face matched SwiftUI within one RGB level per channel in a 3 × 12 px strip left of the label on teal, plum, black, gray, white, amber and blue. Across the same reduced-effect states as the preceding run, mean absolute error including edges and text fell from 16.52 to 7.46 out of 255. On the opaque selected blue face, Glassloom keeps black text for 5.23∶1 contrast. SwiftUI used white in Dark Aqua at 4.02∶1.
+
+With standard effects, the regular SwiftUI toggle on teal and plum retained about half the chroma of the original Glassloom face. The [Mac 26 adjustment](https://github.com/cloakyard/glassloom/commit/d21dbe06) changes saturation, brightness and press lift while preserving the live blur and refraction. The calculation is tested against those samples. A fresh Metal capture and the response to abrupt background changes remain open.
 
 The [Mac captures](../evidence/interaction/toggle-button/results.json) span 22 binding checkpoints and eight held or dragged frames per appearance. They use standard display accessibility settings, blue accent, 2× scale and Keyboard Navigation off on macOS 27.2.1. The disabled state rejected accessibility, pointer and Space attempts. The enabled, unfocused control also ignored Space in this configuration.
 
