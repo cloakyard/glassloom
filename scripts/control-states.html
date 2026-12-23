@@ -14,6 +14,8 @@ select,button{background:white;color:inherit;border:1px solid #d4d9e3;border-rad
 select{width:100%;display:block;margin-top:4px;font-size:16px}button{min-width:44px;cursor:pointer}
 button:disabled{opacity:.4;cursor:default}.row{justify-content:space-between;margin:16px 0}
 .group{display:flex;gap:6px}button[aria-pressed=true]{background:#214e94;color:white;border-color:#214e94}
+#comparison:not([hidden]){display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+#baseline{width:auto;max-width:100%;margin:0;flex:auto}
 section{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 article,details,.timeline{background:white;border:1px solid #e0e4ea;border-radius:20px;min-width:0;overflow:hidden}
 article>div,article>p{padding:14px 18px}article>p{font-size:15px;font-variant-numeric:tabular-nums}
@@ -40,6 +42,14 @@ article>div,article>p{padding:8px 14px}.frame{height:116px}h2{font-size:17px}
 </div>
 <div class="row"><div class="group"><button id="pointer">Pointer</button><button id="touch">Touch replay</button></div>
 <button id="zoom" aria-pressed="true">Enlarge</button></div>
+<div id="comparison" hidden>
+<label for="baseline">Compare touch with</label>
+<select id="baseline">
+<option value="previous">Previous touch state</option>
+<option value="rest">Touch at rest</option>
+<option value="swiftui">SwiftUI pointer</option>
+<option value="gpui">Glassloom pointer</option>
+</select></div>
 <section aria-live="polite">
 <article><div><h2></h2><small></small></div><div class="frame"><img alt=""></div><p></p></article>
 <article><div><h2></h2><small></small></div><div class="frame"><img alt=""></div><p></p></article>
@@ -57,7 +67,7 @@ article>div,article>p{padding:8px 14px}.frame{height:116px}h2{font-size:17px}
 <div class="filters"><label>Example<select id="example"></select></label>
 <label>Input<select id="event"></select></label></div>
 <strong id="callbacks"></strong><pre id="nodes"></pre></details>
-<footer>Pointer frames pair SwiftUI with Glassloom on Metal. Touch frames compare two moments in Glassloom using simulated direct contacts sent to the AppKit view. The samples show interaction states, not elapsed time or physical device latency. <span id="revision"></span></footer>
+<footer>Pointer frames pair SwiftUI with Glassloom on Metal. Touch frames use simulated contacts sent to the Glassloom AppKit view. The captures show individual states. They do not measure physical touch latency. <span id="revision"></span></footer>
 </main>
 <script>
 const data=/*DATA*/;
@@ -68,6 +78,7 @@ const {studies,touch}=data,keys=Object.keys;
 const options=(id,list,label)=>el(id).replaceChildren(...list.map((k,i)=>new Option(label(k,i),k)));
 let contact=false,large=true,sample,steps;
 const controls=()=>studies[el('mode').value][el('theme').value];
+const pointerBaseline=()=>contact&&['swiftui','gpui'].includes(el('baseline').value);
 function format(v) {
  if(!v)return 'Appearance only · button held';
  const [n,count]=v;
@@ -79,11 +90,19 @@ function draw(){
  el('stage').value=stage;el('count').textContent=(i+1)+' / '+steps.length;
  el('prev').disabled=i===0;el('next').disabled=i===steps.length-1;
  el('seek').setAttribute('aria-valuetext',labels[stage]);
- const before=steps[Math.max(0,i-1)];
+ const base=el('baseline').value,paired=pointerBaseline();
  document.querySelectorAll('article').forEach((card,j)=>{
-  const source=contact?'contact':j?'gpui':'swiftui',key=contact&&!j?before:stage;
-  const title=contact?(!j?'Previous state':'Current state'):j?'Glassloom · Metal':'SwiftUI';
-  card.querySelector('h2').textContent=contact&&!i&&!j?'Initial state':title;
+  let source=j?'gpui':'swiftui',key=stage,title=j?'Glassloom · Metal':'SwiftUI';
+  if(contact){
+   source='contact'; title='Glassloom · Touch';
+   if(!j&&paired){
+    source=base;title=base==='swiftui'?'SwiftUI · Pointer':'Glassloom · Pointer';
+   }else if(!j){
+    key=base==='rest'?'rest':steps[Math.max(0,i-1)];
+    title=key==='rest'?'Initial state':'Previous state';
+   }
+  }
+  card.querySelector('h2').textContent=title;
   card.querySelector('small').textContent=labels[key];
   const img=card.querySelector('img');
   img.src='data:image/png;base64,'+sample.frames[source][key];
@@ -102,18 +121,23 @@ function draw(){
   middle:'The finger is over the middle segment.'
  }[stage]||'Simulated direct contact through AppKit.'):(
  sample.match?'All sampled pointer values and change counts match for this run.':'Pointer values or change counts differ in this run.');
- el('score').textContent=contact?'The count includes changes during preview and rollback. Host resets are separate.':
+ el('score').textContent=paired?
+ 'Only shared states are shown. The pointer and touch sequences differ in timing and earlier edits. Change counts are cumulative within each sequence.':
+ contact?'The count includes changes during preview and rollback. Host resets are separate.':
  'Mean absolute RGB difference of '+sample.errors[stage].toFixed(2)+' out of 255 in a centered '+sample.region.join(' × ')+' pt crop. This includes geometry and lettering.';
 }
 function show(keep=true){
  const old=el('stage').value;
  sample=controls()[el('control').value];
  const s=sample.settings;
- el('host').textContent='macOS '+s.os.replace(/^Version /,'')+' · '+s.scale+'× · '+(s.increaseContrast?'Increased':'Standard')+' contrast';
  el('touch').hidden=!sample.frames.contact;
  contact=contact&&!el('touch').hidden;
+ el('comparison').hidden=!contact;
+ const input=contact?(pointerBaseline()?'Simulated touch and '+sample.pointer:'Simulated touch'):sample.pointer;
+ el('host').textContent='macOS '+s.os.replace(/^Version /,'')+' · '+s.scale+'× · '+(s.increaseContrast?'Increased':'Standard')+' contrast · '+input;
  el('pointer').setAttribute('aria-pressed',!contact);el('touch').setAttribute('aria-pressed',contact);
  steps=keys(sample.frames[contact?'contact':'gpui']);
+ if(pointerBaseline())steps=steps.filter(k=>sample.frames[el('baseline').value][k]);
  options('stage',steps,(k,i)=>(i+1)+' · '+labels[k]);el('seek').max=steps.length-1;
  el('seek').value=keep&&steps.includes(old)?steps.indexOf(old):0;
  draw();
@@ -123,9 +147,9 @@ options('mode',keys(studies).reverse(),k=>{
  return [s.reduceMotion?'Reduce Motion':'',s.reduceTransparency?'Reduce Transparency':''].filter(Boolean).join(' + ')||'Standard';
 });
 options('control',keys(names).filter(k=>controls()[k]),k=>names[k]);
-for(const id of ['control','theme','mode'])el(id).onchange=()=>show();
-el('pointer').onclick=()=>{contact=false;show(false)};
-el('touch').onclick=()=>{contact=true;show(false)};
+for(const id of ['control','theme','mode','baseline'])el(id).onchange=()=>show();
+el('pointer').onclick=()=>{contact=false;show()};
+el('touch').onclick=()=>{contact=true;show()};
 el('zoom').onclick=()=>{large=!large;el('zoom').setAttribute('aria-pressed',large);draw()};
 el('stage').onchange=()=>{el('seek').value=el('stage').selectedIndex;draw()};
 el('seek').oninput=draw;

@@ -41,6 +41,7 @@ def read_image(path, scale, control):
 
 def sample(folder, control):
     frames, regions, values, settings = {}, {}, {}, None
+    pointer = None
     for channel in ("swiftui", "gpui", "contact"):
         root = folder / channel
         if channel == "contact" and not root.exists():
@@ -48,7 +49,10 @@ def sample(folder, control):
         report = json.loads((root / "tracking.json").read_text())
         values[channel] = report.pop("valueAndChanges")
         source = report.pop("input", "AppKit mouse events")
-        if (source == "simulated GPUIView contacts") != (channel == "contact"):
+        if channel != "contact" and pointer is None:
+            pointer = source
+        expected = "simulated GPUIView contacts" if channel == "contact" else pointer
+        if source != expected or pointer not in ("AppKit mouse events", "Quartz mouse events"):
             raise ValueError(f"Mislabeled input in {root}")
         if settings is not None and settings != report:
             raise ValueError(f"Cannot compare different display settings in {folder}")
@@ -68,7 +72,7 @@ def sample(folder, control):
         raise ValueError(f"Unpaired pointer capture in {folder}")
     errors = {state: round(float(np.abs(reference - regions["gpui"][state]).mean()), 2)
               for state, reference in regions["swiftui"].items()}
-    return dict(settings=settings, frames=frames, values=values, errors=errors,
+    return dict(settings=settings, pointer=pointer, frames=frames, values=values, errors=errors,
                 region=REGIONS[control], match=values["swiftui"] == values["gpui"])
 
 
