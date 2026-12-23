@@ -174,25 +174,30 @@ impl Grip {
 struct Pressure {
     down: Instant,
     from: GlassSpringSample,
-    up: Option<Instant>,
+    up: Option<(Instant, GlassSpringSample)>,
 }
 
 impl Pressure {
+    fn release(&mut self, now: Instant, period: Duration) {
+        let minimum = (period / 4).min(Duration::from_millis(72));
+        let up = now.max(self.down + minimum);
+        // Compute the turn once, even if it falls between display ticks.
+        self.up = Some((up, self.sample(up, period)));
+    }
+
     fn sample(self, now: Instant, period: Duration) -> GlassSpringSample {
         let spring = GlassSpring::new(period.mul_f64(0.65), 0.25).unwrap();
-        let elapsed = now.saturating_duration_since(self.down);
-        let held = self.up.map_or(elapsed, |up| {
-            let minimum = (period / 4).min(Duration::from_millis(72));
-            up.saturating_duration_since(self.down)
-                .max(minimum)
-                .min(elapsed)
-        });
-        let peak = spring.sample(self.from.value, 1., self.from.velocity, held);
-        if elapsed > held {
-            spring.sample(peak.value, 0., peak.velocity, elapsed - held)
-        } else {
-            peak
+        if let Some((up, peak)) = self.up
+            && now >= up
+        {
+            return spring.sample(peak.value, 0., peak.velocity, now - up);
         }
+        spring.sample(
+            self.from.value,
+            1.,
+            self.from.velocity,
+            now.saturating_duration_since(self.down),
+        )
     }
 }
 
@@ -263,10 +268,14 @@ impl Motion {
         if let Some(press) = self.press {
             // A re-grip catches the returning spring between paints. When
             // crossing a gap the travelling lens can already be higher.
-            let point = press.sample(now, self.period);
-            if (0.0..=1.05).contains(&point.value)
-                && (self.last.is_none_or(|f| f.rect == self.boxes[self.current])
-                    || point.value >= from.value)
+            let mut point = press.sample(now, self.period);
+            if !(0.0..=1.05).contains(&point.value) {
+                // An invisible undershoot cannot pull the next press down.
+                point.value = point.value.clamp(0., 1.05);
+                point.velocity = 0.;
+            }
+            if self.last.is_none_or(|f| f.rect == self.boxes[self.current])
+                || point.value >= from.value
             {
                 from = point;
             }
@@ -282,7 +291,7 @@ impl Motion {
     fn release(&mut self, now: Instant) {
         if let Some(grip) = self.grip.take() {
             if let Some(press) = &mut self.press {
-                press.up = Some(now);
+                press.release(now, self.period);
             }
             let paused = now.saturating_duration_since(grip.time).as_secs_f64();
             self.velocity *= (-paused / 0.04).exp();
@@ -406,7 +415,11 @@ impl Motion {
             }
             if period.is_zero() || t.as_secs_f64() >= period.as_secs_f64() * 1.9 {
                 self.leg = None;
-                self.press = None;
+                // A long stationary hold needs no paints. Keep its contact
+                // clock for release and a possible catch between paints.
+                if self.grip.is_none() || period.is_zero() {
+                    self.press = None;
+                }
                 if self.grip.is_none() {
                     self.velocity = 0.;
                     self.pointer_lens = None;
@@ -1074,6 +1087,30 @@ mod tests {
                 for ms in [289, 320, 410, 1200] {
                     assert_eq!(dense.sample(at(ms), style), sparse.sample(at(ms), style));
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn a_long_hold_can_sleep_and_still_release_between_paints() {
+        let now = Instant::now();
+        let style = GlassTabLens::default();
+        for pause in [45, 180] {
+            let mut s = two_tabs();
+            let pos = s.sample(now, style).rect.center();
+            s.begin(0, pos, true, now);
+            let held = now + Duration::from_secs(2);
+            assert_eq!(s.sample(held, style).lift, 1.);
+            assert!(s.leg.is_none());
+            s.release(held);
+            let caught = held + Duration::from_millis(pause);
+            s.begin(0, pos, true, caught);
+            let lift = s.sample(caught, style).lift;
+            if pause == 45 {
+                assert!(lift > 0. && lift < 1.);
+            } else {
+                assert_eq!(lift, 0.);
+                assert!(s.sample(caught + Duration::from_millis(8), style).lift > 0.);
             }
         }
     }
