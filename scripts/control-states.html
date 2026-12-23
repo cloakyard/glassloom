@@ -78,14 +78,15 @@ const el=id=>document.getElementById(id);
 const names={Picker:'Segmented picker',Switch:'Switch',Slider:'Stepped slider',Toggle:'Glass toggle',Checkbox:'Checkbox',Stepper:'Stepper',
  Glass:'Glass button',Prominent:'Prominent button',Plain:'Plain button',Bordered:'Bordered button',
  Progress:'Linear progress',ProgressRing:'Circular progress',Capacity:'Linear capacity',CapacityRing:'Circular capacity'};
-const fieldName=key=>key.replace(/-later$/,'');
+const fieldName=key=>key.replace(/^(black|gray|white|amber|blue|teal)-(later|press|cancel)$/,'$1');
 const caption=key=>sample.titles?.[key]||labels[fieldName(key)]+
- (sample.drift?.[key]?' · 1.2 s later':sample.drift?.[key+'-later']?' · 300 ms':'');
+ (sample.drift?.[key]?' · 1.2 s later':sample.drift?.[key+'-later']?' · 300 ms':
+ fieldName(key)!==key?(key.endsWith('-press')?' · Press at 100 ms':' · Release outside'):'');
 const labels={
  'repeat-press':'Second press at 100 ms',
  regrip:'Press again during recoil',redrag:'Drag again',
  'plum-off':'Off on plum',plum:'Enabled on plum','plum-disabled':'Disabled on plum',
- black:'Off on black',gray:'Off on gray',white:'Off on white',amber:'Off on amber',blue:'Off on blue',teal:'Return to teal',
+ black:'Black',gray:'Gray',white:'White',amber:'Amber',blue:'Blue',teal:'Return to teal',
  steady:'Stationary hold','cancel-press':'Interrupt hold','after-press':'Lift both contacts',ready:'Press again',rest:'At rest',held:'Press and hold',outside:'Move outside',cancelled:'Release outside',returned:'Before lift','returned-hold':'Hold after re-entry',released:'Release inside',preview:'Drag preview',aborted:'System cancellation','before-second':'Drag before second contact',interrupted:'Second contact','both-up':'Both fingers lifted',forward:'Drag forward',reverse:'Reverse drag',middle:'Middle',settled:'Release after reversal','selected-hold':'Press selected value',crossed:'Cross to lower arrow','crossed-release':'Release on lower arrow',mixed:'Mixed selection',selected:'Selected',disabled:'Disabled','disabled-held':'Press while disabled',blocked:'Release while disabled','disabled-mixed':'Disabled and mixed','disabled-off':'Disabled and off',minimum:'Minimum',maximum:'Maximum'};
 const {studies,touch}=data,keys=Object.keys;
 const options=(id,list,label)=>el(id).replaceChildren(...list.map((k,i)=>new Option(label(k,i),k)));
@@ -150,7 +151,11 @@ function draw(){
  }
  if(sample.drift?.[stage]){
   const [native,glass]=sample.drift[stage];
-  el('description').textContent='Since the 300 ms sample on this background, the mean channel change was '+native.toFixed(2)+' for SwiftUI and '+glass.toFixed(2)+' for Glassloom. The binding stayed off.';
+  el('description').textContent='Since the 300 ms sample on this background, the mean channel change was '+native.toFixed(2)+' for SwiftUI and '+glass.toFixed(2)+' for Glassloom. The value and change count stayed fixed.';
+ }
+ if(!contact && sample.interior?.[stage]){
+  const [native,glass]=sample.interior[stage].map(v=>v.join(', '));
+  el('description').textContent+=' Median RGB left of the label · SwiftUI '+native+' · Glassloom '+glass+'.';
  }
  el('score').textContent=paired?
  'Only shared states are shown. The pointer and touch sequences differ in timing and earlier edits. Change counts are cumulative within each sequence.':
@@ -183,10 +188,16 @@ function showMotion(){
   svg.innerHTML=Object.values(trace.events).filter(t=>t>0).map(t=>'<path stroke="#9ba8bb" d="M'+x(t)+' 4v102"/>').join('')+
    '<polyline stroke="#215ab3" stroke-width="1.6" fill="none" points="'+points.join(' ')+'"/>'+
    points.map(([a,b])=>'<circle cx="'+a+'" cy="'+b+'" r="2.5" fill="#215ab3"/>').join('');
-  const first=trace.samples.find(([t,v])=>t>=0&&v!==trace.samples[0][1]);
+  const first=trace.samples.find(([t,v])=>t>=0&&t<(trace.events.exit??Infinity)&&v!==trace.samples[0][1]);
   const description=document.createElement('small');
-  description.textContent=(first?'First change at '+Math.round(first[0])+' ms':'No change sampled')+
+  description.textContent=(first?'First change at '+Math.round(first[0])+' ms':bar?'No change sampled':'No change sampled before exit')+
    ' · Peak '+Math.max(...trace.samples.map(r=>r[1]))+(bar?' pt':' px');
+  if(trace.onset){
+   for(const [patch,t] of Object.entries(trace.onset)){
+    description.textContent+=' · '+patch+(t==null?' unchanged before exit':' at '+Math.round(t)+' ms');
+   }
+   description.title='The central strip must change by more than two levels in a median color channel before exit. This excludes focus outlines.';
+  }
   cell.append(svg,description);
  }
 }

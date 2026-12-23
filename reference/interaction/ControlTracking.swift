@@ -318,24 +318,41 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         guard states["plum"] == states["disabled"], states["plum-disabled"] == states["disabled"] else {
             throw ReplayError(message: "Backdrop or availability changed a binding: \(states)")
         }
-        if kind == .toggle {
-            // Separate the neutral response from chroma. The disabled face
-            // has its own tint, so restore the enabled, unselected binding.
+        let regularGlass = kind == .toggle || kind == .glass
+        if regularGlass || kind == .plain || kind == .bordered || kind == .prominent {
+            // The action and unselected toggle should follow the same
+            // field. Check the other styles at both extremes independently.
             _ = await command(3)
-            _ = await command(10)
+            if kind == .toggle { _ = await command(10) }
+            let expected = states[kind == .toggle ? "plum-off" : "plum"]
             let fields: [(String, Int32)] = [
                 ("black", 0x000000), ("gray", 0x808080), ("white", 0xffffff),
                 ("amber", 0xd59f36), ("blue", 0x4261c7), ("teal", 0x388fa3)
             ]
             for (name, rgb) in fields {
+                let extreme = name == "black" || name == "white"
+                if !regularGlass && !extreme { continue }
                 _ = await command(0x01000000 | rgb)
                 try await frame(name, settled: true)
                 // The label can still be adapting at 300 ms. Keep the
                 // early observation and revisit the unchanged backdrop.
                 let later = name + "-later"
                 try await frame(later, wait: 1200, settled: true)
-                guard states[name] == states["plum-off"], states[later] == states[name] else {
-                    throw ReplayError(message: "Changing to \(name) changed the toggle: \(states)")
+                guard states[name] == expected, states[later] == expected else {
+                    throw ReplayError(message: "Changing to \(name) changed the control: \(states)")
+                }
+                if extreme || name == "gray" || name == "amber" {
+                    // Never query a binding from inside AppKit's tracking
+                    // loop. Release outside and check the action count too.
+                    try await mouse(.leftMouseDown, start)
+                    try await frame(name + "-press", wait: 100)
+                    try await mouse(.leftMouseDragged, outside)
+                    try await Task.sleep(for: .milliseconds(100))
+                    try await mouse(.leftMouseUp, outside)
+                    try await frame(name + "-cancel", settled: true)
+                    guard states[name + "-cancel"] == expected else {
+                        throw ReplayError(message: "Outside release on \(name) committed: \(states)")
+                    }
                 }
             }
         }

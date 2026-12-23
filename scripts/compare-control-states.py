@@ -24,10 +24,10 @@ CONTACT = """rest held outside cancelled repeat-press steady cancel-press after-
              both-up forward reverse middle returned released""".split()
 TAIL = "mixed selected minimum maximum middle disabled disabled-held blocked disabled-mixed disabled-off".split()
 TAIL += ["plum-off", "plum", "plum-disabled"]
-TOGGLE_FIELDS = {"black": 0x000000, "gray": 0x808080, "white": 0xffffff,
+BUTTON_FIELDS = {"black": 0x000000, "gray": 0x808080, "white": 0xffffff,
                  "amber": 0xd59f36, "blue": 0x4261c7, "teal": 0x388fa3}
-for field in TOGGLE_FIELDS:
-    TAIL.extend((field, field + "-later"))
+for field in BUTTON_FIELDS:
+    TAIL.extend((field, field + "-later", field + "-press", field + "-cancel"))
 SRGB = ImageCms.createProfile("sRGB")
 
 
@@ -43,19 +43,38 @@ def read_image(path, scale, control):
         profile = source.info.get("icc_profile")
         if profile:
             tile = ImageCms.profileToProfile(tile, ImageCms.ImageCmsProfile(io.BytesIO(profile)), SRGB)
-    field = path.stem.removesuffix("-later")
-    if field in TOGGLE_FIELDS:
+    field = path.stem.partition("-")[0]
+    if field in BUTTON_FIELDS:
         # A stale frame can have the correct binding but the previous backdrop.
-        rgb = TOGGLE_FIELDS[field]
+        rgb = BUTTON_FIELDS[field]
         expected = [(rgb >> shift) & 255 for shift in (16, 8, 0)]
         if any(abs(a - b) > 2 for a, b in zip(tile.getpixel((4, 4)), expected)):
-            raise ValueError(f"Wrong toggle backdrop in {path}")
+            raise ValueError(f"Wrong button backdrop in {path}")
     data = io.BytesIO()
     tile.save(data, format="PNG")
     dx, dy = (n * scale // 2 for n in REGIONS[control])
     y = tile.height // 2
     region = np.array(tile.crop((x-dx, y-dy, x+dx, y+dy)), dtype=np.int16)
     return base64.b64encode(data.getvalue()).decode(), region
+
+
+def first_press(pixels, scale, control, times, baseline, exit_time):
+    """Isolate the visible press from a focus ring, later drag or cancellation."""
+    # Centers relative to the window midpoint. The slider starts at 60%
+    # and the switch starts off. Keep the rail strip clear of the thumb.
+    patches = {"Slider": {"Rail": (-48, 12), "Thumb": (25, 3)},
+               "Switch": {"Thumb": (-9, 3)}}
+    height, width = pixels.shape[1:3]
+    held = (times >= 0) & (times < exit_time)
+    result = {}
+    for label, (center, radius) in patches.get(control, {}).items():
+        x, y, dx = width // 2 + center * scale, height // 2, radius * scale
+        strip = pixels[:, y-scale:y+scale, x-dx:x+dx, :3]
+        rgb = np.median(strip, axis=(1, 2))
+        changed = np.max(np.abs(rgb - rgb[baseline]), axis=1) > 2
+        hits = np.flatnonzero(held & changed)
+        result[label] = round(float(times[hits[0]]) * 1000, 2) if hits.size else None
+    return result
 
 
 def motion(folder, channels, control, scale):
@@ -90,6 +109,9 @@ def motion(folder, channels, control, scale):
         events = {k: round((v-log["events"]["start"])*1000, 2) for k, v in log["events"].items()}
         traces[channel] = dict(events=events, samples=[
             [round(float(t)*1000, 2), float(v)] for t, v in zip(times[baseline:], values[baseline:], strict=True)])
+        if control in ("Slider", "Switch"):
+            traces[channel]["onset"] = first_press(pixels, scale, control, times, baseline,
+                                                   log["events"]["exit"] - log["events"]["start"])
     if traces and traces.keys() != set(channels):
         raise ValueError(f"Incomplete motion comparison in {folder}")
     return traces
@@ -187,14 +209,28 @@ def sample(folder, control):
                     paths[state], report["scale"], control)
     if frames["swiftui"].keys() != frames["gpui"].keys():
         raise ValueError(f"Unpaired pointer capture in {folder}")
-    drift = {}
-    if control == "Toggle" and any(k.endswith("-later") for k in frames["swiftui"]):
-        for field in TOGGLE_FIELDS:
+    drift, interior = {}, {}
+    reference = frames["swiftui"]
+    if any(k.endswith("-later") for k in reference):
+        fields = BUTTON_FIELDS if control in ("Glass", "Toggle") else ("black", "white")
+        # The earliest toggle studies only have the two stationary samples.
+        presses = control != "Toggle" or "black-press" in reference or "black-cancel" in reference
+        for field in fields:
             later = field + "-later"
-            if field not in frames["swiftui"] or later not in frames["swiftui"]:
-                raise ValueError(f"Missing toggle timing pair for {field} in {folder}")
+            stages = [field, later]
+            if presses and field not in ("blue", "teal"):
+                stages.extend((field + "-press", field + "-cancel"))
+            if not set(stages) <= reference.keys():
+                raise ValueError(f"Incomplete {field} sequence in {folder}")
             drift[later] = [round(float(np.abs(regions[c][later] - regions[c][field]).mean()), 2)
                             for c in ("swiftui", "gpui")]
+            if control != "Plain":
+                # Same 3 × 12 pt strip as the original 1× toggle study.
+                s = settings["scale"]
+                for stage in stages:
+                    interior[stage] = [
+                        np.median(regions[c][stage][8*s:20*s, 8*s:11*s], axis=(0, 1)).round().astype(int).tolist()
+                        for c in ("swiftui", "gpui")]
     errors = {state: round(float(np.abs(reference - regions["gpui"][state]).mean()), 2)
               for state, reference in regions["swiftui"].items()}
     feedback = {}
@@ -204,7 +240,8 @@ def sample(folder, control):
         base = "disabled" if key in ("disabled-held", "blocked") else "rest"
         feedback[key] = int(np.count_nonzero(np.abs(tile - contact[base]).max(axis=2) > 1))
     return dict(settings=settings, pointer=pointer, frames=frames, values=values, errors=errors,
-                feedback=feedback, drift=drift, motion=motion(folder, frames, control, settings["scale"]),
+                feedback=feedback, drift=drift, interior=interior,
+                motion=motion(folder, frames, control, settings["scale"]),
                 region=REGIONS[control], match=values["swiftui"] == values["gpui"])
 
 

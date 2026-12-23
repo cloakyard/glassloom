@@ -31,6 +31,7 @@ on:
       - 'reference/interaction/StepperReference.swift'
       - 'reference/interaction/SwitchReference.swift'
       - 'crates/glassloom/src/button.rs'
+      - 'crates/glassloom/src/calibration.rs'
       - 'crates/glassloom/src/button_access.m'
       - 'crates/glassloom/src/control_style.rs'
       - 'crates/glassloom/src/checkbox.rs'
