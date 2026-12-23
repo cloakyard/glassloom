@@ -148,7 +148,13 @@ fn switch_motion_preserves_turns_and_distinguishes_reduced_from_instant() {
         }
         let checkpoint = thumb;
         thumb.release_at(false, at(560), motion);
-        assert_eq!(thumb.sample_at(at(560)), checkpoint.sample_at(at(560)));
+        let held = checkpoint.sample_at(at(560));
+        let released = thumb.sample_at(at(560));
+        // The thumb stays continuous across release in all three modes.
+        // The pressed track fades with glass and clears immediately otherwise.
+        assert_eq!(released.offset(), held.offset());
+        assert_eq!(released.size(&edited), held.size(&edited));
+        assert_eq!(released == held, motion == Glass);
         assert_eq!(thumb.sample_at(at(1300)).size(&edited), rest);
         assert_eq!(thumb.sample_at(at(1300)).offset(), px(-9.));
         thumb.press_at(false, at(1400), motion);
