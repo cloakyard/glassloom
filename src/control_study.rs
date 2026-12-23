@@ -486,6 +486,12 @@ unsafe extern "C" {
         context: *mut c_void,
         command: extern "C" fn(*mut c_void, i32) -> i32,
     );
+    fn probe_start_control_tracking(
+        view: *mut c_void,
+        path: *const c_char,
+        context: *mut c_void,
+        command: extern "C" fn(*mut c_void, i32) -> i32,
+    );
     fn probe_start_picker_replay(
         view: *mut c_void,
         path: *const c_char,
@@ -886,6 +892,14 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                 let path = CString::new(directory.as_os_str().as_encoded_bytes()).unwrap();
                 unsafe {
                     let start = match control {
+                        Control::Picker
+                        | Control::Stepper
+                        | Control::Checkbox
+                        | Control::Switch
+                            if std::env::var("GLASS_CONTROL_TRACKING").as_deref() == Ok("1") =>
+                        {
+                            probe_start_control_tracking
+                        }
                         Control::Button => probe_start_button_replay,
                         Control::Picker => probe_start_picker_replay,
                         Control::Slider => probe_start_slider_replay,

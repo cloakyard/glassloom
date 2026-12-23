@@ -12,6 +12,11 @@ on:
       - 'reference/interaction/PickerReference.swift'
       - 'reference/interaction/StepperReference.swift'
       - 'reference/interaction/SwitchReference.swift'
+      - 'crates/glassloom/src/button.rs'
+      - 'crates/glassloom/src/checkbox.rs'
+      - 'crates/glassloom/src/picker.rs'
+      - 'crates/glassloom/src/stepper.rs'
+      - 'crates/glassloom/src/switch.rs'
 
 permissions:
   contents: read
@@ -19,34 +24,58 @@ permissions:
 jobs:
   tracking:
     runs-on: macos-26
-    timeout-minutes: 8
+    timeout-minutes: 25
+    env:
+      CARGO_INCREMENTAL: '0'
+      GLASS_CONTROL_TRACKING: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: reference/interaction
-      - name: Record SwiftUI pointer tracking and binding changes
+          sparse-checkout: |
+            crates/glassloom
+            src
+            patches
+            ports/windows/renderer
+            reference
+            scripts
+            shaders
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+          restore-keys: macos-26-menu-v1-
+          key: macos-26-menu-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs') }}
+      - name: Build the Metal probe and Swift bridge
+        run: |
+          ./scripts/prepare
+          cargo build --locked -p glassloom-probe
+      - name: Replay pointer tracking in SwiftUI and Glassloom
+        timeout-minutes: 7
         run: |
           out="$PWD/target/control-tracking"
           mkdir -p "$out"
           { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } | tee "$out/host.txt"
           for fixture in Stepper Checkbox Picker Switch; do
-            xcrun swiftc reference/interaction/{ControlRecording,ControlTracking,"${fixture}Reference"}.swift \
+            xcrun swiftc -D TRACKING_REFERENCE reference/interaction/{ControlRecording,ControlTracking,"${fixture}Reference"}.swift \
               -target "$(uname -m)-apple-macos26.0" -o "$RUNNER_TEMP/$fixture"
           done
           failed=0
+          pair() {
+            dir="$out/$1/$2/$3"
+            mkdir -p "$dir/swiftui" "$dir/gpui"
+            "$RUNNER_TEMP/$4" "$dir/swiftui" "$2" || failed=1
+            target/debug/glassloom-probe "--capture-$5" "$dir/gpui" "$2" || failed=1
+            diff -u "$dir/swiftui/tracking.json" "$dir/gpui/tracking.json" || failed=1
+          }
           replay() {
-            for fixture in Stepper Checkbox Picker Switch; do
-              for theme in light dark; do
-                dir="$out/$1/$theme/$fixture"
-                mkdir -p "$dir"
-                "$RUNNER_TEMP/$fixture" "$dir" "$theme" || failed=1
-                if [ "$fixture" = Checkbox ]; then
-                  dir="$out/$1/$theme/Toggle"
-                  mkdir -p "$dir"
-                  GLASS_CHECKBOX_BUTTON=1 "$RUNNER_TEMP/$fixture" "$dir" "$theme" || failed=1
-                fi
-              done
+            for theme in light dark; do
+              pair "$1" "$theme" Stepper Stepper stepper
+              pair "$1" "$theme" Checkbox Checkbox checkbox
+              GLASS_CHECKBOX_BUTTON=1 pair "$1" "$theme" Toggle Checkbox checkbox
+              pair "$1" "$theme" Picker Picker picker
+              pair "$1" "$theme" Switch Switch switch
             done
           }
           replay initial
