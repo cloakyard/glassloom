@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glassloom · Mac interaction study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f8;color:#172033;font:16px/1.5 system-ui,sans-serif}
+main{margin:auto;max-width:1060px;padding:40px 24px 64px}h1,h2,p{margin:0}h1{font-size:clamp(29px,5vw,46px);letter-spacing:-.048em}
+h2{font-size:19px;letter-spacing:-.025em}.brand{font-weight:700;color:#215ab3}
+p,small,footer{color:#536076}small,footer,label{font-size:14px}
+header{margin-bottom:26px}.filters,.row,section{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.filters{margin:18px 0}.filters label{flex:auto;font-weight:550}
+select,button{background:white;color:inherit;border:1px solid #d4d9e3;border-radius:13px;font:inherit;min-height:44px;padding:8px 12px}
+select{width:100%;display:block;margin-top:4px;font-size:16px}button{min-width:44px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}.row{justify-content:space-between;margin:16px 0}
+.group{display:flex;gap:6px}button[aria-pressed=true]{background:#214e94;color:white;border-color:#214e94}
+section{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+article,details,.timeline{background:white;border:1px solid #e0e4ea;border-radius:20px;min-width:0;overflow:hidden}
+article>div,article>p{padding:14px 18px}article>p{font-size:15px;font-variant-numeric:tabular-nums}
+.frame{height:178px;position:relative;overflow:hidden;padding:0;background:#388fa3}
+img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);image-rendering:pixelated}
+.timeline,details{padding:16px 20px;margin-top:16px}.timeline .row{margin:0 0 6px}.timeline select{margin:0;flex:1;min-width:120px}
+input{width:100%;margin:0;height:38px;accent-color:#215ab3}button,select,input{touch-action:manipulation}
+#score{margin:12px 2px;font-size:15px}summary{font-weight:650;cursor:pointer;padding:6px 0}
+pre{white-space:pre-wrap;word-break:break-word;max-height:350px;overflow:auto;font-size:13px;color:#12365e;background:#f4f6fa;padding:12px;border-radius:12px}
+footer{margin-top:20px}label[hidden],button[hidden],[hidden]{display:none}
+@media(max-width:720px){main{padding:20px 14px 40px}section{grid-template-columns:1fr;gap:10px}
+.filters label:first-child{flex-basis:100%}.filters{gap:8px;margin:10px 0}.filters label{min-width:0}
+article>div,article>p{padding:8px 14px}.frame{height:116px}h2{font-size:17px}
+.timeline,details{padding:12px}.group button{padding:7px 10px}.row{gap:6px;margin:12px 0}header{margin-bottom:14px}
+#count{display:none}}
+</style>
+<main>
+<header><div class="brand">Glassloom &nbsp; / &nbsp; macOS</div>
+<h1>Control tracking</h1><p id="host"></p></header>
+<div class="filters">
+<label>Control<select id="control"></select></label>
+<label>Appearance<select id="theme"><option value="light">Aqua</option><option value="dark">Dark Aqua</option></select></label>
+<label>Display settings<select id="mode"></select></label>
+</div>
+<div class="row"><div class="group"><button id="pointer">Pointer</button><button id="touch">Touch replay</button></div>
+<button id="zoom" aria-pressed="true">Enlarge</button></div>
+<section aria-live="polite">
+<article><div><h2></h2><small></small></div><div class="frame"><img alt=""></div><p></p></article>
+<article><div><h2></h2><small></small></div><div class="frame"><img alt=""></div><p></p></article>
+</section>
+<div class="timeline">
+<div class="row"><button id="prev" aria-label="Previous sample">←</button>
+<select id="stage" aria-label="Sample"></select><span id="count"></span>
+<button id="next" aria-label="Next sample">→</button></div>
+<input id="seek" type="range" min="0" aria-label="Sample number">
+<p id="description"></p>
+</div>
+<p id="score"></p>
+<details id="trace"><summary>AppKit contact log</summary>
+<p id="tracehost"></p>
+<div class="filters"><label>Example<select id="example"></select></label>
+<label>Input<select id="event"></select></label></div>
+<strong id="callbacks"></strong><pre id="nodes"></pre></details>
+<footer>Pointer frames pair SwiftUI with Glassloom on Metal. Touch frames compare two moments in Glassloom using simulated direct contacts sent to the AppKit view. The samples show interaction states, not elapsed time or physical device latency. <span id="revision"></span></footer>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const names={Picker:'Segmented picker',Switch:'Switch',Slider:'Stepped slider',Toggle:'Glass toggle',Checkbox:'Checkbox',Stepper:'Stepper'};
+const labels={rest:'At rest',held:'Press and hold',outside:'Move outside',cancelled:'Release outside',returned:'Before lift','returned-hold':'Hold after re-entry',released:'Release inside',preview:'Drag preview',aborted:'System cancellation','before-second':'Drag before second contact',interrupted:'Second contact','both-up':'Both fingers lifted',forward:'Drag forward',reverse:'Reverse drag',middle:'Middle',settled:'Release after reversal','selected-hold':'Press selected value',crossed:'Cross to lower arrow','crossed-release':'Release on lower arrow',mixed:'Mixed selection',selected:'Selected',disabled:'Disabled','disabled-held':'Press while disabled',blocked:'Release while disabled','disabled-mixed':'Disabled and mixed','disabled-off':'Disabled and off',minimum:'Minimum',maximum:'Maximum'};
+const {studies,touch}=data,keys=Object.keys;
+const options=(id,list,label)=>el(id).replaceChildren(...list.map((k,i)=>new Option(label(k,i),k)));
+let contact=false,large=true,sample,steps;
+const controls=()=>studies[el('mode').value][el('theme').value];
+function format(v) {
+ if(!v)return 'Appearance only · button held';
+ const [n,count]=v;
+ const value=({Picker:['Near','Mid','Far'][n],Switch:n?'On':'Off',Slider:n/100+'%',Stepper:n,Toggle:['Off','Mixed','Mixed','On'][n],Checkbox:['Off','Mixed','Mixed','On'][n]})[el('control').value];
+ return value+' · '+count+' binding '+(count===1?'change':'changes');
+}
+function draw(){
+ const i=+el('seek').value,stage=steps[i],control=el('control').value;
+ el('stage').value=stage;el('count').textContent=(i+1)+' / '+steps.length;
+ el('prev').disabled=i===0;el('next').disabled=i===steps.length-1;
+ el('seek').setAttribute('aria-valuetext',labels[stage]);
+ const before=steps[Math.max(0,i-1)];
+ document.querySelectorAll('article').forEach((card,j)=>{
+  const source=contact?'contact':j?'gpui':'swiftui',key=contact&&!j?before:stage;
+  const title=contact?(!j?'Previous state':'Current state'):j?'Glassloom · Metal':'SwiftUI';
+  card.querySelector('h2').textContent=contact&&!i&&!j?'Initial state':title;
+  card.querySelector('small').textContent=labels[key];
+  const img=card.querySelector('img');
+  img.src='data:image/png;base64,'+sample.frames[source][key];
+  img.alt=names[control]+' · '+title+' · '+labels[key];
+  const w=card.clientWidth;
+  const factor=large?Math.min(4,(w-22)/(sample.region[0]+8),card.querySelector('.frame').clientHeight/(sample.region[1]+12)):Math.min(1,w/322);
+  img.style.width=(360*factor)+'px';
+  card.querySelector('.frame').style.background=w>360*factor?'#388fa3':'transparent';
+  card.querySelector('p').textContent=format(sample.values[source][key]);
+ });
+ el('description').textContent=contact?({
+  interrupted:'A second contact interrupts the active gesture.',aborted:'The system cancels the first contact.', 'both-up':'Neither lift should restart the edit.',
+  held:'The contact is still within tap tolerance.',outside:'A vertical swipe leaves the control.',cancelled:'Lifting after a swipe must not trigger a tap.',
+  preview:'Preview while dragging. The next sample cancels the edit.',
+  returned:'Last sample before lift.',released:'Lift inside. Check the resulting value and change count.',
+  middle:'The finger is over the middle segment.'
+ }[stage]||'Simulated direct contact through AppKit.'):(
+ sample.match?'All sampled pointer values and change counts match for this run.':'Pointer values or change counts differ in this run.');
+ el('score').textContent=contact?'The count includes changes during preview and rollback. Host resets are separate.':
+ 'Mean absolute RGB difference of '+sample.errors[stage].toFixed(2)+' out of 255 in a centered '+sample.region.join(' × ')+' pt crop. This includes geometry and lettering.';
+}
+function show(keep=true){
+ const old=el('stage').value;
+ sample=controls()[el('control').value];
+ const s=sample.settings;
+ el('host').textContent='macOS '+s.os.replace(/^Version /,'')+' · '+s.scale+'× · '+(s.increaseContrast?'Increased':'Standard')+' contrast';
+ el('touch').hidden=!sample.frames.contact;
+ contact=contact&&!el('touch').hidden;
+ el('pointer').setAttribute('aria-pressed',!contact);el('touch').setAttribute('aria-pressed',contact);
+ steps=keys(sample.frames[contact?'contact':'gpui']);
+ options('stage',steps,(k,i)=>(i+1)+' · '+labels[k]);el('seek').max=steps.length-1;
+ el('seek').value=keep&&steps.includes(old)?steps.indexOf(old):0;
+ draw();
+}
+options('mode',keys(studies).reverse(),k=>{
+ const s=Object.values(studies[k].light)[0].settings;
+ return [s.reduceMotion?'Reduce Motion':'',s.reduceTransparency?'Reduce Transparency':''].filter(Boolean).join(' + ')||'Standard';
+});
+options('control',keys(names).filter(k=>controls()[k]),k=>names[k]);
+for(const id of ['control','theme','mode'])el(id).onchange=()=>show();
+el('pointer').onclick=()=>{contact=false;show(false)};
+el('touch').onclick=()=>{contact=true;show(false)};
+el('zoom').onclick=()=>{large=!large;el('zoom').setAttribute('aria-pressed',large);draw()};
+el('stage').onchange=()=>{el('seek').value=el('stage').selectedIndex;draw()};
+el('seek').oninput=draw;
+el('prev').onclick=()=>{el('seek').stepDown();draw()};
+el('next').onclick=()=>{el('seek').stepUp();draw()};
+el('revision').textContent='Build '+data.revision.slice(0,8)+'.';
+if(touch.studies){
+ el('tracehost').textContent='macOS '+touch.macOS+' · '+touch.arch+' · '+touch.source;
+ options('example',keys(touch.studies),k=>k.replaceAll('_',' '));
+ const records=()=>touch.studies[el('example').value];
+ el('event').onchange=()=>{
+  const entry=records()[el('event').selectedIndex];
+  el('callbacks').textContent=entry.callbacks.join(' · ')||'No callback';
+  el('nodes').textContent=JSON.stringify(entry.accessibility,null,2);
+ };
+ el('example').onchange=()=>{options('event',records().map((_,i)=>i),(k,i)=>(i+1)+' · '+records()[i].action.join(' '));el('event').onchange()};
+ el('example').onchange();
+}else el('trace').hidden=true;
+show(false);window.onresize=draw;
+</script>
+</html>

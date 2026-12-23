@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Build a self-contained comparison of the macOS control-tracking artifact."""
+import argparse
+import base64
+import io
+import json
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageCms
+
+# Fixed regions in points, centered on the control. Include the lifted
+# silhouette. Do not dilute small control differences with a whole window.
+REGIONS = {"Picker": (160, 24), "Checkbox": (16, 16), "Switch": (70, 34),
+           "Toggle": (92, 28), "Stepper": (20, 26), "Slider": (284, 40)}
+POINTER = """rest held outside cancelled returned returned-hold released
+             selected-hold reverse forward settled crossed crossed-release""".split()
+CONTACT = """rest held outside cancelled preview aborted before-second interrupted
+             both-up forward reverse middle returned released""".split()
+TAIL = "mixed selected minimum maximum middle disabled disabled-held blocked disabled-mixed disabled-off".split()
+SRGB = ImageCms.createProfile("sRGB")
+
+
+def read_image(path, scale, control):
+    with Image.open(path) as source:
+        if source.width != 360 * scale or source.height not in (340 * scale, 341 * scale):
+            raise ValueError(f"Unexpected window size in {path}: {source.size}")
+        # AppKit may add a row above the content. Align to the bottom.
+        x, y = source.width // 2, source.height - 170 * scale
+        tile = source.crop((0, y - 48 * scale, source.width, y + 48 * scale)).convert("RGB")
+        profile = source.info.get("icc_profile")
+        if profile:
+            tile = ImageCms.profileToProfile(tile, ImageCms.ImageCmsProfile(io.BytesIO(profile)), SRGB)
+    data = io.BytesIO()
+    tile.save(data, format="PNG")
+    dx, dy = (n * scale // 2 for n in REGIONS[control])
+    y = tile.height // 2
+    region = np.array(tile.crop((x-dx, y-dy, x+dx, y+dy)), dtype=np.int16)
+    return base64.b64encode(data.getvalue()).decode(), region
+
+
+def sample(folder, control):
+    frames, regions, values, settings = {}, {}, {}, None
+    for channel in ("swiftui", "gpui", "contact"):
+        root = folder / channel
+        if channel == "contact" and not root.exists():
+            continue  # Early artifacts only recorded the pointer pair.
+        report = json.loads((root / "tracking.json").read_text())
+        values[channel] = report.pop("valueAndChanges")
+        source = report.pop("input", "AppKit mouse events")
+        if (source == "simulated GPUIView contacts") != (channel == "contact"):
+            raise ValueError(f"Mislabeled input in {root}")
+        if settings is not None and settings != report:
+            raise ValueError(f"Cannot compare different display settings in {folder}")
+        settings = report
+        paths = {path.stem: path for path in root.glob("*.png")}
+        order = CONTACT if channel == "contact" else POINTER
+        if not set(values[channel]) <= paths.keys() or not paths or set(paths) - set(order + TAIL):
+            raise ValueError(f"Missing or unexpected screenshot in {root}")
+        if channel == "contact" and paths.keys() != values[channel].keys():
+            raise ValueError(f"Missing contact observation in {root}")
+        frames[channel], regions[channel] = {}, {}
+        for state in dict.fromkeys(order + TAIL):
+            if state in paths:
+                frames[channel][state], regions[channel][state] = read_image(
+                    paths[state], report["scale"], control)
+    if frames["swiftui"].keys() != frames["gpui"].keys():
+        raise ValueError(f"Unpaired pointer capture in {folder}")
+    errors = {state: round(float(np.abs(reference - regions["gpui"][state]).mean()), 2)
+              for state, reference in regions["swiftui"].items()}
+    return dict(settings=settings, frames=frames, values=values, errors=errors,
+                region=REGIONS[control], match=values["swiftui"] == values["gpui"])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("artifact", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--touch", type=Path, help="Optional appkit-touch/touch.json from the same commit")
+    args = parser.parse_args()
+    revision = (args.artifact / "host.txt").read_text().splitlines()[-1]
+    studies = {}
+    for folder in sorted(args.artifact.glob("*/*/*")):
+        if not folder.is_dir():
+            continue
+        group, theme, control = folder.relative_to(args.artifact).parts
+        if control not in REGIONS or theme not in ("light", "dark"):
+            raise ValueError(f"Unexpected fixture {folder}")
+        studies.setdefault(group, {}).setdefault(theme, {})[control] = sample(folder, control)
+    if not studies:
+        parser.error("No captures found")
+    touch = {}
+    if args.touch:
+        touch = json.loads(args.touch.read_text())
+        if touch["revision"] != revision:
+            parser.error("Use contact and tracking artifacts from the same commit")
+    payload = json.dumps(dict(revision=revision, studies=studies, touch=touch),
+                         separators=(",", ":")).replace("<", r"\u003c")
+    template = Path(__file__).with_name("control-states.html").read_text()
+    args.output.write_text(template.replace("/*DATA*/", payload))
+    samples = [s for modes in studies.values() for controls in modes.values() for s in controls.values()]
+    print(len(samples), "runs,", sum(len(s["errors"]) for s in samples), "pointer pairs,",
+          sum(len(s["frames"].get("contact", {})) for s in samples), "contact frames,",
+          sum(not s["match"] for s in samples), "runs with different pointer values or counts")
+
+
+if __name__ == "__main__":
+    main()
