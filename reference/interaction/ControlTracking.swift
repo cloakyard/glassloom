@@ -145,14 +145,24 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         try await frame("outside", wait: 140)
         await contact("up", outside)
         try await frame("cancelled")
+        // Keep a stationary finger down beyond the long-press deadline.
+        // A second contact must extinguish feedback without a tap or edit.
+        let second = CGPoint(x: 75, y: 90)
         await contact("down", start)
+        try await frame("steady", wait: 660)
+        await contact("down", second, finger: 2)
+        try await frame("cancel-press", wait: 430)
+        await contact("up", start)
+        await contact("up", second, finger: 2)
+        try await frame("after-press", wait: 180)
+        await contact("down", start)
+        try await frame("ready", wait: 180)
         if directional {
             await contact("move", end)
             try await frame("preview", wait: 180)
         }
         await contact("cancel", end)
         try await frame("aborted")
-        let second = CGPoint(x: 75, y: 90)
         await contact("down", start)
         if directional {
             await contact("move", end)
@@ -277,6 +287,8 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         let rest = states["rest"]
         let expected: [Int32] = kind == .stepper ? [12, 1] : kind.afterReturn
         guard states["held"] == rest, states["outside"] == rest, states["cancelled"] == rest,
+              states["steady"] == rest, states["cancel-press"] == rest,
+              states["after-press"] == rest, states["ready"] == rest,
               states["disabled-held"] == states["disabled"],
               states["released"]?.first == expected.first else {
             throw ReplayError(message: "Unexpected direct contact: \(states)")

@@ -15,7 +15,8 @@ REGIONS = {"Picker": (160, 24), "Checkbox": (16, 16), "Switch": (70, 34),
            "Toggle": (92, 28), "Stepper": (20, 26), "Slider": (284, 40)}
 POINTER = """rest held outside cancelled returned returned-hold released
              selected-hold reverse forward settled crossed crossed-release""".split()
-CONTACT = """rest held outside cancelled preview aborted before-second interrupted
+CONTACT = """rest held outside cancelled steady cancel-press after-press ready
+             preview aborted before-second interrupted
              both-up forward reverse middle returned released""".split()
 TAIL = "mixed selected minimum maximum middle disabled disabled-held blocked disabled-mixed disabled-off".split()
 SRGB = ImageCms.createProfile("sRGB")
@@ -72,7 +73,14 @@ def sample(folder, control):
         raise ValueError(f"Unpaired pointer capture in {folder}")
     errors = {state: round(float(np.abs(reference - regions["gpui"][state]).mean()), 2)
               for state, reference in regions["swiftui"].items()}
+    feedback = {}
+    contact = regions.get("contact", {})
+    for key, tile in contact.items():
+        # Compare like input to like input. Ignore one-level rounding noise.
+        base = "disabled" if key in ("disabled-held", "blocked") else "rest"
+        feedback[key] = int(np.count_nonzero(np.abs(tile - contact[base]).max(axis=2) > 1))
     return dict(settings=settings, pointer=pointer, frames=frames, values=values, errors=errors,
+                feedback=feedback,
                 region=REGIONS[control], match=values["swiftui"] == values["gpui"])
 
 

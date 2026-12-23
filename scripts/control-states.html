@@ -73,7 +73,7 @@ article>div,article>p{padding:8px 14px}.frame{height:116px}h2{font-size:17px}
 const data=/*DATA*/;
 const el=id=>document.getElementById(id);
 const names={Picker:'Segmented picker',Switch:'Switch',Slider:'Stepped slider',Toggle:'Glass toggle',Checkbox:'Checkbox',Stepper:'Stepper'};
-const labels={rest:'At rest',held:'Press and hold',outside:'Move outside',cancelled:'Release outside',returned:'Before lift','returned-hold':'Hold after re-entry',released:'Release inside',preview:'Drag preview',aborted:'System cancellation','before-second':'Drag before second contact',interrupted:'Second contact','both-up':'Both fingers lifted',forward:'Drag forward',reverse:'Reverse drag',middle:'Middle',settled:'Release after reversal','selected-hold':'Press selected value',crossed:'Cross to lower arrow','crossed-release':'Release on lower arrow',mixed:'Mixed selection',selected:'Selected',disabled:'Disabled','disabled-held':'Press while disabled',blocked:'Release while disabled','disabled-mixed':'Disabled and mixed','disabled-off':'Disabled and off',minimum:'Minimum',maximum:'Maximum'};
+const labels={steady:'Stationary hold','cancel-press':'Interrupt hold','after-press':'Lift both contacts',ready:'Press again',rest:'At rest',held:'Press and hold',outside:'Move outside',cancelled:'Release outside',returned:'Before lift','returned-hold':'Hold after re-entry',released:'Release inside',preview:'Drag preview',aborted:'System cancellation','before-second':'Drag before second contact',interrupted:'Second contact','both-up':'Both fingers lifted',forward:'Drag forward',reverse:'Reverse drag',middle:'Middle',settled:'Release after reversal','selected-hold':'Press selected value',crossed:'Cross to lower arrow','crossed-release':'Release on lower arrow',mixed:'Mixed selection',selected:'Selected',disabled:'Disabled','disabled-held':'Press while disabled',blocked:'Release while disabled','disabled-mixed':'Disabled and mixed','disabled-off':'Disabled and off',minimum:'Minimum',maximum:'Maximum'};
 const {studies,touch}=data,keys=Object.keys;
 const options=(id,list,label)=>el(id).replaceChildren(...list.map((k,i)=>new Option(label(k,i),k)));
 let contact=false,large=true,sample,steps;
@@ -114,6 +114,10 @@ function draw(){
   card.querySelector('p').textContent=format(sample.values[source][key]);
  });
  el('description').textContent=contact?({
+  steady:'The finger stays still past the long-press deadline. The value should remain unchanged.',
+  'cancel-press':'A second finger lands before either finger moves. The press should fade.',
+  'after-press':'Both fingers lift. Check for a stuck highlight or a late change.',
+  ready:'A fresh press should lift again before the finger moves.',
   interrupted:'A second contact interrupts the active gesture.',aborted:'The system cancels the first contact.', 'both-up':'Neither lift should restart the edit.',
   held:'The contact is still within tap tolerance.',outside:'A vertical swipe leaves the control.',cancelled:'Lifting after a swipe must not trigger a tap.',
   preview:'Preview while dragging. The next sample cancels the edit.',
@@ -123,7 +127,8 @@ function draw(){
  sample.match?'All sampled pointer values and change counts match for this run.':'Pointer values or change counts differ in this run.');
  el('score').textContent=paired?
  'Only shared states are shown. The pointer and touch sequences differ in timing and earlier edits. Change counts are cumulative within each sequence.':
- contact?'The count includes changes during preview and rollback. Host resets are separate.':
+ contact?sample.feedback[stage]+' pixels differ by more than one RGB level from '+
+ (['blocked','disabled-held'].includes(stage)?'disabled':'rest')+' in the '+sample.region.join(' × ')+' pt crop. Binding counts include preview and rollback.':
  'Mean absolute RGB difference of '+sample.errors[stage].toFixed(2)+' out of 255 in a centered '+sample.region.join(' × ')+' pt crop. This includes geometry and lettering.';
 }
 function show(keep=true){

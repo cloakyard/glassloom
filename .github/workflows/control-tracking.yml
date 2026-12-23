@@ -15,6 +15,11 @@ on:
       - 'reference/interaction/SliderReference.swift'
       - 'src/control_study.rs'
       - 'crates/glassloom/src/slider_control.rs'
+      - 'crates/glassloom/src/slider.rs'
+      - 'crates/glassloom/src/touch.rs'
+      - 'patches/desktop_touch.rs'
+      - 'patches/touch_*.rs'
+      - 'patches/gpui-0.2.2-touch-*.patch'
       - 'reference/interaction/CheckboxReference.swift'
       - 'reference/interaction/PickerReference.swift'
       - 'reference/interaction/StepperReference.swift'
@@ -59,7 +64,7 @@ jobs:
           ./scripts/prepare
           cargo build --locked -p glassloom-probe
       - name: Compare AppKit pointer tracking and replay direct contacts in Glassloom
-        timeout-minutes: 14
+        timeout-minutes: 18
         run: |
           out="$PWD/target/control-tracking"
           mkdir -p "$out"
