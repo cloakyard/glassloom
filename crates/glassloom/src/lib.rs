@@ -278,6 +278,16 @@ struct GroupGeometry {
     radius: Pixels,
 }
 
+// The resting thumb is painted over the live lens. Its uncovered fraction
+// must transmit exactly `lift` of the lens, including for translucent thumbs.
+// An opaque thumb would otherwise turn the lens on at full opacity the
+// instant lift leaves zero, flashing its antialiased edge through the thumb.
+// Ease in over the first 1/16. The center blend error is at most 1/64.
+fn thumb_lens_opacity(lift: f32, resting_alpha: f32) -> f32 {
+    let uncovered = lift + (1. - resting_alpha) * (1. - lift);
+    lift / uncovered.max(1. / 16.)
+}
+
 impl GlassSurface {
     pub fn new(material: GlassMaterial, radius: Pixels) -> Self {
         Self::at_strength(material.strength(), radius)
@@ -759,6 +769,34 @@ mod tests {
 
     fn host(w: f32, h: f32) -> Bounds<Pixels> {
         Bounds::new(Default::default(), gpui::size(px(w), px(h)))
+    }
+
+    #[test]
+    fn thumb_fade_preserves_the_track_behind_a_translucent_cap() {
+        // Composite the two quads at the center and at a half-covered
+        // edge. At the first nonzero lift, neither can pop to full glass.
+        for alpha in [0., 0.42, 0.85, 1.] {
+            for coverage in [0.5, 1.] {
+                for i in 0..=256 {
+                    let lift = i as f32 / 256.;
+                    let cap = alpha * (1. - lift) * coverage;
+                    let lens = thumb_lens_opacity(lift, alpha) * coverage * (1. - cap);
+                    let track = 1. - cap - lens;
+                    assert!((0. ..=1.).contains(&track));
+                    if coverage == 1. {
+                        let ideal = (1. - alpha) * (1. - lift);
+                        let tolerance = if lift < 1. / 16. { 1. / 64. } else { 1e-6 };
+                        assert!((track - ideal).abs() <= tolerance);
+                    }
+                    if i < 2 {
+                        assert!(lens <= 16. * lift * coverage);
+                    }
+                    if i == 256 {
+                        assert_eq!(lens, coverage);
+                    }
+                }
+            }
+        }
     }
 
     #[test]

@@ -59,20 +59,23 @@ impl GlassSliderThumbFrame {
             center - point(dimensions.width, dimensions.height) * 0.5,
             dimensions,
         );
-        if self.lift > 0.
-            && !glass.paint_lens(
-                bounds,
-                Lens::Slider { lift: self.lift },
-                window,
-                calibration,
-            )
-        {
-            window.paint_quad(
-                fill(bounds, gpui::transparent_black())
-                    .corner_radii(dimensions.height * 0.5)
-                    .border_widths(px(0.75))
-                    .border_color(gpui::rgba(0x14283860)),
-            );
+        if self.lift > 0. {
+            let opacity = crate::thumb_lens_opacity(self.lift, resting_color.a);
+            window.with_glass_opacity(opacity, |window| {
+                if !glass.paint_lens(
+                    bounds,
+                    Lens::Slider { lift: self.lift },
+                    window,
+                    calibration,
+                ) {
+                    window.paint_quad(
+                        fill(bounds, gpui::transparent_black())
+                            .corner_radii(dimensions.height * 0.5)
+                            .border_widths(px(0.75))
+                            .border_color(gpui::rgba(0x14283860)),
+                    );
+                }
+            });
         }
         if self.lift < 1. {
             let mut color = resting_color;

@@ -1,6 +1,18 @@
 // Installed in both pinned GPUI trees by the prepare scripts.
 use crate::Pixels;
 
+impl crate::Window {
+    /// Fade a glass paint and its solid fallback together. The caller's
+    /// inherited opacity still applies and is restored for the next paint.
+    pub fn with_glass_opacity<R>(&mut self, amount: f32, paint: impl FnOnce(&mut Self) -> R) -> R {
+        if amount >= 1. {
+            paint(self)
+        } else {
+            self.with_element_opacity(Some(amount.max(0.)), paint)
+        }
+    }
+}
+
 /// A single paint request, in logical points. The window supplies device scale,
 /// appearance, activation, opacity and clipping when it records the primitive.
 #[derive(Clone, Copy, Debug)]

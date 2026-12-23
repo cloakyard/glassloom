@@ -450,19 +450,28 @@ impl GlassSwitchFrame {
             size(width, height),
         );
         let radius = height * 0.5;
+        let white = if dark && !opaque && crate::control_style::macos_26() {
+            0.85
+        } else {
+            1.
+        };
         if lift > 0. {
             // A press can arrive before Linux finishes preparing the
             // shader. Keep the same lift, stretch and pointer trajectory
             // using a tinted quad until the real backdrop can take over.
-            if preparing {
-                let tint = if dark { 0xffffff18 } else { 0x0000001a };
-                w.paint_quad(fill(thumb, rgba(tint)).corner_radii(radius));
-            }
             // The lens resolves Reduce Transparency independently of the
             // flat track, even when Reduce Motion is off.
             let glass = GlassSurface::at_strength(strength, radius).opaque(opaque);
             let clear = lift * (1. - glass.strength * 2.).max(0.);
-            if preparing || !glass.paint_lens(thumb, crate::Lens::Switch { lift }, w, profile) {
+            let painted = w.with_glass_opacity(crate::thumb_lens_opacity(lift, white), |w| {
+                if preparing {
+                    let tint = if dark { 0xffffff18 } else { 0x0000001a };
+                    w.paint_quad(fill(thumb, rgba(tint)).corner_radii(radius));
+                    return false;
+                }
+                glass.paint_lens(thumb, crate::Lens::Switch { lift }, w, profile)
+            });
+            if !painted {
                 w.paint_quad(
                     gpui::outline(
                         thumb,
@@ -492,11 +501,6 @@ impl GlassSwitchFrame {
             }
         }
         if lift < 1. {
-            let white = if dark && !opaque && crate::control_style::macos_26() {
-                0.85
-            } else {
-                1.
-            };
             w.paint_quad(
                 fill(
                     thumb,
