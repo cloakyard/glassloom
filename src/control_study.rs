@@ -379,7 +379,11 @@ impl Render for Specimen {
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(rgb(if self.alternate { 0xa3617a } else { 0x388fa3 }))
+                .bg(rgb(self.control_tone.unwrap_or(if self.alternate {
+                    0xa3617a
+                } else {
+                    0x388fa3
+                })))
                 .child(toggle);
         }
         if self.control == Control::Switch {
@@ -750,7 +754,9 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                     assert!(scene < menu_texture::NAMES.len());
                     v.menu_scene = Some(scene);
                 }
-                0x01000000..=0x01ffffff if v.control == Control::Menu => {
+                0x01000000..=0x01ffffff
+                    if matches!(v.control, Control::Menu | Control::Checkbox) =>
+                {
                     v.control_tone = Some(op as u32 & 0xffffff);
                 }
                 80..=86 if v.control == Control::Button => {

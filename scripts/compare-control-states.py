@@ -20,6 +20,9 @@ CONTACT = """rest held outside cancelled repeat-press steady cancel-press after-
              both-up forward reverse middle returned released""".split()
 TAIL = "mixed selected minimum maximum middle disabled disabled-held blocked disabled-mixed disabled-off".split()
 TAIL += ["plum-off", "plum", "plum-disabled"]
+TOGGLE_FIELDS = {"black": 0x000000, "gray": 0x808080, "white": 0xffffff,
+                 "amber": 0xd59f36, "blue": 0x4261c7}
+TAIL.extend(TOGGLE_FIELDS)
 SRGB = ImageCms.createProfile("sRGB")
 
 
@@ -33,6 +36,12 @@ def read_image(path, scale, control):
         profile = source.info.get("icc_profile")
         if profile:
             tile = ImageCms.profileToProfile(tile, ImageCms.ImageCmsProfile(io.BytesIO(profile)), SRGB)
+    if path.stem in TOGGLE_FIELDS:
+        # A stale frame can have the correct binding but the previous backdrop.
+        rgb = TOGGLE_FIELDS[path.stem]
+        expected = [(rgb >> shift) & 255 for shift in (16, 8, 0)]
+        if any(abs(a - b) > 2 for a, b in zip(tile.getpixel((4, 4)), expected)):
+            raise ValueError(f"Wrong toggle backdrop in {path}")
     data = io.BytesIO()
     tile.save(data, format="PNG")
     dx, dy = (n * scale // 2 for n in REGIONS[control])

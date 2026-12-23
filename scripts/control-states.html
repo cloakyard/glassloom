@@ -77,6 +77,7 @@ const labels={
  'repeat-press':'Second press at 100 ms',
  regrip:'Press again during recoil',redrag:'Drag again',
  'plum-off':'Off on plum',plum:'Enabled on plum','plum-disabled':'Disabled on plum',
+ black:'Off on black',gray:'Off on gray',white:'Off on white',amber:'Off on amber',blue:'Off on blue',
  steady:'Stationary hold','cancel-press':'Interrupt hold','after-press':'Lift both contacts',ready:'Press again',rest:'At rest',held:'Press and hold',outside:'Move outside',cancelled:'Release outside',returned:'Before lift','returned-hold':'Hold after re-entry',released:'Release inside',preview:'Drag preview',aborted:'System cancellation','before-second':'Drag before second contact',interrupted:'Second contact','both-up':'Both fingers lifted',forward:'Drag forward',reverse:'Reverse drag',middle:'Middle',settled:'Release after reversal','selected-hold':'Press selected value',crossed:'Cross to lower arrow','crossed-release':'Release on lower arrow',mixed:'Mixed selection',selected:'Selected',disabled:'Disabled','disabled-held':'Press while disabled',blocked:'Release while disabled','disabled-mixed':'Disabled and mixed','disabled-off':'Disabled and off',minimum:'Minimum',maximum:'Maximum'};
 const {studies,touch}=data,keys=Object.keys;
 const options=(id,list,label)=>el(id).replaceChildren(...list.map((k,i)=>new Option(label(k,i),k)));
@@ -114,7 +115,8 @@ function draw(){
   const w=card.clientWidth;
   const factor=large?Math.min(4,(w-22)/(sample.region[0]+8),card.querySelector('.frame').clientHeight/(sample.region[1]+12)):Math.min(1,w/322);
   img.style.width=(360*factor)+'px';
-  card.querySelector('.frame').style.background=w>360*factor?(key.startsWith('plum')?'#a3617a':'#388fa3'):'transparent';
+  const field={black:'#000',gray:'#808080',white:'#fff',amber:'#d59f36',blue:'#4261c7'}[key];
+  card.querySelector('.frame').style.background=w>360*factor?(field||(key.startsWith('plum')?'#a3617a':'#388fa3')):'transparent';
   card.querySelector('p').textContent=format(sample.values[source][key]);
  });
  el('description').textContent=contact?({

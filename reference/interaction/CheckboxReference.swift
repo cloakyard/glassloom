@@ -5,7 +5,7 @@ private final class Model: ObservableObject {
     @Published var items = [false, false]
     @Published var disabled = false
     @Published var focusRequested = false
-    @Published var alternate = false
+    @Published var backdrop = Color(red: 0.22, green: 0.56, blue: 0.64)
     var changedItems = 0
 
     var mask: Int32 { (items[0] ? 1 : 0) | (items[1] ? 2 : 0) }
@@ -33,7 +33,7 @@ private struct Specimen: View {
     }
     var body: some View {
         ZStack {
-            (model.alternate ? Color(red: 0.64, green: 0.38, blue: 0.48) : Color(red: 0.22, green: 0.56, blue: 0.64))
+            model.backdrop
             control.disabled(model.disabled)
                 .focused($focused)
                 .onChange(of: model.focusRequested) { _, request in focused = request }
@@ -62,7 +62,13 @@ private final class FixtureWindow: NSWindow {
             switch op {
             case 1: model.focusRequested = true
             case 2: model.disabled = true
-            case 3: model.disabled = false; model.alternate = true
+            case 3:
+                model.disabled = false
+                model.backdrop = Color(red: 0.64, green: 0.38, blue: 0.48)
+            case 0x01000000...0x01ffffff:
+                model.backdrop = Color(.sRGB, red: Double((op >> 16) & 255) / 255,
+                                       green: Double((op >> 8) & 255) / 255,
+                                       blue: Double(op & 255) / 255)
             case 5: return Int32(model.changedItems)
             case 10...13: model.items = [(op - 10) & 1 != 0, (op - 10) & 2 != 0]
             default: break

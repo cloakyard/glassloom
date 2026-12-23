@@ -298,6 +298,23 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         guard states["plum"] == states["disabled"], states["plum-disabled"] == states["disabled"] else {
             throw ReplayError(message: "Backdrop or availability changed a binding: \(states)")
         }
+        if kind == .toggle {
+            // Separate the neutral response from chroma. The disabled face
+            // has its own tint, so restore the enabled, unselected binding.
+            _ = await command(3)
+            _ = await command(10)
+            let fields: [(String, Int32)] = [
+                ("black", 0x000000), ("gray", 0x808080), ("white", 0xffffff),
+                ("amber", 0xd59f36), ("blue", 0x4261c7)
+            ]
+            for (name, rgb) in fields {
+                _ = await command(0x01000000 | rgb)
+                try await frame(name, settled: true)
+                guard states[name] == states["plum-off"] else {
+                    throw ReplayError(message: "Changing to \(name) changed the toggle: \(states)")
+                }
+            }
+        }
     }
 
     let ws = NSWorkspace.shared
