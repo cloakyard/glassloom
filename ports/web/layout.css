@@ -147,6 +147,28 @@
   width: var(--gl-cell-width);
   height: var(--gl-cell-height);
 }
+[data-gl-scroll][role=listbox] .gl-tracks > [role=option] {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Draw feedback inside the option. Scaling the hit box itself would move
+   the scroll boundaries and the point at which a press is cancelled. */
+[data-gl-scroll][role=listbox] .gl-tracks > [data-gl-pressed]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: light-dark(#0002, #fff2);
+  box-shadow: inset 0 0 0 1px #ffffff45;
+}
+@media (forced-colors: active) {
+  [data-gl-scroll][role=listbox] .gl-tracks > [data-gl-pressed] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
 
 /* Group modifiers reach each child without adding a row or grid track. */
 .gl-group:where(:not([hidden])), .gl-field:where(:not([hidden])) { display: contents; }
@@ -907,6 +929,8 @@
     --gl-day-pitch: 44px;
     --gl-nav-size: 44px;
     width: min(100%, 336px);
+    /* Spend the side insets before shrinking any of the seven hit areas. */
+    padding-inline: clamp(0px, 50% - 154px, 14px);
     height: 366px;
   }
   .gl-calendar-picker[data-size="large"] .gl-calendar-header { height: 44px; }

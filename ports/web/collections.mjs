@@ -1,4 +1,5 @@
 import {rowMenu, rowTouch} from "./row-input.mjs";
+import {bindContact, sameBox} from "./contact.mjs";
 
 // A renderer owns the element children of one container. Keys survive
 // reordering. Keep user-edited fields on the node, not in the mount callback.
@@ -51,7 +52,7 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
   cellWidth, cellHeight, gap = 8, lanes = 1, startBar, endBar, paddingStart = 0, paddingEnd = 0, onRangeChange = () => {}}) {
   const horizontal = axis === "horizontal";
   let size = horizontal ? cellWidth : cellHeight;
-  const cross = horizontal ? cellHeight : cellWidth;
+  let cross = horizontal ? cellHeight : cellWidth;
   const valid = n => Number.isFinite(n) && n > 0;
   if ((!horizontal && axis !== "vertical") || !valid(size) || !(valid(cross) || (cross === "fill" && lanes === 1))
       || ![gap, paddingStart, paddingEnd].every(n => Number.isFinite(n) && n >= 0) || (lanes !== "auto" && !(Number.isSafeInteger(lanes) && lanes > 0))) {
@@ -62,7 +63,7 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
   const content = root.ownerDocument.createElement("div");
   const events = new AbortController();
   let data = [], byId = new Map(), range = {start: 0, end: 0, lanes: 1};
-  let pending, extent = 0, inset = 0;
+  let pending, extent = 0, inset = 0, available = 0;
   const cells = mountForEach(content, row => create(row.item, row.index), (node, row) => {
     const {item, index} = row;
     const track = inset + Math.floor(index / range.lanes) * stride;
@@ -111,7 +112,7 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     const dimension = horizontal ? "offsetWidth" : "offsetHeight";
     const startInset = Math.min(lengthPx, startBar?.[dimension] ?? 0);
     const endInset = Math.min(lengthPx - startInset, endBar?.[dimension] ?? 0);
-    const available = lengthPx - startInset - endInset;
+    available = lengthPx - startInset - endInset;
     changed ||= inset !== startInset + paddingStart;
     inset = startInset + paddingStart;
     const total = inset + paddingEnd + Math.max(0, Math.ceil(data.length / tracks) * stride - gap) + endInset;
@@ -177,17 +178,21 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
   }
   // Resize tracks in place so retained rows keep their DOM, including
   // editors and selection. Preserve the leading key and fraction scrolled.
-  function setCellSize(next) {
-    if (!valid(next)) throw new RangeError("Invalid collection cell size");
-    if (events.signal.aborted || next === size) return;
+  function setCellSize(next, across = cross) {
+    if (!valid(next) || !(valid(across) || (across === "fill" && lanes === 1))) {
+      throw new RangeError("Invalid collection cell size");
+    }
+    if (events.signal.aborted || (next === size && across === cross)) return;
     const origin = leading();
     const active = root.getRootNode().activeElement;
     let focused = content.contains(active) ? active : null;
     while (focused && focused.parentElement !== content) focused = focused.parentElement;
     if (origin.inset > 0) origin.inset *= (next + gap) / stride;
     size = next;
+    cross = across;
     stride = size + gap;
     content.style.setProperty(horizontal ? "--gl-cell-width" : "--gl-cell-height",size+"px");
+    content.style.setProperty(horizontal ? "--gl-cell-height" : "--gl-cell-width",cross === "fill" ? "100%" : cross+"px");
     // A focused embedded control takes precedence over a scroll anchor.
     if (focused) pending = {id:data[focused.dataset.glIndex]?.id,anchor:"nearest"};
     render(true, origin);
@@ -209,7 +214,8 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
   if (startBar) observer.observe(startBar, {box: "border-box"});
   if (endBar) observer.observe(endBar, {box: "border-box"});
   root.addEventListener("scroll", refresh, {signal: events.signal, passive: true});
-  return {update, scrollTo, refresh, setCellSize, get cellSize() { return size; }, get: cells.get, get visibleRange() { return {...range}; },
+  return {update, scrollTo, refresh, setCellSize, get cellSize() { return size; }, get viewportSize() { return available; },
+    get: cells.get, get visibleRange() { return {...range}; },
     itemAt: index => data[index], indexOf: id => byId.get(id) ?? -1, get count() { return data.length; },
     destroy() {
       if (events.signal.aborted) return;
@@ -229,59 +235,123 @@ let nextOption = 0;
 
 // A listbox keeps DOM focus while its options enter and leave the viewport.
 // Selection belongs to the key. Only mounted options can be active descendants.
-export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeChange, create, gap, ...options}) {
+export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeChange, create, gap,
+  touchTarget = 44, cellWidth, cellHeight, ...options}) {
+  if (!Number.isFinite(touchTarget) || touchTarget < 0) throw new RangeError("Invalid picker touch target");
   const events = new AbortController();
   const horizontal = options.axis === "horizontal";
+  const win = root.ownerDocument.defaultView;
+  const coarse = win.matchMedia("(any-pointer: coarse)");
+  const dimension = n => coarse.matches && Number.isFinite(n) && n>0 ? Math.max(touchTarget,n) : n;
   const before = ["role", "tabindex", "aria-orientation", "aria-activedescendant"]
     .map(name => [name, root.getAttribute(name)]);
-  let selected = selection, reader;
-  function sync() {
+  let selected = selection, reader, cancelPress;
+  function attribute(node,name,value) {
+    if (node.getAttribute(name) !== String(value)) node.setAttribute(name,value);
+  }
+  function sync(previous) {
     const active = reader.get(selected);
-    if (active) root.setAttribute("aria-activedescendant", active.id);
+    if (active) attribute(root,"aria-activedescendant",active.id);
     else root.removeAttribute("aria-activedescendant");
+    // A selection change alone doesn't invalidate the positions or size
+    // of the visible range. Touch only the two affected options.
+    if (previous !== undefined) {
+      const old = reader.get(previous);
+      if (old && old !== active) attribute(old,"aria-selected",false);
+      if (active) attribute(active,"aria-selected",true);
+      return;
+    }
     for (const node of root.firstElementChild.children) {
-      node.setAttribute("aria-selected", String(node === active));
-      node.setAttribute("aria-posinset", Number(node.dataset.glIndex) + 1);
-      node.setAttribute("aria-setsize", reader.count);
+      attribute(node,"aria-selected",node === active);
+      attribute(node,"aria-posinset",Number(node.dataset.glIndex) + 1);
+      attribute(node,"aria-setsize",reader.count);
     }
   }
   // Long-lived callbacks must not close over options.items after update().
-  reader = mountLazyCollection(root, {...options, gap, create(item, index) {
-    const node = create(item, index);
-    node.id ||= "gl-option-" + ++nextOption;
-    node.setAttribute("role", "option");
-    return node;
-  }, onRangeChange(range) {
-    if (reader) sync();
-    onRangeChange?.(range);
-  }});
+  reader = mountLazyCollection(root, {...options, gap, cellWidth:dimension(cellWidth), cellHeight:dimension(cellHeight),
+    create(item, index) {
+      const node = create(item, index);
+      node.id ||= "gl-option-" + ++nextOption;
+      node.setAttribute("role", "option");
+      return node;
+    },
+    onRangeChange(range) {
+      cancelPress?.();
+      if (reader) sync();
+      onRangeChange?.(range);
+    },
+  });
   root.tabIndex = 0;
   root.setAttribute("role", "listbox");
   root.setAttribute("aria-orientation", horizontal ? "horizontal" : "vertical");
   if (reader.indexOf(selected) < 0) selected = reader.itemAt(0)?.id;
   if (selected) reader.scrollTo(selected);
   sync();
+  if (touchTarget && (cellWidth < touchTarget || cellHeight < touchTarget)) {
+    coarse.addEventListener("change",() => {
+      const width = dimension(cellWidth), height = dimension(cellHeight);
+      reader.setCellSize(horizontal ? width : height, horizontal ? height : width);
+    },{signal:events.signal});
+  }
 
   function select(id, anchor = "nearest") {
+    cancelPress?.();
     if (!reader.scrollTo(id, anchor)) return false;
     if (id === selected) return true;
+    const previous = selected;
     selected = id;
-    sync();
+    sync(previous);
     onChange(selected);
     return true;
   }
+  // Native scrolling keeps ownership of a pan. Only a stationary contact
+  // that still belongs to the original item can produce a selection click.
+  const option = target => {
+    const node = target.closest("[data-gl-index]");
+    return node?.parentElement === root.firstElementChild ? node : null;
+  };
+  let press;
+  function clearPress() {
+    press?.node.removeAttribute("data-gl-pressed");
+    press = undefined;
+  }
+  cancelPress = bindContact(root,{signal:events.signal,capture:false,
+    begin(event,lifetime) {
+      if (event.pointerType !== "touch" && event.pointerType !== "pen") return false;
+      const node = option(event.target);
+      if (!node) return false;
+      press = {node,id:reader.itemAt(Number(node.dataset.glIndex)).id,box:node.getBoundingClientRect()};
+      node.setAttribute("data-gl-pressed","");
+      const scrolling = e => {
+        if (e.target === win || e.target === root.ownerDocument || e.target.contains(root)) cancelPress();
+      };
+      const opts = {capture:true,passive:true,signal:lifetime};
+      win.addEventListener("scroll",scrolling,opts);
+      const tree = root.getRootNode();
+      if (tree !== root.ownerDocument) tree.addEventListener("scroll",scrolling,opts);
+    },
+    move({axis}) { if (axis) cancelPress(); },
+    end(_,event) {
+      const {node,id,box} = press;
+      clearPress();
+      return reader.get(id) === node && sameBox(box,node.getBoundingClientRect()) &&
+        node.contains(root.getRootNode().elementFromPoint(event.clientX,event.clientY));
+    },
+    cancel:clearPress,
+  });
   root.addEventListener("click", event => {
-    const node = event.target.closest("[data-gl-index]");
-    if (node?.parentElement !== root.firstElementChild) return;
-    root.focus({preventScroll: true});
-    select(reader.itemAt(Number(node.dataset.glIndex)).id);
+    const node = option(event.target);
+    if (!node) return;
+    const id = reader.itemAt(Number(node.dataset.glIndex)).id;
+    root.focus({preventScroll: true,focusVisible:false});
+    if (reader.get(id) === node) select(id);
   }, {signal: events.signal});
   root.addEventListener("keydown", event => {
     if (event.altKey || event.metaKey || event.ctrlKey || !reader.count) return;
     const index = reader.indexOf(selected), {lanes} = reader.visibleRange;
     const rtl = root.matches(":dir(rtl)");
     const across = rtl ? -1 : 1;
-    const page = horizontal ? root.clientWidth : root.clientHeight;
+    const page = reader.viewportSize;
     const stride = reader.cellSize + (gap ?? 8);
     const step = Math.max(1, Math.floor(page / stride)) * lanes;
     let target;

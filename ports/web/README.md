@@ -677,9 +677,13 @@ picker.update(items.slice().reverse());
 
 Give each item a unique nonempty string ID. Selection follows that ID through a reorder. The listbox keeps focus while the arrow keys, Page Up, Page Down, Home and End move the selection. Style `[aria-selected=true]` to distinguish it. Read `picker.selection` or pass `onChange(id)`. Call `picker.destroy()` when removing the view.
 
+When a coarse pointer is available, including on a tablet with a mouse, the picker raises numeric cell dimensions to at least 44 CSS pixels. Set `touchTarget` to change the minimum or use `touchTarget: 0` to keep exact measurements. A `"fill"` dimension still follows the container. Touch and pen show `[data-gl-pressed]` while held. Scrolling or reordering cancels the press without selecting another item.
+
 For custom cells with interactive children, use `mountLazyCollection` directly. Its return value is also available as `picker.reader` on the picker. `reader.visibleRange` includes the first partially visible item and excludes the index at `end`. `reader.get(id)` returns a mounted node or `undefined`. Store drafts by ID in your application so they survive scrolling out of view. Use `reader.scrollTo(id, "nearest")` to reveal a cell without selecting it. Other anchors are `"start"`, `"center"` and `"end"`. A hidden viewport remembers the last request until it has space.
 
 When a parent hides the collection, the reader remembers the leading item and the offset within its track. It returns to that item after a resize or reorder. A `scrollTo` request made while hidden takes priority when the viewport returns. Use `reader.update(items, {preserveOffset: true})` to keep the absolute offset through a sort.
+
+Use `reader.setCellSize(size, across)` to resize a custom collection in place. The first argument is the length along the scrolling axis. Omit the second to leave the other dimension unchanged. The reader preserves the leading item and the fraction of its track already scrolled. `reader.viewportSize` excludes pinned bars, so Page Up and Page Down move by the number of whole tracks that fit between them.
 
 Set `lanes: 1` and `cellWidth: "fill"` for a vertical stack. For a horizontal stack use `axis: "horizontal"` and `cellHeight: "fill"`. The scrolling dimension is fixed in CSS pixels. For small, fully mounted grids, set `--gl-columns: repeat(3, 1fr)` on `.gl-grid`. Its `.gl-grid-row` children share those tracks through CSS subgrid. Set `--gl-span: 2` on a cell to span two columns and use `--gl-row-gap` and `--gl-column-gap` on the grid to adjust spacing.
 

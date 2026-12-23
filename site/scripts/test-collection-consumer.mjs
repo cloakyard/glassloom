@@ -120,6 +120,89 @@ export async function checkCollectionConsumer(page, src) {
     changes: ["record/2", "record/3", "record/1", "record/9999", "record/0", "record/3", undefined],
     clean: [0, -1, null, false],
   });
+  await checkPickerContact(page,src);
+}
+
+// Switch inputs on a live hybrid display. Observe real layout and item
+// identity, including the release after a disappearing or reordered cell.
+async function checkPickerContact(page,src) {
+  const result = await page.evaluate(async src => {
+    const {mountLazyPicker} = await import(src);
+    const root = document.createElement("div");
+    root.style.cssText = "position:fixed;inset:0 auto auto 0;width:136px;height:104px;scrollbar-width:none;z-index:99";
+    document.body.append(root);
+    const mql = Object.assign(new EventTarget(),{matches:false});
+    const media = window.matchMedia;
+    const rows = Array.from({length:1000},(_,i)=>({id:String(i)}));
+    const create = () => document.createElement("div");
+    const changes = [];
+    let picker;
+    try {
+      window.matchMedia = query => query==="(any-pointer: coarse)" ? mql : media.call(window,query);
+      picker = mountLazyPicker(root,{items:rows,cellWidth:40,cellHeight:40,lanes:"auto",create,
+        onChange:id=>changes.push(id)});
+      const reader = picker.reader;
+      root.scrollTop = 492;
+      reader.refresh();
+      const retained = reader.get("30");
+      function switchMode(matches) {
+        mql.matches = matches;
+        mql.dispatchEvent(new Event("change"));
+        return [reader.visibleRange.lanes,root.scrollTop,retained===reader.get("30"),
+          retained.offsetWidth,retained.offsetHeight];
+      }
+      const expanded = switchMode(true);
+      const compact = switchMode(false);
+      switchMode(true);
+      reader.scrollTo("0","start");
+      const press = (type,node,dx=0) => {
+        const {x,y} = node.getBoundingClientRect();
+        node.dispatchEvent(new PointerEvent(type,{bubbles:true,isPrimary:true,pointerId:5,pointerType:"touch",
+          clientX:x+12+dx,clientY:y+12,buttons:type==="pointerup"?0:1}));
+      };
+      const activate = node => node.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:1,cancelable:true}));
+      const second = reader.get("1");
+      for (const reason of ["move","scroll","freeze","resize","reorder"]) {
+        press("pointerdown",second);
+        if (!second.hasAttribute("data-gl-pressed")) throw Error("Missing picker contact");
+        if (reason==="move") press("pointermove",second,14);
+        if (reason==="scroll") root.dispatchEvent(new Event("scroll"));
+        if (reason==="freeze") document.dispatchEvent(new Event("freeze"));
+        if (reason==="resize") root.style.left = "2px";
+        if (reason==="reorder") picker.update([rows[1],rows[0],...rows.slice(2)]);
+        press("pointerup",second);
+        activate(second);
+        if (second.hasAttribute("data-gl-pressed") || changes.length) throw Error("Stale release after "+reason);
+        root.style.left = "0px";
+        if (reason==="reorder") picker.update(rows);
+      }
+      const observer = new MutationObserver(()=>{});
+      observer.observe(root,{subtree:true,attributes:true,attributeFilter:["aria-selected","aria-posinset","aria-setsize"]});
+      press("pointerdown",second);
+      press("pointerup",second);
+      activate(second);
+      const writes = observer.takeRecords().map(r=>r.attributeName);
+      observer.disconnect();
+      picker.destroy();
+      const bars = [24,16].map(height => {
+        const bar = create();
+        bar.style.cssText = "position:fixed;top:0;height:"+height+"px";
+        document.body.append(bar);
+        return bar;
+      });
+      picker = mountLazyPicker(root,{items:rows,cellWidth:"fill",cellHeight:32,gap:0,create,touchTarget:0,
+        startBar:bars[0],endBar:bars[1]});
+      root.dispatchEvent(new KeyboardEvent("keydown",{key:"PageDown",bubbles:true}));
+      bars.forEach(bar=>bar.remove());
+      return {expanded,compact,changes,writes,page:picker.selection};
+    } finally {
+      window.matchMedia = media;
+      picker?.destroy();
+      root.remove();
+    }
+  },src);
+  assert.deepEqual(result,{expanded:[2,793,true,44,44],compact:[3,492,true,40,40],
+    changes:["1"],writes:["aria-selected","aria-selected"],page:"2"});
 }
 
 // Keep the handles alive, as an app might between route changes. A DOM
