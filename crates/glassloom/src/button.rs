@@ -380,6 +380,7 @@ pub struct GlassButton {
     sheet_opener: bool,
     recover_after_activation: bool,
     opaque: bool,
+    opaque_backdrop: Option<gpui::Rgba>,
     strength: Option<f32>,
     circular: bool,
     tab_stop: bool,
@@ -505,6 +506,7 @@ impl GlassButton {
             sheet_opener: false,
             recover_after_activation: false,
             opaque: false,
+            opaque_backdrop: None,
             strength: None,
             shared_size: None,
             touch_size: None,
@@ -658,6 +660,15 @@ impl GlassButton {
     /// through presses, drag-out and reentry. Custom children own their colors.
     pub fn opaque(mut self, opaque: bool) -> Self {
         self.opaque = opaque;
+        self
+    }
+
+    /// Give a standalone text [toggle](Self::toggle) its uniform sRGB host color.
+    /// This tints its default solid face under Reduce Transparency or
+    /// [opaque(true)](Self::opaque) without sampling pixels. A custom strength,
+    /// increased contrast, an invalid color or a translucent host skips the tint.
+    pub fn opaque_backdrop(mut self, color: gpui::Rgba) -> Self {
+        self.opaque_backdrop = Some(color);
         self
     }
 
@@ -965,6 +976,16 @@ impl RenderOnce for GlassButton {
         } else {
             (face_material, dark)
         };
+        let solid_toggle = self
+            .opaque_backdrop
+            .filter(|_| {
+                paired
+                    && toggle.is_some()
+                    && self.strength.is_none()
+                    && accent.is_none()
+                    && standard_contrast(window)
+            })
+            .and_then(|host| crate::calibration::opaque_toggle(dark, host, pressed));
         let shared_size = self.shared_size;
         let circular = self.circular;
         let focused = (handoff || retained || (!disabled && focus.is_focused(window)))
@@ -1062,6 +1083,13 @@ impl RenderOnce for GlassButton {
                             let tint = if dark { 0xffffff00 } else { 0 };
                             window.paint_quad(
                                 gpui::fill(face, rgba(tint | alpha)).corner_radii(radius),
+                            );
+                        } else if let Some([fill, rim]) = solid_toggle {
+                            window.paint_quad(
+                                gpui::fill(face, fill)
+                                    .corner_radii(radius)
+                                    .border_widths(px(1.))
+                                    .border_color(rim),
                             );
                         } else if style.is_glass() && accent.is_none_or(|color| color.a < 1.) {
                             face_material.paint_lens(

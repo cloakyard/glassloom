@@ -529,29 +529,53 @@ impl GlassCalibration {
     /// readback, so a solid host can supply its color even on opaque backends.
     pub(crate) fn opaque_menu(&self, dark: bool, backdrop: Option<gpui::Rgba>) -> [gpui::Rgba; 2] {
         let host = solid_host(backdrop).unwrap_or_else(|| rgb(0));
-        let luma = 0.2126 * host.r + 0.7152 * host.g + 0.0722 * host.b;
-        let tint = self.value(MenuOpaqueTint);
-        let rim = self.value(MenuOpaqueRim);
-        let (base, gain, edge, edge_gain) = if dark {
-            (20., 69., 41., 136.)
-        } else {
-            (242., 44., 252., 52.)
-        };
-        let channel = |value: f32, is_rim: bool| {
-            let chroma = (value - luma) * tint;
-            let face = (base + gain * chroma).clamp(0., 255.);
-            let target = (edge + edge_gain * chroma).clamp(face, 255.);
-            let mix = if is_rim { rim } else { 0. };
-            (face + (target - face) * mix).round() / 255.
-        };
-        [false, true].map(|is_rim| gpui::Rgba {
-            r: channel(host.r, is_rim),
-            g: channel(host.g, is_rim),
-            b: channel(host.b, is_rim),
-            a: 1.,
-        })
+        opaque_tones(
+            dark,
+            host,
+            self.value(MenuOpaqueTint),
+            self.value(MenuOpaqueRim),
+        )
     }
+}
 
+// SwiftUI's unselected toggle and panel have the same reduced fill on
+// teal and plum. Share the color response without sharing menu overrides.
+pub(crate) fn opaque_toggle(dark: bool, host: Rgba, pressed: bool) -> Option<[Rgba; 2]> {
+    let mut colors = opaque_tones(dark, solid_host(Some(host))?, 1., 1.);
+    if pressed {
+        let shift = if dark { 20. } else { -20. } / 255.;
+        for color in &mut colors {
+            color.r = (color.r + shift).clamp(0., 1.);
+            color.g = (color.g + shift).clamp(0., 1.);
+            color.b = (color.b + shift).clamp(0., 1.);
+        }
+    }
+    Some(colors)
+}
+
+fn opaque_tones(dark: bool, host: Rgba, tint: f32, rim: f32) -> [Rgba; 2] {
+    let luma = 0.2126 * host.r + 0.7152 * host.g + 0.0722 * host.b;
+    let (base, gain, edge, edge_gain) = if dark {
+        (20., 69., 41., 136.)
+    } else {
+        (242., 44., 252., 52.)
+    };
+    let channel = |value: f32, is_rim: bool| {
+        let chroma = (value - luma) * tint;
+        let face = (base + gain * chroma).clamp(0., 255.);
+        let target = (edge + edge_gain * chroma).clamp(face, 255.);
+        let mix = if is_rim { rim } else { 0. };
+        (face + (target - face) * mix).round() / 255.
+    };
+    [false, true].map(|is_rim| gpui::Rgba {
+        r: channel(host.r, is_rim),
+        g: channel(host.g, is_rim),
+        b: channel(host.b, is_rim),
+        a: 1.,
+    })
+}
+
+impl GlassCalibration {
     // Aqua retains a four-level lift one point inside the outer highlight.
     // Dark falls back to the face there. Both bands follow the same rim dial.
     pub(crate) fn menu_inner_edge(&self, dark: bool, face: Rgba) -> Rgba {
@@ -854,6 +878,55 @@ mod tests {
         assert_eq!(p.value(MenuPanelRadius), 13.);
         assert!(p.set(MenuPanelRadius, f32::NAN).is_err());
         assert!(p.set(MenuPanelRadius, -1.).is_err());
+    }
+
+    #[test]
+    fn solid_toggle_tracks_the_swiftui_fill_and_keeps_its_ink_during_press() {
+        // macOS 26.7.3, Reduce Transparency, 1×. Sample away from the label.
+        for (host, light, dark) in [
+            (0x388fa3, 0xe6f5f9, 0x01181e),
+            (0xa3617a, 0xfbf0f4, 0x210f16),
+        ] {
+            for (dark, expected) in [(false, light), (true, dark)] {
+                let [face, _] = opaque_toggle(dark, rgb(host), false).unwrap();
+                let [down, _] = opaque_toggle(dark, rgb(host), true).unwrap();
+                let reference = rgb(expected);
+                for (a, b, c) in [
+                    (face.r, reference.r, down.r),
+                    (face.g, reference.g, down.g),
+                    (face.b, reference.b, down.b),
+                ] {
+                    assert!((a - b).abs() * 255. <= 1.01);
+                    assert_eq!(((c - a) * 255.).round(), if dark { 20. } else { -20. });
+                }
+            }
+        }
+        for host in [
+            Rgba { a: 0.5, ..rgb(0) },
+            Rgba {
+                b: f32::NAN,
+                ..rgb(0)
+            },
+        ] {
+            assert!(opaque_toggle(false, host, false).is_none());
+        }
+        for r in [0., 1.] {
+            for g in [0., 1.] {
+                for b in [0., 1.] {
+                    let host = Rgba { r, g, b, a: 1. };
+                    for dark in [false, true] {
+                        let ink = rgb(if dark { 0xffffff } else { 0 });
+                        for pressed in [false, true] {
+                            let [fill, rim] = opaque_toggle(dark, host, pressed).unwrap();
+                            assert_eq!((fill.a, rim.a), (1., 1.));
+                            let a = luminance(ink) + 0.05;
+                            let b = luminance(fill) + 0.05;
+                            assert!(a.max(b) / a.min(b) >= 4.5);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     #[test]

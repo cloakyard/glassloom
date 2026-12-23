@@ -13,6 +13,7 @@ struct Example {
     study: bool,
     hidden: bool,
     button: bool,
+    opaque: bool,
     disabled: bool,
 }
 
@@ -29,8 +30,11 @@ impl Render for Example {
                 cx.notify();
             });
         };
+        let host = rgb(0x388fa3);
         let all = if self.button {
             GlassButton::toggle("all", "Soundings", state, change)
+                .opaque_backdrop(host)
+                .opaque(self.opaque)
                 .disabled(self.disabled)
                 .into_any_element()
         } else {
@@ -64,7 +68,7 @@ impl Render for Example {
             .flex()
             .items_center()
             .justify_center()
-            .bg(rgb(0x388fa3))
+            .bg(host)
             .child(stack)
     }
 }
@@ -95,6 +99,7 @@ fn main() {
                     study,
                     hidden: study,
                     button: std::env::args().any(|arg| arg == "--button"),
+                    opaque: std::env::args().any(|arg| arg == "--opaque"),
                     disabled: false,
                 });
                 if study {

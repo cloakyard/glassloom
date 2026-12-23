@@ -362,8 +362,13 @@ impl Render for Specimen {
                     cx.notify();
                 });
             };
+            let host =
+                rgb(self
+                    .control_tone
+                    .unwrap_or(if self.alternate { 0xa3617a } else { 0x388fa3 }));
             let toggle = if std::env::var("GLASS_CHECKBOX_BUTTON").as_deref() == Ok("1") {
                 GlassButton::toggle("specimen", "Soundings", state, change)
+                    .opaque_backdrop(host)
                     .track_focus(&self.focus)
                     .disabled(self.disabled)
                     .into_any_element()
@@ -379,11 +384,7 @@ impl Render for Specimen {
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(rgb(self.control_tone.unwrap_or(if self.alternate {
-                    0xa3617a
-                } else {
-                    0x388fa3
-                })))
+                .bg(host)
                 .child(toggle);
         }
         if self.control == Control::Switch {
