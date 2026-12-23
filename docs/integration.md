@@ -2984,7 +2984,9 @@ The regular-size button shows an accent when selected. Off and mixed look alike,
 
 On a uniform background, pass the same opaque sRGB color to `.opaque_backdrop(background)` and the parent’s `.bg(background)`. Omit the hint over artwork. In the development build, a regular-size glass text action or unselected toggle uses the color to adjust the live glass and choose black or white lettering together. The lettering stays stable while pressed. This requires no pixel readback.
 
-The hint also tints the default solid face with Reduce Transparency on macOS or `.opaque(true)` on desktop. A custom strength, increased contrast, an active accent or an invalid or translucent color skips the adjustment.
+On macOS 26, the same hint lets a regular-size prominent text button with the standard blue accent brighten on press over black and darken over white. This applies to live glass in either appearance. A custom accent keeps its own treatment.
+
+The hint also tints the default unaccented solid face with Reduce Transparency on macOS or `.opaque(true)` on desktop. A custom strength, increased contrast or an invalid or translucent color skips the adjustment.
 
 In the development build, a checkbox or toggle button cancels a mouse press if the host renders a different check state before release. This protects changes from a shortcut or another view. If the value stays the same, dragging out and back still activates the control on release.
 
@@ -4122,7 +4124,7 @@ Press **W** or choose **Switch** in the [workbench](#try-the-calibration-workben
 - Try `switch.growth` and `thumb.stretch` with **Standard** selected. **B** compares your profile with the defaults. The live switch uses the same spring and painter as `GlassSwitch`. Its **Value** stays on the committed side while the thumb previews a drag.
 - **Rim** measures the span between the dark edges of the lifted glass. **White** measures the solid thumb across its middle. The workbench reports differences only when both recordings show the same feature. The live box describes geometry. The [paused captures](https://github.com/cloakyard/glassloom/blob/dev/evidence/linux/calibration/README.md#switch-motion-playback) show how that differs from the visible pixels.
 
-For a color comparison, pause late in **Lift** before the first drag. Keep the standard 52 × 32 pt lifted geometry and vary the finish. Save the 2× client area without resizing. The `--held` check measures the upper and lower arcs, flanks and interior against SwiftUI. Omit it for moving frames.
+For a color comparison, pause late in **Lift** before the first drag. The 2× reference uses a 52 × 32 pt lens. Keep that geometry and vary the finish. Save the client area without resizing. The `--held` check measures the upper and lower arcs, flanks and interior against SwiftUI. Omit it for moving frames. The macOS 26 fit uses a 50 × 30 pt lens and has separate stationary captures in the [control replay](research.md#desktop-pointer-tracking).
 
 ```sh
 python3 scripts/verify-calibration-motion.py --capture target/held.png --study switch --held
