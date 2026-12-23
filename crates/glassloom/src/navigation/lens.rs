@@ -109,6 +109,26 @@ impl Landing {
 struct Frame {
     rect: Rect,
     lift: f32,
+    stretch: f32,
+}
+
+impl Frame {
+    fn optical_bounds(self, style: GlassTabLens) -> Rect {
+        let mut x = self.rect.size.width * style.expansion.width * self.lift * 0.5;
+        let mut y = self.rect.size.height * style.expansion.height * self.lift * 0.5;
+        // Share the Web lens's one-point shoulder pull. Keep it inside
+        // the configured expansion when either axis is nearly disabled.
+        let pull = px(self.stretch).min(x).min(y);
+        x += pull;
+        y -= pull * 0.35;
+        Bounds::new(
+            self.rect.origin - point(x, y),
+            size(
+                self.rect.size.width + x * 2.,
+                self.rect.size.height + y * 2.,
+            ),
+        )
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -247,7 +267,23 @@ impl Motion {
                 lift = 1.;
             }
         }
-        let mut next = Frame { rect: to, lift };
+        // The deformation relaxes while the finger is stationary, even
+        // after the press spring has settled. Keep it out of hit testing.
+        let relax = |at| (-now.saturating_duration_since(at).as_secs_f32() / 0.065).exp();
+        let mut stretch = self.grip.map_or(0., |grip| {
+            (self.velocity.abs() as f32 / 650.).min(1.) * relax(grip.time)
+        });
+        if let Some((start, from)) = self.leg {
+            stretch = stretch.max(from.stretch * relax(start));
+        }
+        if stretch < 0.01 || style.duration.is_zero() {
+            stretch = 0.;
+        }
+        let mut next = Frame {
+            rect: to,
+            lift,
+            stretch,
+        };
         if let Some((start, from)) = self.leg {
             let t = now.saturating_duration_since(start);
             let period = style.duration;
@@ -300,7 +336,11 @@ impl Motion {
                 if self.grip.is_none() {
                     self.velocity = 0.;
                 }
-                next = Frame { rect: to, lift };
+                next = Frame {
+                    rect: to,
+                    lift,
+                    stretch: if drag { stretch } else { 0. },
+                };
             }
         }
         self.last = Some(next);
@@ -402,7 +442,10 @@ impl BarLens {
                     }
                     s.sample(Instant::now(), style)
                 });
-                if state.read(cx).leg.is_some() || (moving && state.read(cx).grip.is_none()) {
+                if frame.stretch > 0.
+                    || state.read(cx).leg.is_some()
+                    || (moving && state.read(cx).grip.is_none())
+                {
                     w.request_animation_frame();
                 }
                 if moving {
@@ -540,16 +583,8 @@ fn draw<K>(
     w: &mut Window,
     cx: &mut App,
 ) {
-    let rect = frame.rect;
     let amount = frame.lift;
-    let pad = point(
-        rect.size.width * style.expansion.width * amount * 0.5,
-        rect.size.height * style.expansion.height * amount * 0.5,
-    );
-    let mut lens = Bounds::new(
-        rect.origin - pad,
-        size(rect.size.width + pad.x * 2., rect.size.height + pad.y * 2.),
-    );
+    let mut lens = frame.optical_bounds(style);
     let mask = w.content_mask().bounds;
     lens.origin.y = lens
         .top()
@@ -564,12 +599,31 @@ fn draw<K>(
     let night = dark(w);
     let opaque = matches!(landing, Landing::Dock { opaque: true, .. });
     if lift > 0. && !opaque && !crate::reduced_transparency(w) {
-        GlassSurface::at_strength(0., radius).paint_lens(
-            lens,
-            Lens::Switch { lift: lift * 0.25 },
-            w,
-            GlassCalibration::for_window(w, cx),
-        );
+        let paint = |w: &mut Window, cx: &mut App| {
+            GlassSurface::at_strength(0., radius).paint_lens(
+                lens,
+                Lens::Switch { lift: lift * 0.30 },
+                w,
+                GlassCalibration::for_window(w, cx),
+            );
+        };
+        if lift >= 0.5 {
+            paint(w, cx);
+        } else {
+            // Zero bend still changes the backdrop. Use GPUI's paint
+            // opacity for just the glass during the final half of lift.
+            // No extra layout, hitbox or opacity on the letters.
+            let t = 2. * lift;
+            div().opacity(t * t * (3. - 2. * t)).interactivity().paint(
+                None,
+                None,
+                lens,
+                None,
+                w,
+                cx,
+                |_, w, cx| paint(w, cx),
+            );
+        }
     }
     // The held lens loses the opaque selection fill. Keep a narrow
     // specular shoulder so the clear face reads over a flat backdrop.
@@ -616,10 +670,19 @@ fn draw<K>(
             Some((first, _)) => SharedString::from(first.to_owned()),
             None => label.clone(),
         };
+        // The lens often covers a whole tab. Shape just the visible
+        // size in that case and reserve the second line for a crossing.
+        let covered = b.left() >= lens.left() && b.right() <= lens.right();
         let mut text = w.text_style();
-        let line =
-            w.text_system()
-                .shape_line(label.clone(), px(13.), &[text.to_run(label.len())], None);
+        if covered {
+            text.color = accent.into();
+        }
+        let line = w.text_system().shape_line(
+            label.clone(),
+            px(if covered { 13. * zoom } else { 13. }),
+            &[text.to_run(label.len())],
+            None,
+        );
         let paint = |line: &gpui::ShapedLine,
                      center: Pixels,
                      start: Pixels,
@@ -638,6 +701,10 @@ fn draw<K>(
                 let _ = line.paint(origin, b.size.height, w, cx);
             });
         };
+        if covered || b.right() <= lens.left() || b.left() >= lens.right() {
+            paint(&line, b.center().x, b.left(), b.right(), w, cx);
+            continue;
+        }
         paint(
             &line,
             b.center().x,
@@ -654,7 +721,8 @@ fn draw<K>(
             w,
             cx,
         );
-        if b.right() > lens.left() && b.left() < lens.right() {
+        let reach = line.width * (zoom * 0.5) + px(2.);
+        if b.center().x + reach > lens.left() && b.center().x - reach < lens.right() {
             text.color = accent.into();
             let magnified = w.text_system().shape_line(
                 label.clone(),
@@ -790,6 +858,39 @@ mod tests {
     }
 
     #[test]
+    fn a_sweep_stretches_the_optics_after_lift_and_relaxes_without_new_input() {
+        let now = Instant::now();
+        let style = GlassTabLens::default();
+        let mut s = two_tabs();
+        let start = s.sample(now, style).rect.center();
+        s.begin(0, start, true, now);
+        let held = now + Duration::from_secs(1);
+        s.sample(held, style);
+        assert!(s.leg.is_none());
+        s.track(start + point(px(12.), px(0.)), held);
+        let drag = held + Duration::from_millis(32);
+        let at = start + point(px(52.), px(0.));
+        s.track(at, drag);
+        let moving = s.sample(drag, style);
+        let rested = s.sample(drag + Duration::from_millis(340), style);
+        assert_eq!(moving.rect, rested.rect);
+        assert_eq!(rested.stretch, 0.);
+        let a = moving.optical_bounds(style);
+        let b = rested.optical_bounds(style);
+        assert_eq!(a.center(), b.center());
+        assert!(a.size.width > b.size.width && a.size.height < b.size.height);
+        assert_eq!(s.target(at), None);
+        let still = s.sample(
+            drag + Duration::from_millis(341),
+            GlassTabLens {
+                duration: Duration::ZERO,
+                ..style
+            },
+        );
+        assert_eq!(still.optical_bounds(style), still.rect);
+    }
+
+    #[test]
     fn a_flick_carries_speed_but_a_paused_finger_releases_from_rest() {
         let now = Instant::now();
         let style = GlassTabLens::default();
@@ -877,7 +978,8 @@ mod tests {
             snapped,
             Frame {
                 rect: s.boxes[0],
-                lift: 0.
+                lift: 0.,
+                stretch: 0.
             }
         );
         assert!(s.leg.is_none());

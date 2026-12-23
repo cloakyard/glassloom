@@ -50,8 +50,8 @@ impl Reveal {
             horizontal,
             reverse,
             carry: u * u * (3. - 2. * u),
-            lead: progress(18., 316.),
-            across: progress(27., 299.),
+            lead: progress(12., 310.),
+            across: progress(43., 285.),
             near: progress(83., 230.),
             round: progress(112., 234.),
             ink: progress(98., 204.).clamp(0., 1.),
@@ -200,6 +200,8 @@ mod tests {
         let drop = at(80);
         let mid = at(140);
         assert_eq!(drop.ink, 0.);
+        let seed = drop.bounds(panel);
+        assert!(seed.size.height > seed.size.width);
         assert!(drop.bounds(panel).top() > mid.bounds(panel).top());
         assert!(mid.bounds(panel).bottom() > drop.bounds(panel).bottom());
         assert!(mid.radius(mid.bounds(panel), px(20.)) > px(44.));
