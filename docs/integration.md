@@ -2982,7 +2982,9 @@ GlassButton::toggle("soundings", "Soundings", self.soundings, move |on, _, cx| {
 
 The regular-size button shows an accent when selected. Off and mixed look alike, as in the [SwiftUI comparison](research.md#glass-toggle-button). Use a checkbox when people need to see a mixed selection. For groups, derive the state with `CheckState::from_values` and apply the requested Boolean to every item. The button supports `.control_size(...)`, `.track_focus(...)`, `.disabled(...)` and `.strength(...)`. Strength controls the glass behind the unselected label. The selected face uses the accent color.
 
-For a standalone text toggle or a regular-size glass action on a uniform background, pass the same opaque sRGB color to `.opaque_backdrop(background)` and the parent’s `.bg(background)`. The default solid face uses this hint with Reduce Transparency on macOS or `.opaque(true)` on desktop. The hint never enables sampling. A custom strength, increased contrast, an active accent or an invalid or translucent color skips this tint. Try adding `--opaque` after `--button` in the commands below.
+On a uniform background, pass the same opaque sRGB color to `.opaque_backdrop(background)` and the parent’s `.bg(background)`. Omit the hint over artwork. In the development build, a regular-size glass text action or unselected toggle uses the color to adjust the live glass and choose black or white lettering together. The lettering stays stable while pressed. This requires no pixel readback.
+
+The hint also tints the default solid face with Reduce Transparency on macOS or `.opaque(true)` on desktop. A custom strength, increased contrast, an active accent or an invalid or translucent color skips the adjustment.
 
 In the development build, a checkbox or toggle button cancels a mouse press if the host renders a different check state before release. This protects changes from a shortcut or another view. If the value stays the same, dragging out and back still activates the control on release.
 
@@ -2993,6 +2995,8 @@ cargo run --locked --manifest-path ports/linux/Cargo.toml --example checkbox -- 
 ```
 
 The [example](../crates/glassloom/examples/checkbox.rs) starts with one of two options selected. Click Soundings to select both, then press and drag away to cancel the next change. Use `./scripts/compare-checkbox --button` on a 2× Mac with the checkbox replay setup. Run `./scripts/compare-linux --checkbox --button` in both appearances to exercise the Linux example.
+
+To compare backgrounds, add `--study` after `--button`. Keys 1–7 select black, gray, white, amber, blue, teal and plum in that order. Press N to clear the selection or A to select both. Add `--opaque` to compare the solid face.
 
 ## Add a glass switch
 
@@ -3564,7 +3568,9 @@ let slider = GlassSlider::new(
 .strength((self.value / 100.) as f32);
 ```
 
-Add `slider` as a child of a container with room for a 26 pt row. Here the thumb’s material follows the value from Clear through Regular to Frosted. To update a separate panel, give `GlassSurface::at_strength` the same normalized value. Omit `.step(5.)` for continuous dragging. A positive step snaps from the lower bound and keeps both endpoints reachable. Ticks appear when they fit.
+Add `slider` as a child of a container with room for a 26 pt row. Here the thumb’s material follows the value from Clear through Regular to Frosted. To update a separate panel, give `GlassSurface::at_strength` the same normalized value. Omit `.step(5.)` for continuous dragging. A positive step snaps from the lower bound and keeps both endpoints reachable.
+
+In the development build, the filled rail reacts on contact, even at the current stop. A stationary touch can show that cue before a drag starts an edit. Use `.ticks(true)` to show dots below the rail when they fit or `.ticks(false)` to hide them. The macOS 26 style shows them by default. With both motion and transparency reduced on that system, the rail still responds and the thumb keeps its resting size.
 
 If you round a continuous value before storing it, holding the pointer still will not keep sending the same fractional edit. A new press can request that value again.
 
