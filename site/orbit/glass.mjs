@@ -65,7 +65,7 @@ export function thumbMotion(invalidate) {
   reduced.addEventListener("change",reset);
   return {
     inset:width/2,
-    press(type) {
+    press(type,started) {
       held = true;
       speed = 0;
       last = 0;
@@ -73,11 +73,11 @@ export function thumbMotion(invalidate) {
       height = el.offsetHeight || lenses.thumb.height;
       size = type === "touch" ? lenses.touch : lenses.pointer;
       el.dataset.contact = type;
-      spring.press(performance.now());
+      spring.press(started);
       schedule();
     },
     move(fraction) {
-      if (!held || reduced.matches) return;
+      if (!held || reduced.matches || (last && fraction===at)) return;
       const now = performance.now(), dt = now-last;
       if (last && dt>0) {
         const v = Math.max(-1200,Math.min(1200,(fraction-at)*span*1000/dt));

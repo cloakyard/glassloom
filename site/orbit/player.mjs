@@ -161,18 +161,26 @@ function progress(value) {
   seek.setAttribute("aria-valuetext",time(value)+" of "+time(max));
 }
 const thumb = thumbMotion(surface.invalidate);
+let contactStart;
 seek.addEventListener("pointerdown",event=>{
-  if (event.isPrimary && event.button===0) seek.focus({focusVisible:false,preventScroll:true});
+  if (!event.isPrimary || event.button!==0) return;
+  contactStart = performance.now();
+  seek.focus({focusVisible:false,preventScroll:true});
 });
 const slider = mountTouchSlider(seek,{
   inset:thumb.inset,gripRadius:16,mouse:true,previewOnPress:true,
-  onBegin(type) { dragging = true; thumb.press(type); },
+  onBegin(type) { dragging = true; thumb.press(type,contactStart); },
   onEnd() { dragging = false; thumb.release(); },
   onCancel() {
     thumb.cancel();
     seek.valueAsNumber = audio.currentTime;
     progress(audio.currentTime);
   },
+});
+// A grip leaves the value unchanged, so there may be no input event until
+// the first drag. Seed travel after any bare-track preview has been applied.
+seek.addEventListener("pointerdown",event=>{
+  if (event.isPrimary && event.button===0 && dragging) thumb.move(seek.valueAsNumber/Number(seek.max));
 });
 seek.oninput = () => {
   thumb.move(seek.valueAsNumber/Number(seek.max));
