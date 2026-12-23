@@ -134,6 +134,8 @@ export function resolveLens({profiles, dark, active = true, role = "surface", gr
   if (menu) brightness += p[`menu.${theme}.brightness`];
   if (role === "slider" && active && !dark) brightness += Math.max(0, 1 - 2 * s) * p["slider.light.clear.brightness"];
   return {s, bend, button, brightness: brightness / 255,
+    dispersion: group ? 0 : role==="slider" || role==="switch"
+      ? p["lift.dispersion"] * lift : p["surface.dispersion"],
     frost: frost * scale("frost.scale") * local("frost.scale"),
     saturation: Math.min(2, scale("saturation") * local("saturation.scale")),
     rim: scale("rim.width.scale"), highlight: scale("highlight.scale"), halo: scale("halo.scale"),

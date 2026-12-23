@@ -653,7 +653,12 @@ impl GlassSurface {
                     spacing: self.join_spacing(),
                     members: self.members,
                     vertical: self.axis == Axis::Vertical,
-                    diameters: self.diameters.map(f32::from),
+                    // The renderer scales both forms from logical to device pixels.
+                    diameters: if self.members == 1 {
+                        [optics.dispersion, 0., 0.]
+                    } else {
+                        self.diameters.map(f32::from)
+                    },
                     button: optics.button_rim,
                     finish: optics.finish,
                     group_edge: optics.group_edge,

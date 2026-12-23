@@ -29,7 +29,8 @@ impl From<&[f32; 28]> for Lens {
             strength: p[8],
             radius: p[4],
             flags: p[19] as u8,
-            single: p[15] == 1. && p[13] == 0. && p[16] == 0.,
+            // p[16] carries dispersion for a single lens and a diameter for a trio.
+            single: p[15] == 1. && p[13] == 0.,
             standard: p[15] == 0.,
             inactive: p[10] != 0.,
             contrast: p[11] != 0.,

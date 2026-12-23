@@ -1,0 +1,38 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1336,3 +1336,3 @@
+   // Uniform groups carry a half-span. Explicit circles carry the middle shift instead.
+-  bool trio = q.glass_diameters[0] > 0.0;
++  bool trio = q.glass_members > 1 && q.glass_diameters[0] > 0.0;
+   float offset = trio ? 0.0 : q.glass_center_offset;
+@@ -1546,2 +1546,12 @@
+   float spread = frost * (1.0 + 0.5 * groupWeight);
++  // Match bevel_bias in glass.wgsl. For one lens the first length
++  // carries the maximum red-to-blue separation in device pixels.
++  float bias = 0.0;
++  if (q.glass_members == 1 && q.glass_diameters[0] > 0.0 && q.glass_bend != 0.0 &&
++      !(q.glass_flags & 4) && !q.glass_increased_contrast && spread > 0.0) {
++    float width = max(1.0, min(5.0 * q.glass_scale, 0.42 * radius));
++    float separation = min(q.glass_diameters[0], abs(q.glass_bend));
++    bias = 2.0 * normal.x * normal.y * smoothstep(-width, 0.0, distance) * min(0.5, separation / spread);
++  }
++  float2 moment = float2(0.0);
+   float3 color = 0.0;
+@@ -1555,2 +1565,5 @@
+       color += w * tap;
++      if (bias != 0.0) {
++        moment += w * dot(normal, float2(x, y)) * tap.rb;
++      }
+       if (group) {
+@@ -1562,2 +1575,4 @@
+   }
++  float2 delta = clamp(moment * bias, float2(-0.05), float2(0.05));
++  color += float3(-delta.x, 0.0, delta.y);
+   if ((q.glass_flags & 4) != 0) {
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -44,3 +44,3 @@
+         flags: q.glass_flags & 3,
+-        single: q.glass_members == 1 && q.glass_center_offset == 0. && q.glass_diameters[0] == 0.,
++        single: q.glass_members == 1 && q.glass_center_offset == 0.,
+         standard: q.glass_members == 0,

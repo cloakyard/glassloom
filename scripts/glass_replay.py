@@ -175,7 +175,7 @@ def lens_parameters(w, cy, strength, *, dark, cx=None, capsule_size=(248, 76),
                     scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None,
                     group_refraction_scale=1., group_edge=(0., 0.), group_shadow=0., group_diffusion=0.,
                     switch=False, button=False, button_size=(100, 36), continuous=None,
-                    finish=(1., 1., 1., 1.), contrast=False):
+                    finish=(1., 1., 1., 1.), contrast=False, dispersion=0.):
     scale = w / 700 if scale is None else scale
     frost = np.interp(strength, [0, 0.5, 1], [18., 12., 32.] if inactive else [0.45, 8.0, 30.0])
     half_width, radius = capsule_size[0]/2, capsule_size[1]/2
@@ -199,6 +199,8 @@ def lens_parameters(w, cy, strength, *, dark, cx=None, capsule_size=(248, 76),
         width, height, radius = continuous
         half_x, half_y, spacing = width/2, height/2, -1
     sizes = [d*scale for d in (diameters or (0, 0, 0))]
+    if members == 1:
+        sizes[0] = dispersion * scale
     if inactive:
         bend = 0. if group or switch or button else min(45 / (1 + strength), 1.25 * min(half_x, half_y))
     else:
@@ -209,6 +211,34 @@ def lens_parameters(w, cy, strength, *, dark, cx=None, capsule_size=(248, 76),
     return struct.pack("28f", cx if cx is not None else w/2, cy, half_x*scale, half_y*scale, radius*scale, scale,
                        bend*scale, frost*scale, strength, float(dark), float(inactive), float(contrast),
                        brightness, offset*scale, spacing*scale, members, *sizes, layout, edge[3], *finish, *edge[:3])
+
+
+def check_dispersion(render, scale, variants=()):
+    # A straight rail through a lifted lens isolates all four shoulders.
+    # Reverse the signal, independently of the system appearance.
+    for sign in (1, -1):
+        rail = Image.new("RGBA", (96*scale, 64*scale), (128-80*sign,)*3 + (255,))
+        rail.paste((128+80*sign,)*3 + (255,), (0, 18*scale, 96*scale, 46*scale))
+
+        def prism(split, contrast=False, draw=render):
+            return draw(rail, 32*scale, 0., scale=scale, switch=True, contrast=contrast,
+                        dispersion=split)
+
+        baseline = prism(0.)
+        actual = prism(.2)
+        diff = actual.astype(int) - baseline.astype(int)
+        assert not diff[:, 38*scale:58*scale].any(), "Dispersion reached the straight section"
+        assert not diff[:, :, 1].any(), "Dispersion changed green"
+        y, x = np.indices(diff.shape[:2])
+        for top in (True, False):
+            for left in (True, False):
+                corner = (y < 32*scale) == top
+                corner &= (x < 48*scale) == left
+                delta = (diff[:, :, 0]-diff[:, :, 2])[corner] * sign * (1 if left == top else -1)
+                assert delta.max() >= 3 and delta.min() >= -2, (scale, sign, top, left, delta.min(), delta.max())
+        np.testing.assert_array_equal(prism(0., True), prism(.2, True))
+        for fast in variants:
+            np.testing.assert_allclose(prism(.2, draw=fast), actual, atol=1)
 
 
 def button_scene(name):

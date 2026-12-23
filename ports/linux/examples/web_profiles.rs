@@ -62,6 +62,7 @@ fn main() {
                             let depths = [0.25, 1., 1.25, 2.].map(|scale| {
                                 packed[5] = scale;
                                 packed[7] = params.frost * scale;
+                                packed[16] = params.dispersion * scale;
                                 [0., 1.].map(|contrast| {
                                     packed[11] = contrast;
                                     sampling::Lens::from(&packed).sampled_mip()
@@ -71,6 +72,7 @@ fn main() {
                                 "depths": depths,
                                 "role": role, "active": active, "refracts": refracts, "dark": dark,
                                 "strength": strength, "bend": params.bend, "frost": params.frost,
+                                "dispersion": params.dispersion,
                                 "brightness": params.brightness, "button": params.button_rim,
                                 "finish": [finish.rim_width, finish.highlight, finish.halo, finish.saturation],
                                 "edge": [edge.diffusion, edge.falloff, edge.filtering, edge.shadow],

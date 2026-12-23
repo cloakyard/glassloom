@@ -1,4 +1,5 @@
 """Compare offscreen WGSL or HLSL against captured GPUI Metal and native SwiftUI surfaces."""
+from functools import partial
 from pathlib import Path
 import argparse
 import csv
@@ -10,7 +11,7 @@ import tempfile
 import numpy as np
 from PIL import Image, ImageCms, ImageDraw
 import wgpu
-from glass_replay import (button_scene, button_tile, check_capsule, check_regular_scroll,
+from glass_replay import (button_scene, button_tile, check_capsule, check_dispersion, check_regular_scroll,
                           check_web_capsules, lens_parameters, toolbar_tiles)
 from ordered_scene import check_ordered_scene
 import toolbar_motion
@@ -322,6 +323,8 @@ def check_finish():
     for scale in (1, 2):
         source = Image.new("RGBA", (288*scale, 96*scale), (52, 94, 141, 255))
         center = (48*scale, 144*scale)
+        variants = [partial(render, renderer=r) for r in (ordinary, lifted) if r is not None]
+        check_dispersion(render, scale, variants)
         for name, strength, options in cases:
             def sample(finish, contrast=False):
                 settings = dict(scale=scale, finish=finish, contrast=contrast, **options)

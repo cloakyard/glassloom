@@ -48,7 +48,7 @@ for (const role of ["slider","switch"]) {
   assert.equal(lensParameters({...raised,lensOpacity:.25})[17],.75);
   const optical = {...raised,strength:0,profiles:clear,dispersion:.1};
   assert.equal(lensParameters(optical)[16],.125);
-  for (const off of [{contrast:true},{strength:1},{magnification:1},{active:false},{refracts:false},{lift:0}])
+  for (const off of [{contrast:true},{magnification:1},{active:false},{refracts:false},{lift:0}])
     assert.deepEqual(lensParameters({...optical,...off}),lensParameters({...optical,...off,dispersion:0}));
   for (const dispersion of [-.1,1.1,NaN]) assert.throws(()=>lensParameters({...optical,dispersion}),RangeError);
   for (const lensOpacity of [-.1,1.1,NaN]) assert.throws(()=>lensParameters({...raised,lensOpacity}),RangeError);
@@ -97,6 +97,7 @@ if (process.argv.includes("--native")) {
         `profile ${i} ${role} at ${strength} · ${actual} vs ${expected}`);
       close(values[6], row.bend * box.scale);
       close(values[7], row.frost * box.scale);
+      close(values[16], row.frost && row.bend ? row.dispersion * box.scale : 0);
       close(values[12], row.brightness);
       assert.equal(values[10], Number(!active));
       assert.equal(values[19], row.button ? 2 : 0);

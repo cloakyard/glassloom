@@ -163,6 +163,25 @@ fn active_finish(under: vec4f, lit: vec3f, distance: f32, facing: f32,
     return mix(under, vec4f(saturate(glass_saturation(color) + material.brightness), 1), lens_coverage(coverage));
 }
 
+// The separable 1:2:1 filter has variance 1/2 on each axis. Opposite
+// first moments shift red and blue by half the requested separation each.
+// Restrict the shift to the bevel and keep the tap weights nonnegative.
+fn bevel_bias(normal: vec2f, distance: f32, radius: f32, spread: f32) -> f32 {
+    if material.members != 1.0 || material.diameters.x <= 0.0 || material.bend == 0.0 ||
+       material.inactive > 0.5 || material.increased_contrast > 0.5 || spread <= 0.0 {
+        return 0.0;
+    }
+    let width = max(1.0, min(5.0 * material.scale, 0.42 * radius));
+    let turn = 2.0 * normal.x * normal.y;
+    let separation = min(material.diameters.x, abs(material.bend));
+    return turn * smoothstep(-width, 0.0, distance) * min(0.5, separation / spread);
+}
+
+fn disperse(mean: vec3f, moment: vec2f, bias: f32) -> vec3f {
+    let delta = clamp(moment * bias, vec2f(-0.05), vec2f(0.05));
+    return mean + vec3f(-delta.x, 0.0, delta.y);
+}
+
 // Linux CPU adapters use the ordinary path only for active standalone lenses.
 // scripts/ordinary_shader.py strips marked blocks before module creation.
 // Keep shared calibration outside those blocks (including lifted lenses).
@@ -426,18 +445,23 @@ override ordinary_surface: bool = false;
             let bias = turn * min(0.14, 0.8 * material.diameters.x * inverseSqrt(span2));
             let gradient = (d - c) + 0.5 * (b - a);
             // Bound the residual on high-contrast text and symbols.
-            let refracted = mean + clamp(vec3f(-bias, 0.0, bias) * gradient, vec3f(-0.05), vec3f(0.05));
+            let refracted = disperse(mean, gradient.rb, bias);
             // A slow drag can cross this threshold several times per
             // stroke. Ease in the filter instead of switching on four taps.
             color = mix(color, refracted, smoothstep(0.25, 1.0, span2));
         }
     } else {
+        let bias = bevel_bias(normal, distance, radius, spread);
+        var moment = vec2f(0);
         for (var y = -1; y <= 1; y++) {
             for (var x = -1; x <= 1; x++) {
                 let weight = select(1., 2., x == 0) * select(1., 2., y == 0) / 16.;
                 let uv = (diffuse_at + vec2f(f32(x), f32(y)) * spread) / uv_scale;
                 let tap = textureSampleLevel(backdrop, filtering, uv, lod).rgb;
                 color += weight * tap;
+                if bias != 0.0 {
+                    moment += weight * dot(normal, vec2f(f32(x), f32(y))) * tap.rb;
+                }
                 // @general-only
                 if group {
                     let chroma = tap - dot(tap, vec3f(1.0 / 3.0));
@@ -447,6 +471,7 @@ override ordinary_surface: bool = false;
                 // @end-general
             }
         }
+        color = disperse(color, moment, bias);
     }
     // @general-only
     if !ordinary_surface && material.inactive > 0.5 {

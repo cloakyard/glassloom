@@ -69,6 +69,8 @@ parameters! {
     SliderRefraction: "slider.refraction", 3., 0., 12.;
     SliderClearBrightness: "slider.light.clear.brightness", 16., -64., 64.;
     SwitchRefraction: "switch.refraction", 5.25, 0., 12.;
+    LiftDispersion: "lift.dispersion", 0.2, 0., 1.;
+    SurfaceDispersion: "surface.dispersion", 0., 0., 1.;
     ThumbStretch: "thumb.stretch", 1., 0., 2.;
     SliderGrowth: "slider.growth", 1., 0., 2.;
     SwitchGrowth: "switch.growth", 1., 0., 2.;
@@ -410,6 +412,7 @@ pub(crate) struct Environment {
 pub(crate) struct Optics {
     pub frost: f32,
     pub bend: f32,
+    pub dispersion: f32,
     pub brightness: f32,
     pub button_rim: bool,
     pub finish: gpui::GlassFinish,
@@ -841,6 +844,14 @@ impl GlassCalibration {
         let mut optics = Optics {
             frost: frost * group_scale(FrostScale, GroupFrostScale) * menu_scale(MenuFrostScale),
             bend: bend * menu_scale(MenuRefractionScale),
+            dispersion: match lens {
+                _ if !env.active || bend == 0. => 0.,
+                Lens::Group => 0.,
+                Lens::Switch { lift } | Lens::Slider { lift } => {
+                    self.value(LiftDispersion) * lift.clamp(0., 1.)
+                }
+                _ => self.value(SurfaceDispersion),
+            },
             group_edge,
             brightness: self.brightness(strength, lens, env),
             finish: gpui::GlassFinish {

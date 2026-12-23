@@ -47,11 +47,13 @@ def standalone(source):
                             "fn glGeneralBegin() {}\nfn glGeneralEnd() {}")
     tagged = tagged.replace("// @general-only", "glGeneralBegin();").replace("// @end-general", "glGeneralEnd();")
     code = translate(tagged)
-    start = code.index("void glGeneralBegin()")
-    entry = code.index("uniform float canvasHeight;")
-    if not start < code.index("void glGeneralEnd()") < entry or code[start:entry].count("void ") != 2:
-        raise ValueError("Unexpected GLSL marker declarations")
-    code = code[:start] + code[entry:]
+    # Only remove the marker definitions. Naga can emit shared helpers
+    # between them and main, including the lifted lens filter.
+    for name in ("glGeneralBegin", "glGeneralEnd"):
+        declaration = "void " + name + "() {\n    return;\n}\n\n"
+        if code.count(declaration) != 1:
+            raise ValueError("Unexpected GLSL marker declaration for " + name)
+        code = code.replace(declaration, "")
     if code.count("glGeneralBegin();") != source.count("// @general-only"):
         raise ValueError("Lost standalone boundaries in generated GLSL")
     return ordinary_shader(code.replace("glGeneralBegin();", "// @general-only")

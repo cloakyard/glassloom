@@ -34,6 +34,8 @@ export const glassParameters = Object.freeze({
   "slider.refraction": Object.freeze({initial: 3, min: 0, max: 12}),
   "slider.light.clear.brightness": Object.freeze({initial: 16, min: -64, max: 64}),
   "switch.refraction": Object.freeze({initial: 5.25, min: 0, max: 12}),
+  "lift.dispersion": Object.freeze({initial: 0.2, min: 0, max: 1}),
+  "surface.dispersion": Object.freeze({initial: 0, min: 0, max: 1}),
   "thumb.stretch": Object.freeze({initial: 1, min: 0, max: 2}),
   "slider.growth": Object.freeze({initial: 1, min: 0, max: 2}),
   "switch.growth": Object.freeze({initial: 1, min: 0, max: 2}),

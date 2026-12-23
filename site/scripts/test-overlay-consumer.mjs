@@ -661,7 +661,7 @@ export async function checkOverlay(page, src, backend) {
       const profiles = new GlassProfiles();
       profiles.set("frost.active.clear",0);
       pair = true;
-      upper = {role:"switch",profiles,strength:0,lift:.14,magnification:1.5};
+      upper = {role:"switch",profiles,strength:0,lift:.14,magnification:1.5,dispersion:0};
       symbol.fillStyle = "#000";
       symbol.fillRect(0,0,icon.width,icon.height);
       symbol.fillStyle = "#fff";

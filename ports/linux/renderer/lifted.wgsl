@@ -12,6 +12,8 @@
     let sample_at = position.xy - ray * material.bend;
     let lod = log2(max(material.frost, 1));
     let spread = material.frost;
+    let bias = bevel_bias(normal, distance, material.radius, spread);
+    var moment = vec2f(0);
     var color = vec3f(0);
     for (var y = -1; y <= 1; y++) {
         for (var x = -1; x <= 1; x++) {
@@ -19,8 +21,12 @@
             let uv = (sample_at + vec2f(f32(x), f32(y)) * spread) / uv_scale;
             let tap = textureSampleLevel(backdrop, filtering, uv, lod).rgb;
             color += weight * tap;
+            if bias != 0.0 {
+                moment += weight * dot(normal, vec2f(f32(x), f32(y))) * tap.rb;
+            }
         }
     }
+    color = disperse(color, moment, bias);
     let rim = glass_rim(distance);
     let facing = pow(abs(normal.y), 2.4);
     let regular_mix = saturate(2.0 * material.strength);

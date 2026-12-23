@@ -27,6 +27,7 @@ pub struct GlassLens {
     pub spacing: Pixels,
     pub members: u8,
     pub vertical: bool,
+    /// Group diameters, or [maximum colour separation, 0, 0] for one lens.
     pub diameters: [f32; 3],
     pub button: bool,
     pub finish: GlassFinish,
