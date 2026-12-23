@@ -2982,6 +2982,8 @@ GlassButton::toggle("soundings", "Soundings", self.soundings, move |on, _, cx| {
 
 The regular-size button shows an accent when selected. Off and mixed look alike, as in the [SwiftUI comparison](research.md#glass-toggle-button). Use a checkbox when people need to see a mixed selection. For groups, derive the state with `CheckState::from_values` and apply the requested Boolean to every item. The button supports `.control_size(...)`, `.track_focus(...)`, `.disabled(...)` and `.strength(...)`. Strength controls the glass behind the unselected label. The selected face uses the accent color.
 
+For a standalone text toggle on a uniform background, pass the same opaque sRGB color to `.opaque_backdrop(background)` and the parent’s `.bg(background)`. The default solid face uses this hint with Reduce Transparency on macOS or `.opaque(true)` on desktop. The hint never enables sampling. A custom strength, increased contrast or an invalid or translucent color skips this tint. Try adding `--opaque` after `--button` in the commands below.
+
 In the development build, a checkbox or toggle button cancels a mouse press if the host renders a different check state before release. This protects changes from a shortcut or another view. If the value stays the same, dragging out and back still activates the control on release.
 
 ```sh
