@@ -23,8 +23,10 @@ async function replay(page, folder, theme, scale, live) {
       return el.toDataURL().split(",")[1];
     });
     await writeFile(join(folder, state + ".png"), Buffer.from(image, "base64"));
-    const b = await art.boundingBox();
-    assert.equal(b.width, 560);
+    // Firefox can lose precision when Playwright subtracts fractional
+    // corner coordinates. Read the layout dimensions directly.
+    const b = await art.evaluate(el => el.getBoundingClientRect().toJSON());
+    assert.deepEqual([b.width, b.height], [560, 360]);
     async function probe(x, y) {
       await page.mouse.click(b.x + x, b.y + y);
       return hit.getAttribute("data-result");

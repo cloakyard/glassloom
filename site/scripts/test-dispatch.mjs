@@ -31,7 +31,15 @@ async function replay(page,live) {
   await page.goto(url.href);
   await page.waitForFunction(() => /^(WebGPU|Opaque)/.test(document.querySelector("#renderer").innerText));
   assert.equal(await page.locator(".inbox canvas").last().isVisible(),live);
-  const base = await page.locator(".inbox").boundingBox();
+  const base = await page.locator(".inbox").evaluate(el => {
+    // Start the recorded integer mouse path on a pixel boundary. In
+    // Firefox, subtracting two fractional origins can move even a fully
+    // open action across the Mac mask's two-pixel limit.
+    const {x,y} = el.getBoundingClientRect();
+    el.style.left = Math.round(x)-x+"px";
+    el.style.top = Math.round(y)-y+"px";
+    return el.getBoundingClientRect().toJSON();
+  });
   assert.equal(base.width,704);
   const result = {live,steps:steps.length, actionEdges:{}, sheetHeights:{}, focus:{}};
   const keys = {up:"ArrowUp",down:"ArrowDown",left:"ArrowLeft",right:"ArrowRight",enter:"Enter",

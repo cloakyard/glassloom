@@ -70,7 +70,7 @@ async function replay(page,name,live) {
         assert.equal(await visual.getAttribute("data-kind"),kind);
         if (["image","icon"].includes(kind)) {
           await visual.evaluate(img => img.decode());
-          const box = await visual.boundingBox();
+          const box = await visual.evaluate(el => el.getBoundingClientRect().toJSON());
           assert.equal(box.width,kind === "image" ? 68 : 40);
           assert.equal(box.height,box.width);
           assert(mac.artworkAreaPt2[kind] > .9*box.width**2);
