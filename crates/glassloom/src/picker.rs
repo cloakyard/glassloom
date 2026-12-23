@@ -106,6 +106,9 @@ fn track_contact(
                 let Some(index) = option(event.start_position, w) else {
                     return;
                 };
+                if event.position == event.start_position {
+                    w.preview_touch(state.entity_id(), index, cx);
+                }
                 // The first offer can be stationary. Register interest now so
                 // the recognizer offers the first movement before scrolling.
                 if !w.claim_touch_drag_along(event, Axis::Horizontal) {
@@ -281,6 +284,11 @@ impl RenderOnce for GlassSegmentedPicker {
         if disabled {
             crate::focus::leave_disabled(&focus, window, cx);
         }
+        let highlighted = interaction.pressed.or_else(|| {
+            window
+                .touch_preview(state.entity_id())
+                .filter(|i| enabled.get(*i) == Some(&true))
+        });
         let cursor_index = cursor.unwrap_or_default();
         let dark = matches!(
             window.appearance(),
@@ -459,7 +467,7 @@ impl RenderOnce for GlassSegmentedPicker {
         for (index, label) in self.labels.into_iter().enumerate() {
             let disabled = !enabled[index];
             let checked = index == selected;
-            let pressed = interaction.pressed == Some(index);
+            let pressed = highlighted == Some(index);
             let mut item = div()
                 .id(index)
                 .relative()
@@ -492,7 +500,7 @@ impl RenderOnce for GlassSegmentedPicker {
                 && !checked
                 && index - 1 != selected
                 && !pressed
-                && interaction.pressed != Some(index - 1)
+                && highlighted != Some(index - 1)
             {
                 item = item.child(
                     div()

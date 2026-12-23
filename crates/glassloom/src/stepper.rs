@@ -75,6 +75,7 @@ pub struct GlassStepper {
     disabled: bool,
     focus: Option<FocusHandle>,
     strength: Option<f32>,
+    touch_size: Option<gpui::Size<Pixels>>,
     opaque: bool,
     change: Rc<dyn Fn(f64, &mut Window, &mut App)>,
 }
@@ -106,6 +107,7 @@ impl GlassStepper {
             disabled: false,
             focus: None,
             strength: None,
+            touch_size: None,
             opaque: false,
             change: Rc::new(on_change),
         }
@@ -113,12 +115,13 @@ impl GlassStepper {
     /// Reserve a touch area split into equal upper and lower halves around
     /// the original 20 × 24 face. A 44 × 88 area gives each action 44 × 44.
     /// Crossing the seam cancels the tap. Holding never starts mouse repeat.
-    pub fn in_touch_target(self, size: gpui::Size<Pixels>) -> impl IntoElement {
+    pub fn in_touch_target(mut self, size: gpui::Size<Pixels>) -> impl IntoElement {
         let scale = self.scale;
         let value = scale.snap(self.value);
         let change = self.change.clone();
         let disabled = self.disabled;
         let size = gpui::size(size.width.max(px(20.)), size.height.max(px(24.)));
+        self.touch_size = Some(size);
         crate::touch::tap_regions(self, size, gpui::Axis::Vertical, 2, move |index, w, cx| {
             let half = if index == 0 { Half::Up } else { Half::Down };
             if !disabled && let Some(next) = Input::Key(half.key()).resolve(scale, value, &mut None)
@@ -217,14 +220,25 @@ impl RenderOnce for GlassStepper {
                 .opaque(opaque)
                 .with_adaptive_foreground(window)
         });
+        let preview = window
+            .touch_preview(state.entity_id())
+            .map(|index| if index == 0 { Half::Up } else { Half::Down });
         let paint_state = state.clone();
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let peer_spec = (self.label, focus.clone(), adjust.clone());
         #[cfg(not(any(target_os = "macos", target_os = "windows", gpui_accesskit)))]
         let _ = self.label;
         let face = canvas(
-            |_, _, _| (),
-            move |bounds, _, w, cx| {
+            move |bounds, w, _| crate::touch::target(bounds, self.touch_size, w),
+            move |bounds, hit, w, cx| {
+                if !disabled {
+                    let mid = bounds.center().y;
+                    crate::touch::on_press(w, paint_state.entity_id(), hit, move |at| {
+                        let half = if at.y < mid { Half::Up } else { Half::Down };
+                        half.available(scale, value)
+                            .then_some(usize::from(half == Half::Down))
+                    });
+                }
                 paint_state.update(cx, |s, _| s.bounds = bounds);
                 let ink = if let Some((surface, ink)) = material {
                     surface.paint_with_calibration(
@@ -241,7 +255,7 @@ impl RenderOnce for GlassStepper {
                     let sign = if up { -1. } else { 1. };
                     let center = bounds.center() + point(px(0.), px(sign * 6.));
                     let enabled = !disabled && half.available(scale, value);
-                    let alpha = if held == Some(half) {
+                    let alpha = if held == Some(half) || (enabled && preview == Some(half)) {
                         0.17
                     } else if material.is_some() {
                         0.

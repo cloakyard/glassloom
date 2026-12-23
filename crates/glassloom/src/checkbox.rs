@@ -81,6 +81,7 @@ pub struct GlassCheckbox {
     focus: Option<FocusHandle>,
     disabled: bool,
     hidden_label: bool,
+    touch_size: Option<gpui::Size<Pixels>>,
     accent: Option<Hsla>,
 }
 
@@ -100,13 +101,15 @@ impl GlassCheckbox {
             focus: None,
             disabled: false,
             hidden_label: false,
+            touch_size: None,
             accent: None,
         }
     }
     /// Center the box and its optional label in a reserved touch area.
     /// Give the area at least the width of the labeled control. Only direct
     /// taps use the padding. A mixed value resolves to checked as usual.
-    pub fn in_touch_target(self, size: gpui::Size<Pixels>) -> impl IntoElement {
+    pub fn in_touch_target(mut self, size: gpui::Size<Pixels>) -> impl IntoElement {
+        self.touch_size = Some(size);
         let press = (!self.disabled).then(|| self.press.clone());
         crate::touch::single_target(self, size, press)
     }
@@ -207,7 +210,8 @@ impl RenderOnce for GlassCheckbox {
             window.blur();
         }
         let focused = !disabled && focus.is_focused(window) && window.is_window_active();
-        let pressed = matches!(input, Tracking::Pointer { inside: true, .. });
+        let pressed = matches!(input, Tracking::Pointer { inside: true, .. })
+            || (!disabled && window.touch_preview(state.entity_id()).is_some());
         let dark = matches!(
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
@@ -219,8 +223,11 @@ impl RenderOnce for GlassCheckbox {
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let peer_spec = (self.label.clone(), focus.clone(), self.press.clone());
         let face = canvas(
-            |_, _, _| (),
-            move |row: Bounds<Pixels>, _, w, _cx| {
+            move |bounds, w, _| crate::touch::target(bounds, self.touch_size, w),
+            move |row: Bounds<Pixels>, hit, w, _cx| {
+                if !disabled {
+                    crate::touch::on_press(w, tracking.entity_id(), hit, |_| Some(0));
+                }
                 let bounds = Bounds::new(
                     point(row.left(), row.center().y - px(8.)),
                     size(px(16.), px(16.)),

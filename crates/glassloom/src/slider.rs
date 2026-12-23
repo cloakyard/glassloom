@@ -8,6 +8,8 @@ use std::time::Instant;
 #[derive(Clone, Copy, Default)]
 pub struct GlassSliderThumb {
     pointer: Option<(Pixels, Instant)>,
+    // Touch lift precedes axis ownership. It must not start an edit.
+    preview: bool,
     lift: Option<(Instant, GlassSliderThumbFrame)>,
     lift_speed: f32,
     handoff_rate: f32,
@@ -91,9 +93,29 @@ impl GlassSliderThumb {
     /// Start a press at an explicit timestamp. Supply events in time order
     /// on the same clock as [sample_at](Self::sample_at).
     pub fn press_at(&mut self, x: Pixels, now: Instant) {
+        self.start_lift(Some(x), now);
+    }
+
+    pub(super) fn previewing_touch(&self) -> bool {
+        self.preview
+    }
+
+    pub(super) fn preview_touch(&mut self, held: bool, now: Instant) {
+        if self.is_pressed() || self.preview == held {
+            return;
+        }
+        if held {
+            self.start_lift(None, now);
+        } else {
+            self.release_at(now);
+        }
+    }
+
+    fn start_lift(&mut self, x: Option<Pixels>, now: Instant) {
         let (shape, lift_speed, handoff_rate, _) = self.motion(now, false);
         *self = Self {
-            pointer: Some((x, now)),
+            pointer: x.map(|x| (x, now)),
+            preview: x.is_none(),
             lift: Some((now, shape)),
             handoff_rate,
             lift_speed: if shape.lift == 0. {
@@ -183,7 +205,7 @@ impl GlassSliderThumb {
 
     /// Release or cancel at the supplied timestamp, preserving the current shape.
     pub fn release_at(&mut self, now: Instant) {
-        if self.is_pressed() {
+        if self.is_pressed() || self.preview {
             let (shape, lift_speed, handoff_rate, _) = self.motion(now, false);
             *self = Self {
                 lift: Some((now, shape)),
@@ -198,6 +220,7 @@ impl GlassSliderThumb {
     pub fn settle_motion(&mut self) {
         *self = Self {
             pointer: self.pointer,
+            preview: self.preview,
             ..Self::default()
         };
     }
@@ -261,7 +284,7 @@ impl GlassSliderThumb {
     // Sample both derivatives at the same instant. An interrupted drag,
     // release or re-press must keep the velocity of the visible silhouette.
     fn motion(&self, now: Instant, reduce_motion: bool) -> (GlassSliderThumbFrame, f32, f32, bool) {
-        let held = self.is_pressed();
+        let held = self.is_pressed() || self.preview;
         let target = if held {
             GlassSliderThumbFrame::HELD
         } else {
@@ -337,6 +360,31 @@ mod tests {
         profile.set(GlassParameter::SliderGrowth, 0.).unwrap();
         assert_eq!(frame.size(&profile), size(px(20.), px(16.)));
         assert_eq!(frame.size(&GlassCalibration::default()), size_before);
+    }
+
+    #[test]
+    fn stationary_touch_lifts_without_editing_and_hands_off_at_the_visible_shape() {
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        let mut thumb = GlassSliderThumb::default();
+        thumb.preview_touch(true, now);
+        assert!(!thumb.is_pressed());
+        let partial = thumb.sample_at(at(50), false);
+        assert!(0. < partial.lift && partial.lift < 1.);
+        let mut drag = thumb;
+        drag.press_at(px(44.), at(50));
+        assert_eq!(drag.sample_at(at(50), false), partial);
+        drag.preview_touch(false, at(65));
+        assert!(drag.is_pressed());
+        assert_eq!(drag.sample_at(at(200), false), GlassSliderThumbFrame::HELD);
+        thumb.preview_touch(false, at(50));
+        assert_eq!(thumb.sample_at(at(50), false), partial);
+        assert_eq!(thumb.sample_at(at(220), false), GlassSliderThumbFrame::REST);
+        thumb.preview_touch(true, at(230));
+        thumb.settle_motion();
+        assert_eq!(thumb.sample_at(at(231), true), GlassSliderThumbFrame::HELD);
+        thumb.preview_touch(false, at(232));
+        assert_eq!(thumb.sample_at(at(233), true), GlassSliderThumbFrame::REST);
     }
 
     #[test]

@@ -1,0 +1,39 @@
+--- a/src/interactive.rs
++++ b/src/interactive.rs
+@@ -610,4 +610,6 @@
+     /// A pending touch reached its long-press deadline.
+     LongPress(LongPressEvent),
++    /// An unclaimed contact was interrupted before becoming a gesture.
++    TouchPressCancelled,
+     /// The press half of a resolved direct tap.
+     TouchMouseDown(MouseDownEvent),
+@@ -629,4 +631,5 @@
+             PlatformInput::MouseExited(event) => Some(event),
+             PlatformInput::ScrollWheel(event) | PlatformInput::TouchScroll(event, _) => Some(event),
++            PlatformInput::TouchPressCancelled => None,
+             PlatformInput::TouchDrag(event) => Some(event),
+             PlatformInput::LongPress(event) => Some(event),
+@@ -645,5 +648,5 @@
+             PlatformInput::MouseExited(_) => None,
+             PlatformInput::ScrollWheel(_) | PlatformInput::TouchScroll(..) => None,
+-            PlatformInput::LongPress(_) => None,
++            PlatformInput::TouchPressCancelled | PlatformInput::LongPress(_) => None,
+             PlatformInput::TouchDrag(_) | PlatformInput::TouchMouseDown(_) | PlatformInput::TouchMouseUp(_) => None,
+             PlatformInput::FileDrop(_) => None,
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -4205,5 +4205,5 @@
+                 }
+             },
+-            PlatformInput::LongPress(_) | PlatformInput::TouchDrag(_) => event,
++            PlatformInput::TouchPressCancelled | PlatformInput::LongPress(_) | PlatformInput::TouchDrag(_) => event,
+             PlatformInput::KeyDown(_) | PlatformInput::KeyUp(_) => event,
+         };
+@@ -4217,4 +4217,7 @@
+         self.touch_tap = previous;
+         self.touch_hold = previous_hold;
++        if self.default_prevented && matches!(&event, PlatformInput::LongPress(_) | PlatformInput::TouchDrag(_)) {
++            self.end_touch_preview(cx);
++        }
+         if let PlatformInput::TouchDrag(drag) = event {
+             if matches!(drag.phase, crate::TouchPhase::Started) {

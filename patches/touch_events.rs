@@ -19,6 +19,7 @@ pub(super) fn dispatch(
             start_position: position(at),
             position: position(at),
         })),
+        Action::CancelPress => send(PlatformInput::TouchPressCancelled),
         Action::Tap(origin, at) => {
             send(PlatformInput::TouchMouseDown(MouseDownEvent {
                 button: MouseButton::Left,

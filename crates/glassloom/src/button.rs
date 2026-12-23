@@ -4,9 +4,9 @@ use crate::{
     focus::{fallback, focus, snapshot},
 };
 use gpui::{
-    App, Context, ElementId, FocusHandle, HitboxBehavior, KeyDownEvent, MouseButton,
-    MouseDownEvent, MouseMoveEvent, MouseUpEvent, SharedString, Window, WindowAppearance, canvas,
-    div, prelude::*, px, rgba,
+    App, Context, ElementId, FocusHandle, KeyDownEvent, MouseButton, MouseDownEvent,
+    MouseMoveEvent, MouseUpEvent, SharedString, Window, WindowAppearance, canvas, div, prelude::*,
+    px, rgba,
 };
 use std::rc::Rc;
 
@@ -388,6 +388,7 @@ pub struct GlassButton {
     compact: bool,
     size: GlassButtonSize,
     shared_size: Option<gpui::Size<gpui::Pixels>>,
+    touch_size: Option<gpui::Size<gpui::Pixels>>,
     content: Option<gpui::AnyElement>,
 }
 
@@ -506,6 +507,7 @@ impl GlassButton {
             opaque: false,
             strength: None,
             shared_size: None,
+            touch_size: None,
             circular: false,
             tab_stop: true,
             toolbar_highlight: false,
@@ -583,7 +585,8 @@ impl GlassButton {
     /// Center this button in a reserved rectangular tap target. Give the target
     /// at least the size of the face. Only direct taps use the extra area.
     /// Mouse, keyboard and accessibility keep the geometry of the button.
-    pub fn in_touch_target(self, size: gpui::Size<gpui::Pixels>) -> impl IntoElement {
+    pub fn in_touch_target(mut self, size: gpui::Size<gpui::Pixels>) -> impl IntoElement {
+        self.touch_size = Some(size);
         let action = (!self.disabled && self.presenting.is_none()).then(|| self.press.clone());
         crate::touch::single_target(self, size, action)
     }
@@ -877,10 +880,11 @@ impl RenderOnce for GlassButton {
             state.update(cx, |s, _| s.focus = focus.clone());
         }
         let tracking = state.read(cx).tracking;
-        let pressed = matches!(tracking, Tracking::Pointer { inside: true, .. });
+        let touching = !disabled && window.touch_preview(state.entity_id()).is_some();
+        let pressed = touching || matches!(tracking, Tracking::Pointer { inside: true, .. });
         if let Some((pair, index)) = self.toolbar_lift.take() {
             let reduced = crate::pair_motion::reduced_motion(cx);
-            let held = !disabled && matches!(tracking, Tracking::Pointer { .. });
+            let held = touching || (!disabled && matches!(tracking, Tracking::Pointer { .. }));
             let stored = &state.read(cx).lift;
             let mut lift = stored
                 .get()
@@ -973,7 +977,7 @@ impl RenderOnce for GlassButton {
             && !self.label.contains('\n'))
         .then(|| self.label.clone());
         let face = canvas(
-            |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
+            move |bounds, window, _| crate::touch::target(bounds, self.touch_size, window),
             {
                 let state = state.clone();
                 #[cfg(gpui_accesskit)]
@@ -998,6 +1002,15 @@ impl RenderOnce for GlassButton {
                             }),
                         )
                     };
+                    if !disabled {
+                        let padded = self.touch_size.is_some();
+                        crate::touch::on_press(
+                            window,
+                            state.entity_id(),
+                            hitbox.clone(),
+                            move |at| (padded || target.admits(at)).then_some(0),
+                        );
+                    }
                     if state.read(cx).target != target {
                         state.update(cx, |s, _| s.target = target);
                     }
@@ -1062,7 +1075,7 @@ impl RenderOnce for GlassButton {
                     } else if self.toolbar_highlight && !disabled && window.is_window_active() {
                         crate::toolbar_highlight::paint(
                             bounds,
-                            matches!(tracking, Tracking::Pointer { .. }),
+                            touching || matches!(tracking, Tracking::Pointer { .. }),
                             pressed,
                             hitbox.is_hovered(window) && target.tracks(window.mouse_position()),
                             dark,

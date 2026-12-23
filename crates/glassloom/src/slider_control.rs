@@ -259,7 +259,11 @@ impl RenderOnce for GlassSlider {
         }
         let reduced = self.reduce_motion || reduced_motion(cx);
         let smooth = self.smooth_tracking && !reduced && !disabled;
+        let preview = !disabled && window.touch_preview(state.entity_id()).is_some();
         let (thumb, follow) = state.update(cx, |s, cx| {
+            if preview || s.thumb.previewing_touch() {
+                s.thumb.preview_touch(preview, Instant::now());
+            }
             if reduced {
                 s.thumb.settle_motion();
             }
@@ -440,6 +444,7 @@ impl RenderOnce for GlassSlider {
                     {
                         use crate::touch::{self, Capture, Drag};
                         let update = drag.clone();
+                        touch::on_press(w, tracking.entity_id(), _hitbox.clone(), |_| Some(0));
                         touch::on_drag(
                             w,
                             gpui::Axis::Horizontal,

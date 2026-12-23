@@ -2,6 +2,44 @@
 //! The control owns the edit so a redraw can revoke it before a late up.
 use gpui::{Along, App, Axis, Entity, Hitbox, Pixels, TouchDragEvent, TouchPhase, Window};
 
+/// The stationary offer only paints feedback. Losing tap eligibility removes
+/// the preview before a pan or directional edit gets its first sample.
+pub(crate) fn on_press(
+    w: &mut Window,
+    owner: gpui::EntityId,
+    hit: Hitbox,
+    part: impl Fn(gpui::Point<Pixels>) -> Option<usize> + 'static,
+) {
+    w.on_mouse_event(move |event: &TouchDragEvent, phase, w, cx| {
+        let at = event.start_position;
+        if phase.bubble()
+            && matches!(event.phase, TouchPhase::Started)
+            && event.position == at
+            && hit.bounds.contains(&at)
+            && at.x < hit.bounds.right()
+            && at.y < hit.bounds.bottom()
+            && hit.is_hovered_at(at, w)
+            && let Some(index) = part(at)
+        {
+            w.preview_touch(owner, index, cx);
+        }
+    });
+}
+
+pub(crate) fn target(
+    bounds: gpui::Bounds<Pixels>,
+    area: Option<gpui::Size<Pixels>>,
+    w: &mut Window,
+) -> Hitbox {
+    let hit = area.map_or(bounds, |size| {
+        gpui::Bounds::new(
+            bounds.center() - gpui::point(size.width / 2., size.height / 2.),
+            size,
+        )
+    });
+    w.insert_hitbox(hit, gpui::HitboxBehavior::Normal)
+}
+
 pub(crate) enum Capture {
     Available,
     Tracking,

@@ -33,6 +33,7 @@ impl PartialEq for Press {
 #[derive(Debug, PartialEq)]
 pub(super) enum Action {
     Begin(Position, Press),
+    CancelPress,
     Tap(Position, Position),
     Hold(Phase, Position, Position),
     Drag(Phase, Position, Position),
@@ -183,7 +184,11 @@ impl Contacts {
                             Mode::Pending(claimed) if claimed.load(Ordering::Relaxed) => {
                                 emit(Action::Hold(phase, gesture.origin, gesture.last));
                             }
-                            Mode::Pending(_) if phase == Phase::Cancelled => {}
+                            Mode::Pending(_) if phase == Phase::Cancelled => {
+                                // A pending contact has no drag owner to cancel.
+                                // Retire only its visual feedback.
+                                emit(Action::CancelPress);
+                            }
                             Mode::Pending(_) => {
                                 emit(Action::Tap(gesture.origin, at));
                             }

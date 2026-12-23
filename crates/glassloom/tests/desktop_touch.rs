@@ -142,7 +142,12 @@ fn capture_loss_aborts_the_matching_contact_and_ignores_stale_releases() {
     input.input(1, Started, origin, |_| false);
     input.input(2, Cancelled, origin, |_| panic!());
     assert!(input.contains(1));
-    input.input(1, Cancelled, origin, |_| panic!());
+    let mut cancelled = Vec::new();
+    input.input(1, Cancelled, origin, |action| {
+        cancelled.push(action);
+        false
+    });
+    assert_eq!(cancelled, [CancelPress]);
     input.input(1, Ended, origin, |_| panic!());
     let mut actions = vec![];
     for (phase, at) in [
@@ -281,7 +286,14 @@ fn every_exit_from_pending_revokes_the_timer_before_a_reused_id() {
         (2, Started, false),
     ] {
         let pending = press(&contacts, false);
-        contacts.input(id, phase, [4., 31.], |_| claimed);
+        let mut actions = vec![];
+        contacts.input(id, phase, [4., 31.], |action| {
+            actions.push(action);
+            claimed
+        });
+        if phase != Moved {
+            assert_eq!(actions, [CancelPress]);
+        }
         assert!(pending.0.upgrade().is_none());
         contacts.cancel(|_| false);
         let fresh = press(&contacts, false);

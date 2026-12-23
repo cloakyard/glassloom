@@ -734,6 +734,7 @@ impl RenderOnce for GlassSwitch {
         let preparing = !self.opaque && window.preparing_interactive_glass();
         #[cfg(not(all(target_os = "linux", gpui_accesskit)))]
         let preparing = false;
+        let preview = !disabled && window.touch_preview(state.entity_id()).is_some();
         let (frame, animating) = state.update(cx, |s, _| {
             #[cfg(all(target_os = "linux", gpui_accesskit))]
             if let Some(last) = s.preparing_at.take()
@@ -744,7 +745,16 @@ impl RenderOnce for GlassSwitch {
             {
                 s.input.thumb.lift.resume_lift(last, now);
             }
-            let sample = s.sample(checked, disabled, motion, now);
+            // Keep the gesture idle so a tap, a drag or the parent scroll
+            // view can still win. Reuse the same transition through handoff.
+            let sample = if preview && s.input.gesture == Gesture::Idle && s.checked == checked {
+                s.input.released_at = None;
+                s.input.motion = motion;
+                s.input.thumb.press_at(checked, now, motion);
+                s.input.thumb.sample(now)
+            } else {
+                s.sample(checked, disabled, motion, now)
+            };
             #[cfg(all(target_os = "linux", gpui_accesskit))]
             if preparing && s.input.thumb.lift.to == 1. && sample.0.lift < 1. {
                 s.preparing_at = Some(now);
@@ -812,6 +822,9 @@ impl RenderOnce for GlassSwitch {
                 {
                     use crate::touch::{self, Capture, Drag};
                     let change = release.clone();
+                    if !disabled {
+                        touch::on_press(w, tracking.entity_id(), _hitbox.clone(), |_| Some(0));
+                    }
                     touch::on_drag(
                         w,
                         gpui::Axis::Horizontal,

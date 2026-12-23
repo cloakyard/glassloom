@@ -54,6 +54,7 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-touch-route.patch" \
         "$PWD/patches/gpui-0.2.2-touch-selection.patch" \
         "$PWD/patches/gpui-0.2.2-touch-dispatch.patch" \
+        "$PWD/patches/gpui-0.2.2-touch-preview.patch" \
         "$PWD/patches/gpui-0.2.2-windows-rtl-space.patch" \
         "$PWD/patches/gpui-0.2.2-windows-ime.patch" \
         "$PWD/patches/gpui-0.2.2-dependencies.patch" \

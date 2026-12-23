@@ -11,6 +11,9 @@ pub(super) struct Route {
     // the allocation's identity distinct without retaining the old content.
     targets: Vec<Target>,
     cancelled: bool,
+    // Only a stable identity and subtarget. A removed control is never
+    // retained, and its replacement cannot inherit a held appearance.
+    feedback: Option<(crate::EntityId, usize)>,
 }
 
 impl Frame {
@@ -38,6 +41,27 @@ impl Frame {
 }
 
 impl Window {
+    /// Offer visual feedback while a direct touch is still undecided.
+    /// The frontmost interested control wins without claiming the gesture.
+    pub fn preview_touch(&mut self, owner: crate::EntityId, part: usize, cx: &mut crate::App) {
+        if self.touch_route.feedback.is_none() && self.is_window_active() {
+            self.touch_route.feedback = Some((owner, part));
+            cx.notify(owner);
+        }
+    }
+
+    /// Read the subtarget held by a pending contact on this control.
+    pub fn touch_preview(&self, owner: crate::EntityId) -> Option<usize> {
+        let (id, part) = self.touch_route.feedback?;
+        (id == owner && self.is_window_active()).then_some(part)
+    }
+
+    pub(super) fn end_touch_preview(&mut self, cx: &mut crate::App) {
+        if let Some((owner, _)) = self.touch_route.feedback.take() {
+            cx.notify(owner);
+        }
+    }
+
     pub(super) fn begin_scroll_route(&mut self, at: Point<Pixels>) {
         let route = &mut self.touch_route;
         route.cancelled = false;

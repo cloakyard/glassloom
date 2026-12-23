@@ -43,7 +43,25 @@ impl Window {
                 default_prevented: false,
             })
         };
+        // Clear the pending appearance before a tap, drag or pan takes
+        // over. An ordinary mouse move must not disturb a held finger.
+        if matches!(
+            input,
+            PlatformInput::TouchDrag(_)
+                | PlatformInput::TouchMouseDown(_)
+                | PlatformInput::TouchScroll(..)
+                | PlatformInput::MouseDown(_)
+                | PlatformInput::KeyDown(_)
+                | PlatformInput::TouchPressCancelled
+        ) {
+            self.end_touch_preview(cx);
+        }
         match input {
+            PlatformInput::TouchPressCancelled => {
+                self.pan.caught = false;
+                self.hold_timer.take();
+                return skip();
+            }
             PlatformInput::TouchDrag(drag) if matches!(drag.phase, TouchPhase::Started) => {
                 if drag.pending_press.strong_count() != 0 {
                     self.pan.caught = self.pan.fling.is_some();

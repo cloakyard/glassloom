@@ -1,0 +1,35 @@
+--- a/crates/gpui/src/gestures.rs
++++ b/crates/gpui/src/gestures.rs
+@@ -947,2 +947,6 @@
++    pub(crate) fn pending_contact(&self) -> bool {
++        matches!(self.state, TouchGestureState::Pending { .. })
++    }
++
+     pub(crate) fn pending_long_press(&self) -> Option<(TouchId, Duration)> {
+         let TouchGestureState::Pending {
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -7076,4 +7076,7 @@
+         }
+         let recognized_gestures = self.touch_gestures.handle_event(&event);
++        if !self.touch_gestures.pending_contact() {
++            self.end_touch_preview(cx);
++        }
+         if event.phase == crate::TouchPhase::Started
+             && let Some(touch_drag) = self.touch_gestures.offer_touch_drag(event.id)
+@@ -7148,4 +7151,7 @@
+                 self.dispatch_mouse_event(&touch_drag, cx);
+                 if started {
++                    if self.default_prevented {
++                        self.end_touch_preview(cx);
++                    }
+                     self.touch_gestures
+                         .resolve_touch_drag(self.default_prevented);
+@@ -7171,4 +7177,7 @@
+                     let claimed = self.default_prevented;
+                     self.touch_gestures.resolve_long_press(claimed);
++                    if claimed {
++                        self.end_touch_preview(cx);
++                    }
+                     if !claimed {
+                         self.long_press_capture = None;
