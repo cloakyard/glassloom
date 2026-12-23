@@ -1,4 +1,5 @@
 //! Toggle the group or either member. Use --button for a glass group toggle. Tab and Space work with keyboard navigation enabled.
+//! With --study --button, keys 1–7 change the field without changing the selection.
 use glassloom::{
     CheckState, GlassButton, GlassCheckbox,
     gpui::{
@@ -14,6 +15,7 @@ struct Example {
     hidden: bool,
     button: bool,
     opaque: bool,
+    background: u32,
     disabled: bool,
 }
 
@@ -30,7 +32,7 @@ impl Render for Example {
                 cx.notify();
             });
         };
-        let host = rgb(0x388fa3);
+        let host = rgb(self.background);
         let all = if self.button {
             GlassButton::toggle("all", "Soundings", state, change)
                 .opaque_backdrop(host)
@@ -100,6 +102,7 @@ fn main() {
                     hidden: study,
                     button: std::env::args().any(|arg| arg == "--button"),
                     opaque: std::env::args().any(|arg| arg == "--opaque"),
+                    background: 0x388fa3,
                     disabled: false,
                 });
                 if study {
@@ -114,6 +117,13 @@ fn main() {
                                 "d" => view.disabled = true,
                                 "e" => view.disabled = false,
                                 "l" => view.hidden = !view.hidden,
+                                "1" => view.background = 0x000000,
+                                "2" => view.background = 0x808080,
+                                "3" => view.background = 0xffffff,
+                                "4" => view.background = 0xd59f36,
+                                "5" => view.background = 0x4261c7,
+                                "6" => view.background = 0x388fa3,
+                                "7" => view.background = 0xa3617a,
                                 _ => return,
                             }
                             cx.notify();

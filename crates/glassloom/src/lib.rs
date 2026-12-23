@@ -637,12 +637,25 @@ impl GlassSurface {
             )
         };
         if !painted {
+            // If the live lens is unavailable, keep the solid fallback on
+            // the opposite side of the resolved button label's contrast.
+            let dark = match lens {
+                Lens::Button {
+                    exposure: Some(pair),
+                    ..
+                } => pair.white_ink,
+                _ => dark,
+            };
             // Optical tuning must never override the solid contrast pairs.
             // A paired button already resolved its pressed tone with its ink.
             let brightness = if (self.opaque || reduced) && !matches!(lens, Lens::Button { .. }) {
                 0.
             } else {
-                GlassCalibration::default().brightness(self.strength, lens, env)
+                GlassCalibration::default().brightness(
+                    self.strength,
+                    lens,
+                    Environment { dark, ..env },
+                )
             };
             // Leave the appearance-based fallback intact for hosts that
             // own their label colors and haven't requested the pair.

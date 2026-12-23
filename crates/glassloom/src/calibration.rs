@@ -384,6 +384,7 @@ pub(crate) enum Lens {
         pressed: bool,
         adjust_inactive: bool,
         mac26_regular: bool,
+        exposure: Option<ButtonExposure>,
     },
     Menu {
         backdrop: Option<gpui::Rgba>,
@@ -413,6 +414,53 @@ pub(crate) struct Optics {
     pub button_rim: bool,
     pub finish: gpui::GlassFinish,
     pub group_edge: gpui::GlassGroupEdge,
+}
+
+/// Resolve the label and lens together. The host supplies the uniform
+/// sRGB color behind this control. No sampling task or frame history.
+#[derive(Clone, Copy)]
+pub(crate) struct ButtonExposure {
+    pub white_ink: bool,
+    brightness: f32,
+    saturation: f32,
+}
+
+impl ButtonExposure {
+    // Mac 26 regular glass retains half the chroma of the larger button.
+    const MAC26_CHROMA: f32 = 0.5;
+    fn mac26_offset(dark: bool) -> f32 {
+        if dark { -39. } else { 30. }
+    }
+
+    fn face(self, channels: [f32; 3], gray: f32) -> Rgba {
+        let [r, g, b] =
+            channels.map(|v| (gray + self.saturation * (v - gray) + self.brightness).clamp(0., 1.));
+        quantize(Rgba { r, g, b, a: 1. })
+    }
+}
+
+fn ramp(low: f32, high: f32, x: f32) -> f32 {
+    let u = ((x - low) / (high - low)).clamp(0., 1.);
+    u * u * (3. - 2. * u)
+}
+
+// Approximate the interior of the default standalone button before the
+// finish. On a uniform field, the wide and detail rays see the same color.
+fn button_interior(channels: [f32; 3], y: f32, chroma: f32, dark: bool) -> [f32; 3] {
+    let quiet = 1. - ramp(0.09, 0.22, chroma);
+    if dark {
+        let offset = 0.124 - (0.130 + 0.417 * y) * y + quiet * 0.08 * (y - 0.5).max(0.);
+        return channels.map(|v| (1.099 * v + offset).clamp(0., 1.));
+    }
+    let vivid = ramp(0.43, 0.64, chroma) * (1. - ramp(0.42, 0.76, y));
+    let dim = ramp(0.08, 0.22, chroma) * (1. - ramp(0.18, 0.43, y));
+    channels.map(|v| {
+        let clear = (1.04 * v - 0.15 * y + 0.16).clamp(0., 1.);
+        let regular = (1.03 * v - 0.43 * y + 0.421).clamp(0., 1.)
+            + quiet * 0.15 * (0.52 - y)
+            + vivid.max(dim) * (0.090 + 0.27 * (v - y));
+        0.3 * clear + 0.7 * regular.clamp(0., 1.)
+    })
 }
 
 impl GlassCalibration {
@@ -505,6 +553,80 @@ impl GlassCalibration {
         } else {
             ButtonLightStrength
         })
+    }
+
+    pub(crate) fn button_exposure(
+        &self,
+        host: Rgba,
+        dark: bool,
+        pressed: bool,
+        mac26: bool,
+    ) -> Option<ButtonExposure> {
+        if self.button_strength(dark) != Self::BASELINE.button_strength(dark) {
+            return None;
+        }
+        let Rgba { r, g, b, .. } = solid_host(Some(host))?;
+        let y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        let chroma = r.max(g).max(b) - r.min(g).min(b);
+        // Mac 26.7.3 picks the same polarity in both appearances over
+        // black, middle gray, white and amber. Saturated midtones such as
+        // teal and plum retain the appearance. Ease through the gaps.
+        let neutral = 1. - ramp(0.04, 0.24, chroma);
+        let shadow = 1. - ramp(0.18 + 0.33 * neutral, 0.34 + 0.29 * neutral, y);
+        let highlight = ramp(0.54 + 0.09 * neutral, 0.63 + 0.23 * neutral, y);
+        let amount = shadow + highlight;
+        if amount == 0. {
+            return None;
+        }
+        let raw = button_interior([r, g, b], y, chroma, dark);
+        let gray = 0.2126 * raw[0] + 0.7152 * raw[1] + 0.0722 * raw[2];
+        let (normal, gain) = if mac26 {
+            (
+                ButtonExposure::mac26_offset(dark),
+                ButtonExposure::MAC26_CHROMA,
+            )
+        } else {
+            (0., 1.)
+        };
+        // Fit the measured neutral levels (19, 51, 253) in encoded sRGB.
+        let lightness = (19. + 64. * y) * shadow + (253. - 38. * (1. - y)) * highlight;
+        let mut result = ButtonExposure {
+            white_ink: false,
+            brightness: (self.value(Brightness) + normal * (1. - amount) + lightness) / 255.
+                - amount * gray,
+            // Match the retained color of the amber field in both appearances.
+            saturation: self.value(Saturation) * (gain * (1. - amount) + 0.66 * amount),
+        };
+        let face = result.face(raw, gray);
+        result.white_ink = contrasting_ink(face, 1.).r == 1.;
+        if pressed {
+            let mut shift = if result.white_ink {
+                self.value(ButtonDarkPress) * (1. - (gray + result.brightness).clamp(0., 1.))
+            } else {
+                self.value(ButtonLightPress)
+            } / 255.;
+            // Keep the resting ink throughout a hold. Only shorten the
+            // shift near the contrast crossover, including custom profiles.
+            let limit = if result.white_ink {
+                1.05 / 4.5 - 0.05
+            } else {
+                0.05 * 4.5 - 0.05
+            };
+            let rest = result.brightness;
+            loop {
+                result.brightness = rest + shift;
+                let y = luminance(result.face(raw, gray));
+                if (result.white_ink && y <= limit) || (!result.white_ink && y >= limit) {
+                    break;
+                }
+                if shift.abs() < 0.5 / 255. {
+                    result.brightness = rest;
+                    break;
+                }
+                shift *= 0.5;
+            }
+        }
+        Some(result)
     }
 
     // Only the drawn lens grows or stretches. Hit bounds, value mapping and
@@ -681,6 +803,13 @@ impl GlassCalibration {
             button_rim: matches!(lens, Lens::Button { .. }),
         };
         if let Lens::Button {
+            exposure: Some(exposure),
+            ..
+        } = lens
+        {
+            optics.finish.saturation = exposure.saturation;
+            optics.brightness = exposure.brightness;
+        } else if let Lens::Button {
             mac26_regular: true,
             pressed,
             ..
@@ -691,8 +820,8 @@ impl GlassCalibration {
             // Regular faces on 26.7.3 retain about half the chroma of
             // the larger button. Offset the live sample after the material
             // curve, preserving the ray, blur, host edits and solid fallback.
-            optics.finish.saturation *= 0.5;
-            optics.brightness += if env.dark { -39. } else { 30. } / 255.;
+            optics.finish.saturation *= ButtonExposure::MAC26_CHROMA;
+            optics.brightness += ButtonExposure::mac26_offset(env.dark) / 255.;
             if pressed && env.dark {
                 // A 13-level lift on press in the dark regular style.
                 optics.brightness -= self.value(ButtonDarkPress) * (8. / 21.) / 255.;
@@ -907,6 +1036,70 @@ mod tests {
     }
 
     #[test]
+    fn button_exposure_tracks_the_measured_neutrals_in_either_appearance() {
+        let profile = GlassCalibration::default();
+        for dark in [false, true] {
+            for (v, expected) in [(0, 19), (128, 51), (255, 253)] {
+                let host = rgb(v * 0x010101);
+                let exposure = profile.button_exposure(host, dark, false, true).unwrap();
+                // The pre-finish interior of the unadjusted Metal button.
+                let base = match (dark, v) {
+                    (true, 0) => 32.,
+                    (true, 128) => 129.,
+                    (true, _) => 183.,
+                    (false, 0) => 101.,
+                    (false, 128) => 176.,
+                    (false, _) => 241.,
+                };
+                assert!((base + exposure.brightness * 255. - expected as f32).abs() <= 2.);
+                assert_eq!(exposure.white_ink, v < 255);
+            }
+            for host in [
+                rgb(0x388fa3),
+                rgb(0xa3617a),
+                rgb(0x4261c7),
+                Rgba { a: 0.9, ..rgb(0) },
+                Rgba {
+                    g: f32::NAN,
+                    ..rgb(0)
+                },
+            ] {
+                assert!(profile.button_exposure(host, dark, false, true).is_none());
+            }
+        }
+    }
+
+    #[test]
+    fn exposure_preserves_label_contrast_during_press_and_reentry() {
+        let mut profile = GlassCalibration::default();
+        for lift in [0., 64., -64.] {
+            profile.set(Brightness, lift).unwrap();
+            for dark in [false, true] {
+                for mac26 in [false, true] {
+                    for v in 0..=255 {
+                        let host = rgb(v * 0x010101);
+                        let Some(rest) = profile.button_exposure(host, dark, false, mac26) else {
+                            continue;
+                        };
+                        let held = profile.button_exposure(host, dark, true, mac26).unwrap();
+                        assert_eq!(rest.white_ink, held.white_ink);
+                        let raw = button_interior([host.r; 3], host.r, 0., dark);
+                        for exposure in [rest, held] {
+                            let y = luminance(exposure.face(raw, raw[0])) + 0.05;
+                            let contrast = if exposure.white_ink {
+                                1.05 / y
+                            } else {
+                                y / 0.05
+                            };
+                            assert!(contrast >= 4.5, "gray {v} contrast {contrast}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
     fn regular_buttons_match_the_mac_face_without_changing_the_ray_or_explicit_strength() {
         // macOS 26.7.3, 1×, standard effects. Use the old unpressed Metal
         // samples as input to the finish, then compare with SwiftUI.
@@ -923,6 +1116,7 @@ mod tests {
                 pressed,
                 adjust_inactive: false,
                 mac26_regular,
+                exposure: None,
             };
             let strength = profile.button_strength(env.dark);
             let face = profile.resolve(strength, lens(true), env);
@@ -1085,6 +1279,7 @@ mod tests {
         pressed: true,
         adjust_inactive: true,
         mac26_regular: false,
+        exposure: None,
     };
 
     #[test]

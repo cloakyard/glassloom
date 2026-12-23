@@ -37,6 +37,7 @@ fn main() {
                                 pressed: true,
                                 adjust_inactive: true,
                                 mac26_regular: false,
+                                exposure: None,
                             },
                         ),
                     ] {

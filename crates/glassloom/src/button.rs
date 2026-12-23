@@ -665,9 +665,11 @@ impl GlassButton {
 
     /// Give a standalone text [toggle](Self::toggle) or regular-size glass
     /// action its uniform sRGB host color.
-    /// This tints its default solid face under Reduce Transparency or
-    /// [opaque(true)](Self::opaque) without sampling pixels. A custom strength,
-    /// increased contrast, an invalid color or a translucent host skips the tint.
+    /// Regular glass adapts its exposure and label together over very
+    /// bright or dark fields. The solid fallback uses a tint under Reduce
+    /// Transparency or [opaque(true)](Self::opaque). Omit this for artwork.
+    /// A custom strength, increased contrast, an invalid color or a
+    /// translucent host skips the adjustment.
     pub fn opaque_backdrop(mut self, color: gpui::Rgba) -> Self {
         self.opaque_backdrop = Some(color);
         self
@@ -957,13 +959,13 @@ impl RenderOnce for GlassButton {
         let selected = toggle == Some(CheckState::On);
         // The regular SwiftUI action and unselected toggle share a face.
         // A disabled prominent action also returns to that material.
-        let mac26_regular = self.size == GlassButtonSize::Regular
+        let regular = self.size == GlassButtonSize::Regular
             && self.shared_size.is_none()
             && self.content.is_none()
             && self.strength.is_none()
             && window.is_window_active()
-            && crate::control_style::macos_26()
             && standard_contrast(window);
+        let mac26_regular = regular && crate::control_style::macos_26();
         let prominent =
             style == GlassButtonStyle::GlassProminent && !disabled && window.is_window_active();
         let tint = (prominent || (selected && !disabled)).then(|| system_accent(dark));
@@ -1010,6 +1012,25 @@ impl RenderOnce for GlassButton {
         } else {
             (face_material, dark)
         };
+        let exposure = self
+            .opaque_backdrop
+            .filter(|_| {
+                regular
+                    && style == GlassButtonStyle::Glass
+                    && !self.opaque
+                    && !self.sheet_opener
+                    && !is_link
+                    && !selected
+            })
+            .and_then(|host| {
+                GlassCalibration::for_window(window, cx).button_exposure(
+                    host,
+                    dark,
+                    pressed,
+                    mac26_regular,
+                )
+            });
+        let white_ink = exposure.map_or(white_ink, |resolved| resolved.white_ink);
         let solid_face = self
             .opaque_backdrop
             .filter(|_| {
@@ -1135,6 +1156,7 @@ impl RenderOnce for GlassButton {
                                     pressed: pressed && !paired,
                                     adjust_inactive,
                                     mac26_regular: mac26_regular && !prominent && !self.opaque,
+                                    exposure,
                                 },
                                 window,
                                 GlassCalibration::for_window(window, cx),
@@ -1282,7 +1304,7 @@ impl RenderOnce for GlassButton {
             && window.is_window_active();
         let button = div()
             .when(is_link && !disabled, |el| el.cursor_pointer())
-            .when(glass_label, |button| button.disabled_glass_label(dark))
+            .when(glass_label, |button| button.disabled_glass_label(white_ink))
             .id(self.id)
             .relative()
             .flex_none()
