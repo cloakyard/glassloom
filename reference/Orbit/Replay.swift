@@ -63,12 +63,13 @@ private final class PlayerWindow: NSWindow {
                 // Do not depend on the main actor while the native slider is tracking.
                 let usePointer = ProcessInfo.processInfo.environment["RUNNER_ENVIRONMENT"] == "github-hosted"
                     && CGPreflightPostEventAccess()
-                let popover = try await record(recording, directory, slider, thumb, dock, menu, sleeve, usePointer)
+                let (popover, sliderError) = try await record(recording, directory, slider, thumb, dock, menu, sleeve, usePointer)
                 let workspace = NSWorkspace.shared
                 let data: [String: Any] = [
                     "os": ProcessInfo.processInfo.operatingSystemVersionString,
                     "input": "AppKit mouse", "light": light,
                     "sliderInput": usePointer ? "Quartz mouse" : "process-local Quartz mouse", "scale": scale, "key": window.isKeyWindow,
+                    "sliderError": sliderError ?? "",
                     "reduceMotion": workspace.accessibilityDisplayShouldReduceMotion,
                     "reduceTransparency": workspace.accessibilityDisplayShouldReduceTransparency,
                     "increaseContrast": workspace.accessibilityDisplayShouldIncreaseContrast,
@@ -81,6 +82,7 @@ private final class PlayerWindow: NSWindow {
                       popover.minX < menu.midX, popover.maxX > menu.midX else {
                     throw ReplayError(message: "Finish menu \(popover) missed its trigger \(menu)")
                 }
+                if let sliderError { throw ReplayError(message: sliderError) }
                 guard (8...13).contains(seconds), abs(preview - seconds) < 0.5 else {
                     throw ReplayError(message: "Slider \(slider) previewed \(preview) s and sought to \(seconds) s")
                 }
@@ -94,7 +96,7 @@ private final class PlayerWindow: NSWindow {
     }
 
     static func record(_ r: ControlRecording, _ out: URL, _ rail: CGRect, _ thumb: CGPoint, _ dock: CGRect,
-                       _ menu: CGRect, _ sleeve: CGRect, _ usePointer: Bool) async throws -> CGRect {
+                       _ menu: CGRect, _ sleeve: CGRect, _ usePointer: Bool) async throws -> (CGRect, String?) {
         func shot(_ name: String, after ms: Int) async throws {
             try await Task.sleep(for: .milliseconds(ms))
             try await r.capture(to: out.appendingPathComponent(name + ".png"))
@@ -106,7 +108,15 @@ private final class PlayerWindow: NSWindow {
         }
         try await shot("rest", after: 200)
         let sliderTrace = try await MotionTrace(r, region: rail.insetBy(dx: -28, dy: -28))
-        try await dragSlider(r, rail, thumb, sliderTrace, out, usePointer)
+        // A hosted window can obscure a pointer target. Preserve the
+        // independent AppKit traces and still fail the seek assertion.
+        var sliderError: String?
+        do {
+            try await dragSlider(r, rail, thumb, sliderTrace, out, usePointer)
+        } catch {
+            sliderError = error.localizedDescription
+            sliderTrace.mark("cancel")
+        }
         try await shot("seek", after: 450)
         try await sliderTrace.finish(out.appendingPathComponent("slider-motion"))
 
@@ -149,7 +159,7 @@ private final class PlayerWindow: NSWindow {
         r.mouse(.leftMouseUp, dock.midX, dock.midY)
         try await shot("queue", after: 650)
         try await tabs.finish(out.appendingPathComponent("tab-motion"))
-        return popover
+        return (popover, sliderError)
     }
 
     // AppKit can end tracking after a posted NSEvent because the button
@@ -189,9 +199,13 @@ private final class PlayerWindow: NSWindow {
                           (row[kCGWindowAlpha as String] as? Double ?? 1) > 0 else { return false }
                     return CGRect(x: x, y: y, width: w, height: h).contains(point)
                 }
-                guard first?[kCGWindowNumber as String] as? CGWindowID == id,
-                      first?[kCGWindowOwnerPID as String] as? pid_t == getpid() else {
-                    throw ReplayError(message: "Orbit does not own the slider point")
+                // AppKit can present the raised knob in an auxiliary
+                // window. Like LibraryToolbarDrag, check the owner of
+                // the topmost surface, including during modal tracking.
+                let owner = first?[kCGWindowOwnerPID as String] as? pid_t
+                guard owner == getpid(), NSRunningApplication.current.isActive else {
+                    let layer = first?[kCGWindowLayer as String] as? Int ?? -1
+                    throw ReplayError(message: "Slider event \\(kind.rawValue) blocked at \\(point), window layer \\(layer)")
                 }
                 event.post(tap: .cghidEventTap)
             } else {
