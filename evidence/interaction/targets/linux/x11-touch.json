@@ -3,8 +3,8 @@
   "scales": {
     "1": {
       "scale": 1.0,
-      "frames": 55,
-      "shared_samples": 48,
+      "frames": 86,
+      "shared_samples": 79,
       "fields": [
         "normalize",
         "autoplay",
@@ -134,31 +134,51 @@
           ]
         ],
         [
-          52,
+          73,
           [
-            "On",
+            "Mixed",
             false,
-            0,
+            2,
             1,
             12
           ]
         ],
         [
-          54,
+          78,
+          [
+            "Mixed",
+            false,
+            0,
+            1,
+            13
+          ]
+        ],
+        [
+          83,
+          [
+            "On",
+            false,
+            0,
+            1,
+            14
+          ]
+        ],
+        [
+          85,
           [
             "Off",
             false,
             0,
             1,
-            13
+            15
           ]
         ]
       ]
     },
     "1.25": {
       "scale": 1.25,
-      "frames": 55,
-      "shared_samples": 48,
+      "frames": 86,
+      "shared_samples": 79,
       "fields": [
         "normalize",
         "autoplay",
@@ -288,31 +308,51 @@
           ]
         ],
         [
-          52,
+          73,
           [
-            "On",
+            "Mixed",
             false,
-            0,
+            2,
             1,
             12
           ]
         ],
         [
-          54,
+          78,
+          [
+            "Mixed",
+            false,
+            0,
+            1,
+            13
+          ]
+        ],
+        [
+          83,
+          [
+            "On",
+            false,
+            0,
+            1,
+            14
+          ]
+        ],
+        [
+          85,
           [
             "Off",
             false,
             0,
             1,
-            13
+            15
           ]
         ]
       ]
     },
     "1.5": {
       "scale": 1.5,
-      "frames": 55,
-      "shared_samples": 48,
+      "frames": 86,
+      "shared_samples": 79,
       "fields": [
         "normalize",
         "autoplay",
@@ -442,31 +482,51 @@
           ]
         ],
         [
-          52,
+          73,
           [
-            "On",
+            "Mixed",
             false,
-            0,
+            2,
             1,
             12
           ]
         ],
         [
-          54,
+          78,
+          [
+            "Mixed",
+            false,
+            0,
+            1,
+            13
+          ]
+        ],
+        [
+          83,
+          [
+            "On",
+            false,
+            0,
+            1,
+            14
+          ]
+        ],
+        [
+          85,
           [
             "Off",
             false,
             0,
             1,
-            13
+            15
           ]
         ]
       ]
     },
     "2": {
       "scale": 2.0,
-      "frames": 55,
-      "shared_samples": 48,
+      "frames": 86,
+      "shared_samples": 79,
       "fields": [
         "normalize",
         "autoplay",
@@ -596,23 +656,43 @@
           ]
         ],
         [
-          52,
+          73,
           [
-            "On",
+            "Mixed",
             false,
-            0,
+            2,
             1,
             12
           ]
         ],
         [
-          54,
+          78,
+          [
+            "Mixed",
+            false,
+            0,
+            1,
+            13
+          ]
+        ],
+        [
+          83,
+          [
+            "On",
+            false,
+            0,
+            1,
+            14
+          ]
+        ],
+        [
+          85,
           [
             "Off",
             false,
             0,
             1,
-            13
+            15
           ]
         ]
       ]

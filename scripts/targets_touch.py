@@ -34,6 +34,21 @@ def gestures():
     yield tap(350, 236), ("Off", False, 0, 3), "playback repeat Off false 0 3"
     yield tap(260, 330), INITIAL, "playback reset Mixed false 0 1"
 
+    # Cross the disabled middle without publishing a transient selection.
+    high = ("Mixed", False, 2, 1)
+    yield slide(170, 172, 320, 172, "cancel"), INITIAL
+    yield slide(250, 172, 320, 172), INITIAL  # Disabled origin
+    yield slide(170, 172, 250, 172), INITIAL  # Disabled destination
+    yield [("down", 170, 172), ("move", 320, 172), ("move", 320, 212), ("up", 320, 212)], INITIAL
+    yield [("down", 170, 172), ("move", 320, 172), ("move", 170, 172), ("up", 170, 172)], INITIAL
+    yield [("down", 170, 172), ("move", 320, 172), ("down", 260, 320, 2),
+           ("up", 320, 172), ("up", 260, 320, 2)], INITIAL
+    # Extra target height, re-entry and a clean drag after interruption.
+    yield [("down", 170, 156), ("move", 250, 156), ("move", 320, 156),
+           ("up", 320, 156)], high, "playback quality Mixed false 2 1"
+    yield [("down", 320, 172), ("move", 170, 172), ("move", 170, 210),
+           ("move", 170, 172), ("up", 170, 172)], INITIAL, "playback quality Mixed false 0 1"
+
 
 def samples():
     previous = INITIAL

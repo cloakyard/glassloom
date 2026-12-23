@@ -11,7 +11,9 @@ pub(crate) type SelectAction = Rc<dyn Fn(usize, &mut Window, &mut App)>;
 
 #[derive(Default, PartialEq, Copy, Clone)]
 struct Interaction {
+    // A promoted mouse-up must never finish a direct drag.
     origin: Option<usize>,
+    contact: Option<usize>,
     pressed: Option<usize>,
     keyboard: Option<usize>,
 }
@@ -30,6 +32,7 @@ impl Interaction {
     fn reconcile(self, enabled: &[bool]) -> Self {
         let unavailable = |i: usize| enabled.get(i) != Some(&true);
         if self.origin.is_some_and(unavailable)
+            || self.contact.is_some_and(unavailable)
             || self.pressed.is_some_and(unavailable)
             || self.keyboard.is_some_and(unavailable)
         {
@@ -69,6 +72,75 @@ impl PickerState {
             cx.notify();
         }
     }
+}
+
+// The touch recognizer offers the first movement beyond tap slop before
+// scrolling. Keep both axes here so lifting above a segment cancels it.
+fn track_contact(
+    window: &mut Window,
+    hit: gpui::Hitbox,
+    width: Pixels,
+    state: gpui::Entity<PickerState>,
+    enabled: Rc<[bool]>,
+    select: SelectAction,
+) {
+    use gpui::{Axis, TouchDragEvent, TouchPhase};
+    window.on_mouse_event(move |event: &TouchDragEvent, phase, w, cx| {
+        if !phase.bubble() {
+            return;
+        }
+        let option = |at: gpui::Point<Pixels>, w: &Window| {
+            let bounds = hit.bounds;
+            if !bounds.contains(&at) || at.x >= bounds.right() || at.y >= bounds.bottom() {
+                return None;
+            }
+            let index = ((at.x - bounds.origin.x) / width).floor() as usize;
+            (enabled.get(index) == Some(&true) && hit.is_hovered_at(at, w)).then_some(index)
+        };
+        let input = state.read(cx).interaction;
+        let origin = match event.phase {
+            TouchPhase::Started => {
+                if input.origin.is_some() || input.contact.is_some() {
+                    return;
+                }
+                let Some(index) = option(event.start_position, w) else {
+                    return;
+                };
+                // The first offer can be stationary. Register interest now so
+                // the recognizer offers the first movement before scrolling.
+                if !w.claim_touch_drag_along(event, Axis::Horizontal) {
+                    return;
+                }
+                index
+            }
+            _ => match input.contact {
+                Some(index) => index,
+                None => return,
+            },
+        };
+        let done = matches!(event.phase, TouchPhase::Ended | TouchPhase::Cancelled);
+        let pressed = option(event.position, w);
+        let next = if done {
+            Interaction::default()
+        } else {
+            Interaction {
+                contact: Some(origin),
+                pressed,
+                ..Interaction::default()
+            }
+        };
+        if input != next {
+            state.update(cx, |s, cx| s.set(next, cx));
+        }
+        cx.stop_propagation();
+        if matches!(event.phase, TouchPhase::Ended)
+            && w.is_window_active()
+            && let Some(index) = pressed
+            && index != state.read(cx).selected
+        {
+            select(index, w, cx);
+        }
+    });
 }
 
 /// A controlled picker. Render it with the updated selected index after an action.
@@ -120,8 +192,9 @@ impl GlassSegmentedPicker {
     }
 
     /// Give every option a minimum tap size. Segments widen together to
-    /// keep the dividers aligned with their touch boundaries. Only taps
-    /// use the extra height around the 24 pt face.
+    /// keep the dividers aligned with their touch boundaries. Taps and
+    /// horizontal drags use the extra height around the 24 pt face.
+    /// Dragging previews an enabled option and commits only on lift.
     pub fn touch_targets(mut self, minimum: gpui::Size<Pixels>) -> Self {
         self.touch_size = Some(minimum);
         self
@@ -304,8 +377,16 @@ impl RenderOnce for GlassSegmentedPicker {
             self.select.clone(),
             focus.clone(),
         );
+        let target_height = self
+            .touch_size
+            .map_or(px(24.), |size| size.height.max(px(24.)));
+        let drag = (!disabled).then(|| (state.clone(), enabled.clone(), self.select.clone()));
         let track_face = canvas(
-            |bounds, w, _| w.insert_hitbox(bounds, HitboxBehavior::Normal),
+            move |mut bounds, w, _| {
+                bounds.origin.y -= (target_height - bounds.size.height) / 2.;
+                bounds.size.height = target_height;
+                w.insert_hitbox(bounds, HitboxBehavior::Normal)
+            },
             move |bounds: Bounds<Pixels>, hitbox: gpui::Hitbox, w, cx| {
                 if let Some(value) = strength {
                     GlassSurface::at_strength(value, px(6.))
@@ -317,6 +398,9 @@ impl RenderOnce for GlassSegmentedPicker {
                         );
                 }
                 w.paint_quad(gpui::fill(bounds, track).corner_radii(px(6.)));
+                if let Some((target, options, select)) = drag {
+                    track_contact(w, hitbox.clone(), width, target, options, select);
+                }
                 if let Some(origin) = interaction.origin {
                     w.on_mouse_event(move |event: &MouseMoveEvent, phase, w, cx| {
                         if !phase.capture() {
@@ -333,7 +417,7 @@ impl RenderOnce for GlassSegmentedPicker {
                                 Interaction {
                                     origin: tracking.then_some(origin),
                                     pressed,
-                                    keyboard: None,
+                                    ..Interaction::default()
                                 },
                                 cx,
                             )
@@ -497,7 +581,7 @@ impl RenderOnce for GlassSegmentedPicker {
                                 Interaction {
                                     origin: Some(index),
                                     pressed: Some(index),
-                                    keyboard: None,
+                                    ..Interaction::default()
                                 },
                                 cx,
                             )
@@ -569,6 +653,7 @@ impl RenderOnce for GlassSegmentedPicker {
                         "right" => adjacent(&enabled, current, true),
                         "escape"
                             if input.origin.is_some()
+                                || input.contact.is_some()
                                 || Some(current)
                                     != Interaction::default().cursor(selected, &enabled) =>
                         {
@@ -647,7 +732,7 @@ mod tests {
         let drag = Interaction {
             origin: Some(0),
             pressed: Some(2),
-            keyboard: None,
+            ..Interaction::default()
         };
         let all = [true; 3];
         assert_eq!(drag.reconcile(&[true, false, true]).pressed, Some(2));
