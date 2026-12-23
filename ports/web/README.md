@@ -93,7 +93,7 @@ const dock = mountTabDock(tabs, {adaptive: {container: editor, invalidate: () =>
 surface = mountSurface({...options, layers: tabDockLayers(dock)})
 ```
 
-The pair caches neutral and accented lettering separately. With a mouse the bar stays still. The lens grows by 3 px per edge and the label under its center magnifies up to 1.14×. At the boundary both labels return to normal size. With touch or pen the lens can magnify parts of two labels up to 1.17×. The buttons stay in place.
+The pair caches neutral and accented lettering separately. During a press it reserves the expanded texture width once so the lettering stays sharp at full lift. Clear magnifiers filter the compressed strokes along the rim while keeping the center sharp. With a mouse the bar stays still. The lens grows by 3 px per edge and the label under its center magnifies up to 1.14×. At the boundary both labels return to normal size. With touch or pen the lens can magnify parts of two labels up to 1.17×. The buttons stay in place.
 
 For touch and pen, `overhangX` and `overhangY` add 0.155 of the width and 0.22 of the height beyond the press inset. The bar widens about its center by up to `spread` (0.05 of its width), limited by available space. All three default to zero for a mouse. Pass explicit options such as `tabDockLayers(dock, {zoom: 1.1, spread: 0})` to override those values for every input. Set `--gl-tab-selection` on the dock to a canvas color for the resting capsule.
 
