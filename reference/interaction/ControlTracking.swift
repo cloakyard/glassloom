@@ -162,6 +162,16 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
             try await frame("preview", wait: 180)
         }
         await contact("cancel", end)
+        if kind == .toggleSwitch {
+            // Catch a second grip during recoil, while the thumb still
+            // has velocity. Neither cancelled drag may write the binding.
+            try await Task.sleep(for: .milliseconds(45))
+            await contact("down", start)
+            try await frame("regrip", wait: 80)
+            await contact("move", end)
+            try await frame("redrag", wait: 150)
+            await contact("cancel", end)
+        }
         try await frame("aborted")
         await contact("down", start)
         if directional {
@@ -268,6 +278,21 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         _ = await command(10)
         try await frame("disabled-off", settled: true)
     }
+    if !touch && kind != .slider {
+        // Repeat the same bound value on a second backdrop. A single
+        // background cannot distinguish a flat tint from a solid fill.
+        _ = await command(kind == .stepper ? 7 : 3)
+        if kind == .checkbox || kind == .toggle {
+            try await frame("plum-off", settled: true)
+            _ = await command(13)
+        }
+        try await frame("plum", settled: true)
+        _ = await command(kind == .stepper ? 4 : 2)
+        try await frame("plum-disabled", settled: true)
+        guard states["plum"] == states["disabled"], states["plum-disabled"] == states["disabled"] else {
+            throw ReplayError(message: "Backdrop or availability changed a binding: \(states)")
+        }
+    }
 
     let ws = NSWorkspace.shared
     let report: [String: Any] = ["control": kind.rawValue, "scale": scale,
@@ -303,7 +328,7 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
                 throw ReplayError(message: "Unexpected slider rollback: \(states)")
             }
         } else {
-            let previews = ["preview", "aborted", "before-second", "interrupted", "both-up",
+            let previews = ["preview", "regrip", "redrag", "aborted", "before-second", "interrupted", "both-up",
                             "forward", "reverse", "returned"]
             guard previews.allSatisfy({ states[$0] == nil || states[$0] == rest }),
                   kind != .picker || states["middle"] == rest, states["released"] == expected else {

@@ -292,7 +292,7 @@ impl Render for Specimen {
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(rgb(0x388fa3))
+                .bg(rgb(if self.alternate { 0xa3617a } else { 0x388fa3 }))
                 .child(
                     GlassStepper::new(
                         "quantity",
@@ -672,6 +672,10 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                     4 => v.disabled = true,
                     5 => return v.actions,
                     6 => v.disabled = false,
+                    7 => {
+                        v.disabled = false;
+                        v.alternate = true;
+                    }
                     _ => return v.selection as i32,
                 }
                 cx.notify();

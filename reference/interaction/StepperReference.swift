@@ -4,6 +4,7 @@ import SwiftUI
 private final class StepperModel: ObservableObject {
     @Published var value = 10
     @Published var disabled = false
+    @Published var alternate = false
     var actions = 0
 }
 
@@ -11,7 +12,8 @@ private struct StepperSpecimen: View {
     @ObservedObject var model: StepperModel
     var body: some View {
         ZStack {
-            Color(red: 0.22, green: 0.56, blue: 0.64)
+            (model.alternate ? Color(red: 0.64, green: 0.38, blue: 0.48)
+                             : Color(red: 0.22, green: 0.56, blue: 0.64))
             Stepper("Quantity", value: Binding(get: { model.value }, set: {
                 model.value = $0
                 model.actions += 1
@@ -47,6 +49,9 @@ private final class StepperWindow: NSWindow {
             case 4: model.disabled = true
             case 5: return Int32(model.actions)
             case 6: model.disabled = false
+            case 7:
+                model.disabled = false
+                model.alternate = true
             default: break
             }
             return Int32(model.value)

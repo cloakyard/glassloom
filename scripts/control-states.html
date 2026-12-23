@@ -73,7 +73,10 @@ article>div,article>p{padding:8px 14px}.frame{height:116px}h2{font-size:17px}
 const data=/*DATA*/;
 const el=id=>document.getElementById(id);
 const names={Picker:'Segmented picker',Switch:'Switch',Slider:'Stepped slider',Toggle:'Glass toggle',Checkbox:'Checkbox',Stepper:'Stepper'};
-const labels={steady:'Stationary hold','cancel-press':'Interrupt hold','after-press':'Lift both contacts',ready:'Press again',rest:'At rest',held:'Press and hold',outside:'Move outside',cancelled:'Release outside',returned:'Before lift','returned-hold':'Hold after re-entry',released:'Release inside',preview:'Drag preview',aborted:'System cancellation','before-second':'Drag before second contact',interrupted:'Second contact','both-up':'Both fingers lifted',forward:'Drag forward',reverse:'Reverse drag',middle:'Middle',settled:'Release after reversal','selected-hold':'Press selected value',crossed:'Cross to lower arrow','crossed-release':'Release on lower arrow',mixed:'Mixed selection',selected:'Selected',disabled:'Disabled','disabled-held':'Press while disabled',blocked:'Release while disabled','disabled-mixed':'Disabled and mixed','disabled-off':'Disabled and off',minimum:'Minimum',maximum:'Maximum'};
+const labels={
+ regrip:'Press again during recoil',redrag:'Drag again',
+ 'plum-off':'Off on plum',plum:'Enabled on plum','plum-disabled':'Disabled on plum',
+ steady:'Stationary hold','cancel-press':'Interrupt hold','after-press':'Lift both contacts',ready:'Press again',rest:'At rest',held:'Press and hold',outside:'Move outside',cancelled:'Release outside',returned:'Before lift','returned-hold':'Hold after re-entry',released:'Release inside',preview:'Drag preview',aborted:'System cancellation','before-second':'Drag before second contact',interrupted:'Second contact','both-up':'Both fingers lifted',forward:'Drag forward',reverse:'Reverse drag',middle:'Middle',settled:'Release after reversal','selected-hold':'Press selected value',crossed:'Cross to lower arrow','crossed-release':'Release on lower arrow',mixed:'Mixed selection',selected:'Selected',disabled:'Disabled','disabled-held':'Press while disabled',blocked:'Release while disabled','disabled-mixed':'Disabled and mixed','disabled-off':'Disabled and off',minimum:'Minimum',maximum:'Maximum'};
 const {studies,touch}=data,keys=Object.keys;
 const options=(id,list,label)=>el(id).replaceChildren(...list.map((k,i)=>new Option(label(k,i),k)));
 let contact=false,large=true,sample,steps;
@@ -110,10 +113,12 @@ function draw(){
   const w=card.clientWidth;
   const factor=large?Math.min(4,(w-22)/(sample.region[0]+8),card.querySelector('.frame').clientHeight/(sample.region[1]+12)):Math.min(1,w/322);
   img.style.width=(360*factor)+'px';
-  card.querySelector('.frame').style.background=w>360*factor?'#388fa3':'transparent';
+  card.querySelector('.frame').style.background=w>360*factor?(key.startsWith('plum')?'#a3617a':'#388fa3'):'transparent';
   card.querySelector('p').textContent=format(sample.values[source][key]);
  });
  el('description').textContent=contact?({
+  regrip:'A fresh press starts 45 ms after cancellation. The switch should lift from its current position.',
+  redrag:'The second drag previews On again. Cancellation must leave the binding unchanged.',
   steady:'The finger stays still past the long-press deadline. The value should remain unchanged.',
   'cancel-press':'A second finger lands before either finger moves. The press should fade.',
   'after-press':'Both fingers lift. Check for a stuck highlight or a late change.',

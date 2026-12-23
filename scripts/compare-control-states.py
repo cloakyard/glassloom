@@ -16,9 +16,10 @@ REGIONS = {"Picker": (160, 24), "Checkbox": (16, 16), "Switch": (70, 34),
 POINTER = """rest held outside cancelled returned returned-hold released
              selected-hold reverse forward settled crossed crossed-release""".split()
 CONTACT = """rest held outside cancelled steady cancel-press after-press ready
-             preview aborted before-second interrupted
+             preview regrip redrag aborted before-second interrupted
              both-up forward reverse middle returned released""".split()
 TAIL = "mixed selected minimum maximum middle disabled disabled-held blocked disabled-mixed disabled-off".split()
+TAIL += ["plum-off", "plum", "plum-disabled"]
 SRGB = ImageCms.createProfile("sRGB")
 
 
@@ -84,11 +85,45 @@ def sample(folder, control):
                 region=REGIONS[control], match=values["swiftui"] == values["gpui"])
 
 
+def check_tracks(studies):
+    """Compare the effect of Reduce Transparency at rest, independently of label rasterization."""
+    if "standard" not in studies or "initial" not in studies:
+        print("No second accessibility pass. Skipping flat track comparison.")
+        return
+    for theme in ("light", "dark"):
+        for control in ("Picker", "Stepper", "Switch"):
+            first, second = [studies[key][theme][control] for key in ("initial", "standard")]
+            a, b = first["settings"], second["settings"]
+            if a["reduceTransparency"] == b["reduceTransparency"] or a["increaseContrast"] or b["increaseContrast"]:
+                continue
+            if any(a[k] != b[k] for k in ("scale", "os", "control")):
+                raise ValueError(f"Mismatched track settings for {theme} {control}")
+            for state in ("rest", "disabled", "plum", "plum-disabled"):
+                if state not in first["errors"] and state not in second["errors"]:
+                    continue  # Older replays only have the teal backdrop.
+
+                def region(sample, channel):
+                    raw = base64.b64decode(sample["frames"][channel][state])
+                    with Image.open(io.BytesIO(raw)) as tile:
+                        x, y = tile.width // 2, tile.height // 2
+                        w, h = (v * a["scale"] // 2 for v in sample["region"])
+                        return np.array(tile.crop((x-w, y-h, x+w, y+h)), dtype=np.int16)
+
+                native, glass = [float(np.abs(region(first, k) - region(second, k)).mean())
+                                 for k in ("swiftui", "gpui")]
+                # Only enforce invariance when SwiftUI itself keeps the same face.
+                if native <= 1 and glass > 2:
+                    raise ValueError(f"{theme} {control} {state} changed with reduced effects: "
+                                     f"SwiftUI {native:.2f}, Glassloom {glass:.2f} / 255")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("artifact", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--touch", type=Path, help="Optional appkit-touch/touch.json from the same commit")
+    parser.add_argument("--check-tracks", action="store_true",
+                        help="Require flat tracks to stay stable when the native reference does")
     args = parser.parse_args()
     revision = (args.artifact / "host.txt").read_text().splitlines()[-1]
     studies = {}
@@ -114,6 +149,8 @@ def main():
     print(len(samples), "runs,", sum(len(s["errors"]) for s in samples), "pointer pairs,",
           sum(len(s["frames"].get("contact", {})) for s in samples), "contact frames,",
           sum(not s["match"] for s in samples), "runs with different pointer values or counts")
+    if args.check_tracks:
+        check_tracks(studies)
 
 
 if __name__ == "__main__":
