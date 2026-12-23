@@ -22,6 +22,7 @@ impl Transition {
     const LIFT: f32 = 0.205;
     const HELD_END: f32 = 0.70;
     const FINISH: f32 = 0.14;
+    const RELEASE: f32 = 0.48;
 
     fn at(value: f32, now: Instant) -> Self {
         Self {
@@ -62,7 +63,7 @@ impl Transition {
     // Count from release, preserving any earlier natural stop on a long drag.
     fn release(&mut self, now: Instant) {
         let t = now.saturating_duration_since(self.start).as_secs_f32();
-        self.spring_end = self.spring_end.min(t + 0.48);
+        self.spring_end = self.spring_end.min(t + Self::RELEASE);
     }
 
     fn stretch(self, now: Instant) -> f32 {
@@ -101,12 +102,24 @@ impl Transition {
             f64::from(self.velocity),
             f64::from(t),
         );
-        let offset = sample.value as f32;
-        let speed = sample.velocity as f32;
+        let mut offset = sample.value as f32;
+        let mut speed = sample.velocity as f32;
+        // At 2× the held rim lingered a quarter point beyond SwiftUI
+        // after the first rebound. Dampen that residual over 450–490 ms.
+        // Blend by the remaining hold so nearby release times don't switch
+        // curves abruptly. An ordinary click keeps its 480 ms response.
+        if t > 0.450 && self.spring_end > Self::RELEASE {
+            let u = ((t - 0.450) / 0.040).min(1.);
+            let amount = 0.5 * ((self.spring_end - Self::RELEASE) / Self::FINISH).min(1.);
+            let weight = 1. - amount * u * u * (3. - 2. * u);
+            let slope = -amount * 6. * u * (1. - u) / 0.040;
+            speed = weight * speed + slope * offset;
+            offset *= weight;
+        }
         let left = self.spring_end - t;
-        if self.spring_end < Self::HELD_END && left < Self::FINISH {
-            // Differentiate the envelope as well as the spring. A new drag
-            // interrupting the finish inherits the actual attenuated speed.
+        if left < Self::FINISH {
+            // Also land a held drag at zero velocity. A new drag interrupting
+            // the finish inherits the derivative of both envelopes.
             let u = (left / Self::FINISH).max(0.);
             let weight = u * u * (3. - 2. * u);
             let slope = -6. * u * (1. - u) / Self::FINISH;
@@ -1322,6 +1335,40 @@ mod tests {
             assert_eq!(x.sample(at(end + 1), true), (1., false));
             assert_eq!(x.sample(at(1200), true), (1., false));
             assert!(held.sample(at(699), true).1);
+        }
+    }
+
+    #[test]
+    fn held_recoil_keeps_its_first_peak_and_lands_without_a_step() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for initial in [0., 1.] {
+            let mut held = Transition::at(initial, start);
+            let target = 1. - initial;
+            held.preview(target, start, true, false);
+            for ms in [75, 155, 340, 420, 450, 500, 530] {
+                let t = ms as f64 / 1000.;
+                let raw = crate::GlassSpring::SWITCH.at_seconds(
+                    f64::from(initial - target),
+                    0.,
+                    held.velocity.into(),
+                    t,
+                );
+                let (value, speed, _) = held.state(at(ms), true);
+                let weight = if ms <= 450 { 1. } else { 0.5 };
+                assert!((value - target - raw.value as f32 * weight).abs() < 1e-6);
+                assert!((speed - raw.velocity as f32 * weight).abs() < 1e-5);
+            }
+            for delay in [50, 140, 219, 220, 280] {
+                let mut x = held;
+                x.release(at(delay));
+                for t in [0.449, 0.451, 0.468, 0.489, 0.491, 0.560, 0.610, 0.697] {
+                    let numerical = (x.spring(t + 0.00025).0 - x.spring(t - 0.00025).0) / 0.0005;
+                    assert!((x.spring(t).1 - numerical).abs() < 0.001, "{delay}, {t}");
+                }
+                let (p, v) = x.spring(x.spring_end - 0.0001);
+                assert!((p - target).abs() < 1e-6 && v.abs() < 0.001);
+            }
         }
     }
 
