@@ -12,8 +12,8 @@ pub(crate) fn preview_press(w: &mut Window, owner: gpui::EntityId, part: usize, 
     }
 }
 
-/// The stationary offer only paints feedback. Losing tap eligibility removes
-/// the preview before a pan or directional edit gets its first sample.
+/// The stationary offer only paints feedback. A winning drag can read its
+/// timestamp during the handoff. A pan clears it before scrolling.
 pub(crate) fn on_press(
     w: &mut Window,
     owner: gpui::EntityId,

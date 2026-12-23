@@ -115,10 +115,9 @@ struct State {
 }
 
 impl State {
-    fn begin(&mut self, x: Pixels, w: &mut Window, cx: &mut Context<Self>) {
+    fn begin_edit(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         self.follow = None;
         self.last_pointer_value = None;
-        self.thumb.press(x);
         if let Some(edit) = &self.editing {
             edit(true, w, cx);
         }
@@ -525,19 +524,19 @@ impl RenderOnce for GlassSlider {
                                 }
                             },
                             move |pressed, drag, w, cx| match drag {
-                                Drag::Start { at: x, .. } => {
-                                    let down = w.touch_preview_started_at(pressed.entity_id());
+                                Drag::Start { origin, at: x } => {
+                                    let now = Instant::now();
+                                    let down = w
+                                        .touch_preview_started_at(pressed.entity_id())
+                                        .unwrap_or(now);
                                     focus::focus(&touch_focus, w, cx);
                                     pressed.update(cx, |s, cx| {
-                                        if let Some(at) = down {
-                                            // The drag can win before the first paint.
-                                            s.thumb.preview_touch(true, at);
-                                        }
+                                        s.thumb.claim_drag(origin, down, x, now);
                                         s.touch = Some(TouchEdit {
                                             original: s.value,
                                             restore: touch_change.clone(),
                                         });
-                                        s.begin(x, w, cx);
+                                        s.begin_edit(w, cx);
                                     });
                                     update(Input::Pointer(scale.at(bounds, x)), w, cx);
                                 }
@@ -664,6 +663,7 @@ impl RenderOnce for GlassSlider {
                     if pressed.read(cx).thumb.is_pressed() {
                         return;
                     }
+                    let at = Instant::now();
                     focus::focus(&focus, w, cx);
                     pressed.update(cx, |s, cx| {
                         // Keep Escape and assistive focus during the edit.
@@ -672,7 +672,8 @@ impl RenderOnce for GlassSlider {
                         {
                             s.pointer_focus = !crate::picker_access::pointer_takes_focus();
                         }
-                        s.begin(e.position.x, w, cx);
+                        s.thumb.press_at(e.position.x, at);
+                        s.begin_edit(w, cx);
                     });
                     down(
                         Input::Pointer(scale.at(pressed.read(cx).bounds, e.position.x)),

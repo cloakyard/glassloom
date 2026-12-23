@@ -110,6 +110,13 @@ impl GlassSliderThumb {
         self.preview
     }
 
+    pub(super) fn claim_drag(&mut self, origin: Pixels, down: Instant, x: Pixels, now: Instant) {
+        // The first directional sample already includes the travel that
+        // won the gesture. A repeated move at x adds no further strain.
+        self.press_at(origin, down);
+        self.move_at(x, now);
+    }
+
     pub(super) fn preview_touch(&mut self, held: bool, now: Instant) {
         if self.is_pressed() || self.preview == held {
             return;
@@ -391,10 +398,21 @@ mod tests {
                 // match a continuous hold throughout the handoff.
                 assert_eq!(drag.motion(at(ms), false), thumb.motion(at(ms), false));
             }
-            drag.move_at(px(75.), at(handoff + 10));
-            let moving = drag.sample_at(at(handoff + 35), false);
-            assert!(moving.strain > 0.);
-            assert_eq!(moving.lift, thumb.sample_at(at(handoff + 35), false).lift);
+            let mut pointer = GlassSliderThumb::default();
+            pointer.press_at(px(44.), now);
+            pointer.move_at(px(75.), at(handoff));
+            for mut touch in [thumb, GlassSliderThumb::default()] {
+                touch.claim_drag(px(44.), now, px(75.), at(handoff));
+                touch.move_at(px(75.), at(handoff + 1));
+                let peak = touch.sample_at(at(handoff + 35), false);
+                assert!(peak.strain > 0.);
+                assert_eq!(peak.lift, thumb.sample_at(at(handoff + 35), false).lift);
+                for dt in [0, 1, 35, 95, 180, 380] {
+                    let t = at(handoff + dt);
+                    assert_eq!(touch.motion(t, false), pointer.motion(t, false));
+                    assert_eq!(touch.sample_at(t, true), GlassSliderThumbFrame::HELD);
+                }
+            }
         }
         thumb.preview_touch(false, at(50));
         assert_eq!(thumb.sample_at(at(50), false), partial);
