@@ -322,16 +322,21 @@ impl RenderOnce for GlassSegmentedPicker {
         let accent = self
             .accent
             .unwrap_or_else(|| crate::control_style::selection(dark));
+        let standard = !self.opaque && crate::button::standard_contrast(window);
+        let mac26_standard = mac26 && standard;
         let track = match (dark, self.opaque) {
             (true, true) => rgba(0x38383aff),
             (false, true) => rgba(0xe5e5eaff),
+            (true, false) if mac26_standard => rgba(0xffffff14),
             (true, false) => rgba(0xffffff15),
             (false, false) => rgba(0x00000014),
         };
         // The label and the selection tint attenuate independently. Keep the
         // stronger foreground for solid surfaces and increased contrast.
         let normal = Hsla::from(rgb(if dark { 0xffffff } else { 0 }));
-        let standard = !self.opaque && crate::button::standard_contrast(window);
+        // On macOS 26 the divider changes the track by a tenth of the
+        // distance to the foreground, on both the teal and plum fields.
+        let divider = normal.opacity(if mac26_standard { 0.10 } else { 69. / 255. });
         let (unselected, unavailable) = if standard {
             (normal.opacity(0.85), normal.opacity(0.26))
         } else {
@@ -469,8 +474,11 @@ impl RenderOnce for GlassSegmentedPicker {
                 .h_full()
                 .w(width)
                 .flex()
+                // Center each line using its actual glyph advance. Centering
+                // the rounded text box shifted short labels left at 1×.
+                .flex_col()
                 .justify_center()
-                .items_center()
+                .text_center()
                 .rounded(px(6.))
                 .text_color(match (checked, disabled) {
                     (true, false) => rgba(0xffffffff).into(),
@@ -481,21 +489,31 @@ impl RenderOnce for GlassSegmentedPicker {
             if checked {
                 let tint = if !disabled {
                     1.
-                } else if mac26 && standard {
-                    0.44
+                } else if mac26_standard {
+                    0.42
                 } else {
                     0.7
                 };
                 item = item.bg(accent.opacity(tint));
             }
             if pressed {
-                let shade = match (dark, checked) {
-                    (true, true) => 0xffffff1b,
-                    (true, false) => 0xffffff2e,
-                    (false, true) => 0x00000018,
-                    (false, false) => 0x0000002b,
+                // The selected face responds like the filled slider rail.
+                // Dragging over an unselected option shades only the track.
+                let amount = match (dark, checked) {
+                    (_, true) if mac26_standard => 0.096,
+                    (false, false) if mac26_standard => 0.19,
+                    (true, true) => 27. / 255.,
+                    (true, false) => 46. / 255.,
+                    (false, true) => 24. / 255.,
+                    (false, false) => 43. / 255.,
                 };
-                item = item.child(div().absolute().inset_0().rounded(px(6.)).bg(rgba(shade)));
+                item = item.child(
+                    div()
+                        .absolute()
+                        .inset_0()
+                        .rounded(px(6.))
+                        .bg(normal.opacity(amount)),
+                );
             }
             if index > 0
                 && !checked
@@ -510,7 +528,7 @@ impl RenderOnce for GlassSegmentedPicker {
                         .top(px(5.))
                         .h(px(14.))
                         .w(px(1.))
-                        .bg(rgba(if dark { 0xffffff45 } else { 0x00000045 })),
+                        .bg(divider),
                 );
             }
             #[cfg(target_os = "windows")]
