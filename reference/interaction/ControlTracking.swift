@@ -160,10 +160,14 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         trace.mark("up")
         await contact("up", outside)
         try await frame("cancelled")
-        try await trace.finish(directory)
+        // Keep the same stream through the second lift. Restarting capture
+        // here would make stream startup indistinguishable from lens startup.
+        let repeatLift = kind == .toggleSwitch || kind == .slider
+        if !repeatLift { try await trace.finish(directory) }
         // Keep a stationary finger down beyond the long-press deadline.
         // A second contact must extinguish feedback without a tap or edit.
         let second = CGPoint(x: 75, y: 90)
+        if repeatLift { trace.mark("repeatStart") }
         await contact("down", start)
         // Sample a second press at the same offset as the first. Keep
         // the longer hold on its original clock, excluding capture cost.
@@ -172,11 +176,13 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         try await frame("repeat-press", wait: 100)
         try await clock.sleep(until: deadline)
         try await frame("steady", wait: 0)
+        if repeatLift { trace.mark("repeatExit") }
         await contact("down", second, finger: 2)
         try await frame("cancel-press", wait: 430)
         await contact("up", start)
         await contact("up", second, finger: 2)
         try await frame("after-press", wait: 180)
+        if repeatLift { try await trace.finish(directory) }
         await contact("down", start)
         try await frame("ready", wait: 180)
         if directional {

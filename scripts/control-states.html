@@ -203,6 +203,21 @@ function showMotion(){
    description.title='A strip inside the control must change by more than two levels in a median color channel before exit. This excludes focus outlines.';
   }
   cell.append(svg,description);
+  if(trace.holds){
+   trace.holds.forEach((hold,i)=>{
+    const line=document.createElement('p');
+    line.textContent=i?'Second hold · ':'First hold · ';
+    if(!hold)line.textContent+='No frame sampled after release';
+    else{
+     line.textContent+=hold.frames+' frames in '+Math.round(hold.duration)+' ms';
+     if(hold.gap!=null)line.textContent+=' · longest gap '+Math.round(hold.gap)+' ms';
+     for(const [patch,t] of Object.entries(hold.onset)){
+      line.textContent+=' · '+patch+(t==null?' change unsampled':' at '+Math.round(t)+' ms');
+     }
+    }
+    cell.append(line);
+   });
+  }
  }
 }
 function show(keep=true){

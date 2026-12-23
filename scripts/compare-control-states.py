@@ -80,6 +80,16 @@ def first_press(pixels, scale, control, times, baseline, exit_time):
     return result
 
 
+def lift_timing(pixels, scale, control, times, baseline, end):
+    """Limit both holds to the same 200 ms window, before exit or cancellation."""
+    end = min(end, 0.2)
+    held = times[(times >= 0) & (times < end)]
+    dt = np.diff(held)
+    return dict(onset=first_press(pixels, scale, control, times, baseline, end),
+                frames=len(held), duration=round(end * 1000, 2),
+                gap=round(float(dt.max()) * 1000, 2) if dt.size else None)
+
+
 def motion(folder, channels, control, scale):
     """Measure completed frames on the host clock, independent of still capture time."""
     traces = {}
@@ -101,6 +111,21 @@ def motion(folder, channels, control, scale):
             traces[channel] = None
             continue
         baseline = before[-1]
+        marks = log["events"]
+        repeat = "repeatStart" in marks
+        if repeat:
+            if (channel != "contact" or control not in ("Slider", "Switch")
+                    or not marks["up"] < marks["repeatStart"] < marks["repeatExit"]):
+                raise ValueError(f"Invalid second lift in {path}")
+            # Keep the existing plot and peak confined to the first gesture.
+            split = marks["repeatStart"] - marks["start"]
+            cutoff = np.searchsorted(times, split)
+            second = times - split
+            reset = np.flatnonzero((times >= marks["up"] - marks["start"]) & (times < split))
+            holds = [lift_timing(pixels, scale, control, times, baseline, marks["exit"] - marks["start"]),
+                     lift_timing(pixels, scale, control, second, reset[-1], marks["repeatExit"] - marks["repeatStart"])
+                     if reset.size else None]
+            times, pixels = times[:cutoff], pixels[:cutoff]
         if bar:
             # Amber fill has a high red channel against the teal field.
             values = (pixels[:, 0, :, 2] > 180).sum(axis=1) / scale
@@ -109,9 +134,12 @@ def motion(folder, channels, control, scale):
             roi = pixels[:, height//2-h:height//2+h, width//2-w:width//2+w, :3]
             reference = roi[baseline].astype(np.int16)
             values = [np.count_nonzero(np.any(np.abs(frame-reference) > 1, axis=2)) for frame in roi]
-        events = {k: round((v-log["events"]["start"])*1000, 2) for k, v in log["events"].items()}
+        events = {k: round((v-marks["start"])*1000, 2) for k, v in marks.items()
+                  if k not in ("repeatStart", "repeatExit")}
         traces[channel] = dict(events=events, samples=[
             [round(float(t)*1000, 2), float(v)] for t, v in zip(times[baseline:], values[baseline:], strict=True)])
+        if repeat:
+            traces[channel]["holds"] = holds
         if not bar:
             onset = first_press(pixels, scale, control, times, baseline,
                                 log["events"]["exit"] - log["events"]["start"])
