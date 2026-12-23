@@ -613,9 +613,13 @@ impl Panels {
                 )),
             }
             .child(if let Some(frame) = reveal {
+                let radius = px(crate::GlassCalibration::for_window(window, cx)
+                    .value(crate::GlassParameter::MenuPanelRadius));
+                let ink = frame.label_opacity(scroll.bounds(), radius, row_height);
                 panel.child(motion::RevealingList(
-                    list.opacity(frame.ink).into_any_element(),
+                    list.opacity(ink).into_any_element(),
                     frame,
+                    radius,
                 ))
             } else {
                 panel.child(list)

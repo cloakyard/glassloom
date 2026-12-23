@@ -533,7 +533,16 @@ fn peer(
     .size_full()
 }
 
-fn record_trigger(state: &Entity<State>, bounds: gpui::Bounds<gpui::Pixels>, cx: &mut App) {
+fn record_trigger(
+    state: &Entity<State>,
+    bounds: gpui::Bounds<gpui::Pixels>,
+    target: Option<gpui::Hitbox>,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    if let Some(target) = target {
+        crate::touch::on_press(window, state.entity_id(), target, |_| Some(0));
+    }
     if state.read(cx).trigger != bounds {
         state.update(cx, |s, cx| {
             s.trigger = bounds;
@@ -611,6 +620,16 @@ impl RenderOnce for GlassMenu {
             return div().id(self.id).absolute().size_0();
         }
         let focused = !disabled && focus.is_focused(window) && window.is_window_active();
+        // Keep the accessibility owner while suppressing the keyboard
+        // ring for a touch. Previewing must not open the popup or take
+        // focus from an editor before the recognizer awards the tap.
+        let ring = focused && !window.last_input_was_touch();
+        let preview = !disabled && !tracking.open && position.is_none();
+        let pressed =
+            tracking.open || (preview && window.touch_preview(state.entity_id()).is_some());
+        let hit = move |bounds, w: &mut Window, _: &mut App| {
+            preview.then(|| crate::touch::target(bounds, None, w))
+        };
         let dark = matches!(
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
@@ -628,22 +647,15 @@ impl RenderOnce for GlassMenu {
                 .opaque(opaque)
                 .with_adaptive_foreground(window);
         let [tint, foreground] = if self.title {
-            [
-                if tracking.open {
-                    rgba(0x88888833)
-                } else {
-                    rgba(0)
-                },
-                title_ink,
-            ]
+            [if pressed { rgba(0x88888833) } else { rgba(0) }, title_ink]
         } else if opaque {
             crate::GlassProfiles::current(cx).opaque_menu_trigger_colors(
                 window.appearance(),
                 self.trigger_backdrop.or(self.surface.backdrop),
-                tracking.open,
+                pressed,
             )
         } else {
-            let tint = match (dark, tracking.open) {
+            let tint = match (dark, pressed) {
                 (true, true) => 0xffffff33,
                 (true, false) => 0xffffff1a,
                 (false, true) => 0x0000002b,
@@ -672,33 +684,30 @@ impl RenderOnce for GlassMenu {
                         .absolute()
                         .inset_0()
                         .rounded(radius)
-                        .when(tracking.open, |el| {
+                        .when(pressed, |el| {
                             el.bg(rgba(if dark { 0xffffff33 } else { 0x00000022 }))
                         }),
                 )
                 .child(
-                    canvas(
-                        |_, _, _| (),
-                        move |bounds, _, w, cx| {
-                            record_trigger(&geometry, bounds, cx);
-                            let center = bounds.center();
-                            let mut path = PathBuilder::stroke(px(1.6));
-                            let sign = if rtl { -1. } else { 1. };
-                            for x in [-6., 1.] {
-                                path.move_to(center + point(px(x * sign), px(-6.)));
-                                path.line_to(center + point(px((x + 6.) * sign), px(0.)));
-                                path.line_to(center + point(px(x * sign), px(6.)));
-                            }
-                            if let Ok(path) = path.build() {
-                                w.paint_path(path, ink);
-                            }
-                        },
-                    )
+                    canvas(hit, move |bounds, target, w, cx| {
+                        record_trigger(&geometry, bounds, target, w, cx);
+                        let center = bounds.center();
+                        let mut path = PathBuilder::stroke(px(1.6));
+                        let sign = if rtl { -1. } else { 1. };
+                        for x in [-6., 1.] {
+                            path.move_to(center + point(px(x * sign), px(-6.)));
+                            path.line_to(center + point(px((x + 6.) * sign), px(0.)));
+                            path.line_to(center + point(px(x * sign), px(6.)));
+                        }
+                        if let Ok(path) = path.build() {
+                            w.paint_path(path, ink);
+                        }
+                    })
                     .absolute()
                     .inset_0()
                     .size_full(),
                 )
-                .when(focused, |el| {
+                .when(ring, |el| {
                     el.child(
                         div()
                             .absolute()
@@ -744,38 +753,35 @@ impl RenderOnce for GlassMenu {
                         .child(self.label.clone()),
                 )
                 .child(
-                    canvas(
-                        |_, _, _| (),
-                        move |bounds, _, w, cx| {
-                            #[cfg(all(target_os = "linux", gpui_accesskit))]
-                            if !disabled && !opaque && !tracking.open {
-                                w.prepare_glass(bounds, gpui::GlassPreparation::SURFACE);
-                            }
-                            record_trigger(&geometry, bounds, cx);
-                            // Measure the entire button for the reveal. Only
-                            // the chevron is inset at the trailing edge.
-                            let c = point(
-                                if rtl {
-                                    bounds.left() + px(13.)
-                                } else {
-                                    bounds.right() - px(13.)
-                                },
-                                bounds.center().y,
-                            );
-                            let mut path = PathBuilder::stroke(px(1.6));
-                            path.move_to(c + point(px(-3.4), px(-1.6)));
-                            path.line_to(c + point(px(0.), px(1.6)));
-                            path.line_to(c + point(px(3.4), px(-1.6)));
-                            if let Ok(path) = path.build() {
-                                w.paint_path(path, foreground);
-                            }
-                        },
-                    )
+                    canvas(hit, move |bounds, target, w, cx| {
+                        #[cfg(all(target_os = "linux", gpui_accesskit))]
+                        if !disabled && !opaque && !tracking.open {
+                            w.prepare_glass(bounds, gpui::GlassPreparation::SURFACE);
+                        }
+                        record_trigger(&geometry, bounds, target, w, cx);
+                        // Measure the entire button for the reveal. Only
+                        // the chevron is inset at the trailing edge.
+                        let c = point(
+                            if rtl {
+                                bounds.left() + px(13.)
+                            } else {
+                                bounds.right() - px(13.)
+                            },
+                            bounds.center().y,
+                        );
+                        let mut path = PathBuilder::stroke(px(1.6));
+                        path.move_to(c + point(px(-3.4), px(-1.6)));
+                        path.line_to(c + point(px(0.), px(1.6)));
+                        path.line_to(c + point(px(3.4), px(-1.6)));
+                        if let Ok(path) = path.build() {
+                            w.paint_path(path, foreground);
+                        }
+                    })
                     .absolute()
                     .inset_0()
                     .size_full(),
                 )
-                .when(focused, |el| {
+                .when(ring, |el| {
                     el.child(
                         div()
                             .absolute()

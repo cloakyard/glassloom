@@ -17,7 +17,9 @@ pub(super) struct Reveal {
     near: f32,
     carry: f32,
     round: f32,
-    pub ink: f32,
+    ink: f32,
+    pub diffusion: f32,
+    pub shadow: f32,
 }
 
 impl Reveal {
@@ -44,17 +46,25 @@ impl Reveal {
         };
         // Carry both ends away from the trigger together for the
         // first few frames. The trailing edge then returns separately.
-        let u = (time / 78.).min(1.) as f32;
+        let ramp = |delay: f64, span: f64| {
+            let u = ((time - delay) / span).clamp(0., 1.) as f32;
+            u * u * (3. - 2. * u)
+        };
         Some(Self {
             source,
             horizontal,
             reverse,
-            carry: u * u * (3. - 2. * u),
+            carry: ramp(0., 78.),
             lead: progress(12., 310.),
             across: progress(43., 285.),
             near: progress(83., 230.),
             round: progress(112., 234.),
-            ink: progress(98., 204.).clamp(0., 1.),
+            // Diffuse the backing before bringing the type into focus.
+            // Keep the fade gradual even if the mask clears in one frame.
+            diffusion: progress(98., 204.).clamp(0., 1.),
+            ink: ramp(155., 100.),
+            // A small lens over the trigger has no full-panel shadow.
+            shadow: progress(65., 235.).clamp(0., 1.),
         })
     }
 
@@ -114,11 +124,38 @@ impl Reveal {
         let limit = bounds.size.width.min(bounds.size.height) * 0.5;
         (target + (px(80.) - target) * (1. - self.round)).clamp(px(0.), limit)
     }
+
+    fn content_mask(self, panel: Bounds<Pixels>, radius: Pixels) -> Bounds<Pixels> {
+        let mut visible = self.bounds(panel);
+        let inset = self.radius(visible, radius) * (1. - std::f32::consts::FRAC_1_SQRT_2);
+        visible.origin += point(inset, inset);
+        visible.size.width -= inset * 2.;
+        visible.size.height -= inset * 2.;
+        visible
+    }
+
+    // Fade text through the padding, rather than slicing off the first
+    // glyphs of every command when the growing lens is still circular.
+    pub fn label_opacity(self, panel: Bounds<Pixels>, radius: Pixels, row_height: Pixels) -> f32 {
+        if self.ink == 0. || panel.size.width <= px(0.) || panel.size.height <= px(0.) {
+            return 0.;
+        }
+        let mask = self.content_mask(panel, radius);
+        let dx = (mask.left() - panel.left()).max(panel.right() - mask.right());
+        let dy = (mask.top() - panel.top()).max(panel.bottom() - mask.bottom());
+        // Five points of panel padding, eight at the shorter end of
+        // a command, and a centered 16 pt line of type.
+        let room = |cut: Pixels, margin: Pixels| 1. - (cut - px(5.)) / margin;
+        let fit = room(dx, px(8.))
+            .min(room(dy, (row_height - px(16.)) * 0.5))
+            .clamp(0., 1.);
+        self.ink * fit * fit * (3. - 2. * fit)
+    }
 }
 
 // Mask only paint, after GPUI has performed layout and registered all hits.
 // Never retain a closed command or duplicate the list during a transition.
-pub(super) struct RevealingList(pub AnyElement, pub Reveal);
+pub(super) struct RevealingList(pub AnyElement, pub Reveal, pub Pixels);
 
 #[cfg(not(gpui_accesskit))]
 impl gpui::IntoElement for RevealingList {
@@ -169,12 +206,9 @@ impl Element for RevealingList {
     ) {
         // A square paint mask would flash the first highlighted row
         // outside the moving glass. Inscribe it while the rim is round.
-        let mut visible = self.1.bounds(bounds);
-        let inset = self.1.radius(visible, px(0.)) * (1. - std::f32::consts::FRAC_1_SQRT_2);
-        visible.origin += point(inset, inset);
-        visible.size.width -= inset * 2.;
-        visible.size.height -= inset * 2.;
-        let mask = ContentMask { bounds: visible };
+        let mask = ContentMask {
+            bounds: self.1.content_mask(bounds, self.2),
+        };
         w.with_content_mask(Some(mask), |w| self.0.paint(w, cx));
     }
 }
@@ -220,8 +254,56 @@ mod tests {
         assert!(drop.bounds(panel).top() > mid.bounds(panel).top());
         assert!(mid.bounds(panel).bottom() > drop.bounds(panel).bottom());
         assert!(mid.radius(mid.bounds(panel), px(20.)) > px(44.));
-        assert!(mid.ink > 0. && mid.ink < 1.);
+        assert!(mid.diffusion > 0. && mid.diffusion < 1.);
+        assert_eq!(mid.ink, 0.);
+        assert_eq!(at(0).shadow, 0.);
+        assert!(mid.shadow > 0. && mid.shadow < 1.);
+        assert_eq!(at(390).shadow, 1.);
         assert_eq!(at(390).bounds(panel), panel);
+    }
+
+    #[test]
+    fn a_revealing_menu_never_slices_a_visible_label() {
+        let panel = Bounds::new(point(px(48.), px(69.)), size(px(148.), px(197.)));
+        let duration = Duration::from_millis(400);
+        for (horizontal, reverse, x, y, w, h) in [
+            (false, false, 53., 42., 91., 24.),
+            (false, true, 105., 269., 91., 24.),
+            (true, false, 48., 130., 0., 44.),
+            (true, true, 196., 130., 0., 44.),
+        ] {
+            let source = Bounds::new(point(px(x), px(y)), size(px(w), px(h)));
+            for radius in [px(0.), px(13.), px(16.)] {
+                let mut previous = 0.;
+                let mut fading = 0;
+                for i in 0..24 {
+                    let frame = Reveal::sample(
+                        source,
+                        horizontal,
+                        reverse,
+                        Duration::from_secs_f64(i as f64 / 60.),
+                        duration,
+                    )
+                    .unwrap();
+                    let ink = frame.label_opacity(panel, radius, px(44.));
+                    assert!(ink >= previous && ink <= 1.);
+                    previous = ink;
+                    if ink > 0. {
+                        let mask = frame.content_mask(panel, radius);
+                        assert!(mask.contains(&(panel.origin + point(px(13.), px(19.)))));
+                        assert!(
+                            mask.contains(&point(
+                                panel.right() - px(13.),
+                                panel.bottom() - px(19.)
+                            ))
+                        );
+                        fading += usize::from(ink < 1.);
+                    }
+                }
+                assert!(fading >= 2);
+                assert_eq!(previous, 1.);
+            }
+        }
     }
 
     #[test]

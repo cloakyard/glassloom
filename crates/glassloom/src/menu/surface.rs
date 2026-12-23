@@ -86,7 +86,7 @@ impl GlassMenuSurface {
         let profile = GlassCalibration::for_window(window, cx);
         let radius = px(profile.value(GlassParameter::MenuPanelRadius));
         let shadow = gpui::Rgba {
-            a: profile.value(GlassParameter::MenuShadowOpacity),
+            a: profile.value(GlassParameter::MenuShadowOpacity) * reveal.map_or(1., |f| f.shadow),
             ..rgba(0)
         };
         let shadow = BoxShadow {
@@ -108,14 +108,16 @@ impl GlassMenuSurface {
                     } else {
                         (bounds, radius)
                     };
-                    #[cfg(gpui_accesskit)]
-                    w.paint_drop_shadows(bounds, radius.into(), &[shadow]);
-                    #[cfg(not(gpui_accesskit))]
-                    w.paint_shadows(bounds, radius.into(), &[shadow]);
+                    if shadow.color.a > 0. {
+                        #[cfg(gpui_accesskit)]
+                        w.paint_drop_shadows(bounds, radius.into(), &[shadow]);
+                        #[cfg(not(gpui_accesskit))]
+                        w.paint_shadows(bounds, radius.into(), &[shadow]);
+                    }
                     // Begin with clearer material over the opener, then
                     // diffuse the backdrop as the commands come into focus.
                     let strength =
-                        reveal.map_or(self.strength, |f| self.strength * (0.4 + 0.6 * f.ink));
+                        reveal.map_or(self.strength, |f| self.strength * (0.4 + 0.6 * f.diffusion));
                     GlassSurface::at_strength(strength, radius)
                         .opaque(self.opaque)
                         .paint_lens(
