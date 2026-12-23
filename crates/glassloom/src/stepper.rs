@@ -53,21 +53,104 @@ impl Half {
     }
 }
 
+// A mouse press owns the repeat clock until release. Leaving either half
+// pauses it, while re-entering or crossing the seam retargets the next tick.
+struct Hold {
+    over: Option<Half>,
+    next: Instant,
+}
+
+impl Hold {
+    fn begin(half: Half, now: Instant) -> Self {
+        Self {
+            over: Some(half),
+            next: now + INITIAL_DELAY,
+        }
+    }
+
+    fn retarget(&mut self, over: Option<Half>, now: Instant) {
+        if self.over.is_none() && over.is_some() && self.next <= now {
+            self.next = now + INTERVAL;
+        }
+        self.over = over;
+    }
+
+    fn tick(&mut self, now: Instant) -> Option<Half> {
+        let half = self.over?;
+        if now < self.next {
+            return None;
+        }
+        self.next += INTERVAL;
+        if self.next <= now {
+            self.next = now + INTERVAL;
+        }
+        Some(half)
+    }
+}
+
 struct State {
     focus: FocusHandle,
     bounds: Bounds<Pixels>,
     value: f64,
-    held: Option<Half>,
-    generation: u64,
+    hold: Option<Hold>,
+    repeat: Option<gpui::Task<()>>,
     adjust: Option<Adjust>,
 }
 
 impl State {
     fn stop(&mut self, cx: &mut Context<Self>) {
-        if self.held.take().is_some() {
-            self.generation = self.generation.wrapping_add(1);
+        self.repeat = None;
+        if self.hold.take().is_some() {
             cx.notify();
         }
+    }
+
+    fn retarget(&mut self, over: Option<Half>, w: &Window, cx: &mut Context<Self>) {
+        let Some(hold) = &mut self.hold else { return };
+        if hold.over == over {
+            return;
+        }
+        hold.retarget(over, Instant::now());
+        if over.is_none() {
+            self.repeat = None;
+        } else if self.repeat.is_none() {
+            self.schedule(w, cx);
+        }
+        cx.notify();
+    }
+
+    fn schedule(&mut self, w: &Window, cx: &mut Context<Self>) {
+        let Some(mut next) = self.hold.as_ref().map(|hold| hold.next) else {
+            return;
+        };
+        let weak = cx.weak_entity();
+        // Dropping the task cancels its wake on exit, blur, release or removal.
+        // Read the current binding and direction after waking, never at press time.
+        self.repeat = Some(w.spawn(cx, async move |cx| {
+            loop {
+                cx.background_executor()
+                    .timer(next.saturating_duration_since(Instant::now()))
+                    .await;
+                let wake = cx.update(|w, cx| {
+                    let state = weak.upgrade()?;
+                    if !w.is_window_active() {
+                        state.update(cx, |s, cx| s.stop(cx));
+                        return None;
+                    }
+                    let (half, at, adjust) = state.update(cx, |s, _| {
+                        let hold = s.hold.as_mut()?;
+                        hold.over?;
+                        Some((hold.tick(Instant::now()), hold.next, s.adjust.clone()?))
+                    })?;
+                    if let Some(half) = half {
+                        adjust(Input::Key(half.key()), w, cx);
+                    }
+                    Some(at)
+                });
+                let Ok(Some(at)) = wake else { break };
+                next = at;
+            }
+        }));
     }
 }
 
@@ -184,8 +267,8 @@ impl RenderOnce for GlassStepper {
                 focus,
                 bounds: Default::default(),
                 value,
-                held: None,
-                generation: 0,
+                hold: None,
+                repeat: None,
                 adjust: None,
             }
         });
@@ -212,10 +295,18 @@ impl RenderOnce for GlassStepper {
         let held = state.update(cx, |s, cx| {
             s.value = value;
             s.adjust = Some(adjust.clone());
-            if disabled || s.held.is_some_and(|half| !half.available(scale, value)) {
+            if disabled {
                 s.stop(cx);
+            } else if s
+                .hold
+                .as_ref()
+                .and_then(|h| h.over)
+                .is_some_and(|half| !half.available(scale, value))
+            {
+                // The limit stops this arrow. The opposite arrow can still be reached.
+                s.retarget(None, window, cx);
             }
-            s.held
+            s.hold.as_ref().and_then(|h| h.over)
         });
         let focused = !disabled && focus.is_focused(window) && window.is_window_active();
         let dark = matches!(
@@ -332,15 +423,23 @@ impl RenderOnce for GlassStepper {
                             .border_widths(px(3.)),
                     );
                 }
-                if let Some(half) = held {
+                if !disabled {
+                    // Register before mouse-down so a quick exit before the
+                    // first pressed repaint cannot leave auto-repeat armed.
                     let tracking = paint_state.clone();
-                    w.on_mouse_event(move |e: &MouseMoveEvent, phase, _, cx| {
-                        if phase.capture()
-                            && (e.pressed_button != Some(MouseButton::Left)
-                                || Half::at(bounds, e.position) != Some(half))
-                        {
-                            tracking.update(cx, |s, cx| s.stop(cx));
+                    w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
+                        if !phase.capture() || tracking.read(cx).hold.is_none() {
+                            return;
                         }
+                        tracking.update(cx, |s, cx| {
+                            if e.pressed_button != Some(MouseButton::Left) {
+                                s.stop(cx);
+                            } else {
+                                let over = Half::at(bounds, e.position)
+                                    .filter(|half| half.available(scale, s.value));
+                                s.retarget(over, w, cx);
+                            }
+                        });
                     });
                 }
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
@@ -439,53 +538,13 @@ impl RenderOnce for GlassStepper {
                     if !half.available(scale, state.read(cx).value) {
                         return;
                     }
-                    let generation = state.update(cx, |s, cx| {
-                        s.stop(cx);
-                        s.held = Some(half);
+                    state.update(cx, |s, cx| {
+                        s.hold = Some(Hold::begin(half, Instant::now()));
+                        s.schedule(w, cx);
                         cx.notify();
-                        s.generation
                     });
                     crate::request_glass_frame(w);
                     down(Input::Key(half.key()), w, cx);
-                    // Hold only a weak handle while asleep. The original gesture
-                    // cannot wake up a replacement, or a later press on this view.
-                    let weak = state.downgrade();
-                    w.spawn(cx, async move |cx| {
-                        let mut deadline = Instant::now() + INITIAL_DELAY;
-                        loop {
-                            cx.background_executor()
-                                .timer(deadline.saturating_duration_since(Instant::now()))
-                                .await;
-                            let keep = cx.update(|w, cx| {
-                                let Some(state) = weak.upgrade() else {
-                                    return false;
-                                };
-                                let s = state.read(cx);
-                                if !w.is_window_active()
-                                    || s.generation != generation
-                                    || s.held != Some(half)
-                                {
-                                    return false;
-                                }
-                                let Some(adjust) = s.adjust.clone() else {
-                                    return false;
-                                };
-                                adjust(Input::Key(half.key()), w, cx);
-                                true
-                            });
-                            if !matches!(keep, Ok(true)) {
-                                break;
-                            }
-                            // Keep the original cadence without replaying missed
-                            // steps in a burst when the host stalls.
-                            deadline += INTERVAL;
-                            let now = Instant::now();
-                            if deadline <= now {
-                                deadline = now + INTERVAL;
-                            }
-                        }
-                    })
-                    .detach();
                 })
                 .on_mouse_up(MouseButton::Left, release.clone())
                 .on_mouse_up_out(MouseButton::Left, release)
@@ -511,6 +570,29 @@ impl RenderOnce for GlassStepper {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn crossing_and_reentry_share_one_repeat_clock_without_catching_up() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let mut press = Hold::begin(Half::Up, start);
+        press.retarget(None, at(70));
+        press.retarget(Some(Half::Up), at(250));
+        assert_eq!(press.tick(at(499)), None);
+        assert_eq!(press.tick(at(500)), Some(Half::Up));
+        press.retarget(Some(Half::Down), at(590));
+        assert_eq!(press.tick(at(599)), None);
+        assert_eq!(press.tick(at(600)), Some(Half::Down));
+        press.retarget(None, at(630));
+        assert_eq!(press.tick(at(1200)), None);
+        press.retarget(Some(Half::Down), at(1300));
+        assert_eq!(press.tick(at(1301)), None);
+        assert_eq!(press.tick(at(1400)), Some(Half::Down));
+        assert_eq!(press.tick(at(1870)), Some(Half::Down));
+        assert_eq!(press.tick(at(1871)), None);
+        assert_eq!(press.tick(at(1970)), Some(Half::Down));
+    }
+
     #[test]
     fn both_halves_stop_at_bounds_and_allow_short_last_steps() {
         let s = GlassValueRange::new(-1.0..=4.0).step(2.);

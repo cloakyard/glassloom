@@ -3061,6 +3061,8 @@ On Linux, the [light](../evidence/interaction/timed/linux/light/results.json) an
 
 ### Desktop stepper
 
+The [macOS 26.7.3 Quartz replay](https://github.com/cloakyard/glassloom/actions/runs/51404331211) at 1× exposed two differences in both appearances with standard and reduced effects. After a press, exit and return, SwiftUI reached 20 while Glassloom stopped at 14. Dragging from Up to Down then reversed SwiftUI’s repeats while Glassloom stayed at 12. The updated replay keeps the 850 ms image for inspection and waits another 500 ms before checking the lower bound. The last repeat sometimes fell just after that image.
+
 The [SwiftUI Stepper](https://developer.apple.com/documentation/swiftui/stepper) in the [native fixture](../reference/interaction/StepperReference.swift) uses a hidden label, a range of 0 through 20 and a step of two. Both windows ran the [same pointer replay](../reference/interaction/StepperReplay.swift) on macOS 27.2.1 at 2×. The verifier centers the 40 × 48 pixel crop in each window, accounting for GPUI’s one additional point of window height. The measurements cover the default compact face on one teal background.
 
 | Appearance | First repeat, SwiftUI / Glassloom | Median later interval, SwiftUI / Glassloom | Resting RGB error | Held RGB error |

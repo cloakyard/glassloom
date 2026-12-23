@@ -53,7 +53,7 @@ private enum SpecimenKind: String {
         case .glass, .prominent, .plain, .bordered: return [0, 1]
         case .picker: return [2, 1]
         case .toggleSwitch: return [1, 1]
-        case .stepper: return [14, 2]
+        case .stepper: return [20, 5]
         case .slider: return [10000, 1]
         }
     }
@@ -290,7 +290,11 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
             try await Task.sleep(for: .milliseconds(90))
             let lower = CGPoint(x: 180, y: 176)
             try await mouse(.leftMouseDragged, lower)
+            // At 850 ms the final repeat races the screenshot. Keep the
+            // diagnostic still, then hold through the lower limit so the
+            // binding and exact callback count are deterministic.
             try await frame("crossed", wait: 850)
+            try await Task.sleep(for: .milliseconds(500))
             try await mouse(.leftMouseUp, lower)
             try await frame("crossed-release", settled: true)
         }
@@ -424,7 +428,7 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
             }
         }
     } else if states["cancelled"] != kind.afterExit || states["released"] != kind.afterReturn
-        || (kind == .stepper && states["crossed-release"] != [12, 3]) {
+        || (kind == .stepper && states["crossed-release"] != [0, 12]) {
         throw ReplayError(message: "Unexpected tracking for \(kind.rawValue): \(states)")
     }
 }
