@@ -2982,7 +2982,7 @@ GlassButton::toggle("soundings", "Soundings", self.soundings, move |on, _, cx| {
 
 The regular-size button shows an accent when selected. Off and mixed look alike, as in the [SwiftUI comparison](research.md#glass-toggle-button). Use a checkbox when people need to see a mixed selection. For groups, derive the state with `CheckState::from_values` and apply the requested Boolean to every item. The button supports `.control_size(...)`, `.track_focus(...)`, `.disabled(...)` and `.strength(...)`. Strength controls the glass behind the unselected label. The selected face uses the accent color.
 
-For a standalone text toggle on a uniform background, pass the same opaque sRGB color to `.opaque_backdrop(background)` and the parent’s `.bg(background)`. The default solid face uses this hint with Reduce Transparency on macOS or `.opaque(true)` on desktop. The hint never enables sampling. A custom strength, increased contrast or an invalid or translucent color skips this tint. Try adding `--opaque` after `--button` in the commands below.
+For a standalone text toggle or a regular-size glass action on a uniform background, pass the same opaque sRGB color to `.opaque_backdrop(background)` and the parent’s `.bg(background)`. The default solid face uses this hint with Reduce Transparency on macOS or `.opaque(true)` on desktop. The hint never enables sampling. A custom strength, increased contrast, an active accent or an invalid or translucent color skips this tint. Try adding `--opaque` after `--button` in the commands below.
 
 In the development build, a checkbox or toggle button cancels a mouse press if the host renders a different check state before release. This protects changes from a shortcut or another view. If the value stays the same, dragging out and back still activates the control on release.
 
@@ -3394,6 +3394,8 @@ let indicators = div().w(px(240.)).flex().flex_col().child(download).child(stora
 ```
 
 Bars take the available width. Use `.circular()` for a 32 pt progress ring or a 58 pt capacity ring. The gauge requires a finite increasing range. Both controls clamp out-of-range values and treat NaN as the minimum. They expose the current reading without adding an extra Tab stop. Call `cx.notify()` after a host value changes. On Windows, supply a stable ID and a meaningful label for each indicator. UI Automation reads its name and range. An indeterminate progress indicator keeps its name and omits the numeric range until the total is known.
+
+In the 0.3 development build, a linear progress bar shows its first value immediately. Later changes ease over 500 ms. A new destination preserves forward motion and a reversal starts at the current edge. Set `.animation_duration(std::time::Duration::from_millis(250))` to shorten the transition or use `Duration::ZERO` for a host that already animates its values. App and system Reduce Motion take priority. Accessibility clients receive the new value immediately. Gauges, rings and timers keep their own behavior.
 
 When a total is unavailable, switch between the two constructors with the same ID and label. For example, let the host supply a fraction as an `Option<f64>`.
 
