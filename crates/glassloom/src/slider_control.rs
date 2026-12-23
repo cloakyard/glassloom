@@ -425,6 +425,10 @@ impl RenderOnce for GlassSlider {
                 if animating || offset != target {
                     w.request_animation_frame();
                 }
+                #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                if !disabled && !reduced && !self.opaque && !contact && !animating {
+                    w.prepare_interactive_glass(bounds);
+                }
                 if show_ring && !w.last_input_was_touch() {
                     w.paint_quad(
                         gpui::outline(bounds, rgba(0x2484ff98), Default::default())

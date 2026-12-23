@@ -26,6 +26,8 @@ on:
       - 'patches/desktop_touch.rs'
       - 'patches/touch_*.rs'
       - 'patches/gpui-0.2.2-touch-*.patch'
+      - 'patches/gpui-0.2.2-metal-thumb.patch'
+      - 'crates/glassloom/src/spring.rs'
       - 'reference/interaction/CheckboxReference.swift'
       - 'reference/interaction/PickerReference.swift'
       - 'reference/interaction/StepperReference.swift'

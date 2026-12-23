@@ -830,7 +830,10 @@ impl RenderOnce for GlassSwitch {
                 w.insert_hitbox(hit, gpui::HitboxBehavior::Normal)
             },
             move |bounds: Bounds<Pixels>, _hitbox, w, _cx| {
-                #[cfg(all(target_os = "linux", gpui_accesskit))]
+                #[cfg(any(
+                    all(target_os = "linux", gpui_accesskit),
+                    all(target_os = "macos", not(gpui_accesskit))
+                ))]
                 if motion == GlassSwitchMotion::Glass && !self.opaque && frame.lift == 0. {
                     w.prepare_interactive_glass(bounds);
                 }

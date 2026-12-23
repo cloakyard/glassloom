@@ -1,0 +1,123 @@
+--- a/src/scene.rs
++++ b/src/scene.rs
+@@ -23,4 +23,6 @@
+ #[derive(Default)]
+ pub(crate) struct Scene {
++    #[cfg(all(target_os = "macos", glass_quads))]
++    pub(crate) prepare_thumb: bool,
+     pub(crate) paint_operations: Vec<PaintOperation>,
+     primitive_bounds: BoundsTree<ScaledPixels>,
+@@ -37,4 +39,8 @@
+ impl Scene {
+     pub fn clear(&mut self) {
++        #[cfg(all(target_os = "macos", glass_quads))]
++        {
++            self.prepare_thumb = false;
++        }
+         self.paint_operations.clear();
+         self.primitive_bounds.clear();
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -3205,4 +3205,19 @@
+     }
+
++    /// Request one offscreen Metal draw for a visible, resting glass thumb.
++    #[cfg(target_os = "macos")]
++    pub fn prepare_interactive_glass(&mut self, bounds: Bounds<Pixels>) {
++        #[cfg(glass_quads)]
++        if !self.next_frame.scene.prepare_thumb
++            && !self.reduced_transparency()
++            && self.element_opacity() > 0.
++            && self.content_mask().bounds.intersects(&bounds)
++        {
++            self.next_frame.scene.prepare_thumb = true;
++        }
++        #[cfg(not(glass_quads))]
++        let _ = bounds;
++    }
++
+     /// Record a calibrated glass surface at the current paint position.
+     #[cfg(glass_quads)]
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -133,4 +133,5 @@
+     report_gpu_time: bool,
+     glass_pipeline: metal::RenderPipelineState,
++    prepared_thumb: bool,
+     glass_backdrops: Vec<metal::Texture>,
+     underlines_pipeline_state: metal::RenderPipelineState,
+@@ -310,4 +311,5 @@
+             glass_pipeline,
+             glass_backdrops: Vec::new(),
++            prepared_thumb: false,
+             underlines_pipeline_state,
+             monochrome_sprites_pipeline_state,
+@@ -527,4 +529,14 @@
+                         command_buffer.present_drawable(drawable);
+                         command_buffer.commit();
++                    }
++                    // Submit the real frame first. Any actual glass pass already
++                    // exercised this pipeline, even if the window later resizes.
++                    if !self.prepared_thumb {
++                        if !self.glass_backdrops.is_empty() {
++                            self.prepared_thumb = true;
++                        } else if scene.prepare_thumb {
++                            self.prepare_thumb();
++                            self.prepared_thumb = true;
++                        }
+                     }
+                     return;
+@@ -899,4 +911,53 @@
+     }
+
++    // Compiling a pipeline state does not guarantee a cheap first draw.
++    // Exercise the Clear lens once without a drawable, a window snapshot,
++    // a retained texture or a wait on the UI thread. Both textures are
++    // private and the input is cleared before it can be sampled.
++    fn prepare_thumb(&self) {
++        let desc = metal::TextureDescriptor::new();
++        desc.set_width(2);
++        desc.set_height(2);
++        desc.set_pixel_format(MTLPixelFormat::BGRA8Unorm);
++        desc.set_storage_mode(metal::MTLStorageMode::Private);
++        desc.set_usage(metal::MTLTextureUsage::RenderTarget | metal::MTLTextureUsage::ShaderRead);
++        let input = self.device.new_texture(&desc);
++        let output = self.device.new_texture(&desc);
++        let commands = self.command_queue.new_command_buffer();
++        let pass = metal::RenderPassDescriptor::new();
++        let color = pass.color_attachments().object_at(0).unwrap();
++        color.set_texture(Some(&input));
++        color.set_load_action(metal::MTLLoadAction::Clear);
++        color.set_clear_color(metal::MTLClearColor::new(0., 0., 0., 1.));
++        color.set_store_action(metal::MTLStoreAction::Store);
++        commands.new_render_command_encoder(pass).end_encoding();
++        color.set_texture(Some(&output));
++        let encoder = commands.new_render_command_encoder(pass);
++        let origin = [0_f32; 2];
++        encoder.set_fragment_texture(0, Some(&input));
++        encoder.set_fragment_bytes(0, mem::size_of_val(&origin) as u64, origin.as_ptr().cast());
++        let bounds = Bounds::new(Point::default(), size(ScaledPixels(2.), ScaledPixels(2.)));
++        let thumb = Quad {
++            bounds,
++            content_mask: ContentMask { bounds },
++            corner_radii: crate::Corners::all(ScaledPixels(1.)),
++            background: crate::white().into(),
++            glass_scale: 1.,
++            glass_bend: -1.,
++            glass_frost: 0.45,
++            glass_members: 1,
++            ..Default::default()
++        };
++        let bytes = mem::size_of::<Quad>();
++        let mut instances = InstanceBuffer {
++            metal_buffer: self.device.new_buffer(bytes as u64, MTLResourceOptions::StorageModeShared),
++            size: bytes,
++        };
++        let mut offset = 0;
++        self.draw_quads(&[thumb], &mut instances, &mut offset, size(2.into(), 2.into()), encoder);
++        encoder.end_encoding();
++        commands.commit();
++    }
++
+     fn snapshot_backdrop(
+         &mut self,
