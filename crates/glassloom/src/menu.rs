@@ -222,10 +222,14 @@ fn activate(state: &Entity<State>, action: &PressAction, w: &mut Window, cx: &mu
 }
 
 fn open(state: &Entity<State>, pressed: bool, w: &mut Window, cx: &mut App) {
-    state.update(cx, |s, cx| {
+    let opening = state.update(cx, |s, cx| {
+        let opening = !s.tracking.open;
         // Capture availability on the original dispatch path. While the menu
         // owns focus its path no longer contains the field or pane.
-        if !s.tracking.open {
+        if opening {
+            // Start the root reveal at activation. Command queries and focus
+            // transfer may already occupy part of its first display interval.
+            s.reveals.push(std::time::Instant::now());
             s.snapshot = s.app_menu.as_ref().map(|menu| menu.items(w, cx));
         }
         if (s.app_menu.is_some() || !crate::button::keyboard_navigation(cx))
@@ -242,8 +246,12 @@ fn open(state: &Entity<State>, pressed: bool, w: &mut Window, cx: &mut App) {
         s.touch_rows = w.is_touch_tap() || w.is_touch_hold();
         let mut tracking = Tracking::opened(pressed && !s.touch_rows);
         tracking.active = s.first_enabled;
-        s.set(tracking, cx)
+        s.set(tracking, cx);
+        opening
     });
+    if opening {
+        crate::request_glass_frame(w);
+    }
 }
 
 /// Keep the menu alive across the frame where More disappears. Its owner
@@ -984,11 +992,15 @@ impl RenderOnce for GlassMenu {
                         });
                     }
                     "up" | "down" => {
+                        let opening = !next.open;
                         next.open = true;
                         next.step(current, key == "down");
                         state.update(cx, |s, cx| {
                             s.highlight(next, current, self.preview_delay, w, cx)
                         });
+                        if opening {
+                            crate::request_glass_frame(w);
+                        }
                     }
                     _ => return,
                 }
