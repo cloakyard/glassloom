@@ -24,7 +24,8 @@ for index, (key, percent) in enumerate(zip(("Home", "1", "2", "3", "4", "5", "En
         eventually(lambda: abs(value.get_current_value()-percent/100) < 1e-6, f"{name} failed at {percent}")
         row[name] = dict(role=node.get_role_name(), value=value.get_current_value(),
                          min=value.get_minimum_value(), max=value.get_maximum_value())
-    time.sleep(.15)
+    # Read the target first, then compare the settled 500 ms fill.
+    time.sleep(.65)
     snapshot(backend, geometry, f"{out}/frame-{index}.png")
     rows.append(row)
 print(json.dumps(dict(backend=backend, scale=int(scale), frames=rows), indent=2, sort_keys=True))

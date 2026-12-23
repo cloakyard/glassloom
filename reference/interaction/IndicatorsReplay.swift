@@ -33,7 +33,9 @@ import ScreenCaptureKit
                 let base = (9...10).contains(index) ? 300 : 100
                 _ = command(Int32(base + percent))
                 if index >= firstTint { _ = command(0x01000000 | tints[index - firstTint]) }
-                try await Task.sleep(for: .milliseconds(450))
+                // The standalone accessibility comparison needs a settled
+                // edge. Tracking keeps both its early and late samples.
+                try await Task.sleep(for: .milliseconds(tints.isEmpty ? 700 : 450))
                 try await recording.capture(to: directory.appendingPathComponent("frame-\(index).png"))
                 levels.append(command(0))
                 if !tints.isEmpty {

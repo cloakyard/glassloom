@@ -35,7 +35,7 @@ for phase, key in [("known", "2"), ("waiting", "w"), ("reduced", "r"), ("resume"
                    ("half", "3"), ("restart", "w"), ("finished", "End")]:
     args = ["xdotool", "key", key] if backend == "x11" else ["wtype", "-s", "60", "-P", key, "-s", "60", "-p", key]
     subprocess.run(args, check=True)
-    time.sleep(.25)
+    time.sleep(.65 if phase == "known" else .25)
     context = GLib.MainContext.default()
     while context.pending():
         context.iteration(False)

@@ -56,11 +56,11 @@ def indicators(binary, folder):
             return capture(name, "Glass indicators", 1, witness_pixels=[((8, 8), TEAL), ((352, 332), TEAL)])
         hwnd = snap("initial")
         for index, vk in enumerate((0x24, *map(ord, "12345"), 0x23, ord("6"), 0x24, ord("7"), ord("8"), 0x24)):
-            key(hwnd, vk)
+            key(hwnd, vk, settle=.65)  # Let the 500 ms numeric fill settle.
             snap(f"frame-{index}")
         for phase, vk in (("known", "2"), ("waiting", "W"), ("reduced", "R"), ("resume", "W"),
                           ("half", "3"), ("restart", "W"), ("finished", 0x23)):
-            key(hwnd, ord(vk) if isinstance(vk, str) else vk)
+            key(hwnd, ord(vk) if isinstance(vk, str) else vk, settle=.65 if phase == "known" else .12)
             snap(phase)
             if phase == "waiting":
                 record_waiting(hwnd, folder)
@@ -73,7 +73,7 @@ def timers(binary, folder):
         def snap(name):
             return capture(name, "Glass indicators", 1, witness_pixels=[((8, 8), TEAL), ((352, 332), TEAL)])
         hwnd = snap("initial")
-        key(hwnd, ord("2"))
+        key(hwnd, ord("2"), settle=.65)
         snap("known")
         for phase, command in (("up", "T"), ("down", "D"), ("stepped", "S"),
                                ("stepped-again", "S"), ("stepped-third", "S")):

@@ -8,7 +8,12 @@ use gpui::{
     App, Bounds, ElementId, Hsla, PathBuilder, Pixels, SharedString, Window, WindowAppearance,
     canvas, div, fill, outline, point, prelude::*, px, rgb, size,
 };
-use std::{f32::consts::TAU, ops::RangeInclusive, sync::LazyLock, time::Instant};
+use std::{
+    f32::consts::TAU,
+    ops::RangeInclusive,
+    sync::LazyLock,
+    time::{Duration, Instant},
+};
 
 /// A progress bar, or a 32 pt circular indicator with [`Self::circular`].
 /// The accessible name is independent of any visible label supplied by the host.
@@ -64,13 +69,20 @@ impl GlassProgressView {
         }
         self
     }
-    /// Hold a waiting symbol still or step a timer without interpolation.
+    /// Ease changes to a linear fraction over this interval (default 500 ms).
+    /// Use [Duration::ZERO] for immediate updates. The first value, rings,
+    /// accessibility values and timer intervals are independent of this setting.
+    pub fn animation_duration(mut self, duration: Duration) -> Self {
+        self.0.duration = duration;
+        self
+    }
+    /// Show fractions immediately, hold a waiting symbol still or step a timer.
     /// System Reduce Motion takes precedence.
     pub fn reduce_motion(mut self, enabled: bool) -> Self {
         match &mut self.0.activity {
             Activity::Waiting { reduced } => *reduced = enabled,
             Activity::Timed(timer) => timer.reduced = enabled,
-            Activity::Known => {}
+            Activity::Known => self.0.reduced = enabled,
         }
         self
     }
@@ -129,6 +141,8 @@ struct Indicator {
     circular: bool,
     tint: Hsla,
     activity: Activity,
+    duration: Duration,
+    reduced: bool,
 }
 
 impl Indicator {
@@ -149,6 +163,8 @@ impl Indicator {
             circular: false,
             tint: rgb(0x0088ff).into(),
             activity: Activity::Known,
+            duration: Duration::from_millis(500),
+            reduced: false,
         }
     }
 
@@ -173,6 +189,8 @@ impl Indicator {
             circular,
             tint,
             activity,
+            duration,
+            reduced,
         } = self;
         let fraction = scale.fraction(value);
         // AT-SPI clients cache interfaces by node ID. A waiting bar lacks
@@ -245,7 +263,8 @@ impl Indicator {
                         WindowAppearance::Dark | WindowAppearance::VibrantDark
                     );
                     let ink = Hsla::from(rgb(if dark { 0xffffff } else { 0 }));
-                    if !bounds.intersect(&w.content_mask().bounds).is_empty() {
+                    let visible = !bounds.intersect(&w.content_mask().bounds).is_empty();
+                    if visible {
                         wake.schedule(w, _cx);
                     }
                     let inactive = !gauge && !w.is_window_active();
@@ -286,7 +305,20 @@ impl Indicator {
                         };
                         ring(w, bounds, fraction, thickness, color);
                     } else {
-                        bar(w, bounds, fraction, tint, ink, dark, gauge);
+                        let width = f32::from(bounds.size.width);
+                        let mut fill = filled_width(width, fraction, gauge);
+                        // Only retain motion while displaying a numeric bar. A
+                        // timer or waiting symbol must never become its origin.
+                        if !gauge
+                            && matches!(activity, Activity::Known)
+                            && visible
+                            && !inactive
+                            && !reduced
+                            && !duration.is_zero()
+                        {
+                            fill = BarMotion::paint(w, _cx, width, fill, duration);
+                        }
+                        bar(w, bounds, px(fill), tint, ink, dark, gauge);
                     }
                     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                     {
@@ -314,10 +346,92 @@ fn filled_width(width: f32, fraction: f32, gauge: bool) -> f32 {
     }
 }
 
+// Interpolate the actual cap edge in points. Interpolating the raw value
+// would leave the minimum cap stalled for the first part of a small step.
+struct BarMotion {
+    width: f32,
+    duration: Duration,
+    from: f32,
+    target: f32,
+    start: Option<Instant>,
+    launch: f32,
+}
+
+impl BarMotion {
+    fn settled(width: f32, target: f32, duration: Duration) -> Self {
+        Self {
+            width,
+            duration,
+            from: target,
+            target,
+            start: None,
+            launch: 0.,
+        }
+    }
+
+    fn paint(w: &mut Window, cx: &App, width: f32, target: f32, duration: Duration) -> f32 {
+        w.with_global_id("progress-fill".into(), |id, w| {
+            w.with_element_state(id, |state: Option<Self>, w| {
+                let Some(mut motion) = state.filter(|m| m.width == width && m.duration == duration)
+                else {
+                    return (target, Self::settled(width, target, duration));
+                };
+                if motion.start.is_none() && motion.target == target {
+                    return (target, motion);
+                }
+                if crate::pair_motion::reduced_motion(cx) {
+                    return (target, Self::settled(width, target, duration));
+                }
+                let edge = motion.advance(target, Instant::now());
+                if motion.start.is_some() {
+                    w.request_animation_frame();
+                }
+                (edge, motion)
+            })
+        })
+    }
+
+    fn advance(&mut self, target: f32, now: Instant) -> f32 {
+        let mut edge = self.target;
+        let mut velocity = 0.;
+        if let Some(start) = self.start {
+            let t = now.duration_since(start).as_secs_f32() / self.duration.as_secs_f32();
+            if t < 1. {
+                // Fit to the 0 → 25% linear step in the light and dark
+                // SwiftUI activity and timer recordings on macOS 27.2.1.
+                let u = 1. - t;
+                let distance = self.target - self.from;
+                let k = 1.75;
+                let ease = t * t * (3. - 2. * t - k * u * u) + self.launch * t * u * u;
+                edge = self.from + distance * ease;
+                velocity = distance
+                    * u
+                    * (t * (6. - 2. * k * (1. - 2. * t)) + self.launch * (1. - 3. * t));
+            } else {
+                self.start = None;
+                self.from = self.target;
+            }
+        }
+        if target != self.target {
+            self.from = edge;
+            self.target = target;
+            self.start = (target != edge).then_some(now);
+            // Preserve forward speed on streaming updates. A turn starts
+            // from rest and a smaller remaining step cannot overshoot.
+            self.launch = if target == edge {
+                0.
+            } else {
+                (velocity / (target - edge)).clamp(0., 3.)
+            };
+        }
+        edge
+    }
+}
+
 fn bar(
     w: &mut Window,
     bounds: Bounds<Pixels>,
-    fraction: f32,
+    filled: Pixels,
     tint: Hsla,
     ink: Hsla,
     dark: bool,
@@ -356,7 +470,6 @@ fn bar(
     if !gauge {
         border(w, ink.opacity(if dark { 0.045 } else { 0.06 }));
     }
-    let filled = px(filled_width(width.into(), fraction, gauge));
     if filled > px(0.) {
         let visible = Bounds::new(track.origin, size(filled, height));
         let face = Bounds::new(track.origin, size(filled.max(radius * 2.), height));
@@ -544,6 +657,49 @@ mod access {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn numeric_bar_follows_the_recorded_edge_without_restarting_on_repaint() {
+        let mut bar = BarMotion::settled(240., 4., Duration::from_millis(500));
+        let start = Instant::now();
+        // Widths in points, sampled from the SwiftUI 0 → 25% step at 2×.
+        for (ms, width) in [
+            (0, 4.),
+            (123, 9.),
+            (212, 20.5),
+            (302, 34.5),
+            (393, 49.),
+            (501, 59.),
+        ] {
+            let edge = bar.advance(59., start + Duration::from_millis(ms));
+            assert!((edge - width).abs() <= 1.5, "{ms} ms: {edge}");
+        }
+        assert!(bar.start.is_none());
+    }
+
+    #[test]
+    fn streaming_progress_preserves_momentum_and_turns_without_crossing_the_target() {
+        let mut bar = BarMotion::settled(240., 4., Duration::from_millis(500));
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let mut edge = 4.;
+        for frame in 1..=100 {
+            let target = 4. + frame as f32 * 2.;
+            let next = bar.advance(target, at(10 * frame));
+            assert!((edge..=target).contains(&next));
+            edge = next;
+        }
+        assert!(edge > 100.);
+        // A very short remaining step limits the launch velocity.
+        let near = edge + 0.5;
+        assert_eq!(bar.advance(near, at(1000)), edge);
+        let turn = bar.advance(near, at(1200));
+        assert!((edge..=near).contains(&turn));
+        assert_eq!(bar.advance(4., at(1200)), turn);
+        assert!((4.0..turn).contains(&bar.advance(4., at(1310))));
+        assert_eq!(bar.advance(4., at(2100)), 4.);
+        assert!(bar.start.is_none());
+    }
+
     #[test]
     fn progress_ring_follows_the_swiftui_interior_and_preserves_alpha() {
         // Interior sRGB samples away from the antialiased caps. The warm

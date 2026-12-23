@@ -41,7 +41,7 @@ def capture(name, start, offset):
     samples[name] = dict(nodes=row, seconds=before-start, readEnd=time.monotonic()-start)
 
 
-capture("known", press("2"), .23)
+capture("known", press("2"), .65)
 for phase, key in [("up", "t"), ("down", "d"), ("stepped", "s")]:
     start = press(key)
     for i, offset in enumerate((.2, .7, 1.2, 1.7, 2.15, 2.7)):
