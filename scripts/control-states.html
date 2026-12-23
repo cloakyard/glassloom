@@ -75,12 +75,14 @@ const el=id=>document.getElementById(id);
 const names={Picker:'Segmented picker',Switch:'Switch',Slider:'Stepped slider',Toggle:'Glass toggle',Checkbox:'Checkbox',Stepper:'Stepper',
  Glass:'Glass button',Prominent:'Prominent button',Plain:'Plain button',Bordered:'Bordered button',
  Progress:'Linear progress',ProgressRing:'Circular progress',Capacity:'Linear capacity',CapacityRing:'Circular capacity'};
-const caption=key=>sample.titles?.[key]||labels[key];
+const fieldName=key=>key.replace(/-later$/,'');
+const caption=key=>sample.titles?.[key]||labels[fieldName(key)]+
+ (sample.drift?.[key]?' · 1.2 s later':sample.drift?.[key+'-later']?' · 300 ms':'');
 const labels={
  'repeat-press':'Second press at 100 ms',
  regrip:'Press again during recoil',redrag:'Drag again',
  'plum-off':'Off on plum',plum:'Enabled on plum','plum-disabled':'Disabled on plum',
- black:'Off on black',gray:'Off on gray',white:'Off on white',amber:'Off on amber',blue:'Off on blue',
+ black:'Off on black',gray:'Off on gray',white:'Off on white',amber:'Off on amber',blue:'Off on blue',teal:'Return to teal',
  steady:'Stationary hold','cancel-press':'Interrupt hold','after-press':'Lift both contacts',ready:'Press again',rest:'At rest',held:'Press and hold',outside:'Move outside',cancelled:'Release outside',returned:'Before lift','returned-hold':'Hold after re-entry',released:'Release inside',preview:'Drag preview',aborted:'System cancellation','before-second':'Drag before second contact',interrupted:'Second contact','both-up':'Both fingers lifted',forward:'Drag forward',reverse:'Reverse drag',middle:'Middle',settled:'Release after reversal','selected-hold':'Press selected value',crossed:'Cross to lower arrow','crossed-release':'Release on lower arrow',mixed:'Mixed selection',selected:'Selected',disabled:'Disabled','disabled-held':'Press while disabled',blocked:'Release while disabled','disabled-mixed':'Disabled and mixed','disabled-off':'Disabled and off',minimum:'Minimum',maximum:'Maximum'};
 const {studies,touch}=data,keys=Object.keys;
 const options=(id,list,label)=>el(id).replaceChildren(...list.map((k,i)=>new Option(label(k,i),k)));
@@ -120,7 +122,7 @@ function draw(){
   const w=card.clientWidth;
   const factor=large?Math.min(4,(w-22)/(sample.region[0]+8),card.querySelector('.frame').clientHeight/(sample.region[1]+12)):Math.min(1,w/322);
   img.style.width=(360*factor)+'px';
-  const field={black:'#000',gray:'#808080',white:'#fff',amber:'#d59f36',blue:'#4261c7'}[key];
+  const field={black:'#000',gray:'#808080',white:'#fff',amber:'#d59f36',blue:'#4261c7'}[fieldName(key)];
   card.querySelector('.frame').style.background=w>360*factor?(field||(key.startsWith('plum')?'#a3617a':'#388fa3')):'transparent';
   card.querySelector('p').textContent=format(sample.values[source][key]);
  });
@@ -139,6 +141,10 @@ function draw(){
   middle:'The finger is over the middle segment.'
  }[stage]||'Simulated direct contact through AppKit.'):(
  sample.match?'All sampled pointer values and change counts match for this run.':'Pointer values or change counts differ in this run.');
+ if(sample.drift?.[stage]){
+  const [native,glass]=sample.drift[stage];
+  el('description').textContent='Since the 300 ms sample on this background, the mean channel change was '+native.toFixed(2)+' for SwiftUI and '+glass.toFixed(2)+' for Glassloom. The binding stayed off.';
+ }
  el('score').textContent=paired?
  'Only shared states are shown. The pointer and touch sequences differ in timing and earlier edits. Change counts are cumulative within each sequence.':
  contact?sample.feedback[stage]+' pixels differ by more than one RGB level from '+

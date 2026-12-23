@@ -25,8 +25,9 @@ CONTACT = """rest held outside cancelled repeat-press steady cancel-press after-
 TAIL = "mixed selected minimum maximum middle disabled disabled-held blocked disabled-mixed disabled-off".split()
 TAIL += ["plum-off", "plum", "plum-disabled"]
 TOGGLE_FIELDS = {"black": 0x000000, "gray": 0x808080, "white": 0xffffff,
-                 "amber": 0xd59f36, "blue": 0x4261c7}
-TAIL.extend(TOGGLE_FIELDS)
+                 "amber": 0xd59f36, "blue": 0x4261c7, "teal": 0x388fa3}
+for field in TOGGLE_FIELDS:
+    TAIL.extend((field, field + "-later"))
 SRGB = ImageCms.createProfile("sRGB")
 
 
@@ -42,9 +43,10 @@ def read_image(path, scale, control):
         profile = source.info.get("icc_profile")
         if profile:
             tile = ImageCms.profileToProfile(tile, ImageCms.ImageCmsProfile(io.BytesIO(profile)), SRGB)
-    if path.stem in TOGGLE_FIELDS:
+    field = path.stem.removesuffix("-later")
+    if field in TOGGLE_FIELDS:
         # A stale frame can have the correct binding but the previous backdrop.
-        rgb = TOGGLE_FIELDS[path.stem]
+        rgb = TOGGLE_FIELDS[field]
         expected = [(rgb >> shift) & 255 for shift in (16, 8, 0)]
         if any(abs(a - b) > 2 for a, b in zip(tile.getpixel((4, 4)), expected)):
             raise ValueError(f"Wrong toggle backdrop in {path}")
@@ -132,6 +134,14 @@ def sample(folder, control):
                     paths[state], report["scale"], control)
     if frames["swiftui"].keys() != frames["gpui"].keys():
         raise ValueError(f"Unpaired pointer capture in {folder}")
+    drift = {}
+    if control == "Toggle" and any(k.endswith("-later") for k in frames["swiftui"]):
+        for field in TOGGLE_FIELDS:
+            later = field + "-later"
+            if field not in frames["swiftui"] or later not in frames["swiftui"]:
+                raise ValueError(f"Missing toggle timing pair for {field} in {folder}")
+            drift[later] = [round(float(np.abs(regions[c][later] - regions[c][field]).mean()), 2)
+                            for c in ("swiftui", "gpui")]
     errors = {state: round(float(np.abs(reference - regions["gpui"][state]).mean()), 2)
               for state, reference in regions["swiftui"].items()}
     feedback = {}
@@ -141,7 +151,7 @@ def sample(folder, control):
         base = "disabled" if key in ("disabled-held", "blocked") else "rest"
         feedback[key] = int(np.count_nonzero(np.abs(tile - contact[base]).max(axis=2) > 1))
     return dict(settings=settings, pointer=pointer, frames=frames, values=values, errors=errors,
-                feedback=feedback,
+                feedback=feedback, drift=drift,
                 region=REGIONS[control], match=values["swiftui"] == values["gpui"])
 
 

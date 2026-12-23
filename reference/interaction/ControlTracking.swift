@@ -315,12 +315,16 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
             _ = await command(10)
             let fields: [(String, Int32)] = [
                 ("black", 0x000000), ("gray", 0x808080), ("white", 0xffffff),
-                ("amber", 0xd59f36), ("blue", 0x4261c7)
+                ("amber", 0xd59f36), ("blue", 0x4261c7), ("teal", 0x388fa3)
             ]
             for (name, rgb) in fields {
                 _ = await command(0x01000000 | rgb)
                 try await frame(name, settled: true)
-                guard states[name] == states["plum-off"] else {
+                // The label can still be adapting at 300 ms. Keep the
+                // early observation and revisit the unchanged backdrop.
+                let later = name + "-later"
+                try await frame(later, wait: 1200, settled: true)
+                guard states[name] == states["plum-off"], states[later] == states[name] else {
                     throw ReplayError(message: "Changing to \(name) changed the toggle: \(states)")
                 }
             }
