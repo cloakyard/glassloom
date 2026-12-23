@@ -18,7 +18,11 @@ class LinkedRangeTests(unittest.TestCase):
         self.folder = copytree(study["ROOT"] / "x11/1.25", Path(temp.name) / "x11")
 
     def verify(self):
-        study["verify"](self.folder, x11_scale=1.25)
+        study["verify"](self.folder, x11_scale=1.25, archived=True)
+
+    def test_a_current_drag_cannot_keep_the_archived_resting_blue(self):
+        with self.assertRaisesRegex(AssertionError, "high.*slider color"):
+            study["verify"](self.folder, x11_scale=1.25)
 
     def test_a_disabled_click_cannot_silently_take_focus(self):
         path = self.folder / "ranges.json"

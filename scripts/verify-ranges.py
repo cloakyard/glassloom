@@ -40,7 +40,7 @@ def geometry(scale):
     return [round(n * scale) for n in (400, 260)]
 
 
-def pixels(folder, state, value, scale, disabled):
+def pixels(folder, state, value, scale, disabled, *, dark, archived):
     image = read_rgb(folder, state)
     assert list(image.shape[1::-1]) == geometry(scale), (state, image.shape)
     assert np.abs(image[8, 8] - (56, 143, 163)).max() <= 2, state
@@ -52,11 +52,16 @@ def pixels(folder, state, value, scale, disabled):
     gauge = int(fill[-1]) + 1
     assert abs(gauge - (40 + 3.2 * value) * scale) <= 1, (state, "gauge", gauge)
     track = image[round(77 * scale), :round(315 * scale)]
-    accent = np.flatnonzero((track[:, 0] < 30) & (track[:, 2] > 242))
+    # Only the high sample is held. The earlier archived examples used
+    # the resting blue throughout a drag. New captures must show both tones.
+    rest, held = ((10, 132, 255), (34, 144, 255)) if dark else ((0, 122, 255), (0, 110, 231))
+    expected_color = held if state.endswith("high") and not archived else rest
+    accent = np.flatnonzero(np.abs(track - expected_color).max(axis=1) <= 2)
     end = int(accent[-1]) + 1 if len(accent) else None
     if SLIDER in disabled:
-        assert end is None, (state, "slider still active")
+        assert end is None and not np.any(np.abs(track - held).max(axis=1) <= 2), (state, "slider still active")
     else:
+        assert np.max(np.abs(track[round(73 * scale)] - expected_color)) <= 2, (state, "slider color")
         half = 13.5 if state.endswith("high") else 9.5
         expected = (55 + 2.5 * value - half) * scale
         assert end and abs(end - expected) <= 2, (state, "slider", end, expected)
@@ -153,7 +158,7 @@ def verify_pen(folder):
     return len(nodes)
 
 
-def verify(folder, *, x11_scale=None, dark=False):
+def verify(folder, *, x11_scale=None, dark=False, archived=False):
     windows = x11_scale is None
     nodes = json.loads((folder / "ranges.json").read_text())
     initial = x11_scale or 1
@@ -187,7 +192,7 @@ def verify(folder, *, x11_scale=None, dark=False):
         check_nodes(name, nodes[name], scale, expected, windows)
         if name in no_frame:
             continue
-        frames[name] = pixels(folder, name, expected[0], scale, expected[2])
+        frames[name] = pixels(folder, name, expected[0], scale, expected[2], dark=dark, archived=archived)
     log = (folder / "app.log").read_text().splitlines()
     actual = [s for s in log if s.startswith(("scale ", "edit ", "slider ", "stepper "))]
     assert actual == events, (folder, "callbacks", actual)
@@ -226,7 +231,7 @@ if __name__ == "__main__":
         runs.extend(((args.x11 or ROOT / "x11") / str(scale), dict(x11_scale=scale))
                     for scale in sorted(SCALES))
     for folder, options in runs:
-        result = verify(folder, **options)
+        result = verify(folder, archived=args.check_recorded, **options)
         path = folder / "results.json"
         if args.check_recorded:
             assert json.loads(path.read_text()) == result, path
