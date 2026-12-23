@@ -132,6 +132,23 @@ fn play<V: Render + 'static>(
                 cx.background_executor()
                     .timer(Duration::from_millis(400))
                     .await;
+                if args.len() >= 2 && args[0] != "native" {
+                    // A queued AppKit mouse-up can leave the pressed frame
+                    // on screen past the settling timer. GPUI calls next-frame
+                    // handlers before presenting, so cross a full frame before
+                    // asking ScreenCaptureKit for the result of the click.
+                    let (presented, ready) = futures_channel::oneshot::channel();
+                    handle
+                        .update(cx, |_, w, _| {
+                            w.on_next_frame(move |w, _| {
+                                w.on_next_frame(move |_, _| {
+                                    let _ = presented.send(());
+                                });
+                            });
+                        })
+                        .unwrap();
+                    ready.await.expect("window closed before pointer capture");
+                }
                 let capture = handle
                     .update(cx, |_, w, _| {
                         crate::mac::capture(w, &dir.join(format!("{name}.png")))

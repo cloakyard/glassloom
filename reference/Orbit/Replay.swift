@@ -54,8 +54,20 @@ private final class PlayerWindow: NSWindow {
                 guard let slider = targets["slider"], let dock = targets["dock"],
                       let menu = targets["finish"], let sleeve = targets["sleeve"], window.isKeyWindow
                 else { throw ReplayError(message: "Missing Orbit controls \(targets)") }
+                // A click on the track can jump to that time and end editing
+                // before a drag arrives. Catch the actual handle at rest.
+                let middle = NSPoint(x: slider.midX, y: recording.height - slider.midY)
+                guard let control = window.contentView?.hitTest(middle) as? NSSlider,
+                      let cell = control.cell as? NSSliderCell else {
+                    throw ReplayError(message: "Missing native playback slider at \(middle)")
+                }
+                let knob = control.convert(cell.knobRect(flipped: control.isFlipped), to: nil)
+                let thumb = CGPoint(x: knob.midX, y: recording.height - knob.midY)
+                guard !knob.isEmpty, slider.contains(thumb), thumb.x < slider.midX else {
+                    throw ReplayError(message: "Expected the playhead at the start of \(slider), got \(thumb)")
+                }
                 // Do not depend on the main actor while the native slider is tracking.
-                let popover = try await record(recording, directory, slider, dock, menu, sleeve)
+                let popover = try await record(recording, directory, slider, thumb, dock, menu, sleeve)
                 let workspace = NSWorkspace.shared
                 let data: [String: Any] = [
                     "os": ProcessInfo.processInfo.operatingSystemVersionString,
@@ -64,7 +76,7 @@ private final class PlayerWindow: NSWindow {
                     "reduceTransparency": workspace.accessibilityDisplayShouldReduceTransparency,
                     "increaseContrast": workspace.accessibilityDisplayShouldIncreaseContrast,
                     "previewSeconds": preview, "seekSeconds": seconds, "menu": NSStringFromRect(popover),
-                    "frames": targets.mapValues { NSStringFromRect($0) }
+                    "sliderStart": NSStringFromPoint(thumb), "frames": targets.mapValues { NSStringFromRect($0) }
                 ]
                 try JSONSerialization.data(withJSONObject: data, options: [.prettyPrinted, .sortedKeys])
                     .write(to: directory.appendingPathComponent("conditions.json"))
@@ -84,7 +96,7 @@ private final class PlayerWindow: NSWindow {
         app.run()
     }
 
-    static func record(_ r: ControlRecording, _ out: URL, _ rail: CGRect, _ dock: CGRect,
+    static func record(_ r: ControlRecording, _ out: URL, _ rail: CGRect, _ thumb: CGPoint, _ dock: CGRect,
                        _ menu: CGRect, _ sleeve: CGRect) async throws -> CGRect {
         func shot(_ name: String, after ms: Int) async throws {
             try await Task.sleep(for: .milliseconds(ms))
@@ -98,8 +110,8 @@ private final class PlayerWindow: NSWindow {
         try await shot("rest", after: 200)
         // Enter the native control before pressing. Use whole window
         // points at 1×, matching AppKit's normal mouse delivery.
-        let start = rail.midX, end = rail.minX + 12 + (rail.width - 24) * 0.25
-        let y = rail.midY.rounded()
+        let start = thumb.x.rounded(), end = (thumb.x + (rail.midX - thumb.x) * 0.5).rounded()
+        let y = thumb.y.rounded()
         var previous = start
         func point(_ type: NSEvent.EventType, _ x: CGFloat) {
             let location = NSPoint(x: x, y: r.height - y)
