@@ -1,5 +1,5 @@
 //! The desktop checkbox style of a SwiftUI Toggle.
-use crate::button::PressAction;
+use crate::button::{PressAction, Tracking};
 use gpui::{
     App, Bounds, Context, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton, MouseMoveEvent,
     MouseUpEvent, PathBuilder, Pixels, SharedString, Window, WindowAppearance, canvas, div, fill,
@@ -58,14 +58,13 @@ impl CheckState {
 
 struct State {
     focus: FocusHandle,
-    // None means no press. Some(false) retains a press outside the row.
-    inside: Option<bool>,
+    tracking: Tracking,
 }
 
 impl State {
-    fn track(&mut self, inside: Option<bool>, cx: &mut Context<Self>) {
-        if self.inside != inside {
-            self.inside = inside;
+    fn track(&mut self, next: Tracking, cx: &mut Context<Self>) {
+        if self.tracking != next {
+            self.tracking = next;
             cx.notify();
         }
     }
@@ -180,34 +179,40 @@ impl RenderOnce for GlassCheckbox {
                 .tab_stop(true);
             cx.observe_window_activation(w, |s: &mut State, w, cx| {
                 if !w.is_window_active() {
-                    s.track(None, cx);
+                    s.track(Tracking::Idle, cx);
                 }
             })
             .detach();
             State {
                 focus,
-                inside: None,
+                tracking: Tracking::Idle,
             }
         });
         let focus = state.read(cx).focus.clone();
         let disabled = self.disabled;
-        if disabled {
-            state.update(cx, |s, cx| s.track(None, cx));
-            if focus.is_focused(window) {
-                #[cfg(gpui_accesskit)]
-                window.blur(cx);
-                #[cfg(not(gpui_accesskit))]
-                window.blur();
-            }
+        let value = self.value;
+        let current = state.read(cx).tracking;
+        let input = if disabled {
+            Tracking::Idle
+        } else {
+            current.for_value(Some(value))
+        };
+        if current != input {
+            state.update(cx, |s, cx| s.track(input, cx));
+        }
+        if disabled && focus.is_focused(window) {
+            #[cfg(gpui_accesskit)]
+            window.blur(cx);
+            #[cfg(not(gpui_accesskit))]
+            window.blur();
         }
         let focused = !disabled && focus.is_focused(window) && window.is_window_active();
-        let pressed = state.read(cx).inside == Some(true);
+        let pressed = matches!(input, Tracking::Pointer { inside: true, .. });
         let dark = matches!(
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
         let ink = Hsla::from(rgb(if dark { 0xffffff } else { 0 }));
-        let value = self.value;
         let selected = value != CheckState::Off;
         let color = self.accent.unwrap_or_else(|| accent(dark));
         let tracking = state.clone();
@@ -253,13 +258,18 @@ impl RenderOnce for GlassCheckbox {
                     w,
                 );
                 let visible = row.intersect(&w.content_mask().bounds);
-                if !disabled {
+                if input != Tracking::Idle {
                     let tracking = tracking.clone();
                     w.on_mouse_event(move |e: &MouseMoveEvent, phase, _, cx| {
-                        if phase.capture() && tracking.read(cx).inside.is_some() {
-                            let next = (e.pressed_button == Some(MouseButton::Left))
-                                .then(|| visible.contains(&e.position));
-                            tracking.update(cx, |s, cx| s.track(next, cx));
+                        if phase.capture() {
+                            let current = tracking.read(cx).tracking;
+                            let next = current.moved(
+                                e.pressed_button == Some(MouseButton::Left),
+                                visible.contains(&e.position),
+                            );
+                            if next != current {
+                                tracking.update(cx, |s, cx| s.track(next, cx));
+                            }
                         }
                     });
                 }
@@ -334,15 +344,17 @@ impl RenderOnce for GlassCheckbox {
                 .tab_stop(true)
                 .on_mouse_down(MouseButton::Left, move |_, w, cx| {
                     w.prevent_default();
-                    state.update(cx, |s, cx| s.track(Some(true), cx));
+                    state.update(cx, |s, cx| s.track(Tracking::down(Some(value)), cx));
                     cx.stop_propagation();
                 })
                 .on_mouse_up_out(MouseButton::Left, move |_, _, cx| {
-                    out.update(cx, |s, cx| s.track(None, cx));
+                    if out.read(cx).tracking != Tracking::Idle {
+                        out.update(cx, |s, cx| s.track(Tracking::Idle, cx));
+                    }
                 })
                 .on_mouse_up(MouseButton::Left, move |_: &MouseUpEvent, w, cx| {
-                    let armed = up.read(cx).inside.is_some();
-                    up.update(cx, |s, cx| s.track(None, cx));
+                    let armed = up.read(cx).tracking != Tracking::Idle;
+                    up.update(cx, |s, cx| s.track(Tracking::Idle, cx));
                     if armed && w.is_window_active() {
                         press(w, cx);
                     }

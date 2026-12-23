@@ -253,6 +253,15 @@ impl RenderOnce for GlassSegmentedPicker {
             (true, false) => rgba(0xffffff15),
             (false, false) => rgba(0x00000014),
         };
+        // The label and the selection tint attenuate independently. Keep the
+        // stronger foreground for solid surfaces and increased contrast.
+        let normal = Hsla::from(rgb(if dark { 0xffffff } else { 0 }));
+        let (unselected, unavailable) = if !self.opaque && crate::button::standard_contrast(window)
+        {
+            (normal.opacity(0.85), normal.opacity(0.26))
+        } else {
+            (normal, normal.opacity(if dark { 0.53 } else { 0.40 }))
+        };
         #[cfg(target_os = "windows")]
         let group_id = crate::windows_access::node_id(&focus, window, cx);
         let mut group = div()
@@ -377,12 +386,12 @@ impl RenderOnce for GlassSegmentedPicker {
                 .justify_center()
                 .items_center()
                 .rounded(px(6.))
-                .text_color(rgba(match (checked || dark, disabled) {
-                    (true, false) => 0xffffffff,
-                    (true, true) => 0xffffff88,
-                    (false, false) => 0x000000ff,
-                    (false, true) => 0x00000065,
-                }));
+                .text_color(match (checked, disabled) {
+                    (true, false) => rgba(0xffffffff).into(),
+                    (true, true) => rgba(0xffffff88).into(),
+                    (false, false) => unselected,
+                    (false, true) => unavailable,
+                });
             if checked {
                 item = item.bg(accent.opacity(if disabled { 0.7 } else { 1. }));
             }

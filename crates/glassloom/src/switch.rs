@@ -251,6 +251,7 @@ impl GlassSwitchMotion {
 pub struct GlassSwitchThumb {
     lift: Transition,
     position: Transition,
+    flat_press: bool,
 }
 
 impl GlassSwitchThumb {
@@ -259,6 +260,7 @@ impl GlassSwitchThumb {
         Self {
             lift: Transition::at(0., now),
             position: Transition::at(checked as u8 as f32, now),
+            flat_press: false,
         }
     }
 
@@ -274,6 +276,7 @@ impl GlassSwitchThumb {
 
     fn preview(&mut self, right: bool, now: Instant, motion: GlassSwitchMotion, drag: bool) {
         let glass = motion == GlassSwitchMotion::Glass;
+        self.flat_press = !glass;
         self.lift.target(glass as u8 as f32, now, false, !glass);
         self.position.preview(
             right as u8 as f32,
@@ -285,6 +288,7 @@ impl GlassSwitchThumb {
 
     /// Release, cancel or follow a host update using the resulting committed value.
     pub fn release_at(&mut self, checked: bool, now: Instant, motion: GlassSwitchMotion) {
+        self.flat_press = false;
         self.lift
             .target(0., now, false, motion != GlassSwitchMotion::Glass);
         self.position.preview(
@@ -317,6 +321,7 @@ impl GlassSwitchThumb {
                 lift,
                 position,
                 stretch,
+                track_press: if self.flat_press { 1. } else { lift },
             },
             rising || moving,
         )
@@ -329,6 +334,7 @@ pub struct GlassSwitchFrame {
     lift: f32,
     position: f32,
     stretch: f32,
+    track_press: f32,
 }
 
 #[derive(Clone, Copy)]
@@ -405,6 +411,7 @@ impl GlassSwitchFrame {
             lift,
             position,
             stretch,
+            track_press,
         } = self;
         let SwitchStyle {
             dark,
@@ -424,7 +431,16 @@ impl GlassSwitchFrame {
         w.paint_quad(fill(bounds, base).corner_radii(px(12.)));
         // The track becomes blue slightly ahead of the moving thumb.
         let amount = (position + 0.16 * stretch).clamp(0., 1.) * if disabled { 0.5 } else { 1. };
-        w.paint_quad(fill(bounds, accent.opacity(amount)).corner_radii(px(12.)));
+        if amount > 0. {
+            w.paint_quad(fill(bounds, accent.opacity(amount)).corner_radii(px(12.)));
+        }
+        // The track follows the lens through lift and release. With reduced
+        // motion the shade appears immediately, without starting a spring.
+        // Keep it below the thumb so the glass samples the pressed track.
+        if track_press > 0. && !disabled {
+            let shade = Hsla::from(rgb(if dark { 0xffffff } else { 0 }));
+            w.paint_quad(fill(bounds, shade.opacity(0.1 * track_press)).corner_radii(px(12.)));
+        }
         let Size { width, height } = self.size(profile);
         let thumb = Bounds::new(
             center + point(self.offset() - width * 0.5, height * -0.5),
@@ -1311,6 +1327,26 @@ mod tests {
                 GlassSwitchMotion::resolve(true, false, reduced),
                 GlassSwitchMotion::Instant
             );
+        }
+    }
+
+    #[test]
+    fn press_feedback_follows_lift_and_survives_a_change_to_reduced_motion() {
+        use GlassSwitchMotion::{Glass, Instant as Jump, Slide};
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for motion in [Slide, Jump] {
+            let mut input = SwitchInput::new(false, start, Glass);
+            input.track(Gesture::Press(Default::default()), false, start);
+            let (rising, _) = input.sample(false, Glass, at(95));
+            assert!(rising.track_press > 0. && rising.track_press < 1.);
+            assert_eq!(rising.track_press, rising.lift);
+            let (held, animating) = input.sample(false, motion, at(100));
+            assert_eq!((held.lift, held.track_press, animating), (0., 1., false));
+            input.track(Gesture::Drag(true), false, at(120));
+            assert_eq!(input.sample(false, motion, at(140)).0.track_press, 1.);
+            input.track(Gesture::Idle, false, at(150));
+            assert_eq!(input.sample(false, motion, at(150)).0.track_press, 0.);
         }
     }
 

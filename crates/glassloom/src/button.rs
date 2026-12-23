@@ -66,28 +66,45 @@ fn tab_direction(key: &str, mut modifiers: gpui::Modifiers) -> Option<bool> {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Default)]
-enum Tracking {
+pub(super) enum Tracking {
     #[default]
     Idle,
     Pointer {
         inside: bool,
+        toggle: Option<CheckState>,
     },
 }
 
 impl Tracking {
+    pub(super) fn down(toggle: Option<CheckState>) -> Self {
+        Self::Pointer {
+            inside: true,
+            toggle,
+        }
+    }
+
+    // A host update (including a keyboard or accessibility action) owns
+    // the new value. The old pointer release must not toggle it back.
+    pub(super) fn for_value(self, current: Option<CheckState>) -> Self {
+        match self {
+            Self::Pointer { toggle, .. } if toggle != current => Self::Idle,
+            _ => self,
+        }
+    }
+
     fn interrupt(self, disabled: bool, blocked: bool) -> Self {
         match self {
             _ if blocked => Self::Idle,
             // SwiftUI drops the highlight, but the original down can still
             // finish if this same control is re-enabled before mouse-up.
-            Self::Pointer { .. } if disabled => Self::Pointer { inside: false },
+            Self::Pointer { .. } if disabled => self.moved(true, false),
             _ => self,
         }
     }
 
-    fn moved(self, held: bool, inside: bool) -> Self {
+    pub(super) fn moved(self, held: bool, inside: bool) -> Self {
         match self {
-            Self::Pointer { .. } if held => Self::Pointer { inside },
+            Self::Pointer { toggle, .. } if held => Self::Pointer { inside, toggle },
             _ => Self::Idle,
         }
     }
@@ -677,6 +694,10 @@ fn system_accent(_dark: bool) -> u32 {
     accent
 }
 
+fn press_shift(dark: bool) -> f32 {
+    if dark { 20. / 255. } else { -20. / 255. }
+}
+
 fn accent_color(accent: u32, dark: bool, pressed: bool, prominent: bool) -> gpui::Rgba {
     // The prominent face admits some backdrop through the ordinary lens.
     // Calibrate the default blue separately from the solid toggle selection.
@@ -694,7 +715,7 @@ fn accent_color(accent: u32, dark: bool, pressed: bool, prominent: bool) -> gpui
     }
     let mut color = rgba(accent);
     if pressed {
-        let shift = if dark { 20. / 255. } else { -20. / 255. };
+        let shift = press_shift(dark);
         for channel in [&mut color.r, &mut color.g, &mut color.b] {
             *channel = (*channel + shift).clamp(0., 1.);
         }
@@ -702,11 +723,26 @@ fn accent_color(accent: u32, dark: bool, pressed: bool, prominent: bool) -> gpui
     color
 }
 
+// The two half-point reflections are relative to the system accent. Apply
+// the press before clipping: raising an already clipped blue face adds red.
+fn toggle_rim(accent: u32, dark: bool, pressed: bool) -> [gpui::Rgba; 2] {
+    let base = rgba(accent);
+    let shift = if pressed { press_shift(dark) } else { 0. };
+    let lift = |r: f32, g: f32, b: f32| gpui::Rgba {
+        r: (base.r + shift + r / 255.).clamp(0., 1.),
+        g: (base.g + shift + g / 255.).clamp(0., 1.),
+        b: (base.b + shift + b / 255.).clamp(0., 1.),
+        a: 1.,
+    };
+    [lift(8., 36., 22.), lift(21., 64., 32.)]
+}
+
 fn paint_accent(
     bounds: gpui::Bounds<gpui::Pixels>,
     radius: gpui::Pixels,
     dark: bool,
     accent: Option<gpui::Rgba>,
+    rim: Option<[gpui::Rgba; 2]>,
     window: &mut Window,
 ) {
     let reflection = |tint: gpui::Rgba, width| {
@@ -720,14 +756,35 @@ fn paint_accent(
             })
     };
     let highlight = if let Some(color) = accent {
-        // Match the outer half-point shadow of the unselected glass face.
         let edge = px(0.5);
-        if color.a == 1. {
+        // A selected SwiftUI glass toggle retains a faint shadow in Aqua,
+        // but there is no dark outline around the accent in Dark Aqua.
+        if color.a == 1. && !(rim.is_some() && dark) {
+            let shadow = if rim.is_some() {
+                0x00000025
+            } else {
+                0x00000070
+            };
             window.paint_quad(
-                gpui::fill(bounds.dilate(edge), rgba(0x00000070)).corner_radii(radius + edge),
+                gpui::fill(bounds.dilate(edge), rgba(shadow)).corner_radii(radius + edge),
             );
         }
         window.paint_quad(gpui::fill(bounds, color).corner_radii(radius));
+        if let Some([inner, outer]) = rim {
+            let scale = window.scale_factor();
+            if scale >= 2. {
+                window.paint_quad(reflection(inner, px(1.)));
+                window.paint_quad(reflection(outer, edge));
+            } else {
+                // Integrate the subpixel highlight into the outer pixel.
+                let tint = inner.blend(gpui::Rgba {
+                    a: 0.5 * scale,
+                    ..outer
+                });
+                window.paint_quad(reflection(tint, px(1.)));
+            }
+            return;
+        }
         if color.a < 1. {
             // Aqua has a blue keyline outside the face. Dark Aqua keeps
             // the glass shadow. The outer half of each reflection is brighter.
@@ -798,7 +855,9 @@ impl RenderOnce for GlassButton {
                 .as_ref()
                 .is_some_and(|scope| scope.is_focused(window));
         let tracking = state.read(cx).tracking;
-        let interrupted = tracking.interrupt(self.disabled, self.presenting.is_some());
+        let interrupted = tracking
+            .for_value(self.toggle)
+            .interrupt(self.disabled, self.presenting.is_some());
         if interrupted != tracking {
             state.update(cx, |s, cx| s.track(interrupted, cx));
         }
@@ -818,7 +877,7 @@ impl RenderOnce for GlassButton {
             state.update(cx, |s, _| s.focus = focus.clone());
         }
         let tracking = state.read(cx).tracking;
-        let pressed = matches!(tracking, Tracking::Pointer { inside: true });
+        let pressed = matches!(tracking, Tracking::Pointer { inside: true, .. });
         if let Some((pair, index)) = self.toolbar_lift.take() {
             let reduced = crate::pair_motion::reduced_motion(cx);
             let held = !disabled && matches!(tracking, Tracking::Pointer { .. });
@@ -858,8 +917,12 @@ impl RenderOnce for GlassButton {
         let selected = toggle == Some(CheckState::On);
         let prominent =
             style == GlassButtonStyle::GlassProminent && !disabled && window.is_window_active();
-        let accent = (prominent || (selected && !disabled)).then(|| {
-            let color = accent_color(system_accent(dark), dark, pressed, prominent);
+        let tint = (prominent || (selected && !disabled)).then(|| system_accent(dark));
+        let rim = tint
+            .filter(|_| selected && !self.opaque && standard_contrast(window))
+            .map(|base| toggle_rim(base, dark, pressed));
+        let accent = tint.map(|base| {
+            let color = accent_color(base, dark, pressed, prominent);
             if self.opaque {
                 gpui::Rgba { a: 1., ..color }
             } else {
@@ -992,10 +1055,10 @@ impl RenderOnce for GlassButton {
                             );
                         }
                         if selected || prominent {
-                            paint_accent(face, radius, dark, accent, window);
+                            paint_accent(face, radius, dark, accent, rim, window);
                         }
                     } else if selected || prominent {
-                        paint_accent(bounds, radius, dark, accent, window);
+                        paint_accent(bounds, radius, dark, accent, rim, window);
                     } else if self.toolbar_highlight && !disabled && window.is_window_active() {
                         crate::toolbar_highlight::paint(
                             bounds,
@@ -1271,7 +1334,7 @@ impl RenderOnce for GlassButton {
                     if circular {
                         cx.stop_propagation();
                     }
-                    down.update(cx, |s, cx| s.track(Tracking::Pointer { inside: true }, cx));
+                    down.update(cx, |s, cx| s.track(Tracking::down(toggle), cx));
                 })
                 .on_mouse_up_out(MouseButton::Left, move |_, _window, cx| {
                     #[cfg(gpui_accesskit)]
@@ -1310,16 +1373,29 @@ mod tests {
 
     #[test]
     fn temporary_disable_suspends_only_an_existing_pointer_press() {
-        use super::Tracking::{Idle, Pointer};
-        let held = Pointer { inside: true };
+        use super::Tracking::{self, Idle};
+        let held = Tracking::down(None);
         let suspended = held.interrupt(true, false);
-        assert_eq!(suspended, Pointer { inside: false });
+        assert_eq!(suspended, held.moved(true, false));
+        assert_ne!(suspended, held);
         assert_eq!(suspended.interrupt(false, false), suspended);
         assert_eq!(suspended.moved(true, true), held);
         assert_eq!(suspended.moved(false, true), Idle);
         assert_eq!(held.interrupt(false, true), Idle);
         assert_eq!(Idle.interrupt(true, false), Idle);
         assert_eq!(Idle.moved(true, true), Idle);
+    }
+
+    #[test]
+    fn an_external_toggle_change_cancels_reentry_even_if_the_value_returns() {
+        use super::{CheckState::*, Tracking};
+        for (start, updated) in [(Off, On), (On, Off), (Mixed, Off), (Off, Mixed)] {
+            let down = Tracking::down(Some(start));
+            let outside = down.moved(true, false);
+            assert_eq!(outside.for_value(Some(start)).moved(true, true), down);
+            let cancelled = outside.for_value(Some(updated)).for_value(Some(start));
+            assert_eq!(cancelled.moved(true, true), Tracking::Idle);
+        }
     }
 
     #[test]
