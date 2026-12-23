@@ -28,7 +28,12 @@ import ScreenCaptureKit
             let firstTint = steps.count
             let followUpMS = 1200
             steps += Array(repeating: 73, count: tints.count)
+            let trace = tints.isEmpty ? nil : ControlTrace(recording, scale: scale, progress: true)
             for (index, percent) in steps.enumerated() {
+                // 0% and 1% both show the minimum cap. Capture a baseline
+                // before the first visible change, from 1% to 25%.
+                if index == 1 { try await trace?.start() }
+                if index == 2 { trace?.mark("start") }
                 // 100...200 selects amber. 300...400 selects rose.
                 let base = (9...10).contains(index) ? 300 : 100
                 _ = command(Int32(base + percent))
@@ -43,6 +48,7 @@ import ScreenCaptureKit
                     // even when the other three controls are at the target.
                     try await Task.sleep(for: .milliseconds(followUpMS))
                     try await recording.capture(to: directory.appendingPathComponent("late-\(index).png"))
+                    if index == 2 { try await trace?.finish(directory) }
                     guard command(0) == Int32(percent) else {
                         throw ReplayError(message: "Indicator value changed during the hold")
                     }

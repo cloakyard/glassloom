@@ -99,3 +99,53 @@ final class ControlFrames: NSObject, SCStreamOutput {
         try pixels.write(to: directory.appendingPathComponent("frames.bgra"))
     }
 }
+
+// A short, independent stream fills in the gaps between stills. The event
+// time is the input submission on the host clock, not a hardware timestamp.
+@available(macOS 26, *)
+final class ControlTrace {
+    private let frames: ControlFrames
+    private let stream: SCStream
+    private var marks = [String: Double]()
+
+    init(_ recording: ControlRecording, scale: CGFloat, progress: Bool = false) {
+        let config = SCStreamConfiguration()
+        config.width = recording.config.width
+        config.height = recording.config.height
+        config.showsCursor = false
+        config.ignoreShadowsSingleWindow = true
+        config.minimumFrameInterval = CMTime(value: 1, timescale: 120)
+        config.pixelFormat = kCVPixelFormatType_32BGRA
+        config.queueDepth = 6
+        let s = Int(scale)
+        // Indicators are top-aligned. Action rows are bottom-aligned, even
+        // when the window server adds a point above the GPUI content.
+        frames = progress
+            ? ControlFrames(x: 60*s, y: 70*s, width: 240*s, height: 1, sourceWidth: config.width)
+            : ControlFrames(x: 30*s, y: config.height-190*s, width: 300*s, height: 40*s,
+                            sourceWidth: config.width)
+        stream = SCStream(filter: recording.filter, configuration: config, delegate: nil)
+    }
+
+    func start() async throws {
+        try stream.addStreamOutput(frames, type: .screen, sampleHandlerQueue: frames.queue)
+        try await stream.startCapture()
+    }
+
+    func mark(_ name: String) {
+        marks[name] = CMClockGetTime(CMClockGetHostTimeClock()).seconds
+    }
+
+    func finish(_ directory: URL) async throws {
+        try await stream.stopCapture()
+        try frames.queue.sync {
+            let folder = directory.appendingPathComponent("motion")
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try frames.save(folder)
+            let data: [String: Any] = ["events": marks, "times": frames.times,
+                                       "width": frames.width, "height": frames.height]
+            try JSONSerialization.data(withJSONObject: data, options: [.sortedKeys])
+                .write(to: folder.appendingPathComponent("clock.json"))
+        }
+    }
+}

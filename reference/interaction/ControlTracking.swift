@@ -138,6 +138,8 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         if settled || touch { states[name] = [await command(0), await command(5)] }
     }
 
+    let trace = ControlTrace(recording, scale: scale)
+    try await trace.start()
     try await frame("rest", settled: true)
     #if !TRACKING_REFERENCE
     @MainActor func contact(_ phase: String, _ p: CGPoint, finger: Int32 = 1) {
@@ -149,12 +151,16 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         throw ReplayError(message: "The AppKit contact stand-in is for GPUIView only")
         #else
         // An unclaimed vertical swipe should never be promoted to a tap.
+        trace.mark("start")
         await contact("down", start)
         try await frame("held", wait: 100)
+        trace.mark("exit")
         await contact("move", outside)
         try await frame("outside", wait: 140)
+        trace.mark("up")
         await contact("up", outside)
         try await frame("cancelled")
+        try await trace.finish(directory)
         // Keep a stationary finger down beyond the long-press deadline.
         // A second contact must extinguish feedback without a tap or edit.
         let second = CGPoint(x: 75, y: 90)
@@ -220,12 +226,16 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
             try await mouse(.mouseMoved, start)
             try await Task.sleep(for: .milliseconds(150))
         }
+        trace.mark("start")
         try await mouse(.leftMouseDown, start)
         try await frame("held", wait: 100)
+        trace.mark("exit")
         try await mouse(.leftMouseDragged, outside)
         try await frame("outside", wait: 600)
+        trace.mark("up")
         try await mouse(.leftMouseUp, outside)
         try await frame("cancelled", settled: true)
+        try await trace.finish(directory)
 
         try await mouse(.leftMouseDown, start)
         try await Task.sleep(for: .milliseconds(70))

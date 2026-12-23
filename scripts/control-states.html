@@ -24,6 +24,8 @@ img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);image-rend
 .timeline,details{padding:16px 20px;margin-top:16px}.timeline .row{margin:0 0 6px}.timeline select{margin:0;flex:1;min-width:120px}
 input{width:100%;margin:0;height:38px;accent-color:#215ab3}button,select,input{touch-action:manipulation}
 #score{margin:12px 2px;font-size:15px}summary{font-weight:650;cursor:pointer;padding:6px 0}
+#motion p{margin:5px 0 10px}#motion svg{width:100%;height:110px;display:block;background:#f4f6fa;border-radius:10px}
+#motion small{font-variant-numeric:tabular-nums}#motion section{align-items:start}
 pre{white-space:pre-wrap;word-break:break-word;max-height:350px;overflow:auto;font-size:13px;color:#12365e;background:#f4f6fa;padding:12px;border-radius:12px}
 footer{margin-top:20px}label[hidden],button[hidden],[hidden]{display:none}
 @media(max-width:720px){main{padding:20px 14px 40px}section{grid-template-columns:1fr;gap:10px}
@@ -62,6 +64,7 @@ article>div,article>p{padding:8px 14px}.frame{height:116px}h2{font-size:17px}
 <p id="description"></p>
 </div>
 <p id="score"></p>
+<details id="motion" hidden><summary></summary><p></p><section></section></details>
 <details id="trace"><summary>AppKit contact log</summary>
 <p id="tracehost"></p>
 <div class="filters"><label>Example<select id="example"></select></label>
@@ -155,6 +158,38 @@ function draw(){
  (['blocked','disabled-held'].includes(stage)?'disabled':'rest')+' in the '+sample.region.join(' × ')+' pt crop. Binding counts include preview and rollback.':
  'Mean absolute RGB difference of '+sample.errors[stage].toFixed(2)+' out of 255 in a centered '+sample.region.join(' × ')+' pt crop. This includes geometry and lettering.';
 }
+function showMotion(){
+ const box=el('motion'),traces=sample.motion||{},bar=!!sample.widths;
+ box.hidden=!keys(traces).length;
+ if(box.hidden)return;
+ const series=contact?[['contact','Glassloom · Simulated touch']]:[['swiftui','SwiftUI'],['gpui','Glassloom · Metal']];
+ const rows=series.flatMap(([key])=>traces[key]?.samples||[]);
+ const xmax=Math.max(bar?600:300,...rows.map(r=>r[0]),...series.map(([k])=>traces[k]?.events.up||0));
+ const ymax=Math.max(bar?60:1,...rows.map(r=>r[1]));
+ box.querySelector('summary').textContent=bar?'First visible step · 1% to 25%':'First press and cancellation';
+ box.querySelector('p').textContent=(bar?'Fill width in points.':'Pixels changed from rest. Vertical lines mark exit and lift.')+
+  ' Points show complete window frames from 0 to '+Math.ceil(xmax)+' ms after input submission. Timing includes scheduling and capture.';
+ const panel=box.querySelector('section');
+ panel.replaceChildren();
+ for(const [key,name] of series){
+  const cell=document.createElement('div'),label=document.createElement('strong');
+  panel.append(cell);cell.append(label);label.textContent=name;
+  const trace=traces[key];
+  if(!trace){cell.append(' · Missing baseline');continue}
+  const x=t=>6+388*Math.max(t,0)/xmax,y=v=>102-94*v/ymax;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 400 110');svg.setAttribute('preserveAspectRatio','none');
+  const points=trace.samples.map(([t,v])=>[x(t),y(v)]);
+  svg.innerHTML=Object.values(trace.events).filter(t=>t>0).map(t=>'<path stroke="#9ba8bb" d="M'+x(t)+' 4v102"/>').join('')+
+   '<polyline stroke="#215ab3" stroke-width="1.6" fill="none" points="'+points.join(' ')+'"/>'+
+   points.map(([a,b])=>'<circle cx="'+a+'" cy="'+b+'" r="2.5" fill="#215ab3"/>').join('');
+  const first=trace.samples.find(([t,v])=>t>=0&&v!==trace.samples[0][1]);
+  const description=document.createElement('small');
+  description.textContent=(first?'First change at '+Math.round(first[0])+' ms':'No change sampled')+
+   ' · Peak '+Math.max(...trace.samples.map(r=>r[1]))+(bar?' pt':' px');
+  cell.append(svg,description);
+ }
+}
 function show(keep=true){
  const old=el('stage').value;
  sample=controls()[el('control').value];
@@ -162,6 +197,7 @@ function show(keep=true){
  el('pointer').textContent=sample.titles?'Value replay':'Pointer';
  el('touch').hidden=!sample.frames.contact;
  contact=contact&&!el('touch').hidden;
+ showMotion();
  el('comparison').hidden=!contact;
  const input=contact?(pointerBaseline()?'Simulated touch and '+sample.pointer:'Simulated touch'):sample.pointer;
  el('host').textContent='macOS '+s.os.replace(/^Version /,'')+' · '+s.scale+'× · '+(s.increaseContrast?'Increased':'Standard')+' contrast · '+input;

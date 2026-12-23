@@ -58,6 +58,43 @@ def read_image(path, scale, control):
     return base64.b64encode(data.getvalue()).decode(), region
 
 
+def motion(folder, channels, control, scale):
+    """Measure completed frames on the host clock, independent of still capture time."""
+    traces = {}
+    bar = control == "Progress"
+    for channel in channels:
+        path = folder / channel / "motion"
+        if not path.is_dir():
+            continue  # Artifacts predating continuous capture.
+        log = json.loads((path / "clock.json").read_text())
+        width, height = (240 * scale, 1) if bar else (300 * scale, 40 * scale)
+        times = np.asarray(log["times"]) - log["events"]["start"]
+        if ((log["width"], log["height"]) != (width, height) or not times.size
+                or not np.isfinite(times).all() or (np.diff(times) < 0).any()):
+            raise ValueError(f"Invalid presentation trace in {path}")
+        pixels = np.fromfile(path / "frames.bgra", dtype=np.uint8).reshape(len(times), height, width, 4)
+        before = np.flatnonzero(times < 0)
+        if not before.size:
+            # Never call a late first sample a resting reference.
+            traces[channel] = None
+            continue
+        baseline = before[-1]
+        if bar:
+            # Amber fill has a high red channel against the teal field.
+            values = (pixels[:, 0, :, 2] > 180).sum(axis=1) / scale
+        else:
+            w, h = (n * scale // 2 for n in REGIONS[control])
+            roi = pixels[:, height//2-h:height//2+h, width//2-w:width//2+w, :3]
+            reference = roi[baseline].astype(np.int16)
+            values = [np.count_nonzero(np.any(np.abs(frame-reference) > 1, axis=2)) for frame in roi]
+        events = {k: round((v-log["events"]["start"])*1000, 2) for k, v in log["events"].items()}
+        traces[channel] = dict(events=events, samples=[
+            [round(float(t)*1000, 2), float(v)] for t, v in zip(times[baseline:], values[baseline:], strict=True)])
+    if traces and traces.keys() != set(channels):
+        raise ValueError(f"Incomplete motion comparison in {folder}")
+    return traces
+
+
 def indicators(folder):
     """Pair host updates, keeping the early linear animation visible."""
     channels = ("swiftui", "gpui")
@@ -111,7 +148,8 @@ def indicators(folder):
                     if phase == "late" and abs(width - target) > 3:
                         raise ValueError(f"Late progress width {width} pt for {levels[i]}% in {path}")
             errors[key] = round(float(np.abs(crops[0] - crops[1]).mean()), 2)
-        yield control, dict(settings=settings, pointer="Programmatic updates", titles=titles,
+        trace = motion(folder, channels, control, scale) if control == "Progress" else {}
+        yield control, dict(settings=settings, pointer="Programmatic updates", titles=titles, motion=trace,
                             frames=frames, values={c: states for c in channels}, errors=errors,
                             region=REGIONS[control], widths=widths, match=True)
 
@@ -166,7 +204,7 @@ def sample(folder, control):
         base = "disabled" if key in ("disabled-held", "blocked") else "rest"
         feedback[key] = int(np.count_nonzero(np.abs(tile - contact[base]).max(axis=2) > 1))
     return dict(settings=settings, pointer=pointer, frames=frames, values=values, errors=errors,
-                feedback=feedback, drift=drift,
+                feedback=feedback, drift=drift, motion=motion(folder, frames, control, settings["scale"]),
                 region=REGIONS[control], match=values["swiftui"] == values["gpui"])
 
 
