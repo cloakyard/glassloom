@@ -1,7 +1,7 @@
 //! Keep direct pans on the scroll views present at contact down. Rendered
 //! hitbox numbers only live for a frame, while a reader survives redraws.
 use super::{Frame, HitboxBehavior, Pixels, Point, Window};
-use std::{cell::RefCell, rc::Weak};
+use std::{cell::RefCell, rc::Weak, time::Instant};
 
 pub(super) type Target = Weak<RefCell<Point<Pixels>>>;
 
@@ -11,9 +11,9 @@ pub(super) struct Route {
     // the allocation's identity distinct without retaining the old content.
     targets: Vec<Target>,
     cancelled: bool,
-    // Only a stable identity and subtarget. A removed control is never
+    // Keep the down time alongside the hit. A removed control is never
     // retained, and its replacement cannot inherit a held appearance.
-    feedback: Option<(crate::EntityId, usize)>,
+    feedback: Option<(crate::EntityId, usize, Instant)>,
 }
 
 impl Frame {
@@ -45,19 +45,28 @@ impl Window {
     /// The frontmost interested control wins without claiming the gesture.
     pub fn preview_touch(&mut self, owner: crate::EntityId, part: usize, cx: &mut crate::App) {
         if self.touch_route.feedback.is_none() && self.is_window_active() {
-            self.touch_route.feedback = Some((owner, part));
+            self.touch_route.feedback = Some((owner, part, Instant::now()));
             cx.notify(owner);
         }
     }
 
     /// Read the subtarget held by a pending contact on this control.
     pub fn touch_preview(&self, owner: crate::EntityId) -> Option<usize> {
-        let (id, part) = self.touch_route.feedback?;
-        (id == owner && self.is_window_active()).then_some(part)
+        self.pending_preview(owner).map(|(part, _)| part)
+    }
+
+    /// Start the lift on the input clock even if the first paint is late.
+    pub fn touch_preview_started_at(&self, owner: crate::EntityId) -> Option<Instant> {
+        self.pending_preview(owner).map(|(_, at)| at)
+    }
+
+    fn pending_preview(&self, owner: crate::EntityId) -> Option<(usize, Instant)> {
+        let (id, part, at) = self.touch_route.feedback?;
+        (id == owner && self.is_window_active()).then_some((part, at))
     }
 
     pub(super) fn end_touch_preview(&mut self, cx: &mut crate::App) {
-        if let Some((owner, _)) = self.touch_route.feedback.take() {
+        if let Some((owner, _, _)) = self.touch_route.feedback.take() {
             cx.notify(owner);
         }
     }

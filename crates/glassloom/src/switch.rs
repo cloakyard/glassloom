@@ -531,6 +531,22 @@ impl SwitchInput {
         true
     }
 
+    fn sample_pending(
+        &mut self,
+        checked: bool,
+        motion: GlassSwitchMotion,
+        down: Instant,
+        now: Instant,
+    ) -> (GlassSwitchFrame, bool) {
+        // A new contact can interrupt a release between two paints.
+        if let Some(at) = self.released_at.take() {
+            self.thumb.release_at(checked, at, self.motion);
+        }
+        self.motion = motion;
+        self.thumb.press_at(checked, down, motion);
+        self.thumb.sample(now)
+    }
+
     fn preview(&mut self, checked: bool, now: Instant) {
         match self.gesture {
             Gesture::Press(_) => self.thumb.press_at(checked, now, self.motion),
@@ -734,24 +750,26 @@ impl RenderOnce for GlassSwitch {
         let preparing = !self.opaque && window.preparing_interactive_glass();
         #[cfg(not(all(target_os = "linux", gpui_accesskit)))]
         let preparing = false;
-        let preview = !disabled && window.touch_preview(state.entity_id()).is_some();
+        let preview = window
+            .touch_preview_started_at(state.entity_id())
+            .filter(|_| !disabled);
         let (frame, animating) = state.update(cx, |s, _| {
             #[cfg(all(target_os = "linux", gpui_accesskit))]
             if let Some(last) = s.preparing_at.take()
                 && !self.opaque
                 && motion == GlassSwitchMotion::Glass
-                && (preview || s.input.gesture != Gesture::Idle)
+                && (preview.is_some() || s.input.gesture != Gesture::Idle)
                 && checked == s.checked
             {
                 s.input.thumb.lift.resume_lift(last, now);
             }
             // Keep the gesture idle so a tap, a drag or the parent scroll
             // view can still win. Reuse the same transition through handoff.
-            let sample = if preview && s.input.gesture == Gesture::Idle && s.checked == checked {
-                s.input.released_at = None;
-                s.input.motion = motion;
-                s.input.thumb.press_at(checked, now, motion);
-                s.input.thumb.sample(now)
+            let sample = if let Some(at) = preview
+                && s.input.gesture == Gesture::Idle
+                && s.checked == checked
+            {
+                s.input.sample_pending(checked, motion, at, now)
             } else {
                 s.sample(checked, disabled, motion, now)
             };
@@ -993,6 +1011,32 @@ impl RenderOnce for GlassSwitch {
 mod tests {
     use super::*;
     use std::time::Duration;
+
+    #[test]
+    fn pending_touch_uses_down_time_across_late_paint_drag_and_regrip() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let motion = GlassSwitchMotion::Glass;
+        let mut input = SwitchInput::new(false, start, motion);
+        let mut direct = GlassSwitchThumb::new(false, start);
+        direct.press_at(false, at(5), motion);
+        for ms in [75, 100] {
+            let frame = input.sample_pending(false, motion, at(5), at(ms));
+            assert_eq!(frame, direct.sample(at(ms)));
+            assert!(frame.0.lift > 0.);
+            assert!(matches!(input.gesture, Gesture::Idle));
+        }
+        assert!(input.track(Gesture::TouchDrag(true), false, at(125)));
+        direct.drag_at(true, at(125), motion);
+        assert_eq!(input.sample(false, motion, at(150)), direct.sample(at(150)));
+        assert!(input.track(Gesture::Idle, false, at(180)));
+        direct.release_at(false, at(180), motion);
+        direct.press_at(false, at(235), motion);
+        assert_eq!(
+            input.sample_pending(false, motion, at(235), at(265)),
+            direct.sample(at(265))
+        );
+    }
 
     #[test]
     fn coalesced_turns_match_individually_painted_drag_and_release() {

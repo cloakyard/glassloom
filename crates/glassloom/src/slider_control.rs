@@ -259,10 +259,14 @@ impl RenderOnce for GlassSlider {
         }
         let reduced = self.reduce_motion || reduced_motion(cx);
         let smooth = self.smooth_tracking && !reduced && !disabled;
-        let preview = !disabled && window.touch_preview(state.entity_id()).is_some();
+        let preview = window
+            .touch_preview_started_at(state.entity_id())
+            .filter(|_| !disabled);
         let (thumb, follow) = state.update(cx, |s, cx| {
-            if preview || s.thumb.previewing_touch() {
-                s.thumb.preview_touch(preview, Instant::now());
+            if let Some(at) = preview {
+                s.thumb.preview_touch(true, at);
+            } else if s.thumb.previewing_touch() {
+                s.thumb.preview_touch(false, Instant::now());
             }
             if reduced {
                 s.thumb.settle_motion();
