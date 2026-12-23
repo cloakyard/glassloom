@@ -564,9 +564,9 @@ In both the [0.2 source starter](#run-the-source-starter) and the [Cargo app](#s
 
 The GPUI view opts into direct contacts. It keeps the existing handling for indirect trackpad gestures. Leave touch delivery to the view so the host does not turn a tap into an extra click.
 
-GPUI tracks the contact by its AppKit identity across events. Positions are logical points in the view, independent of backing scale. A stationary tap activates on release. Holding a list or table row for 500 ms offers its context action. After 8 pt of movement, a slider, switch, divider or table row grip can claim its own axis. A swipe across that axis scrolls the parent. A fast swipe can continue after lift. Touch a [moving page](#scroll-with-direct-touch) to stop it. A second contact cancels the edit. Wait for both fingers to lift before starting another drag.
+GPUI tracks the contact by its AppKit identity across events. Positions are logical points in the view, independent of backing scale. A stationary tap activates on release. Holding a list or table row for 500 ms offers its context action. After 8 pt of movement, a slider, switch, segmented picker, divider or table row grip can claim its own axis. A swipe across that axis scrolls the parent. A fast swipe can continue after lift. Touch a [moving page](#scroll-with-direct-touch) to stop it. A second contact cancels the edit. Wait for both fingers to lift before starting another drag.
 
-To repeat the [406 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split, menu, calendar, rows, `touch_targets` and `touch_edit` examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
+To repeat the [466 recorded states](../evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split, menu, calendar, rows, `touch_targets` and `touch_edit` examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
 
 ## Add the crate to an app
 
@@ -2246,7 +2246,9 @@ Import `size` and `px` from `glassloom::gpui`. Apply the target after setting th
 | Stepper | `.in_touch_target(size(px(44.), px(88.)))` | Give each arrow 44 × 44 pt. A hold changes the value once on release. The midpoint belongs to the lower arrow. |
 | Segmented picker | `.touch_targets(size(px(80.), px(44.)))` | Set the minimum for **each** option. All options grow together to fit the longest label. |
 
-A tap must start and finish on the same enabled action. Mouse clicks in the extra padding do nothing. Keyboard focus and accessibility follow the visible controls.
+A tap must start and finish on the same enabled action. A horizontal picker drag can start in the padding, cross disabled options and preview another enabled choice. Only lifting over a different enabled option commits. Reversing to the original choice, lifting outside, cancelling or adding a second finger leaves the selection unchanged. A vertical swipe can still scroll the parent.
+
+Mouse clicks in the extra padding do nothing. Keyboard focus and accessibility follow the visible controls.
 
 To check the boundary, tap the upper half of the stepper near its right edge. The count should increase even outside the arrow. Press there again just above the midpoint and lift just below it. The count should stay put. Try the same point with a mouse.
 
