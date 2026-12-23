@@ -526,8 +526,13 @@ impl RenderOnce for GlassSlider {
                             },
                             move |pressed, drag, w, cx| match drag {
                                 Drag::Start { at: x, .. } => {
+                                    let down = w.touch_preview_started_at(pressed.entity_id());
                                     focus::focus(&touch_focus, w, cx);
                                     pressed.update(cx, |s, cx| {
+                                        if let Some(at) = down {
+                                            // The drag can win before the first paint.
+                                            s.thumb.preview_touch(true, at);
+                                        }
                                         s.touch = Some(TouchEdit {
                                             original: s.value,
                                             restore: touch_change.clone(),

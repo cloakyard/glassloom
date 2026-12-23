@@ -64,9 +64,12 @@ impl Window {
             self.pan.direct_input = direct;
             self.refresh();
         }
-        // Clear the pending appearance before a tap, drag or pan takes
-        // over. An ordinary mouse move must not disturb a held finger.
-        if matches!(
+        // Keep the original down time through the directional offer. A
+        // winning drag clears the preview after dispatch. Otherwise the
+        // immediately following pan clears it before scrolling.
+        let offering_axis = matches!(input, PlatformInput::TouchDrag(drag)
+            if matches!(drag.phase, TouchPhase::Started) && drag.start_position != drag.position);
+        if !offering_axis && matches!(
             input,
             PlatformInput::TouchDrag(_)
                 | PlatformInput::TouchMouseDown(_)

@@ -96,6 +96,13 @@ impl GlassSliderThumb {
     /// Start a press at an explicit timestamp. Supply events in time order
     /// on the same clock as [sample_at](Self::sample_at).
     pub fn press_at(&mut self, x: Pixels, now: Instant) {
+        if self.preview {
+            // A stationary contact and the subsequent drag are one lift.
+            // Start measuring travel here without restarting its clock.
+            self.pointer = Some((x, now));
+            self.preview = false;
+            return;
+        }
         self.start_lift(Some(x), now);
     }
 
@@ -374,12 +381,21 @@ mod tests {
         assert!(!thumb.is_pressed());
         let partial = thumb.sample_at(at(50), false);
         assert!(0. < partial.lift && partial.lift < 1.);
-        let mut drag = thumb;
-        drag.press_at(px(44.), at(50));
-        assert_eq!(drag.sample_at(at(50), false), partial);
-        drag.preview_touch(false, at(65));
-        assert!(drag.is_pressed());
-        assert_eq!(drag.sample_at(at(200), false), GlassSliderThumbFrame::HELD);
+        for handoff in [0, 12, 50, 92, 124, 190] {
+            let mut drag = thumb;
+            drag.press_at(px(44.), at(handoff));
+            drag.preview_touch(false, at(handoff));
+            assert!(drag.is_pressed());
+            for ms in handoff..=200 {
+                // The value, velocity and final animation request must
+                // match a continuous hold throughout the handoff.
+                assert_eq!(drag.motion(at(ms), false), thumb.motion(at(ms), false));
+            }
+            drag.move_at(px(75.), at(handoff + 10));
+            let moving = drag.sample_at(at(handoff + 35), false);
+            assert!(moving.strain > 0.);
+            assert_eq!(moving.lift, thumb.sample_at(at(handoff + 35), false).lift);
+        }
         thumb.preview_touch(false, at(50));
         assert_eq!(thumb.sample_at(at(50), false), partial);
         assert_eq!(thumb.sample_at(at(220), false), GlassSliderThumbFrame::REST);

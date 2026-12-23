@@ -567,13 +567,17 @@ impl SwitchInput {
         down: Instant,
         now: Instant,
     ) -> (GlassSwitchFrame, bool) {
+        self.begin_pending(checked, motion, down);
+        self.thumb.sample(now)
+    }
+
+    fn begin_pending(&mut self, checked: bool, motion: GlassSwitchMotion, down: Instant) {
         // A new contact can interrupt a release between two paints.
         if let Some(at) = self.released_at.take() {
             self.thumb.release_at(checked, at, self.motion);
         }
         self.motion = motion;
         self.thumb.press_at(checked, down, motion);
-        self.thumb.sample(now)
     }
 
     fn preview(&mut self, checked: bool, now: Instant) {
@@ -886,8 +890,12 @@ impl RenderOnce for GlassSwitch {
                         },
                         move |target, drag, w, cx| match drag {
                             Drag::Start { at, .. } => {
+                                let down = w.touch_preview_started_at(target.entity_id());
                                 crate::focus::focus(&touch_focus, w, cx);
                                 target.update(cx, |s, cx| {
+                                    if let Some(at) = down {
+                                        s.input.begin_pending(s.checked, motion, at);
+                                    }
                                     s.track(Gesture::TouchDrag(at >= center.x), cx)
                                 });
                             }
@@ -1051,6 +1059,7 @@ mod tests {
         let at = |ms| start + Duration::from_millis(ms);
         let motion = GlassSwitchMotion::Glass;
         let mut input = SwitchInput::new(false, start, motion);
+        let mut unpainted = SwitchInput::new(false, start, motion);
         let mut direct = GlassSwitchThumb::new(false, start);
         direct.press_at(false, at(5), motion);
         for ms in [75, 100] {
@@ -1060,7 +1069,13 @@ mod tests {
             assert!(matches!(input.gesture, Gesture::Idle));
         }
         assert!(input.track(Gesture::TouchDrag(true), false, at(125)));
+        unpainted.begin_pending(false, motion, at(5));
+        assert!(unpainted.track(Gesture::TouchDrag(true), false, at(125)));
         direct.drag_at(true, at(125), motion);
+        assert_eq!(
+            unpainted.sample(false, motion, at(150)),
+            direct.sample(at(150))
+        );
         assert_eq!(input.sample(false, motion, at(150)), direct.sample(at(150)));
         assert!(input.track(Gesture::Idle, false, at(180)));
         direct.release_at(false, at(180), motion);
