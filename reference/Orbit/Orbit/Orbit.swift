@@ -422,7 +422,11 @@ struct Orbit: View {
     @StateObject private var music = Music()
     @State private var finish = Finish.regular
     @State private var selection = 0
+    #if ORBIT_REPLAY
+    @State private var dark = CommandLine.arguments.last != "light"
+    #else
     @State private var dark = true
+    #endif
     @Environment(\.accessibilityReduceMotion) private var reduced
     @State private var expanded = false
 

@@ -1,17 +1,10 @@
-// The replay uses Orbit itself and sends events solely to its own window.
+// Only the disposable hosted runner exercises the system pointer, over Orbit’s own slider.
 import AppKit
 import SwiftUI
 
 private final class PlayerWindow: NSWindow {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
-
-    // The recording posts events to this window without moving the host
-    // cursor. AppKit tracking may also poll the pointer between events.
-    var recordedLocation: NSPoint?
-    override var mouseLocationOutsideOfEventStream: NSPoint {
-        recordedLocation ?? super.mouseLocationOutsideOfEventStream
-    }
 
     override func sendEvent(_ event: NSEvent) {
         if event.type == .leftMouseDown, let host = contentView {
@@ -38,7 +31,8 @@ private final class PlayerWindow: NSWindow {
         app.setActivationPolicy(.regular)
         let window = PlayerWindow(contentRect: CGRect(x: 0, y: 0, width: 390, height: 724),
                                   styleMask: [.borderless], backing: .buffered, defer: false)
-        window.appearance = NSAppearance(named: .darkAqua)
+        let light = CommandLine.arguments.last == "light"
+        window.appearance = NSAppearance(named: light ? .aqua : .darkAqua)
         window.acceptsMouseMovedEvents = true
         window.contentView = NSHostingView(rootView: Orbit())
         window.center()
@@ -67,11 +61,14 @@ private final class PlayerWindow: NSWindow {
                     throw ReplayError(message: "Expected the playhead at the start of \(slider), got \(thumb)")
                 }
                 // Do not depend on the main actor while the native slider is tracking.
-                let popover = try await record(recording, directory, slider, thumb, dock, menu, sleeve)
+                let usePointer = ProcessInfo.processInfo.environment["RUNNER_ENVIRONMENT"] == "github-hosted"
+                    && CGPreflightPostEventAccess()
+                let popover = try await record(recording, directory, slider, thumb, dock, menu, sleeve, usePointer)
                 let workspace = NSWorkspace.shared
                 let data: [String: Any] = [
                     "os": ProcessInfo.processInfo.operatingSystemVersionString,
-                    "input": "AppKit mouse", "scale": scale, "key": window.isKeyWindow,
+                    "input": "AppKit mouse", "light": light,
+                    "sliderInput": usePointer ? "Quartz mouse" : "process-local Quartz mouse", "scale": scale, "key": window.isKeyWindow,
                     "reduceMotion": workspace.accessibilityDisplayShouldReduceMotion,
                     "reduceTransparency": workspace.accessibilityDisplayShouldReduceTransparency,
                     "increaseContrast": workspace.accessibilityDisplayShouldIncreaseContrast,
@@ -97,7 +94,7 @@ private final class PlayerWindow: NSWindow {
     }
 
     static func record(_ r: ControlRecording, _ out: URL, _ rail: CGRect, _ thumb: CGPoint, _ dock: CGRect,
-                       _ menu: CGRect, _ sleeve: CGRect) async throws -> CGRect {
+                       _ menu: CGRect, _ sleeve: CGRect, _ usePointer: Bool) async throws -> CGRect {
         func shot(_ name: String, after ms: Int) async throws {
             try await Task.sleep(for: .milliseconds(ms))
             try await r.capture(to: out.appendingPathComponent(name + ".png"))
@@ -108,51 +105,17 @@ private final class PlayerWindow: NSWindow {
             r.mouse(.leftMouseUp, x, y)
         }
         try await shot("rest", after: 200)
-        // Enter the native control before pressing. Use whole window
-        // points at 1×, matching AppKit's normal mouse delivery.
-        let start = thumb.x.rounded(), end = (thumb.x + (rail.midX - thumb.x) * 0.5).rounded()
-        let y = thumb.y.rounded()
-        var previous = start
-        func point(_ type: NSEvent.EventType, _ x: CGFloat) {
-            let location = NSPoint(x: x, y: r.height - y)
-            let loop = CFRunLoopGetMain()
-            CFRunLoopPerformBlock(loop, CFRunLoopMode.commonModes.rawValue) {
-                MainActor.assumeIsolated {
-                    (NSApp.window(withWindowNumber: r.windowID) as? PlayerWindow)?.recordedLocation = location
-                }
-            }
-            defer { previous = x }
-            // A mouse event made only from its location has zero relative
-            // travel. Supply both forms of motion to the native slider.
-            if type == .leftMouseDragged,
-               let event = NSEvent.mouseEvent(with: type, location: location, modifierFlags: [],
-                   timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: r.windowID, context: nil,
-                   eventNumber: 0, clickCount: 1, pressure: 1),
-               let raw = event.cgEvent {
-                raw.setIntegerValueField(.mouseEventDeltaX, value: Int64(x - previous))
-                if let drag = NSEvent(cgEvent: raw), drag.windowNumber == r.windowID {
-                    print("Slider drag", drag.locationInWindow, "delta", drag.deltaX)
-                    r.post(drag)
-                    return
-                }
-            }
-            r.mouse(type, x, y, clicks: type == .mouseMoved ? 0 : 1)
-        }
-        point(.mouseMoved, start)
-        try await Task.sleep(for: .milliseconds(200))
-        point(.leftMouseDown, start)
-        try await shot("press", after: 240)
-        for i in 1...10 {
-            point(.leftMouseDragged, (start + (end-start)*CGFloat(i)/10).rounded())
-            try await Task.sleep(for: .milliseconds(40))
-        }
-        try await shot("scrub", after: 240)
-        point(.leftMouseUp, end)
+        let sliderTrace = try await MotionTrace(r, region: rail.insetBy(dx: -28, dy: -28))
+        try await dragSlider(r, rail, thumb, sliderTrace, out, usePointer)
         try await shot("seek", after: 450)
-        await MainActor.run {
-            (NSApp.window(withWindowNumber: r.windowID) as? PlayerWindow)?.recordedLocation = nil
-        }
-        try await click(menu.midX, menu.midY)
+        try await sliderTrace.finish(out.appendingPathComponent("slider-motion"))
+
+        let panelTrace = try await MotionTrace(r, region: CGRect(x: menu.maxX - 250, y: 0, width: 320, height: 336))
+        panelTrace.mark("down")
+        r.mouse(.leftMouseDown, menu.midX, menu.midY)
+        try await Task.sleep(for: .milliseconds(70))
+        panelTrace.mark("up")
+        r.mouse(.leftMouseUp, menu.midX, menu.midY)
         try await shot("opening", after: 60)
         try await shot("menu", after: 450)
         // Dismissal and tab switching both replace global geometry with
@@ -160,22 +123,98 @@ private final class PlayerWindow: NSWindow {
         guard let popover = await MainActor.run(body: { frames["menu"] }) else {
             throw ReplayError(message: "Finish menu did not open")
         }
+        panelTrace.mark("outside")
         try await click(28, 132)
         try await Task.sleep(for: .milliseconds(500))
+        try await panelTrace.finish(out.appendingPathComponent("menu-motion"))
         r.mouse(.leftMouseDown, sleeve.midX, sleeve.midY)
         try await Task.sleep(for: .milliseconds(80))
         r.mouse(.leftMouseDragged, sleeve.midX, sleeve.midY + 230)
         try await shot("edge", after: 300)
         r.mouse(.leftMouseUp, sleeve.midX, sleeve.midY + 230)
         try await Task.sleep(for: .milliseconds(800))
-        r.mouse(.leftMouseDown, dock.minX + dock.width/6, dock.midY)
-        try await shot("tab", after: 240)
-        r.mouse(.leftMouseDragged, dock.minX + dock.width/3, dock.midY)
-        try await shot("lens", after: 200)
-        r.mouse(.leftMouseDragged, dock.midX, dock.midY)
-        try await Task.sleep(for: .milliseconds(80))
+        let tabs = try await MotionTrace(r, region: dock.insetBy(dx: -16, dy: -24))
+        let step = (dock.width - 8) / 3
+        let start = dock.minX + 4 + step / 2
+        tabs.mark("down")
+        r.mouse(.leftMouseDown, start, dock.midY)
+        try await shot("tab", after: 260)
+        for i in 1...12 {
+            tabs.mark("drag-\(i)")
+            r.mouse(.leftMouseDragged, start + step * CGFloat(i)/12, dock.midY)
+            if i == 6 { try await shot("lens", after: 200) }
+            try await Task.sleep(for: .milliseconds(24))
+        }
+        tabs.mark("up")
         r.mouse(.leftMouseUp, dock.midX, dock.midY)
         try await shot("queue", after: 650)
+        try await tabs.finish(out.appendingPathComponent("tab-motion"))
         return popover
+    }
+
+    // AppKit can end tracking after a posted NSEvent because the button
+    // is already up in Quartz. Never synthesize an edit or set the value.
+    static func dragSlider(_ r: ControlRecording, _ rail: CGRect, _ thumb: CGPoint,
+                           _ trace: MotionTrace, _ out: URL, _ system: Bool) async throws {
+        let id = CGWindowID(r.windowID)
+        let cursor = system ? CGEvent(source: nil)?.location : nil
+        var held: CGPoint?
+        defer {
+            if let held {
+                CGEvent(mouseEventSource: nil, mouseType: .leftMouseUp, mouseCursorPosition: held,
+                        mouseButton: .left)?.postToPid(getpid())
+            }
+            if let cursor { CGWarpMouseCursorPosition(cursor) }
+        }
+        func send(_ kind: CGEventType, _ x: CGFloat) throws {
+            guard let window = (CGWindowListCopyWindowInfo(.optionIncludingWindow, id)
+                    as? [[String: Any]])?.first,
+                  let bounds = window[kCGWindowBounds as String] as? [String: CGFloat],
+                  let left = bounds["X"], let top = bounds["Y"] else {
+                throw ReplayError(message: "Slider window disappeared")
+            }
+            let point = CGPoint(x: left + x.rounded(), y: top + thumb.y.rounded())
+            guard let event = CGEvent(mouseEventSource: nil, mouseType: kind,
+                                      mouseCursorPosition: point, mouseButton: .left) else {
+                throw ReplayError(message: "Cannot create slider pointer event")
+            }
+            event.setIntegerValueField(.mouseEventClickState, value: 1)
+            if let held { event.setIntegerValueField(.mouseEventDeltaX, value: Int64(point.x - held.x)) }
+            if system {
+                let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+                    as? [[String: Any]]
+                let first = windows?.first { row in
+                    guard let rect = row[kCGWindowBounds as String] as? [String: CGFloat],
+                          let x = rect["X"], let y = rect["Y"], let w = rect["Width"], let h = rect["Height"],
+                          (row[kCGWindowAlpha as String] as? Double ?? 1) > 0 else { return false }
+                    return CGRect(x: x, y: y, width: w, height: h).contains(point)
+                }
+                guard first?[kCGWindowNumber as String] as? CGWindowID == id,
+                      first?[kCGWindowOwnerPID as String] as? pid_t == getpid() else {
+                    throw ReplayError(message: "Orbit does not own the slider point")
+                }
+                event.post(tap: .cghidEventTap)
+            } else {
+                event.postToPid(getpid())
+            }
+            if kind == .leftMouseDown || kind == .leftMouseDragged { held = point }
+            if kind == .leftMouseUp { held = nil }
+        }
+        try send(.mouseMoved, thumb.x)
+        try await Task.sleep(for: .milliseconds(150))
+        trace.mark("down")
+        try send(.leftMouseDown, thumb.x)
+        try await Task.sleep(for: .milliseconds(240))
+        try await r.capture(to: out.appendingPathComponent("press.png"))
+        let travel = (rail.midX - thumb.x) / 2
+        for i in 1...10 {
+            trace.mark("drag-\(i)")
+            try send(.leftMouseDragged, thumb.x + travel * CGFloat(i)/10)
+            try await Task.sleep(for: .milliseconds(40))
+        }
+        try await Task.sleep(for: .milliseconds(240))
+        try await r.capture(to: out.appendingPathComponent("scrub.png"))
+        trace.mark("up")
+        try send(.leftMouseUp, thumb.x + travel)
     }
 }
