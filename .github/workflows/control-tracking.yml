@@ -6,6 +6,8 @@ on:
     branches: [dev]
     paths:
       - '.github/workflows/control-tracking.yml'
+      - 'scripts/compare-control-states.py'
+      - 'scripts/control-states.html'
       - 'reference/interaction/ControlTracking.swift'
       - 'reference/interaction/ControlRecording.swift'
       - 'reference/interaction/ControlContact.h'
@@ -107,6 +109,13 @@ jobs:
             if (( ${#changed[@]} )); then replay standard; fi
           fi
           exit "$failed"
+      - name: Assemble the matched states for offline review
+        if: ${{ !cancelled() && hashFiles('target/control-tracking/host.txt') != '' }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/report"
+          "$RUNNER_TEMP/report/bin/python" -m pip install Pillow numpy
+          "$RUNNER_TEMP/report/bin/python" scripts/compare-control-states.py \
+            target/control-tracking target/control-tracking/controls.html
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
