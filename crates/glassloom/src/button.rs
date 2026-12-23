@@ -669,7 +669,9 @@ impl GlassButton {
     /// Give a standalone text [toggle](Self::toggle) or regular-size glass
     /// action its uniform sRGB host color.
     /// Regular glass adapts its exposure and label together over very
-    /// bright or dark fields. The solid fallback uses a tint under Reduce
+    /// bright or dark fields. On macOS 26 the standard prominent blue
+    /// also changes its press direction with the field.
+    /// The solid fallback uses a tint under Reduce
     /// Transparency or [opaque(true)](Self::opaque). Omit this for artwork.
     /// A custom strength, increased contrast, an invalid color or a
     /// translucent host skips the adjustment.
@@ -760,7 +762,12 @@ fn toggle_rim(accent: u32, dark: bool, pressed: bool) -> [gpui::Rgba; 2] {
 // Regular SwiftUI prominent buttons on 26.7.3. The first pixel of the
 // reflection reacts independently of the interior, especially in Dark Aqua.
 // Preserve the small backdrop contribution when transparency is enabled.
-fn regular_prominent(dark: bool, pressed: bool, opaque: bool) -> (gpui::Rgba, [gpui::Rgba; 2]) {
+fn regular_prominent(
+    dark: bool,
+    pressed: bool,
+    opaque: bool,
+    field: Option<crate::calibration::ButtonField>,
+) -> (gpui::Rgba, [gpui::Rgba; 2]) {
     let (face, edge) = match (dark, pressed, opaque) {
         (false, false, false) => (0x006cecfa, 0x2bb2f5ff),
         (false, true, false) => (0x0058d8fa, 0x35a6eaff),
@@ -771,7 +778,27 @@ fn regular_prominent(dark: bool, pressed: bool, opaque: bool) -> (gpui::Rgba, [g
         (true, false, true) => (0x0078ffff, 0x00a9ffff),
         (true, true, true) => (0x1483ffff, 0x00b5ffff),
     };
-    (rgba(face), [rgba(edge); 2])
+    let (mut face, mut edge) = (rgba(face), rgba(edge));
+    if let Some(field) = field.filter(|f| !opaque && f.shadow + f.highlight > 0.) {
+        // The live blue lifts on black and darkens on white in *both*
+        // appearances. Fit the reflection separately, leaving a small
+        // contribution from the live lens even at either endpoint.
+        let shadow = field.shadow > 0.;
+        let amount = field.shadow + field.highlight;
+        let (fill, reflection) = match (shadow, pressed) {
+            (true, false) => (0x0078fffe, 0x00a9ffff),
+            (true, true) => (0x1483fffe, 0x00b5ffff),
+            (false, false) => (0x007afefe, 0x25b7ffff),
+            (false, true) => (0x0066eafe, 0x30acf4ff),
+        };
+        let mix = |from: gpui::Rgba, to: gpui::Rgba| gpui::Rgba {
+            a: from.a + (to.a - from.a) * amount,
+            ..from.blend(gpui::Rgba { a: amount, ..to })
+        };
+        face = mix(face, rgba(fill));
+        edge = mix(edge, rgba(reflection));
+    }
+    (face, [edge; 2])
 }
 
 fn paint_accent(
@@ -983,7 +1010,11 @@ impl RenderOnce for GlassButton {
             style == GlassButtonStyle::GlassProminent && !disabled && window.is_window_active();
         let tint = (prominent || (selected && !disabled)).then(|| system_accent(dark));
         let (accent, rim) = if mac26_regular && prominent && tint == Some(0x007affff) {
-            let (face, rim) = regular_prominent(dark, pressed, self.opaque);
+            let field = self
+                .opaque_backdrop
+                .filter(|_| !self.opaque && !self.sheet_opener && !is_link)
+                .and_then(|host| GlassCalibration::for_window(window, cx).button_field(host, dark));
+            let (face, rim) = regular_prominent(dark, pressed, self.opaque, field);
             (Some(face), Some(rim))
         } else {
             let rim = tint
@@ -1573,7 +1604,7 @@ mod tests {
             (true, true, 0x48a7bd, 0x1e88fd),
             (true, false, 0xaf6782, 0x097efd),
         ] {
-            let (face, [edge, _]) = super::regular_prominent(dark, pressed, false);
+            let (face, [edge, _]) = super::regular_prominent(dark, pressed, false, None);
             let actual = gpui::rgb(lens).blend(face);
             let expected = gpui::rgb(native);
             for (a, b) in [
@@ -1584,8 +1615,66 @@ mod tests {
                 assert!((a - b).abs() * 255. < 5., "{actual:?} {expected:?}");
             }
             assert!(face.a < 1. && edge.g > face.g);
-            let (solid, _) = super::regular_prominent(dark, pressed, true);
+            let (solid, _) = super::regular_prominent(dark, pressed, true, None);
             assert_eq!(solid.a, 1.);
+        }
+    }
+
+    #[test]
+    fn live_prominent_blue_follows_the_host_at_rest_and_during_press() {
+        let profile = super::GlassCalibration::default();
+        for dark in [false, true] {
+            let resolve = |host, down, solid| {
+                super::regular_prominent(dark, down, solid, profile.button_field(host, dark))
+            };
+            // SwiftUI 26.7.3 at 1×. Interior and the first reflected row
+            // were sampled separately, away from the label and corners.
+            for (host, rest, held, rim, held_rim) in [
+                (0x000000, 0x0078ff, 0x1483ff, 0x00a9ff, 0x00b5ff),
+                (0xffffff, 0x007afe, 0x0066ea, 0x25b7ff, 0x30acf4),
+            ] {
+                for (down, sample, edge) in [(false, rest, rim), (true, held, held_rim)] {
+                    let (face, reflection) = resolve(gpui::rgb(host), down, false);
+                    assert!(face.a < 1.);
+                    assert_eq!(reflection, [gpui::rgb(edge); 2]);
+                    let expected = gpui::rgb(sample);
+                    // Bound the error for any lens underneath the blue.
+                    for lens in [gpui::rgb(0), gpui::rgb(0xffffff)] {
+                        let out = lens.blend(face);
+                        assert!(
+                            (out.r - expected.r)
+                                .abs()
+                                .max((out.g - expected.g).abs())
+                                .max((out.b - expected.b).abs())
+                                * 255.
+                                < 1.01
+                        );
+                    }
+                    assert_eq!(
+                        resolve(gpui::rgb(host), down, true),
+                        super::regular_prominent(dark, down, true, None)
+                    );
+                }
+            }
+            for host in [
+                gpui::rgb(0x388fa3),
+                gpui::rgb(0xa3617a),
+                super::rgba(0xffffff80),
+            ] {
+                assert_eq!(
+                    resolve(host, true, false),
+                    super::regular_prominent(dark, true, false, None)
+                );
+            }
+            // The steepest neutral ramp spans 0.12 of sRGB. Smoothstep's
+            // peak slope is 1.5, for a 43-level face and a 53-level rim.
+            let mut previous = resolve(gpui::rgb(0), true, false);
+            for i in 1..=255 {
+                let next = resolve(gpui::rgb(i * 0x010101), true, false);
+                assert!((next.0.g - previous.0.g).abs() * 255. < 2.11);
+                assert!((next.1[0].r - previous.1[0].r).abs() * 255. < 2.60);
+                previous = next;
+            }
         }
     }
 

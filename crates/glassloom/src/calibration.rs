@@ -437,6 +437,15 @@ impl Optics {
     }
 }
 
+// A regular button and a prominent one use the same backdrop cues.
+// Keep the encoded sRGB response separate from label contrast.
+pub(crate) struct ButtonField {
+    y: f32,
+    chroma: f32,
+    pub shadow: f32,
+    pub highlight: f32,
+}
+
 /// Resolve the label and lens together. The host supplies the uniform
 /// sRGB color behind this control. No sampling task or frame history.
 #[derive(Clone, Copy)]
@@ -603,13 +612,7 @@ impl GlassCalibration {
         })
     }
 
-    pub(crate) fn button_exposure(
-        &self,
-        host: Rgba,
-        dark: bool,
-        pressed: bool,
-        mac26: bool,
-    ) -> Option<ButtonExposure> {
+    pub(crate) fn button_field(&self, host: Rgba, dark: bool) -> Option<ButtonField> {
         if self.button_strength(dark) != Self::BASELINE.button_strength(dark) {
             return None;
         }
@@ -622,6 +625,28 @@ impl GlassCalibration {
         let neutral = 1. - ramp(0.04, 0.24, chroma);
         let shadow = 1. - ramp(0.18 + 0.33 * neutral, 0.34 + 0.29 * neutral, y);
         let highlight = ramp(0.54 + 0.09 * neutral, 0.63 + 0.23 * neutral, y);
+        Some(ButtonField {
+            y,
+            chroma,
+            shadow,
+            highlight,
+        })
+    }
+
+    pub(crate) fn button_exposure(
+        &self,
+        host: Rgba,
+        dark: bool,
+        pressed: bool,
+        mac26: bool,
+    ) -> Option<ButtonExposure> {
+        let ButtonField {
+            y,
+            chroma,
+            shadow,
+            highlight,
+        } = self.button_field(host, dark)?;
+        let Rgba { r, g, b, .. } = host;
         let amount = shadow + highlight;
         if amount == 0. && !mac26 {
             return None;

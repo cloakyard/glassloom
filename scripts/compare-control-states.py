@@ -320,7 +320,10 @@ def sample(folder, control):
     drift, interior = {}, {}
     reference = frames["swiftui"]
     if any(k.endswith("-later") for k in reference):
-        fields = BUTTON_FIELDS if control in ("Glass", "Toggle") else ("black", "white")
+        # Early prominent captures only visited black and white.
+        extended = control in ("Glass", "Toggle") or (
+            control == "Prominent" and "gray" in reference)
+        fields = BUTTON_FIELDS if extended else ("black", "white")
         # The earliest toggle studies only have the two stationary samples.
         presses = control != "Toggle" or "black-press" in reference or "black-cancel" in reference
         for field in fields:

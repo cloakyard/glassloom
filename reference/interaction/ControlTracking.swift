@@ -346,8 +346,8 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         guard states["plum"] == states["disabled"], states["plum-disabled"] == states["disabled"] else {
             throw ReplayError(message: "Backdrop or availability changed a binding: \(states)")
         }
-        let regularGlass = kind == .toggle || kind == .glass
-        if regularGlass || kind == .plain || kind == .bordered || kind == .prominent {
+        let adaptiveGlass = kind == .toggle || kind == .glass || kind == .prominent
+        if adaptiveGlass || kind == .plain || kind == .bordered {
             // The action and unselected toggle should follow the same
             // field. Check the other styles at both extremes independently.
             _ = await command(3)
@@ -359,7 +359,7 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
             ]
             for (name, rgb) in fields {
                 let extreme = name == "black" || name == "white"
-                if !regularGlass && !extreme { continue }
+                if !adaptiveGlass && !extreme { continue }
                 _ = await command(0x01000000 | rgb)
                 try await frame(name, settled: true)
                 // The label can still be adapting at 300 ms. Keep the
