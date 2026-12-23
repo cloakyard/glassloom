@@ -73,6 +73,54 @@ async function replay(page, folder, scale, live) {
     ...JSON.parse(execFileSync(process.env.PYTHON || "python3", [grader, "--web", folder, String(scale)]))};
 }
 
+async function touchDock(browser, errors, live) {
+  const page = await browser.newPage({hasTouch:true, isMobile:true, viewport:{width:390,height:844}});
+  try {
+    page.setDefaultTimeout(7000);
+    page.on("pageerror", error => errors.push(error.message));
+    if (!live) await page.addInitScript(disableGlassAPIs);
+    await page.goto(url.href);
+    const dock = page.locator("#dock.gl-destinations");
+    await dock.scrollIntoViewIfNeeded();
+    if (live) {
+      await page.locator("#dock[data-gl-tab-ink]").waitFor();
+      assert.equal(await dock.evaluate(el => getComputedStyle(el).backgroundColor), "rgba(0, 0, 0, 0)",
+        "The dock wash must stay underneath the shader's labels");
+    }
+    const session = await page.context().newCDPSession(page);
+    const send = (type,...touchPoints) => session.send("Input.dispatchTouchEvent",{type,touchPoints});
+    const point = id => page.locator("#"+id).evaluate(el => {
+      const {x,y,width,height} = el.getBoundingClientRect();
+      if (width<44 || height<44) throw Error("Small touch destination: "+el.id);
+      return {x:x+width/2,y:y+height/2,id:1};
+    });
+    const current = () => dock.locator('[role=tab][aria-selected=true]').getAttribute("id");
+    for (const finish of ["touchCancel","touchEnd"]) {
+      await send("touchStart", await point("route"));
+      await send("touchMove", await point("tides"));
+      assert.equal(await current(), "route");
+      assert.equal(await dock.locator("[data-gl-highlight]").getAttribute("id"), "tides");
+      await send(finish);
+      assert.equal(await current(), finish==="touchEnd" ? "tides" : "route");
+    }
+    await page.setViewportSize({width:820,height:1050});
+    await page.locator("#mini").tap();
+    await page.locator("#next").tap();
+    assert.equal(await page.locator("#stop").textContent(),"2/3");
+    await page.locator("#hide").tap();
+    assert.equal(await current(),"notes");
+    await page.locator("#hide").tap();
+    assert.equal(await current(),"tides");
+    await page.waitForFunction(() => {
+      const rect = css => document.querySelector("#dock "+css).getBoundingClientRect();
+      const lens = rect(".gl-selection"), active = rect('[aria-selected=true]');
+      return Math.abs(lens.x-active.x)<.1 && Math.abs(lens.width-active.width)<.1;
+    });
+  } finally {
+    await page.close();
+  }
+}
+
 export async function checkAtlas(browser, accelerated) {
   const result = {version: browser.version()}, errors = [];
   for (const deviceScaleFactor of [1, 2]) {
@@ -89,6 +137,7 @@ export async function checkAtlas(browser, accelerated) {
       await rm(folder, {recursive: true, force: true});
     }
   }
+  if (browser.browserType().name()==="chromium") await touchDock(browser,errors,accelerated);
   assert.deepEqual(errors, []);
   console.log(browser.browserType().name(), "Atlas chart edges, section selection, accessory and journal passed");
   return result;
