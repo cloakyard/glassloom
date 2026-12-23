@@ -3281,6 +3281,10 @@ We sampled each direction about 85, 158, 310 and 760 ms after issuing the move. 
 
 ### First switch press on Linux
 
+**Edge continuity.** A [macOS 26.7.3 recording](https://github.com/cloakyard/glassloom/actions/runs/51336132391) showed a 32-level rim change in the first simulated Dark Aqua switch contact frame while the center changed by two levels. The [desktop fade](https://github.com/cloakyard/glassloom/commit/bd4d6724) accounts for the resting thumb’s opacity. [Linux](https://github.com/cloakyard/glassloom/commit/e4d7ac0a) also keeps fractional bounds through the lift.
+
+On X11 with software Vulkan, frozen switch and slider frames covered black, teal and white at 1×, 1.25×, 1.5× and 2×. At 1.25×, the largest single-channel change from rest to 1 ms fell from 255 to 1 on the switch and from 254 to 9 on the white slider thumb. All 36 release endpoints matched rest at 280 ms, including a second slider with 85% opacity. These fixed-time samples measure visual continuity. They cannot establish input latency or the result on Metal.
+
 A switch can be the first thing in a window to draw glass. The resting thumb is a white quad. On software Vulkan, waiting until the first press to draw a lens skipped the transition entirely. After a one-second pause, the first screenshot showing the white core gone took a median **442 ms** without preparation and **73 ms** with it. The eight prepared windows each showed four to eight intermediate samples. Their settled crops matched the unprepared runs byte for byte.
 
 [Watch light](../evidence/interaction/switch/lift/light.mp4) · [Watch dark](../evidence/interaction/switch/lift/dark.mp4) · [Timing records](../evidence/interaction/switch/lift/results.json). Left to right, the clips show SwiftUI, unprepared Linux and prepared Linux on X11 at 2×. The replay runs at quarter speed, holds each Linux screenshot until the next one completes and holds the last Mac pose before the next gesture. There are no interpolated frames.
