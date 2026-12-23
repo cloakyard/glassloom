@@ -63,7 +63,10 @@ def first_press(pixels, scale, control, times, baseline, exit_time):
     # Centers relative to the window midpoint. The slider starts at 60%
     # and the switch starts off. Keep the rail strip clear of the thumb.
     patches = {"Slider": {"Rail": (-48, 12), "Thumb": (25, 3)},
-               "Switch": {"Thumb": (-9, 3)}}
+               "Switch": {"Thumb": (-9, 3)}, "Checkbox": {"Face": (0, 3)}}
+    # Avoid the label, focus outline and rim, including on the capsule.
+    if control in ("Glass", "Toggle", "Prominent", "Bordered"):
+        patches[control] = {"Face": (-35, 3)}
     height, width = pixels.shape[1:3]
     held = (times >= 0) & (times < exit_time)
     result = {}
@@ -109,9 +112,11 @@ def motion(folder, channels, control, scale):
         events = {k: round((v-log["events"]["start"])*1000, 2) for k, v in log["events"].items()}
         traces[channel] = dict(events=events, samples=[
             [round(float(t)*1000, 2), float(v)] for t, v in zip(times[baseline:], values[baseline:], strict=True)])
-        if control in ("Slider", "Switch"):
-            traces[channel]["onset"] = first_press(pixels, scale, control, times, baseline,
-                                                   log["events"]["exit"] - log["events"]["start"])
+        if not bar:
+            onset = first_press(pixels, scale, control, times, baseline,
+                                log["events"]["exit"] - log["events"]["start"])
+            if onset:
+                traces[channel]["onset"] = onset
     if traces and traces.keys() != set(channels):
         raise ValueError(f"Incomplete motion comparison in {folder}")
     return traces
@@ -174,6 +179,21 @@ def indicators(folder):
         yield control, dict(settings=settings, pointer="Programmatic updates", titles=titles, motion=trace,
                             frames=frames, values={c: states for c in channels}, errors=errors,
                             region=REGIONS[control], widths=widths, match=True)
+
+
+def button_edges(regions, scale):
+    """Score both sides of the nominal 88 × 24 pt, radius 6 contour."""
+    height, width = next(iter(regions["swiftui"].values())).shape[:2]
+    y, x = np.ogrid[:height, :width]
+    dx = np.abs((x + 0.5 - width / 2) / scale)
+    dy = np.abs((y + 0.5 - height / 2) / scale)
+    distance = np.hypot(np.maximum(dx - 38, 0), np.maximum(dy - 6, 0)) - 6
+    bands = ((distance > -2) & (distance <= 0), (distance > 0) & (distance <= 2))
+    edges = {}
+    for stage, native in regions["swiftui"].items():
+        delta = np.abs(native - regions["gpui"][stage])
+        edges[stage] = [round(float(delta[band].mean()), 2) for band in bands]
+    return edges
 
 
 def sample(folder, control):
@@ -240,6 +260,7 @@ def sample(folder, control):
         base = "disabled" if key in ("disabled-held", "blocked") else "rest"
         feedback[key] = int(np.count_nonzero(np.abs(tile - contact[base]).max(axis=2) > 1))
     return dict(settings=settings, pointer=pointer, frames=frames, values=values, errors=errors,
+                edges=button_edges(regions, settings["scale"]) if control in ("Glass", "Toggle") else {},
                 feedback=feedback, drift=drift, interior=interior,
                 motion=motion(folder, frames, control, settings["scale"]),
                 region=REGIONS[control], match=values["swiftui"] == values["gpui"])

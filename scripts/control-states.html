@@ -162,6 +162,10 @@ function draw(){
  contact?sample.feedback[stage]+' pixels differ by more than one RGB level from '+
  (['blocked','disabled-held'].includes(stage)?'disabled':'rest')+' in the '+sample.region.join(' × ')+' pt crop. Binding counts include preview and rollback.':
  'Mean absolute RGB difference of '+sample.errors[stage].toFixed(2)+' out of 255 in a centered '+sample.region.join(' × ')+' pt crop. This includes geometry and lettering.';
+ if(!contact && sample.edges?.[stage]){
+  const [inside,outside]=sample.edges[stage];
+  el('score').textContent+=' In the 2 pt bands along the button edge, the difference is '+inside.toFixed(2)+' inside and '+outside.toFixed(2)+' outside.';
+ }
 }
 function showMotion(){
  const box=el('motion'),traces=sample.motion||{},bar=!!sample.widths;
@@ -194,9 +198,9 @@ function showMotion(){
    ' · Peak '+Math.max(...trace.samples.map(r=>r[1]))+(bar?' pt':' px');
   if(trace.onset){
    for(const [patch,t] of Object.entries(trace.onset)){
-    description.textContent+=' · '+patch+(t==null?' unchanged before exit':' at '+Math.round(t)+' ms');
+    description.textContent+=' · '+patch+(t==null?' change unsampled before exit':' at '+Math.round(t)+' ms');
    }
-   description.title='The central strip must change by more than two levels in a median color channel before exit. This excludes focus outlines.';
+   description.title='A strip inside the control must change by more than two levels in a median color channel before exit. This excludes focus outlines.';
   }
   cell.append(svg,description);
  }
