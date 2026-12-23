@@ -283,10 +283,10 @@ impl Render for Specimen {
             );
         }
         if self.control == Control::Indicators {
-            if let Some(color) = self.control_tone {
-                return indicators::tinted_scene(self.selection, color, self.progress);
-            }
-            return indicators::scene(self.selection, self.alternate, self.progress);
+            let tint =
+                self.control_tone
+                    .unwrap_or(if self.alternate { 0xf04f7a } else { 0xffb333 });
+            return indicators::scene(self.selection, tint, self.progress);
         }
         if self.control == Control::Stepper {
             let view = cx.weak_entity();

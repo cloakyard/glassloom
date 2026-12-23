@@ -369,24 +369,31 @@ fn bar(
     }
 }
 
-// The progress ring uses a muted version of the accent. Keep the linear
-// progress bar and both capacity fills in the caller's original tint.
+// The progress ring has its own tint response. Keep the linear progress
+// bar and both capacity fills in the caller's original tint.
 fn progress_tint(mut tint: Hsla, dark: bool) -> Hsla {
-    let rgb = tint.to_rgb();
-    let brightness = 0.21 * rgb.r + 0.72 * rgb.g + 0.07 * rgb.b;
-    let warmth = (rgb.r - rgb.b.min(rgb.g)).max(0.);
-    tint.h = (tint.h + 0.019 * warmth).fract();
-    tint.s *= if dark {
-        0.68 - 0.14 * (brightness - 0.5).max(0.) * warmth
+    // Every chromatic SwiftUI sample rotates by about five degrees.
+    // In encoded sRGB the spread between the brightest and darkest
+    // channels retains 96% of the input in Aqua and about 81% in Dark Aqua.
+    tint.h = (tint.h + 5. / 360.).fract();
+    let gpui::Rgba { r, g, b, .. } = tint.to_rgb();
+    let low = r.min(g).min(b);
+    let spread = r.max(g).max(b) - low;
+    // Fit one neutral offset across the six captures. Limit the spread
+    // before rebuilding HSL so clipping a saturated tint preserves its hue.
+    let mut floor = 0.12 * low + 0.02 * r + 0.085 * g + 0.19 * r.min(b);
+    let mut chroma = 0.96 * spread;
+    if dark {
+        floor = 0.84 * floor + 0.057;
+        chroma *= 0.84;
+    }
+    chroma = chroma.min(1. - floor);
+    tint.l = floor + 0.5 * chroma;
+    tint.s = if chroma > 0. {
+        (chroma / (2. * tint.l.min(1. - tint.l))).min(1.)
     } else {
-        0.76 + 0.065 * warmth
+        0.
     };
-    tint.l *= (if dark {
-        0.49 + 0.47 * brightness
-    } else {
-        0.48 + 0.55 * brightness
-    })
-    .min(1.);
     tint
 }
 
@@ -539,10 +546,15 @@ mod tests {
     use super::*;
     #[test]
     fn progress_ring_follows_the_swiftui_interior_and_preserves_alpha() {
-        // Dominant sRGB fill away from the antialiased caps on macOS 27.2.1.
+        // Interior sRGB samples away from the antialiased caps. The warm
+        // pair is from macOS 27.2.1 and the remaining four from 26.7.3.
         for (input, light, dark) in [
             (0xffb333, 0xeab125, 0xd3a42e),
             (0xf04f7a, 0xc22845, 0xb23048),
+            (0x007aff, 0x0a6aff, 0x1768e5),
+            (0x34c759, 0x20ad50, 0x2aa052),
+            (0xaf52de, 0x9d38bf, 0x923eaf),
+            (0x808080, 0x363636, 0x3c3c3c),
         ] {
             let tint = Hsla::from(rgb(input)).opacity(0.6);
             for (dark, expected) in [(false, light), (true, dark)] {
@@ -556,6 +568,12 @@ mod tests {
                 ] {
                     assert!((a - b).abs() * 255. < 3., "{input:x} {actual:?}");
                 }
+            }
+        }
+        for dark in [false, true] {
+            for gray in 0..=255 {
+                let c = progress_tint(rgb(gray * 0x010101).into(), dark).to_rgb();
+                assert!(c.r.is_finite() && c.r == c.g && c.g == c.b);
             }
         }
     }

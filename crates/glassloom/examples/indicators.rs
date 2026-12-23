@@ -1,6 +1,7 @@
 //! Use Left and Right to adjust the value, Home to reset and End to finish.
 //! T fills over two seconds, D counts down, and S steps without easing.
 //! W starts waiting, R shows reduced motion, and a new value resumes progress.
+//! In --study, B, G, P and N show blue, green, purple and neutral at 73%.
 #[path = "indicators/scene.rs"]
 mod scene;
 use glassloom::gpui::{
@@ -17,7 +18,7 @@ struct Example {
     mode: Mode,
     material: usize,
     value: usize,
-    alternate: bool,
+    tint: u32,
     root: FocusHandle,
 }
 
@@ -50,7 +51,7 @@ impl Example {
         .strength(strength);
         let (surface, ink) =
             GlassSurface::at_strength(strength, px(28.)).with_adaptive_foreground(window);
-        let tint = rgb(if self.alternate { 0xf04f7a } else { 0xffb333 });
+        let tint = rgb(self.tint);
         let fraction = self.value as f64 / 100.;
         div()
             .size_full()
@@ -147,7 +148,7 @@ impl Render for Example {
             println!("system motion reduced={}", cx.reduce_motion());
         }
         let content = if self.study {
-            scene::scene(self.value, self.alternate, self.mode)
+            scene::scene(self.value, self.tint, self.mode)
         } else {
             self.dashboard(window, cx)
         };
@@ -185,11 +186,19 @@ impl Render for Example {
                     "6" => 37,
                     "7" => 73,
                     "8" => 25,
+                    "b" | "g" | "p" | "n" if this.study => 73,
                     _ => return,
                 };
                 this.mode = Mode::Known;
                 if !matches!(key, "left" | "right") {
-                    this.alternate = matches!(key, "7" | "8");
+                    this.tint = match key {
+                        "7" | "8" => 0xf04f7a,
+                        "b" => 0x007aff,
+                        "g" => 0x34c759,
+                        "p" => 0xaf52de,
+                        "n" => 0x808080,
+                        _ => 0xffb333,
+                    };
                 }
                 cx.notify();
             }))
@@ -227,7 +236,7 @@ fn main() {
                     study: std::env::args().any(|arg| arg == "--study"),
                     material: 1,
                     value: 50,
-                    alternate: false,
+                    tint: 0xffb333,
                     root,
                 })
             },
