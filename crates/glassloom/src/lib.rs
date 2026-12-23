@@ -288,6 +288,13 @@ fn thumb_lens_opacity(lift: f32, resting_alpha: f32) -> f32 {
     lift / uncovered.max(1. / 16.)
 }
 
+fn paint_thumb_cap(window: &mut Window, bounds: Bounds<Pixels>, color: gpui::Hsla) {
+    #[cfg(all(target_os = "linux", gpui_accesskit))]
+    window.paint_glass_thumb_cap(bounds, color);
+    #[cfg(not(all(target_os = "linux", gpui_accesskit)))]
+    window.paint_quad(fill(bounds, color).corner_radii(bounds.size.height * 0.5));
+}
+
 impl GlassSurface {
     pub fn new(material: GlassMaterial, radius: Pixels) -> Self {
         Self::at_strength(material.strength(), radius)

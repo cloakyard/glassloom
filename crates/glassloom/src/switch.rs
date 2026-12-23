@@ -501,12 +501,10 @@ impl GlassSwitchFrame {
             }
         }
         if lift < 1. {
-            w.paint_quad(
-                fill(
-                    thumb,
-                    Hsla::from(rgb(0xffffff)).opacity(white * (1. - lift)),
-                )
-                .corner_radii(radius),
+            crate::paint_thumb_cap(
+                w,
+                thumb,
+                Hsla::from(rgb(0xffffff)).opacity(white * (1. - lift)),
             );
         }
     }

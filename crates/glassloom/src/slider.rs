@@ -80,7 +80,7 @@ impl GlassSliderThumbFrame {
         if self.lift < 1. {
             let mut color = resting_color;
             color.a *= 1. - self.lift;
-            window.paint_quad(fill(bounds, color).corner_radii(dimensions.height * 0.5));
+            crate::paint_thumb_cap(window, bounds, color);
         }
     }
 }
