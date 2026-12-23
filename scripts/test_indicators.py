@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 import numpy as np
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 verify = runpy.run_path(str(HERE/"verify-indicators.py"))
@@ -13,6 +14,35 @@ DATA = HERE.parent/"evidence/interaction/indicators"
 
 
 class IndicatorChecks(unittest.TestCase):
+    def test_a_moving_bar_is_valid_only_in_the_early_capture(self):
+        replay = runpy.run_path(str(HERE/"compare-control-states.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for channel in ("swiftui", "gpui"):
+                folder = root/channel
+                folder.mkdir()
+                source = DATA/"light"/channel
+                settings = json.loads((source/"input.json").read_text())
+                settings["followUpMS"] = 1200
+                (folder/"input.json").write_text(json.dumps(settings))
+                for i in range(len(verify["LEVELS"])):
+                    for phase in ("frame", "late"):
+                        (folder/f"{phase}-{i}.png").symlink_to(source/f"frame-{i}.png")
+            # Simulate a 50% update whose cap has the correct tint while
+            # the fill has only reached the preceding 25% position.
+            for phase in ("frame", "late"):
+                path = root/"swiftui"/f"{phase}-3.png"
+                with Image.open(path) as img, Image.open(path.with_name("frame-2.png")) as old:
+                    img.paste(old.crop((120, 132, 600, 148)), (120, 132))
+                    path.unlink()
+                    img.save(path)
+                if phase == "frame":
+                    sample = dict(replay["indicators"](root))["Progress"]
+                    self.assertLess(sample["widths"]["frame-3"][0], 65)
+                    self.assertGreater(sample["widths"]["late-3"][0], 115)
+            with self.assertRaisesRegex(ValueError, "Late progress width"):
+                dict(replay["indicators"](root))
+
     def test_capture_cannot_reuse_the_previous_frame_with_a_fresh_receipt(self):
         replay = runpy.run_path(str(HERE/"compare-control-states.py"))
         with tempfile.TemporaryDirectory() as tmp:

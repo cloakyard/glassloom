@@ -59,24 +59,30 @@ def read_image(path, scale, control):
 
 
 def indicators(folder):
-    """Read the two settled value sequences without inventing pointer input."""
+    """Pair host updates, keeping the early linear animation visible."""
     channels = ("swiftui", "gpui")
     settings, other = [json.loads((folder / c / "input.json").read_text()) for c in channels]
     if settings != other:
         raise ValueError(f"Mismatched indicator inputs in {folder}")
     tints = settings.pop("tints", [])
+    follow_up = settings.pop("followUpMS", None)
     levels = settings.pop("levels")
     if levels != [0, 1, 25, 50, 73, 99, 100, 37, 0, 73, 25, 0] + [73] * len(tints):
         raise ValueError(f"Unexpected indicator levels in {folder}")
     colors = [0xffb333] * 9 + [0xf04f7a] * 2 + [0xffb333] + tints
-    states = {f"frame-{i}": [level] for i, level in enumerate(levels)}
-    titles = {key: f"{levels[i]}% · #{colors[i]:06X}" for i, key in enumerate(states)}
+    times = {"frame": "450 ms"}
+    if follow_up:
+        times["late"] = f"+{follow_up} ms"
+    samples = [(i, f"{phase}-{i}", phase) for i in range(len(levels)) for phase in times]
+    states = {key: [levels[i]] for i, key, _ in samples}
+    titles = {key: f"{levels[i]}% · #{colors[i]:06X} · {times[phase]}" for i, key, phase in samples}
     scale = settings["scale"]
     for control in INDICATOR_Y:
         frames = {c: {} for c in channels}
         previous = {}
         errors = {}
-        for i, key in enumerate(states):
+        widths = {}
+        for i, key, phase in samples:
             crops = []
             for channel in channels:
                 path = folder / channel / f"{key}.png"
@@ -86,19 +92,28 @@ def indicators(folder):
                 # Unlike progress it has no minimum cap. Catch stale frames
                 # from a busy compositor even if the host reports the new value.
                 if control == "Capacity":
-                    if i and levels[i] != levels[i - 1] and np.array_equal(region, previous[channel]):
+                    if (phase == "frame" and i and levels[i] != levels[i - 1]
+                            and np.array_equal(region, previous[channel])):
                         raise ValueError(f"Unchanged capacity after a value change in {path}")
+                    if phase == "late" and not np.array_equal(region, previous[channel]):
+                        raise ValueError(f"Capacity changed under a fixed value in {path}")
                     previous[channel] = region
-                if control == "Progress" and levels[i] >= 25:
-                    # The ring has a different tint response. Validate the
-                    # host change on the flat, fully covered part of the bar.
+                if control == "Progress":
+                    # The leading cap exists even at zero. A sample farther
+                    # along the track can see the unfilled part during motion.
                     expected = [(colors[i] >> n) & 255 for n in (16, 8, 0)]
-                    if abs(region[4 * scale, 24 * scale] - expected).max() > 4:
+                    line = abs(region[4 * scale] - expected).max(axis=1)
+                    if line[2 * scale] > 4:
                         raise ValueError(f"Stale indicator fill in {path}")
+                    width = float(np.count_nonzero(line <= 8)) / scale
+                    widths.setdefault(key, []).append(width)
+                    target = max(4, 2.4 * levels[i] - 1)
+                    if phase == "late" and abs(width - target) > 3:
+                        raise ValueError(f"Late progress width {width} pt for {levels[i]}% in {path}")
             errors[key] = round(float(np.abs(crops[0] - crops[1]).mean()), 2)
         yield control, dict(settings=settings, pointer="Programmatic updates", titles=titles,
                             frames=frames, values={c: states for c in channels}, errors=errors,
-                            region=REGIONS[control], match=True)
+                            region=REGIONS[control], widths=widths, match=True)
 
 
 def sample(folder, control):

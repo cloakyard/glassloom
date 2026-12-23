@@ -126,7 +126,7 @@ function draw(){
   card.querySelector('.frame').style.background=w>360*factor?(field||(key.startsWith('plum')?'#a3617a':'#388fa3')):'transparent';
   card.querySelector('p').textContent=format(sample.values[source][key]);
  });
- el('description').textContent=sample.titles?'The host sets the value and tint. Each capture follows a 450 ms wait.':contact?({
+ el('description').textContent=sample.titles?'The host sets the value and tint. The first sample follows a 450 ms wait. A second sample, where available, keeps the same target.':contact?({
   'repeat-press':'Compare this second press with the first hold. Both samples are requested 100 ms after contact.',
   regrip:'A fresh press starts 45 ms after cancellation. The switch should lift from its current position.',
   redrag:'The second drag previews On again. Cancellation must leave the binding unchanged.',
@@ -141,6 +141,10 @@ function draw(){
   middle:'The finger is over the middle segment.'
  }[stage]||'Simulated direct contact through AppKit.'):(
  sample.match?'All sampled pointer values and change counts match for this run.':'Pointer values or change counts differ in this run.');
+ if(sample.widths?.[stage]){
+  const [native,glass]=sample.widths[stage];
+  el('description').textContent='Visible fill on a 240 pt track · SwiftUI '+native+' pt · Glassloom '+glass+' pt. The requested value can precede the visible fill. Early differences include motion.';
+ }
  if(sample.drift?.[stage]){
   const [native,glass]=sample.drift[stage];
   el('description').textContent='Since the 300 ms sample on this background, the mean channel change was '+native.toFixed(2)+' for SwiftUI and '+glass.toFixed(2)+' for Glassloom. The binding stayed off.';

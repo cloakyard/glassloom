@@ -26,6 +26,7 @@ import ScreenCaptureKit
             let tints: [Int32] = ProcessInfo.processInfo.environment["GLASS_CONTROL_TRACKING"] == "1"
                 ? [0x007aff, 0x34c759, 0xaf52de, 0x808080] : []
             let firstTint = steps.count
+            let followUpMS = 1200
             steps += Array(repeating: 73, count: tints.count)
             for (index, percent) in steps.enumerated() {
                 // 100...200 selects amber. 300...400 selects rose.
@@ -35,6 +36,15 @@ import ScreenCaptureKit
                 try await Task.sleep(for: .milliseconds(450))
                 try await recording.capture(to: directory.appendingPathComponent("frame-\(index).png"))
                 levels.append(command(0))
+                if !tints.isEmpty {
+                    // The 26.7.3 linear bar can still be moving at 450 ms,
+                    // even when the other three controls are at the target.
+                    try await Task.sleep(for: .milliseconds(followUpMS))
+                    try await recording.capture(to: directory.appendingPathComponent("late-\(index).png"))
+                    guard command(0) == Int32(percent) else {
+                        throw ReplayError(message: "Indicator value changed during the hold")
+                    }
+                }
                 if let client = ProcessInfo.processInfo.environment["GLASS_INDICATORS_AX_CLIENT"] {
                     let process = Process()
                     process.executableURL = URL(fileURLWithPath: client)
@@ -51,7 +61,10 @@ import ScreenCaptureKit
                 "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast,
                 "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
                 "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency]
-            if !tints.isEmpty { data["tints"] = tints }
+            if !tints.isEmpty {
+                data["tints"] = tints
+                data["followUpMS"] = followUpMS
+            }
             try JSONSerialization.data(withJSONObject: data, options: [.prettyPrinted, .sortedKeys])
                 .write(to: directory.appendingPathComponent("input.json"))
             _ = command(9)
