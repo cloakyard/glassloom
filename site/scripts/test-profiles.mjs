@@ -43,12 +43,15 @@ const box = {x: 15, y: 24, width: 126, height: 42, radius: 21, scale: 1.25};
 for (const role of ["slider","switch"]) {
   const raised = {...box,role,lift:1,magnification:1.5};
   assert.equal(lensParameters(raised)[18],Math.fround(1-1/1.5));
+  assert.equal(lensParameters({...raised,lensOpacity:.25})[17],.75);
+  for (const lensOpacity of [-.1,1.1,NaN]) assert.throws(()=>lensParameters({...raised,lensOpacity}),RangeError);
   for (const off of [{lift:0},{active:false},{refracts:false}]) {
     assert.deepEqual(lensParameters({...raised,...off}),lensParameters({...raised,...off,magnification:1}));
   }
   assert.throws(()=>lensParameters({...raised,magnification:.9}),RangeError);
 }
 assert.throws(()=>lensParameters({...box,magnification:1.5}),RangeError);
+assert.throws(()=>lensParameters({...box,group:{},lensOpacity:.5}),RangeError);
 const standard = lensParameters({...box, profiles: tuned, standard: {thickness: "regular"}});
 assert.equal(standard[7], 15);
 assert.equal(standard[8], Math.fround(.35));

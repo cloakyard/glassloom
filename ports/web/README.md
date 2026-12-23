@@ -95,7 +95,7 @@ surface = mountSurface({...options, layers: [...tabDockLayers(dock, {zoom: 1.17}
 
 The pair caches neutral and accented lettering separately. The optical boundary moves through both labels without moving their hit targets. At full lift the lens expands beyond the press inset by `overhangX` (default 0.155) and `overhangY` (0.22) as fractions of its width and height. The bar widens about its center by up to `spread` (0.05, or 5% of the bar width), limited by available space. Set `spread: 0` to keep the bar still while the lens moves.
 
-Pass `enabled: () => false` for the ordinary indicator. Invalidate the surface after changing the setting. Destroy the surface before the dock.
+On release, the lens stays raised through the glide. It fades into the selection over the last half of its lift. Keep the layers mounted until the motion settles. Pass `enabled: () => false` for the ordinary indicator. Invalidate the surface after changing the setting. Destroy the surface before the dock.
 
 ### Configure an editor
 
@@ -316,6 +316,7 @@ surface.destroy(); // When the host view is removed
 | `appearance`, `pixelRatio` | Defaults follow the browser. The comparison sets the appearance callback to return `"light"` or `"dark"` and fixes the scale to 2. The scale is capped at 3. Call `invalidate()` when changing an external input. |
 | `role` in a material | Choose `surface`, `button`, `menu`, `slider` or `switch`. A group uses the surface role. The host supplies button `pressed` state and thumb `lift` from 0 to 1. Set `refracts: false` to disable displacement. |
 | `magnification` | An optional center scale for a lifted `slider` or `switch`. The default of 1 preserves the existing lens. Use a finite value ≥ 1, for example `1 + 0.14 * dock.lift`. The lens samples layers beneath it, including foreground artwork. Place the track or symbols before the lens in the layer list. |
+| `lensOpacity` | Fade a standalone `slider` or `switch` from the original pixels (0) to the full lens (1, the default). This includes the rim. Foreground artwork on the same layer stays visible. `tabDockLayers` handles the fade automatically. |
 
 The [parameter generator](profile-schema.mjs) checks the Rust catalog whenever the standalone app builds. Run `node ports/web/profile-schema.mjs --write` after editing the catalog. The [native comparison](../../site/scripts/test-profiles.mjs) exercises 2,592 shader inputs across nine profiles, including group edge rounding and inactive windows. Run it on Linux with the prepared renderer checkout. For the browser replay, build and serve the showcase on port 4321 and run the last command from the repository root.
 

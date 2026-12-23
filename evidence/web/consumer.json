@@ -1,6 +1,6 @@
 {
-  "version": "glassloom-1e77b886a580f2bb",
-  "sha256": "e6ac3163e5febe9936863c48369f8dbbc96e20084e0eab2cd618bf2193126d6d",
+  "version": "glassloom-bd775142c1c87c33",
+  "sha256": "cabcf8b4ba2c0b6af147e1c52c10f0ec0fb08c6fc702e41b1f69cb33501b2452",
   "reproducible": true,
   "browsers": {
     "chromium": {
@@ -591,7 +591,7 @@
       },
       "overlay": {
         "WebGPU": {
-          "frames": 139,
+          "frames": 142,
           "full": 82251,
           "partial": 28368,
           "regularCopy": 28368,
@@ -609,7 +609,7 @@
           "stationaryDraws": 0
         },
         "WebGL 2": {
-          "frames": 139,
+          "frames": 142,
           "full": 82251,
           "partial": 28368,
           "regularCopy": 28368,
@@ -662,8 +662,8 @@
           false
         ],
         "moduleBytes": {
-          "full": 51495,
-          "standalone": 28080
+          "full": 51825,
+          "standalone": 28405
         }
       },
       "standaloneWebgl": {
@@ -675,8 +675,8 @@
           false
         ],
         "moduleBytes": {
-          "full": 80330,
-          "standalone": 47592
+          "full": 80648,
+          "standalone": 47869
         }
       },
       "backdropReuse": {

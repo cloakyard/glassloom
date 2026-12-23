@@ -157,8 +157,13 @@ export function tabDockLayers(dock, {
       ctx.drawImage(accentInk.foreground,0,0,w,h);
     })};
   });
-  const lens = editorLayer(marker,()=>({role:"switch",strength:0,profiles:reading,
-    rim:.66*lift,highlight:1.22*lift,lift:.30*lift,magnification:1+(zoom-1)*lift}));
+  const lens = editorLayer(marker,()=>{
+    // Keep the lettering on a single ray at full size. Cross-fade only
+    // the last part of the landing, when the two sizes nearly coincide.
+    const t = Math.min(1,2*lift);
+    return {role:"switch",strength:0,profiles:reading,lensOpacity:t*t*(3-2*t),
+      rim:.66*lift,highlight:1.22*lift,lift:.30*lift,magnification:1+(zoom-1)*lift};
+  });
   return [{...layer,
     paintBounds(box) {
       return outset ? {x:box.x-outset,y:box.y,width:box.width+2*outset,height:box.height} : box;

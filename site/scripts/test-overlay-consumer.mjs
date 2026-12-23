@@ -554,6 +554,22 @@ export async function checkOverlay(page, src, backend) {
       const magnified = lineWidth();
       if (normal>6 || magnified<8 || magnified>10)
         throw Error(backend+" failed to magnify the center mark: "+normal+" → "+magnified);
+      // An almost flat lens used to keep its full transfer until the last
+      // frame. Sample the magnified mark against the actual bare artwork.
+      const stripPixels = () => read.getImageData(58,32,24,1).data;
+      const held = stripPixels();
+      upper.lensOpacity = .5;
+      if (await compare()) throw Error("Fading a lens uploaded new artwork");
+      const half = stripPixels();
+      upper.lensOpacity = 0;
+      await compare();
+      const flat = stripPixels();
+      pair = false;
+      await compare();
+      const bare = stripPixels();
+      if (!flat.every((v,i)=>v===bare[i]) ||
+          !half.every((v,i)=>Math.abs(v-(held[i]+bare[i])/2)<=1))
+        throw Error(backend+" did not fade the whole lens back to its source pixels");
       candidate.surface.setBackdrop(null);
       if (candidate.art.width !== 1 || candidate.art.height !== 1) throw Error("Retained revoked art");
       return {frames,full,partial,regularCopy,deeperCopy,motionUploads,motionPixels,diagonalUploads,diagonalPixels,

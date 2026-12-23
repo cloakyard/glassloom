@@ -14,7 +14,7 @@ struct Material {
     center_offset: f32,
     spacing: f32,
     members: f32,
-    diameters: vec3f, // group diameters, or (0, 0, 1 - 1/zoom) for one lifted lens
+    diameters: vec3f, // group diameters, or (0, 1 - opacity, 1 - 1/zoom) for one lens
     layout_flags: f32, // bit 0 vertical, bit 1 standalone button
     group_diffusion: f32,
     rim_width: f32,
@@ -136,6 +136,13 @@ fn lifted_edge(lit: vec3f, facing: f32, rim: GlassRim) -> vec3f {
 
 const contrast_clear_inset: f32 = 0.086;
 
+// The clear transfer still changes the backdrop at zero displacement.
+// Fade the whole lens, including its contrast rim, into the original pixel.
+fn lens_coverage(value: f32) -> f32 {
+    let fade = select(0.0, material.diameters.y, material.members == 1.0);
+    return saturate(value) * (1.0 - fade);
+}
+
 // The full, ordinary and prewarmed lifted paths share the measured active
 // contrast response. The inactive material has its own fit.
 fn active_finish(under: vec4f, lit: vec3f, distance: f32, facing: f32,
@@ -153,7 +160,7 @@ fn active_finish(under: vec4f, lit: vec3f, distance: f32, facing: f32,
         color = mix(color, vec3f(1), edge.x * facing * exp(min(distance, 0.0) / (material.scale * edge.y)));
         coverage = saturate(0.5 - distance - edge.z * material.scale);
     }
-    return mix(under, vec4f(saturate(glass_saturation(color) + material.brightness), 1), coverage);
+    return mix(under, vec4f(saturate(glass_saturation(color) + material.brightness), 1), lens_coverage(coverage));
 }
 
 // Linux CPU adapters use the ordinary path only for active standalone lenses.
@@ -436,7 +443,7 @@ override ordinary_surface: bool = false;
                           frosted_fit, saturate(2.0 * material.strength - 1.0));
             color = saturate(color * fit.x + fit.y);
         }
-        return mix(original, vec4f(saturate(glass_saturation(color) + material.brightness), 1), saturate(0.5 - distance));
+        return mix(original, vec4f(saturate(glass_saturation(color) + material.brightness), 1), lens_coverage(0.5 - distance));
     }
     // @end-general
     let rim = glass_rim(distance);

@@ -177,6 +177,14 @@ float3 lifted_edge(float3 lit_1, float facing_1, GlassRim rim)
     return (color_3 * (1.0 - (edge_1 * lerp(0.65, ((_e28 > 0.5) ? 0.04 : 0.38), facing_1))));
 }
 
+float lens_coverage(float value)
+{
+    float _e4 = material.diameters.y;
+    float _e7 = material.members;
+    float fade = ((_e7 == 1.0) ? _e4 : 0.0);
+    return (saturate(value) * (1.0 - fade));
+}
+
 float4 active_finish(float4 under_1, float3 lit_2, float distance_2, float facing_2, float regular_mix, float frosted_mix, float mask)
 {
     float coverage_1 = (float)0;
@@ -208,7 +216,8 @@ float4 active_finish(float4 under_1, float3 lit_2, float distance_2, float facin
     const float3 _e110 = glass_saturation(_e109);
     float _e113 = material.brightness;
     float _e119 = coverage_1;
-    return lerp(under_1, float4(saturate((_e110 + (_e113).xxx)), 1.0), _e119);
+    const float _e120 = lens_coverage(_e119);
+    return lerp(under_1, float4(saturate((_e110 + (_e113).xxx)), 1.0), _e120);
 }
 
 float4 vertex(uint id : SV_VertexID) : SV_Position {
@@ -650,9 +659,9 @@ float4 fragment(FragmentInput_fragment fragmentinput_fragment) : SV_Target0
             float _e607 = normal.y;
             float lower = smoothstep(0.1, 0.8, _e607);
             float _e612 = normal.y;
-            float fade = (1.0 - smoothstep(-2.0, 5.0, (d_2 - (5.0 * _e612))));
+            float fade_1 = (1.0 - smoothstep(-2.0, 5.0, (d_2 - (5.0 * _e612))));
             float _e623 = material.group_shadow;
-            float drop_shadow = (((((0.0125 * _e623) * group_weight) * lower) * fade) * smoothstep(0.0, 1.0, d_2));
+            float drop_shadow = (((((0.0125 * _e623) * group_weight) * lower) * fade_1) * smoothstep(0.0, 1.0, d_2));
             float _e633 = shadow;
             float _e634 = shadow;
             shadow = (_e633 + ((1.0 - _e634) * drop_shadow));
@@ -968,11 +977,11 @@ float4 fragment(FragmentInput_fragment fragmentinput_fragment) : SV_Target0
         float _e1265 = distance_;
         float _e1269 = material.scale;
         float inset_pt = max((-(_e1265) / _e1269), 0.0);
-        float fade_1 = (1.0 - smoothstep(1.25, 2.0, inset_pt));
+        float fade_2 = (1.0 - smoothstep(1.25, 2.0, inset_pt));
         float _e1283 = regular_shift;
         float local_color = ((1.0 - (0.4 * saturate(inset_pt))) * (1.0 - (1.4 * _e1283)));
         float2 _e1289 = sample_at;
-        diffuse_at = lerp(_e1289, position.xy, (((capsule_weight * shoulder_room) * fade_1) * local_color));
+        diffuse_at = lerp(_e1289, position.xy, (((capsule_weight * shoulder_room) * fade_2) * local_color));
     }
     float _e1297 = material.frost;
     frost = _e1297;
@@ -1190,7 +1199,8 @@ float4 fragment(FragmentInput_fragment fragmentinput_fragment) : SV_Target0
         const float3 _e2008 = glass_saturation(_e2007);
         float _e2011 = material.brightness;
         float _e2017 = distance_;
-        return lerp(original, float4(saturate((_e2008 + (_e2011).xxx)), 1.0), saturate((0.5 - _e2017)));
+        const float _e2020 = lens_coverage((0.5 - _e2017));
+        return lerp(original, float4(saturate((_e2008 + (_e2011).xxx)), 1.0), _e2020);
     }
     float _e2022 = distance_;
     const GlassRim _e2023 = glass_rim(_e2022);
@@ -1401,16 +1411,16 @@ float4 fragment(FragmentInput_fragment fragmentinput_fragment) : SV_Target0
                 float4 _e2554 = backdrop.SampleLevel(filtering, ((_e2551 + span_1) / uv_scale), level_width);
                 float3 high = _e2554.xyz;
                 float3 field = (0.5 * (low + high));
-                float value = dot(field, luma_1);
+                float value_1 = dot(field, luma_1);
                 float chroma_11 = (max(field.x, max(field.y, field.z)) - min(field.x, min(field.y, field.z)));
-                float shadow_1 = (((1.0 - smoothstep(0.09, 0.22, value)) * smoothstep(0.045, 0.11, chroma_11)) * (1.0 - smoothstep(0.15, 0.26, chroma_11)));
+                float shadow_1 = (((1.0 - smoothstep(0.09, 0.22, value_1)) * smoothstep(0.045, 0.11, chroma_11)) * (1.0 - smoothstep(0.15, 0.26, chroma_11)));
                 float textured_1 = smoothstep(1e-5, 0.00055, dot((high - low), (high - low)));
-                float mid = (smoothstep(0.21, 0.34, value) * (1.0 - smoothstep(0.61, 0.78, value)));
+                float mid = (smoothstep(0.21, 0.34, value_1) * (1.0 - smoothstep(0.61, 0.78, value_1)));
                 float _e2601 = distance_;
                 float _e2605 = material.scale;
                 float interior = smoothstep(0.8, 2.4, (-(_e2601) / _e2605));
                 float3 _e2610 = regular_1;
-                regular_1 = saturate((_e2610 + (interior * ((shadow_1 * ((0.062).xxx + (1.25 * (field - (value).xxx)))) + ((((0.043).xxx + (0.085 * (field - (value).xxx))) * mid) * textured_1)))));
+                regular_1 = saturate((_e2610 + (interior * ((shadow_1 * ((0.062).xxx + (1.25 * (field - (value_1).xxx)))) + ((((0.043).xxx + (0.085 * (field - (value_1).xxx))) * mid) * textured_1)))));
             }
             float2 arm = float2((0.7 * half_size_2.x), 0.0);
             float _e2639 = material.scale;
