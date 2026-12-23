@@ -1,6 +1,6 @@
 //! Pointer feedback for circular actions in a window toolbar.
-use crate::pair_motion::reduced_motion;
-use gpui::{App, Bounds, Pixels, Window, fill, px, rgb};
+use crate::button::Tracking;
+use gpui::{Bounds, Pixels, Window, fill, px, rgb};
 use std::{cell::Cell, rc::Rc, time::Instant};
 
 #[derive(Clone, Copy, PartialEq)]
@@ -68,52 +68,100 @@ impl Transition {
     }
 }
 
-pub(crate) fn paint(
-    bounds: Bounds<Pixels>,
-    held: bool,
-    inside: bool,
-    hovered: bool,
-    dark: bool,
-    window: &mut Window,
-    cx: &mut App,
-) {
-    let pose = match (held, inside, hovered) {
-        (true, true, _) => Pose::Held,
-        (true, false, _) => Pose::Outside,
-        (false, _, true) => Pose::Hover,
-        _ => Pose::Rest,
-    };
-    let now = Instant::now();
-    let state = window.use_keyed_state("toolbar-highlight", cx, |_, _| {
-        Cell::new(Transition {
-            pose,
-            dark,
-            start: now,
-            from: 0.,
-            duration: 0.,
-        })
-    });
-    let state = state.read(cx);
-    let mut transition = state.get();
-    let reduced = reduced_motion(cx);
-    if transition.pose != pose || transition.dark != dark || (reduced && transition.duration > 0.) {
-        transition = transition.retarget(pose, dark, now, reduced);
-        state.set(transition);
+/// The two effects share one input clock. Only toolbar members allocate
+/// this state. Pointer edges can arrive between two layout passes.
+pub(crate) struct Feedback {
+    lift: Lift,
+    tint: Cell<Transition>,
+    reduced: bool,
+}
+
+pub(crate) struct Frame {
+    pub(crate) lift: f32,
+    pub(crate) moving: bool,
+}
+
+impl Feedback {
+    pub(crate) fn new(dark: bool, now: Instant) -> Self {
+        Self {
+            lift: Lift::new(now),
+            tint: Cell::new(Transition {
+                pose: Pose::Rest,
+                dark,
+                start: now,
+                from: 0.,
+                duration: 0.,
+            }),
+            reduced: false,
+        }
     }
-    let opacity = transition.opacity(now);
-    if now
-        .saturating_duration_since(transition.start)
-        .as_secs_f32()
-        < transition.duration
-    {
-        window.request_animation_frame();
+
+    pub(crate) fn track(&mut self, tracking: Tracking, at: Instant) {
+        let old = self.tint.get();
+        let pose = match tracking {
+            Tracking::Pointer { inside: true, .. } => Pose::Held,
+            Tracking::Pointer { inside: false, .. } => Pose::Outside,
+            Tracking::Idle if matches!(old.pose, Pose::Rest | Pose::Hover) => return,
+            Tracking::Idle => Pose::Rest,
+        };
+        if pose != old.pose {
+            self.tint
+                .set(old.retarget(pose, old.dark, at, self.reduced));
+            self.lift.target(pose != Pose::Rest, at, self.reduced);
+        }
     }
-    if opacity != 0. {
-        let mut color = rgb(if opacity > 0. { 0xffffff } else { 0 });
-        color.a = opacity.abs();
-        let inset = px(2.).min(bounds.size.width * 0.1);
-        let face = bounds.inset(inset);
-        window.paint_quad(fill(face, color).corner_radii(face.size.height * 0.5));
+
+    pub(crate) fn frame(
+        &mut self,
+        tracking: Tracking,
+        touch: Option<Instant>,
+        dark: bool,
+        reduced: bool,
+        now: Instant,
+    ) -> Frame {
+        let tint = self.tint.get();
+        if tint.dark != dark || reduced != self.reduced {
+            self.tint.set(tint.retarget(tint.pose, dark, now, true));
+        }
+        if reduced != self.reduced {
+            self.reduced = reduced;
+            self.lift = Lift::new(now);
+            if !reduced && matches!(tint.pose, Pose::Held | Pose::Outside) {
+                self.lift.held = true;
+                self.lift.from = 1.;
+            }
+        }
+        if let Some(down) = touch {
+            self.track(Tracking::down(None), down);
+        } else {
+            self.track(tracking, now);
+        }
+        let (lift, _, moving) = self.lift.sample(now);
+        let tint = self.tint.get();
+        Frame {
+            lift,
+            moving: moving
+                || now.saturating_duration_since(tint.start).as_secs_f32() < tint.duration,
+        }
+    }
+
+    pub(crate) fn paint(&self, bounds: Bounds<Pixels>, hovered: bool, window: &mut Window) {
+        let now = Instant::now();
+        let mut tint = self.tint.get();
+        // Hover is known only after hit testing. Resolve the release target
+        // without restarting its fade or dropping a short tap's feedback.
+        if matches!(tint.pose, Pose::Rest | Pose::Hover) {
+            tint.pose = if hovered { Pose::Hover } else { Pose::Rest };
+            self.tint.set(tint);
+        }
+        let opacity = tint.opacity(now);
+        if opacity != 0. {
+            let mut color = rgb(if opacity > 0. { 0xffffff } else { 0 });
+            color.a = opacity.abs();
+            let inset = px(2.).min(bounds.size.width * 0.1);
+            let face = bounds.inset(inset);
+            window.paint_quad(fill(face, color).corner_radii(face.size.height * 0.5));
+        }
     }
 }
 
@@ -142,7 +190,7 @@ impl PairLift {
 }
 
 #[derive(Clone, Copy)]
-pub(crate) struct Lift {
+struct Lift {
     held: bool,
     start: Instant,
     from: f32,
@@ -150,10 +198,10 @@ pub(crate) struct Lift {
 }
 
 impl Lift {
-    pub(crate) fn new() -> Self {
+    fn new(now: Instant) -> Self {
         Self {
             held: false,
-            start: Instant::now(),
+            start: now,
             from: 0.,
             speed: 0.,
         }
@@ -175,13 +223,9 @@ impl Lift {
         )
     }
 
-    pub(crate) fn update(&mut self, held: bool, reduced: bool, window: &mut Window) -> f32 {
-        let now = Instant::now();
-        if reduced || !window.is_window_active() {
-            self.held = false;
-            self.from = 0.;
-            self.speed = 0.;
-            return 0.;
+    fn target(&mut self, held: bool, now: Instant, reduced: bool) {
+        if reduced {
+            return;
         }
         if held != self.held {
             let (from, speed, moving) = self.sample(now);
@@ -197,10 +241,71 @@ impl Lift {
                 -3. / self.duration()
             };
         }
-        let (value, _, moving) = self.sample(now);
-        if moving {
-            window.request_animation_frame();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::Duration;
+
+    #[test]
+    fn delayed_paint_samples_the_same_edge_and_face_as_live_input() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let down = Tracking::down(None);
+        let mut pointer = Feedback::new(false, start);
+        let mut touch = Feedback::new(false, start);
+        pointer.track(down, start);
+        for ms in [16, 32, 60, 90, 150] {
+            let now = at(ms);
+            let a = pointer.frame(down, None, false, false, now);
+            let b = touch.frame(Tracking::Idle, Some(start), false, false, now);
+            let expected = 1. - (1. - ms.min(90) as f32 / 90.).powi(3);
+            assert_eq!(a.lift, b.lift);
+            assert!((a.lift - expected).abs() < 1e-5);
+            assert_eq!(a.moving, ms < 90);
+            for feedback in [&pointer, &touch] {
+                assert!((feedback.tint.get().opacity(now) - 0.66 * expected).abs() < 1e-5);
+            }
         }
-        value
+        let outside = down.moved(true, false);
+        pointer.track(outside, at(155));
+        assert_eq!(pointer.frame(outside, None, false, false, at(180)).lift, 1.);
+        assert!(pointer.tint.get().opacity(at(180)) < 0.66);
+        pointer.track(down, at(185));
+        assert_eq!(pointer.frame(down, None, true, false, at(200)).lift, 1.);
+        let reduced = pointer.frame(down, None, true, true, at(205));
+        assert_eq!((reduced.lift, reduced.moving), (0., false));
+        assert_eq!(pointer.tint.get().opacity(at(205)), 0.30);
+        assert!(
+            !pointer
+                .frame(Tracking::Idle, None, true, true, at(210))
+                .moving
+        );
+        assert_eq!(pointer.tint.get().opacity(at(210)), 0.);
+    }
+
+    #[test]
+    fn a_tap_between_frames_carries_velocity_through_release_and_regrip() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let down = Tracking::down(None);
+        let mut feedback = Feedback::new(true, start);
+        feedback.track(down, start);
+        let incoming = feedback.lift.sample(at(12));
+        feedback.track(Tracking::Idle, at(12));
+        let outgoing = feedback.lift.sample(at(12));
+        assert_eq!(incoming, outgoing);
+        let first = feedback.frame(Tracking::Idle, None, true, false, at(17));
+        assert!(first.moving && first.lift > incoming.0);
+        assert!(feedback.tint.get().opacity(at(17)) > 0.);
+        let turning = feedback.lift.sample(at(72));
+        feedback.track(down, at(72));
+        assert_eq!(turning, feedback.lift.sample(at(72)));
+        feedback.track(Tracking::Idle, at(83));
+        let end = feedback.frame(Tracking::Idle, None, true, false, at(410));
+        assert_eq!((end.lift, end.moving), (0., false));
+        assert_eq!(feedback.tint.get().opacity(at(410)), 0.);
     }
 }

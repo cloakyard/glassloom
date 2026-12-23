@@ -111,7 +111,7 @@ impl Tracking {
 }
 
 struct ButtonState {
-    lift: std::cell::Cell<Option<crate::toolbar_highlight::Lift>>,
+    feedback: Option<Box<crate::toolbar_highlight::Feedback>>,
     focus: FocusHandle,
     tracking: Tracking,
     target: HitTarget,
@@ -154,6 +154,9 @@ impl HitTarget {
 impl ButtonState {
     fn track(&mut self, next: Tracking, cx: &mut Context<Self>) {
         if self.tracking != next {
+            if let Some(feedback) = &mut self.feedback {
+                feedback.track(next, std::time::Instant::now());
+            }
             self.tracking = next;
             cx.notify();
         }
@@ -883,7 +886,7 @@ impl RenderOnce for GlassButton {
             })
             .detach();
             ButtonState {
-                lift: Default::default(),
+                feedback: None,
                 focus,
                 tracking: Tracking::Idle,
                 target: HitTarget::Shared,
@@ -918,17 +921,31 @@ impl RenderOnce for GlassButton {
             state.update(cx, |s, _| s.focus = focus.clone());
         }
         let tracking = state.read(cx).tracking;
-        let touching = !disabled && window.touch_preview(state.entity_id()).is_some();
-        let pressed = touching || matches!(tracking, Tracking::Pointer { inside: true, .. });
-        if let Some((pair, index)) = self.toolbar_lift.take() {
+        let touch = window
+            .touch_preview_started_at(state.entity_id())
+            .filter(|_| !disabled);
+        let pressed = touch.is_some() || matches!(tracking, Tracking::Pointer { inside: true, .. });
+        let dark = matches!(
+            window.appearance(),
+            WindowAppearance::Dark | WindowAppearance::VibrantDark
+        );
+        if self.toolbar_highlight && !disabled && window.is_window_active() {
             let reduced = crate::pair_motion::reduced_motion(cx);
-            let held = touching || (!disabled && matches!(tracking, Tracking::Pointer { .. }));
-            let stored = &state.read(cx).lift;
-            let mut lift = stored
-                .get()
-                .unwrap_or_else(crate::toolbar_highlight::Lift::new);
-            pair.set(index, lift.update(held, reduced, window));
-            stored.set(Some(lift));
+            let frame = state.update(cx, |s, _| {
+                let now = std::time::Instant::now();
+                let feedback = s.feedback.get_or_insert_with(|| {
+                    Box::new(crate::toolbar_highlight::Feedback::new(dark, now))
+                });
+                feedback.frame(tracking, touch, dark, reduced, now)
+            });
+            if let Some((pair, index)) = self.toolbar_lift.take() {
+                pair.set(index, frame.lift);
+            }
+            if frame.moving {
+                window.request_animation_frame();
+            }
+        } else if state.read(cx).feedback.is_some() {
+            state.update(cx, |s, _| s.feedback = None);
         }
         if self.recover_after_activation {
             let opener = focus.clone();
@@ -939,10 +956,6 @@ impl RenderOnce for GlassButton {
                 activate(w, cx);
             });
         }
-        let dark = matches!(
-            window.appearance(),
-            WindowAppearance::Dark | WindowAppearance::VibrantDark
-        );
         let is_link = self.link.is_some();
         let toggle = self.toggle;
         let style = if toggle.is_some() || (self.shared_size.is_some() && !self.style.is_glass()) {
@@ -1188,16 +1201,10 @@ impl RenderOnce for GlassButton {
                         }
                     } else if selected || prominent {
                         paint_accent(bounds, radius, dark, accent, rim, window);
-                    } else if self.toolbar_highlight && !disabled && window.is_window_active() {
-                        crate::toolbar_highlight::paint(
-                            bounds,
-                            touching || matches!(tracking, Tracking::Pointer { .. }),
-                            pressed,
-                            hitbox.is_hovered(window) && target.tracks(window.mouse_position()),
-                            dark,
-                            window,
-                            cx,
-                        );
+                    } else if let Some(feedback) = &state.read(cx).feedback {
+                        let hovered =
+                            hitbox.is_hovered(window) && target.tracks(window.mouse_position());
+                        feedback.paint(bounds, hovered, window);
                     } else if pressed {
                         let shade = rgba(if dark { 0xffffff22 } else { 0x00000022 });
                         window.paint_quad(gpui::fill(bounds, shade).corner_radii(radius));
