@@ -401,7 +401,10 @@ impl BarMotion {
                 // SwiftUI activity and timer recordings on macOS 27.2.1.
                 let u = 1. - t;
                 let distance = self.target - self.from;
-                let k = 1.75;
+                // Apply the slow onset only from rest. During a stream of
+                // edits use the velocity-matched cubic alone, so repeatedly
+                // retargeting at display rate doesn't reapply the slow start.
+                let k = if self.launch == 0. { 1.75 } else { 0. };
                 let ease = t * t * (3. - 2. * t - k * u * u) + self.launch * t * u * u;
                 edge = self.from + distance * ease;
                 velocity = distance
@@ -688,7 +691,9 @@ mod tests {
             assert!((edge..=target).contains(&next));
             edge = next;
         }
-        assert!(edge > 100.);
+        // At 200 pt/s the visible edge should trail by less than one
+        // animation interval (100 pt), even under sustained 100 Hz input.
+        assert!(204. - edge < 100.);
         // A very short remaining step limits the launch velocity.
         let near = edge + 0.5;
         assert_eq!(bar.advance(near, at(1000)), edge);
