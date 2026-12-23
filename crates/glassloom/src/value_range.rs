@@ -157,6 +157,10 @@ impl GlassValueRange {
             _ => return None,
         };
         if let Some(step) = self.step {
+            // The control paints the snapped value, so a host value inside the
+            // shorter final interval must step from that stop, not from the
+            // uniform grid index it rounds to.
+            let value = self.snap(value);
             let intervals = self.intervals(step);
             let index = if value >= self.max {
                 intervals
@@ -208,3 +212,16 @@ impl Input {
 }
 
 pub(crate) type Adjust = Rc<dyn Fn(Input, &mut Window, &mut App)>;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keys_from_the_short_last_interval_follow_the_painted_stop() {
+        let scale = GlassValueRange::new(0.0..=100.0).step(30.);
+        assert_eq!(scale.snap(95.), 100.);
+        assert_eq!(scale.key(95., "left"), Some(90.));
+        assert_eq!(scale.key(99., "left"), Some(90.));
+    }
+}
