@@ -10,6 +10,15 @@ let buttonToggleStudy = ProcessInfo.processInfo.environment["GLASS_CHECKBOX_BUTT
 
 private enum SpecimenKind: String {
     case checkbox, toggle, picker, stepper, toggleSwitch, slider
+    case glass = "Glass", prominent = "Prominent", plain = "Plain", bordered = "Bordered"
+
+    static var centeredControl: Self {
+        if let name = ProcessInfo.processInfo.environment["GLASS_TRACK_ACTION"],
+           let style = Self(rawValue: name) {
+            return style
+        }
+        return buttonToggleStudy ? .toggle : .checkbox
+    }
 
     var start: CGPoint {
         switch self {
@@ -41,6 +50,7 @@ private enum SpecimenKind: String {
     var afterReturn: [Int32] {
         switch self {
         case .checkbox, .toggle: return [3, 2]
+        case .glass, .prominent, .plain, .bordered: return [0, 1]
         case .picker: return [2, 1]
         case .toggleSwitch: return [1, 1]
         case .stepper: return [14, 2]
@@ -394,7 +404,7 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
     runTracking(.stepper, window, directory, command)
 }
 @MainActor func startCheckboxReplay(window: NSWindow, directory: URL, command: @escaping @MainActor (Int32) -> Int32) {
-    runTracking(buttonToggleStudy ? .toggle : .checkbox, window, directory, command)
+    runTracking(.centeredControl, window, directory, command)
 }
 @MainActor func startSwitchReplay(window: NSWindow, directory: URL, command: @escaping @MainActor (Int32) -> Int32) {
     runTracking(.toggleSwitch, window, directory, command)
@@ -412,7 +422,7 @@ public func startGPUITracking(_ view: UnsafeRawPointer, _ path: UnsafePointer<CC
     case "--capture-slider-motion": kind = .slider
     case "--capture-stepper": kind = .stepper
     case "--capture-picker": kind = .picker
-    case "--capture-checkbox": kind = buttonToggleStudy ? .toggle : .checkbox
+    case "--capture-checkbox": kind = .centeredControl
     case "--capture-switch": kind = .toggleSwitch
     default: fatalError("Unknown control")
     }

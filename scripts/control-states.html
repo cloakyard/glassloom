@@ -73,6 +73,7 @@ article>div,article>p{padding:8px 14px}.frame{height:116px}h2{font-size:17px}
 const data=/*DATA*/;
 const el=id=>document.getElementById(id);
 const names={Picker:'Segmented picker',Switch:'Switch',Slider:'Stepped slider',Toggle:'Glass toggle',Checkbox:'Checkbox',Stepper:'Stepper',
+ Glass:'Glass button',Prominent:'Prominent button',Plain:'Plain button',Bordered:'Bordered button',
  Progress:'Linear progress',ProgressRing:'Circular progress',Capacity:'Linear capacity',CapacityRing:'Circular capacity'};
 const caption=key=>sample.titles?.[key]||labels[key];
 const labels={
@@ -90,6 +91,7 @@ function format(v) {
  if(!v)return 'Appearance only · button held';
  if(sample.titles)return v[0]+'% · read-only';
  const [n,count]=v;
+ if(['Glass','Prominent','Plain','Bordered'].includes(el('control').value))return count+(count===1?' action':' actions');
  const value=({Picker:['Near','Mid','Far'][n],Switch:n?'On':'Off',Slider:n/100+'%',Stepper:n,Toggle:['Off','Mixed','Mixed','On'][n],Checkbox:['Off','Mixed','Mixed','On'][n]})[el('control').value];
  return value+' · '+count+' binding '+(count===1?'change':'changes');
 }

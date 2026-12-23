@@ -8,8 +8,8 @@ mod menu_texture;
 #[path = "../crates/glassloom/examples/sheet/nested.rs"]
 mod nested;
 use glassloom::{
-    CheckState, GlassButton, GlassButtonSize, GlassCheckbox, GlassMenu, GlassSegmentedPicker,
-    GlassSheet, GlassSlider, GlassStepper, GlassSwitch, SheetAction,
+    CheckState, GlassButton, GlassButtonSize, GlassButtonStyle, GlassCheckbox, GlassMenu,
+    GlassSegmentedPicker, GlassSheet, GlassSlider, GlassStepper, GlassSwitch, SheetAction,
 };
 use gpui::{
     App, Application, AsyncApp, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
@@ -355,6 +355,37 @@ impl Render for Specimen {
                 .child(div().w(px(if stepped { 280. } else { 252. })).child(slider));
         }
         if self.control == Control::Checkbox {
+            let host =
+                rgb(self
+                    .control_tone
+                    .unwrap_or(if self.alternate { 0xa3617a } else { 0x388fa3 }));
+            let stage = div()
+                .size_full()
+                .flex()
+                .items_center()
+                .justify_center()
+                .bg(host);
+            if let Ok(style) = std::env::var("GLASS_TRACK_ACTION") {
+                let style = match style.as_str() {
+                    "Glass" => GlassButtonStyle::Glass,
+                    "Prominent" => GlassButtonStyle::GlassProminent,
+                    "Plain" => GlassButtonStyle::Plain,
+                    "Bordered" => GlassButtonStyle::Bordered,
+                    _ => panic!("unexpected action style {style}"),
+                };
+                return stage.child(
+                    GlassButton::new("specimen", "Soundings", move |_, cx| {
+                        let _ = view.update(cx, |v, cx| {
+                            v.actions += 1;
+                            cx.notify();
+                        });
+                    })
+                    .control_size(GlassButtonSize::Regular)
+                    .style(style)
+                    .track_focus(&self.focus)
+                    .disabled(self.disabled),
+                );
+            }
             let items = [self.selection & 1 != 0, self.selection & 2 != 0];
             let state = CheckState::from_values(items).unwrap();
             let change = move |on: bool, _: &mut Window, cx: &mut App| {
@@ -365,10 +396,6 @@ impl Render for Specimen {
                     cx.notify();
                 });
             };
-            let host =
-                rgb(self
-                    .control_tone
-                    .unwrap_or(if self.alternate { 0xa3617a } else { 0x388fa3 }));
             let toggle = if std::env::var("GLASS_CHECKBOX_BUTTON").as_deref() == Ok("1") {
                 GlassButton::toggle("specimen", "Soundings", state, change)
                     .opaque_backdrop(host)
@@ -382,13 +409,7 @@ impl Render for Specimen {
                     .disabled(self.disabled)
                     .into_any_element()
             };
-            return div()
-                .size_full()
-                .flex()
-                .items_center()
-                .justify_center()
-                .bg(host)
-                .child(toggle);
+            return stage.child(toggle);
         }
         if self.control == Control::Switch {
             self.switch_renders += 1;

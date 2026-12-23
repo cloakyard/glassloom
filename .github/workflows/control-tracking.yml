@@ -104,6 +104,9 @@ jobs:
               pair "$1" "$theme" Stepper Stepper stepper
               pair "$1" "$theme" Checkbox Checkbox checkbox
               GLASS_CHECKBOX_BUTTON=1 pair "$1" "$theme" Toggle Checkbox checkbox
+              for style in Glass Prominent Plain Bordered; do
+                GLASS_TRACK_ACTION="$style" pair "$1" "$theme" "$style" Checkbox checkbox
+              done
               pair "$1" "$theme" Picker Picker picker
               pair "$1" "$theme" Switch Switch switch
               GLASS_SLIDER_QUARTZ=1 GLASS_SLIDER_STEPPED=1 pair "$1" "$theme" Slider Slider slider-motion

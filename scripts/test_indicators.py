@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import runpy
+import tempfile
 import unittest
 
 import numpy as np
@@ -12,6 +13,21 @@ DATA = HERE.parent/"evidence/interaction/indicators"
 
 
 class IndicatorChecks(unittest.TestCase):
+    def test_capture_cannot_reuse_the_previous_frame_with_a_fresh_receipt(self):
+        replay = runpy.run_path(str(HERE/"compare-control-states.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for channel in ("swiftui", "gpui"):
+                folder = root/channel
+                folder.mkdir()
+                source = DATA/"light"/channel
+                (folder/"input.json").symlink_to(source/"input.json")
+                for i in range(len(verify["LEVELS"])):
+                    index = 5 if i == 6 and channel == "gpui" else i
+                    (folder/f"frame-{i}.png").symlink_to(source/f"frame-{index}.png")
+            with self.assertRaisesRegex(ValueError, "Unchanged capacity"):
+                dict(replay["indicators"](root))
+
     def test_read_only_roles_and_stale_values(self):
         path = DATA/"light/gpui/ax-3.json"
         for field, wrong in [("writable", True), ("value", 0.25), ("role", "AXSlider"),

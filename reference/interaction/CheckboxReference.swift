@@ -23,9 +23,23 @@ private struct Specimen: View {
     @ObservedObject var model: Model
     @FocusState private var focused: Bool
     let button: Bool
+    // Compare actions and toggles in the same regular-size host. An
+    // action increments a counter and leaves both bindings untouched.
+    @ViewBuilder private var action: some View {
+        let control = Button("Soundings") { model.changedItems += 1 }
+        switch ProcessInfo.processInfo.environment["GLASS_TRACK_ACTION"] {
+        case "Glass": control.buttonStyle(.glass)
+        case "Prominent": control.buttonStyle(.glassProminent)
+        case "Plain": control.buttonStyle(.plain)
+        case "Bordered": control.buttonStyle(.bordered)
+        default: EmptyView()
+        }
+    }
     @ViewBuilder private var control: some View {
         let toggle = Toggle("Soundings", sources: model.sources, isOn: \.self)
-        if button {
+        if ProcessInfo.processInfo.environment["GLASS_TRACK_ACTION"] != nil {
+            action.controlSize(.regular)
+        } else if button {
             toggle.toggleStyle(.button).buttonStyle(.glass)
         } else {
             toggle.labelsHidden().toggleStyle(.checkbox)

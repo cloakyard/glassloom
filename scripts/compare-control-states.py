@@ -13,6 +13,7 @@ from PIL import Image, ImageCms
 # silhouette. Do not dilute small control differences with a whole window.
 REGIONS = {"Picker": (160, 24), "Checkbox": (16, 16), "Switch": (70, 34),
            "Toggle": (92, 28), "Stepper": (20, 26), "Slider": (284, 40),
+           "Glass": (92, 28), "Prominent": (92, 28), "Plain": (72, 20), "Bordered": (92, 28),
            "Progress": (240, 8), "ProgressRing": (32, 32),
            "Capacity": (240, 16), "CapacityRing": (58, 58)}
 INDICATOR_Y = {"Progress": 70, "ProgressRing": 130, "Capacity": 190, "CapacityRing": 270}
@@ -71,6 +72,7 @@ def indicators(folder):
     scale = settings["scale"]
     for control in INDICATOR_Y:
         frames = {c: {} for c in channels}
+        previous = {}
         errors = {}
         for i, key in enumerate(states):
             crops = []
@@ -78,6 +80,13 @@ def indicators(folder):
                 path = folder / channel / f"{key}.png"
                 frames[channel][key], region = read_image(path, scale, control)
                 crops.append(region)
+                # The capacity bar visibly changes even between 0 and 1%.
+                # Unlike progress it has no minimum cap. Catch stale frames
+                # from a busy compositor even if the host reports the new value.
+                if control == "Capacity":
+                    if i and levels[i] != levels[i - 1] and np.array_equal(region, previous[channel]):
+                        raise ValueError(f"Unchanged capacity after a value change in {path}")
+                    previous[channel] = region
                 if control == "Progress" and levels[i] >= 25:
                     # The ring has a different tint response. Validate the
                     # host change on the flat, fully covered part of the bar.
@@ -98,6 +107,8 @@ def sample(folder, control):
         if channel == "contact" and not root.exists():
             continue  # Early artifacts only recorded the pointer pair.
         report = json.loads((root / "tracking.json").read_text())
+        if control in ("Glass", "Prominent", "Plain", "Bordered") and report["control"] != control:
+            raise ValueError(f"Wrong action style in {root}")
         values[channel] = report.pop("valueAndChanges")
         source = report.pop("input", "AppKit mouse events")
         if channel != "contact" and pointer is None:
