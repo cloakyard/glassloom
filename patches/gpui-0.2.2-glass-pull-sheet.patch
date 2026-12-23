@@ -1,0 +1,29 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1438,2 +1438,26 @@
+   }
++  // Pull sheet. Match the straight and curved edge rays in glass.wgsl.
++  if (q.glass_members == 1 && q.glass_diameters[2] < 0.0 && !(q.glass_flags & 4)) {
++    float2 extent = float2(backdrop.get_width(), backdrop.get_height());
++    float band = -q.glass_diameters[2];
++    float t = saturate(1.0 + distance / band);
++    float2 uv = (pixel - normal * (q.glass_bend * t * t)) / extent;
++    float3 sheet = backdrop.sample(linear, uv, level(0.0)).rgb;
++    float edge = max(0.0, 4.0 * t - 3.0);
++    if (edge > 0.0 && q.glass_diameters[0] > 0.0 && !q.glass_increased_contrast) {
++      float slope = q.glass_diameters[0] * edge * edge;
++      float shift = slope * edge;
++      float span = min(min(shift, max(0.0, q.glass_bend * t * t - shift)), 4.0 * slope / band);
++      float2 axis = normal / extent;
++      float2 rb = float2(0.0);
++      for (int i = -1; i <= 1; i++) {
++        float2 delta = axis * (shift + float(i) * span);
++        rb += float2(backdrop.sample(linear, uv - delta, level(0.0)).r,
++                     backdrop.sample(linear, uv + delta, level(0.0)).b);
++      }
++      sheet = float3(rb.x / 3.0, sheet.g, rb.y / 3.0);
++    }
++    float3 face = saturate(glass_saturation(sheet, saturation) + q.glass_brightness);
++    return float4(face, coverage * q.background.solid.a);
++  }
+   // Standard materials use the same half-step 1:3:3:1 filter as glass.wgsl.

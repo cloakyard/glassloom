@@ -5,10 +5,13 @@ import {standardFinish} from "./material.mjs";
 // A group joins equal circular members inside the supplied bounds, just like GlassToolbarGroup.
 export function lensParameters(lens) {
   const {x, y, width, height, scale = 1, dark = false, active = true, contrast = false,
-    continuous = false, group, standard, profiles} = lens;
+    continuous = lens.role === "pull-sheet", group, standard, profiles} = lens;
   let {radius} = lens;
   const optics = resolveLens(lens);
-  const {s, frost, button} = optics;
+  const {s, frost, button, sheetDepth} = optics;
+  if (lens.role === "pull-sheet" && (standard !== undefined || lens.bend !== undefined)) {
+    throw new RangeError("Pull sheets use the sheet depth and refraction profile");
+  }
   const {brightness = optics.brightness, saturation = optics.saturation, rim = optics.rim,
     highlight = optics.highlight, halo = optics.halo} = lens;
   // A per-layer finish overrides the profile. Inactivity and the no-refraction
@@ -62,13 +65,15 @@ export function lensParameters(lens) {
   // survive disabled refraction, but only between the two end stops.
   const edge = (value, enabled = bend > 0) => group && active && enabled
     ? Math.round(Math.fround(255 * Math.max(0, Math.min(1, Math.fround(value))))) / 255 : 0;
-  const split = active && !contrast && bend && (frost > 0 || (bend < 0 && zoom > 1)) ? dispersion * scale : 0;
+  const split = sheetDepth ? (contrast ? 0 : dispersion * bend * scale)
+    : active && !contrast && bend && (frost > 0 || (bend < 0 && zoom > 1)) ? dispersion * scale : 0;
   return new Float32Array([
     (x + width / 2) * scale, (y + height / 2) * scale, width * scale / 2, height * scale / 2,
     Math.min(radius, width / 2, height / 2) * scale, scale, bend * scale, frost * scale,
     s, Number(dark), Number(!active), Number(contrast), brightness, group ? span * scale / 2 : 0,
     group ? spacing * scale : continuous ? -scale : 0, group ? members : 1,
-    split, 1 - opacity, bend < 0 ? 1 - 1/zoom : 0, Number(vertical) | (button ? 2 : 0), edge(diffusion), rim, highlight, halo, saturation,
+    split, 1 - opacity, sheetDepth ? -sheetDepth * scale : bend < 0 ? 1 - 1/zoom : 0,
+    Number(vertical) | (button ? 2 : 0), edge(diffusion), rim, highlight, halo, saturation,
     edge(falloff), edge(filter), edge(shadow, s > 0 && s < 1),
   ]);
 }

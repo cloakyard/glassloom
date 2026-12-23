@@ -14,7 +14,7 @@ struct Material {
     center_offset: f32,
     spacing: f32,
     members: f32,
-    diameters: vec3f, // group diameters, or (dispersion, 1 - opacity, 1 - 1/zoom) for one lens
+    diameters: vec3f, // single: (dispersion, 1 - opacity, 1 - 1/zoom or negative sheet depth)
     layout_flags: f32, // bit 0 vertical, bit 1 standalone button
     group_diffusion: f32,
     rim_width: f32,
@@ -298,6 +298,36 @@ override ordinary_surface: bool = false;
         under = mix(original, vec4f(0, 0, 0, 1), shadow);
     }
     if distance > 0.5 { return under; }
+    // Pull sheets transmit the face intact. The backdrop folds over a
+    // quadratic edge even on the straight run. Only the outer quarter
+    // separates colours, with the red ray farther inside on every side.
+    if material.members == 1.0 && material.diameters.z < 0.0 && material.inactive < 0.5 {
+        let band = -material.diameters.z;
+        let t = saturate(1.0 + distance / band);
+        var sheet = original.rgb;
+        if t > 0.0 {
+            let uv = (position.xy - normal * (material.bend * t * t)) / uv_scale;
+            sheet = textureSampleLevel(backdrop, filtering, uv, 0.0).rgb;
+            let edge = max(0.0, 4.0 * t - 3.0);
+            if edge > 0.0 && material.diameters.x > 0.0 && material.increased_contrast < 0.5 {
+                // Integrate the steep spectral rays along the normal only.
+                // Three subpixel centres, capped to converge at small scales.
+                let slope = material.diameters.x * edge * edge;
+                let shift = slope * edge;
+                let span = min(min(shift, max(0.0, material.bend * t * t - shift)), 4.0 * slope / band);
+                let axis = normal / uv_scale;
+                var rb = vec2f(0);
+                for (var i = -1; i <= 1; i++) {
+                    let delta = axis * (shift + f32(i) * span);
+                    rb += vec2f(textureSampleLevel(backdrop, filtering, uv - delta, 0.0).r,
+                                textureSampleLevel(backdrop, filtering, uv + delta, 0.0).b);
+                }
+                sheet = vec3f(rb.x / 3.0, sheet.g, rb.y / 3.0);
+            }
+        }
+        let face = saturate(glass_saturation(sheet) + material.brightness);
+        return mix(original, vec4f(face, 1.0), lens_coverage(coverage));
+    }
     // Standard material has zero refracting members and no rim or shadow.
     if material.members == 0.0 {
         let uv = position.xy / uv_scale;

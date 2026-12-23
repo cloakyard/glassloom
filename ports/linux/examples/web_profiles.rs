@@ -27,6 +27,7 @@ fn main() {
                 for refracts in [true, false] {
                     for (role, lens) in [
                         ("surface", Lens::Surface),
+                        ("pull-sheet", Lens::PullSheet { width: 126. }),
                         ("group", Lens::Group),
                         ("menu", Lens::Menu { backdrop: None }),
                         ("slider", Lens::Slider { lift: 0.75 }),
@@ -41,7 +42,13 @@ fn main() {
                             },
                         ),
                     ] {
-                        for strength in [0., 0.15, 0.5, 0.85, 1., profile.button_strength(dark)] {
+                        let strengths = [0., 0.15, 0.5, 0.85, 1., profile.button_strength(dark)];
+                        let strengths = if matches!(lens, Lens::PullSheet { .. }) {
+                            &strengths[..1]
+                        } else {
+                            &strengths[..]
+                        };
+                        for &strength in strengths {
                             let params = profile.resolve(
                                 strength,
                                 lens,
@@ -63,6 +70,7 @@ fn main() {
                                 packed[5] = scale;
                                 packed[7] = params.frost * scale;
                                 packed[16] = params.dispersion * scale;
+                                packed[18] = -params.sheet_depth * scale;
                                 [0., 1.].map(|contrast| {
                                     packed[11] = contrast;
                                     sampling::Lens::from(&packed).sampled_mip()
@@ -73,6 +81,7 @@ fn main() {
                                 "role": role, "active": active, "refracts": refracts, "dark": dark,
                                 "strength": strength, "bend": params.bend, "frost": params.frost,
                                 "dispersion": params.dispersion,
+                                "sheetDepth": params.sheet_depth,
                                 "brightness": params.brightness, "button": params.button_rim,
                                 "finish": [finish.rim_width, finish.highlight, finish.halo, finish.saturation],
                                 "edge": [edge.diffusion, edge.falloff, edge.filtering, edge.shadow],

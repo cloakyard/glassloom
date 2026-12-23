@@ -103,11 +103,13 @@ export function resolveLens({profiles, dark, active = true, role = "surface", gr
   const p = profiles?.forAppearance(dark) ?? defaults;
   const theme = dark ? "dark" : "light";
   const button = role === "button";
-  if (!["surface", "button", "menu", "slider", "switch"].includes(role) || (group && role !== "surface")) {
+  const sheet = role === "pull-sheet";
+  if (!["surface", "button", "menu", "slider", "switch", "pull-sheet"].includes(role) || (group && role !== "surface")) {
     throw new RangeError("Invalid glass role");
   }
   if (!Number.isFinite(lift) || lift < 0 || lift > 1) throw new RangeError("Invalid glass lift");
-  const chosen = strength ?? (button ? p[`button.${theme}.strength`] : .5);
+  const chosen = strength ?? (button ? p[`button.${theme}.strength`] : sheet ? 0 : .5);
+  if (sheet && chosen !== 0) throw new RangeError("Pull sheets require Clear strength");
   if (!Number.isFinite(chosen)) throw new RangeError("Invalid glass strength");
   const s = Math.max(0, Math.min(1, chosen));
   const curve = active ? "frost.active." : "frost.inactive.";
@@ -121,7 +123,9 @@ export function resolveLens({profiles, dark, active = true, role = "surface", gr
     return Math.max(min, Math.min(max, base * p[key === "saturation" ? "group.saturation.scale" : "group." + key]));
   };
   const local = key => menu ? p["menu." + key] : 1;
-  let bend = p["surface.refraction"];
+  const sheetDepth = sheet && active && refracts && p["refraction.scale"] > 0
+    ? Math.min(p["sheet.depth"], width / 16, height / 4) : 0;
+  let bend = sheet ? sheetDepth : p["surface.refraction"];
   if (!refracts) bend = 0;
   else if (!active) bend = role === "surface" && !group ? bend * p["inactive.refraction.scale"] / (1 + s) : 0;
   else if (group) bend *= p["group.refraction.scale"];
@@ -133,10 +137,10 @@ export function resolveLens({profiles, dark, active = true, role = "surface", gr
   if (button && !active && adjustInactive) brightness += p["button.inactive.brightness"];
   if (menu) brightness += p[`menu.${theme}.brightness`];
   if (role === "slider" && active && !dark) brightness += Math.max(0, 1 - 2 * s) * p["slider.light.clear.brightness"];
-  return {s, bend, button, brightness: brightness / 255,
-    dispersion: group ? 0 : role==="slider" || role==="switch"
+  return {s, bend, button, sheetDepth, brightness: brightness / 255,
+    dispersion: sheet ? p["sheet.dispersion"] : group ? 0 : role==="slider" || role==="switch"
       ? p["lift.dispersion"] * lift : p["surface.dispersion"],
-    frost: frost * scale("frost.scale") * local("frost.scale"),
+    frost: sheetDepth ? 0 : frost * scale("frost.scale") * local("frost.scale"),
     saturation: Math.min(2, scale("saturation") * local("saturation.scale")),
     rim: scale("rim.width.scale"), highlight: scale("highlight.scale"), halo: scale("halo.scale"),
     falloff: p["group.edge.falloff"], filter: p["group.edge.filter"],

@@ -13,7 +13,7 @@ from PIL import Image
 
 import toolbar_diffusion
 from button_optics import LAST, verify
-from glass_replay import (button_scene, button_tile, check_dispersion, check_web_capsules,
+from glass_replay import (button_scene, button_tile, check_dispersion, check_pull_sheet, check_web_capsules,
                           check_regular_scroll, lens_parameters)
 from stripe_metrics import check_displacement
 from toolbar_layers import capture as split_layers, pair, panel_at, replay_layers
@@ -272,6 +272,7 @@ def main():
             render = partial(metal.render, dark=theme == "dark")
             for scale in (1, 2):
                 check_dispersion(render, scale)
+                check_pull_sheet(render, scale)
             print(theme, "lifted lens dispersion at 1× and 2× passed", flush=True)
             compact[theme] = check_regular_scroll(render, theme)
             print(theme, "compact rim [1×, 2×]", compact[theme], flush=True)

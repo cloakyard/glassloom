@@ -36,10 +36,18 @@ const tuned = GlassProfiles.parse(v2 + [
   "dark.group.saturation.scale=.9", "dark.saturation=1.25", "group.shadow=.4",
   "group.edge.diffusion=.3", "group.edge.filter=.7", "group.edge.falloff=.9",
   "button.dark.press=30", "button.inactive.brightness=-7", "switch.refraction=6",
+  "sheet.depth=6.25", "dark.sheet.dispersion=.35",
   "menu.frost.scale=.875", "light.menu.refraction.scale=1.8", "menu.saturation.scale=2",
   "material.tint.scale=.5", "material.blur.scale=1.2", "light.material.brightness=-12",
 ].join("\n"));
 const box = {x: 15, y: 24, width: 126, height: 42, radius: 21, scale: 1.25};
+const sheet = {...box, role:"pull-sheet", width:402, height:874, scale:2};
+assert.deepEqual([...lensParameters(sheet).slice(16,19)],[40,0,-50]);
+assert.equal(prepareLayers(sheet,1024,2000).depth,0);
+assert.equal(lensParameters({...sheet,contrast:true})[16],0);
+assert.equal(lensParameters({...sheet,height:12})[18],-6);
+for (const invalid of [{group:{}},{standard:{}},{strength:.5},{bend:5}])
+  assert.throws(()=>lensParameters({...sheet,...invalid}), RangeError);
 const clear = new GlassProfiles();
 clear.set("frost.active.clear",0);
 for (const role of ["slider","switch"]) {
@@ -87,7 +95,7 @@ if (process.argv.includes("--native")) {
   for (const [i, {saved, cases}] of results.entries()) {
     const profiles = GlassProfiles.parse(saved);
     assert.equal(profiles.toString(), samples[i].toString(), "Native round trip changed profile " + i);
-    assert.equal(cases.length, 288);
+    assert.equal(cases.length, 296);
     for (const row of cases) {
       const {dark, active, refracts, role, strength} = row;
       const lens = {...box, profiles, dark, active, refracts, strength, pressed: true, lift: .75,
@@ -97,7 +105,8 @@ if (process.argv.includes("--native")) {
         `profile ${i} ${role} at ${strength} · ${actual} vs ${expected}`);
       close(values[6], row.bend * box.scale);
       close(values[7], row.frost * box.scale);
-      close(values[16], row.frost && row.bend ? row.dispersion * box.scale : 0);
+      close(values[16], (row.frost || row.sheetDepth) && row.bend ? row.dispersion * box.scale : 0);
+      close(values[18], -row.sheetDepth * box.scale);
       close(values[12], row.brightness);
       assert.equal(values[10], Number(!active));
       assert.equal(values[19], row.button ? 2 : 0);

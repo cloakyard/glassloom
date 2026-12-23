@@ -175,7 +175,7 @@ def lens_parameters(w, cy, strength, *, dark, cx=None, capsule_size=(248, 76),
                     scale=None, inactive=False, brightness=0., group=None, vertical=False, diameters=None,
                     group_refraction_scale=1., group_edge=(0., 0.), group_shadow=0., group_diffusion=0.,
                     switch=False, button=False, button_size=(100, 36), continuous=None,
-                    finish=(1., 1., 1., 1.), contrast=False, dispersion=0.):
+                    finish=(1., 1., 1., 1.), contrast=False, dispersion=0., sheet_depth=0.):
     scale = w / 700 if scale is None else scale
     frost = np.interp(strength, [0, 0.5, 1], [18., 12., 32.] if inactive else [0.45, 8.0, 30.0])
     half_width, radius = capsule_size[0]/2, capsule_size[1]/2
@@ -205,12 +205,43 @@ def lens_parameters(w, cy, strength, *, dark, cx=None, capsule_size=(248, 76),
         bend = 0. if group or switch or button else min(45 / (1 + strength), 1.25 * min(half_x, half_y))
     else:
         bend = -5.25 if switch else 45 * (group_refraction_scale if members > 1 else 1.)
+    if sheet_depth:
+        bend, frost, sizes[2] = sheet_depth, 0., -sheet_depth * scale
     # Match the layout bits and the four normalized GlassGroupEdge fields.
     edge = [int(np.float32(v)*np.float32(255.) + np.float32(.5))/255. for v in (*group_edge, group_shadow, group_diffusion)]
     layout = int(vertical) | (int(button) << 1)
     return struct.pack("28f", cx if cx is not None else w/2, cy, half_x*scale, half_y*scale, radius*scale, scale,
                        bend*scale, frost*scale, strength, float(dark), float(inactive), float(contrast),
                        brightness, offset*scale, spacing*scale, members, *sizes, layout, edge[3], *finish, *edge[:3])
+
+
+def check_pull_sheet(render, scale, ordinary=None):
+    # Encode source row in the grey ramp. Sample the same edge at two scales,
+    # then reverse the backdrop. Check the fold separately from the short
+    # spectral fringe without storing any frames from the phone recordings.
+    for sign in (1, -1):
+        rows = np.arange(128*scale, dtype=np.uint8) * (2 // scale)
+        strip = Image.fromarray(rows if sign == 1 else 255-rows).convert("RGBA")
+        chart = strip.resize((400*scale, 128*scale), Image.Resampling.NEAREST)
+        opts = dict(scale=scale, continuous=(400, 112, 48), sheet_depth=25)
+
+        def draw(dispersion=20, contrast=False, renderer=render):
+            return renderer(chart, 64*scale, 0., dispersion=dispersion, contrast=contrast, **opts)
+
+        rgb = draw().astype(int)
+        neutral = draw(0).astype(int)
+        mid, bottom = 200*scale, 120*scale
+        delta = sign * (np.asarray(chart).astype(int)[:, mid, :3] - rgb[:, mid])
+        outside = bottom - (2 if scale == 1 else 3)
+        np.testing.assert_allclose(delta[outside], [62, 44, 27] if scale == 1 else [66, 45, 25], atol=2)
+        np.testing.assert_allclose(delta[bottom-15*scale], 8, atol=2)
+        assert not delta[50*scale:90*scale].any(), "Pull sheet blurred the face"
+        np.testing.assert_array_equal(rgb[:, :, 1], neutral[:, :, 1])
+        np.testing.assert_array_equal(rgb[bottom-20*scale:bottom-7*scale, mid],
+                                      neutral[bottom-20*scale:bottom-7*scale, mid])
+        np.testing.assert_array_equal(draw(20, True), draw(0, True))
+        if ordinary:
+            np.testing.assert_allclose(draw(renderer=ordinary), rgb, atol=1)
 
 
 def check_dispersion(render, scale, variants=()):

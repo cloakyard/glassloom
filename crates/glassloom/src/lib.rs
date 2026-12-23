@@ -260,6 +260,7 @@ pub struct GlassSurface {
     opaque: bool,
     paired_tones: Option<[u8; 2]>,
     refracts: bool,
+    pull_sheet: bool,
     continuous: bool,
     axis: Axis,
     diameters: [Pixels; 3],
@@ -300,6 +301,18 @@ impl GlassSurface {
         Self::at_strength(material.strength(), radius)
     }
 
+    /// A clear, continuous surface for a sheet pulled over live content.
+    /// Move the full panel under a clip. Its inner face stays sharp while
+    /// the perimeter stretches the backdrop, including along straight edges.
+    /// The host owns the gesture, foreground controls and any dimming outside.
+    pub fn pull_sheet(radius: Pixels) -> Self {
+        Self {
+            pull_sheet: true,
+            continuous: true,
+            ..Self::new(GlassMaterial::Clear, radius)
+        }
+    }
+
     /// Set an app-controlled strength from 0 (Clear) through 0.5 (Regular) to 1 (Frosted).
     /// Out-of-range values clamp to the endpoints. NaN selects Regular.
     /// A NaN radius gives square corners. Invalid or empty bounds paint nothing.
@@ -320,6 +333,7 @@ impl GlassSurface {
             opaque: false,
             paired_tones: None,
             refracts: true,
+            pull_sheet: false,
             continuous: false,
             axis: Axis::Horizontal,
             diameters: [Pixels::ZERO; 3],
@@ -591,6 +605,10 @@ impl GlassSurface {
     ) {
         let lens = if self.members > 1 {
             Lens::Group
+        } else if self.pull_sheet {
+            Lens::PullSheet {
+                width: f32::from(bounds.size.width),
+            }
         } else {
             Lens::Surface
         };
@@ -628,7 +646,11 @@ impl GlassSurface {
             short_side: f32::from(bounds.size.width.min(bounds.size.height)),
         };
         let sample = can_sample_backdrop(self.opaque, reduced);
-        if sample && self.backing > 0. && self.members == 1 && matches!(lens, Lens::Surface) {
+        if sample
+            && self.backing > 0.
+            && self.members == 1
+            && matches!(lens, Lens::Surface | Lens::PullSheet { .. })
+        {
             let base = self.backing_color(dark);
             window.paint_quad(gpui::fill(bounds, base).corner_radii(geometry.radius));
         }
@@ -655,7 +677,7 @@ impl GlassSurface {
                     vertical: self.axis == Axis::Vertical,
                     // The renderer scales both forms from logical to device pixels.
                     diameters: if self.members == 1 {
-                        [optics.dispersion, 0., 0.]
+                        [optics.dispersion, 0., 0. - optics.sheet_depth]
                     } else {
                         self.diameters.map(f32::from)
                     },

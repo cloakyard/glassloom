@@ -71,6 +71,8 @@ parameters! {
     SwitchRefraction: "switch.refraction", 5.25, 0., 12.;
     LiftDispersion: "lift.dispersion", 0.2, 0., 1.;
     SurfaceDispersion: "surface.dispersion", 0., 0., 1.;
+    SheetDepth: "sheet.depth", 25., 0., 64.;
+    SheetDispersion: "sheet.dispersion", 0.8, 0., 1.;
     ThumbStretch: "thumb.stretch", 1., 0., 2.;
     SliderGrowth: "slider.growth", 1., 0., 2.;
     SwitchGrowth: "switch.growth", 1., 0., 2.;
@@ -381,6 +383,9 @@ impl FromStr for GlassCalibration {
 #[derive(Clone, Copy)]
 pub(crate) enum Lens {
     Surface,
+    PullSheet {
+        width: f32,
+    },
     Group,
     Button {
         pressed: bool,
@@ -413,6 +418,7 @@ pub(crate) struct Optics {
     pub frost: f32,
     pub bend: f32,
     pub dispersion: f32,
+    pub sheet_depth: f32,
     pub brightness: f32,
     pub button_rim: bool,
     pub finish: gpui::GlassFinish,
@@ -788,6 +794,15 @@ impl GlassCalibration {
             regular + (frosted - regular) * (strength * 2. - 1.)
         };
 
+        // Keep the glass band fixed when a full-height sheet moves under a clip.
+        // Even the longest (red) ray must stay inside a small sheet.
+        let sheet_depth = match lens {
+            Lens::PullSheet { width } if env.active && env.refracts => self
+                .value(SheetDepth)
+                .min(width / 16.)
+                .min(env.short_side / 4.),
+            _ => 0.,
+        };
         // Negative displacement selects the minifying shader for raised thumbs.
         let bend = match lens {
             _ if !env.refracts => 0.,
@@ -798,6 +813,7 @@ impl GlassCalibration {
                     / (1. + strength)
             }
             _ if !env.active => 0.,
+            Lens::PullSheet { .. } => sheet_depth,
             Lens::Slider { lift } => -self.value(SliderRefraction) * lift,
             Lens::Switch { lift } => -self.value(SwitchRefraction) * lift,
             Lens::Group => self.value(SurfaceRefraction) * self.value(GroupRefractionScale),
@@ -842,11 +858,13 @@ impl GlassCalibration {
             _ => 1.,
         };
         let mut optics = Optics {
+            sheet_depth,
             frost: frost * group_scale(FrostScale, GroupFrostScale) * menu_scale(MenuFrostScale),
             bend: bend * menu_scale(MenuRefractionScale),
             dispersion: match lens {
                 _ if !env.active || bend == 0. => 0.,
                 Lens::Group => 0.,
+                Lens::PullSheet { .. } => self.value(SheetDispersion) * bend,
                 Lens::Switch { lift } | Lens::Slider { lift } => {
                     self.value(LiftDispersion) * lift.clamp(0., 1.)
                 }
@@ -864,6 +882,11 @@ impl GlassCalibration {
             },
             button_rim: matches!(lens, Lens::Button { .. }),
         };
+        if sheet_depth > 0. && bend > 0. {
+            optics.frost = 0.;
+        } else {
+            optics.sheet_depth = 0.;
+        }
         if let Lens::Button {
             exposure: Some(exposure),
             ..

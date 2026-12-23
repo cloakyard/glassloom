@@ -703,6 +703,31 @@ export async function checkOverlay(page, src, backend) {
         if (await compare() || !scan().every((v,i)=>v===neutral[i]))
           throw Error("Disabling dispersion did not restore the full lens");
       }
+      // Pull a full-height sheet over the same source twice. Compare the
+      // standalone overlay with fresh full renders, including a reversal.
+      pair = false;
+      foreground = clip = undefined;
+      Object.assign(first.style,{left:"6px",top:"-148px",width:"320px",height:"240px"});
+      finish = {role:"pull-sheet",strength:0,radius:48,dispersion:0};
+      const edgeRows = () => read.getImageData(114,64,100,28).data;
+      await compare();
+      const achromatic = edgeRows();
+      finish.dispersion = .8;
+      await compare();
+      const pulled = edgeRows();
+      let peak = 0;
+      for (let i=0;i<pulled.length;i++) {
+        const delta = Math.abs(achromatic[i]-pulled[i]);
+        if (delta && (i<23*400 || i%4===1 || i%4===3))
+          throw Error(backend+" sheet split outside the edge or in green/alpha");
+        peak = Math.max(peak,delta);
+      }
+      if (peak<20) throw Error(backend+" missing straight-edge dispersion");
+      for (const top of [-140.5,-119,-119,-140.5,-148]) {
+        first.style.top = top+"px";
+        await compare();
+      }
+      if (!edgeRows().every((v,i)=>v===pulled[i])) throw Error("Sheet changed on reversal");
       candidate.surface.setBackdrop(null);
       if (candidate.art.width !== 1 || candidate.art.height !== 1) throw Error("Retained revoked art");
       return {frames,full,partial,regularCopy,deeperCopy,motionUploads,motionPixels,diagonalUploads,diagonalPixels,

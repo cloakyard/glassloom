@@ -11,7 +11,7 @@ import tempfile
 import numpy as np
 from PIL import Image, ImageCms, ImageDraw
 import wgpu
-from glass_replay import (button_scene, button_tile, check_capsule, check_dispersion, check_regular_scroll,
+from glass_replay import (button_scene, button_tile, check_capsule, check_dispersion, check_pull_sheet, check_regular_scroll,
                           check_web_capsules, lens_parameters, toolbar_tiles)
 from ordered_scene import check_ordered_scene
 import toolbar_motion
@@ -325,6 +325,7 @@ def check_finish():
         center = (48*scale, 144*scale)
         variants = [partial(render, renderer=r) for r in (ordinary, lifted) if r is not None]
         check_dispersion(render, scale, variants)
+        check_pull_sheet(render, scale, partial(render, renderer=ordinary) if ordinary else None)
         for name, strength, options in cases:
             def sample(finish, contrast=False):
                 settings = dict(scale=scale, finish=finish, contrast=contrast, **options)

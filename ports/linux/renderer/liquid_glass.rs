@@ -706,8 +706,9 @@ fn standalone(lens: &GlassBackdrop) -> bool {
         && !lens.inactive
         && lens.members <= 1
         && lens.center_offset == 0.
-        // A single lens can use the first length for rim dispersion.
-        && lens.diameters[1..] == [0.; 2]
+        // A single lens can carry rim dispersion and negative sheet depth.
+        && lens.diameters[1] == 0.
+        && lens.diameters[2] <= 0.
 }
 
 impl GlassTarget {
