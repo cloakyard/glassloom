@@ -30,21 +30,45 @@ jobs:
           out="$PWD/target/control-tracking"
           mkdir -p "$out"
           { sw_vers; xcodebuild -version; uname -m; git rev-parse HEAD; } | tee "$out/host.txt"
-          failed=0
           for fixture in Stepper Checkbox Picker Switch; do
             xcrun swiftc reference/interaction/{ControlRecording,ControlTracking,"${fixture}Reference"}.swift \
-              -target "$(uname -m)-apple-macos26.0" -o "$RUNNER_TEMP/native"
-            for theme in light dark; do
-              dir="$out/$theme/$fixture"
-              mkdir -p "$dir"
-              "$RUNNER_TEMP/native" "$dir" "$theme" || failed=1
-              if [ "$fixture" = Checkbox ]; then
-                dir="$out/$theme/Toggle"
+              -target "$(uname -m)-apple-macos26.0" -o "$RUNNER_TEMP/$fixture"
+          done
+          failed=0
+          replay() {
+            for fixture in Stepper Checkbox Picker Switch; do
+              for theme in light dark; do
+                dir="$out/$1/$theme/$fixture"
                 mkdir -p "$dir"
-                GLASS_CHECKBOX_BUTTON=1 "$RUNNER_TEMP/native" "$dir" "$theme" || failed=1
+                "$RUNNER_TEMP/$fixture" "$dir" "$theme" || failed=1
+                if [ "$fixture" = Checkbox ]; then
+                  dir="$out/$1/$theme/Toggle"
+                  mkdir -p "$dir"
+                  GLASS_CHECKBOX_BUTTON=1 "$RUNNER_TEMP/$fixture" "$dir" "$theme" || failed=1
+                fi
+              done
+            done
+          }
+          replay initial
+          # Measure the same controls under standard settings when the
+          # disposable runner starts with reduced effects. The JSON records
+          # the actual settings, even if the OS declines a preference change.
+          if [[ "$RUNNER_ENVIRONMENT" == github-hosted ]]; then
+            changed=()
+            restore() {
+              for key in "${changed[@]}"; do
+                defaults write com.apple.universalaccess "$key" -bool true
+              done
+            }
+            trap restore EXIT
+            for key in reduceTransparency reduceMotion; do
+              if [[ "$(defaults read com.apple.universalaccess "$key" 2>/dev/null || true)" == 1 ]] &&
+                 defaults write com.apple.universalaccess "$key" -bool false; then
+                changed+=("$key")
               fi
             done
-          done
+            if (( ${#changed[@]} )); then replay standard; fi
+          fi
           exit "$failed"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()

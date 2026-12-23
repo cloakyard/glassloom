@@ -24,6 +24,18 @@ enum SpecimenKind: String {
         default: return start
         }
     }
+
+    // The stepper commits on mouse-down. A checkbox or glass toggle
+    // changes two bindings, the switch and segmented picker change one.
+    var afterExit: [Int32] { self == .stepper ? [12, 1] : [0, 0] }
+    var afterReturn: [Int32] {
+        switch self {
+        case .checkbox, .toggle: return [3, 2]
+        case .picker: return [2, 1]
+        case .toggleSwitch: return [1, 1]
+        case .stepper: return [14, 2]
+        }
+    }
 }
 
 private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ directory: URL,
@@ -87,8 +99,10 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         "valueAndChanges": states]
     try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys, .prettyPrinted])
         .write(to: directory.appendingPathComponent("tracking.json"))
-    guard states["rest"] != states["released"], states["disabled"] == states["blocked"] else {
-        throw ReplayError(message: "Missing input or disabled state changed for " + kind.rawValue)
+    guard states["cancelled"] == kind.afterExit, states["released"] == kind.afterReturn,
+          kind != .stepper || states["crossed-release"] == [12, 3],
+          states["disabled"] == states["blocked"] else {
+        throw ReplayError(message: "Unexpected tracking for \(kind.rawValue): \(states)")
     }
 }
 
