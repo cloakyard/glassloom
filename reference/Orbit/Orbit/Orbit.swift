@@ -332,6 +332,7 @@ private struct Player: View {
 // macOS places a system TabView above the content. Keep this comparison
 // surface in the same bottom slot as the handheld player.
 private struct OrbitDock: View {
+    static let warmHighlight = Color(red: 1, green: 0.84, blue: 0.67)
     @Binding var selection: Int
     @Environment(\.accessibilityReduceMotion) private var reduced
     @GestureState private var contact: DragGesture.Value?
@@ -358,7 +359,11 @@ private struct OrbitDock: View {
                 Image(systemName: symbols[index]).font(.system(size: 18, weight: .medium))
                 Text(titles[index]).font(.system(size: 12, weight: .semibold))
             }
-            .foregroundStyle(Int(x / width) == index ? Color.accentColor : .primary)
+            // The dock can resolve to dark glass below a light player.
+            // Tint the material's primary ink so dark lettering stays dark
+            // on bright glass and light lettering picks up the warm accent.
+            .foregroundStyle(.primary)
+            .colorMultiply(Int(x / width) == index ? Self.warmHighlight : .white)
             .scaleEffect(raised ? 1 + 0.14 * focus : 1)
             .animation(reduced ? nil : .spring(duration: 0.23, bounce: 0.24), value: raised)
             .frame(width: width, height: 48).contentShape(.capsule)
@@ -514,7 +519,7 @@ struct Orbit: View {
 
     var body: some View {
         #if os(macOS)
-        page(selection).accentColor(dark ? Color(red: 1, green: 0.84, blue: 0.67) : Color(red: 0.48, green: 0.11, blue: 0.1))
+        page(selection).accentColor(dark ? OrbitDock.warmHighlight : Color(red: 0.48, green: 0.11, blue: 0.1))
             .preferredColorScheme(dark ? .dark : .light)
             .environment(\.colorScheme, dark ? .dark : .light)
         #else
