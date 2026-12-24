@@ -1,0 +1,110 @@
+import {watchGesture,auxiliaryPen} from "./contact.mjs";
+import {controlLift} from "./spring.mjs";
+import {editorLayer} from "./surface.mjs";
+
+// The native button owns activation, focus, implicit capture and scrolling.
+// Only its inner face grows. A raised face cannot steal an adjacent tap.
+export function mountGlassButton(button,{invalidate = () => {},touchScale = 1.13,
+  pointerScale = 1,spring,profiles} = {}) {
+  const face = button.firstElementChild;
+  if (button.tagName !== "BUTTON" || button.childElementCount !== 1 || face.tagName !== "SPAN" ||
+      button.classList.contains("gl-button"))
+    throw new TypeError("Expected a button with one span around its content");
+  if (![touchScale,pointerScale].every(n => Number.isFinite(n) && n>0))
+    throw new RangeError("Invalid button scale");
+  const timing = {duration:230,bounce:.2,releaseDuration:270,...spring};
+  const response = controlLift(timing);
+  const win = button.ownerDocument.defaultView;
+  const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
+  const events = new AbortController(), {signal} = events;
+  let tracking, direct, frame, held = false, lift = 0;
+  button.classList.add("gl-button");
+  const layer = editorLayer(face,() => ({role:"button",pressed:!direct && lift>.01,
+    ...(profiles && {profiles})}));
+  layer.enabled = () => !signal.aborted;
+  const disabled = () => button.matches(":disabled,[aria-disabled=true]") || !button.isConnected;
+  function paint(now) {
+    frame = undefined;
+    const still = reduced.matches || !timing.duration;
+    const p = still ? {lift:Number(held)} : response.sample(now);
+    const scale = still ? 1 : Math.max(.01,1+((direct ? touchScale : pointerScale)-1)*p.lift);
+    if (p.lift) {
+      face.style.setProperty("--gl-pressure",Math.min(1,p.lift));
+      face.style.setProperty("--gl-touch-pressure",direct ? Math.min(1,p.lift) : 0);
+      face.style.setProperty("--gl-scale",scale);
+    } else if (lift) {
+      face.style.removeProperty("--gl-pressure");
+      face.style.removeProperty("--gl-scale");
+      face.style.removeProperty("--gl-touch-pressure");
+    }
+    lift = p.lift;
+    if (p.moving) frame = win.requestAnimationFrame(paint);
+    invalidate();
+  }
+  function pressure(next,cancelled = false) {
+    if (held===next) return;
+    held = next;
+    const now = win.performance.now();
+    if (held) response.press(now);
+    else response.release(now,cancelled);
+    if (frame==null) frame = win.requestAnimationFrame(paint);
+  }
+  function finish(cancelled = true) {
+    tracking?.abort();
+    tracking = undefined;
+    pressure(false,cancelled);
+  }
+  function begin(touch) {
+    direct = touch;
+    tracking = new AbortController();
+    const opts = {capture:true,signal:tracking.signal};
+    watchGesture(button,tracking.signal,finish);
+    const observer = new win.MutationObserver(() => { if (disabled()) finish(); });
+    observer.observe(button,{attributes:true,attributeFilter:["disabled","aria-disabled"]});
+    opts.signal.addEventListener("abort",() => observer.disconnect(),{once:true});
+    pressure(true);
+    return opts;
+  }
+  button.addEventListener("pointerdown",e => {
+    if (tracking || !e.isPrimary || e.button!==0 || auxiliaryPen(e) || disabled()) return;
+    const opts = begin(e.pointerType==="touch" || e.pointerType==="pen");
+    const owns = event => event.pointerId===e.pointerId;
+    win.addEventListener("pointermove",event => {
+      if (!owns(event)) return;
+      if (disabled() || auxiliaryPen(event) || (!direct && !(event.buttons&1))) return finish();
+      const b = button.getBoundingClientRect();
+      pressure(event.clientX>=b.left && event.clientX<b.right &&
+        event.clientY>=b.top && event.clientY<b.bottom,true);
+    },opts);
+    win.addEventListener("pointerup",event => { if (owns(event)) finish(false); },opts);
+    for (const type of ["pointercancel","lostpointercapture"])
+      win.addEventListener(type,event => { if (owns(event)) finish(); },opts);
+    win.addEventListener("pointerdown",finish,opts);
+  },{signal});
+  button.addEventListener("keydown",e => {
+    if (tracking || e.repeat || e.isComposing || e.defaultPrevented || disabled() ||
+        (e.key!==" " && e.key!=="Enter")) return;
+    const opts = begin(false);
+    button.addEventListener("blur",finish,opts);
+    win.addEventListener("keyup",event => { if (event.key===e.key) finish(false); },opts);
+  },{signal});
+  reduced.addEventListener("change",() => {
+    win.cancelAnimationFrame(frame);
+    response.reset();
+    const now = win.performance.now();
+    if (held) response.press(now);
+    paint(now);
+  },{signal});
+  return {layer,cancel:finish,destroy() {
+    if (signal.aborted) return;
+    events.abort();
+    finish();
+    win.cancelAnimationFrame(frame);
+    button.classList.remove("gl-button");
+    face.style.removeProperty("--gl-pressure");
+    face.style.removeProperty("--gl-scale");
+    face.style.removeProperty("--gl-touch-pressure");
+    layer.destroy();
+    invalidate();
+  }};
+}

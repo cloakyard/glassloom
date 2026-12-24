@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 export async function checkContactConsumer(page,src) {
   const style = await page.addStyleTag({url:new URL("presentation.css",new URL(src,page.url())).href});
   const result = await page.evaluate(async src => {
-    const {mountSwipeActions,mountPresentation} = await import(src);
+    const {mountSwipeActions,mountPresentation,mountConfirmation} = await import(src);
     const host = document.body.appendChild(document.createElement("div"));
     host.style.cssText = "position:fixed;left:0;top:0;width:300px;z-index:100";
     host.innerHTML = '<div class="gl-swipe"><button style="height:52px;width:100%">Message</button></div>';
@@ -55,11 +55,16 @@ export async function checkContactConsumer(page,src) {
     const dialog = host.appendChild(document.createElement("dialog"));
     dialog.innerHTML = '<form method="dialog"><button>Done</button></form><fieldset disabled><button>Skip</button></fieldset><button style="visibility:hidden">Hidden</button><button>Close</button>';
     let dismissals = 0;
+    dialog.className = "gl-sheet";
     const sheet = mountPresentation(dialog,{initial:dialog.querySelector("button"),
       closeButton:dialog.lastElementChild,onDismiss:() => dismissals++});
     const closeEvent = () => new Promise(resolve => dialog.addEventListener("close",resolve,{once:true}));
     button.focus();
     sheet.open(button);
+    const [entry] = dialog.getAnimations();
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced ? entry : !entry?.effect.getKeyframes()[0].translate)
+      throw Error("Sheet motion ignored placement or accessibility");
     dialog.querySelector("button").dispatchEvent(new KeyboardEvent("keydown",{key:"Tab",bubbles:true}));
     const skipped = document.activeElement === dialog.lastElementChild;
     const first = closeEvent();
@@ -77,11 +82,75 @@ export async function checkContactConsumer(page,src) {
     const last = closeEvent();
     sheet.destroy();
     await last;
+    if (entry && entry.playState!=="idle") throw Error("Dismissed sheet kept animating");
+    dialog.className = "";
+    const cancel = dialog.lastElementChild;
+    const confirmation = mountConfirmation({opener:button,dialog,cancel,confirm:dialog.querySelector("button")});
+    confirmation.open();
+    const [alert] = dialog.getAnimations();
+    if (document.activeElement!==cancel || (reduced ? alert : !alert?.effect.getKeyframes()[0].scale))
+      throw Error("Confirmation lost cancel focus or its opening spring");
+    cancel.click();
+    confirmation.destroy();
+    confirmation.open();
+    if (dialog.open || document.activeElement!==button || (alert && alert.playState!=="idle"))
+      throw Error("Interrupted confirmation retained motion or focus");
     host.remove();
     return {actions,focused,width,skipped,native,reopened,dismissals};
   },src);
 
   await style.evaluate(el => el.remove());
+
+  const layout = await page.addStyleTag({url:new URL("layout.css",new URL(src,page.url())).href});
+  try {
+    await page.evaluate(async src => {
+      const {mountGlassButton} = await import(src);
+      const button = document.body.appendChild(document.createElement("button"));
+      button.style.cssText = "position:fixed;left:20px;top:20px;z-index:1000";
+      button.innerHTML = "<span>Soundings</span>";
+      const face = button.firstChild;
+      let clicks = 0;
+      button.onclick = () => clicks++;
+      const control = mountGlassButton(button);
+      const width = () => button.getBoundingClientRect().width;
+      const rest = width();
+      const scale = () => face.getBoundingClientRect().width/rest;
+      const until = async check => {
+        const start = performance.now();
+        while (!check()) {
+          if (performance.now()-start > 2500) throw Error("Unsettled button at "+scale());
+          await new Promise(requestAnimationFrame);
+        }
+      };
+      const send = (type,x=40) => button.dispatchEvent(new PointerEvent("pointer"+type,{
+        isPrimary:true,bubbles:true,pointerType:"touch",pointerId:13,clientX:x,clientY:35,
+      }));
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const raised = () => +face.style.getPropertyValue("--gl-pressure")>.98;
+      try {
+        send("down");
+        await until(raised);
+        if (width()!==rest || Math.abs(scale()-(reduced?1:1.13))>.015 || control.layer.target!==face)
+          throw Error("Button pressure changed its target or missed its optical face");
+        send("move",21+rest);
+        await until(() => !face.style.getPropertyValue("--gl-pressure"));
+        send("move");
+        await until(raised);
+        button.disabled = true;
+        await until(() => !face.style.getPropertyValue("--gl-pressure"));
+        send("up");
+        button.disabled = false;
+        if (clicks) throw Error("Pressure synthesized a click");
+        button.click();
+        send("down");
+        await until(raised);
+        control.destroy();
+        send("up");
+        if (clicks!==1 || control.layer.enabled() || face.style.getPropertyValue("--gl-pressure") ||
+            button.classList.contains("gl-button")) throw Error("Button retained a grip after teardown");
+      } finally { control.destroy(); button.remove(); }
+    },src);
+  } finally { await layout.evaluate(el => el.remove()); }
 
   // Use real pointer capture so Escape and the subsequent release travel
   // through the browser rather than a mocked controller.

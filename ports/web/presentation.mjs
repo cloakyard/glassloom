@@ -1,8 +1,42 @@
 import {bindContact} from "./contact.mjs";
+import {menuTiming} from "./menu-motion.mjs";
+
+const standard = menuTiming();
+
+// Only the visible presentation animates. Modal focus, dismissal and
+// keyboard handling never wait for the spring. Stop our own effect only,
+// including when a native form closes and reopens in the same task.
+export function presentationMotion(dialog,signal,spring) {
+  const win = dialog.ownerDocument.defaultView;
+  const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
+  const timing = spring ? menuTiming(spring) : standard;
+  let running;
+  function stop() {
+    if (!running) return;
+    running.onfinish = running.oncancel = null;
+    running.cancel();
+    running = undefined;
+    reduced.removeEventListener("change",stop);
+  }
+  signal.addEventListener("abort",stop,{once:true});
+  function enter(slide = false,margin = 0) {
+    stop();
+    if (signal.aborted || !dialog.open || !timing.duration || reduced.matches || !dialog.animate) return;
+    const frames = slide
+      ? [{translate:"0 calc(100% + "+margin+"px)"},{translate:"0 0"}]
+      : [{scale:".94",opacity:0},{scale:"1",opacity:1}];
+    const easing = win.CSS.supports("animation-timing-function",timing.easing)
+      ? timing.easing : "cubic-bezier(.2,.8,.25,1)";
+    running = dialog.animate(frames,{duration:timing.duration,easing});
+    reduced.addEventListener("change",stop);
+    running.onfinish = running.oncancel = stop;
+  }
+  return {enter,stop};
+}
 
 // Native modal dialogs handle background inertness and nesting. When a grip
 // is supplied, use it to choose a height without moving focus out of the sheet.
-export function mountPresentation(dialog, {initial, closeButton, grip, scroller, detents = [],
+export function mountPresentation(dialog, {initial, closeButton, grip, scroller, detents = [], spring,
   margin = 12, onChange = () => {}, onDismiss = () => {}, dismissOutside = true}) {
   const heights = [...new Set(detents)].sort((a,b) => a-b);
   if (grip && (!heights.length || heights.some(h => !Number.isFinite(h) || h <= 0))) {
@@ -10,6 +44,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
   }
   const events = new AbortController();
   const {signal} = events;
+  const motion = presentationMotion(dialog,signal,spring);
   let opener, presented = false, selected = 0, dragHeight, outside;
   const stops = () => {
     const limit = Math.max(1, (window.visualViewport?.height ?? innerHeight) - 2*margin);
@@ -65,10 +100,12 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     presented = true;
     if (scroller) scroller.scrollTop = 0;
     initial.focus({preventScroll:true});
+    motion.enter(dialog.matches(".gl-sheet,.gl-cover"),margin);
   }
   function finish(restore = false) {
     if (!presented) return;
     presented = false;
+    motion.stop();
     cancel?.();
     const source = opener;
     opener = null;

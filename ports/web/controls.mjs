@@ -1,22 +1,28 @@
+import {presentationMotion} from "./presentation.mjs";
+
 // Two-action confirmation sheet. The dialog owns the modal boundary and
 // inert background. Space activates focus. Return defaults to focus too,
 // unless the host explicitly assigns it to a safe, documented action.
-export function mountConfirmation({opener, dialog, confirm, cancel, defaultReturn = false, onClose}) {
+export function mountConfirmation({opener, dialog, confirm, cancel, defaultReturn = false, onClose, spring}) {
   const events = new AbortController();
   const options = {signal: events.signal};
+  const motion = presentationMotion(dialog,events.signal,spring);
   function open() {
-    if (dialog.open || opener.disabled) return;
+    if (events.signal.aborted || dialog.open || opener.disabled) return;
     opener.focus({preventScroll: true});
     dialog.showModal();
     cancel.focus();
+    motion.enter();
   }
   function finish(accepted) {
     if (!dialog.open) return;
+    motion.stop();
     dialog.close(accepted ? "confirm" : "cancel");
     opener.focus({preventScroll: true});
     onClose?.(accepted);
   }
   opener.addEventListener("click", open, options);
+  dialog.addEventListener("close",() => { if (!dialog.open) motion.stop(); },options);
   confirm.addEventListener("click", () => finish(true), options);
   cancel.addEventListener("click", () => finish(false), options);
   dialog.addEventListener("cancel", event => {
