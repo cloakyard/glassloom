@@ -239,6 +239,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   // Neither a page restore nor a manual retry replenishes this allowance.
   let attemptedRecovery = false;
   let presentedWebGL = false, recoveryScale = Infinity;
+  const confirmed = () => { presentedWebGL = true; };
   function claimRecovery() {
     if (attemptedRecovery) return false;
     attemptedRecovery = true;
@@ -524,7 +525,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           if (targets) foreground ??= trackForeground(schedule);
           const inspect = foreground?.inspect(targets, backdrop.frame, painting, boxes, foregroundTimeoutMs);
           visible = renderer.draw(art, stack, painting, inspect, reuseOutput) !== false; // Every write may be clipped.
-          if (visible && webglBound) presentedWebGL = true;
+          if (visible && webglBound && !presentedWebGL && !attemptedRecovery) {
+            if (pixelRatio === undefined && scale>1) renderer.confirmFrame(confirmed);
+            else confirmed();
+          }
         }
       } catch (error) {
         // A superseded callback cannot disable the replacement surface.

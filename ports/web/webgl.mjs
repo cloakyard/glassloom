@@ -143,6 +143,31 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
   let verifyRecovery = lowMemory;
   const damage = [];
   let width = 0, height = 0, disposed = false;
+  let cancelConfirmation;
+  // A successful submission can still lose the context while the driver
+  // executes the first draw. Confirm that one frame asynchronously, without
+  // a pixel transfer, gl.finish(), or another render of an idle surface.
+  function confirmFrame(ready) {
+    if (cancelConfirmation || disposed) return;
+    const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+    if (!fence) return;
+    const deadline = performance.now()+15000;
+    let tick = requestAnimationFrame(poll);
+    cancelConfirmation = () => {
+      cancelAnimationFrame(tick);
+      gl.deleteSync(fence);
+      cancelConfirmation = undefined;
+    };
+    function poll() {
+      const status = gl.clientWaitSync(fence,0,0);
+      if (status===gl.TIMEOUT_EXPIRED && performance.now()<deadline) {
+        tick = requestAnimationFrame(poll);
+        return;
+      }
+      cancelConfirmation();
+      if (status===gl.ALREADY_SIGNALED || status===gl.CONDITION_SATISFIED) ready();
+    }
+  }
   function releaseTarget() {
     // A framebuffer keeps its attachment alive even after deleteTexture.
     gl.deleteFramebuffer(frame);
@@ -156,6 +181,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     bound = -1;
   }
   function releaseFrames() {
+    cancelConfirmation?.();
     releaseTarget();
     releaseMaterials();
     gl.deleteFramebuffer(snapshotFrame);
@@ -580,7 +606,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     check();
-    const renderer = {draw, destroy, releaseFrames, maxDimension: limit};
+    const renderer = {draw, destroy, releaseFrames, confirmFrame, maxDimension: limit};
     if (standalone) renderer.useGeneral = async request => {
       // Keep the bound context and artwork program. Drop the old lens and
       // its pixels before waiting, even if the next link never completes.

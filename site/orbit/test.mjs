@@ -65,31 +65,41 @@ async function checkDesktop(browser) {
     !document.querySelector(".gl-selection-face").style.transform);
   await page.close();
 }
-async function checkAllocationFailure(browser) {
+async function checkAllocationFailure(browser,lateLoss=false) {
   // Both Apple simulator families have rejected the first draw without
   // dispatching contextlost. Fail after real GL submissions on a dense display.
   const page = await browser.newPage({offline:true,viewport:{width:390,height:844},
     isMobile:true,hasTouch:true,deviceScaleFactor:2});
   try {
-    await page.addInitScript(()=>{
+    await page.addInitScript(late=>{
       Object.defineProperty(navigator,"gpu",{value:{requestAdapter:async()=>null}});
       const proto = WebGL2RenderingContext.prototype;
-      const {drawArrays,getError} = proto;
+      const {drawArrays,getError,clientWaitSync} = proto;
       window.drawWidths = [];
       proto.drawArrays = function(...args) {
         if (this.canvas.id==="glass" && drawWidths.at(-1)!==this.canvas.width)
           drawWidths.push(this.canvas.width);
         return drawArrays.apply(this,args);
       };
-      proto.getError = function() {
+      // Submission succeeded but the GPU lost this frame before the
+      // confirmation fence signalled. Restoration must still use 1x.
+      if (late) proto.clientWaitSync = function(...args) {
+        if (this.canvas.id!=="glass" || !drawWidths.length) return clientWaitSync.apply(this,args);
+        proto.clientWaitSync = clientWaitSync;
+        const loss = this.getExtension("WEBGL_lose_context");
+        this.canvas.addEventListener("webglcontextlost",()=>setTimeout(()=>loss.restoreContext(),50),{once:true});
+        loss.loseContext();
+        return this.WAIT_FAILED;
+      };
+      else proto.getError = function() {
         const code = getError.call(this);
         if (code || this.canvas.id!=="glass" || !drawWidths.length) return code;
         proto.getError = getError;
         return this.OUT_OF_MEMORY;
       };
-    });
+    },lateLoss);
     await page.goto(file,{waitUntil:"domcontentloaded"});
-    await page.waitForSelector("#player[data-gl-live]");
+    await page.waitForFunction(()=>drawWidths.length>1 && document.querySelector("#player[data-gl-live]"));
     assert.deepEqual(await page.evaluate(()=>drawWidths),[780,390]);
     await page.setViewportSize({width:844,height:390});
     await page.waitForFunction(()=>document.querySelector("#glass").width===844 &&
@@ -519,6 +529,7 @@ async function check(engine,backend) {
       await page.close();
       await checkDesktop(browser);
       await checkAllocationFailure(browser);
+      await checkAllocationFailure(browser,true);
     }
     console.log(engine.name(),browser.version(),backend,"passed");
   } finally { await browser.close(); }
