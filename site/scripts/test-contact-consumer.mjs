@@ -286,12 +286,29 @@ async function checkSheetControls(page,src) {
       const start = performance.now();
       while (field.valueAsNumber<.5 && performance.now()-start<1500)
         await new Promise(resolve=>setTimeout(resolve,20));
+      if (plus.hasAttribute("data-gl-stepping")) throw Error("Stepper stayed pressed at the limit");
       send(plus,"up",0,plus,"mouse");
       plus.click();
       if (plus.getAttribute("aria-disabled")!=="true") throw Error("Missing bound");
       form.reset();
       await Promise.resolve();
       if (plus.getAttribute("aria-disabled")!=="false") throw Error("Reset left a stale bound");
+      // A field edit takes over the live value. Crossing the divider
+      // after that edit must not restart the timer or depress either face.
+      send(plus,"down",0,plus,"mouse");
+      field.value = ".4";
+      field.dispatchEvent(new Event("input",{bubbles:true}));
+      send(plus,"move",0,minus,"mouse");
+      await new Promise(resolve=>setTimeout(resolve,90));
+      if (group.querySelector("[data-gl-stepping]") || field.valueAsNumber!==.4 || progress.value!==.4)
+        throw Error("A held repeat overrode an external edit");
+      send(plus,"up",0,minus,"mouse");
+      send(plus,"down");
+      field.dispatchEvent(new Event("change",{bubbles:true}));
+      send(plus,"up");
+      if (field.valueAsNumber!==.4) throw Error("A late tap overrode an external confirmation");
+      form.reset();
+      await Promise.resolve();
       send(plus,"down");
       field.step = "0.2";
       await Promise.resolve();
@@ -305,5 +322,5 @@ async function checkSheetControls(page,src) {
       form.remove();
     }
   },src);
-  assert.deepEqual(result,{commits:[.3,.4,.5,0],detents:[420],value:0});
+  assert.deepEqual(result,{commits:[.3,.4,.5,.3,.4,0],detents:[420],value:0});
 }

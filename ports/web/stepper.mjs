@@ -18,7 +18,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
   const events = new AbortController(), {signal} = events;
   const previous = buttons.map(b => b.getAttribute("aria-disabled"));
   const probe = field.cloneNode();
-  let hold, timer;
+  let hold, timer, notification;
   group.classList.add("gl-stepper");
   function canStep(i) {
     if (signal.aborted || field.type!=="number" || field.step==="any" ||
@@ -29,22 +29,44 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
   }
   function refresh() {
     if (signal.aborted) return;
+    if (hold && field.value!==hold.value) cancel();
     for (const key of ["min","max","step","defaultValue"]) {
       if (probe[key]!==field[key]) probe[key] = field[key];
     }
     buttons.forEach((b,i) => {
       const disabled = String(!canStep(i));
       if (b.getAttribute("aria-disabled")!==disabled) b.setAttribute("aria-disabled",disabled);
+      // Hitting a limit ends this half's pressure. Keep the contact so a
+      // mouse can still cross to the opposite half without another click.
+      if (disabled==="true") b.removeAttribute("data-gl-stepping");
     });
   }
-  function step(i) {
+  function publish(type) {
+    const previous = notification;
+    notification = new win.Event(type,{bubbles:true});
+    try { field.dispatchEvent(notification); }
+    finally { notification = previous; }
+  }
+  function edited(event) {
+    // A nested edit or an explicit confirmation of the same number
+    // takes ownership. Our own repeat notifications do not.
+    if (event!==notification) cancel();
     refresh();
-    if (!canStep(i)) return false;
+  }
+  function step(i) {
+    const current = hold;
+    refresh();
+    if (current!==hold || !canStep(i)) return false;
     const value = field.value = probe.value;
-    field.dispatchEvent(new win.Event("input",{bubbles:true}));
-    if (signal.aborted || value!==field.value) return false;
-    field.dispatchEvent(new win.Event("change",{bubbles:true}));
-    return !signal.aborted && value===field.value && canStep(i);
+    if (current) current.value = value;
+    publish("input");
+    if (signal.aborted || current!==hold || value!==field.value) {
+      refresh();
+      return false;
+    }
+    publish("change");
+    if (value!==field.value) refresh();
+    return current===hold && canStep(i);
   }
   function clear() {
     win.clearTimeout(timer);
@@ -52,7 +74,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     hold = undefined;
   }
   function available() {
-    return field.isConnected && group.isConnected &&
+    return field.isConnected && group.isConnected && field.value===hold.value &&
       buttons.every((b,i)=>b.parentElement===group && sameBox(hold.boxes[i],b.getBoundingClientRect()));
   }
   function schedule() {
@@ -77,7 +99,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
       const mouse = event.pointerType==="mouse";
       if (mouse) buttons[i].focus({preventScroll:true});
       if (session.aborted || signal.aborted || !canStep(i)) return false;
-      hold = {boxes:buttons.map(b=>b.getBoundingClientRect()),over:i,mouse,
+      hold = {boxes:buttons.map(b=>b.getBoundingClientRect()),over:i,mouse,value:field.value,
         next:win.performance.now()+repeatDelay};
       buttons[i].setAttribute("data-gl-stepping","");
       if (mouse && step(i) && !session.aborted && !signal.aborted) schedule();
@@ -112,8 +134,8 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
       step(i);
     },{signal});
   });
-  field.addEventListener("input",refresh,{signal});
-  field.addEventListener("change",refresh,{signal});
+  field.addEventListener("input",edited,{signal});
+  field.addEventListener("change",edited,{signal});
   field.form?.addEventListener("reset",() => {
     cancel();
     win.queueMicrotask(refresh);
