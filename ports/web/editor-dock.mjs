@@ -1,5 +1,5 @@
 import {bindContact} from "./contact.mjs";
-import {createLift,createSpring} from "./spring.mjs";
+import {controlLift,createSpring} from "./spring.mjs";
 import {editorBreakpoints, editorDefaults, watchEditorSpace} from "./editor-space.mjs";
 
 const translate = (x,y) => "translate("+x+"px,"+y+"px)";
@@ -8,14 +8,15 @@ const contains = (box,x,y) => x >= box.left && x < box.right && y >= box.top && 
 // Validate before bindTabs installs listeners or changes panel visibility.
 export function dockOptions(options) {
   const spring = {...editorDefaults.spring,...options.spring};
-  const {duration,reversalImpulse,velocityWindow,lift,bounce} = spring;
+  const {duration,reversalImpulse,velocityWindow,lift} = spring;
   if (!Number.isFinite(velocityWindow) || velocityWindow < 0 || !Number.isFinite(reversalImpulse) ||
       reversalImpulse < 0 || reversalImpulse > 1)
     throw new RangeError("Expected a nonnegative velocity window and a reversal impulse from 0 to 1");
   spring.response = createSpring({duration});
   if (!Number.isFinite(lift) || lift < 0 || lift > 4)
     throw new RangeError("Expected a lens lift within the four pixel inset");
-  spring.press = createSpring({duration:duration*.65,bounce});
+  spring.press = controlLift({...spring,duration:duration*.65,
+    minimumLift:spring.minimumLift ?? Math.min(72,duration*.25)});
   return {...options,spring,breakpoints:editorBreakpoints(options.breakpoints)};
 }
 
@@ -25,7 +26,7 @@ export function dockOptions(options) {
 function lensFeedback(face,win,spring,invalidate) {
   let frame = 0, held = false, value = 0, width, height;
   let travel = 0, lastMove = 0;
-  const response = createLift(spring.press,Math.min(72,spring.duration*.25));
+  const response = spring.press;
   function draw(now) {
     frame = 0;
     const {lift,moving} = response.sample(now);

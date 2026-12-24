@@ -1,13 +1,12 @@
 import {mountTouchSlider} from "./slider.mjs";
 import {artwork,capsule} from "./dock-lens.mjs";
-import {createLift,createSpring} from "./spring.mjs";
+import {controlLift} from "./spring.mjs";
 import {GlassProfiles} from "./profiles.mjs";
 import {editorLayer} from "./surface.mjs";
 
 // Hold the range's hit box and end stops still. Only the optical face
 // stretches. A stationary contact sleeps until movement or release.
-function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,response,invalidate}) {
-  const spring = createLift(response);
+function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,spring,instant,invalidate}) {
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   let height = restHeight;
   let size = pointer, frame = 0, held = false;
@@ -17,7 +16,7 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,re
   }
   function draw(now) {
     frame = 0;
-    const still = reduced.matches || !response.omega;
+    const still = reduced.matches || instant;
     const {lift,moving} = still ? {lift:Number(held)} : spring.sample(now);
     // Position stays locked to the pointer. Only the silhouette carries
     // momentum, relaxing when the finger stops, even before it lifts.
@@ -57,7 +56,7 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,re
       schedule();
     },
     move(fraction) {
-      if (!held || reduced.matches || !response.omega || (last && fraction===at)) return;
+      if (!held || reduced.matches || instant || (last && fraction===at)) return;
       const now = win.performance.now(), dt = now-last;
       if (last && dt>0) {
         const v = Math.max(-1200,Math.min(1200,(fraction-at)*span*1000/dt));
@@ -150,7 +149,8 @@ export function mountMediaSlider(field,options = {}) {
     onBegin,onEnd,onCancel} = options;
   const touch = {width:56,height:32,stretch:4,zoom:1.32,dispersion:.2,trackExpansion:2,...options.touch};
   const pointer = {width:30,height:24,stretch:3,zoom:1.18,dispersion:.1,trackExpansion:0,...options.pointer};
-  const response = createSpring({duration:235,bounce:.24,...options.spring});
+  const timing = {duration:235,bounce:.24,...options.spring};
+  const spring = controlLift(timing);
   const host = field.parentElement, doc = field.ownerDocument, win = doc.defaultView;
   if (!host || host.classList.contains("gl-media-slider") || field.tagName!=="INPUT" ||
       field.type!=="range" || win.getComputedStyle(field).writingMode!=="horizontal-tb")
@@ -174,7 +174,8 @@ export function mountMediaSlider(field,options = {}) {
     const low = Number(field.min), high = field.max==="" ? 100 : Number(field.max);
     return high>low ? Math.max(0,Math.min(1,(field.valueAsNumber-low)/(high-low))) : 0;
   }
-  const config = {win,signal,rail,thumb,width,restHeight:height,touch,pointer,response,invalidate,fraction};
+  const config = {win,signal,rail,thumb,width,restHeight:height,touch,pointer,spring,
+    instant:timing.duration===0,invalidate,fraction};
   const motion = thumbMotion(config);
   function refresh() {
     if (signal.aborted) return;

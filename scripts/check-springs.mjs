@@ -1,6 +1,6 @@
 import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
-import {createLift,createSpring} from "../ports/web/spring.mjs";
+import {controlLift,createLift,createSpring} from "../ports/web/spring.mjs";
 
 const rows = readFileSync(0,"utf8").trim().split("\n");
 assert.equal(rows.length,1984);
@@ -48,3 +48,23 @@ assert(response.sample(1,0,0,100).value < 0);
 assert.equal(catchLift.sample(600).lift,0);
 catchLift.press(600);
 assert(Math.abs(catchLift.sample(616).lift-response.sample(0,1,0,16).value)<1e-9);
+
+// Skip both the lift and the first undershoot. A later positive lobe
+// of the mathematical spring must not make the lens materialize again.
+const landing = createSpring({duration:300,bounce:.7});
+const quick = controlLift({duration:180,bounce:.2,minimumLift:95,releaseDuration:300,releaseBounce:.7});
+quick.press(0);
+quick.release(8);
+const atRelease = createSpring({duration:180,bounce:.2}).sample(0,1,0,95);
+const recoil = ms => landing.sample(atRelease.value,0,atRelease.velocity,ms);
+assert(recoil(150).value < 0 && recoil(300).value > .05);
+assert.deepEqual(quick.sample(395),{lift:0,moving:false});
+quick.press(500);
+quick.release(508);
+const catching = recoil(40);
+assert(Math.abs(quick.sample(635).lift-catching.value)<1e-9);
+quick.press(635);
+const resumed = createSpring({duration:180,bounce:.2}).sample(catching.value,1,catching.velocity,16);
+assert(Math.abs(quick.sample(651).lift-resumed.value)<1e-9);
+assert.throws(()=>controlLift({minimumLift:-1}),RangeError);
+assert.throws(()=>controlLift({releaseBounce:1}),RangeError);

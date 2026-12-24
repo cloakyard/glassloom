@@ -23,15 +23,27 @@ export function createSpring({duration = 350, bounce = 0} = {}) {
       velocity:envelope*(velocity*c-(decay*decay*a+frequency*frequency*a+decay*velocity)*s),
     };
   }
-  return {sample,omega};
+  // First zero of the damped response from a positive displacement.
+  // A lift ends here even if the next display frame skips the undershoot.
+  function firstZero(from,velocity) {
+    if (!omega || (from===0 && velocity<=0)) return 0;
+    const b = velocity+decay*from;
+    if (!frequency) return b<0 ? -1000*from/b : Infinity;
+    return 1000*Math.atan2(from*frequency,-b)/frequency;
+  }
+  return {sample,omega,firstZero};
 }
 
 // A short tap can start and end between two frames. Give its pressure
 // pulse time to rise without delaying selection, seeking or cancellation.
 // Evaluate the release analytically, even after a skipped display frame.
-export function createLift(response, minimumMs = 72) {
+export function createLift(response, minimumMs = 72, landing = response) {
+  if (!Number.isFinite(minimumMs) || minimumMs < 0)
+    throw new RangeError("Expected a nonnegative minimum lift time");
   let from = 0, target = 0, velocity = 0, start = 0, release = Infinity;
-  const at = now => response.sample(from,target,velocity,Math.max(0,now-start));
+  let curve = response, landed = Infinity;
+  const at = now => now>=landed ? {value:0,velocity:0} :
+    curve.sample(from,target,velocity,Math.max(0,now-start));
   function retarget(next,now) {
     const point = at(now);
     start = now;
@@ -40,6 +52,8 @@ export function createLift(response, minimumMs = 72) {
     from = Math.max(0,point.value);
     velocity = point.value < 0 ? 0 : point.velocity;
     target = next;
+    curve = next ? response : landing;
+    landed = next ? Infinity : now+curve.firstZero(from,velocity);
     release = Infinity;
   }
   return {
@@ -53,11 +67,20 @@ export function createLift(response, minimumMs = 72) {
     sample(now) {
       if (now >= release) retarget(0,release);
       const p = at(now);
-      const moving = release !== Infinity || (response.omega && (now-start)*response.omega < 14000 &&
+      const moving = release !== Infinity || (curve.omega && (now-start)*curve.omega < 14000 &&
         (Math.abs(p.value-target) > .001 || Math.abs(p.velocity) > .05));
       if (!moving) { from = target; velocity = 0; }
       return {lift:moving ? Math.max(0,p.value) : target, moving:!!moving};
     },
-    reset() { from = target = velocity = start = 0; release = Infinity; },
+    reset() { from = target = velocity = start = 0; release = landed = Infinity; curve = response; },
   };
+}
+
+// Contact, release and re-grip share one clock. Only the optical lift
+// observes a minimum duration. The binding always commits on release.
+export function controlLift({duration,bounce,minimumLift = 72,releaseDuration = duration,releaseBounce = bounce}) {
+  const press = createSpring({duration,bounce});
+  const landing = releaseDuration === duration && releaseBounce === bounce
+    ? press : createSpring({duration:releaseDuration,bounce:releaseBounce});
+  return createLift(press,minimumLift,landing);
 }
