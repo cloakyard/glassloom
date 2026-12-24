@@ -237,6 +237,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   // Both backends get one automatic replacement per mounted surface.
   // Neither a page restore nor a manual retry replenishes this allowance.
   let attemptedRecovery = false;
+  let presentedWebGL = false, recoveryScale = Infinity;
   function claimRecovery() {
     if (attemptedRecovery) return false;
     attemptedRecovery = true;
@@ -379,7 +380,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (!paintBackdrop || paused) return;
     const backdrop = readGeometry(art);
     const area = backdrop.frame;
-    const requested = Math.min(pixelRatio ?? backdrop.scaleFactor, 3);
+    const requested = Math.min(pixelRatio ?? backdrop.scaleFactor, 3, recoveryScale);
     let w = Math.round(area.width * requested), h = Math.round(area.height * requested);
     // A collapsed panel or a fractional layout transition can round
     // down to zero backing pixels. Wait for ResizeObserver to resume.
@@ -514,6 +515,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           if (targets) foreground ??= trackForeground(schedule);
           const inspect = foreground?.inspect(targets, backdrop.frame, painting, boxes, foregroundTimeoutMs);
           visible = renderer.draw(art, stack, painting, inspect, reuseOutput) !== false; // Every write may be clipped.
+          if (visible && webglBound) presentedWebGL = true;
         }
       } catch (error) {
         // A superseded callback cannot disable the replacement surface.
@@ -587,6 +589,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   canvas.addEventListener("webglcontextlost", event => {
     if (!webgpuReason) return;
     event.preventDefault();
+    // A cold loss before the first frame should not repeat the exact
+    // same high-density allocation and fill. Keep logical geometry and
+    // every lens, and leave an explicit application pixel ratio alone.
+    if (!presentedWebGL && pixelRatio === undefined) recoveryScale = 1;
     cancelSetup();
     fallback(null, "webgl-lost");
   }, options);
@@ -643,6 +649,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       if (!labels) foreground = undefined;
       adaptiveForeground = labels;
     }
+    if ("pixelRatio" in next) recoveryScale = Infinity;
     pixelRatio = ratio;
     followDisplay();
     maxBackdropPixels = budget;

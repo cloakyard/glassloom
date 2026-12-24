@@ -46,11 +46,12 @@ function link(gl, source) {
 
 // Querying COMPILE_STATUS after each shader serializes the driver work.
 // A linked program already proves that both stages compiled successfully.
-function checkLink(gl, program) {
+function checkLink(gl, program, stage) {
   if (gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+  if (gl.isContextLost()) throw new Error("WebGL context lost while linking " + stage);
   const errors = [gl.getProgramInfoLog(program)];
   for (const shader of gl.getAttachedShaders(program) ?? []) errors.push(gl.getShaderInfoLog(shader));
-  throw new Error(errors.filter(Boolean).join("\n") || "Cannot link WebGL program");
+  throw new Error("Cannot link WebGL " + stage + " program. " + errors.filter(Boolean).join("\n"));
 }
 
 // Only COMPLETION_STATUS_KHR can tell us whether the link has finished
@@ -347,7 +348,19 @@ async function initialize(gl, canvas, overlay, signal, standalone) {
       releaseFrames();
       return false;
     }
-    const count = batches.reduce((sum, batch) => sum + batch.layers.length, 0);
+    // Querying LINK_STATUS in the middle of the first pass can block
+    // behind all preceding lens draws on a cold driver. Resolve the ink
+    // pipeline before uploads, and only for a stack that needs artwork.
+    let count = 0;
+    for (const {layers} of batches) {
+      count += layers.length;
+      if (!ink && layers.some(layer => layer.image)) {
+        ink = link(gl, foreground);
+        checkLink(gl, ink, "foreground");
+        box = gl.getUniformLocation(ink, "box");
+        inkHeight = gl.getUniformLocation(ink, "canvasHeight");
+      }
+    }
     if (!snapshot || source.width !== width || source.height !== height || (!count && capacityLevels > 1)) {
       resize(source.width, source.height);
     }
@@ -501,12 +514,6 @@ async function initialize(gl, canvas, overlay, signal, standalone) {
         }
         if (!foregroundOnly) gl.drawArrays(gl.TRIANGLES, 0, 3);
         if (image) {
-          if (!ink) {
-            ink = link(gl, foreground);
-            checkLink(gl, ink);
-            box = gl.getUniformLocation(ink, "box");
-            inkHeight = gl.getUniformLocation(ink, "canvasHeight");
-          }
           gl.useProgram(ink);
           gl.uniform1f(inkHeight, outputHeight);
           gl.uniform4fv(box, values.subarray(0, 4));
@@ -539,7 +546,7 @@ async function initialize(gl, canvas, overlay, signal, standalone) {
     glass = link(gl, glassFragment(compact));
     await waitForLink(gl, glass, extension, request);
     request?.throwIfAborted();
-    checkLink(gl, glass);
+    checkLink(gl, glass, "glass");
     glassHeight = gl.getUniformLocation(glass, "canvasHeight");
     lastHeight = 0;
     const index = gl.getUniformBlockIndex(glass, "GlassParameters");

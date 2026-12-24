@@ -119,7 +119,8 @@ const dock = mountTabDock(tabs, {adaptive: {
 | --- | --- |
 | `breakpoints` | Positive CSS pixels. Short layout takes priority at width ≥ `shortWidth` (520) and height ≤ `shortHeight` (560). Otherwise `tablet` (700) and `wide` (1000) are minimum widths. Keep `tablet < wide`. |
 | `adaptive.spring` | `duration` is the spring period in ms (350). Zero or Reduce Motion skips all tab animation. `reversalImpulse` (0.16) sets the return speed as a fraction of the non-overshooting limit, from 0 to 1. `velocityWindow` (40 ms) smooths the speed of a committed drag. Set it to zero to release from rest. |
-| `adaptive.spring.lift`, `adaptive.spring.bounce` | `lift` adds 0–4 CSS pixels per edge while pressed (3). Set it to zero to disable the effect. `bounce` controls the spring on press and release (0.25, from 0 up to but excluding 1). Travel between tabs stays smooth. |
+| `adaptive.spring.lift`, `adaptive.spring.bounce` | `lift` adds 0–4 CSS pixels per edge while pressed (3). Set it to zero to disable the effect. `bounce` controls the press spring (0.25, from 0 up to but excluding 1). Travel between tabs stays smooth. |
+| `adaptive.spring.minimumLift`, `releaseDuration`, `releaseBounce` | All three belong inside `adaptive.spring`. A tap sustains lift for up to 72 ms by default, capped at a quarter of the travel period. Release inherits the press period (65% of the travel period) and bounce. Override either independently. Selection commits immediately. |
 | `dock.lift` | Read the current lift from 0 to 1 in the layer's material callback. It follows the spring through release, including quick taps, and stays at zero with Reduce Motion. |
 | `adaptive.fallbackFocus` | An element to focus when the dock disappears while focused. Both panes open first. If the element cannot receive focus the dock tries the selected pane and visible controls. |
 | Material | Pass [shared profiles](#tune-a-shared-glass-profile) to the surface. Use CSS for text, solid controls and the overlay painted over live glass. |
@@ -474,7 +475,7 @@ In the 0.3 development build each renderer gets **15 seconds** for asynchronous 
 
 WebGL 2 submits both shader stages before checking the link. It uses `KHR_parallel_shader_compile` when available. Otherwise it waits for a GPU fence before querying the link status. This gives the browser time to process input, but setup can take longer and the final check may still block.
 
-Each mounted surface gets one automatic recovery, including a loss during setup. WebGPU requests a replacement device. WebGL 2 waits for the browser to restore its context before rebuilding the shaders. Further losses leave the controls editable in opaque mode.
+Each mounted surface gets one automatic recovery, including a loss during setup. WebGPU requests a replacement device. WebGL 2 waits for the browser to restore its context before rebuilding the shaders. If the context was lost before the first presentation, automatic resolution is capped at one backing pixel per CSS pixel for that surface. An explicit `pixelRatio` takes precedence. Further losses leave the controls editable in opaque mode.
 
 Show **Retry glass** when `onState` reports `canRetry`. Call `surface.retry()` from the button or `retry()` from the React hook. A return value of `true` means the request was accepted. Wait for `backend` to confirm recovery. Neither a retry nor a page restore resets the automatic recovery limit.
 
@@ -1351,6 +1352,8 @@ field.addEventListener("change", () => { audio.currentTime = field.valueAsNumber
 ```
 
 The thumb expands on contact and stays aligned with the track through reversals. The two optional surface layers refract the fill under the thumb. Without a surface the same range and CSS thumb still work. Use `dir="rtl"` to mirror the timeline.
+
+Use `spring: {minimumLift: 90, releaseDuration: 280, releaseBounce: 0.12}` to sustain a short tap for 90 ms and tune the return. The default minimum is 72 ms. Release uses the press settings unless overridden. Re-gripping preserves the current velocity until the lens reaches rest. Neither the minimum nor the return delays seeking.
 
 Set `max` to the track duration after loading metadata. Pause playback updates to the slider between `onBegin` and `onEnd`. Outside that interval use `timeline.setValue(seconds)` for playback updates. Call `timeline.refresh()` after changing range bounds, and `timeline.destroy()` when unmounting. The [Orbit player](../../site/orbit/player.mjs) shows rollback and track changes.
 
