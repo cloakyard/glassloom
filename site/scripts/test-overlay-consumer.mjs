@@ -728,6 +728,37 @@ export async function checkOverlay(page, src, backend) {
         await compare();
       }
       if (!edgeRows().every((v,i)=>v===pulled[i])) throw Error("Sheet changed on reversal");
+      if (gl) {
+        // Reject the optimized pass once, after the driver has accepted
+        // its commands. No frame from that rejected pass may be reused.
+        Object.assign(first.style,{left:"20px",top:"10px",width:"100px",height:"44px"});
+        finish = {strength:.5,foregroundKey:++revision};
+        foreground = icon;
+        pair = true;
+        upper = {role:"slider",lift:1,strength:0};
+        const getError = proto.getError;
+        let reject = true;
+        proto.getError = function() {
+          const code = getError.call(this);
+          if (!code && reject && this.canvas === overlayCanvas) {
+            reject = false;
+            return this.INVALID_OPERATION;
+          }
+          return code;
+        };
+        try {
+          await compare();
+          if (reject || !copied) throw Error("Overlay did not rebuild its lower layer after rejection");
+          for (const x of [24, 36, 24]) {
+            second.style.left = x+"px";
+            if (await compare()) throw Error("Recovered overlay discarded its snapshot on drag");
+          }
+          revision++;
+          if (await compare() !== 741*389) throw Error("Recovered overlay retried a cropped upload");
+        } finally {
+          proto.getError = getError;
+        }
+      }
       candidate.surface.setBackdrop(null);
       if (candidate.art.width !== 1 || candidate.art.height !== 1) throw Error("Retained revoked art");
       return {frames,full,partial,regularCopy,deeperCopy,motionUploads,motionPixels,diagonalUploads,diagonalPixels,

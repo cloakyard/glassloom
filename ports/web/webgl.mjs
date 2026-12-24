@@ -94,6 +94,8 @@ async function waitForLink(gl, program, extension, signal) {
 // Keep only the immutable string that matched the generated GLSL. A custom
 // loader can return different bytes on any subsequent device or page restore.
 let verifiedSource;
+class UnsupportedPass extends Error {}
+
 export async function openWebGLRenderer(canvas, shader, signal, overlay = false, context, standalone = false) {
   let reason = "webgl-context";
   try {
@@ -133,6 +135,7 @@ async function initialize(gl, canvas, overlay, signal, standalone) {
   let glass, ink, box, uniforms, frame, target, snapshot, artwork;
   let glassHeight, inkHeight, lastHeight = 0;
   let snapshotFrame, retained, filteredDepth = 0, capacityLevels = 0;
+  let fullOverlay = false;
   const damage = [];
   let width = 0, height = 0, disposed = false;
   function releaseTarget() {
@@ -169,7 +172,13 @@ async function initialize(gl, canvas, overlay, signal, standalone) {
     releaseFrames();
   }
   function check() {
-    if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR) throw new Error("WebGL glass pass failed");
+    if (gl.isContextLost()) throw new Error("WebGL context lost");
+    const code = gl.getError();
+    if (code === gl.NO_ERROR) return;
+    const message = "WebGL glass pass failed (0x" + code.toString(16) + ")";
+    if (code === gl.INVALID_OPERATION || code === gl.INVALID_FRAMEBUFFER_OPERATION || code === gl.INVALID_VALUE)
+      throw new UnsupportedPass(message);
+    throw new Error(message);
   }
   function texture(levels) {
     const handle = gl.createTexture();
@@ -338,10 +347,30 @@ async function initialize(gl, canvas, overlay, signal, standalone) {
       releaseFrames();
       return false;
     }
+    const count = batches.reduce((sum, batch) => sum + batch.layers.length, 0);
+    if (!snapshot || source.width !== width || source.height !== height || (!count && capacityLevels > 1)) {
+      resize(source.width, source.height);
+    }
+    const request = inspect?.(batches, canvas.width, canvas.height);
+    try {
+      render(source, batches, depth, count, painting, reuseOutput, request);
+    } catch (error) {
+      // A linked program doesn't guarantee that the driver supports
+      // subrect canvas transfers and reading the default framebuffer.
+      // Replay once on this context, before sampling labels or presenting.
+      // Never retry a denied source, allocation failure or lost context.
+      if (!overlay || fullOverlay || !(error instanceof UnsupportedPass) || gl.isContextLost()) throw error;
+      fullOverlay = true;
+      releaseFrames();
+      console.warn("Glassloom retrying a full WebGL overlay", error.message);
+      render(source, batches, depth, count, painting, false, request);
+    }
+    if (request) sample(request);
+  }
+  function render(source, batches, depth, count, painting, reuseOutput, request) {
     prepareArtwork(batches, images, releaseImage);
     // Each layer gets an aligned range so drawing an overlapping neighbor
     // cannot overwrite the parameters retained for the next frame.
-    const count = batches.reduce((sum, batch) => sum + batch.layers.length, 0);
     if (!count) {
       releaseMaterials();
     } else if (count > capacity || (capacity > 32 && count < capacity / 4)) {
@@ -359,19 +388,19 @@ async function initialize(gl, canvas, overlay, signal, standalone) {
     }
     materials.length = count;
     let slot = 0;
-    // Even a bare source needs a texture for the Y-flipped presentation
-    // blit, but it no longer needs any of the glass filtering levels.
-    if (!snapshot || source.width !== width || source.height !== height || (!count && capacityLevels > 1)) {
-      resize(source.width, source.height);
-    }
-    const request = inspect?.(batches, canvas.width, canvas.height);
     const next = planSnapshot(batches, painting, retained, overlay && source, capacityLevels, reuseOutput && !request);
     if (next && next === retained) return;
     retained = next;
+    if (fullOverlay && !retained.reuse) {
+      // A complete upload covers every subsequent filter footprint.
+      // Keep the lower composite for drags and release it on source changes.
+      retained.region = {x:0, y:0, width, height};
+      retained.parts = retained.restores = undefined;
+    }
     // Once the lower glass is cached, only the final batch needs to draw.
     // Joined circles need the original dFdy direction and pixel pairing.
     const last = batches.at(-1);
-    const direct = batches.every(batch =>
+    const direct = !fullOverlay && batches.every(batch =>
       (retained?.reuse && batch !== last) || batch.layers.every(layer => layer.values[15] <= 1));
     const coldTarget = !target;
     bindTarget(direct);
@@ -380,13 +409,16 @@ async function initialize(gl, canvas, overlay, signal, standalone) {
     if (!retained?.reuse || retained.patches) {
       damage.length = 0;
       gl.bindTexture(tex, snapshotSource ? snapshot : target);
-      if (retained?.region) {
+      if (!fullOverlay && retained?.region) {
         try {
           for (const {x,y,width,height} of retained.patches ?? retained.parts ?? [retained.region]) {
             gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, x);
             gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y);
             gl.texSubImage2D(tex, 0, x, y, width, height, gl.RGBA, gl.UNSIGNED_BYTE, source);
           }
+        } catch (error) {
+          if (error.name !== "NotSupportedError" && !(error instanceof TypeError)) throw error;
+          throw new UnsupportedPass("WebGL rejected the cropped backdrop", {cause:error});
         } finally {
           // Foreground canvases always start at their own origin.
           gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);
@@ -501,7 +533,6 @@ async function initialize(gl, canvas, overlay, signal, standalone) {
       present(overlay ? writeBounds(last.layers, retained.restore) : {x:0, y:0, width, height});
     }
     check();
-    if (request) sample(request);
   }
   async function install(compact, request) {
     const extension = gl.getExtension("KHR_parallel_shader_compile");

@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-a162031525c615f1",
+  "version": "glassloom-3a763806caaa2d0c",
   "sha256": "925ed92d60bfca1a2dce651991ce40a6ab0e8f48a9aadd1cd20a7e323436c2b8",
   "reproducible": true,
   "browsers": {
@@ -609,7 +609,7 @@
           "stationaryDraws": 0
         },
         "WebGL 2": {
-          "frames": 156,
+          "frames": 161,
           "full": 82251,
           "partial": 28368,
           "regularCopy": 28368,
