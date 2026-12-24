@@ -579,6 +579,11 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
     let (handle, cx) = unsafe { &mut *context.cast::<(WindowHandle<Specimen>, AsyncApp)>() };
     handle
         .update(cx, |v, w, cx| {
+            // Sample GPUI activation alongside the AppKit key window.
+            // A background window intentionally rejects contact previews.
+            if op == -1 {
+                return i32::from(w.is_window_active());
+            }
             if let Some(grid) = &v.grid {
                 if (100..=799).contains(&op)
                     && let Some(input) = &mut v.input

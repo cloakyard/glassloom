@@ -21,7 +21,7 @@ INDICATOR_Y = {"Progress": 70, "ProgressRing": 130, "Capacity": 190, "CapacityRi
 POINTER = """rest held lifted outside cancelled returned returned-hold released
              selected-hold selected-lifted reverse forward settled crossed crossed-early
              crossed-limit crossed-release""".split()
-CONTACT = """rest held outside cancelled repeat-press steady cancel-press after-press ready
+CONTACT = """rest held outside cancelled repeat-press steady cancel-press one-left blocked-move after-press ready
              preview regrip redrag aborted before-second interrupted
              both-up after-recoil forward reverse middle returned released""".split()
 TAIL = "mixed selected minimum maximum middle disabled disabled-held blocked disabled-mixed disabled-off".split()
@@ -407,19 +407,26 @@ def sample(folder, control):
               for state, reference in regions["swiftui"].items()}
     feedback = {}
     contact = regions.get("contact", {})
+    focus = {}
+    focus_file = folder / "contact/focus.json"
+    if focus_file.exists():
+        focus = json.loads(focus_file.read_text())
+        if contact.keys() != focus.keys() or not {"one-left", "blocked-move"} <= contact.keys():
+            raise ValueError(f"Incomplete surviving contact study in {folder}")
     for key, tile in contact.items():
         # Compare like input to like input. Ignore one-level rounding noise.
         base = "disabled" if key in ("disabled-held", "blocked") else "rest"
         feedback[key] = int(np.count_nonzero(np.abs(tile - contact[base]).max(axis=2) > 1))
     return dict(settings=settings, pointer=pointer, frames=frames, values=values, errors=errors,
                 edges=control_edges(regions, settings["scale"], control, settings),
-                feedback=feedback, drift=drift, interior=interior, revisits=revisits,
+                feedback=feedback, focus=focus, drift=drift, interior=interior, revisits=revisits,
                 motion=motion(folder, frames, control, settings["scale"]),
                 region=REGIONS[control], match=values["swiftui"] == values["gpui"])
 
 
 def check_feedback(studies):
     """Guard actual contact feedback even if every binding is correct."""
+    failures = []
     for mode, themes in studies.items():
         for theme, controls in themes.items():
             for control in REGIONS.keys() - INDICATOR_Y.keys():
@@ -432,10 +439,13 @@ def check_feedback(studies):
                 # affect at least 1% of the crop at either display scale.
                 w, h = sample["region"]
                 area = w * h * sample["settings"]["scale"] ** 2
-                for stage in ("held", "repeat-press", "steady"):
+                for stage in ("held", "repeat-press", "steady", "ready"):
                     if pixels.get(stage, 0) < .01 * area:
-                        raise ValueError(f"{label} has no visible response at {stage}")
+                        focus = sample.get("focus", {}).get(stage, "unrecorded")
+                        failures.append(f"{label} has no visible response at {stage} (focus {focus})")
                 clear = ["cancelled", "cancel-press", "after-press", "disabled-held", "blocked"]
+                if "one-left" in pixels or "blocked-move" in pixels:
+                    clear.extend(("one-left", "blocked-move"))
                 if control == "Switch":
                     # Older traces end during recoil. Never grade an
                     # in-flight thumb against a stationary one.
@@ -445,7 +455,9 @@ def check_feedback(studies):
                     clear.extend(("aborted", "both-up"))
                 for stage in clear:
                     if stage not in pixels or pixels[stage] > .002 * area:
-                        raise ValueError(f"{label} failed to clear feedback at {stage}")
+                        failures.append(f"{label} failed to clear feedback at {stage}")
+    if failures:
+        raise ValueError("\n".join(failures))
 
 
 def check_tracks(studies):

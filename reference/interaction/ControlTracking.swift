@@ -91,6 +91,7 @@ private func pointerPoint(_ recording: ControlRecording, _ p: CGPoint) async thr
 private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ directory: URL,
                     _ scale: CGFloat, _ command: @escaping ReadControl) async throws {
     var states = [String: [Int32]]()
+    var focus = [String: [String: Bool]]()
     let touch = ProcessInfo.processInfo.environment["GLASS_TRACK_CONTACT"] == "1"
     let directional = kind == .picker || kind == .toggleSwitch || kind == .slider
     let start = kind.start, end = kind.destination
@@ -137,6 +138,12 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         try await Task.sleep(for: .milliseconds(wait))
         try await recording.capture(to: directory.appendingPathComponent(name + ".png"))
         if settled || touch { states[name] = [await command(0), await command(5)] }
+        if touch {
+            let id = recording.windowID
+            focus[name] = await MainActor.run {
+                ["key": NSApp.keyWindow?.windowNumber == id, "active": command(-1) == 1]
+            }
+        }
     }
 
     let trace = ControlTrace(recording, scale: scale)
@@ -178,8 +185,14 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         trace.mark("repeatExit")
         await contact("down", second, finger: 2)
         try await frame("cancel-press", wait: 430)
-        await contact("up", start)
         await contact("up", second, finger: 2)
+        // A surviving finger must not regain ownership by itself. Move
+        // far enough to cross the drag threshold on every specimen.
+        try await frame("one-left", wait: 120)
+        let displaced = CGPoint(x: start.x + 28, y: start.y)
+        await contact("move", displaced)
+        try await frame("blocked-move", wait: 160)
+        await contact("up", displaced)
         try await frame("after-press", wait: 180)
         try await trace.finish(directory)
         await contact("down", start)
@@ -427,10 +440,13 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         throw ReplayError(message: "Disabled control accepted input: \(states)")
     }
     if touch {
+        try JSONSerialization.data(withJSONObject: focus, options: [.sortedKeys, .prettyPrinted])
+            .write(to: directory.appendingPathComponent("focus.json"))
         let rest = states["rest"]
         let expected: [Int32] = kind == .stepper ? [12, 1] : kind.afterReturn
         guard states["held"] == rest, states["outside"] == rest, states["cancelled"] == rest,
               states["repeat-press"] == rest, states["steady"] == rest, states["cancel-press"] == rest,
+              states["one-left"] == rest, states["blocked-move"] == rest,
               states["after-press"] == rest, states["ready"] == rest,
               states["disabled-held"] == states["disabled"],
               states["released"]?.first == expected.first else {

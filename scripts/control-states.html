@@ -99,6 +99,7 @@ const caption=key=>sample.titles?.[key]||labels[fieldName(key)]+
  fieldName(key)!==key?(key.endsWith('-press')?' · Press at 100 ms':' · Release outside'):'');
 const labels={
  'repeat-press':'Second press at 100 ms',
+ 'one-left':'Lift the second finger','blocked-move':'Move the remaining finger',
  lifted:'Hold still at starting value','selected-lifted':'Hold still · On',
  'after-recoil':'After the switch settles',
  regrip:'Press again during recoil',redrag:'Drag again',
@@ -154,6 +155,8 @@ function draw(){
   redrag:'The second drag previews On again. Cancellation must leave the binding unchanged.',
   steady:'The finger stays still past the long-press deadline. The value should remain unchanged.',
   'cancel-press':'A second finger lands before either finger moves. The press should fade.',
+  'one-left':'Only the first finger remains down. The control should stay at rest.',
+  'blocked-move':'The remaining finger travels 28 pt. Neither the preview nor the edit should resume.',
   'after-press':'Both fingers lift. Check for a stuck highlight or a late change.',
   ready:'A fresh press should lift again before the finger moves.',
   interrupted:'A second contact interrupts the active gesture.',aborted:'The system cancels the first contact.', 'both-up':'Neither lift should restart the edit.',
@@ -184,6 +187,10 @@ function draw(){
  contact?sample.feedback[stage]+' pixels differ by more than one RGB level from '+
  (['blocked','disabled-held'].includes(stage)?'disabled':'rest')+' in the '+sample.region.join(' × ')+' pt crop. Binding counts include preview and rollback.':
  'Mean absolute RGB difference of '+sample.errors[stage].toFixed(2)+' out of 255 in a centered '+sample.region.join(' × ')+' pt crop. This includes geometry and lettering.';
+ if(contact && sample.focus?.[stage]){
+  const {key,active}=sample.focus[stage];
+  el('score').textContent+=' AppKit window '+(key?'key':'not key')+' · GPUI '+(active?'active':'inactive')+'.';
+ }
  if(!contact && sample.edges?.[stage]){
   const [inside,outside]=sample.edges[stage];
   el('score').textContent+=' In the 2 pt bands along the edge, the difference is '+inside.toFixed(2)+' inside and '+outside.toFixed(2)+' outside.';
