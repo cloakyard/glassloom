@@ -57,6 +57,41 @@ final class TouchApplication: UIApplication {
     }
 }
 
+// Only the native Menu is on the chart. Its anchor stays fixed after
+// selection so successive presentations can be compared pixel for pixel.
+private struct MenuStudy: View {
+    let scheme: ColorScheme
+    @State private var selection = "None"
+
+    var body: some View {
+        ZStack {
+            Color(white: scheme == .dark ? 0.16 : 0.83).overlay {
+                HStack(spacing: 0) {
+                    ForEach(0..<40, id: \.self) { i in
+                        Color.blue.opacity(i.isMultiple(of: 2) ? 0.25 : 0).frame(width: 10)
+                    }
+                }
+            }.accessibilityHidden(true)
+            Menu {
+                Button("Contours", systemImage: "map") { selection = "Contours" }
+                Button("Relief", systemImage: "mountain.2") { selection = "Relief" }
+                Button("Terrain", systemImage: "leaf") { selection = "Terrain" }
+                Divider()
+                Button("Reset", systemImage: "arrow.counterclockwise") { selection = "None" }
+            } label: {
+                Label("Layers", systemImage: "square.3.layers.3d")
+            }
+            .buttonStyle(.glass)
+            .controlSize(.large)
+            .accessibilityIdentifier("layers")
+            .offset(x: 90, y: -190)
+            Text("Selected " + selection).offset(y: 190)
+        }
+        .ignoresSafeArea()
+        .preferredColorScheme(scheme)
+    }
+}
+
 final class InteractionScene: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
@@ -65,8 +100,13 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
         let window = UIWindow(windowScene: scene)
         let study = ProcessInfo.processInfo.environment["GLASS_TOUCH_APPEARANCE"]
         let scheme: ColorScheme? = study.map { $0 == "dark" ? .dark : .light }
-        window.rootViewController = UIHostingController(rootView: InteractionControls(
-            model: InteractionModel(), studyScheme: scheme))
+        let menu = ProcessInfo.processInfo.environment["GLASS_TOUCH_MENU"] == "1"
+        if menu, let scheme {
+            window.rootViewController = UIHostingController(rootView: MenuStudy(scheme: scheme))
+        } else {
+            window.rootViewController = UIHostingController(rootView: InteractionControls(
+                model: InteractionModel(), studyScheme: scheme))
+        }
         self.window = window
         window.makeKeyAndVisible()
         let conditions: [String: Any] = [
@@ -74,7 +114,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "device": ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? UIDevice.current.model,
             "platform": window.traitCollection.userInterfaceIdiom == .pad ? "iPadOS" : "iOS",
             "width": window.bounds.width, "height": window.bounds.height,
-            "backdrop": study ?? "uniform",
+            "backdrop": study ?? "uniform", "fixture": menu ? "menu" : "controls",
             "maximumFramesPerSecond": scene.screen.maximumFramesPerSecond,
             "markerY": window.bounds.midY + 229,
             "reduceMotion": UIAccessibility.isReduceMotionEnabled,

@@ -1,12 +1,12 @@
 #!/bin/bash
-# Record SwiftUI on a disposable simulator. The optional --study capture
+# Record SwiftUI on a disposable simulator. An optional --study or --menus capture
 # accepts earlier runtimes, but cannot count toward the OS 27 timing gate.
 set -eu
 cd "$(dirname "$0")/.."
 root="$PWD"
 mkdir -p target
 run=$(mktemp -d "$PWD/target/touch-comparison.XXXXXX")
-if [ "${1:-}" = --study ]; then
+if [ "${1:-}" = --study ] || [ "${1:-}" = --menus ]; then
     family=$2
     read -r runtime kind < <(xcrun simctl list devices available --json | python3 -c '
 import json, sys
@@ -67,6 +67,7 @@ for mode in $modes; do
             xcrun simctl spawn "$device" defaults write com.apple.Accessibility ReduceMotionEnabled -bool "$value"
             ;;
     esac
+    if [ "${1:-}" = --menus ]; then test_name=${test_name/Study/Menu}; fi
     xcrun simctl io "$device" recordVideo --codec=h264 "$mode.mp4" > "$mode-recording.log" 2>&1 &
     record=$!
     status=0
@@ -79,6 +80,22 @@ for mode in $modes; do
     data=$(xcrun simctl get_app_container "$device" org.cloakyard.glass.touchfixture data)
     cp "$data/Documents/conditions.json" "$data"/Documents/gesture-*.json "$mode/"
     if [ "$status" != 0 ]; then tail -40 "$mode-tests.log"; exit "$status"; fi
+    if [ "${1:-}" = --menus ]; then
+        python3 - "$mode" <<'PY'
+import json, sys
+from pathlib import Path
+folder = Path(sys.argv[1])
+conditions = json.loads((folder/"conditions.json").read_text())
+print(conditions)
+assert conditions["backdrop"] == folder.name and conditions["fixture"] == "menu"
+assert not conditions["reduceMotion"] and not conditions["reduceTransparency"]
+# UIKit can handle commands in a separate presentation window. Check
+# the trigger contact without assuming all events reach the host view.
+first = json.loads((folder/"gesture-1.json").read_text())
+assert first[0]["phase"] == "down" and first[-1]["phase"] == "up"
+PY
+        continue
+    fi
     if [ "${1:-}" = --study ]; then
         python3 - "$mode" <<'PY'
 import json, sys
@@ -102,7 +119,10 @@ PY
     python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["reduceMotion"] == (sys.argv[2]=="reduced")' \
         "$mode/conditions.json" "$mode"
 done
-if [ "${1:-}" = --study ]; then echo "Exploratory SwiftUI captures: $run"; exit 0; fi
+if [ "${1:-}" = --study ] || [ "${1:-}" = --menus ]; then
+    echo "Exploratory SwiftUI captures: $run"
+    exit 0
+fi
 "${PYTHON:-python3}" "$root/scripts/verify-interaction.py" touch "$run"
 "${PYTHON:-python3}" "$root/scripts/verify-touch-switch.py" "$run"
 echo "Native touch captures: $run"

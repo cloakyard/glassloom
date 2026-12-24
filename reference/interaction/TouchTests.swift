@@ -4,6 +4,36 @@ final class TouchTests: XCTestCase {
     // Kept separate from the six drags with strict timing checks on OS 27.
     func testStudyLight() { study("light") }
     func testStudyDark() { study("dark") }
+    func testMenuLight() { menu("light") }
+    func testMenuDark() { menu("dark") }
+
+    private func menu(_ appearance: String) {
+        let app = XCUIApplication()
+        app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance
+        app.launchEnvironment["GLASS_TOUCH_MENU"] = "1"
+        XCUIDevice.shared.orientation = .portrait
+        app.launch()
+        let trigger = app.descendants(matching: .any)["layers"]
+        let choice = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label == %@", "Relief")).firstMatch
+        guard trigger.waitForExistence(timeout: 15) else { return XCTFail("Missing menu trigger") }
+        let anchor = trigger.frame
+        let center = trigger.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        trigger.tap()
+        guard choice.waitForExistence(timeout: 5) else { return XCTFail("Menu did not open") }
+        // Resolve the row before dismissal. XCUI coordinates relative to a
+        // transient menu item become invalid when it leaves the hierarchy.
+        let target = CGVector(dx: choice.frame.midX - anchor.midX, dy: choice.frame.midY - anchor.midY)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.18, dy: 0.8)).tap()
+        XCTAssertTrue(app.staticTexts["Selected None"].waitForExistence(timeout: 5))
+        trigger.tap()
+        guard choice.waitForExistence(timeout: 5) else { return XCTFail("Menu did not reopen") }
+        choice.tap()
+        XCTAssertTrue(app.staticTexts["Selected Relief"].waitForExistence(timeout: 5))
+        center.press(forDuration: 0.75, thenDragTo: center.withOffset(target),
+                     withVelocity: 90, thenHoldForDuration: 0.45)
+        Thread.sleep(forTimeInterval: 0.9)
+    }
 
     private func study(_ appearance: String) {
         let app = XCUIApplication()
