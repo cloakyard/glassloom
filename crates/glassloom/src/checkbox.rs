@@ -133,7 +133,55 @@ impl GlassCheckbox {
     }
 }
 
-fn mark(bounds: Bounds<Pixels>, value: CheckState, ink: Hsla, w: &mut Window) {
+// One outline in points, shared by native paths and the Linux glyph atlas.
+enum Segment {
+    Line(f32, f32),
+    Quad(f32, f32, f32, f32),
+}
+
+const START: (f32, f32) = (-4.56, 1.75);
+const CHECK: [Segment; 6] = [
+    Segment::Quad(-5.25, -0.15, -3.08, 0.34),
+    Segment::Line(-1.15, 2.44),
+    Segment::Line(3.23, -3.96),
+    Segment::Quad(4.95, -5.15, 4.82, -2.83),
+    Segment::Line(-0.31, 4.43),
+    Segment::Quad(-1.02, 5.35, -1.92, 4.57),
+];
+
+#[cfg(all(target_os = "linux", gpui_accesskit))]
+fn cached_check(bounds: Bounds<Pixels>, ink: Hsla, w: &mut Window, cx: &App) -> bool {
+    // Compiling the path pipeline on the first click can stall software
+    // Vulkan past the next click. Cache one alpha mask per device size.
+    // GPUI tints it at paint time, including mixed-to-disabled transitions.
+    static SVG: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+        use std::fmt::Write;
+        let mut svg = format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 16 16"><path d="M{} {}"#,
+            START.0, START.1
+        );
+        for segment in CHECK {
+            match segment {
+                Segment::Line(x, y) => write!(svg, "L{x} {y}"),
+                Segment::Quad(a, b, x, y) => write!(svg, "Q{a} {b} {x} {y}"),
+            }
+            .unwrap();
+        }
+        svg.push_str(r#"Z"/></svg>"#);
+        svg
+    });
+    w.paint_svg(
+        bounds,
+        "glassloom/checkbox/check.svg".into(),
+        Some(SVG.as_bytes()),
+        gpui::TransformationMatrix::unit(),
+        ink,
+        cx,
+    )
+    .is_ok()
+}
+
+fn mark(bounds: Bounds<Pixels>, value: CheckState, ink: Hsla, w: &mut Window, _cx: &App) {
     let center = bounds.center();
     match value {
         CheckState::Off => (),
@@ -145,15 +193,19 @@ fn mark(bounds: Bounds<Pixels>, value: CheckState, ink: Hsla, w: &mut Window) {
             .corner_radii(px(1.)),
         ),
         CheckState::On => {
+            #[cfg(all(target_os = "linux", gpui_accesskit))]
+            if cached_check(bounds, ink, w, _cx) {
+                return;
+            }
             let p = |x: f32, y: f32| center + point(px(x), px(y));
             let mut path = PathBuilder::fill();
-            path.move_to(p(-4.56, 1.75));
-            path.curve_to(p(-3.08, 0.34), p(-5.25, -0.15));
-            path.line_to(p(-1.15, 2.44));
-            path.line_to(p(3.23, -3.96));
-            path.curve_to(p(4.82, -2.83), p(4.95, -5.15));
-            path.line_to(p(-0.31, 4.43));
-            path.curve_to(p(-1.92, 4.57), p(-1.02, 5.35));
+            path.move_to(p(START.0, START.1));
+            for segment in CHECK {
+                match segment {
+                    Segment::Line(x, y) => path.line_to(p(x, y)),
+                    Segment::Quad(a, b, x, y) => path.curve_to(p(x, y), p(a, b)),
+                }
+            }
             path.close();
             if let Ok(path) = path.build() {
                 w.paint_path(path, ink);
@@ -256,7 +308,7 @@ impl RenderOnce for GlassCheckbox {
                 if pressed {
                     w.paint_quad(fill(bounds, ink.opacity(0.1)).corner_radii(px(5.)));
                 }
-                mark(bounds, value, mark_color, w);
+                mark(bounds, value, mark_color, w, _cx);
                 let visible = row.intersect(&w.content_mask().bounds);
                 if input != Tracking::Idle {
                     let tracking = tracking.clone();
