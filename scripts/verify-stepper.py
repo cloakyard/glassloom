@@ -83,14 +83,18 @@ def mac(root):
     return results
 
 
-def linux(root, theme):
+def linux(root, theme, *, archived=False):
     results = {}
     for backend in ["x11", "wayland"]:
         for s in [1, 2]:
             folder = root/f"{backend}-{s}"
             data = json.loads((folder/"input.json").read_text())
+            expected = LINUX
+            if not archived or "accessible" in data["states"]:
+                expected = {**LINUX, "crossed-early": 12, "crossed-limit": 0,
+                            "accessible": 6, "keyboard": 10, "escape": 12}
             assert data == dict(backend=backend, scale=s, name="Quantity", role="spin button",
-                                focused=True, limits=[0, 20, 2], states=LINUX), folder
+                                focused=True, limits=[0, 20, 2], states=expected), folder
             gpu = next(line.split("=", 1)[1].strip() for line in (folder/"vulkan.txt").read_text().splitlines()
                        if line.strip().startswith("deviceName"))
             frames = []
@@ -103,6 +107,16 @@ def linux(root, theme):
                     assert (diff.mean(axis=2) > 58).sum() >= 10*s*s, (folder, phase)
                 frames.append(image[84*s:116*s, 166*s:194*s])
             assert (np.abs(frames[1]-frames[0]).max(axis=2) > 20).sum() >= 120*s*s, folder
+            if "accessible" in expected:
+                # Both arrows remain enabled. Ignore the focus ring, value
+                # label and the Wayland pointer over the right half.
+                idle = frames[1][4*s:28*s, 4*s:14*s]
+                for phase in ("accessible", "keyboard", "escape"):
+                    face = read_rgb(folder, phase)[88*s:112*s, 170*s:180*s]
+                    assert np.abs(face-idle).mean() <= 1, (folder, phase, "stuck press")
+                for phase in ("crossed-early", "crossed-limit"):
+                    lower = read_rgb(folder, phase)[100*s:112*s, 170*s:180*s]
+                    assert np.abs(lower-idle[12*s:]).mean() > 3, (folder, phase, "no feedback")
             results[folder.name] = dict(**data, appearance=theme, adapter=gpu)
     return results
 
@@ -113,7 +127,7 @@ if __name__ == "__main__":
     parser.add_argument("--linux", choices=["light", "dark"])
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
-    report = linux(args.root, args.linux) if args.linux else mac(args.root)
+    report = linux(args.root, args.linux, archived=args.check_recorded) if args.linux else mac(args.root)
     path = args.root/"results.json"
     if args.check_recorded:
         assert json.loads(path.read_text()) == report, path

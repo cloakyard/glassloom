@@ -46,10 +46,11 @@ impl Half {
             Self::Down => "down",
         }
     }
+    fn target(self, scale: GlassValueRange, value: f64) -> Option<f64> {
+        Input::Key(self.key()).resolve(scale, value, &mut None)
+    }
     fn available(self, scale: GlassValueRange, value: f64) -> bool {
-        scale
-            .key(value, self.key())
-            .is_some_and(|next| next != value)
+        self.target(scale, value).is_some()
     }
 }
 
@@ -94,7 +95,7 @@ struct State {
     value: f64,
     hold: Option<Hold>,
     repeat: Option<gpui::Task<()>>,
-    adjust: Option<Adjust>,
+    adjust: Option<(GlassValueRange, Adjust)>,
 }
 
 impl State {
@@ -137,13 +138,18 @@ impl State {
                         state.update(cx, |s, cx| s.stop(cx));
                         return None;
                     }
-                    let (half, at, adjust) = state.update(cx, |s, _| {
+                    let (step, at) = state.update(cx, |s, _| {
                         let hold = s.hold.as_mut()?;
                         hold.over?;
-                        Some((hold.tick(Instant::now()), hold.next, s.adjust.clone()?))
+                        let (scale, adjust) = s.adjust.as_ref()?;
+                        let step = hold
+                            .tick(Instant::now())
+                            .and_then(|half| half.target(*scale, s.value))
+                            .map(|value| (value, adjust.clone()));
+                        Some((step, hold.next))
                     })?;
-                    if let Some(half) = half {
-                        adjust(Input::Key(half.key()), w, cx);
+                    if let Some((value, adjust)) = step {
+                        adjust(Input::Pointer(value), w, cx);
                     }
                     Some(at)
                 });
@@ -215,8 +221,7 @@ impl GlassStepper {
         self.touch_size = Some(size);
         crate::touch::tap_regions(self, size, gpui::Axis::Vertical, 2, move |index, w, cx| {
             let half = if index == 0 { Half::Up } else { Half::Down };
-            if !disabled && let Some(next) = Input::Key(half.key()).resolve(scale, value, &mut None)
-            {
+            if !disabled && let Some(next) = half.target(scale, value) {
                 change(next, w, cx);
             }
         })
@@ -283,6 +288,12 @@ impl RenderOnce for GlassStepper {
                 return;
             }
             let next = state.update(cx, |s, cx| {
+                // Keyboard and accessibility take ownership even if the
+                // requested value is already displayed. Only the original
+                // mouse press and its timer may leave that hold armed.
+                if matches!(input, Input::Key(_) | Input::Set(_)) {
+                    s.stop(cx);
+                }
                 let n = input.resolve(scale, s.value, &mut None)?;
                 s.value = n;
                 cx.notify();
@@ -294,7 +305,7 @@ impl RenderOnce for GlassStepper {
         });
         let held = state.update(cx, |s, cx| {
             s.value = value;
-            s.adjust = Some(adjust.clone());
+            s.adjust = Some((scale, adjust.clone()));
             if disabled {
                 s.stop(cx);
             } else if s
@@ -528,6 +539,7 @@ impl RenderOnce for GlassStepper {
                 up.update(cx, |s, cx| s.stop(cx))
             };
             let down = adjust.clone();
+            let keys = state.clone();
             el.track_focus(&focus)
                 .tab_stop(true)
                 .on_mouse_down(MouseButton::Left, move |e, w, cx| {
@@ -535,16 +547,16 @@ impl RenderOnce for GlassStepper {
                     let Some(half) = Half::at(state.read(cx).bounds, e.position) else {
                         return;
                     };
-                    if !half.available(scale, state.read(cx).value) {
+                    let Some(next) = half.target(scale, state.read(cx).value) else {
                         return;
-                    }
+                    };
                     state.update(cx, |s, cx| {
                         s.hold = Some(Hold::begin(half, Instant::now()));
                         s.schedule(w, cx);
                         cx.notify();
                     });
                     crate::request_glass_frame(w);
-                    down(Input::Key(half.key()), w, cx);
+                    down(Input::Pointer(next), w, cx);
                 })
                 .on_mouse_up(MouseButton::Left, release.clone())
                 .on_mouse_up_out(MouseButton::Left, release)
@@ -552,14 +564,16 @@ impl RenderOnce for GlassStepper {
                     if e.keystroke.modifiers != Default::default() {
                         return;
                     }
-                    let key = match e.keystroke.key.as_str() {
-                        "up" => "up",
-                        "down" => "down",
-                        "home" => "home",
-                        "end" => "end",
+                    match e.keystroke.key.as_str() {
+                        "escape" if keys.read(cx).hold.is_some() => {
+                            keys.update(cx, |s, cx| s.stop(cx));
+                        }
+                        "up" => adjust(Input::Key("up"), w, cx),
+                        "down" => adjust(Input::Key("down"), w, cx),
+                        "home" => adjust(Input::Key("home"), w, cx),
+                        "end" => adjust(Input::Key("end"), w, cx),
                         _ => return,
-                    };
-                    adjust(Input::Key(key), w, cx);
+                    }
                     cx.stop_propagation();
                     w.prevent_default();
                 })

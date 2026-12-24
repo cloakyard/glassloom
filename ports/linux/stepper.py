@@ -4,7 +4,7 @@ import subprocess
 import sys
 import time
 from atspi_fixture import Atspi, descendants, eventually, example_application
-from pointer_fixture import fixture_pointer, snapshot
+from pointer_fixture import fixture_pointer, snapshot, visible_snapshot
 
 pid, backend, scale, geometry, out = sys.argv[1:]
 app = example_application(int(pid))
@@ -21,7 +21,8 @@ def check(name, expected, frame=False):
     eventually(lambda: value.get_current_value() == expected, f"{name} saw {value.get_current_value()}")
     states[name] = value.get_current_value()
     if frame:
-        snapshot(backend, geometry, f"{out}/{name}.png")
+        capture = visible_snapshot if name == "rest" else snapshot
+        capture(backend, geometry, f"{out}/{name}.png")
 
 
 def key(name):
@@ -64,5 +65,39 @@ with fixture_pointer(backend, int(scale), geometry) as pointer:
         check("blocked-low" if expected == 0 and name == "Down" else name, expected)
     assert value.set_current_value(10)
     check("restored", 10, True)
+    pointer("move", 180, 94)
+    pointer("press")
+    # Sway may draw a held pointer even with hide_cursor enabled.
+    # Keep the left half clear for the face comparisons.
+    pointer("move", 187, 106)
+    try:
+        check("crossed-early", 12, True)
+        check("crossed-limit", 0, True)
+        pointer("move", 180, 94)
+        eventually(lambda: value.get_current_value() > 0, "Opposite arrow did not resume")
+    finally:
+        pointer("release")
+    # Hold past the first repeat deadline after handing ownership to
+    # another input. A quick mouse-up would mask an armed repeat timer.
+    for name, expected in [("accessible", 6), ("keyboard", 10), ("escape", 12)]:
+        assert value.set_current_value(10)
+        eventually(lambda: value.get_current_value() == 10, "Reset failed")
+        pointer("move", 180, 94)
+        pointer("press")
+        try:
+            eventually(lambda: value.get_current_value() == 12, "Missing initial step")
+            if name == "accessible":
+                assert value.set_current_value(expected)
+            else:
+                key("Down" if name == "keyboard" else "Escape")
+            # Late movement across the seam must not restart the clock.
+            pointer("move", 187, 106)
+            time.sleep(.75)
+            observed = value.get_current_value()
+            snapshot(backend, geometry, f"{out}/{name}.png")
+            assert observed == expected, (name, observed, expected)
+        finally:
+            pointer("release")
+        check(name, expected)
 print(json.dumps(dict(backend=backend, scale=int(scale), name=node.get_name(), role=node.get_role_name(),
                       focused=node.get_state_set().contains(Atspi.StateType.FOCUSED), limits=limits, states=states), indent=2))
