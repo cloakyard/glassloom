@@ -408,6 +408,7 @@ async function check(engine,backend) {
       const rail = await point("#seek");
       const restThumb = await el("#thumb").boundingBox();
       assert.deepEqual([restThumb.width,restThumb.height],[37,24]);
+      assert.equal((await el("#rail").boundingBox()).height,6);
       assert(Math.abs(restThumb.x-(await el("#rail").boundingBox()).x)<1,"Resting grip overhangs the track");
       await touch("touchStart",rail);
       // A hold on the bare track previews the touched time before any
@@ -418,7 +419,7 @@ async function check(engine,backend) {
       await touch("touchMove",[rail[0]+70,rail[1]]);
       await page.waitForFunction(()=>{
         const thumb = document.querySelector("#thumb").getBoundingClientRect();
-        return thumb.height===32 && thumb.width===56;
+        return thumb.height===36 && thumb.width===56;
       });
       assert(await el("#seek").evaluate(e=>!e.matches(":focus-visible") &&
         getComputedStyle(e).webkitTapHighlightColor==="rgba(0, 0, 0, 0)"),"Scrub showed a touch rectangle");
@@ -503,8 +504,12 @@ async function check(engine,backend) {
       }
       assert(await page.evaluate(()=>{
         const p = document.querySelector("#player"), dock = document.querySelector("#dock");
+        const tabs = dock.getBoundingClientRect(), header = document.querySelector("header").getBoundingClientRect();
+        const tablet = matchMedia("(any-pointer:coarse)").matches && innerWidth>=744 && innerHeight>=680;
+        const placed = tablet ? tabs.bottom<=header.top && header.bottom<p.getBoundingClientRect().top &&
+          !dock.querySelector("svg").getBoundingClientRect().width : p.getBoundingClientRect().bottom<tabs.top;
         return p.scrollWidth<=p.clientWidth && p.scrollHeight<=p.clientHeight+1 &&
-          p.getBoundingClientRect().bottom<dock.getBoundingClientRect().top &&
+          placed &&
           [...dock.querySelectorAll("button")].every(b=>b.offsetHeight>=44 && b.offsetWidth>=44);
       }),"Clipped controls at "+width+" × "+height);
     }

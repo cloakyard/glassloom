@@ -1359,9 +1359,9 @@ Use `spring: {minimumLift: 90, releaseDuration: 280, releaseBounce: 0.12}` to su
 
 Set `max` to the track duration after loading metadata. Pause playback updates to the slider between `onBegin` and `onEnd`. Outside that interval use `timeline.setValue(seconds)` for playback updates. Call `timeline.refresh()` after changing range bounds, and `timeline.destroy()` when unmounting. The [Orbit player](../../site/orbit/player.mjs) shows rollback and track changes.
 
-Override `width` and `height` for the resting thumb (24 × 16 px), `touch` or `pointer` for its raised shape (for example `touch: {width: 56, height: 32, zoom: 1.32}`), and `spring` for the response (235 ms, bounce 0.24). Reduce Motion keeps the enlarged thumb stationary relative to the playhead.
+At mount, a coarse pointer such as a touchscreen selects a 37 × 24 px resting thumb. Other devices use 24 × 16 px. Override `width` and `height` to set the resting size explicitly. Touch lifts to 56 × 36 px with 1.08× magnification. A mouse lifts to 44 × 28 px on a touch device or 30 × 24 px elsewhere. Use `touch` and `pointer` to customise the raised shapes, for example `touch: {width: 60, height: 38, zoom: 1.2}`.
 
-The rendered rail thickens symmetrically as the thumb lifts. `touch.trackExpansion` adds 2 CSS px at full lift and `pointer.trackExpansion` defaults to 0. The hit area stays fixed. To adjust the optical edge, set `touch.dispersion` (default 0.2 CSS px) or `pointer.dispersion` (default 0.1).
+The rail stays the same thickness during a drag. Set `touch.trackExpansion` or `pointer.trackExpansion` to add that many CSS pixels at full lift without changing the hit area. Both default to 0. Edge dispersion defaults to 0.2 CSS px for touch and 0.1 for a pointer. The default spring uses a 235 ms duration and 0.24 bounce. Reduce Motion keeps the enlarged thumb stationary relative to the playhead.
 
 ## Search a collection
 

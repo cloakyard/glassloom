@@ -12,7 +12,11 @@ export async function checkMediaSlider(page,src) {
     const next = () => new Promise(resolve=>requestAnimationFrame(resolve));
     const changes = [];
     field.onchange = () => changes.push(field.valueAsNumber);
-    const slider = mountMediaSlider(field,{spring:{duration:0},touch:{zoom:1.25}});
+    // Opt in to an expanding rail and compact resting thumb for this
+    // pressure sweep. Orbit exercises the default touch presentation.
+    const slider = mountMediaSlider(field,{width:24,height:16,spring:{duration:0},
+      touch:{zoom:1.25,trackExpansion:2}});
+    slider.rail.style.height = "5px";
     const [rail,lens] = slider.layers;
     slider.rail.style.setProperty("--gl-media-track","#0000ff");
     const center = () => {
@@ -32,7 +36,7 @@ export async function checkMediaSlider(page,src) {
       await next();
       if (field.valueAsNumber!==15 || center()!==112 || !lens.enabled()) throw Error("Missing press preview");
       const held = slider.thumb.getBoundingClientRect();
-      if (held.width!==56 || held.height!==32 || lens.material(held,1).magnification!==1.25)
+      if (held.width!==56 || held.height!==36 || lens.material(held,1).magnification!==1.25)
         throw Error("Incorrect media lens");
       const {foreground} = rail.material(slider.rail.getBoundingClientRect(),1);
       const ctx = foreground.getContext("2d");

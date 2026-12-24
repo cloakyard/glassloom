@@ -334,8 +334,26 @@ ul { list-style:none; padding:0; margin:16px 0 }
   .times { font-size:.8125rem }
   .transport { margin-top:12px }
   .transport .play svg { width:24px; height:24px }
-  #rail { inset-block-start:calc(50% - 3px); height:6px }
   :root[data-theme=dark] #rail { --track:rgb(255 255 255 / .10) }
+}
+/* In a regular-width touch window the system TabView sits above the
+   toolbar. Keep the same three controls and their live lens on rotation.
+   Reserve 44px inside the rim for actual hit targets. */
+@media (any-pointer:coarse) and (min-width:744px) and (min-height:680px) {
+  main { grid-template-rows:auto auto minmax(0,1fr) }
+  header { grid-row:2; margin-block-start:12px }
+  #stage { grid-row:3 }
+  #dock {
+    grid-row:1;
+    --gl-editor-dock-width:max(284px,18rem);
+    --gl-tab-height:44px;
+    --gl-dock-radius:26px;
+    --gl-tab-selection:#ffffff23;
+    --gl-editor-tint:#3cbaff;
+  }
+  :root[data-theme=light] #dock { --gl-tab-selection:#00000012; --gl-editor-tint:#0054b5 }
+  #dock svg { display:none }
+  #dock [data-gl-section] button { font-size:1.0625rem; font-weight:500; padding-inline:2px }
 }
 /* A Mac pointer keeps the source button in place. The SwiftUI reference
    scales the panel about the point under that button. The touch path

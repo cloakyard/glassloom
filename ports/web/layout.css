@@ -20,6 +20,9 @@
   direction: ltr; border-radius: 99px; pointer-events: none;
   background: linear-gradient(var(--gl-media-direction),currentColor var(--progress),var(--gl-media-track) var(--progress));
 }
+@media (any-pointer: coarse) {
+  .gl-media-rail { inset-block-start: calc(50% - 3px); height: 6px; }
+}
 .gl-media-thumb {
   position: absolute; top: 50%; inset-inline-start: var(--progress);
   width: var(--thumb-width); height: var(--thumb-height); translate: -50% -50%;

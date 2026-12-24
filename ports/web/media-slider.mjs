@@ -132,7 +132,9 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction}) {
         shine.addColorStop(.9,"#ffffff24");
         shine.addColorStop(1,"#ffffffad");
         ctx.fillStyle = shine;
-        ctx.globalAlpha = direct ? 1 : .23;
+        // Keep the edge reflection faint. The track itself supplies the
+        // bright highlight as it crosses the leading edge of the lens.
+        ctx.globalAlpha = direct ? .32 : .23;
         ctx.fill();
         ctx.fillStyle = color;
         ctx.globalAlpha = 1-lift;
@@ -145,13 +147,16 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction}) {
 // The field stays native for keyboard commands, forms and accessibility.
 // Supply a dedicated horizontal wrapper so the track and input coincide.
 export function mountMediaSlider(field,options = {}) {
-  const {width=24,height=16,gripRadius=Math.max(16,width/2),invalidate=()=>{},
+  const host = field.parentElement, doc = field.ownerDocument, win = doc.defaultView;
+  // The large SwiftUI slider retains its six-point rail during a drag.
+  // Select resting geometry once so input mapping stays stable mid-scrub.
+  const coarse = win.matchMedia("(any-pointer:coarse)").matches;
+  const {width=coarse ? 37 : 24,height=coarse ? 24 : 16,gripRadius=Math.max(16,width/2),invalidate=()=>{},
     onBegin,onEnd,onCancel} = options;
-  const touch = {width:56,height:32,stretch:4,zoom:1.32,dispersion:.2,trackExpansion:2,...options.touch};
-  const pointer = {width:30,height:24,stretch:3,zoom:1.18,dispersion:.1,trackExpansion:0,...options.pointer};
+  const touch = {width:56,height:36,stretch:4,zoom:1.08,dispersion:.2,trackExpansion:0,...options.touch};
+  const pointer = {width:coarse ? 44 : 30,height:coarse ? 28 : 24,stretch:3,zoom:1.18,dispersion:.1,trackExpansion:0,...options.pointer};
   const timing = {duration:235,bounce:.24,...options.spring};
   const spring = controlLift(timing);
-  const host = field.parentElement, doc = field.ownerDocument, win = doc.defaultView;
   if (!host || host.classList.contains("gl-media-slider") || field.tagName!=="INPUT" ||
       field.type!=="range" || win.getComputedStyle(field).writingMode!=="horizontal-tb")
     throw new TypeError("Expected a horizontal range in its own container");
