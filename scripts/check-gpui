@@ -25,7 +25,7 @@ SHARED = (
     "glyph-definition", "glass-button-tones", "wayland-hidden-cursor",
     "appearance-startup", "system-motion", "system-contrast", "parallel-preferences",
     "live-preferences",
-    "wayland-touch", "x11-touch",
+    "wayland-touch", "x11-touch", "xim", "xim-position",
 )
 
 
@@ -55,6 +55,7 @@ def apply_layers(tree):
         print(f"Checking {patch.name}", flush=True)
         data = patch.read_bytes().replace(b"/crates/gpui_wgpu/", b"/crates/gpui_renderer_wgpu/")
         data = data.replace(b"/crates/gpui_linux/", b"/crates/gpui_platform_linux/")
+        data = data.replace(b"use gpui_wgpu::", b"use gpui_renderer_wgpu::")
         args = ["git", "apply", "--whitespace=error"]
         if layer == "wayland-hidden-cursor":
             # The upstream Wayland client already translates byte offsets.
@@ -162,7 +163,7 @@ def check_desktop(work, controls):
     # Share the same scenarios, event path and expected outcomes as the
     # pinned adapter. Keep 1.25× and 1.5× in the XInput comparison.
     env.setdefault("GLASS_REPLAY_TIMEOUT", "120s")
-    for scenario in ([], ["--menu"], ["--navigation"]):
+    for scenario in ([], ["--menu"], ["--navigation"], ["--nested"], ["--table"]):
         def replay(backend):
             command = ROOT / "scripts" / f"compare-touch-{backend}"
             raw = subprocess.check_output([command, *scenario, examples / "fixture_touch"], env=env)

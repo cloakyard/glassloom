@@ -397,7 +397,15 @@ cargo +stable run --manifest-path /tmp/gpui-review/glassloom-check/Cargo.toml --
 
 Both Linux ports listen for desktop appearance, contrast and reduced motion independently. Turning off a host request keeps the user’s accessibility preference in force. The [desktop replay](../ports/linux/preferences-startup.py) delays the GNOME animation setting, checks the first switch frame and changes contrast and motion while the request is pending.
 
-Run `scripts/check-gpui --desktop` with Xvfb, xauth, headless Sway, D-Bus and Python GObject bindings. Set `GLASSLOOM_GI_PYTHON` if the bindings are outside the system Python. The check also replays simulated contacts, mouse and keyboard input through controls, menus and navigation. It compares [X11](../scripts/compare-touch-x11) and [Wayland](../scripts/compare-touch-wayland) at 1× and 2× and checks X11 at 1.25× and 1.5× against the recorded outcomes.
+Run `scripts/check-gpui --desktop` with Xvfb, xauth, headless Sway, D-Bus and Python GObject bindings. Set `GLASSLOOM_GI_PYTHON` if the bindings are outside the system Python. The check replays simulated contacts, mouse and keyboard input through controls, menus, navigation, nested scrolling and tables. It compares [X11](../scripts/compare-touch-x11) and [Wayland](../scripts/compare-touch-wayland) at 1× and 2× and checks X11 at 1.25× and 1.5× against the recorded outcomes.
+
+The standalone X11 port now shares the [input method handshake](../patches/zed-linux-xim.patch) and [candidate positioning](../patches/zed-linux-xim-position.patch) with the pinned adapter. Before the fix, early focus requested a context before XIM opened and Pinyin composition stalled. After the fix, the candidate panel stayed within one point of the marked text across four display scales during toolbar resizing. To repeat the 15-state check at each scale, use the prepared checkout above and install the [Fcitx and XIM dependencies](../evidence/interaction/adaptive-toolbar/search/README.md#reproduce).
+
+```sh
+cargo +stable build --manifest-path /tmp/gpui-review/glassloom-check/Cargo.toml \
+  --example adaptive_toolbar --target-dir /tmp/gpui-review/target
+scripts/compare-adaptive-toolbar-linux --xim /tmp/gpui-review/target/debug/examples
+```
 
 Physical input under Wayland and X11, Metal, D3D11 and package checks remain open. Release builds keep the reviewed GPUI 0.2.2 desktop archive and Linux revision. The [Windows render loop](https://github.com/zed-industries/gpui/blob/v0.3.0/crates/gpui_renderer_d3d11/src/directx_renderer.rs#L417-L476) needs the same opaque prepass check before enabling glass.
 

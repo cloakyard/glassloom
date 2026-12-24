@@ -11,6 +11,7 @@ on:
       - 'scripts/compare-touch-x11'
       - 'scripts/compare-touch-wayland'
       - 'scripts/ordinary_shader.py'
+      - 'evidence/interaction/*/linux/wayland-touch.json'
       - 'rust-toolchain.toml'
       - 'crates/glassloom/src/**'
       - 'crates/glassloom/examples/**'
@@ -59,6 +60,8 @@ jobs:
             evidence/interaction/splits/linux
             evidence/interaction/menu/linux
             evidence/interaction/navigation/linux
+            evidence/interaction/nested/linux
+            evidence/interaction/table/linux
             crates/glassloom/src
             crates/glassloom/examples
             reference/interaction
