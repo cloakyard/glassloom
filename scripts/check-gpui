@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Apply the standalone renderer patches to a published GPUI and check real pixels."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import tomllib
+
+ROOT = Path(__file__).resolve().parents[1]
+PORT = ROOT / "patches/upstream"
+# Use the same input and text patches as the shipping Linux port. A failed
+# hunk stops the probe, so an upstream implementation can replace it.
+SHARED = (
+    "button-accessibility", "glass-next", "disabled-ranges", "resize-source",
+    "axis-drag", "direct-touch", "tap-origin", "tap-hit-test", "touch-hold",
+    "touch-momentum", "touch-route", "touch-clock", "touch-preview", "glass-thumb",
+    "glyph-definition", "glass-button-tones", "wayland-hidden-cursor",
+)
+
+
+def download(url, dest):
+    subprocess.run(["curl", "-fsSL", "--retry", "3", "--max-time", "120",
+                    "--output", dest, url], check=True)
+
+
+def release(index, requested):
+    # A newer prerelease or a recently published backport can be last.
+    versions = {}
+    for line in index.read_text().splitlines():
+        entry = json.loads(line)
+        version = entry["vers"]
+        if not entry["yanked"] and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+            versions[version] = entry["cksum"]
+    version = requested or max(versions, key=lambda s: tuple(map(int, s.split("."))))
+    if version not in versions:
+        raise SystemExit(f"GPUI {version} is not a published, non-yanked stable release")
+    return version, versions[version]
+
+
+def apply_layers(tree):
+    for layer in ("scene", "wgpu", "fallback", *SHARED, "preparation", "ime"):
+        patch = (ROOT / f"patches/zed-linux-{layer}.patch" if layer in SHARED
+                 else PORT / f"{layer}.patch")
+        print(f"Checking {patch.name}", flush=True)
+        data = patch.read_bytes().replace(b"/crates/gpui_wgpu/", b"/crates/gpui_renderer_wgpu/")
+        args = ["git", "apply", "--whitespace=error"]
+        if layer == "wayland-hidden-cursor":
+            # The upstream Wayland client already translates byte offsets.
+            # Share the core editor contract and use ime.patch for delivery.
+            args.append("--include=crates/gpui/src/*")
+        subprocess.run(args, input=data, cwd=tree, check=True)
+    shutil.copyfile(ROOT / "patches/touch_route.rs", tree / "crates/gpui/src/window/touch_route.rs")
+
+
+def prepare(work, requested):
+    index = work / "index"
+    download("https://index.crates.io/gp/ui/gpui", index)
+    version, checksum = release(index, requested)
+    crate = work / "gpui.crate"
+    download(f"https://static.crates.io/crates/gpui/gpui-{version}.crate", crate)
+    if hashlib.sha256(crate.read_bytes()).hexdigest() != checksum:
+        raise SystemExit("GPUI archive checksum mismatch")
+    # The split renderer and core must come from the same publication.
+    with tarfile.open(crate) as package:
+        prefix = f"gpui-{version}/"
+        vcs = json.load(package.extractfile(prefix + ".cargo_vcs_info.json"))
+        commit = vcs["git"]["sha1"]
+        if not re.fullmatch("[0-9a-f]{40}", commit) or vcs["git"].get("dirty"):
+            raise SystemExit("GPUI does not identify a clean source revision")
+        print(f"GPUI {version} at {commit} (crate SHA-256 {checksum})", flush=True)
+        archive = work / "source.tar.gz"
+        download(f"https://codeload.github.com/zed-industries/gpui/tar.gz/{commit}", archive)
+        with tarfile.open(archive) as source:
+            source.extractall(work, filter="data")
+        tree = work / f"gpui-{commit}"
+        for name in ("gpui", "gpui_renderer_wgpu"):
+            manifest = tree / "crates" / name / "Cargo.toml"
+            if tomllib.loads(manifest.read_text())["package"]["version"] != version:
+                raise SystemExit(f"{name} does not match GPUI {version}")
+        for path in ("src/gpui.rs", "src/scene.rs", "src/window.rs"):
+            if package.extractfile(prefix + path).read() != (tree / "crates/gpui" / path).read_bytes():
+                raise SystemExit(f"Published {path} differs from the release revision")
+
+    # Never resolve a parent checkout or edit a developer's working renderer.
+    subprocess.run(["git", "init", "-q"], cwd=tree, check=True)
+    shutil.copyfile(ROOT / "rust-toolchain.toml", tree / "rust-toolchain.toml")
+    apply_layers(tree)
+    shutil.copyfile(ROOT / "patches/glass.rs", tree / "crates/gpui/src/glass.rs")
+    renderer = tree / "crates/gpui_renderer_wgpu/src"
+    for path in ("patches/glass_sampling.rs", "ports/linux/renderer/copy.wgsl",
+                 "ports/linux/renderer/lifted.wgsl", "ports/linux/renderer/liquid_glass.rs",
+                 "shaders/glass.wgsl", "patches/upstream/glass_test.rs"):
+        shutil.copyfile(ROOT / path, renderer / Path(path).name)
+    subprocess.run([sys.executable, ROOT / "scripts/ordinary_shader.py",
+                    ROOT / "shaders/glass.wgsl", renderer / "ordinary.wgsl"], check=True)
+    return tree
+
+
+def prepare_controls(tree):
+    # Keep the real Linux features, dependencies and AccessKit build script.
+    # Examples and platform replay binaries still use the pinned adapter.
+    linux = ROOT / "ports/linux"
+    target = tree / "glassloom-check"
+    target.mkdir()
+    manifest = (linux / "Cargo.toml").read_text().split("[profile.dev]")[0]
+    manifest = re.sub(r"(?m)^gpui_(wgpu|linux) = .*\n", "", manifest)
+    manifest = manifest.replace('"gpui_linux/glass-presentation-probe"', '')
+    manifest = manifest.replace("../../.deps/zed-linux/crates/gpui", "../crates/gpui")
+    manifest = manifest.replace('"../../crates/glassloom/src/lib.rs"',
+                                json.dumps(str(ROOT / "crates/glassloom/src/lib.rs")))
+    config = tomllib.loads(manifest)
+    if config["dependencies"]["gpui"].get("path") != "../crates/gpui" or ".deps/" in manifest:
+        raise SystemExit("Review the Linux manifest before testing standalone GPUI")
+    (target / "Cargo.toml").write_text(manifest)
+    shutil.copyfile(linux / "build.rs", target / "build.rs")
+    shutil.copyfile(tree / "Cargo.lock", target / "Cargo.lock")
+    return target
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", help="exact release to replay (default latest stable)")
+    parser.add_argument("--prepare", type=Path, help="leave a patched tree at a new path instead of running tests")
+    args = parser.parse_args()
+    if args.prepare and (args.prepare.exists() or args.prepare.is_symlink()):
+        parser.error("choose an unused destination")
+    with tempfile.TemporaryDirectory(dir=args.prepare.parent if args.prepare else None) as name:
+        work = Path(name)
+        tree = prepare(work, args.version)
+        controls = prepare_controls(tree)
+        if args.prepare:
+            tree.rename(args.prepare)
+            return
+        captures = work / "frames"
+        captures.mkdir()
+        # A shared target can reuse another checkout's unpatched test binary
+        # when the upstream package version and file timestamps are identical.
+        subprocess.run(["cargo", "+stable", "test", "--locked", "-p", "gpui_renderer_wgpu",
+                        "--target-dir", work / "target", "--lib", "--", "--test-threads=1"],
+                       cwd=tree, check=True,
+                       env=dict(os.environ, GLASSLOOM_CAPTURE_DIR=str(captures)))
+        expected = {f"glass-{offset}{suffix}.png" for offset in (0, 9)
+                    for suffix in ("", "-sibling-80", "-sibling-144")}
+        if {p.name for p in captures.glob("glass-*.png") if p.stat().st_size} != expected:
+            raise SystemExit("Incomplete glass captures")
+        if dest := os.getenv("GLASSLOOM_CAPTURE_DIR"):
+            shutil.copytree(captures, dest, dirs_exist_ok=True)
+        subprocess.run(["cargo", "+stable", "check", "--locked", "-p", "gpui_platform_linux",
+                        "--target-dir", work / "target", "--lib"], cwd=tree, check=True)
+        subprocess.run(["cargo", "+stable", "test", "--target-dir", work / "target", "--lib"],
+                       cwd=controls, check=True)
+
+
+if __name__ == "__main__":
+    main()

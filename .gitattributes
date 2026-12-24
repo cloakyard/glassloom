@@ -2,6 +2,7 @@
 /scripts/prepare text eol=lf
 /scripts/prepare-linux text eol=lf
 /patches/*.patch text eol=lf
+/patches/upstream/*.patch text eol=lf whitespace=-blank-at-eol
 
 # The Web builder reads the Rust catalog, checks generated files and hashes
 # the raw module, license and shader bytes. Keep those inputs portable.

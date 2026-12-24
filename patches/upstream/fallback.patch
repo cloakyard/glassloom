@@ -1,0 +1,19 @@
+--- a/crates/gpui_renderer_d3d11/src/directx_renderer.rs
++++ b/crates/gpui_renderer_d3d11/src/directx_renderer.rs
+@@ -489,6 +489,7 @@
+                 PrimitiveBatch::Surfaces(range) => self.draw_surfaces(&scene.surfaces[range]),
+                 // Native views are only composited on macOS.
+                 PrimitiveBatch::NativeViews(_) => Ok(()),
++                PrimitiveBatch::Backdrops(_) => unreachable!("glass painting requires Linux wgpu"),
+             }
+             .with_context(|| {
+                 format!(
+--- a/crates/gpui_platform_apple/src/metal_renderer.rs
++++ b/crates/gpui_platform_apple/src/metal_renderer.rs
+@@ -822,5 +822,6 @@
+                     self.draw_native_views(range, instance_bindings, &command_encoder)
+                 }
+                 PrimitiveBatch::SubpixelSprites { .. } => unreachable!(),
++                PrimitiveBatch::Backdrops(_) => unreachable!("glass painting requires Linux wgpu"),
+             }
+         }

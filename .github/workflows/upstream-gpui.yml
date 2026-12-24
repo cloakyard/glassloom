@@ -1,0 +1,64 @@
+name: Latest stable GPUI
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "33 5 * * *"
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/upstream-gpui.yml'
+      - 'scripts/check-gpui'
+      - 'scripts/ordinary_shader.py'
+      - 'rust-toolchain.toml'
+      - 'crates/glassloom/src/**'
+      - 'patches/upstream/**'
+      - 'patches/zed-linux-*.patch'
+      - 'patches/touch_route.rs'
+      - 'ports/linux/Cargo.toml'
+      - 'ports/linux/build.rs'
+      - 'patches/glass.rs'
+      - 'patches/glass_sampling.rs'
+      - 'ports/linux/renderer/**'
+      - 'shaders/glass.wgsl'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-gpui-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ordered-glass:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_DEV_BUILD_OVERRIDE_DEBUG: '0'
+      GLASSLOOM_CAPTURE_DIR: ${{ github.workspace }}/target/upstream-frames
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            patches
+            ports/linux/renderer
+            crates/glassloom/src
+            scripts
+            shaders
+      - name: Install stable Rust and software Vulkan
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustc +stable -V
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev mesa-vulkan-drivers libxcb1-dev libx11-xcb-dev libasound2-dev
+      - name: Check latest GPUI, ordered rendering and the Linux controls
+        run: scripts/check-gpui
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() && hashFiles('target/upstream-frames/*.png') != '' }}
+        with:
+          name: ordered-glass
+          path: target/upstream-frames/*.png
+          if-no-files-found: error
+          retention-days: 7

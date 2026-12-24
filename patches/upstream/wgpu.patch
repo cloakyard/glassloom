@@ -1,0 +1,173 @@
+--- a/crates/gpui_renderer_wgpu/src/gpui_renderer_wgpu.rs
++++ b/crates/gpui_renderer_wgpu/src/gpui_renderer_wgpu.rs
+@@ -1,4 +1,6 @@
+ mod cosmic_text_system;
++#[allow(dead_code)]
++mod liquid_glass;
+ mod wgpu_atlas;
+ mod wgpu_context;
+ mod wgpu_renderer;
+--- a/crates/gpui_renderer_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_renderer_wgpu/src/wgpu_renderer.rs
+@@ -225,11 +225,7 @@
+     transient_attachments: bool,
+     adapter_info: wgpu::AdapterInfo,
+     depth_texture: Option<DepthTexture>,
+-    /// Read by the headless renderer to create its render target.
+-    #[cfg(all(
+-        not(target_family = "wasm"),
+-        any(test, feature = "bench-support", feature = "test-support")
+-    ))]
++    glass: Option<crate::liquid_glass::GlassTarget>,
+     target_format: wgpu::TextureFormat,
+     max_texture_size: u32,
+ }
+@@ -1301,10 +1297,7 @@
+             transient_attachments: context.supports_transient_attachments(),
+             adapter_info: context.adapter.get_info(),
+             depth_texture: None,
+-            #[cfg(all(
+-                not(target_family = "wasm"),
+-                any(test, feature = "bench-support", feature = "test-support")
+-            ))]
++            glass: None,
+             target_format,
+             max_texture_size,
+         }
+@@ -1414,6 +1407,37 @@
+         );
+         self.prepare_texture_bind_groups(scene);
+         self.ensure_depth_texture(size);
++        let glass = if scene.backdrops.is_empty() {
++            if let Some(glass) = self.glass.as_mut() {
++                glass.release_frame();
++            }
++            None
++        } else {
++            use crate::liquid_glass::GlassTarget;
++            let target = self.glass.get_or_insert_with(|| {
++                GlassTarget::for_format(
++                    &self.resources.device,
++                    self.target_format,
++                    self.adapter_info.device_type == wgpu::DeviceType::Cpu
++                        && GlassTarget::ordinary_scene(&scene.backdrops),
++                    None,
++                )
++            });
++            let extent = (size.width.0 as u32, size.height.0 as u32);
++            let direct = frame_view
++                .texture()
++                .usage()
++                .contains(wgpu::TextureUsages::COPY_SRC);
++            target.prepare_frame(
++                &self.resources.device,
++                &self.resources.queue,
++                extent,
++                direct,
++                &scene.backdrops,
++            );
++            self.glass.as_ref()
++        };
++        let target = glass.map_or(frame_view, |g| g.target(frame_view));
+         let depth_view = &self
+             .depth_texture
+             .as_ref()
+@@ -1431,17 +1455,38 @@
+                     label: Some("main_encoder"),
+                 });
+ 
+-        {
++        let mut batches = scene.batches();
++        let mut quad_cursor: u32 = 0;
++        let mut path_tile_cursor = 0;
++        let mut first = true;
++        // Keep the opaque depth prepass inside the same paint interval as its quads.
++        let mut scan = scene.batches();
++        loop {
++            let mut quad_end = scene.quads.len();
++            if glass.is_some() {
++                quad_end = quad_cursor as usize;
++                for batch in scan.by_ref() {
++                    match batch {
++                        PrimitiveBatch::Quads(range) => quad_end = range.end,
++                        PrimitiveBatch::Backdrops(_) => break,
++                        _ => {}
++                    }
++                }
++            }
+             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                 label: Some("main_pass"),
+                 timestamp_writes: queries
+                     .as_deref_mut()
+                     .and_then(|queries| queries.timestamp_writes()),
+                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+-                    view: frame_view,
++                    view: target,
+                     resolve_target: None,
+                     ops: wgpu::Operations {
+-                        load: wgpu::LoadOp::Clear(clear_color),
++                        load: if first {
++                            wgpu::LoadOp::Clear(clear_color)
++                        } else {
++                            wgpu::LoadOp::Load
++                        },
+                         store: wgpu::StoreOp::Store,
+                     },
+                     depth_slice: None,
+@@ -1464,15 +1509,20 @@
+             self.draw_instances(
+                 &instance_bindings.quads,
+                 &self.resources().pipelines.opaque_quads,
+-                instance_range(0..scene.quads.len()),
++                instance_range(
++                    scene.quads.len() - quad_end..scene.quads.len() - quad_cursor as usize,
++                ),
+                 &mut pass,
+             );
+ 
+             let viewport_width = size.width.0 as f32;
+             let viewport_height = size.height.0 as f32;
+-            let mut quad_cursor: u32 = 0;
+-            let mut path_tile_cursor = 0;
+-            for batch in scene.batches() {
++            let mut boundary = None;
++            for batch in batches.by_ref() {
++                if let PrimitiveBatch::Backdrops(range) = batch {
++                    boundary = Some(range);
++                    break;
++                }
+                 // Quad shaders assign each quad its own depth.
+                 // In every other batch type, the depth is fixed to the position of the quad cursor.
+                 let (minimum_depth, maximum_depth) = if matches!(&batch, PrimitiveBatch::Quads(_)) {
+@@ -1562,11 +1612,20 @@
+                     PrimitiveBatch::Surfaces(_surfaces) => {}
+                     // Native views are only composited by the Metal renderer.
+                     PrimitiveBatch::NativeViews(_) => {}
++                    PrimitiveBatch::Backdrops(_) => unreachable!("handled before drawing"),
+                 }
+             }
+-            if let Some(queries) = queries {
++            if let Some(queries) = queries.as_deref_mut() {
+                 queries.pass_ending(&mut pass);
+             }
++            drop(pass);
++            let Some(range) = boundary else { break };
++            let glass = glass.context("missing backdrop target")?;
++            glass.draw_prepared(&mut encoder, target, range.start, &scene.backdrops[range]);
++            first = false;
++        }
++        if let Some(glass) = glass {
++            glass.present(&mut encoder, frame_view);
+         }
+ 
+         self.resources()
+@@ -2926,6 +2985,9 @@
+     const BLACK: [u8; 4] = [0, 0, 0, 255];
+ 
+     #[cfg(target_os = "linux")]
++    include!("glass_test.rs");
++
++    #[cfg(target_os = "linux")]
+     #[test]
+     fn headless_renderer_draws_quads_with_distinct_colors() -> anyhow::Result<()> {
+         let mut renderer = WgpuHeadlessRenderer::new()?;

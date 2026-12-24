@@ -1,0 +1,183 @@
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -1540,6 +1540,8 @@
+     /// a given rem size.
+     rem_size_override_stack: SmallVec<[Pixels; 8]>,
+     pub(crate) viewport_size: Size<Pixels>,
++    glass_worker: Arc<()>,
++    increased_contrast: bool,
+     requested_width: Option<Pixels>,
+     layout_engine: Option<TaffyLayoutEngine>,
+     pub(crate) root: Option<AnyView>,
+@@ -2755,6 +2757,8 @@
+             rem_size: px(16.),
+             rem_size_override_stack: SmallVec::new(),
+             viewport_size: content_size,
++            glass_worker: Arc::default(),
++            increased_contrast: false,
+             requested_width: None,
+             layout_engine: Some(TaffyLayoutEngine::new()),
+             root: None,
+@@ -5543,6 +5547,45 @@
+         self.insert_quad(quad);
+     }
+ 
++    /// Request a one-time offscreen draw after presenting a visible control
++    /// whose glass appears only during interaction. Call during paint.
++    pub fn prepare_interactive_glass(&mut self, bounds: Bounds<Pixels>) {
++        self.prepare_glass(bounds, crate::GlassPreparation::LIFTED);
++    }
++
++    /// Request at most one preparation worker after the first visible frame.
++    /// Lifted lenses take priority over static panels regardless of paint order.
++    pub fn prepare_glass(&mut self, bounds: Bounds<Pixels>, kind: crate::GlassPreparation) {
++        self.invalidator.debug_assert_paint();
++        if !kind.is_empty()
++            && self.element_opacity() > 0.0
++            && !bounds.intersect(&self.content_mask().bounds).is_empty()
++        {
++            let (requested, _) = self.next_frame.scene.prepare_glass
++                .get_or_insert_with(|| (kind, Arc::downgrade(&self.glass_worker)));
++            requested.insert(kind);
++        }
++    }
++
++    /// Whether the optional first-use glass worker is still preparing pipelines.
++    /// A control can keep animating with quads until its first real lens is cheap.
++    pub fn preparing_interactive_glass(&self) -> bool {
++        Arc::strong_count(&self.glass_worker) > 1
++    }
++
++    /// Increase Contrast supplied by the window host.
++    pub fn increased_contrast(&self) -> bool {
++        self.increased_contrast
++    }
++
++    /// Refresh controls and lenses together when the host preference changes.
++    pub fn set_increased_contrast(&mut self, enabled: bool) {
++        if self.increased_contrast != enabled {
++            self.increased_contrast = enabled;
++            self.refresh();
++        }
++    }
++
+     /// Paint a moving thumb without rounding its two edges separately.
+     /// A zero-blur shadow is one analytic rounded-rect fill. Only the
+     /// raster bounds expand to cover the partially occupied edge pixels.
+@@ -5574,7 +5617,7 @@
+         bounds: Bounds<Pixels>,
+         lens: crate::GlassLens,
+     ) -> bool {
+-        self.try_paint_glass_with_contrast(bounds, lens, false)
++        self.try_paint_glass_with_contrast(bounds, lens, self.increased_contrast)
+     }
+ 
+     /// Explicit accessibility preference for the standalone renderer.
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -64,6 +64,7 @@
+     pub polychrome_sprites: Vec<PolychromeSprite>,
+     pub surfaces: Vec<PaintSurface>,
+     pub backdrops: Vec<GlassBackdrop>,
++    pub prepare_glass: Option<(GlassPreparation, std::sync::Weak<()>)>,
+     pub native_views: Vec<PaintNativeView>,
+     animations: Vec<SpriteAnimation>,
+ }
+@@ -84,6 +85,7 @@
+         self.polychrome_sprites.clear();
+         self.surfaces.clear();
+         self.backdrops.clear();
++        self.prepare_glass = None;
+         self.native_views.clear();
+         self.animations.clear();
+     }
+--- a/crates/gpui_renderer_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_renderer_wgpu/src/wgpu_renderer.rs
+@@ -228,6 +228,7 @@
+     adapter_info: wgpu::AdapterInfo,
+     depth_texture: Option<DepthTexture>,
+     glass: Option<crate::liquid_glass::GlassTarget>,
++    glass_preparation: Option<Arc<crate::liquid_glass::Warmup>>,
+     target_format: wgpu::TextureFormat,
+     max_texture_size: u32,
+ }
+@@ -1186,6 +1187,48 @@
+         }
+ 
+         core.resources.queue.present(frame);
++        // Never retain a surface texture or a window for first-press preparation.
++        #[cfg(target_os = "linux")]
++        {
++            let request = scene.prepare_glass.as_ref();
++            let software = core.adapter_info.device_type == wgpu::DeviceType::Cpu;
++            let task = request.and_then(|(kind, worker)| {
++                use crate::liquid_glass::Warmup;
++                let format = self.surface_config.format;
++                if core.glass.is_none() && core.glass_preparation.is_none() {
++                    if !software && !kind.contains(gpui::GlassPreparation::LIFTED) {
++                        return None;
++                    }
++                    let worker = worker.upgrade()?;
++                    let warmup = Arc::new(Warmup::new(format, software, *kind));
++                    core.glass_preparation = Some(warmup.clone());
++                    Some((warmup, Some(worker)))
++                } else if software && kind.contains(gpui::GlassPreparation::SURFACE) {
++                    // Do not put a ready switch back on its temporary tinted face.
++                    let warmup = Warmup::additional_surface(
++                        format, core.glass_preparation.as_deref(), core.glass.as_ref(),
++                    )?;
++                    Some((Arc::new(warmup), None))
++                } else {
++                    None
++                }
++            });
++            if let Some((warmup, worker)) = task {
++                let device = core.resources.device.clone();
++                let queue = core.resources.queue.clone();
++                if let Err(error) = std::thread::Builder::new()
++                    .name("gpui-glass".into())
++                    .spawn(move || {
++                        warmup.prepare(&device, &queue);
++                        // A lifted control can start before popup preparation completes.
++                        drop(worker);
++                        warmup.prepare_remaining(&device, &queue);
++                    })
++                {
++                    log::warn!("Could not prepare interactive glass: {error}");
++                }
++            }
++        }
+         #[cfg(not(target_family = "wasm"))]
+         if core.atlas.take_dropped_textures() {
+             core.atlas.schedule_reclaim_poll();
+@@ -1320,6 +1363,7 @@
+             adapter_info: context.adapter.get_info(),
+             depth_texture: None,
+             glass: None,
++            glass_preparation: None,
+             target_format,
+             max_texture_size,
+         }
+@@ -1436,14 +1480,19 @@
+             None
+         } else {
+             use crate::liquid_glass::GlassTarget;
++            let pending = self.glass_preparation.take();
+             let target = self.glass.get_or_insert_with(|| {
+-                GlassTarget::for_format(
++                let mut target = GlassTarget::for_format(
+                     &self.resources.device,
+                     self.target_format,
+                     self.adapter_info.device_type == wgpu::DeviceType::Cpu
+                         && GlassTarget::ordinary_scene(&scene.backdrops),
+-                    None,
+-                )
++                    pending.as_ref().and_then(|warmup| warmup.ready()),
++                );
++                if let Some(warmup) = pending {
++                    warmup.share_pipelines(&mut target);
++                }
++                target
+             });
+             let extent = (size.width.0 as u32, size.height.0 as u32);
+             let direct = frame_view

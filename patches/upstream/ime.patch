@@ -1,0 +1,78 @@
+--- a/crates/gpui_platform_linux/src/linux/wayland/client.rs
++++ b/crates/gpui_platform_linux/src/linux/wayland/client.rs
+@@ -372,8 +372,7 @@
+     primary_selection: Option<zwp_primary_selection_device_v1::ZwpPrimarySelectionDeviceV1>,
+     text_input: Option<zwp_text_input_v3::ZwpTextInputV3>,
+     pre_edit_text: Option<String>,
+-    ime_pre_edit: Option<String>,
+-    ime_pre_edit_range: Option<Range<usize>>,
++    ime_pre_edit: Option<ImeInput>,
+     composing: bool,
+     last_ime_cursor_rectangle: Option<ImeCursorRectangle>,
+     // Surface to Window mapping
+@@ -1079,7 +1078,6 @@
+             text_input: None,
+             pre_edit_text: None,
+             ime_pre_edit: None,
+-            ime_pre_edit_range: None,
+             composing: false,
+             last_ime_cursor_rectangle: None,
+             outputs: FxHashMap::default(),
+@@ -2333,10 +2331,13 @@
+                 cursor_end,
+             } => {
+                 state.composing = true;
+-                state.ime_pre_edit_range = text.as_deref().and_then(|text| {
+-                    utf8_byte_range_to_utf16_range(text, cursor_begin, cursor_end)
++                state.ime_pre_edit = text.map(|text| {
++                    if cursor_begin == -1 && cursor_end == -1 {
++                        return ImeInput::HiddenPreedit(text);
++                    }
++                    let range = utf8_byte_range_to_utf16_range(&text, cursor_begin, cursor_end);
++                    ImeInput::SetMarkedText(text, range)
+                 });
+-                state.ime_pre_edit = text;
+             }
+             zwp_text_input_v3::Event::Done { serial } => {
+                 let last_serial = state.serial_tracker.get(SerialKind::InputMethod);
+@@ -2345,10 +2346,9 @@
+                     return;
+                 };
+ 
+-                if let Some(text) = state.ime_pre_edit.take() {
+-                    let range = state.ime_pre_edit_range.take();
++                if let Some(preedit) = state.ime_pre_edit.take() {
+                     drop(state);
+-                    window.handle_ime(ImeInput::SetMarkedText(text, range));
++                    window.handle_ime(preedit);
+                     if let Some(area) = window.get_ime_area() {
+                         let mut state = client.borrow_mut();
+                         set_ime_cursor_rectangle_after_done(
+@@ -2360,7 +2360,6 @@
+                     }
+                 } else {
+                     state.composing = false;
+-                    state.ime_pre_edit_range = None;
+                     drop(state);
+                     window.handle_ime(ImeInput::DeleteText);
+                 }
+--- a/crates/gpui_platform_linux/src/linux/wayland/window.rs
++++ b/crates/gpui_platform_linux/src/linux/wayland/window.rs
+@@ -776,6 +776,7 @@
+ pub enum ImeInput {
+     InsertText(String),
+     SetMarkedText(String, Option<Range<usize>>),
++    HiddenPreedit(String),
+     UnmarkText,
+     DeleteText,
+ }
+@@ -1513,6 +1514,9 @@
+                 ImeInput::SetMarkedText(text, new_selected_range) => {
+                     input_handler.replace_and_mark_text_in_range(None, &text, new_selected_range);
+                 }
++                ImeInput::HiddenPreedit(text) => {
++                    input_handler.set_preedit_with_hidden_cursor(&text);
++                }
+                 ImeInput::UnmarkText => {
+                     input_handler.unmark_text();
+                 }
