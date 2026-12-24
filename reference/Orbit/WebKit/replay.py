@@ -8,6 +8,7 @@ import tempfile
 
 
 STILLS = ("BeforePull", "AfterPull", "SwiftUIRegular", "SwiftUIMenu", "OrbitFrosted", "OrbitClear",
+          "SwiftUISeek", "SwiftUIFavorite", "SwiftUIQueue", "SwiftUILightSaved",
           "ControlsLight", "ControlsChanged", "ControlsDark", "ControlsReset")
 
 
@@ -164,7 +165,15 @@ def replay(out, family, runtime, kind):
                 export_stills(bundle, out)
             except (OSError, subprocess.SubprocessError, ValueError, KeyError) as error:
                 print(f"{family} stills unavailable: {error!r}", file=sys.stderr)
-        result.check_returncode()
+        if result.returncode:
+            # A failed native control should not hide the independent WebKit
+            # renderer diagnosis in the same simulator session.
+            if (out / "contact.json").is_file():
+                try:
+                    verify(json.loads((out / "contact.json").read_bytes()))
+                except (AssertionError, KeyError, ValueError, IndexError) as error:
+                    print(f"{family} WebKit verification failed: {error!r}", file=sys.stderr)
+            result.check_returncode()
         assert process.returncode == 0 and movie.stat().st_size > 0
         verify(json.loads((out / "contact.json").read_bytes()))
         missing = [name for name in STILLS if not (out / f"{name}.png").is_file()]

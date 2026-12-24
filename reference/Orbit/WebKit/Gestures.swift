@@ -30,10 +30,28 @@ final class Gestures: XCTestCase {
             let origin = range.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.5))
             let end = range.coordinate(withNormalizedOffset: CGVector(dx: 0.68, dy: 0.5))
             origin.press(forDuration: 0.45, thenDragTo: end, withVelocity: 180, thenHoldForDuration: 0.35)
+            record("SwiftUISeek")
         }
         menu.tap()
         record("SwiftUIMenu")
-        XCTAssertTrue(app.descendants(matching: .any)["Frosted"].firstMatch.waitForExistence(timeout: 8))
+        let frosted = app.descendants(matching: .any)["Frosted"].firstMatch
+        XCTAssertTrue(frosted.waitForExistence(timeout: 8))
+        frosted.tap()
+        let favorite = app.buttons["Add favorite"].firstMatch
+        XCTAssertTrue(favorite.waitForExistence(timeout: 8))
+        favorite.tap()
+        XCTAssertTrue(app.buttons["Remove favorite"].firstMatch.waitForExistence(timeout: 8))
+        record("SwiftUIFavorite")
+        // iPad puts these destinations above the player. Use their real
+        // accessibility frames instead of assuming a bottom tab bar.
+        let queue = app.buttons["Queue"].firstMatch
+        XCTAssertTrue(queue.waitForExistence(timeout: 8))
+        queue.tap()
+        record("SwiftUIQueue")
+        app.buttons["Switch appearance"].firstMatch.tap()
+        app.buttons["Favorites"].firstMatch.tap()
+        record("SwiftUILightSaved")
+        XCTAssertTrue(app.staticTexts["Favorites"].firstMatch.exists)
     }
 
     func testEdgePull() {
@@ -76,6 +94,9 @@ final class Gestures: XCTestCase {
         volume.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5))
             .press(forDuration: 0.45, thenDragTo: end, withVelocity: 180, thenHoldForDuration: 0.35)
         record("ControlsChanged")
+        // Keep the dark and reset references even if an earlier input
+        // missed. Still fail the test for each incorrect state.
+        continueAfterFailure = true
         XCTAssertTrue(queue.isSelected)
         XCTAssertEqual(toggle.value as? String, "1")
         XCTAssertNotEqual(volume.value as? String, initial)

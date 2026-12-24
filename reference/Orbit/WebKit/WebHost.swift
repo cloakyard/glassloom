@@ -81,7 +81,12 @@ private struct ControlChart: View {
                 Slider(value: $position)
                     .accessibilityLabel("Volume")
                     .accessibilityIdentifier("ChartVolume")
-                Toggle("Repeat", isOn: $repeating).accessibilityIdentifier("ChartRepeat")
+                HStack {
+                    Text("Repeat").accessibilityHidden(true)
+                    Spacer()
+                    Toggle("Repeat", isOn: $repeating).labelsHidden()
+                        .accessibilityIdentifier("ChartRepeat")
+                }
                 HStack {
                     Button(dark ? "Light" : "Dark") { dark.toggle() }
                         .buttonStyle(.glass).accessibilityIdentifier("ChartAppearance")
