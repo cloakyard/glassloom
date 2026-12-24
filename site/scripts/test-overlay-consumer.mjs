@@ -171,9 +171,10 @@ export async function checkDockLens(page, src, backend) {
               throw Error("A stationary lens rebuilt its artwork");
             // Hold position fixed. Only pressure changes. Sample a clear
             // patch between the two labels inside the travelling plate.
-            let pressure;
+            let pressure, deformation = 0;
             const [plateLayer,glassLayer] = tabDockLayers({
-              indicator:dock.indicator, get lift() { return pressure; }
+              indicator:dock.indicator, get lift() { return pressure; },
+              get deformation() { return deformation; }
             });
             for (const dark of [true,false]) {
               const widths = [];
@@ -188,6 +189,17 @@ export async function checkDockLens(page, src, backend) {
               if (!(samples[0]>samples[1] && samples[1]>samples[2]))
                 throw Error("Tab fill snapped during release "+samples);
             }
+            // Exercise the actual lens bounds sent to the shader, keeping
+            // pressure and tab spacing fixed through a sweep and end pull.
+            const [rest,sweep,end] = [0,1,-1].map(value=>{
+              deformation = value;
+              plateLayer.material(box,1,false);
+              return face.getBoundingClientRect();
+            });
+            if (sweep.width<rest.width*1.09 || sweep.height>rest.height*.86 ||
+                end.width>rest.width*.91 || end.height<rest.height*1.1 ||
+                Math.abs(sweep.left+sweep.right-end.left-end.right)>.1)
+              throw Error("A tab sweep or resisted end lost its shape or centre");
             plateLayer.destroy();
             glassLayer.destroy();
             base.destroy();
@@ -198,14 +210,30 @@ export async function checkDockLens(page, src, backend) {
             const pull = a.x-dock.indicator.getBoundingClientRect().x;
             if (pull<4 || pull>16.01 || dock.value!==photo.id)
               throw Error("Tab end failed to resist an outward pull");
+            await settled(3);
+            if (!(dock.deformation<-.9) || photo.getBoundingClientRect().x!==a.x)
+              throw Error("An end hold lost compression or moved the target");
           }
           send("pointermove",.75);
           await frame();
           send(cancel ? "pointercancel" : "pointerup",1);
           for (const animation of dock.indicator.getAnimations()) await animation.finished;
           await settled(0);
-          if (reason || same(pixels,initial) !== cancel) throw Error(backend+" incorrect selection after release");
+          if (reason || dock.deformation!==0 || same(pixels,initial) !== cancel)
+            throw Error(backend+" incorrect selection or residual deformation after release");
           await compare(cancel ? "after cancellation" : "after release");
+          if (cancel) {
+            const layers = tabDockLayers(dock);
+            try {
+              for (const dark of [false,true]) {
+                const ctx = layers[0].material(area,1,dark).foreground.getContext("2d");
+                // Sample above the glyphs, on the same row of the plate.
+                const shade = tab => ctx.getImageData(tab.x+tab.width/2-area.x,10,1,1).data[1];
+                if ((shade(a)-shade(b))*(dark ? 1 : -1)<12)
+                  throw Error("Resting touch selection lost its contrast against the plate");
+              }
+            } finally { layers.forEach(layer=>layer.destroy()); }
+          }
         }
         // Drive the actual compositor animation without relying on frame
         // delivery speed. A keyboard change starts with no finger pressure.

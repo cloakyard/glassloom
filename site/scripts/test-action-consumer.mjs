@@ -104,6 +104,12 @@ async function checkMenuSlides(page,src) {
       let [first,disabled,middle,last] = open();
       if (getComputedStyle(popup).touchAction!=="pinch-zoom" || first.offsetHeight<44)
         throw Error("Missing direct touch menu geometry");
+      const compact = matchMedia("(max-width: 520px)").matches;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const width = Math.min(innerWidth-12,(compact ? 15.625 : 14)*rem);
+      if (Math.abs(popup.getBoundingClientRect().width-width)>1 ||
+          getComputedStyle(popup).borderTopLeftRadius!==(compact ? "32px" : "24px"))
+        throw Error("Menu lost its compact or regular outline");
       for (const reason of ["outside","disabled","second","cancel","resize","translate"]) {
         send(first,"pointerdown",first);
         check(first);

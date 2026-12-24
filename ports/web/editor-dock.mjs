@@ -25,7 +25,7 @@ export function dockOptions(options) {
 // same face. A stationary finger needs no frames after the lift settles.
 function lensFeedback(face,win,spring,invalidate) {
   let frame = 0, held = false, value = 0, width, height;
-  let travel = 0, lastMove = 0;
+  let travel = 0, lastMove = 0, pull = 0, deformation = 0;
   const response = spring.press;
   function draw(now) {
     frame = 0;
@@ -37,6 +37,10 @@ function lensFeedback(face,win,spring,invalidate) {
     }
     const residual = travel ? travel*Math.exp(-Math.max(0,now-lastMove)/65) : 0;
     const stretch = residual > .01 ? residual : 0;
+    // Moving through the bar draws the glass out along the drag.
+    // At a resisted end the same lens shortens and grows taller. Keep
+    // that shape during a stationary hold without running another clock.
+    deformation = (stretch*Math.sqrt(stretch)*(1-pull)-pull)*pressure;
     const pad = Math.max(-1,Math.min(4,spring.lift*lift));
     const x = Math.min(4,pad+stretch), y = pad-.35*stretch;
     const animate = moving || stretch;
@@ -52,16 +56,20 @@ function lensFeedback(face,win,spring,invalidate) {
   }
   return {
     get value() { return value; },
+    get deformation() { return deformation; },
     press(box,started = win.performance.now()) {
       if (!spring.lift || !spring.duration) return;
       held = true;
+      pull = 0;
       width = box.width; height = box.height;
       response.press(started);
       schedule();
     },
-    move(velocity) {
+    move(velocity,overrun) {
       if (!held) return;
-      travel = Math.min(1,Math.abs(velocity)/650)*Math.min(1,spring.lift);
+      pull = overrun*overrun;
+      const peak = face.hasAttribute("data-gl-mouse") ? 650 : 560;
+      travel = Math.min(1,Math.abs(velocity)/peak)*Math.min(1,spring.lift);
       lastMove = win.performance.now();
       schedule();
     },
@@ -75,7 +83,7 @@ function lensFeedback(face,win,spring,invalidate) {
       win.cancelAnimationFrame(frame);
       response.reset();
       held = false;
-      value = travel = frame = 0;
+      value = travel = pull = deformation = frame = 0;
       face.style.removeProperty("--gl-lens-lift");
       face.style.transform = "";
     },
@@ -244,6 +252,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // Keep the profile through the entire landing, even when pressure
       // settles before the translation or a click bypasses the press.
       face.toggleAttribute("data-gl-mouse",e.pointerType==="mouse");
+      face.toggleAttribute("data-gl-direct",e.pointerType==="touch" || e.pointerType==="pen");
       drag = {area:measureDock(), items, start, rtl:root.matches(":dir(rtl)"),
         time:e.timeStamp, speed:0, offset:0,
         left:Math.min(...items.map(item => item.box.left)), right:Math.max(...items.map(item => item.box.right))};
@@ -312,8 +321,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
           drag.speed += (speed-drag.speed)*-Math.expm1(-dt/spring.velocityWindow);
           drag.time = e.timeStamp;
           drag.offset = at-grip.left;
-          if (e.type !== "pointerup") lens.move(drag.speed);
         }
+        if (e.type !== "pointerup") lens.move(drag.speed,limit ? Math.abs(at-edge)/limit : 0);
         place(grip,area,at);
       }
     },
@@ -430,7 +439,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   });
   // The initial layout callback runs before the dock is returned to its host.
   position();
-  return {sync,marker,get lift() { return lens.value; },destroy() {
+  return {sync,marker,get lift() { return lens.value; },get deformation() { return lens.deformation; },destroy() {
     events.abort();
     sizes.disconnect();
     changes.disconnect();

@@ -63,7 +63,7 @@ export function menuCurves() {
 // Reveal the surface from the nearest point to the invoker, including
 // menus that flipped above it or were pushed sideways by a viewport edge.
 // Clip the paint, never scale the hit targets or change layout measurements.
-function reveal(box,source) {
+function reveal(panel,box,source) {
   const axis = (position,size,start,span) => {
     const extent = Math.min(span,Math.max(16,size));
     const offset = Math.min(span-extent,Math.max(0,position-start+(size-extent)/2));
@@ -79,6 +79,10 @@ function reveal(box,source) {
   const start = [top,right,bottom,left];
   const near = vertical ? (top<bottom ? 0 : 2) : (left<right ? 3 : 1);
   const radius = Math.min(80,box.width*.45,box.height*.45);
+  // The compact touch menu has a rounder shoulder. Resolve after the
+  // final placement so closing and reopening match the painted panel.
+  const cornerSize = panel.ownerDocument.defaultView.getComputedStyle(panel).borderTopLeftRadius;
+  const resting = cornerSize.endsWith("px") ? parseFloat(cornerSize) : 24;
   const travel = Math.min(48,start[(near+2)%4]*.2);
   const corner = top<bottom ? (left<right ? 0 : 1) : (left<right ? 3 : 2);
   phases ??= samples();
@@ -86,7 +90,7 @@ function reveal(box,source) {
     const edges = start.map((v,i)=>i===near ? v*(1-unfurl)+travel*(carry-unfurl) :
       Math.abs(i-near)===2 ? v*(1-lead)-travel*(carry-lead) : v*(1-widen));
     const inset = edges.map(v=>(v-shadow).toFixed(2)+"px").join(" ");
-    const corners = start.map((_,i)=>Math.max(0,radius+(24-radius)*(i===corner ? tip : round)).toFixed(2)+"px");
+    const corners = start.map((_,i)=>Math.max(0,radius+(resting-radius)*(i===corner ? tip : round)).toFixed(2)+"px");
     return {clipPath:"inset("+inset+" round "+corners.join(" ")+")",opacity,filter};
   });
 }
@@ -244,7 +248,7 @@ export function menuMotion(panel,signal) {
     const box = panel.getBoundingClientRect();
     if (!sameBox(box,origin.box)) {
       origin.box = box;
-      origin.frames = reveal(box,origin.source);
+      origin.frames = reveal(panel,box,origin.source);
     }
   });
   function stop() {
@@ -319,7 +323,7 @@ export function menuMotion(panel,signal) {
       const touch = panel.hasAttribute("data-touch") || panel.hasAttribute("data-gl-touch");
       if (reduced.matches || !touch || !panel.animate) return;
       const box = panel.getBoundingClientRect();
-      const frames = reveal(box,source);
+      const frames = reveal(panel,box,source);
       if (button) {
         origin = {button,source,box,frames};
         button.setAttribute("data-gl-menu-covered","");

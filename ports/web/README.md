@@ -95,7 +95,9 @@ surface = mountSurface({...options, layers: tabDockLayers(dock)})
 
 The pair caches neutral and accented lettering separately. During a press it reserves the expanded texture width once so the lettering stays sharp at full lift. Clear magnifiers filter the compressed strokes along the rim while keeping the center sharp. With a mouse the bar stays still. The lens grows by 3 px per edge and the label under its center magnifies up to 1.14×. At the boundary both labels return to normal size. With touch or pen the lens can magnify parts of two labels up to 1.17×. The buttons stay in place.
 
-For touch and pen, `overhangX` and `overhangY` add 0.155 of the width and 0.22 of the height beyond the press inset. The bar widens about its center by up to `spread` (0.05 of its width), limited by available space. All three default to zero for a mouse. Pass explicit options such as `tabDockLayers(dock, {zoom: 1.1, spread: 0})` to override those values for every input. Set `--gl-tab-selection` on the dock to a canvas color for the resting capsule.
+For touch and pen, the raised lens adds 15.5–24% of the width beyond the press inset. Narrow tabs get proportionally more room. Pass `overhangX` to set a fixed fraction. The vertical fraction `overhangY` defaults to 0.25. The bar and its artwork widen together about the centre by up to `spread` (0.05 of the bar width), limited by available space. The buttons retain their original hit regions. For a mouse, `spread`, `overhangX` and `overhangY` default to zero. Pass explicit options such as `tabDockLayers(dock, {zoom: 1.1, spread: 0})` to override those values for every input. Set `--gl-tab-selection` on the dock to a canvas color for the resting capsule.
+
+During a touch or pen drag, the lens stretches along a fast sweep and compresses when pulled against either end. The read-only `dock.deformation` ranges from −1 at full compression to 1 at full stretch. Pass `elasticity` to `tabDockLayers` to set the maximum fractional change in width. It defaults to 0.10 and accepts values from 0 to 0.25. Setting it to 0 keeps the press lift and edge resistance. Mouse input retains the smaller pointer lens.
 
 The magnifier rises with travel on a quick switch. Catching it mid-glide preserves its current lift. `settleWidth` controls the rise and landing distance as a fraction of the destination width (default 0.16). `dispersion` caps colour separation at the curved edge (default 0.2 CSS px). Set it to zero to keep only magnification and refraction.
 
@@ -603,7 +605,9 @@ Label each icon button with `aria-label` and attach its action to the original b
 
 Menus open at full size with a mouse or keyboard, including Shift+F10 on a row. With touch, the menu expands over its button and opens upward when there’s more room above. Row menus expand from the contact point. Tap to open, or hold and slide to an enabled item. Lift to choose it. Lift outside the menu and button to dismiss. Short lists also support sliding after opening. Longer lists keep native scrolling.
 
-Dismissal releases the commands and restores focus immediately. An empty surface can briefly fold back into the button. Reopening cancels that return. Reduce Motion skips both animations. Set `--gl-menu-surface` to customise the translucent background. Increased contrast and forced colours use the system canvas.
+Dismissal releases the commands and restores focus immediately. An empty surface can briefly fold back into the button. Reopening cancels that return. Reduce Motion skips both animations.
+
+Touch command menus use a 15.625rem panel with 32px corners on screens up to 520 CSS pixels wide. Wider screens use 14rem and 24px corners. The menu leaves at least 6px on either side of the viewport. Set `--gl-menu-surface` for the translucent fill and `--gl-menu-blur` for the backdrop blur (default `4px`). Increased contrast and forced colours use the system canvas.
 
 To coordinate a custom surface, import `menuTiming` from `index.mjs`. Pass the result of `menuTiming({duration: 320, bounce: 0.16})` as the timing options to `element.animate()`. The returned duration includes settling time (400 ms with these defaults). Check the user’s motion preference before starting a custom animation.
 
