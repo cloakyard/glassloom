@@ -209,6 +209,25 @@ async function checkMenuSlides(page,src) {
         if (log.length || popup.hasAttribute("data-gl-sliding") || popup.style.getPropertyValue("--gl-menu-contact"))
           throw Error("Failed menu cancellation "+reason);
       }
+      // The ink stays put as a single pill moves. Reversing mid-flight
+      // must not jump to the previous destination or delay activation.
+      const centers = [middle,last].map(el=>el.getBoundingClientRect().top);
+      send(middle,"pointerdown",middle);
+      send(middle,"pointermove",last);
+      check(last);
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const pill = getComputedStyle(popup,"::before");
+        const shift = parseFloat(popup.style.getPropertyValue("--gl-menu-shift"));
+        if (pill.content==="none" || pill.pointerEvents!=="none" || !(shift < -10) ||
+            [middle,last].some((el,i)=>el.getBoundingClientRect().top!==centers[i]))
+          throw Error("The moving menu pill jumped, intercepted input or moved its labels");
+      }
+      send(middle,"pointermove",middle);
+      check(middle);
+      send(middle,"pointermove",last);
+      send(middle,"pointercancel",last);
+      if (popup.hasAttribute("data-gl-glide") || popup.style.getPropertyValue("--gl-menu-shift"))
+        throw Error("The moving menu pill survived cancellation");
       send(first,"pointerdown",first);
       send(first,"pointermove",last);
       send(first,"pointermove",middle);

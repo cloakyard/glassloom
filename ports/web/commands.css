@@ -85,6 +85,18 @@
   background: var(--gl-menu-highlight,light-dark(#00000012,#ffffff1f));
   color: inherit;
 }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .gl-command-popup[data-gl-glide]::before {
+    content: ""; position: absolute; pointer-events: none; z-index: -1;
+    inset: var(--gl-menu-box); border-radius: 22px;
+    transform: translateY(var(--gl-menu-shift,0px));
+    opacity: var(--gl-menu-ink,1);
+    background: var(--gl-menu-highlight,light-dark(#00000012,#ffffff1f));
+  }
+  .gl-command-popup[data-gl-sliding][data-gl-glide] button[data-gl-preview]:enabled {
+    background: transparent;
+  }
+}
 @media (forced-colors: active) {
   .gl-command-popup [data-gl-preview] { outline: 2px solid Highlight; outline-offset: -3px; }
 }

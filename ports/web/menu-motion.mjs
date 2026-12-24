@@ -104,10 +104,52 @@ function reveal(panel,box,source) {
   });
 }
 
+// The touch reference moves a single pill across stationary rows. Only
+// the paint trails the contact. The destination owns the release at once.
+const rowSpring = createSpring({duration:165});
+function rowMotion(panel,reduced) {
+  const win = panel.ownerDocument.defaultView;
+  let flight,frame;
+  const sample = now => rowSpring.sample(flight.from,flight.to,flight.velocity,Math.max(0,now-flight.start));
+  function stop() {
+    if (!flight) return;
+    win.cancelAnimationFrame(frame);
+    flight = undefined;
+    panel.removeAttribute("data-gl-glide");
+    panel.style.removeProperty("--gl-menu-box");
+    panel.style.removeProperty("--gl-menu-shift");
+  }
+  function paint() {
+    const {value,velocity} = sample(win.performance.now());
+    const offset = value-flight.to;
+    if (reduced.matches || (Math.abs(offset)<.1 && Math.abs(velocity)<4)) return stop();
+    panel.style.setProperty("--gl-menu-shift",offset.toFixed(2)+"px");
+    frame = win.requestAnimationFrame(paint);
+  }
+  return (previous,next,bounds) => {
+    if (!previous || !next || !bounds || reduced.matches) return stop();
+    // Read geometry only on a change of row. Reversing during a slide
+    // inherits the visible center and speed, including across a divider.
+    const rect = next.getBoundingClientRect();
+    const center = r => (r.top+r.bottom)/2;
+    const start = win.performance.now();
+    const point = flight ? sample(start) : {value:center(previous.getBoundingClientRect()),velocity:0};
+    if (flight) win.cancelAnimationFrame(frame);
+    flight = {start,from:point.value,velocity:point.velocity,to:center(rect)};
+    const x = rect.left-bounds.left-panel.clientLeft;
+    const y = rect.top-bounds.top-panel.clientTop;
+    const box = [y,panel.clientWidth-x-rect.width,panel.clientHeight-y-rect.height,x];
+    panel.style.setProperty("--gl-menu-box",box.map(v=>v+"px").join(" "));
+    panel.setAttribute("data-gl-glide","");
+    paint();
+  };
+}
+
 // A finger can slide across a short list without moving keyboard focus.
 // Leave overflowing menus to native scrolling and preserve pinch zoom.
-function trackRows(panel,signal,onResize,revealing) {
+function trackRows(panel,signal,reduced,onResize,revealing) {
   const win = panel.ownerDocument.defaultView;
+  const glide = rowMotion(panel,reduced);
   const row = node => node?.closest?.('button[role^="menuitem"]:enabled:not([aria-disabled=true])');
   const fits = () => panel.clientHeight > 0 && panel.scrollHeight <= panel.clientHeight &&
     panel.scrollWidth <= panel.clientWidth;
@@ -122,6 +164,7 @@ function trackRows(panel,signal,onResize,revealing) {
   };
   function highlight(next) {
     if (next===active) return;
+    glide(active,next,bounds);
     active?.removeAttribute("data-gl-preview");
     active = next;
     active?.setAttribute("data-gl-preview","");
@@ -312,7 +355,7 @@ export function menuMotion(panel,signal) {
   const win = panel.ownerDocument.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   let running, origin, returning;
-  const rows = trackRows(panel,signal,() => {
+  const rows = trackRows(panel,signal,reduced,() => {
     // A nested menu may be shorter than its parent. The dialog will
     // already be closed when we need its last visible outline.
     if (!origin) return;

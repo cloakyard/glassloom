@@ -1160,6 +1160,18 @@
   background: var(--gl-menu-highlight,light-dark(#00000012,#ffffff1f));
   color: inherit;
 }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :is(.gl-overflow,.gl-row-menu)[data-gl-glide]::before {
+    content: ""; position: absolute; pointer-events: none; z-index: -1;
+    inset: var(--gl-menu-box); border-radius: 22px;
+    transform: translateY(var(--gl-menu-shift,0px));
+    opacity: var(--gl-menu-ink,1);
+    background: var(--gl-menu-highlight,light-dark(#00000012,#ffffff1f));
+  }
+  :is(.gl-overflow,.gl-row-menu)[data-gl-sliding][data-gl-glide] button[role^=menuitem][data-gl-preview]:enabled {
+    background: transparent;
+  }
+}
 @media (forced-colors: active) {
   :is(.gl-overflow,.gl-row-menu) [data-gl-preview] { outline: 2px solid Highlight; outline-offset: -3px; }
 }
