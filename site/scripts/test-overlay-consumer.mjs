@@ -351,7 +351,7 @@ export async function checkOverlay(page, src, backend) {
         layers:[{target:third,enabled:() => extra,material:() => ({radius:13,strength:.5})},
           {target:first,enabled:() => enabled,material:() => ({radius:18,strength,clip,
             foreground:overlay && splitInk ? undefined : foreground,...finish})},
-          {target:first,enabled:() => overlay && splitInk,
+          {target:first,enabled:() => splitInk && (overlay || !enabled),
             material:() => ({radius:0,foregroundOnly:true,clip,foreground,...finish})},
           {target:second,enabled:() => pair,material:() => ({radius:16,strength:.7,...upper})},
           {target:fourth,enabled:() => stacked,material:() => ({radius:17,strength:.4})}],
@@ -519,7 +519,19 @@ export async function checkOverlay(page, src, backend) {
       await compare();
       second.style.left = "127px";
       if (await compare()) throw Error("Moving the thumb reuploaded stationary artwork");
+      // With no enclosing panel, a translucent rail must still blend
+      // with the photograph before the thumb samples it. Compare the
+      // overlay with a full composite, including a cache hit and a clip.
+      enabled = false;
+      clip = undefined;
+      await compare();
+      if (copied + blitPixels >= full) throw Error("A bare rail copied the full frame");
       second.style.left = "118px";
+      if (await compare()) throw Error("Moving the bare thumb reuploaded the rail");
+      clip = {x:112,y:156,width:56,height:14};
+      await compare();
+      clip = undefined;
+      enabled = true;
       upper = undefined;
       splitInk = false;
       await compare();

@@ -1,6 +1,6 @@
 // WebGL 2 uses the generated GLSL for the same material as WebGPU. Keep all
 // intermediate rows top-first, including local artwork and layer snapshots.
-import {getWebGLContext, planSnapshot, prepareArtwork, prepareLayers, resizeCanvas, sameForeground, sameMaterial, writeBounds} from "./glass.mjs";
+import {getWebGLContext, overlayCopies, planSnapshot, prepareArtwork, prepareLayers, resizeCanvas, sameForeground, sameMaterial, writeBounds} from "./glass.mjs";
 import {glassFragment, sourceHash} from "./glass-glsl.mjs";
 
 export const vertex = `#version 300 es
@@ -477,9 +477,10 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     if (overlay) {
       // Clear outside the new lenses, including on a move or reversal.
       gl.clear(gl.COLOR_BUFFER_BIT);
-      if (retained.reuse && retained.restore) {
+      const copies = overlayCopies(retained);
+      if (copies) {
         bindSnapshot();
-        for (const rect of retained.restores ?? [retained.restore]) {
+        for (const rect of copies) {
           if (direct) present(rect);
           else {
             const {x, y, width:w, height:h} = rect;

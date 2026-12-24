@@ -173,7 +173,8 @@ export async function checkMediaSlider(page,src) {
       touch:{zoom:1.25,trackExpansion:2}});
     slider.rail.style.height = "5px";
     const [rail,lens] = slider.layers;
-    slider.rail.style.setProperty("--gl-media-track","#0000ff");
+    slider.rail.style.colorScheme = "dark";
+    slider.rail.style.setProperty("--gl-media-track","light-dark(#ff0000,#0000ff)");
     const center = () => {
       const box = slider.thumb.getBoundingClientRect();
       return Math.round(box.left+box.width/2-field.getBoundingClientRect().left);

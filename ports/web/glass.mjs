@@ -421,16 +421,38 @@ export function planSnapshot(batches, painting, previous, overlaySource, allocat
         if (writes.length) restores.push(writeBounds(writes));
       }
     }
+    // A bare translucent rail blends over a cleared overlay. Before
+    // copying that write back for a later lens, it needs the underlying
+    // pixels, including the transparent padding around its rounded ends.
+    // Seed only uncovered ink. A preceding panel already paints its
+    // entire scissor, and the last batch never feeds another reader.
+    let underlays;
+    if (!reuse) {
+      for (let i = 0; i < lower.length; i++) {
+        const {foregroundOnly, rect} = lower[i];
+        if (!foregroundOnly) continue;
+        let j = i;
+        while (j && !covers(lower[j-1].rect, rect)) j--;
+        if (!j) (underlays ??= []).push(rect);
+      }
+    }
     // Never retain live image nodes. A new composite needs the intervening
     // writes through the final batch on both renderers, even on frame one.
     if (painting === undefined) lower.length = 0;
-    return {painting, lower, top, region, parts, patches, restore, restores, reuse,
+    return {painting, lower, top, region, parts, patches, restore, restores, underlays, reuse,
       compose:!reuse && batches.length > 1};
   }
   // A keyed full frame starts in the snapshot too. Every intervening
   // write is copied back, so the very first drag can reuse the composite.
   if (painting === undefined) lower.length = 0;
   return {painting, lower, top, reuse:same, compose:!same && batches.length > 1};
+}
+
+// Both backends copy from the uploaded snapshot before the first draw.
+// A reuse already contains the composited rail, even if the thumb moved.
+export function overlayCopies(plan) {
+  if (!plan?.restore) return;
+  return plan.reuse ? plan.restores ?? [plan.restore] : plan.underlays;
 }
 
 export function prepareLayers(lenses, width, height, snapshotSource = false) {
@@ -760,9 +782,10 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           }
         } else device.queue.copyExternalImageToTexture({source}, {texture: retained ? backdrop : frame}, {width, height});
       }
-      if (retained?.reuse && retained.restore) {
+      const copies = overlayCopies(retained);
+      if (copies) {
         startPass(encoder, target, false).end();
-        for (const {x, y, width, height} of retained.restores ?? [retained.restore]) {
+        for (const {x, y, width, height} of copies) {
           const origin = {x, y};
           encoder.copyTextureToTexture({texture:backdrop, origin}, {texture:frame, origin}, {width, height});
         }
@@ -849,7 +872,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           // The snapshot already includes every lower write.
           if (store) filtered = {rect:footprint, depth:ready};
         }
-        const pass = startPass(encoder, target, !overlay || batch !== batches[0]);
+        const pass = startPass(encoder, target, !overlay || !!copies || batch !== batches[0]);
         for (const layer of layers) {
           const {rect} = layer;
           if (layer.image && !layer.artwork) liveImages ??= new Map();

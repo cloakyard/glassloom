@@ -112,14 +112,17 @@
 .gl-media-slider:has(> input:disabled) { opacity: .45; }
 .gl-media-slider > input[type=range]:disabled { cursor: default; }
 .gl-media-rail {
-  --gl-media-track: #80808055;
   --gl-media-direction: to right;
   position: absolute; inset: calc(50% - 2.5px) 0 auto; height: 5px;
   direction: ltr; border-radius: 99px; pointer-events: none;
-  background: linear-gradient(var(--gl-media-direction),currentColor var(--progress),var(--gl-media-track) var(--progress));
+  /* Resolve theme-dependent track colours on the rail for the offscreen
+     canvas too. No border is drawn. */
+  border: 0 solid var(--gl-media-track, #80808055);
+  background: linear-gradient(var(--gl-media-direction),currentColor var(--progress),var(--gl-media-track, #80808055) var(--progress));
 }
 @media (any-pointer: coarse) {
   .gl-media-rail { inset-block-start: calc(50% - 3px); height: 6px; }
+  .gl-media-thumb { color: var(--gl-media-thumb, white); }
 }
 .gl-media-thumb {
   position: absolute; top: 50%; inset-inline-start: var(--progress);

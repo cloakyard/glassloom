@@ -3917,7 +3917,9 @@ To inspect a SwiftUI menu in light and dark mode, run `./scripts/compare-touch -
 
 Use `./scripts/compare-touch --tabs iPhone` or `./scripts/compare-touch --tabs iPad` for a SwiftUI `TabView` with three destinations. The test logs the native target frames and the page visible after a tap, a hold, two opposite drags and a final tap. Compare the glass outline against the stationary stripes and use the gesture files to identify release. The tab bar can appear at different edges on phone and tablet.
 
-Both exploratory studies accept a 26.x simulator when 27.x is unavailable. With XCTest touch input on an iPhone 17 simulator running iOS 26.5, the four-command menu measured about 250 × 208 pt. The raised middle tab measured about 116 × 73 pt on a 274 pt bar. Compare at the same bar width and screen scale. Gaps in the recording can hide the first frames of a tap. Only the dedicated 27.x run counts towards release verification.
+Use `./scripts/compare-touch --sliders iPhone` or `./scripts/compare-touch --sliders iPad` for two 252 pt tracks. The continuous slider starts at halfway. The second has five stops. Match the numbered contact files to the holds, end pull, return, rail presses and stepped drags in the test log. Each `Slider result` reports the continuous value in thousandths and the step from 0 to 4.
+
+The exploratory studies accept a 26.x simulator when 27.x is unavailable. With XCTest touch input on an iPhone 17 simulator running iOS 26.5, the four-command menu measured about 250 × 208 pt. The raised middle tab measured about 116 × 73 pt on a 274 pt bar. Compare at the same bar width and screen scale. Gaps in the recording can hide the first frames of a tap. Only the dedicated 27.x run counts towards release verification.
 
 ## Give users an appearance setting
 

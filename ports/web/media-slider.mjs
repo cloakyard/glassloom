@@ -97,7 +97,9 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction}) {
       expansion = (thumb.dataset.contact==="touch" ? touch : pointer).trackExpansion;
       const thickness = box.height+expansion*lift;
       const style = win.getComputedStyle(rail);
-      const filled = style.color, unfilled = style.getPropertyValue("--gl-media-track").trim();
+      // A detached canvas has no access to the rail's color-scheme or
+      // currentColor. Both paints must arrive as resolved colours.
+      const filled = style.color, unfilled = style.borderTopColor;
       const rtl = style.direction==="rtl";
       return {foregroundOnly:true,...ink(paintBounds(box),scale,[filled,unfilled,amount,rtl,thickness].join("/"),(ctx,w,total) => {
         const h = thickness;

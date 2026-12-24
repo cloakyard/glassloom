@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-c10b7ada94455dfd",
+  "version": "glassloom-7ac00f4ffa20ce5e",
   "sha256": "e0a2d33a074e7f5d5bdab0fee105f5ee8d521d5250b0035a6652b0de4b782d6c",
   "reproducible": true,
   "browsers": {
@@ -591,7 +591,7 @@
       },
       "overlay": {
         "WebGPU": {
-          "frames": 156,
+          "frames": 159,
           "full": 82251,
           "partial": 28368,
           "regularCopy": 28368,
@@ -609,7 +609,7 @@
           "stationaryDraws": 0
         },
         "WebGL 2": {
-          "frames": 161,
+          "frames": 164,
           "full": 82251,
           "partial": 28368,
           "regularCopy": 28368,
