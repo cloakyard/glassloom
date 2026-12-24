@@ -76,7 +76,7 @@ article>div,article>p{padding:8px 14px}.frame{height:116px}h2{font-size:17px}
 <figure><figcaption></figcaption><img alt=""></figure>
 </section>
 <input id="clock" aria-label="Milliseconds since input" type="range" min="0" step="1" value="50">
-<small>Each side holds its last complete frame. A negative timestamp is the resting sample before input.
+<small>Each side holds its last complete frame. A negative timestamp marks the last sample before this gesture.
 These raw window crops show timing. Use the stills above for color comparisons.</small>
 </details>
 <details id="motion" hidden><summary></summary><p></p><section></section></details>
@@ -99,13 +99,13 @@ const caption=key=>sample.titles?.[key]||labels[fieldName(key)]+
  fieldName(key)!==key?(key.endsWith('-press')?' · Press at 100 ms':' · Release outside'):'');
 const labels={
  'repeat-press':'Second press at 100 ms',
- lifted:'Hold still · Off','selected-lifted':'Hold still · On',
+ lifted:'Hold still at starting value','selected-lifted':'Hold still · On',
  'after-recoil':'After the switch settles',
  regrip:'Press again during recoil',redrag:'Drag again',
  'plum-off':'Off on plum',plum:'Enabled on plum','plum-disabled':'Disabled on plum',
  'white-return':'Teal to white','black-return':'White to black',
  black:'Black',gray:'Gray',white:'White',amber:'Amber',blue:'Blue',teal:'Return to teal',
- steady:'Stationary hold','cancel-press':'Interrupt hold','after-press':'Lift both contacts',ready:'Press again',rest:'At rest',held:'Press and hold',outside:'Move outside',cancelled:'Release outside',returned:'Before lift','returned-hold':'Hold after re-entry',released:'Release inside',preview:'Drag preview',aborted:'System cancellation','before-second':'Drag before second contact',interrupted:'Second contact','both-up':'Both fingers lifted',forward:'Drag forward',reverse:'Reverse drag',middle:'Middle',settled:'Release after reversal','selected-hold':'Press selected value',crossed:'Cross to lower arrow','crossed-release':'Release on lower arrow',mixed:'Mixed selection',selected:'Selected',disabled:'Disabled','disabled-held':'Press while disabled',blocked:'Release while disabled','disabled-mixed':'Disabled and mixed','disabled-off':'Disabled and off',minimum:'Minimum',maximum:'Maximum'};
+ steady:'Stationary hold','cancel-press':'Interrupt hold','after-press':'Lift both contacts',ready:'Press again',rest:'At rest',held:'Press and hold',outside:'Move outside',cancelled:'Release outside',returned:'Before lift','returned-hold':'Hold after re-entry',released:'Release inside',preview:'Drag preview',aborted:'System cancellation','before-second':'Drag before second contact',interrupted:'Second contact','both-up':'Both fingers lifted',forward:'Drag forward',reverse:'Reverse drag',middle:'Middle',settled:'Release after reversal','selected-hold':'Press selected value',crossed:'Cross to lower arrow (legacy)','crossed-early':'Before repeat','crossed-limit':'Holding at minimum','crossed-release':'Release on lower arrow',mixed:'Mixed selection',selected:'Selected',disabled:'Disabled','disabled-held':'Press while disabled',blocked:'Release while disabled','disabled-mixed':'Disabled and mixed','disabled-off':'Disabled and off',minimum:'Minimum',maximum:'Maximum'};
 const {studies,touch}=data,keys=Object.keys;
 const options=(id,list,label)=>el(id).replaceChildren(...list.map((k,i)=>new Option(label(k,i),k)));
 let contact=false,large=true,sample,steps;
@@ -192,13 +192,14 @@ function draw(){
 function showFilm(traces){
  const panel=el('film'),leg=el('leg'),clock=el('clock');
  const labels=contact?['First contact','Second contact']:['SwiftUI','Glassloom'];
+ const gestures={press:contact?'Repeated press':'Initial press',exit:'Move outside',cancel:'Release outside',cross:'Cross to lower arrow',reverse:'Drag left',forward:'Drag right'};
  const clips=contact?{press:[traces.contact?.clips?.press,traces.contact?.clips?.repeat]}:
-  Object.fromEntries(['press','reverse','forward'].map(k=>[k,[traces.swiftui?.clips?.[k],traces.gpui?.clips?.[k]]]));
+  Object.fromEntries(keys(gestures).map(k=>[k,[traces.swiftui?.clips?.[k],traces.gpui?.clips?.[k]]]));
  const available=keys(clips).filter(k=>clips[k].every(Boolean));
  panel.hidden=!available.length;
  if(panel.hidden){clock.oninput=leg.onchange=null;return}
  const old=leg.value;
- options('leg',available,k=>({press:contact?'Repeated press':'Initial press',reverse:'Drag left',forward:'Drag right'})[k]);
+ options('leg',available,k=>gestures[k]);
  if(available.includes(old))leg.value=old;
  clock.oninput=()=>{
   const ms=Number(clock.value);
@@ -220,7 +221,7 @@ function showFilm(traces){
  };
  leg.onchange=()=>{
   clock.max=Math.floor(Math.min(...clips[leg.value].map(c=>c.duration)));
-  clock.value=leg.value==='press'?50:500;
+  clock.value=leg.value==='press'?50:leg.value==='cross'?900:leg.value==='exit'||leg.value==='cancel'?100:500;
   clock.oninput();
  };
  leg.onchange();

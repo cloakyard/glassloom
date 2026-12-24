@@ -239,7 +239,7 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         trace.mark("start")
         try await mouse(.leftMouseDown, start)
         try await frame("held", wait: 100)
-        if kind == .toggleSwitch {
+        if kind == .toggleSwitch || kind == .slider {
             // A still can arrive partway through lift. Pair it with a
             // stationary lens before the first drag in each direction.
             try await frame("lifted", wait: 300)
@@ -300,18 +300,24 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
 
         if kind == .stepper {
             _ = await command(1) // Reset to the middle before crossing the seam.
+            let crossing = ControlTrace(recording, scale: scale)
+            try await crossing.start()
             try await Task.sleep(for: .milliseconds(240))
+            crossing.mark("down")
             try await mouse(.leftMouseDown, start)
             try await Task.sleep(for: .milliseconds(90))
             let lower = CGPoint(x: 180, y: 176)
+            crossing.mark("cross")
             try await mouse(.leftMouseDragged, lower)
-            // At 850 ms the final repeat races the screenshot. Keep the
-            // diagnostic still, then hold through the lower limit so the
-            // binding and exact callback count are deterministic.
-            try await frame("crossed", wait: 850)
-            try await Task.sleep(for: .milliseconds(500))
+            // Compare the active lower arrow before repeat begins and
+            // the disabled arrow after repeat stops. A still at 850 ms
+            // can catch different sides of the last tick on the two hosts.
+            try await frame("crossed-early", wait: 180)
+            try await frame("crossed-limit", wait: 1170)
+            crossing.mark("release")
             try await mouse(.leftMouseUp, lower)
             try await frame("crossed-release", settled: true)
+            try await crossing.finish(directory.appendingPathComponent("crossing"))
         }
     }
     if kind == .checkbox || kind == .toggle {

@@ -18,7 +18,8 @@ REGIONS = {"Picker": (160, 24), "Checkbox": (16, 16), "Switch": (70, 34),
            "Capacity": (240, 16), "CapacityRing": (58, 58)}
 INDICATOR_Y = {"Progress": 70, "ProgressRing": 130, "Capacity": 190, "CapacityRing": 270}
 POINTER = """rest held lifted outside cancelled returned returned-hold released
-             selected-hold selected-lifted reverse forward settled crossed crossed-release""".split()
+             selected-hold selected-lifted reverse forward settled crossed crossed-early
+             crossed-limit crossed-release""".split()
 CONTACT = """rest held outside cancelled repeat-press steady cancel-press after-press ready
              preview regrip redrag aborted before-second interrupted
              both-up after-recoil forward reverse middle returned released""".split()
@@ -125,7 +126,7 @@ def filmstrip(control, scale, pixels, times, start, stop, duration):
         return None
     end = min(stop, start + duration)
     last = np.searchsorted(times, end, side="right" if end < stop else "left")
-    half = (40 if control == "Switch" else 150) * scale
+    half = (REGIONS[control][0] // 2 + 5) * scale
     x = pixels.shape[2] // 2
     frames = []
     last_image = None
@@ -162,13 +163,21 @@ def motion(folder, channels, control, scale):
             continue
         baseline = before[-1]
         clips = {}
-        if control in ("Switch", "Slider"):
+        if not bar:
             clips["press"] = filmstrip(control, scale, pixels, stamps, marks["start"], marks["exit"], .2)
+        if not bar and channel != "contact":
+            clips["exit"] = filmstrip(control, scale, pixels, stamps, marks["exit"], marks["up"], .6)
+            if stamps[-1] > marks["up"]:
+                clips["cancel"] = filmstrip(control, scale, pixels, stamps, marks["up"], stamps[-1], .5)
+        if control in ("Switch", "Slider"):
             travel = path.parent / "travel/motion"
             if travel.is_dir():
                 clock, images, legs = recorded_stream(travel, width, height)
                 for name, end in (("reverse", "forward"), ("forward", "release")):
                     clips[name] = filmstrip(control, scale, images, clock, legs[name], legs[end], .7)
+        if control == "Stepper" and channel != "contact" and (path.parent / "crossing").is_dir():
+            clock, images, legs = recorded_stream(path.parent / "crossing/motion", width, height)
+            clips["cross"] = filmstrip(control, scale, images, clock, legs["cross"], legs["release"], 1.4)
         repeat = "repeatStart" in marks
         if repeat:
             if (channel != "contact" or bar
@@ -272,7 +281,7 @@ def indicators(folder):
 
 def control_edges(regions, scale, control, settings):
     """Compare both sides of a known contour without diluting the rim with the face."""
-    if control == "Switch":
+    if control in ("Switch", "Slider"):
         if (settings["reduceMotion"] or settings["reduceTransparency"] or settings["increaseContrast"]
                 or not settings["os"].startswith("Version 26.")):
             return {}
@@ -292,6 +301,12 @@ def control_edges(regions, scale, control, settings):
             if offset is None:
                 continue
             distance = np.hypot(np.maximum(abs(x - offset) - 10, 0), dy) - 15
+        elif control == "Slider":
+            # Quartz presses the 60% stop, 25 pt to the right of center.
+            # The vertical exit keeps this position until mouse-up.
+            if stage not in ("lifted", "outside"):
+                continue
+            distance = np.hypot(np.maximum(abs(x - 25) - 3, 0), dy) - 10
         bands = ((distance > -2) & (distance <= 0), (distance > 0) & (distance <= 2))
         delta = np.abs(native - regions["gpui"][stage])
         edges[stage] = [round(float(delta[band].mean()), 2) for band in bands]
@@ -333,6 +348,18 @@ def sample(folder, control):
         raise ValueError(f"Unpaired pointer capture in {folder}")
     drift, interior, revisits = {}, {}, {}
     reference = frames["swiftui"]
+    if control == "Stepper" and {"crossed-early", "crossed-limit"} & reference.keys():
+        for channel in ("swiftui", "gpui"):
+            # A correct final binding can hide a stuck pressed face. Check
+            # the lower half while held, before mouse-up can clear it.
+            states = regions[channel]
+            y = states["minimum"].shape[0] // 2
+            early = min(np.abs(states["crossed-early"][y:] - states[base][y:]).mean()
+                        for base in ("middle", "minimum"))
+            limit = np.abs(states["crossed-limit"][y:] - states["minimum"][y:]).mean()
+            if early < 3 or limit > 2:
+                raise ValueError(f"Missing stepper response or stuck repeat in {folder}/{channel}: "
+                                 f"early {early:.2f}, limit {limit:.2f}")
     if any(k.endswith("-later") for k in reference):
         # Early prominent captures only visited black and white.
         extended = control in ("Glass", "Toggle") or (
