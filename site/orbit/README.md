@@ -63,13 +63,15 @@ With standard settings, the replay requires live Frosted glass in portrait, Clea
 
 The simulator launches the native player separately. Use `SwiftUIRegular.png` and `SwiftUIMenu.png` as system references. The native player uses the current checkout with audio and artwork from the selected build. A successful native capture tells you nothing about the Web renderer.
 
+For smaller controls, compare `ControlsLight.png` with `ControlsChanged.png` for the segmented picker, volume slider and switch. `ControlsDark.png` keeps the changed values while switching appearance. `ControlsReset.png` follows a held press on Reset. Above the controls, each row pairs a 144 pt capsule with a circle. The first two rows show Clear and Regular at 44 pt, followed by the same finishes at 32 pt.
+
 For WebKit, check `pixels` in the trace for the first presentation. The test host compares 256 points inside the panel with the source artwork before the browser adds the text and cover art. It requires at least 192 visible samples and 32 changed samples. Inspect `OrbitFrosted.png` and `OrbitClear.png` alongside the movie for the final system composition. Compare the reported backing size with the viewport to identify a reduced-resolution retry.
 
 The test waits for all four menu row centres to accept hits after the reveal in each orientation. `exposed` records that hit test and `stable` also requires visible ink and a settled clip. DOM samples include recording overhead. A stalled frame or a Solid fallback cannot verify live optics.
 
 The separate top-edge pull runs on a disposable simulator. Compare `BeforePull.png` and `AfterPull.png` with the intervening frames of `replay.mp4`. The neutral stripes pass under native SwiftUI Clear and Regular capsules. Check that Notification Centre actually appeared before interpreting the motion. Use the PNGs for colour comparisons because the movie can blur colour boundaries.
 
-The [Clear](handheld-clear.calibration) and [Regular](handheld-regular.calibration) profiles target the light 248 × 64 pt capsules in the [iPadOS 26.5 simulator chart](https://github.com/cloakyard/glassloom/actions/runs/51506254527). Load one with `GlassProfiles.parse(text)` and pass it to the corresponding layer. Orbit uses the profiles on coarse-pointer header controls and the Regular dock. The album panel and moving magnifiers retain their own settings.
+The [Clear](handheld-clear.calibration) and [Regular](handheld-regular.calibration) profiles target the light 248 × 64 pt capsules in the [iPadOS 26.5 simulator chart](https://github.com/cloakyard/glassloom/actions/runs/51506254527). Load one with `GlassProfiles.parse(text)` and pass it to the corresponding layer. Orbit uses the profiles on coarse-pointer header controls and the Regular dock. Smaller Clear controls cap the bend at their shorter dimension. The album panel and moving magnifiers retain their own settings.
 
 Failed jobs can leave partial captures. A 26 runtime checks behaviour only. Validate touch on physical iOS 27 and iPadOS 27 devices in both appearances. Record the device, build, scale, renderer and accessibility settings. With private notifications hidden, pause a slow pull midway and reverse it. Inspect the curved shoulder separately from the straight edge. Compare the same positions on the return, then test release and an immediate re-grip.
 

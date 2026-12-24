@@ -124,7 +124,16 @@ export function mountGlass(dock,scene,slider) {
   const regular = GlassProfiles.parse(orbitFiles.regular);
   const capsule = value => ({strength:value,
     profiles:coarse.matches ? (value===0 ? clear : value===.5 ? regular : undefined) : undefined});
-  const finish = () => capsule(strength);
+  const finish = (box, _scale, dark) => {
+    const layer = capsule(strength);
+    if (layer.profiles === clear && !dark) {
+      // The chart's longest Clear ray spans one cap diameter. A compact
+      // toolbar button must not sample across the opposite edge.
+      const p = clear.forAppearance(false);
+      layer.bend = Math.min(box.width,box.height,p["surface.refraction"]*p["refraction.scale"]);
+    }
+    return layer;
+  };
   const stops = Array.from({length:50},(_,i) => spring.sample(0,1,0,i*13).value.toFixed(4));
   root.style.setProperty("--response","linear("+stops.join(",")+")");
 
