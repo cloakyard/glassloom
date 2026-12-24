@@ -37,7 +37,7 @@ function switchLayers(rail,thumb,enabled,zoom,dispersion,profiles) {
   ];
 }
 
-// Native activation owns a tap, keyboard or label click. Horizontal drags
+// Native activation owns mouse, keyboard and label clicks. Horizontal drags
 // preview locally and send one native click only if the chosen end changed.
 export function mountSwitch(field,{spring,profiles,zoom=1.12,dispersion=.32,invalidate=()=>{}}={}) {
   const host = field.parentElement, doc = field.ownerDocument, win = doc.defaultView;
@@ -83,6 +83,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1.12,dispersion=.32,inva
       const direction = win.getComputedStyle(field).direction==="rtl" ? -1 : 1;
       const span = rail.offsetWidth-thumb.offsetWidth-4;
       if (span<=0) return false;
+      if (e.pointerType==="touch") e.preventDefault();
       const position = motion.press();
       drag = {checked:field.checked,box:field.getBoundingClientRect(),position,from:position,
         factor:direction/span};
@@ -96,11 +97,14 @@ export function mountSwitch(field,{spring,profiles,zoom=1.12,dispersion=.32,inva
       drag.position = Math.min(1,Math.max(0,drag.from+dx*drag.factor));
       motion.move(drag.position);
     },
-    end() {
+    end(_,event) {
       const {tracking,position,checked} = drag;
       release(false);
-      if (!tracking) return;
-      if (checked!==(position>=.5)) field.click();
+      // Chromium can omit the compatibility click on a quick tap just
+      // after a drag. Activate the native field on touch release and let
+      // bindContact consume any follow-up click, just as for a slide.
+      if (!tracking && event.pointerType!=="touch") return;
+      if (!tracking || checked!==(position>=.5)) field.click();
       return false;
     },
     cancel() { release(true); },

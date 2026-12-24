@@ -119,7 +119,7 @@ const locks = [["drop", "Drop", "D"], ["sound", "All sounds", "A"], ["previews",
   [type=number] { width: 4.3em; font: inherit; padding: 4px 6px; background: light-dark(white, #333843); color: inherit; border-radius: 6px; border: 1px solid var(--site-line-control); }
   .gl-segmented { width: min(100%, 15rem); }
   form :disabled { opacity: .52; }
-  form :focus-visible { outline: 3px solid light-dark(#166dd1, #93caff); outline-offset: 2px; }
+  form :focus-visible:not([role=radio]) { outline: 3px solid light-dark(#166dd1, #93caff); outline-offset: 2px; }
   form p { margin: 14px 0 0 6px; color: inherit; }
   output { font-variant-numeric: tabular-nums; }
   aside { font-size: var(--site-text-body); }

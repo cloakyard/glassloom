@@ -121,6 +121,7 @@ export function mountPicker(group, onChange, optics = {}) {
     return available(i) ? i : -1;
   }
   group.addEventListener("keydown", e => {
+    group.removeAttribute("data-gl-direct");
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const current = cursor();
     if (current < 0) return;
@@ -149,6 +150,9 @@ export function mountPicker(group, onChange, optics = {}) {
       e.preventDefault();
       const origin = hit(e);
       if (origin < 0) return false;
+      // Some browsers keep :focus-visible on a programmatic focus transfer
+      // after touch. Preserve actual focus for keyboard handoff.
+      if (segmented) group.toggleAttribute("data-gl-direct",e.pointerType!=="mouse");
       drag = {origin, over: origin, touch: e.pointerType === "touch",
         box:group.getBoundingClientRect(), direction:win.getComputedStyle(group).direction==="rtl" ? -1 : 1};
       if (motion && origin===selected) drag.from = motion.press();
@@ -182,6 +186,7 @@ export function mountPicker(group, onChange, optics = {}) {
     },
   });
   function reset() {
+    group.removeAttribute("data-gl-direct");
     cancel();
     paint();
   }

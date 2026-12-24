@@ -317,6 +317,14 @@ async function touchscreen(browser, errors) {
     await send("touchMove",strip(.85));
     await send("touchEnd");
     assert.equal(await sound.innerText(),"Ping");
+    const ring = () => page.locator('.gl-segmented [tabindex="0"]').evaluate(el => {
+      const ring = getComputedStyle(el,"::after");
+      return getComputedStyle(el).outlineStyle!=="none" || (ring.content!=="none" && ring.outlineStyle!=="none");
+    });
+    assert(!await ring(),"Touch left a keyboard ring over the segment");
+    await page.keyboard.press("ArrowLeft");
+    assert(await ring(),"Keyboard handoff lost the focus ring");
+    await page.keyboard.press("Escape");
     const previews = page.locator("input[name=previews]");
     const thumb = await points(previews);
     await previews.evaluate(el=>{
@@ -329,6 +337,8 @@ async function touchscreen(browser, errors) {
     await send("touchEnd");
     assert(!await previews.isChecked());
     await previews.tap();
+    // A rapid follow-up tap must work with or without a compatibility click.
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
     assert.deepEqual(await page.evaluate(()=>switchEdits),[false,true]);
     const point = await points(volume);
     await volume.evaluate(el => {
