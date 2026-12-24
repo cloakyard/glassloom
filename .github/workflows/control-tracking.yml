@@ -48,7 +48,9 @@ permissions:
 jobs:
   tracking:
     runs-on: macos-26
-    timeout-minutes: 35
+    # Leave time for the Metal build, comparison and artifact upload even
+    # when the host requires a second sweep with accessibility effects off.
+    timeout-minutes: 46
     env:
       CARGO_INCREMENTAL: '0'
       GLASS_CONTROL_TRACKING: '1'
@@ -76,7 +78,7 @@ jobs:
           ./scripts/prepare
           cargo build --locked -p glassloom-probe
       - name: Compare AppKit pointer tracking and replay direct contacts in Glassloom
-        timeout-minutes: 27
+        timeout-minutes: 36
         run: |
           out="$PWD/target/control-tracking"
           mkdir -p "$out"
@@ -91,6 +93,7 @@ jobs:
           failed=0
           pair() {
             dir="$out/$1/$2/$3"
+            echo "$(date -u +%T) $1 $2 $3"
             mkdir -p "$dir/swiftui" "$dir/gpui" "$dir/contact"
             "$RUNNER_TEMP/$4" "$dir/swiftui" "$2" || failed=1
             target/debug/glassloom-probe "--capture-$5" "$dir/gpui" "$2" || failed=1
@@ -101,6 +104,7 @@ jobs:
             for theme in light dark; do
               # Four read-only controls share a frame. Never send taps to a gauge.
               dir="$out/$1/$theme/Indicators"
+              echo "$(date -u +%T) $1 $theme Indicators"
               mkdir -p "$dir/swiftui" "$dir/gpui"
               "$RUNNER_TEMP/Indicators" "$dir/swiftui" "$theme" || failed=1
               target/debug/glassloom-probe --capture-indicators "$dir/gpui" "$theme" || failed=1
