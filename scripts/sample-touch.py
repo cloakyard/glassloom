@@ -65,20 +65,40 @@ def drag_markers(runs):
 
 
 def slider_drags(pts, runs, paths):
-    strokes = drag_markers(runs)
     names = {2: "beyond", 3: "return", 6: "steps", 7: "steps-return"}
-    if len(paths) != 7 or len(strokes) != len(names):
+    if len(paths) != 7 or len(drag_markers(runs)) != len(names):
         raise ValueError("Expected seven contacts and four visible slider drags")
+    inputs = [(name, f"gesture-{i}.json", paths[i-1], 0, 1 if i in (2, 6) else -1)
+              for i, name in names.items()]
+    return sample_drags(pts, runs, inputs)
+
+
+def control_drags(pts, runs, folder):
+    # The exploratory fixture has twelve contacts. The tap, stationary
+    # picker hold and final tap may have no visible down frame at all.
+    offsets = {"02-press": -80, "03-leave": -80, "04-picker-forward": 0,
+               "05-picker-return": 0, "07-slider-forward": 80, "08-slider-return": 80,
+               "09-switch-on": 195, "10-switch-off": 195, "11-switch-short": 195}
+    inputs = []
+    for stem, offset in offsets.items():
+        path = folder / (stem + ".json")
+        direction = -1 if stem.endswith(("-return", "-off")) else 1
+        inputs.append((stem[3:], path.name, json.loads(path.read_text()), offset, direction))
+    return sample_drags(pts, runs, inputs)
+
+
+def sample_drags(pts, runs, inputs):
+    strokes = drag_markers(runs)
+    if len(strokes) != len(inputs):
+        raise ValueError(f"Expected {len(inputs)} complete drags, observed {len(strokes)}")
     timeline = {}
     selected = {}
-    for (index, name), (d, m, u) in zip(names.items(), strokes):
-        path = paths[index-1]
+    for (name, filename, path, offset, direction), (d, m, u) in zip(inputs, strokes):
         trace = contacts(path)
-        forward = name in ("beyond", "steps")
-        if (path[-1]["x"]-path[0]["x"])*(1 if forward else -1) <= 0:
-            raise ValueError(f"Unexpected slider direction in gesture-{index}")
+        if (path[-1]["x"]-path[0]["x"])*direction <= 0:
+            raise ValueError(f"Unexpected drag direction in {filename}")
         down, move, up = (float(pts[i]) for i in (d, m, u))
-        info = {"file": f"gesture-{index}.json", "input": trace,
+        info = {"file": filename, "input": trace,
                 "down": down, "movementBegan": move, "up": up, "frames": {}}
         timeline[name] = info
         # A slow simulator can merge contacts or reorder presentation
@@ -100,7 +120,7 @@ def slider_drags(pts, runs, paths):
             frame = lo + int(np.argmin(abs(pts[lo:hi]-moment)))
             if abs(pts[frame]-moment) <= .1:
                 info["frames"][phase] = float(pts[frame])
-                selected.setdefault(frame, []).append((name, phase, 0))
+                selected.setdefault(frame, []).append((name, phase, offset))
     return timeline, selected
 
 
@@ -191,6 +211,14 @@ def sample(movie, output, hold_only=False):
                 frames.append(np.array(frame.convert("RGB")))
         check_slider_hold(*frames, scale)
         print("Visible slider rail, backdrop and rim at", scale, "×. Still frames only.")
+        return
+    if conditions.get("fixture") == "controls" and (output/"01-tap.json").exists():
+        timeline, selected = control_drags(pts, runs, output)
+        export_frames(ffmpeg, output, selected, scale)
+        report = {"scale": scale, "exploratory": True, "movieSeconds": timeline}
+        (output/"timeline.json").write_text(json.dumps(report, indent=2)+"\n")
+        for name, entry in timeline.items():
+            print(name, entry.get("excluded") or list(entry["frames"]))
         return
     if conditions.get("fixture") == "sliders":
         paths = sorted(output.glob("gesture-*.json"))

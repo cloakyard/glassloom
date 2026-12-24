@@ -1,6 +1,8 @@
 """Exercise the SwiftUI touch capture reader with known input and video clocks."""
+import json
 from pathlib import Path
 import runpy
+import tempfile
 import unittest
 
 import numpy as np
@@ -17,6 +19,33 @@ def point(seconds, x, phase="move"):
 
 
 class TouchMotionTests(unittest.TestCase):
+    def test_control_drags_keep_their_own_rows_and_clocks_after_a_late_picker(self):
+        names = ("02-press", "03-leave", "04-picker-forward", "05-picker-return",
+                 "07-slider-forward", "08-slider-return", "09-switch-on", "10-switch-off",
+                 "11-switch-short")
+        pts = np.arange(1800)/100
+        runs = [(phase, start+offset) for start in range(0, 1800, 200)
+                for phase, offset in enumerate((0, 50, 150))]
+        # One delayed picker frame and a stationary hold between controls.
+        runs[7] = (1, 480)
+        runs[12:12] = [(0, 760), (2, 790)]
+        read = reader["control_drags"]
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for name in names:
+                dx = -10 if name.endswith(("-off", "-return")) else 10
+                trace = [point(0, 0, "down"), point(.5, dx), point(1.5, dx, "up")]
+                (folder/(name+".json")).write_text(json.dumps(trace))
+            entries, selected = read(pts, runs, folder)
+            self.assertIn("excluded", entries["picker-forward"])
+            self.assertFalse(entries["picker-forward"]["frames"])
+            self.assertIn(("press", "up", -80), selected[150])
+            self.assertIn(("picker-return", "up", 0), selected[750])
+            self.assertIn(("slider-forward", "up", 80), selected[950])
+            self.assertIn(("switch-short", "up", 195), selected[1750])
+            with self.assertRaisesRegex(ValueError, "complete drags"):
+                read(pts, runs[1:], folder)
+
     def test_stationary_grip_survives_a_missing_drag_marker_without_borrowing_frames(self):
         # One red frame for the stationary grip. The next drag starts
         # with a green frame and cannot supply a release for this grip.
