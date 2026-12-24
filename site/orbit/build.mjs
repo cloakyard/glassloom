@@ -24,6 +24,8 @@ export async function buildOrbit(destination) {
     assert.equal(await readFile(join(module,"glass-"+digest+".wgsl"),"utf8"),shader);
 
     const media = soundtrack();
+    const clear = await read("handheld-clear.calibration");
+    const regular = await read("handheld-regular.calibration");
     await writeFile(join(app,"glass.mjs"),(await read("glass.mjs")).replaceAll("./glassloom/","./"+version+"/"));
     const entry = (await read("player.mjs")).replaceAll("./glassloom/","./"+version+"/");
     const {outputFiles:[script]} = await build({stdin:{contents:entry,resolveDir:app},bundle:true,
@@ -34,7 +36,7 @@ export async function buildOrbit(destination) {
     const body = await read("player.html");
     const html = body.replace("<!-- styles -->",()=>"<style>"+styles.join("\n")+"\n"+css+"</style>")
       .replace("<!-- app -->",()=>"<!-- "+license.trim()+" -->\n<script>const orbitFiles="+
-        JSON.stringify({media,version,shader})+";\n"+script.text+"</script>");
+        JSON.stringify({media,version,shader,clear,regular})+";\n"+script.text+"</script>");
     assert.doesNotMatch(script.text,/<\/script/i);
     assert.doesNotMatch(html,/<(?:script|link)\b[^>]*(?:src|href)=/i);
     await writeFile(destination,html,{flag:"wx"});

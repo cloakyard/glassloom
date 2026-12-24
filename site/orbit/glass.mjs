@@ -1,6 +1,7 @@
 import {artwork,tabDockLayers} from "./glassloom/dock-lens.mjs";
 import {bindContact} from "./glassloom/contact.mjs";
 import {menuCurves,menuTiming} from "./glassloom/menu-motion.mjs";
+import {GlassProfiles} from "./glassloom/profiles.mjs";
 import {createSpring} from "./glassloom/spring.mjs";
 import {editorLayer,mountSurface} from "./glassloom/surface.mjs";
 
@@ -116,7 +117,14 @@ export function mountGlass(dock,scene,slider) {
     [tab,new Path2D(tab.querySelector("path").getAttribute("d"))]));
   const photo = new Image();
   let strength = .5, solid = false, loaded = false, covered = false;
-  const finish = () => ({strength});
+  // The handheld stripe chart measures standalone capsules. Keep its
+  // light-mode calibration off the album panel and magnifying lenses.
+  const coarse = matchMedia("(any-pointer:coarse)");
+  const clear = GlassProfiles.parse(orbitFiles.clear);
+  const regular = GlassProfiles.parse(orbitFiles.regular);
+  const capsule = value => ({strength:value,
+    profiles:coarse.matches ? (value===0 ? clear : value===.5 ? regular : undefined) : undefined});
+  const finish = () => capsule(strength);
   const stops = Array.from({length:50},(_,i) => spring.sample(0,1,0,i*13).value.toFixed(4));
   root.style.setProperty("--response","linear("+stops.join(",")+")");
 
@@ -164,7 +172,7 @@ export function mountGlass(dock,scene,slider) {
       {...editorLayer(get("finish"),finish),enabled:()=>!covered},
       {...editorLayer(get("theme-face"),finish),enabled:()=>!covered},
       ...tabDockLayers(dock,{
-        finish:()=>({strength:Math.max(.42,strength)}),
+        finish:()=>capsule(Math.max(.42,strength)),
         paintIcon(ctx,tab,selected) {
           ctx.lineWidth = selected ? 2.2 : 1.9;
           ctx.stroke(glyphs.get(tab));
@@ -197,6 +205,7 @@ export function mountGlass(dock,scene,slider) {
   }
   new ResizeObserver(syncCover).observe(settings);
   touchMenu.addEventListener("change",syncCover);
+  coarse.addEventListener("change",surface.invalidate);
   mountFinishMenu(settings);
   photo.onload = () => { loaded = true; surface.invalidate(); };
   photo.src = orbitFiles.media.woodland;

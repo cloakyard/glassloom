@@ -61,9 +61,13 @@ The [mobile WebKit replay](../../reference/Orbit/WebKit) loads the offline file 
 
 With standard settings, the replay requires live Frosted glass in portrait, Clear in landscape and a live renderer after rotation. It checks for an active glass layer as the seek thumb lifts and the tab lens moves between destinations before selection changes. Reduce Motion skips travel checks. Increased Contrast and Reduce Transparency allow solid controls. These traces record control state. Inspect the movie for visual defects.
 
+Check `pixels` in the trace for the first presentation. The test host compares 256 points inside the panel with the source artwork before the browser adds the text and cover art. It requires at least 192 visible samples and 32 changed samples. Inspect `OrbitFrosted.png` and `OrbitClear.png` alongside the movie for the final system composition.
+
 The test waits for all four menu row centres to accept hits after the reveal in each orientation. `exposed` records that hit test and `stable` also requires visible ink and a settled clip. DOM samples include recording overhead. A stalled frame or a Solid fallback cannot verify live optics.
 
 The separate top-edge pull runs on a disposable simulator. Compare `BeforePull.png` and `AfterPull.png` with the intervening frames of `replay.mp4`. The neutral stripes pass under native SwiftUI Clear and Regular capsules. Check that Notification Centre actually appeared before interpreting the motion. Use the PNGs for colour comparisons because the movie can blur colour boundaries.
+
+The [Clear](handheld-clear.calibration) and [Regular](handheld-regular.calibration) profiles target the light 248 × 64 pt capsules in the [iPadOS 26.5 simulator chart](https://github.com/cloakyard/glassloom/actions/runs/51506254527). Load one with `GlassProfiles.parse(text)` and pass it to the corresponding layer. Orbit uses the profiles on coarse-pointer header controls and the Regular dock. The album panel and moving magnifiers retain their own settings.
 
 Failed jobs can leave partial captures. A 26 runtime checks behaviour only. Validate touch on physical iOS 27 and iPadOS 27 devices in both appearances. Record the device, build, scale, renderer and accessibility settings. With private notifications hidden, pause a slow pull midway and reverse it. Inspect the curved shoulder separately from the straight edge. Compare the same positions on the return, then test release and an immediate re-grip.
 
