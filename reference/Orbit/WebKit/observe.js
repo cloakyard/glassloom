@@ -12,6 +12,7 @@
   console.warn = function(...args) {
     const [message, reason, error] = args;
     if (message === "Glassloom switched to an opaque surface" ||
+        message === "Glassloom reducing WebGL resolution" ||
         message === "Glassloom retrying a full WebGL overlay") {
       log.graphics.push({time:performance.now(),message,reason,
         error:error?.name,detail:error?.message?.slice(0,160)});

@@ -475,7 +475,9 @@ In the 0.3 development build each renderer gets **15 seconds** for asynchronous 
 
 WebGL 2 submits both shader stages before checking the link. It uses `KHR_parallel_shader_compile` when available. Otherwise it waits for a GPU fence before querying the link status. This gives the browser time to process input, but setup can take longer and the final check may still block.
 
-Each mounted surface gets one automatic recovery, including a loss during setup. WebGPU requests a replacement device. WebGL 2 waits for the browser to restore its context before rebuilding the shaders. If the context was lost before the first presentation, automatic resolution is capped at one backing pixel per CSS pixel for that surface. An explicit `pixelRatio` takes precedence. Further losses leave the controls editable in opaque mode.
+Each mounted surface gets one automatic recovery, including a loss during setup. WebGPU requests a replacement device. WebGL 2 waits for the browser to restore its context before rebuilding the shaders. A context loss before the first presentation caps automatic resolution at one backing pixel per CSS pixel on recovery.
+
+WebGL can also report `OUT_OF_MEMORY` without losing the context. If the first draw used automatic resolution above 1×, Glassloom releases that frame and uses the same recovery allowance to retry at 1× with a full backdrop upload. CSS geometry stays unchanged. An explicit `pixelRatio` takes precedence. Further failures leave controls editable in opaque mode. Check for `webgl-memory` in `onState` when troubleshooting.
 
 Show **Retry glass** when `onState` reports `canRetry`. Call `surface.retry()` from the button or `retry()` from the React hook. A return value of `true` means the request was accepted. Wait for `backend` to confirm recovery. Neither a retry nor a page restore resets the automatic recovery limit.
 

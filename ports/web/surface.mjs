@@ -134,6 +134,7 @@ const explanations = {
   "webgl-source": "The WebGL 2 translation does not match the requested glass shader.",
   "webgl-pipeline": "The browser could not load or compile the WebGL 2 glass shader.",
   "webgl-draw": "Drawing the WebGL 2 surface failed.",
+  "webgl-memory": "WebGL 2 ran out of graphics memory.",
   "webgl-lost": "The WebGL 2 context was lost. Waiting for the browser to restore it.",
   "webgl-recovery-limit": "The WebGL 2 context was lost again. Retry glass when ready.",
   canvas: "The browser could not create a WebGPU canvas.",
@@ -243,14 +244,22 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     attemptedRecovery = true;
     return true;
   }
-  function fallback(error, reason = webgpuReason ? "webgl-draw" : "draw") {
+  function fallback(error, reason = webgpuReason ? "webgl-draw" : "draw", scale = 0) {
     // Device loss can beat pipeline creation. Detach that request now so
     // its late completion cannot overwrite a replacement or block a retry.
     if (reason === "device-lost" || reason === "gpu-error") cancelSetup();
-    const recover = reason === "device-lost" && claimRecovery();
+    // WebKit can report OUT_OF_MEMORY without losing the context. Release
+    // the failed frame before trying smaller backing stores on the next paint.
+    const shrink = reason === "webgl-memory" && !presentedWebGL && pixelRatio === undefined && scale > 1;
+    const recover = (reason === "device-lost" || shrink) && claimRecovery();
+    if (shrink && recover) {
+      recoveryScale = 1;
+      console.warn("Glassloom reducing WebGL resolution", reason, error);
+    }
     if (error && !recover) console.warn("Glassloom switched to an opaque surface", reason, error);
     renderer?.destroy();
     renderer = null;
+    if (reason === "webgl-memory") resizeCanvas(canvas, 1, 1);
     present(false);
     failure = recover ? null : reason;
     schedule();
@@ -322,7 +331,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         webglBound = true;
         const {openWebGLRenderer} = await import("./webgl.mjs");
         if (signal.aborted || reduced.matches || opaque()) return;
-        next = await openWebGLRenderer(canvas, load, signal, overlay, gl, preferStandalone);
+        next = await openWebGLRenderer(canvas, load, signal, overlay, gl, preferStandalone, recoveryScale === 1);
         if (!signal.aborted && next.reason === "webgl-pipeline") preferStandalone = false;
       }
       if (signal.aborted) next.renderer?.destroy();
@@ -520,7 +529,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       } catch (error) {
         // A superseded callback cannot disable the replacement surface.
         if (current !== revision) return;
-        fallback(error);
+        fallback(error, webglBound && error?.webglOutOfMemory ? "webgl-memory" : undefined, scale);
       }
     }
     if (current !== revision) return;

@@ -63,6 +63,38 @@ async function checkDesktop(browser) {
     !document.querySelector(".gl-selection-face").style.transform);
   await page.close();
 }
+async function checkAllocationFailure(browser) {
+  // Both Apple simulator families have rejected the first draw without
+  // dispatching contextlost. Fail after real GL submissions on a dense display.
+  const page = await browser.newPage({offline:true,viewport:{width:390,height:844},
+    isMobile:true,hasTouch:true,deviceScaleFactor:2});
+  try {
+    await page.addInitScript(()=>{
+      Object.defineProperty(navigator,"gpu",{value:{requestAdapter:async()=>null}});
+      const proto = WebGL2RenderingContext.prototype;
+      const {drawArrays,getError} = proto;
+      window.drawWidths = [];
+      proto.drawArrays = function(...args) {
+        if (this.canvas.id==="glass" && drawWidths.at(-1)!==this.canvas.width)
+          drawWidths.push(this.canvas.width);
+        return drawArrays.apply(this,args);
+      };
+      proto.getError = function() {
+        const code = getError.call(this);
+        if (code || this.canvas.id!=="glass" || !drawWidths.length) return code;
+        proto.getError = getError;
+        return this.OUT_OF_MEMORY;
+      };
+    });
+    await page.goto(file,{waitUntil:"domcontentloaded"});
+    await page.waitForSelector("#player[data-gl-live]");
+    assert.deepEqual(await page.evaluate(()=>drawWidths),[780,390]);
+    await page.setViewportSize({width:844,height:390});
+    await page.waitForFunction(()=>document.querySelector("#glass").width===844 &&
+      document.querySelector("#player").hasAttribute("data-gl-live"));
+    assert.deepEqual(await page.evaluate(()=>drawWidths),[780,390,844]);
+  } finally { await page.close(); }
+}
 async function check(engine,backend) {
   const browser = await engine.launch(engine===chromium ? {args:flags} : {});
   const live = backend!=="Solid";
@@ -435,6 +467,7 @@ async function check(engine,backend) {
     if (backend==="WebGL 2") {
       await page.close();
       await checkDesktop(browser);
+      await checkAllocationFailure(browser);
     }
     console.log(engine.name(),browser.version(),backend,"passed");
   } finally { await browser.close(); }

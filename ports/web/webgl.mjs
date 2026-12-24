@@ -97,7 +97,7 @@ async function waitForLink(gl, program, extension, signal) {
 let verifiedSource;
 class UnsupportedPass extends Error {}
 
-export async function openWebGLRenderer(canvas, shader, signal, overlay = false, context, standalone = false) {
+export async function openWebGLRenderer(canvas, shader, signal, overlay = false, context, standalone = false, lowMemory = false) {
   let reason = "webgl-context";
   try {
     signal?.throwIfAborted();
@@ -116,13 +116,13 @@ export async function openWebGLRenderer(canvas, shader, signal, overlay = false,
       verifiedSource = code;
     }
     reason = "webgl-pipeline";
-    return {renderer: await initialize(gl, canvas, overlay && gl.getContextAttributes().alpha, signal, standalone)};
+    return {renderer: await initialize(gl, canvas, overlay && gl.getContextAttributes().alpha, signal, standalone, lowMemory)};
   } catch (error) {
     return {reason, error};
   }
 }
 
-async function initialize(gl, canvas, overlay, signal, standalone) {
+async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
   const tex = gl.TEXTURE_2D, block = gl.UNIFORM_BUFFER;
   const limit = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
     ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
@@ -137,6 +137,7 @@ async function initialize(gl, canvas, overlay, signal, standalone) {
   let glassHeight, inkHeight, lastHeight = 0;
   let snapshotFrame, retained, filteredDepth = 0, capacityLevels = 0;
   let fullOverlay = false;
+  let verifyUpload = lowMemory;
   const damage = [];
   let width = 0, height = 0, disposed = false;
   function releaseTarget() {
@@ -172,11 +173,12 @@ async function initialize(gl, canvas, overlay, signal, standalone) {
     gl.deleteProgram(ink);
     releaseFrames();
   }
-  function check() {
+  function check(stage = "glass pass") {
     if (gl.isContextLost()) throw new Error("WebGL context lost");
     const code = gl.getError();
     if (code === gl.NO_ERROR) return;
-    const message = "WebGL glass pass failed (0x" + code.toString(16) + ")";
+    const message = "WebGL " + stage + " failed (0x" + code.toString(16) + ")";
+    if (code === gl.OUT_OF_MEMORY) throw Object.assign(new Error(message), {webglOutOfMemory:true});
     if (code === gl.INVALID_OPERATION || code === gl.INVALID_FRAMEBUFFER_OPERATION || code === gl.INVALID_VALUE)
       throw new UnsupportedPass(message);
     throw new Error(message);
@@ -404,7 +406,10 @@ async function initialize(gl, canvas, overlay, signal, standalone) {
     const next = planSnapshot(batches, painting, retained, overlay && source, capacityLevels, reuseOutput && !request);
     if (next && next === retained) return;
     retained = next;
-    if (fullOverlay && !retained.reuse) {
+    // On a smaller memory retry avoid staging multiple cropped transfers
+    // of the same canvas. Keep direct drawing without a second target.
+    const fullUpload = fullOverlay || lowMemory;
+    if (fullUpload && retained && !retained.reuse) {
       // A complete upload covers every subsequent filter footprint.
       // Keep the lower composite for drags and release it on source changes.
       retained.region = {x:0, y:0, width, height};
@@ -422,7 +427,7 @@ async function initialize(gl, canvas, overlay, signal, standalone) {
     if (!retained?.reuse || retained.patches) {
       damage.length = 0;
       gl.bindTexture(tex, snapshotSource ? snapshot : target);
-      if (!fullOverlay && retained?.region) {
+      if (!fullUpload && retained?.region) {
         try {
           for (const {x,y,width,height} of retained.patches ?? retained.parts ?? [retained.region]) {
             gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, x);
@@ -438,6 +443,10 @@ async function initialize(gl, canvas, overlay, signal, standalone) {
           gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
         }
       } else gl.texSubImage2D(tex, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      if (verifyUpload) {
+        verifyUpload = false;
+        check("backdrop upload");
+      }
       filteredDepth = 0;
     }
     if (overlay) {
