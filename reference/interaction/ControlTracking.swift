@@ -368,12 +368,17 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
             _ = await command(3)
             if kind == .toggle { _ = await command(10) }
             let expected = states[kind == .toggle ? "plum-off" : "plum"]
-            let fields: [(String, Int32)] = [
+            var fields: [(String, Int32)] = [
                 ("black", 0x000000), ("gray", 0x808080), ("white", 0xffffff),
                 ("amber", 0xd59f36), ("blue", 0x4261c7), ("teal", 0x388fa3)
             ]
+            if adaptiveGlass {
+                // On the first black field we also re-enable a disabled
+                // control. Repeat both extremes with availability fixed.
+                fields += [("white-return", 0xffffff), ("black-return", 0x000000)]
+            }
             for (name, rgb) in fields {
-                let extreme = name == "black" || name == "white"
+                let extreme = rgb == 0 || rgb == 0xffffff
                 if !adaptiveGlass && !extreme { continue }
                 _ = await command(0x01000000 | rgb)
                 try await frame(name, settled: true)

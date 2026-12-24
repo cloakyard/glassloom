@@ -26,7 +26,8 @@ TAIL = "mixed selected minimum maximum middle disabled disabled-held blocked dis
 TAIL += ["plum-off", "plum", "plum-disabled"]
 BUTTON_FIELDS = {"black": 0x000000, "gray": 0x808080, "white": 0xffffff,
                  "amber": 0xd59f36, "blue": 0x4261c7, "teal": 0x388fa3}
-for field in BUTTON_FIELDS:
+REVISITS = ("white-return", "black-return")
+for field in (*BUTTON_FIELDS, *REVISITS):
     TAIL.extend((field, field + "-later", field + "-press", field + "-cancel"))
 SRGB = ImageCms.createProfile("sRGB")
 
@@ -330,13 +331,15 @@ def sample(folder, control):
                     paths[state], report["scale"], control)
     if frames["swiftui"].keys() != frames["gpui"].keys():
         raise ValueError(f"Unpaired pointer capture in {folder}")
-    drift, interior = {}, {}
+    drift, interior, revisits = {}, {}, {}
     reference = frames["swiftui"]
     if any(k.endswith("-later") for k in reference):
         # Early prominent captures only visited black and white.
         extended = control in ("Glass", "Toggle") or (
             control == "Prominent" and "gray" in reference)
-        fields = BUTTON_FIELDS if extended else ("black", "white")
+        fields = list(BUTTON_FIELDS) if extended else ["black", "white"]
+        if any(key.startswith(REVISITS) for key in reference):
+            fields.extend(REVISITS)
         # The earliest toggle studies only have the two stationary samples.
         presses = control != "Toggle" or "black-press" in reference or "black-cancel" in reference
         for field in fields:
@@ -355,6 +358,12 @@ def sample(folder, control):
                     interior[stage] = [
                         np.median(regions[c][stage][8*s:20*s, 8*s:11*s], axis=(0, 1)).round().astype(int).tolist()
                         for c in ("swiftui", "gpui")]
+                    if field in REVISITS:
+                        # Compare each host with itself, including held and
+                        # cancelled samples, without counting label pixels.
+                        first = stage.replace("-return", "")
+                        revisits[stage] = [int(np.abs(np.subtract(now, old)).max())
+                                           for now, old in zip(interior[stage], interior[first])]
     errors = {state: round(float(np.abs(reference - regions["gpui"][state]).mean()), 2)
               for state, reference in regions["swiftui"].items()}
     feedback = {}
@@ -365,7 +374,7 @@ def sample(folder, control):
         feedback[key] = int(np.count_nonzero(np.abs(tile - contact[base]).max(axis=2) > 1))
     return dict(settings=settings, pointer=pointer, frames=frames, values=values, errors=errors,
                 edges=control_edges(regions, settings["scale"], control, settings),
-                feedback=feedback, drift=drift, interior=interior,
+                feedback=feedback, drift=drift, interior=interior, revisits=revisits,
                 motion=motion(folder, frames, control, settings["scale"]),
                 region=REGIONS[control], match=values["swiftui"] == values["gpui"])
 
