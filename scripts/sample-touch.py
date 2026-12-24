@@ -57,6 +57,72 @@ def align_drag(trace, down, move, up):
     return min(up, move+(trace["halfTravel"]-trace["firstMove"]))
 
 
+def drag_markers(runs):
+    # Taps can be shorter than a movie frame. Pair only full drags by
+    # their green markers, never renumber files after a missing contact.
+    return [(d, m, u) for (a, d), (b, m), (c, u) in zip(runs, runs[1:], runs[2:])
+            if (a, b, c) == (0, 1, 2)]
+
+
+def slider_drags(pts, runs, paths):
+    strokes = drag_markers(runs)
+    names = {2: "beyond", 3: "return", 6: "steps", 7: "steps-return"}
+    if len(paths) != 7 or len(strokes) != len(names):
+        raise ValueError("Expected seven contacts and four visible slider drags")
+    timeline = {}
+    selected = {}
+    for (index, name), (d, m, u) in zip(names.items(), strokes):
+        path = paths[index-1]
+        trace = contacts(path)
+        forward = name in ("beyond", "steps")
+        if (path[-1]["x"]-path[0]["x"])*(1 if forward else -1) <= 0:
+            raise ValueError(f"Unexpected slider direction in gesture-{index}")
+        down, move, up = (float(pts[i]) for i in (d, m, u))
+        info = {"file": f"gesture-{index}.json", "input": trace,
+                "down": down, "movementBegan": move, "up": up, "frames": {}}
+        timeline[name] = info
+        # A slow simulator can merge contacts or reorder presentation
+        # timestamps. Keep the diagnostic, never invent a midpoint.
+        if not np.isfinite(pts[d:u+1]).all() or np.any(np.diff(pts[d:u+1]) < 0):
+            info["excluded"] = "Discontinuous movie clock"
+            continue
+        try:
+            mid = align_drag(trace, down, move, up)
+        except ValueError as error:
+            info["excluded"] = str(error)
+            continue
+        # Restrict searches to this gesture. A distant frame in the next
+        # press must never stand in for a missing release.
+        stop = next((i for _, i in runs if i > u), len(pts))
+        for phase, lo, hi, moment in [("held", d, m, move-.08), ("mid", m, u, mid),
+                                      ("dragged", m, u, up-.1), ("up", u, u+1, up),
+                                      ("released", u, stop, up+.4)]:
+            frame = lo + int(np.argmin(abs(pts[lo:hi]-moment)))
+            if abs(pts[frame]-moment) <= .1:
+                info["frames"][phase] = float(pts[frame])
+                selected.setdefault(frame, []).append((name, phase, 0))
+    return timeline, selected
+
+
+def export_frames(ffmpeg, output, selected, scale, half_size=(160, 39)):
+    if not selected:
+        return
+    dx, dy = (radius*scale for radius in half_size)
+    with tempfile.TemporaryDirectory() as tmp:
+        expression = "+".join(f"eq(n\\,{i})" for i in sorted(selected))
+        subprocess.run([*ffmpeg, "-vf", "select="+expression, "-fps_mode", "passthrough",
+                        f"{tmp}/%03d.png"], check=True)
+        files = sorted(Path(tmp).glob("*.png"))
+        if len(files) != len(selected):
+            raise ValueError("Movie samples are incomplete")
+        for index, file in zip(sorted(selected), files):
+            with Image.open(file) as frame:
+                for name, phase, offset in selected[index]:
+                    x, y = frame.width/2, frame.height/2 + offset*scale
+                    box = tuple(round(v) for v in (x-dx, y-dy, x+dx, y+dy))
+                    frame.crop(box).save(output / f"{name}-{phase}.png")
+
+
 def sample(movie, output):
     def probe(*args):
         return json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0",
@@ -74,8 +140,19 @@ def sample(movie, output):
     assert len(samples) == len(pts)
     colors = np.where(np.ptp(samples, axis=1) > 150, np.argmax(samples, axis=1), -1)
     runs = [(color, next(indices)[0]) for color, indices in groupby(enumerate(colors), key=lambda v: v[1])]
-    gestures = [(pts[d], pts[m], pts[u]) for (a, d), (b, m), (c, u) in zip(runs, runs[1:], runs[2:])
-                if (a, b, c) == (0, 1, 2)]
+    if conditions.get("fixture") == "sliders":
+        paths = sorted(output.glob("gesture-*.json"))
+        if [p.name for p in paths] != [f"gesture-{n}.json" for n in range(1, 8)]:
+            raise ValueError("Incomplete slider contact log")
+        timeline, selected = slider_drags(pts, runs, [json.loads(p.read_text()) for p in paths])
+        export_frames(ffmpeg, output, selected, scale, (156, 103))
+        (output / "timeline.json").write_text(json.dumps({"scale": scale, "movieSeconds": timeline}, indent=2)+"\n")
+        for name, entry in timeline.items():
+            print(name, entry.get("excluded") or list(entry["frames"]))
+        if not selected:
+            raise ValueError("No aligned slider frames")
+        return
+    gestures = [(pts[d], pts[m], pts[u]) for d, m, u in drag_markers(runs)]
     if len(gestures) != 6:
         raise ValueError(f"Expected six delivered down/move/up sequences, observed {len(gestures)}")
     timeline = {}
@@ -97,19 +174,7 @@ def sample(movie, output):
             index = int(np.argmin(abs(pts-moment)))
             timeline[name]["frames"][phase] = float(pts[index])
             selected.setdefault(index, []).append((name, phase, offset))
-    with tempfile.TemporaryDirectory() as tmp:
-        expression = "+".join(f"eq(n\\,{i})" for i in sorted(selected))
-        subprocess.run([*ffmpeg, "-vf", "select="+expression, "-fps_mode", "passthrough",
-                        f"{tmp}/%03d.png"], check=True)
-        files = sorted(Path(tmp).glob("*.png"))
-        if len(files) != len(selected):
-            raise ValueError("Movie samples are incomplete")
-        for index, file in zip(sorted(selected), files):
-            with Image.open(file) as frame:
-                for name, phase, offset in selected[index]:
-                    x, y = frame.width/2, frame.height/2 + offset*scale
-                    box = tuple(round(v) for v in (x-160*scale, y-39*scale, x+160*scale, y+39*scale))
-                    frame.crop(box).save(output / f"{name}-{phase}.png")
+    export_frames(ffmpeg, output, selected, scale)
     if len(gestures) == 6:
         start = gestures[4][0] - 0.25
         duration = gestures[5][2] + 0.55 - start

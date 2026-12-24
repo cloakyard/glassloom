@@ -3,6 +3,8 @@ from pathlib import Path
 import runpy
 import unittest
 
+import numpy as np
+
 
 reader = runpy.run_path(str(Path(__file__).with_name("sample-touch.py")))
 contacts = reader["contacts"]
@@ -15,6 +17,35 @@ def point(seconds, x, phase="move"):
 
 
 class TouchMotionTests(unittest.TestCase):
+    def test_slider_drags_skip_short_taps_and_isolate_clock_failures(self):
+        # No red frame for the rail tap. The stepped drags must still be
+        # paired with contacts 6 and 7, even after a corrupt earlier drag.
+        def stroke(end):
+            return [point(0, 0, "down"), point(.5, 2*end), point(1, 20*end), point(1.5, 20*end, "up")]
+
+        hold = [point(0, 0, "down"), point(.8, 0, "up")]
+        paths = [hold, stroke(1), stroke(-1), hold, hold, stroke(1), stroke(-1)]
+        pts = np.arange(800)/100
+        runs = [(phase, start+offset) for start in (0, 200, 400, 600)
+                for phase, offset in enumerate((0, 50, 150))]
+        runs[6:6] = [(0, 360), (2, 395)]
+        pts[80] = .45
+        pts[750:] += .25
+        entries, selected = reader["slider_drags"](pts, runs, paths)
+        self.assertIn("excluded", entries["beyond"])
+        self.assertIn("excluded", entries["steps-return"])
+        self.assertNotIn("released", entries["return"]["frames"])
+        self.assertEqual(entries["steps"]["file"], "gesture-6.json")
+        self.assertIn(("steps", "up", 0), selected[550])
+        self.assertTrue(all(200 <= i < 360 or 400 <= i < 600 for i in selected))
+        with self.assertRaises(ValueError):
+            reader["slider_drags"](pts, runs, paths[1:])
+        with self.assertRaises(ValueError):
+            reader["slider_drags"](pts, runs[:-1], paths)
+        paths[5] = stroke(-1)
+        with self.assertRaisesRegex(ValueError, "gesture-6"):
+            reader["slider_drags"](pts, runs, paths)
+
     def test_midpoint_follows_a_fast_return_at_both_input_rates(self):
         # 24 pt out in 100 ms, back to the origin in 200 ms. The temporal
         # midpoint misses the turn. Changing the final hold must be immaterial.

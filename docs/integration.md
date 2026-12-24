@@ -3919,6 +3919,8 @@ Use `./scripts/compare-touch --tabs iPhone` or `./scripts/compare-touch --tabs i
 
 Use `./scripts/compare-touch --sliders iPhone` or `./scripts/compare-touch --sliders iPad` for two 252 pt tracks. The continuous slider starts at halfway. The second has five stops. Match the numbered contact files to the holds, end pull, return, rail presses and stepped drags in the test log. Each `Slider result` reports the continuous value in thousandths and the step from 0 to 4.
 
+To inspect the four drags at native resolution, set `capture` to the directory containing `light.mp4` and its `light/` folder. With FFmpeg, ffprobe, Pillow and NumPy installed, run `python3 scripts/sample-touch.py "$capture/light.mp4" "$capture/light"` from the repository root. Substitute `dark` in both paths for dark mode. Use only the PNGs listed in `timeline.json`. A backwards movie clock or more than 100 ms of drift at movement or release excludes that drag. A missing frame leaves that pose unmeasured.
+
 The exploratory studies accept a 26.x simulator when 27.x is unavailable. With XCTest touch input on an iPhone 17 simulator running iOS 26.5, the four-command menu measured about 250 × 208 pt. The raised middle tab measured about 116 × 73 pt on a 274 pt bar. Compare at the same bar width and screen scale. Gaps in the recording can hide the first frames of a tap. Only the dedicated 27.x run counts towards release verification.
 
 ## Give users an appearance setting
