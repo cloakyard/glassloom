@@ -126,7 +126,16 @@ jobs:
           site/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox webkit
       - name: Exercise the exact offline file in three engines
         timeout-minutes: 8
+        env:
+          ORBIT_PAINT_FAILURES: ${{ runner.temp }}/paint-failures
         run: node site/orbit/test.mjs "$RUNNER_TEMP/Orbit.html"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: failure()
+        with:
+          name: Orbit-overlap-failure
+          path: ${{ runner.temp }}/paint-failures
+          retention-days: 7
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: Orbit.html

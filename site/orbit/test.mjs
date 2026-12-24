@@ -1,5 +1,7 @@
 // Run against the exact single-file download. No server and no network.
 import assert from "node:assert/strict";
+import {mkdir,writeFile} from "node:fs/promises";
+import {join} from "node:path";
 import {pathToFileURL} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
 
@@ -117,7 +119,11 @@ async function check(engine,backend) {
       const method = mode==="WebGPU" ? "submit" : "drawArrays";
       if (proto) {
         const send = proto[method];
-        proto[method] = function(...args) { window.submits++; return send.apply(this,args); };
+        proto[method] = function(...args) {
+          window.submits++;
+          window.lastSubmitter = this;
+          return send.apply(this,args);
+        };
       }
     },backend);
     // The file includes the complete soundtrack. Test interaction from
@@ -304,18 +310,30 @@ async function check(engine,backend) {
       // A CSS keyline or straight progress stroke on top of the lens would
       // change these interior pixels, even if every hit target is correct.
       const assertBehind = async (selector,clip) => {
-        // The DOM can already be at the held position while the GPU is
-        // still presenting the preceding frame. Compare stationary frames.
-        await page.waitForFunction(async () => {
+        // A quiet submission counter does not mean the last draw finished.
+        // Drain it in the test only, then allow a full compositor frame.
+        const settled = await page.waitForFunction(async () => {
           const last = window.submits;
-          await new Promise(resolve=>requestAnimationFrame(resolve));
-          return last === window.submits;
+          const target = window.lastSubmitter;
+          if (!target) return false;
+          if (target.onSubmittedWorkDone) await target.onSubmittedWorkDone();
+          else target.finish();
+          await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+          return last === window.submits && last;
         });
-        const submits = await page.evaluate(()=>window.submits);
+        const submits = await settled.jsonValue();
         const shown = await page.screenshot({clip,timeout:90000});
         await el(selector).evaluate(e=>e.style.visibility="hidden");
-        const hidden = await page.screenshot({clip,timeout:90000});
-        await el(selector).evaluate(e=>e.style.visibility="");
+        let hidden;
+        try { hidden = await page.screenshot({clip,timeout:90000}); }
+        finally { await el(selector).evaluate(e=>e.style.visibility=""); }
+        const dir = process.env.ORBIT_PAINT_FAILURES;
+        if (!shown.equals(hidden) && dir) {
+          await mkdir(dir,{recursive:true});
+          const stem = join(dir,backend.replaceAll(" ","")+"-"+selector.slice(1));
+          await writeFile(stem+"-shown.png",shown);
+          await writeFile(stem+"-hidden.png",hidden);
+        }
         assert.equal(await page.evaluate(()=>window.submits),submits,"Glass moved during "+selector+" paint check");
         assert(shown.equals(hidden),selector+" painted over the foreground glass");
       };
