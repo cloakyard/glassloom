@@ -71,7 +71,7 @@ export function lensParameters(lens) {
     ? Math.round(Math.fround(255 * Math.max(0, Math.min(1, Math.fround(value))))) / 255 : 0;
   // Custom frost, solid and contrast profiles keep their own finish.
   const control = bevel && active && !contrast && bend<0 && !frost && !s
-    ? (bevel==="selection" ? 8 : 4) : 0;
+    ? (bevel==="selection" ? 8 : lens.role==="slider" ? 12 : 4) : 0;
   const split = sheetDepth ? (contrast ? 0 : dispersion * bend * scale)
     : active && !contrast && bend && (control || frost > 0 || (bend < 0 && zoom > 1)) ? dispersion * scale : 0;
   return new Float32Array([

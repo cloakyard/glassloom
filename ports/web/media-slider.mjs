@@ -200,7 +200,7 @@ export function mountMediaSlider(field,options = {}) {
   const coarse = win.matchMedia("(any-pointer:coarse)").matches;
   const {width=coarse ? 37 : 24,height=coarse ? 24 : 16,gripRadius=Math.max(16,width/2),invalidate=()=>{},
     onBegin,onEnd,onCancel} = options;
-  const touch = {width:56,height:36,stretch:4,zoom:1.08,dispersion:.2,trackExpansion:0,
+  const touch = {width:57,height:37,stretch:4,zoom:1.08,dispersion:.2,trackExpansion:0,
     endTravel:6,endCompression:.36,...options.touch};
   const pointer = {width:coarse ? 44 : 30,height:coarse ? 28 : 24,stretch:3,zoom:1.18,dispersion:.1,trackExpansion:0,...options.pointer};
   const timing = {duration:235,bounce:.24,...options.spring};

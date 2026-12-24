@@ -753,6 +753,30 @@ export async function checkOverlay(page, src, backend) {
         if (await compare() || !scan().every((v,i)=>v===neutral[i]))
           throw Error("Disabling dispersion did not restore the full lens");
       }
+      // Two colours meet directly under the playhead. The upper rim
+      // should pick up each half locally, even when the fill reverses.
+      // A switch at the same position must keep its own neutral bevel.
+      upper = {role:"slider",profiles,strength:0,lift:1,controlBevel:"track"};
+      for (const reverse of [false,true]) {
+        symbol.fillStyle = "#ddd";
+        symbol.fillRect(0,0,icon.width,icon.height);
+        for (let side=0;side<2;side++) {
+          symbol.fillStyle = Boolean(side)===reverse ? "#f00" : "#00f";
+          symbol.fillRect(side*150,65,150,20);
+        }
+        finish.foregroundKey++;
+        await compare();
+        const tint = x => {
+          const [r,,b] = read.getImageData(x,12,1,1).data;
+          return (r-b)*(reverse ? -1 : 1);
+        };
+        if (tint(64)<24 || tint(75)>-24)
+          throw Error(backend+" lost local rail reflections: "+[tint(64),tint(75)]);
+        upper.role = "switch";
+        if (await compare() || Math.max(Math.abs(tint(64)),Math.abs(tint(75)))>2)
+          throw Error(backend+" applied slider reflections to a switch");
+        upper.role = "slider";
+      }
       // Pull a full-height sheet over the same source twice. Compare the
       // standalone overlay with fresh full renders, including a reversal.
       pair = false;

@@ -1041,7 +1041,7 @@ field.addEventListener("input", () => {
 
 A finger or pen commits on release. Crossing the divider cancels the tap. Mouse presses advance immediately and repeat after `repeatDelay` (500 ms), then every `repeatInterval` (100 ms). Leaving pauses repeat. Each edit emits native `input` and `change` events. Use a numeric step, including decimals. Set the field’s `disabled` or `readOnly` property to block both directions.
 
-Call `stepper.refresh()` after assigning a value without an event and `stepper.destroy()` before unmounting. Keep each button’s target at least 44 × 44 CSS pixels. Use `--gl-stepper-track`, `--gl-progress-height`, `--gl-progress-tint` and `--gl-progress-track` to adjust the appearance.
+An external `input` or `change` event stops a held repeat, even if it confirms the current value. Call `stepper.refresh()` after assigning a value without an event and `stepper.destroy()` before unmounting. Keep each button’s target at least 44 × 44 CSS pixels. Use `--gl-stepper-track`, `--gl-progress-height`, `--gl-progress-tint` and `--gl-progress-track` to adjust the appearance.
 
 ## Swipe a row and resize a sheet
 
@@ -1418,6 +1418,8 @@ For paired fields, use `onBegin(pointerType)` to save the draft after the slider
 
 For a media timeline, pass `previewOnPress: true` to preview a bare-track press immediately. Update the time label on `input` and seek the decoder on `change`. The default waits for finger travel or release. Set `gripRadius` in CSS pixels to make the thumb easier to catch without changing the track limits. It defaults to `inset`.
 
+For a setting that should change only when a finger starts on the thumb, use `mountTouchSlider(input, {thumbOnly: true})`. For the glass timeline use `mountMediaSlider(input, {touch: {thumbOnly: true}})`. A finger that starts outside `gripRadius` can cross the thumb without grabbing it. Mouse, pen and keyboard behavior stays the same.
+
 | During an edit | What your app receives |
 | --- | --- |
 | Drag with a finger or pen | `input` for each new stepped value. The thumb keeps its grip point. A stationary tap on the thumb leaves the value alone. |
@@ -1465,7 +1467,7 @@ Use `spring: {minimumLift: 90, releaseDuration: 280, releaseBounce: 0.12}` to su
 
 Set `max` to the track duration after loading metadata. Pause playback updates to the slider between `onBegin` and `onEnd`. Outside that interval use `timeline.setValue(seconds)` for playback updates. Call `timeline.refresh()` after changing range bounds, and `timeline.destroy()` when unmounting. The [Orbit player](../../site/orbit/player.mjs) shows rollback and track changes.
 
-At mount, a coarse pointer such as a touchscreen selects a 37 × 24 px resting thumb. Other devices use 24 × 16 px. Override `width` and `height` to set the resting size explicitly. Touch lifts to 56 × 36 px with `zoom: 1.08`. At full lift the clear lens draws its reflection directly from the track and backdrop. A mouse lifts to 44 × 28 px on a touch device or 30 × 24 px elsewhere. Use `touch` and `pointer` to customise the raised shapes, for example `touch: {width: 60, height: 38, zoom: 1.2}`. Pass a `GlassProfiles` instance as `touch.profiles` to override the touch lens finish independently of pointer input.
+At mount, a coarse pointer such as a touchscreen selects a 37 × 24 px resting thumb. Other devices use 24 × 16 px. Override `width` and `height` to set the resting size explicitly. Touch lifts to 57 × 37 px with `zoom: 1.08`. The clear lens reflects the local rail colour along its upper rim. A mouse lifts to 44 × 28 px on a touch device or 30 × 24 px elsewhere. Use `touch` and `pointer` to customise the raised shapes, for example `touch: {width: 60, height: 38, zoom: 1.2}`. Pass a `GlassProfiles` instance as `touch.profiles` to override the touch lens finish independently of pointer input.
 
 Pulling a finger past either stop stretches the rail and thumb together. The value stays at the limit and the hit area stays fixed. `touch.endTravel` caps this extra travel in CSS pixels (6 by default, 0 disables it). `touch.endCompression` sets the maximum fraction of rail thickness lost during that pull (default 0.36, from 0 up to but excluding 1). Reduce Motion disables the elastic pull.
 

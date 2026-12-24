@@ -15,7 +15,7 @@ struct Material {
     spacing: f32,
     members: f32,
     diameters: vec3f, // single: (dispersion, 1 - opacity, 1 - 1/zoom or negative sheet depth)
-    layout_flags: f32, // vertical 1, button 2, raised track 4 or selection 8
+    layout_flags: f32, // vertical 1, button 2, bevel 4 switch / 8 selection / 12 slider
     group_diffusion: f32,
     rim_width: f32,
     highlight: f32,
@@ -185,7 +185,9 @@ fn disperse(mean: vec3f, moment: vec2f, bias: f32) -> vec3f {
 // A raised touch lens compresses the rail slightly across its face.
 // At the bevel the ray turns back into the rail, including at the two
 // round ends. A straight label stroke on the face costs only one tap.
-fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32, selection: bool) -> vec3f {
+fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32, bevel: u32) -> vec3f {
+    let selection = bevel == 8u;
+    let slider = bevel == 12u;
     let screen = pixel - material.center;
     let bend = -material.bend;
     let power = select(vec2f(0.90, 1.0), vec2f(0.76, 0.91), selection);
@@ -221,13 +223,22 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     // Selection pills reflect on opposite shoulders. The track casts
     // a dark upper reflection and catches light on its lower lip.
     let dark = material.dark > 0.5;
-    let shadow = select(0.94, 0.17, dark) * max(0.0, -light);
+    let shade = select(select(0.94, 0.17, dark), select(0.52, 0.47, dark), slider);
+    let shadow = shade * max(0.0, -light);
     let reflected = select(0.0, 0.10 * max(0.0, -normal.y), dark);
     let shine = select(0.24 * max(0.0, light) + reflected, 0.04 + 0.43 * gleam, selection);
     let halo = (1.0 - smoothstep(0.0, 4.0, rim.inset)) * rim.halo;
     color *= 1.0 - select(shadow, 0.0, selection) * edge;
     if !dark && !selection {
         color *= 1.0 - 0.09 * smoothstep(0.0, 0.8, turn) * (1.0 - edge);
+    }
+    // The upper lip of a horizontal scrubber reflects its rail. Take
+    // the local colour from the same side of the playhead, including
+    // reversed fills. The face and lower lip need no additional tap.
+    if slider && edge > 0.0 && light < 0.0 {
+        let rail_uv = vec2f(pixel.x, material.center.y) / texture_size;
+        let rail = textureSampleLevel(backdrop, filtering, rail_uv, 0.0).rgb;
+        color = mix(color, rail, 0.38 * edge * -light);
     }
     return mix(color, vec3f(1), saturate(shine * (edge * rim.highlight + 0.16 * halo)));
 }
@@ -349,7 +360,7 @@ override ordinary_surface: bool = false;
     }
     if distance > 0.5 { return under; }
     if (flags & 12u) != 0u {
-        let face = touch_control(position.xy, uv_scale, normal, distance, (flags & 8u) != 0u);
+        let face = touch_control(position.xy, uv_scale, normal, distance, flags & 12u);
         return mix(original, vec4f(saturate(glass_saturation(face) + material.brightness), 1.0), lens_coverage(coverage));
     }
     // Pull sheets transmit the face intact. The backdrop folds over a

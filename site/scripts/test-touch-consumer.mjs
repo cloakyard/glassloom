@@ -208,7 +208,7 @@ export async function checkMediaSlider(page,src) {
       await next();
       if (field.valueAsNumber!==15 || center()!==112 || !lens.enabled()) throw Error("Missing press preview");
       const held = slider.thumb.getBoundingClientRect();
-      if (held.width!==56 || held.height!==36 || lens.material(held,1).magnification!==1.25)
+      if (Math.abs(held.width-57)>.01 || Math.abs(held.height-37)>.01 || lens.material(held,1).magnification!==1.25)
         throw Error("Incorrect media lens");
       const {foreground} = rail.material(slider.rail.getBoundingClientRect(),1);
       const ctx = foreground.getContext("2d");
