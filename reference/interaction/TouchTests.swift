@@ -11,6 +11,50 @@ final class TouchTests: XCTestCase {
     func testSlidersLight() { sliders("light") }
     func testSlidersDark() { sliders("dark") }
 
+    func testPresentationsLight() { presentations("light") }
+    func testPresentationsDark() { presentations("dark") }
+
+    private func presentations(_ appearance: String) {
+        let app = XCUIApplication()
+        app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance
+        app.launchEnvironment["GLASS_TOUCH_PRESENTATIONS"] = "1"
+        XCUIDevice.shared.orientation = .portrait
+        app.launch()
+        func tap(_ name: String) {
+            let button = app.buttons[name].firstMatch
+            guard button.waitForExistence(timeout: 10) else { return XCTFail("Missing \(name)") }
+            print("Presentation", name, button.frame)
+            button.tap()
+        }
+        tap("Open sheet")
+        let stepper = app.steppers.firstMatch
+        guard stepper.waitForExistence(timeout: 10) else { return XCTFail("Missing stepper") }
+        print("Presentation stepper", stepper.frame)
+        stepper.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
+            .withOffset(CGVector(dx: -22, dy: 0)).tap()
+        let title = app.staticTexts["Level 3"].firstMatch
+        guard title.waitForExistence(timeout: 5) else { return XCTFail("Stepper did not increment") }
+        // Pull slightly, pause, then release. Regular width may use a centred form.
+        print("Presentation before pull", title.frame)
+        let origin = title.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        origin.press(forDuration: 0.4, thenDragTo: origin.withOffset(CGVector(dx: 0, dy: 42)),
+                     withVelocity: 85, thenHoldForDuration: 0.45)
+        print("Presentation after pull", title.frame)
+        tap("Done")
+        let saved = app.staticTexts["Saved 3"].firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 5))
+        tap("Open alert")
+        tap("Keep")
+        XCTAssertTrue(saved.waitForExistence(timeout: 5))
+        tap("Open cover")
+        tap("Close cover")
+        XCTAssertTrue(saved.waitForExistence(timeout: 5))
+        tap("Open alert")
+        tap("Reset")
+        XCTAssertTrue(app.staticTexts["Saved 0"].firstMatch.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 0.6)
+    }
+
     private func sliders(_ appearance: String) {
         let app = XCUIApplication()
         app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance

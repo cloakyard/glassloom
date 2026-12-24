@@ -5,7 +5,7 @@ on:
       study:
         description: Native SwiftUI fixture
         type: choice
-        options: [controls, menus, tabs, sliders]
+        options: [controls, menus, tabs, sliders, presentations]
         default: controls
   push:
     branches: [dev]
@@ -27,9 +27,9 @@ permissions:
 
 jobs:
   native-controls:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[touch study]') || contains(github.event.head_commit.message, '[menu study]') || contains(github.event.head_commit.message, '[tab study]') || contains(github.event.head_commit.message, '[slider study]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[touch study]') || contains(github.event.head_commit.message, '[menu study]') || contains(github.event.head_commit.message, '[tab study]') || contains(github.event.head_commit.message, '[slider study]') || contains(github.event.head_commit.message, '[presentation study]')
     env:
-      STUDY: ${{ inputs.study || contains(github.event.head_commit.message, '[slider study]') && 'sliders' || contains(github.event.head_commit.message, '[tab study]') && 'tabs' || contains(github.event.head_commit.message, '[menu study]') && 'menus' || 'controls' }}
+      STUDY: ${{ inputs.study || contains(github.event.head_commit.message, '[slider study]') && 'sliders' || contains(github.event.head_commit.message, '[tab study]') && 'tabs' || contains(github.event.head_commit.message, '[menu study]') && 'menus' || contains(github.event.head_commit.message, '[presentation study]') && 'presentations' || 'controls' }}
     strategy:
       fail-fast: false
       matrix:

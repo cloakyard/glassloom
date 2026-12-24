@@ -7,9 +7,9 @@ root="$PWD"
 mkdir -p target
 run=$(mktemp -d "$PWD/target/touch-comparison.XXXXXX")
 case "${1:-}" in
-    --study|--menus|--tabs|--sliders) exploratory=yes ;;
+    --study|--menus|--tabs|--sliders|--presentations) exploratory=yes ;;
     "") exploratory=no ;;
-    *) echo "Usage: $0 [--study|--menus|--tabs|--sliders iPhone|iPad]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [--study|--menus|--tabs|--sliders|--presentations iPhone|iPad]" >&2; exit 2 ;;
 esac
 if [ "$exploratory" = yes ]; then
     family=$2
@@ -75,6 +75,7 @@ for mode in $modes; do
     if [ "${1:-}" = --menus ]; then test_name=${test_name/Study/Menu}; fi
     if [ "${1:-}" = --tabs ]; then test_name=${test_name/Study/Tabs}; fi
     if [ "${1:-}" = --sliders ]; then test_name=${test_name/Study/Sliders}; fi
+    if [ "${1:-}" = --presentations ]; then test_name=${test_name/Study/Presentations}; fi
     xcrun simctl io "$device" recordVideo --codec=h264 "$mode.mp4" > "$mode-recording.log" 2>&1 &
     record=$!
     status=0
@@ -94,10 +95,10 @@ from pathlib import Path
 folder = Path(sys.argv[1])
 conditions = json.loads((folder/"conditions.json").read_text())
 print(conditions)
-fixture = {"--tabs":"tabs", "--sliders":"sliders", "--menus":"menu"}[sys.argv[2]]
+fixture = {"--tabs":"tabs", "--sliders":"sliders", "--menus":"menu", "--presentations":"presentations"}[sys.argv[2]]
 assert conditions["backdrop"] == folder.name and conditions["fixture"] == fixture
 assert not conditions["reduceMotion"] and not conditions["reduceTransparency"]
-if fixture != "menu":
+if fixture in ("tabs", "sliders"):
     names = (("tap", "hold", "forward", "return", "last") if fixture == "tabs" else
              ("hold", "beyond", "return", "rail-tap", "rail-hold", "steps", "steps-return"))
     assert len(list(folder.glob("gesture-*.json"))) == len(names)

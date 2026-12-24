@@ -120,6 +120,55 @@ private struct SliderStudy: View {
     }
 }
 
+// Let SwiftUI choose compact or regular presentations. Keep the chart
+// visible behind them and the backing value visible after dismissal.
+private struct PresentationStudy: View {
+    let scheme: ColorScheme
+    @State private var sheet = false
+    @State private var alert = false
+    @State private var cover = false
+    @State private var level = 2
+
+    var body: some View {
+        ZStack {
+            Stripes(scheme: scheme)
+            VStack(spacing: 22) {
+                Button("Open sheet") { sheet = true }
+                Button("Open alert") { alert = true }
+                Button("Open cover") { cover = true }
+                Text(verbatim: "Saved \(level)").monospacedDigit()
+            }
+            .buttonStyle(.glass)
+            .controlSize(.large)
+        }
+        .ignoresSafeArea()
+        .preferredColorScheme(scheme)
+        .sheet(isPresented: $sheet) {
+            VStack(spacing: 18) {
+                Text(verbatim: "Level \(level)").font(.headline).monospacedDigit()
+                ProgressView(value: Double(level), total: 4).frame(width: 212)
+                Stepper("Level", value: $level, in: 0...4).labelsHidden()
+                Button("Done") { sheet = false }.buttonStyle(.glassProminent)
+            }
+            .presentationDetents([.height(260), .large])
+            .presentationDragIndicator(.visible)
+            .preferredColorScheme(scheme)
+        }
+        .alert("Reset level?", isPresented: $alert) {
+            Button("Keep", role: .cancel) {}
+            Button("Reset", role: .destructive) { level = 0 }
+        }
+        .fullScreenCover(isPresented: $cover) {
+            ZStack {
+                Stripes(scheme: scheme)
+                Button("Close cover") { cover = false }.buttonStyle(.glass).controlSize(.large)
+            }
+            .ignoresSafeArea()
+            .preferredColorScheme(scheme)
+        }
+    }
+}
+
 // Only the native Menu is on the chart. Its anchor stays fixed after
 // selection so successive presentations can be compared pixel for pixel.
 private struct MenuStudy: View {
@@ -160,7 +209,10 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
         let menu = ProcessInfo.processInfo.environment["GLASS_TOUCH_MENU"] == "1"
         let tabs = ProcessInfo.processInfo.environment["GLASS_TOUCH_TABS"] == "1"
         let sliders = ProcessInfo.processInfo.environment["GLASS_TOUCH_SLIDERS"] == "1"
-        if sliders, let scheme {
+        let presentations = ProcessInfo.processInfo.environment["GLASS_TOUCH_PRESENTATIONS"] == "1"
+        if presentations, let scheme {
+            window.rootViewController = UIHostingController(rootView: PresentationStudy(scheme: scheme))
+        } else if sliders, let scheme {
             window.rootViewController = UIHostingController(rootView: SliderStudy(scheme: scheme))
         } else if tabs, let scheme {
             window.rootViewController = UIHostingController(rootView: TabStudy(scheme: scheme))
@@ -177,7 +229,8 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "device": ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? UIDevice.current.model,
             "platform": window.traitCollection.userInterfaceIdiom == .pad ? "iPadOS" : "iOS",
             "width": window.bounds.width, "height": window.bounds.height,
-            "backdrop": study ?? "uniform", "fixture": sliders ? "sliders" : tabs ? "tabs" : menu ? "menu" : "controls",
+            "backdrop": study ?? "uniform",
+            "fixture": presentations ? "presentations" : sliders ? "sliders" : tabs ? "tabs" : menu ? "menu" : "controls",
             "maximumFramesPerSecond": scene.screen.maximumFramesPerSecond,
             "markerY": window.bounds.midY + 229,
             "reduceMotion": UIAccessibility.isReduceMotionEnabled,
