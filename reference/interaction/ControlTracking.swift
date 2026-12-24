@@ -395,6 +395,10 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
                 // On the first black field we also re-enable a disabled
                 // control. Repeat both extremes with availability fixed.
                 fields += [("white-return", 0xffffff), ("black-return", 0x000000)]
+                // Replay the original plum → black change after 1.5 s on
+                // enabled plum. White → black alone also changes the source
+                // color, which can affect the polarity of the button label.
+                fields += [("plum-ready", 0xa3617a), ("black-ready", 0x000000)]
             }
             for (name, rgb) in fields {
                 let extreme = rgb == 0 || rgb == 0xffffff

@@ -29,8 +29,11 @@ TAIL += ["plum-off", "plum", "plum-disabled"]
 BUTTON_FIELDS = {"black": 0x000000, "gray": 0x808080, "white": 0xffffff,
                  "amber": 0xd59f36, "blue": 0x4261c7, "teal": 0x388fa3}
 REVISITS = ("white-return", "black-return")
+ENABLED = ("plum-ready", "black-ready")
 for field in (*BUTTON_FIELDS, *REVISITS):
     TAIL.extend((field, field + "-later", field + "-press", field + "-cancel"))
+TAIL.extend(("plum-ready", "plum-ready-later", "black-ready", "black-ready-later",
+             "black-ready-press", "black-ready-cancel"))
 SRGB = ImageCms.createProfile("sRGB")
 
 
@@ -55,9 +58,9 @@ def read_image(path, scale, control):
         if profile:
             tile = ImageCms.applyTransform(tile, to_srgb(profile))
     field = path.stem.partition("-")[0]
-    if field in BUTTON_FIELDS:
+    if field in BUTTON_FIELDS or path.stem.startswith("plum-ready"):
         # A stale frame can have the correct binding but the previous backdrop.
-        rgb = BUTTON_FIELDS[field]
+        rgb = 0xa3617a if field == "plum" else BUTTON_FIELDS[field]
         expected = [(rgb >> shift) & 255 for shift in (16, 8, 0)]
         if any(abs(a - b) > 2 for a, b in zip(tile.getpixel((4, 4)), expected)):
             raise ValueError(f"Wrong button backdrop in {path}")
@@ -402,12 +405,14 @@ def sample(folder, control):
         fields = list(BUTTON_FIELDS) if extended else ["black", "white"]
         if any(key.startswith(REVISITS) for key in reference):
             fields.extend(REVISITS)
+        if any(key.startswith(ENABLED) for key in reference):
+            fields.extend(ENABLED)
         # The earliest toggle studies only have the two stationary samples.
         presses = control != "Toggle" or "black-press" in reference or "black-cancel" in reference
         for field in fields:
             later = field + "-later"
             stages = [field, later]
-            if presses and field not in ("blue", "teal"):
+            if presses and field not in ("blue", "teal", "plum-ready"):
                 stages.extend((field + "-press", field + "-cancel"))
             if not set(stages) <= reference.keys():
                 raise ValueError(f"Incomplete {field} sequence in {folder}")
@@ -420,10 +425,10 @@ def sample(folder, control):
                     interior[stage] = [
                         np.median(regions[c][stage][8*s:20*s, 8*s:11*s], axis=(0, 1)).round().astype(int).tolist()
                         for c in ("swiftui", "gpui")]
-                    if field in REVISITS:
+                    if field in REVISITS or field == "black-ready":
                         # Compare each host with itself, including held and
                         # cancelled samples, without counting label pixels.
-                        first = stage.replace("-return", "")
+                        first = stage.replace("-return", "").replace("-ready", "")
                         revisits[stage] = [int(np.abs(np.subtract(now, old)).max())
                                            for now, old in zip(interior[stage], interior[first])]
     errors = {state: round(float(np.abs(reference - regions["gpui"][state]).mean()), 2)
