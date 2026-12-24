@@ -61,25 +61,30 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
     }
     _ = command(1)
     let interruptions = ProcessInfo.processInfo.environment["GLASS_SHEET_INTERRUPTS"] == "1"
-    if interruptions || ProcessInfo.processInfo.environment["GLASS_SHEET_MOTION"] == "1" {
+    let pointer = ProcessInfo.processInfo.environment["GLASS_SHEET_POINTER"] == "1"
+    if pointer || interruptions || ProcessInfo.processInfo.environment["GLASS_SHEET_MOTION"] == "1" {
         let config = recording.config
         config.minimumFrameInterval = CMTime(value: 1, timescale: 120)
         config.pixelFormat = kCVPixelFormatType_32BGRA
         config.queueDepth = 6
-        guard config.width == 720, config.height >= 680 else {
-            throw ReplayError(message: "Sheet motion needs a 2× display")
+        let s = Int(scale)
+        guard (s == 2 || (pointer && s == 1)), config.width == 360*s, config.height >= 340*s else {
+            throw ReplayError(message: "Sheet motion needs 2×, or 1× for the pointer study")
         }
         let stream = SCStream(filter: recording.filter, configuration: config, delegate: nil)
-        let frames = ControlFrames(x: 40, y: config.height / 2 - 280, width: 640, height: 560, sourceWidth: 720)
+        let frames = ControlFrames(x: 20*s, y: config.height / 2 - 140*s, width: 320*s,
+                                   height: 280*s, sourceWidth: config.width)
         try stream.addStreamOutput(frames, type: .screen, sampleHandlerQueue: frames.queue)
         try await stream.startCapture()
         let clock = CMClockGetHostTimeClock()
         let start = CMClockGetTime(clock).seconds
         func elapsed() -> Double { (CMClockGetTime(clock).seconds - start) * 1000 }
         try await Task.sleep(for: .milliseconds(450))
-        guard command(5) == 1 else { throw ReplayError(message: "Enable Keyboard Navigation before recording") }
+        guard pointer || command(5) == 1 else { throw ReplayError(message: "Enable Keyboard Navigation before recording") }
         let phases: [String]
-        if nested && interruptions {
+        if pointer {
+            phases = ["open", "cancel", "reopen", "apply", "glass", "escape"]
+        } else if nested && interruptions {
             phases = ["parent", "review", "early", "child", "rapid", "back",
                       "early-late", "reopen", "rapid-late", "apply", "close"]
         } else if nested {
@@ -92,7 +97,16 @@ typealias SheetCommand = @MainActor (Int32) -> Int32
         for name in phases {
             let time = elapsed()
             var followup: Task<Double, Never>?
-            if ["early", "rapid", "early-late", "rapid-late"].contains(name) {
+            if pointer {
+                // The third presentation uses an explicit glass background.
+                // Keep the normal keyboard study independent of this replay.
+                switch name {
+                case "cancel": try await click(200, 214)
+                case "apply": try await click(273, 214)
+                case "escape": key("\u{1b}", 53)
+                default: try await click(180, 284)
+                }
+            } else if ["early", "rapid", "early-late", "rapid-late"].contains(name) {
                 let opening = name.hasPrefix("early")
                 let delay = name.hasSuffix("-late") ? 210 : 90
                 key(opening ? " " : "\u{1b}", opening ? 49 : 53)

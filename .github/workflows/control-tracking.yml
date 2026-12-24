@@ -2,11 +2,21 @@ name: SwiftUI control tracking
 
 on:
   workflow_dispatch:
+    inputs:
+      study:
+        description: Controls to record
+        type: choice
+        options: [controls, sheets]
+        default: controls
   push:
     branches: [dev]
     paths:
       - '.github/workflows/control-tracking.yml'
       - 'scripts/compare-control-states.py'
+      - 'scripts/compare-sheet'
+      - 'scripts/verify-sheet-pointer.py'
+      - 'reference/interaction/SheetReplay.swift'
+      - 'reference/interaction/SheetReference.swift'
       - 'scripts/control-states.html'
       - 'reference/interaction/ControlTracking.swift'
       - 'reference/interaction/ControlRecording.swift'
@@ -54,6 +64,7 @@ jobs:
     env:
       CARGO_INCREMENTAL: '0'
       GLASS_CONTROL_TRACKING: '1'
+      SHEETS: ${{ inputs.study == 'sheets' || contains(github.event.head_commit.message, '[sheet study]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,7 +88,37 @@ jobs:
         run: |
           ./scripts/prepare
           cargo build --locked -p glassloom-probe
+      - name: Compare SwiftUI and Glassloom sheet presentation, cancellation and reset
+        if: env.SHEETS == 'true'
+        timeout-minutes: 5
+        run: |
+          # Restore the disposable host's preferences even if validation fails.
+          changed=()
+          restore() {
+            for key in "${changed[@]}"; do
+              defaults write com.apple.universalaccess "$key" -bool true
+            done
+          }
+          trap restore EXIT
+          if [[ "$RUNNER_ENVIRONMENT" == github-hosted ]]; then
+            for key in reduceTransparency reduceMotion; do
+              if [[ "$(defaults read com.apple.universalaccess "$key" 2>/dev/null || true)" == 1 ]] &&
+                 defaults write com.apple.universalaccess "$key" -bool false; then
+                changed+=("$key")
+              fi
+            done
+          fi
+          scripts/compare-sheet --pointer-motion target/debug/glassloom-probe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && env.SHEETS == 'true'
+        with:
+          name: mac-sheet-motion
+          path: |
+            target/sheet-comparison.*/*/*/timeline.json
+            target/sheet-comparison.*/*/*/frames.bgra
+          retention-days: 7
       - name: Compare AppKit pointer tracking and replay direct contacts in Glassloom
+        if: env.SHEETS != 'true'
         timeout-minutes: 36
         run: |
           out="$PWD/target/control-tracking"
@@ -149,7 +190,7 @@ jobs:
           "$RUNNER_TEMP/report/bin/python" scripts/compare-control-states.py \
             target/control-tracking target/control-tracking/controls.html --check-tracks --check-feedback
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
+        if: always() && env.SHEETS != 'true'
         with:
           name: swiftui-control-tracking
           path: target/control-tracking/
