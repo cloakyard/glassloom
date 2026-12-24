@@ -140,7 +140,9 @@ The renderer uploads the area sampled by the lenses, including space for refract
 
 For distant controls, the renderer can split the upload across a horizontal or vertical gap. It takes this path when the split saves at least half the pixels and at least 64 KiB of RGBA data. The two regions share one texture. Stronger blur or a new control in the gap can bring them back together.
 
-WebGL 2 draws ordinary lenses directly to the canvas in both modes. Before drawing an overlapping lens, it copies the lower glass into the sampling texture. Only joined circles need a second full-size texture to preserve their contour. WebGL 2 releases it when direct drawing resumes. An empty overlay needs no upload.
+WebGL 2 normally draws straight to the canvas. Before drawing an overlapping lens, it copies the lower glass into the sampling texture. Joined circles use a second full-size texture to preserve their contour. An empty overlay needs no upload.
+
+If WebGL rejects a cropped transfer or an overlay operation, Glassloom retries once using a full upload and the second texture. That renderer keeps this path for future frames and can still reuse the lower glass during drags. A denied source, lost context or allocation failure skips the retry.
 
 In the [overlay replay](../../site/scripts/test-overlay-consumer.mjs), a toolbar and bottom dock over a 390 × 740 photo requested 67,132 pixels per artwork change, down from 288,600. Moving the dock two pixels requested 4,448 pixels. Moving it back requested none. The [browser results](../../evidence/web/consumer.json) count requested pixels on WebGPU and WebGL 2. Transfer time depends on the browser and device.
 

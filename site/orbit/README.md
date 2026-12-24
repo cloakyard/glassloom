@@ -57,7 +57,9 @@ node orbit/test.mjs ../Orbit.html
 
 The test runs with networking disabled. Chromium checks WebGPU and WebGL 2 separately, including a simulated missing adapter, touch cancellation, catching the sleeve mid-return, changed panel pixels and idle GPU submissions during playback. Firefox and WebKit check solid controls, keyboard selection and small layouts.
 
-The [mobile WebKit replay](../../reference/Orbit/WebKit) loads the offline file in a test host. The **iPhone** and **iPad** jobs select the newest available 27 or 26 simulator runtime. Check `device.json` for the runtime and `contact.json` for the renderer, fallback reason and accessibility settings before reviewing `replay.mp4`. The trace includes menu bounds, playback position, tab travel, rotation and the Favorite toggle. With standard motion the replay checks that the thumb grows and settles and the lens travels between tabs before selection changes.
+The [mobile WebKit replay](../../reference/Orbit/WebKit) loads the offline file on the newest available 27 or 26 **iPhone** and **iPad** simulators. Check `device.json` for the runtime and `contact.json` for accessibility settings, renderer and `graphics` events before reviewing `replay.mp4`.
+
+With standard settings, the replay requires live Frosted glass in portrait, Clear in landscape and a live renderer after rotation. It checks for an active glass layer as the seek thumb lifts and the tab lens moves between destinations before selection changes. Reduce Motion skips travel checks. Increased Contrast and Reduce Transparency allow solid controls. These traces record control state. Inspect the movie for visual defects.
 
 The test waits for all four menu row centres to accept hits after the reveal in each orientation. `exposed` records that hit test and `stable` also requires visible ink and a settled clip. DOM samples include recording overhead. A stalled frame or a Solid fallback cannot verify live optics.
 
