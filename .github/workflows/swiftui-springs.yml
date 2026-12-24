@@ -21,6 +21,7 @@ on:
       - 'scripts/verify-touch-switch.py'
       - 'crates/glassloom/src/spring.rs'
       - 'ports/web/spring.mjs'
+      - 'ports/web/selection-motion.mjs'
       - 'scripts/check-springs*'
 permissions:
   contents: read

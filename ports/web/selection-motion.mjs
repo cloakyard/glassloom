@@ -10,25 +10,42 @@ export function selectionMotion(win,signal,goal,paint,spring) {
   const follow = createSpring({duration:timing.followDuration ?? timing.duration});
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   const contrast = win.matchMedia("(forced-colors: active), (prefers-contrast: more)");
-  let frame = 0, position = goal(), velocity = 0, last = 0, grip;
-  function schedule() {
+  let frame = 0, position = goal(), displayed = position, velocity = 0, grip;
+  let sampledAt = 0, paintedAt = 0;
+  const instant = () => !timing.duration || reduced.matches || contrast.matches;
+  function schedule(now = win.performance.now()) {
     if (frame || signal.aborted) return;
-    last = win.performance.now();
+    sampledAt = paintedAt = now;
     frame = win.requestAnimationFrame(draw);
+  }
+  // Integrate up to each change of direction, even if several contacts
+  // arrive in a single frame. Only draw() advances the rail tint clock.
+  function advance(now,target,still) {
+    const response = grip == null ? travel : follow;
+    const point = still ? {value:target,velocity:0} :
+      response.sample(position,target,velocity,now-sampledAt);
+    position = point.value;
+    velocity = point.velocity;
+    sampledAt = now;
+  }
+  function retarget(value,now) {
+    if (frame && grip!=null) advance(Math.max(now,sampledAt),grip,instant());
+    grip = value;
+    schedule(now);
   }
   function draw(now) {
     frame = 0;
+    // The animation timestamp can predate a just-delivered pointer event.
+    now = Math.max(now,sampledAt);
     const target = grip ?? goal();
-    const still = !timing.duration || reduced.matches || contrast.matches;
+    const still = instant();
     const sample = still ? {lift:0,moving:false} : pressure.sample(now);
-    const dt = Math.max(0,now-last);
-    const response = grip == null ? travel : follow;
-    const point = still ? {value:target,velocity:0} : response.sample(position,target,velocity,dt);
-    position = point.value;
-    velocity = point.velocity;
-    last = now;
+    const dt = now-paintedAt;
+    paintedAt = now;
+    advance(now,target,still);
     const moving = Math.abs(position-target)>.001 || Math.abs(velocity)>.05;
     if (!moving) { position = target; velocity = 0; }
+    displayed = position;
     const pending = paint(position,Math.min(1,sample.lift),moving || grip != null,dt,still);
     if (!signal.aborted && (moving || sample.moving || pending)) frame = win.requestAnimationFrame(draw);
   }
@@ -40,30 +57,31 @@ export function selectionMotion(win,signal,goal,paint,spring) {
   return {
     get contrast() { return contrast.matches; },
     press() {
-      if (!frame) position = goal();
       // A re-grip arrests travel at the last displayed position, even
       // when the next event is a hold and no pointermove arrives.
-      grip = position;
+      const now = win.performance.now();
+      if (!frame) displayed = goal();
+      grip = position = displayed;
       velocity = 0;
-      pressure.press(win.performance.now());
-      schedule();
+      sampledAt = now;
+      pressure.press(now);
+      schedule(now);
       return position;
     },
     move(value) {
       // Repeated samples at the same stop must not wake a settled
       // surface. An in-flight spring already owns its next frame.
       if (grip===value) return;
-      grip = value;
-      schedule();
+      retarget(value,win.performance.now());
     },
     settle(from) {
-      if (!frame) position = from;
+      if (!frame) displayed = position = from;
       schedule();
     },
     release(cancelled) {
-      grip = undefined;
-      pressure.release(win.performance.now(),cancelled);
-      schedule();
+      const now = win.performance.now();
+      pressure.release(now,cancelled);
+      retarget(undefined,now);
     },
     refresh:schedule,
   };
