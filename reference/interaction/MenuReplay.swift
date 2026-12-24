@@ -98,7 +98,37 @@ private func recordMenu(windowID: Int, scale: CGFloat, directory: URL, command: 
     try await snap("rest")
     let tones = tree && ProcessInfo.processInfo.environment["GLASS_MENU_TONES"] == "1"
     let textures = tree && ProcessInfo.processInfo.environment["GLASS_MENU_TEXTURES"] == "1"
-    if textures {
+    if tree && ProcessInfo.processInfo.environment["GLASS_MENU_MOTION"] == "1" {
+        // The stills are checkpoints. Measure the reveal and dismissal
+        // from the stream clock, never from the sleeps between inputs.
+        _ = await command(0x02000000)
+        try await snap("background")
+        let trace = ControlTrace(recording, scale: scale, menu: true)
+        try await trace.start()
+        try await Task.sleep(for: .milliseconds(300))
+        trace.mark("down")
+        await pointer(.leftMouseDown, 142, 90)
+        try await Task.sleep(for: .milliseconds(70))
+        trace.mark("up")
+        await pointer(.leftMouseUp, 142, 90)
+        try await snap("opened", after: "background")
+        trace.mark("first")
+        key("\u{f701}", 125)
+        try await snap("first", after: "opened")
+        trace.mark("style")
+        key("\u{f701}", 125)
+        try await snap("style", after: "first")
+        trace.mark("child")
+        key("\u{f703}", 124)
+        try await snap("child", after: "style")
+        trace.mark("back")
+        key("\u{f702}", 123)
+        try await snap("back", after: "child")
+        trace.mark("escape")
+        key("\u{1b}", 53)
+        try await snap("cancel", after: "back")
+        try await trace.finish(directory)
+    } else if textures {
         let scenes = ["stripes", "shift", "coffee", "text", "return"]
         for (index, name) in scenes.enumerated() {
             _ = await command(0x02000000 + Int32(index % 4))

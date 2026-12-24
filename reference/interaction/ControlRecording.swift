@@ -108,7 +108,7 @@ final class ControlTrace {
     private let stream: SCStream
     private var marks = [String: Double]()
 
-    init(_ recording: ControlRecording, scale: CGFloat, progress: Bool = false) {
+    init(_ recording: ControlRecording, scale: CGFloat, progress: Bool = false, menu: Bool = false) {
         let config = SCStreamConfiguration()
         config.width = recording.config.width
         config.height = recording.config.height
@@ -120,10 +120,16 @@ final class ControlTrace {
         let s = Int(scale)
         // Indicators are top-aligned. Action rows are bottom-aligned, even
         // when the window server adds a point above the GPUI content.
-        frames = progress
-            ? ControlFrames(x: 60*s, y: 70*s, width: 240*s, height: 1, sourceWidth: config.width)
-            : ControlFrames(x: 30*s, y: config.height-190*s, width: 300*s, height: 40*s,
-                            sourceWidth: config.width)
+        if menu {
+            // Include the trigger, the panel below it and the first submenu.
+            frames = ControlFrames(x: 72*s, y: 60*s, width: 308*s, height: 224*s,
+                                   sourceWidth: config.width)
+        } else if progress {
+            frames = ControlFrames(x: 60*s, y: 70*s, width: 240*s, height: 1, sourceWidth: config.width)
+        } else {
+            frames = ControlFrames(x: 30*s, y: config.height-190*s, width: 300*s, height: 40*s,
+                                   sourceWidth: config.width)
+        }
         stream = SCStream(filter: recording.filter, configuration: config, delegate: nil)
     }
 

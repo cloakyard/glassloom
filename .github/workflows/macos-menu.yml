@@ -8,6 +8,7 @@ on:
       - '.github/workflows/macos-menu.yml'
       - 'reference/interaction/MenuReference.swift'
       - 'reference/interaction/MenuReplay.swift'
+      - 'reference/interaction/ControlRecording.swift'
       - 'reference/groups/stripes.png'
       - 'reference/groups/coffee.png'
       - 'reference/groups/page-*.png'
@@ -67,6 +68,54 @@ jobs:
             "$RUNNER_TEMP/native" "$directory" "$theme"
             cat "$directory/events.json"
           done
+      - name: Trace the native reveal and dismissal with motion and transparency
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[menu motion]')
+        timeout-minutes: 3
+        env:
+          GLASS_MENU_MOTION: '1'
+        run: |
+          # Only adjust the disposable hosted Mac. Restore the original
+          # defaults before running the independent reduced-effects checks.
+          [[ "$RUNNER_ENVIRONMENT" == github-hosted ]] || exit 0
+          changed=()
+          restore() {
+            for key in "${changed[@]}"; do
+              defaults write com.apple.universalaccess "$key" -bool true
+            done
+          }
+          trap restore EXIT
+          for key in reduceTransparency reduceMotion; do
+            if [[ "$(defaults read com.apple.universalaccess "$key" 2>/dev/null || true)" == 1 ]]; then
+              defaults write com.apple.universalaccess "$key" -bool false
+              changed+=("$key")
+            fi
+          done
+          for theme in light dark; do
+            directory="$PWD/target/menu-motion/$theme"
+            mkdir -p "$directory"
+            "$RUNNER_TEMP/native" "$directory" "$theme"
+            python3 - "$directory" <<'PY'
+          import json, sys
+          from pathlib import Path
+          folder = Path(sys.argv[1])
+          events = json.loads((folder/"events.json").read_text())
+          assert not events["reduceTransparency"] and not events["reduceMotion"]
+          frames = folder/"motion"
+          clock = json.loads((frames/"clock.json").read_text())
+          assert (frames/"frames.bgra").stat().st_size == 4*clock["width"]*clock["height"]*len(clock["times"])
+          for start, end in [("down", "first"), ("style", "child"), ("escape", None)]:
+              stop = clock["events"][end] if end else float("inf")
+              count = sum(clock["events"][start] <= t < stop for t in clock["times"])
+              print(folder.name, start, count, "complete frames")
+              assert count, start
+          PY
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && hashFiles('target/menu-motion/*/rest.png') != ''
+        with:
+          name: SwiftUI-menu-motion
+          path: target/menu-motion/
+          retention-days: 7
       - name: Sample SwiftUI panels over independent backgrounds
         timeout-minutes: 3
         env:
