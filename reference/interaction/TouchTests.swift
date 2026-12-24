@@ -6,6 +6,47 @@ final class TouchTests: XCTestCase {
     func testStudyDark() { study("dark") }
     func testMenuLight() { menu("light") }
     func testMenuDark() { menu("dark") }
+    func testTabsLight() { tabs("light") }
+    func testTabsDark() { tabs("dark") }
+
+    private func tabs(_ appearance: String) {
+        let app = XCUIApplication()
+        app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance
+        app.launchEnvironment["GLASS_TOUCH_TABS"] = "1"
+        XCUIDevice.shared.orientation = .portrait
+        app.launch()
+        // The iPad top bar can have a different accessibility hierarchy.
+        let tabs = ["Map", "Routes", "Saved"].map { label in
+            app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+        }
+        for tab in tabs {
+            guard tab.waitForExistence(timeout: 15), tab.isHittable else {
+                return XCTFail("Missing tab in \(app.debugDescription)")
+            }
+            print("Tab target", tab.label, tab.frame)
+        }
+        let points = tabs.map { $0.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)) }
+        func report(_ action: String) {
+            Thread.sleep(forTimeInterval: 0.55)
+            let page = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Current '")).firstMatch
+            XCTAssertTrue(page.exists)
+            print("Tab result", action, page.label)
+        }
+        points[1].tap()
+        XCTAssertTrue(app.staticTexts["Current Routes"].waitForExistence(timeout: 5))
+        report("tap")
+        points[1].press(forDuration: 0.8)
+        report("hold")
+        // Record the actual result, including platforms that leave a
+        // drag on its original tab. Do not force a selection in the app.
+        points[1].press(forDuration: 0.5, thenDragTo: points[2], withVelocity: 85, thenHoldForDuration: 0.4)
+        report("forward")
+        points[2].press(forDuration: 0.5, thenDragTo: points[0], withVelocity: 140, thenHoldForDuration: 0.4)
+        report("return")
+        points[2].tap()
+        XCTAssertTrue(app.staticTexts["Current Saved"].waitForExistence(timeout: 5))
+        report("last")
+    }
 
     private func menu(_ appearance: String) {
         let app = XCUIApplication()

@@ -57,6 +57,42 @@ final class TouchApplication: UIApplication {
     }
 }
 
+private struct Stripes: View {
+    let scheme: ColorScheme
+
+    var body: some View {
+        Color(white: scheme == .dark ? 0.16 : 0.83).overlay {
+            HStack(spacing: 0) {
+                ForEach(0..<40, id: \.self) { i in
+                    Color.blue.opacity(i.isMultiple(of: 2) ? 0.25 : 0).frame(width: 10)
+                }
+            }
+        }.accessibilityHidden(true)
+    }
+}
+
+// Let SwiftUI choose the bar placement and geometry for each idiom.
+// A static backdrop makes a moving lens distinguishable from a page change.
+private struct TabStudy: View {
+    let scheme: ColorScheme
+    @State private var selection = "Map"
+
+    private var page: some View {
+        Stripes(scheme: scheme).ignoresSafeArea().overlay {
+            Text("Current " + selection)
+        }
+    }
+
+    var body: some View {
+        TabView(selection: $selection) {
+            Tab("Map", systemImage: "map", value: "Map") { page }
+            Tab("Routes", systemImage: "point.topleft.down.to.point.bottomright.curvepath", value: "Routes") { page }
+            Tab("Saved", systemImage: "bookmark", value: "Saved") { page }
+        }
+        .preferredColorScheme(scheme)
+    }
+}
+
 // Only the native Menu is on the chart. Its anchor stays fixed after
 // selection so successive presentations can be compared pixel for pixel.
 private struct MenuStudy: View {
@@ -65,13 +101,7 @@ private struct MenuStudy: View {
 
     var body: some View {
         ZStack {
-            Color(white: scheme == .dark ? 0.16 : 0.83).overlay {
-                HStack(spacing: 0) {
-                    ForEach(0..<40, id: \.self) { i in
-                        Color.blue.opacity(i.isMultiple(of: 2) ? 0.25 : 0).frame(width: 10)
-                    }
-                }
-            }.accessibilityHidden(true)
+            Stripes(scheme: scheme)
             Menu {
                 Button("Contours", systemImage: "map") { selection = "Contours" }
                 Button("Relief", systemImage: "mountain.2") { selection = "Relief" }
@@ -101,7 +131,10 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
         let study = ProcessInfo.processInfo.environment["GLASS_TOUCH_APPEARANCE"]
         let scheme: ColorScheme? = study.map { $0 == "dark" ? .dark : .light }
         let menu = ProcessInfo.processInfo.environment["GLASS_TOUCH_MENU"] == "1"
-        if menu, let scheme {
+        let tabs = ProcessInfo.processInfo.environment["GLASS_TOUCH_TABS"] == "1"
+        if tabs, let scheme {
+            window.rootViewController = UIHostingController(rootView: TabStudy(scheme: scheme))
+        } else if menu, let scheme {
             window.rootViewController = UIHostingController(rootView: MenuStudy(scheme: scheme))
         } else {
             window.rootViewController = UIHostingController(rootView: InteractionControls(
@@ -114,7 +147,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "device": ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? UIDevice.current.model,
             "platform": window.traitCollection.userInterfaceIdiom == .pad ? "iPadOS" : "iOS",
             "width": window.bounds.width, "height": window.bounds.height,
-            "backdrop": study ?? "uniform", "fixture": menu ? "menu" : "controls",
+            "backdrop": study ?? "uniform", "fixture": tabs ? "tabs" : menu ? "menu" : "controls",
             "maximumFramesPerSecond": scene.screen.maximumFramesPerSecond,
             "markerY": window.bounds.midY + 229,
             "reduceMotion": UIAccessibility.isReduceMotionEnabled,

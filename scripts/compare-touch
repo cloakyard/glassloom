@@ -1,12 +1,17 @@
 #!/bin/bash
-# Record SwiftUI on a disposable simulator. An optional --study or --menus capture
+# Record SwiftUI on a disposable simulator. An optional --study, --menus or --tabs capture
 # accepts earlier runtimes, but cannot count toward the OS 27 timing gate.
 set -eu
 cd "$(dirname "$0")/.."
 root="$PWD"
 mkdir -p target
 run=$(mktemp -d "$PWD/target/touch-comparison.XXXXXX")
-if [ "${1:-}" = --study ] || [ "${1:-}" = --menus ]; then
+case "${1:-}" in
+    --study|--menus|--tabs) exploratory=yes ;;
+    "") exploratory=no ;;
+    *) echo "Usage: $0 [--study|--menus|--tabs iPhone|iPad]" >&2; exit 2 ;;
+esac
+if [ "$exploratory" = yes ]; then
     family=$2
     read -r runtime kind < <(xcrun simctl list devices available --json | python3 -c '
 import json, sys
@@ -68,6 +73,7 @@ for mode in $modes; do
             ;;
     esac
     if [ "${1:-}" = --menus ]; then test_name=${test_name/Study/Menu}; fi
+    if [ "${1:-}" = --tabs ]; then test_name=${test_name/Study/Tabs}; fi
     xcrun simctl io "$device" recordVideo --codec=h264 "$mode.mp4" > "$mode-recording.log" 2>&1 &
     record=$!
     status=0
@@ -80,15 +86,26 @@ for mode in $modes; do
     data=$(xcrun simctl get_app_container "$device" org.cloakyard.glass.touchfixture data)
     cp "$data/Documents/conditions.json" "$data"/Documents/gesture-*.json "$mode/"
     if [ "$status" != 0 ]; then tail -40 "$mode-tests.log"; exit "$status"; fi
-    if [ "${1:-}" = --menus ]; then
-        python3 - "$mode" <<'PY'
+    if [ "${1:-}" = --menus ] || [ "${1:-}" = --tabs ]; then
+        python3 - "$mode" "$1" <<'PY'
 import json, sys
 from pathlib import Path
 folder = Path(sys.argv[1])
 conditions = json.loads((folder/"conditions.json").read_text())
 print(conditions)
-assert conditions["backdrop"] == folder.name and conditions["fixture"] == "menu"
+tabs = sys.argv[2] == "--tabs"
+assert conditions["backdrop"] == folder.name and conditions["fixture"] == ("tabs" if tabs else "menu")
 assert not conditions["reduceMotion"] and not conditions["reduceTransparency"]
+if tabs:
+    names = ("tap", "hold", "forward", "return", "last")
+    assert len(list(folder.glob("gesture-*.json"))) == len(names)
+    for index, name in enumerate(names, 1):
+        contacts = json.loads((folder/f"gesture-{index}.json").read_text())
+        assert contacts[0]["phase"] == "down" and contacts[-1]["phase"] == "up", name
+        if name in ("forward", "return"):
+            assert any(c["phase"] == "move" for c in contacts), name
+        print(name, contacts[0], contacts[-1])
+    sys.exit(0)
 # UIKit can handle commands in a separate presentation window. Check
 # the trigger contact without assuming all events reach the host view.
 first = json.loads((folder/"gesture-1.json").read_text())
@@ -119,7 +136,7 @@ PY
     python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["reduceMotion"] == (sys.argv[2]=="reduced")' \
         "$mode/conditions.json" "$mode"
 done
-if [ "${1:-}" = --study ] || [ "${1:-}" = --menus ]; then
+if [ "$exploratory" = yes ]; then
     echo "Exploratory SwiftUI captures: $run"
     exit 0
 fi

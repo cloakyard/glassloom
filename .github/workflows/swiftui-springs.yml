@@ -2,10 +2,11 @@ name: SwiftUI spring response
 on:
   workflow_dispatch:
     inputs:
-      menus:
-        description: Record SwiftUI menu interactions instead of the control chart
-        type: boolean
-        default: false
+      study:
+        description: Native SwiftUI fixture
+        type: choice
+        options: [controls, menus, tabs]
+        default: controls
   push:
     branches: [dev]
     paths:
@@ -26,9 +27,9 @@ permissions:
 
 jobs:
   native-controls:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[touch study]') || contains(github.event.head_commit.message, '[menu study]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[touch study]') || contains(github.event.head_commit.message, '[menu study]') || contains(github.event.head_commit.message, '[tab study]')
     env:
-      STUDY: ${{ (inputs.menus || contains(github.event.head_commit.message, '[menu study]')) && 'menus' || 'controls' }}
+      STUDY: ${{ inputs.study || contains(github.event.head_commit.message, '[tab study]') && 'tabs' || contains(github.event.head_commit.message, '[menu study]') && 'menus' || 'controls' }}
     strategy:
       fail-fast: false
       matrix:
@@ -49,8 +50,8 @@ jobs:
           sw_vers
           xcodebuild -version
           command -v xcodegen || brew install xcodegen
-          mode=--study
-          if [[ "$STUDY" = menus ]]; then mode=--menus; fi
+          mode="--$STUDY"
+          if [[ "$STUDY" = controls ]]; then mode=--study; fi
           scripts/compare-touch "$mode" "${{ matrix.family }}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
