@@ -54,6 +54,40 @@ final class Gestures: XCTestCase {
         top.press(forDuration: 0.08, thenDragTo: bottom, withVelocity: 96, thenHoldForDuration: 0.6)
         record("AfterPull")
     }
+
+    func testSystemControls() {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        app.launchArguments.append("-controlChart")
+        app.launch()
+        defer { app.terminate() }
+        let appearance = app.buttons["ChartAppearance"].firstMatch
+        XCTAssertTrue(appearance.waitForExistence(timeout: 25))
+        let toggle = app.switches["ChartRepeat"].firstMatch
+        let volume = app.sliders["ChartVolume"].firstMatch
+        let queue = app.segmentedControls.buttons["Queue"].firstMatch
+        let initial = volume.value as? String
+        XCTAssertNotNil(initial)
+        record("ControlsLight")
+        queue.tap()
+        toggle.tap()
+        let end = volume.coordinate(withNormalizedOffset: CGVector(dx: 0.78, dy: 0.5))
+        volume.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5))
+            .press(forDuration: 0.45, thenDragTo: end, withVelocity: 180, thenHoldForDuration: 0.35)
+        record("ControlsChanged")
+        XCTAssertTrue(queue.isSelected)
+        XCTAssertEqual(toggle.value as? String, "1")
+        XCTAssertNotEqual(volume.value as? String, initial)
+        appearance.tap()
+        record("ControlsDark")
+        let reset = app.buttons["ChartReset"].firstMatch
+        reset.press(forDuration: 0.4)
+        record("ControlsReset")
+        XCTAssertEqual(toggle.value as? String, "0")
+        XCTAssertEqual(volume.value as? String, initial)
+        XCTAssertTrue(app.segmentedControls.buttons["Playing"].firstMatch.isSelected)
+    }
     #endif
 
     func testOrbit() {

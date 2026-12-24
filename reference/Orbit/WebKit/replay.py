@@ -7,7 +7,8 @@ import sys
 import tempfile
 
 
-STILLS = ("BeforePull", "AfterPull", "SwiftUIRegular", "SwiftUIMenu", "OrbitFrosted", "OrbitClear")
+STILLS = ("BeforePull", "AfterPull", "SwiftUIRegular", "SwiftUIMenu", "OrbitFrosted", "OrbitClear",
+          "ControlsLight", "ControlsChanged", "ControlsDark", "ControlsReset")
 
 
 def sim(*args, timeout=60):
@@ -144,7 +145,7 @@ def replay(out, family, runtime, kind):
         try:
             # On a cold iPad runner, Xcode reported success after 400 s but
             # was still finalizing the result bundle at the old 420 s limit.
-            result = subprocess.run(runner, timeout=600)
+            result = subprocess.run(runner, timeout=720)
         finally:
             process.send_signal(signal.SIGINT)
             try:

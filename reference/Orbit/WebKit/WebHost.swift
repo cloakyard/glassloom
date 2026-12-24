@@ -8,6 +8,8 @@ struct OrbitWeb: App {
         WindowGroup {
             if ProcessInfo.processInfo.arguments.contains("-opticsChart") {
                 OpticsChart().ignoresSafeArea()
+            } else if ProcessInfo.processInfo.arguments.contains("-controlChart") {
+                ControlChart().ignoresSafeArea()
             } else if ProcessInfo.processInfo.arguments.contains("-nativeOrbit") {
                 Orbit()
             } else {
@@ -19,15 +21,21 @@ struct OrbitWeb: App {
 
 // Neutral edges distinguish refraction from tint and video chroma subsampling.
 // Leave an unfiltered band above and below each lens for registration.
+private struct Stripes: View {
+    var body: some View {
+        Canvas { context, size in
+            for x in stride(from: CGFloat.zero, to: size.width, by: 32) {
+                context.fill(Path(CGRect(x: x, y: 0, width: 16, height: size.height)),
+                             with: .color(.black))
+            }
+        }.background(.white)
+    }
+}
+
 private struct OpticsChart: View {
     var body: some View {
         ZStack {
-            Canvas { context, size in
-                for x in stride(from: CGFloat.zero, to: size.width, by: 32) {
-                    context.fill(Path(CGRect(x: x, y: 0, width: 16, height: size.height)),
-                                 with: .color(.black))
-                }
-            }.background(.white)
+            Stripes()
             VStack(spacing: 80) {
                 Color.clear.frame(width: 248, height: 64).glassEffect(.clear, in: Capsule())
                 Color.clear.frame(width: 248, height: 64).glassEffect(.regular, in: Capsule())
@@ -35,6 +43,59 @@ private struct OpticsChart: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityIdentifier("OpticsChart")
+    }
+}
+
+// Calibrate the actual header sizes separately from the 248 × 64 sheet
+// reference. Keep the centres fixed through theme and control changes.
+private struct ControlChart: View {
+    @State private var repeating = false
+    @State private var mode = 0
+    @State private var position = 0.25
+    @State private var dark = false
+
+    private func row(_ material: Glass, height: CGFloat) -> some View {
+        HStack(spacing: 24) {
+            Color.clear.frame(width: 144, height: height).glassEffect(material, in: Capsule())
+            Color.clear.frame(width: height, height: height).glassEffect(material, in: Circle())
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ZStack {
+                Stripes()
+                VStack(spacing: 20) {
+                    row(.clear, height: 44)
+                    row(.regular, height: 44)
+                    row(.clear, height: 32)
+                    row(.regular, height: 32)
+                }
+            }.frame(height: 272)
+            VStack(spacing: 18) {
+                Picker("View", selection: $mode) {
+                    Text("Playing").tag(0)
+                    Text("Queue").tag(1)
+                    Text("Favorites").tag(2)
+                }.pickerStyle(.segmented)
+                Slider(value: $position)
+                    .accessibilityLabel("Volume")
+                    .accessibilityIdentifier("ChartVolume")
+                Toggle("Repeat", isOn: $repeating).accessibilityIdentifier("ChartRepeat")
+                HStack {
+                    Button(dark ? "Light" : "Dark") { dark.toggle() }
+                        .buttonStyle(.glass).accessibilityIdentifier("ChartAppearance")
+                    Button("Reset") { repeating = false; position = 0.25; mode = 0 }
+                        .buttonStyle(.glassProminent).accessibilityIdentifier("ChartReset")
+                }.controlSize(.large)
+            }
+            .frame(width: 300, height: 272)
+            .frame(maxWidth: .infinity)
+            .background(LinearGradient(colors: [.cyan.opacity(0.36), .indigo.opacity(0.24)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing))
+        }
+        .background(.background)
+        .preferredColorScheme(dark ? .dark : .light)
     }
 }
 
