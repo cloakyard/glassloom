@@ -147,25 +147,44 @@ final class TouchTests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         app.launch()
         let trigger = app.descendants(matching: .any)["layers"]
-        let choice = app.descendants(matching: .any).matching(
-            NSPredicate(format: "label == %@", "Relief")).firstMatch
+        func row(_ title: String) -> XCUIElement {
+            app.descendants(matching: .any).matching(
+                NSPredicate(format: "label == %@", title)).firstMatch
+        }
+        let choice = row("Relief")
         guard trigger.waitForExistence(timeout: 15) else { return XCTFail("Missing menu trigger") }
         let anchor = trigger.frame
         let center = trigger.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         trigger.tap()
         guard choice.waitForExistence(timeout: 5) else { return XCTFail("Menu did not open") }
-        // Resolve the row before dismissal. XCUI coordinates relative to a
-        // transient menu item become invalid when it leaves the hierarchy.
-        let target = CGVector(dx: choice.frame.midX - anchor.midX, dy: choice.frame.midY - anchor.midY)
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.18, dy: 0.8)).tap()
+        // Resolve targets while visible. The transient command nodes
+        // disappear on dismissal and cannot anchor the next gesture.
+        let terrain = row("Terrain"), reset = row("Reset")
+        guard terrain.exists, reset.exists else { return XCTFail("Missing drag targets") }
+        let target = CGVector(dx: terrain.frame.midX - anchor.midX, dy: terrain.frame.midY - anchor.midY)
+        let beyond = CGVector(dx: target.dx, dy: reset.frame.maxY + 60 - anchor.midY)
+        print("Menu frames", appearance, anchor, row("Contours").frame, choice.frame, terrain.frame, reset.frame)
+        let outside = app.coordinate(withNormalizedOffset: CGVector(dx: 0.18, dy: 0.8))
+        outside.tap()
         XCTAssertTrue(app.staticTexts["Selected None"].waitForExistence(timeout: 5))
         trigger.tap()
         guard choice.waitForExistence(timeout: 5) else { return XCTFail("Menu did not reopen") }
         choice.tap()
         XCTAssertTrue(app.staticTexts["Selected Relief"].waitForExistence(timeout: 5))
-        center.press(forDuration: 0.75, thenDragTo: center.withOffset(target),
-                     withVelocity: 90, thenHoldForDuration: 0.45)
-        Thread.sleep(forTimeInterval: 0.9)
+        // Distinguish an actual selection from retaining the previous
+        // command. Some hosts leave the menu open after an outside lift.
+        func drag(_ name: String, to offset: CGVector) {
+            center.press(forDuration: 0.75, thenDragTo: center.withOffset(offset),
+                         withVelocity: 90, thenHoldForDuration: 0.45)
+            Thread.sleep(forTimeInterval: 0.9)
+            let open = choice.exists
+            if open { outside.tap() }
+            let result = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Selected ")).firstMatch
+            guard result.waitForExistence(timeout: 5) else { return XCTFail("Missing selection after drag") }
+            print("Menu result", appearance, name, "remained open", open, result.label)
+        }
+        drag("beyond", to: beyond)
+        drag("terrain", to: target)
     }
 
     private func study(_ appearance: String) {
