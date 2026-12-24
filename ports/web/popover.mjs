@@ -1,5 +1,5 @@
 import {availableArea, intersect} from "./editing-viewport.mjs";
-import {touchActivation} from "./contact.mjs";
+import {bindBackdropTap,touchActivation} from "./contact.mjs";
 import {touchMenuPosition} from "./menu-motion.mjs";
 import {mountTouchSlider} from "./slider.mjs";
 
@@ -54,6 +54,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
   function dismiss(reason = "action") {
     if (!active) return;
     active = false;
+    resetBackdrop();
     win.cancelAnimationFrame(frame);
     frame = 0;
     tracking?.abort();
@@ -208,14 +209,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     event.preventDefault();
     dismiss("escape");
   }, options);
-  dialog.addEventListener("click", event => {
-    if (event.target !== dialog) return;
-    const {left, top, right, bottom} = dialog.getBoundingClientRect();
-    if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom) {
-      event.preventDefault();
-      dismiss("outside");
-    }
-  }, options);
+  const resetBackdrop = bindBackdropTap(dialog,events.signal,() => dismiss("outside"));
   dialog.addEventListener("keydown", event => {
     if (event.key !== "Tab" || event.ctrlKey || event.altKey || event.metaKey || event.defaultPrevented) return;
     const stops = [...dialog.querySelectorAll("button,input,select,textarea,a[href],[tabindex]")]

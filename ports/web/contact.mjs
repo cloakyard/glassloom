@@ -54,6 +54,45 @@ function ignorePalm(element, down) {
   },opts);
 }
 
+// Modal backdrops target the dialog itself. A tap immediately after a
+// slide can deliver touchend without a compatibility click. Consume the
+// native tap before closing so it cannot click through to the page.
+export function bindBackdropTap(dialog,signal,dismiss) {
+  let press;
+  const reset = () => { press = undefined; };
+  function outside({clientX:x,clientY:y}) {
+    const box = dialog.getBoundingClientRect();
+    return x<box.left || x>=box.right || y<box.top || y>=box.bottom;
+  }
+  dialog.addEventListener("pointerdown",event => {
+    reset();
+    if (event.isPrimary && event.button===0 && event.target===dialog && outside(event))
+      press = {touch:event.pointerType==="touch",x:event.clientX,y:event.clientY};
+  },{signal,capture:true});
+  const moved = point => Math.max(Math.abs(point.clientX-press.x),Math.abs(point.clientY-press.y))>=6;
+  dialog.addEventListener("pointermove",event => {
+    if (press?.touch && moved(event)) reset();
+  },{signal});
+  dialog.addEventListener("pointercancel",reset,{signal});
+  dialog.addEventListener("touchend",event => {
+    if (!press?.touch || !event.cancelable) return;
+    const point = event.changedTouches[0];
+    const tap = !event.touches.length && point && !moved(point) && outside(point);
+    reset();
+    if (!tap) return;
+    event.preventDefault();
+    dismiss();
+  },{signal,passive:false});
+  dialog.addEventListener("click",event => {
+    const tap = press && event.target===dialog && outside(event);
+    reset();
+    if (!tap) return;
+    event.preventDefault();
+    dismiss();
+  },{signal});
+  return reset;
+}
+
 // A frozen document may resume with the same focus, geometry and pointer
 // ID. End the gesture before timers or a late release can continue it.
 export function watchGesture(element,signal,interrupt) {

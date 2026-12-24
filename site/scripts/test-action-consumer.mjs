@@ -29,6 +29,10 @@ export async function checkTouchMenus(page,src) {
   },src);
   const title = page.locator(".gl-toolbar [data-toolbar-title]");
   const menu = page.locator(".gl-title-menu[open]");
+  // Software compositing can stall a frame during a captured touch.
+  // Check the actual state at each step without a fixed sleep.
+  const visible = {timeout:6000};
+  const closed = {...visible,state:"detached"};
   const center = async locator => {
     const {x,y,width,height} = await locator.boundingBox();
     return {x:x+width/2,y:y+height/2};
@@ -40,13 +44,13 @@ export async function checkTouchMenus(page,src) {
       const point = await center(title);
       await send("touchStart",point);
       if (outcome==="cancel") await send("touchMove",{...point,y:point.y+25});
-      await menu.waitFor({timeout:2500});
+      await menu.waitFor(visible);
       const row = menu.getByText("Two",{exact:true});
       // Slide ahead of the opening mask, then hold completely still.
       // No further move should be needed when the row becomes visible.
       if (outcome!=="cancel") await menu.evaluate(panel => Promise.all(panel.getAnimations().map(a => a.finished)));
       await send("touchMove",await center(row));
-      await menu.locator("[data-gl-preview]").waitFor({timeout:2000});
+      await menu.locator("[data-gl-preview]").waitFor(visible);
       assert.equal(await title.textContent(),"One");
       if (outcome==="outside") {
         const box = await menu.boundingBox();
@@ -63,9 +67,19 @@ export async function checkTouchMenus(page,src) {
         assert.equal(await title.getAttribute("aria-expanded"),"true","An outside lift dismissed the menu");
         assert.equal(await menu.locator("[data-gl-preview]").count(),0);
         const box = await menu.boundingBox();
-        await page.touchscreen.tap(point.x,box.y+box.height+30);
-      }
-      await menu.waitFor({state:"detached",timeout:2000});
+        const tap = {x:point.x,y:box.y+box.height+30};
+        // Chromium may omit the click immediately after a slide. A
+        // backdrop tap must still dismiss without hitting the page.
+        const behind = await page.evaluateHandle(({x,y}) => {
+          const button = document.body.appendChild(document.createElement("button"));
+          button.style.cssText = "position:fixed;width:44px;height:44px;left:"+(x-22)+"px;top:"+(y-22)+"px";
+          button.onclick = () => toolbarTest.log.push("behind");
+          return button;
+        },tap);
+        await page.touchscreen.tap(tap.x,tap.y);
+        await menu.waitFor(closed);
+        await behind.evaluate(button => button.remove());
+      } else await menu.waitFor(closed);
       assert.deepEqual(await page.evaluate(()=>toolbarTest.log),outcome==="choose" ? ["Two"] : []);
     }
     await session.detach();
@@ -73,7 +87,7 @@ export async function checkTouchMenus(page,src) {
   // Touch selection must not leave a synthetic click that reopens the
   // menu or breaks subsequent keyboard or assistive activation.
   await title.tap();
-  await menu.waitFor({timeout:2000});
+  await menu.waitFor(visible);
   await menu.evaluate(panel => Promise.all(panel.getAnimations().map(a => a.finished)));
   const [anchor,panel] = await Promise.all([title.boundingBox(),menu.boundingBox()]);
   assert.ok(Math.abs(anchor.x-panel.x)<=1 && Math.abs(anchor.y-panel.y)<=1,

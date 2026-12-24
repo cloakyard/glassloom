@@ -1,4 +1,4 @@
-import {bindContact} from "./contact.mjs";
+import {bindBackdropTap,bindContact} from "./contact.mjs";
 import {menuTiming} from "./menu-motion.mjs";
 
 const standard = menuTiming();
@@ -62,7 +62,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
   const events = new AbortController();
   const {signal} = events;
   const motion = presentationMotion(dialog,signal,spring);
-  let opener, presented = false, selected = 0, dragHeight, outside;
+  let opener, presented = false, selected = 0, dragHeight;
   let pull = 0, preview = 0;
   const sheet = grip && dialog.classList.contains("gl-sheet");
   function translate(offset) {
@@ -142,7 +142,6 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     if (presented) finish();
     if (signal.aborted || dialog.open) return;
     opener = source;
-    outside = false;
     if (grip) select(0);
     dialog.showModal();
     presented = true;
@@ -153,6 +152,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
   function finish(restore = false) {
     if (!presented) return;
     presented = false;
+    resetBackdrop?.();
     motion.stop();
     cancel?.();
     translate(0);
@@ -229,16 +229,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     event.stopPropagation();
   },{signal});
   dialog.addEventListener("cancel",event => { event.preventDefault(); dismiss(); },{signal});
-  function backdrop(event) {
-    if (event.target !== dialog) return false;
-    const box = dialog.getBoundingClientRect();
-    return event.clientX < box.left || event.clientX >= box.right || event.clientY < box.top || event.clientY >= box.bottom;
-  }
-  dialog.addEventListener("pointerdown",event => { outside = backdrop(event); },{signal});
-  dialog.addEventListener("click",event => {
-    if (dismissOutside && outside && backdrop(event)) dismiss();
-    outside = false;
-  },{signal});
+  const resetBackdrop = dismissOutside ? bindBackdropTap(dialog,signal,dismiss) : undefined;
   closeButton.addEventListener("click",dismiss,{signal});
   return {open, dismiss, get height() { return heights[selected]; }, destroy() {
     events.abort();
