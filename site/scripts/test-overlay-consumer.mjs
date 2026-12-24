@@ -61,7 +61,11 @@ export async function checkDockLens(page, src, backend) {
           const until = performance.now()+4000;
           for (;;) {
             const box = face.getBoundingClientRect();
-            if (box.width === a.width+2*padding && box.height === a.height+2*padding) {
+            // A returning lens can cross zero lift while its spring is
+            // still moving. The controller clears the transform on the
+            // final sample. Allow its queued surface paint to run once.
+            if ((padding || !face.style.transform) &&
+                box.width === a.width+2*padding && box.height === a.height+2*padding) {
               await frame();
               const next = face.getBoundingClientRect();
               if (next.width === box.width && next.height === box.height && next.x === box.x) return;
@@ -219,8 +223,14 @@ export async function checkDockLens(page, src, backend) {
           send(cancel ? "pointercancel" : "pointerup",1);
           for (const animation of dock.indicator.getAnimations()) await animation.finished;
           await settled(0);
-          if (reason || dock.deformation!==0 || same(pixels,initial) !== cancel)
-            throw Error(backend+" incorrect selection or residual deformation after release");
+          const phase = cancel ? "cancellation" : "release";
+          if (reason) throw Error(reason);
+          if (dock.value !== (cancel ? photo.id : batch.id))
+            throw Error(backend+" wrong tab after "+phase+": "+dock.value);
+          if (dock.lift!==0 || dock.deformation!==0 || face.style.transform)
+            throw Error(backend+" residual lens after "+phase+": "+[dock.lift,dock.deformation,face.style.transform]);
+          if (same(pixels,initial) !== cancel)
+            throw Error(backend+" incorrect tab pixels after "+phase);
           await compare(cancel ? "after cancellation" : "after release");
           if (cancel) {
             const layers = tabDockLayers(dock);
