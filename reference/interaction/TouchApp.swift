@@ -93,6 +93,33 @@ private struct TabStudy: View {
     }
 }
 
+// Keep both tracks on the same optical chart. The binding reports
+// SwiftUI's value independently of the recorded finger position.
+private struct SliderStudy: View {
+    let scheme: ColorScheme
+    @State private var continuous = 0.5
+    @State private var stepped = 0.0
+
+    var body: some View {
+        ZStack {
+            Stripes(scheme: scheme)
+            Slider(value: $continuous, in: 0...1)
+                .accessibilityLabel("Continuous")
+                .frame(width: 252)
+                .offset(y: -60)
+            Slider(value: $stepped, in: 0...4, step: 1)
+                .accessibilityLabel("Stepped")
+                .frame(width: 252)
+                .offset(y: 60)
+            Text("Values \(Int((continuous * 1000).rounded())) \(Int(stepped))")
+                .font(.caption.monospacedDigit())
+                .offset(y: 145)
+        }
+        .ignoresSafeArea()
+        .preferredColorScheme(scheme)
+    }
+}
+
 // Only the native Menu is on the chart. Its anchor stays fixed after
 // selection so successive presentations can be compared pixel for pixel.
 private struct MenuStudy: View {
@@ -132,7 +159,10 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
         let scheme: ColorScheme? = study.map { $0 == "dark" ? .dark : .light }
         let menu = ProcessInfo.processInfo.environment["GLASS_TOUCH_MENU"] == "1"
         let tabs = ProcessInfo.processInfo.environment["GLASS_TOUCH_TABS"] == "1"
-        if tabs, let scheme {
+        let sliders = ProcessInfo.processInfo.environment["GLASS_TOUCH_SLIDERS"] == "1"
+        if sliders, let scheme {
+            window.rootViewController = UIHostingController(rootView: SliderStudy(scheme: scheme))
+        } else if tabs, let scheme {
             window.rootViewController = UIHostingController(rootView: TabStudy(scheme: scheme))
         } else if menu, let scheme {
             window.rootViewController = UIHostingController(rootView: MenuStudy(scheme: scheme))
@@ -147,7 +177,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "device": ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? UIDevice.current.model,
             "platform": window.traitCollection.userInterfaceIdiom == .pad ? "iPadOS" : "iOS",
             "width": window.bounds.width, "height": window.bounds.height,
-            "backdrop": study ?? "uniform", "fixture": tabs ? "tabs" : menu ? "menu" : "controls",
+            "backdrop": study ?? "uniform", "fixture": sliders ? "sliders" : tabs ? "tabs" : menu ? "menu" : "controls",
             "maximumFramesPerSecond": scene.screen.maximumFramesPerSecond,
             "markerY": window.bounds.midY + 229,
             "reduceMotion": UIAccessibility.isReduceMotionEnabled,

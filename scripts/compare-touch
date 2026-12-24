@@ -1,5 +1,5 @@
 #!/bin/bash
-# Record SwiftUI on a disposable simulator. An optional --study, --menus or --tabs capture
+# Record SwiftUI on a disposable simulator. An optional exploratory capture
 # accepts earlier runtimes, but cannot count toward the OS 27 timing gate.
 set -eu
 cd "$(dirname "$0")/.."
@@ -7,9 +7,9 @@ root="$PWD"
 mkdir -p target
 run=$(mktemp -d "$PWD/target/touch-comparison.XXXXXX")
 case "${1:-}" in
-    --study|--menus|--tabs) exploratory=yes ;;
+    --study|--menus|--tabs|--sliders) exploratory=yes ;;
     "") exploratory=no ;;
-    *) echo "Usage: $0 [--study|--menus|--tabs iPhone|iPad]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [--study|--menus|--tabs|--sliders iPhone|iPad]" >&2; exit 2 ;;
 esac
 if [ "$exploratory" = yes ]; then
     family=$2
@@ -74,6 +74,7 @@ for mode in $modes; do
     esac
     if [ "${1:-}" = --menus ]; then test_name=${test_name/Study/Menu}; fi
     if [ "${1:-}" = --tabs ]; then test_name=${test_name/Study/Tabs}; fi
+    if [ "${1:-}" = --sliders ]; then test_name=${test_name/Study/Sliders}; fi
     xcrun simctl io "$device" recordVideo --codec=h264 "$mode.mp4" > "$mode-recording.log" 2>&1 &
     record=$!
     status=0
@@ -86,23 +87,24 @@ for mode in $modes; do
     data=$(xcrun simctl get_app_container "$device" org.cloakyard.glass.touchfixture data)
     cp "$data/Documents/conditions.json" "$data"/Documents/gesture-*.json "$mode/"
     if [ "$status" != 0 ]; then tail -40 "$mode-tests.log"; exit "$status"; fi
-    if [ "${1:-}" = --menus ] || [ "${1:-}" = --tabs ]; then
+    if [ "$exploratory" = yes ] && [ "$1" != --study ]; then
         python3 - "$mode" "$1" <<'PY'
 import json, sys
 from pathlib import Path
 folder = Path(sys.argv[1])
 conditions = json.loads((folder/"conditions.json").read_text())
 print(conditions)
-tabs = sys.argv[2] == "--tabs"
-assert conditions["backdrop"] == folder.name and conditions["fixture"] == ("tabs" if tabs else "menu")
+fixture = {"--tabs":"tabs", "--sliders":"sliders", "--menus":"menu"}[sys.argv[2]]
+assert conditions["backdrop"] == folder.name and conditions["fixture"] == fixture
 assert not conditions["reduceMotion"] and not conditions["reduceTransparency"]
-if tabs:
-    names = ("tap", "hold", "forward", "return", "last")
+if fixture != "menu":
+    names = (("tap", "hold", "forward", "return", "last") if fixture == "tabs" else
+             ("hold", "beyond", "return", "rail-tap", "rail-hold", "steps", "steps-return"))
     assert len(list(folder.glob("gesture-*.json"))) == len(names)
     for index, name in enumerate(names, 1):
         contacts = json.loads((folder/f"gesture-{index}.json").read_text())
         assert contacts[0]["phase"] == "down" and contacts[-1]["phase"] == "up", name
-        if name in ("forward", "return"):
+        if name in ("forward", "return", "beyond", "steps", "steps-return"):
             assert any(c["phase"] == "move" for c in contacts), name
         print(name, contacts[0], contacts[-1])
     sys.exit(0)

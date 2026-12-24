@@ -8,6 +8,51 @@ final class TouchTests: XCTestCase {
     func testMenuDark() { menu("dark") }
     func testTabsLight() { tabs("light") }
     func testTabsDark() { tabs("dark") }
+    func testSlidersLight() { sliders("light") }
+    func testSlidersDark() { sliders("dark") }
+
+    private func sliders(_ appearance: String) {
+        let app = XCUIApplication()
+        app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance
+        app.launchEnvironment["GLASS_TOUCH_SLIDERS"] = "1"
+        XCUIDevice.shared.orientation = .portrait
+        app.launch()
+        let smooth = app.sliders["Continuous"], stepped = app.sliders["Stepped"]
+        let values = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Values '")).firstMatch
+        guard smooth.waitForExistence(timeout: 15), stepped.exists, values.exists else {
+            return XCTFail("Missing slider study in \(app.debugDescription)")
+        }
+        print("Slider targets", smooth.frame, stepped.frame)
+        func point(_ slider: XCUIElement, _ dx: CGFloat) -> XCUICoordinate {
+            slider.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                .withOffset(CGVector(dx: dx, dy: 0))
+        }
+        func report(_ name: String) {
+            Thread.sleep(forTimeInterval: 0.5)
+            print("Slider result", name, values.label)
+        }
+        func drag(_ slider: XCUIElement, _ from: CGFloat, _ to: CGFloat, _ speed: XCUIGestureVelocity) {
+            point(slider, from).press(forDuration: 0.5, thenDragTo: point(slider, to),
+                                      withVelocity: speed, thenHoldForDuration: 0.45)
+        }
+        point(smooth, 0).press(forDuration: 0.7)
+        report("hold")
+        XCTAssertEqual(values.label, "Values 500 0")
+        drag(smooth, 10, 164, 100)
+        report("beyond")
+        drag(smooth, 108, -65, 620)
+        report("return")
+        point(smooth, 84).tap()
+        report("rail-tap")
+        point(smooth, -100).press(forDuration: 0.8)
+        report("rail-hold")
+        drag(stepped, -108, 108, 75)
+        report("steps")
+        XCTAssertTrue(values.label.hasSuffix(" 4"))
+        drag(stepped, 108, -110, 560)
+        report("steps-return")
+        XCTAssertTrue(values.label.hasSuffix(" 0"))
+    }
 
     private func tabs(_ appearance: String) {
         let app = XCUIApplication()
