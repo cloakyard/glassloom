@@ -1,8 +1,8 @@
 import {createSpring} from "./spring.mjs";
 import {bindContact,sameBox} from "./contact.mjs";
 
-// The same response as the SwiftUI Orbit menu. Include the settling
-// tail. The spring period and the length of a CSS animation differ.
+// Include the settling tail. The spring period and the length of a CSS
+// animation differ.
 export function menuTiming({duration = 320, bounce = .16} = {}) {
   const spring = createSpring({duration,bounce});
   const span = duration * 1.25;
@@ -12,6 +12,21 @@ export function menuTiming({duration = 320, bounce = .16} = {}) {
 }
 
 const standard = menuTiming();
+
+// A touch Menu takes the place of its trigger. On the right half of
+// the window the trailing edges coincide. Flip up when that fits better.
+// Only paint moves during reveal. Row coordinates are final from frame one.
+export function touchMenuPosition(anchor,width,height,box) {
+  const right = anchor.left+anchor.right > box.left+box.right;
+  const below = box.bottom-anchor.top;
+  const above = anchor.bottom-box.top;
+  const up = below<height && above>below;
+  const x = right ? anchor.right-width : anchor.left;
+  const y = up ? anchor.bottom-height : anchor.top;
+  return {side:up ? "top" : "bottom",
+    left:Math.max(box.left,Math.min(x,box.right-width)),
+    top:Math.max(box.top,Math.min(y,box.bottom-height))};
+}
 
 // Sample once for all menus. Opening a row menu should need only the
 // current placement, even when many context menus share one document.
@@ -48,8 +63,7 @@ export function menuCurves() {
 // Reveal the surface from the nearest point to the invoker, including
 // menus that flipped above it or were pushed sideways by a viewport edge.
 // Clip the paint, never scale the hit targets or change layout measurements.
-function reveal(panel,source) {
-  const box = panel.getBoundingClientRect();
+function reveal(box,source) {
   const axis = (position,size,start,span) => {
     const extent = Math.min(span,Math.max(16,size));
     const offset = Math.min(span-extent,Math.max(0,position-start+(size-extent)/2));
@@ -72,14 +86,14 @@ function reveal(panel,source) {
     const edges = start.map((v,i)=>i===near ? v*(1-unfurl)+travel*(carry-unfurl) :
       Math.abs(i-near)===2 ? v*(1-lead)-travel*(carry-lead) : v*(1-widen));
     const inset = edges.map(v=>(v-shadow).toFixed(2)+"px").join(" ");
-    const corners = start.map((_,i)=>Math.max(0,radius+(18-radius)*(i===corner ? tip : round)).toFixed(2)+"px");
+    const corners = start.map((_,i)=>Math.max(0,radius+(24-radius)*(i===corner ? tip : round)).toFixed(2)+"px");
     return {clipPath:"inset("+inset+" round "+corners.join(" ")+")",opacity,filter};
   });
 }
 
 // A finger can slide across a short list without moving keyboard focus.
 // Leave overflowing menus to native scrolling and preserve pinch zoom.
-function trackRows(panel,signal) {
+function trackRows(panel,signal,onResize) {
   const win = panel.ownerDocument.defaultView;
   const row = node => node?.closest?.('button[role^="menuitem"]:enabled:not([aria-disabled=true])');
   const fits = () => panel.clientHeight > 0 && panel.scrollHeight <= panel.clientHeight &&
@@ -133,6 +147,7 @@ function trackRows(panel,signal) {
     const ready = fits();
     if (!ready) cancel();
     panel.toggleAttribute("data-gl-slide",ready);
+    onResize();
   };
   const size = new win.ResizeObserver(measure);
   function stop() {
@@ -169,14 +184,18 @@ function trackRows(panel,signal) {
         if (!(event.buttons&1) || !["touch","pen"].includes(event.pointerType) || expanded()) return false;
         anchor = opener.getBoundingClientRect();
         shown = false;
+        opener.setAttribute("data-gl-menu-pressed","");
         timer = win.setTimeout(show,260);
-        lifetime.addEventListener("abort",()=>win.clearTimeout(timer),{once:true});
+        lifetime.addEventListener("abort",()=>{
+          win.clearTimeout(timer);
+          opener.removeAttribute("data-gl-menu-pressed");
+        },{once:true});
       },
       move({axis},event) {
         if (!axis) return;
         if (!shown) {
           win.clearTimeout(timer);
-          if (axis==="y" && event.type!=="pointerup") show();
+          if (event.type!=="pointerup") show();
         }
         if (owner!==opener) return;
         panel.setAttribute("data-gl-sliding","");
@@ -212,20 +231,32 @@ function trackRows(panel,signal) {
   }};
 }
 
-// Ephemeral menus discard their commands on dismissal. Keep no outgoing
-// copy or delayed action, and never cancel an application-owned animation.
+// Commands and focus are released immediately. Only an empty surface
+// returns to the button. Never retain the command nodes or their labels.
 export function menuMotion(panel,signal) {
   const win = panel.ownerDocument.defaultView;
-  const rows = trackRows(panel,signal);
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
-  let running;
+  let running, origin, returning;
+  const rows = trackRows(panel,signal,() => {
+    // A nested menu may be shorter than its parent. The dialog will
+    // already be closed when we need its last visible outline.
+    if (!origin) return;
+    const box = panel.getBoundingClientRect();
+    if (!sameBox(box,origin.box)) {
+      origin.box = box;
+      origin.frames = reveal(box,origin.source);
+    }
+  });
   function stop() {
     reduced.removeEventListener("change",stop);
     running?.cancel();
     running = undefined;
+    returning?.remove();
+    returning = undefined;
+    origin?.button.removeAttribute("data-gl-menu-covered");
+    origin = undefined;
   }
   function play(node,frames,sampled = false) {
-    stop();
     if (signal.aborted || reduced.matches || !node.animate) return;
     const timing = win.CSS.supports("animation-timing-function",standard.easing) ? standard :
       {duration:standard.duration,easing:"cubic-bezier(.2,.8,.25,1)"};
@@ -235,24 +266,69 @@ export function menuMotion(panel,signal) {
     animation.onfinish = animation.oncancel = () => {
       if (running === animation) {
         running = undefined;
-        reduced.removeEventListener("change",stop);
+        if (!origin) stop();
       }
     };
   }
   signal.addEventListener("abort",stop,{once:true});
   return {
     attach:rows.attach,
-    stop() { rows.stop(); stop(); },
-    open(source) {
+    stop(reason) {
+      rows.stop();
+      const from = origin;
+      const elapsed = running?.effect?.target===panel ? running.currentTime : standard.duration;
+      stop();
+      if (!from || signal.aborted || reduced.matches || elapsed<60 ||
+          reason==="destroy" || reason==="anchorHidden" || reason==="error") return;
+      const {button,box,source,frames} = from;
+      if (!panel.isConnected || !button.isConnected || !sameBox(button.getBoundingClientRect(),source)) return;
+      const shell = panel.ownerDocument.createElement("div");
+      if (!shell.showPopover) return;
+      shell.className = "gl-menu-return";
+      shell.inert = true;
+      shell.setAttribute("aria-hidden","true");
+      shell.popover = "manual";
+      Object.assign(shell.style,{pointerEvents:"none",left:box.left+"px",top:box.top+"px",
+        width:box.width+"px",height:box.height+"px"});
+      panel.after(shell);
+      returning = shell;
+      // Closing is unconditional, even if a beforetoggle listener
+      // vetoes the decoration, detaches the host or reopens the menu.
+      try { shell.showPopover(); }
+      catch { shell.remove(); }
+      if (returning!==shell || !shell.matches(":popover-open")) {
+        shell.remove();
+        if (returning===shell) returning = undefined;
+        return;
+      }
+      // Start a quick dismissal at the currently visible outline. No
+      // flash of the fully open panel if the finger released early.
+      const end = Math.min(frames.length-1,Math.round(elapsed/10));
+      const reverse = frames.slice(0,end+1).reverse().map(({clipPath,opacity})=>({clipPath,opacity}));
+      running = shell.animate(reverse,{duration:Math.min(240,end*7),easing:"ease-out"});
+      const animation = running;
+      animation.onfinish = animation.oncancel = () => { if (running===animation) stop(); };
+      reduced.addEventListener("change",stop);
+    },
+    open(source,button) {
+      stop();
       rows.watch();
       // The first visible frame of a SwiftUI Menu on macOS already has
       // its full command list. Point anchors also come from Shift+F10
       // and right clicks. Decide from the opener, not the anchor shape.
       const touch = panel.hasAttribute("data-touch") || panel.hasAttribute("data-gl-touch");
-      if (reduced.matches || !touch) return stop();
-      play(panel,reveal(panel,source),true);
+      if (reduced.matches || !touch || !panel.animate) return;
+      const box = panel.getBoundingClientRect();
+      const frames = reveal(box,source);
+      if (button) {
+        origin = {button,source,box,frames};
+        button.setAttribute("data-gl-menu-covered","");
+      }
+      play(panel,frames,true);
     },
     branch(menu,back) {
+      running?.cancel();
+      running = undefined;
       rows.watch();
       if (reduced.matches) return;
       const direction = (win.getComputedStyle(menu).direction === "rtl") !== back ? -1 : 1;

@@ -57,6 +57,9 @@ export async function checkTouchMenus(page,src) {
   await title.tap();
   await menu.waitFor({timeout:2000});
   await menu.evaluate(panel => Promise.all(panel.getAnimations().map(a => a.finished)));
+  const [anchor,panel] = await Promise.all([title.boundingBox(),menu.boundingBox()]);
+  assert.ok(Math.abs(anchor.x-panel.x)<=1 && Math.abs(anchor.y-panel.y)<=1,
+    "The touch title menu should replace its trigger at the leading corner");
   await menu.getByText("Three",{exact:true}).tap();
   assert.equal(await title.textContent(),"Three");
   await title.press("ArrowDown");
@@ -182,6 +185,9 @@ export async function checkActionConsumer(page,src) {
       reveal.pause();
       reveal.currentTime = 0;
       const box = popup.getBoundingClientRect();
+      const trigger = commands.triggers[0].getBoundingClientRect();
+      if (Math.abs(box.bottom-trigger.bottom)>1 || Math.abs(box.right-trigger.right)>1)
+        throw Error("The flipped menu lost its trigger corner");
       const hit = (x,y) => popup.contains(document.elementFromPoint(x,y));
       if (document.activeElement !== popup || !hit(box.right-12,box.bottom-10) ||
           hit(box.left+18,box.top+18)) throw new Error("Menu missed its opener after flipping");
@@ -190,6 +196,17 @@ export async function checkActionConsumer(page,src) {
       reveal.currentTime = 360;
       if (soft === getComputedStyle(popup).filter || !hit(box.left+18,box.top+18))
         throw new Error("Menu did not sharpen and expand to its far edge");
+      commands.close();
+      const shell = root.querySelector(".gl-menu-return");
+      if (!shell?.inert || shell.childNodes.length || getComputedStyle(shell).pointerEvents!=="none" ||
+          popup.childElementCount || popup.matches(":popover-open") ||
+          commands.triggers[0].getAttribute("aria-expanded")!=="false")
+        throw Error("Menu dismissal retained live commands");
+      commands.triggers[0].click();
+      if (shell.isConnected || popup.getAnimations().length)
+        throw Error("Reopening by keyboard left a touch animation behind");
+    } else if (reveal || commands.triggers[0].hasAttribute("data-gl-menu-covered")) {
+      throw Error("Reduced motion should show commands immediately");
     }
     const order = [...root.querySelectorAll('[role="menuitem"]')].map(el => el.getAttribute("aria-label"));
     source = {};

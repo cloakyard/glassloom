@@ -3913,6 +3913,8 @@ To compare the [spring solvers](../scripts/check-springs) with SwiftUI, run `./s
 
 For actual control motion, run `./scripts/compare-touch` with XcodeGen, FFmpeg (including ffprobe), the same Python dependencies and a 27.x simulator runtime installed. The script uses the newest installed 27.x runtime and a disposable iPhone 17 Pro by default. For iPad, copy the device type identifier from `xcrun simctl list devicetypes | grep iPad` and run `GLASS_IOS_DEVICE_TYPE="<identifier>" ./scripts/compare-touch`. It records standard and reduced motion, keeps the contact traces, video timestamps and XCTest results under `target/`, then deletes the simulator. Verify timing on hardware separately.
 
+To inspect a SwiftUI menu in light and dark mode, run `./scripts/compare-touch --menus iPhone` or `./scripts/compare-touch --menus iPad`. Each run records a tap, outside dismissal, reopening, selection and a continuous hold and drag. Check `device.txt` and the video timestamps before comparing frames. This study accepts a 26.x simulator when 27.x is unavailable. Only the dedicated 27.x run counts towards release verification.
+
 ## Give users an appearance setting
 
 Bind an app-owned slider to `GlassSurface::at_strength`. Store the preference once for the app and pass the same value to surfaces that should follow it. This example accepts a percentage from a settings control.

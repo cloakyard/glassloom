@@ -1,5 +1,5 @@
 import {touchActivation} from "./contact.mjs";
-import {menuMotion} from "./menu-motion.mjs";
+import {menuMotion,touchMenuPosition} from "./menu-motion.mjs";
 
 // Compose menus without mutating the host's original groups.
 export function placeCommandGroup(groups, anchor, position, group) {
@@ -109,6 +109,13 @@ export function mountCommands(root, {bar, menus, context = () => null,
   function position() {
     if (!trigger) return;
     const box = trigger.getBoundingClientRect();
+    if (popup.hasAttribute("data-touch")) {
+      const panel = touchMenuPosition(box,popup.offsetWidth,popup.offsetHeight,
+        {left:6,top:6,right:innerWidth-6,bottom:innerHeight-6});
+      popup.style.left = panel.left+"px";
+      popup.style.top = panel.top+"px";
+      return;
+    }
     const top = box.bottom + 5;
     const x = getComputedStyle(bar).direction === "rtl" ? box.right - popup.offsetWidth : box.left;
     popup.style.left = Math.max(6,Math.min(innerWidth-popup.offsetWidth-6,x)) + "px";
@@ -154,7 +161,7 @@ export function mountCommands(root, {bar, menus, context = () => null,
     popup.toggleAttribute("data-touch",touch);
     popup.showPopover();
     position();
-    motion.open(button.getBoundingClientRect());
+    motion.open(button.getBoundingClientRect(),button);
     popup.focus({preventScroll:true});
   }
   for (const [index, menu] of menus.entries()) {

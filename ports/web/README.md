@@ -601,7 +601,9 @@ const toolbar = mountToolbar(tools, {titleWidth: 232, trailing: true, backLabel:
 
 Label each icon button with `aria-label` and attach its action to the original button. More uses that button and the group’s name for its submenu. Left and Right change levels, reversed under `dir="rtl"`. Escape returns to the parent or closes the menu. When a highlighted action returns inline during resize, it regains focus.
 
-Menus open at full size with a mouse or keyboard, including Shift+F10 on a row. On touch, tap to expand, or hold the button and slide to a choice. Lift on an enabled row to commit. Lift outside the menu and button to dismiss. Touch row menus expand from their contact point. Short lists also support sliding after opening. Longer lists keep native scrolling. Closing cancels the reveal immediately. Reduce Motion skips it.
+Menus open at full size with a mouse or keyboard, including Shift+F10 on a row. With touch, the menu expands over its button and opens upward when there’s more room above. Row menus expand from the contact point. Tap to open, or hold and slide to an enabled item. Lift to choose it. Lift outside the menu and button to dismiss. Short lists also support sliding after opening. Longer lists keep native scrolling.
+
+Dismissal releases the commands and restores focus immediately. An empty surface can briefly fold back into the button. Reopening cancels that return. Reduce Motion skips both animations. Set `--gl-menu-surface` to customise the translucent background. Increased contrast and forced colours use the system canvas.
 
 To coordinate a custom surface, import `menuTiming` from `index.mjs`. Pass the result of `menuTiming({duration: 320, bounce: 0.16})` as the timing options to `element.animate()`. The returned duration includes settling time (400 ms with these defaults). Check the user’s motion preference before starting a custom animation.
 
@@ -1322,9 +1324,9 @@ const repeat = mountSwitch(document.querySelector("#repeat"));
 
 For refraction, pass `{invalidate: () => surface.invalidate()}` as the final options argument to both mounts. Include `...picker.layers, ...repeat.layers` in the surface’s ordered layers. Use a full backdrop, or put a panel under both controls in overlay mode. The picker lens supports one line of plain text per segment. Keep the controls above the canvas without an intervening opaque fill. The layers paint only during lift. Without a surface the controls use CSS.
 
-Both mounts accept `spring`, `profiles`, `zoom` and `dispersion`. The default spring uses a 245 ms duration, 0.18 bounce and 82 ms minimum lift. Set `spring.followDuration` to 0 for direct tracking. Reduce Motion skips lift and travel. The picker uses 1.025× magnification and carries label emphasis with the raised lens.
+Both mounts accept `spring`, `profiles`, `zoom` and `dispersion`. The default spring uses a 245 ms duration, 0.18 bounce and 82 ms minimum lift. Set `spring.followDuration` to 0 for direct tracking. Reduce Motion skips lift and travel. The picker defaults to `zoom: 1.025` and carries label emphasis with the raised lens. With the default clear finish, the lens compresses the image slightly across its face and bends it back at the rim. `zoom` adjusts this refraction. Set `dispersion: 0` to remove colour separation at the rim.
 
-The switch defaults to `zoom: 1` so only the refracted part of the track narrows. Set `zoom` above 1 for centre magnification. The rail tint follows the thumb with separate `spring.onDuration` and `spring.offDuration` values in milliseconds. They default to 1.9 and 1.2 times the spring duration respectively.
+The switch defaults to `zoom: 1`. Increase it to enlarge the track beneath the thumb. The rail tint follows the thumb with separate `spring.onDuration` and `spring.offDuration` values in milliseconds. They default to 1.9 and 1.2 times the spring duration respectively.
 
 The [touch replay](../../evidence/web/touch.json) checks switching from touch to keyboard and mouse, rollback and scrolling. Touch-opened menus use larger rows even when the browser sends a mouse click after the tap.
 
@@ -1385,7 +1387,7 @@ Use `spring: {minimumLift: 90, releaseDuration: 280, releaseBounce: 0.12}` to su
 
 Set `max` to the track duration after loading metadata. Pause playback updates to the slider between `onBegin` and `onEnd`. Outside that interval use `timeline.setValue(seconds)` for playback updates. Call `timeline.refresh()` after changing range bounds, and `timeline.destroy()` when unmounting. The [Orbit player](../../site/orbit/player.mjs) shows rollback and track changes.
 
-At mount, a coarse pointer such as a touchscreen selects a 37 × 24 px resting thumb. Other devices use 24 × 16 px. Override `width` and `height` to set the resting size explicitly. Touch lifts to 56 × 36 px with 1.08× magnification. A mouse lifts to 44 × 28 px on a touch device or 30 × 24 px elsewhere. Use `touch` and `pointer` to customise the raised shapes, for example `touch: {width: 60, height: 38, zoom: 1.2}`. Pass a `GlassProfiles` instance as `touch.profiles` to override the touch lens finish independently of pointer input.
+At mount, a coarse pointer such as a touchscreen selects a 37 × 24 px resting thumb. Other devices use 24 × 16 px. Override `width` and `height` to set the resting size explicitly. Touch lifts to 56 × 36 px with `zoom: 1.08`. At full lift the clear lens draws its reflection directly from the track and backdrop. A mouse lifts to 44 × 28 px on a touch device or 30 × 24 px elsewhere. Use `touch` and `pointer` to customise the raised shapes, for example `touch: {width: 60, height: 38, zoom: 1.2}`. Pass a `GlassProfiles` instance as `touch.profiles` to override the touch lens finish independently of pointer input.
 
 The rail stays the same thickness during a drag. Set `touch.trackExpansion` or `pointer.trackExpansion` to add that many CSS pixels at full lift without changing the hit area. Both default to 0. Edge dispersion defaults to 0.2 CSS px for touch and 0.1 for a pointer. The default spring uses a 235 ms duration and 0.24 bounce. Reduce Motion keeps the enlarged thumb stationary relative to the playhead.
 
