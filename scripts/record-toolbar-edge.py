@@ -20,11 +20,14 @@ def replay(folder, pointer, capture, offset, *, native=False):
     records = []
     start = time.monotonic()
 
+    def paints():
+        lines = (folder / "app.log").read_text(errors="replace").splitlines()
+        return [line for line in lines if line.startswith("edge ")]
+
     def observe(step, width):
         elapsed = round(1000 * (time.monotonic() - start))
         retries = capture(step)
-        lines = (folder / "app.log").read_text(errors="replace").splitlines()
-        frames = [line for line in lines if line.startswith("edge ")]
+        frames = paints()
         with (folder / f"{step}.png").open("rb") as image:
             actual, = struct.unpack(">I", image.read(20)[16:20])
         record = dict(step=step, requested=width, actual=actual, ms=elapsed, paints=len(frames),
@@ -33,13 +36,27 @@ def replay(folder, pointer, capture, offset, *, native=False):
             record["desktop_retries"] = retries
         return record
 
+    def released(record, width):
+        # ScreenCaptureKit can return an intermediate width before the
+        # SwiftUI log has even left live resize. Wait only for that log.
+        # A different idle width is a real miss and must stay visible.
+        observed = record["observed"].split()[:3]
+        for _ in range(12):
+            if observed[2:] != ["held"]:
+                break
+            time.sleep(.016)
+            frames = paints()
+            if len(frames) > record["paints"]:
+                observed = frames[-1].split()[:3]
+        return observed == ["edge", str(width), "idle"]
+
     def sample(step, width):
         record = observe(step, width)
         # On mouse-up ScreenCaptureKit can still size its buffer from the
         # penultimate drag event. Keep that frame. Only resample the native
-        # reference if the app already logged the requested, released width.
+        # reference once the app confirms the requested, released width.
         if (native and step.startswith("release-") and record["actual"] != width
-                and record["observed"].split()[:3] == ["edge", str(width), "idle"]):
+                and released(record, width)):
             (folder / f"{step}.png").rename(folder / f"{step}-before.png")
             record = {**observe(step, width), "before": record}
         print(record, flush=True)

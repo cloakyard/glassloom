@@ -17,16 +17,29 @@ RECORD = runpy.run_path(str(Path(__file__).with_name("record-toolbar-edge.py")))
 
 class ToolbarRelease(unittest.TestCase):
     def test_only_stale_native_release_geometry_gets_one_new_capture(self):
-        with tempfile.TemporaryDirectory() as tmp, patch("time.sleep"):
+        with tempfile.TemporaryDirectory() as tmp, patch("time.sleep") as sleep:
             folder = Path(tmp)
-            for native, logged, expected in [(True, 540, 2), (False, 540, 1), (True, 514, 1)]:
+            for native, logged, delayed, expected in [
+                (True, 540, False, 2), (False, 540, False, 1), (True, 514, False, 1),
+                (True, 540, True, 2), (True, 514, True, 1), (True, None, True, 1),
+            ]:
                 attempts = []
+                log = folder / "app.log"
+
+                def advance(seconds):
+                    if seconds == .016 and logged and log.read_text().startswith("edge 463 held"):
+                        with log.open("a") as stream:
+                            stream.write(f"edge {logged} idle Previous Next\n")
+
+                sleep.side_effect = advance
 
                 def capture(step):
                     if step == "release-2":
                         attempts.append(step)
-                    width = 514 if step == "release-2" and len(attempts) == 1 else 540
-                    (folder / "app.log").write_text(f"edge {logged} idle Previous Next\n")
+                    early = step == "release-2" and len(attempts) == 1
+                    width = 514 if early else 540
+                    log.write_text("edge 463 held Previous Next\n" if delayed and early else
+                                   f"edge {logged or 540} idle Previous Next\n")
                     Image.new("RGB", (width, 2)).save(folder / f"{step}.png")
 
                 RECORD["replay"](folder, lambda *_: None, capture, -1, native=native)
@@ -34,6 +47,8 @@ class ToolbarRelease(unittest.TestCase):
                 row = next(r for r in EDGE["read"](folder / "trace.json") if r["step"] == "release-2")
                 if expected == 2:
                     self.assertEqual((row["actual"], row["before"]["actual"]), (540, 514))
+                    if delayed:
+                        self.assertEqual(row["before"]["observed"], "edge 463 held Previous Next")
                     with Image.open(folder / "release-2-before.png") as prior:
                         self.assertEqual(prior.width, 514)
                 else:
