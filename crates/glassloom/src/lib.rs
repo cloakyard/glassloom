@@ -290,6 +290,22 @@ fn thumb_lens_opacity(lift: f32, resting_alpha: f32) -> f32 {
 }
 
 fn paint_thumb_cap(window: &mut Window, bounds: Bounds<Pixels>, color: gpui::Hsla) {
+    // At rest the macOS 26 slider and switch cast the same soft shadow,
+    // strongest just below the cap. Fade it with the cap after sampling
+    // the rail so it cannot tint the refracted image or linger at full lift.
+    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    if control_style::macos_26() && button::standard_contrast(window) && color.a > 0. {
+        window.paint_shadows(
+            bounds,
+            (bounds.size.height * 0.5).into(),
+            &[gpui::BoxShadow {
+                color: gpui::Hsla::from(gpui::rgb(0)).opacity(0.14 * color.a),
+                offset: gpui::point(px(0.), px(1.5)),
+                blur_radius: px(4.),
+                spread_radius: px(0.),
+            }],
+        );
+    }
     #[cfg(all(target_os = "linux", gpui_accesskit))]
     window.paint_glass_thumb_cap(bounds, color);
     #[cfg(not(all(target_os = "linux", gpui_accesskit)))]
@@ -656,16 +672,16 @@ impl GlassSurface {
         }
         let painted = sample && {
             let mut optics = calibration.resolve(self.strength, lens, env);
-            let mac_switch = matches!(lens, Lens::Switch { .. })
+            let mac_thumb = matches!(lens, Lens::Switch { .. } | Lens::Slider { .. })
                 && env.active
                 && control_style::macos_26()
                 && button::standard_contrast(window);
             // The directional edge is calibrated in points before the
             // narrower 26.x interior highlight is applied. Do not infer
             // the control from its size, which also changes under drag.
-            let switch_edge = if mac_switch {
+            let thumb_edge = if mac_thumb {
                 let width = optics.finish.rim_width;
-                optics.apply_mac26_switch(self.strength, dark);
+                optics.apply_mac26_thumb(self.strength, dark, lens);
                 width
             } else {
                 0.
@@ -684,7 +700,7 @@ impl GlassSurface {
                     vertical: self.axis == Axis::Vertical,
                     // The renderer scales both forms from logical to device pixels.
                     diameters: if self.members == 1 {
-                        [optics.dispersion, switch_edge, 0. - optics.sheet_depth]
+                        [optics.dispersion, thumb_edge, 0. - optics.sheet_depth]
                     } else {
                         self.diameters.map(f32::from)
                     },

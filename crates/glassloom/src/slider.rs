@@ -41,7 +41,8 @@ impl GlassSliderThumbFrame {
 
     /// Logical bounding size before clipping or device pixel rounding.
     pub fn size(self, calibration: &GlassCalibration) -> Size<Pixels> {
-        let (width, height) = calibration.slider_size(self.lift, self.strain);
+        let (width, height) =
+            calibration.slider_size(self.lift, self.strain, crate::control_style::macos_26());
         size(px(width), px(height))
     }
 
@@ -366,7 +367,11 @@ mod tests {
         assert!(size_before.width > px(20.) && size_before.width < px(27.));
         assert_eq!(
             thumb.sample_at(now, true).size(&profile),
-            size(px(27.), px(22.))
+            if crate::control_style::macos_26() {
+                size(px(26.), px(20.))
+            } else {
+                size(px(27.), px(22.))
+            }
         );
         thumb.release_at(now);
         assert_eq!(thumb.sample_at(now, false), frame);

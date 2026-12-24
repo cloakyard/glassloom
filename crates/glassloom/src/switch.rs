@@ -438,8 +438,14 @@ impl GlassSwitchFrame {
             strength,
         } = style;
         let center = bounds.center();
+        let mac26 =
+            !opaque && crate::control_style::macos_26() && crate::button::standard_contrast(w);
         let base: Hsla = if opaque {
             rgb(if dark { 0x515157 } else { 0xd6d6db }).into()
+        } else if mac26 && disabled {
+            // Across the teal and plum fields about 55% of the host survives
+            // both layers of a disabled, selected switch on macOS 26.
+            rgba(if dark { 0xffffff06 } else { 0x0000000a }).into()
         } else if dark {
             rgba(if disabled { 0xffffff0d } else { 0xffffff18 }).into()
         } else {
@@ -447,7 +453,12 @@ impl GlassSwitchFrame {
         };
         w.paint_quad(fill(bounds, base).corner_radii(px(12.)));
         // The track becomes blue slightly ahead of the moving thumb.
-        let amount = (position + 0.16 * stretch).clamp(0., 1.) * if disabled { 0.5 } else { 1. };
+        let opacity = match (disabled, mac26) {
+            (false, _) => 1.,
+            (true, true) => 0.43,
+            (true, false) => 0.5,
+        };
+        let amount = (position + 0.16 * stretch).clamp(0., 1.) * opacity;
         if amount > 0. {
             w.paint_quad(fill(bounds, accent.opacity(amount)).corner_radii(px(12.)));
         }
@@ -495,11 +506,7 @@ impl GlassSwitchFrame {
                     .corner_radii(radius)
                     .border_widths(px(0.85)),
                 );
-            } else if dark
-                && clear > 0.
-                && w.is_window_active()
-                && !(crate::control_style::macos_26() && crate::button::standard_contrast(w))
-            {
+            } else if dark && clear > 0. && w.is_window_active() && !mac26 {
                 // The reflected band of a dark Clear lens has a fine
                 // outer stroke above and below it. Leave the two dark
                 // flanks to the lens shader, including during stretch.

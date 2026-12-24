@@ -426,12 +426,17 @@ pub(crate) struct Optics {
 }
 
 impl Optics {
-    // On 26.7.3 the held Clear switch transmits more of the track
-    // than the 27 reference in Aqua. The Dark Aqua difference is smaller
-    // and runs in the opposite direction. Fade this fit out by Regular.
-    pub(crate) fn apply_mac26_switch(&mut self, strength: f32, dark: bool) {
+    // Both lifted controls have a directional edge on 26.7.3. Their
+    // interiors differ because the slider already adds clear brightness.
+    pub(crate) fn apply_mac26_thumb(&mut self, strength: f32, dark: bool, lens: Lens) {
         let clear = (1. - 2. * strength).max(0.);
-        let (offset, gain) = if dark { (-2., 0.08) } else { (24., 0.10) };
+        let (offset, gain) = match (lens, dark) {
+            (Lens::Slider { .. }, false) => (6., 0.05),
+            (Lens::Slider { .. }, true) => (-3., 0.05),
+            (Lens::Switch { .. }, false) => (24., 0.10),
+            (Lens::Switch { .. }, true) => (-2., 0.08),
+            _ => return,
+        };
         self.brightness += clear * offset / 255.;
         self.finish.saturation = (self.finish.saturation * (1. + clear * gain)).min(2.);
         // At 1× the 26.7.3 rim occupies one row. The wider highlight of
@@ -736,10 +741,13 @@ impl GlassCalibration {
 
     // Only the drawn lens grows or stretches. Hit bounds, value mapping and
     // motion reduction remain independent of the calibration.
-    pub(crate) fn slider_size(&self, lift: f32, strain: f32) -> (f32, f32) {
+    pub(crate) fn slider_size(&self, lift: f32, strain: f32, mac26: bool) -> (f32, f32) {
         let growth = lift * self.value(SliderGrowth);
         let strain = strain * self.value(ThumbStretch);
-        (20. + 7. * growth + strain, 16. + 6. * growth - 0.4 * strain)
+        // Measure the stationary lens between drag reversals. The outer
+        // shadow below the thumb isn't part of the refracting surface.
+        let (dx, dy) = if mac26 { (6., 4.) } else { (7., 6.) };
+        (20. + dx * growth + strain, 16. + dy * growth - 0.4 * strain)
     }
 
     pub(crate) fn switch_size(&self, lift: f32, stretch: f32, mac26: bool) -> (f32, f32) {
@@ -1185,7 +1193,7 @@ mod tests {
             (DARK, [56., 146., 251.], [43., 147., 255.]),
         ] {
             let mut optics = profile.resolve(0., lens, env);
-            optics.apply_mac26_switch(0., env.dark);
+            optics.apply_mac26_thumb(0., env.dark, lens);
             let y = 0.2126 * source[0] + 0.7152 * source[1] + 0.0722 * source[2];
             for (channel, expected) in source.into_iter().zip(target) {
                 let value = y + (channel - y) * optics.finish.saturation + 255. * optics.brightness;
@@ -1193,35 +1201,36 @@ mod tests {
             }
             for strength in [0.5, 1.] {
                 let mut corrected = profile.resolve(strength, lens, env);
-                corrected.apply_mac26_switch(strength, env.dark);
+                corrected.apply_mac26_thumb(strength, env.dark, lens);
                 assert_eq!(corrected, profile.resolve(strength, lens, env));
             }
         }
     }
 
     #[test]
-    fn mac26_switch_reflection_fades_to_the_configured_regular_finish() {
-        let mut profile = GlassCalibration::default();
-        let lens = Lens::Switch { lift: 1. };
-        for env in [ACTIVE, DARK] {
-            let resolve = |strength: f32| {
-                let mut optics = profile.resolve(strength, lens, env);
-                optics.apply_mac26_switch(strength, env.dark);
-                optics.finish
-            };
-            let (clear, mid, regular) = (resolve(0.), resolve(0.25), resolve(0.5));
-            assert!(clear.rim_width < mid.rim_width && mid.rim_width < regular.rim_width);
-            assert!(clear.highlight < mid.highlight && mid.highlight < regular.highlight);
-            assert!(clear.halo < mid.halo && mid.halo < regular.halo);
+    fn mac26_thumb_reflection_fades_to_the_configured_regular_finish() {
+        for lens in [Lens::Switch { lift: 1. }, Lens::Slider { lift: 1. }] {
+            let mut profile = GlassCalibration::default();
+            for env in [ACTIVE, DARK] {
+                let resolve = |strength: f32| {
+                    let mut optics = profile.resolve(strength, lens, env);
+                    optics.apply_mac26_thumb(strength, env.dark, lens);
+                    optics.finish
+                };
+                let (clear, mid, regular) = (resolve(0.), resolve(0.25), resolve(0.5));
+                assert!(clear.rim_width < mid.rim_width && mid.rim_width < regular.rim_width);
+                assert!(clear.highlight < mid.highlight && mid.highlight < regular.highlight);
+                assert!(clear.halo < mid.halo && mid.halo < regular.halo);
+            }
+            profile.set(RimWidthScale, 0.25).unwrap();
+            profile.set(HighlightScale, 0.).unwrap();
+            profile.set(HaloScale, 0.).unwrap();
+            let mut optics = profile.resolve(0., lens, ACTIVE);
+            optics.apply_mac26_thumb(0., false, lens);
+            assert_eq!(optics.finish.rim_width, 0.25);
+            assert_eq!(optics.finish.highlight, 0.);
+            assert_eq!(optics.finish.halo, 0.);
         }
-        profile.set(RimWidthScale, 0.25).unwrap();
-        profile.set(HighlightScale, 0.).unwrap();
-        profile.set(HaloScale, 0.).unwrap();
-        let mut optics = profile.resolve(0., lens, ACTIVE);
-        optics.apply_mac26_switch(0., false);
-        assert_eq!(optics.finish.rim_width, 0.25);
-        assert_eq!(optics.finish.highlight, 0.);
-        assert_eq!(optics.finish.halo, 0.);
     }
 
     #[test]
@@ -1912,15 +1921,18 @@ mod tests {
     #[test]
     fn thumb_tuning_preserves_rest_and_separates_growth_from_stretch() {
         let mut profile = GlassCalibration::default();
-        assert_eq!(profile.slider_size(1., 0.), (27., 22.));
+        assert_eq!(profile.slider_size(1., 0., false), (27., 22.));
+        assert_eq!(profile.slider_size(1., 0., true), (26., 20.));
+        assert_eq!(profile.slider_size(0.5, 0., true), (23., 18.));
+        assert_eq!(profile.slider_size(0., 0., true), (20., 16.));
         assert_eq!(profile.switch_size(1., 0., false), (52., 32.));
         assert_eq!(profile.switch_size(1., 0., true), (50., 30.));
         assert_eq!(profile.switch_size(0.5, 0., true), (41., 25.));
         profile.set(ThumbStretch, 0.).unwrap();
         profile.set(SliderGrowth, 2.).unwrap();
-        assert_eq!(profile.slider_size(1., 2.), (34., 28.));
+        assert_eq!(profile.slider_size(1., 2., false), (34., 28.));
         assert_eq!(profile.switch_size(1., 1., false), (52., 32.));
-        assert_eq!(profile.slider_size(0., 0.), (20., 16.));
+        assert_eq!(profile.slider_size(0., 0., false), (20., 16.));
         assert_eq!(profile.switch_size(0., 0., false), (32., 20.));
         assert_eq!(profile.switch_size(0., 0., true), (32., 20.));
         profile.set(SwitchGrowth, 0.).unwrap();
