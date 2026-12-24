@@ -269,16 +269,29 @@ def indicators(folder):
                             region=REGIONS[control], widths=widths, match=True)
 
 
-def button_edges(regions, scale):
-    """Score both sides of the nominal 88 × 24 pt, radius 6 contour."""
+def control_edges(regions, scale, control, settings):
+    """Compare both sides of a known contour without diluting the rim with the face."""
+    if control == "Switch":
+        if (settings["reduceMotion"] or settings["reduceTransparency"] or settings["increaseContrast"]
+                or not settings["os"].startswith("Version 26.")):
+            return {}
+    elif control not in ("Glass", "Toggle"):
+        return {}
     height, width = next(iter(regions["swiftui"].values())).shape[:2]
     y, x = np.ogrid[:height, :width]
-    dx = np.abs((x + 0.5 - width / 2) / scale)
+    x = (x + 0.5 - width / 2) / scale
     dy = np.abs((y + 0.5 - height / 2) / scale)
-    distance = np.hypot(np.maximum(dx - 38, 0), np.maximum(dy - 6, 0)) - 6
-    bands = ((distance > -2) & (distance <= 0), (distance > 0) & (distance <= 2))
+    button = np.hypot(np.maximum(abs(x) - 38, 0), np.maximum(dy - 6, 0)) - 6
     edges = {}
     for stage, native in regions["swiftui"].items():
+        distance = button
+        if control == "Switch":
+            # Only the steady 50 × 30 pt hold has a fixed centre and no stretch.
+            offset = {"lifted": -9, "selected-lifted": 9}.get(stage)
+            if offset is None:
+                continue
+            distance = np.hypot(np.maximum(abs(x - offset) - 10, 0), dy) - 15
+        bands = ((distance > -2) & (distance <= 0), (distance > 0) & (distance <= 2))
         delta = np.abs(native - regions["gpui"][stage])
         edges[stage] = [round(float(delta[band].mean()), 2) for band in bands]
     return edges
@@ -351,7 +364,7 @@ def sample(folder, control):
         base = "disabled" if key in ("disabled-held", "blocked") else "rest"
         feedback[key] = int(np.count_nonzero(np.abs(tile - contact[base]).max(axis=2) > 1))
     return dict(settings=settings, pointer=pointer, frames=frames, values=values, errors=errors,
-                edges=button_edges(regions, settings["scale"]) if control in ("Glass", "Toggle") else {},
+                edges=control_edges(regions, settings["scale"], control, settings),
                 feedback=feedback, drift=drift, interior=interior,
                 motion=motion(folder, frames, control, settings["scale"]),
                 region=REGIONS[control], match=values["swiftui"] == values["gpui"])

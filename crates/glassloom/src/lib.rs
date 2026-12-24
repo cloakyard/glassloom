@@ -656,13 +656,20 @@ impl GlassSurface {
         }
         let painted = sample && {
             let mut optics = calibration.resolve(self.strength, lens, env);
-            if matches!(lens, Lens::Switch { .. })
+            let mac_switch = matches!(lens, Lens::Switch { .. })
                 && env.active
                 && control_style::macos_26()
-                && button::standard_contrast(window)
-            {
+                && button::standard_contrast(window);
+            // The directional edge is calibrated in points before the
+            // narrower 26.x interior highlight is applied. Do not infer
+            // the control from its size, which also changes under drag.
+            let switch_edge = if mac_switch {
+                let width = optics.finish.rim_width;
                 optics.apply_mac26_switch(self.strength, dark);
-            }
+                width
+            } else {
+                0.
+            };
             window.try_paint_glass_surface(
                 bounds,
                 gpui::GlassLens {
@@ -677,7 +684,7 @@ impl GlassSurface {
                     vertical: self.axis == Axis::Vertical,
                     // The renderer scales both forms from logical to device pixels.
                     diameters: if self.members == 1 {
-                        [optics.dispersion, 0., 0. - optics.sheet_depth]
+                        [optics.dispersion, switch_edge, 0. - optics.sheet_depth]
                     } else {
                         self.diameters.map(f32::from)
                     },

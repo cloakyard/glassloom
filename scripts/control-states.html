@@ -181,7 +181,7 @@ function draw(){
  'Mean absolute RGB difference of '+sample.errors[stage].toFixed(2)+' out of 255 in a centered '+sample.region.join(' × ')+' pt crop. This includes geometry and lettering.';
  if(!contact && sample.edges?.[stage]){
   const [inside,outside]=sample.edges[stage];
-  el('score').textContent+=' In the 2 pt bands along the button edge, the difference is '+inside.toFixed(2)+' inside and '+outside.toFixed(2)+' outside.';
+  el('score').textContent+=' In the 2 pt bands along the edge, the difference is '+inside.toFixed(2)+' inside and '+outside.toFixed(2)+' outside.';
  }
 }
 function showFilm(traces){

@@ -1,0 +1,28 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -2007,8 +2007,23 @@
+     float inset = -distance / rimScale;
+     float edge = 1.0 - smoothstep(0.65, 1.1, inset);
+     float crest = 1.0 - smoothstep(0.25, 1.0, abs(inset - 1.0));
+-    lit = mix(lit, float3(1.0), 0.30 * facing * crest * highlight);
+-    lit *= 1.0 - edge * mix(0.65, q.glass_dark ? 0.04 : 0.38, facing);
++    float3 symmetric = mix(lit, float3(1.0), 0.30 * facing * crest * highlight);
++    symmetric *= 1.0 - edge * mix(0.65, q.glass_dark ? 0.04 : 0.38, facing);
++    // The lifted SwiftUI switch on macOS 26 has a directional, one-point
++    // edge. Keep it attached to the normal as the spring stretches the cap.
++    // The slider and switch share negative bend, but only the switch sends
++    // this width. Reuse the refracted track, without another texture tap.
++    float width = q.glass_diameters[1];
++    if (q.glass_members == 1 && width > 0.0 && regularMix < 1.0 && !q.glass_increased_contrast) {
++      float band = 1.0 - smoothstep(0.55, 1.45, -distance / width);
++      float key = dot(normal, float2(0.78, 0.92));
++      float shade = smoothstep(0.0, 0.95, -key) * (q.glass_dark ? 0.15 : 0.31);
++      float shine = smoothstep(0.0, 0.95, key) * (q.glass_dark ? 1.06 : 0.93) * highlight;
++      float3 directional = mix(lit * (1.0 - shade), float3(1.0), saturate(shine));
++      lit = mix(symmetric, mix(lit, directional, band), 1.0 - regularMix);
++    } else {
++      lit = symmetric;
++    }
+   }
+   color = lit;
+   if (q.glass_increased_contrast != 0) {
