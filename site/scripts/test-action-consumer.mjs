@@ -41,8 +41,10 @@ export async function checkTouchMenus(page,src) {
       await send("touchStart",point);
       if (cancel) await send("touchMove",{...point,y:point.y+25});
       await menu.waitFor({timeout:2500});
-      await menu.evaluate(panel => Promise.all(panel.getAnimations().map(a => a.finished)));
       const row = menu.getByText("Two",{exact:true});
+      // Slide ahead of the opening mask, then hold completely still.
+      // No further move should be needed when the row becomes visible.
+      if (!cancel) await menu.evaluate(panel => Promise.all(panel.getAnimations().map(a => a.finished)));
       await send("touchMove",await center(row));
       await menu.locator("[data-gl-preview]").waitFor({timeout:2000});
       assert.equal(await title.textContent(),"One");

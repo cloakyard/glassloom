@@ -97,12 +97,12 @@ function reveal(panel,box,source) {
 
 // A finger can slide across a short list without moving keyboard focus.
 // Leave overflowing menus to native scrolling and preserve pinch zoom.
-function trackRows(panel,signal,onResize) {
+function trackRows(panel,signal,onResize,revealing) {
   const win = panel.ownerDocument.defaultView;
   const row = node => node?.closest?.('button[role^="menuitem"]:enabled:not([aria-disabled=true])');
   const fits = () => panel.clientHeight > 0 && panel.scrollHeight <= panel.clientHeight &&
     panel.scrollWidth <= panel.clientWidth;
-  let start, bounds, active, owner;
+  let start, bounds, active, owner, point, frame;
   const hit = event => {
     const item = row(panel.getRootNode().elementFromPoint(event.clientX,event.clientY));
     return item && panel.contains(item) ? item : undefined;
@@ -113,7 +113,23 @@ function trackRows(panel,signal,onResize) {
     active = next;
     active?.setAttribute("data-gl-preview","");
   }
+  // A quick slide can outrun the opening clip. A finger held over
+  // the destination sends no further pointermove when the row appears.
+  // Hit-test only visible ink and stop as soon as the row is exposed.
+  function follow() {
+    frame = undefined;
+    if (!point || !panel.isConnected) return;
+    highlight(hit(point));
+    if (!active && revealing()) frame = win.requestAnimationFrame(follow);
+  }
+  function preview(event) {
+    if (frame!=null) win.cancelAnimationFrame(frame);
+    point = {clientX:event.clientX,clientY:event.clientY};
+    follow();
+  }
   function clear() {
+    if (frame!=null) win.cancelAnimationFrame(frame);
+    point = frame = undefined;
     highlight();
     panel.removeAttribute("data-gl-sliding");
     start = bounds = undefined;
@@ -132,7 +148,7 @@ function trackRows(panel,signal,onResize) {
     },
     move({axis},event) {
       if (!axis && event.type!=="pointerup") return;
-      highlight(hit(event));
+      preview(event);
     },
     end({axis}) {
       const item = active;
@@ -156,10 +172,8 @@ function trackRows(panel,signal,onResize) {
   const size = new win.ResizeObserver(measure);
   function stop() {
     cancel();
-    if (owner) {
-      owner = undefined;
-      clear();
-    }
+    owner = undefined;
+    clear();
     size.disconnect();
     panel.removeAttribute("data-gl-slide");
   }
@@ -170,7 +184,8 @@ function trackRows(panel,signal,onResize) {
     const expanded = () => opener.getAttribute("aria-expanded")==="true";
     function show() {
       win.clearTimeout(timer);
-      if (shown || expanded() || !sameBox(anchor,opener.getBoundingClientRect())) return;
+      if (shown || expanded() || opener.matches(':disabled,[aria-disabled="true"]') ||
+          !sameBox(anchor,opener.getBoundingClientRect())) return;
       open();
       if (signal.aborted || !expanded()) return;
       shown = true;
@@ -203,14 +218,15 @@ function trackRows(panel,signal,onResize) {
         }
         if (owner!==opener) return;
         panel.setAttribute("data-gl-sliding","");
-        highlight(hit(event));
+        preview(event);
       },
       end({axis},event) {
         if (!shown) return;
         if (owner!==opener) return false;
         const item = active;
         owner = undefined;
-        const valid = expanded() && sameBox(bounds,panel.getBoundingClientRect()) &&
+        const valid = expanded() && !opener.matches(':disabled,[aria-disabled="true"]') &&
+          sameBox(bounds,panel.getBoundingClientRect()) &&
           sameBox(anchor,opener.getBoundingClientRect());
         clear();
         const overButton = event.clientX>=anchor.left && event.clientX<anchor.right &&
@@ -250,13 +266,14 @@ export function menuMotion(panel,signal) {
       origin.box = box;
       origin.frames = reveal(panel,box,origin.source);
     }
-  });
+  },() => running?.effect?.target===panel && running.playState==="running");
   function stop() {
     reduced.removeEventListener("change",stop);
     running?.cancel();
     running = undefined;
     returning?.remove();
     returning = undefined;
+    origin?.fade?.cancel();
     origin?.button.removeAttribute("data-gl-menu-covered");
     origin = undefined;
   }
@@ -325,7 +342,10 @@ export function menuMotion(panel,signal) {
       const box = panel.getBoundingClientRect();
       const frames = reveal(panel,box,source);
       if (button) {
-        origin = {button,source,box,frames};
+        // Keep the opener visible through the first transparent frame.
+        // Draw its existing ink in place until the new surface covers it.
+        const fade = button.animate?.([{opacity:win.getComputedStyle(button).opacity},{opacity:0}],55);
+        origin = {button,source,box,frames,fade};
         button.setAttribute("data-gl-menu-covered","");
       }
       play(panel,frames,true);
