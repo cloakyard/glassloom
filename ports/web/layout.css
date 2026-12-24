@@ -1170,3 +1170,42 @@ button.gl-button:is(:disabled,[aria-disabled=true]) { cursor: default; opacity: 
 @media (forced-colors: active), (prefers-contrast: more) {
   button.gl-button > span { border: 1px solid ButtonText; }
 }
+
+/* One continuous 94 × 32 face, two independently focusable 47 × 44 targets. */
+.gl-stepper {
+  position: relative; display: inline-grid; grid-template-columns: repeat(2,minmax(47px,1fr));
+  vertical-align: middle; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+.gl-stepper::before, .gl-stepper::after {
+  content: ""; position: absolute; pointer-events: none;
+}
+.gl-stepper::before {
+  inset: 6px 0; border-radius: 999px; background: var(--gl-stepper-track,light-dark(#0000000e,#ffffff16));
+}
+.gl-stepper::after {
+  width: 1px; height: 14px; left: 50%; top: calc(50% - 7px);
+  background: currentColor; opacity: .22;
+}
+.gl-stepper > button {
+  position: relative; appearance: none; min-height: 44px; padding: 6px 0;
+  background: transparent; color: inherit; outline-offset: -3px; border: none;
+  border-radius: 999px; font: 500 20px/1 system-ui,sans-serif; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.gl-stepper > button:is([aria-disabled=true],:disabled) { opacity: .4; cursor: default; }
+.gl-stepper > button[data-gl-stepping]::before {
+  content: ""; position: absolute; inset: 6px 0; border-radius: inherit;
+  background: currentColor; opacity: .12; pointer-events: none;
+}
+progress.gl-progress[value] {
+  appearance: none; display: block; height: var(--gl-progress-height,4px); padding: 0;
+  border: none; border-radius: 99px; overflow: hidden;
+  background: var(--gl-progress-track,light-dark(#0002,#fff3)); color: var(--gl-progress-tint,#008aff);
+}
+progress.gl-progress[value]::-webkit-progress-bar { background: transparent; }
+progress.gl-progress[value]::-webkit-progress-value { background: currentColor; border-radius: 99px; }
+progress.gl-progress[value]::-moz-progress-bar { background: currentColor; border-radius: 99px; }
+@media (forced-colors: active) {
+  .gl-stepper::before { border: 1px solid ButtonText; }
+  progress.gl-progress[value] { appearance: auto; }
+}
