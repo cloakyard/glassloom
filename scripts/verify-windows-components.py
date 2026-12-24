@@ -64,10 +64,16 @@ def layout(study, folder, theme, suite):
     return dict(swiftui_os=conditions["os"], **result)
 
 
-def stepper(folder, theme, suite):
-    CHECK_WINDOW("stepper", folder, ["rest", "repeat-end", "minimum", "restored"], SIZES["stepper"])
+def stepper(folder, theme, suite, *, fresh=False):
+    holds = {}
+    if fresh or (folder / "crossed-limit.png").exists():
+        holds = {"crossed-limit": 0, "accessible": 6, "keyboard": 10, "escape": 12}
+    shots = ["rest", "repeat-end", "minimum", "restored", *holds]
+    CHECK_WINDOW("stepper", folder, shots, SIZES["stepper"])
     native, reference = suite["mac_run"](ROOT / "stepper" / theme / "swiftui", theme)
-    states = suite["LINUX"]
+    states = suite["LINUX"].copy()
+    for name, expected in holds.items():
+        states.update({name + "-down": 12, name: expected, name + "-up": expected})
     records = ranges(folder, ("Quantity",), states)
     values = {key: rows["Quantity"]["value"] for key, rows in records.items()}
     assert values == states, values
@@ -75,8 +81,7 @@ def stepper(folder, theme, suite):
     assert all(records[k]["Quantity"]["focused"] for k in ("Up", "Down", "Home", "End", "blocked-low", "restored"))
     # Compare the arrow that dims at each limit to the direction seen in
     # SwiftUI. A valid RangeValue alone cannot establish that the face redrew.
-    faces = {name: read_rgb(folder, name)[88:112, 170:190]
-             for name in ("rest", "repeat-end", "minimum", "restored")}
+    faces = {name: read_rgb(folder, name)[88:112, 170:190] for name in shots}
     sign = 1 if theme == "dark" else -1
     changes = {}
     for name, index in [("repeat-end", 0), ("minimum", 1)]:
@@ -86,6 +91,11 @@ def stepper(folder, theme, suite):
             assert halves[index] < -8 and abs(halves[1-index]) < 2, (name, halves)
         changes[name] = halves
     assert np.abs(faces["restored"] - faces["rest"]).mean() < 2, folder
+    for name, expected in holds.items():
+        baseline = "minimum" if expected == 0 else "restored"
+        # The value alone misses a lower arrow left visibly pressed.
+        error = np.abs(faces[name][12:] - faces[baseline][12:]).mean()
+        assert error < 2, (folder, name, "held arrow", error)
     return dict(swiftui_os=native["os"], states=values, limits=RANGES["Quantity"][3], half_changes=changes)
 
 
@@ -111,13 +121,13 @@ def slider(folder, theme):
     return dict(states=states, limits=RANGES["Glass strength"][3], track_ends_px=ends)
 
 
-def verify(study, folder, theme):
+def verify(study, folder, theme, *, fresh=False):
     if study == "slider":
         report = slider(folder, theme)
     else:
         suite = runpy.run_path(str(SCRIPTS / f"verify-{study}.py"))
         if study == "stepper":
-            report = stepper(folder, theme, suite)
+            report = stepper(folder, theme, suite, fresh=fresh)
         else:
             report = layout(study, folder, theme, suite)
     return dict(windows_dpi=96, appearance=theme, **report)
@@ -132,7 +142,7 @@ if __name__ == "__main__":
     for study in ([args.study] if args.study else SIZES):
         for theme in ("light", "dark"):
             folder = args.capture / study / theme if args.capture else ROOT / study / "windows" / theme
-            report = verify(study, folder, theme)
+            report = verify(study, folder, theme, fresh=bool(args.capture) and not args.check_recorded)
             path = folder / "results.json"
             if args.check_recorded:
                 assert json.loads(path.read_text()) == report, path

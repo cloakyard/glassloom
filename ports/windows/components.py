@@ -135,6 +135,28 @@ def numeric(exe, out, dark):
             ranges.set(label, 10)
         frame("restored")
         ranges.record("restored")
+        if not slider:
+            # Keep the physical button down across each change of input.
+            # Mouse-up would hide a timer still armed on the lower arrow.
+            for stage in ("crossed-limit", "accessible", "keyboard", "escape"):
+                ranges.set(label, 10)
+                pointer(hwnd, 180, 94, 2)
+                try:
+                    ranges.record(stage + "-down")
+                    if stage == "accessible":
+                        ranges.set(label, 6)
+                    elif stage == "keyboard":
+                        key(hwnd, 0x28)  # Down
+                    elif stage == "escape":
+                        key(hwnd, 0x1B)
+                    pointer(hwnd, 180, 106, 0)
+                    if stage == "crossed-limit":
+                        time.sleep(1.2)
+                    frame(stage)
+                    ranges.record(stage)
+                finally:
+                    pointer(hwnd, 180, 106, 4)
+                ranges.record(stage + "-up")
 
 
 if __name__ == "__main__":
