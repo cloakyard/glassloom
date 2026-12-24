@@ -111,7 +111,7 @@ private struct SliderStudy: View {
                 .accessibilityLabel("Stepped")
                 .frame(width: 252)
                 .offset(y: 60)
-            Text("Values \(Int((continuous * 1000).rounded())) \(Int(stepped))")
+            Text(verbatim: "Values \(Int((continuous * 1000).rounded())) \(Int(stepped.rounded()))")
                 .font(.caption.monospacedDigit())
                 .offset(y: 145)
         }

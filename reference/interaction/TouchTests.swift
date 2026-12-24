@@ -46,10 +46,13 @@ final class TouchTests: XCTestCase {
         report("rail-tap")
         point(smooth, -100).press(forDuration: 0.8)
         report("rail-hold")
-        drag(stepped, -108, 108, 75)
+        // Reaching the resting centre of the opposite cap can leave the
+        // native binding one detent short. Pull past the rail, then
+        // re-grip the settled end for the reverse stroke.
+        drag(stepped, -108, 166, 75)
         report("steps")
         XCTAssertTrue(values.label.hasSuffix(" 4"))
-        drag(stepped, 108, -110, 560)
+        drag(stepped, 108, -166, 560)
         report("steps-return")
         XCTAssertTrue(values.label.hasSuffix(" 0"))
     }
