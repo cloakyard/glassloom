@@ -3484,6 +3484,12 @@ The [Folio example](../crates/glassloom/examples/folio/scene.rs) uses the same l
 
 The Linux runs include 160 AT-SPI snapshots. In a separate X11 run the GTK portal cancelled all three requests, then completed each kind of operation. The Mac uses Reduce Transparency. These recordings leave native Mac and Windows panel behavior, provider access, persistence across launches and SwiftUI comparisons open.
 
+### Sliding from a touch menu button
+
+The [SwiftUI menu replay](https://github.com/cloakyard/glassloom/actions/runs/51626331327) used XCTest on iPhone 17 and iPad A16 simulators running 26.5 (23F77), with motion and transparency enabled. In both appearances, the [fixture](../reference/interaction/TouchTests.swift) selected Relief, held Layers for 750 ms and dragged 60 pt past the last command. Lifting cleared the highlight and left the menu open with Relief selected. A separate outside tap dismissed it. Repeating the drag to Terrain selected Terrain and closed the menu.
+
+The [Web replay](../site/scripts/test-action-consumer.mjs) checks outside lift, dismissal, cancellation and a fresh selection. The phone and tablet command rows measured 42 and 38 pt respectively. Web keeps a 44 CSS pixel minimum for touch. Physical devices and OS 27 still need comparison.
+
 ### Desktop glass menu
 
 The [SwiftUI reference](../reference/interaction/MenuReference.swift) uses a four-command `Menu` with button menu style and glass button style. It sits over a solid teal background in a 360 × 340 pt window. The trigger draws like a compact rounded rectangle. Opening it darkens the trigger in Aqua and brightens it in Dark Aqua. A separate native popup appears below it. GPUI draws the [same menu](../crates/glassloom/src/menu.rs) in a deferred layer within the app window.

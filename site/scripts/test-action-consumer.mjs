@@ -58,6 +58,13 @@ export async function checkTouchMenus(page,src) {
         parent.insertBefore(button,next);
       });
       await send(outcome==="cancel" ? "touchCancel" : "touchEnd");
+      if (outcome==="outside") {
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await title.getAttribute("aria-expanded"),"true","An outside lift dismissed the menu");
+        assert.equal(await menu.locator("[data-gl-preview]").count(),0);
+        const box = await menu.boundingBox();
+        await page.touchscreen.tap(point.x,box.y+box.height+30);
+      }
       await menu.waitFor({state:"detached",timeout:2000});
       assert.deepEqual(await page.evaluate(()=>toolbarTest.log),outcome==="choose" ? ["Two"] : []);
     }
@@ -174,6 +181,7 @@ async function checkMenuSlides(page,src) {
         check();
         send(first,"pointermove",last);
         check(last);
+        if (!popup.style.getPropertyValue("--gl-menu-contact")) throw Error("Contact light missed the row");
         if (reason==="second") send(last,"pointerdown",last,"touch",2);
         if (reason==="cancel") send(first,"pointercancel",last);
         if (reason==="resize") window.dispatchEvent(new Event("resize"));
@@ -184,7 +192,8 @@ async function checkMenuSlides(page,src) {
         popup.style.translate = "";
         click(first);
         check();
-        if (log.length || popup.hasAttribute("data-gl-sliding")) throw Error("Failed menu cancellation "+reason);
+        if (log.length || popup.hasAttribute("data-gl-sliding") || popup.style.getPropertyValue("--gl-menu-contact"))
+          throw Error("Failed menu cancellation "+reason);
       }
       send(first,"pointerdown",first);
       send(first,"pointermove",last);

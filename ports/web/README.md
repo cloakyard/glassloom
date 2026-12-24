@@ -603,9 +603,9 @@ const toolbar = mountToolbar(tools, {titleWidth: 232, trailing: true, backLabel:
 
 Label each icon button with `aria-label` and attach its action to the original button. More uses that button and the group’s name for its submenu. Left and Right change levels, reversed under `dir="rtl"`. Escape returns to the parent or closes the menu. When a highlighted action returns inline during resize, it regains focus.
 
-Menus open at full size with a mouse or keyboard, including Shift+F10 on a row. With touch, the menu expands over its button and opens upward when there’s more room above. Row menus expand from the contact point. Tap to open, or hold and slide to an enabled item. Lift to choose it. Lift outside the menu and button to dismiss. Short lists also support sliding after opening. Longer lists keep native scrolling.
+Menus open at full size with a mouse or keyboard, including Shift+F10 on a row. With touch, the menu expands over its button and opens upward when there’s more room above. Row menus expand from the contact point. Tap to open, or hold and slide to an enabled item. Lift to choose it. Sliding past the rows and lifting clears the preview and keeps the menu open. Tap outside to dismiss. Short lists also support sliding after opening. Longer lists keep native scrolling.
 
-Labels fade in as the opening clears them. A slide can select a visible command. Changing the list or disabling a command during a slide cancels the gesture. Press an arrow key to switch from touch to keyboard highlighting.
+Labels fade in as the opening clears them. A slide can select a visible command. Set `--gl-menu-highlight` to customise the preview fill. Changing the list or disabling a command during a slide cancels the gesture. Press an arrow key to switch from touch to keyboard highlighting.
 
 Dismissal releases the commands and restores focus immediately. An empty surface briefly folds back into the button. Tap the same button again to catch the surface mid-return when the button and panel bounds are unchanged. Reduce Motion skips both animations.
 

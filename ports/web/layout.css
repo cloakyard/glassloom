@@ -1144,8 +1144,20 @@
   color: inherit;
   outline: none;
 }
+@property --gl-menu-pulse { syntax: "<number>"; inherits: false; initial-value: .1; }
+@keyframes gl-menu-contact { from { --gl-menu-pulse: .19; } to { --gl-menu-pulse: .1; } }
+:is(.gl-overflow,.gl-row-menu)[data-gl-sliding] {
+  background-image: radial-gradient(180px at var(--gl-menu-contact,center),
+    rgb(255 255 255 / var(--gl-menu-pulse,.1)), #ffffff08);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.gl-overflow,.gl-row-menu)[data-gl-sliding] { animation: gl-menu-contact 360ms ease-out; }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more) {
+  :is(.gl-overflow,.gl-row-menu)[data-gl-sliding] { animation: none; background-image: none; }
+}
 :is(.gl-overflow,.gl-row-menu)[data-gl-sliding] button[role^=menuitem][data-gl-preview]:enabled {
-  background: color-mix(in srgb,currentColor 12%,transparent);
+  background: var(--gl-menu-highlight,light-dark(#00000012,#ffffff1f));
   color: inherit;
 }
 @media (forced-colors: active) {

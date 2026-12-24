@@ -111,7 +111,7 @@ function trackRows(panel,signal,onResize,revealing) {
   const row = node => node?.closest?.('button[role^="menuitem"]:enabled:not([aria-disabled=true])');
   const fits = () => panel.clientHeight > 0 && panel.scrollHeight <= panel.clientHeight &&
     panel.scrollWidth <= panel.clientWidth;
-  let start, bounds, active, owner, point, frame, choices;
+  let start, bounds, active, owner, point, frame, choices, light;
   const hit = event => {
     const item = row(panel.getRootNode().elementFromPoint(event.clientX,event.clientY));
     if (!item || !panel.contains(item)) return;
@@ -139,6 +139,13 @@ function trackRows(panel,signal,onResize,revealing) {
     if (frame!=null) win.cancelAnimationFrame(frame);
     point = {clientX:event.clientX,clientY:event.clientY};
     follow();
+    // The soft light follows the contact across row boundaries. Reuse
+    // the press bounds and avoid repainting for subpixel finger jitter.
+    const position = Math.round(event.clientX-bounds.left)+"px "+Math.round(event.clientY-bounds.top)+"px";
+    if (position!==light) {
+      panel.style.setProperty("--gl-menu-contact",position);
+      light = position;
+    }
   }
   function clear() {
     choices?.disconnect();
@@ -146,6 +153,8 @@ function trackRows(panel,signal,onResize,revealing) {
     if (frame!=null) win.cancelAnimationFrame(frame);
     point = frame = undefined;
     highlight();
+    panel.style.removeProperty("--gl-menu-contact");
+    light = undefined;
     panel.removeAttribute("data-gl-sliding");
     start = bounds = undefined;
   }
@@ -237,7 +246,7 @@ function trackRows(panel,signal,onResize,revealing) {
         panel.setAttribute("data-gl-sliding","");
         preview(event);
       },
-      end({axis},event) {
+      end({axis}) {
         if (!shown) return;
         if (owner!==opener) return false;
         const item = active;
@@ -246,10 +255,10 @@ function trackRows(panel,signal,onResize,revealing) {
           sameBox(bounds,panel.getBoundingClientRect()) &&
           sameBox(anchor,opener.getBoundingClientRect());
         clear();
-        const overButton = event.clientX>=anchor.left && event.clientX<anchor.right &&
-          event.clientY>=anchor.top && event.clientY<anchor.bottom;
-        if (valid && axis && item) item.click();
-        else if (!valid || !overButton) close();
+        // A slide past the last command clears the highlight. The
+        // menu stays available for a fresh choice or an outside tap.
+        if (!valid) close();
+        else if (axis && item) item.click();
         return false;
       },
       cancel() {
