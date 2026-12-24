@@ -117,6 +117,7 @@ function rowMotion(panel,reduced) {
     flight = undefined;
     panel.removeAttribute("data-gl-glide");
     panel.style.removeProperty("--gl-menu-box");
+    panel.style.removeProperty("--gl-menu-radius");
     panel.style.removeProperty("--gl-menu-shift");
   }
   function paint() {
@@ -139,6 +140,9 @@ function rowMotion(panel,reduced) {
     const x = rect.left-bounds.left-panel.clientLeft;
     const y = rect.top-bounds.top-panel.clientTop;
     const box = [y,panel.clientWidth-x-rect.width,panel.clientHeight-y-rect.height,x];
+    // A keyboard-opened menu keeps compact rows even when the next
+    // input is a pen or finger. Match its landing shape without resizing.
+    panel.style.setProperty("--gl-menu-radius",win.getComputedStyle(next).borderRadius);
     panel.style.setProperty("--gl-menu-box",box.map(v=>v+"px").join(" "));
     panel.setAttribute("data-gl-glide","");
     paint();

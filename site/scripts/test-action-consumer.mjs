@@ -226,7 +226,8 @@ async function checkMenuSlides(page,src) {
       check(middle);
       send(middle,"pointermove",last);
       send(middle,"pointercancel",last);
-      if (popup.hasAttribute("data-gl-glide") || popup.style.getPropertyValue("--gl-menu-shift"))
+      if (popup.hasAttribute("data-gl-glide") || popup.style.getPropertyValue("--gl-menu-shift") ||
+          popup.style.getPropertyValue("--gl-menu-radius"))
         throw Error("The moving menu pill survived cancellation");
       send(first,"pointerdown",first);
       send(first,"pointermove",last);
@@ -236,6 +237,17 @@ async function checkMenuSlides(page,src) {
       [first,disabled,middle,last] = open();
       send(first,"pointerdown",first,"pen");
       send(first,"pointerup",last,"pen");
+      // A keyboard activation followed by a pen drag keeps compact rows.
+      opener.click();
+      for (const anim of popup.getAnimations()) anim.finish();
+      [first,disabled,middle,last] = popup.querySelectorAll("button");
+      send(first,"pointerdown",first,"pen");
+      send(first,"pointermove",middle,"pen");
+      if (!matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)").matches &&
+          getComputedStyle(popup,"::before").borderTopLeftRadius!==getComputedStyle(middle).borderTopLeftRadius)
+        throw Error("Keyboard to pen handoff changed the menu highlight radius");
+      send(first,"pointercancel",middle,"pen");
+      menu.close();
       [first] = open();
       popup.style.maxHeight = "68px";
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
