@@ -26,37 +26,85 @@
     canvas.addEventListener(type,event=>log.graphics.push({time:performance.now(),message:type,
       detail:event.statusMessage,width:canvas.width,height:canvas.height}));
   }
+  // Queue one small read before presentation. Drawing an entire WebGL
+  // canvas into 2D can synchronously resolve the full simulator frame.
+  // Restore both bindings before letting the app draw again.
+  async function readPanel(gl,x,y) {
+    const pack = gl.PIXEL_PACK_BUFFER;
+    const previous = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING);
+    const source = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
+    const buffer = gl.createBuffer();
+    if (!buffer) throw Error("Cannot allocate the panel sample");
+    const pixels = new Uint8Array(16*16*4);
+    let fence;
+    try {
+      try {
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);
+        gl.bindBuffer(pack,buffer);
+        gl.bufferData(pack,pixels.byteLength,gl.STREAM_READ);
+        gl.readPixels(x,gl.drawingBufferHeight-y-16,16,16,gl.RGBA,gl.UNSIGNED_BYTE,0);
+        fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+        gl.flush();
+      } finally {
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER,source);
+        gl.bindBuffer(pack,previous);
+      }
+      const deadline = performance.now()+15000;
+      while (fence && !gl.isContextLost() && performance.now()<deadline) {
+        await new Promise(requestAnimationFrame);
+        const result = gl.clientWaitSync(fence,0,0);
+        if (result===gl.TIMEOUT_EXPIRED) continue;
+        if (result===gl.WAIT_FAILED) break;
+        const current = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING);
+        gl.bindBuffer(pack,buffer);
+        try { gl.getBufferSubData(pack,0,pixels); }
+        finally { gl.bindBuffer(pack,current); }
+        return pixels;
+      }
+      throw Error("Panel sample did not complete");
+    } finally {
+      if (fence) gl.deleteSync(fence);
+      gl.deleteBuffer(buffer);
+    }
+  }
   // At first presentation the drawing buffer still contains this frame.
   // Afterwards WebGL may discard it. Compare the panel itself with the
   // artwork below it, before CSS, text and album art cover the glass.
   // Never read the canvas repeatedly during a gesture.
-  const probe = new MutationObserver(()=>{
+  const probe = new MutationObserver(async ()=>{
     if (canvas.hidden || !get("player").hasAttribute("data-gl-live")) return;
     const rect = get("player").getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     try {
       const sample = document.createElement("canvas");
-      sample.width = 32;
-      sample.height = 16;
+      sample.width = sample.height = 16;
       const ctx = sample.getContext("2d");
-      for (const [i,source] of [get("art"),canvas].entries()) {
-        const x = source.width/innerWidth, y = source.height/innerHeight;
-        ctx.drawImage(source,(rect.x+rect.width*.15)*x,(rect.y+rect.height*.15)*y,
-          rect.width*.7*x,rect.height*.7*y,i*16,0,16,16);
+      const {width,height} = canvas;
+      if (width<16 || height<16) return;
+      const x = Math.round((rect.x+rect.width/2)*width/innerWidth)-8;
+      const y = Math.round((rect.y+rect.height/2)*height/innerHeight)-8;
+      const art = get("art"), sx = art.width/width, sy = art.height/height;
+      ctx.drawImage(art,x*sx,y*sy,16*sx,16*sy,0,0,16,16);
+      const base = ctx.getImageData(0,0,16,16).data;
+      const gl = get("renderer").textContent==="WebGL 2" && canvas.getContext("webgl2");
+      if (!gl) {
+        ctx.clearRect(0,0,16,16);
+        ctx.drawImage(canvas,x,y,16,16,0,0,16,16);
       }
-      const {data} = ctx.getImageData(0,0,32,16);
+      const data = gl ? await readPanel(gl,x,y) : ctx.getImageData(0,0,16,16).data;
       let visible = 0, changed = 0;
       for (let row=0;row<16;row++) for (let col=0;col<16;col++) {
-        const i = 4*(32*row+col), j = i+64;
+        const i = 4*(16*row+col), j = gl ? 4*(16*(15-row)+col) : i;
         if (data[j+3]<128) continue;
         visible++;
-        if (Math.max(Math.abs(data[i]-data[j]),Math.abs(data[i+1]-data[j+1]),
-                     Math.abs(data[i+2]-data[j+2]))>3) changed++;
+        if (Math.max(Math.abs(base[i]-data[j]),Math.abs(base[i+1]-data[j+1]),
+                     Math.abs(base[i+2]-data[j+2]))>3) changed++;
       }
-      log.pixels.push({time:performance.now(),width:canvas.width,height:canvas.height,visible,changed});
+      log.pixels.push({time:performance.now(),width,height,visible,changed});
     } catch (e) {
       log.graphics.push({time:performance.now(),message:"Canvas comparison failed",detail:e.message});
     }
+    save();
   });
   probe.observe(canvas,{attributes:true,attributeFilter:["hidden"]});
   const size = el => {
@@ -100,7 +148,11 @@
       ...menuState(),menu:size(get("settings")),
       thumb:size(thumb),value:get("seek").value,
       tab:document.querySelector('#dock [aria-selected="true"]')?.id,lens:face && size(face)});
-    if (time < until) frame = requestAnimationFrame(sample);
+    // A cold simulator may deliver its first open frame after the usual
+    // 750 ms gesture tail. Keep checking hit targets until exposed.
+    const menu = log.frames.at(-1);
+    if (time < until || (menu.open && !menu.stable && time < until+10000))
+      frame = requestAnimationFrame(sample);
     else { frame = 0; save(); }
   }
   function watch(e) {

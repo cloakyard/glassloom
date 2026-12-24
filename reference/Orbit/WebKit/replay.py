@@ -71,6 +71,7 @@ def verify_renderer(trace):
     frames = trace["frames"]
     for issue in trace.get("graphics", []):
         print("Graphics event", issue)
+    assert frames, "No renderer frames saved"
     for finish, landscape in (("Frosted", False), ("Clear", True)):
         visible = [f for f in frames if f["finish"] == finish and not f["open"]
                    and (f["viewport"][0] > f["viewport"][1]) == landscape]
@@ -89,6 +90,9 @@ def verify_renderer(trace):
 
 def verify(trace):
     frames = trace["frames"]
+    # A cold graphics failure can prevent even the first menu gesture.
+    # Show its events before an incomplete drag obscures the cause.
+    require_glass = verify_renderer(trace)
     assert any(e.get("source") == "touch" and e["type"] == "pointermove" for e in trace["events"])
     for phase in ("portrait", "landscape"):
         assert any(f.get("stable") and (f["viewport"][0] > f["viewport"][1]) == (phase == "landscape")
@@ -103,7 +107,6 @@ def verify(trace):
     assert end["tab"] == "listen" and float(end["value"]) > 0
     assert frames[0]["favorite"] is False and end["favorite"] is True, "Favorite did not toggle"
     print(trace["agent"], end["renderer"], end["detail"], len(frames), "DOM frames")
-    require_glass = verify_renderer(trace)
     if not trace["reducedMotion"]:
         verify_motion(frames, require_glass)
     else:
