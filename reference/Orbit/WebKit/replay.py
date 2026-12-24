@@ -7,6 +7,9 @@ import sys
 import tempfile
 
 
+STILLS = ("BeforePull", "AfterPull", "OrbitFrosted", "OrbitClear")
+
+
 def sim(*args, timeout=60):
     return subprocess.check_output(["xcrun", "simctl", *args], text=True, timeout=timeout).strip()
 
@@ -73,6 +76,12 @@ def verify_renderer(trace):
             raise AssertionError(f"No live {finish} glass. {frames[-1]['detail']}")
     if not live(frames[-1]):
         raise AssertionError(f"Lost the renderer after rotation. {frames[-1]['detail']}")
+    # A successful gesture or visible canvas can still contain a clear
+    # buffer or the unchanged photo. Require coverage and optical changes.
+    samples = trace.get("pixels", [])
+    print("First presentation samples", samples)
+    if not any(s["visible"] >= 192 and s["changed"] >= 32 for s in samples):
+        raise AssertionError("No rendered panel over the backdrop")
     return True
 
 
@@ -110,7 +119,7 @@ def export_stills(result_bundle, out):
         manifest = json.loads((attachments / "manifest.json").read_text())
         for test in manifest:
             for item in test["attachments"]:
-                for name in ("BeforePull", "AfterPull"):
+                for name in STILLS:
                     if item["suggestedHumanReadableName"].startswith(name):
                         png = (attachments / item["exportedFileName"]).read_bytes()
                         if png.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -156,8 +165,9 @@ def replay(out, family, runtime, kind):
                 print(f"{family} stills unavailable: {error!r}", file=sys.stderr)
         result.check_returncode()
         assert process.returncode == 0 and movie.stat().st_size > 0
-        assert all((out / f"{phase}Pull.png").exists() for phase in ("Before", "After")), "Missing pull stills"
         verify(json.loads((out / "contact.json").read_bytes()))
+        missing = [name for name in STILLS if not (out / f"{name}.png").is_file()]
+        assert not missing, f"Missing stills {missing}"
     finally:
         subprocess.run(["xcrun", "simctl", "shutdown", device], check=False)
         sim("delete", device)

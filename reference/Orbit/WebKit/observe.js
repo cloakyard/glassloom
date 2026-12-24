@@ -5,7 +5,7 @@
     reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,
     contrast:matchMedia("(prefers-contrast: more)").matches,
     reducedTransparency:matchMedia("(prefers-reduced-transparency: reduce)").matches,
-    graphics:[], events:[], frames:[]};
+    graphics:[], pixels:[], events:[], frames:[]};
   // Capture the existing failure signal in the disposable host only.
   // Calling getError here would consume the renderer’s own error.
   const warn = console.warn;
@@ -20,6 +20,44 @@
   };
   const get = id => document.getElementById(id);
   const save = () => window.webkit.messageHandlers.contact.postMessage(JSON.stringify(log));
+  const canvas = get("glass");
+  for (const type of ["webglcontextlost","webglcontextrestored"]) {
+    canvas.addEventListener(type,event=>log.graphics.push({time:performance.now(),message:type,
+      detail:event.statusMessage,width:canvas.width,height:canvas.height}));
+  }
+  // At first presentation the drawing buffer still contains this frame.
+  // Afterwards WebGL may discard it. Compare the panel itself with the
+  // artwork below it, before CSS, text and album art cover the glass.
+  // Never read the canvas repeatedly during a gesture.
+  const probe = new MutationObserver(()=>{
+    if (canvas.hidden || !get("player").hasAttribute("data-gl-live")) return;
+    const rect = get("player").getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    try {
+      const sample = document.createElement("canvas");
+      sample.width = 32;
+      sample.height = 16;
+      const ctx = sample.getContext("2d");
+      for (const [i,source] of [get("art"),canvas].entries()) {
+        const x = source.width/innerWidth, y = source.height/innerHeight;
+        ctx.drawImage(source,(rect.x+rect.width*.15)*x,(rect.y+rect.height*.15)*y,
+          rect.width*.7*x,rect.height*.7*y,i*16,0,16,16);
+      }
+      const {data} = ctx.getImageData(0,0,32,16);
+      let visible = 0, changed = 0;
+      for (let row=0;row<16;row++) for (let col=0;col<16;col++) {
+        const i = 4*(32*row+col), j = i+64;
+        if (data[j+3]<128) continue;
+        visible++;
+        if (Math.max(Math.abs(data[i]-data[j]),Math.abs(data[i+1]-data[j+1]),
+                     Math.abs(data[i+2]-data[j+2]))>3) changed++;
+      }
+      log.pixels.push({time:performance.now(),width:canvas.width,height:canvas.height,visible,changed});
+    } catch (e) {
+      log.graphics.push({time:performance.now(),message:"Canvas comparison failed",detail:e.message});
+    }
+  });
+  probe.observe(canvas,{attributes:true,attributeFilter:["hidden"]});
   const size = el => {
     const {x,y,width,height} = el.getBoundingClientRect();
     return [x,y,width,height].map(n=>Math.round(n*100)/100);
@@ -48,7 +86,7 @@
   }
   function sample(time) {
     const face = document.querySelector(".gl-selection-face");
-    const canvas = get("glass"), thumb = get("thumb");
+    const thumb = get("thumb");
     log.frames.push({time,viewport:[innerWidth,innerHeight],renderer:get("renderer").textContent,
       live:!canvas.hidden && canvas.width>1 && canvas.height>1 && get("player").hasAttribute("data-gl-live"),
       // data-gl-live alone also marks resting controls. The slider enables
