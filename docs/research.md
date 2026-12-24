@@ -407,6 +407,16 @@ cargo +stable build --manifest-path /tmp/gpui-review/glassloom-check/Cargo.toml 
 scripts/compare-adaptive-toolbar-linux --xim /tmp/gpui-review/target/debug/examples
 ```
 
+On Wayland, attaching a pointer used to recreate the focused text input. Sway never sent a second focus event, so the next conversion stalled. The standalone adapter now [keeps the keyboard connection](../patches/zed-linux-wayland-keyboard.patch) and [rounds the marked line’s bottom edge](../patches/zed-linux-wayland-anchor.patch) with the same patches as the pinned port.
+
+For the [mixed-text replay](../scripts/compare-edit-composition-linux), install the [Wayland input tools](integration.md#handle-field-input) and use the same checkout. This exercises selection replacement, hidden cursors, wrapping, cancellation, Undo and moving an active conversion between displays.
+
+```sh
+cargo +stable build --manifest-path /tmp/gpui-review/glassloom-check/Cargo.toml \
+  --example touch_edit --example fixture_pointer --example fixture_ime --target-dir /tmp/gpui-review/target
+scripts/compare-edit-composition-linux /tmp/gpui-review/target/debug/examples
+```
+
 Physical input under Wayland and X11, Metal, D3D11 and package checks remain open. Release builds keep the reviewed GPUI 0.2.2 desktop archive and Linux revision. The [Windows render loop](https://github.com/zed-industries/gpui/blob/v0.3.0/crates/gpui_renderer_d3d11/src/directx_renderer.rs#L417-L476) needs the same opaque prepass check before enabling glass.
 
 <a id="where-this-fits-in-zeds-current-gpui"></a>

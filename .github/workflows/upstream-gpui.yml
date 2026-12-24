@@ -26,6 +26,8 @@ on:
       - 'ports/linux/examples/fixture_touch*'
       - 'ports/linux/examples/fixture_touch/**'
       - 'ports/linux/examples/fixture_keyboard.rs'
+      - 'ports/linux/examples/fixture_pointer.rs'
+      - 'ports/linux/examples/fixture_ime.rs'
       - 'ports/linux/tests/support/xinput.rs'
       - 'patches/glass.rs'
       - 'patches/glass_sampling.rs'

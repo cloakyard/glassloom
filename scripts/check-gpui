@@ -25,7 +25,7 @@ SHARED = (
     "glyph-definition", "glass-button-tones", "wayland-hidden-cursor",
     "appearance-startup", "system-motion", "system-contrast", "parallel-preferences",
     "live-preferences",
-    "wayland-touch", "x11-touch", "xim", "xim-position",
+    "wayland-touch", "wayland-keyboard", "wayland-anchor", "x11-touch", "xim", "xim-position",
 )
 
 
@@ -136,7 +136,7 @@ def prepare_controls(tree):
             or ".deps/" in manifest or not config.get("example")):
         raise SystemExit("Review the Linux manifest before testing standalone GPUI")
     print(f"Testing Glassloom with {len(config['example'])} Linux examples", flush=True)
-    for fixture in ("fixture_touch", "fixture_keyboard"):
+    for fixture in ("fixture_touch", "fixture_keyboard", "fixture_pointer", "fixture_ime"):
         path = linux / "examples" / f"{fixture}.rs"
         manifest += f'\n[[example]]\nname = "{fixture}"\npath = {json.dumps(str(path))}\n'
     (target / "Cargo.toml").write_text(manifest)
