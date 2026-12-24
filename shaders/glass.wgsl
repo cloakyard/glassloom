@@ -15,7 +15,7 @@ struct Material {
     spacing: f32,
     members: f32,
     diameters: vec3f, // single: (dispersion, 1 - opacity, 1 - 1/zoom or negative sheet depth)
-    layout_flags: f32, // bit 0 vertical, bit 1 standalone button
+    layout_flags: f32, // vertical 1, button 2, raised track 4 or selection 8
     group_diffusion: f32,
     rim_width: f32,
     highlight: f32,
@@ -182,6 +182,56 @@ fn disperse(mean: vec3f, moment: vec2f, bias: f32) -> vec3f {
     return mean + vec3f(-delta.x, 0.0, delta.y);
 }
 
+// A raised touch lens compresses the rail slightly across its face.
+// At the bevel the ray turns back into the rail, including at the two
+// round ends. A straight label stroke on the face costs only one tap.
+fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32, selection: bool) -> vec3f {
+    let screen = pixel - material.center;
+    let bend = -material.bend;
+    let power = select(vec2f(0.90, 1.0), vec2f(0.76, 0.91), selection);
+    let offset = power * bend * screen / max(material.half_size, vec2f(1)) - screen * material.diameters.z;
+    let width = max(1.0, min(5.0 * material.scale, 0.35 * material.radius));
+    let turn = smoothstep(-width, 0.0, distance);
+    let ray = mix(offset, -normal * bend * 0.45, turn);
+    let uv = (pixel + ray) / texture_size;
+    var color = textureSampleLevel(backdrop, filtering, uv, 0.0).rgb;
+    if turn > 0.0 {
+        // The footprint widens toward the crest. Reuse its opposite
+        // samples for the spectrum, so a flat field stays achromatic.
+        // Stagger the taps in both axes so a horizontal rail or vertical
+        // stroke cannot alias three taps onto the same side of its edge.
+        let span = sqrt(turn) * min(bend, 2.5 * material.scale) / texture_size;
+        let tangent = vec2f(-normal.y, normal.x);
+        let u = (0.92 * tangent + 0.38 * normal) * span;
+        let v = (0.38 * tangent - 0.92 * normal) * span;
+        let a = textureSampleLevel(backdrop, filtering, uv + u, 0.0).rgb;
+        let b = textureSampleLevel(backdrop, filtering, uv - u, 0.0).rgb;
+        let c = textureSampleLevel(backdrop, filtering, uv + v, 0.0).rgb;
+        let d = textureSampleLevel(backdrop, filtering, uv - v, 0.0).rgb;
+        let split = turn * turn * saturate(material.diameters.x / material.scale * 2.0);
+        let gradient = 0.92 * (a - b) + 0.38 * (c - d);
+        let fringe = clamp(0.55 * split * gradient.rb, vec2f(-0.11), vec2f(0.11));
+        color = 0.2 * (color + a + b + c + d) + vec3f(fringe.x, 0, -fringe.y);
+    }
+    color = 0.90 * color + select(0.0, 0.092, material.dark > 0.5);
+    let rim = glass_rim(distance);
+    let edge = 1.0 - smoothstep(0.55, 1.35, rim.inset);
+    let light = dot(normal, vec2f(0.55, 0.835));
+    let gleam = light * light;
+    // Selection pills reflect on opposite shoulders. The track casts
+    // a dark upper reflection and catches light on its lower lip.
+    let dark = material.dark > 0.5;
+    let shadow = select(0.94, 0.17, dark) * max(0.0, -light);
+    let reflected = select(0.0, 0.10 * max(0.0, -normal.y), dark);
+    let shine = select(0.24 * max(0.0, light) + reflected, 0.04 + 0.43 * gleam, selection);
+    let halo = (1.0 - smoothstep(0.0, 4.0, rim.inset)) * rim.halo;
+    color *= 1.0 - select(shadow, 0.0, selection) * edge;
+    if !dark && !selection {
+        color *= 1.0 - 0.09 * smoothstep(0.0, 0.8, turn) * (1.0 - edge);
+    }
+    return mix(color, vec3f(1), saturate(shine * (edge * rim.highlight + 0.16 * halo)));
+}
+
 // Linux CPU adapters use the ordinary path only for active standalone lenses.
 // scripts/ordinary_shader.py strips marked blocks before module creation.
 // Keep shared calibration outside those blocks (including lifted lenses).
@@ -298,6 +348,10 @@ override ordinary_surface: bool = false;
         under = mix(original, vec4f(0, 0, 0, 1), shadow);
     }
     if distance > 0.5 { return under; }
+    if (flags & 12u) != 0u {
+        let face = touch_control(position.xy, uv_scale, normal, distance, (flags & 8u) != 0u);
+        return mix(original, vec4f(saturate(glass_saturation(face) + material.brightness), 1.0), lens_coverage(coverage));
+    }
     // Pull sheets transmit the face intact. The backdrop folds over a
     // quadratic edge even on the straight run. Only the outer quarter
     // separates colours, with the red ray farther inside on every side.

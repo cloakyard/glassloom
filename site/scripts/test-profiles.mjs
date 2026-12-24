@@ -56,6 +56,18 @@ for (const role of ["slider","switch"]) {
   assert.equal(lensParameters({...raised,lensOpacity:.25})[17],.75);
   const optical = {...raised,strength:0,profiles:clear,dispersion:.1};
   assert.equal(lensParameters(optical)[16],.125);
+  // The touch bevel works even at unit zoom, with a single sharp
+  // backdrop. Never replace the contrast or custom frost finish.
+  for (const controlBevel of ["track","selection"]) {
+    const touch = {...optical,controlBevel,magnification:1};
+    assert.equal(lensParameters(touch)[16],.125);
+    assert.equal(prepareLayers(touch,320,180).depth,0);
+    for (const override of [{contrast:true},{active:false},{lift:0},{refracts:false},
+                            {profiles:tuned},{strength:.5}]) {
+      const lens = {...touch,...override};
+      assert.deepEqual(lensParameters(lens),lensParameters({...lens,controlBevel:undefined}));
+    }
+  }
   for (const off of [{contrast:true},{magnification:1},{active:false},{refracts:false},{lift:0}])
     assert.deepEqual(lensParameters({...optical,...off}),lensParameters({...optical,...off,dispersion:0}));
   for (const dispersion of [-.1,1.1,NaN]) assert.throws(()=>lensParameters({...optical,dispersion}),RangeError);
@@ -66,6 +78,7 @@ for (const role of ["slider","switch"]) {
   assert.throws(()=>lensParameters({...raised,magnification:.9}),RangeError);
 }
 assert.throws(()=>lensParameters({...box,magnification:1.5}),RangeError);
+assert.throws(()=>lensParameters({...box,controlBevel:"selection"}),RangeError);
 assert.throws(()=>lensParameters({...box,group:{},dispersion:.1}),RangeError);
 assert.throws(()=>lensParameters({...box,group:{},lensOpacity:.5}),RangeError);
 const standard = lensParameters({...box, profiles: tuned, standard: {thickness: "regular"}});

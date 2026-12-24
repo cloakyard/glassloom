@@ -120,12 +120,22 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction}) {
       // A lifted thumb stays clear even when its enclosing player is frosted.
       const direct = thumb.dataset.contact === "touch";
       const {zoom,dispersion} = direct ? touch : pointer;
+      const lens = {role:"slider",strength:0,profiles:direct ? directProfile : reading,lift,magnification:1+(zoom-1)*lift,
+        controlBevel:direct ? "track" : undefined,
+        lensOpacity:(direct ? 1 : .48)*lift*(2-lift),dispersion:dispersion*lift};
+      // Only the resting cap needs foreground ink on touch. At full
+      // pressure the shader owns the reflection, even during a stretch.
+      if (direct && lift===1) return lens;
       const color = direct ? win.getComputedStyle(thumb).color : "white";
-      return {role:"slider",strength:0,profiles:direct ? directProfile : reading,lift,magnification:1+(zoom-1)*lift,
-        lensOpacity:(direct ? 1 : .48)*lift*(2-lift),dispersion:dispersion*lift,
-        ...gleam(box,scale,[color,lift,direct].join("/"),(ctx,w,h) => {
+      return {...lens,...gleam(box,scale,[color,lift,direct].join("/"),(ctx,w,h) => {
         capsule(ctx,w,h);
         ctx.clip();
+        if (direct) {
+          ctx.fillStyle = color;
+          ctx.globalAlpha = 1-lift;
+          ctx.fill();
+          return;
+        }
         const shine = ctx.createLinearGradient(0,0,0,h);
         shine.addColorStop(0,"#ffffffac");
         shine.addColorStop(.18,"#ffffff27");
@@ -135,7 +145,7 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction}) {
         ctx.fillStyle = shine;
         // Keep the edge reflection faint. The track itself supplies the
         // bright highlight as it crosses the leading edge of the lens.
-        ctx.globalAlpha = direct ? .1 : .23;
+        ctx.globalAlpha = .23;
         ctx.fill();
         ctx.fillStyle = color;
         ctx.globalAlpha = 1-lift;

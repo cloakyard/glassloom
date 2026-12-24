@@ -1,21 +1,19 @@
 import {editorLayer} from "./surface.mjs";
 import {GlassProfiles} from "./profiles.mjs";
 
-// A raised control has a thinner reflection than a large glass surface.
-// Use the caller's profile unchanged, including any custom rim or frost.
-// Keep text and the slider fill sharp. The switch instead uses a small
-// sampling radius so the unmagnified track can still disperse at the bevel.
+// Keep text and the rail sharp. The raised lens samples a wider footprint
+// only at the bevel. Respect any custom profile, including its frost.
 export function controlProfile(role, custom) {
   if (custom) return custom;
   const profile = new GlassProfiles();
-  profile.set("rim.width.scale",role==="picker" ? .32 : .6);
-  profile.set("frost.active.clear",role==="switch" ? .72 : 0);
-  profile.set("highlight.scale",.68);
+  profile.set("frost.active.clear",0);
+  profile.set("rim.width.scale",role==="picker" ? .78 : .89);
   if (role==="switch") {
     profile.set("brightness",17,"light");
+    profile.set("brightness",-4,"dark");
   } else {
-    profile.set("brightness",role==="picker" ? -17 : -8,"dark");
-    if (role==="picker") profile.set("brightness",9,"light");
+    profile.set("brightness",role==="picker" ? -20 : -4,"dark");
+    if (role==="picker") profile.set("brightness",12,"light");
   }
   return profile;
 }

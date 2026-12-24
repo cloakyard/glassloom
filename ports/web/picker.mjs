@@ -65,7 +65,7 @@ function pickerLayers(group,choices,state,options) {
     },destroy:reset},
     {target:group,enabled,paintBounds:()=>bounds,material() {
       const {lift} = state;
-      return {role:"switch",profiles,radius:bounds.height/2,strength:0,lift,
+      return {role:"switch",controlBevel:"selection",profiles,radius:bounds.height/2,strength:0,lift,
         magnification:1+(zoom-1)*lift,lensOpacity:lift*(2-lift),dispersion:dispersion*lift};
     }},
   ];

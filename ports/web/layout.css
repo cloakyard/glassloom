@@ -50,11 +50,8 @@
 .gl-segmented[data-gl-picker-ink] > button[role=radio] { opacity: 0; }
 .gl-segmented[data-gl-picker-ink]::after {
   background: transparent;
-  /* Keep the two glints on opposing shoulders, leaving the other
-     corners open so the refracted edge can show through. */
-  --gl-glint: rgb(255 255 255 / calc(.56 * var(--gl-lift)));
-  box-shadow: inset .75px .75px .5px var(--gl-glint), inset -.75px -.75px .5px var(--gl-glint),
-    0 4px 10px rgb(18 36 62 / calc(.14 * var(--gl-lift)));
+  /* The shader already paints the two reflections. */
+  box-shadow: 0 4px 10px rgb(18 36 62 / calc(.14 * var(--gl-lift)));
 }
 @media (forced-colors: active), (prefers-contrast: more) {
   .gl-segmented > button[role=radio][aria-checked=true] { text-decoration: underline; }
@@ -88,7 +85,7 @@
   --gl-lift: 0;
   position: absolute; inset-block-start: 2px; inset-inline-start: calc(2px + var(--gl-slide) * 22px);
   width: 37px; height: 24px; border-radius: 99px;
-  transform: scale(calc(1 + .58 * var(--gl-lift)),calc(1 + .56 * var(--gl-lift)));
+  transform: scale(calc(1 + .568 * var(--gl-lift)),calc(1 + .583 * var(--gl-lift)));
   background: rgb(255 255 255 / calc(1 - .86 * var(--gl-lift)));
 }
 .gl-switch-thumb[data-lift] {
@@ -132,7 +129,7 @@
 .gl-media-slider:has(> input:dir(rtl)) .gl-media-rail { direction: rtl; --gl-media-direction: to left; }
 .gl-media-slider:has(> input:dir(rtl)) .gl-media-thumb { translate: 50% -50%; }
 .gl-media-thumb[data-gl-live][data-lift] {
-  background: transparent; box-shadow: 0 3px 8px #10081142,0 1px 2px #10081126;
+  background: transparent; box-shadow: 0 4px 12px #10081123;
 }
 .gl-media-rail:has(> [data-gl-live][data-lift]) { background: none; }
 @media (forced-colors: active), (prefers-contrast: more) {

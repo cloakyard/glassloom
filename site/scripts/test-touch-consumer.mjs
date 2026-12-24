@@ -116,7 +116,7 @@ export async function checkSwitchAndPicker(page,src) {
     const live = mountSwitch(field);
     const [track,lens] = live.layers;
     send(field,"down",.7);
-    for (let i=0;i<30 && Number(live.thumb.dataset.lift||0)<.9;i++) await frame();
+    for (let i=0;i<60 && Number(live.thumb.dataset.lift||0)<1;i++) await frame();
     expect(track.enabled() && lens.enabled() && width(live.thumb)>50,"No raised switch lens");
     const paint = layer=>layer.material(layer.target.getBoundingClientRect(),1);
     const ink = paint(track), glass = paint(lens);
@@ -125,8 +125,14 @@ export async function checkSwitchAndPicker(page,src) {
     // when a nonzero amount was requested by the control.
     expect(uniforms(false)[16]>0 && uniforms(true)[16]===0,"Missing or inaccessible bevel dispersion");
     const center = canvas=>canvas.getContext("2d").getImageData(canvas.width/2,canvas.height/2,1,1).data[3];
-    expect(ink.foregroundOnly && glass.role==="switch" && center(ink.foreground)>0 && center(glass.foreground)<32 &&
+    expect(ink.foregroundOnly && glass.role==="switch" && center(ink.foreground)>0 && !glass.foreground &&
       glass.magnification===1 && glass.dispersion>0,"Raised thumb must expose the coloured rail");
+    // On landing the cap returns, but a partial lift must not repaint the rail.
+    live.thumb.dataset.lift=".5";
+    const partial = paint(lens);
+    expect(Math.abs(center(partial.foreground)-128)<=1 && paint(track).foregroundKey===ink.foregroundKey,
+      "Lost the returning cap or repainted the stationary rail");
+    live.thumb.dataset.lift="1";
     const ctx=ink.foreground.getContext("2d");
     expect(ctx.getImageData(31,1,1,1).data[3]>0,"Raising the thumb narrowed the entire rail");
     send(field,"move",.14);
@@ -199,8 +205,10 @@ export async function checkMediaSlider(page,src) {
         slider.thumb.dataset.lift = String(pressure);
         const {foreground} = rail.material(track,2);
         const bounds = rail.paintBounds(track);
+        const face = lens.material(held,1);
         if (foreground.height!==14 || bounds.height!==7 || bounds.y!==track.y-1 ||
-            lens.material(held,1).dispersion!==.2*pressure) throw Error("Misaligned optical rail");
+            face.dispersion!==.2*pressure) throw Error("Misaligned optical rail");
+        if (Boolean(face.foreground)!==(pressure<1)) throw Error("Redundant or missing slider cap");
         return foreground.getContext("2d").getImageData(64,0,1,14).data
           .reduce((n,v,i)=>n+(i%4===3 ? v/255 : 0),0);
       });

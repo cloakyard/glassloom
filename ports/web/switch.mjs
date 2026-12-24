@@ -24,22 +24,9 @@ function switchLayers(rail,thumb,enabled,zoom,dispersion,profiles) {
     }),enabled},
     {...editorLayer(thumb,(box,scale) => {
       const lift = Number(thumb.dataset.lift);
-      return {role:"switch",strength:0,profiles,lift,lensOpacity:lift*(2-lift),
+      return {role:"switch",controlBevel:"track",strength:0,profiles,lift,lensOpacity:lift*(2-lift),
         magnification:1+(zoom-1)*lift,dispersion:dispersion*lift,
-        ...face(box,scale,lift,(ctx,w,h)=>{
-          fill("rgba(255,255,255,"+(1-lift)+")")(ctx,w,h);
-          // The upper left catches a dark line and the lower right a
-          // glint. Cache them with the existing cap, independent of travel.
-          ctx.clip();
-          const rim = ctx.createLinearGradient(0,0,w,h);
-          rim.addColorStop(0,"#06132bd0");
-          rim.addColorStop(.48,"#127dbe28");
-          rim.addColorStop(1,"#ffffffb0");
-          ctx.strokeStyle = rim;
-          ctx.lineWidth = 1.5;
-          ctx.globalAlpha = lift;
-          ctx.stroke();
-        })};
+        ...lift<1 && face(box,scale,lift,fill("rgba(255,255,255,"+(1-lift)+")"))};
     }),enabled},
   ];
 }
