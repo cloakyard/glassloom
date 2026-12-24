@@ -53,6 +53,10 @@ const dock = mountTabDock(get("dock"),{
   onChange:showPanel,
 });
 const slider = mountMediaSlider(seek,{
+  // Match the large system slider on touch screens. A paired pointer
+  // should still raise the thumb when it grabs the larger resting shape.
+  ...(matchMedia("(any-pointer:coarse)").matches ?
+    {width:37,height:24,pointer:{width:44,height:28}} : {}),
   invalidate:()=>surface?.invalidate(),
   onBegin() { dragging = true; },
   onEnd() { dragging = false; },

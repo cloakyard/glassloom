@@ -338,6 +338,8 @@ async function check(engine,backend) {
         assert(shown.equals(hidden),selector+" painted over the foreground glass");
       };
       const tab = await point("#listen");
+      const compact = await el("#dock").boundingBox();
+      assert.deepEqual([compact.width,compact.height],[274,62]);
       await touch("touchStart",tab);
       await page.waitForFunction(()=>{
         const face = document.querySelector(".gl-selection-face").getBoundingClientRect();
@@ -404,6 +406,9 @@ async function check(engine,backend) {
       await page.waitForFunction(()=>!document.querySelector("#player").style.transform);
 
       const rail = await point("#seek");
+      const restThumb = await el("#thumb").boundingBox();
+      assert.deepEqual([restThumb.width,restThumb.height],[37,24]);
+      assert(Math.abs(restThumb.x-(await el("#rail").boundingBox()).x)<1,"Resting grip overhangs the track");
       await touch("touchStart",rail);
       // A hold on the bare track previews the touched time before any
       // horizontal movement. The decoder must stay at its original position.
@@ -423,6 +428,7 @@ async function check(engine,backend) {
       await assertBehind("#rail",{x:Math.round(cx)-8,y:Math.round(cy)-5,width:16,height:10});
       await touch("touchCancel");
       await page.waitForFunction(()=>!document.querySelector("#thumb").style.transform);
+      assert.deepEqual(await el("#thumb").boundingBox(),restThumb,"Cancelled drag moved the resting grip");
       assert.equal(await el("#seek").inputValue(),"0");
       assert.equal(await el("#audio").evaluate(a=>a.currentTime),0);
       await el("#seek").tap({position:{x:155,y:20}});
