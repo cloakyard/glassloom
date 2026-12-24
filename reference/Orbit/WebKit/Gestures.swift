@@ -26,12 +26,13 @@ final class Gestures: XCTestCase {
         XCTAssertTrue(menu.waitForExistence(timeout: 25))
         record("SwiftUIRegular")
         let range = app.sliders["Playback position"].firstMatch
-        if range.exists {
-            let origin = range.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.5))
-            let end = range.coordinate(withNormalizedOffset: CGVector(dx: 0.68, dy: 0.5))
-            origin.press(forDuration: 0.45, thenDragTo: end, withVelocity: 180, thenHoldForDuration: 0.35)
-            record("SwiftUISeek")
-        }
+        XCTAssertTrue(range.waitForExistence(timeout: 8))
+        let initial = range.value as? String
+        let origin = range.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.5))
+        let end = range.coordinate(withNormalizedOffset: CGVector(dx: 0.68, dy: 0.5))
+        origin.press(forDuration: 0.45, thenDragTo: end, withVelocity: 180, thenHoldForDuration: 0.35)
+        record("SwiftUISeek")
+        XCTAssertNotEqual(range.value as? String, initial)
         menu.tap()
         record("SwiftUIMenu")
         let frosted = app.descendants(matching: .any)["Frosted"].firstMatch
@@ -49,9 +50,19 @@ final class Gestures: XCTestCase {
         queue.tap()
         record("SwiftUIQueue")
         app.buttons["Switch appearance"].firstMatch.tap()
+        record("SwiftUILightQueue")
         app.buttons["Favorites"].firstMatch.tap()
         record("SwiftUILightSaved")
         XCTAssertTrue(app.staticTexts["Favorites"].firstMatch.exists)
+        app.buttons["Playing"].firstMatch.tap()
+        menu.tap()
+        record("SwiftUILightMenu")
+        let clear = app.descendants(matching: .any)["Clear"].firstMatch
+        XCTAssertTrue(clear.waitForExistence(timeout: 8))
+        clear.tap()
+        record("SwiftUILightClear")
+        app.buttons["Switch appearance"].firstMatch.tap()
+        record("SwiftUIDarkClear")
     }
 
     func testEdgePull() {
@@ -73,7 +84,8 @@ final class Gestures: XCTestCase {
         record("AfterPull")
     }
 
-    func testSystemControls() {
+    // Save native controls before the separate, potentially slow WebKit run.
+    func testNativeSystemControls() {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
@@ -88,8 +100,22 @@ final class Gestures: XCTestCase {
         let initial = volume.value as? String
         XCTAssertNotNil(initial)
         record("ControlsLight")
+        let playing = app.segmentedControls.buttons["Playing"].firstMatch
+        let saved = app.segmentedControls.buttons["Favorites"].firstMatch
+        // Inspect the system's own tracking, including whether the segment
+        // under the finger is selected during the drag or only at release.
+        let start = playing.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let stop = saved.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.45, thenDragTo: stop, withVelocity: 135, thenHoldForDuration: 0.5)
+        record("PickerForward")
+        print("Picker forward", playing.isSelected, queue.isSelected, saved.isSelected)
+        stop.press(forDuration: 0.45, thenDragTo: start, withVelocity: 135, thenHoldForDuration: 0.5)
+        record("PickerReturn")
+        print("Picker return", playing.isSelected, queue.isSelected, saved.isSelected)
         queue.tap()
+        record("PickerTapped")
         toggle.tap()
+        record("RepeatEnabled")
         let end = volume.coordinate(withNormalizedOffset: CGVector(dx: 0.78, dy: 0.5))
         volume.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5))
             .press(forDuration: 0.45, thenDragTo: end, withVelocity: 180, thenHoldForDuration: 0.35)
@@ -108,6 +134,16 @@ final class Gestures: XCTestCase {
         XCTAssertEqual(toggle.value as? String, "0")
         XCTAssertEqual(volume.value as? String, initial)
         XCTAssertTrue(app.segmentedControls.buttons["Playing"].firstMatch.isSelected)
+        // Drag both ways across the thumb. A toggle can treat a short
+        // stationary press differently from a horizontal contact.
+        let left = toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.23, dy: 0.5))
+        let right = toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.77, dy: 0.5))
+        left.press(forDuration: 0.35, thenDragTo: right, withVelocity: 55, thenHoldForDuration: 0.45)
+        record("RepeatForward")
+        print("Switch forward", toggle.value as? String ?? "unknown")
+        right.press(forDuration: 0.35, thenDragTo: left, withVelocity: 55, thenHoldForDuration: 0.45)
+        record("RepeatReturn")
+        print("Switch return", toggle.value as? String ?? "unknown")
     }
     #endif
 

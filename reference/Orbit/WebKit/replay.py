@@ -9,6 +9,8 @@ import tempfile
 
 STILLS = ("BeforePull", "AfterPull", "SwiftUIRegular", "SwiftUIMenu", "OrbitFrosted", "OrbitClear",
           "SwiftUISeek", "SwiftUIFavorite", "SwiftUIQueue", "SwiftUILightSaved",
+          "SwiftUILightQueue", "SwiftUILightMenu", "SwiftUILightClear", "SwiftUIDarkClear",
+          "PickerForward", "PickerReturn", "PickerTapped", "RepeatEnabled", "RepeatForward", "RepeatReturn",
           "ControlsLight", "ControlsChanged", "ControlsDark", "ControlsReset")
 
 
