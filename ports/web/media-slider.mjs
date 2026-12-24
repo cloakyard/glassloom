@@ -1,5 +1,5 @@
 import {mountTouchSlider} from "./slider.mjs";
-import {artwork,capsule} from "./dock-lens.mjs";
+import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
 import {controlLift} from "./spring.mjs";
 import {GlassProfiles} from "./profiles.mjs";
 import {editorLayer} from "./surface.mjs";
@@ -82,6 +82,7 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction}) {
   const doc = rail.ownerDocument;
   const reading = new GlassProfiles();
   reading.set("frost.active.clear",0);
+  const directProfile = controlProfile("slider",touch.profiles);
   const ink = artwork(doc), gleam = artwork(doc);
   const enabled = () => !signal.aborted && thumb.hasAttribute("data-lift");
   let expansion = 0;
@@ -120,7 +121,7 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction}) {
       const direct = thumb.dataset.contact === "touch";
       const {zoom,dispersion} = direct ? touch : pointer;
       const color = direct ? win.getComputedStyle(thumb).color : "white";
-      return {role:"slider",strength:0,profiles:reading,lift,magnification:1+(zoom-1)*lift,
+      return {role:"slider",strength:0,profiles:direct ? directProfile : reading,lift,magnification:1+(zoom-1)*lift,
         lensOpacity:(direct ? 1 : .48)*lift*(2-lift),dispersion:dispersion*lift,
         ...gleam(box,scale,[color,lift,direct].join("/"),(ctx,w,h) => {
         capsule(ctx,w,h);
@@ -134,7 +135,7 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction}) {
         ctx.fillStyle = shine;
         // Keep the edge reflection faint. The track itself supplies the
         // bright highlight as it crosses the leading edge of the lens.
-        ctx.globalAlpha = direct ? .32 : .23;
+        ctx.globalAlpha = direct ? .1 : .23;
         ctx.fill();
         ctx.fillStyle = color;
         ctx.globalAlpha = 1-lift;

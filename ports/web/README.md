@@ -1317,12 +1317,14 @@ const repeat = mountSwitch(document.querySelector("#repeat"));
 ```
 
 - The [picker](picker.mjs) has one tab stop. Arrows preview, Space commits and Escape cancels. Call `picker.update(index, disabledIndices)` when the selection or availability changes. A finger can drag the selected segment. Other segments accept taps. Releasing over a disabled segment or outside the strip cancels. Mouse and pen can slide from any enabled option.
-- The [switch](switch.mjs) keeps the checkbox, its label and native change events. Drag across the midpoint and release to commit. Reverse before lifting to keep the previous value. Call `repeat.refresh()` after setting `checked` directly. For the two settings controllers, add `data-gl-switch` to the wrapper to opt in.
+- The [switch](switch.mjs) keeps the checkbox, its label and native change events. A horizontal touch moving at most `tapTravel` (10 CSS pixels by default) still toggles on release. Once you drag farther, the midpoint decides the value. Reverse before lifting to keep the previous value. Call `repeat.refresh()` after setting `checked` directly. For the two settings controllers, add `data-gl-switch` to the wrapper to opt in.
 - Keep each segment at least 44 CSS pixels wide. Both controls reserve 44 pixels vertically and allow vertical scrolling and pinch zoom. Call `destroy()` on each controller when removing the view.
 
 For refraction, pass `{invalidate: () => surface.invalidate()}` as the final options argument to both mounts. Include `...picker.layers, ...repeat.layers` in the surface’s ordered layers. Use a full backdrop, or put a panel under both controls in overlay mode. The picker lens supports one line of plain text per segment. Keep the controls above the canvas without an intervening opaque fill. The layers paint only during lift. Without a surface the controls use CSS.
 
-Both mounts accept `spring`, `profiles`, `zoom` and `dispersion`. The default spring uses a 245 ms duration, 0.18 bounce and 82 ms minimum lift. Reduce Motion skips the lift. The switch uses 1.12× magnification and the picker uses 1.025× to keep labels close to their resting size.
+Both mounts accept `spring`, `profiles`, `zoom` and `dispersion`. The default spring uses a 245 ms duration, 0.18 bounce and 82 ms minimum lift. Set `spring.followDuration` to 0 for direct tracking. Reduce Motion skips lift and travel. The picker uses 1.025× magnification and carries label emphasis with the raised lens.
+
+The switch defaults to `zoom: 1` so only the refracted part of the track narrows. Set `zoom` above 1 for centre magnification. The rail tint follows the thumb with separate `spring.onDuration` and `spring.offDuration` values in milliseconds. They default to 1.9 and 1.2 times the spring duration respectively.
 
 The [touch replay](../../evidence/web/touch.json) checks switching from touch to keyboard and mouse, rollback and scrolling. Touch-opened menus use larger rows even when the browser sends a mouse click after the tap.
 
@@ -1383,7 +1385,7 @@ Use `spring: {minimumLift: 90, releaseDuration: 280, releaseBounce: 0.12}` to su
 
 Set `max` to the track duration after loading metadata. Pause playback updates to the slider between `onBegin` and `onEnd`. Outside that interval use `timeline.setValue(seconds)` for playback updates. Call `timeline.refresh()` after changing range bounds, and `timeline.destroy()` when unmounting. The [Orbit player](../../site/orbit/player.mjs) shows rollback and track changes.
 
-At mount, a coarse pointer such as a touchscreen selects a 37 × 24 px resting thumb. Other devices use 24 × 16 px. Override `width` and `height` to set the resting size explicitly. Touch lifts to 56 × 36 px with 1.08× magnification. A mouse lifts to 44 × 28 px on a touch device or 30 × 24 px elsewhere. Use `touch` and `pointer` to customise the raised shapes, for example `touch: {width: 60, height: 38, zoom: 1.2}`.
+At mount, a coarse pointer such as a touchscreen selects a 37 × 24 px resting thumb. Other devices use 24 × 16 px. Override `width` and `height` to set the resting size explicitly. Touch lifts to 56 × 36 px with 1.08× magnification. A mouse lifts to 44 × 28 px on a touch device or 30 × 24 px elsewhere. Use `touch` and `pointer` to customise the raised shapes, for example `touch: {width: 60, height: 38, zoom: 1.2}`. Pass a `GlassProfiles` instance as `touch.profiles` to override the touch lens finish independently of pointer input.
 
 The rail stays the same thickness during a drag. Set `touch.trackExpansion` or `pointer.trackExpansion` to add that many CSS pixels at full lift without changing the hit area. Both default to 0. Edge dispersion defaults to 0.2 CSS px for touch and 0.1 for a pointer. The default spring uses a 235 ms duration and 0.24 bounce. Reduce Motion keeps the enlarged thumb stationary relative to the playhead.
 

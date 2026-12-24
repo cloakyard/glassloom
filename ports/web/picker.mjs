@@ -1,7 +1,6 @@
 import {bindContact,sameBox} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
-import {artwork,capsule} from "./dock-lens.mjs";
-import {GlassProfiles} from "./profiles.mjs";
+import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
 
 // Rasterize the text strip only when a label, selection, font or layout
 // changes. The optical face can then cross glyphs without moving the DOM.
@@ -10,8 +9,7 @@ function pickerLayers(group,choices,state,options) {
   const {zoom=1.025,dispersion=.6} = options;
   if (!Number.isFinite(zoom) || zoom<1 || !Number.isFinite(dispersion) || dispersion<0 || dispersion>1)
     throw new RangeError("Invalid picker optics");
-  const profiles = options.profiles ?? new GlassProfiles();
-  if (!options.profiles) profiles.set("frost.active.clear",0);
+  const profiles = controlProfile("picker",options.profiles);
   const enabled = () => state.lift>0 && !state.signal.aborted;
   const reset = () => group.removeAttribute("data-gl-picker-ink");
   let bounds, rendered;
@@ -21,7 +19,9 @@ function pickerLayers(group,choices,state,options) {
       const rtl = style.direction==="rtl";
       const step = box.width/choices.length;
       const index = rtl ? choices.length-1-state.index : state.index;
-      const width = (step-4)*(1+.21*state.lift), height = box.height-16+13*state.lift;
+      // Both the 252 and 300 pt SwiftUI controls gain 12 pt on each
+      // side. A percentage would overinflate a wide two-way picker.
+      const width = step-4+24*state.lift, height = box.height-16+16*state.lift;
       bounds = {x:box.x+(index+.5)*step-width/2,y:box.y+(box.height-height)/2,width,height};
       const wash = win.getComputedStyle(group,"::before").backgroundColor;
       const labels = choices.map(el=>{
@@ -83,11 +83,21 @@ export function mountPicker(group, onChange, optics = {}) {
   let drag = null;
   let layers;
   const state = {lift:0,index:0,signal:controller.signal};
+  let emphasized;
   const motion = segmented && selectionMotion(win,controller.signal,()=>selected,(index,lift)=>{
     state.index = index;
     state.lift = lift;
     group.style.setProperty("--gl-index",index);
     group.style.setProperty("--gl-lift",lift);
+    // Carry the heavier glyphs with the lens. Accessibility selection
+    // and the bound value stay on the old segment until release.
+    const nearest = Math.round(index);
+    const next = lift>.5 && available(nearest) ? choices[nearest] : undefined;
+    if (next !== emphasized) {
+      emphasized?.removeAttribute("data-gl-emphasis");
+      next?.setAttribute("data-gl-emphasis","");
+      emphasized = next;
+    }
     if (layers) optics.invalidate?.();
   },optics.spring);
   if (segmented) group.style.setProperty("--gl-count",choices.length);
@@ -224,6 +234,7 @@ export function mountPicker(group, onChange, optics = {}) {
       reset();
       controller.abort();
       if (segmented) {
+        emphasized?.removeAttribute("data-gl-emphasis");
         group.style.removeProperty("--gl-count");
         group.style.removeProperty("--gl-index");
         group.style.removeProperty("--gl-lift");

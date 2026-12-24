@@ -5,9 +5,12 @@ import {controlLift,createSpring} from "./spring.mjs";
 export function selectionMotion(win,signal,goal,paint,spring) {
   const timing = {duration:245,bounce:.18,minimumLift:82,...spring};
   const pressure = controlLift(timing), travel = createSpring(timing);
+  // A finger moves the target continuously. Dampen that chase without
+  // removing the spring or its velocity when the finger lets go.
+  const follow = createSpring({duration:timing.followDuration ?? timing.duration});
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   const contrast = win.matchMedia("(forced-colors: active), (prefers-contrast: more)");
-  let frame = 0, position = goal(), velocity = 0, last = 0, tracking = false;
+  let frame = 0, position = goal(), velocity = 0, last = 0, grip;
   function schedule() {
     if (frame || signal.aborted) return;
     last = win.performance.now();
@@ -15,20 +18,19 @@ export function selectionMotion(win,signal,goal,paint,spring) {
   }
   function draw(now) {
     frame = 0;
-    const target = goal();
+    const target = grip ?? goal();
     const still = !timing.duration || reduced.matches || contrast.matches;
     const sample = still ? {lift:0,moving:false} : pressure.sample(now);
-    if (!tracking) {
-      const point = still ? {value:target,velocity:0} :
-        travel.sample(position,target,velocity,Math.max(0,now-last));
-      position = point.value;
-      velocity = point.velocity;
-    }
+    const dt = Math.max(0,now-last);
+    const response = grip == null ? travel : follow;
+    const point = still ? {value:target,velocity:0} : response.sample(position,target,velocity,dt);
+    position = point.value;
+    velocity = point.velocity;
     last = now;
-    const moving = !tracking && (Math.abs(position-target)>.001 || Math.abs(velocity)>.05);
-    if (!moving && !tracking) { position = target; velocity = 0; }
-    paint(position,Math.min(1,sample.lift),moving || tracking);
-    if (!signal.aborted && (moving || sample.moving)) frame = win.requestAnimationFrame(draw);
+    const moving = Math.abs(position-target)>.001 || Math.abs(velocity)>.05;
+    if (!moving) { position = target; velocity = 0; }
+    const pending = paint(position,Math.min(1,sample.lift),moving || grip != null,dt,still);
+    if (!signal.aborted && (moving || sample.moving || pending)) frame = win.requestAnimationFrame(draw);
   }
   for (const media of [reduced,contrast]) media.addEventListener("change",()=>{
     pressure.reset();
@@ -39,14 +41,16 @@ export function selectionMotion(win,signal,goal,paint,spring) {
     get contrast() { return contrast.matches; },
     press() {
       if (!frame) position = goal();
+      // A re-grip arrests travel at the last displayed position, even
+      // when the next event is a hold and no pointermove arrives.
+      grip = position;
+      velocity = 0;
       pressure.press(win.performance.now());
       schedule();
       return position;
     },
     move(value) {
-      tracking = true;
-      position = value;
-      velocity = 0;
+      grip = value;
       schedule();
     },
     settle(from) {
@@ -54,7 +58,7 @@ export function selectionMotion(win,signal,goal,paint,spring) {
       schedule();
     },
     release(cancelled) {
-      tracking = false;
+      grip = undefined;
       pressure.release(win.performance.now(),cancelled);
       schedule();
     },

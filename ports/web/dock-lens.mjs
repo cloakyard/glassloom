@@ -1,6 +1,25 @@
 import {editorLayer} from "./surface.mjs";
 import {GlassProfiles} from "./profiles.mjs";
 
+// A raised control has a thinner reflection than a large glass surface.
+// Use the caller's profile unchanged, including any custom rim or frost.
+// Keep text and the slider fill sharp. The switch instead uses a small
+// sampling radius so the unmagnified track can still disperse at the bevel.
+export function controlProfile(role, custom) {
+  if (custom) return custom;
+  const profile = new GlassProfiles();
+  profile.set("rim.width.scale",role==="picker" ? .32 : .6);
+  profile.set("frost.active.clear",role==="switch" ? .72 : 0);
+  profile.set("highlight.scale",.68);
+  if (role==="switch") {
+    profile.set("brightness",17,"light");
+  } else {
+    profile.set("brightness",role==="picker" ? -17 : -8,"dark");
+    if (role==="picker") profile.set("brightness",9,"light");
+  }
+  return profile;
+}
+
 // Small keyed textures let the lens see the same artwork that the user
 // sees. Never capture a page, upload a whole player per move or read pixels.
 export function artwork(doc = document) {

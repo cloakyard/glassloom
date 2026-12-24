@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 // actual ink from the optical layers before and after the thumb lands.
 export async function checkSwitchAndPicker(page,src) {
   const result = await page.evaluate(async src => {
-    const {mountSwitch,mountPicker} = await import(src);
+    const {mountSwitch,mountPicker,lensParameters} = await import(src);
     const form = document.body.appendChild(document.createElement("form"));
     form.style.cssText = "position:fixed;z-index:99999;top:12px;left:12px;width:300px;padding:0;margin:0;display:block";
     form.innerHTML = '<span><input type="checkbox" role="switch" aria-label="Repeat"></span>'+
@@ -83,17 +83,36 @@ export async function checkSwitchAndPicker(page,src) {
     const box = group.getBoundingClientRect();
     expect(strip.enabled() && marker.enabled(),"Missing picker magnifier");
     const labels = strip.material(box,2);
-    send(group,"move",.39);
+    send(group,"move",.20);
     await frame();
     const moved = strip.material(box,2), lensBox = marker.paintBounds(box);
     expect(labels.foregroundOnly && labels.foregroundKey===moved.foregroundKey &&
-      lensBox.width>112 && lensBox.height>38 && marker.material().dispersion>0,"Picker ink or pressure lost");
+      lensBox.width>116 && lensBox.height>42 && marker.material().dispersion>0,"Picker ink or pressure lost");
     strip.present({live:true});
     expect(group.hasAttribute("data-gl-picker-ink"),"Picker drew labels twice");
-    send(group,"cancel",.39);
+    send(group,"move",.45);
+    for (let i=0;i<45 && !group.children[1].hasAttribute("data-gl-emphasis");i++) await frame();
+    const weight = i=>Number(getComputedStyle(group.children[i]).fontWeight);
+    expect(weight(1)>weight(0) && group.firstElementChild.ariaChecked==="true",
+      "Dragging must move emphasis without changing selection");
+    send(group,"cancel",.45);
+    for (let i=0;i<60 && marker.enabled();i++) await frame();
+    expect(weight(1)<weight(0),"Interrupted drag left the wrong label emphasized");
+    form.style.width="252px";
+    send(group,"down",1/6);
+    for (let i=0;i<45 && Number(group.style.getPropertyValue("--gl-lift"))<.99;i++) await frame();
+    const narrow = group.getBoundingClientRect();
+    strip.material(narrow,2);
+    const edge = marker.paintBounds(narrow);
+    expect(Math.abs(edge.width-104)<.5 && Math.abs(edge.height-44)<.5 &&
+      Math.abs(parseFloat(getComputedStyle(group,"::after").width)-edge.width-4)<.5,
+      "252pt picker should gain the same clearance as a 300pt picker");
+    send(group,"cancel",1/6);
     picker.destroy();
-    expect(!group.hasAttribute("data-gl-picker-ink"),"Detached picker hid its text");
+    expect(!group.hasAttribute("data-gl-picker-ink") && !group.querySelector("[data-gl-emphasis]"),
+      "Detached picker hid or emphasized its text");
     toggle.destroy();
+    form.dir = "rtl";
     const live = mountSwitch(field);
     const [track,lens] = live.layers;
     send(field,"down",.7);
@@ -101,17 +120,33 @@ export async function checkSwitchAndPicker(page,src) {
     expect(track.enabled() && lens.enabled() && width(live.thumb)>50,"No raised switch lens");
     const paint = layer=>layer.material(layer.target.getBoundingClientRect(),1);
     const ink = paint(track), glass = paint(lens);
+    const uniforms = contrast=>lensParameters({x:0,y:0,width:58,height:37,contrast,...glass});
+    // A zero-spread, unmagnified lens can silently drop dispersion even
+    // when a nonzero amount was requested by the control.
+    expect(uniforms(false)[16]>0 && uniforms(true)[16]===0,"Missing or inaccessible bevel dispersion");
     const center = canvas=>canvas.getContext("2d").getImageData(canvas.width/2,canvas.height/2,1,1).data[3];
     expect(ink.foregroundOnly && glass.role==="switch" && center(ink.foreground)>0 && center(glass.foreground)<32 &&
-      glass.magnification>1 && glass.dispersion>0,"Raised thumb must expose the coloured rail");
+      glass.magnification===1 && glass.dispersion>0,"Raised thumb must expose the coloured rail");
+    const ctx=ink.foreground.getContext("2d");
+    expect(ctx.getImageData(31,1,1,1).data[3]>0,"Raising the thumb narrowed the entire rail");
+    send(field,"move",.14);
+    for (let i=0;i<45 && !live.rail.hasAttribute("data-gl-on");i++) await frame();
+    expect(live.rail.hasAttribute("data-gl-on") && !field.checked,"Missing mirrored tint preview");
+    send(field,"move",.7);
     send(field,"cancel",.7);
     for (let i=0;i<60 && lens.enabled();i++) await frame();
     expect(!track.enabled() && !lens.enabled() && width(live.thumb)===37,"Resting switch still rendering");
+    for (let i=0;i<60 && live.rail.hasAttribute("data-gl-mixing");i++) await frame();
+    expect(!live.rail.hasAttribute("data-gl-on") && !live.rail.hasAttribute("data-gl-mixing"),
+      "Cancelled rail did not settle");
+    send(field,"down",.7);
+    send(field,"up",.7-10/field.offsetWidth);
+    expect(field.checked,"A ten-point switch contact should still activate on release");
     live.destroy();
     form.remove();
     return {changes,selections};
   },src);
-  assert.deepEqual(result,{changes:[true,false,true,false],selections:[2,0,2,0]});
+  assert.deepEqual(result,{changes:[true,false,true,false,true],selections:[2,0,2,0]});
 }
 
 // Read the pixels used by the lens and the displayed fallback at the same
