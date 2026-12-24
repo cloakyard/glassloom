@@ -154,6 +154,13 @@ export async function checkSwitchAndPicker(page,src) {
     for (let i=0;i<60 && live.rail.hasAttribute("data-gl-mixing");i++) await frame();
     expect(!live.rail.hasAttribute("data-gl-on") && !live.rail.hasAttribute("data-gl-mixing"),
       "Cancelled rail did not settle");
+    // The checkbox can be disabled and restored by the same render.
+    // A late release cannot activate it, even before observers run.
+    send(field,"down",.7);
+    field.disabled = true;
+    field.disabled = false;
+    send(field,"up",.7);
+    expect(!field.checked,"Re-enabled switch accepted a stale tap");
     send(field,"down",.7);
     send(field,"up",.7-10/field.offsetWidth);
     expect(field.checked,"A ten-point switch contact should still activate on release");
@@ -455,6 +462,23 @@ export async function checkSliderTracking(page,src) {
       const events = finish();
       if (events.join()!=="75,50,25,50,75,change" || presses.join()!==Array(4).fill("touch,end").join())
         throw Error("Scrub preview or end sequence: "+events+" / "+presses);
+    }
+    // A temporary fieldset lock rolls the preview back. HTML keeps the
+    // controls inside the first legend interactive throughout the lock.
+    for (const inLegend of [false,true]) {
+      const {field,send,finish} = range();
+      const fields = host.appendChild(document.createElement("fieldset"));
+      const legend = fields.appendChild(document.createElement("legend"));
+      (inLegend ? legend : fields).append(field);
+      send("pointerdown",108);
+      send("pointermove",158);
+      fields.disabled = true;
+      fields.disabled = false;
+      send("pointerup",208);
+      const events = finish();
+      if (events.join()!==(inLegend ? "75,100,change" : "75,50"))
+        throw Error("Unexpected fieldset handoff: "+events);
+      fields.remove();
     }
     const grip = {};
     for (const [name,at,end] of [["tap",114,114],["jitter",112,115],["upper",114,216],["lower",102,0]]) {

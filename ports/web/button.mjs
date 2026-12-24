@@ -59,9 +59,6 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale = 1.13
     tracking = new AbortController();
     const opts = {capture:true,signal:tracking.signal};
     watchGesture(button,tracking.signal,finish);
-    const observer = new win.MutationObserver(() => { if (disabled()) finish(); });
-    observer.observe(button,{attributes:true,attributeFilter:["disabled","aria-disabled"]});
-    opts.signal.addEventListener("abort",() => observer.disconnect(),{once:true});
     pressure(true);
     return opts;
   }

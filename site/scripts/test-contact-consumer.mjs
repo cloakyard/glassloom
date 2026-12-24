@@ -158,6 +158,12 @@ export async function checkContactConsumer(page,src) {
         send("up");
         button.disabled = false;
         if (clicks) throw Error("Pressure synthesized a click");
+        send("down");
+        await until(raised);
+        button.setAttribute("aria-disabled","true");
+        button.removeAttribute("aria-disabled");
+        await until(() => !face.style.getPropertyValue("--gl-pressure"));
+        send("up");
         button.click();
         send("down");
         await until(raised);

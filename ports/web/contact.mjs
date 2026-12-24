@@ -64,20 +64,39 @@ export function watchGesture(element,signal,interrupt) {
   // isConnected and the final bounding box then look unchanged. Watch
   // only the active capture's parent chain, never a whole table subtree.
   const path = new Set();
-  function removed(records) {
+  function interrupted(records) {
     for (const record of records) {
+      if (record.type === "attributes") {
+        // Restoring a control before the next frame must not revive a
+        // stale press. The final attribute alone misses that round trip.
+        const {target,attributeName,oldValue} = record;
+        if (attributeName === "disabled") {
+          if (oldValue != null || target.hasAttribute("disabled")) return interrupt();
+        } else if (oldValue === "true" || target.getAttribute("aria-disabled") === "true") {
+          return interrupt();
+        }
+        continue;
+      }
       for (const node of record.removedNodes) {
         if (path.has(node)) return interrupt();
       }
     }
   }
-  const observer = new win.MutationObserver(removed);
-  for (let node = element; node && node !== doc; node = node.parentNode ?? node.host) {
+  const observer = new win.MutationObserver(interrupted);
+  for (let node = element; node; node = node.parentNode ?? node.host) {
     path.add(node);
-    if (node.parentNode) observer.observe(node.parentNode, {childList:true});
+    // Reuse this contact's removal observer. A fieldset disables its
+    // descendants except the controls in its first legend.
+    if (node === element) {
+      observer.observe(node,{attributeFilter:["disabled","aria-disabled"],attributeOldValue:true});
+    } else if (node.tagName === "FIELDSET" && !node.querySelector(":scope > legend")?.contains(element)) {
+      observer.observe(node,{childList:true,attributeFilter:["disabled"],attributeOldValue:true});
+    } else {
+      observer.observe(node,{childList:true});
+    }
   }
   signal.addEventListener("abort", () => observer.disconnect(), {once:true});
-  return () => removed(observer.takeRecords());
+  return () => interrupted(observer.takeRecords());
 }
 
 // Custom captures (such as a virtualized table viewport) share the same
