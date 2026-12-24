@@ -785,18 +785,32 @@ fn regular_prominent(
         // contribution from the live lens even at either endpoint.
         let shadow = field.shadow > 0.;
         let amount = field.shadow + field.highlight;
-        let (fill, reflection) = match (shadow, pressed) {
-            (true, false) => (0x0078fffe, 0x00a9ffff),
-            (true, true) => (0x1483fffe, 0x00b5ffff),
-            (false, false) => (0x007afefe, 0x25b7ffff),
-            (false, true) => (0x0066eafe, 0x30acf4ff),
+        // Within each polarity interpolate the measured tint before
+        // easing back to the appearance on saturated midtones.
+        let (low, high, rim_low, rim_high) = match (shadow, pressed) {
+            (true, false) => (0x0078ff, 0x0a7efd, 0x00a9ff, 0x00b1fe),
+            (true, true) => (0x1483ff, 0x1e88fd, 0x00b5ff, 0x00bbfe),
+            (false, false) => (0x006eeb, 0x007afe, 0x2bb2f5, 0x25b7ff),
+            (false, true) => (0x005ad7, 0x0066ea, 0x35a6ea, 0x30acf4),
         };
-        let mix = |from: gpui::Rgba, to: gpui::Rgba| gpui::Rgba {
-            a: from.a + (to.a - from.a) * amount,
-            ..from.blend(gpui::Rgba { a: amount, ..to })
+        let t = field.prominent_tint();
+        let tint = |low, high| {
+            gpui::rgb(low).blend(gpui::Rgba {
+                a: t,
+                ..gpui::rgb(high)
+            })
         };
-        face = mix(face, rgba(fill));
-        edge = mix(edge, rgba(reflection));
+        face = gpui::Rgba {
+            a: face.a + (254. / 255. - face.a) * amount,
+            ..face.blend(gpui::Rgba {
+                a: amount,
+                ..tint(low, high)
+            })
+        };
+        edge = edge.blend(gpui::Rgba {
+            a: amount,
+            ..tint(rim_low, rim_high)
+        });
     }
     (face, [edge; 2])
 }
@@ -1629,25 +1643,32 @@ mod tests {
             };
             // SwiftUI 26.7.3 at 1×. Interior and the first reflected row
             // were sampled separately, away from the label and corners.
-            for (host, rest, held, rim, held_rim) in [
-                (0x000000, 0x0078ff, 0x1483ff, 0x00a9ff, 0x00b5ff),
-                (0xffffff, 0x007afe, 0x0066ea, 0x25b7ff, 0x30acf4),
+            let error = |a: gpui::Rgba, b: gpui::Rgba| {
+                (a.r - b.r)
+                    .abs()
+                    .max((a.g - b.g).abs())
+                    .max((a.b - b.b).abs())
+                    * 255.
+            };
+            for (host, rest, held, rim, held_rim, tolerance) in [
+                (0x000000, 0x0078ff, 0x1483ff, 0x00a9ff, 0x00b5ff, 1.01),
+                (0x808080, 0x0a7efd, 0x1e88fd, 0x00b1fe, 0x00bbfe, 1.01),
+                (0xd59f36, 0x0073f3, 0x005fdf, 0x29b4fa, 0x33a9ef, 2.0),
+                (0xffffff, 0x007afe, 0x0066ea, 0x25b7ff, 0x30acf4, 1.01),
             ] {
                 for (down, sample, edge) in [(false, rest, rim), (true, held, held_rim)] {
                     let (face, reflection) = resolve(gpui::rgb(host), down, false);
                     assert!(face.a < 1.);
-                    assert_eq!(reflection, [gpui::rgb(edge); 2]);
+                    for row in reflection {
+                        assert!(error(row, gpui::rgb(edge)) < 1.);
+                    }
                     let expected = gpui::rgb(sample);
                     // Bound the error for any lens underneath the blue.
                     for lens in [gpui::rgb(0), gpui::rgb(0xffffff)] {
                         let out = lens.blend(face);
                         assert!(
-                            (out.r - expected.r)
-                                .abs()
-                                .max((out.g - expected.g).abs())
-                                .max((out.b - expected.b).abs())
-                                * 255.
-                                < 1.01
+                            error(out, expected) < tolerance,
+                            "{host:06x} {down} {out:?}"
                         );
                     }
                     assert_eq!(
@@ -1667,11 +1688,11 @@ mod tests {
                 );
             }
             // The steepest neutral ramp spans 0.12 of sRGB. Smoothstep's
-            // peak slope is 1.5, for a 43-level face and a 53-level rim.
+            // peak slope is 1.5, for a 48-level face and a 53-level rim.
             let mut previous = resolve(gpui::rgb(0), true, false);
             for i in 1..=255 {
                 let next = resolve(gpui::rgb(i * 0x010101), true, false);
-                assert!((next.0.g - previous.0.g).abs() * 255. < 2.11);
+                assert!((next.0.g - previous.0.g).abs() * 255. < 2.36);
                 assert!((next.1[0].r - previous.1[0].r).abs() * 255. < 2.60);
                 previous = next;
             }

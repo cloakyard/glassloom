@@ -453,6 +453,19 @@ pub(crate) struct ButtonField {
     pub highlight: f32,
 }
 
+impl ButtonField {
+    // The local background chooses the direction of a press. Its
+    // brightness still affects the tint within each direction. Gray
+    // reaches the dark midtone, while amber is partway to white.
+    pub fn prominent_tint(&self) -> f32 {
+        if self.shadow > 0. {
+            ramp(0., 0.5, self.y)
+        } else {
+            ramp(0.32, 1., self.y)
+        }
+    }
+}
+
 /// Resolve the label and lens together. The host supplies the uniform
 /// sRGB color behind this control. No sampling task or frame history.
 #[derive(Clone, Copy)]
