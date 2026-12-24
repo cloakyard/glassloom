@@ -3,7 +3,7 @@ import {bindContact, sameBox} from "./contact.mjs";
 // The native range retains labels, focus, keyboard and ordinary mouse handling.
 // Finger and pen previews use its own range/step sanitization, including decimal steps.
 export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewOnPress = false,
-  mouse = false, onBegin, onEnd, onCancel, onOverrun} = {}) {
+  thumbOnly = false, mouse = false, onBegin, onEnd, onCancel, onOverrun} = {}) {
   if (field.tagName !== "INPUT" || field.type !== "range") throw new TypeError("Expected a range input");
   if (!Number.isFinite(inset) || inset < 0) throw new RangeError("Invalid thumb inset");
   if (!Number.isFinite(gripRadius) || gripRadius < 0) throw new RangeError("Invalid slider grip radius");
@@ -147,6 +147,13 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       event.preventDefault();
       const candidate = measure(event);
       if (!candidate) return false;
+      // A direct touch on the bare rail can belong to a scrolling parent.
+      // Suppress the native range's compatibility seek without taking focus,
+      // lifting the lens or claiming a later move across the thumb.
+      if (finger && thumbOnly && !candidate.grip) {
+        preview = field.value;
+        return false;
+      }
       if (field.getRootNode().activeElement !== field) {
         // Focus can replace the selection or move the thumb before capture.
         const value = field.value;

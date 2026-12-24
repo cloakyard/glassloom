@@ -249,7 +249,7 @@ export async function checkMediaSlider(page,src) {
     // Pull the thumb past each physical stop with an off-centre grip.
     // Compare the optical layer to the fallback, including the far end.
     form.style.width = "252px";
-    const elastic = mountMediaSlider(field,{width:37,height:24,spring:{duration:100}});
+    const elastic = mountMediaSlider(field,{width:37,height:24,spring:{duration:100},touch:{thumbOnly:true}});
     elastic.rail.style.setProperty("--gl-media-track","#0000ff");
     const [track,cap] = elastic.layers;
     for (const dir of ["ltr","rtl"]) {
@@ -260,6 +260,16 @@ export async function checkMediaSlider(page,src) {
         const rect = elastic.thumb.getBoundingClientRect();
         return rect.left+rect.width/2-area.left;
       };
+      // The iPad fixture taps 84 pt right of centre, then holds 100 pt
+      // to the left. Crossing the thumb after a miss cannot start a scrub.
+      send("pointerdown",210);
+      send("pointerup",210);
+      send("pointerdown",26);
+      await next();
+      send("pointermove",136);
+      send("pointerup",136);
+      if (field.valueAsNumber!==15 || cap.enabled() || x()!==126)
+        throw Error("Bare touch claimed a thumb-only slider in "+dir);
       send("pointerdown",136);
       send("pointermove",290);
       for (let i=0;i<60 && Number(elastic.thumb.dataset.lift||0)<1;i++) await next();

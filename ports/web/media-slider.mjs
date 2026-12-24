@@ -247,7 +247,7 @@ export function mountMediaSlider(field,options = {}) {
     if (event.isPrimary && event.button===0) started = win.performance.now();
   },{signal});
   const slider = mountTouchSlider(field,{
-    inset:width/2,gripRadius,mouse:true,previewOnPress:true,
+    inset:width/2,gripRadius,mouse:true,previewOnPress:true,thumbOnly:touch.thumbOnly,
     onOverrun:motion.overrun,
     onBegin(type) {
       motion.press(type,started);
