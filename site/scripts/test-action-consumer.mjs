@@ -36,21 +36,30 @@ export async function checkTouchMenus(page,src) {
   if (page.context().browser().browserType().name()==="chromium") {
     const session = await page.context().newCDPSession(page);
     const send = (type,...touchPoints) => session.send("Input.dispatchTouchEvent",{type,touchPoints});
-    for (const cancel of [true,false]) {
+    for (const outcome of ["cancel","outside","remount","choose"]) {
       const point = await center(title);
       await send("touchStart",point);
-      if (cancel) await send("touchMove",{...point,y:point.y+25});
+      if (outcome==="cancel") await send("touchMove",{...point,y:point.y+25});
       await menu.waitFor({timeout:2500});
       const row = menu.getByText("Two",{exact:true});
       // Slide ahead of the opening mask, then hold completely still.
       // No further move should be needed when the row becomes visible.
-      if (!cancel) await menu.evaluate(panel => Promise.all(panel.getAnimations().map(a => a.finished)));
+      if (outcome!=="cancel") await menu.evaluate(panel => Promise.all(panel.getAnimations().map(a => a.finished)));
       await send("touchMove",await center(row));
       await menu.locator("[data-gl-preview]").waitFor({timeout:2000});
       assert.equal(await title.textContent(),"One");
-      await send(cancel ? "touchCancel" : "touchEnd");
+      if (outcome==="outside") {
+        const box = await menu.boundingBox();
+        await send("touchMove",{x:point.x,y:box.y+box.height+30});
+      }
+      if (outcome==="remount") await row.evaluate(button => {
+        const parent = button.parentNode, next = button.nextSibling;
+        button.remove();
+        parent.insertBefore(button,next);
+      });
+      await send(outcome==="cancel" ? "touchCancel" : "touchEnd");
       await menu.waitFor({state:"detached",timeout:2000});
-      assert.deepEqual(await page.evaluate(()=>toolbarTest.log),cancel ? [] : ["Two"]);
+      assert.deepEqual(await page.evaluate(()=>toolbarTest.log),outcome==="choose" ? ["Two"] : []);
     }
     await session.detach();
   }
@@ -120,10 +129,20 @@ async function checkMenuSlides(page,src) {
           !matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)").matches &&
           getComputedStyle(popup).backdropFilter==="none") throw Error("Touch menu lost the backdrop");
       if (opening) {
-        opening.pause();
         const opacity = i => Number(getComputedStyle(popup.children[i]).opacity);
         opening.currentTime = 130;
         if (opacity(0)!==0 || opacity(1)!==0) throw Error("Menu clipped visible command text");
+        // The mask already contains Move. Releasing here before its
+        // label appears must not run it or accept a compatibility click.
+        const [copy,,move] = popup.children;
+        const rect = move.getBoundingClientRect();
+        if (document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2)!==move)
+          throw Error("Missing early release target");
+        send(copy,"pointerdown",copy);
+        send(copy,"pointerup",move);
+        click(copy);
+        check();
+        if (log.length) throw Error("Early release ran an invisible command");
         opening.currentTime = 220;
         if (!(opacity(0)>0 && opacity(0)<1 && Math.abs(opacity(1)-.52*opacity(0))<.01))
           throw Error("The reveal lost disabled command contrast");
