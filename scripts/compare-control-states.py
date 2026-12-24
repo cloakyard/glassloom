@@ -297,7 +297,7 @@ def control_edges(regions, scale, control, settings):
         if (settings["reduceMotion"] or settings["reduceTransparency"] or settings["increaseContrast"]
                 or not settings["os"].startswith("Version 26.")):
             return {}
-    elif control not in ("Glass", "Toggle"):
+    elif control not in ("Glass", "Toggle", "Prominent"):
         return {}
     height, width = next(iter(regions["swiftui"].values())).shape[:2]
     y, x = np.ogrid[:height, :width]
@@ -323,6 +323,29 @@ def control_edges(regions, scale, control, settings):
         delta = np.abs(native - regions["gpui"][stage])
         edges[stage] = [round(float(delta[band].mean()), 2) for band in bands]
     return edges
+
+
+def accent_sides(regions, settings, control):
+    # On the regular 1× Mac 26 button the top and both vertical edges of
+    # the accent agree. Mac 27 has directional reflections instead.
+    if (settings["scale"] != 1 or not settings["os"].startswith("Version 26.")
+            or settings["increaseContrast"]):
+        return {}
+    errors = {}
+    for stage in {"Prominent": ("rest", "held"), "Toggle": ("selected",)}.get(control, ()):
+        if stage not in regions["swiftui"]:
+            continue
+        native = regions["swiftui"][stage]
+        actual = regions["gpui"][stage]
+        # The 92 × 28 crop includes a two-point margin on every side.
+        # Use a strip away from the radius and text on each side separately.
+        for x in (2, -3):
+            side = np.median(native[10:18, x], axis=0)
+            if np.max(np.abs(side - native[2, 46])) > 3:
+                continue
+            delta = np.max(np.abs(side - np.median(actual[10:18, x], axis=0)))
+            errors[f"{stage} {'left' if x == 2 else 'right'}"] = float(delta)
+    return errors
 
 
 def sample(folder, control):
@@ -418,6 +441,7 @@ def sample(folder, control):
         base = "disabled" if key in ("disabled-held", "blocked") else "rest"
         feedback[key] = int(np.count_nonzero(np.abs(tile - contact[base]).max(axis=2) > 1))
     return dict(settings=settings, pointer=pointer, frames=frames, values=values, errors=errors,
+                accentSides=accent_sides(regions, settings, control),
                 edges=control_edges(regions, settings["scale"], control, settings),
                 feedback=feedback, focus=focus, drift=drift, interior=interior, revisits=revisits,
                 motion=motion(folder, frames, control, settings["scale"]),
@@ -435,6 +459,9 @@ def check_feedback(studies):
                 if not sample or not sample.get("feedback"):
                     raise ValueError(f"Missing contact recording for {label}")
                 pixels = sample["feedback"]
+                for side, delta in sample.get("accentSides", {}).items():
+                    if delta > 8:
+                        failures.append(f"{label} {side} accent differs by {delta:.0f}/255")
                 # Ignore isolated rounding differences. A real press must
                 # affect at least 1% of the crop at either display scale.
                 w, h = sample["region"]

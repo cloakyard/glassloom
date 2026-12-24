@@ -745,9 +745,15 @@ fn accent_color(accent: u32, dark: bool, pressed: bool, prominent: bool) -> gpui
     color
 }
 
+#[derive(Clone, Copy)]
+enum AccentRim {
+    Contour(gpui::Rgba),
+    Horizontal([gpui::Rgba; 2]),
+}
+
 // The two half-point reflections are relative to the system accent. Apply
 // the press before clipping: raising an already clipped blue face adds red.
-fn toggle_rim(accent: u32, dark: bool, pressed: bool) -> [gpui::Rgba; 2] {
+fn toggle_rim(accent: u32, dark: bool, pressed: bool, mac26_regular: bool) -> AccentRim {
     let base = rgba(accent);
     let shift = if pressed { press_shift(dark) } else { 0. };
     let lift = |r: f32, g: f32, b: f32| gpui::Rgba {
@@ -756,7 +762,16 @@ fn toggle_rim(accent: u32, dark: bool, pressed: bool) -> [gpui::Rgba; 2] {
         b: (base.b + shift + b / 255.).clamp(0., 1.),
         a: 1.,
     };
-    [lift(8., 36., 22.), lift(21., 64., 32.)]
+    // Regular 26.7.3 reflects the accent down both sides as well. The
+    // selected blue differs from the prominent action on the same field.
+    if mac26_regular {
+        return AccentRim::Contour(if dark {
+            lift(0., 50., 32.)
+        } else {
+            lift(37., 61., 32.)
+        });
+    }
+    AccentRim::Horizontal([lift(8., 36., 22.), lift(21., 64., 32.)])
 }
 
 // Regular SwiftUI prominent buttons on 26.7.3. The first pixel of the
@@ -767,7 +782,7 @@ fn regular_prominent(
     pressed: bool,
     opaque: bool,
     field: Option<crate::calibration::ButtonField>,
-) -> (gpui::Rgba, [gpui::Rgba; 2]) {
+) -> (gpui::Rgba, gpui::Rgba) {
     let (face, edge) = match (dark, pressed, opaque) {
         (false, false, false) => (0x006cecfa, 0x2bb2f5ff),
         (false, true, false) => (0x0058d8fa, 0x35a6eaff),
@@ -812,7 +827,7 @@ fn regular_prominent(
             ..tint(rim_low, rim_high)
         });
     }
-    (face, [edge; 2])
+    (face, edge)
 }
 
 fn paint_accent(
@@ -820,7 +835,7 @@ fn paint_accent(
     radius: gpui::Pixels,
     dark: bool,
     accent: Option<gpui::Rgba>,
-    rim: Option<[gpui::Rgba; 2]>,
+    rim: Option<AccentRim>,
     window: &mut Window,
 ) {
     let reflection = |tint: gpui::Rgba, width| {
@@ -847,8 +862,15 @@ fn paint_accent(
                 gpui::fill(bounds.dilate(edge), rgba(shadow)).corner_radii(radius + edge),
             );
         }
-        window.paint_quad(gpui::fill(bounds, color).corner_radii(radius));
-        if let Some([inner, outer]) = rim {
+        let face = gpui::fill(bounds, color).corner_radii(radius);
+        if let Some(AccentRim::Contour(border)) = rim {
+            // One rounded quad covers the sides and corners without a
+            // second coverage edge where translucent borders overlap.
+            window.paint_quad(face.border_widths(px(1.)).border_color(border));
+            return;
+        }
+        window.paint_quad(face);
+        if let Some(AccentRim::Horizontal([inner, outer])) = rim {
             let scale = window.scale_factor();
             if scale >= 2. {
                 window.paint_quad(reflection(inner, px(1.)));
@@ -1029,13 +1051,13 @@ impl RenderOnce for GlassButton {
                 .filter(|_| !self.opaque && !self.sheet_opener && !is_link)
                 .and_then(|host| GlassCalibration::for_window(window, cx).button_field(host, dark));
             let (face, rim) = regular_prominent(dark, pressed, self.opaque, field);
-            (Some(face), Some(rim))
+            (Some(face), Some(AccentRim::Contour(rim)))
         } else {
             let rim = tint
                 .filter(|_| {
                     selected && (mac26_regular || (!self.opaque && standard_contrast(window)))
                 })
-                .map(|base| toggle_rim(base, dark, pressed));
+                .map(|base| toggle_rim(base, dark, pressed, mac26_regular));
             let accent = tint.map(|base| {
                 let mut color = accent_color(base, dark, pressed, prominent);
                 if self.opaque {
@@ -1618,7 +1640,7 @@ mod tests {
             (true, true, 0x48a7bd, 0x1e88fd),
             (true, false, 0xaf6782, 0x097efd),
         ] {
-            let (face, [edge, _]) = super::regular_prominent(dark, pressed, false, None);
+            let (face, edge) = super::regular_prominent(dark, pressed, false, None);
             let actual = gpui::rgb(lens).blend(face);
             let expected = gpui::rgb(native);
             for (a, b) in [
@@ -1659,9 +1681,7 @@ mod tests {
                 for (down, sample, edge) in [(false, rest, rim), (true, held, held_rim)] {
                     let (face, reflection) = resolve(gpui::rgb(host), down, false);
                     assert!(face.a < 1.);
-                    for row in reflection {
-                        assert!(error(row, gpui::rgb(edge)) < 1.);
-                    }
+                    assert!(error(reflection, gpui::rgb(edge)) < 1.);
                     let expected = gpui::rgb(sample);
                     // Bound the error for any lens underneath the blue.
                     for lens in [gpui::rgb(0), gpui::rgb(0xffffff)] {
@@ -1693,7 +1713,7 @@ mod tests {
             for i in 1..=255 {
                 let next = resolve(gpui::rgb(i * 0x010101), true, false);
                 assert!((next.0.g - previous.0.g).abs() * 255. < 2.36);
-                assert!((next.1[0].r - previous.1[0].r).abs() * 255. < 2.60);
+                assert!((next.1.r - previous.1.r).abs() * 255. < 2.60);
                 previous = next;
             }
         }
