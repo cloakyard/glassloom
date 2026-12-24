@@ -88,7 +88,7 @@ export async function checkContactConsumer(page,src) {
     const confirmation = mountConfirmation({opener:button,dialog,cancel,confirm:dialog.querySelector("button")});
     confirmation.open();
     const [alert] = dialog.getAnimations();
-    if (document.activeElement!==cancel || (reduced ? alert : !alert?.effect.getKeyframes()[0].scale))
+    if (document.activeElement!==cancel || (reduced ? alert : !(Number(alert?.effect.getKeyframes()[0].scale)>1)))
       throw Error("Confirmation lost cancel focus or its opening spring");
     cancel.click();
     confirmation.destroy();
@@ -99,7 +99,24 @@ export async function checkContactConsumer(page,src) {
     return {actions,focused,width,skipped,native,reopened,dismissals};
   },src);
 
-  await style.evaluate(el => el.remove());
+  const viewport = page.viewportSize();
+  const resize = async size => {
+    await page.setViewportSize(size);
+    // Let Firefox deliver visualViewport.resize before opening the dialog.
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  };
+  try {
+    for (const size of [{width:402,height:874},{width:820,height:1180}]) {
+      await resize(size);
+      await checkSheetControls(page,src);
+    }
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await checkSheetControls(page,src);
+  } finally {
+    await page.emulateMedia({reducedMotion:null});
+    await resize(viewport);
+    await style.evaluate(el => el.remove());
+  }
 
   const layout = await page.addStyleTag({url:new URL("layout.css",new URL(src,page.url())).href});
   try {
@@ -189,4 +206,99 @@ export async function checkContactConsumer(page,src) {
   }
   assert.deepEqual({...result,counts},{actions:["Archive"],focused:true,width:80,skipped:true,native:[1,true],
     reopened:[2,true,true],dismissals:3,counts:[[0,0],[0,0],[0,0],[0,1]]});
+}
+
+// A native number field remains the single source of truth through
+// touch, repeat, form reset, mirroring and a change to the step size.
+async function checkSheetControls(page,src) {
+  const result = await page.evaluate(async src => {
+    const {mountPresentation,mountStepper,setIndicator} = await import(src);
+    const form = document.body.appendChild(document.createElement("form"));
+    form.innerHTML = '<dialog class="gl-sheet"><div aria-label="Height"></div><progress max="1" class="gl-progress"></progress><input hidden type="number" value="0.2" min="0" max="0.5" step="0.1"><span><button type="button">−</button><button type="button">+</button></span><button type="button">Done</button></dialog>';
+    const dialog = form.firstElementChild;
+    const [grip,progress,field,group,done] = dialog.children;
+    const title = grip.appendChild(document.createElement("strong"));
+    title.textContent = "Level";
+    dialog.style.setProperty("--gl-sheet-safe-bottom","34px");
+    const compact = innerWidth===402 && innerHeight===874;
+    const minimum = compact ? 282 : 260;
+    const [minus,plus] = group.children;
+    const commits = [], detents = [];
+    field.addEventListener("input",() => setIndicator(progress,field.valueAsNumber));
+    field.addEventListener("change",() => commits.push(field.valueAsNumber));
+    const sheet = mountPresentation(dialog,{initial:grip,grip,closeButton:done,detents:[minimum,420],
+      onChange:value=>detents.push(value)});
+    const stepper = mountStepper(field,{decrement:minus,increment:plus,repeatDelay:35,repeatInterval:20});
+    const send = (node,type,dy=0,at=node,pointerType="touch") => {
+      const box = at.getBoundingClientRect();
+      node.dispatchEvent(new PointerEvent("pointer"+type,{isPrimary:true,pointerId:7,pointerType,
+        buttons:type==="up"?0:1,bubbles:true,cancelable:true,
+        clientX:box.left+box.width/2,clientY:box.top+box.height/2+dy}));
+    };
+    try {
+      sheet.open();
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const settled = () => Promise.all(dialog.getAnimations().map(a => a.finished));
+      await settled();
+      const rest = dialog.getBoundingClientRect();
+      const hit = minus.getBoundingClientRect();
+      if (hit.width<44 || hit.height<44) throw Error("Small stepper target");
+      if (innerWidth===820 && innerHeight===1180 && (rest.width!==580 || rest.bottom!==910))
+        throw Error("Unexpected tablet placement "+JSON.stringify(rest));
+      if (compact && (rest.width!==386 || rest.top!==584 || rest.bottom!==866 ||
+          getComputedStyle(dialog).paddingBottom!=="26px" ||
+          getComputedStyle(dialog).borderBottomLeftRadius!=="54px"))
+        throw Error("Unexpected compact placement "+JSON.stringify(rest));
+      send(title,"down");
+      send(title,"move",42.5);
+      const pull = dialog.getBoundingClientRect().top-rest.top;
+      if (Math.abs(pull-(reduced ? 0 : 31))>1 || grip.getAttribute("aria-valuenow")!==String(minimum))
+        throw Error("Unbounded or missing sheet resistance "+pull);
+      send(title,"up",42.5-pull);
+      if (!reduced && !dialog.getAnimations().length) throw Error("No sheet recoil");
+      // Catch the moving edge before the next paint. Cancel the new drag
+      // without allowing the previous animation to move the restored sheet.
+      const y = dialog.getBoundingClientRect().top;
+      send(grip,"down");
+      if (Math.abs(y-dialog.getBoundingClientRect().top)>1) throw Error("Re-grip jumped");
+      send(grip,"cancel");
+      if (dialog.getAnimations().length || dialog.getBoundingClientRect().top!==rest.top)
+        throw Error("Interrupted recoil survived");
+      send(grip,"down");
+      send(grip,"up",-132);
+      await settled();
+      if (sheet.height!==420 || grip.getAttribute("aria-valuenow")!=="420")
+        throw Error("Lost release sample");
+      send(plus,"down");
+      send(plus,"move",0,minus);
+      send(plus,"up");
+      group.dir = "rtl";
+      send(plus,"down");
+      send(plus,"up");
+      plus.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:1}));
+      if (progress.value!==.3 || commits.length!==1) throw Error("Touch committed twice or crossed seam");
+      send(plus,"down",0,plus,"mouse");
+      const start = performance.now();
+      while (field.valueAsNumber<.5 && performance.now()-start<1500)
+        await new Promise(resolve=>setTimeout(resolve,20));
+      send(plus,"up",0,plus,"mouse");
+      plus.click();
+      if (plus.getAttribute("aria-disabled")!=="true") throw Error("Missing bound");
+      form.reset();
+      await Promise.resolve();
+      if (plus.getAttribute("aria-disabled")!=="false") throw Error("Reset left a stale bound");
+      send(plus,"down");
+      field.step = "0.2";
+      await Promise.resolve();
+      send(plus,"up");
+      minus.click();
+      sheet.dismiss();
+      return {commits,detents,value:field.valueAsNumber};
+    } finally {
+      stepper.destroy();
+      sheet.destroy();
+      form.remove();
+    }
+  },src);
+  assert.deepEqual(result,{commits:[.3,.4,.5,0],detents:[420],value:0});
 }

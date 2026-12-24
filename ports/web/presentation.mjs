@@ -19,48 +19,80 @@ export function presentationMotion(dialog,signal,spring) {
     reduced.removeEventListener("change",stop);
   }
   signal.addEventListener("abort",stop,{once:true});
-  function enter(slide = false,margin = 0) {
+  const enabled = () => !signal.aborted && dialog.open && timing.duration && !reduced.matches && dialog.animate;
+  function play(frames) {
     stop();
-    if (signal.aborted || !dialog.open || !timing.duration || reduced.matches || !dialog.animate) return;
-    const frames = slide
-      ? [{translate:"0 calc(100% + "+margin+"px)"},{translate:"0 0"}]
-      : [{scale:".94",opacity:0},{scale:"1",opacity:1}];
+    if (!enabled()) return;
     const easing = win.CSS.supports("animation-timing-function",timing.easing)
       ? timing.easing : "cubic-bezier(.2,.8,.25,1)";
     running = dialog.animate(frames,{duration:timing.duration,easing});
     reduced.addEventListener("change",stop);
     running.onfinish = running.oncancel = stop;
   }
-  return {enter,stop};
+  function slide(offset) {
+    if (Math.abs(offset)<.5) return stop();
+    play([{translate:"0 "+offset+"px"},{translate:"0 0"}]);
+  }
+  function enter(fromBottom = false,scale = .94) {
+    if (!enabled()) return;
+    // Include the space below a floating tablet sheet in the first frame.
+    if (fromBottom) slide(win.innerHeight-dialog.getBoundingClientRect().top);
+    else play([{scale:String(scale),opacity:0},{scale:"1",opacity:1}]);
+  }
+  function catchSlide() {
+    if (!running) return 0;
+    const before = dialog.getBoundingClientRect().top;
+    stop();
+    return before-dialog.getBoundingClientRect().top;
+  }
+  return {enter,stop,slide,catchSlide,enabled};
 }
 
 // Native modal dialogs handle background inertness and nesting. When a grip
 // is supplied, use it to choose a height without moving focus out of the sheet.
 export function mountPresentation(dialog, {initial, closeButton, grip, scroller, detents = [], spring,
-  margin = 12, onChange = () => {}, onDismiss = () => {}, dismissOutside = true}) {
+  margin = 8, pullLimit = 112, onChange = () => {}, onDismiss = () => {}, dismissOutside = true}) {
   const heights = [...new Set(detents)].sort((a,b) => a-b);
   if (grip && (!heights.length || heights.some(h => !Number.isFinite(h) || h <= 0))) {
     throw new RangeError("Supply positive sheet heights");
   }
+  if (![margin,pullLimit].every(n => Number.isFinite(n) && n>=0))
+    throw new RangeError("Expected nonnegative sheet margin and pull limit");
+  const win = dialog.ownerDocument.defaultView;
   const events = new AbortController();
   const {signal} = events;
   const motion = presentationMotion(dialog,signal,spring);
   let opener, presented = false, selected = 0, dragHeight, outside;
+  let pull = 0, preview = 0;
+  const sheet = grip && dialog.classList.contains("gl-sheet");
+  function translate(offset) {
+    if (pull===offset) return;
+    pull = offset;
+    if (offset) dialog.style.setProperty("--gl-sheet-pull",offset+"px");
+    else dialog.style.removeProperty("--gl-sheet-pull");
+  }
   const stops = () => {
-    const limit = Math.max(1, (window.visualViewport?.height ?? innerHeight) - 2*margin);
+    const limit = Math.max(1, (win.visualViewport?.height ?? win.innerHeight) - 2*margin);
     return [...new Set(heights.map(height => Math.min(height,limit)))];
   };
   function resize(pixels) {
+    preview = pixels;
     dialog.style.height = pixels + "px";
     grip.setAttribute("aria-valuenow",String(Math.round(pixels)));
     grip.setAttribute("aria-valuetext",Math.round(pixels) + " pixels");
   }
-  function select(index) {
+  function select(index,settle = false) {
     const sizes = stops();
     const next = Math.max(0, Math.min(sizes.length-1,index));
     grip.setAttribute("aria-valuemin",String(Math.round(sizes[0])));
     grip.setAttribute("aria-valuemax",String(Math.round(sizes.at(-1))));
+    // Commit the detent and accessible value once. Animate only the
+    // difference between the released top edge and the committed one.
+    const offset = pull + sizes[next] - preview;
+    translate(0);
     resize(sizes[next]);
+    if (settle && sheet) motion.slide(offset);
+    else motion.stop();
     if (next !== selected) {
       selected = next;
       onChange(heights[selected]);
@@ -73,17 +105,30 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
       // Starting native text drag on the moving grip swallows Escape in WebKit.
       event.preventDefault();
       grip.focus({preventScroll:true});
-      dragHeight = dialog.getBoundingClientRect().height;
+      // Catch the visible edge if a second press interrupts the return.
+      const offset = sheet ? motion.catchSlide() : 0;
+      translate(offset);
+      dragHeight = preview-offset;
+      const sizes = stops();
+      const beyond = dragHeight-Math.max(sizes[0],Math.min(sizes.at(-1),dragHeight));
+      if (beyond && Math.abs(beyond)<pullLimit)
+        dragHeight += beyond*Math.abs(beyond)/(pullLimit-Math.abs(beyond));
     },
     move({dy,axis}) {
       if (axis !== "y") return;
       const sizes = stops();
-      resize(Math.max(sizes[0],Math.min(sizes.at(-1),dragHeight-dy)));
+      const raw = dragHeight-dy;
+      const height = Math.max(sizes[0],Math.min(sizes.at(-1),raw));
+      if (height!==preview) resize(height);
+      // A 42.5 pt downward pull displaced the iPad sheet about 31 pt.
+      // Keep overscroll out of the detent list and the scrollable area.
+      const excess = height-raw;
+      translate(sheet && pullLimit && motion.enabled()
+        ? excess*pullLimit/(pullLimit+Math.abs(excess)) : 0);
     },
     end() {
-      const height = dialog.getBoundingClientRect().height;
       const sizes = stops();
-      select(sizes.reduce((best,h,i) => Math.abs(height-h) < Math.abs(height-sizes[best]) ? i : best,0));
+      select(sizes.reduce((best,h,i) => Math.abs(preview-h) < Math.abs(preview-sizes[best]) ? i : best,0),true);
     },
     cancel:() => select(selected),
   });
@@ -100,13 +145,14 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     presented = true;
     if (scroller) scroller.scrollTop = 0;
     initial.focus({preventScroll:true});
-    motion.enter(dialog.matches(".gl-sheet,.gl-cover"),margin);
+    motion.enter(dialog.matches(".gl-sheet,.gl-cover"));
   }
   function finish(restore = false) {
     if (!presented) return;
     presented = false;
     motion.stop();
     cancel?.();
+    translate(0);
     const source = opener;
     opener = null;
     // Native close normally restores focus. Respect a new focus target
@@ -124,6 +170,15 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
   }
   dialog.addEventListener("close",() => { if (!dialog.open) finish(); },{signal});
   if (grip) {
+    if (sheet) {
+      dialog.style.setProperty("--gl-sheet-margin",margin+"px");
+      dialog.style.setProperty("--gl-sheet-tallest",heights.at(-1)+"px");
+      grip.setAttribute("data-gl-grip","");
+      win.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change",() => {
+        cancel();
+        translate(0);
+      },{signal});
+    }
     grip.setAttribute("role","slider");
     grip.setAttribute("aria-orientation","vertical");
     grip.tabIndex = 0;
@@ -133,8 +188,8 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
       cancel();
       select(selected);
     };
-    window.addEventListener("resize",adjust,{signal});
-    window.visualViewport?.addEventListener("resize",adjust,{signal});
+    win.addEventListener("resize",adjust,{signal});
+    win.visualViewport?.addEventListener("resize",adjust,{signal});
     dialog.addEventListener("wheel",event => {
       if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
       const down = event.deltaY > 0;
@@ -181,5 +236,10 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
   return {open, dismiss, get height() { return heights[selected]; }, destroy() {
     events.abort();
     dismiss();
+    if (sheet) {
+      dialog.style.removeProperty("--gl-sheet-margin");
+      dialog.style.removeProperty("--gl-sheet-tallest");
+      grip.removeAttribute("data-gl-grip");
+    }
   }};
 }

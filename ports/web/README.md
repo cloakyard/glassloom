@@ -1012,6 +1012,37 @@ Pass `context` to return the active target. Each command can define `enabled(tar
 
 [Lightbox](../../site/src/lightbox.ts) adds a browser-local Capture menu with `mountMenuExtra`. Its `setPanel(true)` switches the same trigger to a popover. `importFromDevices(provider)` reads optional photo, scan and sketch callbacks from the current source. The sample supplies local images without requesting hardware access. `toolbarDefault(item, {leading, trailing})` accepts two slot elements. Call `place("trailing")`, `place("hidden")`, `place("replace", otherButton)` or `place("leading")` to rearrange the actual control.
 
+## Link a stepper to progress
+
+Load `layout.css`. The two buttons share a number field’s value, bounds and step size. Keep the field visible if people should also be able to type an amount.
+
+```html
+<label>Level <input id="level" type="number" min="0" max="4" step="1" value="2"></label>
+<span role="group" aria-label="Adjust level">
+  <button type="button" id="minus" aria-label="Decrease level">−</button>
+  <button type="button" id="plus" aria-label="Increase level">+</button>
+</span>
+<progress class="gl-progress" max="4" value="2" aria-label="Level"></progress>
+```
+
+```js
+import {mountStepper, setIndicator} from "./index.mjs";
+
+const field = document.querySelector("#level");
+const progress = document.querySelector("progress.gl-progress");
+const stepper = mountStepper(field, {
+  decrement: document.querySelector("#minus"),
+  increment: document.querySelector("#plus"),
+});
+field.addEventListener("input", () => {
+  if (Number.isFinite(field.valueAsNumber)) setIndicator(progress, field.valueAsNumber);
+});
+```
+
+A finger or pen commits on release. Crossing the divider cancels the tap. Mouse presses advance immediately and repeat after `repeatDelay` (500 ms), then every `repeatInterval` (100 ms). Leaving pauses repeat. Each edit emits native `input` and `change` events. Use a numeric step, including decimals. Set the field’s `disabled` or `readOnly` property to block both directions.
+
+Call `stepper.refresh()` after assigning a value without an event and `stepper.destroy()` before unmounting. Keep each button’s target at least 44 × 44 CSS pixels. Use `--gl-stepper-track`, `--gl-progress-height`, `--gl-progress-tint` and `--gl-progress-track` to adjust the appearance.
+
 ## Swipe a row and resize a sheet
 
 Use `presentation.css` with a `.gl-swipe` wrapper and a full-width button. Provide the same action by keyboard. [Dispatch](../../site/src/dispatch.ts) moves focus to the next surviving message after archiving.
@@ -1036,7 +1067,17 @@ const swipe = mountSwipeActions(row, {
 
 Give the grip an accessible name. On touch devices its target is at least 44 CSS pixels tall. Sheet heights clamp to the visual viewport. Up and Down step through the stops. Page Up and Page Down move the scroll content. The wheel changes height at a scroll boundary. Escape during a drag restores the committed height. Use a second dialog with class `gl-cover`, a focus target and a close button to open a nested viewport cover. Dismissing it returns focus to its opener. `onDismiss` runs once per session, including when a form with `method="dialog"` closes the sheet.
 
+A managed sheet uses an 8 px `margin` and a maximum width of 580 px. Put a short title inside the grip to make the whole heading draggable. Keep action buttons outside it.
+
+Below 700 px, the sheet reserves the bottom safe area inside its height. Include room for this padding when choosing detents. The default reads `env(safe-area-inset-bottom)`. Set `--gl-sheet-safe-bottom` if your host supplies its own inset. The sheet subtracts its margin before padding the content. The lower corners follow that clearance.
+
+From 700 px viewport width, the detents share a lower edge within a centred 640 px area that expands for taller stops. Set `--gl-sheet-width`, `--gl-sheet-extent` or `--gl-sheet-radius` to tune the layout. Set the extent to `100dvh` to keep the sheet at the bottom.
+
+Pulling past a stop moves the sheet with resistance while the accessible height stays in range. Release commits the nearest stop once and springs the visible edge into place. A second drag can catch that edge. Set `pullLimit` (112 CSS pixels) to zero to disable overtravel.
+
 Sheets and full-screen covers slide up on opening. Other dialogs and `mountConfirmation` scale and fade in. Both mounts accept `spring: {duration: 320, bounce: 0.16}` (the defaults, in milliseconds for duration, plus a 25% settling tail). Use `spring: {duration: 0}` to skip the animation. Reduce Motion also skips it. Focus moves immediately and dismissal cancels any remaining animation.
+
+For a centred two-action alert, give the dialog class `gl-confirmation` and put the two buttons in a `footer`. Mark a destructive button with `data-destructive`. Pass `entryScale` to `mountConfirmation` to change the initial scale (1.12). Alerts and sheets with `gl-translucent` can use CSS backdrop filtering. Increased contrast and reduced transparency retain a solid surface. This fallback samples the browser backdrop independently of the WebGPU and WebGL renderers.
 
 Leading and trailing follow the row's direction. The first action on an edge can opt into full swipe. Tune `actionWidth` (88 pixels) and `fullThreshold` (0.65 of the row width). Dragging an open row shut cannot invoke the opposite action. A vertical gesture leaves scrolling to the browser. A full swipe cancels if the row moves, resizes, changes direction or becomes disabled before release. Losing capture or adding another contact also cancels it. Call `destroy()` when removing the controls.
 

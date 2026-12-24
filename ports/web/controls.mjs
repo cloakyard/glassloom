@@ -3,7 +3,8 @@ import {presentationMotion} from "./presentation.mjs";
 // Two-action confirmation sheet. The dialog owns the modal boundary and
 // inert background. Space activates focus. Return defaults to focus too,
 // unless the host explicitly assigns it to a safe, documented action.
-export function mountConfirmation({opener, dialog, confirm, cancel, defaultReturn = false, onClose, spring}) {
+export function mountConfirmation({opener, dialog, confirm, cancel, defaultReturn = false, onClose, spring, entryScale = 1.12}) {
+  if (!Number.isFinite(entryScale) || entryScale <= 0) throw new RangeError("Invalid confirmation scale");
   const events = new AbortController();
   const options = {signal: events.signal};
   const motion = presentationMotion(dialog,events.signal,spring);
@@ -12,7 +13,7 @@ export function mountConfirmation({opener, dialog, confirm, cancel, defaultRetur
     opener.focus({preventScroll: true});
     dialog.showModal();
     cancel.focus();
-    motion.enter();
+    motion.enter(false,entryScale);
   }
   function finish(accepted) {
     if (!dialog.open) return;

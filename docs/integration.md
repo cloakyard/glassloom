@@ -3270,6 +3270,8 @@ cargo run --locked --manifest-path ports/linux/Cargo.toml --example sheet
 
 On Windows, a confirmation sheet exposes Cancel and the primary action inside a named pane. Wire both to the same dismissal callback so pointer, keyboard and assistive activation update the same state. To replay both the standard and explicit Regular backgrounds, run the Windows example above with `-- --study`. [Windows comparison](research.md#windows-sheet-dismissal)
 
+Use `./scripts/compare-sheet --pointer-motion` on a 1× or 2× Mac for two default sheets and one explicit glass sheet in both appearances. The replay clicks Cancel and Reset, then presses Escape. It checks the committed actions and recorded frame counts without requiring Keyboard Navigation. The raw crops and host timestamps are in `target/sheet-comparison.*/`. Use the keyboard study below for focus timing.
+
 Run `./scripts/compare-sheet` for a [SwiftUI comparison](research.md#desktop-confirmation-sheet) on a 2× Mac with the same permissions and settings as the menu replay. With Keyboard Navigation off, the optional `--keyboard-navigation` flag temporarily enables it and restores the original setting after the native run. The default leaves settings alone. Recheck saved runs with NumPy and Pillow 10.1 or newer. Fresh Linux runs require Docker.
 
 ```sh
@@ -3921,7 +3923,16 @@ Use `./scripts/compare-touch --tabs iPhone` or `./scripts/compare-touch --tabs i
 
 Use `./scripts/compare-touch --sliders iPhone` or `./scripts/compare-touch --sliders iPad` for two 252 pt tracks. The continuous slider starts at halfway. The second has five stops. Match the numbered contact files to the holds, end pull, return, rail presses and stepped drags in the test log. Each `Slider result` reports the continuous value in thousandths and the step from 0 to 4.
 
-Use `./scripts/compare-touch --presentations iPhone` or `./scripts/compare-touch --presentations iPad` to compare a sheet, an alert and a full-screen cover. Watch the stepper change the progress indicator, then check the partial pull and release. The test verifies that the value survives dismissal, cancellation and the cover before Reset clears it. SwiftUI chooses the sheet placement. Some contacts belong to a system window, so use the video and test log alongside the host view’s contact files.
+Use `./scripts/compare-touch --presentations iPhone` or `./scripts/compare-touch --presentations iPad` to compare a sheet, an alert and a full-screen cover. Watch the stepper change the progress indicator, then check the partial pull and release. The test verifies that the value survives dismissal, cancellation and the cover before Reset clears it.
+
+[SwiftUI simulator captures](https://github.com/cloakyard/glassloom/actions/runs/51584271733) used XCTest touch on build 23F77. With the same 260 pt detent, SwiftUI chose different visible bounds.
+
+| Simulator | Viewport (pt) | Sheet (pt) | Bottom gap (pt) |
+|---|---|---|---|
+| iPhone 17 · iOS 26.5 | 402 × 874 | 386 × 282 | 8 |
+| iPad (A16) · iPadOS 26.5 | 820 × 1180 | 580 × 260 | 270 |
+
+Pulling the title down 42–42.5 pt moved both sheets about 31 pt. The title returned to its original position on release. Treat these as geometry samples. The recording clock can jump between frames. Some contacts belong to a system window, so check the movie and test log alongside the host view’s contact files. [Web sheet detents](../ports/web/README.md#swipe-a-row-and-resize-a-sheet) specify the full visible height, including safe-area padding.
 
 To inspect the four drags at native resolution, set `capture` to the directory containing `light.mp4` and its `light/` folder. With FFmpeg, ffprobe, Pillow and NumPy installed, run `python3 scripts/sample-touch.py "$capture/light.mp4" "$capture/light"` from the repository root. Substitute `dark` in both paths for dark mode. Use only the PNGs listed in `timeline.json`. A backwards movie clock or more than 100 ms of drift at movement or release excludes that drag. A missing frame leaves that pose unmeasured.
 
