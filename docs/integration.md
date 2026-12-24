@@ -87,7 +87,7 @@ Build a native slider that changes a glass surface from Clear through Regular to
 
 ### Choose your desktop
 
-For the source installer, use [Rust with rustup](https://rustup.rs/), Git, Python 3.11 or newer, curl and tar. The release checks use Rust 1.100.1. The installer verifies the renderer download. Cargo downloads the remaining dependencies during the first build.
+For the source installer, use [Rust with rustup](https://rustup.rs/), Git, Python 3.11 or newer, curl and tar. Release checks use stable Rust. Run `rustup update stable` to refresh an existing installation. The installer verifies the renderer download. Cargo downloads the remaining dependencies during the first build.
 
 #### macOS setup
 
@@ -500,7 +500,7 @@ If an old image shows through a moving control, remove the key and try again. If
 
 ## Start a standalone app
 
-Install [Rust with rustup](https://rustup.rs/) and the tools for your platform. The release builds use Rust 1.100.1.
+Install [Rust with rustup](https://rustup.rs/) and the tools for your platform. Release checks use stable Rust. Run `rustup update stable` to refresh an existing installation.
 
 - **macOS** — [Check Xcode and the SDK](#prepare-the-macos-metal-preview).
 - **Windows** — Use MSVC, Visual Studio C++ build tools and a Windows SDK. [Enable D3D11](#enable-d3d11-in-a-cargo-app) after the first run.

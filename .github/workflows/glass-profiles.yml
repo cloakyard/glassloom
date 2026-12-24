@@ -87,7 +87,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
-      RUSTUP_TOOLCHAIN: 1.100.1
+      RUSTUP_TOOLCHAIN: stable
       CARGO_INCREMENTAL: '0'
       RUST_FONTCONFIG_DLOPEN: '1'
     steps:

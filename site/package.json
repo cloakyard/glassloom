@@ -26,8 +26,8 @@
     "test:offline": "node scripts/test-offline.mjs"
   },
   "dependencies": {
-    "@astrojs/starlight": "0.43.3",
-    "astro": "7.5.2"
+    "@astrojs/starlight": "0.43.4",
+    "astro": "7.5.3"
   },
   "devDependencies": {
     "@types/react": "19.3.4",
@@ -41,10 +41,13 @@
     "react-dom": "19.3.1",
     "typescript": "7.1.2",
     "ultrahtml": "1.7.0",
-    "vite": "8.4.5",
-    "wrangler": "4.176.1"
+    "vite": "8.4.6",
+    "wrangler": "4.177.0"
   },
   "overrides": {
-    "css-what": "8.1.0"
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
   }
 }

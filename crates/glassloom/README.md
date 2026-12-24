@@ -8,7 +8,7 @@ Liquid Glass controls for Rust apps built with GPUI. Scroll a photograph behind 
 
 ## Run your first window
 
-Check the [platform prerequisites](https://glassloom.cloakyard.com/docs/start-a-standalone-app/). The release builds use Rust 1.100.1. Create a binary crate and add Glassloom as its only dependency.
+Check the [platform prerequisites](https://glassloom.cloakyard.com/docs/start-a-standalone-app/). Release checks use stable Rust. Run `rustup update stable` to refresh an existing installation. Create a binary crate and add Glassloom as its only dependency.
 
 ```sh
 cargo new glass-player

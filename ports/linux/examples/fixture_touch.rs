@@ -203,7 +203,11 @@ impl Render for Scene {
                     .absolute()
                     .left(px(0.))
                     .top(px(240.))
-                    .w(px(if self.0.narrow_slider.get() { 130. } else { 230. }))
+                    .w(px(if self.0.narrow_slider.get() {
+                        130.
+                    } else {
+                        230.
+                    }))
                     .h(px(26.))
                     .child(slider),
             )
