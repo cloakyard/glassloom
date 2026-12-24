@@ -453,12 +453,26 @@ def sample(folder, control):
                 region=REGIONS[control], match=values["swiftui"] == values["gpui"])
 
 
-def check_feedback(studies):
+def switch_reflection(sample):
+    """Compare the same upper lip relative to the moving cap, off and on."""
+    scale = sample["settings"]["scale"]
+    def blue(channel, state, offset):
+        raw = base64.b64decode(sample["frames"][channel][state])
+        with Image.open(io.BytesIO(raw)) as tile:
+            x = tile.width // 2 + offset * scale
+            y = tile.height // 2 - 14 * scale
+            strip = tile.crop((x-6*scale, y, x+6*scale, y+scale))
+            return float(np.median(np.asarray(strip)[:, :, 2]))
+    return [blue(channel, "selected-lifted", 9) - blue(channel, "lifted", -9)
+            for channel in ("swiftui", "gpui")]
+
+
+def check_feedback(studies, thumbs=False):
     """Guard actual contact feedback even if every binding is correct."""
     failures = []
     for mode, themes in studies.items():
         for theme, controls in themes.items():
-            for control in REGIONS.keys() - INDICATOR_Y.keys():
+            for control in ({"Slider", "Switch"} if thumbs else REGIONS.keys() - INDICATOR_Y.keys()):
                 label = f"{mode} {theme} {control}"
                 sample = controls.get(control)
                 if not sample or not sample.get("feedback"):
@@ -479,6 +493,11 @@ def check_feedback(studies):
                 if "one-left" in pixels or "blocked-move" in pixels:
                     clear.extend(("one-left", "blocked-move"))
                 if control == "Switch":
+                    if {"lifted", "selected-lifted"} <= sample.get("edges", {}).keys():
+                        native, glass = switch_reflection(sample)
+                        print(f"{label} reflected rail change (blue / 255): SwiftUI {native}, Glassloom {glass}")
+                        if native >= 40 and glass < native / 2:
+                            failures.append(f"{label} upper lip lost the selected rail")
                     # Older traces end during recoil. Never grade an
                     # in-flight thumb against a stationary one.
                     if "after-recoil" in pixels:
@@ -492,13 +511,13 @@ def check_feedback(studies):
         raise ValueError("\n".join(failures))
 
 
-def check_tracks(studies):
+def check_tracks(studies, thumbs=False):
     """Compare the effect of Reduce Transparency at rest, independently of label rasterization."""
     if "standard" not in studies or "initial" not in studies:
         print("No second accessibility pass. Skipping flat track comparison.")
         return
     for theme in ("light", "dark"):
-        for control in ("Picker", "Stepper", "Switch"):
+        for control in (("Switch",) if thumbs else ("Picker", "Stepper", "Switch")):
             first, second = [studies[key][theme][control] for key in ("initial", "standard")]
             a, b = first["settings"], second["settings"]
             if a["reduceTransparency"] == b["reduceTransparency"] or a["increaseContrast"] or b["increaseContrast"]:
@@ -528,6 +547,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("artifact", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--thumbs", action="store_true", help="Require just the switch and slider replay")
     parser.add_argument("--touch", type=Path, help="Optional appkit-touch/touch.json from the same commit")
     parser.add_argument("--check-tracks", action="store_true",
                         help="Require flat tracks to stay stable when the native reference does")
@@ -565,9 +585,9 @@ def main():
           sum(len(s["frames"].get("contact", {})) for s in samples), "contact frames,",
           sum(not s["match"] for s in samples), "runs with different pointer values or counts")
     if args.check_tracks:
-        check_tracks(studies)
+        check_tracks(studies, args.thumbs)
     if args.check_feedback:
-        check_feedback(studies)
+        check_feedback(studies, args.thumbs)
 
 
 if __name__ == "__main__":

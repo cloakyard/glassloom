@@ -6,7 +6,7 @@ on:
       study:
         description: Controls to record
         type: choice
-        options: [controls, sheets]
+        options: [controls, thumbs, sheets]
         default: controls
   push:
     branches: [dev]
@@ -38,6 +38,7 @@ on:
       - 'patches/gpui-0.2.2-touch-*.patch'
       - 'patches/gpui-0.2.2-metal-thumb.patch'
       - 'patches/gpui-0.2.2-metal-switch-rim.patch'
+      - 'patches/gpui-0.2.2-metal-switch-return.patch'
       - 'crates/glassloom/src/spring.rs'
       - 'reference/interaction/CheckboxReference.swift'
       - 'reference/interaction/PickerReference.swift'
@@ -65,6 +66,7 @@ jobs:
       CARGO_INCREMENTAL: '0'
       GLASS_CONTROL_TRACKING: '1'
       SHEETS: ${{ inputs.study == 'sheets' || contains(github.event.head_commit.message, '[sheet study]') }}
+      THUMBS: ${{ inputs.study == 'thumbs' || contains(github.event.head_commit.message, '[thumb study]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -143,6 +145,11 @@ jobs:
           }
           replay() {
             for theme in light dark; do
+              if [[ "$THUMBS" == true ]]; then
+                pair "$1" "$theme" Switch Switch switch
+                GLASS_SLIDER_QUARTZ=1 GLASS_SLIDER_STEPPED=1 pair "$1" "$theme" Slider Slider slider-motion
+                continue
+              fi
               # Four read-only controls share a frame. Never send taps to a gauge.
               dir="$out/$1/$theme/Indicators"
               echo "$(date -u +%T) $1 $theme Indicators"
@@ -187,8 +194,10 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/report"
           "$RUNNER_TEMP/report/bin/python" -m pip install Pillow numpy
+          scope=()
+          if [[ "$THUMBS" == true ]]; then scope+=(--thumbs); fi
           "$RUNNER_TEMP/report/bin/python" scripts/compare-control-states.py \
-            target/control-tracking target/control-tracking/controls.html --check-tracks --check-feedback
+            target/control-tracking target/control-tracking/controls.html --check-tracks --check-feedback "${scope[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always() && env.SHEETS != 'true'
         with:

@@ -27,8 +27,9 @@ pub struct GlassLens {
     pub spacing: Pixels,
     pub members: u8,
     pub vertical: bool,
-    /// Group diameters, or [dispersion, directional switch rim width,
-    /// -sheet depth] for one lens. Zero width keeps the default thumb rim.
+    /// Group diameters, or [dispersion, directional thumb rim width,
+    /// return depth] for one lens. Positive depth turns the switch ray
+    /// back to the rail. Negative depth belongs to the pull sheet.
     pub diameters: [f32; 3],
     pub button: bool,
     pub finish: GlassFinish,

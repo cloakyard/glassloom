@@ -686,6 +686,14 @@ impl GlassSurface {
             } else {
                 0.
             };
+            // A lifted switch reflects the rail back into its upper lip.
+            // Keep the configured bend (including zero) and fade to the
+            // ordinary ray at Regular. The slider has a much thinner rail.
+            let return_depth = if mac_thumb && matches!(lens, Lens::Switch { .. }) {
+                (-optics.bend).max(0.) * 0.75
+            } else {
+                -optics.sheet_depth
+            };
             window.try_paint_glass_surface(
                 bounds,
                 gpui::GlassLens {
@@ -700,7 +708,7 @@ impl GlassSurface {
                     vertical: self.axis == Axis::Vertical,
                     // The renderer scales both forms from logical to device pixels.
                     diameters: if self.members == 1 {
-                        [optics.dispersion, thumb_edge, 0. - optics.sheet_depth]
+                        [optics.dispersion, thumb_edge, return_depth]
                     } else {
                         self.diameters.map(f32::from)
                     },

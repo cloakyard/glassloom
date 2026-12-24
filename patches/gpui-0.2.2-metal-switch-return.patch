@@ -1,0 +1,20 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1533,6 +1533,17 @@
+   float2 ray = minify ? local / max(halfSize, float2(1.0)) : normal * reach;
+   if (minify && (q.glass_flags & 1) != 0) ray = ray.yx;
+   float2 sampleAt = pixel - ray * q.glass_bend;
++  // The lifted switch compresses the face, then turns the ray back
++  // through the upper bevel. Sample the actual track under the cap
++  // with the existing filter, including while the switch is moving.
++  if (minify && q.glass_members == 1 && q.glass_diameters[2] > 0.0) {
++    float width = max(0.5, q.glass_diameters[1]);
++    float bevel = 1.0 - smoothstep(width, 3.0 * width, -distance);
++    float upper = smoothstep(0.0, 0.75, -normal.y);
++    float2 reflected = pixel - normal * q.glass_diameters[2];
++    sampleAt = mix(sampleAt, reflected,
++                   upper * bevel * saturate(1.0 - 2.0 * q.glass_strength));
++  }
+
+   // Clear and Regular turn inward at the same shoulder. The effect
+   // disappears as the straight section shrinks to a circle.
