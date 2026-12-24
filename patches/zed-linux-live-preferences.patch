@@ -1,0 +1,262 @@
+--- a/crates/gpui/src/app.rs
++++ b/crates/gpui/src/app.rs
+@@ -1059,6 +1059,7 @@
+     pub(crate) cursor_hide_mode: CursorHideMode,
+     pub(crate) reduce_motion: bool,
+     system_reduce_motion: bool,
++    animations_disabled: bool,
+     pub(crate) increased_contrast: bool,
+     /// Origin of the shared clock that phase-locks synced repeating animations.
+     pub(crate) synced_animation_epoch: Instant,
+@@ -1180,6 +1181,7 @@
+                 cursor_hide_mode: CursorHideMode::default(),
+                 reduce_motion: false,
+                 system_reduce_motion: false,
++                animations_disabled: false,
+                 increased_contrast: false,
+                 synced_animation_epoch,
+                 power_mode,
+@@ -1223,6 +1225,9 @@
+                         match preference {
+                             crate::AccessibilityPreference::ReduceMotion(value) => {
+                                 cx.system_reduce_motion = value;
++                            }
++                            crate::AccessibilityPreference::DisableAnimations(value) => {
++                                cx.animations_disabled = value;
+                             }
+                             crate::AccessibilityPreference::IncreaseContrast(value) => {
+                                 cx.increased_contrast = value;
+@@ -1542,7 +1547,7 @@
+     /// Returns whether non-essential animations (e.g. loading spinners) should
+     /// be rendered in a static state instead of animating.
+     pub fn reduce_motion(&self) -> bool {
+-        self.reduce_motion || self.system_reduce_motion
++        self.reduce_motion || self.system_reduce_motion || self.animations_disabled
+     }
+ 
+     /// Requests a static pose for non-essential animations. Passing false
+--- a/crates/gpui/src/platform.rs
++++ b/crates/gpui/src/platform.rs
+@@ -3117,6 +3117,8 @@
+ pub enum AccessibilityPreference {
+     /// Suppress non-essential animations.
+     ReduceMotion(bool),
++    /// Disable animations through a separate desktop setting.
++    DisableAnimations(bool),
+     /// Use the increased-contrast material.
+     IncreaseContrast(bool),
+ }
+--- a/crates/gpui_linux/src/linux/xdg_desktop_portal.rs
++++ b/crates/gpui_linux/src/linux/xdg_desktop_portal.rs
+@@ -2,7 +2,12 @@
+ //!
+ //! This module uses the [ashpd] crate
+ 
+-use ashpd::desktop::settings::{ColorScheme, Contrast, Settings};
++use ashpd::desktop::settings::{
++    APPEARANCE_NAMESPACE, COLOR_SCHEME_KEY, CONTRAST_KEY, ColorScheme, Contrast,
++    REDUCED_MOTION_KEY, ReducedMotion, Settings,
++};
++use ashpd::zvariant::OwnedValue;
++use futures::channel::oneshot;
+ use calloop::channel::{Channel, Sender};
+ use calloop::{EventSource, Poll, PostAction, Readiness, Token, TokenFactory};
+ use futures::future::BoxFuture;
+@@ -40,8 +45,9 @@
+     pub(super) fn new(common: &mut LinuxCommon) -> Self {
+         let (sender, channel) = calloop::channel::channel();
+         let (ready, initial) = mpsc::channel();
++        let (started, startup) = oneshot::channel();
+         let listener = common.background_executor.spawn(async move {
+-            if let Err(error) = listen(sender, ready).await {
++            if let Err(error) = listen(sender, ready, startup).await {
+                 log::debug!("stopped listening to desktop portal settings: {error:#}");
+             }
+         });
+@@ -63,6 +69,9 @@
+                 _ => unreachable!("only initial desktop preferences signal readiness"),
+             }
+         }
++        // Only appearance and accessibility events can be consumed above.
++        // Cursor, layout and text settings go through the running event loop.
++        let _ = started.send(());
+         Self {
+             channel,
+             _listener: listener,
+@@ -70,52 +79,93 @@
+     }
+ }
+ 
+-fn motion(reduced: bool) -> Event {
+-    Event::Accessibility(AccessibilityPreference::ReduceMotion(reduced))
+-}
+-
+-fn contrast(value: Contrast) -> Event {
+-    Event::Accessibility(AccessibilityPreference::IncreaseContrast(value == Contrast::High))
+-}
+-
+-async fn listen(sender: Sender<Event>, ready: mpsc::Sender<()>) -> anyhow::Result<()> {
++// Subscribe before reading. A stalled portal method must not prevent any
++// other preference from sending its initial value or subsequent changes.
++async fn watch<T>(
++    settings: &Settings,
++    sender: &Sender<Event>,
++    ready: mpsc::Sender<()>,
++    namespace: &str,
++    key: &str,
++    event: fn(T) -> Event,
++) -> anyhow::Result<()>
++where
++    T: TryFrom<OwnedValue>,
++    ashpd::Error: From<T::Error>,
++{
++    let changes = settings
++        .receive_setting_changed_with_args::<T>(namespace, key)
++        .await;
++    if let Ok(value) = settings.read::<T>(namespace, key).await {
++        sender.send(event(value))?;
++        let _ = ready.send(());
++    }
++    drop(ready);
++    if let Ok(mut changes) = changes {
++        while let Some(value) = changes.next().await {
++            if let Ok(value) = value {
++                sender.send(event(value))?;
++            }
++        }
++    }
++    Ok(())
++}
++
++async fn listen(
++    sender: Sender<Event>,
++    ready: mpsc::Sender<()>,
++    startup: oneshot::Receiver<()>,
++) -> anyhow::Result<()> {
+     let settings = Settings::new().await?;
+-    const INTERFACE: &str = "org.gnome.desktop.interface";
+-    const ANIMATIONS: &str = "enable-animations";
+-    // All three preferences share the same first-frame deadline. Subscribe
+-    // before each read and queue its result as soon as it arrives, even if
+-    // another portal request is still pending.
+-    let (appearance_changed, animations_changed, contrast_changed) = futures::try_join!(
+-        async {
+-            let changes = settings.receive_color_scheme_changed().await;
+-            if let Ok(scheme) = settings.color_scheme().await {
+-                sender.send(Event::WindowAppearance(
+-                    window_appearance_from_color_scheme(scheme),
+-                ))?;
+-                let _ = ready.send(());
+-            }
+-            anyhow::Ok(changes)
++    let color = watch(
++        &settings,
++        &sender,
++        ready.clone(),
++        APPEARANCE_NAMESPACE,
++        COLOR_SCHEME_KEY,
++        |value| Event::WindowAppearance(window_appearance_from_color_scheme(value)),
++    );
++    let contrast = watch(
++        &settings,
++        &sender,
++        ready.clone(),
++        APPEARANCE_NAMESPACE,
++        CONTRAST_KEY,
++        |value: Contrast| {
++            Event::Accessibility(AccessibilityPreference::IncreaseContrast(
++                value == Contrast::High,
++            ))
+         },
+-        async {
+-            let changes = settings
+-                .receive_setting_changed_with_args::<bool>(INTERFACE, ANIMATIONS)
+-                .await;
+-            if let Ok(enabled) = settings.read::<bool>(INTERFACE, ANIMATIONS).await {
+-                sender.send(motion(!enabled))?;
+-                let _ = ready.send(());
+-            }
+-            anyhow::Ok(changes)
++    );
++    let motion = watch(
++        &settings,
++        &sender,
++        ready.clone(),
++        APPEARANCE_NAMESPACE,
++        REDUCED_MOTION_KEY,
++        |value: ReducedMotion| {
++            Event::Accessibility(AccessibilityPreference::ReduceMotion(
++                value == ReducedMotion::ReducedMotion,
++            ))
+         },
+-        async {
+-            let changes = settings.receive_contrast_changed().await;
+-            if let Ok(value) = settings.contrast().await {
+-                sender.send(contrast(value))?;
+-                let _ = ready.send(());
+-            }
+-            anyhow::Ok(changes)
+-        },
+-    )?;
+-    drop(ready);
++    );
++    let animations = watch(
++        &settings,
++        &sender,
++        ready,
++        "org.gnome.desktop.interface",
++        "enable-animations",
++        |enabled: bool| Event::Accessibility(AccessibilityPreference::DisableAnimations(!enabled)),
++    );
++    let other = async {
++        startup.await?;
++        listen_other(&settings, sender.clone()).await
++    };
++    futures::try_join!(color, contrast, motion, animations, other)?;
++    Ok(())
++}
++
++async fn listen_other(settings: &Settings, sender: Sender<Event>) -> anyhow::Result<()> {
+     if let Ok(initial_theme) = settings
+         .read::<String>("org.gnome.desktop.interface", "cursor-theme")
+         .await
+@@ -203,39 +253,6 @@
+                 if let Some(scale) = text_scale_factor(scale?) {
+                     sender.send(Event::TextScaleFactor(scale))?;
+                 }
+-            }
+-            anyhow::Ok(())
+-        }));
+-    }
+-
+-    if let Ok(mut changes) = animations_changed {
+-        let sender = sender.clone();
+-        listeners.push(Box::pin(async move {
+-            while let Some(enabled) = changes.next().await {
+-                if let Ok(enabled) = enabled {
+-                    sender.send(motion(!enabled))?;
+-                }
+-            }
+-            anyhow::Ok(())
+-        }));
+-    }
+-
+-    if let Ok(mut changes) = contrast_changed {
+-        let sender = sender.clone();
+-        listeners.push(Box::pin(async move {
+-            while let Some(value) = changes.next().await {
+-                sender.send(contrast(value))?;
+-            }
+-            anyhow::Ok(())
+-        }));
+-    }
+-
+-    if let Ok(mut appearance_changed) = appearance_changed {
+-        listeners.push(Box::pin(async move {
+-            while let Some(scheme) = appearance_changed.next().await {
+-                sender.send(Event::WindowAppearance(
+-                    window_appearance_from_color_scheme(scheme),
+-                ))?;
+             }
+             anyhow::Ok(())
+         }));

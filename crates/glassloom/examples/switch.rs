@@ -23,7 +23,20 @@ struct Example {
 }
 
 impl Render for Example {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        #[cfg(gpui_accesskit)]
+        if self.study && std::env::var_os("GLASS_STUDY_DESKTOP").is_some() {
+            use glassloom::gpui::WindowAppearance;
+            let dark = matches!(
+                _window.appearance(),
+                WindowAppearance::Dark | WindowAppearance::VibrantDark
+            );
+            println!(
+                "desktop contrast={} dark={dark} reduced={}",
+                _window.increased_contrast(),
+                cx.reduce_motion()
+            );
+        }
         let view = cx.weak_entity();
         div()
             .size_full()

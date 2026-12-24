@@ -28,6 +28,7 @@ apply_patches() {
         "$PWD/patches/zed-linux-system-motion.patch" \
         "$PWD/patches/zed-linux-system-contrast.patch" \
         "$PWD/patches/zed-linux-parallel-preferences.patch" \
+        "$PWD/patches/zed-linux-live-preferences.patch" \
         "$PWD/patches/zed-linux-glass-timing.patch" \
         "$PWD/patches/zed-linux-resize-source.patch" \
         "$PWD/patches/zed-linux-xim.patch" \

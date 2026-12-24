@@ -23,6 +23,8 @@ SHARED = (
     "axis-drag", "direct-touch", "tap-origin", "tap-hit-test", "touch-hold",
     "touch-momentum", "touch-route", "touch-clock", "touch-preview", "glass-thumb",
     "glyph-definition", "glass-button-tones", "wayland-hidden-cursor",
+    "appearance-startup", "system-motion", "system-contrast", "parallel-preferences",
+    "live-preferences",
 )
 
 
@@ -51,11 +53,16 @@ def apply_layers(tree):
                  else PORT / f"{layer}.patch")
         print(f"Checking {patch.name}", flush=True)
         data = patch.read_bytes().replace(b"/crates/gpui_wgpu/", b"/crates/gpui_renderer_wgpu/")
+        data = data.replace(b"/crates/gpui_linux/", b"/crates/gpui_platform_linux/")
         args = ["git", "apply", "--whitespace=error"]
         if layer == "wayland-hidden-cursor":
             # The upstream Wayland client already translates byte offsets.
             # Share the core editor contract and use ime.patch for delivery.
             args.append("--include=crates/gpui/src/*")
+        if layer == "system-contrast":
+            # The standalone renderer already carries the contrast bit. Its
+            # preparation layer also keeps the window host's request separate.
+            args.extend(("--exclude=crates/gpui/src/window.rs", "--exclude=crates/gpui/src/scene.rs"))
         subprocess.run(args, input=data, cwd=tree, check=True)
     shutil.copyfile(ROOT / "patches/touch_route.rs", tree / "crates/gpui/src/window/touch_route.rs")
 
@@ -133,8 +140,12 @@ def prepare_controls(tree):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", help="exact release to replay (default latest stable)")
+    parser.add_argument("--desktop", action="store_true",
+                        help="exercise live desktop changes under Xvfb and an isolated D-Bus session")
     parser.add_argument("--prepare", type=Path, help="leave a patched tree at a new path instead of running tests")
     args = parser.parse_args()
+    if args.prepare and args.desktop:
+        parser.error("--desktop needs a build, omit --prepare")
     if args.prepare and (args.prepare.exists() or args.prepare.is_symlink()):
         parser.error("choose an unused destination")
     with tempfile.TemporaryDirectory(dir=args.prepare.parent if args.prepare else None) as name:
@@ -164,6 +175,17 @@ def main():
                        cwd=controls, check=True)
         subprocess.run(["cargo", "+stable", "check", "--locked", "--target-dir", work / "target",
                         "--examples"], cwd=controls, check=True)
+        if args.desktop:
+            subprocess.run(["cargo", "+stable", "build", "--locked", "--target-dir", work / "target",
+                            "--example", "switch"], cwd=controls, check=True)
+            runtime = work / "runtime"
+            runtime.mkdir(mode=0o700)
+            env = dict(os.environ, XDG_RUNTIME_DIR=str(runtime), XDG_SESSION_TYPE="x11")
+            env.pop("WAYLAND_DISPLAY", None)
+            subprocess.run(["dbus-run-session", "--", "xvfb-run", "-a",
+                            env.get("GLASSLOOM_GI_PYTHON", "/usr/bin/python3"),
+                            ROOT / "ports/linux/preferences-startup.py",
+                            work / "target/debug/examples/switch", "--live"], env=env, check=True)
 
 
 if __name__ == "__main__":

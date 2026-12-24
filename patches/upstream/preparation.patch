@@ -1,24 +1,35 @@
 --- a/crates/gpui/src/window.rs
 +++ b/crates/gpui/src/window.rs
-@@ -1540,6 +1540,8 @@
+@@ -1540,6 +1540,9 @@
      /// a given rem size.
      rem_size_override_stack: SmallVec<[Pixels; 8]>,
      pub(crate) viewport_size: Size<Pixels>,
 +    glass_worker: Arc<()>,
-+    increased_contrast: bool,
++    host_increased_contrast: bool,
++    system_increased_contrast: bool,
      requested_width: Option<Pixels>,
      layout_engine: Option<TaffyLayoutEngine>,
      pub(crate) root: Option<AnyView>,
-@@ -2755,6 +2757,8 @@
+@@ -2755,6 +2758,9 @@
              rem_size: px(16.),
              rem_size_override_stack: SmallVec::new(),
              viewport_size: content_size,
 +            glass_worker: Arc::default(),
-+            increased_contrast: false,
++            host_increased_contrast: false,
++            system_increased_contrast: cx.increased_contrast,
              requested_width: None,
              layout_engine: Some(TaffyLayoutEngine::new()),
              root: None,
-@@ -5543,6 +5547,45 @@
+@@ -4218,6 +4224,8 @@
+     /// the contents of the new [`Scene`], use [`Self::present`].
+     #[profiling::function]
+     pub fn draw(&mut self, cx: &mut App) -> ArenaClearNeeded {
++        // Keep foregrounds, deferred paint and the backdrop in the same mode.
++        self.system_increased_contrast = cx.increased_contrast;
+         // Drain every draw in profiler builds so a previous frame's
+         // first-invalidation timestamp can't be attributed to this one.
+         #[cfg(feature = "profiler")]
+@@ -5543,6 +5551,46 @@
          self.insert_quad(quad);
      }
  
@@ -48,15 +59,16 @@
 +        Arc::strong_count(&self.glass_worker) > 1
 +    }
 +
-+    /// Increase Contrast supplied by the window host.
++    /// Whether either the host or the desktop requires increased contrast.
 +    pub fn increased_contrast(&self) -> bool {
-+        self.increased_contrast
++        self.host_increased_contrast || self.system_increased_contrast
 +    }
 +
-+    /// Refresh controls and lenses together when the host preference changes.
++    /// Clear the host request with false. The desktop preference still applies.
 +    pub fn set_increased_contrast(&mut self, enabled: bool) {
-+        if self.increased_contrast != enabled {
-+            self.increased_contrast = enabled;
++        let previous = self.increased_contrast();
++        self.host_increased_contrast = enabled;
++        if self.increased_contrast() != previous {
 +            self.refresh();
 +        }
 +    }
@@ -64,12 +76,12 @@
      /// Paint a moving thumb without rounding its two edges separately.
      /// A zero-blur shadow is one analytic rounded-rect fill. Only the
      /// raster bounds expand to cover the partially occupied edge pixels.
-@@ -5574,7 +5617,7 @@
+@@ -5574,7 +5622,7 @@
          bounds: Bounds<Pixels>,
          lens: crate::GlassLens,
      ) -> bool {
 -        self.try_paint_glass_with_contrast(bounds, lens, false)
-+        self.try_paint_glass_with_contrast(bounds, lens, self.increased_contrast)
++        self.try_paint_glass_with_contrast(bounds, lens, self.increased_contrast())
      }
  
      /// Explicit accessibility preference for the standalone renderer.
