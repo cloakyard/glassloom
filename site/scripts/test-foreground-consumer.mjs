@@ -53,7 +53,7 @@ export async function checkForeground(page, src, backend) {
       const start = performance.now();
       // Let mountSurface report its own 15 s startup failure. Keep the
       // tighter limit for foreground updates after setup.
-      const limit = phase === "startup" ? 20000 : 10000;
+      const limit = phase === "startup" || phase === "first frame without labels" ? 20000 : 10000;
       while (!test()) {
         if (state?.reason || performance.now()-start > limit) {
           throw Error([backend,phase,state?.mode,north.style.color,south.style.color,copies].join(" / "));
@@ -80,9 +80,21 @@ export async function checkForeground(page, src, backend) {
           ctx.fillRect(0,el.height/2,el.width,el.height/2);
         },onState:s => state = s});
       await wait(() => state?.backend === backend,"startup");
-      if (!gl) {
-        // onState reports submission. Finish the disabled reference draw
-        // before timing a separate label read on a cold software driver.
+      // onState reports submission. Finish the disabled reference draw
+      // before timing a separate label read on a cold software driver.
+      if (gl) {
+        const context = canvas.getContext("webgl2");
+        const fence = context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE,0);
+        if (!fence) throw Error("Missing WebGL reference fence");
+        try {
+          context.flush();
+          await wait(() => {
+            const status = context.clientWaitSync(fence,0,0);
+            if (status===context.WAIT_FAILED) throw Error("WebGL reference draw failed");
+            return status!==context.TIMEOUT_EXPIRED;
+          },"first frame without labels");
+        } finally { context.deleteSync(fence); }
+      } else {
         let painted = false;
         queue.onSubmittedWorkDone().then(() => { painted = true; });
         await wait(() => painted,"first frame without labels");
