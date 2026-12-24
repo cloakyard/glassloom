@@ -17,6 +17,38 @@ def point(seconds, x, phase="move"):
 
 
 class TouchMotionTests(unittest.TestCase):
+    def test_stationary_grip_survives_a_missing_drag_marker_without_borrowing_frames(self):
+        # One red frame for the stationary grip. The next drag starts
+        # with a green frame and cannot supply a release for this grip.
+        pts = np.array([0, .2, 1.45, 1.6, 1.9, 2.1])
+        runs = [(-1, 0), (0, 1), (2, 2), (1, 4), (2, 5)]
+        grip = [point(0, 0, "down"), point(.7, 0, "up")]
+        select = reader["slider_hold"]
+        self.assertEqual(list(select(pts, runs, grip)), [0, 1, 3])
+        with self.assertRaises(ValueError):
+            select(pts, runs, [grip[0], point(.7, 30, "up")])
+        with self.assertRaises(ValueError):
+            select(pts, runs[:1]+runs[2:], grip)
+
+    def test_slider_chart_rejects_both_an_opaque_cap_and_a_missing_cap(self):
+        check = reader["check_slider_hold"]
+        for scale in (2, 3):
+            bare = np.full((206*scale, 312*scale, 3), 210, dtype=np.uint8)
+            bare[:, 156*scale:166*scale] = [158, 191, 222]
+            bare[40*scale:46*scale, 30*scale:156*scale] = [0, 134, 254]
+            rest = bare.copy()
+            rest[31*scale:55*scale, 138*scale:174*scale] = 255
+            raised = bare.copy()
+            raised[24*scale:26*scale, 146*scale:166*scale] = [40, 100, 150]
+            check(rest, raised, rest, scale)
+            with self.assertRaisesRegex(ValueError, "rim"):
+                check(rest, bare, rest, scale)
+            with self.assertRaisesRegex(ValueError, "rail"):
+                check(rest, rest, rest, scale)
+            raised[31*scale:39*scale] = 180
+            with self.assertRaisesRegex(ValueError, "stripes"):
+                check(rest, raised, rest, scale)
+
     def test_slider_drags_skip_short_taps_and_isolate_clock_failures(self):
         # No red frame for the rail tap. The stepped drags must still be
         # paired with contacts 6 and 7, even after a corrupt earlier drag.

@@ -123,7 +123,47 @@ def export_frames(ffmpeg, output, selected, scale, half_size=(160, 39)):
                     frame.crop(box).save(output / f"{name}-{phase}.png")
 
 
-def sample(movie, output):
+def slider_hold(pts, runs, path):
+    """Isolate the initial stationary grip even if later drag markers were lost."""
+    if ([phase for phase, _ in runs[:3]] != [-1, 0, 2] or
+            [point["phase"] for point in path] != ["down", "up"] or
+            any(path[0][axis] != path[1][axis] for axis in ("x", "y"))):
+        raise ValueError("Missing stationary first slider contact")
+    down, up = runs[1][1], runs[2][1]
+    stop = runs[3][1] if len(runs) > 3 else len(pts)
+    # Use the last red frame and a blue frame from the same release.
+    # One held frame is useful for optics, never for response timing.
+    released = up + int(np.argmin(abs(pts[up:stop] - (pts[up]+.45))))
+    return {down-1: [("hold", "rest", 0)], up-1: [("hold", "lifted", 0)],
+            released: [("hold", "released", 0)]}
+
+
+def check_slider_hold(rest, lifted, released, scale):
+    """Check the rail, both chart stripes and the upper rim of SliderStudy."""
+    def patch(frame, x, y):
+        # Relative to the continuous slider centre in a 312 × 206 pt crop.
+        x, y = x+156, y+43
+        return frame[y*scale:(y+2)*scale, x*scale:(x+4)*scale, :3].mean(axis=(0, 1))
+
+    if any(frame.shape[:2] != (206*scale, 312*scale) for frame in (rest, lifted, released)):
+        raise ValueError("Unexpected slider chart crop")
+    if any(patch(frame, -10, -1).min() < 230 for frame in (rest, released)):
+        raise ValueError("Missing white cap before or after grip")
+    red, _, blue = patch(lifted, -10, -1)
+    if blue-red < 140:
+        raise ValueError("No blue rail visible through the thumb")
+    def stripes(y):
+        return patch(lifted, 3, y) - patch(lifted, -7, y)
+    chart, face = stripes(-33), stripes(-9)
+    if np.linalg.norm(chart) < 30 or face @ chart < .3 * (chart @ chart):
+        raise ValueError("Backdrop stripes lost through the thumb")
+    # A missing cap also exposes the chart and rail. Require a separate
+    # edge response above the resting silhouette before accepting the crop.
+    if np.max(abs(patch(lifted, -7, -19) - patch(rest, -7, -19))) < 8:
+        raise ValueError("Missing lifted slider rim")
+
+
+def sample(movie, output, hold_only=False):
     def probe(*args):
         return json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0",
                                                    *args, "-of", "json", movie]))
@@ -140,6 +180,18 @@ def sample(movie, output):
     assert len(samples) == len(pts)
     colors = np.where(np.ptp(samples, axis=1) > 150, np.argmax(samples, axis=1), -1)
     runs = [(color, next(indices)[0]) for color, indices in groupby(enumerate(colors), key=lambda v: v[1])]
+    if hold_only:
+        if conditions.get("fixture") != "sliders":
+            raise ValueError("Use a SliderStudy recording")
+        selected = slider_hold(pts, runs, json.loads((output/"gesture-1.json").read_text()))
+        export_frames(ffmpeg, output, selected, scale, (156, 103))
+        frames = []
+        for name in ("rest", "lifted", "released"):
+            with Image.open(output/f"hold-{name}.png") as frame:
+                frames.append(np.array(frame.convert("RGB")))
+        check_slider_hold(*frames, scale)
+        print("Visible slider rail, backdrop and rim at", scale, "×. Still frames only.")
+        return
     if conditions.get("fixture") == "sliders":
         paths = sorted(output.glob("gesture-*.json"))
         if [p.name for p in paths] != [f"gesture-{n}.json" for n in range(1, 8)]:
@@ -198,5 +250,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("movie", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--slider-hold", action="store_true",
+                        help="Check stationary slider optics independently of drag timing")
     args = parser.parse_args()
-    sample(args.movie, args.output)
+    sample(args.movie, args.output, args.slider_hold)

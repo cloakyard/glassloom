@@ -3925,6 +3925,15 @@ Use `./scripts/compare-touch --tabs iPhone` or `./scripts/compare-touch --tabs i
 
 Use `./scripts/compare-touch --sliders iPhone` or `./scripts/compare-touch --sliders iPad` for two 252 pt tracks. The continuous slider starts at halfway. The second has five stops. Match the numbered contact files to the holds, end pull, return, rail presses and stepped drags in the test log. Each `Slider result` reports the continuous value in thousandths and the step from 0 to 4.
 
+Set `capture` to the extracted folder containing `light.mp4` and `light/`. Install FFmpeg, ffprobe, Pillow and NumPy. Run the two checks independently from the repository root. For dark mode replace `light` with `dark` in both paths.
+
+```sh
+python3 scripts/sample-touch.py --slider-hold "$capture/light.mp4" "$capture/light"
+python3 scripts/sample-touch.py "$capture/light.mp4" "$capture/light"
+```
+
+The first command checks the resting cap, visible rail, transmitted stripes, upper rim and released cap. Inspect `hold-rest.png`, `hold-lifted.png` and `hold-released.png` at native scale. Even one held frame can show the optics. The second command measures the four drags. Use only the poses listed in `timeline.json`. Missing markers, a backwards clock or drift over 100 ms can prevent timing comparisons.
+
 Use `./scripts/compare-touch --presentations iPhone` or `./scripts/compare-touch --presentations iPad` to compare a sheet, an alert and a full-screen cover. Watch the stepper change the progress indicator, then check the partial pull and release. The test verifies that the value survives dismissal, cancellation and the cover before Reset clears it.
 
 [SwiftUI simulator captures](https://github.com/cloakyard/glassloom/actions/runs/51584271733) used XCTest touch on build 23F77. With the same 260 pt detent, SwiftUI chose different visible bounds.
@@ -3935,8 +3944,6 @@ Use `./scripts/compare-touch --presentations iPhone` or `./scripts/compare-touch
 | iPad (A16) · iPadOS 26.5 | 820 × 1180 | 580 × 260 | 270 |
 
 Pulling the title down 42–42.5 pt moved both sheets about 31 pt. The title returned to its original position on release. Treat these as geometry samples. The recording clock can jump between frames. Some contacts belong to a system window, so check the movie and test log alongside the host view’s contact files. [Web sheet detents](../ports/web/README.md#swipe-a-row-and-resize-a-sheet) specify the full visible height, including safe-area padding.
-
-To inspect the four drags at native resolution, set `capture` to the directory containing `light.mp4` and its `light/` folder. With FFmpeg, ffprobe, Pillow and NumPy installed, run `python3 scripts/sample-touch.py "$capture/light.mp4" "$capture/light"` from the repository root. Substitute `dark` in both paths for dark mode. Use only the PNGs listed in `timeline.json`. A backwards movie clock or more than 100 ms of drift at movement or release excludes that drag. A missing frame leaves that pose unmeasured.
 
 The exploratory studies accept a 26.x simulator when 27.x is unavailable. With XCTest touch input on an iPhone 17 simulator running iOS 26.5, the four-command menu measured about 250 × 208 pt. The raised middle tab measured about 116 × 73 pt on a 274 pt bar. Compare at the same bar width and screen scale. Gaps in the recording can hide the first frames of a tap. Only the dedicated 27.x run counts towards release verification.
 
