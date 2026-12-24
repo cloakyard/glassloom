@@ -63,7 +63,10 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
                options connectionOptions: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene else { return }
         let window = UIWindow(windowScene: scene)
-        window.rootViewController = UIHostingController(rootView: InteractionControls(model: InteractionModel()))
+        let study = ProcessInfo.processInfo.environment["GLASS_TOUCH_APPEARANCE"]
+        let scheme: ColorScheme? = study.map { $0 == "dark" ? .dark : .light }
+        window.rootViewController = UIHostingController(rootView: InteractionControls(
+            model: InteractionModel(), studyScheme: scheme))
         self.window = window
         window.makeKeyAndVisible()
         let conditions: [String: Any] = [
@@ -71,6 +74,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "device": ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? UIDevice.current.model,
             "platform": window.traitCollection.userInterfaceIdiom == .pad ? "iPadOS" : "iOS",
             "width": window.bounds.width, "height": window.bounds.height,
+            "backdrop": study ?? "uniform",
             "maximumFramesPerSecond": scene.screen.maximumFramesPerSecond,
             "markerY": window.bounds.midY + 229,
             "reduceMotion": UIAccessibility.isReduceMotionEnabled,

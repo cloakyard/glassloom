@@ -3,10 +3,24 @@ import SwiftUI
 /// Shared by the pointer and touch fixtures. All three controls retain their system styles.
 struct InteractionControls: View {
     @ObservedObject var model: InteractionModel
+    var studyScheme: ColorScheme? = nil
 
     var body: some View {
         ZStack {
-            Color(red: 0.22, green: 0.56, blue: 0.64)
+            if let scheme = studyScheme {
+                // Vertical steps make it possible to distinguish a refracted
+                // edge from a moving translucent fill in the recording.
+                let base = scheme == .dark ? 0.16 : 0.83
+                Color(white: base).overlay {
+                    HStack(spacing: 0) {
+                        ForEach(0..<32, id: \.self) { i in
+                            Color.blue.opacity(i.isMultiple(of: 2) ? 0.25 : 0).frame(width: 10)
+                        }
+                    }
+                }.accessibilityHidden(true)
+            } else {
+                Color(red: 0.22, green: 0.56, blue: 0.64)
+            }
             Button("Soundings") { model.actions += 1 }
                 .buttonStyle(.glass)
                 .controlSize(.large)
@@ -34,7 +48,7 @@ struct InteractionControls: View {
             #endif
         }
         .ignoresSafeArea()
-        .preferredColorScheme(.light)
+        .preferredColorScheme(studyScheme ?? .light)
     }
 }
 

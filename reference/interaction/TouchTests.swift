@@ -1,6 +1,56 @@
 import XCTest
 
 final class TouchTests: XCTestCase {
+    // Kept separate from the six drags with strict timing checks on OS 27.
+    func testStudyLight() { study("light") }
+    func testStudyDark() { study("dark") }
+
+    private func study(_ appearance: String) {
+        let app = XCUIApplication()
+        app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance
+        XCUIDevice.shared.orientation = .portrait
+        app.launch()
+        let button = app.buttons["Soundings"]
+        guard button.waitForExistence(timeout: 15) else { return XCTFail("No controls") }
+        func point(_ control: XCUIElement, _ x: CGFloat = 0.5) -> XCUICoordinate {
+            control.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5))
+        }
+        func drag(_ from: XCUICoordinate, _ dx: CGFloat, _ dy: CGFloat = 0) {
+            from.press(forDuration: 0.5, thenDragTo: from.withOffset(CGVector(dx: dx, dy: dy)),
+                       withVelocity: 80, thenHoldForDuration: 0.5)
+        }
+        button.tap()
+        drag(point(button), 19)
+        drag(point(button), 140, -45)
+        let picker = app.segmentedControls.buttons
+        let near = picker["Near"].firstMatch, far = picker["Far"].firstMatch
+        drag(point(near), 168)
+        XCTAssertTrue(far.isSelected)
+        drag(point(far), -168)
+        XCTAssertTrue(near.isSelected)
+        picker["Mid"].firstMatch.press(forDuration: 0.55)
+        XCTAssertTrue(picker["Mid"].firstMatch.isSelected)
+
+        let slider = app.sliders.firstMatch
+        let initial = slider.value as? String
+        drag(point(slider, 0.27), 116)
+        let high = slider.value as? String
+        XCTAssertNotEqual(high, initial)
+        drag(point(slider, 0.73), -116)
+        XCTAssertNotEqual(slider.value as? String, high)
+
+        let toggle = app.switches.firstMatch
+        let left = point(toggle, 0.3), right = point(toggle, 0.7)
+        drag(left, 34)
+        XCTAssertEqual(toggle.value as? String, "1")
+        drag(right, -34)
+        XCTAssertEqual(toggle.value as? String, "0")
+        // Pause near the midpoint to see when the rail switches colour.
+        drag(left, 10)
+        toggle.tap()
+        Thread.sleep(forTimeInterval: 0.8)
+    }
+
     func testNativeGestures() {
         let app = XCUIApplication()
         XCUIDevice.shared.orientation = .portrait
