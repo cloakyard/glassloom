@@ -105,20 +105,25 @@ def prepare(work, requested):
 
 
 def prepare_controls(tree):
-    # Keep the real Linux features, dependencies and AccessKit build script.
-    # Examples and platform replay binaries still use the pinned adapter.
+    # Use the same public examples and AccessKit build script. Private
+    # renderer recovery and presentation probes are specific to the old port.
     linux = ROOT / "ports/linux"
     target = tree / "glassloom-check"
     target.mkdir()
-    manifest = (linux / "Cargo.toml").read_text().split("[profile.dev]")[0]
-    manifest = re.sub(r"(?m)^gpui_(wgpu|linux) = .*\n", "", manifest)
+    manifest = (linux / "Cargo.toml").read_text()
+    manifest = re.sub(r"(?m)^gpui_wgpu = .*\n", "", manifest)
+    manifest = re.sub(r"(?m)^gpui_linux = .*",
+                      'gpui_linux = { package = "gpui_platform_linux", path = "../crates/gpui_platform_linux" }',
+                      manifest)
     manifest = manifest.replace('"gpui_linux/glass-presentation-probe"', '')
     manifest = manifest.replace("../../.deps/zed-linux/crates/gpui", "../crates/gpui")
-    manifest = manifest.replace('"../../crates/glassloom/src/lib.rs"',
-                                json.dumps(str(ROOT / "crates/glassloom/src/lib.rs")))
+    manifest = re.sub(r'"\.\./\.\./crates/glassloom/([^"]+)"',
+                      lambda m: json.dumps(str(ROOT / "crates/glassloom" / m[1])), manifest)
     config = tomllib.loads(manifest)
-    if config["dependencies"]["gpui"].get("path") != "../crates/gpui" or ".deps/" in manifest:
+    if (config["dependencies"]["gpui"].get("path") != "../crates/gpui"
+            or ".deps/" in manifest or not config.get("example")):
         raise SystemExit("Review the Linux manifest before testing standalone GPUI")
+    print(f"Testing Glassloom with {len(config['example'])} Linux examples", flush=True)
     (target / "Cargo.toml").write_text(manifest)
     shutil.copyfile(linux / "build.rs", target / "build.rs")
     shutil.copyfile(tree / "Cargo.lock", target / "Cargo.lock")
@@ -157,6 +162,8 @@ def main():
                         "--target-dir", work / "target", "--lib"], cwd=tree, check=True)
         subprocess.run(["cargo", "+stable", "test", "--target-dir", work / "target", "--lib"],
                        cwd=controls, check=True)
+        subprocess.run(["cargo", "+stable", "check", "--locked", "--target-dir", work / "target",
+                        "--examples"], cwd=controls, check=True)
 
 
 if __name__ == "__main__":

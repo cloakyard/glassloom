@@ -11,6 +11,9 @@ on:
       - 'scripts/ordinary_shader.py'
       - 'rust-toolchain.toml'
       - 'crates/glassloom/src/**'
+      - 'crates/glassloom/examples/**'
+      - 'reference/interaction/adaptive.steps'
+      - 'src/probe_profile.rs'
       - 'patches/upstream/**'
       - 'patches/zed-linux-*.patch'
       - 'patches/touch_route.rs'
@@ -45,6 +48,9 @@ jobs:
             patches
             ports/linux/renderer
             crates/glassloom/src
+            crates/glassloom/examples
+            reference/interaction
+            src
             scripts
             shaders
       - name: Install stable Rust and software Vulkan

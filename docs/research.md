@@ -386,7 +386,16 @@ On Linux, run [`scripts/check-gpui`](../scripts/check-gpui) with stable Rust, Py
 
 The [scene patch](../patches/upstream/scene.patch) splits layers at each backdrop read. The [wgpu renderer](../patches/upstream/wgpu.patch) limits its opaque prepass to the quads before the next read. On December 24, 2026, Rust 1.101.0 and GPUI 0.3.0 passed all 54 renderer tests on Linux with SwiftShader. In the [pixel test](../patches/upstream/glass_test.rs), stripes moved nine pixels and returned. An opaque sibling touching or crossing the lens left every exposed pixel within three channel levels of its reference. Set `GLASSLOOM_CAPTURE_DIR` to keep the six PNGs.
 
-The Linux control library and GPUI’s X11 and Wayland adapter compile against this tree. It shares the input, focus, text and disabled-state patches with the shipping port. Increase Contrast currently comes from the host via `Window::set_increased_contrast`. Automatic desktop preferences, live Wayland and X11 input, Metal, D3D11 and the package checks remain open. The release paths keep the reviewed GPUI 0.2.2 desktop archive and Linux revision. The [Windows render loop](https://github.com/zed-industries/gpui/blob/v0.3.0/crates/gpui_renderer_d3d11/src/directx_renderer.rs#L417-L476) needs the same opaque prepass check before enabling glass.
+The check also runs the Glassloom library tests and type-checks every example listed in the [Linux manifest](../ports/linux/Cargo.toml). All 52 examples compiled with GPUI 0.3.0. Under Xvfb and SwiftShader, simulated mouse input activated the button once after leaving and re-entering, switched the toggle on, dragged the slider to 80% and selected Far in the picker. The slider also responded to the Right arrow key.
+
+To try a control on a Linux desktop, keep this checkout in place and run the following commands. Substitute `button`, `switch` or `picker` for `slider` to compare interactions.
+
+```sh
+scripts/check-gpui --prepare /tmp/gpui-review
+cargo +stable run --manifest-path /tmp/gpui-review/glassloom-check/Cargo.toml --example slider
+```
+
+This port shares input, focus, text and disabled-state patches with the shipping port. Increase Contrast currently comes from the host via `Window::set_increased_contrast`. Automatic desktop preferences, physical input under Wayland and X11, Metal, D3D11 and package checks remain open. Release builds keep the reviewed GPUI 0.2.2 desktop archive and Linux revision. The [Windows render loop](https://github.com/zed-industries/gpui/blob/v0.3.0/crates/gpui_renderer_d3d11/src/directx_renderer.rs#L417-L476) needs the same opaque prepass check before enabling glass.
 
 <a id="where-this-fits-in-zeds-current-gpui"></a>
 
