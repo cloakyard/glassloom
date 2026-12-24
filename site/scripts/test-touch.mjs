@@ -307,6 +307,29 @@ async function touchscreen(browser, errors) {
     await send("touchStart",strip(.85));
     await send("touchEnd");
     await page.waitForFunction(() => document.querySelector("output[name=sound]").value === "Ping");
+    // Only the selected face can be picked up and moved by touch.
+    await send("touchStart",strip(.85));
+    await send("touchMove",strip(.5));
+    assert.equal(await sound.innerText(),"Ping");
+    await send("touchEnd");
+    assert.equal(await sound.innerText(),"Drop");
+    await send("touchStart",strip(.5));
+    await send("touchMove",strip(.85));
+    await send("touchEnd");
+    assert.equal(await sound.innerText(),"Ping");
+    const previews = page.locator("input[name=previews]");
+    const thumb = await points(previews);
+    await previews.evaluate(el=>{
+      window.switchEdits = [];
+      el.addEventListener("change",()=>switchEdits.push(el.checked));
+    });
+    await send("touchStart",thumb(.7));
+    await send("touchMove",thumb(.25));
+    assert(await previews.isChecked());
+    await send("touchEnd");
+    assert(!await previews.isChecked());
+    await previews.tap();
+    assert.deepEqual(await page.evaluate(()=>switchEdits),[false,true]);
     const point = await points(volume);
     await volume.evaluate(el => {
       window.commits = [];

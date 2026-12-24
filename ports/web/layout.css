@@ -4,6 +4,92 @@
 }
 .gl-material-secondary { color: var(--gl-material-secondary, CanvasText); }
 
+/* The optical rail is 32pt tall. Neighbouring hit regions meet above and
+   below it too. Only the face moves, so hit testing never follows the lens. */
+.gl-segmented {
+  --gl-lift: 0;
+  position: relative; isolation: isolate; display: grid;
+  grid-auto-flow: column; grid-auto-columns: minmax(44px,1fr);
+  min-height: 44px; max-width: 100%; touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+}
+.gl-segmented::before, .gl-segmented::after {
+  content: ""; position: absolute; pointer-events: none; border-radius: 999px; z-index: -1;
+}
+.gl-segmented::before { inset: 6px 0; background: light-dark(#0000000d,#ffffff16); }
+.gl-segmented::after {
+  inset-block: 8px; inset-inline-start: 0; width: calc(100% / var(--gl-count,1));
+  background-color: color-mix(in srgb,light-dark(white,#ffffff47),transparent calc(90% * var(--gl-lift)));
+  box-sizing: border-box;
+  border: 2px solid transparent; background-clip: padding-box;
+  border-block-width: 0;
+  transform: translateX(calc(var(--gl-sign,1) * var(--gl-index,0) * 100%))
+    scale(calc(1 + .21 * var(--gl-lift)),calc(1 + .46 * var(--gl-lift)));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / calc(.6 * var(--gl-lift))),
+    0 4px 10px rgb(18 36 62 / calc(.14 * var(--gl-lift)));
+}
+.gl-segmented:dir(rtl) { --gl-sign: -1; }
+.gl-segmented:not(:has(> [aria-checked=true]))::after { display: none; }
+/* Rounded hit regions leave dead zones along shared corners. */
+.gl-segmented > button[role=radio] {
+  display: block; margin: 0; min-width: 0; min-height: 44px; padding: 8px;
+  border: 0; border-radius: 0; color: inherit; background: transparent;
+  font: 500 .8125rem/1.2 system-ui,sans-serif; box-shadow: none;
+  cursor: pointer; overflow-wrap: anywhere; touch-action: pan-y pinch-zoom;
+}
+.gl-segmented > button[role=radio][aria-checked=true] { font-weight: 600; }
+.gl-segmented > button[role=radio]:disabled { opacity: .45; cursor: default; }
+.gl-segmented > button[role=radio]:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+.gl-segmented > button[role=radio][data-pressed][aria-checked=false] { opacity: .65; }
+.gl-segmented[data-gl-picker-ink]::before,
+.gl-segmented[data-gl-picker-ink] > button[role=radio] { opacity: 0; }
+.gl-segmented[data-gl-picker-ink]::after { background: transparent; }
+@media (forced-colors: active), (prefers-contrast: more) {
+  .gl-segmented > button[role=radio][aria-checked=true] { text-decoration: underline; }
+}
+
+/* Keep the input above the optics. Its full hit region and label remain
+   native even while the raised thumb extends beyond the rail. */
+.gl-switch {
+  position: relative; display: inline-block; flex: none;
+  width: 63px; height: 44px; vertical-align: middle;
+  --gl-switch-on: light-dark(#34c759,#30d158);
+  --gl-switch-off: light-dark(#20203040,#c5c5d65c);
+}
+.gl-switch > input[type=checkbox] {
+  appearance: none; position: absolute; inset: 0; width: 100%; height: 100%;
+  border: none; opacity: 0; margin: 0; cursor: pointer; touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+}
+.gl-switch-track {
+  --gl-slide: 0;
+  position: absolute; inset: 8px 0; border-radius: 99px; pointer-events: none;
+  background-color: var(--gl-switch-off);
+}
+.gl-switch-track[data-gl-on] { background-color: var(--gl-switch-on); }
+.gl-switch:has(> input:checked) .gl-switch-track { --gl-slide: 1; }
+.gl-switch:has(> input:dir(rtl)) .gl-switch-track { direction: rtl; }
+.gl-switch-thumb {
+  --gl-lift: 0;
+  position: absolute; inset-block-start: 2px; inset-inline-start: calc(2px + var(--gl-slide) * 22px);
+  width: 37px; height: 24px; border-radius: 99px;
+  transform: scale(calc(1 + .58 * var(--gl-lift)),calc(1 + .56 * var(--gl-lift)));
+  background: rgb(255 255 255 / calc(1 - .86 * var(--gl-lift)));
+}
+.gl-switch-thumb[data-lift] {
+  backdrop-filter: blur(1px); -webkit-backdrop-filter: blur(1px);
+  box-shadow: inset 0 1px 1px #ffffffa3, inset 0 -1px 1px #ffffff7a,
+    inset 1px 0 1px #1b2b3466, 0 3px 9px #0e16321f;
+}
+.gl-switch-track:has(> [data-gl-live][data-lift]) { opacity: 0; }
+.gl-switch:has(> input:focus-visible) .gl-switch-track { outline: 2px solid currentColor; outline-offset: 3px; }
+.gl-switch:has(> input:disabled) { opacity: .45; }
+.gl-switch > input:disabled { cursor: default; }
+@media (forced-colors: active), (prefers-contrast: more) {
+  .gl-switch > .gl-switch-track { display: none; }
+  .gl-switch > input[type=checkbox] { appearance: auto; opacity: 1; }
+}
+
 /* One fixed native hit region, two optical layers for the track and thumb. */
 .gl-media-slider { position: relative; height: 44px; }
 .gl-media-slider > input[type=range] {

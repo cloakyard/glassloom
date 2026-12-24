@@ -1,4 +1,5 @@
 ---
+import "../../../../ports/web/layout.css";
 import Frame from "../../layouts/Frame.astro";
 import Icon from "../../components/Icon.astro";
 import {places} from "../../places";
@@ -68,10 +69,10 @@ import {places} from "../../places";
         <h2 id="settings-heading">Library Settings</h2>
         <p id="settings-hint">Changes apply to all open Library tabs.</p>
         <label>Profile <input name="profile" type="text" maxlength="40" autocomplete="off" autofocus /></label>
-        <label>Show previews <input name="previews" type="checkbox" role="switch" checked /></label>
+        <label>Show previews <span data-gl-switch><input name="previews" type="checkbox" role="switch" checked /></span></label>
         <div class="setting-row">
           <span id="size-label">Label size</span>
-          <div role="radiogroup" aria-labelledby="size-label" aria-describedby="size-help">
+          <div class="gl-segmented" role="radiogroup" aria-labelledby="size-label" aria-describedby="size-help">
             {["Small", "Medium", "Large"].map(size =>
               <button type="button" role="radio" aria-checked={size === "Medium" ? "true" : "false"}>{size}</button>)}
           </div>
@@ -188,15 +189,10 @@ import {places} from "../../places";
   [data-settings] { width: 30rem; padding: clamp(16px, 4vw, 28px); }
   [data-settings] :is(label, .setting-row) { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
   [data-settings] [type=text] { flex: 0 1 16rem; }
-  [data-settings] [type=checkbox] { width: 1.25rem; height: 1.25rem; margin: 0; }
   [data-settings] [type=range] { width: 100%; margin: 8px 0 0; }
   [data-settings] p { margin: 12px 0 0; }
   #size-help { color: var(--site-ink-secondary); font-size: var(--site-text-label); }
-  [role=radiogroup] { display: flex; flex-wrap: wrap; gap: 3px; background: var(--site-surface-soft); border-radius: 10px; padding: 3px; }
-  [role=radio] { background: transparent; border: 0; border-radius: 8px; padding: 8px 12px; flex: 1 0 5.75em; touch-action: pan-y pinch-zoom; }
-  [role=radio][aria-checked=true] { background: var(--site-surface); box-shadow: 0 1px 4px #07173526; font-weight: 600; }
-  [role=radio][data-pressed] { background: var(--site-accent-soft); }
-  [role=radio]:focus { outline: 2px solid var(--site-accent); }
+  .gl-segmented { width: min(100%, 18rem); }
   @media (any-pointer: coarse) {
     [role=option], [role=menuitem], [data-settings] :is(label:has(input), input[type=range], button),
     .choices button, [data-open-settings] { min-height: 44px; }

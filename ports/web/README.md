@@ -475,7 +475,7 @@ In the 0.3 development build each renderer gets **15 seconds** for asynchronous 
 
 WebGL 2 submits both shader stages before checking the link. It uses `KHR_parallel_shader_compile` when available. Otherwise it waits for a GPU fence before querying the link status. This gives the browser time to process input, but setup can take longer and the final check may still block.
 
-Each mounted surface gets one automatic recovery, including a loss during setup. WebGPU requests a replacement device. WebGL 2 waits for the browser to restore its context before rebuilding the shaders. A context loss before the first presentation caps automatic resolution at one backing pixel per CSS pixel on recovery.
+Each mounted surface gets one automatic recovery, including a loss during setup. WebGPU requests a replacement device. WebGL 2 waits for the browser to restore its context before rebuilding the shaders. On a high-density display, the first WebGL submission is confirmed with a nonblocking GPU fence. A context loss before confirmation caps automatic resolution at one backing pixel per CSS pixel on recovery.
 
 WebGL can also report `OUT_OF_MEMORY` without losing the context. If the first draw used automatic resolution above 1×, Glassloom releases that frame and uses the same recovery allowance to retry at 1× with a full backdrop upload. CSS geometry stays unchanged. An explicit `pixelRatio` takes precedence. Further failures leave controls editable in opaque mode. Check for `webgl-memory` in `onState` when troubleshooting.
 
@@ -1298,7 +1298,31 @@ For DOM layout pass `layers: [{target, material}, …]` to `mountSurface` in pla
 
 ## Navigate Settings
 
-[The picker](picker.mjs) uses one tab stop. Its owner provides the selected index, updates disabled indices and accepts selection changes. Arrows preview, Space commits and Escape cancels. The host keeps a disabled selection visible. A finger must lift on the same enabled option. A second contact, Escape, lost capture, resizing or a change in availability during a press cancels the tap. Mouse and pen drags can slide between options. On coarse pointers, reserve at least 44 × 44 CSS pixels per option and allow `touch-action: pan-y pinch-zoom` so the page can still scroll and zoom. [Preferences](preferences.mjs) coordinates the switch, number input, sound picker and volume range. Tab can leave the form.
+[Preferences](preferences.mjs) coordinates the switch, number field, sound picker and volume range. [Library settings](library-settings.mjs) uses the same picker and switch. To use them separately, load `layout.css` from the Web package and import `mountPicker` and `mountSwitch` from its `index.mjs`.
+
+```html
+<div class="gl-segmented" role="radiogroup" aria-label="View">
+  <button type="button" role="radio">Playing</button>
+  <button type="button" role="radio">Queue</button>
+  <button type="button" role="radio">Favorites</button>
+</div>
+<label>Repeat <span><input type="checkbox" role="switch" id="repeat"></span></label>
+```
+
+```js
+const group = document.querySelector(".gl-segmented");
+const picker = mountPicker(group, index => picker.update(index));
+picker.update(0);
+const repeat = mountSwitch(document.querySelector("#repeat"));
+```
+
+- The [picker](picker.mjs) has one tab stop. Arrows preview, Space commits and Escape cancels. Call `picker.update(index, disabledIndices)` when the selection or availability changes. A finger can drag the selected segment. Other segments accept taps. Releasing over a disabled segment or outside the strip cancels. Mouse and pen can slide from any enabled option.
+- The [switch](switch.mjs) keeps the checkbox, its label and native change events. Drag across the midpoint and release to commit. Reverse before lifting to keep the previous value. Call `repeat.refresh()` after setting `checked` directly. For the two settings controllers, add `data-gl-switch` to the wrapper to opt in.
+- Keep each segment at least 44 CSS pixels wide. Both controls reserve 44 pixels vertically and allow vertical scrolling and pinch zoom. Call `destroy()` on each controller when removing the view.
+
+For refraction, pass `{invalidate: () => surface.invalidate()}` as the final options argument to both mounts. Include `...picker.layers, ...repeat.layers` in the surface’s ordered layers. Use a full backdrop, or put a panel under both controls in overlay mode. The picker lens supports one line of plain text per segment. Keep the controls above the canvas without an intervening opaque fill. The layers paint only during lift. Without a surface the controls use CSS.
+
+Both mounts accept `spring`, `profiles`, `zoom` and `dispersion`. The default spring uses a 245 ms duration, 0.18 bounce and 82 ms minimum lift. Reduce Motion skips the lift. The switch uses 1.12× magnification and the picker uses 1.025× to keep labels close to their resting size.
 
 The [touch replay](../../evidence/web/touch.json) checks switching from touch to keyboard and mouse, rollback and scrolling. Touch-opened menus use larger rows even when the browser sends a mouse click after the tap.
 

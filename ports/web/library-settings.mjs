@@ -1,5 +1,6 @@
 import {mountTouchSlider} from "./slider.mjs";
 import {mountPicker} from "./picker.mjs";
+import {mountSwitch} from "./switch.mjs";
 
 const initial = {profile: "Home", previews: true, size: "Medium", strength: 50};
 const sizes = ["Small", "Medium", "Large"];
@@ -68,6 +69,7 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
   const state = {...initial};
   let beforeComposition;
   const slider = mountTouchSlider(strength);
+  const toggle = previews.parentElement.matches("[data-gl-switch]") ? mountSwitch(previews) : null;
   slider.setValue(state.strength);
   const change = share(channelName, (key, value) => {
     if (key === "strength") slider.setValue(value);
@@ -78,7 +80,10 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
     if (key === "strength" && state.strength === value) return;
     state[key] = value;
     if (beforeComposition === undefined && profile.value !== state.profile) profile.value = state.profile;
-    previews.checked = state.previews;
+    if (previews.checked !== state.previews) {
+      previews.checked = state.previews;
+      toggle?.refresh();
+    }
     if (key === "size") picker.update(sizes.indexOf(state.size));
     const percent = state.strength + "%";
     strength.setAttribute("aria-valuetext", percent);
@@ -103,6 +108,7 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
     open();
   }, {signal});
   dialog.addEventListener("close", slider.cancel, {signal});
+  if (toggle) dialog.addEventListener("close", toggle.cancel, {signal});
   root.addEventListener("keydown", event => {
     if (event.key !== "," || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey ||
         event.isComposing || event.defaultPrevented) return;
@@ -134,6 +140,7 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
     events.abort();
     if (dialog.open) dialog.close();
     slider.destroy();
+    toggle?.destroy();
     picker.destroy();
   }};
 }

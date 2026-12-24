@@ -1,4 +1,5 @@
 ---
+import "../../../../ports/web/layout.css";
 import Frame from "../../layouts/Frame.astro";
 import report from "../../../../evidence/web/glass/results.json";
 const locks = [["drop", "Drop", "D"], ["sound", "All sounds", "A"], ["previews", "Previews", "V"], ["section", "Both alerts", "B"]];
@@ -17,7 +18,7 @@ const locks = [["drop", "Drop", "D"], ["sound", "All sounds", "A"], ["previews",
         <h2>Notifications</h2>
         <div class="rows">
           <label>Show notification previews on the lock screen
-            <input type="checkbox" name="previews" role="switch" checked />
+            <span data-gl-switch><input type="checkbox" name="previews" role="switch" checked /></span>
           </label>
           <label>Repeat alerts <input type="number" name="repeats" min="0" max="5" value="1" /></label>
         </div>
@@ -25,7 +26,7 @@ const locks = [["drop", "Drop", "D"], ["sound", "All sounds", "A"], ["previews",
         <div class="rows">
           <div class="row">
             <span id="sound-label">Notification sound</span>
-            <div role="radiogroup" aria-labelledby="sound-label" aria-describedby="keyboard">
+            <div class="gl-segmented" role="radiogroup" aria-labelledby="sound-label" aria-describedby="keyboard">
               {["Bell", "Drop", "Ping"].map((name, i) =>
                 <button type="button" role="radio" aria-checked={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{name}</button>)}
             </div>
@@ -116,16 +117,9 @@ const locks = [["drop", "Drop", "D"], ["sound", "All sounds", "A"], ["previews",
     form [role=radio] { min-width: 44px; min-height: 44px; }
   }
   [type=number] { width: 4.3em; font: inherit; padding: 4px 6px; background: light-dark(white, #333843); color: inherit; border-radius: 6px; border: 1px solid var(--site-line-control); }
-  [role=switch] { appearance: none; flex: none; width: 44px; height: 26px; margin: 0; background: #818896; border-radius: 20px; padding: 3px; }
-  [role=switch]::before { display: block; content: ""; width: 20px; height: 20px; background: white; box-shadow: 0 1px 4px #0003; border-radius: 50%; }
-  [role=switch]:checked { background: #086cd5; }
-  [role=switch]:checked::before { margin-inline-start: auto; }
-  [role=radiogroup] { display: flex; max-width: 100%; border-radius: 8px; background: light-dark(#12192717, #ffffff21); }
-  [role=radio] { min-width: 0; padding: 6px clamp(8px, 1vw, 16px); background: none; color: inherit; border: none; font: inherit; border-radius: 7px; touch-action: pan-y pinch-zoom; }
-  [aria-checked=true] { background: #085fca; color: white; }
-  [data-pressed] { background: light-dark(#1419313d, #ffffff38); }
+  .gl-segmented { width: min(100%, 15rem); }
   form :disabled { opacity: .52; }
-  form :focus-visible, [role=radio]:focus { outline: 3px solid light-dark(#166dd1, #93caff); outline-offset: 2px; }
+  form :focus-visible { outline: 3px solid light-dark(#166dd1, #93caff); outline-offset: 2px; }
   form p { margin: 14px 0 0 6px; color: inherit; }
   output { font-variant-numeric: tabular-nums; }
   aside { font-size: var(--site-text-body); }
@@ -138,8 +132,6 @@ const locks = [["drop", "Drop", "D"], ["sound", "All sounds", "A"], ["previews",
   .notes p { margin-block: 12px; }
   @media(max-width: 760px) { .web-trial:not([hidden]) { grid-template-columns: minmax(0, 1fr); } }
   @media(forced-colors: active) {
-    [role=switch] { appearance: auto; }
-    [role=switch]::before { display: none; }
     [aria-checked=true] { outline: 2px solid Highlight; }
     :disabled { color: GrayText; }
   }

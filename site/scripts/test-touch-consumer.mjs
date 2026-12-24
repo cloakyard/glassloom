@@ -1,5 +1,119 @@
 import assert from "node:assert/strict";
 
+// Keep the binding unchanged through a drag, including a reversal. Read
+// actual ink from the optical layers before and after the thumb lands.
+export async function checkSwitchAndPicker(page,src) {
+  const result = await page.evaluate(async src => {
+    const {mountSwitch,mountPicker} = await import(src);
+    const form = document.body.appendChild(document.createElement("form"));
+    form.style.cssText = "position:fixed;z-index:99999;top:12px;left:12px;width:300px;padding:0;margin:0;display:block";
+    form.innerHTML = '<span><input type="checkbox" role="switch" aria-label="Repeat"></span>'+
+      '<div class="gl-segmented" role="radiogroup" aria-label="View">'+
+      ["Playing","Queue","Favorites"].map(s=>'<button type="button" role="radio">'+s+'</button>').join("")+'</div>';
+    const field = form.querySelector("input"), group = form.lastElementChild;
+    const changes = [], selections = [];
+    field.onchange = () => changes.push(field.checked);
+    const toggle = mountSwitch(field,{spring:{duration:0}});
+    const picker = mountPicker(group,i=>{ selections.push(i); picker.update(i); });
+    picker.update(0);
+    const send = (el,type,x,y=.5) => {
+      const b = el.getBoundingClientRect();
+      el.dispatchEvent(new PointerEvent("pointer"+type,{pointerId:12,pointerType:"touch",isPrimary:true,
+        clientX:b.left+b.width*x,clientY:b.top+b.height*y,cancelable:true,bubbles:true}));
+    };
+    const frame = () => new Promise(resolve=>requestAnimationFrame(resolve));
+    const expect = (ok,label) => { if (!ok) throw Error(label); };
+    const width = el=>Math.round(el.getBoundingClientRect().width);
+    expect(width(toggle.rail)===63 && width(toggle.thumb)===37 && field.offsetHeight>=44,"Switch bounds");
+    const grip = () => toggle.thumb.getBoundingClientRect().left-toggle.rail.getBoundingClientRect().left;
+    for (const dir of ["ltr","rtl"]) {
+      form.dir = dir;
+      const start = dir==="ltr" ? .3 : .7, end = 1-start;
+      const off = grip();
+      send(field,"down",start);
+      send(field,"move",end);
+      await frame();
+      expect(!field.checked && Math.abs(grip()-off)>20,"Preview must move independently of the binding");
+      send(field,"up",start);
+      send(field,"down",start);
+      send(field,"move",end);
+      send(field,"cancel",end);
+      send(field,"down",start);
+      send(field,"move",start,1.2);
+      send(field,"up",end);
+      await frame();
+      expect(!field.checked && grip()===off,"Switch reversal, cancel or vertical intent");
+      send(field,"down",start);
+      send(field,"up",end);
+      await frame();
+      expect(field.checked,"Release-only move");
+      send(field,"down",end);
+      send(field,"move",start);
+      send(field,"up",start);
+      await frame();
+      const first = dir==="ltr" ? 1/6 : 5/6, last = 1-first;
+      send(group,"down",first);
+      send(group,"move",last);
+      expect(group.lastElementChild.hasAttribute("data-pressed") && group.firstElementChild.ariaChecked==="true",
+        "Selection must wait for lift");
+      send(group,"up",first);
+      send(group,"down",first);
+      send(group,"move",last);
+      send(group,"cancel",last);
+      picker.update(0,[1]);
+      send(group,"down",first);
+      send(group,"up",.5);
+      send(group,"down",first);
+      send(group,"move",first,.9);
+      send(group,"up",last);
+      expect(!group.querySelector("[data-pressed]") && group.firstElementChild.ariaChecked==="true",
+        "Interrupted picker accepted a value");
+      send(group,"down",first);
+      send(group,"up",last);
+      send(group,"down",last);
+      send(group,"up",first);
+    }
+    // A held, off-centre grip should carry the original label offset.
+    // The track texture should survive movement between glyphs.
+    form.dir = "ltr";
+    const [strip,marker] = picker.layers;
+    await frame();
+    send(group,"down",.12);
+    for (let i=0;i<30 && Number(group.style.getPropertyValue("--gl-lift"))<.9;i++) await frame();
+    const box = group.getBoundingClientRect();
+    expect(strip.enabled() && marker.enabled(),"Missing picker magnifier");
+    const labels = strip.material(box,2);
+    send(group,"move",.39);
+    await frame();
+    const moved = strip.material(box,2), lensBox = marker.paintBounds(box);
+    expect(labels.foregroundOnly && labels.foregroundKey===moved.foregroundKey &&
+      lensBox.width>112 && lensBox.height>38 && marker.material().dispersion>0,"Picker ink or pressure lost");
+    strip.present({live:true});
+    expect(group.hasAttribute("data-gl-picker-ink"),"Picker drew labels twice");
+    send(group,"cancel",.39);
+    picker.destroy();
+    expect(!group.hasAttribute("data-gl-picker-ink"),"Detached picker hid its text");
+    toggle.destroy();
+    const live = mountSwitch(field);
+    const [track,lens] = live.layers;
+    send(field,"down",.7);
+    for (let i=0;i<30 && Number(live.thumb.dataset.lift||0)<.9;i++) await frame();
+    expect(track.enabled() && lens.enabled() && width(live.thumb)>50,"No raised switch lens");
+    const paint = layer=>layer.material(layer.target.getBoundingClientRect(),1);
+    const ink = paint(track), glass = paint(lens);
+    const center = canvas=>canvas.getContext("2d").getImageData(canvas.width/2,canvas.height/2,1,1).data[3];
+    expect(ink.foregroundOnly && glass.role==="switch" && center(ink.foreground)>0 && center(glass.foreground)<32 &&
+      glass.magnification>1 && glass.dispersion>0,"Raised thumb must expose the coloured rail");
+    send(field,"cancel",.7);
+    for (let i=0;i<60 && lens.enabled();i++) await frame();
+    expect(!track.enabled() && !lens.enabled() && width(live.thumb)===37,"Resting switch still rendering");
+    live.destroy();
+    form.remove();
+    return {changes,selections};
+  },src);
+  assert.deepEqual(result,{changes:[true,false,true,false],selections:[2,0,2,0]});
+}
+
 // Read the pixels used by the lens and the displayed fallback at the same
 // fractional position. A mirrored label alone would miss a backwards fill.
 export async function checkMediaSlider(page,src) {

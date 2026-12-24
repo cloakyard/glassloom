@@ -1,14 +1,97 @@
-import {bindContact} from "./contact.mjs";
+import {bindContact,sameBox} from "./contact.mjs";
+import {selectionMotion} from "./selection-motion.mjs";
+import {artwork,capsule} from "./dock-lens.mjs";
+import {GlassProfiles} from "./profiles.mjs";
+
+// Rasterize the text strip only when a label, selection, font or layout
+// changes. The optical face can then cross glyphs without moving the DOM.
+function pickerLayers(group,choices,state,options) {
+  const doc = group.ownerDocument, win = doc.defaultView, ink = artwork(doc);
+  const {zoom=1.025,dispersion=.6} = options;
+  if (!Number.isFinite(zoom) || zoom<1 || !Number.isFinite(dispersion) || dispersion<0 || dispersion>1)
+    throw new RangeError("Invalid picker optics");
+  const profiles = options.profiles ?? new GlassProfiles();
+  if (!options.profiles) profiles.set("frost.active.clear",0);
+  const enabled = () => state.lift>0 && !state.signal.aborted;
+  const reset = () => group.removeAttribute("data-gl-picker-ink");
+  let bounds, rendered;
+  return [
+    {target:group,enabled,material(box,scale,dark) {
+      const style = win.getComputedStyle(group);
+      const rtl = style.direction==="rtl";
+      const step = box.width/choices.length;
+      const index = rtl ? choices.length-1-state.index : state.index;
+      const width = (step-4)*(1+.21*state.lift), height = box.height-16+13*state.lift;
+      bounds = {x:box.x+(index+.5)*step-width/2,y:box.y+(box.height-height)/2,width,height};
+      const wash = win.getComputedStyle(group,"::before").backgroundColor;
+      const labels = choices.map(el=>{
+        const css = win.getComputedStyle(el);
+        return [el.textContent.trim(),css.fontWeight+" "+css.fontSize+" "+css.fontFamily,css.color,el.disabled];
+      });
+      // Return the resting fill underneath the glyphs as the lens lands.
+      // At full lift movement changes only the lens, never this texture.
+      const opacity = Math.max(0,1-2*state.lift);
+      const key = [rtl,wash,labels,opacity,opacity && index,dark];
+      rendered = true;
+      return {radius:0,foregroundOnly:true,...ink(box,scale,JSON.stringify(key),(ctx,w,h)=>{
+        ctx.save();
+        ctx.translate(0,6);
+        capsule(ctx,w,h-12);
+        ctx.fillStyle = wash;
+        ctx.fill();
+        ctx.restore();
+        if (opacity) {
+          ctx.save();
+          ctx.translate(index*step+2,8);
+          capsule(ctx,step-4,h-16);
+          ctx.globalAlpha = opacity;
+          ctx.fillStyle = dark ? "#ffffff47" : "white";
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.direction = rtl ? "rtl" : "ltr";
+        labels.forEach(([text,font,color,disabled],i)=>{
+          ctx.font = font;
+          ctx.fillStyle = color;
+          ctx.globalAlpha = disabled ? .45 : 1;
+          ctx.fillText(text,step*((rtl ? choices.length-1-i : i)+.5),h/2,step-8);
+        });
+      })};
+    },present({live}) {
+      group.toggleAttribute("data-gl-picker-ink",live && rendered && enabled());
+      rendered = false;
+    },destroy:reset},
+    {target:group,enabled,paintBounds:()=>bounds,material() {
+      const {lift} = state;
+      return {role:"switch",profiles,radius:bounds.height/2,strength:0,lift,
+        magnification:1+(zoom-1)*lift,lensOpacity:lift*(2-lift),dispersion:dispersion*lift};
+    }},
+  ];
+}
 
 // Controlled selection. The host supplies the committed index and availability on each update.
-export function mountPicker(group, onChange) {
+export function mountPicker(group, onChange, optics = {}) {
   const choices = Array.from(group.querySelectorAll('button[role="radio"]'));
+  const doc = group.ownerDocument, win = doc.defaultView;
+  const segmented = group.classList.contains("gl-segmented");
   const controller = new AbortController();
   const options = {signal: controller.signal};
   let selected = -1;
   let preview = null;
   let drag = null;
-  const active = () => choices.indexOf(document.activeElement);
+  let layers;
+  const state = {lift:0,index:0,signal:controller.signal};
+  const motion = segmented && selectionMotion(win,controller.signal,()=>selected,(index,lift)=>{
+    state.index = index;
+    state.lift = lift;
+    group.style.setProperty("--gl-index",index);
+    group.style.setProperty("--gl-lift",lift);
+    if (layers) optics.invalidate?.();
+  },optics.spring);
+  if (segmented) group.style.setProperty("--gl-count",choices.length);
+  const active = () => choices.indexOf(doc.activeElement);
   const available = i => !!choices[i] && !choices[i].disabled;
   function cursor() {
     if (available(preview)) return preview;
@@ -21,7 +104,7 @@ export function mountPicker(group, onChange) {
       button.setAttribute("aria-checked", String(i === selected));
       button.toggleAttribute("data-pressed", i === drag?.over);
     });
-    if (focus) choices[position]?.focus();
+    if (focus) choices[position]?.focus({preventScroll: !!drag});
   }
   function cancel() {
     cancelContact();
@@ -34,7 +117,7 @@ export function mountPicker(group, onChange) {
     paint(true);
   }
   function hit(e) {
-    const i = choices.indexOf(document.elementFromPoint(e.clientX, e.clientY)?.closest("button"));
+    const i = choices.indexOf(doc.elementFromPoint(e.clientX, e.clientY)?.closest("button"));
     return available(i) ? i : -1;
   }
   group.addEventListener("keydown", e => {
@@ -42,7 +125,7 @@ export function mountPicker(group, onChange) {
     const current = cursor();
     if (current < 0) return;
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      const rtl = getComputedStyle(group).direction === "rtl";
+      const rtl = win.getComputedStyle(group).direction === "rtl";
       const step = (e.key === "ArrowRight") !== rtl ? 1 : -1;
       cancel();
       let i = current;
@@ -66,23 +149,34 @@ export function mountPicker(group, onChange) {
       e.preventDefault();
       const origin = hit(e);
       if (origin < 0) return false;
-      drag = {origin, over: origin, touch: e.pointerType === "touch"};
+      drag = {origin, over: origin, touch: e.pointerType === "touch",
+        box:group.getBoundingClientRect(), direction:win.getComputedStyle(group).direction==="rtl" ? -1 : 1};
+      if (motion && origin===selected) drag.from = motion.press();
       preview = null;
       paint(true);
     },
-    move({axis}, e) {
+    move({axis,dx}, e) {
+      if (!sameBox(drag.box,group.getBoundingClientRect())) return cancelContact();
       const i = hit(e);
-      // A finger taps one option. Mouse and pen can track across the strip.
-      const over = drag.touch && (axis || i !== drag.origin) ? -1 : i;
+      // Grabbing the selected segment moves its face. Starting elsewhere
+      // remains a tap, so a scroll or boundary drift cannot choose a neighbour.
+      const slide = axis === "x" && drag.origin === selected;
+      const over = drag.touch && !slide && (axis || i !== drag.origin) ? -1 : i;
+      if (segmented && slide) {
+        const offset = dx * drag.direction * choices.length / drag.box.width;
+        motion.move(Math.max(0,Math.min(choices.length-1,drag.from+offset)));
+      }
       if (over === drag.over) return;
       drag.over = over;
       paint();
     },
     end() {
+      if (drag.from!=null) motion.release(drag.over<0);
       select(drag.over);
       return false;
     },
     cancel() {
+      if (drag.from!=null) motion.release(true);
       drag = null;
       paint();
     },
@@ -100,19 +194,39 @@ export function mountPicker(group, onChange) {
   group.addEventListener("focusout", e => {
     if (!group.contains(e.relatedTarget)) reset();
   }, options);
-  window.addEventListener("blur", reset, options);
+  win.addEventListener("blur", reset, options);
   return {
+    get layers() {
+      if (!segmented) throw new TypeError("A picker lens needs a gl-segmented text strip");
+      return layers ??= pickerLayers(group,choices,state,optics);
+    },
     update(value, unavailable = []) {
       const focused = active() >= 0;
       const blocked = new Set(unavailable);
       if (value !== selected || blocked.has(preview) ||
           (drag && (blocked.has(drag.origin) || blocked.has(drag.over)))) cancel();
+      if (motion && value!==selected) {
+        if (selected<0 || value<0) group.style.setProperty("--gl-index",value);
+        else motion.settle(selected);
+      }
       selected = value;
       choices.forEach((button, i) => { button.disabled = blocked.has(i); });
       group.setAttribute("aria-disabled", String(cursor() < 0));
       paint(focused);
     },
     focus() { paint(true); },
-    destroy() { reset(); controller.abort(); },
+    destroy() {
+      reset();
+      controller.abort();
+      if (segmented) {
+        group.style.removeProperty("--gl-count");
+        group.style.removeProperty("--gl-index");
+        group.style.removeProperty("--gl-lift");
+        if (layers) {
+          layers[0].destroy();
+          optics.invalidate?.();
+        }
+      }
+    },
   };
 }

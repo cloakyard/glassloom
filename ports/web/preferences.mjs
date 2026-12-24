@@ -1,5 +1,6 @@
 import {mountTouchSlider} from "./slider.mjs";
 import {mountPicker} from "./picker.mjs";
+import {mountSwitch} from "./switch.mjs";
 
 // Native controls keep browser editing, zoom, label association and tab traversal.
 export function mountPreferences(form, changed) {
@@ -11,6 +12,7 @@ export function mountPreferences(form, changed) {
   const options = {signal: events.signal};
   let selected = choices.findIndex(button => button.getAttribute("aria-checked") === "true");
   const locked = {};
+  const toggle = previews.parentElement.matches("[data-gl-switch]") ? mountSwitch(previews) : null;
   const picker = mountPicker(group, index => {
     selected = index;
     refresh();
@@ -28,6 +30,7 @@ export function mountPreferences(form, changed) {
       else stops[next].focus();
     }
     previews.disabled = !!disabled[0];
+    if (previews.disabled) toggle?.cancel();
     repeats.disabled = !!disabled[1];
     picker.update(selected, locked.sound ? choices.map((_, i) => i) : locked.drop ? [1] : []);
   }
@@ -54,5 +57,7 @@ export function mountPreferences(form, changed) {
   volume.addEventListener("input", display, options);
   display();
   refresh();
-  return {lock, focusSound: picker.focus, destroy() { slider.destroy(); picker.destroy(); events.abort(); }};
+  return {lock, focusSound: picker.focus, destroy() {
+    toggle?.destroy(); slider.destroy(); picker.destroy(); events.abort();
+  }};
 }

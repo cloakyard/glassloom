@@ -24,7 +24,7 @@ import {checkDocumentConsumer} from "./test-document-consumer.mjs";
 import {checkActionConsumer,checkTouchMenus} from "./test-action-consumer.mjs";
 import {checkWindowConsumer} from "./test-window-consumer.mjs";
 import {checkNavigationColumns} from "./test-navigation-columns.mjs";
-import {checkGlassFader, checkMediaSlider, checkSliderTracking, checkTouchConsumer} from "./test-touch-consumer.mjs";
+import {checkGlassFader, checkMediaSlider, checkSliderTracking, checkSwitchAndPicker, checkTouchConsumer} from "./test-touch-consumer.mjs";
 import {checkGPUFallbacks} from "./test-gpu-fallbacks.mjs";
 import {checkStandalone} from "./test-standalone-consumer.mjs";
 import {checkDockConsumer, checkPaneConsumer} from "./test-pane-consumer.mjs";
@@ -123,6 +123,7 @@ try {
         await tools.goto(new URL("tools.html",url).href);
         await checkTouchMenus(tools,"/demo/"+version+"/index.mjs");
         await checkMediaSlider(tools,"/demo/"+version+"/index.mjs");
+        await checkSwitchAndPicker(tools,"/demo/"+version+"/index.mjs");
         results.catalogs = await checkRail(tools,"/demo/"+version+"/index.mjs");
         await checkInspector(tools,"/demo/"+version+"/index.mjs");
         await checkDestinations(tools,"/demo/"+version+"/index.mjs");
