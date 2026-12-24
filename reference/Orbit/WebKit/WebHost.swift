@@ -8,6 +8,8 @@ struct OrbitWeb: App {
         WindowGroup {
             if ProcessInfo.processInfo.arguments.contains("-opticsChart") {
                 OpticsChart().ignoresSafeArea()
+            } else if ProcessInfo.processInfo.arguments.contains("-nativeOrbit") {
+                Orbit()
             } else {
                 WebPlayer().ignoresSafeArea()
             }

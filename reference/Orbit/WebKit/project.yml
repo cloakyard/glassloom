@@ -11,12 +11,14 @@ targets:
     type: application
     platform: iOS
     sources:
+      - ../Orbit
       - WebHost.swift
       - path: Orbit.html
         buildPhase: resources
       - path: observe.js
         buildPhase: resources
     settings:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) ORBIT_WEB_REFERENCE"
       PRODUCT_BUNDLE_IDENTIFIER: org.cloakyard.glass.orbitweb
       INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
       INFOPLIST_KEY_UILaunchScreen_Generation: YES

@@ -7,7 +7,7 @@ import sys
 import tempfile
 
 
-STILLS = ("BeforePull", "AfterPull", "OrbitFrosted", "OrbitClear")
+STILLS = ("BeforePull", "AfterPull", "SwiftUIRegular", "SwiftUIMenu", "OrbitFrosted", "OrbitClear")
 
 
 def sim(*args, timeout=60):

@@ -488,6 +488,7 @@ struct Orbit: View {
                             ForEach(Finish.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                         }
                     } label: { Label(finish.rawValue, systemImage: "square.3.layers.3d") }
+                    .accessibilityIdentifier("OrbitGlassMenu")
                     #endif
                     Button { dark.toggle() } label: {
                         Image(systemName: dark ? "sun.max" : "moon")
@@ -532,7 +533,7 @@ struct Orbit: View {
     }
 }
 
-#if !ORBIT_REPLAY
+#if !ORBIT_REPLAY && !ORBIT_WEB_REFERENCE
 @main struct OrbitApp: App {
     var body: some Scene {
         WindowGroup {

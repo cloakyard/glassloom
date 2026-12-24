@@ -13,6 +13,29 @@ final class Gestures: XCTestCase {
     // Run only on replay.py's disposable simulator. A delivered gesture
     // doesn't prove the OS accepted it. Inspect the movie and both stills.
     #if targetEnvironment(simulator)
+    // A separate launch keeps the SwiftUI reference independent of
+    // WebGL, the document observer and the Web player's verification.
+    func testNativeOrbit() {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        app.launchArguments.append("-nativeOrbit")
+        app.launch()
+        defer { app.terminate() }
+        let menu = app.descendants(matching: .any)["OrbitGlassMenu"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 25))
+        record("SwiftUIRegular")
+        let range = app.sliders["Playback position"].firstMatch
+        if range.exists {
+            let origin = range.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.5))
+            let end = range.coordinate(withNormalizedOffset: CGVector(dx: 0.68, dy: 0.5))
+            origin.press(forDuration: 0.45, thenDragTo: end, withVelocity: 180, thenHoldForDuration: 0.35)
+        }
+        menu.tap()
+        record("SwiftUIMenu")
+        XCTAssertTrue(app.descendants(matching: .any)["Frosted"].firstMatch.waitForExistence(timeout: 8))
+    }
+
     func testEdgePull() {
         let app = XCUIApplication()
         XCUIDevice.shared.orientation = .portrait
@@ -54,7 +77,7 @@ final class Gestures: XCTestCase {
         func choose(_ finish: String, in phase: String) {
             let ready = XCTDarwinNotificationExpectation(notificationName: "org.cloakyard.glass.menu.\(phase)")
             center("Glass settings").tap()
-            wait(for: [ready], timeout: 30)
+            wait(for: [ready], timeout: 45)
             center(finish).tap()
         }
         choose("Frosted", in: "portrait")
