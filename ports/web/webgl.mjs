@@ -136,8 +136,11 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
   let glass, ink, box, uniforms, frame, target, snapshot, artwork;
   let glassHeight, inkHeight, lastHeight = 0;
   let snapshotFrame, retained, filteredDepth = 0, capacityLevels = 0;
-  let fullOverlay = false;
-  let verifyUpload = lowMemory;
+  // On a reduced-density retry keep inter-layer copies off the system
+  // framebuffer. Some mobile drivers reject the flipped read from it even
+  // at 1x. The normal path still uses just the snapshot and the canvas.
+  let fullOverlay = overlay && lowMemory;
+  let verifyRecovery = lowMemory;
   const damage = [];
   let width = 0, height = 0, disposed = false;
   function releaseTarget() {
@@ -406,8 +409,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     const next = planSnapshot(batches, painting, retained, overlay && source, capacityLevels, reuseOutput && !request);
     if (next && next === retained) return;
     retained = next;
-    // On a smaller memory retry avoid staging multiple cropped transfers
-    // of the same canvas. Keep direct drawing without a second target.
+    // Avoid staging multiple cropped transfers of the same canvas on retry.
     const fullUpload = fullOverlay || lowMemory;
     if (fullUpload && retained && !retained.reuse) {
       // A complete upload covers every subsequent filter footprint.
@@ -443,10 +445,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
           gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
         }
       } else gl.texSubImage2D(tex, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
-      if (verifyUpload) {
-        verifyUpload = false;
-        check("backdrop upload");
-      }
+      if (verifyRecovery) check("backdrop upload");
       filteredDepth = 0;
     }
     if (overlay) {
@@ -504,10 +503,12 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
       }
       if ((!snapshotSource || batch !== batches[0]) && !retained?.reuse) {
         updateSnapshot(updates, direct);
+        if (verifyRecovery) check("layer copy");
       }
       // WebGL generates the entire level, including future lens positions.
       if (depth > filteredDepth) {
         gl.generateMipmap(tex);
+        if (verifyRecovery) check("backdrop filtering");
         filteredDepth = depth;
       }
       for (const {rect, values, image, content, artwork: entry, foregroundOnly} of layers) {
@@ -521,15 +522,20 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
           gl.bindBufferRange(block, 0, uniforms, slot * stride, bytes);
           bound = slot;
         }
-        if (!foregroundOnly) gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (!foregroundOnly) {
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          if (verifyRecovery) check("lens draw");
+        }
         if (image) {
           gl.useProgram(ink);
           gl.uniform1f(inkHeight, outputHeight);
           gl.uniform4fv(box, values.subarray(0, 4));
           bindArtwork(image, content, entry, liveImage);
+          if (verifyRecovery) check("artwork upload");
           if (!content) liveImage = image;
           gl.enable(gl.BLEND);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
+          if (verifyRecovery) check("artwork draw");
           gl.disable(gl.BLEND);
           gl.bindTexture(tex, snapshot);
           gl.useProgram(glass);
@@ -548,7 +554,9 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
       if (overlay) gl.clear(gl.COLOR_BUFFER_BIT);
       present(overlay ? writeBounds(last.layers, retained.restore) : {x:0, y:0, width, height});
     }
-    check();
+    // Limit extra driver round trips to the first recovery frame.
+    check(verifyRecovery ? "presentation" : "glass pass");
+    verifyRecovery = false;
   }
   async function install(compact, request) {
     const extension = gl.getExtension("KHR_parallel_shader_compile");
