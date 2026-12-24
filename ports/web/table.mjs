@@ -489,7 +489,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     menu = rowMenu(grid, {body, selector: ".gl-table-row", itemFor: key => model.byId.get(key)?.item,
       actions, signal});
   }
-  input = bindTableBody(grid, body, thumb, line, {signal, reader, pick, move, open: menu?.open,
+  input = bindTableBody(grid, body, thumb, line, {signal, reader, pick, move, open: menu?.hold,
     dragPlan, deferPick: id => canMove() && onMoveRows && selected.size > 1 && selected.has(id)});
   body.tabIndex = -1;
   body.addEventListener("focus", () => grid.focus({preventScroll: true}), {signal});

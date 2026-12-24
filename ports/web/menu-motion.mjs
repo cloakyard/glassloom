@@ -202,6 +202,35 @@ function trackRows(panel,signal,onResize,revealing) {
     size.disconnect();
     panel.removeAttribute("data-gl-slide");
   }
+  // A long press starts on a scrollable row, before the menu exists.
+  // Borrow that contact until lift. Never transfer it to a reopened menu.
+  function hold() {
+    if (!fits()) return;
+    const token = owner = {};
+    bounds = panel.getBoundingClientRect();
+    function release() {
+      if (owner!==token) return;
+      owner = undefined;
+      clear();
+    }
+    choices = watchChoices(panel,release);
+    return {
+      active:() => owner===token,
+      move(event) {
+        if (owner!==token) return;
+        panel.setAttribute("data-gl-sliding","");
+        preview(event);
+      },
+      end() {
+        if (owner!==token) return;
+        const item = active;
+        const valid = item && !choices.changed() && fits() && sameBox(bounds,panel.getBoundingClientRect());
+        release();
+        if (valid) item.click();
+      },
+      cancel:release,
+    };
+  }
   // A single contact can reveal a menu, browse and invoke a command.
   // Bind to the opener since a finger retains capture through the reveal.
   function attach(opener,open,close) {
@@ -270,7 +299,7 @@ function trackRows(panel,signal,onResize,revealing) {
     });
   }
   signal.addEventListener("abort",stop,{once:true});
-  return {stop,attach,watch() {
+  return {stop,attach,hold,watch() {
     cancel();
     measure();
     size.observe(panel);
@@ -326,6 +355,7 @@ export function menuMotion(panel,signal) {
   signal.addEventListener("abort",keyboard,{once:true});
   return {
     attach:rows.attach,
+    hold:rows.hold,
     stop(reason) {
       keyboard();
       rows.stop();

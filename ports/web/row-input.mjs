@@ -7,20 +7,28 @@ const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
 // alone, even in manual order. A press belongs to one mounted row and key.
 export function rowTouch(body, get, select, open, signal, keyOf = row => row.dataset.key) {
   const doc = body.ownerDocument, win = doc.defaultView;
-  let press;
-  function cancel() {
+  let press, suppress = false;
+  function finish(commit = false) {
     if (!press) return;
+    const {slide} = press;
     win.clearTimeout(press.timer);
     press.events.abort();
     press = undefined;
+    if (commit) slide?.end();
+    else slide?.cancel();
   }
-  function valid(event) {
+  const cancel = () => finish();
+  function mounted() {
     // A recycled row can have the same node and key by the time of release.
     press.checkRemoval();
     if (!press) return false;
-    const {x,y,key,row} = press;
-    return row.isConnected && get(key) === row && keyOf(row) === key &&
-      Math.hypot(event.clientX-x,event.clientY-y) <= 10 &&
+    const {key,row} = press;
+    return row.isConnected && get(key) === row && keyOf(row) === key;
+  }
+  function valid(event) {
+    if (!mounted()) return false;
+    const {x,y,row} = press;
+    return Math.hypot(event.clientX-x,event.clientY-y) <= 10 &&
       row.contains(row.getRootNode().elementFromPoint(event.clientX,event.clientY));
   }
   function start(event, row) {
@@ -29,11 +37,23 @@ export function rowTouch(body, get, select, open, signal, keyOf = row => row.dat
     const events = new AbortController();
     const options = {capture:true,passive:true,signal:events.signal};
     press = {key,row,x,y,events,checkRemoval:watchGesture(row,events.signal,cancel)};
+    function track(e) {
+      if (!mounted()) return cancel();
+      if (!press.moved && Math.hypot(e.clientX-x,e.clientY-y)<=10) return;
+      press.moved = true;
+      press.slide.move(e);
+    }
     win.addEventListener("pointermove", e => {
-      if (e.pointerId === pointerId && !valid(e)) cancel();
+      if (e.pointerId !== pointerId) return;
+      if (press.slide) track(e);
+      else if (!valid(e)) cancel();
     }, options);
     win.addEventListener("pointerup", e => {
       if (e.pointerId !== pointerId) return;
+      if (press.slide) {
+        track(e);
+        return finish(true);
+      }
       const tap = valid(e);
       cancel();
       if (tap) select?.(key,e);
@@ -41,15 +61,38 @@ export function rowTouch(body, get, select, open, signal, keyOf = row => row.dat
     for (const name of ["pointercancel","lostpointercapture"]) win.addEventListener(name, e => {
       if (e.pointerId === pointerId) cancel();
     }, options);
-    for (const name of ["pointerdown","scroll","keydown","contextmenu"]) {
+    for (const name of ["pointerdown","scroll","keydown"]) {
       win.addEventListener(name,cancel,options);
     }
-    if (open) press.timer = win.setTimeout(() => {
+    function hold() {
+      win.clearTimeout(press.timer);
       if (!valid(event)) return cancel();
-      // A platform contextmenu can arrive before or after the timer. The
-      // first successful activation owns the gesture through release.
-      if (open(row,x,y,true)) cancel();
-    },500);
+      const held = press;
+      const opened = open(row,x,y,true);
+      if (!opened || press!==held) return;
+      suppress = true;
+      if (opened===true) return cancel();
+      press.slide = opened;
+      row.addEventListener("touchmove", e => {
+        if (opened.active() && e.touches.length===1 && e.cancelable) e.preventDefault();
+      },{passive:false,signal:events.signal});
+    }
+    // The browser can deliver its own context menu before our timer.
+    win.addEventListener("contextmenu",e => {
+      if (!open || !row.contains(e.target) ||
+          !(e.pointerType==="touch" || e.sourceCapabilities?.firesTouchEvents)) return cancel();
+      if (!press.slide) hold();
+    },options);
+    if (open) press.timer = win.setTimeout(hold,500);
+  }
+  if (open) {
+    body.addEventListener("pointerdown",()=>{ suppress = false; },{capture:true,signal});
+    body.addEventListener("click",e => {
+      if (!suppress || !e.detail) return;
+      suppress = false;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    },{capture:true,signal});
   }
   signal.addEventListener("abort",cancel,{once:true});
   return {start,cancel};
@@ -107,6 +150,11 @@ export function rowMenu(host, {body, selector, itemFor, actions, signal, exclude
     menu.focus({preventScroll: true});
     return true;
   }
+  // A scrollable menu and a platform context menu have no slide session.
+  function hold(node,x,y) {
+    if (!open(node,x,y,true)) return false;
+    return active() ? motion.hold() ?? true : true;
+  }
   function at(node) {
     const box = node.getBoundingClientRect();
     return open(node, box.left + box.width / 2, box.top + box.height / 2);
@@ -151,5 +199,5 @@ export function rowMenu(host, {body, selector, itemFor, actions, signal, exclude
       close(type === "scroll" || type === "resize");
     }, {capture: true, signal});
   }
-  return {open, at, active, close, destroy() { close(false); menu.remove(); }};
+  return {hold, at, active, close, destroy() { close(false); menu.remove(); }};
 }

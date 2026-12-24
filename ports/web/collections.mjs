@@ -556,7 +556,7 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
     menu = rowMenu(root, {body: root, selector: ".gl-item", itemFor: key => rows.get(key)?.item,
       actions, signal, exclude});
     // Preserve the native click path for taps, mouse and assistive technology.
-    touch = rowTouch(root, key => rows.get(key)?.node, null, menu.open, signal);
+    touch = rowTouch(root, key => rows.get(key)?.node, null, menu.hold, signal);
     root.addEventListener("pointerdown", event => {
       if (event.pointerType !== "touch" || !event.isPrimary || event.button) return;
       const node = event.target.closest(".gl-item");

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 
 // Exercise the installed stylesheet and modules without the showcase.
 export async function checkCollectionConsumer(page, src) {
+  await checkRowSlide(page,src);
   const report = await page.evaluate(async src => {
     const {mountLazyCollection, mountLazyPicker} = await import(src);
     const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -203,6 +204,53 @@ async function checkPickerContact(page,src) {
   },src);
   assert.deepEqual(result,{expanded:[2,793,true,44,44],compact:[3,492,true,40,40],
     changes:["1"],writes:["aria-selected","aria-selected"],page:"2"});
+}
+
+// The browser's contextmenu can win the race with the hold timer.
+// Pointer events still target the row during a slide, including at lift.
+async function checkRowSlide(page,src) {
+  const result = await page.evaluate(async src => {
+    const {mountTree} = await import(src);
+    const root = document.body.appendChild(document.createElement("div"));
+    root.style.cssText = "position:fixed;left:10px;top:10px;width:260px;height:160px;z-index:50";
+    const log = [];
+    const tree = mountTree(root,{sections:[{id:"s",name:"Tracks",items:[
+      {id:"a",name:"First Light"},{id:"b",name:"Canopy"}]}],selection:"a",
+      actions:()=>["Next","Queue","Remove"].map((label,i)=>({label,disabled:i===1,run:()=>log.push(label)})),
+      onChange:()=>log.push("selected")});
+    try {
+      const row = root.querySelector(".gl-item:last-child");
+      const send = (type,node=row) => {
+        const box = node.getBoundingClientRect();
+        row.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:3,
+          pointerType:"touch",isPrimary:true,clientX:box.x+box.width/2,clientY:box.y+box.height/2}));
+      };
+      for (const path of ["reverse","outside","replace","cancel"]) {
+        send("pointerdown");
+        send("contextmenu");
+        const menu = root.nextElementSibling;
+        for (const animation of menu.getAnimations()) animation.finish();
+        const [first,disabled,last] = menu.children;
+        send("pointermove",last);
+        if (!last.hasAttribute("data-gl-preview")) throw Error("Hold lost its row preview");
+        send("pointermove",disabled);
+        if (menu.querySelector("[data-gl-preview]")) throw Error("Disabled row kept a preview");
+        send("pointermove",first);
+        if (path==="replace") first.replaceWith(first.cloneNode(true));
+        if (path==="cancel") send("pointercancel");
+        send("pointerup",path==="outside" ? document.documentElement : menu.firstElementChild);
+        row.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1}));
+        if (menu.hasAttribute("data-gl-sliding") || menu.querySelector("[data-gl-preview]"))
+          throw Error("A row slide outlived its contact");
+        if (menu.matches(":popover-open")) {
+          log.push(path);
+          menu.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+        }
+      }
+      return log;
+    } finally { tree.destroy(); root.remove(); }
+  },src);
+  assert.deepEqual(result,["Next","outside","replace","cancel"]);
 }
 
 // Keep the handles alive, as an app might between route changes. A DOM
