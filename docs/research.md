@@ -2912,6 +2912,8 @@ On macOS 26.7.3 at 1× with standard effects, [two](https://github.com/cloakyard
 
 For read-only progress and capacity controls, **Value replay** pairs host updates at the same value and tint. For regular and prominent glass actions and toggles, compare the 300 ms background sample with the second capture 1.2 s later. Black and white also exercise bordered and plain buttons. Each outside release checks the value and action count. Older runs show only the samples they recorded.
 
+**Teal to white** and **White to black** repeat the extremes with the control enabled throughout. The [1× AppKit pointer replay](https://github.com/cloakyard/glassloom/actions/runs/51595335144) on macOS 26.7.3 showed why both visits matter. In light mode on black, the median SwiftUI glass button interior measured 165/255 on the first visit and 19/255 on the second at the later sample. Metal measured 19 both times. In dark mode on white, SwiftUI measured 253 then 127, while Metal stayed at 253. After releasing outside, all four comparisons were within one level. Compare the held and cancelled frames separately before changing the resting tint.
+
 To rebuild the viewer, install Pillow and NumPy and run either command from the checkout. The optional [AppKit contact log](../.github/workflows/appkit-touch.yml) must come from the same commit.
 
 ```sh
