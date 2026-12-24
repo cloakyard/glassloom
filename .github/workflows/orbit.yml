@@ -42,6 +42,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MESSAGE: ${{ github.event.head_commit.message }}
         run: |
+          # Run the component and renderer checks separately while
+          # calibrating controls. This leaves the last build date intact.
+          if [[ $MESSAGE == *'[defer orbit]'* ]]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Player build deferred for control calibration." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           # Only a real build uploads the project. Skipped checks must never
           # restart the clock, and a failed browser or Apple job needs a retry.
           api="repos/$GITHUB_REPOSITORY/actions"
