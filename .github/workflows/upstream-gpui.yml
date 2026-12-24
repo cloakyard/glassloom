@@ -8,6 +8,8 @@ on:
     paths:
       - '.github/workflows/upstream-gpui.yml'
       - 'scripts/check-gpui'
+      - 'scripts/compare-touch-x11'
+      - 'scripts/compare-touch-wayland'
       - 'scripts/ordinary_shader.py'
       - 'rust-toolchain.toml'
       - 'crates/glassloom/src/**'
@@ -20,6 +22,10 @@ on:
       - 'ports/linux/Cargo.toml'
       - 'ports/linux/build.rs'
       - 'ports/linux/preferences-startup.py'
+      - 'ports/linux/examples/fixture_touch*'
+      - 'ports/linux/examples/fixture_touch/**'
+      - 'ports/linux/examples/fixture_keyboard.rs'
+      - 'ports/linux/tests/support/xinput.rs'
       - 'patches/glass.rs'
       - 'patches/glass_sampling.rs'
       - 'ports/linux/renderer/**'
@@ -48,6 +54,11 @@ jobs:
           sparse-checkout: |
             patches
             ports/linux/renderer
+            ports/linux/examples
+            ports/linux/tests/support
+            evidence/interaction/splits/linux
+            evidence/interaction/menu/linux
+            evidence/interaction/navigation/linux
             crates/glassloom/src
             crates/glassloom/examples
             reference/interaction
@@ -60,7 +71,7 @@ jobs:
           rustc +stable -V
           sudo apt-get update
           sudo apt-get install -y libfontconfig-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev mesa-vulkan-drivers libxcb1-dev libx11-xcb-dev libasound2-dev
-          sudo apt-get install -y dbus-daemon xvfb xauth python3-gi gir1.2-glib-2.0
+          sudo apt-get install -y dbus-daemon xvfb xauth sway python3-gi gir1.2-glib-2.0
       - name: Check latest GPUI, ordered rendering and the Linux controls
         run: scripts/check-gpui --desktop
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

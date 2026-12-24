@@ -25,6 +25,7 @@ SHARED = (
     "glyph-definition", "glass-button-tones", "wayland-hidden-cursor",
     "appearance-startup", "system-motion", "system-contrast", "parallel-preferences",
     "live-preferences",
+    "wayland-touch", "x11-touch",
 )
 
 
@@ -65,6 +66,9 @@ def apply_layers(tree):
             args.extend(("--exclude=crates/gpui/src/window.rs", "--exclude=crates/gpui/src/scene.rs"))
         subprocess.run(args, input=data, cwd=tree, check=True)
     shutil.copyfile(ROOT / "patches/touch_route.rs", tree / "crates/gpui/src/window/touch_route.rs")
+    adapter = tree / "crates/gpui_platform_linux/src/linux"
+    for src, dest in (("contacts.rs", "glass_contacts.rs"), ("x11_touch.rs", "x11_touch.rs")):
+        shutil.copyfile(ROOT / "ports/linux/renderer" / src, adapter / dest)
 
 
 def prepare(work, requested):
@@ -131,17 +135,51 @@ def prepare_controls(tree):
             or ".deps/" in manifest or not config.get("example")):
         raise SystemExit("Review the Linux manifest before testing standalone GPUI")
     print(f"Testing Glassloom with {len(config['example'])} Linux examples", flush=True)
+    for fixture in ("fixture_touch", "fixture_keyboard"):
+        path = linux / "examples" / f"{fixture}.rs"
+        manifest += f'\n[[example]]\nname = "{fixture}"\npath = {json.dumps(str(path))}\n'
     (target / "Cargo.toml").write_text(manifest)
     shutil.copyfile(linux / "build.rs", target / "build.rs")
     shutil.copyfile(tree / "Cargo.lock", target / "Cargo.lock")
     return target
 
 
+def check_desktop(work, controls):
+    target = work / "target"
+    examples = target / "debug/examples"
+    subprocess.run(["cargo", "+stable", "build", "--locked", "--target-dir", target,
+                    "--example", "switch", "--example", "fixture_touch",
+                    "--example", "fixture_keyboard"], cwd=controls, check=True)
+    runtime = work / "runtime"
+    runtime.mkdir(mode=0o700)
+    env = dict(os.environ, XDG_RUNTIME_DIR=str(runtime), XDG_SESSION_TYPE="x11")
+    env.pop("WAYLAND_DISPLAY", None)
+    subprocess.run(["dbus-run-session", "--", "xvfb-run", "-a",
+                    env.get("GLASSLOOM_GI_PYTHON", "/usr/bin/python3"),
+                    ROOT / "ports/linux/preferences-startup.py",
+                    examples / "switch", "--live"], env=env, check=True)
+
+    # Share the same scenarios, event path and expected outcomes as the
+    # pinned adapter. Keep 1.25× and 1.5× in the XInput comparison.
+    env.setdefault("GLASS_REPLAY_TIMEOUT", "120s")
+    for scenario in ([], ["--menu"], ["--navigation"]):
+        def replay(backend):
+            command = ROOT / "scripts" / f"compare-touch-{backend}"
+            raw = subprocess.check_output([command, *scenario, examples / "fixture_touch"], env=env)
+            return json.loads(raw)["scales"]
+
+        x11 = replay("x11")
+        wayland = replay("wayland")
+        if any(x11[scale] != wayland[scale] for scale in ("1", "2")):
+            raise SystemExit(f"Touch behavior differs on X11 and Wayland for {scenario}")
+        print("Matched X11 and Wayland input for", scenario[0] if scenario else "controls", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", help="exact release to replay (default latest stable)")
     parser.add_argument("--desktop", action="store_true",
-                        help="exercise live desktop changes under Xvfb and an isolated D-Bus session")
+                        help="check live preferences and simulated contacts under Xvfb and headless Sway")
     parser.add_argument("--prepare", type=Path, help="leave a patched tree at a new path instead of running tests")
     args = parser.parse_args()
     if args.prepare and args.desktop:
@@ -176,16 +214,7 @@ def main():
         subprocess.run(["cargo", "+stable", "check", "--locked", "--target-dir", work / "target",
                         "--examples"], cwd=controls, check=True)
         if args.desktop:
-            subprocess.run(["cargo", "+stable", "build", "--locked", "--target-dir", work / "target",
-                            "--example", "switch"], cwd=controls, check=True)
-            runtime = work / "runtime"
-            runtime.mkdir(mode=0o700)
-            env = dict(os.environ, XDG_RUNTIME_DIR=str(runtime), XDG_SESSION_TYPE="x11")
-            env.pop("WAYLAND_DISPLAY", None)
-            subprocess.run(["dbus-run-session", "--", "xvfb-run", "-a",
-                            env.get("GLASSLOOM_GI_PYTHON", "/usr/bin/python3"),
-                            ROOT / "ports/linux/preferences-startup.py",
-                            work / "target/debug/examples/switch", "--live"], env=env, check=True)
+            check_desktop(work, controls)
 
 
 if __name__ == "__main__":
