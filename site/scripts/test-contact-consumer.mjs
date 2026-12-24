@@ -251,6 +251,8 @@ async function checkSheetControls(page,src) {
         throw Error("Unexpected compact placement "+JSON.stringify(rest));
       send(title,"down");
       send(title,"move",42.5);
+      if (document.activeElement!==grip || getComputedStyle(grip).outlineStyle!=="none")
+        throw Error("Title drag lost focus or showed a keyboard ring");
       const pull = dialog.getBoundingClientRect().top-rest.top;
       if (Math.abs(pull-(reduced ? 0 : 31))>1 || grip.getAttribute("aria-valuenow")!==String(minimum))
         throw Error("Unbounded or missing sheet resistance "+pull);
@@ -269,6 +271,9 @@ async function checkSheetControls(page,src) {
       await settled();
       if (sheet.height!==420 || grip.getAttribute("aria-valuenow")!=="420")
         throw Error("Lost release sample");
+      grip.dispatchEvent(new KeyboardEvent("keydown",{key:"End",bubbles:true,cancelable:true}));
+      if (getComputedStyle(grip).outlineStyle==="none")
+        throw Error("Keyboard focus stayed hidden after a drag");
       send(plus,"down");
       send(plus,"move",0,minus);
       send(plus,"up");

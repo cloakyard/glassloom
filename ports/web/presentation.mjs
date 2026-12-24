@@ -104,7 +104,10 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     begin(event) {
       // Starting native text drag on the moving grip swallows Escape in WebKit.
       event.preventDefault();
-      grip.focus({preventScroll:true});
+      // A programmatic focus can inherit the dialog's keyboard ring on
+      // touch. Keep focus for Escape and the next keyboard adjustment.
+      if (sheet) grip.dataset.glGrip = "pointer";
+      grip.focus({preventScroll:true,focusVisible:false});
       // Catch the visible edge if a second press interrupts the return.
       const offset = sheet ? motion.catchSlide() : 0;
       translate(offset);
@@ -182,7 +185,10 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     grip.setAttribute("role","slider");
     grip.setAttribute("aria-orientation","vertical");
     grip.tabIndex = 0;
-    grip.addEventListener("blur",cancel,{signal});
+    grip.addEventListener("blur",() => {
+      if (sheet) grip.dataset.glGrip = "";
+      cancel();
+    },{signal});
     const adjust = () => {
       if (!dialog.open) return;
       cancel();
@@ -201,6 +207,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     },{signal,passive:false});
   }
   dialog.addEventListener("keydown",event => {
+    if (sheet && event.target === grip) grip.dataset.glGrip = "keyboard";
     if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
     if (grip && event.target === grip && ["ArrowUp","ArrowDown","Home","End"].includes(event.key)) {
       // Step from the last committed detent, even during a live resize.

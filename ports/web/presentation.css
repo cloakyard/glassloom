@@ -49,7 +49,10 @@
   content: ""; position: absolute; top: 6px; left: calc(50% - 18px);
   width: 36px; height: 5px; border-radius: 5px; background: currentColor; opacity: .28;
 }
-.gl-sheet [data-gl-grip]:focus-visible { outline-offset: -5px; border-radius: 20px; }
+.gl-sheet [data-gl-grip="pointer"]:focus { outline: none; }
+.gl-sheet :is([data-gl-grip=""]:focus-visible,[data-gl-grip="keyboard"]:focus) {
+  outline: 2px solid Highlight; outline-offset: -5px; border-radius: 20px;
+}
 @media (prefers-contrast: more), (forced-colors: active) {
   .gl-sheet [data-gl-grip]::before { opacity: 1; }
 }
