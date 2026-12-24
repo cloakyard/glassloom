@@ -118,7 +118,12 @@
   /* Resolve theme-dependent track colours on the rail for the offscreen
      canvas too. No border is drawn. */
   border: 0 solid var(--gl-media-track, #80808055);
-  background: linear-gradient(var(--gl-media-direction),currentColor var(--progress),var(--gl-media-track, #80808055) var(--progress));
+}
+.gl-media-rail::before {
+  content: ""; position: absolute; border-radius: inherit;
+  inset: var(--gl-pull-inset,0) var(--gl-pull-right,0) var(--gl-pull-inset,0) var(--gl-pull-left,0);
+  --fill: var(--gl-end-fill,var(--progress));
+  background: linear-gradient(var(--gl-media-direction),currentColor var(--fill),var(--gl-media-track, #80808055) var(--fill));
 }
 @media (any-pointer: coarse) {
   .gl-media-rail { inset-block-start: calc(50% - 3px); height: 6px; }
@@ -134,7 +139,7 @@
 .gl-media-thumb[data-gl-live][data-lift] {
   background: transparent; box-shadow: 0 4px 12px #10081123;
 }
-.gl-media-rail:has(> [data-gl-live][data-lift]) { background: none; }
+.gl-media-rail:has(> [data-gl-live][data-lift])::before { display: none; }
 @media (forced-colors: active), (prefers-contrast: more) {
   .gl-media-slider > .gl-media-rail { display: none; }
   .gl-media-slider > input[type=range] { opacity: 1; }

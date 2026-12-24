@@ -101,7 +101,7 @@ export function mountPicker(group, onChange, optics = {}) {
     if (layers) optics.invalidate?.();
   },optics.spring);
   if (segmented) group.style.setProperty("--gl-count",choices.length);
-  const active = () => choices.indexOf(doc.activeElement);
+  const active = () => choices.indexOf(group.getRootNode().activeElement);
   const available = i => !!choices[i] && !choices[i].disabled;
   function cursor() {
     if (available(preview)) return preview;
@@ -127,7 +127,7 @@ export function mountPicker(group, onChange, optics = {}) {
     paint(true);
   }
   function hit(e) {
-    const i = choices.indexOf(doc.elementFromPoint(e.clientX, e.clientY)?.closest("button"));
+    const i = choices.indexOf(group.getRootNode().elementFromPoint(e.clientX, e.clientY)?.closest("button"));
     return available(i) ? i : -1;
   }
   group.addEventListener("keydown", e => {
@@ -170,7 +170,10 @@ export function mountPicker(group, onChange, optics = {}) {
       paint(true);
     },
     move({axis,dx}, e) {
-      if (!sameBox(drag.box,group.getBoundingClientRect())) return cancelContact();
+      // A direction change can mirror every button without moving the
+      // group. A held press must not commit the newly underlying option.
+      if (!available(drag.origin) || !sameBox(drag.box,group.getBoundingClientRect()) ||
+          (win.getComputedStyle(group).direction==="rtl")!==(drag.direction<0)) return cancelContact();
       const i = hit(e);
       // Grabbing the selected segment moves its face. Starting elsewhere
       // remains a tap, so a scroll or boundary drift cannot choose a neighbour.

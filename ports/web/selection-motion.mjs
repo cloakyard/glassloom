@@ -50,6 +50,9 @@ export function selectionMotion(win,signal,goal,paint,spring) {
       return position;
     },
     move(value) {
+      // Repeated samples at the same stop must not wake a settled
+      // surface. An in-flight spring already owns its next frame.
+      if (grip===value) return;
       grip = value;
       schedule();
     },

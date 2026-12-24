@@ -26,6 +26,15 @@ export async function checkSwitchAndPicker(page,src) {
     const width = el=>Math.round(el.getBoundingClientRect().width);
     expect(width(toggle.rail)===63 && width(toggle.thumb)===37 && field.offsetHeight>=44,"Switch bounds");
     const grip = () => toggle.thumb.getBoundingClientRect().left-toggle.rail.getBoundingClientRect().left;
+    // Same box, opposite logical axis. A late lift must not activate
+    // the control beneath the old finger position after mirroring.
+    for (const [control,start,end] of [[field,.3,.7],[group,1/6,1/6]]) {
+      form.dir = "ltr";
+      send(control,"down",start);
+      form.dir = "rtl";
+      send(control,"up",end);
+      expect(!field.checked && !selections.length,"Mirroring committed a stale drag");
+    }
     for (const dir of ["ltr","rtl"]) {
       form.dir = dir;
       const start = dir==="ltr" ? .3 : .7, end = 1-start;
@@ -230,6 +239,46 @@ export async function checkMediaSlider(page,src) {
     await next();
     if (field.valueAsNumber!==10 || field.previousElementSibling || lens.enabled() || field.style.touchAction)
       throw Error("Destroy left a pending media edit");
+    // Pull the thumb past each physical stop with an off-centre grip.
+    // Compare the optical layer to the fallback, including the far end.
+    form.style.width = "252px";
+    const elastic = mountMediaSlider(field,{width:37,height:24,spring:{duration:100}});
+    elastic.rail.style.setProperty("--gl-media-track","#0000ff");
+    const [track,cap] = elastic.layers;
+    for (const dir of ["ltr","rtl"]) {
+      field.dir = dir;
+      elastic.setValue(15);
+      const area = field.getBoundingClientRect();
+      const x = () => {
+        const rect = elastic.thumb.getBoundingClientRect();
+        return rect.left+rect.width/2-area.left;
+      };
+      send("pointerdown",136);
+      send("pointermove",290);
+      for (let i=0;i<60 && Number(elastic.thumb.dataset.lift||0)<1;i++) await next();
+      const box = elastic.rail.getBoundingClientRect();
+      const paint = () => track.material(box,2);
+      const ink = paint(), canvas = ink.foreground;
+      const css = getComputedStyle(elastic.rail,"::before");
+      const sample = canvas.getContext("2d").getImageData(canvas.width/2,0,1,canvas.height).data;
+      const thickness = sample.reduce((n,v,i)=>n+(i%4===3 ? v/510 : 0),0);
+      if (field.valueAsNumber!==(dir==="ltr" ? 25 : 5) || Math.abs(x()-238.5)>.5 ||
+          Math.abs(parseFloat(css.left)-2)>.3 || Math.abs(parseFloat(css.right)+5)>.5 ||
+          Math.abs(parseFloat(css.height)-thickness)>.45 || thickness>=box.height ||
+          (dir==="ltr" ? sample[canvas.height*2]!==255 : sample[canvas.height*2]===255))
+        throw Error("End pull misaligned the lens, track or fill in "+dir);
+      send("pointermove",290);
+      await next();
+      if (paint().foregroundKey!==ink.foregroundKey) throw Error("Held stop repainted identical ink");
+      send("pointermove",-28);
+      await next();
+      if (x()>=15 || field.getBoundingClientRect().width!==area.width ||
+          field.valueAsNumber!==(dir==="ltr" ? 5 : 25)) throw Error("Reversal lost the opposite stop");
+      send("pointercancel",-28);
+      if (x()!==126 || field.valueAsNumber!==15 || cap.enabled() ||
+          elastic.rail.style.getPropertyValue("--gl-pull-left")) throw Error("Stale tension after cancellation");
+    }
+    elastic.destroy();
     form.remove();
     return changes;
   },src);

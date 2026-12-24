@@ -96,11 +96,12 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
       if (span<=0) return false;
       if (e.pointerType==="touch") e.preventDefault();
       const position = motion.press();
-      drag = {checked:field.checked,box:field.getBoundingClientRect(),position,from:position,
+      drag = {checked:field.checked,box:field.getBoundingClientRect(),position,from:position,direction,
         factor:direction/span,touch:e.pointerType==="touch"};
     },
     move({dx,axis},e) {
-      if (axis==="y" || field.checked!==drag.checked || field.matches(":disabled") ||
+      if (axis==="y" || motion.contrast || field.checked!==drag.checked || field.matches(":disabled") ||
+          (win.getComputedStyle(field).direction==="rtl")!==(drag.direction<0) ||
           !sameBox(drag.box,field.getBoundingClientRect())) return cancel();
       if (axis!=="x") return;
       e.preventDefault();

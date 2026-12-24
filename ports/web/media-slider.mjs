@@ -4,20 +4,38 @@ import {controlLift} from "./spring.mjs";
 import {GlassProfiles} from "./profiles.mjs";
 import {editorLayer} from "./surface.mjs";
 
-// Hold the range's hit box and end stops still. Only the optical face
-// stretches. A stationary contact sleeps until movement or release.
+// Keep the range's hit box and end stops still. The rail and thumb can
+// stretch together, then sleep during a stationary hold.
 function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,spring,instant,invalidate}) {
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
+  const native = win.matchMedia("(forced-colors: active), (prefers-contrast: more)");
   let height = restHeight;
   let size = pointer, frame = 0, held = false;
   let at = 0, last = 0, speed = 0, span = 0;
+  let pull = 0, offset = 0, compression = 0;
   function schedule() {
-    if (!frame) frame = win.requestAnimationFrame(draw);
+    if (!frame && !signal.aborted) frame = win.requestAnimationFrame(draw);
   }
   function draw(now) {
     frame = 0;
     const still = reduced.matches || instant;
-    const {lift,moving} = still ? {lift:Number(held)} : spring.sample(now);
+    const {lift,moving} = native.matches ? {lift:0} : still ? {lift:Number(held)} : spring.sample(now);
+    // The 252 pt SwiftUI rail moved about 5 pt at the held end and
+    // 2 pt at the far end. Unwind with the same spring as the lens.
+    const next = still ? 0 : pull*Math.min(1,lift);
+    if (next !== offset) {
+      offset = next;
+      compression = offset ? touch.endCompression*Math.abs(offset)/touch.endTravel : 0;
+      if (offset) {
+        rail.style.setProperty("--gl-pull-left",(offset>0 ? .4 : 1)*offset+"px");
+        rail.style.setProperty("--gl-pull-right",-(offset<0 ? .4 : 1)*offset+"px");
+        rail.style.setProperty("--gl-pull-inset",50*compression+"%");
+      } else {
+        rail.style.removeProperty("--gl-pull-left");
+        rail.style.removeProperty("--gl-pull-right");
+        rail.style.removeProperty("--gl-pull-inset");
+      }
+    }
     // Position stays locked to the pointer. Only the silhouette carries
     // momentum, relaxing when the finger stops, even before it lifts.
     const velocity = still ? 0 : Math.min(1,Math.abs(speed)/520)*Math.exp(-Math.max(0,now-last)/65);
@@ -26,7 +44,7 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
       el.dataset.lift = String(Math.min(1,lift));
       const w = width+(size.width-width+stretch)*lift;
       const h = height+(size.height-height-.4*stretch)*lift;
-      el.style.transform = "scale("+w/width+","+h/height+")";
+      el.style.transform = (offset ? "translateX("+offset+"px) " : "")+"scale("+w/width+","+h/height+")";
     } else {
       delete el.dataset.lift;
       el.style.transform = "";
@@ -38,15 +56,26 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
   function reset() {
     win.cancelAnimationFrame(frame);
     spring.reset();
-    speed = 0;
+    speed = pull = 0;
     if (held) spring.press(win.performance.now());
     draw(win.performance.now());
   }
   reduced.addEventListener("change",reset,{signal});
+  native.addEventListener("change",reset,{signal});
   return {
+    get offset() { return offset; },
+    get compression() { return compression; },
+    overrun(distance) {
+      if (!held || !touch.endTravel || reduced.matches || native.matches || instant) return;
+      const limit = Math.min(touch.endTravel,span/4,width/2);
+      const next = limit ? limit*Math.tanh(distance/(6*limit)) : 0;
+      if (next===pull) return;
+      pull = next;
+      schedule();
+    },
     press(type,started) {
       held = true;
-      speed = 0;
+      speed = pull = 0;
       last = 0;
       span = rail.getBoundingClientRect().width-width;
       height = el.offsetHeight || restHeight;
@@ -78,32 +107,37 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
 
 // The same fractional position drives the CSS fallback and the ink seen
 // through the shader. Rasterize the rail and highlight separately.
-function layers({win,signal,rail,thumb,width,touch,pointer,fraction}) {
+function layers({win,signal,rail,thumb,width,touch,pointer,fraction},motion) {
   const doc = rail.ownerDocument;
   const reading = new GlassProfiles();
   reading.set("frost.active.clear",0);
   const directProfile = controlProfile("slider",touch.profiles);
   const ink = artwork(doc), gleam = artwork(doc);
   const enabled = () => !signal.aborted && thumb.hasAttribute("data-lift");
-  let expansion = 0;
+  let expansion = 0, pad = 0;
   // Reserve the raised rail once. Change the coverage inside it, never
   // the DOM track, so the first live frame and the last share a center.
-  const paintBounds = box => expansion ? {x:box.x,y:box.y-expansion/2,
-    width:box.width,height:box.height+expansion} : box;
+  const paintBounds = box => expansion || pad ? {x:box.x-pad,y:box.y-expansion/2,
+    width:box.width+2*pad,height:box.height+expansion} : box;
   return [
     {...editorLayer(rail,(box,scale) => {
       const amount = fraction();
       const lift = Number(thumb.dataset.lift);
       expansion = (thumb.dataset.contact==="touch" ? touch : pointer).trackExpansion;
-      const thickness = box.height+expansion*lift;
+      const {offset,compression} = motion;
+      // Reserve fixed transparent ends for the entire elastic excursion.
+      // Reversing or releasing never resizes the texture frame by frame.
+      pad = offset ? Math.ceil(Math.min(touch.endTravel,width/2)) : 0;
+      const thickness = (box.height+expansion*lift)*(1-compression);
       const style = win.getComputedStyle(rail);
       // A detached canvas has no access to the rail's color-scheme or
       // currentColor. Both paints must arrive as resolved colours.
       const filled = style.color, unfilled = style.borderTopColor;
       const rtl = style.direction==="rtl";
-      return {foregroundOnly:true,...ink(paintBounds(box),scale,[filled,unfilled,amount,rtl,thickness].join("/"),(ctx,w,total) => {
+      return {foregroundOnly:true,...ink(paintBounds(box),scale,[filled,unfilled,amount,rtl,thickness,offset].join("/"),(ctx,w,total) => {
         const h = thickness;
-        ctx.translate(0,(total-h)/2);
+        ctx.translate(pad+offset*(offset>0 ? .4 : 1),(total-h)/2);
+        w += .6*Math.abs(offset)-2*pad;
         capsule(ctx,w,h);
         ctx.clip();
         ctx.fillStyle = unfilled;
@@ -112,7 +146,7 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction}) {
         if (amount>0) {
           if (rtl) { ctx.translate(w,0); ctx.scale(-1,1); }
           const inset = Math.min(w,width)/2;
-          capsule(ctx,inset+(w-2*inset)*amount,h);
+          capsule(ctx,amount===1 ? w : inset+(w-2*inset)*amount,h);
           ctx.fill();
         }
       })};
@@ -166,7 +200,8 @@ export function mountMediaSlider(field,options = {}) {
   const coarse = win.matchMedia("(any-pointer:coarse)").matches;
   const {width=coarse ? 37 : 24,height=coarse ? 24 : 16,gripRadius=Math.max(16,width/2),invalidate=()=>{},
     onBegin,onEnd,onCancel} = options;
-  const touch = {width:56,height:36,stretch:4,zoom:1.08,dispersion:.2,trackExpansion:0,...options.touch};
+  const touch = {width:56,height:36,stretch:4,zoom:1.08,dispersion:.2,trackExpansion:0,
+    endTravel:6,endCompression:.36,...options.touch};
   const pointer = {width:coarse ? 44 : 30,height:coarse ? 28 : 24,stretch:3,zoom:1.18,dispersion:.1,trackExpansion:0,...options.pointer};
   const timing = {duration:235,bounce:.24,...options.spring};
   const spring = controlLift(timing);
@@ -174,7 +209,8 @@ export function mountMediaSlider(field,options = {}) {
       field.type!=="range" || win.getComputedStyle(field).writingMode!=="horizontal-tb")
     throw new TypeError("Expected a horizontal range in its own container");
   if (![width,height,touch.width,touch.height,pointer.width,pointer.height].every(n=>Number.isFinite(n)&&n>0) ||
-      ![gripRadius,touch.stretch,pointer.stretch,touch.trackExpansion,pointer.trackExpansion].every(n=>Number.isFinite(n)&&n>=0) ||
+      ![gripRadius,touch.stretch,pointer.stretch,touch.trackExpansion,pointer.trackExpansion,touch.endTravel].every(n=>Number.isFinite(n)&&n>=0) ||
+      !(Number.isFinite(touch.endCompression) && touch.endCompression>=0 && touch.endCompression<1) ||
       ![touch.zoom,pointer.zoom].every(n=>Number.isFinite(n)&&n>=1) ||
       ![touch.dispersion,pointer.dispersion].every(n=>Number.isFinite(n)&&n>=0&&n<=1))
     throw new RangeError("Invalid media slider geometry");
@@ -199,6 +235,10 @@ export function mountMediaSlider(field,options = {}) {
     if (signal.aborted) return;
     const f = fraction();
     rail.style.setProperty("--progress","calc("+100*f+"% + "+(1-2*f)*width/2+"px)");
+    // At the stops the whole rail is filled or empty. The value still
+    // positions the centre of the thumb half a cap inside the track.
+    if (f===0 || f===1) rail.style.setProperty("--gl-end-fill",100*f+"%");
+    else rail.style.removeProperty("--gl-end-fill");
     motion.move(f);
     if (thumb.hasAttribute("data-lift")) invalidate();
   }
@@ -208,6 +248,7 @@ export function mountMediaSlider(field,options = {}) {
   },{signal});
   const slider = mountTouchSlider(field,{
     inset:width/2,gripRadius,mouse:true,previewOnPress:true,
+    onOverrun:motion.overrun,
     onBegin(type) {
       motion.press(type,started);
       onBegin?.(type);
@@ -232,7 +273,7 @@ export function mountMediaSlider(field,options = {}) {
     });
   },{signal,capture:true});
   refresh();
-  return {rail,thumb,layers:layers(config),refresh,
+  return {rail,thumb,layers:layers(config,motion),refresh,
     setValue(value) { slider.setValue(value); refresh(); },
     cancel() {
       if (signal.aborted) return;

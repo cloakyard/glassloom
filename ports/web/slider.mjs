@@ -3,7 +3,7 @@ import {bindContact, sameBox} from "./contact.mjs";
 // The native range retains labels, focus, keyboard and ordinary mouse handling.
 // Finger and pen previews use its own range/step sanitization, including decimal steps.
 export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewOnPress = false,
-  mouse = false, onBegin, onEnd, onCancel} = {}) {
+  mouse = false, onBegin, onEnd, onCancel, onOverrun} = {}) {
   if (field.tagName !== "INPUT" || field.type !== "range") throw new TypeError("Expected a range input");
   if (!Number.isFinite(inset) || inset < 0) throw new RangeError("Invalid thumb inset");
   if (!Number.isFinite(gripRadius) || gripRadius < 0) throw new RangeError("Invalid slider grip radius");
@@ -56,8 +56,13 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     const {low,high,origin,span,reversed,grip,down,offset} = track;
     const at = coordinate(event);
     // Preserve the exact value for a stationary thumb, even with step="any".
+    const distance = at-offset-origin-inset;
+    const clamped = Math.max(0,Math.min(span,distance));
+    // Report physical pixels beyond the stop, even after the native
+    // range stops emitting input. Keep the binding strictly in bounds.
+    if (onOverrun) track.overrun = grip && at===down ? 0 : distance-clamped;
     if (grip && at === down) return start;
-    const fraction = Math.max(0,Math.min(1,(at-offset-origin-inset)/span));
+    const fraction = clamped/span;
     return low + (reversed ? 1-fraction : fraction)*(high-low);
   }
   function ownsTrack(expected = track, value = preview) {
@@ -168,7 +173,9 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       // the contact still observes interruptions, just like a drag.
       if (finger && !axis && (event.type !== "pointerup" || track.grip)) return;
       if (finger && axis && axis !== (vertical ? "y" : "x")) return;
+      const active = track;
       write(position(event));
+      if (finger && axis && track===active && event.type==="pointermove") onOverrun?.(active.overrun);
     },
     end({axis}) {
       // Returning the thumb to its starting value discards the whole
