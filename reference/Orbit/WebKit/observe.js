@@ -22,9 +22,10 @@
   const get = id => document.getElementById(id);
   const save = () => window.webkit.messageHandlers.contact.postMessage(JSON.stringify(log));
   const canvas = get("glass");
+  // Record the backing size before the surface releases the lost frame.
   for (const type of ["webglcontextlost","webglcontextrestored"]) {
     canvas.addEventListener(type,event=>log.graphics.push({time:performance.now(),message:type,
-      detail:event.statusMessage,width:canvas.width,height:canvas.height}));
+      detail:event.statusMessage,width:canvas.width,height:canvas.height}),{capture:true});
   }
   // Queue one small read before presentation. Drawing an entire WebGL
   // canvas into 2D can synchronously resolve the full simulator frame.
@@ -75,17 +76,19 @@
     if (canvas.hidden || !get("player").hasAttribute("data-gl-live")) return;
     const rect = get("player").getBoundingClientRect();
     if (!rect.width || !rect.height) return;
+    const {width,height} = canvas;
+    let stage = "artwork";
     try {
       const sample = document.createElement("canvas");
       sample.width = sample.height = 16;
       const ctx = sample.getContext("2d");
-      const {width,height} = canvas;
       if (width<16 || height<16) return;
       const x = Math.round((rect.x+rect.width/2)*width/innerWidth)-8;
       const y = Math.round((rect.y+rect.height/2)*height/innerHeight)-8;
       const art = get("art"), sx = art.width/width, sy = art.height/height;
       ctx.drawImage(art,x*sx,y*sy,16*sx,16*sy,0,0,16,16);
       const base = ctx.getImageData(0,0,16,16).data;
+      stage = get("renderer").textContent;
       const gl = get("renderer").textContent==="WebGL 2" && canvas.getContext("webgl2");
       if (!gl) {
         ctx.clearRect(0,0,16,16);
@@ -102,7 +105,7 @@
       }
       log.pixels.push({time:performance.now(),width,height,visible,changed});
     } catch (e) {
-      log.graphics.push({time:performance.now(),message:"Canvas comparison failed",detail:e.message});
+      log.graphics.push({time:performance.now(),message:"Canvas comparison failed",stage,width,height,detail:e.message});
     }
     save();
   });

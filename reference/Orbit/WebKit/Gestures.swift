@@ -106,12 +106,14 @@ final class Gestures: XCTestCase {
         // under the finger is selected during the drag or only at release.
         let start = playing.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let stop = saved.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        // Keep the remaining captures when one gesture misses its endpoint.
+        continueAfterFailure = true
         start.press(forDuration: 0.45, thenDragTo: stop, withVelocity: 135, thenHoldForDuration: 0.5)
         record("PickerForward")
-        print("Picker forward", playing.isSelected, queue.isSelected, saved.isSelected)
+        XCTAssertTrue(saved.isSelected)
         stop.press(forDuration: 0.45, thenDragTo: start, withVelocity: 135, thenHoldForDuration: 0.5)
         record("PickerReturn")
-        print("Picker return", playing.isSelected, queue.isSelected, saved.isSelected)
+        XCTAssertTrue(playing.isSelected)
         queue.tap()
         record("PickerTapped")
         toggle.tap()
@@ -120,9 +122,6 @@ final class Gestures: XCTestCase {
         volume.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5))
             .press(forDuration: 0.45, thenDragTo: end, withVelocity: 180, thenHoldForDuration: 0.35)
         record("ControlsChanged")
-        // Keep the dark and reset references even if an earlier input
-        // missed. Still fail the test for each incorrect state.
-        continueAfterFailure = true
         XCTAssertTrue(queue.isSelected)
         XCTAssertEqual(toggle.value as? String, "1")
         XCTAssertNotEqual(volume.value as? String, initial)
@@ -140,10 +139,10 @@ final class Gestures: XCTestCase {
         let right = toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.77, dy: 0.5))
         left.press(forDuration: 0.35, thenDragTo: right, withVelocity: 55, thenHoldForDuration: 0.45)
         record("RepeatForward")
-        print("Switch forward", toggle.value as? String ?? "unknown")
+        XCTAssertEqual(toggle.value as? String, "1")
         right.press(forDuration: 0.35, thenDragTo: left, withVelocity: 55, thenHoldForDuration: 0.45)
         record("RepeatReturn")
-        print("Switch return", toggle.value as? String ?? "unknown")
+        XCTAssertEqual(toggle.value as? String, "0")
     }
     #endif
 

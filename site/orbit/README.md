@@ -61,9 +61,11 @@ The [mobile WebKit replay](../../reference/Orbit/WebKit) loads the offline file 
 
 With standard settings, the replay requires live Frosted glass in portrait, Clear in landscape and a live renderer after rotation. It checks for an active glass layer as the seek thumb lifts and the tab lens moves between destinations before selection changes. Reduce Motion skips travel checks. Increased Contrast and Reduce Transparency allow solid controls. These traces record control state. Inspect the movie for visual defects.
 
-The simulator launches the native player separately. Use `SwiftUIRegular.png` and `SwiftUIMenu.png` as system references. The native player uses the current checkout with audio and artwork from the selected build. A successful native capture tells you nothing about the Web renderer.
+The simulator launches the native player separately. Compare `SwiftUIDarkClear.png` with `SwiftUILightClear.png` and `SwiftUIMenu.png` with `SwiftUILightMenu.png`. The native player uses the current checkout with audio and artwork from the selected build. Check the Web renderer independently.
 
 For smaller controls, compare `ControlsLight.png` with `ControlsChanged.png` for the segmented picker, volume slider and switch. `ControlsDark.png` keeps the changed values while switching appearance. `ControlsReset.png` follows a held press on Reset. Above the controls, each row pairs a 144 pt capsule with a circle. The first two rows show Clear and Regular at 44 pt, followed by the same finishes at 32 pt.
+
+In the movie, follow the selected segment from Playing to Favorites and back. Check that the lens crosses the lettering and the strip stays fixed. The dark switch follows the reset. Watch its rail through the lifted thumb in both directions. `PickerForward`, `PickerReturn`, `RepeatForward` and `RepeatReturn` show the release states. XCTest verifies each destination separately.
 
 For WebKit, check `pixels` in the trace for the first presentation. The test host compares 256 points inside the panel with the source artwork before the browser adds the text and cover art. It requires at least 192 visible samples and 32 changed samples. Inspect `OrbitFrosted.png` and `OrbitClear.png` alongside the movie for the final system composition. Compare the reported backing size with the viewport to identify a reduced-resolution retry.
 
