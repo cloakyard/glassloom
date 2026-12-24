@@ -30,7 +30,11 @@ def select(devices, family):
     return max(candidates)[2:]
 
 
-def verify_motion(frames):
+def live(frame):
+    return frame.get("live") and frame["renderer"] in ("WebGPU", "WebGL 2")
+
+
+def verify_motion(frames, require_glass):
     # Check the journey, not just the committed tab and playback time.
     # Use each device's actual resting geometry, independent of scale.
     portrait = [f for f in frames if f["viewport"][0] < f["viewport"][1] and f.get("finish") == "Frosted"]
@@ -38,15 +42,38 @@ def verify_motion(frames):
     queue = [f for f in portrait if f.get("tab") == "queue" and f.get("lens")]
     assert playing and queue, "Missing Playing or Queue geometry"
     rest = playing[0]["thumb"][2]
-    assert rest > 0 and max(f["thumb"][2] for f in playing) > rest + 1, "Seek thumb never lifted"
+    lifted = [f for f in playing if f["thumb"][2] > rest + 1]
+    assert rest > 0 and lifted, "Seek thumb never lifted"
     assert abs(playing[-1]["thumb"][2] - rest) < 1, "Seek thumb did not settle"
     start, end = playing[0]["lens"], queue[-1]["lens"]
     center = lambda box: box[0] + box[2] / 2
     distance = center(end) - center(start)
     assert abs(distance) > 1 and abs(end[3] - start[3]) < 1, "Tab lens did not settle on Queue"
-    assert any(f["time"] < queue[0]["time"] and f["lens"][3] > start[3] + 1
-               and 0.05 < (center(f["lens"]) - center(start)) / distance < 0.95
-               for f in playing), "No lifted lens between tabs before release"
+    crossing = [f for f in playing if f["time"] < queue[0]["time"] and f["lens"][3] > start[3] + 1
+                and 0.05 < (center(f["lens"]) - center(start)) / distance < 0.95]
+    assert crossing, "No lifted lens between tabs before release"
+    if require_glass:
+        assert any(live(f) and f.get("thumbLive") for f in lifted), "No live glass on the lifted seek thumb"
+        assert any(live(f) and f.get("tabLive") for f in crossing), "No live glass between tabs"
+
+
+def verify_renderer(trace):
+    # The HTML controls work on the solid fallback too. A completed
+    # gesture alone cannot verify the lens, even on a WebGPU-capable host.
+    if trace["reducedTransparency"] or trace["contrast"]:
+        print("Accessibility requested solid controls. Live glass unverified.")
+        return False
+    frames = trace["frames"]
+    for issue in trace.get("graphics", []):
+        print("Graphics event", issue)
+    for finish, landscape in (("Frosted", False), ("Clear", True)):
+        visible = [f for f in frames if f["finish"] == finish and not f["open"]
+                   and (f["viewport"][0] > f["viewport"][1]) == landscape]
+        if not any(map(live, visible)):
+            raise AssertionError(f"No live {finish} glass. {frames[-1]['detail']}")
+    if not live(frames[-1]):
+        raise AssertionError(f"Lost the renderer after rotation. {frames[-1]['detail']}")
+    return True
 
 
 def verify(trace):
@@ -65,8 +92,9 @@ def verify(trace):
     assert end["tab"] == "listen" and float(end["value"]) > 0
     assert frames[0]["favorite"] is False and end["favorite"] is True, "Favorite did not toggle"
     print(trace["agent"], end["renderer"], end["detail"], len(frames), "DOM frames")
+    require_glass = verify_renderer(trace)
     if not trace["reducedMotion"]:
-        verify_motion(frames)
+        verify_motion(frames, require_glass)
     else:
         print("Reduce Motion enabled, skipped lift and travel checks")
 
@@ -105,7 +133,9 @@ def replay(out, family, runtime, kind):
         movie = out / "replay.mp4"
         process = subprocess.Popen(["xcrun", "simctl", "io", device, "recordVideo", "--codec=h264", movie])
         try:
-            result = subprocess.run(runner, timeout=420)
+            # On a cold iPad runner, Xcode reported success after 400 s but
+            # was still finalizing the result bundle at the old 420 s limit.
+            result = subprocess.run(runner, timeout=600)
         finally:
             process.send_signal(signal.SIGINT)
             try:

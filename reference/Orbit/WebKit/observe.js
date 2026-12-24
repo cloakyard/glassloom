@@ -5,7 +5,19 @@
     reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,
     contrast:matchMedia("(prefers-contrast: more)").matches,
     reducedTransparency:matchMedia("(prefers-reduced-transparency: reduce)").matches,
-    events:[], frames:[]};
+    graphics:[], events:[], frames:[]};
+  // Capture the existing failure signal in the disposable host only.
+  // Calling getError here would consume the renderer’s own error.
+  const warn = console.warn;
+  console.warn = function(...args) {
+    const [message, reason, error] = args;
+    if (message === "Glassloom switched to an opaque surface" ||
+        message === "Glassloom retrying a full WebGL overlay") {
+      log.graphics.push({time:performance.now(),message,reason,
+        error:error?.name,detail:error?.message?.slice(0,160)});
+    }
+    return warn.apply(this,args);
+  };
   const get = id => document.getElementById(id);
   const save = () => window.webkit.messageHandlers.contact.postMessage(JSON.stringify(log));
   const size = el => {
@@ -36,11 +48,18 @@
   }
   function sample(time) {
     const face = document.querySelector(".gl-selection-face");
+    const canvas = get("glass"), thumb = get("thumb");
     log.frames.push({time,viewport:[innerWidth,innerHeight],renderer:get("renderer").textContent,
+      live:!canvas.hidden && canvas.width>1 && canvas.height>1 && get("player").hasAttribute("data-gl-live"),
+      // data-gl-live alone also marks resting controls. The slider enables
+      // its second lens on lift. The dock scales its ink on a touch lift.
+      thumbLive:thumb.hasAttribute("data-gl-live") && Number(thumb.dataset.lift)>0,
+      tabLive:parseFloat(face?.style.scale)>1 && face.parentElement.hasAttribute("data-gl-live") &&
+        get("dock").hasAttribute("data-gl-tab-ink"),
       theme:document.documentElement.dataset.theme,finish:document.documentElement.dataset.finish,
       detail:get("detail").textContent,favorite:get("heart").getAttribute("aria-pressed")==="true",
       ...menuState(),menu:size(get("settings")),
-      thumb:size(get("thumb")),value:get("seek").value,
+      thumb:size(thumb),value:get("seek").value,
       tab:document.querySelector('#dock [aria-selected="true"]')?.id,lens:face && size(face)});
     if (time < until) frame = requestAnimationFrame(sample);
     else { frame = 0; save(); }
