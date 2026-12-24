@@ -7,14 +7,14 @@ from pathlib import Path
 import time
 
 import numpy as np
-from appearance import dark_apps
+from appearance import animation_session, dark_apps
 from desktop import desktop
 from window_pixels import client_image, missing_client_band
 
 STEPS = Path(__file__).resolve().parents[2] / "reference/interaction/toolbar-motion.json"
 
 
-def record(executable, output, theme):
+def record(executable, output, theme, animations_enabled):
     with desktop(executable, output, inspect_button="Next,Previous") as (capture, _, _, pointer, _):
         hwnd = capture("initial", "Place Library", 1)
         first = json.loads((output / "observations.json").read_text())["states"][0]
@@ -30,6 +30,8 @@ def record(executable, output, theme):
         held = False
         try:
             for step in json.loads(STEPS.read_text()):
+                if not animations_enabled():
+                    raise RuntimeError("Windows disabled client animations during the toolbar replay")
                 event = step["event"]
                 pointer(hwnd, cx + step["x"], cy + step["y"], {"down": 2, "up": 4}.get(event, 0), settle=False)
                 if event in ("down", "up"):
@@ -59,7 +61,8 @@ def record(executable, output, theme):
         assert capture("returned", "Place Library", 1) == hwnd
         np.savez_compressed(output / "frames.npz", rgb=frames)
         (output / "timeline.json").write_text(json.dumps(dict(commands=commands, end_ms=finished, frames_ms=times, scale=1,
-            appearance=theme, width=width, height=height, crop=[left, top], size=first["size"]), indent=2) + "\n")
+            appearance=theme, clientAreaAnimation=animations_enabled(), width=width, height=height,
+            crop=[left, top], size=first["size"]), indent=2) + "\n")
 
 
 if __name__ == "__main__":
@@ -69,4 +72,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     for theme in ("light", "dark"):
         with dark_apps() if theme == "dark" else nullcontext():
-            record(args.executable, args.output / theme, theme)
+            # Glassloom respects the live client animation preference. A
+            # reduced-motion toolbar intentionally keeps its rim stationary.
+            with animation_session() as enabled:
+                record(args.executable, args.output / theme, theme, enabled)

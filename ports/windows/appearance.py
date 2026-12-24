@@ -1,7 +1,8 @@
-"""Restore the previous Windows app theme after a dark desktop replay."""
+"""Scope Windows theme and motion preferences to a desktop replay."""
 from contextlib import contextmanager
 import ctypes
 from ctypes import wintypes
+import os
 import winreg
 
 
@@ -34,3 +35,40 @@ def dark_apps():
             except FileNotFoundError:
                 restored = None
             assert restored == previous
+
+
+@contextmanager
+def animation_session():
+    # Match pair_motion::reduced_motion. Some hosted images start with
+    # client animations disabled. A stationary capture cannot grade a cycle.
+    spi = ctypes.WinDLL("user32", use_last_error=True).SystemParametersInfoW
+    spi.argtypes = [ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p, ctypes.c_uint]
+    spi.restype = ctypes.c_int
+
+    def enabled():
+        value = ctypes.c_int()
+        if not spi(0x1042, 0, ctypes.byref(value), 0):  # SPI_GETCLIENTAREAANIMATION
+            raise ctypes.WinError(ctypes.get_last_error())
+        return bool(value.value)
+
+    def set_enabled(wanted):
+        # SPI_SETCLIENTAREAANIMATION takes the BOOL by value. No profile
+        # write or settings broadcast. Always read back the effective flag.
+        if not spi(0x1043, 0, int(wanted), 0):
+            raise ctypes.WinError(ctypes.get_last_error())
+        if enabled() != wanted:
+            raise RuntimeError(f"Windows did not apply client animations={wanted}")
+
+    original = enabled()
+    print(f"Initial Windows client animations={original}", flush=True)
+    if original:
+        yield enabled
+        return
+    if os.getenv("RUNNER_ENVIRONMENT") != "github-hosted" or os.getenv("GITHUB_ACTIONS") != "true":
+        raise RuntimeError("The motion study needs Windows animation effects enabled.")
+    try:
+        set_enabled(True)
+        yield enabled
+    finally:
+        set_enabled(False)
+        print("Restored Windows client animations=False", flush=True)

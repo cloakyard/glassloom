@@ -1,8 +1,7 @@
 """Capture the public progress and toolbar examples using real Windows input and UI Automation."""
 import argparse
-from contextlib import contextmanager, nullcontext
+from contextlib import nullcontext
 import ctypes
-import os
 from pathlib import Path
 import sys
 import time
@@ -15,43 +14,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from indicator_motion import sampling_issue
 
 TEAL = (56, 143, 163)
-
-
-@contextmanager
-def animation_session():
-    # Match pair_motion::reduced_motion. Some hosted images start with
-    # client animations disabled. A stationary capture cannot grade a cycle.
-    spi = ctypes.WinDLL("user32", use_last_error=True).SystemParametersInfoW
-    spi.argtypes = [ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p, ctypes.c_uint]
-    spi.restype = ctypes.c_int
-
-    def enabled():
-        value = ctypes.c_int()
-        if not spi(0x1042, 0, ctypes.byref(value), 0):  # SPI_GETCLIENTAREAANIMATION
-            raise ctypes.WinError(ctypes.get_last_error())
-        return bool(value.value)
-
-    def set_enabled(wanted):
-        # SPI_SETCLIENTAREAANIMATION takes the BOOL by value. No profile
-        # write or settings broadcast. Always read back the effective flag.
-        if not spi(0x1043, 0, int(wanted), 0):
-            raise ctypes.WinError(ctypes.get_last_error())
-        if enabled() != wanted:
-            raise RuntimeError(f"Windows did not apply client animations={wanted}")
-
-    original = enabled()
-    print(f"Initial Windows client animations={original}", flush=True)
-    if original:
-        yield
-        return
-    if os.getenv("RUNNER_ENVIRONMENT") != "github-hosted" or os.getenv("GITHUB_ACTIONS") != "true":
-        raise RuntimeError("The motion study needs Windows animation effects enabled.")
-    try:
-        set_enabled(True)
-        yield
-    finally:
-        set_enabled(False)
-        print("Restored Windows client animations=False", flush=True)
 
 
 def record_motion(hwnd, folder, phase, seconds, start):
@@ -166,7 +128,7 @@ def groups(binary, folder, layout):
 
 
 if __name__ == "__main__":
-    from appearance import dark_apps
+    from appearance import animation_session, dark_apps
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bin", type=Path)

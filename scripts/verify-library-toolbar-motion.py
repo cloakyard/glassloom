@@ -60,6 +60,8 @@ def measure(directory, theme, pack=False):
     assert scale in (1, 2) and meta["appearance"] == theme
     if "reduceMotion" in meta:
         assert not any(meta[k] for k in ("reduceMotion", "increaseContrast", "reduceTransparency")), directory
+    if "clientAreaAnimation" in meta:
+        assert meta["clientAreaAnimation"] is True, (directory, "Windows animations disabled")
     rgb = frames(directory, meta, pack)
     t = np.asarray(meta["frames_ms"])
     assert rgb.shape == (len(t), 48*scale, 56*scale, 3) and rgb.dtype == np.uint8, directory
