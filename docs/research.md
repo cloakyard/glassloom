@@ -2904,7 +2904,9 @@ Open `controls.html` in the extracted `swiftui-control-tracking` artifact. Choos
 
 Expand **First press and cancellation** or **First visible step**. The chart counts changed pixels or measures the amber fill in points. Interior strips exclude focus outlines and register a change above two levels in a median color channel. Plain actions use the median change in the original lettering.
 
-For the switch and slider, expand **Compare captured frames**. Move the time slider to compare the last complete frame on each side. Negative times mark the baseline. With motion enabled, new pointer recordings also follow each drag direction for 700 ms. The raw crops preserve the recorded channel values. Use the color-managed stills above them to compare colors.
+Expand **Compare captured frames** on any interactive control. Choose the initial press, move outside or release outside. Each side shows its last complete frame at the chosen time. Negative times mark the preceding sample. With motion enabled, the switch and slider also follow each drag direction for 700 ms. Use the color-managed stills above the raw frames for color comparisons.
+
+For the slider, compare **Hold still at starting value** with **Move outside**. On [macOS 26.7.3 at 1×](https://github.com/cloakyard/glassloom/actions/runs/51595335144), the stationary SwiftUI lens measured 26 × 20 pt over the 60% stop. The viewer scores the inner and outer 2 pt separately. That run predates the Metal adjustment and includes only the outside still.
 
 The touch recorder now follows two holds on all ten controls. Compare the first complete frame, first visible response and longest interval between frames in the first 200 ms or until exit. A missing baseline leaves the result unknown. The clock starts at input submission and includes scheduling and capture. It cannot isolate GPU time or physical touch latency.
 
@@ -3067,7 +3069,9 @@ On Linux, the [light](../evidence/interaction/timed/linux/light/results.json) an
 
 ### Desktop stepper
 
-In the [macOS 26.7.3 Quartz replay](https://github.com/cloakyard/glassloom/actions/runs/51404331211) at 1×, Glassloom stopped repeating after leaving and re-entering the control. In the [follow-up](https://github.com/cloakyard/glassloom/actions/runs/51413655836), both controls reached 20 after re-entry and 0 after dragging from Up to Down, in both appearances with standard and reduced effects. The replay keeps the 850 ms image and waits another 500 ms before checking the lower bound.
+In the [macOS 26.7.3 Quartz replay](https://github.com/cloakyard/glassloom/actions/runs/51413655836) at 1×, both controls reached 20 after re-entry and 0 after dragging from Up to Down. The earlier 850 ms still could fall on either side of the last repeat. New recordings compare the lower arrow before repeat and while held at the minimum. Scrub **Cross to lower arrow** to inspect the transition.
+
+The [Linux replay](../ports/linux/stepper.py) crosses the seam while holding, resumes on the opposite arrow and tests keyboard, Escape and AT-SPI takeover separately. Each handoff checks the value past the first repeat deadline, tests for a stuck highlight and checks again after release.
 
 The [SwiftUI Stepper](https://developer.apple.com/documentation/swiftui/stepper) in the [native fixture](../reference/interaction/StepperReference.swift) uses a hidden label, a range of 0 through 20 and a step of two. Both windows ran the [same pointer replay](../reference/interaction/StepperReplay.swift) on macOS 27.2.1 at 2×. The verifier centers the 40 × 48 pixel crop in each window, accounting for GPUI’s one additional point of window height. The measurements cover the default compact face on one teal background.
 

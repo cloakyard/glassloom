@@ -3535,6 +3535,8 @@ Add `stepper` as a child of your layout. The default increment is one. A positiv
 
 A mouse press changes the value immediately. Holding repeats after half a second, then about every 100 ms. Drag outside to pause, return to resume or cross to the other arrow to reverse on the next repeat. Missed steps never accumulate. Releasing outside keeps earlier changes. A direct touch commits once on release.
 
+On `dev`, a keyboard adjustment or accessibility action ends mouse repeat, even if the value stays the same. Escape stops a focused stepper’s hold and keeps the steps already applied. Press again to start another hold.
+
 The default stepper measures 20 × 26 pt on macOS 26 and 20 × 24 pt on other desktop targets. Use `.strength(fraction)` for a live Clear–Regular–Frosted background or `.opaque(true)` for a solid one. The native comparison covers the default face. With focus, Up and Down change the value and Home and End choose the bounds. Use `.track_focus(&handle)` for a host-owned focus handle. The example routes Tab at the root.
 
 ```sh
