@@ -99,6 +99,23 @@ export function watchGesture(element,signal,interrupt) {
   return () => interrupted(observer.takeRecords());
 }
 
+// A menu or picker can replace the command beneath a finger without
+// changing the outer bounds. Watch just that list during a press. Drain
+// pending changes at lift as well, before the observer microtask runs.
+export function watchChoices(group,interrupt) {
+  const changed = records => records.some(r => r.type==="childList" ||
+    r.target.getAttribute(r.attributeName)!==r.oldValue);
+  const observer = new group.ownerDocument.defaultView.MutationObserver(records => {
+    if (changed(records)) interrupt();
+  });
+  observer.observe(group,{subtree:true,childList:true,attributeOldValue:true,
+    attributeFilter:["disabled","aria-disabled","hidden","inert"]});
+  return {
+    changed:() => changed(observer.takeRecords()),
+    disconnect:() => observer.disconnect(),
+  };
+}
+
 // Custom captures (such as a virtualized table viewport) share the same
 // interruption policy. The caller aborts options.signal on release.
 export function watchContact(element,event,options,interrupt) {

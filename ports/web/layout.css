@@ -950,7 +950,9 @@
 }
 .gl-row-menu button { padding-inline: 10px; width: 100%; border-radius: 5px; }
 .gl-row-menu[data-touch] button { min-height: 44px; font-size: 14px; }
-.gl-row-menu button:disabled { opacity: .45; }
+@property --gl-menu-ink { syntax: "<number>"; inherits: true; initial-value: 1; }
+.gl-overflow[data-gl-touch] > [role=menu], .gl-row-menu[data-touch] > button { opacity: var(--gl-menu-ink,1); }
+.gl-row-menu button:disabled { opacity: calc(.45 * var(--gl-menu-ink,1)); }
 .gl-row-menu button:enabled:is(:focus, :hover) { background: #007aff; color: white; outline: none; }
 
 /* Each calendar is one lens. All 42 positions share its backing surface. */
@@ -1103,14 +1105,17 @@
   .gl-overflow[data-gl-touch], .gl-menu-return { border-radius: 32px; }
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  @media not (prefers-reduced-transparency: reduce) {
-    :is(.gl-overflow[data-gl-touch], .gl-row-menu[data-touch], .gl-menu-return) {
-      background: var(--gl-menu-surface,color-mix(in srgb,var(--gl-panel,light-dark(#eff7ff,#31383e)) 82%,transparent));
-      -webkit-backdrop-filter: blur(var(--gl-menu-blur,4px)) saturate(1.3);
-      backdrop-filter: blur(var(--gl-menu-blur,4px)) saturate(1.3);
-      border: 0;
-      box-shadow: inset 0 0 0 1px #fff2, 0 8px 24px #0a14221a;
-    }
+  :is(.gl-overflow[data-gl-touch], .gl-row-menu[data-touch], .gl-menu-return) {
+    background: var(--gl-menu-surface,color-mix(in srgb,var(--gl-panel,light-dark(#eaf4fc,#161e25)) 82%,transparent));
+    -webkit-backdrop-filter: blur(var(--gl-menu-blur,4px)) saturate(1.3);
+    backdrop-filter: blur(var(--gl-menu-blur,4px)) saturate(1.3);
+    border: 0;
+    box-shadow: inset 0 0 0 1px #fff2, 0 8px 24px #0a14221a;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :is(.gl-overflow[data-gl-touch], .gl-row-menu[data-touch], .gl-menu-return) {
+    -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--gl-panel,Canvas);
   }
 }
 @media (forced-colors: active), (prefers-contrast: more) {
@@ -1133,9 +1138,11 @@
 :is(.gl-overflow,.gl-row-menu) button { -webkit-tap-highlight-color: transparent; }
 :is(.gl-overflow,.gl-row-menu):is([data-gl-touch],[data-touch])
   button[role^=menuitem]:enabled:not(:focus-visible):not([data-gl-preview]),
+:is(.gl-overflow,.gl-row-menu)[data-gl-menu-direct] button[role^=menuitem]:enabled:focus:not([data-gl-preview]),
 :is(.gl-overflow,.gl-row-menu)[data-gl-sliding] button[role^=menuitem]:enabled:not([data-gl-preview]) {
   background: transparent;
   color: inherit;
+  outline: none;
 }
 :is(.gl-overflow,.gl-row-menu)[data-gl-sliding] button[role^=menuitem][data-gl-preview]:enabled {
   background: color-mix(in srgb,currentColor 12%,transparent);

@@ -55,12 +55,19 @@ export async function checkContactConsumer(page,src) {
     const dialog = host.appendChild(document.createElement("dialog"));
     dialog.innerHTML = '<form method="dialog"><button>Done</button></form><fieldset disabled><button>Skip</button></fieldset><button style="visibility:hidden">Hidden</button><button>Close</button>';
     let dismissals = 0;
-    dialog.className = "gl-sheet";
+    const checkBackdrop = () => {
+      const supported = CSS.supports("backdrop-filter","blur(1px)");
+      const opaque = matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)").matches;
+      if (supported && (getComputedStyle(dialog).backdropFilter==="none")!==opaque)
+        throw Error("Unexpected presentation material on "+dialog.className);
+    };
+    dialog.className = "gl-sheet gl-translucent";
     const sheet = mountPresentation(dialog,{initial:dialog.querySelector("button"),
       closeButton:dialog.lastElementChild,onDismiss:() => dismissals++});
     const closeEvent = () => new Promise(resolve => dialog.addEventListener("close",resolve,{once:true}));
     button.focus();
     sheet.open(button);
+    checkBackdrop();
     const [entry] = dialog.getAnimations();
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced ? entry : !entry?.effect.getKeyframes()[0].translate)
@@ -83,10 +90,11 @@ export async function checkContactConsumer(page,src) {
     sheet.destroy();
     await last;
     if (entry && entry.playState!=="idle") throw Error("Dismissed sheet kept animating");
-    dialog.className = "";
+    dialog.className = "gl-confirmation";
     const cancel = dialog.lastElementChild;
     const confirmation = mountConfirmation({opener:button,dialog,cancel,confirm:dialog.querySelector("button")});
     confirmation.open();
+    checkBackdrop();
     const [alert] = dialog.getAnimations();
     if (document.activeElement!==cancel || (reduced ? alert : !(Number(alert?.effect.getKeyframes()[0].scale)>1)))
       throw Error("Confirmation lost cancel focus or its opening spring");

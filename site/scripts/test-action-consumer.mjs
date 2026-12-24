@@ -62,6 +62,13 @@ export async function checkTouchMenus(page,src) {
   const [anchor,panel] = await Promise.all([title.boundingBox(),menu.boundingBox()]);
   assert.ok(Math.abs(anchor.x-panel.x)<=1 && Math.abs(anchor.y-panel.y)<=1,
     "The touch title menu should replace its trigger at the leading corner");
+  const focusedFill = () => menu.evaluate(panel => {
+    const row = panel.querySelector(":focus");
+    return row && getComputedStyle(row).backgroundColor;
+  });
+  const touchFill = await focusedFill();
+  await page.keyboard.press("ArrowDown");
+  assert.notEqual(await focusedFill(),touchFill,"The keyboard should restore a visible row highlight");
   await menu.getByText("Three",{exact:true}).tap();
   assert.equal(await title.textContent(),"Three");
   await title.press("ArrowDown");
@@ -93,9 +100,13 @@ async function checkMenuSlides(page,src) {
           pointerId:id,clientX:rect ? rect.left+rect.width/2 : 0,clientY:rect ? rect.top+rect.height/2 : 0}));
       };
       const click = el => el.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:1,cancelable:true}));
-      const open = () => {
+      const reveal = () => {
         send(opener,"pointerdown",opener);
         click(opener);
+        return popup.getAnimations()[0];
+      };
+      const open = () => {
+        reveal();
         for (const anim of popup.getAnimations()) anim.finish();
         return [...popup.querySelectorAll("button")];
       };
@@ -103,7 +114,32 @@ async function checkMenuSlides(page,src) {
         if (popup.querySelector("[data-gl-preview]")!==(expected??null) ||
             document.activeElement!==popup) throw Error("Incorrect slide preview or menu focus");
       };
-      let [first,disabled,middle,last] = open();
+      const opening = reveal();
+      if (getComputedStyle(popup).outlineStyle!=="none") throw Error("Touch drew a focus ring around the panel");
+      if (CSS.supports("backdrop-filter","blur(1px)") &&
+          !matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)").matches &&
+          getComputedStyle(popup).backdropFilter==="none") throw Error("Touch menu lost the backdrop");
+      if (opening) {
+        opening.pause();
+        const opacity = i => Number(getComputedStyle(popup.children[i]).opacity);
+        opening.currentTime = 130;
+        if (opacity(0)!==0 || opacity(1)!==0) throw Error("Menu clipped visible command text");
+        opening.currentTime = 220;
+        if (!(opacity(0)>0 && opacity(0)<1 && Math.abs(opacity(1)-.52*opacity(0))<.01))
+          throw Error("The reveal lost disabled command contrast");
+        menu.close();
+        const shell = root.querySelector(".gl-menu-return");
+        const [closing] = shell.getAnimations();
+        closing.pause();
+        closing.currentTime = 32;
+        const expected = 220*(1-closing.effect.getComputedTiming().progress);
+        const resumed = reveal();
+        if (!(expected>0 && expected<220) || Math.abs(resumed.currentTime-expected)>1 || shell.isConnected)
+          throw Error("Touch reopen restarted at the trigger");
+        resumed.finish();
+        if (opacity(0)!==1 || Math.abs(opacity(1)-.52)>.01) throw Error("Commands stayed dim");
+      }
+      let [first,disabled,middle,last] = popup.querySelectorAll("button");
       if (getComputedStyle(popup).touchAction!=="pinch-zoom" || first.offsetHeight<44)
         throw Error("Missing direct touch menu geometry");
       const compact = matchMedia("(max-width: 520px)").matches;
@@ -112,7 +148,7 @@ async function checkMenuSlides(page,src) {
       if (Math.abs(popup.getBoundingClientRect().width-width)>1 ||
           getComputedStyle(popup).borderTopLeftRadius!==(compact ? "32px" : "24px"))
         throw Error("Menu lost its compact or regular outline");
-      for (const reason of ["outside","disabled","second","cancel","resize","translate"]) {
+      for (const reason of ["outside","disabled","second","cancel","resize","translate","remount","restore"]) {
         send(first,"pointerdown",first);
         check(first);
         send(first,"pointermove",disabled);
@@ -123,6 +159,8 @@ async function checkMenuSlides(page,src) {
         if (reason==="cancel") send(first,"pointercancel",last);
         if (reason==="resize") window.dispatchEvent(new Event("resize"));
         if (reason==="translate") popup.style.translate = "1px";
+        if (reason==="remount") { last.remove(); popup.append(last); }
+        if (reason==="restore") { last.disabled = true; last.disabled = false; await Promise.resolve(); }
         send(first,"pointerup",reason==="outside" ? null : reason==="disabled" ? disabled : last);
         popup.style.translate = "";
         click(first);

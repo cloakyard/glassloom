@@ -1,4 +1,4 @@
-import {bindContact,sameBox} from "./contact.mjs";
+import {bindContact,sameBox,watchChoices} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
 
@@ -102,10 +102,11 @@ export function mountPicker(group, onChange, optics = {}) {
   },optics.spring);
   if (segmented) group.style.setProperty("--gl-count",choices.length);
   const active = () => choices.indexOf(group.getRootNode().activeElement);
-  const available = i => !!choices[i] && !choices[i].disabled;
+  const available = i => !!choices[i] && group.contains(choices[i]) &&
+    !choices[i].matches(':disabled,[aria-disabled="true"],[hidden],[inert]');
   function cursor() {
     if (available(preview)) return preview;
-    return available(selected) ? selected : choices.findIndex(choice => !choice.disabled);
+    return available(selected) ? selected : choices.findIndex((_,i) => available(i));
   }
   function paint(focus = false) {
     const position = cursor();
@@ -155,7 +156,7 @@ export function mountPicker(group, onChange, optics = {}) {
 
   const cancelContact = bindContact(group, {
     signal: controller.signal,
-    begin(e) {
+    begin(e,lifetime) {
       // A disabled option must leave keyboard focus on the current choice.
       e.preventDefault();
       const origin = hit(e);
@@ -164,7 +165,9 @@ export function mountPicker(group, onChange, optics = {}) {
       // after touch. Preserve actual focus for keyboard handoff.
       if (segmented) group.toggleAttribute("data-gl-direct",e.pointerType!=="mouse");
       drag = {origin, over: origin, touch: e.pointerType === "touch",
+        choices:watchChoices(group,cancelContact),
         box:group.getBoundingClientRect(), direction:win.getComputedStyle(group).direction==="rtl" ? -1 : 1};
+      lifetime.addEventListener("abort",drag.choices.disconnect,{once:true});
       if (motion && origin===selected) drag.from = motion.press();
       preview = null;
       paint(true);
@@ -172,7 +175,7 @@ export function mountPicker(group, onChange, optics = {}) {
     move({axis,dx}, e) {
       // A direction change can mirror every button without moving the
       // group. A held press must not commit the newly underlying option.
-      if (!available(drag.origin) || !sameBox(drag.box,group.getBoundingClientRect()) ||
+      if (drag.choices.changed() || !available(drag.origin) || !sameBox(drag.box,group.getBoundingClientRect()) ||
           (win.getComputedStyle(group).direction==="rtl")!==(drag.direction<0)) return cancelContact();
       const i = hit(e);
       // Grabbing the selected segment moves its face. Starting elsewhere

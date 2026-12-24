@@ -69,6 +69,20 @@ export async function checkSwitchAndPicker(page,src) {
       send(group,"down",first);
       send(group,"move",last);
       send(group,"cancel",last);
+      // Keep the same bounds and final enabled state across a host refresh.
+      send(group,"down",first);
+      send(group,"move",last);
+      const destination = group.lastElementChild;
+      destination.setAttribute("aria-disabled","true");
+      destination.removeAttribute("aria-disabled");
+      send(group,"up",last);
+      send(group,"down",first);
+      send(group,"move",last);
+      destination.remove();
+      group.append(destination);
+      await Promise.resolve();
+      expect(!group.querySelector("[data-pressed]"),"Reinserted segment kept a stale press");
+      send(group,"up",last);
       picker.update(0,[1]);
       send(group,"down",first);
       send(group,"up",.5);

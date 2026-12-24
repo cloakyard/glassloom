@@ -605,9 +605,11 @@ Label each icon button with `aria-label` and attach its action to the original b
 
 Menus open at full size with a mouse or keyboard, including Shift+F10 on a row. With touch, the menu expands over its button and opens upward when there’s more room above. Row menus expand from the contact point. Tap to open, or hold and slide to an enabled item. Lift to choose it. Lift outside the menu and button to dismiss. Short lists also support sliding after opening. Longer lists keep native scrolling.
 
-Dismissal releases the commands and restores focus immediately. An empty surface can briefly fold back into the button. Reopening cancels that return. Reduce Motion skips both animations.
+Labels fade in as the opening clears them. A slide can select a visible command. Changing the list or disabling a command during a slide cancels the gesture. Press an arrow key to switch from touch to keyboard highlighting.
 
-Touch command menus use a 15.625rem panel with 32px corners on screens up to 520 CSS pixels wide. Wider screens use 14rem and 24px corners. The menu leaves at least 6px on either side of the viewport. Set `--gl-menu-surface` for the translucent fill and `--gl-menu-blur` for the backdrop blur (default `4px`). Increased contrast and forced colours use the system canvas.
+Dismissal releases the commands and restores focus immediately. An empty surface briefly folds back into the button. Tap the same button again to catch the surface mid-return when the button and panel bounds are unchanged. Reduce Motion skips both animations.
+
+Touch command menus use a 15.625rem panel with 32px corners on screens up to 520 CSS pixels wide. Wider screens use 14rem and 24px corners. The menu leaves at least 6px on either side of the viewport. Set `--gl-menu-surface` for the translucent fill and `--gl-menu-blur` for the backdrop blur (default `4px`). Reduced transparency disables backdrop filtering. Increased contrast and forced colours use the system canvas.
 
 To coordinate a custom surface, import `menuTiming` from `index.mjs`. Pass the result of `menuTiming({duration: 320, bounce: 0.16})` as the timing options to `element.animate()`. The returned duration includes settling time (400 ms with these defaults). Check the user’s motion preference before starting a custom animation.
 
@@ -1386,7 +1388,7 @@ picker.update(0);
 const repeat = mountSwitch(document.querySelector("#repeat"));
 ```
 
-- The [picker](picker.mjs) has one tab stop. Arrows preview, Space commits and Escape cancels. Call `picker.update(index, disabledIndices)` when the selection or availability changes. A finger can drag the selected segment. Other segments accept taps. Releasing over a disabled segment or outside the strip cancels. Mouse and pen can slide from any enabled option.
+- The [picker](picker.mjs) has one tab stop. Arrows preview, Space commits and Escape cancels. Call `picker.update(index, disabledIndices)` when the selection or availability changes. A finger can drag the selected segment. Other segments accept taps. Releasing over a disabled segment or outside the strip cancels. Mouse and pen can slide from any enabled option. Keep the same buttons in order for the lifetime of the picker. Removing or disabling an option cancels an active drag, even if it returns before lift.
 - The [switch](switch.mjs) keeps the checkbox, its label and native change events. A horizontal touch moving at most `tapTravel` (10 CSS pixels by default) still toggles on release. Once you drag farther, the midpoint decides the value. Reverse before lifting to keep the previous value. Call `repeat.refresh()` after setting `checked` directly. For the two settings controllers, add `data-gl-switch` to the wrapper to opt in.
 - Keep each segment at least 44 CSS pixels wide. Both controls reserve 44 pixels vertically and allow vertical scrolling and pinch zoom. Call `destroy()` on each controller when removing the view.
 

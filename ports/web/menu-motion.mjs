@@ -1,5 +1,5 @@
 import {createSpring} from "./spring.mjs";
-import {bindContact,sameBox} from "./contact.mjs";
+import {bindContact,sameBox,watchChoices} from "./contact.mjs";
 
 // Include the settling tail. The spring period and the length of a CSS
 // animation differ.
@@ -12,6 +12,7 @@ export function menuTiming({duration = 320, bounce = .16} = {}) {
 }
 
 const standard = menuTiming();
+const smooth = u => u<=0 ? 0 : u>=1 ? 1 : u*u*(3-2*u);
 
 // A touch Menu takes the place of its trigger. On the right half of
 // the window the trailing edges coincide. Flip up when that fits better.
@@ -39,13 +40,13 @@ function samples() {
     // In the 60 Hz touch reference the near edge travels *away* for
     // about five frames, then springs back. The corner closest to the
     // button turns first, while the opposite edge is still round.
-    const ramp = span => { const u = Math.min(1,ms/span); return u*u*(3-2*u); };
-    const carry = ramp(78);
+    const carry = smooth(ms/78);
     const round = progress(112,234);
     // The first drop is taller than it is wide. Draw in the shoulder
     // nearest the trigger before the body spreads across the commands.
     return {carry,lead:progress(12,310),widen:progress(43,285),unfurl:progress(83,230),
-      round,tip:round+1.16*ramp(48)*(1-progress(65,190)),
+      round,tip:round+1.16*smooth(ms/48)*(1-progress(65,190)),
+      ink:smooth((ms-155)/100),
       shadow:24*progress(200,200),opacity:Math.min(1,ms/55),
       filter:"blur("+Math.max(0,3.5*(1-progress(98,204)))+"px)"};
   });
@@ -86,12 +87,20 @@ function reveal(panel,box,source) {
   const travel = Math.min(48,start[(near+2)%4]*.2);
   const corner = top<bottom ? (left<right ? 0 : 1) : (left<right ? 3 : 2);
   phases ??= samples();
-  return phases.map(({carry,lead,widen,unfurl,round,tip,shadow,opacity,filter})=>{
+  return phases.map(({carry,lead,widen,unfurl,round,tip,shadow,opacity,filter,ink})=>{
     const edges = start.map((v,i)=>i===near ? v*(1-unfurl)+travel*(carry-unfurl) :
       Math.abs(i-near)===2 ? v*(1-lead)-travel*(carry-lead) : v*(1-widen));
     const inset = edges.map(v=>(v-shadow).toFixed(2)+"px").join(" ");
     const corners = start.map((_,i)=>Math.max(0,radius+(resting-radius)*(i===corner ? tip : round)).toFixed(2)+"px");
-    return {clipPath:"inset("+inset+" round "+corners.join(" ")+")",opacity,filter};
+    // As in the Rust reveal, wait for the growing shoulder to clear
+    // the type. Use the panel padding and the spare room inside a row,
+    // excluding the extra clip space reserved for the shadow.
+    const shoulder = Math.max(0,(radius-resting)*(1-round))*(1-Math.SQRT1_2);
+    const dx = Math.max(edges[1],edges[3])+shoulder;
+    const dy = Math.max(edges[0],edges[2])+shoulder;
+    const fit = smooth(1-Math.max((dx-5)/8,(dy-5)/14));
+    return {clipPath:"inset("+inset+" round "+corners.join(" ")+")",opacity,filter,
+      "--gl-menu-ink":ink*fit};
   });
 }
 
@@ -102,10 +111,14 @@ function trackRows(panel,signal,onResize,revealing) {
   const row = node => node?.closest?.('button[role^="menuitem"]:enabled:not([aria-disabled=true])');
   const fits = () => panel.clientHeight > 0 && panel.scrollHeight <= panel.clientHeight &&
     panel.scrollWidth <= panel.clientWidth;
-  let start, bounds, active, owner, point, frame;
+  let start, bounds, active, owner, point, frame, choices;
   const hit = event => {
     const item = row(panel.getRootNode().elementFromPoint(event.clientX,event.clientY));
-    return item && panel.contains(item) ? item : undefined;
+    if (!item || !panel.contains(item)) return;
+    // An expanding mask can already contain a button whose label is
+    // still transparent. Never activate it on an early finger lift.
+    if (revealing() && parseFloat(win.getComputedStyle(panel).getPropertyValue("--gl-menu-ink"))===0) return;
+    return item;
   };
   function highlight(next) {
     if (next===active) return;
@@ -128,6 +141,8 @@ function trackRows(panel,signal,onResize,revealing) {
     follow();
   }
   function clear() {
+    choices?.disconnect();
+    choices = undefined;
     if (frame!=null) win.cancelAnimationFrame(frame);
     point = frame = undefined;
     highlight();
@@ -142,9 +157,10 @@ function trackRows(panel,signal,onResize,revealing) {
       const item = row(event.target);
       if (!item || !panel.contains(item)) return false;
       start = item;
+      choices = watchChoices(panel,cancel);
       bounds = panel.getBoundingClientRect();
       panel.setAttribute("data-gl-sliding","");
-      highlight(item);
+      preview(event);
     },
     move({axis},event) {
       if (!axis && event.type!=="pointerup") return;
@@ -152,7 +168,7 @@ function trackRows(panel,signal,onResize,revealing) {
     },
     end({axis}) {
       const item = active;
-      const valid = item && panel.contains(start) && !start.disabled && fits() &&
+      const valid = item && !choices.changed() && panel.contains(start) && !start.disabled && fits() &&
         sameBox(panel.getBoundingClientRect(),bounds);
       const tap = !axis && !!valid && item===start;
       clear();
@@ -190,6 +206,7 @@ function trackRows(panel,signal,onResize,revealing) {
       if (signal.aborted || !expanded()) return;
       shown = true;
       owner = opener;
+      choices = watchChoices(panel,cancelOpener);
       bounds = panel.getBoundingClientRect();
     }
     opener.setAttribute("data-gl-menu-trigger","");
@@ -197,7 +214,7 @@ function trackRows(panel,signal,onResize,revealing) {
     opener.addEventListener("contextmenu",event => {
       if (owner===opener) event.preventDefault();
     },{signal});
-    bindContact(opener,{
+    const cancelOpener = bindContact(opener,{
       signal,capture:false,
       begin(event,lifetime) {
         if (!(event.buttons&1) || !["touch","pen"].includes(event.pointerType) || expanded()) return false;
@@ -225,7 +242,7 @@ function trackRows(panel,signal,onResize,revealing) {
         if (owner!==opener) return false;
         const item = active;
         owner = undefined;
-        const valid = expanded() && !opener.matches(':disabled,[aria-disabled="true"]') &&
+        const valid = expanded() && !choices.changed() && !opener.matches(':disabled,[aria-disabled="true"]') &&
           sameBox(bounds,panel.getBoundingClientRect()) &&
           sameBox(anchor,opener.getBoundingClientRect());
         clear();
@@ -271,17 +288,18 @@ export function menuMotion(panel,signal) {
     reduced.removeEventListener("change",stop);
     running?.cancel();
     running = undefined;
-    returning?.remove();
+    returning?.shell.remove();
     returning = undefined;
     origin?.fade?.cancel();
     origin?.button.removeAttribute("data-gl-menu-covered");
     origin = undefined;
   }
-  function play(node,frames,sampled = false) {
+  function play(node,frames,sampled = false,elapsed = 0) {
     if (signal.aborted || reduced.matches || !node.animate) return;
     const timing = win.CSS.supports("animation-timing-function",standard.easing) ? standard :
       {duration:standard.duration,easing:"cubic-bezier(.2,.8,.25,1)"};
     const animation = node.animate(frames,sampled ? standard.duration : timing);
+    if (elapsed) animation.currentTime = elapsed;
     running = animation;
     reduced.addEventListener("change",stop);
     animation.onfinish = animation.oncancel = () => {
@@ -292,9 +310,15 @@ export function menuMotion(panel,signal) {
     };
   }
   signal.addEventListener("abort",stop,{once:true});
+  // Modal autofocus can match :focus-visible even on a touchscreen.
+  // Keep real focus for accessibility and expose it on the first key.
+  const keyboard = () => panel.removeAttribute("data-gl-menu-direct");
+  panel.addEventListener("keydown",keyboard,{capture:true,signal});
+  signal.addEventListener("abort",keyboard,{once:true});
   return {
     attach:rows.attach,
     stop(reason) {
+      keyboard();
       rows.stop();
       const from = origin;
       const elapsed = running?.effect?.target===panel ? running.currentTime : standard.duration;
@@ -312,43 +336,53 @@ export function menuMotion(panel,signal) {
       Object.assign(shell.style,{pointerEvents:"none",left:box.left+"px",top:box.top+"px",
         width:box.width+"px",height:box.height+"px"});
       panel.after(shell);
-      returning = shell;
+      const end = Math.min(frames.length-1,Math.round(elapsed/10));
+      returning = {shell,button,source,box,end};
       // Closing is unconditional, even if a beforetoggle listener
       // vetoes the decoration, detaches the host or reopens the menu.
       try { shell.showPopover(); }
       catch { shell.remove(); }
-      if (returning!==shell || !shell.matches(":popover-open")) {
+      if (returning?.shell!==shell || !shell.matches(":popover-open")) {
         shell.remove();
-        if (returning===shell) returning = undefined;
+        if (returning?.shell===shell) returning = undefined;
         return;
       }
       // Start a quick dismissal at the currently visible outline. No
       // flash of the fully open panel if the finger released early.
-      const end = Math.min(frames.length-1,Math.round(elapsed/10));
-      const reverse = frames.slice(0,end+1).reverse().map(({clipPath,opacity})=>({clipPath,opacity}));
+      const reverse = frames.slice(0,end+1).reverse().map(({clipPath,opacity,filter})=>({clipPath,opacity,filter}));
       running = shell.animate(reverse,{duration:Math.min(240,end*7),easing:"ease-out"});
       const animation = running;
       animation.onfinish = animation.oncancel = () => { if (running===animation) stop(); };
       reduced.addEventListener("change",stop);
     },
     open(source,button) {
+      // Reverse at the *painted* point of the return curve. A changed
+      // command list is always rebuilt, even when the outline still fits.
+      const previous = returning;
+      const progress = previous && running?.effect.getComputedTiming().progress;
       stop();
       rows.watch();
       // The first visible frame of a SwiftUI Menu on macOS already has
       // its full command list. Point anchors also come from Shift+F10
       // and right clicks. Decide from the opener, not the anchor shape.
       const touch = panel.hasAttribute("data-touch") || panel.hasAttribute("data-gl-touch");
+      panel.toggleAttribute("data-gl-menu-direct",touch);
       if (reduced.matches || !touch || !panel.animate) return;
       const box = panel.getBoundingClientRect();
+      const elapsed = progress!=null && button===previous.button &&
+        sameBox(source,previous.source) && sameBox(box,previous.box) ?
+        previous.end*10*(1-progress) : 0;
       const frames = reveal(panel,box,source);
       if (button) {
         // Keep the opener visible through the first transparent frame.
         // Draw its existing ink in place until the new surface covers it.
-        const fade = button.animate?.([{opacity:win.getComputedStyle(button).opacity},{opacity:0}],55);
+        const fade = elapsed<55 ?
+          button.animate?.([{opacity:win.getComputedStyle(button).opacity},{opacity:0}],55) : undefined;
+        if (fade && elapsed) fade.currentTime = elapsed;
         origin = {button,source,box,frames,fade};
         button.setAttribute("data-gl-menu-covered","");
       }
-      play(panel,frames,true);
+      play(panel,frames,true,elapsed);
     },
     branch(menu,back) {
       running?.cancel();
