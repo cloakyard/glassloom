@@ -168,6 +168,28 @@ async function check(engine,backend) {
             visible:Number(contents.opacity),tilt,
           };
         }
+        // A partially exposed summary can spell only the last few letters.
+        // Check the text bounds against the animated clip at 120 Hz.
+        const heading = m.querySelector("summary"), word = document.createRange();
+        const checked = m.querySelector("input:checked").closest("label");
+        word.selectNodeContents(heading.firstChild);
+        let visibleHeading = false;
+        for (let t = 0; t <= 250; t += 1000/120) {
+          for (const a of animations) a.currentTime = t;
+          if (Number(getComputedStyle(checked,"::before").opacity) > 0) {
+            const rect = checked.getBoundingClientRect();
+            if (!checked.contains(document.elementFromPoint(rect.left+10,rect.top+rect.height/2)))
+              throw Error("Menu checkmark clipped at "+Math.round(t)+" ms");
+          }
+          const opacity = Number(getComputedStyle(heading.parentElement).opacity);
+          if (opacity === 0) continue;
+          const bounds = word.getBoundingClientRect();
+          if (!heading.contains(document.elementFromPoint(bounds.left+1,bounds.top+2)))
+            throw Error("Menu heading clipped at "+Math.round(t)+" ms");
+          visibleHeading ||= opacity === 1;
+        }
+        if (!visibleHeading || getComputedStyle(checked,"::before").opacity!=="1")
+          throw Error("No menu heading or checkmark after the reveal");
         const start = sample(0), seed = sample(80), middle = sample(140), end = sample(400);
         for (const a of animations) a.finish();
         const settled = m.getBoundingClientRect();

@@ -194,6 +194,19 @@ fieldset { min-width:0; border:0; padding:0; margin:0 }
   #settings:not(:has([data-tracking])) label:hover { background:var(--soft) }
 }
 #graphics { margin-inline:7px; padding-inline:7px }
+/* The rows fit before the upper corners clear the heading. Reveal the
+   heading as a unit without moving the native summary's hit rectangle. */
+@media (any-pointer:coarse) and (min-height:480px) and (prefers-reduced-motion:no-preference) {
+  #settings #graphics { opacity:0; transition:opacity 36ms ease-in }
+  #settings:popover-open #graphics { opacity:1; transition:opacity 52ms ease-out 186ms }
+  /* Run once on open. A keyboard selection during the open menu should
+     move the check immediately, without replaying the entrance delay. */
+  @keyframes reveal-check { from { opacity:0 } }
+  #settings:popover-open label::before { animation:reveal-check 48ms ease-out 181ms backwards }
+  @starting-style {
+    #settings:popover-open #graphics { opacity:0 }
+  }
+}
 #graphics summary {
   display:flex; align-items:center; min-height:44px; margin-top:-8px; padding-top:8px; gap:6px; cursor:pointer;
   font-size:.86rem; font-weight:600; letter-spacing:-.01em; opacity:.81;
