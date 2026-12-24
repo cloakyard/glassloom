@@ -4,6 +4,7 @@ import argparse
 import base64
 import io
 import json
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +34,14 @@ for field in (*BUTTON_FIELDS, *REVISITS):
 SRGB = ImageCms.createProfile("sRGB")
 
 
+@lru_cache(maxsize=4)
+def to_srgb(profile):
+    # ScreenCaptureKit tags thousands of stills with the same display
+    # profile. Reuse only the conversion table, never a previous frame.
+    source = ImageCms.ImageCmsProfile(io.BytesIO(profile))
+    return ImageCms.buildTransformFromOpenProfiles(source, SRGB, "RGB", "RGB")
+
+
 def read_image(path, scale, control):
     with Image.open(path) as source:
         if source.width != 360 * scale or source.height not in (340 * scale, 341 * scale):
@@ -44,7 +53,7 @@ def read_image(path, scale, control):
         tile = source.crop((0, y - 48 * scale, source.width, y + 48 * scale)).convert("RGB")
         profile = source.info.get("icc_profile")
         if profile:
-            tile = ImageCms.profileToProfile(tile, ImageCms.ImageCmsProfile(io.BytesIO(profile)), SRGB)
+            tile = ImageCms.applyTransform(tile, to_srgb(profile))
     field = path.stem.partition("-")[0]
     if field in BUTTON_FIELDS:
         # A stale frame can have the correct binding but the previous backdrop.
@@ -168,7 +177,10 @@ def motion(folder, channels, control, scale):
         if not bar and channel != "contact":
             clips["exit"] = filmstrip(control, scale, pixels, stamps, marks["exit"], marks["up"], .6)
             if stamps[-1] > marks["up"]:
-                clips["cancel"] = filmstrip(control, scale, pixels, stamps, marks["up"], stamps[-1], .5)
+                # The stream ends on its final presentation. Include that
+                # frame even when the window stops drawing after release.
+                clips["cancel"] = filmstrip(control, scale, pixels, stamps, marks["up"],
+                                            np.nextafter(stamps[-1], np.inf), .5)
         if control in ("Switch", "Slider"):
             travel = path.parent / "travel/motion"
             if travel.is_dir():
