@@ -27,6 +27,7 @@ on:
       - 'ports/web/picker.mjs'
       - 'ports/web/switch.mjs'
       - 'site/scripts/replay-control-input.mjs'
+      - 'site/scripts/replay-menu-input.mjs'
       - 'scripts/check-springs*'
 permissions:
   contents: read
@@ -71,6 +72,56 @@ jobs:
             target/touch-comparison.*/dark/*.json
           retention-days: 7
           if-no-files-found: warn
+
+  menu-replay:
+    needs: native-controls
+    if: >-
+      !cancelled() && ((needs.native-controls.result == 'success' &&
+      (inputs.study == 'menus' || contains(github.event.head_commit.message, '[menu study]'))) ||
+      contains(github.event.head_commit.message, '[replay menus '))
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ports/web
+            shaders
+            crates/glassloom/src
+            site/scripts
+      - name: Select this capture or replay an earlier menu study
+        id: source
+        run: |
+          run=$(jq -r '.head_commit.message // ""' "$GITHUB_EVENT_PATH" |
+            sed -nE 's/.*\[replay menus ([0-9]+)\].*/\1/p')
+          run=${run:-$GITHUB_RUN_ID}
+          [[ "$run" =~ ^[0-9]+$ ]]
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run }}
+          pattern: SwiftUI-menus-*
+          path: capture
+      - name: Compare recorded menu slides with Web
+        run: |
+          npm ci --prefix site --no-audit --no-fund --ignore-scripts
+          site/node_modules/.bin/playwright install --with-deps --only-shell chromium
+          node site/scripts/replay-menu-input.mjs capture
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: menu-contacts-${{ steps.source.outputs.run }}
+          path: |
+            capture/**/*-tests.log
+            capture/**/conditions.json
+            capture/**/gesture-*.json
+          if-no-files-found: error
+          retention-days: 7
 
   held-controls:
     needs: native-controls
