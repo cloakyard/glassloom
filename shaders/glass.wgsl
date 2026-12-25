@@ -182,7 +182,8 @@ fn disperse(mean: vec3f, moment: vec2f, bias: f32) -> vec3f {
     return mean + vec3f(-delta.x, 0.0, delta.y);
 }
 
-// A raised touch lens compresses the rail slightly across its face.
+// Raised controls narrow the rail vertically. Along the rail the slider
+// preserves spacing while a switch or selection compresses it slightly.
 // At the bevel the ray turns back into the rail, including at the two
 // round ends. A straight label stroke on the face costs only one tap.
 fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32, bevel: u32) -> vec3f {
@@ -190,7 +191,10 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     let slider = bevel == 12u;
     let screen = pixel - material.center;
     let bend = -material.bend;
-    let power = select(vec2f(0.90, 1.0), vec2f(0.76, 0.91), selection);
+    // Match the spacing between opposite stripe edges under a held lens.
+    // Keep this separate from zoom so custom magnification still works.
+    let track = select(0.51, 0.70, slider);
+    let power = select(vec2f(track, 1.0), vec2f(0.60, 0.91), selection);
     let offset = power * bend * screen / max(material.half_size, vec2f(1)) - screen * material.diameters.z;
     let width = max(1.0, min(5.0 * material.scale, 0.35 * material.radius));
     let turn = smoothstep(-width, 0.0, distance);
@@ -217,6 +221,11 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     }
     color = 0.90 * color + select(0.0, 0.092, material.dark > 0.5);
     let rim = glass_rim(distance);
+    // A custom rim can extend past the bevel. Skip the lighting only
+    // where both the bevel and the entire halo have fallen to zero.
+    if turn == 0.0 && rim.inset >= 4.0 {
+        return color;
+    }
     let edge = 1.0 - smoothstep(0.55, 1.35, rim.inset);
     let light = dot(normal, vec2f(0.55, 0.835));
     let gleam = light * light;
