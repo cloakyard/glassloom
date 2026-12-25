@@ -206,7 +206,8 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
         // samples for the spectrum, so a flat field stays achromatic.
         // Stagger the taps in both axes so a horizontal rail or vertical
         // stroke cannot alias three taps onto the same side of its edge.
-        let span = sqrt(turn) * min(bend, 2.5 * material.scale) / texture_size;
+        let aperture = min(bend, 2.5 * material.scale);
+        let span = sqrt(turn) * aperture / texture_size;
         let tangent = vec2f(-normal.y, normal.x);
         let u = (0.92 * tangent + 0.38 * normal) * span;
         let v = (0.38 * tangent - 0.92 * normal) * span;
@@ -214,10 +215,14 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
         let b = textureSampleLevel(backdrop, filtering, uv - u, 0.0).rgb;
         let c = textureSampleLevel(backdrop, filtering, uv + v, 0.0).rgb;
         let d = textureSampleLevel(backdrop, filtering, uv - v, 0.0).rgb;
-        let split = turn * turn * saturate(material.diameters.x / material.scale * 2.0);
-        let gradient = 0.92 * (a - b) + 0.38 * (c - d);
-        let fringe = clamp(0.55 * split * gradient.rb, vec2f(-0.11), vec2f(0.11));
-        color = 0.2 * (color + a + b + c + d) + vec3f(fringe.x, 0, -fringe.y);
+        // Project the paired differences onto the normal. Red samples
+        // inward and blue outward, including around the rounded ends.
+        // Each ray moves half the separation. Limit the weight transfer
+        // to one tap so even a tiny bend cannot produce negative weights.
+        let split = turn * turn * min(0.2, 0.25 * material.diameters.x / max(aperture, 0.0001));
+        let gradient = 0.38 * (a - b) - 0.92 * (c - d);
+        let fringe = split * gradient.rb;
+        color = 0.2 * (color + a + b + c + d) + vec3f(-fringe.x, 0, fringe.y);
     }
     color = 0.90 * color + select(0.0, 0.092, material.dark > 0.5);
     let rim = glass_rim(distance);
@@ -228,28 +233,40 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     }
     let edge = 1.0 - smoothstep(0.55, 1.35, rim.inset);
     let light = dot(normal, vec2f(0.55, 0.835));
-    let gleam = light * light;
-    // Selection pills reflect on opposite shoulders. The track casts
-    // a dark upper reflection and catches light on its lower lip.
-    let dark = material.dark > 0.5;
-    let shade = select(select(0.94, 0.17, dark), select(0.52, 0.47, dark), slider);
-    let shadow = shade * max(0.0, -light);
-    let reflected = select(0.0, 0.10 * max(0.0, -normal.y), dark);
-    let shine = select(0.24 * max(0.0, light) + reflected, 0.04 + 0.43 * gleam, selection);
     let halo = (1.0 - smoothstep(0.0, 4.0, rim.inset)) * rim.halo;
-    color *= 1.0 - select(shadow, 0.0, selection) * edge;
-    if !dark && !selection {
-        color *= 1.0 - 0.09 * smoothstep(0.0, 0.8, turn) * (1.0 - edge);
+    let dark = material.dark > 0.5;
+    let upper = max(0.0, -normal.y);
+    let lower = max(0.0, normal.y);
+    var shine: f32;
+    var glow: f32;
+    if selection {
+        // The picker reflects both shoulders, even at the rounded ends.
+        shine = 0.07 + 0.48 * light * light + 0.13 * normal.x * normal.x;
+        glow = 0.09 * shine;
+    } else if slider {
+        // Reflect the local fill before shading the upper lip. Reversed
+        // rails keep their own color on either side of the playhead.
+        if edge > 0.0 && light < 0.0 {
+            let rail_uv = vec2f(pixel.x, material.center.y) / texture_size;
+            let rail = textureSampleLevel(backdrop, filtering, rail_uv, 0.0).rgb;
+            color = mix(color, rail, 0.38 * edge * -light);
+        }
+        let shade = select(0.42 * max(0.0, -light), 0.37 * upper, dark);
+        color *= 1.0 - shade * edge - 0.08 * upper * turn * (1.0 - edge);
+        shine = select(0.10, 0.24, dark) * max(0.0, light);
+        glow = 0.10 * shine;
+    } else if dark {
+        // The dark switch has a broad reflection along its lower lip.
+        color *= 1.0 - 0.17 * max(0.0, -light) * edge;
+        shine = 0.26 * max(0.0, light) + 0.05 * upper;
+        glow = 0.17 * lower + 0.11 * upper;
+    } else {
+        let shade = 0.94 * saturate(-light - 0.30 * normal.x);
+        color *= (1.0 - shade * edge) * (1.0 - 0.09 * smoothstep(0.0, 0.8, turn) * (1.0 - edge));
+        shine = 0.24 * max(0.0, light) * (1.0 - 0.70 * lower * lower);
+        glow = 0.08 * shine;
     }
-    // The upper lip of a horizontal scrubber reflects its rail. Take
-    // the local colour from the same side of the playhead, including
-    // reversed fills. The face and lower lip need no additional tap.
-    if slider && edge > 0.0 && light < 0.0 {
-        let rail_uv = vec2f(pixel.x, material.center.y) / texture_size;
-        let rail = textureSampleLevel(backdrop, filtering, rail_uv, 0.0).rgb;
-        color = mix(color, rail, 0.38 * edge * -light);
-    }
-    return mix(color, vec3f(1), saturate(shine * (edge * rim.highlight + 0.16 * halo)));
+    return mix(color, vec3f(1), saturate(shine * edge * rim.highlight + glow * halo));
 }
 
 // Linux CPU adapters use the ordinary path only for active standalone lenses.
