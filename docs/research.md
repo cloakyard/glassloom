@@ -818,7 +818,7 @@ npm test --prefix scripts/webgpu
 python3 scripts/webgpu/compare.py captures
 ```
 
-The [spring workflow](../.github/workflows/swiftui-springs.yml) extracts the frames after a controls study. On a push to `dev` that changes the reader, include `[replay controls RUN_ID]` in the commit message to reprocess a retained run. To inspect an original movie, run `python3 scripts/sample-touch.py light.mp4 light` alongside its gesture logs and read `heldSpacing` in `light/timeline.json`. Repeat for dark.
+The [spring workflow](../.github/workflows/swiftui-springs.yml) extracts the frames after a controls study. On a push to `dev` that changes the reader, include `[replay controls RUN_ID]` in the commit message to reprocess a retained run. If the two device families finished in separate runs, use `[replay controls IPHONE_RUN_ID IPAD_RUN_ID]`. To inspect an original movie, run `python3 scripts/sample-touch.py light.mp4 light` alongside its gesture logs and read `heldSpacing` in `light/timeline.json`. Repeat for dark.
 
 ### Touch reversals between frames
 
@@ -833,7 +833,17 @@ The [iPhone simulator recording](https://github.com/cloakyard/glassloom/actions/
 | Segmented picker position | 3.83 px | <0.01 px |
 | Continuous slider width | 0.76 px | <0.01 px |
 
-Each replay committed once. These comparisons measure Web input handling. They use contact logs independently of movie timing and cannot establish native tracking or latency. In the aligned dark forward stroke, a 116 pt drag moved the SwiftUI slider from 25% to about 67%. A 252 px Web rail with a 37 px thumb reached 79%. Compare the SwiftUI binding at each delivered event and the settled value over different grips and distances before changing the seek mapping.
+Each replay committed once. The contact logs are independent of movie timing. This comparison measures Web input handling and cannot establish display latency.
+
+### Finger travel on Web media sliders
+
+The [iPhone study](https://github.com/cloakyard/glassloom/actions/runs/51747335623) records SwiftUI bindings after each delivered event. In a coalesced packet, only the final position has a binding observation. On iOS 26.5 (23F77, 3× simulator), all eight XCTest strokes in light and dark mode moved between 25% and 67.06%. The previous Web mapping used the 215 px thumb travel and reached 78.95%.
+
+The [Web media slider](../ports/web/README.md#magnify-a-media-timeline) subtracts 10 px of initial travel and divides by the full width. A 116 pt stroke on this 252 pt rail changes the value by 106/252 in either direction. Near a limit, the thumb closes the remaining gap so a finger on the rim can reach the end. That edge adjustment still needs a device comparison.
+
+The [packaged control replay](https://github.com/cloakyard/glassloom/actions/runs/51751788631) compared 669 recorded iPhone values with the Web range in Chromium 161. The largest discrepancy during motion was 4.33 pt of rail travel. All 24 release comparisons across three cadences were within 0.000002 pt. The [iPad recording](https://github.com/cloakyard/glassloom/actions/runs/51745984734) supplied coordinates only.
+
+Across both families, 44 slider, picker and switch gestures at 60, 30 and 15 Hz produced 132 comparisons. Individual and grouped events yielded the same sampled thumb width, picker position, switch position and tint. Each gesture committed once. The thumb now relaxes from the time of the last movement, even if the same packet ends in a pause.
 
 ### Bitmap layout and template tint
 
