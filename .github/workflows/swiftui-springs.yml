@@ -73,6 +73,19 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+      # Preserve a small, independently replayable set even if the other
+      # simulator never starts and the movie comparison cannot run.
+      - name: Save validated control contacts without the movies
+        if: success() && env.STUDY == 'controls'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: contacts-${{ matrix.family }}
+          path: |
+            target/touch-comparison.*/light/*.json
+            target/touch-comparison.*/dark/*.json
+          if-no-files-found: error
+          retention-days: 7
+
   menu-replay:
     needs: native-controls
     if: >-
