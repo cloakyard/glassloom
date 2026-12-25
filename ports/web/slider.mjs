@@ -19,13 +19,17 @@ function momentum(settings) {
   if (settings!==true && (!settings || typeof settings!=="object" || Array.isArray(settings)))
     throw new TypeError("Expected slider momentum settings or a boolean");
   const {projection=99,minSpeed=100,maxTravel=48,velocityWindow=32,duration=450,
-    sampling="smoothed",lastWeight=.2} = settings;
-  if (!["smoothed","delivered"].includes(sampling) || lastWeight>1 ||
-      ![projection,minSpeed,maxTravel,velocityWindow,duration,lastWeight].every(n=>Number.isFinite(n) && n>=0))
+    sampling="smoothed",lastWeight=.2,launch=sampling==="delivered" ? .25 : 1,
+    response=sampling==="delivered" ? .8*duration : duration} = settings;
+  if (!["smoothed","delivered"].includes(sampling) || lastWeight>1 || launch>1 ||
+      response>duration || (duration && !response) ||
+      ![projection,minSpeed,maxTravel,velocityWindow,duration,lastWeight,launch,response].every(n=>Number.isFinite(n) && n>=0))
     throw new RangeError("Invalid slider momentum");
   if (!duration || !velocityWindow || !maxTravel) return;
-  return {projection,minSpeed,maxTravel,velocityWindow,duration,curve:createSpring({duration}),
-    delivered:sampling==="delivered",lastWeight};
+  const curve = createSpring({duration});
+  return {projection,minSpeed,maxTravel,velocityWindow,duration,curve,
+    flight:response===duration ? curve : createSpring({duration:response}),
+    delivered:sampling==="delivered",lastWeight,launch};
 }
 
 // The native range retains labels, focus, keyboard and ordinary mouse handling.
@@ -232,8 +236,13 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     const distance = Math.min(limit,Math.max(0,Math.abs(speed)*projected/1000-covered));
     const travel = Math.sign(speed)*distance;
     const bound = glide.delivered && projected ? distance : limit;
-    const velocity = Math.sign(speed)*Math.min(Math.abs(speed),bound*glide.curve.omega);
-    if (!travel && Math.abs(velocity)/glide.curve.omega<.01) return false;
+    // Keeping all the measured finger speed made the first 125 ms
+    // run ahead of SwiftUI. Soften the launch without changing the
+    // projected landing, the slow return or the commit deadline.
+    const curve = projected ? glide.flight : glide.curve;
+    const initial = projected ? Math.abs(speed)*glide.launch : Math.abs(speed);
+    const velocity = Math.sign(speed)*Math.min(initial,bound*curve.omega);
+    if (!travel && Math.abs(velocity)/curve.omega<.01) return false;
     const target = Math.min(high,Math.max(low,from+travel*scale));
     const events = new AbortController();
     // The pointer capture has ended. Keep interruption handling only
@@ -247,7 +256,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       if (!ownsTrack()) return restore();
       const elapsed = Math.max(0,now-begin);
       const done = reduced.matches || elapsed>=glide.duration;
-      write(done ? target : from+scale*glide.curve.sample(0,travel,velocity,elapsed).value);
+      write(done ? target : from+scale*curve.sample(0,travel,velocity,elapsed).value);
       // An input listener can synchronously replace, reset or unmount us.
       if (track!==active) return;
       if (!done) state.frame = win.requestAnimationFrame(advance);

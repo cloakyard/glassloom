@@ -1521,6 +1521,10 @@ A slow release moves slightly and returns to the lift value. A fast release keep
 | `lastWeight` | 0.2 | Weight of the newest interval from 0 to 1 in delivered mode. The previous interval gets the rest. |
 | `velocityWindow` | 32 | Milliseconds of smoothing in smoothed mode |
 | `duration` | 450 | Milliseconds until the release commits |
+| `launch` | 1 smoothed, 0.25 delivered | Fraction of finger speed carried into the spring, from 0 to 1 |
+| `response` | 100% of duration smoothed, 80% delivered | Spring response in milliseconds, greater than zero and no longer than `duration` |
+
+Use `launch` and `response` to change how a fast drag settles without changing its destination or commit time. Slow returns use the full duration and speed.
 
 Zero `duration`, `velocityWindow` or `maxTravel` disables coasting. Reduce Motion, a zero-duration media spring, bare-track presses, direct tracking, fixed steps, mouse, pen and keyboard keep precise seeking. For a plain range use `mountTouchSlider(field, {touchThreshold: "auto", touchMomentum: true})`. The same settings object works in place of `true`.
 

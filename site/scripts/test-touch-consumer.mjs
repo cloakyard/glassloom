@@ -665,13 +665,21 @@ export async function checkMediaSlider(page,src) {
         // Simultaneous lift accounts for the last 3 px once. Reversing
         // must drop the previous positive speed. A tie has no interval.
         const travel = {hold:13.86,lift:10.86,reverse:-11.88,tied:0,late:0}[path];
-        advance(100);
-        const offset = field.valueAsNumber-lift;
-        if (travel && (!(offset*travel>0) || Math.abs(offset)>Math.abs(20*travel/252)))
-          throw Error("Invalid release path for "+dir+" "+path);
-        advance(500);
+        // The first 50 ms carry about a quarter of the travel.
+        // At 250 ms the thumb is close, but the seek is still editable.
+        for (const [ms,low,high] of [[50,.24,.31],[200,.91,.97]]) {
+          advance(ms);
+          const moved = 252*(field.valueAsNumber-lift)/20;
+          if (travel ? !(moved/travel>low && moved/travel<high && !commits.length) : Math.abs(moved)>.001)
+            throw Error("Invalid release path for "+dir+" "+path+" at "+ms+" ms");
+        }
+        advance(201);
         close(lift+20*travel/252);
-        if (ends!==1 || commits.length!==1 || commits[0]!==field.valueAsNumber || frames.size)
+        if (ends!==1 || commits.length!==1 || commits[0]!==field.valueAsNumber)
+          throw Error("Missing or duplicate delivered release for "+dir+" "+path);
+        // The solid cap finishes its separate compression after commit.
+        advance(150);
+        if (frames.size || commits.length!==1 || commits[0]!==field.valueAsNumber)
           throw Error("Unsettled delivered release for "+dir+" "+path);
       }
     });

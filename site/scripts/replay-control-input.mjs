@@ -234,7 +234,7 @@ async function replay({src,traces}) {
     }
     // Keep the default seek gate below. The opt-in mode has to keep
     // the same lift value and commit once regardless of packet grouping.
-    let projected, releasePath, deliveredError, intervalError, intervalPath;
+    let projected, releasePath, deliveredError, intervalError, intervalPath, earlyCount;
     if (motion && idle!=null) {
       const direct = trial(trace,hz,false,{momentum:true});
       const grouped = trial(trace,hz,true,{momentum:true});
@@ -259,6 +259,7 @@ async function replay({src,traces}) {
         const path = t=>motion.map((p,i)=>252*Math.abs(t.frames.at(i-motion.length).value-p.bindings.slider));
         releasePath = path(sampled);
         intervalPath = path(delivered);
+        earlyCount = motion.filter(p=>p.elapsed<=.125).length;
       }
     }
     const following = trace.following?.[key];
@@ -271,7 +272,7 @@ async function replay({src,traces}) {
     const threshold = hz===60 && end!=null ? pickup(trace) : undefined;
     const afterPickup = threshold==null ? null : 252*Math.abs(trial(trace,hz,false,{threshold}).value-expected);
     results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end,idle,probeError,matched:choices.length>0,
-      pathError:Math.max(a.pathError,b.pathError),observations:a.observations,threshold,afterPickup,nextDown,projected,releasePath,deliveredError,intervalError,intervalPath});
+      pathError:Math.max(a.pathError,b.pathError),observations:a.observations,threshold,afterPickup,nextDown,projected,releasePath,deliveredError,intervalError,intervalPath,earlyCount});
   }
   return results;
 }
@@ -341,6 +342,10 @@ try {
       const samples = comparison.flatMap(row=>row.releasePath);
       console.log("Momentum diagnostic,",samples.length,"timed samples, smoothed error",mean(samples),
         "pt, delivered",mean(comparison.flatMap(row=>row.intervalPath)),"pt");
+      const early = key=>comparison.flatMap(row=>row[key].slice(0,row.earlyCount));
+      const first = early("releasePath");
+      if (first.length) console.log("First 125 ms,",first.length,"timed samples, smoothed error",mean(first),
+        "pt, delivered",mean(early("intervalPath")),"pt");
       console.log("Recorded packets, mean idle error",mean(comparison.map(row=>row.deliveredError)),
         "pt, delivered",mean(comparison.map(row=>row.intervalError)),"pt, within 0.5 pt",
         comparison.filter(row=>row.intervalError<.5).length,"of",comparison.length);
