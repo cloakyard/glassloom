@@ -21,6 +21,7 @@ final class TouchApplication: UIApplication {
         let phase: String
         let bindings: Bindings?
         var afterRelease: Release?
+        var releaseMotion: [Release]?
     }
     private var samples = [Contact]()
     private var gesture = 0
@@ -80,16 +81,29 @@ final class TouchApplication: UIApplication {
             let file = URL.documentsDirectory.appendingPathComponent("gesture-\(gesture).json")
             let points = samples
             guard phase == "up", let model else { return save(points, to: file) }
-            // A final coalesced move and lift can share a timestamp. Observe
-            // the next idle binding separately, without synthesizing a touch
-            // or overwriting the value the control exposed at dispatch.
+            // The control can still be editing 100 ms after lift. Observe the
+            // binding without posting events or invalidating the SwiftUI view.
             let start = down, released = ProcessInfo.processInfo.systemUptime
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            let slider = points.contains { $0.bindings?.sliderEditing == true }
+            Task { @MainActor in
                 var result = points
-                if self.down == start {
+                let last = points.count - 1
+                var motion = [Release]()
+                repeat {
+                    try? await Task.sleep(for: slider ? .milliseconds(16) : .milliseconds(100))
+                    guard self.down == start else { break }
                     let elapsed = ProcessInfo.processInfo.systemUptime - released
-                    result[points.count - 1].afterRelease = Release(elapsed: elapsed, bindings: self.read(model))
-                }
+                    let sample = Release(elapsed: elapsed, bindings: self.read(model))
+                    if result[last].afterRelease == nil && elapsed >= 0.1 {
+                        result[last].afterRelease = sample
+                    }
+                    if !slider { break }
+                    motion.append(sample)
+                    if elapsed >= 0.6 {
+                        result[last].releaseMotion = motion
+                        break
+                    }
+                } while !Task.isCancelled
                 self.save(result, to: file)
             }
         }

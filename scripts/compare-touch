@@ -135,14 +135,22 @@ for index, name in enumerate(names, 1):
     assert samples[0]["phase"] == "down" and samples[-1]["phase"] == "up", name
     if name.startswith("slider-"):
         start, end = (samples[i]["bindings"]["slider"] for i in (0, -1))
-        idle = samples[-1]["afterRelease"]
+        probe = samples[-1]["afterRelease"]
+        motion = samples[-1]["releaseMotion"]
+        assert probe in motion and probe["elapsed"] >= 0.1, name
+        assert all(a["elapsed"] < b["elapsed"] for a,b in zip(motion,motion[1:])), name
+        idle = motion[-1]
         value = idle["bindings"]["slider"]
         assert 0 <= start <= 1 and 0 <= end <= 1 and 0 <= value <= 1 and start != value, (name, start, end, value)
-        assert idle["elapsed"] > 0 and not idle["bindings"]["sliderEditing"], (name, idle)
+        assert idle["elapsed"] >= 0.6 and not idle["bindings"]["sliderEditing"], (name, idle)
         editing = next((p["x"] - samples[0]["x"] for p in samples
                         if p.get("bindings", {}).get("sliderEditing")), None)
+        quiet = next(p["elapsed"] for p in motion if not p["bindings"]["sliderEditing"])
+        peak = max(motion, key=lambda p: abs(p["bindings"]["slider"]-value))
         print(name, "at dispatch", start, end, "contact delta", samples[-1]["x"] - samples[0]["x"],
-              "editing at", editing, "idle", value, "after ms", round(1000 * idle["elapsed"], 1))
+              "editing at", editing, "probe", probe["bindings"]["slider"],
+              "peak delta pt", round(252 * (peak["bindings"]["slider"]-value), 3),
+              "first inactive ms", round(1000 * quiet, 1), "idle", value, "after ms", round(1000 * idle["elapsed"], 1))
     path.rename(folder/f"{index:02}-{name}.json")
 PY
         continue

@@ -164,10 +164,23 @@ async function replay({src,traces}) {
     const end = expected==null ? null : 252*Math.abs(a.value-expected);
     const release = trace.points.at(-1).afterRelease;
     const key = {slider:"slider",picker:"selection",switch:"alerts"}[trace.kind];
-    const idle = trace.kind!=="slider" || !release ? null : 252*Math.abs(a.value-release.bindings.slider);
-    if (release && (!(release.elapsed>0) || (trace.kind==="slider" &&
-        (release.bindings.sliderEditing || !Number.isFinite(idle)))))
-      throw Error("Invalid post-release sample in "+trace.name);
+    // SwiftUI can move the binding for several frames after up. Preserve
+    // the early read as motion and only compare idle with an inactive value.
+    let idle = null, probeError = null;
+    const motion = trace.points.at(-1).releaseMotion;
+    if (release && !(release.elapsed>0)) throw Error("Invalid release time in "+trace.name);
+    if (trace.kind==="slider" && (release || motion)) {
+      const valid = (p,i)=>Number.isFinite(p.elapsed) && p.elapsed>(i ? motion[i-1].elapsed : 0) &&
+        Number.isFinite(p.bindings.slider) && p.bindings.slider>=0 && p.bindings.slider<=1;
+      if (!release || !valid(release,0) || (motion && (!motion.length || !motion.every(valid) ||
+          motion.at(-1).elapsed<.6 || motion.at(-1).bindings.sliderEditing)))
+        throw Error("Invalid slider release trace in "+trace.name);
+      probeError = 252*Math.abs(a.value-release.bindings.slider);
+      const last = motion?.at(-1) ?? release;
+      if (!last.bindings.sliderEditing) idle = 252*Math.abs(a.value-last.bindings.slider);
+      else if (trace.following?.sliderEditing!==false)
+        throw Error("No inactive observation after "+trace.name);
+    }
     const following = trace.following?.[key];
     const nextDown = trace.kind!=="slider" || following==null ? null : 252*Math.abs(a.value-following);
     const choices = trace.kind==="slider" ? [] :
@@ -177,7 +190,7 @@ async function replay({src,traces}) {
     if (a.observations && (a.observations<2 || end==null)) throw Error("Incomplete slider binding in "+trace.name);
     const threshold = hz===60 && end!=null ? pickup(trace) : undefined;
     const afterPickup = threshold==null ? null : 252*Math.abs(trial(trace,hz,false,threshold).value-expected);
-    results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end,idle,matched:choices.length>0,
+    results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end,idle,probeError,matched:choices.length>0,
       pathError:Math.max(a.pathError,b.pathError),observations:a.observations,threshold,afterPickup,nextDown});
   }
   return results;
@@ -225,6 +238,9 @@ try {
     const observations = bound.filter(row=>row.hz===60).reduce((sum,row)=>sum+row.observations,0);
     console.log(observations,"native slider observations, peak path error",
       Math.max(...bound.map(row=>row.pathError)),"pt of rail travel");
+    const probes = bound.filter(row=>row.probeError!=null);
+    if (probes.length) console.log(probes.length,"early release probes, peak difference",
+      Math.max(...probes.map(row=>row.probeError)),"pt of rail travel");
     const idle = bound.filter(row=>row.idle!=null);
     if (idle.length) console.log(idle.length,"post-release observations, peak slider error",
       Math.max(...idle.map(row=>row.idle)),"pt of rail travel");
