@@ -384,14 +384,14 @@ float3 touch_control(float2 pixel, float2 texture_size, float2 normal_3, float d
                 float3 _e291 = color_3;
                 color_3 = (_e291 * (1.0 - (((0.17 + (0.22 * shoulder_1)) * max(0.0, -(light))) * edge_3)));
                 shine = ((0.26 * max(0.0, light)) + (0.05 * upper));
-                glow = ((0.17 * lower) + (0.11 * upper));
+                glow = (((0.17 * lower) * (1.0 + (lower * (1.0 - edge_3)))) + (0.11 * upper));
             } else {
                 float shade_1 = (0.94 * saturate((-(light) - (0.3 * normal_3.x))));
-                float3 _e324 = color_3;
-                color_3 = (_e324 * ((1.0 - (shade_1 * edge_3)) * (1.0 - ((0.09 * smoothstep(0.0, 0.8, turn_1)) * (1.0 - edge_3)))));
+                float3 _e330 = color_3;
+                color_3 = (_e330 * ((1.0 - (shade_1 * edge_3)) * (1.0 - ((0.09 * smoothstep(0.0, 0.8, turn_1)) * (1.0 - edge_3)))));
                 shine = ((0.24 * max(0.0, light)) * (1.0 - ((0.7 * lower) * lower)));
-                float _e350 = shine;
-                glow = (0.08 * _e350);
+                float _e356 = shine;
+                glow = (0.08 * _e356);
             }
         }
     }
@@ -400,15 +400,15 @@ float3 touch_control(float2 pixel, float2 texture_size, float2 normal_3, float d
     } else {
         local_86 = true;
     }
-    bool _e358 = local_86;
-    if (_e358) {
-        float3 _e359 = color_3;
-        color_3 = (_e359 * (1.0 - ((((0.09 * upper) * upper) * turn_1) * (1.0 - edge_3))));
+    bool _e364 = local_86;
+    if (_e364) {
+        float3 _e365 = color_3;
+        color_3 = (_e365 * (1.0 - ((((0.09 * upper) * upper) * turn_1) * (1.0 - edge_3))));
     }
-    float3 _e370 = color_3;
-    float _e373 = shine;
-    float _e377 = glow;
-    return lerp(_e370, (1.0).xxx, saturate((((_e373 * edge_3) * _e170.highlight) + (_e377 * halo_2))));
+    float3 _e376 = color_3;
+    float _e379 = shine;
+    float _e383 = glow;
+    return lerp(_e376, (1.0).xxx, saturate((((_e379 * edge_3) * _e170.highlight) + (_e383 * halo_2))));
 }
 
 float4 vertex(uint id : SV_VertexID) : SV_Position {

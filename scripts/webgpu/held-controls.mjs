@@ -6,10 +6,12 @@ import {chart, heldLens, withRenderer} from "./offscreen.mjs";
 // See "Held touch controls" in docs/research.md. Preserve the native
 // chart's stripe phase when cropping around each control. The tolerance
 // is the measured simulator range rounded outwards to a tenth of a point.
+// Lip ranges are light and dark differences in mean RGB, rounded out
+// to whole levels. The test chart omits rail fills, text and shadows.
 const controls = [
-  {name:"slider", center:66.25, left:50, right:80, row:9, range:[29.9, 30.3]},
-  {name:"switch", center:70, left:60, right:80, row:4, range:[18.1, 18.6]},
-  {name:"picker", center:56, left:40, right:80, row:9, range:[38.3, 38.9]},
+  {name:"slider", center:66.25, left:50, right:80, row:9, range:[29.9, 30.3], lip:[[23,26],[8,10]]},
+  {name:"switch", center:70, left:60, right:80, row:4, range:[18.1, 18.6], lip:[[13,20],[17,18]]},
+  {name:"picker", center:56, left:40, right:80, row:9, range:[38.3, 38.9], lip:[[14,15],[3,5]]},
 ];
 const midpoint = 26;
 
@@ -29,6 +31,23 @@ function edge(data, width, scale, dark, x, y, half) {
   return moment / weight / scale;
 }
 
+// Compare matching columns 1–3 pt inside the straight top and bottom
+// edges. The repeating chart cancels in the difference. Exclude the
+// reflection at the boundary and the curved ends of the lens.
+function lipContrast(data, width, scale, lens) {
+  const {x,y,width:w,height:h} = lens;
+  let sum = 0, samples = 0;
+  for (let row = Math.ceil((y+1)*scale-.5); row+.5 < (y+3)*scale; row++) {
+    const opposite = Math.round((2*y+h)*scale)-1-row;
+    for (let col = Math.ceil((x+h/2)*scale-.5); col+.5 < (x+w-h/2)*scale; col++) {
+      const top = 4*(row*width+col), bottom = 4*(opposite*width+col);
+      for (let i=0; i<3; i++) sum += data[bottom+i] - data[top+i];
+      samples += 3;
+    }
+  }
+  return sum/samples;
+}
+
 async function check(render, scale, dark) {
   const size = [128 * scale, 2 * midpoint * scale];
   const pixels = chart(...size, scale, dark);
@@ -38,6 +57,13 @@ async function check(render, scale, dark) {
     const lens = heldLens(name, scale, dark, control.center, midpoint);
     const held = await draw(lens);
     const label = `${name} ${dark ? "dark" : "light"} ${scale}×`;
+    const contrast = lipContrast(held, size[0], scale, lens);
+    const [low,high] = control.lip[Number(dark)];
+    // Allow five RGB levels for the bare chart. A missing shadow or
+    // reversed highlight can otherwise pass every stripe-spacing test.
+    console.log(label, "lower minus upper lip", contrast.toFixed(2));
+    assert.ok(contrast>0 && contrast>=low-5 && contrast<=high+5,
+      `${label} expected lower lip ${low}–${high} levels brighter (±5), got ${contrast.toFixed(2)}`);
     // The slider's spacing is near unity. A missing lens would pass
     // that check, so require a visible effect and a clean fade too.
     assert.ok(pixels.some((v, i) => Math.abs(v - held[i]) > 15), `${label} did not lift`);

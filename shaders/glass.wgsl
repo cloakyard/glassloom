@@ -262,7 +262,9 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
         let shoulder = upper * max(0.0, -normal.x);
         color *= 1.0 - (0.17 + 0.22 * shoulder) * max(0.0, -light) * edge;
         shine = 0.26 * max(0.0, light) + 0.05 * upper;
-        glow = 0.17 * lower + 0.11 * upper;
+        // The brightest part of the lower reflection sits inside
+        // the rim. Keep the outer line and curved ends subdued.
+        glow = 0.17 * lower * (1.0 + lower * (1.0 - edge)) + 0.11 * upper;
     } else {
         let shade = 0.94 * saturate(-light - 0.30 * normal.x);
         color *= (1.0 - shade * edge) * (1.0 - 0.09 * smoothstep(0.0, 0.8, turn) * (1.0 - edge));
