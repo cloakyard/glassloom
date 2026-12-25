@@ -20,15 +20,26 @@ def point(seconds, x, phase="move"):
 
 class TouchMotionTests(unittest.TestCase):
     def test_control_drags_keep_their_own_rows_and_clocks_after_a_late_picker(self):
-        names = ("02-press", "03-leave", "04-picker-forward", "05-picker-return",
-                 "07-slider-forward", "08-slider-return", "09-switch-on", "10-switch-off",
-                 "11-switch-short")
-        pts = np.arange(1800)/100
-        runs = [(phase, start+offset) for start in range(0, 1800, 200)
+        for repeat in (False, True):
+            with self.subTest(repeat=repeat):
+                self.check_control_drags(repeat)
+
+    def check_control_drags(self, repeat):
+        names = ["02-press", "03-leave", "04-picker-forward", "05-picker-return"]
+        if repeat:
+            names.extend(["06-picker-repeat-forward", "07-picker-repeat-return",
+                          "09-slider-forward", "10-slider-return", "11-slider-repeat-forward",
+                          "12-slider-repeat-return", "13-switch-on", "14-switch-off", "15-switch-short"])
+        else:
+            names.extend(["07-slider-forward", "08-slider-return", "09-switch-on", "10-switch-off",
+                          "11-switch-short"])
+        pts = np.arange(len(names)*200)/100
+        runs = [(phase, start+offset) for start in range(0, len(pts), 200)
                 for phase, offset in enumerate((0, 50, 150))]
         # One delayed picker frame and a stationary hold between controls.
         runs[7] = (1, 480)
-        runs[12:12] = [(0, 760), (2, 790)]
+        slot = 6 if repeat else 4
+        runs[slot*3:slot*3] = [(0, slot*200-40), (2, slot*200-10)]
         read = reader["control_drags"]
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
@@ -41,8 +52,11 @@ class TouchMotionTests(unittest.TestCase):
             self.assertFalse(entries["picker-forward"]["frames"])
             self.assertIn(("press", "up", -80), selected[150])
             self.assertIn(("picker-return", "up", 0), selected[750])
-            self.assertIn(("slider-forward", "up", 80), selected[950])
-            self.assertIn(("switch-short", "up", 195), selected[1750])
+            if repeat:
+                self.assertIn(("picker-repeat-forward", "up", 0), selected[950])
+                self.assertIn(("slider-repeat-return", "up", 80), selected[1950])
+            self.assertIn(("slider-forward", "up", 80), selected[slot*200+150])
+            self.assertIn(("switch-short", "up", 195), selected[len(pts)-50])
             with self.assertRaisesRegex(ValueError, "complete drags"):
                 read(pts, runs[1:], folder)
 

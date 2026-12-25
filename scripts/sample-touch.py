@@ -74,11 +74,21 @@ def slider_drags(pts, runs, paths):
 
 
 def control_drags(pts, runs, folder):
-    # The exploratory fixture has twelve contacts. The tap, stationary
-    # picker hold and final tap may have no visible down frame at all.
-    offsets = {"02-press": -80, "03-leave": -80, "04-picker-forward": 0,
-               "05-picker-return": 0, "07-slider-forward": 80, "08-slider-return": 80,
-               "09-switch-on": 195, "10-switch-off": 195, "11-switch-short": 195}
+    # Keep older single-pass studies readable. The tap, stationary picker
+    # hold and final tap may have no visible down frame at all.
+    repeat = (folder / "06-picker-repeat-forward.json").is_file()
+    offsets = {"02-press": -80, "03-leave": -80}
+    index = 4
+    for control, offset in (("picker", 0), ("slider", 80)):
+        for attempt in (("", "repeat-") if repeat else ("",)):
+            for direction in ("forward", "return"):
+                offsets[f"{index:02}-{control}-{attempt}{direction}"] = offset
+                index += 1
+        if control == "picker":
+            index += 1  # Stationary hold
+    for suffix in ("on", "off", "short"):
+        offsets[f"{index:02}-switch-{suffix}"] = 195
+        index += 1
     inputs = []
     for stem, offset in offsets.items():
         path = folder / (stem + ".json")

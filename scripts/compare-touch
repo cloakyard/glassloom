@@ -124,8 +124,10 @@ folder = Path(sys.argv[1])
 conditions = json.loads((folder/"conditions.json").read_text())
 print(conditions)
 assert conditions["backdrop"] == folder.name
-names = ("tap", "press", "leave", "picker-forward", "picker-return", "picker-hold",
-         "slider-forward", "slider-return", "switch-on", "switch-off", "switch-short", "switch-tap")
+names = ("tap", "press", "leave", "picker-forward", "picker-return",
+         "picker-repeat-forward", "picker-repeat-return", "picker-hold",
+         "slider-forward", "slider-return", "slider-repeat-forward", "slider-repeat-return",
+         "switch-on", "switch-off", "switch-short", "switch-tap")
 assert len(list(folder.glob("gesture-*.json"))) == len(names)
 for index, name in enumerate(names, 1):
     path = folder/f"gesture-{index}.json"

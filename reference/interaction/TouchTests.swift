@@ -206,20 +206,26 @@ final class TouchTests: XCTestCase {
         drag(point(button), 140, -45)
         let picker = app.segmentedControls.buttons
         let near = picker["Near"].firstMatch, far = picker["Far"].firstMatch
-        drag(point(near), 168)
-        XCTAssertTrue(far.isSelected)
-        drag(point(far), -168)
-        XCTAssertTrue(near.isSelected)
+        // Keep first use and repeat use in the same movie. The first
+        // appearance of a lifted lens can miss a presentation interval.
+        for _ in 0..<2 {
+            drag(point(near), 168)
+            XCTAssertTrue(far.isSelected)
+            drag(point(far), -168)
+            XCTAssertTrue(near.isSelected)
+        }
         picker["Mid"].firstMatch.press(forDuration: 0.55)
         XCTAssertTrue(picker["Mid"].firstMatch.isSelected)
 
         let slider = app.sliders.firstMatch
-        let initial = slider.value as? String
-        drag(point(slider, 0.27), 116)
-        let high = slider.value as? String
-        XCTAssertNotEqual(high, initial)
-        drag(point(slider, 0.73), -116)
-        XCTAssertNotEqual(slider.value as? String, high)
+        for _ in 0..<2 {
+            let initial = slider.value as? String
+            drag(point(slider, 0.27), 116)
+            let high = slider.value as? String
+            XCTAssertNotEqual(high, initial)
+            drag(point(slider, 0.73), -116)
+            XCTAssertNotEqual(slider.value as? String, high)
+        }
 
         let toggle = app.switches.firstMatch
         let left = point(toggle, 0.3), right = point(toggle, 0.7)
