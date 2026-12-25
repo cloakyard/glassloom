@@ -7,7 +7,7 @@ import {vertex} from "./webgl.mjs";
 
 export function buildGPUCheck(template, shader, license) {
   if (createHash("sha256").update(shader).digest("hex") !== sourceHash) {
-    throw new Error("WebGL shader is stale. Run python3 scripts/webgl-shader.py");
+    throw new Error("WebGL shader is stale. Run python3 scripts/shaders.py");
   }
   const materials = [0, .5].map(strength =>
     [...lensParameters({x:8, y:4, width:48, height:24, radius:12, strength})]);

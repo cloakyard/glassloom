@@ -23,6 +23,7 @@ on:
       - 'scripts/prepare-linux'
       - 'scripts/verify-regions.py'
       - 'scripts/ordinary_shader.py'
+      - 'scripts/shaders.py'
       - 'scripts/webgl-shader.py'
       - 'scripts/webgpu/**'
       - 'evidence/linux/calibration/group-color/regions/regions.json'
@@ -79,12 +80,13 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/ordinary_shader.py
+            /scripts/shaders.py
             /scripts/webgl-shader.py
             /shaders/glass.wgsl
             /ports/web/glass-glsl.mjs
       - name: Reproduce both WebGL 2 variants from the shared shader
         run: |
-          cargo install naga-cli --locked --version 31.0.1 --debug
+          cargo install naga-cli --locked --version "$(python3 scripts/shaders.py --naga-version)" --debug
           python3 scripts/webgl-shader.py --check
 
   profiles:

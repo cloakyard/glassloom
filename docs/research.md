@@ -449,7 +449,7 @@ The [quad handler](../ports/windows/renderer/liquid_glass.rs) uses the [same pla
 
 Ordinary Windows quads and their structured buffer share a 64-byte parameter prefix and a 224-byte stride. Rust checks both at compile time. glslang reflected the same offsets for the GPUI quad shader. The glass pass binds the backdrop at `t0`, a clamped trilinear sampler at `s1` and a 128-byte constant buffer at `b2`. The first 112 bytes hold the material including [reflection and color tuning](integration.md#tune-the-reflection-and-color). The final 16 bytes hold the padded copy origin. The renderer translates both the lens center and pixel position into the texture’s coordinate system and keeps the viewport in window coordinates. Failed initialization logs the error and paints a solid fill until the target is recreated.
 
-The [generator](../scripts/windows-shader.py) uses Naga 31.0.1 to translate [the shared material](../shaders/glass.wgsl) into [HLSL](../ports/windows/renderer/glass.hlsl). It replaces descriptor heaps with fixed slots and expands the nine blur samples before translation. The original nested loop translation compiled but rendered solid magenta in the offscreen replay. The switch stripe test caught that failure. The D3D11 path requests `vs_4_1` and `ps_4_1` from D3DCompile. The [Windows workflow](../.github/workflows/windows-glass.yml) checks the generated file against WGSL and runs WARP readbacks for standard, high-contrast and inactive high-contrast glass.
+The [generator](../scripts/windows-shader.py) uses Naga to translate [the shared material](../shaders/glass.wgsl) into [HLSL](../ports/windows/renderer/glass.hlsl). It replaces descriptor heaps with fixed slots and expands the nine blur samples before translation. The original nested loop translation compiled but rendered solid magenta in the offscreen replay. The switch stripe test caught that failure. The D3D11 path requests `vs_4_1` and `ps_4_1` from D3DCompile. The [Windows workflow](../.github/workflows/windows-glass.yml) checks the generated file against WGSL and runs WARP readbacks for standard, high-contrast and inactive high-contrast glass.
 
 The two pinned GPUI versions install the same [lens and finish types](../patches/glass.rs). Glassloom resolves the profile once per lens. GPUI converts its lengths from points to device pixels and passes the four dimensionless multipliers through unchanged. The desktop quad packs the appearance and layout flags into smaller integers so the finish fits in the original prefix. Metal reads it at byte 48. WGSL and D3D11 use floats 21 through 24, counting from zero, and three padding floats. The [lifted Linux shader](../ports/linux/renderer/lifted.wgsl) reuses the full shader’s reflection functions.
 
@@ -495,10 +495,12 @@ The table compares the Metal-hosted HLSL replay at 2× with SwiftUI. Each entry 
 
 [Light results](../evidence/windows/offscreen/light/results.txt) · [Dark results](../evidence/windows/offscreen/dark/results.txt) · [Crops and scores](../evidence/windows/offscreen)
 
-Run with Naga CLI 31.0.1, glslang and the Python dependencies from the WGSL comparison. The last command regrades the archived pairs without a GPU.
+After editing `shaders/glass.wgsl`, run `python3 scripts/shaders.py` to regenerate the D3D11 and WebGL 2 shaders together. The [generator](../scripts/shaders.py) also supplies the compiler version to CI. Install it with `cargo install naga-cli --locked --version "$(python3 scripts/shaders.py --naga-version)"`.
+
+For an offscreen comparison, install glslang and the Python dependencies from the WGSL comparison. The last command regrades the archived pairs without a GPU.
 
 ```sh
-python3 scripts/windows-shader.py --check
+python3 scripts/shaders.py --check
 python3 scripts/check_wgsl.py --hlsl evidence/macos --export-steps target/windows-study/light
 python3 scripts/check_wgsl.py --hlsl evidence/macos/dark --export-steps target/windows-study/dark
 python3 scripts/verify-windows.py target/windows-study

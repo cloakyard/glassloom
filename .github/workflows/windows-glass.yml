@@ -13,6 +13,7 @@ on:
       - 'reference/groups/camera.png'
       - 'scripts/button_optics.py'
       - 'scripts/button_scroll_metrics.py'
+      - 'scripts/shaders.py'
       - 'scripts/windows-shader.py'
       - 'scripts/prepare'
       - 'scripts/renderer-patches.py'
@@ -160,12 +161,13 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /scripts/shaders.py
             /scripts/windows-shader.py
             /shaders/glass.wgsl
             /ports/windows/renderer/glass.hlsl
       - name: Check that D3D11 uses the current portable shader
         run: |
-          cargo install naga-cli --locked --version 31.0.1 --debug
+          cargo install naga-cli --locked --version "$(python3 scripts/shaders.py --naga-version)" --debug
           python3 scripts/windows-shader.py --check
 
   native:

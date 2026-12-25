@@ -1,5 +1,4 @@
-"""Generate the D3D11 shader from the portable WGSL using naga-cli 31.0.1."""
-import argparse
+"""Generate the D3D11 shader from the portable WGSL."""
 from pathlib import Path
 import subprocess
 import tempfile
@@ -9,8 +8,6 @@ OUTPUT = ROOT / "ports/windows/renderer/glass.hlsl"
 
 
 def generate():
-    if subprocess.check_output(["naga", "--version"], text=True).strip() != "31.0.1":
-        raise SystemExit("Install naga-cli 31.0.1 to regenerate the Windows shader")
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory)/"glass.hlsl"
         # Expand the fixed 3×3 kernel before Naga adds nested 64-bit loop guards.
@@ -58,10 +55,6 @@ cbuffer GlassParameters : register(b2) { Material material; float2 snapshot_orig
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    if parser.parse_args().check:
-        if OUTPUT.read_text() != generate():
-            raise SystemExit("Windows HLSL is stale. Run python3 scripts/windows-shader.py")
-    else:
-        OUTPUT.write_text(generate())
+    from shaders import main
+
+    main([(OUTPUT, generate)])

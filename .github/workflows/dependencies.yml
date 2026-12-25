@@ -9,6 +9,7 @@ on:
       - '.github/workflows/dependencies.yml'
       - '.github/actions/web-toolchain/**'
       - 'scripts/check-versions.py'
+      - 'scripts/shaders.py'
       - 'site/.node-version'
       - 'site/package*.json'
       - 'scripts/webgpu/package*.json'

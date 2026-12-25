@@ -10,6 +10,8 @@ import subprocess
 import tomllib
 from pathlib import Path
 
+from shaders import NAGA_VERSION
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -43,10 +45,7 @@ def check():
     for lock in ("Cargo.lock", "ports/linux/Cargo.lock"):
         for name, version in direct_crates(lock):
             yield "crate", name, version, lock
-    for workflow in ("glass-profiles", "windows-glass"):
-        path = f".github/workflows/{workflow}.yml"
-        version = re.search(r"cargo install naga-cli --locked --version (\S+)", (ROOT / path).read_text())
-        yield "crate", "naga-cli", version[1], path
+    yield "crate", "naga-cli", NAGA_VERSION, "scripts/shaders.py"
     for path in ("site/package.json", "scripts/webgpu/package.json"):
         manifest = json.loads((ROOT / path).read_text())
         for group in ("dependencies", "devDependencies"):

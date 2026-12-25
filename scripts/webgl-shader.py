@@ -1,5 +1,4 @@
-"""Translate the shared glass fragment for WebGL 2 with naga-cli 31.0.1."""
-import argparse
+"""Translate the shared glass fragment for WebGL 2."""
 from difflib import SequenceMatcher
 from hashlib import sha256
 import json
@@ -61,8 +60,6 @@ def standalone(source):
 
 
 def generate():
-    if subprocess.check_output(["naga", "--version"], text=True).strip() != "31.0.1":
-        raise SystemExit("Install naga-cli 31.0.1 to regenerate the WebGL shader")
     source = SOURCE.read_text()
     full = translate(source).splitlines(keepends=True)
     compact = standalone(source).splitlines(keepends=True)
@@ -84,10 +81,6 @@ def generate():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    if parser.parse_args().check:
-        if OUTPUT.read_text() != generate():
-            raise SystemExit("WebGL shader is stale. Run python3 scripts/webgl-shader.py")
-    else:
-        OUTPUT.write_text(generate())
+    from shaders import main
+
+    main([(OUTPUT, generate)])
