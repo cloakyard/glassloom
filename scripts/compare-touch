@@ -58,6 +58,7 @@ xcrun simctl boot "$device"
 xcrun simctl bootstatus "$device" -b > boot.log
 xcodegen generate
 xcodebuild -quiet build-for-testing -scheme TouchFixture -destination "id=$device" -derivedDataPath build
+study_failure=0
 for mode in $modes; do
     mkdir "$mode"
     data=$(xcrun simctl get_app_container "$device" org.cloakyard.glass.touchfixture data 2>/dev/null || true)
@@ -87,7 +88,15 @@ for mode in $modes; do
     record=
     data=$(xcrun simctl get_app_container "$device" org.cloakyard.glass.touchfixture data)
     cp "$data/Documents/conditions.json" "$data"/Documents/gesture-*.json "$mode/"
-    if [ "$status" != 0 ]; then tail -40 "$mode-tests.log"; exit "$status"; fi
+    if [ "$status" != 0 ]; then
+        tail -40 "$mode-tests.log"
+        if [ "${1:-}" != --study ]; then exit "$status"; fi
+        # A stalled slider can fail one appearance. Keep its raw gestures
+        # separate from validated inputs and still record the other mode.
+        echo "$mode controls failed XCTest ($status). Raw contacts retained." >&2
+        if [ "$study_failure" = 0 ]; then study_failure=$status; fi
+        continue
+    fi
     if [ "$exploratory" = yes ] && [ "$1" != --study ]; then
         python3 - "$mode" "$1" <<'PY'
 import json, sys
@@ -159,6 +168,7 @@ PY
     python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["reduceMotion"] == (sys.argv[2]=="reduced")' \
         "$mode/conditions.json" "$mode"
 done
+if [ "$study_failure" != 0 ]; then exit "$study_failure"; fi
 if [ "$exploratory" = yes ]; then
     echo "Exploratory SwiftUI captures: $run"
     exit 0
