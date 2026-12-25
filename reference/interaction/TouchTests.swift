@@ -253,14 +253,14 @@ final class TouchTests: XCTestCase {
             }
             return point(slider, (18.5 + 215 * CGFloat(percent) / 100) / 252)
         }
-        // Compare with the earlier 66 pt recordings at 80 and 240 with
-        // a 500 ms hold. Isolate speed first, then lift without a pause.
-        let strokes: [(speed: XCUIGestureVelocity, hold: TimeInterval)] = [(160, 0.5), (240, 0)]
-        for stroke in strokes {
+        // Keep the same 66 pt grip and immediate lift on both sides
+        // of the earlier 240 pt/s flick. The touch log, not the XCTest
+        // setting, determines the speed at the end of each stroke.
+        for speed: XCUIGestureVelocity in [120, 320] {
             for dx: CGFloat in [66, -66] {
                 let initial = slider.value as? String
                 guard let start = grip(initial) else { return }
-                drag(start, dx, speed: stroke.speed, hold: stroke.hold)
+                drag(start, dx, speed: speed, hold: 0)
                 // Give each release trace 600 ms plus scheduling headroom.
                 Thread.sleep(forTimeInterval: 0.85)
                 XCTAssertNotEqual(slider.value as? String, initial)
