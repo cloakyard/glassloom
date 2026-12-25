@@ -115,7 +115,16 @@ export async function checkSwitchAndPicker(page,src) {
     // The track texture should survive movement between glyphs.
     form.dir = "ltr";
     const [strip,marker] = picker.layers;
-    await frame();
+    // The rapid reversals above can still be returning from Favorites.
+    // A re-grip catches that moving face, whereas this test compares
+    // two positions within Playing that should share the same ink.
+    const home = ()=>group.style.getPropertyValue("--gl-index")==="0" &&
+      group.style.getPropertyValue("--gl-lift")==="0";
+    for (let i=0;i<120;i++) {
+      await frame();
+      if (home()) break;
+    }
+    expect(home(),"Picker did not settle after reversal");
     send(group,"down",.12);
     for (let i=0;i<30 && Number(group.style.getPropertyValue("--gl-lift"))<.9;i++) await frame();
     const box = group.getBoundingClientRect();
