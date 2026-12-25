@@ -52,9 +52,17 @@ def check():
         for group in ("dependencies", "devDependencies"):
             for name, version in manifest.get(group, {}).items():
                 yield "npm", name, version, path
+        for overrides in manifest.get("overrides", {}).values():
+            for name, version in overrides.items():
+                yield "npm", name, version, path
         if "packageManager" in manifest:
             name, version = manifest["packageManager"].split("@")
             yield "npm", name, version, path
+    # The cache action has separate restore and save entry points on one release.
+    action = r"uses:\s+(actions/[\w-]+)(?:/[\w-]+)*@([\w.-]+)"
+    for workflow in (ROOT / ".github").rglob("*.yml"):
+        for name, sha in re.findall(action, workflow.read_text()):
+            yield "action", name, sha, str(workflow.relative_to(ROOT))
     path = "ports/windows/requirements.txt"
     for name, version in re.findall(r"^([\w-]+)==(\S+)", (ROOT / path).read_text(), re.M):
         yield "pip", name, version, path
@@ -69,6 +77,15 @@ def latest(key):
         return json.loads(fetch(f"https://registry.npmjs.org/{name}/latest"))["version"]
     if source == "pip":
         return json.loads(fetch(f"https://pypi.org/pypi/{name}/json"))["info"]["version"]
+    if source == "action":
+        # Match full release tags only. Floating major tags can move ahead of
+        # a stable release. Dereference annotated tags to the pinned commit.
+        tags = subprocess.check_output(
+            ["git", "ls-remote", "--tags", f"https://github.com/{name}.git", "refs/tags/v*"],
+            text=True, timeout=60)
+        releases = {(tuple(map(int, version.split("."))), bool(peeled)): sha for sha, version, peeled in
+                    re.findall(r"^([0-9a-f]+)\s+refs/tags/v(\d+\.\d+\.\d+)(\^\{\})?$", tags, re.M)}
+        return releases[max(releases)]
     releases = json.loads(fetch("https://nodejs.org/dist/index.json"))
     return next(item["version"][1:] for item in releases if item["lts"] and "-" not in item["version"])
 
