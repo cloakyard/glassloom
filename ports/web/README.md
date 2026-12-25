@@ -1469,7 +1469,7 @@ Set `color` on the wrapper for the elapsed portion. Use `--gl-media-track` for t
 }
 ```
 
-Use `spring: {minimumLift: 90, releaseDuration: 280, releaseBounce: 0.12}` to sustain a short tap for 90 ms and tune the return. The default minimum is 72 ms. Release uses the press settings unless overridden. Re-gripping preserves the current velocity until the lens reaches rest. Neither the minimum nor the return delays seeking.
+Use `spring: {minimumLift: 90, releaseDuration: 280, releaseBounce: 0.12}` to sustain a short tap for 90 ms and tune the return. The default minimum is 72 ms. On touch, the solid cap compresses slightly once after the glass clears. Re-gripping keeps its current size and velocity. The animation never delays seeking or emits another change.
 
 Set `max` to the track duration after loading metadata. Pause playback updates to the slider between `onBegin` and `onEnd`. Outside that interval use `timeline.setValue(seconds)` for playback updates. Call `timeline.refresh()` after changing range bounds, and `timeline.destroy()` when unmounting. The [Orbit player](../../site/orbit/player.mjs) shows rollback and track changes.
 
@@ -1479,7 +1479,7 @@ Pulling a finger past either stop stretches the rail and thumb together. The val
 
 Set `touch.trackExpansion` or `pointer.trackExpansion` to add that many CSS pixels at full lift without changing the hit area. Both default to 0. Edge dispersion defaults to 0.2 CSS px for touch and 0.1 for a pointer.
 
-The default spring uses a 235 ms duration and 0.24 bounce. `spring.velocityWindow` smooths drag speed over 40 ms. Set it to `0` to disable speed-based stretch while keeping the thumb lift and elastic end stops. Reduce Motion keeps the enlarged thumb stationary relative to the playhead.
+The default spring uses a 235 ms duration and 0.24 bounce, with 0.30 bounce on touch release. An explicit `spring.bounce` applies to both phases unless you also set `releaseBounce`. Set `spring.releaseBounce` to `0` for a return without rebound. `spring.velocityWindow` smooths drag speed over 40 ms. Set it to `0` to disable speed-based stretch while keeping the thumb lift and elastic end stops. Reduce Motion keeps the enlarged thumb stationary relative to the playhead.
 
 For continuous scrubbing (`step="any"`), a finger can catch the thumb anywhere within its lifted width. The default grip radius is half the wider of its resting and lifted widths, with a minimum of 22 CSS pixels. Override `gripRadius` to change that area.
 
@@ -1487,7 +1487,7 @@ For continuous scrubbing (`step="any"`), a finger can catch the thumb anywhere w
 
 | Setting | Finger travel |
 | --- | --- |
-| `"auto"` (default) | 12 CSS px when the viewport is at least 700 px wide and taller than 560 px, 10 px otherwise. The slider chooses once per press. |
+| `"auto"` (default) | 10 CSS px on compact screens. In viewports at least 700 px wide and taller than 560 px, pickup uses the next outward sample after reaching 10 px, capped at 12 px. The distance stays fixed through reversals. |
 | Positive number | A fixed distance in CSS pixels. Near an end, the slider reserves at least half the remaining distance for reaching the limit. |
 | `0` | Direct tracking along the visible thumb span. |
 
