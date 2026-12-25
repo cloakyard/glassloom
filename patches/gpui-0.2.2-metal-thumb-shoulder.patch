@@ -1,0 +1,14 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1546,5 +1546,11 @@
+     float t = saturate((-distance - 0.5 * width) / span);
+     float bevel = (1.0 - t) * (1.0 - t) * (1.0 + 0.8 * t);
++    // At the rounded ends the rail reflects more strongly just inside
++    // the lip. Ease into the turn before the tangent, then let the
++    // longer return take over wherever the narrow reflection falls off.
++    float turn = smoothstep(flat - 2.0 * width, flat, abs(local.x));
++    float lip = 1.0 - smoothstep(width, 3.0 * width, -distance);
++    bevel += turn * max(0.0, lip - bevel);
+     float upper = smoothstep(0.0, 0.75, -normal.y);
+     // In Aqua the upper reflection releases the track slightly sooner.
+     float depth = q.glass_diameters[2] * (q.glass_dark ? 1.0 : 0.96);
