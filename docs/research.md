@@ -813,7 +813,9 @@ npm ci --prefix scripts/webgpu --ignore-scripts
 npm test --prefix scripts/webgpu
 ```
 
-The test also runs on SwiftShader in CI. These measurements cover the held face and a controlled fade. Device latency, motion, rim color and version 27 still need separate checks.
+On a [separate capture](https://github.com/cloakyard/glassloom/actions/runs/51738679917), the revised shader was closer in 23 of 24 holds. Average the two rows per frame, then compare with the corresponding Mesa result at the same scale and appearance. Mean absolute error fell from 0.674 to 0.138 pt across 12 slider, four switch and eight picker frames. One repeated iPhone slider return was 0.02 pt worse. The dark iPhone run yielded no eligible stripe measurements. The [replay](https://github.com/cloakyard/glassloom/actions/runs/51740459721) keeps the timing exclusions and the held and released frames.
+
+The [spring workflow](../.github/workflows/swiftui-springs.yml) extracts these small files after a controls study. On a push to `dev` that changes the reader, include `[replay controls RUN_ID]` in the commit message to reprocess a retained controls run without new recordings. The Web test also runs on SwiftShader in CI. Device latency, motion, rim color and version 27 still need separate checks.
 
 ### Bitmap layout and template tint
 
