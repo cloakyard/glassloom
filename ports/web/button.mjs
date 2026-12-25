@@ -26,8 +26,11 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale = 1.13
   function paint(now) {
     frame = undefined;
     const still = reduced.matches || !timing.duration;
-    const p = still ? {lift:Number(held)} : response.sample(now);
-    const nextScale = still ? 1 : Math.max(.01,1+((direct ? touchScale : pointerScale)-1)*p.lift);
+    const factor = direct ? touchScale : pointerScale;
+    // Tint saturates at full pressure. Only a scaling face can show
+    // overshoot, so a stationary pointer can sleep through a hidden arc.
+    const p = still ? {lift:Number(held)} : response.sample(now,factor===1);
+    const nextScale = still ? 1 : Math.max(.01,1+(factor-1)*p.lift);
     const nextPressed = !direct && p.lift>.01;
     const redraw = nextScale!==scale || nextPressed!==pressed;
     if (p.lift) {

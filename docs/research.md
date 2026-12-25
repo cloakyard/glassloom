@@ -796,6 +796,12 @@ Widths are horizontal cross-sections in logical points. The scanline sits 8 pt a
 
 The Mac button darkened during an inside press. An 18 pt drag released inside and fired once. A second excursion of 100 pt horizontally and 45 pt upward canceled on macOS and fired on this iOS build. The Mac picker ended with its blue selection on the last segment. The separate value replay below shows that the pressed shade followed the pointer before release. On iOS its white resting selection became a wider glass lens, traveled with the finger and settled over the last segment. Both sliders updated their value during tracking. The released thumb returned to its resting size at the new value. [Watch the native touch gestures](../evidence/interaction/ios/standard/gestures.mp4)
 
+### Web button pressure
+
+With the default pointer scale of 1, a held button stops requesting frames once the remaining spring motion is hidden by the tint limit and any later pressure change is below 0.001. A release still samples the analytical spring. A face configured to grow keeps its visible overshoot.
+
+Against `29ba0242`, a 600 ms keyboard hold took 10 press callbacks instead of 19 at a simulated 60 Hz and 19 instead of 38 at 120 Hz. Including release, the totals were 22 vs 31 and 42 vs 61. Across seven holds from 48 to 600 ms in Chromium 161, Firefox 162 and WebKit 27.2 on Linux, the maximum pressure difference was below 0.00025. Scale and surface invalidation counts were unchanged. These counts measure scheduled callbacks only.
+
 ### Held touch controls
 
 The [SwiftUI fixture](../reference/interaction/Controls.swift) raises three controls over alternating 10 pt stripes. The [initial](https://github.com/cloakyard/glassloom/actions/runs/51636406045), [second](https://github.com/cloakyard/glassloom/actions/runs/51726276393) and [repeat](https://github.com/cloakyard/glassloom/actions/runs/51730577985) recordings supplied 21 calibration frames. XCTest delivered the contacts on iPhone and iPad simulators at 3× and 2× on 26.5 (23F77).

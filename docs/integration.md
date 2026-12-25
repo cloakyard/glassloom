@@ -368,6 +368,8 @@ Edit the note and narrow the window until the tabs appear. On a phone, select a 
 
 Hold **Edit** and slide toward **Preview**. The lens lifts under your finger and the icon and label change tint. The draft stays visible until you release over **Preview**. Release outside the tabs or press Escape to cancel. **Tab lens** starts on and adds refraction with WebGPU or WebGL 2. Reduce Motion skips the lift and spring.
 
+If you enable Reduce Motion during a drag, the highlight follows whole tabs. Turn it off while still holding and the lens resumes at your finger without carrying over the earlier flick. Removing, disabling or making a tab inert cancels the gesture.
+
 Open **All sections** with the search button, Ctrl+K or ⌘K. Search for **Type**, select part of the query and zoom in. The selection should survive even if the search button moves outside the visible area. Choose **Type**, drag the size slider and press Escape to cancel.
 
 Choose **Background** and select a local JPEG, PNG or WebP photo. Compare Liquid Glass with **Solid controls**, then choose **Remove** to return to the landscape. The photo stays on this device. **Save text** downloads only the title and note.

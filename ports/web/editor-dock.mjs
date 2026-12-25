@@ -65,12 +65,14 @@ function lensFeedback(face,win,spring,invalidate) {
       response.press(started);
       schedule();
     },
-    move(velocity,overrun) {
+    move(velocity,overrun,time) {
       if (!held) return;
       pull = overrun*overrun;
       const peak = face.hasAttribute("data-gl-mouse") ? 650 : 560;
       travel = Math.min(1,Math.abs(velocity)/peak)*Math.min(1,spring.lift);
-      lastMove = win.performance.now();
+      // A coalesced move can include a long hold. Age the stretch from
+      // the last displacement, even when the whole packet arrived late.
+      lastMove = Math.min(time,win.performance.now());
       schedule();
     },
     release(cancelled) {
@@ -125,8 +127,8 @@ function glide(marker,from,to,y,width,nextWidth,speed,{response,reversalImpulse}
 }
 
 export function availableTab(tab) {
-  return !tab.hidden && !tab.matches(':disabled, [aria-disabled="true" i]') &&
-    !tab.closest("[data-gl-section][hidden]");
+  return !tab.hidden && !tab.matches(':disabled, [aria-disabled="true" i], [inert]') &&
+    !tab.closest("[data-gl-section]:is([hidden],[inert])");
 }
 
 // The indicator has no semantics or hit target. A host can optionally include
@@ -218,7 +220,17 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     invalidate?.();
   }
   reduced.addEventListener("change",() => {
-    if (!reduced.matches) return;
+    if (!reduced.matches) {
+      if (drag && root.hasAttribute("data-gl-pressed")) {
+        lens.press(drag.grip ?? drag.start.box);
+        if (root.hasAttribute("data-gl-tracking")) {
+          if (drag.pull) lens.move(0,drag.pull,drag.time);
+          place(drag.grip,drag.area,drag.grip.left+drag.offset);
+        }
+      }
+      return;
+    }
+    if (drag) drag.speed = 0;
     lens.reset();
     invalidate?.();
     settle();
@@ -252,15 +264,17 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const at = limit && spring.duration ? edge+limit*Math.tanh((raw-edge)/limit) : edge;
     const offset = at-grip.left, delta = offset-drag.offset;
     if (delta || release) {
-      drag.speed = dragSpeed(drag.speed,delta,time-drag.time,spring.velocityWindow);
+      drag.speed = reduced.matches ? 0 : dragSpeed(drag.speed,delta,time-drag.time,spring.velocityWindow);
       drag.time = Math.max(drag.time,time);
       drag.offset = offset;
       drag.pull = limit ? Math.abs(at-edge)/limit : 0;
+      if (delta) drag.moved = true;
     }
     return at;
   }
   const cancel = bindContact(root,{signal,capture:false,coalesced:true,
     begin(e) {
+      flushChanges();
       const tab = e.target.closest('button[role="tab"]');
       if (!tabs.includes(tab) || !usable(tab) || joined) return false;
       const started = win.performance.now();
@@ -294,6 +308,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       }
     },
     move({axis,dx,x,y},e,history) {
+      const up = e.type === "pointerup";
+      if (up && flushChanges()) return;
       if (!drag || !axis) return;
       const {items,start,area} = drag;
       // Several contact samples can arrive between paints. Reuse the same
@@ -319,15 +335,19 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         root.toggleAttribute("data-gl-pressed",true);
       }
       highlight(drag.target?.node ?? selected());
+      // Retain the grip position across motion preference changes. Only
+      // the live lens needs the intermediate path through a reversal.
+      drag.moved = false;
+      if (history && !reduced.matches)
+        for (const point of history) travel(point.clientX-x,point.timeStamp,false);
+      const at = travel(dx,e.timeStamp,up);
       if (reduced.matches) {
         if (drag.target) place(drag.target.box,area);
         else position();
       } else {
-        const up = e.type === "pointerup";
-        drag.pull = undefined;
-        if (history) for (const point of history) travel(point.clientX-x,point.timeStamp,false);
-        const at = travel(dx,e.timeStamp,up);
-        if (!up && drag.pull!=null) lens.move(drag.speed,drag.pull);
+        // A final movement on pointerup can release edge resistance.
+        // A stationary up must leave the existing decay alone.
+        if (drag.moved) lens.move(drag.speed,drag.pull,drag.time);
         place(drag.grip,area,at);
       }
     },
@@ -348,8 +368,11 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       try {
         if (commit) {
           // Keep keyboard focus without painting a ring on touch release.
+          const before = selected();
           if (direct) next.focus({preventScroll:true,focusVisible:false});
-          if (!signal.aborted && usable(next)) next.click();
+          // A focus handler may have taken ownership of the selection.
+          if (!signal.aborted && !flushChanges() && usable(next) && selected() === before &&
+              (!direct || root.getRootNode().activeElement === next)) next.click();
         }
         position();
       } finally { releaseSpeed = 0; }
@@ -390,7 +413,15 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     settle();
   });
   sizes.observe(root);
-  const changes = new win.MutationObserver(() => {
+  const changes = new win.MutationObserver(reconcile);
+  // A host can remove and restore a tab in the same task as release.
+  // Flush before taking the grip too, so earlier changes don't revoke it.
+  function flushChanges() {
+    if (!changes.takeRecords().length) return false;
+    reconcile();
+    return true;
+  }
+  function reconcile() {
     const lostFocus = focusedTab && !usable(focusedTab);
     if (lostFocus) focusedTab = null;
     refresh({},joined);
@@ -399,18 +430,18 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     if (lostFocus && !root.hidden && (!doc.activeElement || doc.activeElement === doc.body)) {
       selected()?.focus({preventScroll:true});
     }
-  });
+  }
   // Direction can change on the editor or document without resizing any
   // tab. Also reconcile removed and reinserted destinations at the source.
   for (let el = root; el; el = el.parentElement ?? el.getRootNode().host) {
-    changes.observe(el,{attributes:true,attributeFilter:["dir"]});
+    changes.observe(el,{childList:el===root,attributes:true,attributeFilter:["dir"]});
   }
   for (const section of root.querySelectorAll(":scope > [data-gl-section]")) {
-    changes.observe(section,{childList:true,attributes:true,attributeFilter:["dir"]});
+    changes.observe(section,{childList:true,attributes:true,attributeFilter:["dir","inert"]});
   }
   for (const tab of tabs) {
     sizes.observe(tab);
-    changes.observe(tab,{attributes:true, attributeFilter:["hidden","disabled","aria-disabled","dir"]});
+    changes.observe(tab,{attributes:true, attributeFilter:["hidden","disabled","aria-disabled","dir","inert"]});
   }
   function focusPane() {
     const move = node => {

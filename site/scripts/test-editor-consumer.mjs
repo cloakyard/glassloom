@@ -1240,8 +1240,106 @@ async function checkEditorOptions(page,src) {
   },src);
 }
 
+// Drive input and display time separately. A backlogged browser can hand
+// over a moving sample and the entire subsequent hold in the same event.
+export async function checkPressMotion(page,src) {
+  await page.evaluate(async src => {
+    const {mountTabDock,mountGlassButton} = await import(src);
+    const host = document.body.appendChild(document.createElement("main"));
+    host.style.cssText = "position:fixed;left:0;top:0;width:340px;height:250px";
+    host.innerHTML = '<nav><div data-gl-section="tabs" role="tablist">' +
+      '<button role="tab" id="edit-tab" aria-controls="edit-panel">Edit</button>' +
+      '<button role="tab" id="view-tab" aria-controls="view-panel">View</button></div></nav>' +
+      '<section id="edit-panel"></section><section id="view-panel"></section><button><span>Save</span></button>';
+    const bar = host.firstChild, button = host.lastChild;
+    const [edit,view] = bar.querySelectorAll("button");
+    const {requestAnimationFrame:request,cancelAnimationFrame:cancel,matchMedia:media} = window;
+    const preference = new EventTarget(), frames = new Map(), changes = [];
+    let time = performance.now(), id = 0, dock, save;
+    function tick(ms) {
+      time += ms;
+      const callbacks = [...frames.values()];
+      frames.clear();
+      for (const fn of callbacks) fn(time);
+    }
+    function reduce(matches) {
+      preference.matches = matches;
+      preference.dispatchEvent(new Event("change"));
+    }
+    try {
+      window.requestAnimationFrame = fn => { frames.set(++id,fn); return id; };
+      window.cancelAnimationFrame = key => frames.delete(key);
+      window.matchMedia = query => query.includes("prefers-reduced-motion") ? preference : media(query);
+      Object.defineProperty(performance,"now",{configurable:true,value:()=>time});
+      save = mountGlassButton(button);
+      button.dispatchEvent(new KeyboardEvent("keydown",{key:" "}));
+      tick(160);
+      if (frames.size || +button.firstChild.style.getPropertyValue("--gl-pressure")!==1)
+        throw Error("Stationary button kept rendering a saturated tint");
+      button.dispatchEvent(new KeyboardEvent("keyup",{key:" ",bubbles:true}));
+      tick(30);
+      if (!frames.size) throw Error("Sleeping button skipped its release");
+      tick(500);
+      dock = mountTabDock(bar,{adaptive:{container:host},onChange:key=>changes.push(key)});
+      const a = edit.getBoundingClientRect(), b = view.getBoundingClientRect();
+      const step = b.left-a.left+(b.width-a.width)/2;
+      function point(type,dx,stamp=time) {
+        const event = new PointerEvent("pointer"+type,{bubbles:true,isPrimary:true,pointerType:"touch",
+          pointerId:17,clientX:a.left+a.width/2+dx,clientY:a.top+a.height/2});
+        Object.defineProperty(event,"timeStamp",{value:stamp});
+        return event;
+      }
+      edit.dispatchEvent(point("down",0));
+      tick(600);
+      const packet = point("move",40);
+      Object.defineProperty(packet,"getCoalescedEvents",{value:()=>[point("move",40,time-450)]});
+      edit.dispatchEvent(packet);
+      tick(16);
+      if (dock.deformation || frames.size || dock.lift!==1) throw Error("Delayed tab motion replayed after a hold");
+      edit.dispatchEvent(point("move",80));
+      tick(16);
+      if (dock.deformation<.5) throw Error("Fresh flick lost its stretch");
+      reduce(true);
+      edit.dispatchEvent(point("move",20));
+      if (dock.lift || dock.deformation || frames.size) throw Error("Reduced motion retained the moving lens");
+      reduce(false);
+      tick(600);
+      if (dock.lift!==1 || dock.deformation || Math.abs(dock.indicator.getBoundingClientRect().left-a.left-20)>1)
+        throw Error("Motion resumed with stale grip or velocity");
+      edit.dispatchEvent(point("move",-90));
+      tick(16);
+      if (dock.deformation>-.9) throw Error("Missing edge resistance");
+      edit.dispatchEvent(point("up",0));
+      tick(16);
+      if (dock.deformation<0) throw Error("Final displacement retained edge compression");
+      tick(600);
+      for (const revoke of [()=>{ view.inert = true; view.inert = false; },
+          ()=>view.parentElement.append(view),()=>view.addEventListener("focus",()=>edit.focus(),{once:true})]) {
+        edit.dispatchEvent(point("down",0));
+        edit.dispatchEvent(point("move",step));
+        revoke();
+        edit.dispatchEvent(point("up",step));
+        if (changes.length || dock.value!==edit.id || bar.hasAttribute("data-gl-tracking"))
+          throw Error("Revoked destination accepted a stale release");
+      }
+      view.dispatchEvent(point("down",step));
+      view.dispatchEvent(point("up",step));
+      if (changes.join()!==view.id) throw Error("Next tap failed after revocation");
+    } finally {
+      dock?.destroy();
+      save?.destroy();
+      host.remove();
+      delete performance.now;
+      window.requestAnimationFrame = request;
+      window.cancelAnimationFrame = cancel;
+      window.matchMedia = media;
+    }
+  },src);
+}
+
 export async function checkDestinations(page, src) {
   await checkEditorOptions(page,src);
+  await checkPressMotion(page,src);
   await page.emulateMedia({reducedMotion:"reduce"});
   for (const labels of [["Photo","Batch"],["Page","Grid"],["Edit","Preview"]]) {
     await page.evaluate(async ({src,labels}) => {
