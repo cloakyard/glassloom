@@ -108,8 +108,9 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         }
         if let cursor { CGWarpMouseCursorPosition(cursor) }
     }
-    func mouse(_ type: NSEvent.EventType, _ p: CGPoint) async throws {
+    func mouse(_ type: NSEvent.EventType, _ p: CGPoint, mark: () -> Void = {}) async throws {
         guard quartz else {
+            mark()
             recording.mouse(type, p.x, p.y)
             return
         }
@@ -131,6 +132,9 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
             event.setIntegerValueField(.mouseEventDeltaX, value: Int64(at.x - held.x))
             event.setIntegerValueField(.mouseEventDeltaY, value: Int64(at.y - held.y))
         }
+        // Resolving the target can wait on the main run loop. Start the
+        // response clock only once Quartz has an event ready to post.
+        mark()
         event.post(tap: .cghidEventTap)
         held = type == .leftMouseUp || type == .mouseMoved ? nil : at
     }
@@ -249,19 +253,16 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
             try await mouse(.mouseMoved, start)
             try await Task.sleep(for: .milliseconds(150))
         }
-        trace.mark("start")
-        try await mouse(.leftMouseDown, start)
+        try await mouse(.leftMouseDown, start) { trace.mark("start") }
         try await frame("held", wait: 100)
         if kind == .toggleSwitch || kind == .slider {
             // A still can arrive partway through lift. Pair it with a
             // stationary lens before the first drag in each direction.
             try await frame("lifted", wait: 300)
         }
-        trace.mark("exit")
-        try await mouse(.leftMouseDragged, outside)
+        try await mouse(.leftMouseDragged, outside) { trace.mark("exit") }
         try await frame("outside", wait: 600)
-        trace.mark("up")
-        try await mouse(.leftMouseUp, outside)
+        try await mouse(.leftMouseUp, outside) { trace.mark("up") }
         try await frame("cancelled", settled: true)
         try await trace.finish(directory)
 
@@ -288,25 +289,16 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
             if kind == .toggleSwitch {
                 try await frame("selected-lifted", wait: 300)
             }
-            if let travel {
-                if kind != .toggleSwitch {
-                    try await Task.sleep(for: .milliseconds(200))
-                }
-                travel.mark("reverse")
+            if travel != nil && kind != .toggleSwitch {
+                try await Task.sleep(for: .milliseconds(200))
             }
-            try await mouse(.leftMouseDragged, start)
+            try await mouse(.leftMouseDragged, start) { travel?.mark("reverse") }
             try await frame("reverse", wait: 180)
-            if let travel {
-                try await Task.sleep(for: .milliseconds(550))
-                travel.mark("forward")
-            }
-            try await mouse(.leftMouseDragged, end)
+            if travel != nil { try await Task.sleep(for: .milliseconds(550)) }
+            try await mouse(.leftMouseDragged, end) { travel?.mark("forward") }
             try await frame("forward", wait: 180)
-            if let travel {
-                try await Task.sleep(for: .milliseconds(550))
-                travel.mark("release")
-            }
-            try await mouse(.leftMouseUp, end)
+            if travel != nil { try await Task.sleep(for: .milliseconds(550)) }
+            try await mouse(.leftMouseUp, end) { travel?.mark("release") }
             try await frame("settled", settled: true)
             try await travel?.finish(directory.appendingPathComponent("travel"))
         }
@@ -316,19 +308,16 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
             let crossing = ControlTrace(recording, scale: scale)
             try await crossing.start()
             try await Task.sleep(for: .milliseconds(240))
-            crossing.mark("down")
-            try await mouse(.leftMouseDown, start)
+            try await mouse(.leftMouseDown, start) { crossing.mark("down") }
             try await Task.sleep(for: .milliseconds(90))
             let lower = CGPoint(x: 180, y: 176)
-            crossing.mark("cross")
-            try await mouse(.leftMouseDragged, lower)
+            try await mouse(.leftMouseDragged, lower) { crossing.mark("cross") }
             // Compare the active lower arrow before repeat begins and
             // the disabled arrow after repeat stops. A still at 850 ms
             // can catch different sides of the last tick on the two hosts.
             try await frame("crossed-early", wait: 180)
             try await frame("crossed-limit", wait: 1170)
-            crossing.mark("release")
-            try await mouse(.leftMouseUp, lower)
+            try await mouse(.leftMouseUp, lower) { crossing.mark("release") }
             try await frame("crossed-release", settled: true)
             try await crossing.finish(directory.appendingPathComponent("crossing"))
         }
