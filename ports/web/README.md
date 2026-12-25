@@ -1489,7 +1489,7 @@ For continuous scrubbing (`step="any"`), a finger can catch the thumb anywhere w
 
 | Setting | Finger travel |
 | --- | --- |
-| `"auto"` (default) | 10 CSS px on compact screens. In viewports at least 700 px wide and taller than 560 px, pickup normally uses 12 px. When the finger crosses 10 px, the next outward sample sets the distance, up to 15 px. A first jump directly to 12 px or beyond keeps the normal threshold unless an earlier sample approached it from the same side. A jump to 15 px or beyond skips this adjustment. |
+| `"auto"` (default) | 10 CSS px on compact screens. In viewports at least 700 px wide and taller than 560 px, pickup normally uses 12 px. When the finger crosses 10 px, the next outward sample sets the distance, up to 15 px. A first jump directly to 12 px or beyond keeps the normal threshold unless an earlier sample approached it from the same side. A jump beyond 15 px skips this adjustment. |
 | Positive number | A fixed distance in CSS pixels. Near an end, the slider reserves at least half the remaining distance for reaching the limit. |
 | `0` | Direct tracking along the visible thumb span. |
 
@@ -1510,7 +1510,7 @@ The lens starts closing at lift. The native range keeps sending `input` as its v
 
 With `true`, speed is smoothed across samples, including coalesced contacts. This keeps the landing stable when a browser batches moves differently. To follow the release observed in SwiftUI touch recordings, use `touch: {momentum: {sampling: "delivered"}}`. This mode measures the last two moving intervals between delivered events. A short slowdown before lift has less influence. It drops the earlier speed on reversal. Batching can change the landing in this mode. Both modes use intermediate contacts for the lens.
 
-A slow release moves slightly and returns to the lift value. A fast release keeps the last moving speed, even after holding still. If the browser delivers the release at least one `duration` late, the slider commits at the lift position immediately. To tune it, replace `true` with an object. Values are nonnegative.
+A slow release moves slightly and returns to the lift value. A fast release keeps the last moving speed, even after holding still. If the browser delivers the release at least one `duration` late, the slider commits at the lift position immediately. When the release is older than the thumb’s release duration, the lens clears without replaying its animation. To tune momentum, replace `true` with an object. Values are nonnegative.
 
 | Option | Default | Effect |
 | --- | ---: | --- |

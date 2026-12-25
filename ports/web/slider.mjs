@@ -109,7 +109,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       const room = direction>0 ? origin+track.length-down : down-origin;
       const distance = Math.abs(dx);
       // Tablet pickup includes one outward sample after crossing
-      // 10 pt. The first crossing can skip straight to 12–12.5 pt.
+      // 10 pt. The first crossing can reach the 15 pt cap.
       // Require a preceding sample on that side for such a jump, so
       // a sparse drag directly to 12 pt retains the ordinary threshold.
       if (track.crossing!=null) {
@@ -119,7 +119,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
           track.threshold = Math.min(distance,fastestPickup,span/2);
           track.crossing = null;
         } else if (distance<track.threshold) track.crossing = dx;
-        else if (previous>0 && distance<fastestPickup) {
+        else if (previous>0 && distance<=fastestPickup) {
           // Hold the value here. A fractional preview at the crossing
           // would move backwards when the next sample sets the origin.
           track.threshold = Math.min(distance,span/2);
@@ -195,7 +195,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     return style.direction === expected.direction && style.writingMode === expected.writingMode &&
       sameBox(expected.box,field.getBoundingClientRect());
   }
-  function releaseTrack() {
+  function releaseTrack(released) {
     if (!track) return;
     const coast = track.coast;
     if (coast) {
@@ -204,12 +204,12 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     }
     track.form?.removeEventListener("reset",formReset);
     track = start = undefined;
-    if (!coast) onLift?.();
+    if (!coast) onLift?.(released);
     onEnd?.();
   }
-  function commit() {
+  function commit(released) {
     const changed = field.value !== start;
-    releaseTrack();
+    releaseTrack(released);
     if (changed) notify("change");
   }
   function coast(released) {
@@ -266,7 +266,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       }
     }
     state.frame = win.requestAnimationFrame(advance);
-    onLift?.();
+    onLift?.(released);
     return true;
   }
   function formReset(event) {
@@ -408,7 +408,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
         restore();
         return false;
       }
-      if (!track.kinetic || !coast(event.timeStamp)) commit();
+      if (!track.kinetic || !coast(event.timeStamp)) commit(event.timeStamp);
       return false;
     },
     cancel:restore,

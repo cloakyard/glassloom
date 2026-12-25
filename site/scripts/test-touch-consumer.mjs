@@ -422,6 +422,21 @@ export async function checkMediaSlider(page,src) {
       if (Math.abs(field.valueAsNumber-(10+20*51/252))>.0001 || changes.pop()!==field.valueAsNumber)
         throw Error("Fast tablet pickup or commit changed");
       automatic.setValue(10);
+      // The faster iPad recording jumped from 9.5 to exactly 15 pt.
+      // A fresh press has no preceding sample to justify this adjustment.
+      for (const approached of [true,false]) {
+        send("pointerdown",68);
+        const cap = sample(83);
+        if (approached && grouped) Object.defineProperty(cap,"getCoalescedEvents",{value:()=>[sample(77.5),cap]});
+        else if (approached) field.dispatchEvent(sample(77.5));
+        field.dispatchEvent(cap);
+        send("pointermove",134);
+        send("pointerup",134);
+        const expected = 10+20*(approached ? 51 : 54)/252;
+        if (Math.abs(field.valueAsNumber-expected)>.0001 || changes.pop()!==field.valueAsNumber)
+          throw Error("Tablet lost the pickup boundary");
+        automatic.setValue(10);
+      }
     }
     automatic.destroy();
     // A numeric override keeps phone travel even on a larger screen.
@@ -682,6 +697,24 @@ export async function checkMediaSlider(page,src) {
         if (frames.size || commits.length!==1 || commits[0]!==field.valueAsNumber)
           throw Error("Unsettled delivered release for "+dir+" "+path);
       }
+      // A stalled iPad delivered down 1.627 s late and the entire
+      // 66 pt return together. Keep the seek, drop the expired lens.
+      field.dir = "ltr";
+      delivered.setValue(15);
+      ends = commits.length = 0;
+      advance(1700);
+      const down = time-1627;
+      send("pointerdown",126,down);
+      advance(29);
+      const last = packet(60,down+717);
+      Object.defineProperty(last,"getCoalescedEvents",{value:()=>[packet(81,down+650),last]});
+      field.dispatchEvent(last);
+      advance(6);
+      send("pointerup",60,down+717);
+      close(15-20*56/252);
+      if (ends!==1 || commits.length!==1 || commits[0]!==field.valueAsNumber || frames.size ||
+          delivered.thumb.hasAttribute("data-lift") || delivered.thumb.style.transform)
+        throw Error("Expired grip left a delayed seek or glass animation");
     });
     delivered.destroy();
     field.removeAttribute("step");

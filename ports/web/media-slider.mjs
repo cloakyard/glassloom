@@ -225,7 +225,8 @@ export function mountMediaSlider(field,options = {}) {
   const spring = controlLift(timing);
   // The 37 × 24 pt SwiftUI touch cap compresses to about 36 × 23.3 pt
   // near 300 ms. Keep the faster pickup and mouse/pen response intact.
-  const rebound = createSpring({duration:timing.releaseDuration ?? options.spring?.duration ?? 450,
+  const releaseDuration = timing.releaseDuration ?? options.spring?.duration ?? 450;
+  const rebound = createSpring({duration:releaseDuration,
     bounce:timing.releaseBounce ?? options.spring?.bounce ?? .30});
   if (!host || host.classList.contains("gl-media-slider") || field.tagName!=="INPUT" ||
       field.type!=="range" || win.getComputedStyle(field).writingMode!=="horizontal-tb")
@@ -278,7 +279,14 @@ export function mountMediaSlider(field,options = {}) {
       motion.press(type,started);
       onBegin?.(type);
     },
-    onLift:()=>motion.release(),onEnd,
+    onLift(released) {
+      // A blocked queue can deliver the entire drag after the cap
+      // should have settled. Clear the lens without replaying a press.
+      // The slider still commits the position from the final contact.
+      if (released!=null && win.performance.now()-released>=releaseDuration) motion.reset();
+      else motion.release();
+    },
+    onEnd,
     onCancel() {
       motion.reset();
       onCancel?.();
