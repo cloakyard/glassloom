@@ -9,6 +9,8 @@ on:
       - '.github/workflows/upstream-gpui.yml'
       - 'scripts/check-gpui'
       - 'scripts/compare-edit-composition-linux'
+      - 'scripts/compare-edit-direction'
+      - 'scripts/*_touch.py'
       - 'scripts/verify-edit-composition.py'
       - 'scripts/candidate_panels.py'
       - 'scripts/compare-touch-x11'
@@ -29,6 +31,8 @@ on:
       - 'ports/linux/capture'
       - 'ports/linux/edit_ime.py'
       - 'ports/linux/edit_input.py'
+      - 'ports/linux/record-direction'
+      - 'ports/linux/direction_access.py'
       - 'ports/linux/*_fixture.py'
       - 'ports/linux/examples/fixture_touch*'
       - 'ports/linux/examples/fixture_touch/**'
@@ -69,6 +73,9 @@ jobs:
             evidence/interaction/navigation/linux
             evidence/interaction/nested/linux
             evidence/interaction/table/linux
+            evidence/interaction/edit/linux
+            evidence/interaction/rows/linux
+            evidence/interaction/targets/linux
             crates/glassloom/src
             crates/glassloom/examples
             reference/interaction

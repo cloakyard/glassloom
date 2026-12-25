@@ -145,6 +145,34 @@ def prepare_controls(tree):
     return target
 
 
+def check_input(examples, env):
+    def replay(backend, option, binary="fixture_touch"):
+        command = ROOT / "scripts" / f"compare-touch-{backend}"
+        raw = subprocess.check_output([command, *([option] if option else []), examples / binary], env=env)
+        return json.loads(raw)
+
+    # XInput also checks 1.25× and 1.5× against the pinned adapter's results.
+    for option in ("", "--menu", "--navigation", "--nested", "--table", "--targets", "--rows", "--edit"):
+        name = option.removeprefix("--") or "controls"
+        print(f"Replaying {name} on X11 and Wayland", flush=True)
+        x11 = replay("x11", option)["scales"]
+        wayland = replay("wayland", option)["scales"]
+        for scale in ("1", "2"):
+            if x11[scale] != wayland[scale]:
+                raise SystemExit(f"{name} input differs on X11 and Wayland at {scale}×")
+
+    # Each backend checks its own snapped AT-SPI boxes against keyboard
+    # caret stops. Compare the logical selections and wrapping across hosts.
+    print("Replaying mixed-direction text on X11 and Wayland", flush=True)
+    x11, wayland = (replay(b, "--direction", "touch_edit") for b in ("x11", "wayland"))
+    for key in ("offsets", "row_ends", "unbroken_ends", "ligatures"):
+        if x11[key] != wayland[key]:
+            raise SystemExit(f"Mixed-direction {key} differs on X11 and Wayland")
+    for key in ("selections", "password_protected"):
+        if x11["atspi"][key] != wayland["atspi"][key]:
+            raise SystemExit(f"AT-SPI {key} differs on X11 and Wayland")
+
+
 def check_desktop(work, controls):
     target = work / "target"
     examples = target / "debug/examples"
@@ -162,26 +190,14 @@ def check_desktop(work, controls):
                     ROOT / "ports/linux/preferences-startup.py",
                     examples / "switch", "--live"], env=env, check=True)
 
-    # Share the same scenarios, event path and expected outcomes as the
-    # pinned adapter. Keep 1.25× and 1.5× in the XInput comparison.
-    env.setdefault("GLASS_REPLAY_TIMEOUT", "120s")
-    for scenario in ([], ["--menu"], ["--navigation"], ["--nested"], ["--table"]):
-        def replay(backend):
-            command = ROOT / "scripts" / f"compare-touch-{backend}"
-            raw = subprocess.check_output([command, *scenario, examples / "fixture_touch"], env=env)
-            return json.loads(raw)["scales"]
-
-        x11 = replay("x11")
-        wayland = replay("wayland")
-        if any(x11[scale] != wayland[scale] for scale in ("1", "2")):
-            raise SystemExit(f"Touch behavior differs on X11 and Wayland for {scenario}")
-        print("Matched X11 and Wayland input for", scenario[0] if scenario else "controls", flush=True)
+    env.setdefault("GLASS_REPLAY_TIMEOUT", "150s")
+    env.setdefault("ATSPI_PYTHON", env.get("GLASSLOOM_GI_PYTHON", "/usr/bin/python3"))
+    env.setdefault("PYTHON", sys.executable)
+    check_input(examples, env)
 
     # A compiling text-input adapter can still report the previous line's
     # caret or draw a cursor that the input method explicitly hid. Exercise
     # the real compositor and accessibility client on the same release.
-    env.setdefault("ATSPI_PYTHON", env.get("GLASSLOOM_GI_PYTHON", "/usr/bin/python3"))
-    env.setdefault("PYTHON", sys.executable)
     env["GLASS_EDIT_OUTPUT_ROOT"] = str(work)
     subprocess.run([ROOT / "scripts/compare-edit-composition-linux", "--wayland-only", examples],
                    env=env, check=True)
