@@ -101,6 +101,27 @@ class TouchMotionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "stripes"):
                 check(rest, raised, rest, scale)
 
+    def test_held_spacing_needs_aligned_stripes_and_a_visible_rim(self):
+        measure = reader["held_spacing"]
+        for scale in (2, 3):
+            x = np.arange(320*scale)
+            # Light and dark charts have opposite contrast in the measured channel.
+            for colors in ([[158, 191, 222], [210]*3], [[29, 65, 93], [40]*3]):
+                stripes = np.array(colors, dtype=np.uint8)[(x//(10*scale)) % 2]
+                frame = np.tile(stripes, (78*scale, 1, 1))
+                self.assertIsNone(measure("switch-off", frame, scale))
+                with self.assertRaisesRegex(ValueError, "rim"):
+                    measure("picker-repeat-return", frame, scale)
+                frame[17*scale, 225*scale:255*scale] = 255
+                # Only the top edge on the right moves inward by one point.
+                frame[29*scale:31*scale, 259*scale:260*scale] = colors[0]
+                self.assertEqual(measure("picker-repeat-return", frame, scale), [39, 40])
+                with self.assertRaisesRegex(ValueError, "Misaligned"):
+                    measure("picker-repeat-return", np.roll(frame, scale, axis=1), scale)
+                frame[47*scale:49*scale] = 128
+                with self.assertRaisesRegex(ValueError, "stripe"):
+                    measure("picker-repeat-return", frame, scale)
+
     def test_slider_drags_skip_short_taps_and_isolate_clock_failures(self):
         # No red frame for the rail tap. The stepped drags must still be
         # paired with contacts 6 and 7, even after a corrupt earlier drag.

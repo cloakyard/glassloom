@@ -199,6 +199,47 @@ def check_slider_hold(rest, lifted, released, scale):
         raise ValueError("Missing lifted slider rim")
 
 
+def held_spacing(name, frame, scale):
+    """Measure the Controls.swift chart through a held lens, in points."""
+    if frame.shape != (78*scale, 320*scale, 3):
+        raise ValueError("Unexpected control crop")
+    # Stay on the flat face, above and below the rail or label. The
+    # return stroke starts at the opposite end of the same chart.
+    returning = name.endswith("-return")
+    if name.startswith("slider-"):
+        left, span, row, radius = 200 if returning else 90, 30, 9, 18
+    elif name.startswith("picker-"):
+        left, span, row, radius = 220 if returning else 60, 40, 9, 22
+    elif name in ("switch-on", "switch-short"):
+        left, span, row, radius = 140, 20, 4, 19
+    else:
+        # The opaque green on-track hides the stripes on switch-off.
+        return None
+
+    # A bare chart has exactly the expected slider spacing. Require the
+    # upper reflection independently of how much the face bends the light.
+    x = left + span//2
+    rim = frame[(37-radius)*scale:(42-radius)*scale, (x-5)*scale:(x+5)*scale]
+    if np.ptp(rim, axis=0).mean() < 10:
+        raise ValueError("Missing raised rim")
+    dark = frame[:6*scale].mean() < 128
+    channel = 2 if dark else 0
+
+    def edge(y, x):
+        line = frame[(y-1)*scale:(y+1)*scale, (x-5)*scale:(x+5)*scale, channel]
+        direction = (1 if x % 20 else -1) * (-1 if dark else 1)
+        slope = np.maximum(0, direction * np.diff(np.median(line, axis=0)))
+        if slope.sum() < 20:
+            raise ValueError(f"Missing stripe at ({x}, {y})")
+        return x-5 + float(np.average(np.arange(1, len(slope)+1), weights=slope)) / scale
+
+    # Check both absolute positions to reject misaligned captures, even
+    # when a translated chart happens to have the right pitch.
+    if any(abs(edge(6, x) - x) > .5 for x in (left, left+span)):
+        raise ValueError("Misaligned stripe chart")
+    return [round(edge(y, left+span) - edge(y, left), 3) for y in (39-row, 39+row)]
+
+
 def sample(movie, output, hold_only=False):
     def probe(*args):
         return json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0",
@@ -231,7 +272,19 @@ def sample(movie, output, hold_only=False):
     if conditions.get("fixture") == "controls" and (output/"01-tap.json").exists():
         timeline, selected = control_drags(pts, runs, output)
         export_frames(ffmpeg, output, selected, scale)
-        report = {"scale": scale, "exploratory": True, "movieSeconds": timeline}
+        optics = {}
+        for name, entry in timeline.items():
+            if "held" not in entry["frames"]:
+                continue
+            with Image.open(output/f"{name}-held.png") as frame:
+                try:
+                    spans = held_spacing(name, np.asarray(frame.convert("RGB")), scale)
+                except ValueError as error:
+                    optics[name] = {"excluded": str(error)}
+                else:
+                    if spans is not None:
+                        optics[name] = {"abovePt": spans[0], "belowPt": spans[1]}
+        report = {"scale": scale, "exploratory": True, "movieSeconds": timeline, "heldSpacing": optics}
         (output/"timeline.json").write_text(json.dumps(report, indent=2)+"\n")
         for name, entry in timeline.items():
             print(name, entry.get("excluded") or list(entry["frames"]))
