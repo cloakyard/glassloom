@@ -74,6 +74,27 @@ def slider_drags(pts, runs, paths):
     return sample_drags(pts, runs, inputs)
 
 
+def slider_binding(path):
+    """Compare the 252 pt fixture's delivered binding with relative finger travel."""
+    if "bindings" not in path[0]:
+        return None  # Older captures contain coordinates only.
+    origin = path[0]["bindings"]["slider"]
+    # Only the final contact in a coalesced packet has a binding reading.
+    observed = [(p["x"]-path[0]["x"], p["bindings"]["slider"]) for p in path if "bindings" in p]
+    if "bindings" not in path[-1] or len(observed) < 2:
+        raise ValueError("Missing final slider binding")
+    delta, values = np.array(observed).T
+    if not np.isfinite(observed).all() or np.any((values < 0) | (values > 1)):
+        raise ValueError("Invalid slider binding")
+    predicted = np.clip(origin + np.sign(delta)*np.maximum(0, np.abs(delta)-10)/252, 0, 1)
+    errors = 252*np.abs(values-predicted)
+    moving = np.flatnonzero(values != origin)
+    return {"events": len(values), "start": origin, "end": float(values[-1]),
+            "firstChangePt": float(delta[moving[0]]) if len(moving) else None,
+            "maxErrorPt": round(float(errors.max()), 4),
+            "endErrorPt": round(float(errors[-1]), 4)}
+
+
 def control_drags(pts, runs, folder):
     # Keep older single-pass studies readable. The tap, stationary picker
     # hold and final tap may have no visible down frame at all.
@@ -95,7 +116,13 @@ def control_drags(pts, runs, folder):
         path = folder / (stem + ".json")
         direction = -1 if stem.endswith(("-return", "-off")) else 1
         inputs.append((stem[3:], path.name, json.loads(path.read_text()), offset, direction))
-    return sample_drags(pts, runs, inputs, keep_gaps=True)
+    timeline, selected = sample_drags(pts, runs, inputs, keep_gaps=True)
+    # Input and binding share a clock even if the movie dropped frames.
+    for name, _, path, _, _ in inputs:
+        if name.startswith("slider-") and (binding := slider_binding(path)):
+            timeline[name]["sliderBinding"] = binding
+            print(name, "slider binding", binding)
+    return timeline, selected
 
 
 def sample_drags(pts, runs, inputs, *, keep_gaps=False):

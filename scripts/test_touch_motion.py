@@ -19,6 +19,20 @@ def point(seconds, x, phase="move"):
 
 
 class TouchMotionTests(unittest.TestCase):
+    def test_slider_binding_checks_the_return_path_and_skips_unobserved_samples(self):
+        measure = reader["slider_binding"]
+        path = [point(0, 200, "down"), point(.02, 194), point(.04, 180), point(.08, 120, "up")]
+        self.assertIsNone(measure(path))
+        for i, value in [(0, .75), (2, .75-10/252), (3, .75-70/252)]:
+            path[i]["bindings"] = {"slider": value}
+        result = measure(path)
+        self.assertEqual((result["events"], result["firstChangePt"], result["maxErrorPt"]), (3, -20, 0))
+        path[2]["bindings"]["slider"] = .75
+        self.assertEqual(measure(path)["maxErrorPt"], 10)
+        del path[3]["bindings"]
+        with self.assertRaisesRegex(ValueError, "final slider binding"):
+            measure(path)
+
     def test_control_drags_keep_their_own_rows_and_clocks_after_a_late_picker(self):
         for repeat in (False, True):
             with self.subTest(repeat=repeat):
