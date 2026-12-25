@@ -88,11 +88,17 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
       span = length;
       if (!held || reduced.matches || native.matches || instant || !velocityWindow || !size.stretch) return;
       if (sampledAt!=null) {
-        if (fraction===at) return;
+        // A coalesced position is evaluated directly. The same position
+        // may round slightly when serialized by the native range. Neither
+        // a duplicate nor this rounding should restart the stretch clock.
+        const distance = (fraction-at)*span;
+        if (Math.abs(distance)<1e-7) return;
         time = Math.max(time,sampledAt);
-        const v = dragSpeed(speed,(fraction-at)*span,time-sampledAt,velocityWindow);
+        const v = dragSpeed(speed,distance,time-sampledAt,velocityWindow);
         speed = Math.max(-1200,Math.min(1200,v));
-        last = win.performance.now();
+        // A quiet tail can share a packet with the last moving sample.
+        // Age the stretch from that sample, not the end of the packet.
+        last = Math.min(time,win.performance.now());
         schedule();
       }
       sampledAt = time;

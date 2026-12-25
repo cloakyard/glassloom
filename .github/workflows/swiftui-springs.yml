@@ -22,6 +22,11 @@ on:
       - 'crates/glassloom/src/spring.rs'
       - 'ports/web/spring.mjs'
       - 'ports/web/selection-motion.mjs'
+      - 'ports/web/media-slider.mjs'
+      - 'ports/web/slider.mjs'
+      - 'ports/web/picker.mjs'
+      - 'ports/web/switch.mjs'
+      - 'site/scripts/replay-control-input.mjs'
       - 'scripts/check-springs*'
 permissions:
   contents: read
