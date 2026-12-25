@@ -89,7 +89,17 @@ def slider_binding(path):
     predicted = np.clip(origin + np.sign(delta)*np.maximum(0, np.abs(delta)-10)/252, 0, 1)
     errors = 252*np.abs(values-predicted)
     moving = np.flatnonzero(values != origin)
+    # Keep the first threshold crossings separate. The physical contact can
+    # cross 10 pt inside a packet before SwiftUI receives the delivered move.
+    def crossing(delivered):
+        for point in path:
+            dx = point["x"] - path[0]["x"]
+            if abs(dx) >= 10 and (not delivered or "bindings" in point):
+                return round(dx, 4)
+        return None
     return {"events": len(values), "start": origin, "end": float(values[-1]),
+            "contactCrossingPt": crossing(False), "dispatchCrossingPt": crossing(True),
+            "unappliedTravelPt": round(float(delta[-1] - 252*(values[-1]-origin)), 4),
             "firstChangePt": float(delta[moving[0]]) if len(moving) else None,
             "maxErrorPt": round(float(errors.max()), 4),
             "endErrorPt": round(float(errors[-1]), 4)}
@@ -122,6 +132,17 @@ def control_drags(pts, runs, folder):
         if name.startswith("slider-") and (binding := slider_binding(path)):
             timeline[name]["sliderBinding"] = binding
             print(name, "slider binding", binding)
+            # The first few contact positions distinguish a delayed binding
+            # from a recognition offset that persists to release.
+            onset = []
+            for point in path:
+                dx = point["x"] - path[0]["x"]
+                if abs(dx) > 24 or len(onset) >= 24:
+                    break
+                value = point.get("bindings", {}).get("slider")
+                onset.append((round(dx, 2), None if value is None else
+                              round(252*(value-binding["start"]), 2)))
+            print(name, "contact and binding travel (pt)", onset)
     return timeline, selected
 
 

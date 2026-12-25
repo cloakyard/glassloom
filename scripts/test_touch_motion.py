@@ -21,12 +21,14 @@ def point(seconds, x, phase="move"):
 class TouchMotionTests(unittest.TestCase):
     def test_slider_binding_checks_the_return_path_and_skips_unobserved_samples(self):
         measure = reader["slider_binding"]
-        path = [point(0, 200, "down"), point(.02, 194), point(.04, 180), point(.08, 120, "up")]
+        path = [point(0, 200, "down"), point(.02, 189), point(.04, 180), point(.08, 120, "up")]
         self.assertIsNone(measure(path))
         for i, value in [(0, .75), (2, .75-10/252), (3, .75-70/252)]:
             path[i]["bindings"] = {"slider": value}
         result = measure(path)
         self.assertEqual((result["events"], result["firstChangePt"], result["maxErrorPt"]), (3, -20, 0))
+        self.assertEqual((result["contactCrossingPt"], result["dispatchCrossingPt"],
+                          result["unappliedTravelPt"]), (-11, -20, -10))
         path[2]["bindings"]["slider"] = .75
         self.assertEqual(measure(path)["maxErrorPt"], 10)
         del path[3]["bindings"]
