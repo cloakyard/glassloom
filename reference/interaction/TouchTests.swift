@@ -224,9 +224,12 @@ final class TouchTests: XCTestCase {
         for stroke in strokes {
             let initial = slider.value as? String
             drag(point(slider, 0.27), stroke.travel)
+            // Leave a quiet interval for the independent post-release read.
+            Thread.sleep(forTimeInterval: 0.2)
             let high = slider.value as? String
             XCTAssertNotEqual(high, initial)
             drag(point(slider, stroke.regrip), -stroke.travel)
+            Thread.sleep(forTimeInterval: 0.2)
             XCTAssertNotEqual(slider.value as? String, high)
         }
 

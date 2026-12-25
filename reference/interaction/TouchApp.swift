@@ -7,18 +7,36 @@ final class TouchApplication: UIApplication {
     private let marker = CALayer()
     private struct Bindings: Encodable {
         let slider: Double
+        let sliderEditing: Bool
         let selection: Int
         let alerts: Bool
+    }
+    private struct Release: Encodable {
+        let elapsed: TimeInterval
+        let bindings: Bindings
     }
     private struct Contact: Encodable {
         let seconds: TimeInterval
         let x, y: CGFloat
         let phase: String
         let bindings: Bindings?
+        var afterRelease: Release?
     }
     private var samples = [Contact]()
     private var gesture = 0
     private var down: TimeInterval = 0
+
+    private func read(_ model: InteractionModel) -> Bindings {
+        Bindings(slider: model.value, sliderEditing: model.sliderEditing,
+                 selection: model.selection, alerts: model.alerts)
+    }
+
+    private func save(_ points: [Contact], to file: URL) {
+        DispatchQueue.global(qos: .utility).async {
+            do { try JSONEncoder().encode(points).write(to: file, options: .atomic) }
+            catch { fatalError("Cannot record gesture: \(error)") }
+        }
+    }
 
     override func sendEvent(_ event: UIEvent) {
         super.sendEvent(event)
@@ -45,7 +63,7 @@ final class TouchApplication: UIApplication {
         // read here belongs only to the last sample of the packet. Earlier
         // positions have no independently observed value or presentation time.
         let model = (window.windowScene?.delegate as? InteractionScene)?.studyModel
-        let bindings = model.map { Bindings(slider: $0.value, selection: $0.selection, alerts: $0.alerts) }
+        let bindings = model.map { read($0) }
         for (index, point) in contacts.enumerated() {
             let position = point.location(in: window)
             samples.append(Contact(seconds: point.timestamp - down, x: position.x, y: position.y,
@@ -61,9 +79,18 @@ final class TouchApplication: UIApplication {
             gesture += 1
             let file = URL.documentsDirectory.appendingPathComponent("gesture-\(gesture).json")
             let points = samples
-            DispatchQueue.global(qos: .utility).async {
-                do { try JSONEncoder().encode(points).write(to: file, options: .atomic) }
-                catch { fatalError("Cannot record gesture: \(error)") }
+            guard phase == "up", let model else { return save(points, to: file) }
+            // A final coalesced move and lift can share a timestamp. Observe
+            // the next idle binding separately, without synthesizing a touch
+            // or overwriting the value the control exposed at dispatch.
+            let start = down, released = ProcessInfo.processInfo.systemUptime
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                var result = points
+                if self.down == start {
+                    let elapsed = ProcessInfo.processInfo.systemUptime - released
+                    result[points.count - 1].afterRelease = Release(elapsed: elapsed, bindings: self.read(model))
+                }
+                self.save(result, to: file)
             }
         }
     }

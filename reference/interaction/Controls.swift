@@ -33,7 +33,7 @@ struct InteractionControls: View {
             .labelsHidden()
             .pickerStyle(.segmented)
             .frame(width: 252)
-            Slider(value: $model.value, in: 0...1)
+            Slider(value: $model.value, in: 0...1, onEditingChanged: { model.sliderEditing = $0 })
                 .accessibilityLabel("Distance")
                 .frame(width: 252)
                 .offset(y: 80)
@@ -57,4 +57,6 @@ final class InteractionModel: ObservableObject {
     @Published var alerts = false
     @Published var selection = 0
     @Published var value = 0.25
+    // Observing the recognizer must not invalidate the view.
+    var sliderEditing = false
 }
