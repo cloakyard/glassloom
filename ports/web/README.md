@@ -103,7 +103,9 @@ The press spring adds 3 px per edge by default. The table shows the additional e
 | Touch or pen, tablet or wide | Up to 16 px, capped at 24% | 10% | 6.6% | 1.015× |
 | Mouse | 0 | 0 | 0 | Up to 1.14× |
 
-The bar widens around its center as space allows. In tablet and wide layouts the lens follows the lettering, interpolates between unequal widths and keeps its shape during an outward pull. In these layouts the grip travels at most 2.75 px past either end. Spreading the bar also shifts the visible lens slightly. Phone and short layouts compress the lens at the ends. Set `adaptive.spring.edgeTravel` to override the travel limit in pixels. Zero stops at the edge.
+The bar widens around its center as space allows. On tablets and wide layouts, the lens changes width in the middle third of the distance between tab centers. Set `adaptive.spring.widthTransition` to a fraction above 0 and up to 1 to adjust that interval. The lens follows the same path on reversal.
+
+Pulling past the end preserves the tablet lens shape. The grip travels up to 2.75 px beyond the end. Bar spread shifts the lens slightly farther. Phone and short layouts compress the lens at the ends. Set `adaptive.spring.edgeTravel` to override the travel limit in pixels. Zero stops at the edge.
 
 Pass `overhangX`, `overhangY` or `spread` as fractions to override the corresponding column for all inputs. For example, `tabDockLayers(dock, {zoom: 1.1, spread: 0})` keeps the bar still. On a touch tablet the plate is inset up to `plateInset` (4 CSS px) at the top and bottom. The resting plate keeps at least 44 px of height. The inset never shrinks the hit targets. Set `--gl-tab-selection` to a canvas color for the resting capsule.
 

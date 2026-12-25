@@ -1411,6 +1411,15 @@ export async function checkPressMotion(page,src) {
           if (Math.abs(far.width-88)>1 || Math.abs(middle.width-(far.width+rest.width)/2)>1 ||
               center(view.getBoundingClientRect())!==right || dock.value!==view.id)
             throw Error("Unequal tabs lost their interpolated width or moved a target");
+          // The SwiftUI pauses use fractions of the measured centre span.
+          // Re-approach the first coordinate after changing direction.
+          const near = sample("move",left+(right-left)/3);
+          const across = sample("move",left+2*(right-left)/3);
+          const back = sample("move",left+(right-left)/3);
+          if (Math.abs(near.width-far.width)>.5 || Math.abs(across.width-rest.width)>.5 ||
+              Math.abs(back.width-near.width)>.5 || Math.abs(center(back)-center(near))>.5 ||
+              Math.abs(center(near)-(2*center(far)+center(rest))/3)>.6)
+            throw Error("Tablet changed width outside the crossing or lost the grip on reversal");
           sample("up",left);
           if (dock.value!==edit.id || frames.size) throw Error("Tablet release failed to settle");
         } finally {

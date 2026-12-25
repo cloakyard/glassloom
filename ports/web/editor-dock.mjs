@@ -17,6 +17,9 @@ export function dockOptions(options) {
     throw new RangeError("Expected a lens lift within the four pixel inset");
   if (spring.edgeTravel !== undefined && (!Number.isFinite(spring.edgeTravel) || spring.edgeTravel < 0))
     throw new RangeError("Expected nonnegative tab edge travel");
+  if (spring.widthTransition !== undefined &&
+      (!Number.isFinite(spring.widthTransition) || spring.widthTransition <= 0 || spring.widthTransition > 1))
+    throw new RangeError("Expected a tab width transition above zero and at most one");
   spring.press = controlLift({...spring,duration:duration*.65,
     minimumLift:spring.minimumLift ?? Math.min(72,duration*.25)});
   return {...options,spring,breakpoints:editorBreakpoints(options.breakpoints)};
@@ -261,15 +264,17 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const x = grip.left+offset;
     let box = grip;
     if (slots) {
-      // The tablet capsule changes width between unequal labels. Keep
-      // the original grip under the finger, including on a reversal.
+      // A hold one third of the way across still fits the first title.
+      // By two thirds it fits the second. Ease between the shoulders
+      // without shifting the centre or restarting a timer on reversal.
       const center = x+grip.width/2;
       let i = 0;
       while (i+1<slots.length && center>slots[i].center) i++;
       const a = slots[Math.max(0,i-1)], b = slots[i];
       const span = b.center-a.center;
-      const t = span ? Math.min(1,(center-a.center)/span) : 0;
-      drag.face.width = a.box.width+(b.box.width-a.box.width)*t;
+      const range = spring.widthTransition ?? 1/3;
+      const t = span ? Math.max(0,Math.min(1,.5+((center-a.center)/span-.5)/range)) : 0;
+      drag.face.width = a.box.width+(b.box.width-a.box.width)*t*t*(3-2*t);
       box = drag.face;
     }
     if (moved) lens.move(drag.speed,drag.pull ?? 0,drag.time,box.width);
