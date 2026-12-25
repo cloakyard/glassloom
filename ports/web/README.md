@@ -93,23 +93,23 @@ const dock = mountTabDock(tabs, {adaptive: {container: editor, invalidate: () =>
 surface = mountSurface({...options, layers: tabDockLayers(dock)})
 ```
 
-The pair caches neutral and accented lettering separately. During a press it reserves the expanded texture width once so the lettering stays sharp at full lift. Clear magnifiers filter the compressed strokes along the rim while keeping the center sharp. With a mouse the bar stays still. The lens grows by 3 px per edge and the label under its center magnifies up to 1.14×. At the boundary both labels return to normal size. With touch or pen the lens can magnify parts of two labels up to 1.17×. The buttons stay in place.
+The lens follows small horizontal movements before the gesture locks. The buttons stay in place and a drag commits on release. On a phone, the rim can cross two symbols at once. Only the parts inside the lens carry the accent. On a tablet, the whole destination label changes color. A fully raised tablet lens reuses the lettering until the destination or appearance changes.
 
-The adaptive layout and input select the lens geometry. Lift adds a 3 px inset on each side by default. The table shows the extra magnification beyond that inset.
+The press spring adds 3 px per edge by default. The table shows the additional expansion at full lift. With a mouse the zoom peaks at the center of each tab and falls to 1× between tabs.
 
-| Input and layout | Extra width | Extra height | Bar spread |
-| --- | --- | --- | --- |
-| Touch or pen, phone or short | 15.5–24% | 25% | 5% |
-| Touch or pen, tablet or wide | Up to 16 px, capped at 24% | 10% | 6.6% |
-| Mouse | 0 | 0 | 0 |
+| Input and layout | Extra width | Extra height | Bar spread | Zoom |
+| --- | --- | --- | --- | --- |
+| Touch or pen, phone or short | 15.5–24% | Up to 13 px, capped at 25% | 5% | 1.17× |
+| Touch or pen, tablet or wide | Up to 16 px, capped at 24% | 10% | 6.6% | 1.015× |
+| Mouse | 0 | 0 | 0 | Up to 1.14× |
 
 The bar widens around its center as space allows. In tablet and wide layouts the lens follows the lettering, interpolates between unequal widths and keeps its shape during an outward pull. In these layouts the grip travels at most 2.75 px past either end. Spreading the bar also shifts the visible lens slightly. Phone and short layouts compress the lens at the ends. Set `adaptive.spring.edgeTravel` to override the travel limit in pixels. Zero stops at the edge.
 
-Pass `overhangX`, `overhangY` or `spread` as fractions to override the corresponding column for all inputs. For example, `tabDockLayers(dock, {zoom: 1.1, spread: 0})` keeps the bar still. Set `--gl-tab-selection` to a canvas color for the resting capsule.
+Pass `overhangX`, `overhangY` or `spread` as fractions to override the corresponding column for all inputs. For example, `tabDockLayers(dock, {zoom: 1.1, spread: 0})` keeps the bar still. On a touch tablet the plate is inset up to `plateInset` (4 CSS px) at the top and bottom. The resting plate keeps at least 44 px of height. The inset never shrinks the hit targets. Set `--gl-tab-selection` to a canvas color for the resting capsule.
 
 The read-only `dock.deformation` ranges from −1 at full resistance to 1 at full stretch. The default maximum stretch is 10%. An explicit `elasticity` from 0 to 0.25 controls both stretch and compression on all touch layouts. Zero keeps the pressure lift and resistance without changing the lens proportions.
 
-The magnifier rises with travel on a quick switch. Catching it mid-glide preserves its current lift. `settleWidth` controls the rise and landing distance as a fraction of the destination width (default 0.16). `dispersion` caps colour separation at the curved edge (default 0.2 CSS px). Set it to zero to keep only magnification and refraction.
+The magnifier rises with travel on a quick switch. Catching it mid-glide preserves its current lift. `settleWidth` controls the rise and landing distance as a fraction of the destination width (default 0.16). For touch and pen, `edgeDepth` limits how far the rounded ends pull lettering inward (default 7 CSS px). `dispersion` controls color separation at the edge (0–1, default 0.6 for touch and pen, 0.2 for a mouse). Set it to zero to keep only magnification and refraction.
 
 Keep both layers mounted until the motion settles. Pass `enabled: () => false` for the ordinary indicator. Invalidate the surface after changing the setting. Destroy the surface before the dock.
 

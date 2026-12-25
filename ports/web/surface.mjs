@@ -506,7 +506,9 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           if (current !== revision) return;
           const x = paint.x - backdrop.frame.x, y = paint.y - backdrop.frame.y;
           boxes?.set(anchor.target, box);
-          stack.push({profiles, active: isActive, ...finish, x, y,
+          // A control can supply a default when the host hasn't calibrated
+          // its surface. Explicit per-layer profiles still take precedence.
+          stack.push({profiles:profiles ?? finish.defaultProfiles, active: isActive, ...finish, x, y,
             width: paint.width, height: paint.height, scale, dark, contrast: increased});
         }
         if (current !== revision) return;

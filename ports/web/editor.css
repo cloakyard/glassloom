@@ -376,6 +376,30 @@
   width: var(--gl-editor-icon-size, 22px);
   height: var(--gl-editor-icon-size, 22px);
 }
+@media (any-pointer: coarse) {
+  .gl-destinations[data-gl-dock] {
+    --gl-accent: var(--gl-editor-tint, light-dark(#03439b, #84d8ff));
+  }
+  .gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) [data-gl-section] > [role=tab] {
+    font-size: .6875rem;
+    font-weight: 500;
+  }
+  .gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) svg {
+    width: var(--gl-editor-icon-size, 24px);
+    height: var(--gl-editor-icon-size, 24px);
+  }
+  .gl-destinations:is([data-gl-space=tablet],[data-gl-space=wide]) [role=tab] {
+    letter-spacing: -.02em;
+  }
+  /* The optical plate is inset from the hit box. A second CSS border
+     would outline the hit box and follow the finger outside the glass. */
+  .gl-destinations[data-gl-live][data-gl-tab-ink] {
+    box-shadow: 0 4px 16px #11203216;
+  }
+  .gl-destinations[data-gl-tab-ink] .gl-selection[data-gl-live] .gl-selection-face::after {
+    box-shadow: var(--gl-lens-rim, 0 2px 8px #07132326);
+  }
+}
 .gl-destinations[data-gl-dock]:not(:has([data-gl-highlight])) [role=tab][aria-selected=true],
 .gl-destinations[data-gl-dock] [role=tab][data-gl-highlight] {
   color: var(--gl-accent);

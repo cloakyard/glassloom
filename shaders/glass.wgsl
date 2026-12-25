@@ -15,7 +15,7 @@ struct Material {
     spacing: f32,
     members: f32,
     diameters: vec3f, // single: (dispersion, 1 - opacity, 1 - 1/zoom or negative sheet depth)
-    layout_flags: f32, // vertical 1, button 2, bevel 4 switch / 8 selection / 12 slider
+    layout_flags: f32, // vertical 1, button 2, bevel 4 switch / 8 selection / 12 slider / 16 tab
     group_diffusion: f32,
     rim_width: f32,
     highlight: f32,
@@ -187,7 +187,8 @@ fn disperse(mean: vec3f, moment: vec2f, bias: f32) -> vec3f {
 // At the bevel the ray turns back into the rail, including at the two
 // round ends. A straight label stroke on the face costs only one tap.
 fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32, bevel: u32) -> vec3f {
-    let selection = bevel == 8u;
+    let tab = bevel == 16u;
+    let selection = bevel == 8u || tab;
     let slider = bevel == 12u;
     let screen = pixel - material.center;
     let bend = -material.bend;
@@ -195,13 +196,31 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     // Keep this separate from zoom so custom magnification still works.
     let track = select(0.51, 0.70, slider);
     let power = select(vec2f(track, 1.0), vec2f(0.60, 0.91), selection);
-    let offset = power * bend * screen / max(material.half_size, vec2f(1)) - screen * material.diameters.z;
-    let width = max(1.0, min(5.0 * material.scale, 0.35 * material.radius));
+    // Tabs carry the lettering at full magnification through the center.
+    // At a crossing the sloped wall stretches the nearest stroke out to
+    // the crest. A track's central compression would shrink the label.
+    let travel = select(power * bend * screen / max(material.half_size, vec2f(1)), vec2f(0), tab);
+    let offset = travel - screen * material.diameters.z;
+    let width = max(1.0, min(select(5.0, 10.0, tab) * material.scale, 0.35 * material.radius));
     let turn = smoothstep(-width, 0.0, distance);
-    let ray = mix(offset, -normal * bend * 0.45, turn);
+    let depth = select(bend * 0.45, min(bend, 0.85 * width), tab);
+    // A raised tab extends past its bar. The round ends fold the
+    // lettering inward, while the lips transmit the exposed backdrop.
+    let lip = select(0.0, smoothstep(0.72, 1.0, abs(normal.y)), tab);
+    let ray = mix(offset, -normal * depth * vec2f(1.0, 1.0 - lip), turn);
     let uv = (pixel + ray) / texture_size;
     var color = textureSampleLevel(backdrop, filtering, uv, 0.0).rgb;
-    if turn > 0.0 {
+    if tab && turn > 0.0 {
+        // Split only the bending portion of the ray. Integrate along the
+        // normal, keeping tangential strokes crisp on a moving boundary.
+        let split = material.diameters.x * turn * 0.5;
+        let span = normal * (split + 0.25 * material.scale * turn) / texture_size;
+        let inner = textureSampleLevel(backdrop, filtering, uv - span, 0.0).rgb;
+        let outer = textureSampleLevel(backdrop, filtering, uv + span, 0.0).rgb;
+        let weight = split / max(0.0001, split + 0.25 * material.scale * turn);
+        let middle = 0.5 * color + 0.25 * (inner + outer);
+        color = mix(middle, vec3f(inner.r, middle.g, outer.b), weight);
+    } else if turn > 0.0 {
         // The footprint widens toward the crest. Reuse its opposite
         // samples for the spectrum, so a flat field stays achromatic.
         // Stagger the taps in both axes so a horizontal rail or vertical
@@ -407,8 +426,8 @@ override ordinary_surface: bool = false;
         under = mix(original, vec4f(0, 0, 0, 1), shadow);
     }
     if distance > 0.5 { return under; }
-    if (flags & 12u) != 0u {
-        let face = touch_control(position.xy, uv_scale, normal, distance, flags & 12u);
+    if (flags & 28u) != 0u {
+        let face = touch_control(position.xy, uv_scale, normal, distance, flags & 28u);
         return mix(original, vec4f(saturate(glass_saturation(face) + material.brightness), 1.0), lens_coverage(coverage));
     }
     // Pull sheets transmit the face intact. The backdrop folds over a

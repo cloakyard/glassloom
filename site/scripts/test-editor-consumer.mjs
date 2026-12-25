@@ -1325,13 +1325,39 @@ export async function checkPressMotion(page,src) {
       view.dispatchEvent(point("down",step));
       view.dispatchEvent(point("up",step));
       if (changes.join()!==view.id) throw Error("Next tap failed after revocation");
+      // The same direct text used by the layout examples must sit below
+      // its symbol when the renderer takes over from the DOM.
+      const symbol = document.createElementNS("http://www.w3.org/2000/svg","svg");
+      view.prepend(symbol);
+      bar.style.setProperty("--gl-editor-tint","#ff0000");
+      const layers = tabDockLayers(dock,{paintIcon(ctx) {
+        ctx.fillStyle = "#0000ff";
+        ctx.fillRect(0,0,24,24);
+      }});
+      try {
+        tick(600);
+        const {foreground} = layers[0].material(bar.getBoundingClientRect(),2,false);
+        const {width,height} = foreground;
+        const pixels = foreground.getContext("2d").getImageData(0,0,width,height).data;
+        let bottom = -1, top = height;
+        for (let i=0;i<pixels.length;i+=4) {
+          const y = Math.floor(i/(4*width));
+          if (pixels[i+2]-pixels[i]>120) bottom = y;
+          if (pixels[i]-pixels[i+2]>120) top = Math.min(top,y);
+        }
+        if (bottom<0 || top===height || top<=bottom)
+          throw Error("Phone label missing or overlapping its icon "+[bottom,top]);
+      } finally {
+        layers.forEach(layer=>layer.destroy());
+        symbol.remove();
+      }
       dock.destroy();
 
       // iPadOS 26.5 Simulator. A stationary 80 pt end pull moved the
       // outline about 3 pt without changing its width or height.
       host.style.width = "820px";
       host.style.height = "700px";
-      bar.style.cssText = "left:100px;width:154px;--gl-tab-height:44px";
+      bar.style.cssText = "left:100px;width:154px;--gl-tab-height:44px;--gl-editor-tint:#ff0000";
       edit.style.flex = "0 0 66px";
       view.style.flex = "0 0 80px";
       for (const dir of ["ltr","rtl"]) {
@@ -1341,14 +1367,42 @@ export async function checkPressMotion(page,src) {
         const center = rect=>rect.x+rect.width/2;
         const left = center(edit.getBoundingClientRect()), right = center(view.getBoundingClientRect());
         const direction = Math.sign(right-left);
+        let ink;
         function sample(type,x) {
           view.dispatchEvent(point(type,x-center(a)));
           tick(600);
-          plate.material(bar.getBoundingClientRect(),2,false);
+          ink = plate.material(bar.getBoundingClientRect(),2,false);
           return dock.indicator.firstChild.getBoundingClientRect();
         }
+        // A crossing can cover part of both words. Only the destination
+        // should carry the accent, even if the finger hasn't lifted.
+        function checkAccent(side) {
+          const c = ink.foreground;
+          const data = c.getContext("2d").getImageData(0,0,c.width,c.height).data;
+          let red = 0;
+          for (let i=0;i<data.length;i+=4) {
+            if (data[i]-data[i+1]<80) continue;
+            if ((i/4%c.width-c.width/2)*side<=0) throw Error("Tablet tinted both labels");
+            red++;
+          }
+          if (!red) throw Error("Tablet lost the accent");
+        }
         try {
-          const rest = sample("down",right), edge = sample("move",right+80*direction);
+          const rest = sample("down",right), key = ink.foregroundKey;
+          const optics = glass.material(rest,2,false);
+          if (plate.paintBounds(bar.getBoundingClientRect()).height!==47 ||
+              optics.controlBevel!=="tab" || optics.magnification!==1.015)
+            throw Error("Tablet lens lost its inset plate or magnification");
+          const first = sample("move",right-3*direction);
+          if (Math.abs(direction*(center(rest)-center(first))-3)>.6)
+            throw Error("Held lens ignored the first few pixels");
+          sample("move",right+(left-right)*.4);
+          if (ink.foregroundKey!==key) throw Error("Held tablet lens repainted unchanged lettering");
+          checkAccent(direction);
+          sample("move",right+(left-right)*.65);
+          checkAccent(-direction);
+          if (dock.value!==view.id) throw Error("Preview committed before release");
+          const edge = sample("move",right+80*direction);
           const travel = direction*(center(edge)-center(rest));
           if (Math.abs(rest.width-102)>1 || Math.abs(rest.height-55)>1 || Math.abs(travel-3)>.6 ||
               Math.abs(edge.width-rest.width)>.5 || Math.abs(edge.height-rest.height)>.5)

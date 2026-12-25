@@ -58,7 +58,7 @@ for (const role of ["slider","switch"]) {
   assert.equal(lensParameters(optical)[16],.125);
   // The touch bevel works even at unit zoom, with a single sharp
   // backdrop. Never replace the contrast or custom frost finish.
-  for (const controlBevel of ["track","selection"]) {
+  for (const controlBevel of ["track","selection","tab"]) {
     const touch = {...optical,controlBevel,magnification:1};
     assert.equal(lensParameters(touch)[16],.125);
     assert.equal(prepareLayers(touch,320,180).depth,0);

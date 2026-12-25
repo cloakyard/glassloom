@@ -22,8 +22,8 @@ export function lensParameters(lens) {
   const opacity = lens.lensOpacity ?? 1;
   const standalone = !standard && !group && (lens.role === "slider" || lens.role === "switch");
   const bevel = lens.controlBevel;
-  if (bevel !== undefined && (!standalone || (bevel !== "track" && bevel !== "selection"))) {
-    throw new RangeError("A track or selection bevel requires a standalone slider or switch");
+  if (bevel !== undefined && (!standalone || (bevel !== "track" && bevel !== "selection" && bevel !== "tab"))) {
+    throw new RangeError("A track, selection or tab bevel requires a standalone slider or switch");
   }
   if (!Number.isFinite(zoom) || zoom < 1 || (zoom !== 1 && !standalone)) {
     throw new RangeError("Magnification requires a standalone slider or switch and a scale of at least one");
@@ -71,7 +71,7 @@ export function lensParameters(lens) {
     ? Math.round(Math.fround(255 * Math.max(0, Math.min(1, Math.fround(value))))) / 255 : 0;
   // Custom frost, solid and contrast profiles keep their own finish.
   const control = bevel && active && !contrast && bend<0 && !frost && !s
-    ? (bevel==="selection" ? 8 : lens.role==="slider" ? 12 : 4) : 0;
+    ? (bevel==="tab" ? 16 : bevel==="selection" ? 8 : lens.role==="slider" ? 12 : 4) : 0;
   const split = sheetDepth ? (contrast ? 0 : dispersion * bend * scale)
     : active && !contrast && bend && (control || frost > 0 || (bend < 0 && zoom > 1)) ? dispersion * scale : 0;
   return new Float32Array([

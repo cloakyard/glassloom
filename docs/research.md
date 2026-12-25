@@ -806,7 +806,17 @@ The [iPadOS 26.5 follow-up](https://github.com/cloakyard/glassloom/actions/runs/
 
 The Saved rim moved about 2.5 pt in light mode and 2.75 pt in dark mode, measured at the horizontal centerline. The dark outline stayed near 102 × 55 pt. In Chromium 161 on Linux at 2× with software WebGL 2, travel fell from 11.2 to 2.9 px and the lens held at 102 × 55 px. The Web test uses 44 px targets for the native 36 pt row and allows 3 ± 0.6 px of travel and 0.5 px of size change. The mirrored layout is a Web regression check. The recording used left-to-right labels.
 
-The comparison covers selection and geometry. On a 10 px stripe pattern the dark Web plate still obscures more of the background. The rim contrast, lettering and physical touch latency need separate checks.
+On the iPhone, two partially accented symbols can share the lens. On the iPad, the entire label changes tint at the crossing. The Web dock now separates these behaviors and bends the strokes near the rounded ends. It keeps the tablet hit targets fixed as the visible plate grows from 44 to 47 px.
+
+We compared the previous dock (`0152b423`) and the revised one with that iPad recording on 10 pt stripes. The table gives mean absolute RGB error per channel out of 255, averaged equally over rest, center hold, right hold and both outward pulls. The plate sample excludes text and the lens. The rim sample is the inner 2 pt of the selection outline.
+
+| Region | Dark before | Dark revised | Light before | Light revised |
+| --- | ---: | ---: | ---: | ---: |
+| Plate interior | 9.48 | 2.45 | 5.98 | 2.38 |
+| Selection rim | 22.86 | 16.69 | 30.90 | 16.82 |
+| Whole bar and selection | 21.99 | 12.98 | 23.60 | 14.40 |
+
+Across 22 Web frames, including four positions between Routes and Saved in each appearance, software WebGL 2 and WebGPU differed by at most one channel level in Chromium 161. The native comparison still shows differences in typography and the rim. These samples do not establish physical touch latency, display color or behavior on OS 27.
 
 ### Web button pressure
 

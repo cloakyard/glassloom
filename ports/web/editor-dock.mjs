@@ -327,16 +327,21 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         if (!reduced.matches) lens.press(drag.grip ?? start.box,started);
       }
     },
-    move({axis,dx,x,y},e,history) {
+    move({axis,dx,dy,x,y},e,history) {
       const up = e.type === "pointerup";
       if (up && flushChanges()) return;
-      if (!drag || !axis) return;
+      if (!drag) return;
+      // Let a held lens follow the first small horizontal displacements.
+      // The recognizer still owns tap vs drag and vertical scroll intent.
+      const preview = !axis && drag.direct && !up && !reduced.matches &&
+        (Math.abs(dx)>Math.abs(dy) || root.hasAttribute("data-gl-tracking"));
+      if (!axis && !preview) return;
       const {items,start,area} = drag;
       // Several contact samples can arrive between paints. Reuse the same
       // geometry for that frame, but always recheck the release synchronously.
       const time = doc.timeline.currentTime;
       const check = time == null || time !== drag.checked || e.type === "pointerup";
-      if (axis !== "x" || !usable(start.node) ||
+      if ((!preview && axis !== "x") || !usable(start.node) ||
           (check && (drag.rtl !== root.matches(":dir(rtl)") || !matches(root,area)))) {
         cancel();
         return;
@@ -344,7 +349,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       drag.checked = time;
       // Follow the contact continuously. A gap, a disabled destination or
       // a release outside the tabs never changes the selected panel.
-      drag.target = items.find(({node,box}) => contains(box,e.clientX,e.clientY) && usable(node));
+      drag.target = preview ? start : items.find(({node,box}) => contains(box,e.clientX,e.clientY) && usable(node));
       if (!root.hasAttribute("data-gl-tracking")) {
         // Catch a returning lens where the finger met it. A press outside
         // the moving lens still follows the tab under the pointer.

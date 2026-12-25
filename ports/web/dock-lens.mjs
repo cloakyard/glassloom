@@ -56,17 +56,29 @@ export function capsule(ctx,w,h) {
   ctx.roundRect(0,0,w,h,h/2);
 }
 
+// Keep Regular's tonal response on bright photos. A shorter blur radius
+// carries detail through the narrow top bar without an extra backdrop pass.
+function touchPlate() {
+  const profile = new GlassProfiles();
+  profile.set("frost.active.regular",1.35);
+  profile.set("brightness",-41,"dark");
+  profile.set("saturation",1.85,"dark");
+  profile.set("saturation",1.10,"light");
+  profile.set("halo.scale",.7);
+  return profile;
+}
+
 // Keep the semantic tabs in place. The renderer owns their ink only while
 // this pair is live. Draw both variants once per layout, never a DOM image.
 export function tabDockLayers(dock, options = {}) {
   const {enabled = () => true, finish = () => ({}), paintIcon,
     zoom = 1.17, dispersion = .2, overhangX = .155, overhangY = .25, settleWidth = .16, spread = .05,
-    elasticity = .10} = options;
+    elasticity = .10, edgeDepth = 7} = options;
   const marker = dock.indicator;
   if (!marker?.parentElement) throw new TypeError("Expected a mounted adaptive tab dock");
-  if (![zoom,dispersion,overhangX,overhangY,settleWidth,spread,elasticity].every(Number.isFinite) ||
+  if (![zoom,dispersion,overhangX,overhangY,settleWidth,spread,elasticity,edgeDepth].every(Number.isFinite) ||
       dispersion<0 || dispersion>1 || elasticity<0 || elasticity>.25 ||
-      zoom<1 || overhangX<0 || overhangY<0 || settleWidth<=0 || spread<0 || spread>1)
+      zoom<1 || edgeDepth<0 || overhangX<0 || overhangY<0 || settleWidth<=0 || spread<0 || spread>1)
     throw new RangeError("Invalid tab lens geometry");
   const bar = marker.parentElement, face = marker.firstElementChild;
   const doc = bar.ownerDocument, win = doc.defaultView;
@@ -79,12 +91,16 @@ export function tabDockLayers(dock, options = {}) {
   // press spring. A finger needs additional clearance around the grip.
   // Honor explicit dimensions on both input paths, including hybrids.
   const direct = {zoom,overhangX,overhangY,spread};
-  const tablet = {...direct,overhangY:options.overhangY ?? .10,spread:options.spread ?? .066};
+  const tablet = {...direct,zoom:options.zoom ?? 1.015,overhangY:options.overhangY ?? .10,spread:options.spread ?? .066};
+  const {plateInset = 4} = options;
+  if (!Number.isFinite(plateInset) || plateInset<0)
+    throw new RangeError("Expected a nonnegative tab plate inset");
   const autoWidth = options.overhangX === undefined;
   const autoElasticity = options.elasticity === undefined;
   const pointer = {zoom:options.zoom ?? 1.14,overhangX:options.overhangX ?? 0,
     overhangY:options.overhangY ?? 0,spread:options.spread ?? 0};
-  let lift = 0, moving = false, outset = 0, geometry = direct, focus = 1;
+  let lift = 0, moving = false, outset = 0, inset = 0, geometry = direct, focus = 1;
+  let plateProfile;
   let flight, previousCenter, launchCenter, launchLift = 0, caught = 0;
   function land() {
     flight = previousCenter = undefined;
@@ -95,13 +111,13 @@ export function tabDockLayers(dock, options = {}) {
     bar.removeAttribute("data-gl-tab-ink");
     face.style.scale = "";
     face.style.translate = "";
-    outset = 0;
+    inset = outset = 0;
     moving = false;
   }
   const layer = editorLayer(bar,(box,scale,dark)=>{
     const material = finish(box,scale,dark);
     moving = false;
-    outset = 0;
+    inset = outset = 0;
     if (!enabled() || marker.hidden) {
       reset();
       return material;
@@ -114,12 +130,17 @@ export function tabDockLayers(dock, options = {}) {
     const mouse = face.hasAttribute("data-gl-mouse");
     const touch = !mouse && (coarse.matches || face.hasAttribute("data-gl-direct"));
     const wash = style.getPropertyValue("--gl-tab-wash").trim();
+    const top = touch && spaciousDock(bar);
+    // The native 36 pt tab sits inside a 44 pt plate. Keep the Web hit
+    // targets at least 44 px tall and trim just the optical bounds.
+    const trim = top ? Math.min(plateInset,Math.max(0,(box.height-44)/2)) : 0;
+    if (touch && !wash && !options.finish) material.defaultProfiles = plateProfile ??= touchPlate();
     // In SwiftUI's touch bar the resting selection is lighter than
     // its dark plate and darker than its light plate. As it lifts,
     // the plate itself brightens, including underneath unselected tabs.
     const fill = style.getPropertyValue("--gl-tab-selection").trim() ||
       (touch ? (dark ? "#ffffff24" : "#00000016") : (dark ? "#00000070" : "#ffffffa8"));
-    const key = JSON.stringify([color,wash,fill,accent,dark,font.fontSize,font.fontFamily,font.fontWeight,
+    const key = JSON.stringify([color,wash,fill,accent,dark,touch,trim,font.fontSize,font.fontFamily,font.fontWeight,font.letterSpacing,
       style.direction,bar.dataset.glSpace,tabs.map(t=>[t.id,t.textContent,t.offsetLeft,t.offsetWidth,t.offsetTop,t.offsetHeight])]);
     const pressed = bar.hasAttribute("data-gl-pressed");
     const animation = !reduced.matches && !pressed && marker.getAnimations()[0];
@@ -128,9 +149,9 @@ export function tabDockLayers(dock, options = {}) {
       capsule(ctx,w,h);
       if (wash || !touch) ctx.fillStyle = wash || (dark ? "#20242cc7" : "#f7f8fabd");
       else {
-        const light = Math.round(lift*(dark ? 18 : 8));
-        ctx.fillStyle = dark ? "rgba("+(22+light)+","+(31+light)+","+(40+light)+",.68)" :
-          "rgba("+(231+light)+","+(241+light)+",251,.68)";
+        const light = Math.round(lift*(dark ? 20 : 14));
+        ctx.fillStyle = dark ? "rgba("+(27+light)+","+(32+light)+","+(39+light)+",.76)" :
+          "rgba("+(233+light)+","+(243+light)+","+(252+light)+",.76)";
       }
       ctx.fill();
     }
@@ -150,9 +171,13 @@ export function tabDockLayers(dock, options = {}) {
       const range = doc.createRange();
       return tabs.map(tab=>{
         const b = tab===active && target ? target : tab.getBoundingClientRect();
-        range.selectNodeContents(tab.querySelector("span") ?? tab);
-        const label = range.getBoundingClientRect();
         const graphic = paintIcon && tab.querySelector("svg")?.getBoundingClientRect();
+        // An unwrapped label is an anonymous flex item. Measuring the
+        // button's contents would include the symbol in its baseline.
+        const text = tab.querySelector("span") ?? (graphic &&
+          [...tab.childNodes].find(node=>node.nodeType===3 && node.textContent.trim()));
+        range.selectNodeContents(text || tab);
+        const label = range.getBoundingClientRect();
         return {tab,b,label,graphic};
       });
     }
@@ -160,17 +185,30 @@ export function tabDockLayers(dock, options = {}) {
       if (!lifted) plate(ctx,w,h);
       ctx.font = font.fontWeight+" "+font.fontSize+" "+font.fontFamily;
       ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+      ctx.textBaseline = top ? "alphabetic" : "middle";
+      if (font.letterSpacing!=="normal") ctx.letterSpacing = font.letterSpacing;
+      // Center the cap height rather than the font's ascender box. Reuse
+      // one baseline for all labels, including those with descenders.
+      const baseline = top ? ctx.measureText("H").actualBoundingBoxAscent/2 : 0;
       ctx.direction = style.direction;
       layout ??= measure();
       for (const {tab,b,label,graphic} of layout) {
         if (!b.width || !b.height) continue;
         const selected = all ?? (tab===active);
         ctx.save();
-        ctx.translate(b.x-box.x,b.y-box.y);
-        if (selected && !lifted) selection(ctx,0,0,b.width,b.height,1);
+        ctx.translate(b.x-box.x,b.y-box.y-(box.height-h)/2);
+        if (selected && !lifted) selection(ctx,0,trim,b.width,b.height-2*trim,1);
         ctx.fillStyle = ctx.strokeStyle = selected ? accent : color;
-        ctx.fillText(tab.textContent.trim(),label.x-b.x+label.width/2,label.y-b.y+label.height/2,b.width);
+        const x = label.x-b.x+label.width/2;
+        const y = top ? b.height/2+baseline : label.y-b.y+label.height/2;
+        const text = tab.textContent.trim();
+        // Give the active title a little more weight without changing
+        // advance widths at the handoff or emboldening an already bold face.
+        if (top && selected && Number(font.fontWeight)<=500) {
+          ctx.lineWidth = parseFloat(font.fontSize)*.019;
+          ctx.strokeText(text,x,y,b.width);
+        }
+        ctx.fillText(text,x,y,b.width);
         if (paintIcon && graphic?.width) {
           ctx.translate(graphic.x-b.x,graphic.y-b.y);
           ctx.scale(graphic.width/24,graphic.height/24);
@@ -184,7 +222,9 @@ export function tabDockLayers(dock, options = {}) {
       land();
       if (face.style.scale) face.style.scale = "";
       if (face.style.translate) face.style.translate = "";
-      return {...material,...ink(box,scale,key+active.id,paint)};
+      inset = trim;
+      const rest = trim ? {width:box.width,height:box.height-2*trim} : box;
+      return {...material,...ink(rest,scale,key+active.id,paint)};
     }
     target = active.getBoundingClientRect();
     const grip = marker.getBoundingClientRect();
@@ -208,7 +248,7 @@ export function tabDockLayers(dock, options = {}) {
       const rise = launchLift+(1-launchLift)*ramp(launchCenter);
       lift = Math.max(lift,Math.min(rise,ramp(target.x+target.width/2)));
     }
-    geometry = mouse ? pointer : touch && spaciousDock(bar) ? tablet : direct;
+    geometry = mouse ? pointer : top ? tablet : direct;
     const margin = Math.min(box.width*geometry.spread/2,box.height*.2,
       Math.max(0,Math.min(box.left,win.innerWidth-box.right)-1));
     // Reserve the fully spread width for the entire gesture. The texture
@@ -216,7 +256,11 @@ export function tabDockLayers(dock, options = {}) {
     // pixel maps to one texel even on labels outside the lens.
     const padding = Math.floor(margin*scale)/scale;
     outset = lift*padding;
-    const plateBox = padding ? {width:box.width+2*padding,height:box.height} : box;
+    // The plate rises by 1.5 px per side with a 4 px inset. Allocate
+    // its largest texture once, including when motion reverses in flight.
+    inset = trim*(1-.375*lift);
+    const height = box.height-2*inset;
+    const plateBox = {width:box.width+2*padding,height:box.height-1.25*trim};
     // The tablet's end pull shifts the capsule without squeezing it.
     // An explicit elasticity still controls both directions on all sizes.
     const shape = dock.deformation ?? 0;
@@ -228,10 +272,33 @@ export function tabDockLayers(dock, options = {}) {
     if (autoWidth && geometry===direct) extra = Math.max(overhangX,Math.min(.24,.38*grip.height/grip.width));
     if (autoWidth && geometry===tablet) extra = Math.min(.24,16/(grip.width+6));
     const sx = (1+extra*lift)*(1+strain);
-    const sy = (1+geometry.overhangY*lift)*(1-strain*(strain>0 ? 1.6 : 1.2));
+    const overY = geometry===direct && options.overhangY===undefined
+      ? Math.min(overhangY,13/(grip.height+6)) : geometry.overhangY;
+    const sy = (1+overY*lift)*(1-strain*(strain>0 ? 1.6 : 1.2));
     face.style.scale = sx+" "+sy;
     // Follow the spread ink, leaving the hit targets and grip untouched.
     face.style.translate = geometry===tablet && outset ? (2*(center-box.x)/box.width-1)*outset+"px" : "";
+    const opacity = 1-lift*lift*(3-2*lift);
+    const resting = [grip.x-box.x,grip.y-box.y,grip.width,grip.height-2*inset];
+    moving = lift>0;
+    // In the top bar the whole destination changes tint at the crossing.
+    // Once raised, the texture only changes on a new destination. The GPU
+    // moves the optical boundary over this ink without another upload.
+    if (top) {
+      const frame = opacity ? [lift,...resting].join("/") : "held";
+      return {...material,...ink(plateBox,scale,key+active.id+"/"+frame,(ctx,w,h)=>{
+        plate(ctx,w,h);
+        if (opacity>0) {
+          ctx.save();
+          ctx.scale(w/(box.width+2*outset),h/height);
+          ctx.translate(outset,0);
+          selection(ctx,...resting,opacity);
+          ctx.restore();
+        }
+        ctx.scale(w/box.width,1);
+        paint(ctx,w,h);
+      })};
+    }
     const lens = face.getBoundingClientRect();
     // Paint both sets of symbols once at full spread. Their centres
     // move with the glass, while the DOM stays in its original bounds.
@@ -244,9 +311,7 @@ export function tabDockLayers(dock, options = {}) {
     const base = variant(plain,false);
     const accentInk = variant(tinted,true);
     // Keep the neutral plate under the lettering throughout the handoff.
-    const rect = [lens.x-box.x,lens.y-box.y,lens.width,lens.height];
-    const opacity = 1-lift*lift*(3-2*lift);
-    const resting = [grip.x-box.x,grip.y-box.y,grip.width,grip.height];
+    const rect = [lens.x-box.x,lens.y-box.y-inset,lens.width,lens.height];
     // SwiftUI's Mac dock accents a whole destination. Use the moving
     // center (not the cursor) so an off-center grab keeps its offset.
     let region = rect;
@@ -265,27 +330,26 @@ export function tabDockLayers(dock, options = {}) {
       }
     }
     const frame = [geometry===pointer,lift,...rect,...resting,outset].join("/");
-    moving = lift>0;
     return {...material,...ink(plateBox,scale,key+frame,(ctx,w,h)=>{
       plate(ctx,w,h);
       const width = box.width+2*outset;
-      ctx.scale(w/width,1);
+      ctx.scale(w/width,h/height);
       ctx.translate(outset,0);
       if (opacity>0) selection(ctx,...resting,opacity);
       // Complementary clips let an outline become a filled symbol only
       // beneath the optical boundary. Keep the wash on a single layer.
       ctx.save();
       ctx.beginPath();
-      ctx.rect(-outset,0,width,h);
+      ctx.rect(-outset,0,width,height);
       if (region) ctx.roundRect(...region,geometry===pointer ? 0 : region[3]/2);
       ctx.clip("evenodd");
-      ctx.drawImage(base.foreground,-outset,0,width,h);
+      ctx.drawImage(base.foreground,-outset,0,width,height);
       ctx.restore();
       if (!region) return;
       ctx.beginPath();
       ctx.roundRect(...region,geometry===pointer ? 0 : region[3]/2);
       ctx.clip();
-      ctx.drawImage(accentInk.foreground,-outset,0,width,h);
+      ctx.drawImage(accentInk.foreground,-outset,0,width,height);
     })};
   });
   const lens = editorLayer(marker,(_box,_scale,dark)=>{
@@ -300,13 +364,14 @@ export function tabDockLayers(dock, options = {}) {
       lensOpacity:t*t*(3-2*t),bend:-.12,brightness:dark ? -12/255 : 0,dispersion:dispersion*lift*focus,
       rim:.14*lift,highlight:.22*lift,halo:.1*lift,
       lift:.12*lift,magnification:1+(geometry.zoom-1)*lift*focus};
-    return {role:"switch",strength:0,profiles:reading,lensOpacity:t*t*(3-2*t),
-      brightness:(dark ? -11 : 32)/255, rim:.48*lift,highlight:(dark ? .42 : .84)*lift,
-      lift:.14*lift,magnification:1+(geometry.zoom-1)*lift,dispersion:dispersion*lift};
+    return {role:"switch",strength:0,profiles:reading,controlBevel:"tab",
+      lensOpacity:t*t*(3-2*t),brightness:(dark ? -7 : 16)/255,rim:.65,highlight:.77*lift,
+      bend:-edgeDepth*lift,magnification:1+(geometry.zoom-1)*lift,
+      dispersion:(options.dispersion ?? .6)*lift};
   });
   return [{...layer,
     paintBounds(box) {
-      return outset ? {x:box.x-outset,y:box.y,width:box.width+2*outset,height:box.height} : box;
+      return outset || inset ? {x:box.x-outset,y:box.y+inset,width:box.width+2*outset,height:box.height-2*inset} : box;
     },
     present(state) {
       layer.present(state);
