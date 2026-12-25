@@ -35,6 +35,8 @@ on:
       - 'ports/web/switch.mjs'
       - 'site/scripts/replay-control-input.mjs'
       - 'site/scripts/replay-menu-input.mjs'
+      - 'site/scripts/replay-tab-input.mjs'
+      - 'site/scripts/replay-touch.mjs'
       - 'scripts/check-springs*'
 permissions:
   contents: read
@@ -97,12 +99,17 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  menu-replay:
+  navigation-replay:
     needs: native-controls
     if: >-
       !cancelled() && ((needs.native-controls.result == 'success' &&
-      (inputs.study == 'menus' || contains(github.event.head_commit.message, '[menu study]'))) ||
-      contains(github.event.head_commit.message, '[replay menus '))
+      (inputs.study == 'menus' || inputs.study == 'tabs' ||
+      contains(github.event.head_commit.message, '[menu study]') ||
+      contains(github.event.head_commit.message, '[tab study]'))) ||
+      contains(github.event.head_commit.message, '[replay menus ') ||
+      contains(github.event.head_commit.message, '[replay tabs '))
+    env:
+      KIND: ${{ (inputs.study == 'tabs' || contains(github.event.head_commit.message, '[tab study]') || contains(github.event.head_commit.message, '[replay tabs ')) && 'tab' || 'menu' }}
     permissions:
       contents: read
       actions: read
@@ -119,11 +126,11 @@ jobs:
             site/scripts
             .github/actions/web-toolchain
       - uses: ./.github/actions/web-toolchain
-      - name: Select this capture or replay an earlier menu study
+      - name: Select this capture or replay an earlier study
         id: source
         run: |
           run=$(jq -r '.head_commit.message // ""' "$GITHUB_EVENT_PATH" |
-            sed -nE 's/.*\[replay menus ([0-9]+)\].*/\1/p')
+            sed -nE 's/.*\[replay (menus|tabs) ([0-9]+)\].*/\2/p')
           run=${run:-$GITHUB_RUN_ID}
           [[ "$run" =~ ^[0-9]+$ ]]
           echo "run=$run" >> "$GITHUB_OUTPUT"
@@ -131,19 +138,19 @@ jobs:
         with:
           github-token: ${{ github.token }}
           run-id: ${{ steps.source.outputs.run }}
-          pattern: SwiftUI-menus-*
+          pattern: SwiftUI-${{ env.KIND }}s-*
           path: capture
-      - name: Compare recorded menu slides with Web
+      - name: Compare recorded navigation with Web
         run: |
           npm ci --prefix site --no-audit --no-fund --ignore-scripts
           site/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox webkit
           for engine in chromium firefox webkit; do
-            node site/scripts/replay-menu-input.mjs capture "$engine"
+            node "site/scripts/replay-$KIND-input.mjs" capture "$engine"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: menu-contacts-${{ steps.source.outputs.run }}
+          name: ${{ env.KIND }}-contacts-${{ steps.source.outputs.run }}
           path: |
             capture/**/*-tests.log
             capture/**/conditions.json

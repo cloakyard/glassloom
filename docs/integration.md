@@ -3931,6 +3931,8 @@ Use `./scripts/compare-touch --tabs iPhone` or `./scripts/compare-touch --tabs i
 
 Read `bindings.selection` on delivered events and `afterRelease.bindings.selection` on the final sample when available. Map is 0, Routes is 1 and Saved is 2. Check the settled page in the `Tab result` lines of the XCTest log. An icon changing tint during the drag does not establish when the page changed.
 
+Extract the tab artifact with both appearance folders and their XCTest logs. Run `node site/scripts/replay-tab-input.mjs "$capture" webkit` from the repository root. Substitute `chromium` or `firefox` for the other engines. The replay checks the settled destination, callback count and whether Web committed before release. Use the movies for optical and timing comparisons.
+
 Use `./scripts/compare-touch --sliders iPhone` or `./scripts/compare-touch --sliders iPad` for two 252 pt tracks. The continuous slider starts at halfway. The second has five stops. Match the numbered contact files to the holds, end pull, return, rail presses and stepped drags in the test log. Each `Slider result` reports the continuous value in thousandths and the step from 0 to 4.
 
 Set `capture` to the extracted folder containing `light.mp4` and `light/`. Install FFmpeg, ffprobe, Pillow and NumPy. Run the two checks independently from the repository root. For dark mode replace `light` with `dark` in both paths.

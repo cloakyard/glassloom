@@ -1,17 +1,10 @@
 // Replay the contacts in a SwiftUI Menu study against the packaged Web
 // control. Compare the action and the open state before the outside tap.
 import assert from "node:assert/strict";
-import {execFileSync} from "node:child_process";
-import {mkdtemp,readFile,readdir,rm} from "node:fs/promises";
-import {tmpdir} from "node:os";
+import {readFile,readdir} from "node:fs/promises";
 import {dirname,join} from "node:path";
-import {fileURLToPath} from "node:url";
-import {chromium,firefox,webkit} from "playwright";
+import {root,replayTouch} from "./replay-touch.mjs";
 
-const root = process.argv[2];
-const engine = [chromium,firefox,webkit].find(e=>e.name()===(process.argv[3] ?? "chromium"));
-if (!engine) throw Error("Expected chromium, firefox or webkit");
-if (!root) throw Error("Pass an extracted SwiftUI menus artifact");
 const cases = [];
 for (const path of (await readdir(root,{recursive:true})).sort()) {
   if (!path.endsWith("/conditions.json")) continue;
@@ -45,11 +38,6 @@ for (const path of (await readdir(root,{recursive:true})).sort()) {
   // Do not invent missing contacts if UIKit handled a row in another window.
   assert.equal(paths.length,results.length,"Incomplete menu gestures in "+path);
   cases.push({conditions,anchor,paths,results,disabled});
-}
-assert(cases.length,"No menu studies");
-for (const device of new Set(cases.map(c=>c.conditions.device))) {
-  const modes = cases.filter(c=>c.conditions.device===device).map(c=>c.conditions.backdrop);
-  assert.deepEqual(modes.sort(),["dark","light"],"Expected both appearances for "+device);
 }
 
 async function replay({anchor,paths,results,disabled}) {
@@ -108,42 +96,17 @@ async function replay({anchor,paths,results,disabled}) {
   return outcomes;
 }
 
-const build = await mkdtemp(join(tmpdir(),"glassloom-menu-"));
-let browser;
-try {
-  const builder = fileURLToPath(new URL("../../ports/web/build.mjs",import.meta.url));
-  const version = execFileSync(process.execPath,[builder,join(build,"web")],{encoding:"utf8"}).trim();
-  browser = await engine.launch();
-  console.log(version,engine.name(),browser.version());
-  const mismatches = [];
-  for (const study of cases) {
-    const {width,height,scale,device,os,backdrop} = study.conditions;
-    console.log(device,os,backdrop,study.anchor);
-    const page = await browser.newPage({viewport:{width,height},deviceScaleFactor:scale,
-      isMobile:engine!==firefox,hasTouch:true,colorScheme:backdrop});
-    await page.route("http://localhost/**",route=>{
-      const path = new URL(route.request().url()).pathname;
-      if (path==="/") return route.fulfill({contentType:"text/html",body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="commands.css"><nav></nav>'});
-      return route.fulfill({path:join(build,"web",version,path)});
-    });
-    await page.goto("http://localhost/");
-    assert.deepEqual(await page.evaluate(()=>[innerWidth,innerHeight,devicePixelRatio]),[width,height,scale]);
-    const outcomes = await page.evaluate(replay,study);
-    assert.deepEqual(await page.pageErrors(),[]);
-    await page.close();
-    let previous = "Relief"; // Explicitly selected before the first slide.
-    for (const [i,{name,open,value}] of study.results.entries()) {
-      const actual = outcomes[i];
-      const selection = actual.actions[0] ?? previous;
-      console.log(name,"SwiftUI",value,open,"Web",selection,actual.open,"callbacks",actual.actions.length);
-      const inactive = name.includes("disabled") || name.includes("beyond");
-      if (actual.open!==open || selection!==value || actual.actions.length>1 ||
-          (inactive && actual.actions.length)) mismatches.push([device,backdrop,name]);
-      previous = value;
-    }
+const mismatches = [];
+await replayTouch(cases,["commands"],replay,(study,outcomes)=>{
+  let previous = "Relief"; // Explicitly selected before the first slide.
+  for (const [i,{name,open,value}] of study.results.entries()) {
+    const actual = outcomes[i];
+    const selection = actual.actions[0] ?? previous;
+    console.log(name,"SwiftUI",value,open,"Web",selection,actual.open,"callbacks",actual.actions.length);
+    const inactive = name.includes("disabled") || name.includes("beyond");
+    if (actual.open!==open || selection!==value || actual.actions.length>1 ||
+        (inactive && actual.actions.length)) mismatches.push([device,backdrop,name]);
+    previous = value;
   }
-  assert.deepEqual(mismatches,[],"Menu selection or dismissal differs from SwiftUI");
-} finally {
-  await browser?.close();
-  await rm(build,{recursive:true,force:true});
-}
+});
+assert.deepEqual(mismatches,[],"Menu selection or dismissal differs from SwiftUI");
