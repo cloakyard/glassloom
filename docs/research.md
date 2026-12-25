@@ -837,13 +837,24 @@ Each replay committed once. The contact logs are independent of movie timing. Th
 
 ### Finger travel on Web media sliders
 
-The [iPhone study](https://github.com/cloakyard/glassloom/actions/runs/51747335623) records SwiftUI bindings after each delivered event. In a coalesced packet, only the final position has a binding observation. On iOS 26.5 (23F77, 3× simulator), all eight XCTest strokes in light and dark mode moved between 25% and 67.06%. The previous Web mapping used the 215 px thumb travel and reached 78.95%.
+The [controls study](https://github.com/cloakyard/glassloom/actions/runs/51747335623) recorded SwiftUI values after each event on iOS 26.5 (3×) and iPadOS 26.5 (2×), both simulator build 23F77. Each family supplied eight 116 pt XCTest strokes across light and dark appearances. Only the last contact in a packet has an observed binding.
 
-The [Web media slider](../ports/web/README.md#magnify-a-media-timeline) subtracts 10 px of initial travel and divides by the full width. A 116 pt stroke on this 252 pt rail changes the value by 106/252 in either direction. Near a limit, the thumb closes the remaining gap so a finger on the rim can reach the end. That edge adjustment still needs a device comparison.
+The [Web media slider](../ports/web/README.md#magnify-a-media-timeline) lifts over 10 px by default and uses the full rail for subsequent travel. From 25%, a 116 pt stroke on this 252 pt rail ends at 67.06%. The old mapping divided by 215 px of visible thumb travel and reached 78.95%. A return stroke can start anywhere within the lifted thumb. One iPad contact landed about 25 pt from the settled centre. Treating it as a rail press caused an [unintended seek](https://github.com/cloakyard/glassloom/actions/runs/51752432515) and a peak error of 28.98 pt.
 
-The [packaged control replay](https://github.com/cloakyard/glassloom/actions/runs/51751788631) compared 669 recorded iPhone values with the Web range in Chromium 161. The largest discrepancy during motion was 4.33 pt of rail travel. All 24 release comparisons across three cadences were within 0.000002 pt. The [iPad recording](https://github.com/cloakyard/glassloom/actions/runs/51745984734) supplied coordinates only.
+The [packaged control replay](https://github.com/cloakyard/glassloom/actions/runs/51752773954) measured the range in Chromium 161 after widening the grip. Errors are in points of rail travel.
 
-Across both families, 44 slider, picker and switch gestures at 60, 30 and 15 Hz produced 132 comparisons. Individual and grouped events yielded the same sampled thumb width, picker position, switch position and tint. Each gesture committed once. The thumb now relaxes from the time of the last movement, even if the same packet ends in a pause.
+| Simulator | Observed values | Peak during drag | Peak at release |
+| --- | ---: | ---: | ---: |
+| iPhone | 669 | 4.33 | <0.000002 |
+| iPad | 659 | 7.50 | 4.00 |
+
+The iPad missed the 0.5 pt release target. The same 116 pt stroke left 10, 11 or 14 pt of initial travel unapplied in SwiftUI. Web keeps the configured threshold consistent. Its edge adjustment still needs a device comparison.
+
+The [follow-up study](https://github.com/cloakyard/glassloom/actions/runs/51750231977) added a 66 pt stroke. The iPhone applied 56 pt to the binding and the iPad applied 54 pt in both directions and appearances. The [second replay](https://github.com/cloakyard/glassloom/actions/runs/51754041120) checks both lift-off and the following press. One iPhone stroke read 27.51% at lift-off and 67.06% at the next press. The peak error was 99.67 pt at lift-off and below 0.000004 pt at the next press. On iPad the peak was 2.50 pt at both observations. Both release checks remain open.
+
+To isolate pickup, the replay also tries the position two delivered events before the first changed value as the drag origin. This brought all eight iPad releases within 0.000006 pt but made the short iPhone strokes 0.67 pt worse. This diagnostic leaves the default comparison unchanged.
+
+Across both families, 44 slider, picker and switch gestures at 60, 30 and 15 Hz produced 132 comparisons. Individual and grouped events yielded the same sampled thumb width, picker position, switch position and tint. Each gesture committed once. The thumb relaxes from the time of the last movement, even if a packet ends in a pause.
 
 ### Bitmap layout and template tint
 
