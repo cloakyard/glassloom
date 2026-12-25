@@ -218,12 +218,15 @@ final class TouchTests: XCTestCase {
         XCTAssertTrue(picker["Mid"].firstMatch.isSelected)
 
         let slider = app.sliders.firstMatch
-        for _ in 0..<2 {
+        // Re-grip near the settled thumb. A second, shorter stroke separates
+        // a fixed activation distance from a percentage of total travel.
+        let strokes: [(travel: CGFloat, regrip: CGFloat)] = [(116, 0.73), (66, 0.48)]
+        for stroke in strokes {
             let initial = slider.value as? String
-            drag(point(slider, 0.27), 116)
+            drag(point(slider, 0.27), stroke.travel)
             let high = slider.value as? String
             XCTAssertNotEqual(high, initial)
-            drag(point(slider, 0.73), -116)
+            drag(point(slider, stroke.regrip), -stroke.travel)
             XCTAssertNotEqual(slider.value as? String, high)
         }
 
