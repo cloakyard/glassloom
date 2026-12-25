@@ -142,8 +142,10 @@ jobs:
 
   held-controls:
     needs: native-controls
+    # An XCTest assertion in one family must not hide the other family's
+    # measurements. Keep the native failure and grade each artifact separately.
     if: >-
-      !cancelled() && ((needs.native-controls.result == 'success' &&
+      !cancelled() && ((needs.native-controls.result != 'skipped' &&
       (inputs.study == 'controls' || contains(github.event.head_commit.message, '[touch study]'))) ||
       contains(github.event.head_commit.message, '[replay controls '))
     permissions:
@@ -197,18 +199,24 @@ jobs:
           done
           exit "$status"
       - name: Measure both appearances and keep timing exclusions
-        if: ${{ !cancelled() && steps.source.outputs.run != '' }}
+        if: ${{ !cancelled() && hashFiles('capture/**/conditions.json') != '' }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ffmpeg python3-pil python3-numpy
           shopt -s globstar nullglob
+          status=0
           for mode in light dark; do
             movies=(capture/**/"$mode.mp4")
-            [[ ${#movies[@]} == 1 ]]
+            if [[ ${#movies[@]} != 1 ]]; then
+              echo "::error::Expected one $mode movie, found ${#movies[@]}"
+              status=1
+              continue
+            fi
             folder=${movies[0]%.mp4}
-            /usr/bin/python3 scripts/sample-touch.py "${movies[0]}" "$folder"
-            jq -e '.heldSpacing' "$folder/timeline.json"
+            /usr/bin/python3 scripts/sample-touch.py "${movies[0]}" "$folder" &&
+              jq -e '.heldSpacing' "$folder/timeline.json" || status=1
           done
+          exit "$status"
       - name: Compare the current Web shader with the eligible SwiftUI frames
         if: ${{ !cancelled() && hashFiles('capture/**/timeline.json') != '' }}
         run: |
