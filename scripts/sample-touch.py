@@ -199,17 +199,35 @@ def check_slider_hold(rest, lifted, released, scale):
         raise ValueError("Missing lifted slider rim")
 
 
+def slider_fill_end(frame, scale):
+    """Locate the blue rail endpoint in the Controls.swift stripe fixture."""
+    line = frame[39*scale-1:39*scale+1].mean(axis=0)
+    # The blue track is visible through the raised thumb. Even the blue
+    # chart stripes have less than half its blue-to-red contrast.
+    filled = np.flatnonzero(line[:, 2] - line[:, 0] > 120)
+    if not len(filled):
+        raise ValueError("Missing blue slider rail")
+    end = (int(filled[-1]) + 1) / scale
+    if not 34 <= end <= 286:
+        raise ValueError("Slider fill outside the rail")
+    return end
+
+
 def held_spacing(name, frame, scale):
     """Measure the Controls.swift chart through a held lens, in points."""
     if frame.shape != (78*scale, 320*scale, 3):
         raise ValueError("Unexpected control crop")
-    # Stay on the flat face, above and below the rail or label. The
-    # return stroke starts at the opposite end of the same chart.
-    returning = name.endswith("-return")
+    # Stay on the flat face, above and below the rail or label.
     if name.startswith("slider-"):
-        left, span, row, radius = 200 if returning else 90, 30, 9, 18
+        # The return starts where the previous drag actually settled.
+        # A mirrored gesture position can put a stripe outside the lens.
+        center = slider_fill_end(frame, scale)
+        span, row, radius = 30, 9, 18
+        left = round((center - span / 2) / 10) * 10
+        if abs(center - (left + span / 2)) > 3:
+            raise ValueError("Slider stripes too close to the bevel")
     elif name.startswith("picker-"):
-        left, span, row, radius = 220 if returning else 60, 40, 9, 22
+        left, span, row, radius = 220 if name.endswith("-return") else 60, 40, 9, 22
     elif name in ("switch-on", "switch-short"):
         left, span, row, radius = 140, 20, 4, 19
     else:
@@ -225,13 +243,17 @@ def held_spacing(name, frame, scale):
     dark = frame[:6*scale].mean() < 128
     channel = 2 if dark else 0
 
+    # A full 10 pt window on a slider can include the start of the
+    # bevel, whose highlight is unrelated to the edge of the stripe.
+    half = 3 if name.startswith("slider-") else 5
+
     def edge(y, x):
-        line = frame[(y-1)*scale:(y+1)*scale, (x-5)*scale:(x+5)*scale, channel]
+        line = frame[(y-1)*scale:(y+1)*scale, (x-half)*scale:(x+half)*scale, channel]
         direction = (1 if x % 20 else -1) * (-1 if dark else 1)
         slope = np.maximum(0, direction * np.diff(np.median(line, axis=0)))
         if slope.sum() < 20:
             raise ValueError(f"Missing stripe at ({x}, {y})")
-        return x-5 + float(np.average(np.arange(1, len(slope)+1), weights=slope)) / scale
+        return x-half + float(np.average(np.arange(1, len(slope)+1), weights=slope)) / scale
 
     # Check both absolute positions to reject misaligned captures, even
     # when a translated chart happens to have the right pitch.

@@ -122,6 +122,25 @@ class TouchMotionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "stripe"):
                     measure("picker-repeat-return", frame, scale)
 
+    def test_return_uses_the_visible_fill_even_when_the_drag_stops_short(self):
+        measure = reader["held_spacing"]
+        for scale in (2, 3):
+            x = np.arange(320*scale)
+            stripes = np.array([[158, 191, 222], [210]*3], dtype=np.uint8)[(x//(10*scale)) % 2]
+            frame = np.tile(stripes, (78*scale, 1, 1))
+            # A held return at 196 pt covers the 180 and 210 pt stripes.
+            # The 230 pt edge belongs to the unmodified backdrop.
+            frame[21*scale, 186*scale:206*scale] = 80
+            frame[36*scale:42*scale, 34*scale:196*scale] = [0, 143, 254]
+            frame[29*scale:31*scale, 209*scale:210*scale] = [210]*3
+            self.assertEqual(measure("slider-repeat-return", frame, scale), [29, 30])
+            frame[36*scale:42*scale, 196*scale:200*scale] = [0, 143, 254]
+            with self.assertRaisesRegex(ValueError, "bevel"):
+                measure("slider-return", frame, scale)
+            frame[36*scale:42*scale] = 180
+            with self.assertRaisesRegex(ValueError, "rail"):
+                measure("slider-return", frame, scale)
+
     def test_slider_drags_skip_short_taps_and_isolate_clock_failures(self):
         # No red frame for the rail tap. The stepped drags must still be
         # paired with contacts 6 and 7, even after a corrupt earlier drag.
