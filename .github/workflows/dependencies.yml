@@ -12,6 +12,9 @@ on:
       - 'site/.node-version'
       - 'site/package*.json'
       - 'scripts/webgpu/package*.json'
+      - 'ports/web/example/create-react.mjs'
+      - 'ports/web/example/react-editor.*'
+      - 'ports/web/build.mjs'
       - 'ports/windows/requirements.txt'
       - '**/Cargo.toml'
       - 'Cargo.lock'
@@ -36,6 +39,7 @@ jobs:
             crates/glassloom
             patches
             ports/linux
+            ports/web
             ports/windows
             scripts
             shaders
@@ -48,6 +52,18 @@ jobs:
       - uses: ./.github/actions/web-toolchain
       - name: Check direct releases beyond the locked ranges
         run: python3 scripts/check-versions.py
+      - name: Install and build the React starter outside the checkout
+        if: ${{ !cancelled() }}
+        run: |
+          # Resolve the starter's own ranges without site/node_modules or
+          # the site's lockfile. Catch new majors even if the old build works.
+          node ports/web/build.mjs "$RUNNER_TEMP/web"
+          node "$RUNNER_TEMP/web/create-react.mjs" "$RUNNER_TEMP/tone-editor"
+          cd "$RUNNER_TEMP/tone-editor"
+          npm install --ignore-scripts --no-fund --no-audit
+          npm run build
+          npm audit
+          npm outdated --include=dev
       - name: Exercise the installer and touch reader on current Python
         if: ${{ !cancelled() }}
         run: |
