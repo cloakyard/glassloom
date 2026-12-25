@@ -231,7 +231,10 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     if turn == 0.0 && rim.inset >= 4.0 {
         return color;
     }
-    let edge = 1.0 - smoothstep(0.55, 1.35, rim.inset);
+    let edge = 1.0 - smoothstep(0.55, select(1.35, 1.48, selection), rim.inset);
+    // The ends catch light in a narrower arc than the straight lips.
+    let side = normal.x * normal.x;
+    let tint = color - color.ggg;
     let light = dot(normal, vec2f(0.55, 0.835));
     let halo = (1.0 - smoothstep(0.0, 4.0, rim.inset)) * rim.halo;
     let dark = material.dark > 0.5;
@@ -241,33 +244,37 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     var glow: f32;
     if selection {
         // The picker reflects both shoulders, even at the rounded ends.
-        shine = 0.07 + 0.48 * light * light + 0.13 * normal.x * normal.x;
-        glow = 0.09 * shine;
+        shine = 0.04 + 0.50 * light * light + 0.22 * side * side;
+        glow = 0.07 * shine;
     } else if slider {
         // Reflect the local fill before shading the upper lip. Reversed
         // rails keep their own color on either side of the playhead.
         if edge > 0.0 && light < 0.0 {
             let rail_uv = vec2f(pixel.x, material.center.y) / texture_size;
             let rail = textureSampleLevel(backdrop, filtering, rail_uv, 0.0).rgb;
-            color = mix(color, rail, 0.38 * edge * -light);
+            color = mix(color, rail, edge * -light * (0.38 + 0.56 * side * side));
         }
         // In dark appearance the top reflection falls away toward
         // the right shoulder even on a uniformly coloured track.
-        let shade = select(0.42 * max(0.0, -light), (0.37 - 0.26 * normal.x) * upper, dark);
+        let shade = select(0.43 * max(0.0, -light) * (1.0 - 0.60 * side),
+                           (0.37 - 0.26 * normal.x) * upper, dark);
         color *= 1.0 - shade * edge - 0.08 * upper * turn * (1.0 - edge);
-        shine = select(0.10, 0.24, dark) * max(0.0, light);
-        glow = 0.10 * shine;
+        shine = select(0.10, 0.24, dark) * max(0.0, light)
+              + select(0.0, 0.04 * upper * max(0.0, normal.x), dark);
+        glow = 0.12 * shine;
     } else if dark {
         // The dark switch has a broad reflection along its lower lip.
         let shoulder = upper * max(0.0, -normal.x);
         color *= 1.0 - (0.17 + 0.22 * shoulder) * max(0.0, -light) * edge;
-        shine = 0.26 * max(0.0, light) + 0.05 * upper;
+        shine = 0.25 * max(0.0, light) + 0.05 * upper + 0.08 * side * edge;
         // The brightest part of the lower reflection sits inside
         // the rim. Keep the outer line and curved ends subdued.
-        glow = 0.17 * lower * (1.0 + lower * (1.0 - edge)) + 0.11 * upper;
+        glow = 0.17 * lower * lower * lower * (1.0 + lower * (1.0 - edge)) + 0.13 * upper * upper * upper;
     } else {
-        let shade = 0.94 * saturate(-light - 0.30 * normal.x);
-        color *= (1.0 - shade * edge) * (1.0 - 0.09 * smoothstep(0.0, 0.8, turn) * (1.0 - edge));
+        let shade = saturate(-1.04 * light - 0.34 * normal.x);
+        // The narrow leading shadow clears before the broader reflection.
+        let roll = 1.0 - smoothstep(0.53, 1.17, rim.inset);
+        color *= (1.0 - shade * roll) * (1.0 - 0.09 * smoothstep(0.0, 0.8, turn) * (1.0 - edge));
         shine = 0.24 * max(0.0, light) * (1.0 - 0.70 * lower * lower);
         glow = 0.08 * shine;
     }
@@ -276,7 +283,12 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     if selection || !dark {
         color *= 1.0 - 0.09 * upper * upper * turn * (1.0 - edge);
     }
-    return mix(color, vec3f(1), saturate(shine * edge * rim.highlight + glow * halo));
+    // Retain the underlying stripe colour through the reflection. Anchor
+    // it to the green ray so neutral backdrops stay neutral. Reuse the
+    // dispersed taps above and bound the tint for boosted highlights.
+    let crest = edge * rim.highlight;
+    let reflection = saturate(shine * crest + glow * halo);
+    return mix(color, vec3f(1), reflection) + tint * (select(0.14, 0.52, selection && dark) * saturate(crest));
 }
 
 // Linux CPU adapters use the ordinary path only for active standalone lenses.

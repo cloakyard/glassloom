@@ -47,17 +47,28 @@ def captures(root):
             yield path, name, pixels, np.mean(spacing), scene
 
 
-def rim_mask(scene):
+def lens_inset(scene):
     scale = scene["scale"]
     y, x = np.ogrid[:78*scale, :320*scale]
     y = (y+.5)/scale - scene["midpoint"]
     x = (x+.5)/scale - scene["center"]
     radius = scene["height"]/2
-    inset = radius - np.hypot(y, np.maximum(0, abs(x) - (scene["width"]/2 - radius)))
-    return (inset >= 0) & (inset < 2)
+    return radius - np.hypot(y, np.maximum(0, abs(x) - (scene["width"]/2 - radius)))
 
 
-def compare(root, shader, scratch):
+def render(scenes, shader, folder):
+    folder.mkdir()
+    manifest = folder/"scenes.json"
+    manifest.write_text(json.dumps(scenes))
+    subprocess.run(["node", HERE/"render-crops.mjs", shader.resolve()], cwd=folder, check=True)
+    return json.loads(manifest.read_text())
+
+
+def rgb(folder, index, scale):
+    return np.fromfile(folder/f"{index}.rgba", np.uint8).reshape(78*scale, 320*scale, 4)[:, :, :3]
+
+
+def compare(root, shader, scratch, baseline=None):
     frames = list(captures(root))
     if not frames:
         raise SystemExit("No measurable held controls in this capture")
@@ -67,29 +78,56 @@ def compare(root, shader, scratch):
         if scene not in scenes:
             scenes.append(scene)
         indices.append(scenes.index(scene))
-    manifest = scratch/"scenes.json"
-    manifest.write_text(json.dumps(scenes))
-    subprocess.run(["node", HERE/"render-crops.mjs", shader.resolve()], cwd=scratch, check=True)
-    scenes = json.loads(manifest.read_text())
+    current, previous = scratch/"current", scratch/"previous"
+    rendered = render(scenes, shader, current)
+    if baseline and render(scenes, baseline, previous) != rendered:
+        raise SystemExit("The two shaders need identical control geometry")
     rows = []
+    changes = []
+    failures = []
     for index, (path, name, pixels, spacing, _) in zip(indices, frames):
-        scene = scenes[index]
+        scene = rendered[index]
         scale = scene["scale"]
-        drawn = np.fromfile(scratch/f"{index}.rgba", np.uint8).reshape(78*scale, 320*scale, 4)[:, :, :3]
+        drawn = rgb(current, index, scale)
         span = np.mean(reader["held_spacing"](name, drawn, scale))
-        error = np.abs(pixels.astype(np.int16) - drawn)[rim_mask(scene)].mean()
-        print(f"{path.parent.relative_to(root)}/{name}   {spacing:.3f} → {span:.3f} pt   rim {error:.2f}/255")
+        inset = lens_inset(scene)
+        rim = (inset >= 0) & (inset < 2)
+        reference = pixels[rim].astype(np.int16)
+        error = np.abs(reference - drawn[rim]).mean()
+        label = f"{path.parent.relative_to(root)}/{name}"
+        print(f"{label}   {spacing:.3f} → {span:.3f} pt   rim {error:.2f}/255")
         rows.append((scene["name"], abs(span-spacing), error))
+        if baseline:
+            old = rgb(previous, index, scale)
+            old_error = np.abs(reference - old[rim]).mean()
+            changes.append(error - old_error)
+            # A better mean can hide a worse appearance or endpoint.
+            # The reflection can fade through the bevel but a rim-only
+            # change must preserve the stripe geometry and flat face.
+            if error > old_error:
+                failures.append(f"{label} rim error increased by {error-old_error:.4f}")
+            if abs(span - np.mean(reader["held_spacing"](name, old, scale))) > .001:
+                failures.append(f"{label} stripe spacing changed by more than 0.001 pt")
+            face = inset >= 5
+            if not np.array_equal(old[face], drawn[face]):
+                failures.append(f"{label} changed pixels beyond the 5 pt bevel")
     for kind in sorted({row[0] for row in rows}) + ["all"]:
         errors = [(span, rim) for control, span, rim in rows if kind in (control, "all")]
         span, rim = np.mean(errors, axis=0)
         print(f"{kind} ({len(errors)})   mean absolute error {span:.3f} pt   rim {rim:.3f}/255")
+    if changes:
+        better = sum(delta < 0 for delta in changes)
+        print(f"Rim improved in {better}/{len(changes)} frames, mean change {np.mean(changes):+.3f}/255")
+    if failures:
+        raise SystemExit("\n".join(failures))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("captures", type=Path, help="Folder containing extracted held-controls artifacts")
     parser.add_argument("--shader", type=Path, default=HERE.parents[1]/"shaders/glass.wgsl")
+    parser.add_argument("--check-rim-against", type=Path, metavar="PREVIOUS.wgsl",
+                        help="Require no worse rim per frame, stable stripe spacing and an identical flat face")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as scratch:
-        compare(args.captures, args.shader, Path(scratch))
+        compare(args.captures, args.shader, Path(scratch), args.check_rim_against)

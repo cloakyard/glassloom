@@ -815,7 +815,18 @@ The [offscreen test](../scripts/webgpu/held-controls.mjs) compares mean RGB acro
 
 A [separate recording](https://github.com/cloakyard/glassloom/actions/runs/51755201142) supplied four eligible light-mode frames, one per control on iPhone and one slider on iPad. Mean rim error fell from 13.549 to 12.857. All four improved and mean spacing error stayed at 0.099 pt. Both jobs stopped at the early editing check described [below](#finger-travel-on-web-media-sliders). The saved movies and contact logs were processed locally with the same timing exclusions. Neither job reached dark mode.
 
-The [vGPU comparison](../scripts/webgpu/compare.py) renders the same stripe pattern and approximate track colors with Dawn on Mesa llvmpipe. It omits labels, outer shadows and browser composition. Moving controls, physical hardware and version 27 need separate checks.
+**Curved ends and reflected color.** The Web shader now narrows the leading shadow on light switches, reflects more of the local slider fill at the ends and carries the backdrop color through the picker highlight. It reuses the existing five bevel samples. The dark switch lip difference on the bare chart is now 16.3 levels at both 2× and 3×.
+
+After tuning on 103 frames, the [vGPU comparison](../scripts/webgpu/compare.py) used six separate iOS and iPadOS 26.5 Simulator recordings (23F77) in light and dark appearances. The first 28 eligible frames came from [two](https://github.com/cloakyard/glassloom/actions/runs/51788553668) [iPad runs](https://github.com/cloakyard/glassloom/actions/runs/51793058314), [one iPhone run](https://github.com/cloakyard/glassloom/actions/runs/51799982707/job/160140719743) and [both families](https://github.com/cloakyard/glassloom/actions/runs/51804026038). The [new iPhone recording](https://github.com/cloakyard/glassloom/actions/runs/51809341021/job/160182926626) supplied 14 more. Four slider returns were too close to the bevel to measure.
+
+| Held control | Independent frames | [Previous rim error](https://github.com/cloakyard/glassloom/blob/8c767085/shaders/glass.wgsl) | Revised rim error | Spacing error |
+| --- | ---: | ---: | ---: | ---: |
+| Slider | 16 | 13.87 | 13.15 | 0.087 pt |
+| Switch | 11 | 14.54 | 13.11 | 0.147 pt |
+| Segmented picker | 15 | 8.28 | 7.52 | 0.081 pt |
+| All | 42 | 12.05 | 11.13 | 0.100 pt |
+
+Every rim improved. The check compares each frame separately, allows at most 0.001 pt of spacing change and requires identical output at least 5 pt inside the lens. Dawn on Mesa llvmpipe rendered approximate track colors without labels, outer shadows or browser composition. Moving controls, physical hardware and version 27 need separate checks.
 
 Use Node.js LTS with a WebGPU adapter. The first two commands run the regression checks without a simulator. For the comparison, install Pillow and NumPy and extract the held frame artifacts for each family and study into separate subdirectories of `captures/`. The repository retains the measurements after the workflow artifacts expire. Pass `--shader path/to/glass.wgsl` to test a saved revision against the same frames.
 
@@ -823,6 +834,11 @@ Use Node.js LTS with a WebGPU adapter. The first two commands run the regression
 npm ci --prefix scripts/webgpu --ignore-scripts
 npm test --prefix scripts/webgpu
 python3 scripts/webgpu/compare.py captures
+# For a rim-only change, also check each frame against the previous shader.
+previous=$(mktemp)
+git show 8c767085:shaders/glass.wgsl > "$previous"
+python3 scripts/webgpu/compare.py captures --check-rim-against "$previous"
+rm "$previous"
 ```
 
 The [spring workflow](../.github/workflows/swiftui-springs.yml) extracts the frames after a controls study. On a push to `dev` that changes the reader, include `[replay controls RUN_ID]` in the commit message to reprocess a retained run. If the two device families finished in separate runs, use `[replay controls IPHONE_RUN_ID IPAD_RUN_ID]`. To inspect an original movie, run `python3 scripts/sample-touch.py light.mp4 light` alongside its gesture logs and read `heldSpacing` in `light/timeline.json`. Repeat for dark.
@@ -946,6 +962,10 @@ The [iPhone comparison](https://github.com/cloakyard/glassloom/actions/runs/5180
 On five eligible held slider frames from the [first medium-speed iPhone capture](https://github.com/cloakyard/glassloom/actions/runs/51777929353/job/160070380089), mean stripe-spacing error was 0.149 pt. Mean absolute RGB error within the outer two points of the rim was 14.24/255. [The comparison](../scripts/webgpu/compare.py) used software Vulkan and excluded one light return where stripes crossed the bevel. Physical iOS 27 and iPadOS 27 remain unverified.
 
 **Redraw requests.** Chromium 161 replayed a 500 ms Space press and a separate first-to-last picker update at 60 and 120 Hz. [Before](https://github.com/cloakyard/glassloom/commit/f005f7f6274c4dd6507667775b648c44096c48a9) and [after](https://github.com/cloakyard/glassloom/commit/89626afd5eac1b1bac0fb1e595d2770f1af57052), the sampled CSS pressure and selection positions were identical. The button requested 2 surface redraws, down from 30 and 60. The picker requested none, down from 22 and 43. These counts measure calls to `invalidate` before the renderer batches work.
+
+**Fresh iPhone replay.** [iOS 26.5 Simulator, both appearances](https://github.com/cloakyard/glassloom/actions/runs/51809341021/job/160176640023) supplied eight more drags. Delivered momentum landed within 0.5 pt on all eight in Chromium, Firefox and WebKit. The mean error across 248 timed release readings was 0.149 pt. The default precise seek still failed the comparison, with a maximum difference of 19.28 pt at rest. All 54 confirmed switch and picker selections per engine matched. The iPad and Mac jobs were cancelled in the queue.
+
+**Stationary holds.** A [controlled clock](../scripts/check-springs-selection.mjs) measured the default Web switch and segmented picker with a stationary finger. The shared motion loop requested 11 paints instead of 21 at 60 Hz and 21 instead of 41 at 120 Hz. Once the lens reaches full lift, it can sleep if the next return is already within the spring's settling thresholds. A release at 205 ms retained the spring velocity. A custom bounce of 0.65 still showed the second dip. These counts measure paint callbacks. GPU timing requires a separate measurement.
 
 ### Bitmap layout and template tint
 

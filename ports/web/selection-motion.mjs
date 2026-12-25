@@ -87,7 +87,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
     destination = goal();
     const target = grip ?? destination;
     const still = instant();
-    const sample = still ? {lift:0,moving:false} : pressure.sample(now);
+    const sample = still ? {lift:0,moving:false} : pressure.sample(now,true);
     advance(now,target,still);
     const moving = Math.abs(position-target)>.001 || Math.abs(velocity)>.05;
     if (!moving) {
@@ -99,7 +99,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
       velocity = 0;
     }
     displayed = position;
-    const pending = paint(position,Math.min(1,sample.lift),moving || grip != null);
+    const pending = paint(position,sample.lift,moving || grip != null);
     if (!signal.aborted && (moving || sample.moving || pending)) frame = win.requestAnimationFrame(draw);
   }
   for (const media of [reduced,contrast]) media.addEventListener("change",()=>{

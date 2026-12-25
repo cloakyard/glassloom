@@ -68,6 +68,44 @@ for (const hz of [30,60,90,120,144,0]) {
   controller.abort();
   assert(!callback);
 
+  // The default switch and picker stop at full lift. Releasing during
+  // the hidden overshoot must still inherit the spring's exact velocity.
+  if (hz) {
+    const press = createSpring(spring);
+    const held = new AbortController();
+    now = 0;
+    let lift;
+    const still = selectionMotion(win,held.signal,()=>0,(_,v)=>{ lift=v; },spring);
+    still.press();
+    for (let tick=1; tick<=hz && callback; tick++) {
+      frame(tick*1000/hz);
+      assert.equal(lift,Math.min(1,press.sample(0,1,0,now).value));
+      if (lift===1) assert(!callback,"Full lift kept repainting at "+hz+" Hz");
+    }
+    assert.equal(lift,1);
+    now = 205;
+    still.release(false);
+    const peak = press.sample(0,1,0,now);
+    frame(now+48);
+    assert(Math.abs(lift-press.sample(peak.value,0,peak.velocity,48).value)<1e-9,
+      "Sleeping at the crest discarded release momentum");
+    held.abort();
+  } else {
+    // A late frame sees full lift just before a visible second lobe.
+    // Keep sampling a more elastic custom press through that dip.
+    const elastic = new AbortController();
+    now = 0;
+    let pressure;
+    const bounce = selectionMotion(win,elastic.signal,()=>0,(_,v)=>{ pressure=v; },{...spring,bounce:.65});
+    bounce.press();
+    frame(115);
+    assert.equal(pressure,1);
+    assert(callback,"Visible rebound was cut off");
+    frame(260);
+    assert(pressure<.91,"Missed the second lobe");
+    elastic.abort();
+  }
+
   // A picker update precedes the new binding. Checkbox change arrives
   // afterwards. Either can reverse twice before a busy display repaints.
   for (const picker of [true,false]) {
