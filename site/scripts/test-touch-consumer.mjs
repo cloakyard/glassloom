@@ -648,12 +648,13 @@ export async function checkMediaSlider(page,src) {
       replaceAtRest = false;
       close(8);
       if (commits.length || ends!==1 || frames.size) throw Error("Seek leaked into the next track");
-      for (const action of ["escape","replace","reset","disable"]) {
+      for (const action of ["escape","replace","reset","disable","inert"]) {
         throwThumb();
         if (action==="escape") field.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
         if (action==="replace") field.oninput = ()=>kinetic.setValue(8);
         if (action==="reset") form.reset();
         if (action==="disable") { field.disabled = true; field.disabled = false; }
+        if (action==="inert") { form.inert = true; form.inert = false; }
         advance(100);
         advance(600);
         field.oninput = null;

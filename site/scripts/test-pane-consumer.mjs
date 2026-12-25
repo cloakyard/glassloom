@@ -96,15 +96,22 @@ export async function checkPaneConsumer(page, src) {
       root.style.left = "0px";
       root.dir = "rtl";
     }
-    contact(remount.divider, "pointerdown", 260);
-    contact(remount.divider, "pointermove", 220);
-    if (remount.value === reset) throw Error("Missing split preview before freeze");
-    document.dispatchEvent(new Event("freeze"));
-    document.dispatchEvent(new Event("resume"));
-    contact(remount.divider, "pointerup", 190);
-    if (remount.value !== reset || remount.preferred !== null || changes.length !== 1 ||
-        sizeInput.valueAsNumber !== reset || remount.divider.hasAttribute("data-dragging") ||
-        remount.divider.getAttribute("aria-valuenow") !== String(reset)) throw Error("Stale split after freeze");
+    for (const pause of ["freeze","inert","hidden","aria-disabled"]) {
+      contact(remount.divider, "pointerdown", 260);
+      contact(remount.divider, "pointermove", 220);
+      if (remount.value === reset) throw Error("Missing split preview before "+pause);
+      if (pause === "freeze") {
+        document.dispatchEvent(new Event("freeze"));
+        document.dispatchEvent(new Event("resume"));
+      } else {
+        root.setAttribute(pause,"true");
+        root.removeAttribute(pause);
+      }
+      contact(remount.divider, "pointerup", 190);
+      if (remount.value !== reset || remount.preferred !== null || changes.length !== 1 ||
+          sizeInput.valueAsNumber !== reset || remount.divider.hasAttribute("data-dragging") ||
+          remount.divider.getAttribute("aria-valuenow") !== String(reset)) throw Error("Stale split after "+pause);
+    }
     contact(remount.divider, "pointerdown", 260);
     contact(remount.divider, "pointermove", 220);
     const preview = [remount.value, remount.preferred];

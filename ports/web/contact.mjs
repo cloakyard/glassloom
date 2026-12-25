@@ -93,6 +93,9 @@ export function bindBackdropTap(dialog,signal,dismiss) {
   return reset;
 }
 
+const panelAttributes = ["hidden","inert","aria-disabled"];
+const controlAttributes = [...panelAttributes,"disabled"];
+
 // A frozen document may resume with the same focus, geometry and pointer
 // ID. End the gesture before timers or a late release can continue it.
 export function watchGesture(element,signal,interrupt) {
@@ -109,11 +112,8 @@ export function watchGesture(element,signal,interrupt) {
         // Restoring a control before the next frame must not revive a
         // stale press. The final attribute alone misses that round trip.
         const {target,attributeName,oldValue} = record;
-        if (attributeName === "disabled") {
-          if (oldValue != null || target.hasAttribute("disabled")) return interrupt();
-        } else if (oldValue === "true" || target.getAttribute("aria-disabled") === "true") {
-          return interrupt();
-        }
+        if (attributeName !== "aria-disabled" || oldValue === "true" ||
+            target.getAttribute("aria-disabled") === "true") return interrupt();
         continue;
       }
       for (const node of record.removedNodes) {
@@ -124,15 +124,19 @@ export function watchGesture(element,signal,interrupt) {
   const observer = new win.MutationObserver(interrupted);
   for (let node = element; node; node = node.parentNode ?? node.host) {
     path.add(node);
-    // Reuse this contact's removal observer. A fieldset disables its
-    // descendants except the controls in its first legend.
-    if (node === element) {
-      observer.observe(node,{attributeFilter:["disabled","aria-disabled"],attributeOldValue:true});
-    } else if (node.tagName === "FIELDSET" && !node.querySelector(":scope > legend")?.contains(element)) {
-      observer.observe(node,{childList:true,attributeFilter:["disabled"],attributeOldValue:true});
-    } else {
+    // A tab switch or a protected tool can take the whole panel out
+    // of interaction and restore it in the same task. Restrict observation
+    // to the active path so animating siblings never wake this observer.
+    if (node.nodeType !== 1) {
       observer.observe(node,{childList:true});
+      continue;
     }
+    // A disabled fieldset exempts the controls in its first legend.
+    const own = node === element;
+    const disabled = own || (node.tagName === "FIELDSET" &&
+      !node.querySelector(":scope > legend")?.contains(element));
+    observer.observe(node,{childList:!own,attributeOldValue:true,
+      attributeFilter:disabled ? controlAttributes : panelAttributes});
   }
   signal.addEventListener("abort", () => observer.disconnect(), {once:true});
   return () => interrupted(observer.takeRecords());

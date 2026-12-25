@@ -164,7 +164,7 @@ export async function checkTableConsumer(page, src) {
   return {rows: 10000, positions, group, columns: await checkColumnMoves(page, src),
     interruptedDrags: ["release", "edge", "thumb", "appMove", "headerShift", "headerFocus",
       "redirectFocus", "selectionFocus", "selectionUpdate", "freeze", "focusFreeze",
-      "focusCaptureLoss", "focusRelease", "focusShift"],
+      "focusCaptureLoss", "focusRelease", "focusShift", "panelLock", "inert"],
     builtThroughJump: result.jump[1], rowHeights: [result.density[0],result.density[5]],
     editorSelection: result.retained.slice(2, 4)};
 }
@@ -187,7 +187,7 @@ async function interruptDrags(page, grid) {
   const request = {row:"row/1",parent:null,before:"row/0"};
   // Focus can go back to the editor before selection or inside onChange.
   // Replacing the snapshot can also leave the same row under the pointer.
-  for (const action of ["redirectFocus","selectionFocus","selectionUpdate","freeze","focusFreeze"]) {
+  for (const action of ["redirectFocus","selectionFocus","selectionUpdate","freeze","panelLock","focusFreeze"]) {
     await grid.evaluate((grid,action) => {
       const {table,rows} = window.inventory;
       table.select("row/0");
@@ -206,6 +206,14 @@ async function interruptDrags(page, grid) {
     await page.mouse.move(x + 63, start.y + 10);
     await page.mouse.down();
     await page.mouse.move(x + 63, y + 10);
+    if (action === "panelLock") {
+      assert(await line.isVisible());
+      await grid.evaluate(() => {
+        const {host} = window.inventory;
+        host.setAttribute("aria-disabled","true");
+        host.removeAttribute("aria-disabled");
+      });
+    }
     if (action === "freeze") {
       assert(await line.isVisible());
       await page.evaluate(() => {
@@ -289,7 +297,7 @@ async function interruptDrags(page, grid) {
     const {left,top,width,height} = grip.getBoundingClientRect();
     const result = [];
     for (const pointerType of ["pen","touch"]) {
-      for (const interrupt of ["redirect","capture-loss","release","shift","drop"]) {
+      for (const interrupt of ["redirect","capture-loss","release","shift","inert","drop"]) {
         field.focus({preventScroll:true});
         if (interrupt === "redirect") grid.addEventListener("focus", () => field.focus({preventScroll:true}), {once:true});
         if (interrupt === "capture-loss") grid.addEventListener("focus", () => {
@@ -303,6 +311,10 @@ async function interruptDrags(page, grid) {
         }, {once:true});
         point("pointerdown",top+height/2);
         point("pointermove",top-height+10);
+        if (interrupt === "inert") {
+          window.inventory.host.inert = true;
+          window.inventory.host.inert = false;
+        }
         point("pointerup",top-height+10);
         window.inventory.host.style.top = "0";
         result.push([pointerType,interrupt,document.activeElement === field,moves.splice(0)]);
@@ -312,7 +324,7 @@ async function interruptDrags(page, grid) {
     return result;
   }), ["pen","touch"].flatMap(type => [
     [type,"redirect",true,[]], [type,"capture-loss",false,[]], [type,"release",false,[]],
-    [type,"shift",false,[]], [type,"drop",false,[request]]
+    [type,"shift",false,[]], [type,"inert",false,[]], [type,"drop",false,[request]]
   ]));
 
   // Simulate an ancestor reflow between the last move and the release.
