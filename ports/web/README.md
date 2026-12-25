@@ -1508,6 +1508,8 @@ const scrubber = mountMediaSlider(field, {
 
 The lens starts closing at lift. The native range keeps sending `input` as its value moves. Use those events for the time label and `change` for the single seek at rest. Keep playback updates paused until `onEnd`. Catching the moving thumb commits its visible value before a new edit begins. Escape or `scrubber.cancel()` rolls the edit back. Calling `scrubber.setValue(seconds)` replaces it silently.
 
+With `true`, speed is smoothed across samples, including coalesced contacts. This keeps the landing stable when a browser batches moves differently. To follow the release observed in SwiftUI touch recordings, use `touch: {momentum: {sampling: "delivered"}}`. This mode measures the last two moving intervals between delivered events. A short slowdown before lift has less influence. It drops the earlier speed on reversal. Batching can change the landing in this mode. Both modes use intermediate contacts for the lens.
+
 A slow release moves slightly and returns to the lift value. A fast release keeps the last moving speed, even after holding still. If the browser delivers the release at least one `duration` late, the slider commits at the lift position immediately. To tune it, replace `true` with an object. Values are nonnegative.
 
 | Option | Default | Effect |
@@ -1515,10 +1517,12 @@ A slow release moves slightly and returns to the lift value. A fast release keep
 | `minSpeed` | 100 | Minimum speed in CSS px/s for a different landing value |
 | `projection` | 99 | Milliseconds of travel at release speed. Zero keeps the lift value as the target. |
 | `maxTravel` | 48 | Maximum travel in CSS px, bounded by the rail ends |
-| `velocityWindow` | 32 | Milliseconds of smoothing for release speed, independent of thumb stretch |
+| `sampling` | `"smoothed"` | Use `"delivered"` for the two most recent moving intervals |
+| `lastWeight` | 0.2 | Weight of the newest interval from 0 to 1 in delivered mode. The previous interval gets the rest. |
+| `velocityWindow` | 32 | Milliseconds of smoothing in smoothed mode |
 | `duration` | 450 | Milliseconds until the release commits |
 
-Zero `duration`, `velocityWindow` or `maxTravel` disables coasting. Reduce Motion, a zero-duration media spring, bare-track presses, direct tracking, fixed steps, mouse, pen and keyboard keep precise seeking. For a plain range use `mountTouchSlider(field, {touchThreshold: "auto", touchMomentum: true})`.
+Zero `duration`, `velocityWindow` or `maxTravel` disables coasting. Reduce Motion, a zero-duration media spring, bare-track presses, direct tracking, fixed steps, mouse, pen and keyboard keep precise seeking. For a plain range use `mountTouchSlider(field, {touchThreshold: "auto", touchMomentum: true})`. The same settings object works in place of `true`.
 
 ## Search a collection
 

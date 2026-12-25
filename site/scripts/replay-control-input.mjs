@@ -103,11 +103,12 @@ async function replay({src,traces}) {
     // In a recorded packet only the last sample has a binding. Keep
     // each original event timestamp for velocity, and advance the
     // display to the packet's actual receipt before dispatching it.
+    // Older traces retain packet boundaries but only the sample clock.
     const receipt = events.map(e=>e.timeStamp);
     if (recorded) {
       for (let i=points.length-1;i>=0;i--) {
         const p = points[i];
-        if (p.bindings) receipt[i] = 1000+p.delivered*1000;
+        if (p.bindings) receipt[i] = 1000+(p.delivered ?? p.seconds)*1000;
         else if (p.phase==="move" && points[i+1]?.phase==="move") receipt[i] = receipt[i+1];
         else throw Error("Missing packet boundary");
       }
@@ -233,7 +234,7 @@ async function replay({src,traces}) {
     }
     // Keep the default seek gate below. The opt-in mode has to keep
     // the same lift value and commit once regardless of packet grouping.
-    let projected, releasePath, deliveredError;
+    let projected, releasePath, deliveredError, intervalError, intervalPath;
     if (motion && idle!=null) {
       const direct = trial(trace,hz,false,{momentum:true});
       const grouped = trial(trace,hz,true,{momentum:true});
@@ -241,20 +242,23 @@ async function replay({src,traces}) {
           direct.frames.some((f,i)=>Math.abs(f.value-grouped.frames[i].value)*252>.0001))
         throw Error("Momentum changed pickup, delivery or commits in "+trace.name);
       projected = 252*Math.abs(direct.value-motion.at(-1).bindings.slider);
+      // The two-interval response uses the actual packet boundaries.
+      // Vary display cadence independently, never re-batch these events.
+      const lift = trace.points.at(-1);
+      const stale = lift.delivered-lift.seconds>=.45;
+      const delivered = trial(trace,hz,false,{momentum:{sampling:"delivered"},recorded:true,
+        probes:hz===60 ? motion : undefined});
+      if (delivered.commits!==1 || delivered.atLift!==a.value || (stale && delivered.value!==a.value))
+        throw Error("Delivered sampling changed pickup, stale lift or commit count in "+trace.name);
+      intervalError = 252*Math.abs(delivered.value-motion.at(-1).bindings.slider);
       if (hz===60) {
-        const lift = trace.points.at(-1);
-        if (lift.delivered!=null) {
-          const actual = trial(trace,hz,false,{momentum:true,recorded:true});
-          const expected = lift.delivered-lift.seconds>=.45 ? actual.atLift : direct.value;
-          if (actual.commits!==1 || actual.atLift!==a.value || actual.value!==expected)
-            throw Error("Unexpected pickup, landing or commit count with recorded delivery in "+trace.name);
-          deliveredError = 252*Math.abs(actual.value-motion.at(-1).bindings.slider);
-        }
-        const sampled = trial(trace,hz,false,{momentum:true,probes:motion});
-        if (sampled.commits!==1 || sampled.value!==direct.value)
-          throw Error("Release timing changed the landing in "+trace.name);
-        const frames = sampled.frames.slice(-motion.length);
-        releasePath = motion.map((p,i)=>252*Math.abs(frames[i].value-p.bindings.slider));
+        const sampled = trial(trace,hz,false,{momentum:true,recorded:true,probes:motion});
+        if (sampled.commits!==1 || sampled.atLift!==a.value || sampled.value!==(stale ? a.value : direct.value))
+          throw Error("Unexpected pickup, landing or commit count with recorded delivery in "+trace.name);
+        deliveredError = 252*Math.abs(sampled.value-motion.at(-1).bindings.slider);
+        const path = t=>motion.map((p,i)=>252*Math.abs(t.frames.at(i-motion.length).value-p.bindings.slider));
+        releasePath = path(sampled);
+        intervalPath = path(delivered);
       }
     }
     const following = trace.following?.[key];
@@ -267,7 +271,7 @@ async function replay({src,traces}) {
     const threshold = hz===60 && end!=null ? pickup(trace) : undefined;
     const afterPickup = threshold==null ? null : 252*Math.abs(trial(trace,hz,false,{threshold}).value-expected);
     results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end,idle,probeError,matched:choices.length>0,
-      pathError:Math.max(a.pathError,b.pathError),observations:a.observations,threshold,afterPickup,nextDown,projected,releasePath,deliveredError});
+      pathError:Math.max(a.pathError,b.pathError),observations:a.observations,threshold,afterPickup,nextDown,projected,releasePath,deliveredError,intervalError,intervalPath});
   }
   return results;
 }
@@ -326,18 +330,24 @@ try {
     const comparison = bound.filter(row=>row.releasePath);
     const landings = new Map();
     for (const row of bound) if (row.projected!=null) {
-      if (landings.has(row.name))
-        assert(Math.abs(landings.get(row.name)-row.projected)<.0001,"Cadence changed momentum in "+row.name);
-      landings.set(row.name,row.projected);
+      const previous = landings.get(row.name);
+      if (previous)
+        assert(Math.abs(previous.projected-row.projected)<.0001 && Math.abs(previous.intervalError-row.intervalError)<.0001,
+          "Cadence changed momentum in "+row.name);
+      landings.set(row.name,row);
     }
     if (comparison.length) {
       const mean = values=>values.reduce((s,x)=>s+x,0)/values.length;
       const samples = comparison.flatMap(row=>row.releasePath);
-      console.log("Momentum diagnostic,",samples.length,"timed samples, mean error",mean(samples),"pt");
+      console.log("Momentum diagnostic,",samples.length,"timed samples, smoothed error",mean(samples),
+        "pt, delivered",mean(comparison.flatMap(row=>row.intervalPath)),"pt");
+      console.log("Recorded packets, mean idle error",mean(comparison.map(row=>row.deliveredError)),
+        "pt, delivered",mean(comparison.map(row=>row.intervalError)),"pt, within 0.5 pt",
+        comparison.filter(row=>row.intervalError<.5).length,"of",comparison.length);
       console.log(comparison.length,"strokes, mean idle error",mean(comparison.map(row=>row.idle)),
         "pt, with momentum",mean(comparison.map(row=>row.projected)),"pt, peak",Math.max(...comparison.map(row=>row.projected)),"pt");
       for (const row of comparison) console.log(row.name,"idle",row.idle,"pt, with momentum",row.projected,"pt",
-        ...(row.deliveredError==null ? [] : ["recorded dispatch",row.deliveredError,"pt"]));
+        "recorded dispatch",row.deliveredError,"pt, delivered",row.intervalError,"pt");
     }
     const measured = bound.filter(row=>row.afterPickup!=null);
     if (measured.length) {

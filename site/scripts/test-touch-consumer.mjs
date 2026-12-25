@@ -634,6 +634,48 @@ export async function checkMediaSlider(page,src) {
       }
     });
     kinetic.destroy();
+    // Two delivered intervals of 160 and 60 px/s predict 13.86 px.
+    // Raw contacts inside the second packet still affect thumb shape,
+    // but must not replace the measured speed of that whole interval.
+    const delivered = mountMediaSlider(field,{width:37,
+      touch:{dragThreshold:10,momentum:{sampling:"delivered"}},onEnd:()=>ends++});
+    withClock(()=>{
+      for (const dir of ["ltr","rtl"]) for (const path of ["hold","lift","reverse","tied","late"]) {
+        field.dir = dir;
+        delivered.setValue(15);
+        ends = commits.length = 0;
+        const at = x=>dir==="rtl" ? 252-x : x;
+        send("pointerdown",126,time);
+        for (const x of [150,158]) {
+          advance(50);
+          field.dispatchEvent(packet(at(x),time));
+        }
+        const end = path==="reverse" ? 152 : 161;
+        if (path!=="tied") advance(50);
+        const move = packet(at(end),time);
+        if (end===161 && path!=="tied") Object.defineProperty(move,"getCoalescedEvents",{
+          value:()=>[packet(at(160),time-5),move]});
+        field.dispatchEvent(move);
+        if (path==="hold" || path==="reverse") advance(500);
+        const stamp = time;
+        if (path==="late") advance(600);
+        send("pointerup",at(end),stamp);
+        const lift = 15+20*(end-136)/252;
+        close(lift);
+        // Simultaneous lift accounts for the last 3 px once. Reversing
+        // must drop the previous positive speed. A tie has no interval.
+        const travel = {hold:13.86,lift:10.86,reverse:-11.88,tied:0,late:0}[path];
+        advance(100);
+        const offset = field.valueAsNumber-lift;
+        if (travel && (!(offset*travel>0) || Math.abs(offset)>Math.abs(20*travel/252)))
+          throw Error("Invalid release path for "+dir+" "+path);
+        advance(500);
+        close(lift+20*travel/252);
+        if (ends!==1 || commits.length!==1 || commits[0]!==field.valueAsNumber || frames.size)
+          throw Error("Unsettled delivered release for "+dir+" "+path);
+      }
+    });
+    delivered.destroy();
     field.removeAttribute("step");
     // Disabling speed feedback must keep lift and native range editing.
     field.dir = "ltr";

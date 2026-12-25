@@ -18,11 +18,14 @@ function momentum(settings) {
   if (settings===false) return;
   if (settings!==true && (!settings || typeof settings!=="object" || Array.isArray(settings)))
     throw new TypeError("Expected slider momentum settings or a boolean");
-  const {projection=99,minSpeed=100,maxTravel=48,velocityWindow=32,duration=450} = settings;
-  if (![projection,minSpeed,maxTravel,velocityWindow,duration].every(n=>Number.isFinite(n) && n>=0))
+  const {projection=99,minSpeed=100,maxTravel=48,velocityWindow=32,duration=450,
+    sampling="smoothed",lastWeight=.2} = settings;
+  if (!["smoothed","delivered"].includes(sampling) || lastWeight>1 ||
+      ![projection,minSpeed,maxTravel,velocityWindow,duration,lastWeight].every(n=>Number.isFinite(n) && n>=0))
     throw new RangeError("Invalid slider momentum");
   if (!duration || !velocityWindow || !maxTravel) return;
-  return {projection,minSpeed,maxTravel,velocityWindow,duration,curve:createSpring({duration})};
+  return {projection,minSpeed,maxTravel,velocityWindow,duration,curve:createSpring({duration}),
+    delivered:sampling==="delivered",lastWeight};
 }
 
 // The native range retains labels, focus, keyboard and ordinary mouse handling.
@@ -83,7 +86,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     const threshold = relative && grip ? Math.min(pickup(win,touchThreshold),span/2) : 0;
     return {min,max,step,form,low,high,direction,writingMode,box,origin,span,reversed,down,grip,
       length,fraction,scrubbing:false,threshold,
-      kinetic:glide && threshold && !reduced.matches ? {at:down,speed:0} : null,
+      kinetic:glide && threshold && !reduced.matches ? {at:down,speed:0,rate:0,advance:0} : null,
       crossing:touchThreshold==="auto" && threshold>compactPickup ? 0 : null,
       offset:grip && !overhang ? down-center : 0};
   }
@@ -160,7 +163,17 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     // movement. SwiftUI retains the last moving velocity through that hold.
     if (!delta) return;
     const time = Math.max(k.time ?? 0,point.timeStamp);
-    if (k.time!=null) {
+    if (k.time!=null && glide.delivered) {
+      // SwiftUI's observed projection weights the penultimate moving
+      // interval more heavily than the deceleration just before lift.
+      // Keep the actual rate, not a running average. A reversal or an
+      // unresolvable interval must not throw in the old direction.
+      const dt = time-k.time;
+      const rate = dt>0 ? delta*1000/dt : 0;
+      k.speed = k.rate*rate>0 ? k.rate+(rate-k.rate)*glide.lastWeight : rate;
+      k.rate = rate;
+      k.advance = point.type==="pointermove" ? Math.abs(delta) : 0;
+    } else if (k.time!=null) {
       const speed = k.speed*delta<0 ? 0 : k.speed;
       k.speed = dragSpeed(speed,delta,time-k.time,glide.velocityWindow,true);
     }
@@ -212,8 +225,14 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     const room = (speed>0 ? high-from : from-low)/scale;
     const limit = Math.min(room,glide.maxTravel);
     const projected = Math.abs(speed)>=glide.minSpeed ? glide.projection : 0;
-    const travel = Math.sign(speed)*Math.min(limit,Math.abs(speed)*projected/1000);
-    const velocity = Math.sign(speed)*Math.min(Math.abs(speed),limit*glide.curve.omega);
+    // On a simultaneous move and lift SwiftUI projects from the
+    // preceding position. Web has already shown the move. Subtract
+    // that distance from the throw without rewinding the live edit.
+    const covered = glide.delivered && released===kinetic.time ? kinetic.advance : 0;
+    const distance = Math.min(limit,Math.max(0,Math.abs(speed)*projected/1000-covered));
+    const travel = Math.sign(speed)*distance;
+    const bound = glide.delivered && projected ? distance : limit;
+    const velocity = Math.sign(speed)*Math.min(Math.abs(speed),bound*glide.curve.omega);
     if (!travel && Math.abs(velocity)/glide.curve.omega<.01) return false;
     const target = Math.min(high,Math.max(low,from+travel*scale));
     const events = new AbortController();
@@ -358,7 +377,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       // value. Stepped ranges keep the browser's own quantization.
       const path = history && active.step.toLowerCase()==="any";
       if (path) for (const point of history) {
-        if (active.kinetic) sampleSpeed(point);
+        if (active.kinetic && !glide.delivered) sampleSpeed(point);
         const fraction = sampleFraction(point);
         onSample?.(point.timeStamp,active.span,fraction);
         if (track!==active) return;
