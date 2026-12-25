@@ -48,15 +48,20 @@ async function replay({targets,results,conditions}) {
   const section = bar.appendChild(document.createElement("div"));
   section.dataset.glSection = "views";
   section.role = "tablist";
-  // XCTest reports overlapping button frames. Match their centres and
-  // common height with nonoverlapping slots, keeping all contacts intact.
-  const centers = targets.map(({rect:[x,,w]})=>x+w/2);
-  const half = (centers[2]-centers[0])/4;
-  const [,top,,height] = targets[1].rect;
-  bar.style.cssText = "position:fixed;box-sizing:border-box;left:"+(centers[0]-half-4)+"px;top:"+
-    (top-4)+"px;width:"+(6*half+8)+"px;--gl-tab-height:"+height+"px";
-  const tabs = targets.map(({label})=>{
+  // Phone accessibility frames overlap. Inset both sides equally while
+  // retaining the actual unequal widths on tablets. Keep Web's 44 px floor.
+  const [[left,top,w,h],[middle,,mw],[right,,rw]] = targets.map(t=>t.rect);
+  const overlap = Math.max(0,left+w-middle,middle+mw-right);
+  const height = Math.max(44,h);
+  bar.style.cssText = "position:fixed;box-sizing:border-box;left:"+(left+overlap/2-4)+"px;top:"+
+    (top+(h-height)/2-4)+"px;width:"+(right+rw-left-overlap+8)+"px;--gl-tab-height:"+height+"px";
+  const tabs = targets.map(({label,rect:[x,,width]},i)=>{
     const tab = section.appendChild(document.createElement("button"));
+    tab.style.flex = "0 0 "+(width-overlap)+"px";
+    if (i) {
+      const [prev,,size] = targets[i-1].rect;
+      tab.style.marginLeft = (x-prev-size+overlap)+"px";
+    }
     tab.id = tab.textContent = label;
     tab.setAttribute("role","tab");
     const panel = document.body.appendChild(document.createElement("section"));
@@ -67,6 +72,11 @@ async function replay({targets,results,conditions}) {
   const changes = [], outcomes = [];
   const dock = mountTabDock(bar,{adaptive:{},onChange:key=>changes.push(key)});
   try {
+    for (const [i,tab] of tabs.entries()) {
+      const [x,y,w,h] = targets[i].rect, box = tab.getBoundingClientRect();
+      if (Math.abs(box.x+box.width/2-x-w/2)>.5 || Math.abs(box.y+box.height/2-y-h/2)>.5)
+        throw Error("Misaligned replay target "+tab.id);
+    }
     for (const {points} of results) {
       const start = document.elementFromPoint(points[0].x,points[0].y);
       if (!tabs.includes(start)) throw Error("Recorded contact missed all tabs");

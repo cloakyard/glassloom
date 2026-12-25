@@ -796,6 +796,12 @@ Widths are horizontal cross-sections in logical points. The scanline sits 8 pt a
 
 The Mac button darkened during an inside press. An 18 pt drag released inside and fired once. A second excursion of 100 pt horizontally and 45 pt upward canceled on macOS and fired on this iOS build. The Mac picker ended with its blue selection on the last segment. The separate value replay below shows that the pressed shade followed the pointer before release. On iOS its white resting selection became a wider glass lens, traveled with the finger and settled over the last segment. Both sliders updated their value during tracking. The released thumb returned to its resting size at the new value. [Watch the native touch gestures](../evidence/interaction/ios/standard/gestures.mp4)
 
+### Touch tab selection
+
+The [SwiftUI tab study](https://github.com/cloakyard/glassloom/actions/runs/51565839618) recorded an iPhone 17 and iPad (A16) on the 26.5 simulators, build 23F77. The phone targets overlapped by 8 pt near the bottom. The tablet targets were 66, 86.5 and 80 pt wide at the top. The [Web replay](../site/scripts/replay-tab-input.mjs) checks each target center within 0.5 pt and retains a minimum Web height of 44 px.
+
+In both appearances the five gestures ended on Routes, Routes, Saved, Map and Saved. Chromium 161, Firefox 162 and WebKit 27.2 on Linux each matched all 20 outcomes, with one callback per change and none for the hold. This checks settled selection. The original recording lacks per-event selection readings, so the native commit time remains open.
+
 ### Web button pressure
 
 With the default pointer scale of 1, a held button stops requesting frames once the remaining spring motion is hidden by the tint limit and any later pressure change is below 0.001. A release still samples the analytical spring. A face configured to grow keeps its visible overshoot.
@@ -974,6 +980,8 @@ On five eligible held slider frames from the [first medium-speed iPhone capture]
 **Fresh iPhone replay.** [iOS 26.5 Simulator, both appearances](https://github.com/cloakyard/glassloom/actions/runs/51809341021/job/160176640023) supplied eight more drags. Delivered momentum landed within 0.5 pt on all eight in Chromium, Firefox and WebKit. The mean error across 248 timed release readings was 0.149 pt. The default precise seek still failed the comparison, with a maximum difference of 19.28 pt at rest. All 54 confirmed switch and picker selections per engine matched. The iPad and Mac jobs were cancelled in the queue.
 
 **Stationary holds.** A [controlled clock](../scripts/check-springs-selection.mjs) measured the default Web switch and segmented picker with a stationary finger. The shared motion loop requested 11 paints instead of 21 at 60 Hz and 21 instead of 41 at 120 Hz. Once the lens reaches full lift, it can sleep if the next return is already within the spring's settling thresholds. A release at 205 ms retained the spring velocity. A custom bounce of 0.65 still showed the second dip. These counts measure paint callbacks. GPU timing requires a separate measurement.
+
+The [iPad follow-up](https://github.com/cloakyard/glassloom/actions/runs/51814219037/job/160193923653) on iPadOS 26.5 Simulator matched all 54 switch and picker selections per engine. Delivered momentum landed within 0.5 pt on eight of eight slider strokes, averaging 0.183 pt error over 238 release samples. Default precise seek missed by up to 19.20 pt. The five measurable light-mode frames had 0.120 pt mean stripe-spacing error. Outer rim error fell by 0.459 to 10.849 RGB levels out of 255 compared with `8c767085`. No dark frame qualified for this optical comparison.
 
 ### Bitmap layout and template tint
 
