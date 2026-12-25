@@ -1,0 +1,40 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1541,5 +1541,7 @@
+     float bevel = 1.0 - smoothstep(width, 3.0 * width, -distance);
+     float upper = smoothstep(0.0, 0.75, -normal.y);
+-    float2 reflected = pixel - normal * q.glass_diameters[2];
++    // In Aqua the upper reflection releases the track slightly sooner.
++    float depth = q.glass_diameters[2] * (q.glass_dark ? 1.0 : 0.96);
++    float2 reflected = pixel - normal * depth;
+     sampleAt = mix(sampleAt, reflected,
+                    upper * bevel * saturate(1.0 - 2.0 * q.glass_strength));
+@@ -2021,15 +2023,22 @@
+     float3 symmetric = mix(lit, float3(1.0), 0.30 * facing * crest * highlight);
+     symmetric *= 1.0 - edge * mix(0.65, q.glass_dark ? 0.04 : 0.38, facing);
+-    // The lifted SwiftUI switch on macOS 26 has a directional, one-point
+-    // edge. Keep it attached to the normal as the spring stretches the cap.
+-    // The slider and switch share negative bend, but only the switch sends
+-    // this width. Reuse the refracted track, without another texture tap.
++    // The Mac 26 slider and switch share a directional one-point rim.
++    // Keep its shadow attached to the normal as the spring stretches the cap.
+     float width = q.glass_diameters[1];
+     if (q.glass_members == 1 && width > 0.0 && regularMix < 1.0 && !q.glass_increased_contrast) {
+       float band = 1.0 - smoothstep(0.55, 1.45, -distance / width);
+       float key = dot(normal, float2(0.78, 0.92));
+-      float shade = smoothstep(0.0, 0.95, -key) * (q.glass_dark ? 0.15 : 0.31);
++      // The shadowed lip retains the hue of the refracted rail. Boost
++      // muted colors more than an already vivid accent. A neutral field
++      // stays neutral, even when the caller turns saturation down to zero.
++      float chroma = max(lit.r, max(lit.g, lit.b)) - min(lit.r, min(lit.g, lit.b));
++      float vivid = smoothstep(0.32, 0.76, chroma);
++      float shadow = smoothstep(0.0, 0.95, -key);
++      float gain = mix(1.30, 0.40, vivid);
++      float shade = q.glass_dark ? mix(0.15, 0.28, smoothstep(0.04, 0.24, chroma))
++                                 : mix(0.31, 0.27, vivid);
++      float3 lip = glass_saturation(lit, 1.0 + shadow * gain) * (1.0 - shadow * shade);
+       float shine = smoothstep(0.0, 0.95, key) * (q.glass_dark ? 1.06 : 0.93) * highlight;
+-      float3 directional = mix(lit * (1.0 - shade), float3(1.0), saturate(shine));
++      float3 directional = mix(lip, float3(1.0), saturate(shine));
+       lit = mix(symmetric, mix(lit, directional, band), 1.0 - regularMix);
+     } else {

@@ -445,12 +445,34 @@ def sample(folder, control):
         # Compare like input to like input. Ignore one-level rounding noise.
         base = "disabled" if key in ("disabled-held", "blocked") else "rest"
         feedback[key] = int(np.count_nonzero(np.abs(tile - contact[base]).max(axis=2) > 1))
+    edges = control_edges(regions, settings["scale"], control, settings)
     return dict(settings=settings, pointer=pointer, frames=frames, values=values, errors=errors,
                 accentSides=accent_sides(regions, settings, control),
-                edges=control_edges(regions, settings["scale"], control, settings),
+                edges=edges, lipErrors=thumb_lip_errors(regions, edges, control, settings["scale"]),
                 feedback=feedback, focus=focus, drift=drift, interior=interior, revisits=revisits,
                 motion=motion(folder, frames, control, settings["scale"]),
                 region=REGIONS[control], match=values["swiftui"] == values["gpui"])
+
+
+def thumb_lip_errors(regions, edges, control, scale):
+    """Measure the single shadowed row separately from the larger face."""
+    if scale != 1 or control not in ("Switch", "Slider"):
+        return {}
+    # Only stable holds eligible for the Mac 26 contour comparison. Keep
+    # the median strip within the straight portion of each cap.
+    strips = ({"lifted": (-9, 15, 6), "selected-lifted": (9, 15, 6)}
+              if control == "Switch" else {"lifted": (25, 10, 2)})
+    errors = {}
+    for state, (offset, radius, half) in strips.items():
+        if state not in edges:
+            continue
+        colors = []
+        for source in ("swiftui", "gpui"):
+            tile = regions[source][state]
+            x, y = tile.shape[1] // 2 + offset, tile.shape[0] // 2 - radius
+            colors.append(np.median(tile[y, x-half:x+half], axis=0))
+        errors[state] = round(float(np.abs(colors[0]-colors[1]).mean()), 2)
+    return errors
 
 
 def switch_reflection(sample):
@@ -478,6 +500,10 @@ def check_feedback(studies, thumbs=False):
                 if not sample or not sample.get("feedback"):
                     raise ValueError(f"Missing contact recording for {label}")
                 pixels = sample["feedback"]
+                for stage, delta in sample.get("lipErrors", {}).items():
+                    print(f"{label} {stage} upper rim RGB difference {delta}/255")
+                    if delta > 18:
+                        failures.append(f"{label} {stage} upper rim differs by {delta}/255")
                 for side, delta in sample.get("accentSides", {}).items():
                     if delta > 8:
                         failures.append(f"{label} {side} accent differs by {delta:.0f}/255")
