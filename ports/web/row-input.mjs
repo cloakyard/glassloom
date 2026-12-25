@@ -1,4 +1,4 @@
-import {watchGesture} from "./contact.mjs";
+import {sameBox,watchGesture} from "./contact.mjs";
 import {menuMotion} from "./menu-motion.mjs";
 
 const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
@@ -112,8 +112,9 @@ export function rowMenu(host, {body, selector, itemFor, actions, signal, exclude
   let anchor;
   function close(restore = true) {
     if (!menu.matches(":popover-open")) return;
+    const anchored = anchor?.node.isConnected && sameBox(anchor.box,anchor.node.getBoundingClientRect());
     anchor = undefined;
-    motion.stop();
+    motion.stop(anchored ? undefined : "anchorHidden");
     menu.hidePopover();
     menu.replaceChildren();
     delete host.dataset.popup;

@@ -151,6 +151,7 @@ async function checkMenuSlides(page,src) {
           getComputedStyle(popup).backdropFilter==="none") throw Error("Touch menu lost the backdrop");
       if (opening) {
         const opacity = i => Number(getComputedStyle(popup.children[i]).opacity);
+        opening.pause();
         opening.currentTime = 130;
         if (opacity(0)!==0 || opacity(1)!==0) throw Error("Menu clipped visible command text");
         // The mask already contains Move. Releasing here before its
@@ -164,19 +165,26 @@ async function checkMenuSlides(page,src) {
         click(copy);
         check();
         if (log.length) throw Error("Early release ran an invisible command");
-        opening.currentTime = 220;
+        opening.currentTime = 223.5;
+        const outline = getComputedStyle(popup).clipPath;
         if (!(opacity(0)>0 && opacity(0)<1 && Math.abs(opacity(1)-.52*opacity(0))<.01))
           throw Error("The reveal lost disabled command contrast");
         menu.close();
         const shell = root.querySelector(".gl-menu-return");
         const [closing] = shell.getAnimations();
         closing.pause();
+        closing.currentTime = 0;
+        if (getComputedStyle(shell).clipPath!==outline || Number(getComputedStyle(opener).opacity)!==0)
+          throw Error("Menu dismissal jumped or exposed the opener");
         closing.currentTime = 32;
-        const expected = 220*(1-closing.effect.getComputedTiming().progress);
+        const expected = 223.5*(1-closing.effect.getComputedTiming().progress);
         const resumed = reveal();
-        if (!(expected>0 && expected<220) || Math.abs(resumed.currentTime-expected)>1 || shell.isConnected)
+        if (!(expected>0 && expected<223.5) || Math.abs(resumed.currentTime-expected)>.5 || shell.isConnected)
           throw Error("Touch reopen restarted at the trigger");
-        resumed.finish();
+        resumed.currentTime = 100;
+        popup.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowDown",bubbles:true}));
+        if (document.activeElement!==popup.firstElementChild) throw Error("Keyboard lost the first command");
+        popup.focus();
         if (opacity(0)!==1 || Math.abs(opacity(1)-.52)>.01) throw Error("Commands stayed dim");
       }
       let [first,disabled,middle,last] = popup.querySelectorAll("button");

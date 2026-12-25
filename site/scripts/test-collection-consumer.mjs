@@ -229,6 +229,7 @@ async function checkRowSlide(page,src) {
         send("pointerdown");
         send("contextmenu");
         const menu = root.nextElementSibling;
+        if (menu.nextElementSibling?.matches(".gl-menu-return")) throw Error("Stale row menu on reopen");
         for (const animation of menu.getAnimations()) animation.finish();
         const [first,disabled,last] = menu.children;
         send("pointermove",last);
@@ -245,6 +246,11 @@ async function checkRowSlide(page,src) {
         if (menu.matches(":popover-open")) {
           log.push(path);
           menu.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+        }
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          const shell = menu.nextElementSibling;
+          if (!shell?.matches(".gl-menu-return") || !shell.inert || shell.childElementCount ||
+              getComputedStyle(shell).pointerEvents!=="none") throw Error("Missing inert row menu dismissal");
         }
       }
       return log;

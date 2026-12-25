@@ -231,10 +231,12 @@ export async function checkMediaSlider(page,src) {
       const box = slider.thumb.getBoundingClientRect();
       return Math.round(box.left+box.width/2-field.getBoundingClientRect().left);
     };
-    const send = (type,x) => {
+    const send = (type,x,stamp) => {
       const b = field.getBoundingClientRect();
-      field.dispatchEvent(new PointerEvent(type,{pointerType:"touch",pointerId:8,
-        isPrimary:true,bubbles:true,cancelable:true,clientX:b.x+x,clientY:b.y+b.height/2}));
+      const event = new PointerEvent(type,{pointerType:"touch",pointerId:8,
+        isPrimary:true,bubbles:true,cancelable:true,clientX:b.x+x,clientY:b.y+b.height/2});
+      if (stamp!=null) Object.defineProperty(event,"timeStamp",{value:stamp});
+      field.dispatchEvent(event);
     };
     for (const dir of ["rtl","ltr"]) {
       field.dir = dir;
@@ -282,55 +284,84 @@ export async function checkMediaSlider(page,src) {
     await next();
     if (field.valueAsNumber!==10 || field.previousElementSibling || lens.enabled() || field.style.touchAction)
       throw Error("Destroy left a pending media edit");
+    // Step the display clock. A busy runner can otherwise deliver its
+    // first frame after the transient stretch has already disappeared.
+    const frames = new Map();
+    let time, id = 0;
+    function advance(ms) {
+      time += ms;
+      const batch = [...frames.values()];
+      frames.clear();
+      for (const callback of batch) callback(time);
+    }
+    function withClock(exercise) {
+      const request = window.requestAnimationFrame, cancel = window.cancelAnimationFrame;
+      time = performance.now();
+      try {
+        window.requestAnimationFrame = fn=>{ frames.set(++id,fn); return id; };
+        window.cancelAnimationFrame = key=>frames.delete(key);
+        Object.defineProperty(performance,"now",{configurable:true,value:()=>time});
+        exercise();
+      } finally {
+        delete performance.now;
+        window.requestAnimationFrame = request;
+        window.cancelAnimationFrame = cancel;
+      }
+      if (frames.size) throw Error("Slider kept a pending frame");
+    }
     // Pull the thumb past each physical stop with an off-centre grip.
     // Compare the optical layer to the fallback, including the far end.
     form.style.width = "252px";
     const elastic = mountMediaSlider(field,{width:37,height:24,spring:{duration:100},touch:{thumbOnly:true}});
     elastic.rail.style.setProperty("--gl-media-track","#0000ff");
     const [track,cap] = elastic.layers;
-    for (const dir of ["ltr","rtl"]) {
-      field.dir = dir;
-      elastic.setValue(15);
-      const area = field.getBoundingClientRect();
-      const x = () => {
-        const rect = elastic.thumb.getBoundingClientRect();
-        return rect.left+rect.width/2-area.left;
-      };
-      // The iPad fixture taps 84 pt right of centre, then holds 100 pt
-      // to the left. Crossing the thumb after a miss cannot start a scrub.
-      send("pointerdown",210);
-      send("pointerup",210);
-      send("pointerdown",26);
-      await next();
-      send("pointermove",136);
-      send("pointerup",136);
-      if (field.valueAsNumber!==15 || cap.enabled() || x()!==126)
-        throw Error("Bare touch claimed a thumb-only slider in "+dir);
-      send("pointerdown",136);
-      send("pointermove",290);
-      for (let i=0;i<60 && Number(elastic.thumb.dataset.lift||0)<1;i++) await next();
-      const box = elastic.rail.getBoundingClientRect();
-      const paint = () => track.material(box,2);
-      const ink = paint(), canvas = ink.foreground;
-      const css = getComputedStyle(elastic.rail,"::before");
-      const sample = canvas.getContext("2d").getImageData(canvas.width/2,0,1,canvas.height).data;
-      const thickness = sample.reduce((n,v,i)=>n+(i%4===3 ? v/510 : 0),0);
-      if (field.valueAsNumber!==(dir==="ltr" ? 25 : 5) || Math.abs(x()-238.5)>.5 ||
-          Math.abs(parseFloat(css.left)-2)>.3 || Math.abs(parseFloat(css.right)+5)>.5 ||
-          Math.abs(parseFloat(css.height)-thickness)>.45 || thickness>=box.height ||
-          (dir==="ltr" ? sample[canvas.height*2]!==255 : sample[canvas.height*2]===255))
-        throw Error("End pull misaligned the lens, track or fill in "+dir);
-      send("pointermove",290);
-      await next();
-      if (paint().foregroundKey!==ink.foregroundKey) throw Error("Held stop repainted identical ink");
-      send("pointermove",-28);
-      await next();
-      if (x()>=15 || field.getBoundingClientRect().width!==area.width ||
-          field.valueAsNumber!==(dir==="ltr" ? 5 : 25)) throw Error("Reversal lost the opposite stop");
-      send("pointercancel",-28);
-      if (x()!==126 || field.valueAsNumber!==15 || cap.enabled() ||
-          elastic.rail.style.getPropertyValue("--gl-pull-left")) throw Error("Stale tension after cancellation");
-    }
+    withClock(()=>{
+      for (const dir of ["ltr","rtl"]) {
+        field.dir = dir;
+        elastic.setValue(15);
+        const area = field.getBoundingClientRect();
+        const x = () => {
+          const rect = elastic.thumb.getBoundingClientRect();
+          return rect.left+rect.width/2-area.left;
+        };
+        // The iPad fixture taps 84 pt right of centre, then holds 100 pt
+        // to the left. Crossing the thumb after a miss cannot start a scrub.
+        send("pointerdown",210);
+        send("pointerup",210);
+        send("pointerdown",26);
+        advance(16);
+        send("pointermove",136);
+        send("pointerup",136);
+        if (field.valueAsNumber!==15 || cap.enabled() || x()!==126)
+          throw Error("Bare touch claimed a thumb-only slider in "+dir);
+        send("pointerdown",136);
+        send("pointermove",290);
+        // The first overshoot can briefly clamp lift to 1 while the
+        // rail is still springing. Compare ink only after it settles.
+        advance(500);
+        const box = elastic.rail.getBoundingClientRect();
+        const paint = () => track.material(box,2);
+        const ink = paint(), canvas = ink.foreground;
+        const css = getComputedStyle(elastic.rail,"::before");
+        const sample = canvas.getContext("2d").getImageData(canvas.width/2,0,1,canvas.height).data;
+        const thickness = sample.reduce((n,v,i)=>n+(i%4===3 ? v/510 : 0),0);
+        if (field.valueAsNumber!==(dir==="ltr" ? 25 : 5) || Math.abs(x()-238.5)>.5 ||
+            Math.abs(parseFloat(css.left)-2)>.3 || Math.abs(parseFloat(css.right)+5)>.5 ||
+            Math.abs(parseFloat(css.height)-thickness)>.45 || thickness>=box.height ||
+            (dir==="ltr" ? sample[canvas.height*2]!==255 : sample[canvas.height*2]===255))
+          throw Error("End pull misaligned the lens, track or fill in "+dir);
+        send("pointermove",290);
+        advance(16);
+        if (paint().foregroundKey!==ink.foregroundKey) throw Error("Held stop repainted identical ink");
+        send("pointermove",-28);
+        advance(16);
+        if (x()>=15 || field.getBoundingClientRect().width!==area.width ||
+            field.valueAsNumber!==(dir==="ltr" ? 5 : 25)) throw Error("Reversal lost the opposite stop");
+        send("pointercancel",-28);
+        if (x()!==126 || field.valueAsNumber!==15 || cap.enabled() ||
+            elastic.rail.style.getPropertyValue("--gl-pull-left")) throw Error("Stale tension after cancellation");
+      }
+    });
     elastic.destroy();
     field.step = "any";
     // This page uses the 820 px tablet viewport. The slower 66 pt iPad
@@ -465,31 +496,6 @@ export async function checkMediaSlider(page,src) {
       Object.defineProperty(event,"timeStamp",{value:time});
       return event;
     };
-    // Step the display clock. A busy runner can otherwise deliver its
-    // first frame after the transient stretch has already disappeared.
-    const frames = new Map();
-    let time, id = 0;
-    function advance(ms) {
-      time += ms;
-      const batch = [...frames.values()];
-      frames.clear();
-      for (const callback of batch) callback(time);
-    }
-    function withClock(exercise) {
-      const request = window.requestAnimationFrame, cancel = window.cancelAnimationFrame;
-      time = performance.now();
-      try {
-        window.requestAnimationFrame = fn=>{ frames.set(++id,fn); return id; };
-        window.cancelAnimationFrame = key=>frames.delete(key);
-        Object.defineProperty(performance,"now",{configurable:true,value:()=>time});
-        exercise();
-      } finally {
-        delete performance.now;
-        window.requestAnimationFrame = request;
-        window.cancelAnimationFrame = cancel;
-      }
-      if (frames.size) throw Error("Slider kept a pending frame");
-    }
     timeline.cancel();
     withClock(()=>{
       timeline.setValue(15);
@@ -558,7 +564,7 @@ export async function checkMediaSlider(page,src) {
           advance(1000/hz);
           field.dispatchEvent(packet(68+i*speed/hz,time));
         }
-        send("pointerup",68+speed);
+        send("pointerup",68+speed,time);
         const lift = field.valueAsNumber;
         advance(100);
         if (field.valueAsNumber<=lift) throw Error("Missing release at "+hz+" Hz");
@@ -566,7 +572,7 @@ export async function checkMediaSlider(page,src) {
         close(lift+(speed===80 ? 0 : 20*speed*.099/252));
         if (ends!==1 || commits.length!==1 || frames.size) throw Error("Unsettled release at "+hz+" Hz");
       }
-      function throwThumb(dir="ltr") {
+      function throwThumb(dir="ltr",delay=0) {
         field.dir = dir;
         kinetic.setValue(15);
         ends = commits.length = 0;
@@ -578,11 +584,22 @@ export async function checkMediaSlider(page,src) {
           field.dispatchEvent(packet(at(x),time));
         }
         advance(500);
-        send("pointerup",at(182));
+        advance(delay);
+        send("pointerup",at(182),time-delay);
         close(15+20*46/252);
+        if (delay) {
+          if (ends!==1 || commits.length!==1) throw Error("Stale lift did not commit immediately");
+          advance(600);
+          close(15+20*46/252);
+          if (ends!==1 || commits.length!==1 || frames.size) throw Error("Replayed a stale throw");
+          return;
+        }
         if (ends || commits.length) throw Error("Momentum committed at lift");
       }
       for (const dir of ["ltr","rtl"]) {
+        // A stationary hold still throws. An up delivered 1.387s
+        // late, as in the phone recording, must not start a new throw.
+        throwThumb(dir,1387);
         throwThumb(dir);
         const lift = field.valueAsNumber;
         advance(100);

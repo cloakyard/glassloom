@@ -80,7 +80,7 @@ export function mountCommands(root, {bar, menus, context = () => null,
   popup.tabIndex = -1;
   popup.id = "gl-commands-" + ++sequence;
   root.append(popup);
-  const motion = menuMotion(popup,events.signal);
+  const motion = menuMotion(popup,events.signal,root);
   let trigger = null, owner = null, target, prefix = "", typed = 0;
   const buttons = [];
   function enabled(id) {

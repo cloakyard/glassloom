@@ -180,7 +180,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     frame = undefined;
     if (!point || !panel.isConnected) return;
     highlight(hit(point));
-    if (!active && revealing()) frame = win.requestAnimationFrame(follow);
+    if (!active && revealing()?.playState==="running") frame = win.requestAnimationFrame(follow);
   }
   function preview(event) {
     if (frame!=null) win.cancelAnimationFrame(frame);
@@ -355,7 +355,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
 
 // Commands and focus are released immediately. Only an empty surface
 // returns to the button. Never retain the command nodes or their labels.
-export function menuMotion(panel,signal) {
+export function menuMotion(panel,signal,keys=panel) {
   const win = panel.ownerDocument.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   let running, origin, returning;
@@ -368,15 +368,16 @@ export function menuMotion(panel,signal) {
       origin.box = box;
       origin.frames = reveal(panel,box,origin.source);
     }
-  },() => running?.effect?.target===panel && running.playState==="running");
+  },() => running?.effect?.target===panel && running.playState!=="finished" ? running : undefined);
   function stop() {
     reduced.removeEventListener("change",stop);
     running?.cancel();
     running = undefined;
+    returning?.fade?.cancel();
     returning?.shell.remove();
     returning = undefined;
     origin?.fade?.cancel();
-    origin?.button.removeAttribute("data-gl-menu-covered");
+    origin?.button?.removeAttribute("data-gl-menu-covered");
     origin = undefined;
   }
   function play(node,frames,sampled = false,elapsed = 0) {
@@ -398,7 +399,18 @@ export function menuMotion(panel,signal) {
   // Modal autofocus can match :focus-visible even on a touchscreen.
   // Keep real focus for accessibility and expose it on the first key.
   const keyboard = () => panel.removeAttribute("data-gl-menu-direct");
-  panel.addEventListener("keydown",keyboard,{capture:true,signal});
+  // Command bars capture navigation on their root before it can
+  // reach the popup, including when focus is still on the trigger.
+  keys.addEventListener("keydown",event=>{
+    if (!panel.hasAttribute("data-gl-menu-direct")) return;
+    // A keyboard handoff must expose the focused command immediately.
+    // Escape instead returns from the current visible outline.
+    keyboard();
+    if (event.key!=="Escape" && event.key!=="Tab" && running?.effect?.target===panel) {
+      running.finish();
+      origin?.fade?.finish();
+    }
+  },{capture:true,signal});
   signal.addEventListener("abort",keyboard,{once:true});
   return {
     attach:rows.attach,
@@ -407,12 +419,22 @@ export function menuMotion(panel,signal) {
       keyboard();
       rows.stop();
       const from = origin;
-      const elapsed = running?.effect?.target===panel ? running.currentTime : standard.duration;
+      const elapsed = running?.effect?.target===panel ?
+        Math.min(standard.duration,running.currentTime ?? 0) : standard.duration;
+      // Keep the painted outline between the ten-millisecond samples.
+      // Read it before cancelling the reveal. A closed dialog may have
+      // already discarded its mask, in which case use the nearest sample.
+      let first;
+      if (from && elapsed>=60 && elapsed%10 && !reduced.matches) {
+        const {clipPath,opacity,filter} = win.getComputedStyle(panel);
+        if (clipPath!=="none") first = {clipPath,opacity,filter,offset:0};
+      }
       stop();
       if (!from || signal.aborted || reduced.matches || elapsed<60 ||
           reason==="destroy" || reason==="anchorHidden" || reason==="error") return;
       const {button,box,source,frames} = from;
-      if (!panel.isConnected || !button.isConnected || !sameBox(button.getBoundingClientRect(),source)) return;
+      if (!panel.isConnected ||
+          (button && (!button.isConnected || !sameBox(button.getBoundingClientRect(),source)))) return;
       const shell = panel.ownerDocument.createElement("div");
       if (!shell.showPopover) return;
       shell.className = "gl-menu-return";
@@ -422,7 +444,7 @@ export function menuMotion(panel,signal) {
       Object.assign(shell.style,{pointerEvents:"none",left:box.left+"px",top:box.top+"px",
         width:box.width+"px",height:box.height+"px"});
       panel.after(shell);
-      const end = Math.min(frames.length-1,Math.round(elapsed/10));
+      const end = first ? elapsed/10 : Math.round(elapsed/10);
       returning = {shell,button,source,box,end};
       // Closing is unconditional, even if a beforetoggle listener
       // vetoes the decoration, detaches the host or reopens the menu.
@@ -435,8 +457,18 @@ export function menuMotion(panel,signal) {
       }
       // Start a quick dismissal at the currently visible outline. No
       // flash of the fully open panel if the finger released early.
-      const reverse = frames.slice(0,end+1).reverse().map(({clipPath,opacity,filter})=>({clipPath,opacity,filter}));
-      running = shell.animate(reverse,{duration:Math.min(240,end*7),easing:"ease-out"});
+      const reverse = first ? [first] : [];
+      for (let i=Math.floor(end);i>=0;i--) {
+        const {clipPath,opacity,filter} = frames[i];
+        reverse.push({clipPath,opacity,filter,offset:1-i/end});
+      }
+      const timing = {duration:Math.min(240,end*7),easing:"ease-out"};
+      running = shell.animate(reverse,timing);
+      // Return the trigger ink as the lens reaches it. Use the same
+      // clock as the shell and let the underlying opacity win at rest.
+      if (button) returning.fade = button.animate?.([
+        {opacity:0,offset:0},{opacity:0,offset:1-55/(end*10)},{offset:1},
+      ],timing);
       const animation = running;
       animation.onfinish = animation.oncancel = () => { if (running===animation) stop(); };
       reduced.addEventListener("change",stop);
@@ -459,13 +491,16 @@ export function menuMotion(panel,signal) {
         sameBox(source,previous.source) && sameBox(box,previous.box) ?
         previous.end*10*(1-progress) : 0;
       const frames = reveal(panel,box,source);
+      // A row context menu has a point origin and no button. Preserve
+      // that geometry too so dismissal can return to the original touch.
+      origin = {button,source,box,frames};
       if (button) {
         // Keep the opener visible through the first transparent frame.
         // Draw its existing ink in place until the new surface covers it.
         const fade = elapsed<55 ?
           button.animate?.([{opacity:win.getComputedStyle(button).opacity},{opacity:0}],55) : undefined;
         if (fade && elapsed) fade.currentTime = elapsed;
-        origin = {button,source,box,frames,fade};
+        origin.fade = fade;
         button.setAttribute("data-gl-menu-covered","");
       }
       play(panel,frames,true,elapsed);

@@ -195,9 +195,14 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     releaseTrack();
     if (changed) notify("change");
   }
-  function coast() {
+  function coast(released) {
     const active = track, {kinetic,low,high,length,reversed} = active;
     if (!kinetic.speed || !active.scrubbing || reduced.matches) return false;
+    // A stationary hold has a fresh up timestamp. A blocked event
+    // queue can instead deliver that up after the entire release
+    // would have elapsed. Never start a new throw from a stale lift.
+    const begin = win.performance.now();
+    if (begin-released>=glide.duration) return false;
     const from = field.valueAsNumber;
     if (from<=low || from>=high) return false;
     // Work in rail pixels. A slow release returns to the lift value.
@@ -211,7 +216,6 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     const velocity = Math.sign(speed)*Math.min(Math.abs(speed),limit*glide.curve.omega);
     if (!travel && Math.abs(velocity)/glide.curve.omega<.01) return false;
     const target = Math.min(high,Math.max(low,from+travel*scale));
-    const begin = win.performance.now();
     const events = new AbortController();
     // The pointer capture has ended. Keep interruption handling only
     // for the remaining frames and release it with the edit.
@@ -368,7 +372,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       // tension from there, even when the last move was past the stop.
       if (finger && axis && track===active) onOverrun?.(active.overrun);
     },
-    end({axis}) {
+    end({axis},event) {
       // Returning the thumb to its starting value discards the whole
       // preview, including edits to any associated text or error message.
       if ((finger && axis && axis !== (vertical ? "y" : "x")) || !ownsTrack() ||
@@ -376,7 +380,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
         restore();
         return false;
       }
-      if (!track.kinetic || !coast()) commit();
+      if (!track.kinetic || !coast(event.timeStamp)) commit();
       return false;
     },
     cancel:restore,
