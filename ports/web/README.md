@@ -1469,7 +1469,7 @@ Set `color` on the wrapper for the elapsed portion. Use `--gl-media-track` for t
 }
 ```
 
-Use `spring: {minimumLift: 90, releaseDuration: 280, releaseBounce: 0.12}` to sustain a short tap for 90 ms and tune the return. The default minimum is 72 ms. On touch, the solid cap compresses slightly once after the glass clears. Re-gripping keeps its current size and velocity. The animation never delays seeking or emits another change.
+Use `spring: {minimumLift: 90, releaseDuration: 280, releaseBounce: 0.12}` to sustain a short tap for 90 ms and tune the return. The default minimum is 72 ms. On touch, the solid cap compresses slightly once after the glass clears. Re-gripping keeps its current size and velocity. With the default precise seeking, the value commits once at lift while the cap settles.
 
 Set `max` to the track duration after loading metadata. Pause playback updates to the slider between `onBegin` and `onEnd`. Outside that interval use `timeline.setValue(seconds)` for playback updates. Call `timeline.refresh()` after changing range bounds, and `timeline.destroy()` when unmounting. The [Orbit player](../../site/orbit/player.mjs) shows rollback and track changes.
 
@@ -1492,6 +1492,31 @@ For continuous scrubbing (`step="any"`), a finger can catch the thumb anywhere w
 | `0` | Direct tracking along the visible thumb span. |
 
 After pickup, travel uses the full rail width. With a 10 px threshold, a 116 px drag along a 252 px rail advances by 106/252 of the range. After moving twice the threshold, the thumb eases through the starting position on reversal. A bare-rail press seeks to the contact unless `touch.thumbOnly` is set. Pen, mouse and numeric steps keep direct tracking. Intermediate touch samples can stretch the continuous thumb without sending extra `input` events.
+
+### Let a slider coast after lift
+
+Keep the default for frame-accurate seeking. For a continuous range that should carry a fast finger drag past lift, set `step="any"` and opt in at mount.
+
+```js
+const scrubber = mountMediaSlider(field, {
+  touch: {momentum: true},
+  invalidate: () => surface?.invalidate(),
+});
+```
+
+The lens starts closing at lift. The native range keeps sending `input` as its value moves. Use those events for the time label and `change` for the single seek at rest. Keep playback updates paused until `onEnd`. Catching the moving thumb commits its visible value before a new edit begins. Escape or `scrubber.cancel()` rolls the edit back. Calling `scrubber.setValue(seconds)` replaces it silently.
+
+A slow release moves slightly and returns to the lift value. A fast release keeps the last moving speed, even after holding still. To tune it, replace `true` with an object. Values are nonnegative.
+
+| Option | Default | Effect |
+| --- | ---: | --- |
+| `minSpeed` | 100 | Minimum speed in CSS px/s for a different landing value |
+| `projection` | 99 | Milliseconds of travel at release speed. Zero keeps the lift value as the target. |
+| `maxTravel` | 48 | Maximum travel in CSS px, bounded by the rail ends |
+| `velocityWindow` | 32 | Milliseconds of smoothing for release speed, independent of thumb stretch |
+| `duration` | 450 | Milliseconds until the release commits |
+
+Zero `duration`, `velocityWindow` or `maxTravel` disables coasting. Reduce Motion, a zero-duration media spring, bare-track presses, direct tracking, fixed steps, mouse, pen and keyboard keep precise seeking. For a plain range use `mountTouchSlider(field, {touchThreshold: "auto", touchMomentum: true})`.
 
 ## Search a collection
 

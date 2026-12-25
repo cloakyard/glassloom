@@ -8,6 +8,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- Web sliders can [coast after a finger drag](ports/web/README.md#let-a-slider-coast-after-lift). Opt in with `touch.momentum` on a media timeline or `touchMomentum` on a continuous touch slider. Precise seeking stays the default.
 - [Orbit](site/orbit/README.md) brings the film’s player to an offline HTML file. Drag the sleeve, scrub three tracks and compare the same artwork with a native SwiftUI reference.
 - Desktop and Web menus open from the button or contact point. In Orbit, hold the finish button and slide to a choice to preview it before lifting.
 - Desktop tabs and the Web `tabDockLayers` helper magnify the lettering under a moving selection. The current destination stays visible while dragging.
