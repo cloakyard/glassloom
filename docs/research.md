@@ -875,7 +875,29 @@ The [faster iPhone study](https://github.com/cloakyard/glassloom/actions/runs/51
 
 **Fast scrubs remain open.** At lift, Web matched all eight values within 0.000004 pt. On the four faster strokes SwiftUI then continued 13.86–15.64 pt along the rail before it stopped editing. The final iPhone cap position confirmed the movement. On the [iPadOS 26.5 simulator](https://github.com/cloakyard/glassloom/actions/runs/51762880900/job/160021970552), all four faster strokes moved 51 pt by lift. The binding moved another 14.85–19.01 pt in the same direction before settling. Both fixtures requested a 500 ms hold before lift.
 
-On all four fast iPad strokes, the first contact beyond 10 pt was at 11 pt and the next was at 15 pt. Allowing that next sample up to 15 px reduced the fast strokes’ error at lift from 3 pt to less than 0.00001 pt. All 28 earlier iPad results at lift were unchanged. Web commits once at lift, so the worst difference from the final iPad value rose from 16.01 to 19.01 pt. The inactive value and the next press still fail the independent replay checks.
+On all four fast iPad strokes, the first contact beyond 10 pt was at 11 pt and the next was at 15 pt. Allowing that next sample up to 15 px reduced the fast strokes’ error at lift from 3 pt to less than 0.00001 pt. All 28 earlier iPad results at lift were unchanged. The default Web slider commits once at lift, so the worst difference from the final iPad value rose from 16.01 to 19.01 pt. The inactive value and the next press still fail the independent replay checks.
+
+**Optional momentum.** The [Web slider](../ports/web/README.md#let-a-slider-coast-after-lift) estimates speed from moving finger samples. A critically damped spring starts at the lift value. At or above the speed threshold the default target includes 99 ms of travel. Below it, the thumb returns to the lift value. These are Glassloom parameters fitted to simulator behavior.
+
+[Chromium replay](../site/scripts/replay-control-input.mjs) kept the same lift value and one commit for individual and grouped events at 15, 30 and 60 Hz. The table compares the Web and SwiftUI bindings at rest in points of rail travel. Each row contains eight strokes, counted once. The strict 0.5 pt limit for the default mode still fails on fast strokes.
+
+| iOS or iPadOS 26.5 recording | Precise mean error | Momentum mean error | Momentum worst error |
+| --- | ---: | ---: | ---: |
+| [iPhone, slow and fast](https://github.com/cloakyard/glassloom/actions/runs/51762880900/job/160021970441) | 7.15 | 0.34 | 1.29 |
+| [iPad, slow and fast](https://github.com/cloakyard/glassloom/actions/runs/51777929353/job/160070380121) | 8.49 | 1.27 | 4.56 |
+| [iPhone, medium and immediate lift](https://github.com/cloakyard/glassloom/actions/runs/51777929353/job/160070380089) | 9.73 | 3.68 | 12.67 |
+| [iPhone, measured re-grips](https://github.com/cloakyard/glassloom/actions/runs/51777586092/job/160073861487) | 13.71 | 12.01 | 44.62 |
+| [iPad, measured re-grips](https://github.com/cloakyard/glassloom/actions/runs/51777586092/job/160073861649) | 6.78 | 0.65 | 2.01 |
+
+In the first medium-speed recording, XCTest requested 160 pt/s and a 500 ms pause on four strokes. SwiftUI continued 10.69 and 12.67 pt on the two forward strokes and returned to the lift value on both reverse strokes. The input speeds estimated by Web were within 0.04 px/s of each other, just below the threshold. The four immediate lifts at 240 pt/s all landed within 1.58 pt with momentum. Separately, the [browser tests](../site/scripts/test-touch-consumer.mjs) check steady 80 and 140 px/s drags at 15, 30, 60 and 120 Hz. A slow 15 Hz drag previously appeared to exceed 120 px/s when smoothing capped the sample interval.
+
+The [first iPad attempt](https://github.com/cloakyard/glassloom/actions/runs/51775118341/job/160061356651) stalled during delivery and eventually landed at 9%. Two fixed grips missed the thumb. These strokes are excluded. The fixture now locates the resting cap from the native percentage before each drag.
+
+Both [re-grip runs](https://github.com/cloakyard/glassloom/actions/runs/51777586092) captured all eight strokes. On iPad the four medium strokes crossed 10 pt at 12 or 12.5 pt. Waiting for the next outward sample at 14.5 or 15 pt reduced their lift errors from 2.5–3 pt to under 0.000001 pt. Across all eight strokes, mean landing error with momentum fell from 2.03 to 0.65 pt. These figures use the [updated pickup](https://github.com/cloakyard/glassloom/commit/ed03b49de97b5deef2732021f490db0b5bd8c5b9) in local Chromium 161 replay. It left the earlier 36 iPad lift values unchanged.
+
+The iPhone results include a dark forward stroke where 51 samples arrived together. At lift the binding had moved just 7.67 pt. The event reached the observer 1.39 s after its timestamp. Momentum increased the landing error on that stroke from 34.49 to 44.62 pt. Reproduce the stall on hardware before adjusting the spring to match it.
+
+On five eligible held slider frames from the [first medium-speed iPhone capture](https://github.com/cloakyard/glassloom/actions/runs/51777929353/job/160070380089), mean stripe-spacing error was 0.149 pt. Mean absolute RGB error within the outer two points of the rim was 14.24/255. [The comparison](../scripts/webgpu/compare.py) used software Vulkan and excluded one light return where stripes crossed the bevel. Physical iOS 27 and iPadOS 27 remain unverified.
 
 **Redraw requests.** Chromium 161 replayed a 500 ms Space press and a separate first-to-last picker update at 60 and 120 Hz. [Before](https://github.com/cloakyard/glassloom/commit/f005f7f6274c4dd6507667775b648c44096c48a9) and [after](https://github.com/cloakyard/glassloom/commit/89626afd5eac1b1bac0fb1e595d2770f1af57052), the sampled CSS pressure and selection positions were identical. The button requested 2 surface redraws, down from 30 and 60. The picker requested none, down from 22 and 43. These counts measure calls to `invalidate` before the renderer batches work.
 
