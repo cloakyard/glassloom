@@ -800,17 +800,20 @@ The [SwiftUI fixture](../reference/interaction/Controls.swift) raises three cont
 
 The [follow-up recording](https://github.com/cloakyard/glassloom/actions/runs/51738679917) revealed a measurement error. A slider return started near 196 pt, while the old probe assumed a mirrored start and included the uncovered stripe at 230 pt. The [reader](../scripts/sample-touch.py) now finds the blue fill endpoint and measures two stripes on the raised face, above and below the rail. It rejects missing rims and skips switch-off because the green rail hides the chart.
 
-| Held control | Frames | SwiftUI median span | Web median span | Previous rim error | Revised rim error |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Slider | 12 | 30.06 pt | 30.02 pt | 17.11 | 14.86 |
-| Switch | 4 | 18.33 pt | 18.28 pt | 18.17 | 14.68 |
-| Segmented picker | 8 | 38.64 pt | 38.61 pt | 12.43 | 9.42 |
+The [long strokes](https://github.com/cloakyard/glassloom/actions/runs/51747335623) and [mixed strokes](https://github.com/cloakyard/glassloom/actions/runs/51750231977) studies supplied 42 usable held frames from both device families in light and dark appearances. The table compares the [previous shader](https://github.com/cloakyard/glassloom/blob/cf675200/shaders/glass.wgsl) and the [revised upper rim](https://github.com/cloakyard/glassloom/blob/e741518d/shaders/glass.wgsl) on those same frames.
 
-Rim error is the mean absolute RGB difference in the outer 2 pt inside the lens, on a 0–255 scale. Each frame has equal weight. The [previous shader](https://github.com/cloakyard/glassloom/blob/9157d398/shaders/glass.wgsl) averaged 15.73 and the revision averaged 13.02. All 24 measured rims improved. Mean absolute spacing error stayed at 0.084 pt. The corrected spacing error for the [earlier refraction model](https://github.com/cloakyard/glassloom/blob/f455b1e3/shaders/glass.wgsl) was 0.720 pt.
+| Held control | Frames | Mean absolute spacing error | Previous rim error | Revised rim error |
+| --- | ---: | ---: | ---: | ---: |
+| Slider | 18 | 0.092 pt | 14.775 | 14.347 |
+| Switch | 9 | 0.132 pt | 15.197 | 14.562 |
+| Segmented picker | 15 | 0.110 pt | 9.240 | 8.373 |
+| All | 42 | 0.107 pt | 12.888 | 12.259 |
 
-The [vGPU comparison](../scripts/webgpu/compare.py) renders the same stripe pattern and approximate track colors with Dawn on Mesa llvmpipe. It omits labels, outer shadows and browser composition. The follow-up informed the slider correction. The dark iPhone recording had no eligible stripe measurements. Moving controls, physical hardware and version 27 need separate checks.
+Rim error is the mean absolute RGB difference in the outer 2 pt inside the lens, on a 0–255 scale. Each frame has equal weight. The upper lip now shades the band immediately inside the reflection. Dark sliders and switches also vary the shade around the curved ends. Each frame improved on this measure. Stripe spacing was unchanged to 0.001 pt.
 
-Use Node 24 with a WebGPU adapter. The first two commands run the regression checks without a simulator. For the comparison, install Pillow and NumPy and extract both [held frame artifacts](https://github.com/cloakyard/glassloom/actions/runs/51742610279) into `captures/`. Pass `--shader path/to/glass.wgsl` to test a saved revision against the same frames.
+The [vGPU comparison](../scripts/webgpu/compare.py) renders the same stripe pattern and approximate track colors with Dawn on Mesa llvmpipe. It omits labels, outer shadows and browser composition. These are calibration frames. Moving controls, physical hardware and version 27 need separate checks.
+
+Use Node 24 with a WebGPU adapter. The first two commands run the regression checks without a simulator. For the comparison, install Pillow and NumPy and extract the held frame artifacts for each family and study into separate subdirectories of `captures/`. The repository retains the measurements after the workflow artifacts expire. Pass `--shader path/to/glass.wgsl` to test a saved revision against the same frames.
 
 ```sh
 npm ci --prefix scripts/webgpu --ignore-scripts
