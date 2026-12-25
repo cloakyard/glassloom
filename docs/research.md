@@ -820,6 +820,21 @@ python3 scripts/webgpu/compare.py captures
 
 The [spring workflow](../.github/workflows/swiftui-springs.yml) extracts the frames after a controls study. On a push to `dev` that changes the reader, include `[replay controls RUN_ID]` in the commit message to reprocess a retained run. To inspect an original movie, run `python3 scripts/sample-touch.py light.mp4 light` alongside its gesture logs and read `heldSpacing` in `light/timeline.json`. Repeat for dark.
 
+### Touch reversals between frames
+
+The [input replay](../site/scripts/replay-control-input.mjs) feeds the same contact positions and timestamps to a packaged Web control twice. One run delivers each move separately. The other groups moves by display frame using `getCoalescedEvents()`. Both use a controlled clock with identical frame boundaries. With the site dependencies and Playwright Chromium installed, extract a controls artifact into `captures/` and run `node site/scripts/replay-control-input.mjs captures`.
+
+The [iPhone simulator recording](https://github.com/cloakyard/glassloom/actions/runs/51726276393) supplied 1,021 XCTest touch samples on iOS 26.5 (23F77). Chromium 161 on Linux replayed 14 drags at 60, 30 and 15 Hz. These are the largest differences between the two delivery methods across the 42 trials.
+
+| Quantity | [Earlier build](https://github.com/cloakyard/glassloom/commit/e4511313) | With touch history |
+| --- | ---: | ---: |
+| Switch position | 2.51 px | <0.01 px |
+| Switch tint | 15.87 percentage points | <0.01 percentage points |
+| Segmented picker position | 3.83 px | <0.01 px |
+| Continuous slider width | 0.76 px | <0.01 px |
+
+Each replay committed once. These comparisons measure Web input handling. They use contact logs independently of movie timing and cannot establish native tracking or latency. In the aligned dark forward stroke, a 116 pt drag moved the SwiftUI slider from 25% to about 67%. A 252 px Web rail with a 37 px thumb reached 79%. Compare the SwiftUI binding at each delivered event and the settled value over different grips and distances before changing the seek mapping.
+
 ### Bitmap layout and template tint
 
 A 64 × 40 RGBA coastline provides opaque, partly transparent and transparent landmarks. SwiftUI and Glassloom used the same bytes for intrinsic 1× and 2× assets, stretch, fit, two aspect-fill crops, two template opacities and a backdrop. Each window showed six states across center, top-left and bottom-right alignment, unclipped fill, a Regular capsule and restoration. Native captures used a 2× Mac on macOS 27.2.1. Linux used X11 and Wayland with software Vulkan at 1× and 2×. [SwiftUI fixture](../reference/interaction/BitmapReference.swift) · [Apple’s image sizing guide](https://developer.apple.com/documentation/swiftui/fitting-images-into-available-space) · [Apple’s template rendering mode](https://developer.apple.com/documentation/swiftui/image/templaterenderingmode/template)

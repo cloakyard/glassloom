@@ -1,0 +1,134 @@
+// Replay the contact JSON in a SwiftUI controls artifact. Only delivery
+// changes between trials. This measures batching error, not native latency.
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {mkdtemp,readFile,readdir,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {fileURLToPath} from "node:url";
+import {chromium} from "playwright";
+
+const root = process.argv[2];
+if (!root) throw Error("Pass a directory of extracted SwiftUI controls artifacts");
+const traces = [];
+for (const name of (await readdir(root,{recursive:true})).sort()) {
+  const match = /\d\d-(switch|picker|slider)-(?:repeat-)?(forward|return|on|off|short)\.json$/.exec(name);
+  if (!match) continue;
+  const points = JSON.parse(await readFile(join(root,name),"utf8"));
+  assert(points.length>2 && points[0].phase==="down" && points.at(-1).phase==="up",name);
+  for (const [i,p] of points.entries()) {
+    assert([p.x,p.y,p.seconds].every(Number.isFinite) && p.seconds>=(points[i-1]?.seconds ?? 0),name);
+    if (i && i<points.length-1) assert.equal(p.phase,"move",name);
+  }
+  traces.push({name,kind:match[1],reverse:["return","off"].includes(match[2]),points});
+}
+assert.equal(new Set(traces.map(t=>t.kind)).size,3,"Expected slider, switch and picker contacts");
+
+async function replay({src,traces}) {
+  const {mountSwitch,mountPicker,mountMediaSlider} = await import(src);
+  // Use exactly the same frame boundaries even for fractional timestamps
+  // at the end of a stroke. No wall clock, timers or animation sleeps.
+  let now, id = 0;
+  const pending = new Map();
+  Object.defineProperty(performance,"now",{value:()=>now});
+  window.requestAnimationFrame = fn=>{ pending.set(++id,fn); return id; };
+  window.cancelAnimationFrame = id=>pending.delete(id);
+
+  function trial({points,kind,reverse},hz,batch) {
+    now = 0;
+    const host = document.body.appendChild(document.createElement("div"));
+    host.style.cssText = "width:252px;margin:64px";
+    const toggle = kind==="switch", picker = kind==="picker";
+    host.innerHTML = toggle ? '<span><input type="checkbox"></span>' : picker ?
+      '<div class="gl-segmented"><button role="radio">Near</button><button role="radio">Mid</button><button role="radio">Far</button></div>' :
+      '<div><input type="range" style="width:252px" step="any" min="0" max="1"></div>';
+    const el = host.querySelector(picker ? ".gl-segmented" : "input");
+    if (toggle) el.checked = reverse;
+    else if (!picker) el.value = reverse ? .75 : .25;
+    let selection = reverse ? 2 : 0, commits = 0;
+    el.onchange = ()=>commits++;
+    const control = toggle ? mountSwitch(el) : picker ?
+      mountPicker(el,i=>{ commits++; selection=i; control.update(i); }) :
+      mountMediaSlider(el,{width:37,height:24});
+    if (picker) control.update(selection);
+    // Translate each original contact to its initial grip in the fixture.
+    const box = el.getBoundingClientRect();
+    const x = box.left+box.width/2+(reverse ? 1 : -1)*(toggle ? 12 : picker ? 84 : 58);
+    const events = points.map(p=>{
+      const e = new PointerEvent("pointer"+p.phase,{pointerId:1,pointerType:"touch",isPrimary:true,
+        clientX:x+p.x-points[0].x,clientY:box.top+box.height/2+p.y-points[0].y,
+        bubbles:true,cancelable:true,buttons:p.phase==="up" ? 0 : 1});
+      Object.defineProperty(e,"timeStamp",{value:1000+p.seconds*1000});
+      return e;
+    });
+    const frames = [];
+    let i = 0;
+    for (let f=0;f<Math.ceil((points.at(-1).seconds+.6)*hz);f++) {
+      const end = 1000+f*1000/hz;
+      while (i<events.length && events[i].timeStamp<=end) {
+        const first = i;
+        let e = events[i++];
+        if (batch && e.type==="pointermove") {
+          while (events[i]?.type==="pointermove" && events[i].timeStamp<=end) e = events[i++];
+          const samples = events.slice(first,i);
+          Object.defineProperty(e,"getCoalescedEvents",{value:()=>samples});
+        }
+        now = e.timeStamp;
+        el.dispatchEvent(e);
+      }
+      now = end;
+      const callbacks = [...pending.values()];
+      pending.clear();
+      for (const draw of callbacks) draw(now);
+      const face = toggle ? 22*Number(control.rail.style.getPropertyValue("--gl-slide") || +el.checked) :
+        picker ? 84*Number(el.style.getPropertyValue("--gl-index")) :
+        37*new DOMMatrix(control.thumb.style.transform || "none").a;
+      const tint = toggle ? parseFloat(control.rail.style.getPropertyValue("--gl-tint") ||
+        100*Number(control.rail.hasAttribute("data-gl-on"))) : 0;
+      frames.push({face,tint});
+    }
+    const value = toggle ? el.checked : picker ? selection : el.valueAsNumber;
+    control.destroy();
+    host.remove();
+    if (pending.size) throw Error("Detached control kept a pending frame");
+    return {frames,commits,value};
+  }
+
+  const results = [];
+  for (const trace of traces) for (const hz of [60,30,15]) {
+    const a = trial(trace,hz,false), b = trial(trace,hz,true);
+    if (a.commits!==1 || b.commits!==1 || a.value!==b.value) throw Error("Commit mismatch in "+trace.name);
+    const peak = key=>Math.max(...a.frames.map((frame,i)=>Math.abs(frame[key]-b.frames[i][key])));
+    results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint")});
+  }
+  return results;
+}
+
+const scratch = await mkdtemp(join(tmpdir(),"glassloom-input-"));
+let browser;
+try {
+  const builder = fileURLToPath(new URL("../../ports/web/build.mjs",import.meta.url));
+  const build = join(scratch,"web");
+  const version = execFileSync(process.execPath,[builder,build],{encoding:"utf8"}).trim();
+  browser = await chromium.launch();
+  const page = await browser.newPage({hasTouch:true});
+  await page.route("http://localhost/**",route=>{
+    const path = new URL(route.request().url()).pathname;
+    if (path==="/") return route.fulfill({contentType:"text/html",
+      body:'<!doctype html><link rel="stylesheet" href="layout.css"><body></body>'});
+    return route.fulfill({path:join(build,version,path)});
+  });
+  await page.goto("http://localhost/");
+  const results = await page.evaluate(replay,{src:"/index.mjs",traces});
+  assert.deepEqual(await page.pageErrors(),[]);
+  console.log(version,chromium.name(),browser.version(),traces.length,"drags");
+  for (const kind of ["switch","picker","slider"]) {
+    const rows = results.filter(r=>r.kind===kind);
+    console.log(kind,rows.length,"trials, peak differences",Math.max(...rows.map(r=>r.px)),"px,",
+      Math.max(...rows.map(r=>r.tint)),"tint percentage points");
+  }
+  for (const row of results) assert(row.px<.01 && row.tint<.01,JSON.stringify(row));
+} finally {
+  await browser?.close();
+  await rm(scratch,{recursive:true,force:true});
+}
