@@ -1330,7 +1330,9 @@ export async function checkPressMotion(page,src) {
       const symbol = document.createElementNS("http://www.w3.org/2000/svg","svg");
       view.prepend(symbol);
       bar.style.setProperty("--gl-editor-tint","#ff0000");
+      let iconPaints = 0;
       const layers = tabDockLayers(dock,{paintIcon(ctx) {
+        iconPaints++;
         ctx.fillStyle = "#0000ff";
         ctx.fillRect(0,0,24,24);
       }});
@@ -1347,6 +1349,50 @@ export async function checkPressMotion(page,src) {
         }
         if (bottom<0 || top===height || top<=bottom)
           throw Error("Phone label missing or overlapping its icon "+[bottom,top]);
+        // On the flat face the shader scales the ink around the finger.
+        // Project the blue square through that scale. Its visible centre
+        // must stay on its own tab, including when the drag reverses.
+        function projectedIcon(type,dx) {
+          view.dispatchEvent(point(type,step+dx));
+          tick(600);
+          const box = bar.getBoundingClientRect();
+          const {foreground:c} = layers[0].material(box,2,false);
+          const bounds = layers[0].paintBounds(box);
+          const lens = dock.indicator.firstChild.getBoundingClientRect();
+          const {magnification} = layers[1].material(lens,2,false);
+          const data = c.getContext("2d").getImageData(0,0,c.width,c.height).data;
+          let sum = 0, count = 0;
+          for (let i=0;i<data.length;i+=4) {
+            if (data[i+2]-data[i]<=120) continue;
+            sum += i/4%c.width+.5;
+            count++;
+          }
+          if (!count || magnification<=1) throw Error("Missing magnified phone symbol");
+          const source = bounds.x+sum/count*bounds.width/c.width;
+          const pivot = lens.x+lens.width/2;
+          // The phone plate widens under a stationary finger. Its optical
+          // centre follows the spread, but the tab's hit box stays put.
+          const target = view.getBoundingClientRect();
+          const x = target.x+target.width/2;
+          const expected = bounds.x+(x+Math.min(dx,5.5)-box.x)*bounds.width/box.width;
+          if (Math.abs(x-b.x-b.width/2)>.5 || Math.abs(pivot-expected)>.6)
+            throw Error("Phone lens left its spread position "+[x,pivot,expected]);
+          return pivot+(source-pivot)*magnification;
+        }
+        const held = projectedIcon("down",0), paints = iconPaints;
+        const phone = dock.indicator.firstChild.getBoundingClientRect();
+        for (const dx of [-12,-3,80]) {
+          const moved = projectedIcon("move",dx);
+          if (Math.abs(moved-held)>.6 || iconPaints!==paints)
+            throw Error("Dragging displaced or repainted the symbol "+[held,moved,paints,iconPaints]);
+        }
+        // The iOS 26.5 Simulator moved the lens about 6 pt on an 80 pt
+        // pull, preserving the outline in both appearances.
+        const pulled = dock.indicator.firstChild.getBoundingClientRect();
+        if (Math.abs(pulled.x-phone.x-6)>.6 || Math.abs(pulled.width-phone.width)>.5 ||
+            Math.abs(pulled.height-phone.height)>.5)
+          throw Error("Phone end pull changed the held outline");
+        view.dispatchEvent(point("cancel",step));
       } finally {
         layers.forEach(layer=>layer.destroy());
         symbol.remove();

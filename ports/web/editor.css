@@ -378,9 +378,10 @@
 }
 @media (any-pointer: coarse) {
   .gl-destinations[data-gl-dock] {
-    --gl-accent: var(--gl-editor-tint, light-dark(#03439b, #84d8ff));
+    --gl-accent: var(--gl-editor-tint, light-dark(#0036b8, #20deff));
   }
   .gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) [data-gl-section] > [role=tab] {
+    gap: 5px;
     font-size: .6875rem;
     font-weight: 500;
   }

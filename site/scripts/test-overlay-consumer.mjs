@@ -179,7 +179,7 @@ export async function checkDockLens(page, src, backend) {
             const [plateLayer,glassLayer] = tabDockLayers({
               indicator:dock.indicator, get lift() { return pressure; },
               get deformation() { return deformation; }
-            });
+            },{elasticity:.1});
             for (const dark of [true,false]) {
               const widths = [];
               const samples = [0,.5,1].map(value=>{
@@ -194,7 +194,8 @@ export async function checkDockLens(page, src, backend) {
                 throw Error("Tab fill snapped during release "+samples);
             }
             // Exercise the actual lens bounds sent to the shader, keeping
-            // pressure and tab spacing fixed through a sweep and end pull.
+            // pressure and spacing fixed. Explicit elasticity opts into
+            // compression on an end pull as well as a stretch on a sweep.
             const [rest,sweep,end] = [0,1,-1].map(value=>{
               deformation = value;
               plateLayer.material(box,1,false);
@@ -271,6 +272,37 @@ export async function checkDockLens(page, src, backend) {
           plate.destroy();
           optic.destroy();
         }
+        // Vertical stripes should split along both horizontal lips of
+        // the raised tab. Isolate dispersion from the bend and keyline.
+        await settled(0);
+        send("pointerdown",0,"touch");
+        await settled(3);
+        const layers = tabDockLayers(dock);
+        const material = layers[1].material;
+        let separate = false;
+        layers[1].material = (...args)=>{
+          const lens = material(...args);
+          return separate ? lens : {...lens,dispersion:0};
+        };
+        surface.setLayout({layers});
+        await frame();
+        await frame();
+        const neutral = pixels;
+        separate = true;
+        surface.invalidate();
+        await frame();
+        const box = face.getBoundingClientRect();
+        function difference(y) {
+          const x = Math.round(1.5*(box.left+box.width/2));
+          const start = 4*(read.canvas.width*Math.floor(1.5*y)+x-20);
+          let peak = 0;
+          for (let i=start;i<start+40*4;i++)
+            peak = Math.max(peak,Math.abs(pixels[i]-neutral[i]));
+          return peak;
+        }
+        if (difference(box.top+2)<5 || difference(box.bottom-2)<5 || difference(box.top+box.height/2))
+          throw Error(backend+" tab dispersion missing on a lip or leaking into the face");
+        send("pointercancel",0,"touch");
       } finally {
         surface?.destroy();
         dock.destroy();

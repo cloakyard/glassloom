@@ -286,7 +286,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const {grip,left,right} = drag;
     const raw = grip.left+dx;
     const edge = Math.max(left,Math.min(right-grip.width,raw));
-    const limit = spring.edgeTravel ?? (drag.slots ? 2.75 : Math.min(16,grip.width*.14));
+    // At an 80 pt pull the phone lens moves about twice as far as the
+    // tablet lens. The spreading plate adds a little to the grip travel.
+    const limit = spring.edgeTravel ?? (drag.direct
+      ? (drag.slots ? 2.75 : 5.5) : Math.min(16,grip.width*.14));
     const at = limit && spring.duration ? edge+limit*Math.tanh((raw-edge)/limit) : edge;
     const offset = at-grip.left, delta = offset-drag.offset;
     if (delta || release) {

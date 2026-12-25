@@ -100,7 +100,7 @@ export function tabDockLayers(dock, options = {}) {
   const pointer = {zoom:options.zoom ?? 1.14,overhangX:options.overhangX ?? 0,
     overhangY:options.overhangY ?? 0,spread:options.spread ?? 0};
   let lift = 0, moving = false, outset = 0, inset = 0, geometry = direct, focus = 1;
-  let plateProfile;
+  let plateProfile, slots;
   let flight, previousCenter, launchCenter, launchLift = 0, caught = 0;
   function land() {
     flight = previousCenter = undefined;
@@ -258,18 +258,19 @@ export function tabDockLayers(dock, options = {}) {
     outset = lift*padding;
     // The plate rises by 1.5 px per side with a 4 px inset. Allocate
     // its largest texture once, including when motion reverses in flight.
-    inset = trim*(1-.375*lift);
+    const rise = top ? .375*trim : touch ? Math.min(1.5,padding) : 0;
+    inset = trim-rise*lift;
     const height = box.height-2*inset;
-    const plateBox = {width:box.width+2*padding,height:box.height-1.25*trim};
-    // The tablet's end pull shifts the capsule without squeezing it.
+    const plateBox = {width:box.width+2*padding,height:box.height-2*(trim-rise)};
+    // The touch bar's end pull shifts the capsule without squeezing it.
     // An explicit elasticity still controls both directions on all sizes.
     const shape = dock.deformation ?? 0;
-    const strain = geometry===pointer || (geometry===tablet && shape<0 && autoElasticity)
+    const strain = geometry===pointer || (shape<0 && autoElasticity)
       ? 0 : elasticity*shape;
     // A short label still needs a finger-sized shoulder. The SwiftUI
     // three-tab bar lifts an 89 × 52 slot to about 116 × 73 points.
     let extra = geometry.overhangX;
-    if (autoWidth && geometry===direct) extra = Math.max(overhangX,Math.min(.24,.38*grip.height/grip.width));
+    if (autoWidth && geometry===direct) extra = Math.max(overhangX,Math.min(.26,.415*grip.height/grip.width));
     if (autoWidth && geometry===tablet) extra = Math.min(.24,16/(grip.width+6));
     const sx = (1+extra*lift)*(1+strain);
     const overY = geometry===direct && options.overhangY===undefined
@@ -277,7 +278,7 @@ export function tabDockLayers(dock, options = {}) {
     const sy = (1+overY*lift)*(1-strain*(strain>0 ? 1.6 : 1.2));
     face.style.scale = sx+" "+sy;
     // Follow the spread ink, leaving the hit targets and grip untouched.
-    face.style.translate = geometry===tablet && outset ? (2*(center-box.x)/box.width-1)*outset+"px" : "";
+    face.style.translate = touch && outset ? (2*(center-box.x)/box.width-1)*outset+"px" : "";
     const opacity = 1-lift*lift*(3-2*lift);
     const resting = [grip.x-box.x,grip.y-box.y,grip.width,grip.height-2*inset];
     moving = lift>0;
@@ -306,6 +307,9 @@ export function tabDockLayers(dock, options = {}) {
       return cache(plateBox,scale,key,(ctx,w,h)=>{
         ctx.scale(w/box.width,1);
         paint(ctx,w,h,selected);
+        // Cache the source intervals with the artwork. They follow the
+        // measured layout, including unequal widths, gaps and RTL.
+        if (selected) slots = layout.map(({b})=>[(b.x-box.x)/box.width,b.width/box.width]);
       });
     }
     const base = variant(plain,false);
@@ -349,7 +353,26 @@ export function tabDockLayers(dock, options = {}) {
       ctx.beginPath();
       ctx.roundRect(...region,geometry===pointer ? 0 : region[3]/2);
       ctx.clip();
-      ctx.drawImage(accentInk.foreground,-outset,0,width,height);
+      const image = accentInk.foreground;
+      if (geometry!==direct || zoom===1 || !edgeDepth || !lift) {
+        ctx.drawImage(image,-outset,0,width,height);
+        return;
+      }
+      // The shader magnifies around the moving lens. Inverse-project each
+      // symbol's centre to keep it over its own tab as the rim crosses it.
+      // Copy only the visible slots, at 1:1 scale at full lift. A shared
+      // crop boundary keeps neighbouring labels from painting twice.
+      const inverse = 1/(1+(zoom-1)*lift);
+      const pivot = rect[0]+rect[2]/2;
+      for (const [start,span] of slots) {
+        const left = start*width-outset;
+        if (left>=rect[0]+rect[2] || left+span*width<=rect[0] || !span) continue;
+        const crop = span*inverse;
+        const source = start+(span-crop)/2;
+        const dest = pivot+(left-pivot)*inverse;
+        ctx.drawImage(image,source*image.width,0,crop*image.width,image.height,
+          dest,0,crop*width,height);
+      }
     })};
   });
   const lens = editorLayer(marker,(_box,_scale,dark)=>{

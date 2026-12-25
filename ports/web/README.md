@@ -93,23 +93,23 @@ const dock = mountTabDock(tabs, {adaptive: {container: editor, invalidate: () =>
 surface = mountSurface({...options, layers: tabDockLayers(dock)})
 ```
 
-The lens follows small horizontal movements before the gesture locks. The buttons stay in place and a drag commits on release. On a phone, the rim can cross two symbols at once. Only the parts inside the lens carry the accent. On a tablet, the whole destination label changes color. A fully raised tablet lens reuses the lettering until the destination or appearance changes.
+The lens follows small horizontal movements before the gesture locks. The buttons stay in place and a drag commits on release. On a phone, each magnified symbol stays centered over its label as the bar spreads. The rim can cross two symbols at once. Only the parts inside the lens carry the accent. On a tablet, the whole destination label changes color. A fully raised tablet lens reuses the lettering until the destination or appearance changes.
 
 The press spring adds 3 px per edge by default. The table shows the additional expansion at full lift. With a mouse the zoom peaks at the center of each tab and falls to 1× between tabs.
 
 | Input and layout | Extra width | Extra height | Bar spread | Zoom |
 | --- | --- | --- | --- | --- |
-| Touch or pen, phone or short | 15.5–24% | Up to 13 px, capped at 25% | 5% | 1.17× |
+| Touch or pen, phone or short | 15.5–26% | Up to 13 px, capped at 25% | 5% | 1.17× |
 | Touch or pen, tablet or wide | Up to 16 px, capped at 24% | 10% | 6.6% | 1.015× |
 | Mouse | 0 | 0 | 0 | Up to 1.14× |
 
-The bar widens around its center as space allows. On tablets and wide layouts, the lens changes width in the middle third of the distance between tab centers. Set `adaptive.spring.widthTransition` to a fraction above 0 and up to 1 to adjust that interval. The lens follows the same path on reversal.
+The bar widens around its center as space allows. The touch lens follows the expanded bar. On a phone the plate also grows by up to 1.5 px above and below the buttons. On tablets and wide layouts, the lens changes width in the middle third of the distance between tab centers. Set `adaptive.spring.widthTransition` to a fraction above 0 and up to 1 to adjust that interval. The lens follows the same path on reversal.
 
-Pulling past the end preserves the tablet lens shape. The grip travels up to 2.75 px beyond the end. Bar spread shifts the lens slightly farther. Phone and short layouts compress the lens at the ends. Set `adaptive.spring.edgeTravel` to override the travel limit in pixels. Zero stops at the edge.
+Pulling past either end preserves the touch lens shape. The grip travels up to 5.5 px on phone and short layouts or 2.75 px on tablet and wide layouts. Bar spread shifts the lens slightly farther. Set `adaptive.spring.edgeTravel` to override the grip travel limit in pixels. Zero stops at the edge.
 
 Pass `overhangX`, `overhangY` or `spread` as fractions to override the corresponding column for all inputs. For example, `tabDockLayers(dock, {zoom: 1.1, spread: 0})` keeps the bar still. On a touch tablet the plate is inset up to `plateInset` (4 CSS px) at the top and bottom. The resting plate keeps at least 44 px of height. The inset never shrinks the hit targets. Set `--gl-tab-selection` to a canvas color for the resting capsule.
 
-The read-only `dock.deformation` ranges from −1 at full resistance to 1 at full stretch. The default maximum stretch is 10%. An explicit `elasticity` from 0 to 0.25 controls both stretch and compression on all touch layouts. Zero keeps the pressure lift and resistance without changing the lens proportions.
+The read-only `dock.deformation` ranges from −1 at full resistance to 1 at full stretch. By default the lens stretches by up to 10% on a sweep. To also compress it during an outward pull, pass an explicit `elasticity` to `tabDockLayers`. A value of 0.1 allows 10% in each direction. The maximum is 0.25. Zero keeps the pressure lift and resistance without changing the lens proportions.
 
 The magnifier rises with travel on a quick switch. Catching it mid-glide preserves its current lift. `settleWidth` controls the rise and landing distance as a fraction of the destination width (default 0.16). For touch and pen, `edgeDepth` limits how far the rounded ends pull lettering inward (default 7 CSS px). `dispersion` controls color separation at the edge (0–1, default 0.6 for touch and pen, 0.2 for a mouse). Set it to zero to keep only magnification and refraction.
 
@@ -340,7 +340,7 @@ surface.destroy(); // When the host view is removed
 | `role` in a material | Choose `surface`, `button`, `menu`, `slider`, `switch` or `pull-sheet`. A group uses the surface role. The host supplies button `pressed` state and thumb `lift` from 0 to 1. Set `refracts: false` to disable displacement. |
 | `magnification` | An optional center scale for a lifted `slider` or `switch`. The default of 1 preserves the existing lens. Use a finite value ≥ 1, for example `1 + 0.14 * dock.lift`. The lens samples layers beneath it, including foreground artwork. Place the track or symbols before the lens in the layer list. |
 | `lensOpacity` | Fade a standalone `slider` or `switch` from the original pixels (0) to the full lens (1, the default). This includes the rim. Foreground artwork on the same layer stays visible. `tabDockLayers` handles the fade automatically. |
-| `dispersion` | For `pull-sheet` this is a fraction of the bend (see below). For other single lenses this sets the maximum red-to-blue separation from 0 to 1 CSS px. The `lift.dispersion` profile defaults to 0.2 times the lift for sliders and switches. Ordinary panels, buttons and menus use `surface.dispersion` (default 0). These and the raised controls require refraction and either a positive frost radius or an active magnifier. Disabled for inactive and high-contrast rendering. |
+| `dispersion` | For `pull-sheet` this is a fraction of the bend (see below). For `controlBevel: "tab"` it blends the rim from neutral (0) to full color separation (1) over a radius of up to 2 CSS px. Other single lenses use a maximum red-to-blue separation of 0 to 1 CSS px. The `lift.dispersion` profile defaults to 0.2 times the lift for sliders and switches. Ordinary panels, buttons and menus use `surface.dispersion` (default 0). Disabled for inactive and high-contrast rendering. |
 
 For a clear sheet sliding over a live backdrop, add `editorLayer(panel, () => ({role: "pull-sheet"}))` to the layer stack. Give the panel a uniform CSS corner radius, move the full panel with a transform and call `surface.invalidate()` after each move. The host handles input and dimming. Keep labels and buttons above the sheet. Omit `strength`, `standard` and `bend`.
 

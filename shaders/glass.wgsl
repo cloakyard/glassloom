@@ -202,24 +202,30 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     let travel = select(power * bend * screen / max(material.half_size, vec2f(1)), vec2f(0), tab);
     let offset = travel - screen * material.diameters.z;
     let width = max(1.0, min(select(5.0, 10.0, tab) * material.scale, 0.35 * material.radius));
-    let turn = smoothstep(-width, 0.0, distance);
     let depth = select(bend * 0.45, min(bend, 0.85 * width), tab);
     // A raised tab extends past its bar. The round ends fold the
-    // lettering inward, while the lips transmit the exposed backdrop.
+    // lettering inward. At the top and bottom the bend reverses and
+    // peaks early, carrying the exposed backdrop inside the plate.
     let lip = select(0.0, smoothstep(0.72, 1.0, abs(normal.y)), tab);
-    let ray = mix(offset, -normal * depth * vec2f(1.0, 1.0 - lip), turn);
+    let turn = smoothstep(-width, -0.34 * width * lip, distance);
+    // Keep the face zoom through the ends of a tab. Replacing it with
+    // the bevel alone can cancel the bend entirely on a wide symbol.
+    let shoulder = select(0.0, offset.x, tab);
+    let ray = mix(offset, vec2f(shoulder, 0.0) - normal * depth * vec2f(1.0, 1.0 - 1.88 * lip), turn);
     let uv = (pixel + ray) / texture_size;
     var color = textureSampleLevel(backdrop, filtering, uv, 0.0).rgb;
     if tab && turn > 0.0 {
-        // Split only the bending portion of the ray. Integrate along the
-        // normal, keeping tangential strokes crisp on a moving boundary.
-        let split = material.diameters.x * turn * 0.5;
-        let span = normal * (split + 0.25 * material.scale * turn) / texture_size;
+        // Widen the ray footprint towards the crest. Stagger the two
+        // colour samples across the normal so the flat lips still bend
+        // vertical detail. A neutral field stays neutral at every angle.
+        let tangent = vec2f(-normal.y, normal.x);
+        let footprint = min(0.30 * depth, 2.0 * material.scale) * turn;
+        let span = (0.82 * normal + 0.57 * tangent) * footprint / texture_size;
         let inner = textureSampleLevel(backdrop, filtering, uv - span, 0.0).rgb;
         let outer = textureSampleLevel(backdrop, filtering, uv + span, 0.0).rgb;
-        let weight = split / max(0.0001, split + 0.25 * material.scale * turn);
         let middle = 0.5 * color + 0.25 * (inner + outer);
-        color = mix(middle, vec3f(inner.r, middle.g, outer.b), weight);
+        let split = material.diameters.x / material.scale;
+        color = mix(middle, vec3f(outer.r, middle.g, inner.b), split);
     } else if turn > 0.0 {
         // The footprint widens toward the crest. Reuse its opposite
         // samples for the spectrum, so a flat field stays achromatic.

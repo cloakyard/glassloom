@@ -818,7 +818,22 @@ We compared the previous dock (`0152b423`) and the revised one with that iPad re
 | Selection rim | 22.86 | 16.69 | 30.90 | 16.82 |
 | Whole bar and selection | 21.99 | 12.98 | 23.60 | 14.40 |
 
-Across 22 Web frames, including four positions between Routes and Saved in each appearance, software WebGL 2 and WebGPU differed by at most one channel level in Chromium 161. The native comparison still shows differences in typography and the rim. These samples do not establish physical touch latency, display color or behavior on OS 27.
+#### Pausing between Map and Routes
+
+The [iPhone 17 follow-up](https://github.com/cloakyard/glassloom/actions/runs/51821801082/job/160274717351) added the same two pauses and binding samples as the iPad. Chromium 161, Firefox 162 and WebKit 27.2 on Linux each matched 640 delivered iPhone selections and 551 iPad selections, plus all 40 release checks across both appearances.
+
+The phone lens followed the widening bar. At one third and two thirds of the drag its center was about 100 and 130 pt from the left of the centered 320 pt crop. Using the original hit boxes gave 102.7 and 131.3 px. Following the visible plate gave 99.9 and 130.0 px. Magnifying around the finger alone also displaced a symbol by 2.04 px on a 12 px drag. The [dock test](../site/scripts/test-editor-consumer.mjs) now checks that the projected center stays within 0.6 px on drag and reversal without repainting the symbol.
+
+The table compares `91cf148a` with the revised dock in Chromium 161 using software WebGL 2. Values are mean absolute RGB differences per channel out of 255, equally weighted over both pauses in light and dark appearances. Each pair uses the same approximate SwiftUI capsule mask at capture scale (3× phone, 2× tablet). Here the rim includes the inner 9 pt to cover the refracted lettering.
+
+| Layout | Whole lens before | Revised | Rim before | Revised |
+| --- | ---: | ---: | ---: | ---: |
+| Phone | 20.21 | 15.26 | 24.72 | 20.15 |
+| Tablet | 17.03 | 14.20 | 23.60 | 18.40 |
+
+On the phone an 80 pt outward pull moved the lens about 6 pt without squeezing it. Previously the Web lens moved 12 px and changed from 114 × 73 to 103 × 82 px. It now moves 5.8 px and stays at 116 × 73 px. Apps can still opt into compression with [`elasticity`](../ports/web/README.md#magnify-labels-under-a-moving-tab).
+
+Across 40 settled frames covering rest, lift, both pauses, outward pulls and opposite-brightness backgrounds, software WebGL 2 and WebGPU differed by at most one channel level. The native type, symbols and rim highlights still differ. These samples do not establish physical touch latency, display color or behavior on OS 27.
 
 ### Web button pressure
 
