@@ -86,7 +86,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          sparse-checkout: scripts
+          sparse-checkout: |
+            scripts
+            ports/web
+            shaders
       - name: Select this capture or replay an earlier controls run
         id: source
         run: |
@@ -113,6 +116,12 @@ jobs:
             /usr/bin/python3 scripts/sample-touch.py "${movies[0]}" "$folder"
             jq -e '.heldSpacing' "$folder/timeline.json"
           done
+      - name: Compare the current Web shader with the eligible SwiftUI frames
+        run: |
+          sudo apt-get install -y --no-install-recommends libvulkan1 mesa-vulkan-drivers
+          npm ci --prefix scripts/webgpu --ignore-scripts --no-audit --no-fund
+          /usr/bin/python3 scripts/webgpu/compare.py capture | tee capture/optics.txt
+        shell: bash
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
@@ -120,6 +129,7 @@ jobs:
           path: |
             capture/**/conditions.json
             capture/**/timeline.json
+            capture/optics.txt
             capture/**/*-held.png
             capture/**/*-released.png
           if-no-files-found: error
