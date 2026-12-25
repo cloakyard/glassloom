@@ -129,6 +129,9 @@ jobs:
           path: |
             capture/**/conditions.json
             capture/**/timeline.json
+            capture/**/*-switch-*.json
+            capture/**/*-picker-*.json
+            capture/**/*-slider-*.json
             capture/optics.txt
             capture/**/*-held.png
             capture/**/*-released.png
