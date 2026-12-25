@@ -358,6 +358,16 @@ export async function checkMediaSlider(page,src) {
       close(5);
       send("pointercancel",at(0));
       close(10);
+      // One return stroke on iPad began about 25 px from the settled
+      // centre. Picking up the lifted width must not preview a rail seek.
+      const held = 5+20*.6547619104385376;
+      timeline.setValue(held);
+      send("pointerdown",at(184));
+      close(held);
+      send("pointermove",at(164));
+      close(held-20*10/252);
+      send("pointercancel",at(164));
+      close(held);
       // Grabbing the outside rim leaves only 8 px before the edge.
       // Reach the near limit, then reverse with the ordinary threshold.
       timeline.setValue(24);

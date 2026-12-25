@@ -258,7 +258,10 @@ export function mountMediaSlider(field,options = {}) {
   },{signal});
   const slider = mountTouchSlider(field,{
     inset:width/2,gripRadius,mouse:true,previewOnPress:true,thumbOnly:touch.thumbOnly,
-    touchThreshold:touch.dragThreshold,touchGripRadius:options.gripRadius ?? Math.max(22,width/2),
+    touchThreshold:touch.dragThreshold,
+    // A lifted thumb can settle more than 22 px from the finger. Use
+    // its contact width when picking it up again for a return stroke.
+    touchGripRadius:options.gripRadius ?? Math.max(22,width/2,touch.width/2),
     onOverrun:motion.overrun,
     onSample(time,span,history,fractionAt) {
       if (history) for (const point of history) motion.move(fractionAt(point),point.timeStamp,span);
