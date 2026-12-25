@@ -71,7 +71,7 @@ async function replay({src,traces}) {
   window.requestAnimationFrame = fn=>{ pending.set(++id,fn); return id; };
   window.cancelAnimationFrame = id=>pending.delete(id);
 
-  function trial({points,kind,reverse,offset},hz,batch,threshold,momentum=false,probes) {
+  function trial({points,kind,reverse,offset},hz,batch,{threshold,momentum=false,probes,recorded=false}={}) {
     now = 0;
     const host = document.body.appendChild(document.createElement("div"));
     host.style.cssText = "width:252px;margin:64px";
@@ -100,10 +100,22 @@ async function replay({src,traces}) {
       return e;
     });
     const frames = [];
-    const up = events.at(-1).timeStamp;
+    // In a recorded packet only the last sample has a binding. Keep
+    // each original event timestamp for velocity, and advance the
+    // display to the packet's actual receipt before dispatching it.
+    const receipt = events.map(e=>e.timeStamp);
+    if (recorded) {
+      for (let i=points.length-1;i>=0;i--) {
+        const p = points[i];
+        if (p.bindings) receipt[i] = 1000+p.delivered*1000;
+        else if (p.phase==="move" && points[i+1]?.phase==="move") receipt[i] = receipt[i+1];
+        else throw Error("Missing packet boundary");
+      }
+    }
+    const up = receipt.at(-1);
     let atLift;
     let i = 0, pathError = 0, observations = 0, lifted = false, cleared;
-    const times = Array.from({length:Math.ceil((points.at(-1).seconds+.7)*hz)},(_,i)=>1000+i*1000/hz);
+    const times = Array.from({length:Math.ceil((up-1000+700)*hz/1000)},(_,i)=>1000+i*1000/hz);
     // A separate trial samples the live range at the exact recorded
     // release times. Never interpolate across a gap in the native trace.
     if (probes) {
@@ -111,15 +123,19 @@ async function replay({src,traces}) {
       times.push(up,...probes.map(p=>up+p.elapsed*1000));
     }
     for (const end of times) {
-      while (i<events.length && events[i].timeStamp<=end) {
+      while (i<events.length && receipt[i]<=end) {
         const first = i;
         let e = events[i++];
-        if (batch && e.type==="pointermove") {
-          while (events[i]?.type==="pointermove" && events[i].timeStamp<=end) e = events[i++];
+        if ((batch || recorded) && e.type==="pointermove") {
+          if (recorded) {
+            while (!points[i-1].bindings) e = events[i++];
+          } else {
+            while (events[i]?.type==="pointermove" && receipt[i]<=end) e = events[i++];
+          }
           const samples = events.slice(first,i);
           Object.defineProperty(e,"getCoalescedEvents",{value:()=>samples});
         }
-        now = e.timeStamp;
+        now = receipt[i-1];
         el.dispatchEvent(e);
         if (kind==="slider" && e.type==="pointerup") atLift = el.valueAsNumber;
         // Only compare values the two controls received at the same
@@ -217,16 +233,24 @@ async function replay({src,traces}) {
     }
     // Keep the default seek gate below. The opt-in mode has to keep
     // the same lift value and commit once regardless of packet grouping.
-    let projected, releasePath;
+    let projected, releasePath, deliveredError;
     if (motion && idle!=null) {
-      const direct = trial(trace,hz,false,undefined,true);
-      const grouped = trial(trace,hz,true,undefined,true);
+      const direct = trial(trace,hz,false,{momentum:true});
+      const grouped = trial(trace,hz,true,{momentum:true});
       if ([direct,grouped].some(t=>t.commits!==1 || t.atLift!==a.value) ||
           direct.frames.some((f,i)=>Math.abs(f.value-grouped.frames[i].value)*252>.0001))
         throw Error("Momentum changed pickup, delivery or commits in "+trace.name);
       projected = 252*Math.abs(direct.value-motion.at(-1).bindings.slider);
       if (hz===60) {
-        const sampled = trial(trace,hz,false,undefined,true,motion);
+        const lift = trace.points.at(-1);
+        if (lift.delivered!=null) {
+          const actual = trial(trace,hz,false,{momentum:true,recorded:true});
+          const expected = lift.delivered-lift.seconds>=.45 ? actual.atLift : direct.value;
+          if (actual.commits!==1 || actual.atLift!==a.value || actual.value!==expected)
+            throw Error("Unexpected pickup, landing or commit count with recorded delivery in "+trace.name);
+          deliveredError = 252*Math.abs(actual.value-motion.at(-1).bindings.slider);
+        }
+        const sampled = trial(trace,hz,false,{momentum:true,probes:motion});
         if (sampled.commits!==1 || sampled.value!==direct.value)
           throw Error("Release timing changed the landing in "+trace.name);
         const frames = sampled.frames.slice(-motion.length);
@@ -241,9 +265,9 @@ async function replay({src,traces}) {
       throw Error("Selection mismatch "+trace.name+" Web "+a.value+" SwiftUI "+choices);
     if (a.observations && (a.observations<2 || end==null)) throw Error("Incomplete slider binding in "+trace.name);
     const threshold = hz===60 && end!=null ? pickup(trace) : undefined;
-    const afterPickup = threshold==null ? null : 252*Math.abs(trial(trace,hz,false,threshold).value-expected);
+    const afterPickup = threshold==null ? null : 252*Math.abs(trial(trace,hz,false,{threshold}).value-expected);
     results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end,idle,probeError,matched:choices.length>0,
-      pathError:Math.max(a.pathError,b.pathError),observations:a.observations,threshold,afterPickup,nextDown,projected,releasePath});
+      pathError:Math.max(a.pathError,b.pathError),observations:a.observations,threshold,afterPickup,nextDown,projected,releasePath,deliveredError});
   }
   return results;
 }
@@ -312,7 +336,8 @@ try {
       console.log("Momentum diagnostic,",samples.length,"timed samples, mean error",mean(samples),"pt");
       console.log(comparison.length,"strokes, mean idle error",mean(comparison.map(row=>row.idle)),
         "pt, with momentum",mean(comparison.map(row=>row.projected)),"pt, peak",Math.max(...comparison.map(row=>row.projected)),"pt");
-      for (const row of comparison) console.log(row.name,"idle",row.idle,"pt, with momentum",row.projected,"pt");
+      for (const row of comparison) console.log(row.name,"idle",row.idle,"pt, with momentum",row.projected,"pt",
+        ...(row.deliveredError==null ? [] : ["recorded dispatch",row.deliveredError,"pt"]));
     }
     const measured = bound.filter(row=>row.afterPickup!=null);
     if (measured.length) {
