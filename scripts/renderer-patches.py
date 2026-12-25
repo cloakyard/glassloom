@@ -7,16 +7,21 @@ import subprocess
 import tempfile
 
 
-def apply(directory, patch, reverse=False):
-    # Both BSD and GNU patch can reject interior hunks with uneven leading/trailing context at -F0.
-    # git apply checks all supplied context and keeps the source line endings.
-    args = ["git", "-c", "core.autocrlf=false", "apply", "--unidiff-zero", "--whitespace=nowarn"]
-    if reverse:
-        args.append("--reverse")
-        if subprocess.run([*args, "--check", str(patch)], cwd=directory, capture_output=True).returncode:
-            return False
-    subprocess.run([*args, str(patch)], cwd=directory, check=True)
-    return True
+# Separate patch arguments preserve ordering when several layers edit the
+# same lines. git apply checks all supplied context and keeps line endings.
+APPLY = ["git", "-c", "core.autocrlf=false", "apply", "--unidiff-zero", "--whitespace=nowarn"]
+
+
+def undo_installed(stage, patches, reset):
+    reverse = [*APPLY, "--reverse"]
+    if not subprocess.run([*reverse, *reversed(patches)], cwd=stage, capture_output=True).returncode:
+        return
+    # An older checkout can lack any of the layers. A failed batch may have
+    # already undone several files, so start again from the untouched tree.
+    reset()
+    for patch in reversed(patches):
+        if not subprocess.run([*reverse, "--check", patch], cwd=stage, capture_output=True).returncode:
+            subprocess.run([*reverse, patch], cwd=stage, check=True)
 
 
 def prepare(tree, patches, pristine=False):
@@ -25,15 +30,15 @@ def prepare(tree, patches, pristine=False):
     with tempfile.TemporaryDirectory(dir=tree.parent) as temp:
         stage = Path(temp)
         subprocess.run(["git", "init", "-q"], cwd=stage, check=True)
-        for path in paths:
-            (stage / path).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(tree / path, stage / path)
-        # Remove installed patches from the scratch copy in reverse dependency order.
+        def reset():
+            for path in paths:
+                (stage / path).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(tree / path, stage / path)
+
+        reset()
         if not pristine:
-            for patch in reversed(patches):
-                apply(stage, patch, reverse=True)
-        for patch in patches:
-            apply(stage, patch)
+            undo_installed(stage, patches, reset)
+        subprocess.run([*APPLY, *patches], cwd=stage, check=True)
         for path in paths:
             if (stage / path).read_bytes() != (tree / path).read_bytes():
                 os.replace(stage / path, tree / path)

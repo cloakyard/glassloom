@@ -11,7 +11,9 @@ mkdir -p "$deps"
 stage=$(mktemp -d "$deps/linux-prepare.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 apply_patches() {
-    "${GLASS_PYTHON:-python3}" scripts/renderer-patches.py "$1" "$patchfile" "$PWD/patches/zed-linux-glass-appearance.patch" \
+    tree=$1
+    shift
+    "${GLASS_PYTHON:-python3}" scripts/renderer-patches.py "$@" "$tree" "$patchfile" "$PWD/patches/zed-linux-glass-appearance.patch" \
         "$PWD/patches/zed-linux-glass-activation.patch" "$PWD/patches/zed-linux-glass-button.patch" "$PWD/patches/zed-linux-button-accessibility.patch" "$PWD/patches/zed-linux-glass-pair.patch" "$PWD/patches/zed-linux-glass-group.patch" "$PWD/patches/zed-linux-glass-layout.patch" "$PWD/patches/zed-linux-glass-next.patch" "$PWD/patches/zed-linux-glass-button-rim.patch" "$PWD/patches/zed-linux-glass-button-tones.patch" "$PWD/patches/zed-linux-glass-recovery.patch" "$PWD/patches/zed-linux-glass-button-scroll.patch" \
         "$PWD/patches/zed-linux-direct-glass.patch" "$PWD/patches/zed-linux-prepare-glass.patch" "$PWD/patches/zed-linux-glass-handoff.patch" \
         "$PWD/patches/zed-linux-glass-lens.patch" "$PWD/patches/zed-linux-ordinary-surface.patch" \
@@ -56,8 +58,8 @@ apply_patches() {
         "$PWD/patches/zed-linux-glass-images.patch" \
         "$PWD/patches/zed-linux-glass-batches.patch" \
         "$PWD/patches/zed-linux-glass-thumb.patch"
-    install_file patches/touch_route.rs "$1/crates/gpui/src/window/touch_route.rs"
-    cmp -s patches/glass.rs "$1/crates/gpui/src/glass.rs" || cp patches/glass.rs "$1/crates/gpui/src/glass.rs"
+    install_file patches/touch_route.rs "$tree/crates/gpui/src/window/touch_route.rs"
+    cmp -s patches/glass.rs "$tree/crates/gpui/src/glass.rs" || cp patches/glass.rs "$tree/crates/gpui/src/glass.rs"
 }
 install_file() {
     if ! cmp -s "$1" "$2"; then
@@ -92,7 +94,7 @@ else
     [ "$actual" = "$sha" ] || { echo "Zed archive checksum mismatch" >&2; exit 1; }
     mkdir "$stage/source"
     tar -xzf "$archive" --strip-components=1 -C "$stage/source"
-    apply_patches "$stage/source"
+    apply_patches "$stage/source" --pristine
     install_payload "$stage/source"
     echo "$rev" > "$stage/source/.liquid-glass-revision"
     "${GLASS_PYTHON:-python3}" - "$stage/source" "$dest" <<'PYTHON'
