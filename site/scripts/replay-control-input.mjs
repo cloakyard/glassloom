@@ -28,6 +28,15 @@ for (const name of (await readdir(root,{recursive:true})).sort()) {
 }
 assert.equal(new Set(traces.map(t=>t.kind)).size,3,"Expected slider, switch and picker contacts");
 
+// No other action edits the slider between these fixture strokes. A value
+// read during pointer-up can still be stale. Keep both observations.
+for (let i=0;i<traces.length-1;i++) {
+  const trace = traces[i], next = traces[i+1];
+  if (trace.kind!=="slider" || dirname(trace.name)!==dirname(next.name)) continue;
+  const index = name=>Number(/(\d\d)-(?:switch|slider)-/.exec(name)?.[1]);
+  if (index(next.name)===index(trace.name)+1) trace.nextDown = next.points[0].bindings?.slider;
+}
+
 async function replay({src,traces}) {
   const {mountSwitch,mountPicker,mountMediaSlider} = await import(src);
   // Use exactly the same frame boundaries even for fractional timestamps
@@ -38,7 +47,7 @@ async function replay({src,traces}) {
   window.requestAnimationFrame = fn=>{ pending.set(++id,fn); return id; };
   window.cancelAnimationFrame = id=>pending.delete(id);
 
-  function trial({points,kind,reverse,offset},hz,batch) {
+  function trial({points,kind,reverse,offset},hz,batch,threshold) {
     now = 0;
     const host = document.body.appendChild(document.createElement("div"));
     host.style.cssText = "width:252px;margin:64px";
@@ -53,7 +62,8 @@ async function replay({src,traces}) {
     el.onchange = ()=>commits++;
     const control = toggle ? mountSwitch(el) : picker ?
       mountPicker(el,i=>{ commits++; selection=i; control.update(i); }) :
-      mountMediaSlider(el,{width:37,height:24});
+      mountMediaSlider(el,{width:37,height:24,
+        touch:threshold==null ? {} : {dragThreshold:threshold}});
     if (picker) control.update(selection);
     // Translate each original contact to its initial grip in the fixture.
     const box = el.getBoundingClientRect();
@@ -107,6 +117,17 @@ async function replay({src,traces}) {
     return {frames,commits,value,pathError,observations};
   }
 
+  // Diagnose pickup separately from subsequent travel. The first changed
+  // SwiftUI binding tracks the previous delivered move in the fixture.
+  // Infer a candidate pickup from the contact before that move, without
+  // using release data. Keep the unmodified default trial as the gate.
+  function pickup({points,kind}) {
+    if (kind!=="slider") return;
+    const delivered = points.filter(p=>p.bindings && p.phase!=="up");
+    const first = delivered.findIndex(p=>p.bindings.slider!==delivered[0].bindings.slider);
+    if (first>=2) return Math.abs(delivered[first-2].x-delivered[0].x);
+  }
+
   const results = [];
   for (const trace of traces) for (const hz of [60,30,15]) {
     const a = trial(trace,hz,false), b = trial(trace,hz,true);
@@ -114,9 +135,12 @@ async function replay({src,traces}) {
     const peak = key=>Math.max(...a.frames.map((frame,i)=>Math.abs(frame[key]-b.frames[i][key])));
     const expected = trace.kind==="slider" ? trace.points.at(-1).bindings?.slider : undefined;
     const end = expected==null ? null : 252*Math.abs(a.value-expected);
+    const nextDown = trace.nextDown==null ? null : 252*Math.abs(a.value-trace.nextDown);
     if (a.observations && (a.observations<2 || end==null)) throw Error("Incomplete slider binding in "+trace.name);
+    const threshold = hz===60 && end!=null ? pickup(trace) : undefined;
+    const afterPickup = threshold==null ? null : 252*Math.abs(trial(trace,hz,false,threshold).value-expected);
     results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end,
-      pathError:Math.max(a.pathError,b.pathError),observations:a.observations});
+      pathError:Math.max(a.pathError,b.pathError),observations:a.observations,threshold,afterPickup,nextDown});
   }
   return results;
 }
@@ -152,9 +176,19 @@ try {
     const observations = bound.filter(row=>row.hz===60).reduce((sum,row)=>sum+row.observations,0);
     console.log(observations,"native slider observations, peak path error",
       Math.max(...bound.map(row=>row.pathError)),"pt of rail travel");
+    const next = bound.filter(row=>row.nextDown!=null);
+    if (next.length) console.log(next.length,"following presses, peak slider error",
+      Math.max(...next.map(row=>row.nextDown)),"pt of rail travel");
+    const measured = bound.filter(row=>row.afterPickup!=null);
+    if (measured.length) {
+      console.log("Pickup diagnostic, one trial per source stroke at 60 Hz");
+      for (const row of measured) console.log(row.name,"pickup",row.threshold,
+        "pt, default error",row.end,"pt, next press error",row.nextDown,"pt, matched pickup error",row.afterPickup,"pt");
+    }
   }
   for (const row of results)
-    assert(row.px<.01 && row.tint<.01 && (row.end==null || row.end<.5),JSON.stringify(row));
+    assert(row.px<.01 && row.tint<.01 && (row.end==null || row.end<.5) &&
+      (row.nextDown==null || row.nextDown<.5),JSON.stringify(row));
 } finally {
   await browser?.close();
   await rm(scratch,{recursive:true,force:true});

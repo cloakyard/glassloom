@@ -89,6 +89,22 @@ def slider_binding(path):
     predicted = np.clip(origin + np.sign(delta)*np.maximum(0, np.abs(delta)-10)/252, 0, 1)
     errors = 252*np.abs(values-predicted)
     moving = np.flatnonzero(values != origin)
+    # Isolate recognition from subsequent travel. The first changed binding
+    # appears to reflect the previous delivered move, with the one before
+    # that serving as the origin. Test this hypothesis against later events.
+    # Never use the release value or coalesced samples to choose the origin.
+    response = None
+    if len(moving) and 2 <= moving[0] < len(values)-1:
+        first = moving[0]
+        anchor = delta[first-2]
+        prior = delta[first-1:-2]
+        model = np.clip(origin + (prior-anchor)/252, 0, 1)
+        residual = 252*np.abs(values[first:-1]-model)
+        end = np.clip(origin + (delta[-1]-anchor)/252, 0, 1)
+        response = {"originPt": round(float(anchor), 4), "moves": len(prior),
+                    "maxErrorPt": round(float(residual.max()), 4),
+                    "endErrorPt": round(float(252*abs(values[-1]-end)), 4)}
+
     # Keep the first threshold crossings separate. The physical contact can
     # cross 10 pt inside a packet before SwiftUI receives the delivered move.
     def crossing(delivered):
@@ -102,7 +118,8 @@ def slider_binding(path):
             "unappliedTravelPt": round(float(delta[-1] - 252*(values[-1]-origin)), 4),
             "firstChangePt": float(delta[moving[0]]) if len(moving) else None,
             "maxErrorPt": round(float(errors.max()), 4),
-            "endErrorPt": round(float(errors[-1]), 4)}
+            "endErrorPt": round(float(errors[-1]), 4),
+            "previousDispatch": response}
 
 
 def control_drags(pts, runs, folder):
@@ -132,17 +149,6 @@ def control_drags(pts, runs, folder):
         if name.startswith("slider-") and (binding := slider_binding(path)):
             timeline[name]["sliderBinding"] = binding
             print(name, "slider binding", binding)
-            # The first few contact positions distinguish a delayed binding
-            # from a recognition offset that persists to release.
-            onset = []
-            for point in path:
-                dx = point["x"] - path[0]["x"]
-                if abs(dx) > 24 or len(onset) >= 24:
-                    break
-                value = point.get("bindings", {}).get("slider")
-                onset.append((round(dx, 2), None if value is None else
-                              round(252*(value-binding["start"]), 2)))
-            print(name, "contact and binding travel (pt)", onset)
     return timeline, selected
 
 

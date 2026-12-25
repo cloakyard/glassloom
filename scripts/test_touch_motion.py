@@ -35,6 +35,22 @@ class TouchMotionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "final slider binding"):
             measure(path)
 
+    def test_slider_recognition_is_measured_before_release(self):
+        measure = reader["slider_binding"]
+        # The 16.5 pt contact belongs to the next delivered packet.
+        path = [point(i/100, x) for i, x in enumerate([0, 10, 14, 15, 16.5, 18, 20, 66])]
+        path[0]["phase"], path[-1]["phase"] = "down", "up"
+        for p, travel in zip(path, [0, 0, 0, 0, None, 1, 4, 52]):
+            if travel is not None:
+                p["bindings"] = {"slider": .25+travel/252}
+        result = measure(path)
+        self.assertEqual(result["endErrorPt"], 4)
+        self.assertEqual(result["previousDispatch"], {
+            "originPt": 14, "moves": 2, "maxErrorPt": 0, "endErrorPt": 0})
+        path[-1]["bindings"]["slider"] += 3/252
+        self.assertEqual(measure(path)["previousDispatch"]["endErrorPt"], 3)
+        self.assertIsNone(measure([path[0], path[-1]])["previousDispatch"])
+
     def test_control_drags_keep_their_own_rows_and_clocks_after_a_late_picker(self):
         for repeat in (False, True):
             with self.subTest(repeat=repeat):
