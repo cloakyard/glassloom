@@ -81,7 +81,7 @@ jobs:
       matrix:
         family: [iPhone, iPad]
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -90,6 +90,8 @@ jobs:
             scripts
             ports/web
             shaders
+            crates/glassloom/src
+            site/scripts
       - name: Select this capture or replay an earlier controls run
         id: source
         run: |
@@ -109,7 +111,13 @@ jobs:
           run-id: ${{ steps.source.outputs.run }}
           name: SwiftUI-controls-${{ matrix.family }}
           path: capture
+      - name: Replay delivered controls in the Web package
+        run: |
+          npm ci --prefix site --no-audit --no-fund --ignore-scripts
+          site/node_modules/.bin/playwright install --with-deps --only-shell chromium
+          node site/scripts/replay-control-input.mjs capture
       - name: Measure both appearances and keep timing exclusions
+        if: ${{ !cancelled() && steps.source.outputs.run != '' }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ffmpeg python3-pil python3-numpy
@@ -122,6 +130,7 @@ jobs:
             jq -e '.heldSpacing' "$folder/timeline.json"
           done
       - name: Compare the current Web shader with the eligible SwiftUI frames
+        if: ${{ !cancelled() && hashFiles('capture/**/timeline.json') != '' }}
         run: |
           sudo apt-get install -y --no-install-recommends libvulkan1 mesa-vulkan-drivers
           npm ci --prefix scripts/webgpu --ignore-scripts --no-audit --no-fund

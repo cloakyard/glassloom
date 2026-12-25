@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {mkdtemp,readFile,readdir,rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
-import {join} from "node:path";
+import {dirname,join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium} from "playwright";
 
@@ -20,7 +20,11 @@ for (const name of (await readdir(root,{recursive:true})).sort()) {
     assert([p.x,p.y,p.seconds].every(Number.isFinite) && p.seconds>=(points[i-1]?.seconds ?? 0),name);
     if (i && i<points.length-1) assert.equal(p.phase,"move",name);
   }
-  traces.push({name,kind:match[1],reverse:["return","off"].includes(match[2]),points});
+  // Translate from the recorded window instead of assuming a fixed grip
+  // on the return trip. The fixture centres its 252 pt slider in that window.
+  const {width} = JSON.parse(await readFile(join(root,dirname(name),"conditions.json"),"utf8"));
+  traces.push({name,kind:match[1],reverse:["return","off"].includes(match[2]),
+    offset:points[0].x-width/2,points});
 }
 assert.equal(new Set(traces.map(t=>t.kind)).size,3,"Expected slider, switch and picker contacts");
 
@@ -34,7 +38,7 @@ async function replay({src,traces}) {
   window.requestAnimationFrame = fn=>{ pending.set(++id,fn); return id; };
   window.cancelAnimationFrame = id=>pending.delete(id);
 
-  function trial({points,kind,reverse},hz,batch) {
+  function trial({points,kind,reverse,offset},hz,batch) {
     now = 0;
     const host = document.body.appendChild(document.createElement("div"));
     host.style.cssText = "width:252px;margin:64px";
@@ -44,7 +48,7 @@ async function replay({src,traces}) {
       '<div><input type="range" style="width:252px" step="any" min="0" max="1"></div>';
     const el = host.querySelector(picker ? ".gl-segmented" : "input");
     if (toggle) el.checked = reverse;
-    else if (!picker) el.value = reverse ? .75 : .25;
+    else if (!picker) el.value = points[0].bindings?.slider ?? (reverse ? .75 : .25);
     let selection = reverse ? 2 : 0, commits = 0;
     el.onchange = ()=>commits++;
     const control = toggle ? mountSwitch(el) : picker ?
@@ -53,7 +57,7 @@ async function replay({src,traces}) {
     if (picker) control.update(selection);
     // Translate each original contact to its initial grip in the fixture.
     const box = el.getBoundingClientRect();
-    const x = box.left+box.width/2+(reverse ? 1 : -1)*(toggle ? 12 : picker ? 84 : 58);
+    const x = box.left+box.width/2+offset;
     const events = points.map(p=>{
       const e = new PointerEvent("pointer"+p.phase,{pointerId:1,pointerType:"touch",isPrimary:true,
         clientX:x+p.x-points[0].x,clientY:box.top+box.height/2+p.y-points[0].y,
@@ -99,7 +103,9 @@ async function replay({src,traces}) {
     const a = trial(trace,hz,false), b = trial(trace,hz,true);
     if (a.commits!==1 || b.commits!==1 || a.value!==b.value) throw Error("Commit mismatch in "+trace.name);
     const peak = key=>Math.max(...a.frames.map((frame,i)=>Math.abs(frame[key]-b.frames[i][key])));
-    results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint")});
+    const expected = trace.kind==="slider" ? trace.points.at(-1).bindings?.slider : undefined;
+    const end = expected==null ? null : 252*Math.abs(a.value-expected);
+    results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end});
   }
   return results;
 }
@@ -127,7 +133,11 @@ try {
     console.log(kind,rows.length,"trials, peak differences",Math.max(...rows.map(r=>r.px)),"px,",
       Math.max(...rows.map(r=>r.tint)),"tint percentage points");
   }
-  for (const row of results) assert(row.px<.01 && row.tint<.01,JSON.stringify(row));
+  const bound = results.filter(row=>row.end!=null);
+  if (bound.length) console.log(bound.length,"native slider endpoints, peak error",
+    Math.max(...bound.map(row=>row.end)),"pt of rail travel");
+  for (const row of results)
+    assert(row.px<.01 && row.tint<.01 && (row.end==null || row.end<.5),JSON.stringify(row));
 } finally {
   await browser?.close();
   await rm(scratch,{recursive:true,force:true});
