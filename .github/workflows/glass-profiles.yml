@@ -30,6 +30,9 @@ on:
       - 'LICENSE'
       - 'ports/web/**'
       - 'shaders/glass.wgsl'
+      - '.github/actions/web-toolchain/**'
+      - 'site/.node-version'
+      - 'site/package.json'
       - 'site/package-lock.json'
       - 'site/scripts/capture-web-glass.mjs'
       - 'site/scripts/web-motion.mjs'
@@ -104,6 +107,8 @@ jobs:
             scripts
             shaders
             site/scripts
+            .github/actions/web-toolchain
+      - uses: ./.github/actions/web-toolchain
       - name: Check profile keys, file validation and the portable shader digest
         run: |
           node site/scripts/test-profiles.mjs
@@ -159,6 +164,8 @@ jobs:
             scripts
             shaders
             site/scripts
+            .github/actions/web-toolchain
+      - uses: ./.github/actions/web-toolchain
       - name: Install all three browsers with the locked Playwright version
         run: |
           npm ci --prefix site --ignore-scripts --no-audit --no-fund

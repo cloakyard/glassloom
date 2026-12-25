@@ -1,0 +1,14 @@
+name: Glassloom Web toolchain
+description: Use the same Node and npm versions as the site and editor builds
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: site/.node-version
+        package-manager-cache: false
+    - shell: bash
+      run: |
+        npm install --global --ignore-scripts --no-audit --no-fund "$(node -p "require('./site/package.json').packageManager")"
+        node --version
+        npm --version

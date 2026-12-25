@@ -1,0 +1,88 @@
+"""Check direct development dependencies, including releases beyond semver ranges.
+
+Uses only the two live Cargo locks. Patched path dependencies have their own
+upstream GPUI replay. Compatible transitive updates are resolved by CI separately.
+"""
+import concurrent.futures
+import json
+import re
+import subprocess
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def fetch(url):
+    return subprocess.check_output(["curl", "-fsSL", "--retry", "2", "--max-time", "45", url])
+
+
+def stable_crate(name):
+    prefix = str(len(name)) if len(name) < 3 else (
+        f"3/{name[0]}" if len(name) == 3 else f"{name[:2]}/{name[2:4]}")
+    records = fetch(f"https://index.crates.io/{prefix}/{name}").splitlines()
+    versions = [row["vers"] for row in map(json.loads, records)
+                if not row["yanked"] and "-" not in row["vers"].partition("+")[0]]
+    return max(versions, key=lambda v: tuple(map(int, v.partition("+")[0].split("."))))
+
+
+def direct_crates(lock):
+    packages = tomllib.loads((ROOT / lock).read_text())["package"]
+    registry = {p["name"]: p["version"] for p in packages
+                if p.get("source", "").startswith("registry+")}
+    for package in packages:
+        if package["name"] in {"glassloom", "glassloom-probe"}:
+            for dep in package["dependencies"]:
+                name, *version = dep.split()
+                if name in registry:
+                    # Cargo includes the version when two copies resolve.
+                    yield name, version[0] if version else registry[name]
+
+
+def check():
+    for lock in ("Cargo.lock", "ports/linux/Cargo.lock"):
+        for name, version in direct_crates(lock):
+            yield "crate", name, version, lock
+    for workflow in ("glass-profiles", "windows-glass"):
+        path = f".github/workflows/{workflow}.yml"
+        version = re.search(r"cargo install naga-cli --locked --version (\S+)", (ROOT / path).read_text())
+        yield "crate", "naga-cli", version[1], path
+    for path in ("site/package.json", "scripts/webgpu/package.json"):
+        manifest = json.loads((ROOT / path).read_text())
+        for group in ("dependencies", "devDependencies"):
+            for name, version in manifest.get(group, {}).items():
+                yield "npm", name, version, path
+        if "packageManager" in manifest:
+            name, version = manifest["packageManager"].split("@")
+            yield "npm", name, version, path
+    path = "ports/windows/requirements.txt"
+    for name, version in re.findall(r"^([\w-]+)==(\S+)", (ROOT / path).read_text(), re.M):
+        yield "pip", name, version, path
+    yield "node", "Node LTS", (ROOT / "site/.node-version").read_text().strip(), "site/.node-version"
+
+
+def latest(key):
+    source, name = key
+    if source == "crate":
+        return stable_crate(name)
+    if source == "npm":
+        return json.loads(fetch(f"https://registry.npmjs.org/{name}/latest"))["version"]
+    if source == "pip":
+        return json.loads(fetch(f"https://pypi.org/pypi/{name}/json"))["info"]["version"]
+    releases = json.loads(fetch("https://nodejs.org/dist/index.json"))
+    return next(item["version"][1:] for item in releases if item["lts"] and "-" not in item["version"])
+
+
+if __name__ == "__main__":
+    pins = sorted(set(check()))
+    keys = sorted({(source, name) for source, name, _, _ in pins})
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        releases = dict(zip(keys, pool.map(latest, keys)))
+    changes = 0
+    for source, name, version, path in pins:
+        current = releases[source, name]
+        if current != version:
+            print(f"{path}  {name} {version} → {current}")
+            changes += 1
+    print(f"Checked {len(keys)} releases across {len(pins)} pins. {changes} need review.")
+    raise SystemExit(bool(changes))

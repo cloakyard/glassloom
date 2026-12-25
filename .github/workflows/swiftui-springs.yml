@@ -106,6 +106,8 @@ jobs:
             shaders
             crates/glassloom/src
             site/scripts
+            .github/actions/web-toolchain
+      - uses: ./.github/actions/web-toolchain
       - name: Select this capture or replay an earlier menu study
         id: source
         run: |
@@ -163,6 +165,8 @@ jobs:
             shaders
             crates/glassloom/src
             site/scripts
+            .github/actions/web-toolchain
+      - uses: ./.github/actions/web-toolchain
       - name: Select this capture or replay an earlier controls run
         id: source
         run: |

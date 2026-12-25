@@ -1,0 +1,63 @@
+name: Stable dependencies
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '14 6 * * *'
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/dependencies.yml'
+      - '.github/actions/web-toolchain/**'
+      - 'scripts/check-versions.py'
+      - 'site/.node-version'
+      - 'site/package*.json'
+      - 'scripts/webgpu/package*.json'
+      - 'ports/windows/requirements.txt'
+      - '**/Cargo.toml'
+      - 'Cargo.lock'
+      - 'ports/linux/Cargo.lock'
+      - 'rust-toolchain.toml'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Scheduled events originate on main. Check the development locks.
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            crates/glassloom
+            patches
+            ports/linux
+            ports/windows
+            scripts
+            shaders
+            site/scripts
+            src
+      - uses: ./.github/actions/web-toolchain
+      - name: Check direct releases beyond the locked ranges
+        run: python3 scripts/check-versions.py
+      - name: Resolve compatible Rust releases in both workspaces
+        if: ${{ !cancelled() }}
+        run: |
+          rustup update stable --no-self-update
+          scripts/prepare
+          scripts/prepare-linux
+          cargo update
+          cargo update --manifest-path ports/linux/Cargo.toml
+          git diff --exit-code -- Cargo.lock ports/linux/Cargo.lock
+      - name: Check locked JavaScript dependencies for updates and advisories
+        if: ${{ !cancelled() }}
+        run: |
+          for dir in site scripts/webgpu; do
+            npm --prefix "$dir" audit --package-lock-only
+            npm --prefix "$dir" update --package-lock-only --ignore-scripts --no-audit --no-fund
+          done
+          git diff --exit-code -- site/package-lock.json scripts/webgpu/package-lock.json
