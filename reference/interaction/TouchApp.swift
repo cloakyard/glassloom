@@ -5,10 +5,16 @@ import UIKit
 // without installing a recognizer on any control. The movie includes it for alignment.
 final class TouchApplication: UIApplication {
     private let marker = CALayer()
+    private struct Bindings: Encodable {
+        let slider: Double
+        let selection: Int
+        let alerts: Bool
+    }
     private struct Contact: Encodable {
         let seconds: TimeInterval
         let x, y: CGFloat
         let phase: String
+        let bindings: Bindings?
     }
     private var samples = [Contact]()
     private var gesture = 0
@@ -35,9 +41,15 @@ final class TouchApplication: UIApplication {
         // One timestamp per delivered event. Coalesced contacts are kept in
         // their original order. Predictions must never count as observations.
         let contacts = touch.phase == .moved ? event.coalescedTouches(for: touch) ?? [touch] : [touch]
-        for point in contacts {
+        // super.sendEvent has delivered this event to the controls. A binding
+        // read here belongs only to the last sample of the packet. Earlier
+        // positions have no independently observed value or presentation time.
+        let model = (window.windowScene?.delegate as? InteractionScene)?.studyModel
+        let bindings = model.map { Bindings(slider: $0.value, selection: $0.selection, alerts: $0.alerts) }
+        for (index, point) in contacts.enumerated() {
             let position = point.location(in: window)
-            samples.append(Contact(seconds: point.timestamp - down, x: position.x, y: position.y, phase: phase))
+            samples.append(Contact(seconds: point.timestamp - down, x: position.x, y: position.y,
+                                   phase: phase, bindings: index == contacts.count - 1 ? bindings : nil))
         }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -200,6 +212,7 @@ private struct MenuStudy: View {
 
 final class InteractionScene: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
+    weak var studyModel: InteractionModel?
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
                options connectionOptions: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene else { return }
@@ -219,8 +232,10 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
         } else if menu, let scheme {
             window.rootViewController = UIHostingController(rootView: MenuStudy(scheme: scheme))
         } else {
+            let model = InteractionModel()
+            if scheme != nil { studyModel = model }
             window.rootViewController = UIHostingController(rootView: InteractionControls(
-                model: InteractionModel(), studyScheme: scheme))
+                model: model, studyScheme: scheme))
         }
         self.window = window
         window.makeKeyAndVisible()

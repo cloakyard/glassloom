@@ -133,6 +133,10 @@ for index, name in enumerate(names, 1):
     path = folder/f"gesture-{index}.json"
     samples = json.loads(path.read_text())
     assert samples[0]["phase"] == "down" and samples[-1]["phase"] == "up", name
+    if name.startswith("slider-"):
+        start, end = (samples[i]["bindings"]["slider"] for i in (0, -1))
+        assert 0 <= start <= 1 and 0 <= end <= 1 and start != end, (name, start, end)
+        print(name, "at dispatch", start, end, "contact delta", samples[-1]["x"] - samples[0]["x"])
     path.rename(folder/f"{index:02}-{name}.json")
 PY
         continue
