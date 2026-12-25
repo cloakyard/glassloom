@@ -254,6 +254,8 @@ private struct MenuStudy: View {
                 Button("Contours", systemImage: "map") { selection = "Contours" }
                 Button("Relief", systemImage: "mountain.2") { selection = "Relief" }
                 Button("Terrain", systemImage: "leaf") { selection = "Terrain" }
+                Button("Satellite", systemImage: "globe") { selection = "Satellite" }
+                    .disabled(true)
                 Divider()
                 Button("Reset", systemImage: "arrow.counterclockwise") { selection = "None" }
             } label: {

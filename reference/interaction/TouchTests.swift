@@ -160,10 +160,15 @@ final class TouchTests: XCTestCase {
         // Resolve targets while visible. The transient command nodes
         // disappear on dismissal and cannot anchor the next gesture.
         let terrain = row("Terrain"), reset = row("Reset")
-        guard terrain.exists, reset.exists else { return XCTFail("Missing drag targets") }
+        let contours = row("Contours"), disabled = row("Satellite")
+        guard terrain.exists, reset.exists, contours.exists, disabled.exists, !disabled.isEnabled else {
+            return XCTFail("Missing menu commands or enabled Satellite")
+        }
+        let contoursY = contours.frame.midY
+        let unavailable = CGVector(dx: disabled.frame.midX - anchor.midX, dy: disabled.frame.midY - anchor.midY)
         let target = CGVector(dx: terrain.frame.midX - anchor.midX, dy: terrain.frame.midY - anchor.midY)
         let beyond = CGVector(dx: target.dx, dy: reset.frame.maxY + 60 - anchor.midY)
-        print("Menu frames", appearance, anchor, row("Contours").frame, choice.frame, terrain.frame, reset.frame)
+        print("Menu frames", appearance, anchor, contours.frame, choice.frame, terrain.frame, disabled.frame, reset.frame)
         let outside = app.coordinate(withNormalizedOffset: CGVector(dx: 0.18, dy: 0.8))
         outside.tap()
         XCTAssertTrue(app.staticTexts["Selected None"].waitForExistence(timeout: 5))
@@ -173,9 +178,21 @@ final class TouchTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Selected Relief"].waitForExistence(timeout: 5))
         // Distinguish an actual selection from retaining the previous
         // command. Some hosts leave the menu open after an outside lift.
-        func drag(_ name: String, to offset: CGVector) {
-            center.press(forDuration: 0.75, thenDragTo: center.withOffset(offset),
-                         withVelocity: 90, thenHoldForDuration: 0.45)
+        func drag(_ name: String, to offset: CGVector, fromRow: Bool = false, quick: Bool = false) {
+            let start: XCUICoordinate
+            if fromRow {
+                trigger.tap()
+                guard choice.waitForExistence(timeout: 5) else { return XCTFail("Missing menu on row slide") }
+                start = choice.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            } else {
+                start = center
+            }
+            // Resolve against the application. The trigger is occluded
+            // while the menu is open and its accessibility node can move.
+            let end = app.coordinate(withNormalizedOffset: .zero).withOffset(
+                CGVector(dx: anchor.midX + offset.dx, dy: anchor.midY + offset.dy))
+            start.press(forDuration: quick ? 0.12 : 0.75, thenDragTo: end,
+                        withVelocity: quick ? 480 : 90, thenHoldForDuration: quick ? 0 : 0.45)
             Thread.sleep(forTimeInterval: 0.9)
             let open = choice.exists
             if open { outside.tap() }
@@ -185,6 +202,12 @@ final class TouchTests: XCTestCase {
         }
         drag("beyond", to: beyond)
         drag("terrain", to: target)
+        drag("disabled", to: unavailable)
+        drag("row-disabled", to: unavailable, fromRow: true)
+        drag("row-beyond", to: beyond, fromRow: true)
+        let first = CGVector(dx: target.dx, dy: contoursY - anchor.midY)
+        drag("row-up", to: first, fromRow: true, quick: true)
+        drag("quick-terrain", to: target, quick: true)
     }
 
     private func study(_ appearance: String) {
