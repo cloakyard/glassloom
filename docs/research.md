@@ -922,11 +922,23 @@ There is a tradeoff. The earlier partial run had a similar path but picked up so
 
 **Independent 26.5 simulator replay.** With delivered momentum, [iPhone in dark mode](https://github.com/cloakyard/glassloom/actions/runs/51799982707/job/160140719743) landed within 0.5 pt on 4 of 4 strokes. The light picker contact cancelled before moving. [iPad in both appearances](https://github.com/cloakyard/glassloom/actions/runs/51799982707/job/160140719748) landed within 0.5 pt on 3 of 8 strokes. One delivery lagged 744 ms and missed by 34.69 pt at rest. The mean iPad error was 6.71 pt including that stroke. All 81 confirmed switch and picker selections per browser matched across 60, 30 and 15 Hz. Both jobs still failed the default precise seek check.
 
+The held controls showed refraction. Comparing stripe spacing with software Vulkan gave mean absolute errors of 0.082 pt across four iPhone frames and 0.131 pt across seven iPad frames. Rim color differences stayed visible at 13.42 and 13.30 levels out of 255 respectively. These stills do not measure release timing.
+
 **Tablet pickup when moves arrive together.** In some iPad recordings SwiftUI started travel at the first delivered crossing. The next position arrived as part of a later event. With `touch.dragThreshold: "delivered"`, that position now counts as travel. Automatic pickup still follows the individual samples, regardless of batching.
 
-The [replay](../site/scripts/replay-control-input.mjs) compared both settings with delivered momentum on 44 iPad and 36 iPhone drags from the 26.5 simulators (23F77, light and dark). In Chromium, Firefox and WebKit, landings within 0.5 pt rose from 64 to 69. Five improved, none worsened. Mean error at rest fell from 2.21 to 2.00 pt and across 2,445 release readings from 2.11 to 1.93 pt. These recordings informed the change. The 45 pt miss on a stalled return remains in both means. Default seeking still stops at lift.
+**A move just before lift.** In a [new iPhone capture](https://github.com/cloakyard/glassloom/actions/runs/51804026038/job/160153572998), the last 1 pt of a return was counted twice when lift arrived 0.235 ms later. An earlier iPad drag had the same problem over 5 pt and 0.070 ms. Delivered momentum now subtracts the last movement from the projected throw when the input timestamps are within 1 ms. Set `liftWindow: 0` to require equal timestamps. A late dispatch still cannot start a stale throw.
 
-The held controls showed refraction. Comparing stripe spacing with software Vulkan gave mean absolute errors of 0.082 pt across four iPhone frames and 0.131 pt across seven iPad frames. Rim color differences stayed visible at 13.42 and 13.30 levels out of 255 respectively. These stills do not measure release timing.
+The [replay](../site/scripts/replay-control-input.mjs) used 52 iPad and 44 iPhone drags on the 26.5 simulators (23F77, both appearances). Both sets informed tuning. Chromium, Firefox and WebKit agreed on all 2,925 release readings. The table counts landings within 0.5 pt of SwiftUI.
+
+| Web slider | First 80 drags | New 16 drags | Mean error at rest |
+| --- | ---: | ---: | ---: |
+| Default precise seek | 34 | 6 | 8.87 pt |
+| Delivered momentum, automatic pickup | 65 | 13 | 2.04 pt |
+| Delivered momentum and pickup | 70 | 14 | 1.84 pt |
+
+The 1 ms window corrected two landings with delivered pickup and left 94 unchanged. The [new iPad recordings](https://github.com/cloakyard/glassloom/actions/runs/51804026038/job/160153572964) accounted for both new misses. One lift reached the app 2.14 s late and missed by 19.94 pt. The earlier 45 pt miss is also included. Switch and picker selections matched in all 648 confirmed trials per browser at 15, 30 and 60 Hz.
+
+The [iPhone comparison](https://github.com/cloakyard/glassloom/actions/runs/51804026038/job/160158032927) found a mean stripe-spacing difference of 0.060 pt and a rim difference of 12.37 levels out of 255 over nine held frames. Only one [iPad picker frame](https://github.com/cloakyard/glassloom/actions/runs/51804026038/job/160158032913) qualified. Both used software Vulkan and failed the default precise seek check.
 
 On five eligible held slider frames from the [first medium-speed iPhone capture](https://github.com/cloakyard/glassloom/actions/runs/51777929353/job/160070380089), mean stripe-spacing error was 0.149 pt. Mean absolute RGB error within the outer two points of the rim was 14.24/255. [The comparison](../scripts/webgpu/compare.py) used software Vulkan and excluded one light return where stripes crossed the bevel. Physical iOS 27 and iPadOS 27 remain unverified.
 

@@ -19,17 +19,17 @@ function momentum(settings) {
   if (settings!==true && (!settings || typeof settings!=="object" || Array.isArray(settings)))
     throw new TypeError("Expected slider momentum settings or a boolean");
   const {projection=99,minSpeed=100,maxTravel=48,velocityWindow=32,duration=450,
-    sampling="smoothed",lastWeight=.2,launch=sampling==="delivered" ? .25 : 1,
+    sampling="smoothed",lastWeight=.2,liftWindow=1,launch=sampling==="delivered" ? .25 : 1,
     response=sampling==="delivered" ? .8*duration : duration} = settings;
   if (!["smoothed","delivered"].includes(sampling) || lastWeight>1 || launch>1 ||
       response>duration || (duration && !response) ||
-      ![projection,minSpeed,maxTravel,velocityWindow,duration,lastWeight,launch,response].every(n=>Number.isFinite(n) && n>=0))
+      ![projection,minSpeed,maxTravel,velocityWindow,duration,lastWeight,liftWindow,launch,response].every(n=>Number.isFinite(n) && n>=0))
     throw new RangeError("Invalid slider momentum");
   if (!duration || !velocityWindow || !maxTravel) return;
   const curve = createSpring({duration});
   return {projection,minSpeed,maxTravel,velocityWindow,duration,curve,
     flight:response===duration ? curve : createSpring({duration:response}),
-    delivered:sampling==="delivered",lastWeight,launch};
+    delivered:sampling==="delivered",lastWeight,liftWindow,launch};
 }
 
 // The native range retains labels, focus, keyboard and ordinary mouse handling.
@@ -244,7 +244,11 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     // On a simultaneous move and lift SwiftUI projects from the
     // preceding position. Web has already shown the move. Subtract
     // that distance from the throw without rewinding the live edit.
-    const covered = glide.delivered && released===kinetic.time ? kinetic.advance : 0;
+    // The final move and up can have distinct sub-millisecond
+    // timestamps (0.235 ms apart on iPhone, 0.070 ms on iPad).
+    // Compare input times, independent of dispatch or frame rate.
+    const gap = released-kinetic.time;
+    const covered = glide.delivered && gap>=0 && gap<=glide.liftWindow ? kinetic.advance : 0;
     const distance = Math.min(limit,Math.max(0,Math.abs(speed)*projected/1000-covered));
     const travel = Math.sign(speed)*distance;
     const bound = glide.delivered && projected ? distance : limit;

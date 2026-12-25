@@ -1524,6 +1524,7 @@ A slow release moves slightly and returns to the lift value. A fast release keep
 | `maxTravel` | 48 | Maximum travel in CSS px, bounded by the rail ends |
 | `sampling` | `"smoothed"` | Use `"delivered"` for the two most recent moving intervals |
 | `lastWeight` | 0.2 | Weight of the newest interval from 0 to 1 in delivered mode. The previous interval gets the rest. |
+| `liftWindow` | 1 | In delivered mode, count the last move only once if the finger lifts within this many milliseconds of it. Set to 0 to require identical timestamps. |
 | `velocityWindow` | 32 | Milliseconds of smoothing in smoothed mode |
 | `duration` | 450 | Milliseconds until the release commits |
 | `launch` | 1 smoothed, 0.25 delivered | Fraction of finger speed carried into the spring, from 0 to 1 |

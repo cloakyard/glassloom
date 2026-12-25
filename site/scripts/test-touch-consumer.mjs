@@ -710,7 +710,7 @@ export async function checkMediaSlider(page,src) {
     const delivered = mountMediaSlider(field,{width:37,
       touch:{dragThreshold:10,momentum:{sampling:"delivered"}},onEnd:()=>ends++});
     withClock(()=>{
-      for (const dir of ["ltr","rtl"]) for (const path of ["hold","lift","reverse","tied","late"]) {
+      for (const dir of ["ltr","rtl"]) for (const path of ["hold","lift","near","separate","reverse","tied","late"]) {
         field.dir = dir;
         delivered.setValue(15);
         ends = commits.length = 0;
@@ -727,6 +727,10 @@ export async function checkMediaSlider(page,src) {
           value:()=>[packet(at(160),time-5),move]});
         field.dispatchEvent(move);
         if (path==="hold" || path==="reverse") advance(500);
+        // A fractional gap can still be the same release. Keep a
+        // distinct later up separate even within a single display frame.
+        if (path==="near") advance(.235);
+        if (path==="separate") advance(2);
         const stamp = time;
         if (path==="late") advance(600);
         send("pointerup",at(end),stamp);
@@ -734,7 +738,7 @@ export async function checkMediaSlider(page,src) {
         close(lift);
         // Simultaneous lift accounts for the last 3 px once. Reversing
         // must drop the previous positive speed. A tie has no interval.
-        const travel = {hold:13.86,lift:10.86,reverse:-11.88,tied:0,late:0}[path];
+        const travel = {hold:13.86,lift:10.86,near:10.86,separate:13.86,reverse:-11.88,tied:0,late:0}[path];
         // The first 50 ms carry about a quarter of the travel.
         // At 250 ms the thumb is close, but the seek is still editable.
         for (const [ms,low,high] of [[50,.24,.31],[200,.91,.97]]) {
