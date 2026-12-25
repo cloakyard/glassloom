@@ -253,7 +253,10 @@ export function mountMediaSlider(field,options = {}) {
   const slider = mountTouchSlider(field,{
     inset:width/2,gripRadius,mouse:true,previewOnPress:true,thumbOnly:touch.thumbOnly,
     onOverrun:motion.overrun,
-    onSample(time,span) { motion.move(displayed,time,span); },
+    onSample(time,span,history,fractionAt) {
+      if (history) for (const point of history) motion.move(fractionAt(point),point.timeStamp,span);
+      motion.move(displayed,time,span);
+    },
     onBegin(type) {
       motion.press(type,started);
       onBegin?.(type);

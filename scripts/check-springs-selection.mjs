@@ -126,6 +126,44 @@ for (const hz of [30,60,90,120,144,0]) {
     `rail at ${hz} Hz used ${active} ms of tint after crossing the centre`);
   hold.abort();
 
+  // The thumb can cross the midpoint twice between frames after a reversal.
+  // Compare the time spent on the opposite side with the analytical path.
+  for (const initial of [0,1]) {
+    let opposite = 0;
+    const contact = new AbortController();
+    now = 0;
+    i = 1;
+    const motion = selectionMotion(win,contact.signal,()=>initial,x=>{ face=x; },spring,
+      (on,dt)=>{ if (on!==initial) opposite += dt; });
+    motion.press();
+    motion.move(1-initial);
+    until(46);
+    motion.move(initial);
+    until(110);
+    frame(110);
+    const turn = drag.sample(0,1,0,46);
+    let expected = 0;
+    for (let ms=.025;ms<64;ms+=.05)
+      if (drag.sample(turn.value,0,turn.velocity,ms).value>=.5) expected+=.05;
+    assert(Math.abs(opposite-expected)<.3,`Return tint lasted ${opposite} ms instead of ${expected} ms`);
+    contact.abort();
+  }
+
+  // Deliver two earlier input samples together, after a quiet hold.
+  // The face must reach the same point as it would on separate delivery.
+  const batch = new AbortController();
+  now = 0;
+  const picker = selectionMotion(win,batch.signal,()=>0,x=>{ face=x; },spring);
+  picker.press();
+  frame(1000);
+  assert(!callback);
+  now = 1064;
+  picker.move(1,1006);
+  picker.move(.2,1048);
+  frame(1064);
+  assert(Math.abs(face-reverse.value)<1e-8,"Batched drag lost the first leg of the spring");
+  batch.abort();
+
   // Let pressure go quiet before approaching the exact commit threshold.
   // The final face and rail must agree even when no more frames follow.
   for (const initial of [0,1]) {

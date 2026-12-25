@@ -154,8 +154,12 @@ export function mountPicker(group, onChange, optics = {}) {
     e.stopPropagation();
   }, options);
 
+  function follow(dx,time) {
+    const offset = dx * drag.direction * choices.length / drag.box.width;
+    motion.move(Math.max(0,Math.min(choices.length-1,drag.from+offset)),time);
+  }
   const cancelContact = bindContact(group, {
-    signal: controller.signal,
+    signal: controller.signal, coalesced: segmented,
     begin(e,lifetime) {
       // A disabled option must leave keyboard focus on the current choice.
       e.preventDefault();
@@ -172,7 +176,7 @@ export function mountPicker(group, onChange, optics = {}) {
       preview = null;
       paint(true);
     },
-    move({axis,dx}, e) {
+    move({axis,dx,x}, e, history) {
       // A direction change can mirror every button without moving the
       // group. A held press must not commit the newly underlying option.
       if (drag.choices.changed() || !available(drag.origin) || !sameBox(drag.box,group.getBoundingClientRect()) ||
@@ -183,8 +187,8 @@ export function mountPicker(group, onChange, optics = {}) {
       const slide = axis === "x" && drag.origin === selected;
       const over = drag.touch && !slide && (axis || i !== drag.origin) ? -1 : i;
       if (segmented && slide) {
-        const offset = dx * drag.direction * choices.length / drag.box.width;
-        motion.move(Math.max(0,Math.min(choices.length-1,drag.from+offset)));
+        if (history) for (const point of history) follow(point.clientX-x,point.timeStamp);
+        follow(dx,e.timeStamp);
       }
       if (over === drag.over) return;
       drag.over = over;

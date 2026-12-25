@@ -16,10 +16,13 @@ export async function checkSwitchAndPicker(page,src) {
     const toggle = mountSwitch(field,{spring:{duration:0}});
     const picker = mountPicker(group,i=>{ selections.push(i); picker.update(i); });
     picker.update(0);
-    const send = (el,type,x,y=.5) => {
+    const send = (el,type,x,y=.5,path) => {
       const b = el.getBoundingClientRect();
-      el.dispatchEvent(new PointerEvent("pointer"+type,{pointerId:12,pointerType:"touch",isPrimary:true,
-        clientX:b.left+b.width*x,clientY:b.top+b.height*y,cancelable:true,bubbles:true}));
+      const point = (x,y) => new PointerEvent("pointer"+type,{pointerId:12,pointerType:"touch",isPrimary:true,
+        clientX:b.left+b.width*x,clientY:b.top+b.height*y,cancelable:true,bubbles:true});
+      const event = point(x,y);
+      if (path) Object.defineProperty(event,"getCoalescedEvents",{value:()=>path.map(p=>point(...p))});
+      el.dispatchEvent(event);
     };
     const frame = () => new Promise(resolve=>requestAnimationFrame(resolve));
     const expect = (ok,label) => { if (!ok) throw Error(label); };
@@ -39,6 +42,13 @@ export async function checkSwitchAndPicker(page,src) {
       form.dir = dir;
       const start = dir==="ltr" ? .3 : .7, end = 1-start;
       const off = grip();
+      // A complete out-and-back motion can arrive in a single pointermove.
+      // Its last coordinate alone looks identical to a tap.
+      const before = changes.length;
+      send(field,"down",start);
+      send(field,"move",start,.5,[[end,.5],[start,.5]]);
+      send(field,"up",start);
+      expect(!field.checked && changes.length===before,"Batched switch reversal became a tap");
       send(field,"down",start);
       send(field,"move",end);
       await frame();
@@ -61,6 +71,10 @@ export async function checkSwitchAndPicker(page,src) {
       send(field,"up",start);
       await frame();
       const first = dir==="ltr" ? 1/6 : 5/6, last = 1-first;
+      send(group,"down",first);
+      send(group,"move",last,.5,[[first,.9],[last,.5]]);
+      send(group,"up",last);
+      expect(group.firstElementChild.ariaChecked==="true","Batched vertical scroll selected a segment");
       send(group,"down",first);
       send(group,"move",last);
       expect(group.lastElementChild.hasAttribute("data-pressed") && group.firstElementChild.ariaChecked==="true",
@@ -310,6 +324,33 @@ export async function checkMediaSlider(page,src) {
           elastic.rail.style.getPropertyValue("--gl-pull-left")) throw Error("Stale tension after cancellation");
     }
     elastic.destroy();
+    // A fast scrub out and back changes the silhouette even when the
+    // playhead returns to exactly the same value within one pointermove.
+    field.step = "any";
+    const timeline = mountMediaSlider(field,{width:37,height:24,spring:{duration:100}});
+    timeline.setValue(15);
+    send("pointerdown",126);
+    for (let i=0;i<60 && Number(timeline.thumb.dataset.lift||0)<1;i++) await next();
+    await new Promise(resolve=>setTimeout(resolve,180));
+    const bounds = field.getBoundingClientRect();
+    const packet = (x,time) => {
+      const event = new PointerEvent("pointermove",{pointerId:8,pointerType:"touch",isPrimary:true,
+        bubbles:true,clientX:bounds.left+x,clientY:bounds.top+bounds.height/2});
+      Object.defineProperty(event,"timeStamp",{value:time});
+      return event;
+    };
+    const now = performance.now(), move = packet(126,now);
+    Object.defineProperty(move,"getCoalescedEvents",{value:()=>[packet(206,now-16),packet(126,now)]});
+    let previews = 0;
+    field.oninput = ()=>previews++;
+    field.dispatchEvent(move);
+    await next();
+    if (previews || field.valueAsNumber!==15 || timeline.thumb.getBoundingClientRect().width<=57.1)
+      throw Error("Batched scrub lost momentum or leaked intermediate values");
+    send("pointercancel",126);
+    timeline.destroy();
+    field.oninput = null;
+    field.removeAttribute("step");
     // Disabling speed feedback must keep lift and native range editing.
     field.dir = "ltr";
     const quiet = mountMediaSlider(field,{width:37,height:24,spring:{duration:100,velocityWindow:0}});

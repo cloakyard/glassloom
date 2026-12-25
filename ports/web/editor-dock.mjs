@@ -242,7 +242,24 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     release(true);
     position();
   }
-  const cancel = bindContact(root,{signal,capture:false,
+  // Integrate the resisted path, including any reversal between two
+  // paints. The contact bounds and the hit-tested tab stay fixed.
+  function travel(dx,time,release) {
+    const {grip,left,right} = drag;
+    const raw = grip.left+dx;
+    const edge = Math.max(left,Math.min(right-grip.width,raw));
+    const limit = Math.min(16,grip.width*.14);
+    const at = limit && spring.duration ? edge+limit*Math.tanh((raw-edge)/limit) : edge;
+    const offset = at-grip.left, delta = offset-drag.offset;
+    if (delta || release) {
+      drag.speed = dragSpeed(drag.speed,delta,time-drag.time,spring.velocityWindow);
+      drag.time = Math.max(drag.time,time);
+      drag.offset = offset;
+      drag.pull = limit ? Math.abs(at-edge)/limit : 0;
+    }
+    return at;
+  }
+  const cancel = bindContact(root,{signal,capture:false,coalesced:true,
     begin(e) {
       const tab = e.target.closest('button[role="tab"]');
       if (!tabs.includes(tab) || !usable(tab) || joined) return false;
@@ -276,9 +293,9 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         if (!reduced.matches) lens.press(drag.grip ?? start.box,started);
       }
     },
-    move({axis,dx,x,y},e) {
+    move({axis,dx,x,y},e,history) {
       if (!drag || !axis) return;
-      const {items,start,left,right,area} = drag;
+      const {items,start,area} = drag;
       // Several contact samples can arrive between paints. Reuse the same
       // geometry for that frame, but always recheck the release synchronously.
       const time = doc.timeline.currentTime;
@@ -306,23 +323,12 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         if (drag.target) place(drag.target.box,area);
         else position();
       } else {
-        const grip = drag.grip;
-        const raw = grip.left+dx;
-        const edge = Math.max(left,Math.min(right-grip.width,raw));
-        // A held lens pulls beyond either end with diminishing travel.
-        // Never extend the selection hit test or move the buttons.
-        const limit = Math.min(16,grip.width*.14);
-        const at = limit && spring.duration ? edge+limit*Math.tanh((raw-edge)/limit) : edge;
-        // Filter actual lens travel, including the resisted portion.
-        // Equal speeds sampled at 60 and 120 Hz give the same response.
-        const offset = at-grip.left, delta = offset-drag.offset;
-        if (delta || e.type === "pointerup") {
-          drag.speed = dragSpeed(drag.speed,delta,e.timeStamp-drag.time,spring.velocityWindow);
-          drag.time = Math.max(drag.time,e.timeStamp);
-          drag.offset = offset;
-          if (e.type !== "pointerup") lens.move(drag.speed,limit ? Math.abs(at-edge)/limit : 0);
-        }
-        place(grip,area,at);
+        const up = e.type === "pointerup";
+        drag.pull = undefined;
+        if (history) for (const point of history) travel(point.clientX-x,point.timeStamp,false);
+        const at = travel(dx,e.timeStamp,up);
+        if (!up && drag.pull!=null) lens.move(drag.speed,drag.pull);
+        place(drag.grip,area,at);
       }
     },
     end({axis},event) {

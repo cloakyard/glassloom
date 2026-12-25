@@ -1160,21 +1160,28 @@ async function checkEditorOptions(page,src) {
     instant.destroy();
     // Deliver the same 96 pt drag at two input rates. A stationary hold
     // must dissipate launch speed without changing the selected panel.
-    function release(samples,wait,velocityWindow,dwell=0,duration=100) {
+    function release(samples,wait,velocityWindow,dwell=0,duration=100,batch=false) {
       const changes = [];
       const dock = mountTabDock(bar,{selection:"a",onChange:key => changes.push(key),
         adaptive:{container:host,spring:{velocityWindow}}});
       const box = first.getBoundingClientRect();
-      function send(type,dx,time) {
+      function point(type,dx,time) {
         const event = new PointerEvent(type,{bubbles:true,pointerId:29,isPrimary:true,
           pointerType:"touch",buttons:type === "pointerup" ? 0 : 1,
           clientX:box.left+box.width/2+dx,clientY:box.top+18});
         Object.defineProperty(event,"timeStamp",{value:time});
-        first.dispatchEvent(event);
+        return event;
       }
-      send("pointerdown",0,0);
-      for (let i=1;i<=samples;i++) send("pointermove",96*i/samples,dwell+duration*i/samples);
-      send("pointerup",96,dwell+duration+wait);
+      first.dispatchEvent(point("pointerdown",0,0));
+      const moves = Array.isArray(samples) ? samples : Array.from({length:samples},(_,i)=>
+        [96*(i+1)/samples,dwell+duration*(i+1)/samples]);
+      const points = moves.map(([x,t])=>point("pointermove",x,t));
+      if (batch) {
+        const event = point("pointermove",...moves.at(-1));
+        Object.defineProperty(event,"getCoalescedEvents",{value:()=>points});
+        first.dispatchEvent(event);
+      } else for (const event of points) first.dispatchEvent(event);
+      first.dispatchEvent(point("pointerup",96,dwell+duration+wait));
       if (changes.join() !== "b") throw Error("Release did not commit once");
       const indicator = dock.indicator;
       const [animation] = indicator.getAnimations();
@@ -1194,6 +1201,10 @@ async function checkEditorOptions(page,src) {
     const afterHold = release(1,0,40,800,16), batched = release(3,0,40,0,0);
     if (afterHold-held < 5 || batched-held < 5 || Math.abs(release(3,400,40,0,0)-idle) > .1)
       throw Error("Lost the last flick or kept its momentum after a pause "+[afterHold,batched,held]);
+    const reverse = [[136,50],[96,100]];
+    const separate = release(reverse,0,40), together = release(reverse,0,40,0,100,true);
+    if (Math.abs(separate-together)>.1 || Math.abs(fast-separate)<1)
+      throw Error("Batched reversal launched in the wrong direction "+[separate,together,fast]);
     // Unequal tab widths must not jump at launch or during a reversal.
     first.style.flex = "0 0 100px";
     const unequal = mountTabDock(bar,{selection:"a",adaptive:{container:host}});

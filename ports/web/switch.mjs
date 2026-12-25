@@ -89,8 +89,18 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
     drag = null;
     motion.release(cancelled);
   }
+  function follow(dx,time) {
+    const raw = drag.from+dx*drag.factor;
+    drag.position = Math.min(1,Math.max(0,raw));
+    // Crossing the tap limit once makes the return a drag, even if
+    // both legs arrived in the same browser event.
+    if (Math.abs(dx)>tapTravel) drag.crossed = true;
+    const excess = raw-drag.position;
+    const slack = drag.touch ? excess/(2+4*Math.abs(excess)) : 0;
+    motion.move(drag.position+slack,time);
+  }
   const cancel = bindContact(field,{
-    signal,
+    signal,coalesced:true,
     begin(e) {
       if (field.matches(":disabled") || motion.contrast) return false;
       const direction = win.getComputedStyle(field).direction==="rtl" ? -1 : 1;
@@ -101,21 +111,15 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
       drag = {checked:field.checked,box:field.getBoundingClientRect(),position,from:position,direction,
         factor:direction/span,touch:e.pointerType==="touch"};
     },
-    move({dx,axis},e) {
+    move({dx,axis,x},e,history) {
       if (axis==="y" || motion.contrast || field.checked!==drag.checked || field.matches(":disabled") ||
           (win.getComputedStyle(field).direction==="rtl")!==(drag.direction<0) ||
           !sameBox(drag.box,field.getBoundingClientRect())) return cancel();
       if (axis!=="x") return;
       e.preventDefault();
       drag.tracking = true;
-      const raw = drag.from+dx*drag.factor;
-      drag.position = Math.min(1,Math.max(0,raw));
-      // A short touch is still a tap until a full drag is established.
-      // Once crossed, returning to the origin must remain a reversal.
-      if (Math.abs(dx)>tapTravel) drag.crossed = true;
-      const excess = raw-drag.position;
-      const slack = drag.touch ? excess/(2+4*Math.abs(excess)) : 0;
-      motion.move(drag.position+slack);
+      if (history) for (const point of history) follow(point.clientX-x,point.timeStamp);
+      follow(dx,e.timeStamp);
     },
     end(_,event) {
       const {tracking,position,checked,touch,crossed} = drag;

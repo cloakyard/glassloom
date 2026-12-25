@@ -52,7 +52,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     return {min,max,step,form,low,high,direction,writingMode,box,origin,span,reversed,down,grip,
       offset:grip && !overhang ? down-center : 0};
   }
-  function position(event) {
+  function position(event,final=true) {
     const {low,high,origin,span,reversed,grip,down,offset} = track;
     const at = coordinate(event);
     // Preserve the exact value for a stationary thumb, even with step="any".
@@ -60,10 +60,13 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     const clamped = Math.max(0,Math.min(span,distance));
     // Report physical pixels beyond the stop, even after the native
     // range stops emitting input. Keep the binding strictly in bounds.
-    if (onOverrun) track.overrun = grip && at===down ? 0 : distance-clamped;
+    if (final && onOverrun) track.overrun = grip && at===down ? 0 : distance-clamped;
     if (grip && at === down) return start;
     const fraction = clamped/span;
     return low + (reversed ? 1-fraction : fraction)*(high-low);
+  }
+  function sampleFraction(point) {
+    return (position(point,false)-track.low)/(track.high-track.low);
   }
   function ownsTrack(expected = track, value = preview) {
     if (!expected || signal.aborted || !field.isConnected || field.matches(":disabled") ||
@@ -136,7 +139,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     restore();
   }
   const cancelContact = bindContact(field, {
-    signal,
+    signal,coalesced:!!onSample,
     begin(event,contact) {
       // On hybrid devices native pen dragging can stop at the down point.
       // Keep filtering compatibility events from a displaced finger until
@@ -177,7 +180,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       // preview can stretch the thumb. Use the original input clock.
       onSample?.(event.timeStamp,track.span);
     },
-    move({axis},event) {
+    move({axis},event,history) {
       if (!ownsTrack()) return cancel();
       // A tap can deliver its first preview on release. Process it while
       // the contact still observes interruptions, just like a drag.
@@ -186,7 +189,12 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       const active = track;
       const previous = preview;
       write(position(event));
-      if (track===active && previous!==preview) onSample?.(event.timeStamp,active.span);
+      // A continuous scrub can reverse between events. Let the optical
+      // thumb integrate those samples without writing intermediate values.
+      // For stepped controls retain the browser's native quantization.
+      const path = history && active.step.toLowerCase()==="any" ? history : undefined;
+      if (track===active && (previous!==preview || path))
+        onSample?.(event.timeStamp,active.span,path,sampleFraction);
       if (finger && axis && track===active && event.type==="pointermove") onOverrun?.(active.overrun);
     },
     end({axis}) {

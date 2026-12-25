@@ -1396,7 +1396,9 @@ For refraction, pass `{invalidate: () => surface.invalidate()}` as the final opt
 
 Both mounts accept `spring`, `profiles`, `zoom` and `dispersion`. The default spring uses a 245 ms duration, 0.18 bounce and 82 ms minimum lift. Set `spring.followDuration` to 0 for direct tracking. Reduce Motion skips lift and travel. The picker defaults to `zoom: 1.025` and carries label emphasis with the raised lens. With the default clear finish, the lens compresses the image slightly across its face and bends it back at the rim. `zoom` adjusts this refraction. Set `dispersion: 0` to remove colour separation at the rim.
 
-The switch defaults to `zoom: 1`. Increase it to enlarge the track beneath the thumb. During a drag, the rail starts changing colour when the visible thumb crosses the centre. Keyboard activation starts the change immediately. Set `spring.onDuration` and `spring.offDuration` in milliseconds to tune each direction. They default to 1.9 and 1.2 times the spring duration respectively.
+The switch defaults to `zoom: 1`. Increase it to enlarge the track beneath the thumb. During a drag, the rail starts changing colour when the thumb crosses the centre, even if it crosses back before the next paint. Keyboard activation starts the change immediately. Set `spring.onDuration` and `spring.offDuration` in milliseconds to tune each direction. They default to 1.9 and 1.2 times the spring duration respectively.
+
+When the browser supplies `getCoalescedEvents()`, the switch and segmented picker follow the intermediate touch positions. The tab dock uses the same history for its release speed. A quick reversal still counts as a drag. Selection commits only on release. Browsers without this API use the delivered pointer position.
 
 The [touch replay](../../evidence/web/touch.json) checks switching from touch to keyboard and mouse, rollback and scrolling. Touch-opened menus use larger rows even when the browser sends a mouse click after the tap.
 
@@ -1476,6 +1478,8 @@ Pulling a finger past either stop stretches the rail and thumb together. The val
 Set `touch.trackExpansion` or `pointer.trackExpansion` to add that many CSS pixels at full lift without changing the hit area. Both default to 0. Edge dispersion defaults to 0.2 CSS px for touch and 0.1 for a pointer.
 
 The default spring uses a 235 ms duration and 0.24 bounce. `spring.velocityWindow` smooths drag speed over 40 ms. Set it to `0` to disable speed-based stretch while keeping the thumb lift and elastic end stops. Reduce Motion keeps the enlarged thumb stationary relative to the playhead.
+
+Use `step="any"` for continuous scrubbing. The thumb uses intermediate positions within a pointer event to estimate stretch without sending extra `input` events or seeking the player at each position. With a numeric step, stretch follows the browser’s snapped values.
 
 ## Search a collection
 

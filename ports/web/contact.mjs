@@ -195,7 +195,7 @@ export function watchContact(element,event,options,interrupt) {
 
 // A second finger revokes ownership until both contacts lift. Native button
 // activation owns taps. Grids can use implicit capture on the original cell.
-export function bindContact(element, {signal, begin, move, end, cancel, capture = true}) {
+export function bindContact(element, {signal, begin, move, end, cancel, capture = true, coalesced = false}) {
   const doc = element.ownerDocument;
   let contact, starting, suppress = false;
   function finish(event) {
@@ -225,13 +225,35 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     }
     suppress = end(start,event) === false || !!start.axis;
   }
-  function update(start,event) {
-    start.dx = event.clientX-start.x;
-    start.dy = event.clientY-start.y;
+  function measure(start,point) {
+    start.dx = point.clientX-start.x;
+    start.dy = point.clientY-start.y;
     if (!start.axis && Math.max(Math.abs(start.dx),Math.abs(start.dy)) >= 6) {
       start.axis = Math.abs(start.dx) > Math.abs(start.dy) ? "x" : "y";
     }
-    move(start,event);
+  }
+  function update(start,event) {
+    // The first excursion decides pan intent, even if the finger has
+    // already returned. Keep earlier samples for physics only. Hit testing,
+    // layout reads and binding changes belong to the dispatched event.
+    let history;
+    if (coalesced && event.type==="pointermove") {
+      const points = event.getCoalescedEvents?.();
+      if (points?.length) {
+        let first = 0;
+        if (event.pointerType==="pen" && points.some(auxiliaryPen)) return finish();
+        while (!start.axis && first<points.length) {
+          measure(start,points[first]);
+          if (!start.axis) first++;
+        }
+        const last = points.at(-1);
+        const end = points.length - Number(last.clientX===event.clientX && last.clientY===event.clientY &&
+          last.timeStamp===event.timeStamp);
+        if (first<end) history = first===0 && end===points.length ? points : points.slice(first,end);
+      }
+    }
+    measure(start,event);
+    move(start,event,history);
   }
   element.addEventListener("pointerdown",event => {
     if (!event.isPrimary || event.button !== 0 || contact || starting || auxiliaryPen(event)) return;

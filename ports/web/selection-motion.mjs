@@ -16,8 +16,16 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
   const instant = () => !timing.duration || reduced.matches || contrast.matches;
   function schedule(now = win.performance.now()) {
     if (frame || signal.aborted) return;
-    sampledAt = now;
+    sampledAt = Math.max(sampledAt,now);
     frame = win.requestAnimationFrame(draw);
+  }
+  function crossing(target,on,lo,hi) {
+    while (hi-lo>.125) {
+      const mid = (lo+hi)/2;
+      if (Number(follow.sample(position,target,velocity,mid).value>=.5)===on) hi = mid;
+      else lo = mid;
+    }
+    return (lo+hi)/2;
   }
   // Integrate up to each change of direction, even if several contacts
   // arrive in a single frame. Only draw() touches the DOM.
@@ -32,15 +40,23 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
       // the whole preceding frame. Only a crossing needs extra samples.
       const on = grip==null ? target : Number(point.value>=.5);
       let before = 0;
-      if (grip!=null && !still && follow.omega && on!==Number(position>=.5)) {
-        let lo = 0, hi = dt;
-        while (hi-lo>.25) {
-          const mid = (lo+hi)/2;
-          if (Number(follow.sample(position,target,velocity,mid).value>=.5)===on) hi = mid;
-          else lo = mid;
+      const {omega} = follow;
+      if (grip!=null && !still && omega && dt>0) {
+        if (on!==Number(position>=.5)) {
+          before = crossing(target,on,0,dt);
+          track(1-on,before,false);
+        } else if ((on ? velocity<0 : velocity>0) && velocity*point.velocity<=0) {
+          // The critically damped follower has at most one turning point.
+          // A quick reversal can cross the centre and come back entirely
+          // between paints. Split only when the extremum reaches the far side.
+          const turn = 1000*velocity/(omega*(velocity+omega*(position-target)));
+          if (turn>0 && turn<dt && Number(follow.sample(position,target,velocity,turn).value>=.5)!==on) {
+            const enter = crossing(target,1-on,0,turn);
+            before = crossing(target,on,turn,dt);
+            track(on,enter,false);
+            track(1-on,before-enter,false);
+          }
         }
-        before = (lo+hi)/2;
-        track(1-on,before,false);
       }
       track(on,dt-before,still);
     }
@@ -106,11 +122,12 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
       schedule(now);
       return position;
     },
-    move(value) {
+    move(value,time) {
       // Repeated samples at the same stop must not wake a settled
       // surface. An in-flight spring already owns its next frame.
       if (grip===value) return;
-      retarget(value,win.performance.now());
+      const now = win.performance.now();
+      retarget(value,Number.isFinite(time) ? Math.min(time,now) : now);
     },
     settle(from,next) {
       if (from<0 || next<0) {
