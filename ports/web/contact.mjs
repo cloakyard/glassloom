@@ -4,6 +4,24 @@ export function sameBox(a,b) {
   return a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
 }
 
+// A direct press can retain the previous ring. Firefox can also keep
+// :focus-visible off after returning from a touch menu. Only override
+// the input modality while this field has native focus.
+export function controlFocus(field,signal) {
+  const clear = ()=>field.removeAttribute("data-gl-focus");
+  field.addEventListener("keydown",event=>{
+    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.key==="Shift") return;
+    if (field.dataset.glFocus!=="keyboard") field.dataset.glFocus = "keyboard";
+  },{signal,capture:true});
+  field.addEventListener("blur",clear,{signal});
+  signal.addEventListener("abort",clear,{once:true});
+  return type=>{
+    if ((type==="touch" || type==="pen") && field.getRootNode().activeElement===field)
+      field.dataset.glFocus = "direct";
+    else clear();
+  };
+}
+
 // A click can be a MouseEvent even when it follows a touch. Keep the last
 // pointer source on this opener only. Keyboard and programmatic opens reset it.
 export function touchActivation(opener, signal) {

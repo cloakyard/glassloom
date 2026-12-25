@@ -94,7 +94,9 @@
     inset 1px 0 1px #1b2b3466, 0 3px 9px #0e16321f;
 }
 .gl-switch-track:has(> [data-gl-live][data-lift]) { opacity: 0; }
-.gl-switch:has(> input:focus-visible) .gl-switch-track { outline: 2px solid currentColor; outline-offset: 3px; }
+.gl-switch:has(> input:is(:focus-visible,[data-gl-focus=keyboard]:focus):not([data-gl-focus=direct])) .gl-switch-track {
+  outline: 2px solid currentColor; outline-offset: 3px;
+}
 .gl-switch:has(> input:disabled) { opacity: .45; }
 .gl-switch > input:disabled { cursor: default; }
 @media (forced-colors: active), (prefers-contrast: more) {
@@ -108,7 +110,9 @@
   position: absolute; inset: 0; margin: 0; width: 100%; height: 100%;
   opacity: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.gl-media-slider:has(> input:focus-visible) { outline: 2px solid currentColor; border-radius: 12px; }
+.gl-media-slider:has(> input:is(:focus-visible,[data-gl-focus=keyboard]:focus):not([data-gl-focus=direct])) {
+  outline: 2px solid currentColor; border-radius: 999px;
+}
 .gl-media-slider:has(> input:disabled) { opacity: .45; }
 .gl-media-slider > input[type=range]:disabled { cursor: default; }
 .gl-media-rail {

@@ -33,6 +33,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- Web media sliders and switches hide the keyboard focus ring when a finger or pen takes over. The input keeps focus and the next keypress restores the ring.
 - Field Notes suppresses the rectangular browser tap flash. The tab lens lifts under touch or pen, previews the destination and returns on cancellation. A quick tap after a drag works even when the browser omits the click.
 - Desktop switches and sliders keep the original contact time when a drag starts before the first paint. Slider stretch includes the movement that claimed the drag and varies less between input rates. Held switches settle at zero velocity.
 - Desktop tabs and docks follow the actual hold through release and a second press. Menu reveals start before command lookup and focus transfer. Toolbar highlights and paired edges start from the input timestamp, even when the first frame arrives late.

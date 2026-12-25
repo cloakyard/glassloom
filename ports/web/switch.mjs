@@ -1,4 +1,4 @@
-import {bindContact,sameBox} from "./contact.mjs";
+import {bindContact,controlFocus,sameBox} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {createSpring} from "./spring.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
@@ -83,6 +83,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
   },spring,track);
   field.before(rail);
   host.classList.add("gl-switch");
+  const focusSource = controlFocus(field,signal);
   rail.toggleAttribute("data-gl-on",field.checked);
   function release(cancelled) {
     if (!drag) return;
@@ -107,6 +108,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
       const span = rail.offsetWidth-thumb.offsetWidth-4;
       if (span<=0) return false;
       if (e.pointerType==="touch") e.preventDefault();
+      focusSource(e.pointerType);
       const position = motion.press();
       drag = {checked:field.checked,box:field.getBoundingClientRect(),position,from:position,direction,
         factor:direction/span,touch:e.pointerType==="touch"};

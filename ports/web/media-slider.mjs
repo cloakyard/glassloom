@@ -1,4 +1,5 @@
 import {mountTouchSlider} from "./slider.mjs";
+import {controlFocus} from "./contact.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
 import {controlLift,createSpring,dragSpeed} from "./spring.mjs";
 import {GlassProfiles} from "./profiles.mjs";
@@ -275,6 +276,7 @@ export function mountMediaSlider(field,options = {}) {
       motion.move(fraction,time,span);
     },
     onBegin(type,started) {
+      focusSource(type);
       motion.press(type,started);
       onBegin?.(type);
     },
@@ -293,6 +295,7 @@ export function mountMediaSlider(field,options = {}) {
     },
   });
   const motion = thumbMotion(config);
+  const focusSource = controlFocus(field,signal);
   field.before(rail);
   host.classList.add("gl-media-slider");
   field.addEventListener("input",refresh,{signal});

@@ -838,6 +838,48 @@ export async function checkMediaSlider(page,src) {
     return changes;
   },src);
   assert.deepEqual(result,[20]);
+
+  // Direct manipulation after a keyboard edit used to leave the old
+  // focus rectangle around the lifted glass. Keep native focus throughout.
+  await page.evaluate(async src=>{
+    const {mountMediaSlider,mountSwitch} = await import(src);
+    const form = document.createElement("form");
+    form.id = "handoff";
+    form.style.cssText = "position:fixed;top:0;left:0;width:252px";
+    form.innerHTML = '<div><input type="range"></div><span><input type="checkbox"></span>';
+    document.body.append(form);
+    const [range,toggle] = form.querySelectorAll("input");
+    const controls = [mountMediaSlider(range),mountSwitch(toggle)];
+    form.dispose = ()=>{for(const c of controls)c.destroy();form.remove()};
+  },src);
+  try {
+    for (const [type,key] of [["range","ArrowRight"],["checkbox","Space"]]) {
+      const field = page.locator("#handoff input[type="+type+"]");
+      const ring = ()=>field.evaluate(el=>{
+        const shape = el.type==="range" ? el.parentElement : el.previousElementSibling;
+        return document.activeElement===el && getComputedStyle(shape).outlineStyle!=="none";
+      });
+      await field.press(key);
+      assert(await ring(),type+" missing keyboard focus");
+      for (const pointerType of ["touch","pen"]) {
+        const active = await field.evaluate((el,pointerType)=>{
+          const b = el.getBoundingClientRect();
+          const send = type=>el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,
+            isPrimary:true,pointerId:9,pointerType,clientX:b.left+b.width/2,clientY:b.top+b.height/2}));
+          send("pointerdown");
+          const shape = el.type==="range" ? el.parentElement : el.previousElementSibling;
+          const hidden = getComputedStyle(shape).outlineStyle==="none";
+          send("pointercancel");
+          return hidden && document.activeElement===el;
+        },pointerType);
+        assert(active,type+" retained keyboard decoration or dropped native focus on "+pointerType);
+        await field.press(key);
+        assert(await ring(),type+" did not restore keyboard focus");
+      }
+    }
+  } finally {
+    await page.locator("#handoff").evaluate(form=>form.dispose());
+  }
 }
 
 // Test lifecycle changes through the built package. Removing a host or changing
