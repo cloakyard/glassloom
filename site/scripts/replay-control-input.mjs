@@ -11,6 +11,7 @@ import {chromium} from "playwright";
 const root = process.argv[2];
 if (!root) throw Error("Pass a directory of extracted SwiftUI controls artifacts");
 const traces = [];
+const captures = new Map();
 for (const name of (await readdir(root,{recursive:true})).sort()) {
   const match = /\d\d-(switch|picker|slider)-(?:repeat-)?(forward|return|on|off|short)\.json$/.exec(name);
   if (!match) continue;
@@ -22,9 +23,15 @@ for (const name of (await readdir(root,{recursive:true})).sort()) {
   }
   // Translate from the recorded window instead of assuming a fixed grip
   // on the return trip. The fixture centres its 252 pt slider in that window.
-  const {width} = JSON.parse(await readFile(join(root,dirname(name),"conditions.json"),"utf8"));
-  traces.push({name,kind:match[1],reverse:["return","off"].includes(match[2]),
-    offset:points[0].x-width/2,points});
+  const folder = dirname(name);
+  if (!captures.has(folder)) {
+    const {width,height,scale,backdrop} = JSON.parse(await readFile(join(root,folder,"conditions.json"),"utf8"));
+    assert([width,height,scale].every(x=>Number.isFinite(x) && x>0),folder);
+    assert(["light","dark"].includes(backdrop),folder);
+    captures.set(folder,{viewport:{width,height},deviceScaleFactor:scale,colorScheme:backdrop});
+  }
+  traces.push({name,folder,kind:match[1],reverse:["return","off"].includes(match[2]),
+    offset:points[0].x-captures.get(folder).viewport.width/2,points});
 }
 assert.equal(new Set(traces.map(t=>t.kind)).size,3,"Expected slider, switch and picker contacts");
 
@@ -76,7 +83,7 @@ async function replay({src,traces}) {
       return e;
     });
     const frames = [];
-    let i = 0, pathError = 0, observations = 0;
+    let i = 0, pathError = 0, observations = 0, lifted = false;
     for (let f=0;f<Math.ceil((points.at(-1).seconds+.6)*hz);f++) {
       const end = 1000+f*1000/hz;
       while (i<events.length && events[i].timeStamp<=end) {
@@ -103,6 +110,11 @@ async function replay({src,traces}) {
       const callbacks = [...pending.values()];
       pending.clear();
       for (const draw of callbacks) draw(now);
+      if (kind==="slider") {
+        if (control.thumb.hasAttribute("data-lift")) lifted = true;
+        else if (lifted && i===events.length && pending.size)
+          throw Error("Slider requested a frame after landing");
+      }
       const face = toggle ? 22*Number(control.rail.style.getPropertyValue("--gl-slide") || +el.checked) :
         picker ? 84*Number(el.style.getPropertyValue("--gl-index")) :
         37*new DOMMatrix(control.thumb.style.transform || "none").a;
@@ -128,6 +140,18 @@ async function replay({src,traces}) {
     if (first>=2) return Math.abs(delivered[first-2].x-delivered[0].x);
   }
 
+  // The fixture holds before lifting. Also release at speed, when the
+  // stretch envelope lasts longer than the visible spring.
+  const flick = {kind:"slider",offset:-54,points:[
+    {phase:"down",seconds:0,x:72,y:0},
+    {phase:"move",seconds:.24,x:188,y:0},
+    {phase:"up",seconds:.245,x:188,y:0},
+  ]};
+  for (const hz of [60,120]) {
+    const result = trial(flick,hz,false);
+    if (result.commits!==1 || result.frames.at(-1).face!==37)
+      throw Error("Fast slider release failed to settle");
+  }
   const results = [];
   for (const trace of traces) for (const hz of [60,30,15]) {
     const a = trial(trace,hz,false), b = trial(trace,hz,true);
@@ -135,11 +159,15 @@ async function replay({src,traces}) {
     const peak = key=>Math.max(...a.frames.map((frame,i)=>Math.abs(frame[key]-b.frames[i][key])));
     const expected = trace.kind==="slider" ? trace.points.at(-1).bindings?.slider : undefined;
     const end = expected==null ? null : 252*Math.abs(a.value-expected);
+    const release = trace.kind==="slider" ? trace.points.at(-1).afterRelease : undefined;
+    const idle = release==null ? null : 252*Math.abs(a.value-release.bindings.slider);
+    if (release && (!(release.elapsed>0) || release.bindings.sliderEditing || !Number.isFinite(idle)))
+      throw Error("Invalid post-release sample in "+trace.name);
     const nextDown = trace.nextDown==null ? null : 252*Math.abs(a.value-trace.nextDown);
     if (a.observations && (a.observations<2 || end==null)) throw Error("Incomplete slider binding in "+trace.name);
     const threshold = hz===60 && end!=null ? pickup(trace) : undefined;
     const afterPickup = threshold==null ? null : 252*Math.abs(trial(trace,hz,false,threshold).value-expected);
-    results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end,
+    results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end,idle,
       pathError:Math.max(a.pathError,b.pathError),observations:a.observations,threshold,afterPickup,nextDown});
   }
   return results;
@@ -152,16 +180,26 @@ try {
   const build = join(scratch,"web");
   const version = execFileSync(process.execPath,[builder,build],{encoding:"utf8"}).trim();
   browser = await chromium.launch();
-  const page = await browser.newPage({hasTouch:true});
-  await page.route("http://localhost/**",route=>{
-    const path = new URL(route.request().url()).pathname;
-    if (path==="/") return route.fulfill({contentType:"text/html",
-      body:'<!doctype html><link rel="stylesheet" href="layout.css"><body></body>'});
-    return route.fulfill({path:join(build,version,path)});
-  });
-  await page.goto("http://localhost/");
-  const results = await page.evaluate(replay,{src:"/index.mjs",traces});
-  assert.deepEqual(await page.pageErrors(),[]);
+  // Use the actual fixture dimensions. A desktop-sized page would apply
+  // tablet pickup to every phone stroke even if the track width matched.
+  const results = [];
+  for (const [folder,conditions] of captures) {
+    const page = await browser.newPage({hasTouch:true,isMobile:true,...conditions});
+    await page.route("http://localhost/**",route=>{
+      const path = new URL(route.request().url()).pathname;
+      if (path==="/") return route.fulfill({contentType:"text/html",
+        body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="layout.css"><body></body>'});
+      return route.fulfill({path:join(build,version,path)});
+    });
+    await page.goto("http://localhost/");
+    const {viewport,deviceScaleFactor} = conditions;
+    assert.deepEqual(await page.evaluate(()=>[innerWidth,innerHeight,devicePixelRatio]),
+      [viewport.width,viewport.height,deviceScaleFactor],folder);
+    const group = traces.filter(t=>t.folder===folder);
+    results.push(...await page.evaluate(replay,{src:"/index.mjs",traces:group}));
+    assert.deepEqual(await page.pageErrors(),[]);
+    await page.close();
+  }
   console.log(version,chromium.name(),browser.version(),traces.length,"drags");
   for (const kind of ["switch","picker","slider"]) {
     const rows = results.filter(r=>r.kind===kind);
@@ -176,6 +214,9 @@ try {
     const observations = bound.filter(row=>row.hz===60).reduce((sum,row)=>sum+row.observations,0);
     console.log(observations,"native slider observations, peak path error",
       Math.max(...bound.map(row=>row.pathError)),"pt of rail travel");
+    const idle = bound.filter(row=>row.idle!=null);
+    if (idle.length) console.log(idle.length,"post-release observations, peak slider error",
+      Math.max(...idle.map(row=>row.idle)),"pt of rail travel");
     const next = bound.filter(row=>row.nextDown!=null);
     if (next.length) console.log(next.length,"following presses, peak slider error",
       Math.max(...next.map(row=>row.nextDown)),"pt of rail travel");
@@ -188,7 +229,7 @@ try {
   }
   for (const row of results)
     assert(row.px<.01 && row.tint<.01 && (row.end==null || row.end<.5) &&
-      (row.nextDown==null || row.nextDown<.5),JSON.stringify(row));
+      (row.idle==null || row.idle<.5) && (row.nextDown==null || row.nextDown<.5),JSON.stringify(row));
 } finally {
   await browser?.close();
   await rm(scratch,{recursive:true,force:true});

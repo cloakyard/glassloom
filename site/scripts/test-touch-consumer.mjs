@@ -324,10 +324,21 @@ export async function checkMediaSlider(page,src) {
           elastic.rail.style.getPropertyValue("--gl-pull-left")) throw Error("Stale tension after cancellation");
     }
     elastic.destroy();
-    // A fast scrub out and back changes the silhouette even when the
-    // playhead returns to exactly the same value within one pointermove.
     field.step = "any";
-    const timeline = mountMediaSlider(field,{width:37,height:24,spring:{duration:100}});
+    // This page uses the 820 px tablet viewport. Both 66 pt iPad
+    // strokes advanced 54 pt. A second gesture must start from rest.
+    field.dir = "ltr";
+    const automatic = mountMediaSlider(field,{width:37,height:24});
+    automatic.setValue(10);
+    send("pointerdown",68);
+    send("pointermove",80);
+    if (field.valueAsNumber!==10) throw Error("Tablet scrub moved during pickup");
+    send("pointermove",134);
+    if (Math.abs(field.valueAsNumber-(10+20*54/252))>.0001) throw Error("Tablet stroke length changed");
+    send("pointercancel",134);
+    automatic.destroy();
+    // A numeric override keeps phone travel even on a larger screen.
+    const timeline = mountMediaSlider(field,{width:37,height:24,spring:{duration:100},touch:{dragThreshold:10}});
     // SwiftUI controls fixture, starting one quarter along the range.
     // Re-grip 21 px from the new centre without a rail seek on down.
     const commits = [];
@@ -354,6 +365,14 @@ export async function checkMediaSlider(page,src) {
       send("pointerdown",at(68));
       send("pointermove",at(252));
       close(25);
+      // Once engaged, cross the original contact without sticking.
+      let last = field.valueAsNumber;
+      for (const x of [88,84,78,73,68,63,58,52,48]) {
+        send("pointermove",at(x));
+        if (!(field.valueAsNumber<last)) throw Error("Reversal stalled at "+x+" in "+dir);
+        if (x===68) close(10);
+        last = field.valueAsNumber;
+      }
       send("pointermove",at(0));
       close(5);
       send("pointercancel",at(0));
@@ -403,9 +422,38 @@ export async function checkMediaSlider(page,src) {
     if (previews || field.valueAsNumber!==15 || timeline.thumb.getBoundingClientRect().width<=57.1)
       throw Error("Batched scrub lost momentum or leaked intermediate values");
     send("pointercancel",126);
+    // A packet can cross the pickup range and reverse within it before
+    // the first paint. Expose only the final preview in either direction.
+    for (const grouped of [false,true]) {
+      send("pointerdown",126);
+      previews = 0;
+      send("pointermove",136);
+      close(15);
+      const turn = packet(134,now+32), far = packet(206,now+16);
+      if (grouped) Object.defineProperty(turn,"getCoalescedEvents",{value:()=>[far,turn]});
+      else field.dispatchEvent(far);
+      field.dispatchEvent(turn);
+      close(15-20*1.6/252); // RTL
+      if (previews!==(grouped ? 1 : 2)) throw Error("Wrong preview count on scrub reversal");
+      send("pointercancel",134);
+      close(15);
+    }
     timeline.destroy();
     field.oninput = null;
     field.dir = "ltr";
+    // Only the up event comes back inside the rail. The landing must
+    // not yank the thumb back toward a previously stretched limit.
+    const landing = mountMediaSlider(field,{width:37,height:24});
+    landing.setValue(15);
+    send("pointerdown",126);
+    send("pointermove",300);
+    for (let i=0;i<20 && !landing.rail.style.getPropertyValue("--gl-pull-left");i++) await next();
+    if (!landing.rail.style.getPropertyValue("--gl-pull-left")) throw Error("Missing tension before lift");
+    send("pointerup",180);
+    await next();
+    if (landing.rail.style.getPropertyValue("--gl-pull-left") || field.valueAsNumber>=25)
+      throw Error("Release kept tension from an earlier contact");
+    landing.destroy();
     const direct = mountMediaSlider(field,{width:37,touch:{dragThreshold:0}});
     direct.setValue(10);
     send("pointerdown",68);

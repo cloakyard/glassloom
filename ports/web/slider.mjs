@@ -1,4 +1,13 @@
 import {bindContact, sameBox} from "./contact.mjs";
+import {editorDefaults} from "./editor-space.mjs";
+
+// Resolve once per grip. Rotation and split-window changes can alter
+// the next gesture, but never the travel of one already in progress.
+function pickup(win,threshold) {
+  if (threshold!=="auto") return threshold;
+  const {tablet,shortHeight} = editorDefaults.breakpoints;
+  return win.innerWidth>=tablet && win.innerHeight>shortHeight ? 12 : 10;
+}
 
 // The native range retains labels, focus, keyboard and ordinary mouse handling.
 // Finger and pen previews use its own range/step sanitization, including decimal steps.
@@ -7,7 +16,8 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   onBegin, onEnd, onCancel, onOverrun, onSample} = {}) {
   if (field.tagName !== "INPUT" || field.type !== "range") throw new TypeError("Expected a range input");
   if (!Number.isFinite(inset) || inset < 0) throw new RangeError("Invalid thumb inset");
-  if (![gripRadius,touchGripRadius,touchThreshold].every(n=>Number.isFinite(n) && n>=0))
+  if (![gripRadius,touchGripRadius].every(n=>Number.isFinite(n) && n>=0) ||
+      (touchThreshold!=="auto" && !(Number.isFinite(touchThreshold) && touchThreshold>=0)))
     throw new RangeError("Invalid slider grip or touch threshold");
   const events = new AbortController(), {signal} = events;
   const original = field.style.touchAction, win = field.ownerDocument.defaultView;
@@ -46,14 +56,14 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     const fraction = (valueAsNumber-low)/(high-low);
     const down = coordinate(event);
     const center = origin + inset + span*(reversed ? 1-fraction : fraction);
-    const relative = finger && touchThreshold>0 && step.toLowerCase()==="any";
+    const relative = finger && touchThreshold!==0 && step.toLowerCase()==="any";
     const grip = Math.abs(down-center) <= (relative ? touchGripRadius : gripRadius);
     // At a limit the outer half of the thumb is beyond the track. Counting
     // that overhang as travel shifts the entire return stroke by half a thumb.
     const overhang = (valueAsNumber === low || valueAsNumber === high) &&
       (down < origin+inset || down > origin+length-inset);
     return {min,max,step,form,low,high,direction,writingMode,box,origin,span,reversed,down,grip,
-      length,fraction,threshold:relative && grip ? Math.min(touchThreshold,span/2) : 0,
+      length,fraction,scrubbing:false,threshold:relative && grip ? Math.min(pickup(win,touchThreshold),span/2) : 0,
       offset:grip && !overhang ? down-center : 0};
   }
   function position(event,final=true) {
@@ -70,7 +80,13 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       const direction = dx>0 ? 1 : -1;
       const room = direction>0 ? origin+track.length-down : down-origin;
       const threshold = Math.min(track.threshold,Math.max(0,room/2));
-      const travel = Math.max(0,Math.abs(dx)-threshold);
+      // Once fully engaged, ease back through the original grip instead of
+      // applying a second dead zone. The quadratic meets linear travel at
+      // twice the pickup distance with the same value and slope.
+      const distance = Math.abs(dx);
+      if (distance>=2*track.threshold) track.scrubbing = true;
+      const travel = track.scrubbing && distance<2*threshold
+        ? distance*distance/(4*threshold) : Math.max(0,distance-threshold);
       if (!travel) {
         if (final) track.overrun = 0;
         return start;
@@ -171,7 +187,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     restore();
   }
   const cancelContact = bindContact(field, {
-    signal,coalesced:!!onSample,
+    signal,coalesced:!!onSample || touchThreshold!==0,
     begin(event,contact) {
       // On hybrid devices native pen dragging can stop at the down point.
       // Keep filtering compatibility events from a displaced finger until
@@ -219,15 +235,22 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       if (finger && !axis && (event.type !== "pointerup" || track.grip)) return;
       if (finger && axis && axis !== (vertical ? "y" : "x")) return;
       const active = track;
+      // A single packet may include both pickup and reversal. Integrate
+      // each intermediate contact in order without exposing a transient
+      // value. Stepped ranges keep the browser's own quantization.
+      const path = history && active.step.toLowerCase()==="any";
+      if (path) for (const point of history) {
+        const fraction = sampleFraction(point);
+        onSample?.(point.timeStamp,active.span,fraction);
+        if (track!==active) return;
+      }
       const previous = preview;
       write(position(event));
-      // A continuous scrub can reverse between events. Let the optical
-      // thumb integrate those samples without writing intermediate values.
-      // For stepped controls retain the browser's native quantization.
-      const path = history && active.step.toLowerCase()==="any" ? history : undefined;
       if (track===active && (previous!==preview || path))
-        onSample?.(event.timeStamp,active.span,path,sampleFraction);
-      if (finger && axis && track===active && event.type==="pointermove") onOverrun?.(active.overrun);
+        onSample?.(event.timeStamp,active.span);
+      // The final coordinate may already be back inside the rail. Release
+      // tension from there, even when the last move was past the stop.
+      if (finger && axis && track===active) onOverrun?.(active.overrun);
     },
     end({axis}) {
       // Returning the thumb to its starting value discards the whole

@@ -51,7 +51,9 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     }
     // Give the surface a frame for this sample before scheduling the next.
     invalidate();
-    if (moving || stretch) schedule();
+    // Stretch is multiplied by lift. Once the spring lands, the cleared
+    // frame above is final even if the velocity envelope is still decaying.
+    if (moving || (lift && stretch)) schedule();
   }
   function reset() {
     win.cancelAnimationFrame(frame);
@@ -210,7 +212,7 @@ export function mountMediaSlider(field,options = {}) {
   const {width=coarse ? 37 : 24,height=coarse ? 24 : 16,gripRadius=Math.max(16,width/2),invalidate=()=>{},
     onBegin,onEnd,onCancel} = options;
   const touch = {width:57,height:37,stretch:4,zoom:1.08,dispersion:.2,trackExpansion:0,
-    endTravel:6,endCompression:.36,dragThreshold:10,...options.touch};
+    endTravel:6,endCompression:.36,dragThreshold:"auto",...options.touch};
   const pointer = {width:coarse ? 44 : 30,height:coarse ? 28 : 24,stretch:3,zoom:1.18,dispersion:.1,trackExpansion:0,...options.pointer};
   const timing = {duration:235,bounce:.24,velocityWindow:40,...options.spring};
   const spring = controlLift(timing);
@@ -218,7 +220,8 @@ export function mountMediaSlider(field,options = {}) {
       field.type!=="range" || win.getComputedStyle(field).writingMode!=="horizontal-tb")
     throw new TypeError("Expected a horizontal range in its own container");
   if (![width,height,touch.width,touch.height,pointer.width,pointer.height].every(n=>Number.isFinite(n)&&n>0) ||
-      ![gripRadius,touch.dragThreshold,touch.stretch,pointer.stretch,touch.trackExpansion,pointer.trackExpansion,touch.endTravel,timing.velocityWindow].every(n=>Number.isFinite(n)&&n>=0) ||
+      (touch.dragThreshold!=="auto" && !(Number.isFinite(touch.dragThreshold) && touch.dragThreshold>=0)) ||
+      ![gripRadius,touch.stretch,pointer.stretch,touch.trackExpansion,pointer.trackExpansion,touch.endTravel,timing.velocityWindow].every(n=>Number.isFinite(n)&&n>=0) ||
       !(Number.isFinite(touch.endCompression) && touch.endCompression>=0 && touch.endCompression<1) ||
       ![touch.zoom,pointer.zoom].every(n=>Number.isFinite(n)&&n>=1) ||
       ![touch.dispersion,pointer.dispersion].every(n=>Number.isFinite(n)&&n>=0&&n<=1))
@@ -263,9 +266,8 @@ export function mountMediaSlider(field,options = {}) {
     // its contact width when picking it up again for a return stroke.
     touchGripRadius:options.gripRadius ?? Math.max(22,width/2,touch.width/2),
     onOverrun:motion.overrun,
-    onSample(time,span,history,fractionAt) {
-      if (history) for (const point of history) motion.move(fractionAt(point),point.timeStamp,span);
-      motion.move(displayed,time,span);
+    onSample(time,span,fraction=displayed) {
+      motion.move(fraction,time,span);
     },
     onBegin(type) {
       motion.press(type,started);
