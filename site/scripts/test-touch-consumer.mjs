@@ -344,6 +344,25 @@ export async function checkMediaSlider(page,src) {
     send("pointermove",134);
     if (Math.abs(field.valueAsNumber-(10+20*54/252))>.0001) throw Error("Tablet stroke length changed");
     send("pointercancel",134);
+    // Compare the 10 → 11 pt pickup from the longer tablet stroke
+    // with the same path delivered in one packet. Repeated samples on
+    // the boundary and a later reversal must not reset the origin.
+    for (const grouped of [false,true]) {
+      send("pointerdown",68);
+      const box = field.getBoundingClientRect();
+      const sample = x=>new PointerEvent("pointermove",{pointerId:8,pointerType:"touch",isPrimary:true,
+        bubbles:true,cancelable:true,clientX:box.left+x,clientY:box.top+box.height/2});
+      const history = [78,78,79].map(sample);
+      const move = sample(184);
+      if (grouped) Object.defineProperty(move,"getCoalescedEvents",{value:()=>history});
+      else for (const point of history) field.dispatchEvent(point);
+      if (field.valueAsNumber!==10) throw Error("Tablet grip leaked a preview");
+      field.dispatchEvent(move);
+      if (Math.abs(field.valueAsNumber-(10+20*105/252))>.0001) throw Error("Tablet pickup lost a sample");
+      send("pointermove",42);
+      if (Math.abs(field.valueAsNumber-(10-20*15/252))>.0001) throw Error("Tablet reversal changed pickup");
+      send("pointercancel",42);
+    }
     automatic.destroy();
     // A numeric override keeps phone travel even on a larger screen.
     const timeline = mountMediaSlider(field,{width:37,height:24,spring:{duration:100},touch:{dragThreshold:10}});
