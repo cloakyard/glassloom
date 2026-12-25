@@ -1,0 +1,11 @@
+{
+  "name": "glassloom-shader-check",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node held-controls.mjs"
+  },
+  "dependencies": {
+    "@vgpu/adapter-node": "0.7.1"
+  }
+}

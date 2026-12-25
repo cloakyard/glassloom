@@ -2,6 +2,7 @@
 /target/
 __pycache__/
 /site/node_modules/
+/scripts/webgpu/node_modules/
 /site/dist/
 /site/.astro/
 /ports/linux/target/

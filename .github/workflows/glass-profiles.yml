@@ -24,6 +24,7 @@ on:
       - 'scripts/verify-regions.py'
       - 'scripts/ordinary_shader.py'
       - 'scripts/webgl-shader.py'
+      - 'scripts/webgpu/**'
       - 'evidence/linux/calibration/group-color/regions/regions.json'
       - '.gitattributes'
       - 'LICENSE'
@@ -162,7 +163,14 @@ jobs:
         run: |
           npm ci --prefix site --ignore-scripts --no-audit --no-fund
           site/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox webkit
-          sudo apt-get install -y python3-numpy python3-pil
+          sudo apt-get install -y python3-numpy python3-pil libvulkan1
+      - name: Measure raised slider, switch and picker optics with vGPU
+        working-directory: scripts/webgpu
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          icd=$(find "$HOME/.cache/ms-playwright" -name vk_swiftshader_icd.json -print -quit)
+          test -f "$icd"
+          VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" npm test
       - name: Build and unpack the Web ZIP
         run: |
           python3 scripts/package-web "$RUNNER_TEMP/web" ${{ github.ref_name == 'dev' && '--preview' || '' }}

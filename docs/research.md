@@ -794,6 +794,27 @@ Widths are horizontal cross-sections in logical points. The scanline sits 8 pt a
 
 The Mac button darkened during an inside press. An 18 pt drag released inside and fired once. A second excursion of 100 pt horizontally and 45 pt upward canceled on macOS and fired on this iOS build. The Mac picker ended with its blue selection on the last segment. The separate value replay below shows that the pressed shade followed the pointer before release. On iOS its white resting selection became a wider glass lens, traveled with the finger and settled over the last segment. Both sliders updated their value during tracking. The released thumb returned to its resting size at the new value. [Watch the native touch gestures](../evidence/interaction/ios/standard/gestures.mp4)
 
+### Held touch controls
+
+How much does a stripe move under a raised lens? The [SwiftUI fixture](../reference/interaction/Controls.swift) places the controls over alternating 10 pt stripes. Measure the distance between two stripe edges above and below the center, clear of the rim and lettering. A slider preserves almost all the spacing. A switch compresses it most.
+
+| Control | Uncovered | SwiftUI median (held frames) | Previous WGSL | Revised WGSL |
+| --- | ---: | ---: | ---: | ---: |
+| Slider | 30 pt | 29.94 pt (6) | 29.38–29.39 pt | 30.01–30.02 pt |
+| Switch | 20 pt | 18.31 pt (8) | 17.17–17.23 pt | 18.29–18.31 pt |
+| Segmented picker | 40 pt | 38.60 pt (7) | 38.01 pt | 38.60–38.61 pt |
+
+The [first](https://github.com/cloakyard/glassloom/actions/runs/51636406045), [second](https://github.com/cloakyard/glassloom/actions/runs/51726276393) and [repeat](https://github.com/cloakyard/glassloom/actions/runs/51730577985) studies used XCTest on iPhone and iPad simulators at 3× and 2× on 26.5 (23F77). The reader rejected all 21 corresponding released frames. It skips switch-off because the green track obscures the chart. Run `python3 scripts/sample-touch.py light.mp4 light` with the matching gesture logs to see `heldSpacing` in `light/timeline.json`. Repeat for dark.
+
+The WGSL ranges compare [the earlier shader](https://github.com/cloakyard/glassloom/blob/f455b1e3/shaders/glass.wgsl) with the revised one in both appearances at both scales on Mesa llvmpipe. The [vGPU check](../scripts/webgpu/held-controls.mjs) draws directly into a texture through Dawn. It isolates spacing and opacity from the browser, labels and rail tint. Run the check from the repository root with Node 24 and a WebGPU adapter.
+
+```sh
+npm ci --prefix scripts/webgpu --ignore-scripts
+npm test --prefix scripts/webgpu
+```
+
+The test also runs on SwiftShader in CI. These measurements cover the held face and a controlled fade. Device latency, motion, rim color and version 27 still need separate checks.
+
 ### Bitmap layout and template tint
 
 A 64 × 40 RGBA coastline provides opaque, partly transparent and transparent landmarks. SwiftUI and Glassloom used the same bytes for intrinsic 1× and 2× assets, stretch, fit, two aspect-fill crops, two template opacities and a backdrop. Each window showed six states across center, top-left and bottom-right alignment, unclipped fill, a Regular capsule and restoration. Native captures used a 2× Mac on macOS 27.2.1. Linux used X11 and Wayland with software Vulkan at 1× and 2×. [SwiftUI fixture](../reference/interaction/BitmapReference.swift) · [Apple’s image sizing guide](https://developer.apple.com/documentation/swiftui/fitting-images-into-available-space) · [Apple’s template rendering mode](https://developer.apple.com/documentation/swiftui/image/templaterenderingmode/template)
