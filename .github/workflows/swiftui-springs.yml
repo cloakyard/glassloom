@@ -93,8 +93,13 @@ jobs:
       - name: Select this capture or replay an earlier controls run
         id: source
         run: |
-          run=$(jq -r '.head_commit.message // ""' "$GITHUB_EVENT_PATH" |
-            sed -nE 's/.*\[replay controls ([0-9]+)\].*/\1/p')
+          # A runner cancellation can leave one complete family in each
+          # of two studies. Accept [replay controls PHONE_RUN TABLET_RUN]
+          # as well as the single run containing both recordings.
+          pair=$(jq -r '.head_commit.message // ""' "$GITHUB_EVENT_PATH" |
+            sed -nE 's/.*\[replay controls ([0-9]+)( [0-9]+)?\].*/\1\2/p')
+          read -r run tablet <<< "$pair"
+          if [[ "${{ matrix.family }}" == iPad && -n "$tablet" ]]; then run=$tablet; fi
           run=${run:-$GITHUB_RUN_ID}
           [[ "$run" =~ ^[0-9]+$ ]]
           echo "run=$run" >> "$GITHUB_OUTPUT"
