@@ -800,18 +800,22 @@ The [SwiftUI fixture](../reference/interaction/Controls.swift) raises three cont
 
 The [follow-up recording](https://github.com/cloakyard/glassloom/actions/runs/51738679917) revealed a measurement error. A slider return started near 196 pt, while the old probe assumed a mirrored start and included the uncovered stripe at 230 pt. The [reader](../scripts/sample-touch.py) now finds the blue fill endpoint and measures two stripes on the raised face, above and below the rail. It rejects missing rims and skips switch-off because the green rail hides the chart.
 
-The [long strokes](https://github.com/cloakyard/glassloom/actions/runs/51747335623) and [mixed strokes](https://github.com/cloakyard/glassloom/actions/runs/51750231977) studies supplied 42 usable held frames from both device families in light and dark appearances. The table compares the [previous shader](https://github.com/cloakyard/glassloom/blob/cf675200/shaders/glass.wgsl) and the [revised upper rim](https://github.com/cloakyard/glassloom/blob/e741518d/shaders/glass.wgsl) on those same frames.
+The [long strokes](https://github.com/cloakyard/glassloom/actions/runs/51747335623) and [mixed strokes](https://github.com/cloakyard/glassloom/actions/runs/51750231977) studies supplied 42 usable held frames from both device families in light and dark appearances. The table compares the [previous shader](https://github.com/cloakyard/glassloom/blob/cf675200/shaders/glass.wgsl) and the [revised rim](https://github.com/cloakyard/glassloom/blob/6cb5dadb/shaders/glass.wgsl) on those same frames.
 
 | Held control | Frames | Mean absolute spacing error | Previous rim error | Revised rim error |
 | --- | ---: | ---: | ---: | ---: |
 | Slider | 18 | 0.092 pt | 14.775 | 14.347 |
-| Switch | 9 | 0.132 pt | 15.197 | 14.562 |
+| Switch | 9 | 0.132 pt | 15.197 | 14.354 |
 | Segmented picker | 15 | 0.110 pt | 9.240 | 8.373 |
-| All | 42 | 0.107 pt | 12.888 | 12.259 |
+| All | 42 | 0.107 pt | 12.888 | 12.215 |
 
 Rim error is the mean absolute RGB difference in the outer 2 pt inside the lens, on a 0–255 scale. Each frame has equal weight. The upper lip now shades the band immediately inside the reflection. Dark sliders and switches also vary the shade around the curved ends. Each frame improved on this measure. Stripe spacing was unchanged to 0.001 pt.
 
-The [vGPU comparison](../scripts/webgpu/compare.py) renders the same stripe pattern and approximate track colors with Dawn on Mesa llvmpipe. It omits labels, outer shadows and browser composition. These are calibration frames. Moving controls, physical hardware and version 27 need separate checks.
+The [offscreen test](../scripts/webgpu/held-controls.mjs) compares mean RGB across matching columns 1–3 pt inside the straight upper and lower edges. The three dark iPhone switch frames showed a difference of 17.8–17.9 levels. Restoring the lower reflection raised the difference from 4.7 to 17.8 levels on the simulated chart. The test checks the direction of the light and allows five levels beyond the recorded range for the unlabelled chart.
+
+A [separate recording](https://github.com/cloakyard/glassloom/actions/runs/51755201142) supplied four eligible light-mode frames, one per control on iPhone and one slider on iPad. Mean rim error fell from 13.549 to 12.857. All four improved and mean spacing error stayed at 0.099 pt. Both jobs stopped at the early editing check described [below](#finger-travel-on-web-media-sliders). The saved movies and contact logs were processed locally with the same timing exclusions. Neither job reached dark mode.
+
+The [vGPU comparison](../scripts/webgpu/compare.py) renders the same stripe pattern and approximate track colors with Dawn on Mesa llvmpipe. It omits labels, outer shadows and browser composition. Moving controls, physical hardware and version 27 need separate checks.
 
 Use Node 24 with a WebGPU adapter. The first two commands run the regression checks without a simulator. For the comparison, install Pillow and NumPy and extract the held frame artifacts for each family and study into separate subdirectories of `captures/`. The repository retains the measurements after the workflow artifacts expire. Pass `--shader path/to/glass.wgsl` to test a saved revision against the same frames.
 
@@ -856,6 +860,8 @@ The table shows peak absolute error in points of rail travel. Chromium 161 repla
 Peak iPad lift error fell from 4.00 to 2.00 pt and from 2.50 to 1.00 pt. Both exceed the 0.5 pt target. On one iPhone stroke a 1.73 s gap preceded a packet with 106 contacts. SwiftUI read 27.51% at lift and 67.06% at the next press. Both observations remain in the check. The earlier recordings lack an independent reading between them.
 
 Across the four sets, 104 gestures replayed at 60, 30 and 15 Hz gave 312 comparisons. Individual and grouped delivery agreed on sampled thumb width, picker position, switch position and tint. Each gesture committed once. The next recorded selection matched Web on all 120 picker trials and 72 switch trials with a following observation. The last switch tap in each sequence had no following observation. Physical iOS 27 and iPadOS 27 checks remain open, including reversals and travel near the rail ends.
+
+On the separate light-mode recording, all eight slider strokes were still editing 103–108 ms after lift. The SwiftUI binding moved 0.65–1.24 pt beyond the lift value in the direction of travel. On the next press it matched the lift value exactly. Web’s peak error at lift was below 0.000004 pt on iPhone and 1.00 pt on iPad. All 54 switch and picker trials agreed with the native selection. The [recorder](../reference/interaction/TouchApp.swift) now keeps the early reading and samples the slider for 600 ms after lift. The [replay](../site/scripts/replay-control-input.mjs) compares the inactive reading separately from lift and the next press.
 
 ### Bitmap layout and template tint
 
