@@ -26,6 +26,9 @@ on:
       - 'crates/glassloom/src/spring.rs'
       - 'ports/web/spring.mjs'
       - 'ports/web/selection-motion.mjs'
+      - 'ports/web/editor-dock.mjs'
+      - 'ports/web/dock-lens.mjs'
+      - 'ports/web/button.mjs'
       - 'ports/web/media-slider.mjs'
       - 'ports/web/slider.mjs'
       - 'ports/web/picker.mjs'
@@ -83,13 +86,14 @@ jobs:
       # Preserve a small, independently replayable set even if the other
       # simulator never starts and the movie comparison cannot run.
       - name: Save validated control contacts without the movies
-        if: success() && env.STUDY == 'controls'
+        if: success() && (env.STUDY == 'controls' || env.STUDY == 'tabs')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: contacts-${{ matrix.family }}
           path: |
             target/touch-comparison.*/light/*.json
             target/touch-comparison.*/dark/*.json
+            target/touch-comparison.*/*-tests.log
           if-no-files-found: error
           retention-days: 7
 

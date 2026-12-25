@@ -138,6 +138,21 @@ final class TouchTests: XCTestCase {
         points[2].tap()
         XCTAssertTrue(app.staticTexts["Current Saved"].waitForExistence(timeout: 5))
         report("last")
+        // Let the finger leave each end of the bar without crossing the
+        // screen edge. Hold long enough to separate resistance from speed.
+        func pull(_ index: Int, _ direction: CGFloat, _ name: String) {
+            let x = tabs[index].frame.midX
+            let end = min(app.frame.maxX - 16, max(app.frame.minX + 16, x + direction * 80))
+            let target = points[index].withOffset(CGVector(dx: end - x, dy: 0))
+            points[index].press(forDuration: 0.45, thenDragTo: target, withVelocity: 105,
+                                thenHoldForDuration: 0.6)
+            report(name)
+        }
+        pull(2, 1, "right-edge")
+        points[0].tap()
+        XCTAssertTrue(app.staticTexts["Current Map"].waitForExistence(timeout: 5))
+        report("first")
+        pull(0, -1, "left-edge")
     }
 
     private func menu(_ appearance: String) {

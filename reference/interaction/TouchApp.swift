@@ -147,19 +147,19 @@ private struct Stripes: View {
 // A static backdrop makes a moving lens distinguishable from a page change.
 private struct TabStudy: View {
     let scheme: ColorScheme
-    @State private var selection = "Map"
+    @ObservedObject var model: InteractionModel
 
     private var page: some View {
         Stripes(scheme: scheme).ignoresSafeArea().overlay {
-            Text("Current " + selection)
+            Text("Current " + ["Map", "Routes", "Saved"][model.selection])
         }
     }
 
     var body: some View {
-        TabView(selection: $selection) {
-            Tab("Map", systemImage: "map", value: "Map") { page }
-            Tab("Routes", systemImage: "point.topleft.down.to.point.bottomright.curvepath", value: "Routes") { page }
-            Tab("Saved", systemImage: "bookmark", value: "Saved") { page }
+        TabView(selection: $model.selection) {
+            Tab("Map", systemImage: "map", value: 0) { page }
+            Tab("Routes", systemImage: "point.topleft.down.to.point.bottomright.curvepath", value: 1) { page }
+            Tab("Saved", systemImage: "bookmark", value: 2) { page }
         }
         .preferredColorScheme(scheme)
     }
@@ -290,7 +290,9 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
         } else if sliders, let scheme {
             window.rootViewController = UIHostingController(rootView: SliderStudy(scheme: scheme))
         } else if tabs, let scheme {
-            window.rootViewController = UIHostingController(rootView: TabStudy(scheme: scheme))
+            let model = InteractionModel()
+            studyModel = model
+            window.rootViewController = UIHostingController(rootView: TabStudy(scheme: scheme, model: model))
         } else if menu, let scheme {
             window.rootViewController = UIHostingController(rootView: MenuStudy(scheme: scheme))
         } else {

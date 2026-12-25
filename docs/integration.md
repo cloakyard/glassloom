@@ -3927,7 +3927,9 @@ To inspect a SwiftUI menu in light and dark mode, run `./scripts/compare-touch -
 
 With the site dependencies and Playwright installed, run `node site/scripts/replay-menu-input.mjs "$capture"` on the capture directory. Append `webkit` or `firefox` to change the default Chromium engine. The replay checks the selected command, callback count and whether the menu remained open **before** the separate outside tap. For a smaller download, use the `menu-contacts` artifact. It contains the gesture files, conditions and XCTest logs needed for replay. See the [menu measurements](research.md#sliding-from-a-touch-menu-button) for limitations.
 
-Use `./scripts/compare-touch --tabs iPhone` or `./scripts/compare-touch --tabs iPad` for a SwiftUI `TabView` with three destinations. The test logs the native target frames and the page visible after a tap, a hold, two opposite drags and a final tap. Compare the glass outline against the stationary stripes and use the gesture files to identify release. The tab bar can appear at different edges on phone and tablet.
+Use `./scripts/compare-touch --tabs iPhone` or `./scripts/compare-touch --tabs iPad` for a SwiftUI `TabView`. In each appearance the fixture taps and holds Routes, drags to Saved and back to Map, then taps and pulls outward at each end. Compare the moving lens with the stationary stripes. The bar can appear at different edges on phone and tablet.
+
+Read `bindings.selection` on delivered events and `afterRelease.bindings.selection` on the final sample when available. Map is 0, Routes is 1 and Saved is 2. Check the settled page in the `Tab result` lines of the XCTest log. An icon changing tint during the drag does not establish when the page changed.
 
 Use `./scripts/compare-touch --sliders iPhone` or `./scripts/compare-touch --sliders iPad` for two 252 pt tracks. The continuous slider starts at halfway. The second has five stops. Match the numbered contact files to the holds, end pull, return, rail presses and stepped drags in the test log. Each `Slider result` reports the continuous value in thousandths and the step from 0 to 4.
 
