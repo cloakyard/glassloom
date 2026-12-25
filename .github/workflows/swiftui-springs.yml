@@ -16,6 +16,10 @@ on:
       - 'reference/interaction/Controls.swift'
       - 'reference/interaction/project.yml'
       - 'scripts/compare-touch'
+      - 'scripts/ci-xcode.py'
+      - '.github/actions/web-toolchain/**'
+      - 'site/.node-version'
+      - 'rust-toolchain.toml'
       - 'scripts/sample-touch.py'
       - 'scripts/test_touch_motion.py'
       - 'scripts/verify-touch-switch.py'
@@ -50,12 +54,15 @@ jobs:
           sparse-checkout: |
             reference/interaction
             scripts
+      - name: Select the latest installed stable Xcode
+        run: python3 scripts/ci-xcode.py >> "$GITHUB_ENV"
       - name: Record native SwiftUI on ${{ matrix.family }}
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
         run: |
           sw_vers
           xcodebuild -version
+          xcrun simctl list runtimes
           command -v xcodegen || brew install xcodegen
           mode="--$STUDY"
           if [[ "$STUDY" = controls ]]; then mode=--study; fi
@@ -266,6 +273,14 @@ jobs:
             crates/glassloom/src
             ports/web
             scripts
+            site/scripts
+            .github/actions/web-toolchain
+      - uses: ./.github/actions/web-toolchain
+      - name: Refresh stable Rust and select the latest installed stable Xcode
+        run: |
+          rustup update stable --no-self-update
+          rustc --version
+          python3 scripts/ci-xcode.py >> "$GITHUB_ENV"
       - name: Record the host and available simulator runtimes
         id: apple
         run: |
