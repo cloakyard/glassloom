@@ -83,6 +83,12 @@ jobs:
           sudo apt-get install -y libfontconfig-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev mesa-vulkan-drivers libxcb1-dev libx11-xcb-dev libasound2-dev
           sudo apt-get install -y dbus-daemon xvfb xauth sway python3-gi gir1.2-glib-2.0
           sudo apt-get install -y grim jq wtype at-spi2-core gir1.2-atspi-2.0 xdg-desktop-portal-gtk gsettings-desktop-schemas dconf-gsettings-backend python3-numpy python3-pil fonts-dejavu-core
+          # The editor wraps between Japanese characters at a fixed width.
+          # Missing glyphs change the line break and invalidate the caret test.
+          sudo apt-get install -y fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji
+          fc-match 'Noto Sans'
+          fc-match ':charset=6771'
+          fc-match ':charset=1f30a'
       - name: Check latest GPUI, ordered rendering and the Linux controls
         env:
           PYTHON: /usr/bin/python3

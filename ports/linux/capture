@@ -96,6 +96,11 @@ cleanup() {
     done
     # Wait for our X server to release its socket and lock before the next scale starts.
     if [[ $backend == x11 && -n $display_pid ]]; then wait "$display_pid" 2>/dev/null || true; fi
+    # The desktop portal can still have a FUSE mount in this session's
+    # private runtime directory when the last editor window disappears.
+    if mountpoint -q "$XDG_RUNTIME_DIR/doc" && command -v fusermount3 >/dev/null; then
+        fusermount3 -uz "$XDG_RUNTIME_DIR/doc" || true
+    fi
     rm -rf "$XDG_RUNTIME_DIR"
 }
 trap cleanup EXIT

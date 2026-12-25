@@ -37,7 +37,18 @@ for scale in 1 2; do
     mkdir -p "$out" "$homes/$scale"
     HOME="$homes/$scale" GLASS_SCALE="$scale" dbus-run-session -- \
         ports/linux/capture wayland "$out" "$examples/touch_edit" \
-        >"$out/session.log" 2>&1 || { tail -20 "$out/session.log"; exit 1; }
+        >"$out/session.log" 2>&1 || {
+            # The isolated upgrade check removes its temporary workspace.
+            # Keep the last marked range and protocol events in the job log.
+            if [[ -s "$out/reflow.json" ]]; then
+                "${PYTHON:-python3}" -c 'import json,sys; print(json.load(sys.stdin)[-1])' <"$out/reflow.json"
+            fi
+            if [[ -s "$out/window.log" ]]; then
+                grep -E 'zwp_text_input_v3.*(set_cursor_rectangle|preedit_string|enter|leave)' "$out/window.log" | tail -15 || true
+            fi
+            tail -20 "$out/session.log"
+            exit 1
+        }
 done
 if (( wayland_only )); then
     exec "${PYTHON:-python3}" -B scripts/verify-edit-composition.py --wayland "$run/wayland-ime"
