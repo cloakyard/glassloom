@@ -136,7 +136,8 @@ export async function checkContactConsumer(page,src) {
       const face = button.firstChild;
       let clicks = 0;
       button.onclick = () => clicks++;
-      const control = mountGlassButton(button);
+      let draws = 0;
+      const control = mountGlassButton(button,{invalidate:()=>draws++});
       const width = () => button.getBoundingClientRect().width;
       const rest = width();
       const scale = () => face.getBoundingClientRect().width/rest;
@@ -153,9 +154,20 @@ export async function checkContactConsumer(page,src) {
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const raised = () => +face.style.getPropertyValue("--gl-pressure")>.98;
       try {
+        // With the default scale a keyboard press only changes the
+        // shader on entry and exit. Its intermediate tint lives in CSS.
+        const key = type=>button.dispatchEvent(new KeyboardEvent(type,{key:" ",bubbles:true}));
+        const pressed = () => control.layer.material(face.getBoundingClientRect()).pressed;
+        key("keydown");
+        await until(raised);
+        if (!pressed() || draws!==1) throw Error("Unchanged button redrew while held");
+        key("keyup");
+        await until(() => !face.style.getPropertyValue("--gl-pressure"));
+        if (pressed() || draws!==2) throw Error("Button did not clear the optical press once");
         send("down");
         await until(raised);
-        if (width()!==rest || Math.abs(scale()-(reduced?1:1.13))>.015 || control.layer.target!==face)
+        if (width()!==rest || Math.abs(scale()-(reduced?1:1.13))>.015 || control.layer.target!==face ||
+            (!reduced && draws<=2))
           throw Error("Button pressure changed its target or missed its optical face");
         send("move",21+rest);
         await until(() => !face.style.getPropertyValue("--gl-pressure"));

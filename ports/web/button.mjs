@@ -17,9 +17,9 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale = 1.13
   const win = button.ownerDocument.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   const events = new AbortController(), {signal} = events;
-  let tracking, direct, frame, held = false, lift = 0;
+  let tracking, direct, frame, held = false, lift = 0, scale = 1, pressed = false;
   button.classList.add("gl-button");
-  const layer = editorLayer(face,() => ({role:"button",pressed:!direct && lift>.01,
+  const layer = editorLayer(face,() => ({role:"button",pressed,
     ...(profiles && {profiles})}));
   layer.enabled = () => !signal.aborted;
   const disabled = () => button.matches(":disabled,[aria-disabled=true]") || !button.isConnected;
@@ -27,19 +27,25 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale = 1.13
     frame = undefined;
     const still = reduced.matches || !timing.duration;
     const p = still ? {lift:Number(held)} : response.sample(now);
-    const scale = still ? 1 : Math.max(.01,1+((direct ? touchScale : pointerScale)-1)*p.lift);
+    const nextScale = still ? 1 : Math.max(.01,1+((direct ? touchScale : pointerScale)-1)*p.lift);
+    const nextPressed = !direct && p.lift>.01;
+    const redraw = nextScale!==scale || nextPressed!==pressed;
     if (p.lift) {
       face.style.setProperty("--gl-pressure",Math.min(1,p.lift));
       face.style.setProperty("--gl-touch-pressure",direct ? Math.min(1,p.lift) : 0);
-      face.style.setProperty("--gl-scale",scale);
+      if (nextScale!==scale) face.style.setProperty("--gl-scale",nextScale);
     } else if (lift) {
       face.style.removeProperty("--gl-pressure");
       face.style.removeProperty("--gl-scale");
       face.style.removeProperty("--gl-touch-pressure");
     }
     lift = p.lift;
+    scale = nextScale;
+    pressed = nextPressed;
     if (p.moving) frame = win.requestAnimationFrame(paint);
-    invalidate();
+    // Pressure tint is CSS. Only a changed optical face or shader state
+    // needs another pass through the surface.
+    if (redraw) invalidate();
   }
   function pressure(next,cancelled = false) {
     if (held===next) return;

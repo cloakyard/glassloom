@@ -14,7 +14,8 @@ export async function checkSwitchAndPicker(page,src) {
     const changes = [], selections = [];
     field.onchange = () => changes.push(field.checked);
     const toggle = mountSwitch(field,{spring:{duration:0}});
-    const picker = mountPicker(group,i=>{ selections.push(i); picker.update(i); });
+    let draws = 0;
+    const picker = mountPicker(group,i=>{ selections.push(i); picker.update(i); },{invalidate:()=>draws++});
     picker.update(0);
     const send = (el,type,x,y=.5,path) => {
       const b = el.getBoundingClientRect();
@@ -118,7 +119,7 @@ export async function checkSwitchAndPicker(page,src) {
     send(group,"down",.12);
     for (let i=0;i<30 && Number(group.style.getPropertyValue("--gl-lift"))<.9;i++) await frame();
     const box = group.getBoundingClientRect();
-    expect(strip.enabled() && marker.enabled(),"Missing picker magnifier");
+    expect(draws && strip.enabled() && marker.enabled(),"Missing picker magnifier");
     const labels = strip.material(box,2);
     send(group,"move",.20);
     await frame();
@@ -135,6 +136,13 @@ export async function checkSwitchAndPicker(page,src) {
     send(group,"cancel",.45);
     for (let i=0;i<60 && marker.enabled();i++) await frame();
     expect(weight(1)<weight(0),"Interrupted drag left the wrong label emphasized");
+    const cleared = draws;
+    picker.update(2);
+    await frame();
+    await frame();
+    picker.update(0);
+    await frame();
+    expect(draws===cleared && !marker.enabled(),"A resting selection repainted the optical surface");
     form.style.width="252px";
     send(group,"down",1/6);
     for (let i=0;i<45 && Number(group.style.getPropertyValue("--gl-lift"))<.99;i++) await frame();

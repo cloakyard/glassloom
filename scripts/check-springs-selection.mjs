@@ -182,3 +182,35 @@ for (const hz of [30,60,90,120,144,0]) {
     grip.abort();
   }
 }
+
+// Preference changes must not lose an active contact or resurrect a released one.
+{
+  const controls = new AbortController();
+  const reduced = new EventTarget();
+  let now = 0, callback, lift;
+  const win = {
+    performance:{now:()=>now},
+    matchMedia:query=>query.includes("reduced-motion") ? reduced : new EventTarget(),
+    requestAnimationFrame(draw) { assert(!callback); callback = draw; return 1; },
+    cancelAnimationFrame() { callback = undefined; },
+  };
+  const motion = selectionMotion(win,controls.signal,()=>0,(_,value)=>{ lift=value; });
+  function preference(matches) {
+    reduced.matches = matches;
+    reduced.dispatchEvent(new Event("change"));
+    const draw = callback;
+    callback = undefined;
+    draw(now+=500);
+    assert(!callback);
+  }
+  motion.press();
+  preference(true);
+  assert.equal(lift,0);
+  preference(false);
+  assert.equal(lift,1);
+  motion.release(false);
+  preference(true);
+  preference(false);
+  assert.equal(lift,0);
+  controls.abort();
+}

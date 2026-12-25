@@ -104,7 +104,9 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
   }
   for (const media of [reduced,contrast]) media.addEventListener("change",()=>{
     pressure.reset();
-    schedule();
+    const now = win.performance.now();
+    if (grip!=null && !instant()) pressure.press(now);
+    schedule(now);
   },{signal});
   signal.addEventListener("abort",()=>win.cancelAnimationFrame(frame),{once:true});
   return {

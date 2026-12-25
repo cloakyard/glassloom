@@ -85,6 +85,7 @@ export function mountPicker(group, onChange, optics = {}) {
   const state = {lift:0,index:0,signal:controller.signal};
   let emphasized;
   const motion = segmented && selectionMotion(win,controller.signal,()=>selected,(index,lift)=>{
+    const wasRaised = state.lift>0;
     state.index = index;
     state.lift = lift;
     group.style.setProperty("--gl-index",index);
@@ -98,7 +99,9 @@ export function mountPicker(group, onChange, optics = {}) {
       next?.setAttribute("data-gl-emphasis","");
       emphasized = next;
     }
-    if (layers) optics.invalidate?.();
+    // The resting face travels in CSS. Clear the lens once on landing
+    // and leave the surface asleep for keyboard and binding changes.
+    if (layers && (wasRaised || lift)) optics.invalidate?.();
   },optics.spring);
   if (segmented) group.style.setProperty("--gl-count",choices.length);
   const active = () => choices.indexOf(group.getRootNode().activeElement);
