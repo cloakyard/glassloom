@@ -358,6 +358,19 @@ export async function checkMediaSlider(page,src) {
       close(5);
       send("pointercancel",at(0));
       close(10);
+      // Grabbing the outside rim leaves only 8 px before the edge.
+      // Reach the near limit, then reverse with the ordinary threshold.
+      timeline.setValue(24);
+      send("pointerdown",at(244));
+      close(24);
+      send("pointermove",at(252));
+      close(25);
+      send("pointermove",at(234));
+      close(24);
+      send("pointermove",at(220));
+      close(24-20*14/252);
+      send("pointercancel",at(220));
+      close(24);
       if (commits.length!==before+2) throw Error("Wrong number of timeline commits");
     }
     timeline.setValue(15);

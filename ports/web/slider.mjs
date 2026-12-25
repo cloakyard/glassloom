@@ -64,19 +64,24 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       // off-centre re-grip. Use the full rail for travel. The narrower
       // span still positions the visible thumb and determines stretch.
       const dx = at-down;
-      const travel = Math.max(0,Math.abs(dx)-track.threshold);
+      // A rim grip can leave less room than the activation distance.
+      // Reserve at least half of that space to reach the near limit,
+      // without shortening the threshold on the return stroke.
+      const direction = dx>0 ? 1 : -1;
+      const room = direction>0 ? origin+track.length-down : down-origin;
+      const threshold = Math.min(track.threshold,Math.max(0,room/2));
+      const travel = Math.max(0,Math.abs(dx)-threshold);
       if (!travel) {
         if (final) track.overrun = 0;
         return start;
       }
-      const direction = dx>0 ? 1 : -1;
       const sign = reversed ? -direction : direction;
       const remaining = (sign>0 ? 1-track.fraction : track.fraction)*track.length;
       // A field flush with the edge of the screen has no space outside
       // for continued travel. Close any remaining gap over the end cap.
       const edge = direction>0 ? origin+track.length-at : at-origin;
       const gap = Math.max(0,remaining-travel);
-      const cap = Math.min(inset,edge+travel);
+      const cap = Math.min(inset || threshold,room-threshold);
       const rest = edge<=0 ? 0 : edge<cap ? gap*edge/cap : gap;
       if (final) track.overrun = direction*Math.max(0,travel-remaining,-edge);
       if (!rest) return sign>0 ? high : low;

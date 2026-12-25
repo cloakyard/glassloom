@@ -66,7 +66,7 @@ async function replay({src,traces}) {
       return e;
     });
     const frames = [];
-    let i = 0;
+    let i = 0, pathError = 0, observations = 0;
     for (let f=0;f<Math.ceil((points.at(-1).seconds+.6)*hz);f++) {
       const end = 1000+f*1000/hz;
       while (i<events.length && events[i].timeStamp<=end) {
@@ -79,6 +79,15 @@ async function replay({src,traces}) {
         }
         now = e.timeStamp;
         el.dispatchEvent(e);
+        // Only compare values the two controls received at the same
+        // contact. SwiftUI has no binding observation within a packet.
+        const binding = points[i-1].bindings?.slider;
+        if (kind==="slider" && binding!=null) {
+          const error = 252*Math.abs(el.valueAsNumber-binding);
+          if (!Number.isFinite(error)) throw Error("Invalid slider observation");
+          pathError = Math.max(pathError,error);
+          observations++;
+        }
       }
       now = end;
       const callbacks = [...pending.values()];
@@ -95,7 +104,7 @@ async function replay({src,traces}) {
     control.destroy();
     host.remove();
     if (pending.size) throw Error("Detached control kept a pending frame");
-    return {frames,commits,value};
+    return {frames,commits,value,pathError,observations};
   }
 
   const results = [];
@@ -105,7 +114,9 @@ async function replay({src,traces}) {
     const peak = key=>Math.max(...a.frames.map((frame,i)=>Math.abs(frame[key]-b.frames[i][key])));
     const expected = trace.kind==="slider" ? trace.points.at(-1).bindings?.slider : undefined;
     const end = expected==null ? null : 252*Math.abs(a.value-expected);
-    results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end});
+    if (a.observations && (a.observations<2 || end==null)) throw Error("Incomplete slider binding in "+trace.name);
+    results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end,
+      pathError:Math.max(a.pathError,b.pathError),observations:a.observations});
   }
   return results;
 }
@@ -134,8 +145,14 @@ try {
       Math.max(...rows.map(r=>r.tint)),"tint percentage points");
   }
   const bound = results.filter(row=>row.end!=null);
-  if (bound.length) console.log(bound.length,"native slider endpoints, peak error",
-    Math.max(...bound.map(row=>row.end)),"pt of rail travel");
+  if (bound.length) {
+    console.log(bound.length,"native slider endpoints, peak error",
+      Math.max(...bound.map(row=>row.end)),"pt of rail travel");
+    // Each source stroke runs at three cadences. Count its contacts once.
+    const observations = bound.filter(row=>row.hz===60).reduce((sum,row)=>sum+row.observations,0);
+    console.log(observations,"native slider observations, peak path error",
+      Math.max(...bound.map(row=>row.pathError)),"pt of rail travel");
+  }
   for (const row of results)
     assert(row.px<.01 && row.tint<.01 && (row.end==null || row.end<.5),JSON.stringify(row));
 } finally {
