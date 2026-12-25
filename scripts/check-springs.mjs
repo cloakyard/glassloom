@@ -68,3 +68,19 @@ const resumed = createSpring({duration:180,bounce:.2}).sample(catching.value,1,c
 assert(Math.abs(quick.sample(651).lift-resumed.value)<1e-9);
 assert.throws(()=>controlLift({minimumLift:-1}),RangeError);
 assert.throws(()=>controlLift({releaseBounce:1}),RangeError);
+
+// A touch thumb has a solid phase after the optical lift. Catching it
+// there preserves the displayed size and velocity, including between frames.
+const cap = createSpring({duration:235,bounce:.30});
+const timeline = createLift(response);
+timeline.press(0);
+timeline.release(500,false,cap);
+const compressed = cap.sample(1,0,0,160);
+assert(compressed.value<-.04);
+const before = timeline.sample(660).lift;
+timeline.press(660);
+assert.equal(timeline.sample(660).lift,before);
+assert(Math.abs(timeline.sample(676).lift-response.sample(compressed.value,1,compressed.velocity,16).value)<.0001);
+timeline.release(1200,false,cap);
+assert(cap.sample(1,0,0,320).value>0);
+assert.deepEqual(timeline.sample(1520),{lift:0,moving:false});

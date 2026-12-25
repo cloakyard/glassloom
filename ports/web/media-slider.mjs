@@ -1,12 +1,12 @@
 import {mountTouchSlider} from "./slider.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
-import {controlLift,dragSpeed} from "./spring.mjs";
+import {controlLift,createSpring,dragSpeed} from "./spring.mjs";
 import {GlassProfiles} from "./profiles.mjs";
 import {editorLayer} from "./surface.mjs";
 
 // Keep the range's hit box and end stops still. The rail and thumb can
 // stretch together, then sleep during a stationary hold.
-function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,spring,velocityWindow,instant,invalidate}) {
+function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,spring,rebound,velocityWindow,instant,invalidate}) {
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   const native = win.matchMedia("(forced-colors: active), (prefers-contrast: more)");
   let height = restHeight;
@@ -19,7 +19,9 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
   function draw(now) {
     frame = 0;
     const still = reduced.matches || instant;
-    const {lift,moving} = native.matches ? {lift:0} : still ? {lift:Number(held)} : spring.sample(now);
+    const {lift:pressure,moving} = native.matches ? {lift:0} : still ? {lift:Number(held)} : spring.sample(now);
+    const lift = Math.max(0,pressure);
+    const live = el.dataset.lift!==undefined;
     // The 252 pt SwiftUI rail moved about 5 pt at the held end and
     // 2 pt at the far end. Unwind with the same spring as the lens.
     const next = still ? 0 : pull*Math.min(1,lift);
@@ -40,19 +42,24 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     // momentum, relaxing when the finger stops, even before it lifts.
     const velocity = still ? 0 : Math.min(1,Math.abs(speed)/520)*Math.exp(-Math.max(0,now-last)/65);
     const stretch = velocity>.01 ? size.stretch*velocity : 0;
+    if (lift) el.dataset.lift = String(Math.min(1,lift));
+    else if (live) delete el.dataset.lift;
     if (lift) {
-      el.dataset.lift = String(Math.min(1,lift));
       const w = width+(size.width-width+stretch)*lift;
       const h = height+(size.height-height-.4*stretch)*lift;
       el.style.transform = (offset ? "translateX("+offset+"px) " : "")+"scale("+w/width+","+h/height+")";
+    } else if (pressure<0 && size===touch) {
+      // The solid cap compresses once after the glass has cleared. Bound
+      // the scale even for a large custom lens or near-undamped spring.
+      const x = Math.max(.90,1+Math.max(0,size.width/width-1)*pressure);
+      const y = Math.max(.90,1+Math.max(0,size.height/height-1)*pressure);
+      el.style.transform = "scale("+x+","+y+")";
     } else {
-      delete el.dataset.lift;
       el.style.transform = "";
     }
-    // Give the surface a frame for this sample before scheduling the next.
-    invalidate();
-    // Stretch is multiplied by lift. Once the spring lands, the cleared
-    // frame above is final even if the velocity envelope is still decaying.
+    // Clear both optical layers once. The solid tail only transforms
+    // the CSS cap and never redraws the surface or stretches the rail.
+    if (live || lift) invalidate();
     if (moving || (lift && stretch)) schedule();
   }
   function reset() {
@@ -108,7 +115,7 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     },
     release(cancelled = false) {
       held = false;
-      spring.release(win.performance.now(),cancelled);
+      spring.release(win.performance.now(),cancelled,size===touch ? rebound : undefined);
       schedule();
     },
     reset() { held = false; reset(); },
@@ -216,6 +223,10 @@ export function mountMediaSlider(field,options = {}) {
   const pointer = {width:coarse ? 44 : 30,height:coarse ? 28 : 24,stretch:3,zoom:1.18,dispersion:.1,trackExpansion:0,...options.pointer};
   const timing = {duration:235,bounce:.24,velocityWindow:40,...options.spring};
   const spring = controlLift(timing);
+  // SwiftUI's 37 × 24 pt touch cap briefly reaches about 36 × 23.3 pt.
+  // Keep an explicit spring override and the mouse/pen response intact.
+  const rebound = createSpring({duration:timing.releaseDuration ?? timing.duration,
+    bounce:timing.releaseBounce ?? options.spring?.bounce ?? .30});
   if (!host || host.classList.contains("gl-media-slider") || field.tagName!=="INPUT" ||
       field.type!=="range" || win.getComputedStyle(field).writingMode!=="horizontal-tb")
     throw new TypeError("Expected a horizontal range in its own container");
@@ -240,7 +251,7 @@ export function mountMediaSlider(field,options = {}) {
     const low = Number(field.min), high = field.max==="" ? 100 : Number(field.max);
     return high>low ? Math.max(0,Math.min(1,(field.valueAsNumber-low)/(high-low))) : 0;
   }
-  const config = {win,signal,rail,thumb,width,restHeight:height,touch,pointer,spring,
+  const config = {win,signal,rail,thumb,width,restHeight:height,touch,pointer,spring,rebound,
     instant:timing.duration===0,velocityWindow:timing.velocityWindow,invalidate,fraction};
   const motion = thumbMotion(config);
   let displayed;

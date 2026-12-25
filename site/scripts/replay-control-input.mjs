@@ -68,11 +68,11 @@ async function replay({src,traces}) {
     const el = host.querySelector(picker ? ".gl-segmented" : "input");
     if (toggle) el.checked = points[0].bindings?.alerts ?? reverse;
     else if (!picker) el.value = points[0].bindings?.slider ?? (reverse ? .75 : .25);
-    let selection = points[0].bindings?.selection ?? (reverse ? 2 : 0), commits = 0;
+    let selection = points[0].bindings?.selection ?? (reverse ? 2 : 0), commits = 0, paints = 0;
     el.onchange = ()=>commits++;
     const control = toggle ? mountSwitch(el) : picker ?
       mountPicker(el,i=>{ commits++; selection=i; control.update(i); }) :
-      mountMediaSlider(el,{width:37,height:24,
+      mountMediaSlider(el,{width:37,height:24,invalidate:()=>paints++,
         touch:threshold==null ? {} : {dragThreshold:threshold}});
     if (picker) control.update(selection);
     // Translate each original contact to its initial grip in the fixture.
@@ -86,7 +86,7 @@ async function replay({src,traces}) {
       return e;
     });
     const frames = [];
-    let i = 0, pathError = 0, observations = 0, lifted = false;
+    let i = 0, pathError = 0, observations = 0, lifted = false, cleared;
     for (let f=0;f<Math.ceil((points.at(-1).seconds+.6)*hz);f++) {
       const end = 1000+f*1000/hz;
       while (i<events.length && events[i].timeStamp<=end) {
@@ -115,8 +115,13 @@ async function replay({src,traces}) {
       for (const draw of callbacks) draw(now);
       if (kind==="slider") {
         if (control.thumb.hasAttribute("data-lift")) lifted = true;
-        else if (lifted && i===events.length && pending.size)
-          throw Error("Slider requested a frame after landing");
+        else if (lifted && i===events.length) {
+          cleared ??= paints;
+          if (!control.thumb.style.transform && pending.size)
+            throw Error("Slider requested a frame after landing");
+        }
+        if (cleared!=null && (paints!==cleared || control.layers.some(layer=>layer.enabled())))
+          throw Error("Solid cap reactivated the glass surface");
       }
       const face = toggle ? 22*Number(control.rail.style.getPropertyValue("--gl-slide") || +el.checked) :
         picker ? 84*Number(el.style.getPropertyValue("--gl-index")) :
@@ -125,6 +130,8 @@ async function replay({src,traces}) {
         100*Number(control.rail.hasAttribute("data-gl-on"))) : 0;
       frames.push({face,tint});
     }
+    if (kind==="slider" && (pending.size || control.thumb.style.transform))
+      throw Error("Slider did not return to rest");
     const value = toggle ? el.checked : picker ? selection : el.valueAsNumber;
     control.destroy();
     host.remove();
@@ -150,9 +157,10 @@ async function replay({src,traces}) {
     {phase:"move",seconds:.24,x:188,y:0},
     {phase:"up",seconds:.245,x:188,y:0},
   ]};
-  for (const hz of [60,120]) {
+  for (const hz of [30,60,120]) {
     const result = trial(flick,hz,false);
-    if (result.commits!==1 || result.frames.at(-1).face!==37)
+    const narrowest = Math.min(...result.frames.map(f=>f.face));
+    if (result.commits!==1 || result.frames.at(-1).face!==37 || Math.abs(narrowest-36.1)>.2)
       throw Error("Fast slider release failed to settle");
   }
   const results = [];
