@@ -567,9 +567,12 @@ export async function checkMediaSlider(page,src) {
     close(10+20*116/215);
     send("pointercancel",184);
     direct.destroy();
-    let ends = 0;
+    let ends = 0, replaceAtRest = false;
     const kinetic = mountMediaSlider(field,{width:37,touch:{dragThreshold:10,momentum:{maxTravel:16}},
-      onEnd:()=>ends++});
+      onEnd() {
+        ends++;
+        if (replaceAtRest) kinetic.setValue(8);
+      }});
     withClock(()=>{
       // Low-rate movement must not turn a precise drag into a throw.
       // Keep actual finger speed independent of delivery cadence.
@@ -637,6 +640,14 @@ export async function checkMediaSlider(page,src) {
       advance(600);
       close(caught);
       if (commits.length!==1 || commits[0]!==caught) throw Error("Re-grip skipped the visible value");
+      // Resuming playback can synchronously load the next track when
+      // the spring lands. No seek belongs to that replacement.
+      throwThumb();
+      replaceAtRest = true;
+      advance(600);
+      replaceAtRest = false;
+      close(8);
+      if (commits.length || ends!==1 || frames.size) throw Error("Seek leaked into the next track");
       for (const action of ["escape","replace","reset","disable"]) {
         throwThumb();
         if (action==="escape") field.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
@@ -1051,6 +1062,32 @@ export async function checkSliderTracking(page,src) {
         const events = finish();
         if (value !== 50 || events.join() !== "75,50,25,change")
           throw new Error("Interrupted final sample "+name+" tap="+tap+": "+events.join());
+      }
+    }
+
+    // Ending the gesture can switch the owner of a reused range. Even
+    // an identical replacement must retire the pending rollback/change.
+    for (const ending of ["pointerup","pointercancel","keyboard"]) {
+      for (const replacement of [75,35]) {
+        let ends = 0, cancels = 0;
+        const {field,slider,send,finish} = range("horizontal-tb","ltr",{
+          onEnd() { if (++ends === 1) slider.setValue(replacement); },
+          onCancel() { cancels++; },
+        });
+        send("pointerdown",108);
+        send("pointermove",158);
+        if (ending === "keyboard") {
+          const key = new KeyboardEvent("keydown",{key:"End",bubbles:true,cancelable:true});
+          field.dispatchEvent(key);
+          if (!key.defaultPrevented) throw Error("Key reached the replacement range");
+          await new Promise(resolve => setTimeout(resolve,0));
+        } else send(ending,158);
+        const value = field.valueAsNumber;
+        send("pointerdown",58);
+        send("pointerup",58);
+        const events = finish();
+        if (value !== replacement || events.join() !== "75,25,change" || ends !== 2 || cancels)
+          throw Error("Stale "+ending+" after onEnd replacement "+replacement+": "+events.join());
       }
     }
 

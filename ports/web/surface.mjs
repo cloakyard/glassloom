@@ -503,6 +503,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           // Only the optical plate stretches. Keep label measurement and
           // event routing in the host's original coordinate system.
           const paint = anchor.paintBounds?.(box) ?? box;
+          if (current !== revision) return;
           const x = paint.x - backdrop.frame.x, y = paint.y - backdrop.frame.y;
           boxes?.set(anchor.target, box);
           stack.push({profiles, active: isActive, ...finish, x, y,
@@ -524,7 +525,13 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           const targets = labels === true ? boxes.keys() : labels;
           if (targets) foreground ??= trackForeground(schedule);
           const inspect = foreground?.inspect(targets, backdrop.frame, painting, boxes, foregroundTimeoutMs);
-          visible = renderer.draw(art, stack, painting, inspect, reuseOutput) !== false; // Every write may be clipped.
+          visible = renderer.draw(art, stack, painting, inspect, reuseOutput, () => current === revision) !== false;
+          if (current !== revision) {
+            // A lazy label list may have started a read after revocation.
+            // It will never be submitted, so retire it without a deadline.
+            foreground?.clear();
+            return;
+          }
           if (visible && webglBound && !presentedWebGL && !attemptedRecovery) {
             if (pixelRatio === undefined && scale>1) renderer.confirmFrame(confirmed);
             else confirmed();

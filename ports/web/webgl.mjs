@@ -372,9 +372,11 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     tick = requestAnimationFrame(poll);
     request.submitted();
   }
-  function draw(source, lenses, painting, inspect, reuseOutput = false) {
+  function draw(source, lenses, painting, inspect, reuseOutput = false, current) {
     if (disposed) throw new Error("Glass renderer disposed");
-    const {batches, depth} = prepareLayers(lenses, source.width, source.height, overlay || painting !== undefined);
+    const plan = prepareLayers(lenses, source.width, source.height, overlay || painting !== undefined, inspect, current);
+    if (!plan) return false;
+    const {batches, depth, request} = plan;
     if (overlay && !batches.length) {
       releaseFrames();
       return false;
@@ -395,7 +397,6 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     if (!snapshot || source.width !== width || source.height !== height || (!count && capacityLevels > 1)) {
       resize(source.width, source.height);
     }
-    const request = inspect?.(batches, canvas.width, canvas.height);
     try {
       render(source, batches, depth, count, painting, reuseOutput, request);
     } catch (error) {

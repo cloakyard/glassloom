@@ -121,12 +121,15 @@ export function trackForeground(schedule) {
   }
   function inspect(targets, area, painting, boxes, timeout) {
     if (!targets) { clear(); return; }
-    return (batches, width, height) => {
+    return (batches, width, height, current) => {
       const layers = batches.flatMap(batch => batch.layers);
       const labels = new Map();
       for (const el of targets) {
+        // A lazy label provider can revoke the document during iteration.
+        if (current && !current()) return;
         if (labels.has(el)) continue;
         const box = boxes?.get(el) ?? el.getBoundingClientRect();
+        if (current && !current()) return;
         if (!box.width || !box.height) continue;
         const pixels = samplePoints(box, area, width, height, layers, previous?.labels.get(el));
         if (pixels) labels.set(el, pixels);

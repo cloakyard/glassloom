@@ -48,6 +48,9 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   const reduced = glide && win.matchMedia("(prefers-reduced-motion: reduce)");
   const isVertical = mode => /^(vertical|sideways)-/.test(mode);
   let start, preview, track, finger, vertical;
+  // A host can reuse a mounted range for another document or track,
+  // even when that track happens to have the same numeric value.
+  let owner = 0;
   function syncAxis(writingMode) {
     const next = isVertical(writingMode);
     if (vertical === next) return;
@@ -200,7 +203,8 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       sameBox(expected.box,field.getBoundingClientRect());
   }
   function releaseTrack(released) {
-    if (!track) return;
+    if (!track) return true;
+    const before = owner;
     const coast = track.coast;
     if (coast) {
       win.cancelAnimationFrame(coast.frame);
@@ -210,11 +214,14 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     track = start = undefined;
     if (!coast) onLift?.(released);
     onEnd?.();
+    return owner === before;
   }
   function commit(released) {
-    const changed = field.value !== start;
-    releaseTrack(released);
-    if (changed) notify("change");
+    const active = track, value = preview;
+    const changed = value !== start;
+    if (!releaseTrack(released)) return;
+    if (changed && field.isConnected && field.form === active.form && field.type === "range" &&
+        field.value === value && !field.matches(":disabled")) notify("change");
   }
   function coast(released) {
     const active = track, {kinetic,low,high,length,reversed} = active;
@@ -284,11 +291,11 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   }
   function restore() {
     if (start == null) return;
-    const original = start;
-    releaseTrack();
+    const original = start, before = owner;
+    if (!releaseTrack()) return;
     if (field.type === "range" && field.value === preview && preview !== original) write(original);
     else preview = field.value;
-    onCancel?.();
+    if (before === owner) onCancel?.();
   }
   // Native range controls can also move their thumb in response to the
   // Touch Events following pointerdown, even when pointerdown was cancelled.
@@ -364,6 +371,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
           return false;
         }
       }
+      owner++;
       track = candidate;
       track.form?.addEventListener("reset",formReset);
       win.clearTimeout(adjusting);
@@ -454,7 +462,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     // Native range commands operate on the live preview. End ownership
     // without rolling back or synthesizing a second input/change pair.
     const confirm = start != null && preview !== start && field.value === preview;
-    releaseTrack();
+    if (!releaseTrack()) return event.preventDefault();
     cancel();
     // A key at a limit may leave the thumb in place. If the browser
     // didn't emit change for this key, commit the touch preview once.
@@ -470,12 +478,20 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     if (!Number.isFinite(value)) throw new TypeError("Expected a finite slider value");
     // An external commit revokes the gesture even if the displayed preview
     // already equals the new value. Never emit a rollback to the old owner.
-    releaseTrack();
+    owner++;
+    if (!releaseTrack()) return;
     cancel();
     win.clearTimeout(adjusting);
     adjusting = undefined;
     field.valueAsNumber = value;
     preview = field.value;
   }
-  return {cancel,setValue,destroy() { reset(); events.abort(); restore(); field.style.touchAction = original; }};
+  return {cancel,setValue,destroy() {
+    if (signal.aborted) return;
+    owner++;
+    reset();
+    events.abort();
+    restore();
+    field.style.touchAction = original;
+  }};
 }

@@ -455,12 +455,15 @@ export function overlayCopies(plan) {
   return plan.reuse ? plan.restores ?? [plan.restore] : plan.underlays;
 }
 
-export function prepareLayers(lenses, width, height, snapshotSource = false) {
+export function prepareLayers(lenses, width, height, snapshotSource = false, inspect, current) {
   const batches = [];
   const limit = Math.min(4, Math.floor(Math.log2(Math.max(width, height))));
   let writes = [];
   for (const lens of Array.isArray(lenses) ? lenses : [lenses]) {
     const item = layer(lens, width, height);
+    // A custom appearance profile can revoke the source. Stop before
+    // evaluating the next profile or touching either drawing buffer.
+    if (current && !current()) return;
     if (item.rect.width <= 0 || item.rect.height <= 0) continue;
     // Ink on a panel blends in its existing pass. Only subsequent glass
     // needs the resulting pixels in a new snapshot.
@@ -502,7 +505,14 @@ export function prepareLayers(lenses, width, height, snapshotSource = false) {
     depth = Math.max(depth, batch.depth);
     batch.remainingDepth = depth;
   }
-  return {batches, depth};
+  // Label discovery can run application code too. Finish it before
+  // either backend allocates a target or uploads artwork.
+  const plan = {batches, depth};
+  if (inspect) {
+    plan.request = inspect(batches, width, height, current);
+    if (current && !current()) return;
+  }
+  return plan;
 }
 
 // Setting either dimension allocates a new backing store. Shrink before
@@ -713,14 +723,15 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       return slot;
     }
 
-    function draw(source, lenses, painting, inspect, reuseOutput = false) {
+    function draw(source, lenses, painting, inspect, reuseOutput = false, current) {
       if (disposed) throw new Error("Glass renderer disposed");
       const {width, height} = source;
       if (!width || !height || Math.max(width, height) > device.limits.maxTextureDimension2D) {
         throw new RangeError("Unsupported backdrop dimensions");
       }
-      const {batches, depth} = prepareLayers(lenses, width, height, overlay || painting !== undefined);
-      const request = inspect?.(batches, width, height);
+      const plan = prepareLayers(lenses, width, height, overlay || painting !== undefined, inspect, current);
+      if (!plan) return false;
+      const {batches, depth, request} = plan;
       if (!batches.length) {
         // No glass can sample a blur chain. A live source can go straight
         // to the canvas. Keep at most the base for a keyed source.

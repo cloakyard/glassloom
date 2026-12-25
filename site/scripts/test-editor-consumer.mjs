@@ -197,9 +197,11 @@ export async function checkRevocation(page, src, backend = "WebGPU", cycles = 3)
         if (!approved) revoked++;
         if (hook === name) protect();
       }
+      const profile = {forAppearance() { visit("profile"); }};
       const lower = {target,
+        paintBounds(box) { visit("bounds"); return box; },
         enabled() { visit("enabled"); return true; },
-        material() { visit("material"); return {radius:12}; },
+        material() { visit("material"); return {radius:12,profiles:profile}; },
         present({live,dark,contrast}) {
           if (!dark || !contrast) throw Error("Lost the editor appearance during fallback");
           if (live) visit("present");
@@ -209,7 +211,18 @@ export async function checkRevocation(page, src, backend = "WebGPU", cycles = 3)
         appearance() { visit("appearance"); return "dark"; },
         increaseContrast() { visit("contrast"); return true; },
         active() { visit("active"); return true; },
-        layers:[lower,{target:upper,material() { visit("upper"); return {radius:10}; }}],
+        layers:[lower,{target:upper,material() { visit("upper"); return {radius:10,profiles:profile}; }}],
+        adaptiveForeground() {
+          visit("foreground");
+          // Label enumeration can lazily enter a protected document.
+          if (hook !== "labels") return false;
+          return (function* () {
+            visit("labels");
+            yield target;
+            visit("next label");
+            yield upper;
+          })();
+        },
         opaque:()=>solid, shader() { ready = true; return waiting; },
         onState(s) {
           state = s;
@@ -265,7 +278,8 @@ export async function checkRevocation(page, src, backend = "WebGPU", cycles = 3)
       await show("B","device recovery");
       // A callback can enter a protected tool mid-frame. Even a painter
       // that finishes its fill after revoking must leave a clear source.
-      for (const phase of ["appearance","contrast","painter","edge","active","enabled","material","present"]) {
+      for (const phase of ["appearance","contrast","painter","edge","foreground","active",
+                           "enabled","material","bounds","profile","labels","present"]) {
         hook = phase;
         const before = submissions;
         if (hook === "edge") lower.backdrop = () => {
@@ -275,7 +289,8 @@ export async function checkRevocation(page, src, backend = "WebGPU", cycles = 3)
         if (hook === "painter") api.setBackdrop(source("B", () => visit("painter")));
         else api.invalidate();
         await until(() => !approved, "revoke in " + hook);
-        if (revoked || state.backend || !canvas.hidden || ctx.getImageData(0,0,1,1).data[3] ||
+        if (revoked || state.backend || !canvas.hidden || canvas.width !== 1 || canvas.height !== 1 ||
+            ctx.getImageData(0,0,1,1).data[3] ||
             (hook !== "present" && submissions !== before)) throw Error(backend + " continued after revocation in " + hook);
         delete lower.backdrop;
         hook = undefined;
