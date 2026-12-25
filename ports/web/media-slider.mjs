@@ -245,15 +245,12 @@ export function mountMediaSlider(field,options = {}) {
   rail.style.setProperty("--thumb-width",width+"px");
   rail.style.setProperty("--thumb-height",height+"px");
   rail.append(thumb);
-  field.before(rail);
-  host.classList.add("gl-media-slider");
   function fraction() {
     const low = Number(field.min), high = field.max==="" ? 100 : Number(field.max);
     return high>low ? Math.max(0,Math.min(1,(field.valueAsNumber-low)/(high-low))) : 0;
   }
   const config = {win,signal,rail,thumb,width,restHeight:height,touch,pointer,spring,rebound,
     instant:timing.duration===0,velocityWindow:timing.velocityWindow,invalidate,fraction};
-  const motion = thumbMotion(config);
   let displayed;
   function refresh() {
     if (signal.aborted) return;
@@ -266,31 +263,31 @@ export function mountMediaSlider(field,options = {}) {
     else rail.style.removeProperty("--gl-end-fill");
     if (thumb.hasAttribute("data-lift")) invalidate();
   }
-  let started;
-  field.addEventListener("pointerdown",event=>{
-    if (event.isPrimary && event.button===0) started = win.performance.now();
-  },{signal});
   const slider = mountTouchSlider(field,{
     inset:width/2,gripRadius,mouse:true,previewOnPress:true,thumbOnly:touch.thumbOnly,
     touchThreshold:touch.dragThreshold,
+    touchMomentum:config.instant || timing.releaseDuration===0 ? false : touch.momentum,
     // A lifted thumb can settle more than 22 px from the finger. Use
     // its contact width when picking it up again for a return stroke.
     touchGripRadius:options.gripRadius ?? Math.max(22,width/2,touch.width/2),
-    onOverrun:motion.overrun,
+    onOverrun:distance=>motion.overrun(distance),
     onSample(time,span,fraction=displayed) {
       motion.move(fraction,time,span);
     },
-    onBegin(type) {
+    onBegin(type,started) {
       motion.press(type,started);
       onBegin?.(type);
     },
-    onEnd() { motion.release(); onEnd?.(); },
+    onLift:()=>motion.release(),onEnd,
     onCancel() {
       motion.reset();
       onCancel?.();
       refresh();
     },
   });
+  const motion = thumbMotion(config);
+  field.before(rail);
+  host.classList.add("gl-media-slider");
   field.addEventListener("input",refresh,{signal});
   field.getRootNode().addEventListener("reset",e=>{
     if (e.target===field.form) win.queueMicrotask(()=>{

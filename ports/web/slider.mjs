@@ -1,4 +1,5 @@
-import {bindContact, sameBox} from "./contact.mjs";
+import {bindContact, sameBox, watchGesture} from "./contact.mjs";
+import {createSpring,dragSpeed} from "./spring.mjs";
 import {editorDefaults} from "./editor-space.mjs";
 
 const compactPickup = 10;
@@ -11,18 +12,33 @@ function pickup(win,threshold) {
   return win.innerWidth>=tablet && win.innerHeight>shortHeight ? tabletPickup : compactPickup;
 }
 
+// A continuous range can opt into the SwiftUI slider's moving binding.
+// Keep this independent of the cap's stretch and the display refresh rate.
+function momentum(settings) {
+  if (settings===false) return;
+  if (settings!==true && (!settings || typeof settings!=="object" || Array.isArray(settings)))
+    throw new TypeError("Expected slider momentum settings or a boolean");
+  const {projection=99,minSpeed=100,maxTravel=48,velocityWindow=32,duration=450} = settings;
+  if (![projection,minSpeed,maxTravel,velocityWindow,duration].every(n=>Number.isFinite(n) && n>=0))
+    throw new RangeError("Invalid slider momentum");
+  if (!duration || !velocityWindow || !maxTravel) return;
+  return {projection,minSpeed,maxTravel,velocityWindow,duration,curve:createSpring({duration})};
+}
+
 // The native range retains labels, focus, keyboard and ordinary mouse handling.
 // Finger and pen previews use its own range/step sanitization, including decimal steps.
 export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewOnPress = false,
   thumbOnly = false, mouse = false, touchThreshold = 0, touchGripRadius = gripRadius,
-  onBegin, onEnd, onCancel, onOverrun, onSample} = {}) {
+  touchMomentum = false, onBegin, onEnd, onCancel, onOverrun, onSample, onLift} = {}) {
   if (field.tagName !== "INPUT" || field.type !== "range") throw new TypeError("Expected a range input");
   if (!Number.isFinite(inset) || inset < 0) throw new RangeError("Invalid thumb inset");
   if (![gripRadius,touchGripRadius].every(n=>Number.isFinite(n) && n>=0) ||
       (touchThreshold!=="auto" && !(Number.isFinite(touchThreshold) && touchThreshold>=0)))
     throw new RangeError("Invalid slider grip or touch threshold");
+  const glide = momentum(touchMomentum);
   const events = new AbortController(), {signal} = events;
   const original = field.style.touchAction, win = field.ownerDocument.defaultView;
+  const reduced = glide && win.matchMedia("(prefers-reduced-motion: reduce)");
   const isVertical = mode => /^(vertical|sideways)-/.test(mode);
   let start, preview, track, finger, vertical;
   function syncAxis(writingMode) {
@@ -67,6 +83,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     const threshold = relative && grip ? Math.min(pickup(win,touchThreshold),span/2) : 0;
     return {min,max,step,form,low,high,direction,writingMode,box,origin,span,reversed,down,grip,
       length,fraction,scrubbing:false,threshold,
+      kinetic:glide && threshold && !reduced.matches ? {at:down,speed:0} : null,
       crossing:touchThreshold==="auto" && threshold>compactPickup ? 0 : null,
       offset:grip && !overhang ? down-center : 0};
   }
@@ -127,6 +144,21 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     const fraction = clamped/span;
     return low + (reversed ? 1-fraction : fraction)*(high-low);
   }
+  function sampleSpeed(point) {
+    const k = track.kinetic;
+    if (!k) return;
+    const at = coordinate(point), delta = at-k.at;
+    // A stationary up can arrive half a second after the last real
+    // movement. SwiftUI retains the last moving velocity through that hold.
+    if (!delta) return;
+    const time = Math.max(k.time ?? 0,point.timeStamp);
+    if (k.time!=null) {
+      const speed = k.speed*delta<0 ? 0 : k.speed;
+      k.speed = dragSpeed(speed,delta,time-k.time,glide.velocityWindow,true);
+    }
+    k.time = time;
+    k.at = at;
+  }
   function sampleFraction(point) {
     return (position(point,false)-track.low)/(track.high-track.low);
   }
@@ -140,9 +172,62 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   }
   function releaseTrack() {
     if (!track) return;
+    const coast = track.coast;
+    if (coast) {
+      win.cancelAnimationFrame(coast.frame);
+      coast.events.abort();
+    }
     track.form?.removeEventListener("reset",formReset);
     track = start = undefined;
+    if (!coast) onLift?.();
     onEnd?.();
+  }
+  function commit() {
+    const changed = field.value !== start;
+    releaseTrack();
+    if (changed) notify("change");
+  }
+  function coast() {
+    const active = track, {kinetic,low,high,length,reversed} = active;
+    if (!kinetic.speed || !active.scrubbing || reduced.matches) return false;
+    const from = field.valueAsNumber;
+    if (from<=low || from>=high) return false;
+    // Work in rail pixels. A slow release returns to the lift value.
+    // Bound the initial velocity too, so a clamped throw cannot overshoot.
+    const scale = (high-low)/length;
+    const speed = kinetic.speed*(reversed ? -1 : 1);
+    const room = (speed>0 ? high-from : from-low)/scale;
+    const limit = Math.min(room,glide.maxTravel);
+    const projected = Math.abs(speed)>=glide.minSpeed ? glide.projection : 0;
+    const travel = Math.sign(speed)*Math.min(limit,Math.abs(speed)*projected/1000);
+    const velocity = Math.sign(speed)*Math.min(Math.abs(speed),limit*glide.curve.omega);
+    if (!travel && Math.abs(velocity)/glide.curve.omega<.01) return false;
+    const target = Math.min(high,Math.max(low,from+travel*scale));
+    const begin = win.performance.now();
+    const events = new AbortController();
+    // The pointer capture has ended. Keep interruption handling only
+    // for the remaining frames and release it with the edit.
+    const check = watchGesture(field,events.signal,restore);
+    const state = active.coast = {events,check};
+    function advance(now) {
+      if (track!==active) return;
+      check();
+      if (track!==active) return;
+      if (!ownsTrack()) return restore();
+      const elapsed = Math.max(0,now-begin);
+      const done = reduced.matches || elapsed>=glide.duration;
+      write(done ? target : from+scale*glide.curve.sample(0,travel,velocity,elapsed).value);
+      // An input listener can synchronously replace, reset or unmount us.
+      if (track!==active) return;
+      if (!done) state.frame = win.requestAnimationFrame(advance);
+      else {
+        check();
+        if (track===active) ownsTrack() ? commit() : restore();
+      }
+    }
+    state.frame = win.requestAnimationFrame(advance);
+    onLift?.();
+    return true;
   }
   function formReset(event) {
     if (event.defaultPrevented) return;
@@ -210,6 +295,13 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       if (!finger && event.pointerType !== "pen" && !((touching || mouse) && event.pointerType === "mouse")) return false;
       if (!field.isConnected || field.type !== "range" || field.matches(":disabled")) return false;
       event.preventDefault();
+      // Catch the current presentation, never the old projected target.
+      if (track?.coast) {
+        track.coast.check();
+        if (track) ownsTrack() ? commit() : restore();
+        if (contact.aborted || signal.aborted || !field.isConnected || field.matches(":disabled")) return false;
+      }
+      const started = onBegin && win.performance.now();
       const candidate = measure(event);
       if (!candidate) return false;
       // A direct touch on the bare rail can belong to a scrolling parent.
@@ -233,7 +325,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       win.clearTimeout(adjusting);
       adjusting = undefined;
       start = preview = field.value;
-      onBegin?.(event.pointerType);
+      onBegin?.(event.pointerType,started);
       // Give a media scrubber a reversible down preview. A second contact,
       // scroll or interruption still owns the rollback until pointerup.
       if (previewOnPress && track && !track.grip && ownsTrack()) write(position(event));
@@ -254,10 +346,12 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       // value. Stepped ranges keep the browser's own quantization.
       const path = history && active.step.toLowerCase()==="any";
       if (path) for (const point of history) {
+        if (active.kinetic) sampleSpeed(point);
         const fraction = sampleFraction(point);
         onSample?.(point.timeStamp,active.span,fraction);
         if (track!==active) return;
       }
+      if (active.kinetic) sampleSpeed(event);
       const previous = preview;
       write(position(event));
       if (track===active && (previous!==preview || path))
@@ -274,9 +368,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
         restore();
         return false;
       }
-      const changed = field.value !== start;
-      releaseTrack();
-      if (changed) notify("change");
+      if (!track.kinetic || !coast()) commit();
       return false;
     },
     cancel:restore,
@@ -302,6 +394,11 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   },{once:true});
   field.addEventListener("keydown",event => {
     if (start == null && !touching) return;
+    if (track?.coast && event.key==="Escape" && !event.isComposing) {
+      event.preventDefault();
+      event.stopPropagation();
+      return restore();
+    }
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","PageUp","PageDown","Home","End"].includes(event.key)) return;
     // A tray can move without resizing the field. Validate the pointer's

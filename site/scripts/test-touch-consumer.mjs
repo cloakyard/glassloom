@@ -442,10 +442,6 @@ export async function checkMediaSlider(page,src) {
       close(24);
       if (commits.length!==before+2) throw Error("Wrong number of timeline commits");
     }
-    timeline.setValue(15);
-    send("pointerdown",126);
-    for (let i=0;i<60 && Number(timeline.thumb.dataset.lift||0)<1;i++) await next();
-    await new Promise(resolve=>setTimeout(resolve,180));
     const bounds = field.getBoundingClientRect();
     const packet = (x,time) => {
       const event = new PointerEvent("pointermove",{pointerId:8,pointerType:"touch",isPrimary:true,
@@ -453,31 +449,62 @@ export async function checkMediaSlider(page,src) {
       Object.defineProperty(event,"timeStamp",{value:time});
       return event;
     };
-    const now = performance.now(), move = packet(126,now);
-    Object.defineProperty(move,"getCoalescedEvents",{value:()=>[packet(206,now-16),packet(126,now)]});
-    let previews = 0;
-    field.oninput = ()=>previews++;
-    field.dispatchEvent(move);
-    await next();
-    if (previews || field.valueAsNumber!==15 || timeline.thumb.getBoundingClientRect().width<=57.1)
-      throw Error("Batched scrub lost momentum or leaked intermediate values");
-    send("pointercancel",126);
-    // A packet can cross the pickup range and reverse within it before
-    // the first paint. Expose only the final preview in either direction.
-    for (const grouped of [false,true]) {
-      send("pointerdown",126);
-      previews = 0;
-      send("pointermove",136);
-      close(15);
-      const turn = packet(134,now+32), far = packet(206,now+16);
-      if (grouped) Object.defineProperty(turn,"getCoalescedEvents",{value:()=>[far,turn]});
-      else field.dispatchEvent(far);
-      field.dispatchEvent(turn);
-      close(15-20*1.6/252); // RTL
-      if (previews!==(grouped ? 1 : 2)) throw Error("Wrong preview count on scrub reversal");
-      send("pointercancel",134);
-      close(15);
+    // Step the display clock. A busy runner can otherwise deliver its
+    // first frame after the transient stretch has already disappeared.
+    const frames = new Map();
+    let time, id = 0;
+    function advance(ms) {
+      time += ms;
+      const batch = [...frames.values()];
+      frames.clear();
+      for (const callback of batch) callback(time);
     }
+    function withClock(exercise) {
+      const request = window.requestAnimationFrame, cancel = window.cancelAnimationFrame;
+      time = performance.now();
+      try {
+        window.requestAnimationFrame = fn=>{ frames.set(++id,fn); return id; };
+        window.cancelAnimationFrame = key=>frames.delete(key);
+        Object.defineProperty(performance,"now",{configurable:true,value:()=>time});
+        exercise();
+      } finally {
+        delete performance.now;
+        window.requestAnimationFrame = request;
+        window.cancelAnimationFrame = cancel;
+      }
+      if (frames.size) throw Error("Slider kept a pending frame");
+    }
+    timeline.cancel();
+    withClock(()=>{
+      timeline.setValue(15);
+      send("pointerdown",126);
+      advance(300);
+      const now = performance.now(), move = packet(126,now);
+      Object.defineProperty(move,"getCoalescedEvents",{value:()=>[packet(206,now-16),packet(126,now)]});
+      let previews = 0;
+      field.oninput = ()=>previews++;
+      field.dispatchEvent(move);
+      advance(16);
+      if (previews || field.valueAsNumber!==15 || timeline.thumb.getBoundingClientRect().width<=57.1)
+        throw Error("Batched scrub lost momentum or leaked intermediate values");
+      send("pointercancel",126);
+      // A packet can cross the pickup range and reverse within it before
+      // the first paint. Expose only the final preview in either direction.
+      for (const grouped of [false,true]) {
+        send("pointerdown",126);
+        previews = 0;
+        send("pointermove",136);
+        close(15);
+        const turn = packet(134,now+32), far = packet(206,now+16);
+        if (grouped) Object.defineProperty(turn,"getCoalescedEvents",{value:()=>[far,turn]});
+        else field.dispatchEvent(far);
+        field.dispatchEvent(turn);
+        close(15-20*1.6/252); // RTL
+        if (previews!==(grouped ? 1 : 2)) throw Error("Wrong preview count on scrub reversal");
+        send("pointercancel",134);
+        close(15);
+      }
+    });
     timeline.destroy();
     field.oninput = null;
     field.dir = "ltr";
@@ -501,6 +528,79 @@ export async function checkMediaSlider(page,src) {
     close(10+20*116/215);
     send("pointercancel",184);
     direct.destroy();
+    let ends = 0;
+    const kinetic = mountMediaSlider(field,{width:37,touch:{dragThreshold:10,momentum:{maxTravel:16}},
+      onEnd:()=>ends++});
+    withClock(()=>{
+      // Low-rate movement must not turn a precise drag into a throw.
+      // Keep actual finger speed independent of delivery cadence.
+      for (const hz of [15,30,60,120]) for (const speed of [80,140]) {
+        kinetic.setValue(10);
+        ends = commits.length = 0;
+        send("pointerdown",68);
+        for (let i=1;i<=hz;i++) {
+          advance(1000/hz);
+          field.dispatchEvent(packet(68+i*speed/hz,time));
+        }
+        send("pointerup",68+speed);
+        const lift = field.valueAsNumber;
+        advance(100);
+        if (field.valueAsNumber<=lift) throw Error("Missing release at "+hz+" Hz");
+        advance(500);
+        close(lift+(speed===80 ? 0 : 20*speed*.099/252));
+        if (ends!==1 || commits.length!==1 || frames.size) throw Error("Unsettled release at "+hz+" Hz");
+      }
+      function throwThumb(dir="ltr") {
+        field.dir = dir;
+        kinetic.setValue(15);
+        ends = commits.length = 0;
+        const at = x=>dir==="rtl" ? 252-x : x;
+        send("pointerdown",126);
+        advance(100);
+        for (const x of [140,154,168,182]) {
+          advance(20);
+          field.dispatchEvent(packet(at(x),time));
+        }
+        advance(500);
+        send("pointerup",at(182));
+        close(15+20*46/252);
+        if (ends || commits.length) throw Error("Momentum committed at lift");
+      }
+      for (const dir of ["ltr","rtl"]) {
+        throwThumb(dir);
+        const lift = field.valueAsNumber;
+        advance(100);
+        const target = lift+20*16/252;
+        if (!(field.valueAsNumber>lift && field.valueAsNumber<target) || ends || commits.length)
+          throw Error("Missing live "+dir+" release");
+        advance(500);
+        close(target);
+        if (ends!==1 || commits.length!==1 || commits[0]!==field.valueAsNumber || frames.size)
+          throw Error("Unsettled or duplicate "+dir+" commit");
+      }
+      throwThumb();
+      advance(100);
+      const caught = field.valueAsNumber;
+      send("pointerdown",18.5+(caught-5)*215/20);
+      close(caught);
+      send("pointercancel",180);
+      advance(600);
+      close(caught);
+      if (commits.length!==1 || commits[0]!==caught) throw Error("Re-grip skipped the visible value");
+      for (const action of ["escape","replace","reset","disable"]) {
+        throwThumb();
+        if (action==="escape") field.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+        if (action==="replace") field.oninput = ()=>kinetic.setValue(8);
+        if (action==="reset") form.reset();
+        if (action==="disable") { field.disabled = true; field.disabled = false; }
+        advance(100);
+        advance(600);
+        field.oninput = null;
+        close(action==="replace" ? 8 : action==="reset" ? 10 : 15);
+        if (commits.length || ends!==1 || frames.size) throw Error("Stale release after "+action);
+      }
+    });
+    kinetic.destroy();
     field.removeAttribute("step");
     // Disabling speed feedback must keep lift and native range editing.
     field.dir = "ltr";

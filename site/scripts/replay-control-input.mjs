@@ -57,7 +57,7 @@ async function replay({src,traces}) {
   window.requestAnimationFrame = fn=>{ pending.set(++id,fn); return id; };
   window.cancelAnimationFrame = id=>pending.delete(id);
 
-  function trial({points,kind,reverse,offset},hz,batch,threshold) {
+  function trial({points,kind,reverse,offset},hz,batch,threshold,momentum=false,probes) {
     now = 0;
     const host = document.body.appendChild(document.createElement("div"));
     host.style.cssText = "width:252px;margin:64px";
@@ -73,7 +73,7 @@ async function replay({src,traces}) {
     const control = toggle ? mountSwitch(el) : picker ?
       mountPicker(el,i=>{ commits++; selection=i; control.update(i); }) :
       mountMediaSlider(el,{width:37,height:24,invalidate:()=>paints++,
-        touch:threshold==null ? {} : {dragThreshold:threshold}});
+        touch:{momentum,dragThreshold:threshold ?? "auto"}});
     if (picker) control.update(selection);
     // Translate each original contact to its initial grip in the fixture.
     const box = el.getBoundingClientRect();
@@ -86,9 +86,17 @@ async function replay({src,traces}) {
       return e;
     });
     const frames = [];
+    const up = events.at(-1).timeStamp;
+    let atLift;
     let i = 0, pathError = 0, observations = 0, lifted = false, cleared;
-    for (let f=0;f<Math.ceil((points.at(-1).seconds+.7)*hz);f++) {
-      const end = 1000+f*1000/hz;
+    const times = Array.from({length:Math.ceil((points.at(-1).seconds+.7)*hz)},(_,i)=>1000+i*1000/hz);
+    // A separate trial samples the live range at the exact recorded
+    // release times. Never interpolate across a gap in the native trace.
+    if (probes) {
+      while (times.at(-1)>=up) times.pop();
+      times.push(up,...probes.map(p=>up+p.elapsed*1000));
+    }
+    for (const end of times) {
       while (i<events.length && events[i].timeStamp<=end) {
         const first = i;
         let e = events[i++];
@@ -99,6 +107,7 @@ async function replay({src,traces}) {
         }
         now = e.timeStamp;
         el.dispatchEvent(e);
+        if (kind==="slider" && e.type==="pointerup") atLift = el.valueAsNumber;
         // Only compare values the two controls received at the same
         // contact. SwiftUI has no binding observation within a packet.
         const binding = points[i-1].bindings?.slider;
@@ -117,7 +126,7 @@ async function replay({src,traces}) {
         if (control.thumb.hasAttribute("data-lift")) lifted = true;
         else if (lifted && i===events.length) {
           cleared ??= paints;
-          if (!control.thumb.style.transform && pending.size)
+          if (!control.thumb.style.transform && pending.size && (!momentum || now-up>=450))
             throw Error("Slider requested a frame after landing");
         }
         if (cleared!=null && (paints!==cleared || control.layers.some(layer=>layer.enabled())))
@@ -128,7 +137,7 @@ async function replay({src,traces}) {
         37*new DOMMatrix(control.thumb.style.transform || "none").a;
       const tint = toggle ? parseFloat(control.rail.style.getPropertyValue("--gl-tint") ||
         100*Number(control.rail.hasAttribute("data-gl-on"))) : 0;
-      frames.push({face,tint});
+      frames.push({face,tint,value:momentum ? el.valueAsNumber : undefined});
     }
     if (kind==="slider" && (pending.size || control.thumb.style.transform))
       throw Error("Slider did not return to rest");
@@ -136,7 +145,7 @@ async function replay({src,traces}) {
     control.destroy();
     host.remove();
     if (pending.size) throw Error("Detached control kept a pending frame");
-    return {frames,commits,value,pathError,observations};
+    return {frames,commits,value,atLift,pathError,observations};
   }
 
   // Diagnose pickup separately from subsequent travel. The first changed
@@ -192,6 +201,24 @@ async function replay({src,traces}) {
       else if (trace.following?.sliderEditing!==false)
         throw Error("No inactive observation after "+trace.name);
     }
+    // Keep the default seek gate below. The opt-in mode has to keep
+    // the same lift value and commit once regardless of packet grouping.
+    let projected, releasePath;
+    if (motion && idle!=null) {
+      const direct = trial(trace,hz,false,undefined,true);
+      const grouped = trial(trace,hz,true,undefined,true);
+      if ([direct,grouped].some(t=>t.commits!==1 || t.atLift!==a.value) ||
+          direct.frames.some((f,i)=>Math.abs(f.value-grouped.frames[i].value)*252>.0001))
+        throw Error("Momentum changed pickup, delivery or commits in "+trace.name);
+      projected = 252*Math.abs(direct.value-motion.at(-1).bindings.slider);
+      if (hz===60) {
+        const sampled = trial(trace,hz,false,undefined,true,motion);
+        if (sampled.commits!==1 || sampled.value!==direct.value)
+          throw Error("Release timing changed the landing in "+trace.name);
+        const frames = sampled.frames.slice(-motion.length);
+        releasePath = motion.map((p,i)=>252*Math.abs(frames[i].value-p.bindings.slider));
+      }
+    }
     const following = trace.following?.[key];
     const nextDown = trace.kind!=="slider" || following==null ? null : 252*Math.abs(a.value-following);
     const choices = trace.kind==="slider" ? [] :
@@ -202,7 +229,7 @@ async function replay({src,traces}) {
     const threshold = hz===60 && end!=null ? pickup(trace) : undefined;
     const afterPickup = threshold==null ? null : 252*Math.abs(trial(trace,hz,false,threshold).value-expected);
     results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end,idle,probeError,matched:choices.length>0,
-      pathError:Math.max(a.pathError,b.pathError),observations:a.observations,threshold,afterPickup,nextDown});
+      pathError:Math.max(a.pathError,b.pathError),observations:a.observations,threshold,afterPickup,nextDown,projected,releasePath});
   }
   return results;
 }
@@ -258,6 +285,15 @@ try {
     const next = bound.filter(row=>row.nextDown!=null);
     if (next.length) console.log(next.length,"following presses, peak slider error",
       Math.max(...next.map(row=>row.nextDown)),"pt of rail travel");
+    const comparison = bound.filter(row=>row.releasePath);
+    if (comparison.length) {
+      const mean = values=>values.reduce((s,x)=>s+x,0)/values.length;
+      const samples = comparison.flatMap(row=>row.releasePath);
+      console.log("Momentum diagnostic,",samples.length,"timed samples, mean error",mean(samples),"pt");
+      console.log(comparison.length,"strokes, mean idle error",mean(comparison.map(row=>row.idle)),
+        "pt, with momentum",mean(comparison.map(row=>row.projected)),"pt, peak",Math.max(...comparison.map(row=>row.projected)),"pt");
+      for (const row of comparison) console.log(row.name,"idle",row.idle,"pt, with momentum",row.projected,"pt");
+    }
     const measured = bound.filter(row=>row.afterPickup!=null);
     if (measured.length) {
       console.log("Pickup diagnostic, one trial per source stroke at 60 Hz");

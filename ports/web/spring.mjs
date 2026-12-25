@@ -38,12 +38,14 @@ export function createSpring({duration = 350, bounce = 0} = {}) {
 // the old speed fully, but the first move after it is recent travel.
 // Integrating distance also preserves moves with identical timestamps.
 const oneWindow = -Math.expm1(-1);
-export function dragSpeed(speed,distance,elapsed,windowMs) {
+// For an actual projected value, integrate the entire sample interval.
+// Treating a low-rate stream as a series of quiet holds inflates speed.
+export function dragSpeed(speed,distance,elapsed,windowMs,continuous = false) {
   if (!windowMs) return 0;
   const interval = Math.max(Number.EPSILON,windowMs);
   const age = Math.max(0,elapsed)/interval;
   const lost = -Math.expm1(-age);
-  const weight = age > 1 ? oneWindow : age ? lost/age : 1;
+  const weight = age > 1 && !continuous ? oneWindow : age ? lost/age : 1;
   return (1-lost)*speed+distance*1000/interval*weight;
 }
 
