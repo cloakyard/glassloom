@@ -150,7 +150,9 @@ def check_desktop(work, controls):
     examples = target / "debug/examples"
     subprocess.run(["cargo", "+stable", "build", "--locked", "--target-dir", target,
                     "--example", "switch", "--example", "fixture_touch",
-                    "--example", "fixture_keyboard"], cwd=controls, check=True)
+                    "--example", "fixture_keyboard", "--example", "touch_edit",
+                    "--example", "fixture_pointer", "--example", "fixture_ime"],
+                   cwd=controls, check=True)
     runtime = work / "runtime"
     runtime.mkdir(mode=0o700)
     env = dict(os.environ, XDG_RUNTIME_DIR=str(runtime), XDG_SESSION_TYPE="x11")
@@ -175,12 +177,21 @@ def check_desktop(work, controls):
             raise SystemExit(f"Touch behavior differs on X11 and Wayland for {scenario}")
         print("Matched X11 and Wayland input for", scenario[0] if scenario else "controls", flush=True)
 
+    # A compiling text-input adapter can still report the previous line's
+    # caret or draw a cursor that the input method explicitly hid. Exercise
+    # the real compositor and accessibility client on the same release.
+    env.setdefault("ATSPI_PYTHON", env.get("GLASSLOOM_GI_PYTHON", "/usr/bin/python3"))
+    env.setdefault("PYTHON", sys.executable)
+    env["GLASS_EDIT_OUTPUT_ROOT"] = str(work)
+    subprocess.run([ROOT / "scripts/compare-edit-composition-linux", "--wayland-only", examples],
+                   env=env, check=True)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", help="exact release to replay (default latest stable)")
     parser.add_argument("--desktop", action="store_true",
-                        help="check live preferences and simulated contacts under Xvfb and headless Sway")
+                        help="check live preferences, simulated contacts and Wayland text composition")
     parser.add_argument("--prepare", type=Path, help="leave a patched tree at a new path instead of running tests")
     args = parser.parse_args()
     if args.prepare and args.desktop:

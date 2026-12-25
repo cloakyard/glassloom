@@ -399,6 +399,8 @@ Both Linux ports listen for desktop appearance, contrast and reduced motion inde
 
 Run `scripts/check-gpui --desktop` with Xvfb, xauth, headless Sway, D-Bus and Python GObject bindings. Set `GLASSLOOM_GI_PYTHON` if the bindings are outside the system Python. The check replays simulated contacts, mouse and keyboard input through controls, menus, navigation, nested scrolling and tables. It compares [X11](../scripts/compare-touch-x11) and [Wayland](../scripts/compare-touch-wayland) at 1× and 2× and checks X11 at 1.25× and 1.5× against the recorded outcomes.
 
+The desktop check also exercises Wayland composition at 1× and 2× with a simulated input method. Install the [workflow dependencies](../.github/workflows/upstream-gpui.yml), including grim, the GTK settings portal and AT-SPI. Set `PYTHON` to an interpreter with NumPy and Pillow for pixel comparisons. To inspect a failure, use the build command below and run `scripts/compare-edit-composition-linux --wayland-only /tmp/gpui-review/target/debug/examples`. This keeps the recordings and skips the separate Fcitx sessions.
+
 The standalone X11 port now shares the [input method handshake](../patches/zed-linux-xim.patch) and [candidate positioning](../patches/zed-linux-xim-position.patch) with the pinned adapter. Before the fix, early focus requested a context before XIM opened and Pinyin composition stalled. After the fix, the candidate panel stayed within one point of the marked text across four display scales during toolbar resizing. To repeat the 15-state check at each scale, use the prepared checkout above and install the [Fcitx and XIM dependencies](../evidence/interaction/adaptive-toolbar/search/README.md#reproduce).
 
 ```sh

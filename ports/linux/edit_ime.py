@@ -85,12 +85,24 @@ def trial(name, label, y, start, end):
         reflow(entry, start)
 
 
+def wait_for_enter(interface):
+    pattern = re.compile(rf"{interface}[@#]\d+\.enter\(")
+    eventually(lambda: pattern.search((folder / "window.log").read_text(errors="replace")),
+               f"No {interface} focus on the editor surface")
+
+
 example, output = sys.argv[1:]
 folder = Path(output)
 history = []
 with session(folder, example, "--study", "--mixed") as (app, send):
     rect = eventually(geometry, "Trail notes did not open")
+    wait_for_enter("zwp_text_input_v3")
     with fixture_pointer("wayland", int(os.environ["GLASS_SCALE"]), rect) as pointer:
+        # Sway can acknowledge a virtual pointer before the editor binds
+        # it. Wait for the client to receive entry, or the first press
+        # can be lost while the release still reaches the window.
+        pointer("move", 366, 27)
+        wait_for_enter("wl_pointer")
         for args in TRIALS:
             trial(*args)
 

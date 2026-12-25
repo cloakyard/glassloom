@@ -8,6 +8,9 @@ on:
     paths:
       - '.github/workflows/upstream-gpui.yml'
       - 'scripts/check-gpui'
+      - 'scripts/compare-edit-composition-linux'
+      - 'scripts/verify-edit-composition.py'
+      - 'scripts/candidate_panels.py'
       - 'scripts/compare-touch-x11'
       - 'scripts/compare-touch-wayland'
       - 'scripts/ordinary_shader.py'
@@ -23,6 +26,10 @@ on:
       - 'ports/linux/Cargo.toml'
       - 'ports/linux/build.rs'
       - 'ports/linux/preferences-startup.py'
+      - 'ports/linux/capture'
+      - 'ports/linux/edit_ime.py'
+      - 'ports/linux/edit_input.py'
+      - 'ports/linux/*_fixture.py'
       - 'ports/linux/examples/fixture_touch*'
       - 'ports/linux/examples/fixture_touch/**'
       - 'ports/linux/examples/fixture_keyboard.rs'
@@ -56,9 +63,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             patches
-            ports/linux/renderer
-            ports/linux/examples
-            ports/linux/tests/support
+            ports/linux
             evidence/interaction/splits/linux
             evidence/interaction/menu/linux
             evidence/interaction/navigation/linux
@@ -77,7 +82,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libfontconfig-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev mesa-vulkan-drivers libxcb1-dev libx11-xcb-dev libasound2-dev
           sudo apt-get install -y dbus-daemon xvfb xauth sway python3-gi gir1.2-glib-2.0
+          sudo apt-get install -y grim jq wtype at-spi2-core gir1.2-atspi-2.0 xdg-desktop-portal-gtk gsettings-desktop-schemas dconf-gsettings-backend python3-numpy python3-pil fonts-dejavu-core
       - name: Check latest GPUI, ordered rendering and the Linux controls
+        env:
+          PYTHON: /usr/bin/python3
         run: scripts/check-gpui --desktop
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: ${{ !cancelled() && hashFiles('target/upstream-frames/*.png') != '' }}

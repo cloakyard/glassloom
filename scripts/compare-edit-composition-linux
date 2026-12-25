@@ -3,6 +3,11 @@
 # input method and AT-SPI positions. Keep the recording for inspection.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+wayland_only=0
+if [[ ${1:-} == --wayland-only ]]; then
+    wayland_only=1
+    shift
+fi
 if [[ $# == 0 ]]; then
     ./scripts/prepare-linux
     cargo build --locked --manifest-path ports/linux/Cargo.toml \
@@ -16,11 +21,14 @@ for program in touch_edit fixture_ime fixture_pointer; do
     fi
 done
 unset DISPLAY WAYLAND_DISPLAY SWAYSOCK
-mkdir -p target
-run=$(mktemp -d "$PWD/target/edit-composition.XXXXXX")
+root=${GLASS_EDIT_OUTPUT_ROOT:-"$PWD/target"}
+mkdir -p "$root"
+run=$(mktemp -d "$root/edit-composition.XXXXXX")
 echo "Trail notes recordings in $run"
-mkdir "$run/xim"
-scripts/run-x11-study "$examples/touch_edit" ports/linux/edit_xim.py "Trail notes" "$run/xim"
+if (( ! wayland_only )); then
+    mkdir "$run/xim"
+    scripts/run-x11-study "$examples/touch_edit" ports/linux/edit_xim.py "Trail notes" "$run/xim"
+fi
 export GLASS_EDIT_IME=1 GLASS_FIXTURE_POINTER="$examples/fixture_pointer" GLASS_FIXTURE_IME="$examples/fixture_ime"
 homes=$(mktemp -d)
 trap 'rm -rf "$homes"' EXIT
@@ -31,6 +39,9 @@ for scale in 1 2; do
         ports/linux/capture wayland "$out" "$examples/touch_edit" \
         >"$out/session.log" 2>&1 || { tail -20 "$out/session.log"; exit 1; }
 done
+if (( wayland_only )); then
+    exec "${PYTHON:-python3}" -B scripts/verify-edit-composition.py --wayland "$run/wayland-ime"
+fi
 out="$run/wayland-panel"
 mkdir -p "$out" "$homes/panel"
 HOME="$homes/panel" GLASS_EDIT_IME=panel GLASS_SCALE=1 dbus-run-session -- \
