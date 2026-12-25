@@ -90,10 +90,10 @@ final class TouchApplication: UIApplication {
             // The control can still be editing 100 ms after lift. Observe the
             // binding without posting events or invalidating the SwiftUI view.
             let start = down, released = ProcessInfo.processInfo.systemUptime
-            // A whole drag may arrive in one packet, before SwiftUI
-            // publishes its first editing state. Still sample the rail.
-            let slider = points.contains { $0.bindings?.sliderEditing == true }
-                || points.first.map { abs($0.y - window.bounds.midY - 80) <= 22 } == true
+            // Editing can lag past the next contact, or start after an
+            // entire drag was delivered together. Identify this fixture's
+            // rail by its starting position, independent of that state.
+            let slider = points.first.map { abs($0.y - window.bounds.midY - 80) <= 22 } == true
             Task { @MainActor in
                 var result = points
                 let last = points.count - 1

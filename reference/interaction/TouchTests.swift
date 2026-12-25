@@ -219,19 +219,29 @@ final class TouchTests: XCTestCase {
         XCTAssertTrue(picker["Mid"].firstMatch.isSelected)
 
         let slider = app.sliders.firstMatch
+        // The previous release can move the thumb well outside the
+        // original hit area. Read the native percentage before each drag.
+        // The 37 pt resting cap travels 215 pt inside the 252 pt rail.
+        func grip(_ value: String?) -> XCUICoordinate? {
+            guard let label = value, label.hasSuffix("%"),
+                  let percent = Double(label.dropLast()), (0...100).contains(percent) else {
+                XCTFail("Missing slider percentage: \(String(describing: value))")
+                return nil
+            }
+            return point(slider, (18.5 + 215 * CGFloat(percent) / 100) / 252)
+        }
         // Compare with the earlier 66 pt recordings at 80 and 240 with
         // a 500 ms hold. Isolate speed first, then lift without a pause.
         let strokes: [(speed: XCUIGestureVelocity, hold: TimeInterval)] = [(160, 0.5), (240, 0)]
         for stroke in strokes {
-            let initial = slider.value as? String
-            drag(point(slider, 0.27), 66, speed: stroke.speed, hold: stroke.hold)
-            // Give each release trace 600 ms plus scheduling headroom.
-            Thread.sleep(forTimeInterval: 0.85)
-            let high = slider.value as? String
-            XCTAssertNotEqual(high, initial)
-            drag(point(slider, 0.48), -66, speed: stroke.speed, hold: stroke.hold)
-            Thread.sleep(forTimeInterval: 0.85)
-            XCTAssertNotEqual(slider.value as? String, high)
+            for dx: CGFloat in [66, -66] {
+                let initial = slider.value as? String
+                guard let start = grip(initial) else { return }
+                drag(start, dx, speed: stroke.speed, hold: stroke.hold)
+                // Give each release trace 600 ms plus scheduling headroom.
+                Thread.sleep(forTimeInterval: 0.85)
+                XCTAssertNotEqual(slider.value as? String, initial)
+            }
         }
 
         let toggle = app.switches.firstMatch
