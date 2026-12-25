@@ -6,6 +6,7 @@ import UIKit
 final class TouchApplication: UIApplication {
     private let marker = CALayer()
     private let probe = CALayer()
+    private let tabPosition = ProcessInfo.processInfo.environment["GLASS_TOUCH_TABS"] == "1"
     private struct Bindings: Encodable {
         let slider: Double
         let sliderEditing: Bool
@@ -81,6 +82,14 @@ final class TouchApplication: UIApplication {
         marker.frame = CGRect(x: 16, y: window.bounds.midY + 225, width: 8, height: 8)
         marker.backgroundColor = color.cgColor
         if marker.superlayer == nil { window.layer.addSublayer(marker) }
+        // Timestamp alignment alone cannot resolve which move survived a
+        // dropped movie frame. Record the delivered x on a separate row
+        // far from the bar, without adding a recognizer or a SwiftUI view.
+        if tabPosition, let point = samples.last {
+            probe.frame = CGRect(x: point.x - 3, y: marker.frame.minY - 12, width: 6, height: 6)
+            probe.backgroundColor = UIColor.magenta.cgColor
+            if probe.superlayer == nil { window.layer.addSublayer(probe) }
+        }
         CATransaction.commit()
         if phase == "up" || phase == "cancel" {
             gesture += 1
@@ -313,6 +322,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "maximumFramesPerSecond": scene.screen.maximumFramesPerSecond,
             "markerY": window.bounds.midY + 229,
             "releaseProbe": studyModel != nil,
+            "tabPositionProbe": tabs,
             "reduceMotion": UIAccessibility.isReduceMotionEnabled,
             "reduceTransparency": UIAccessibility.isReduceTransparencyEnabled,
             "increaseContrast": window.traitCollection.accessibilityContrast == .high

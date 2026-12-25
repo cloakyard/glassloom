@@ -153,6 +153,15 @@ final class TouchTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Current Map"].waitForExistence(timeout: 5))
         report("first")
         pull(0, -1, "left-edge")
+        // Freeze the magnifier partway across each label. Use measured
+        // centers because the tablet tabs have different widths.
+        let span = tabs[1].frame.midX - tabs[0].frame.midX
+        for (fraction, name) in [(CGFloat(1)/3, "before-crossing"), (CGFloat(2)/3, "after-crossing")] {
+            let destination = points[0].withOffset(CGVector(dx: span * fraction, dy: 0))
+            points[0].press(forDuration: 0.45, thenDragTo: destination,
+                            withVelocity: 65, thenHoldForDuration: 0.7)
+            report(name)
+        }
     }
 
     private func menu(_ appearance: String) {
