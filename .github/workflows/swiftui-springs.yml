@@ -67,6 +67,64 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+  held-controls:
+    needs: native-controls
+    if: >-
+      !cancelled() && ((needs.native-controls.result == 'success' &&
+      (inputs.study == 'controls' || contains(github.event.head_commit.message, '[touch study]'))) ||
+      contains(github.event.head_commit.message, '[replay controls '))
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iPhone, iPad]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Select this capture or replay an earlier controls run
+        id: source
+        run: |
+          run=$(jq -r '.head_commit.message // ""' "$GITHUB_EVENT_PATH" |
+            sed -nE 's/.*\[replay controls ([0-9]+)\].*/\1/p')
+          run=${run:-$GITHUB_RUN_ID}
+          [[ "$run" =~ ^[0-9]+$ ]]
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run }}
+          name: SwiftUI-controls-${{ matrix.family }}
+          path: capture
+      - name: Measure both appearances and keep timing exclusions
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg python3-pil python3-numpy
+          shopt -s globstar nullglob
+          for mode in light dark; do
+            movies=(capture/**/"$mode.mp4")
+            [[ ${#movies[@]} == 1 ]]
+            folder=${movies[0]%.mp4}
+            /usr/bin/python3 scripts/sample-touch.py "${movies[0]}" "$folder"
+            jq -e '.heldSpacing' "$folder/timeline.json"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: held-${{ matrix.family }}-${{ steps.source.outputs.run }}
+          path: |
+            capture/**/conditions.json
+            capture/**/timeline.json
+            capture/**/*-held.png
+            capture/**/*-released.png
+          if-no-files-found: error
+          retention-days: 7
+
   touch-timing:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
