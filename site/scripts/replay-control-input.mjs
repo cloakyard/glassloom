@@ -25,6 +25,20 @@ for (const name of (await readdir(root,{recursive:true})).sort()) {
     assert([p.x,p.y,p.seconds].every(Number.isFinite) && p.seconds>=(points[i-1]?.seconds ?? 0),name);
     if (i && i<points.length-1) assert.equal(p.phase,"move",name);
   }
+  // The dispatch clock is absent in earlier movies. Keep gaps visible
+  // without shifting input timestamps or dropping a stalled gesture.
+  if (kind==="slider" && points.at(-1).delivered!=null) {
+    let last = 0, peak = 0, lastMove = 0;
+    for (const [i,p] of points.entries()) {
+      if (i && p.x!==points[i-1].x) lastMove = p.seconds;
+      if (!p.bindings) continue;
+      assert(Number.isFinite(p.delivered) && p.delivered>=last,"Invalid delivery time in "+name);
+      peak = Math.max(peak,p.delivered-p.seconds);
+      last = p.delivered;
+    }
+    const gap = points.at(-1).seconds-lastMove;
+    console.log(name,"lift gap",Math.round(gap*1000),"ms, max dispatch lag",Math.round(peak*1000),"ms");
+  }
   // Translate from the recorded window instead of assuming a fixed grip
   // on the return trip. The fixture centres its 252 pt slider in that window.
   const folder = dirname(name);
@@ -286,6 +300,12 @@ try {
     if (next.length) console.log(next.length,"following presses, peak slider error",
       Math.max(...next.map(row=>row.nextDown)),"pt of rail travel");
     const comparison = bound.filter(row=>row.releasePath);
+    const landings = new Map();
+    for (const row of bound) if (row.projected!=null) {
+      if (landings.has(row.name))
+        assert(Math.abs(landings.get(row.name)-row.projected)<.0001,"Cadence changed momentum in "+row.name);
+      landings.set(row.name,row.projected);
+    }
     if (comparison.length) {
       const mean = values=>values.reduce((s,x)=>s+x,0)/values.length;
       const samples = comparison.flatMap(row=>row.releasePath);
