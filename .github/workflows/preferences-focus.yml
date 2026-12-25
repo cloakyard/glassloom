@@ -4,6 +4,7 @@ on:
   push:
     branches: [dev]
     paths:
+      - '.github/actions/rust-toolchain/**'
       - '.github/workflows/preferences-focus.yml'
       - 'reference/interaction/PreferencesAX.swift'
       - 'reference/interaction/KeyboardNavigation.swift'
@@ -43,10 +44,8 @@ jobs:
         include:
           - os: macos-26
             platform: mac
-            cache: macos-26-menu-v1-
           - os: windows-2022
             platform: windows
-            cache: windows-2022-msvc-glass-v1-
     runs-on: ${{ matrix.os }}
     timeout-minutes: 18
     env:
@@ -65,13 +64,10 @@ jobs:
             scripts
             shaders
             reference/interaction
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+            .github/actions/rust-toolchain
+      - uses: ./.github/actions/rust-toolchain
         with:
-          path: |
-            ~/.cargo/registry
-            target/debug
-          key: ${{ matrix.cache }}${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs', 'ports/windows/renderer/*') }}
-          restore-keys: ${{ matrix.cache }}
+          desktop: 'true'
       - name: Build Preferences
         shell: bash
         run: |

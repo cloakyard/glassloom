@@ -10,6 +10,7 @@ on:
   push:
     branches: [dev]
     paths:
+      - '.github/actions/rust-toolchain/**'
       - '.github/workflows/glass-profiles.yml'
       - 'crates/glassloom/src/calibration.rs'
       - 'crates/glassloom/tests/navigation-columns.json'
@@ -84,6 +85,8 @@ jobs:
             /scripts/webgl-shader.py
             /shaders/glass.wgsl
             /ports/web/glass-glsl.mjs
+            /.github/actions/rust-toolchain/
+      - uses: ./.github/actions/rust-toolchain
       - name: Reproduce both WebGL 2 variants from the shared shader
         run: |
           cargo install naga-cli --locked --version "$(python3 scripts/shaders.py --naga-version)" --debug

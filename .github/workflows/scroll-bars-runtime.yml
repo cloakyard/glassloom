@@ -4,6 +4,7 @@ on:
   push:
     branches: [dev]
     paths:
+      - '.github/actions/rust-toolchain/**'
       - 'crates/glassloom/examples/support/pane_file.rs'
       - 'ports/windows/requirements.txt'
       - '.github/workflows/scroll-bars-runtime.yml'
@@ -39,14 +40,10 @@ jobs:
             reference
             scripts
             shaders
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: cargo-cache
+            .github/actions/rust-toolchain
+      - uses: ./.github/actions/rust-toolchain
         with:
-          path: |
-            ~/.cargo/registry
-            target/debug
-          restore-keys: macos-26-menu-v1-
-          key: macos-26-menu-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs') }}
+          desktop: 'true'
       - name: Build the macOS probe and its Swift bridge
         run: |
           ./scripts/prepare
@@ -113,13 +110,10 @@ jobs:
             /ports/scroll_bars.steps
             /scripts/
             /src/
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+            /.github/actions/rust-toolchain/
+      - uses: ./.github/actions/rust-toolchain
         with:
-          path: |
-            ~/.cargo/registry
-            target/debug
-          restore-keys: windows-2022-msvc-glass-v1-
-          key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs', 'ports/windows/renderer/*') }}
+          desktop: 'true'
       - name: Build the palette example
         shell: bash
         run: |

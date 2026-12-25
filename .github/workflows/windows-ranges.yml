@@ -5,6 +5,7 @@ on:
   push:
     branches: [dev]
     paths:
+      - '.github/actions/rust-toolchain/**'
       - 'ports/windows/requirements.txt'
       - '.github/workflows/windows-ranges.yml'
       - 'ports/linked_ranges.py'
@@ -56,13 +57,10 @@ jobs:
             /scripts/
             /src/
             /reference/interaction/adaptive.steps
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+            /.github/actions/rust-toolchain/
+      - uses: ./.github/actions/rust-toolchain
         with:
-          path: |
-            ~/.cargo/registry
-            target/debug
-          restore-keys: windows-2022-msvc-glass-v1-
-          key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs', 'ports/windows/renderer/*') }}
+          desktop: 'true'
       - name: Replay contact sequences before building the example
         run: |
           rustc --edition 2024 --test crates/glassloom/tests/desktop_touch.rs -o windows-touch.exe

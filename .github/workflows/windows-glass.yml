@@ -5,6 +5,7 @@ on:
   push:
     branches: [dev]
     paths:
+      - '.github/actions/rust-toolchain/**'
       - '.github/workflows/windows-glass.yml'
       - 'ports/windows/**'
       - 'shaders/glass.wgsl'
@@ -165,6 +166,8 @@ jobs:
             /scripts/windows-shader.py
             /shaders/glass.wgsl
             /ports/windows/renderer/glass.hlsl
+            /.github/actions/rust-toolchain/
+      - uses: ./.github/actions/rust-toolchain
       - name: Check that D3D11 uses the current portable shader
         run: |
           cargo install naga-cli --locked --version "$(python3 scripts/shaders.py --naga-version)" --debug
@@ -231,6 +234,11 @@ jobs:
             /evidence/macos/contrast/increased/inactive/*/chart-swiftui-*.png
             /evidence/macos/strength/steps-swiftui-frosted.png
             /evidence/macos/dark/strength/steps-swiftui-frosted.png
+            /.github/actions/rust-toolchain/
+      - uses: ./.github/actions/rust-toolchain
+        id: cargo-cache
+        with:
+          desktop: 'true'
       - name: Prepare pinned GPUI
         shell: bash
         run: |
@@ -254,14 +262,6 @@ jobs:
             revision = $env:GITHUB_SHA
             run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
           } | ConvertTo-Json -Depth 3 | Set-Content target/windows-study/environment.json
-      - id: cargo-cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cargo/registry
-            target/debug
-          restore-keys: windows-2022-msvc-glass-v1-
-          key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs', 'ports/windows/renderer/*') }}
       - name: Build native tests and library
         id: build
         run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example calibration --example library --example fields --example surface --example forms --example sidebar --example button_sizes --example stacks --example navigation --example search --example scroll_glass --example menu --example sheet --example images --example gradients --example shapes --example indicators --example toolbar

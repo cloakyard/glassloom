@@ -5,6 +5,7 @@ on:
   push:
     branches: [dev]
     paths:
+      - '.github/actions/rust-toolchain/**'
       - 'ports/windows/requirements.txt'
       - '.github/workflows/table.yml'
       - 'reference/interaction/TableReference.swift'
@@ -61,6 +62,10 @@ jobs:
             reference
             scripts
             shaders
+            .github/actions/rust-toolchain
+      - uses: ./.github/actions/rust-toolchain
+        with:
+          desktop: 'true'
       - name: Query the final three rows of a 100,000-row outline
         run: |
           set -eo pipefail
@@ -99,14 +104,6 @@ jobs:
         with:
           name: native-table
           path: target/table/
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: cargo-cache
-        with:
-          path: |
-            ~/.cargo/registry
-            target/debug
-          restore-keys: macos-26-menu-v1-
-          key: macos-26-menu-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs') }}
       - name: Build the macOS probe and its Swift bridge
         run: |
           ./scripts/prepare
@@ -223,13 +220,10 @@ jobs:
             /scripts/
             /src/
             /reference/interaction/table.steps
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+            /.github/actions/rust-toolchain/
+      - uses: ./.github/actions/rust-toolchain
         with:
-          path: |
-            ~/.cargo/registry
-            target/debug
-          restore-keys: windows-2022-msvc-glass-v1-
-          key: windows-2022-msvc-glass-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs', 'ports/windows/renderer/*') }}
+          desktop: 'true'
       - name: Build table example
         shell: bash
         run: |

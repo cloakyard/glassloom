@@ -5,6 +5,7 @@ on:
   push:
     branches: [dev]
     paths:
+      - '.github/actions/rust-toolchain/**'
       - '.github/workflows/macos-metal.yml'
       - 'patches/gpui-0.2.2-*.patch'
       - 'patches/glass.rs'
@@ -93,13 +94,10 @@ jobs:
             evidence/interaction/field/dark/swiftui
             evidence/interaction/refraction/texture
             evidence/interaction/refraction/texture-vertical
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+            .github/actions/rust-toolchain
+      - uses: ./.github/actions/rust-toolchain
         with:
-          path: |
-            ~/.cargo/registry
-            target/debug
-          restore-keys: macos-26-menu-v1-
-          key: macos-26-menu-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs') }}
+          desktop: 'true'
       - name: Draw with GPUI Metal and compare against SwiftUI
         run: |
           python3 -m venv "$RUNNER_TEMP/grade"

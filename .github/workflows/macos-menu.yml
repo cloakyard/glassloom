@@ -5,6 +5,7 @@ on:
   push:
     branches: [dev]
     paths:
+      - '.github/actions/rust-toolchain/**'
       - '.github/workflows/macos-menu.yml'
       - 'reference/interaction/MenuReference.swift'
       - 'reference/interaction/MenuReplay.swift'
@@ -50,6 +51,11 @@ jobs:
             reference
             scripts
             shaders
+            .github/actions/rust-toolchain
+      - uses: ./.github/actions/rust-toolchain
+        id: cargo-cache
+        with:
+          desktop: 'true'
       - name: Record display host and Metal availability
         id: host
         run: |
@@ -150,14 +156,6 @@ jobs:
           name: native-menus
           path: target/menu-study/
           if-no-files-found: error
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: cargo-cache
-        with:
-          path: |
-            ~/.cargo/registry
-            target/debug
-          restore-keys: macos-26-menu-v1-
-          key: macos-26-menu-v1-${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs') }}
       - name: Build the macOS probe and its Swift bridge
         if: "!cancelled()"
         run: |

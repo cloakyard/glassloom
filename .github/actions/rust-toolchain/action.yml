@@ -1,0 +1,34 @@
+name: Glassloom stable Rust
+description: Refresh the hosted compiler before recording its version or restoring desktop builds
+inputs:
+  desktop:
+    description: Restore the platform's Cargo registry and desktop build
+    default: 'false'
+outputs:
+  cache-hit:
+    description: Exact desktop build match
+    value: ${{ steps.restore.outputs.cache-hit }}
+  cache-primary-key:
+    description: Key for the platform job that saves the desktop build
+    value: ${{ steps.restore.outputs.cache-primary-key }}
+runs:
+  using: composite
+  steps:
+    - id: compiler
+      shell: bash
+      run: |
+        set -euo pipefail
+        rustup update stable --no-self-update
+        echo 'RUSTUP_TOOLCHAIN=stable' >> "$GITHUB_ENV"
+        rustc +stable -Vv
+        release=$(rustc +stable --version | cut -d' ' -f2)
+        echo "prefix=glassloom-${RUNNER_OS}-${RUNNER_ARCH}-rust-${release}-" >> "$GITHUB_OUTPUT"
+    - id: restore
+      if: inputs.desktop == 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.cargo/registry
+          target/debug
+        restore-keys: ${{ steps.compiler.outputs.prefix }}
+        key: ${{ steps.compiler.outputs.prefix }}${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs') }}${{ runner.os == 'Windows' && hashFiles('ports/windows/renderer/*') || '' }}
