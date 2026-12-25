@@ -91,6 +91,13 @@ async function verifyReconfiguration(page,url,backend) {
   await label("wheat");
   await press("Contrast");
   await label("white");
+  // A CSS translation changes the optical plate without resizing it.
+  const frames = await page.evaluate(() => {
+    document.querySelector("[data-panel]").style.transform = "translateX(16px)";
+    return document.body.dataset.frames;
+  });
+  await press("Layout");
+  await page.waitForFunction(before => document.body.dataset.frames !== before,frames);
   for (let i = 1; i <= 4; i++) {
     const old = await page.locator("[data-panel]").elementHandle();
     await press("Swap");

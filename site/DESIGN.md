@@ -40,6 +40,8 @@ The header and footer link to [Glassloom on GitHub](https://github.com/cloakyard
 
 ## Verify a visual change
 
+Run `python3 scripts/check-versions.py` from the repository root to compare direct dependencies with stable releases, including updates outside the current version ranges. The [dependency workflow](../.github/workflows/dependencies.yml) also resolves both live Cargo and npm lockfiles and checks npm advisories. [Patched GPUI](../.github/workflows/upstream-gpui.yml) has a separate compatibility run.
+
 Use the Node version in [.node-version](.node-version) and the npm version in [package.json](package.json) when refreshing the lockfile. The SVGO overrides select css-select 7 and css-what 8 for the [DOM traversal fix](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) and [selector escaping fix](https://github.com/advisories/GHSA-4x64-245j-54h4). Remove them once SVGO resolves fixed versions on its own. Verify with `npm --prefix site ls css-select css-what domutils`, `npm --prefix site audit` and a site build.
 
 From the repository root, build the site and start a static preview.

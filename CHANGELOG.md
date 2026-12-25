@@ -21,6 +21,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - Configure [editor breakpoints, sizing, colors and tab motion](ports/web/README.md#configure-an-editor) per Web editor. Desktop toolbar pairs accept [shared spring settings](docs/integration.md#animate-the-gap). Existing defaults are unchanged.
 - Desktop text, secure, multiline and search fields support [custom placeholder colors and an optional focus ring](docs/integration.md#style-a-field-inside-a-card). Both can change during an edit. Existing defaults are unchanged. [#26](https://github.com/cloakyard/glassloom/issues/26)
 - The Web frame study measures 1, 8 and 24 controls at 1080p and 4K. Run it with [the editor benchmark](docs/integration.md#measure-frame-times).
+- Web and React editors can call [`invalidateLayout()`](ports/web/README.md#reuse-an-unchanged-backdrop) to remeasure moving panels without redrawing unchanged keyed glass.
 - Web surfaces release frame textures when the tab is hidden. Use `surface.setSuspended(true)` to pause a covered panel and `false` to resume it.
 - Field Notes can run from a [single HTML file](ports/web/README.md#take-the-demos-offline). The optional Device check switches between Auto and WebGL 2 on the same draft. Apps can skip WebGPU requests by passing `webgpu: false` to `mountSurface`.
 - The offline toolbar demo supports grouped commands, mirrored layouts and cancelling a resize with Escape. Its slider fits the available space and announces the width in pixels.
@@ -45,8 +46,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - Reset restores the Web preview without adding a spurious undo entry. Section search preserves unfinished numbers, hidden tabs hand off keyboard focus, and open overflow menus reflect toggle changes. [#25](https://github.com/cloakyard/glassloom/issues/25#issuecomment-7903796651)
 - Repeated desktop toolbar steps keep their momentum. Adaptive Web tabs now [spring from their visible position](docs/research.md#spring-travel-in-the-web-dock) when switching or cancelling a drag. Reduce Motion settles an active transition immediately.
 - Web tables ignore interrupted taps and drags if the page freezes, the table moves, capture ends or focus returns to a cell editor while the grid takes focus. Updating the rows during selection cancels the drag, even when the same rows come back.
-- A browser freeze now cancels active Web gestures, including slider previews, pane resizes, row moves, swipes and pull to refresh. Releasing after resume cannot commit the interrupted edit.
-- Web editors discard unfinished graphics setup on a browser freeze. Revoking artwork mid-frame stops later layers from reading it, clears late painter writes and avoids re-entering the appearance and contrast callbacks.
+- A browser freeze or a briefly hidden, inert or disabled panel cancels Web gestures, including a slider still coasting after release.
+- A Web slider no longer sends an old seek or rollback when `onEnd` sets the next track’s value. This also covers a replacement at the same position.
+- Web editors discard unfinished graphics setup on a browser freeze. Revoking artwork mid-frame stops later layer and label reads, including during lens measurement and profile lookup. It also clears late painter writes.
 - WebGL 2 releases per-layer buffers when a surface pauses, becomes opaque or loses its last visible layer. Resuming reuses the linked shaders.
 - Refreshing a Web editor with the same selection preserves sidebar scrolling and tab drags. In wide layouts, changing the remembered tab keeps both writing panels visible.
 - Web inspectors keep the active text field in view when the on-screen keyboard shrinks or pans the viewport. In short windows the heading, fields and actions scroll together.

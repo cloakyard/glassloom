@@ -413,6 +413,9 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     if (request) sample(request);
   }
   function render(source, batches, depth, count, painting, reuseOutput, request) {
+    const next = planSnapshot(batches, painting, retained, overlay && source, capacityLevels, reuseOutput && !request);
+    if (next && next === retained) return;
+    retained = next;
     prepareArtwork(batches, images, releaseImage);
     // Each layer gets an aligned range so drawing an overlapping neighbor
     // cannot overwrite the parameters retained for the next frame.
@@ -433,9 +436,6 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     }
     materials.length = count;
     let slot = 0;
-    const next = planSnapshot(batches, painting, retained, overlay && source, capacityLevels, reuseOutput && !request);
-    if (next && next === retained) return;
-    retained = next;
     // Avoid staging multiple cropped transfers of the same canvas on retry.
     const fullUpload = fullOverlay || lowMemory;
     if (fullUpload && retained && !retained.reuse) {

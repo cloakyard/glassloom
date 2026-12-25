@@ -744,11 +744,11 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
         }
       }
       const sameSize = backdrop?.width === width && backdrop.height === height;
-      prepareArtwork(batches, images, releaseImage);
       const next = planSnapshot(batches, painting, sameSize ? retained : undefined, overlay && source,
         sameSize ? levels.length + 1 : 0, reuseOutput && !request);
       if (next && next === retained) return;
       retained = next;
+      prepareArtwork(batches, images, releaseImage);
       // A replacement is only needed when the footprint grows or the
       // window changes size. Keep the old image until its copy is submitted.
       if (sameSize && depth <= levels.length) return submit(source, batches, request);

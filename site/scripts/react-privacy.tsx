@@ -41,6 +41,7 @@ function Host() {
       <button onClick={() => enable(true)}>Enable</button>
       <button onClick={() => swap(n => n+1)}>Swap</button>
       <button onClick={() => limit(!small)}>Budget</button>
+      <button onClick={glass.invalidateLayout}>Layout</button>
       <button onClick={() => pause(!paused)}>Pause</button>
       <button onClick={() => adapt(!automatic)}>Contrast</button>
       <button onClick={() => setTimeoutMs(timeout === undefined ? 4000 : 0)}>Deadline</button>

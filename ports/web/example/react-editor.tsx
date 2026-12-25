@@ -90,7 +90,7 @@ export default function ToneEditor() {
   const [source,authorize] = useState<ReturnType<typeof landscape> | null>(landscape);
   const value = history.at(-1)!;
   const glass = useEditorGlass({art,canvas,layers:[rail,panel],scrollSource:root,backdrop:source});
-  useEditorLayout(root,{onChange:glass.invalidate});
+  useEditorLayout(root,{onChange:glass.invalidateLayout});
   // A live drag only changes the painter. React owns committed history.
   const display = useCallback((tone: Tone) => {
     if (!source || (tone.light === source.tone.light && tone.color === source.tone.color)) return;

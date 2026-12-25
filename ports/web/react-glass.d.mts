@@ -18,7 +18,10 @@ export interface EditorGlassState {
   webgpuReason: string | null;
 }
 export interface EditorGlassControls {
+  /** Request a fresh frame even when the keyed composition is unchanged. */
   invalidate(): void;
+  /** Recheck layout, reusing the displayed frame when every keyed layer matches. */
+  invalidateLayout(): void;
   /** Request a new renderer after failure. Returns false when no retry was accepted. */
   retry(): boolean;
   /** Immediately clear both canvases and revoke this backdrop for the life of the hook. */

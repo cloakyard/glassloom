@@ -391,7 +391,8 @@ export async function checkOverlay(page, src, backend) {
         const timer = setTimeout(() => fail(Error("No "+backend+" frame")),10000);
         resolve = data => { clearTimeout(timer); ok(data); };
         reject = fail;
-        if (geometryOnly) scroll();
+        if (geometryOnly === "layout") surface.invalidateLayout();
+        else if (geometryOnly) scroll();
         else surface.invalidate();
       })};
     }
@@ -564,15 +565,25 @@ export async function checkOverlay(page, src, backend) {
         candidate.scroll();
         await new Promise(requestAnimationFrame);
       }
+      if (draws) throw Error("Redrew stationary glass during scroll");
+      for (let i=0;i<8;i++) {
+        candidate.surface.invalidateLayout();
+        await new Promise(requestAnimationFrame);
+      }
       const stationaryDraws = draws;
-      if (stationaryDraws) throw Error("Redrew stationary glass during scroll");
+      if (stationaryDraws) throw Error("Redrew stationary glass during layout");
       candidate.scroll();
       await candidate.draw();
       if (!draws) throw Error("Scroll swallowed an explicit invalidation");
+      draws = 0;
+      const forced = candidate.draw();
+      candidate.surface.invalidateLayout();
+      await forced;
+      if (!draws) throw Error("Layout swallowed a pending capture");
       // Leave and re-enter the cached region without disturbing the lower glass.
       for (const x of [141,169,196,174,118]) {
         second.style.left = x+"px";
-        await compare();
+        await compare("layout");
         if (pixels >= overlapUpload || copied+blitPixels !== overlapCopy)
           throw Error("Rebuilt lower glass during tracking at "+x);
       }

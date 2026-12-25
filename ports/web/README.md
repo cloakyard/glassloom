@@ -185,7 +185,7 @@ photos.clear() // If photos is a createAsyncImage controller.
 
 `photos.clear()` cancels an outstanding load and forgets the image, key and error. A late completion cannot replace the next photo. Use `photos.cancel()` only when the previous image should stay visible. If your app owns an `ImageBitmap`, close it after revoking the surface.
 
-If a callback revokes artwork, return from it immediately. Glassloom skips the remaining material callbacks for that frame and clears any pixels a synchronous backdrop painter writes before returning. The solid fallback keeps the last displayed appearance and contrast without calling `appearance` or `increaseContrast` again during teardown. Cancel app-side decodes separately and check the document identity before binding their results.
+If a callback revokes artwork, return from it immediately. Glassloom stops the remaining layers, profile lookups and label reads for that frame. It clears any pixels a synchronous backdrop painter writes before returning. The solid fallback keeps the last displayed appearance and contrast without calling `appearance` or `increaseContrast` again during teardown. Cancel app-side decodes separately and check the document identity before binding their results.
 
 After authorizing a new viewport-sized preview, pass `surface.setBackdrop({paintBackdrop, backdropKey})`. The first frame repaints even when the key matches the old file. For PDF, résumé and private fields, use a procedural background or leave the source revoked. Never give the renderer the document, export pixels or a private foreground layer.
 
@@ -253,7 +253,9 @@ The host checks the key on each scheduled draw using `Object.is`. Call `invalida
 
 For a fixed toolbar over a scrollable editor, pass the scrolling element as `scrollSource`. The surface checks the geometry on scroll and resize. If the keyed artwork, clips and all glass layers still match, both renderers can keep the displayed frame. A moving label that needs new samples still triggers a draw. Include the scroll offset in your key if scrolling changes the artwork.
 
-Use `surface.invalidate()` when you need a fresh frame, for example before a capture. It takes priority over a scroll in the same frame. The [overlay replay](../../site/scripts/test-overlay-consumer.mjs) checks this with two overlapping lenses and compares changes against a full repaint.
+Call `surface.invalidateLayout()` after a CSS transform, pane resize or keyboard pan that can move glass without a scroll event. The React hook exposes the same method. Both remeasure the layers and can reuse the displayed frame under the same conditions as scrolling. Field Notes and the React starter use this for layout changes.
+
+Use `surface.invalidate()` when you need a fresh frame, for example before a capture. It takes priority over a scroll or layout update in the same frame. The [overlay replay](../../site/scripts/test-overlay-consumer.mjs) checks this with two overlapping lenses and compares changes against a full repaint.
 
 ### Move a lens over a stationary panel
 
@@ -1420,7 +1422,7 @@ Keep a native `<input type="range">` and its label, step, focus and keyboard beh
 
 Use `direction: ltr` to put the minimum at the top. A horizontal slider follows the text direction. You can switch `writing-mode` on the mounted input. The controller updates the drag axis and keeps pinch zoom and scrolling across the track available. For a custom thumb, pass `{inset: 8}` as the second argument. This distance from the input edge to the thumb center at either limit defaults to eight CSS pixels.
 
-For paired fields, use `onBegin(pointerType)` to save the draft after the slider takes focus and `onCancel` to restore it after rollback. Use `onEnd()` to release visual feedback when the slider loses ownership, including taps with no value change.
+For paired fields, use `onBegin(pointerType)` to save the draft after the slider takes focus and `onCancel` to restore it after rollback. Use `onEnd()` to release visual feedback when the slider loses ownership, including taps with no value change. If that callback switches documents or tracks, call `slider.setValue(next)` even when the numeric value stays the same. This prevents the old gesture from committing or rolling back the replacement.
 
 For a media timeline, pass `previewOnPress: true` to preview a bare-track press immediately. Update the time label on `input` and seek the decoder on `change`. The default waits for finger travel or release. Set `gripRadius` in CSS pixels to make the thumb easier to catch without changing the track limits. It defaults to `inset`.
 
@@ -1438,7 +1440,7 @@ For a setting that should change only when a finger starts on the thumb, use `mo
 | Reset the form | The browser restores the default. A late release cannot overwrite it. |
 | Call `slider.destroy()` | The controller rolls back a pending preview, restores the original touch action and ignores later `setValue` calls. |
 
-A second finger, window resize, track resize or axis change cancels a drag. Removing and reinserting the field or its panel also cancels it, even at identical bounds. If a focus handler redirects the press to another control, the slider never starts tracking. An app-supplied replacement takes precedence over rollback. Call `slider.destroy()` when retiring the control.
+A second finger, window resize, track resize or axis change cancels a drag. Setting `hidden`, `inert` or `aria-disabled="true"` on a containing panel interrupts the edit, even if the panel returns before the next paint. Removing and reinserting the field or its panel also cancels it, even at identical bounds. If a focus handler redirects the press to another control, the slider never starts tracking. An app-supplied replacement takes precedence over rollback. Call `slider.destroy()` when retiring the control.
 
 A pen tip can take over from a finger. The unfinished finger edit rolls back first. A late finger release or a finger resting on the same control leaves the pen in control. Press the barrel button to cancel the stroke. Ordinary mouse input and each browser’s arrow keys stay native.
 

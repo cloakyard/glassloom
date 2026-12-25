@@ -63,12 +63,13 @@ const symbols = new Map(["edit","preview"].map(id=>[id,[new Path2D(paths[id]),ne
 
 let surface;
 const invalidate = () => surface?.invalidate();
-mountEditorLayout(main,{writing:true,onChange:invalidate});
+const layoutChanged = () => surface?.invalidateLayout();
+mountEditorLayout(main,{writing:true,onChange:layoutChanged});
 const dock = mountTabDock(get("dock"),{adaptive:{container:main,showTogether:true,
   fallbackFocus:get("title"),invalidate() {
     // Sliding the DOM highlight alone needs no GPU frame.
-    if (get("lens").checked && !get("solid").checked) invalidate();
-  }}, onChange:invalidate});
+    if (get("lens").checked && !get("solid").checked) layoutChanged();
+  }}, onChange:layoutChanged});
 const undo = [];
 let size = 36;
 const scale = n => heading.style.fontSize = n+"px";

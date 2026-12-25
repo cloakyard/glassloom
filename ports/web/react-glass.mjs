@@ -32,6 +32,7 @@ export function useEditorGlass({art,canvas,layers,scrollSource,backdrop,
   const [revoked] = useState(() => new WeakSet());
   const controls = useMemo(() => ({
     invalidate() { active.current?.surface.invalidate(); },
+    invalidateLayout() { active.current?.surface.invalidateLayout(); },
     retry() { return active.current?.surface.retry() ?? false; },
     revoke() {
       // File replacement and protected tools must not wait for a React

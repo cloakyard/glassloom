@@ -722,6 +722,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   schedule();
   return {
     invalidate: schedule,
+    invalidateLayout: scheduleGeometry,
     retry,
     setBackdrop,
     setLayout,
