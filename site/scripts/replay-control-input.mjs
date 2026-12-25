@@ -87,7 +87,7 @@ async function replay({src,traces}) {
     });
     const frames = [];
     let i = 0, pathError = 0, observations = 0, lifted = false, cleared;
-    for (let f=0;f<Math.ceil((points.at(-1).seconds+.6)*hz);f++) {
+    for (let f=0;f<Math.ceil((points.at(-1).seconds+.7)*hz);f++) {
       const end = 1000+f*1000/hz;
       while (i<events.length && events[i].timeStamp<=end) {
         const first = i;
@@ -159,8 +159,11 @@ async function replay({src,traces}) {
   ]};
   for (const hz of [30,60,120]) {
     const result = trial(flick,hz,false);
-    const narrowest = Math.min(...result.frames.map(f=>f.face));
-    if (result.commits!==1 || result.frames.at(-1).face!==37 || Math.abs(narrowest-36.1)>.2)
+    const widths = result.frames.map(f=>f.face);
+    const narrowest = Math.min(...widths);
+    const trough = widths.indexOf(narrowest)/hz-flick.points.at(-1).seconds;
+    if (result.commits!==1 || widths.at(-1)!==37 || Math.abs(narrowest-36.1)>.2 ||
+        trough<.26 || trough>.36)
       throw Error("Fast slider release failed to settle");
   }
   const results = [];

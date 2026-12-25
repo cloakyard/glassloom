@@ -19,6 +19,32 @@ def point(seconds, x, phase="move"):
 
 
 class TouchMotionTests(unittest.TestCase):
+    def test_release_probes_keep_visible_samples_without_interpolating_dropped_frames(self):
+        read = reader["release_frames"]
+        motion = [{"elapsed": t, "bindings": {"slider": value}}
+                  for t, value in [(.018, .6), (.039, .61), (.151, .602), (.336, .6)]]
+        for scale in (2, 3):
+            # Two different rails meet behind the cap. The blue fill
+            # alone must never be classified as the white resting thumb.
+            rails = np.full((8, 320*scale, 3), 185., dtype=float)
+            rails[:, :180*scale] = [0, 130, 255]
+            rails[4, 162*scale:198*scale] = 255
+            rails[5:, 162*scale:199*scale] = 255
+            result = read([3, -1, 0, 0, 2, 2, 3, 0], rails, scale, motion, 1, 7)
+            self.assertEqual(result["missing"], 1)
+            frames = result["observed"]
+            self.assertEqual([r["frame"] for r in frames], [2, 4, 6])
+            self.assertIsNone(frames[0]["cap"])
+            self.assertEqual((frames[1]["elapsed"], frames[1]["slider"]), (.151, .602))
+            self.assertEqual(frames[1]["cap"], {"centerPt": 180, "widthPt": 36})
+            self.assertEqual(frames[2]["cap"], {"centerPt": 180.5, "widthPt": 37})
+            # Just the brighter side clears the threshold partway through
+            # the fade. Its interior must never count as a cap boundary.
+            rails[4, 158*scale:162*scale] = 235
+            self.assertIsNone(reader["solid_cap"](rails[4], scale))
+            for invalid in ([1, 0], [4, 4]):
+                self.assertIn("excluded", read(invalid, rails, scale, motion, 0, 2))
+
     def test_slider_binding_checks_the_return_path_and_skips_unobserved_samples(self):
         measure = reader["slider_binding"]
         path = [point(0, 200, "down"), point(.02, 189), point(.04, 180), point(.08, 120, "up")]

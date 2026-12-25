@@ -122,7 +122,67 @@ def slider_binding(path):
             "previousDispatch": response}
 
 
-def control_drags(pts, runs, folder):
+def probe_rows(ffmpeg, scale, marker_y):
+    """Read the phase, probe strip and rail centre from the same four scanlines."""
+    # TouchApp advances one 6 pt magenta cell for each recorded reading.
+    # Decode only the two narrow strips, even on a full-resolution iPad.
+    graph = (f"split[m][r];[m]crop={254*scale}:4:{18*scale}:{marker_y-2}:exact=1[tag];"
+             f"[r]crop={320*scale}:4:(iw-ow)/2:ih/2+{80*scale-2}:exact=1[rail];[tag][rail]hstack")
+    raw = subprocess.check_output([*ffmpeg, "-vf", graph, "-fps_mode", "passthrough",
+                                   "-pix_fmt", "rgb24", "-f", "rawvideo", "-"])
+    rows = np.frombuffer(raw, dtype=np.uint8).reshape(-1, 4, 574*scale, 3).mean(axis=1)
+    phase = rows[:, 2*scale-2:2*scale+2].mean(axis=1)
+    cells = rows[:, 14*scale:254*scale].reshape(-1, 40, 6*scale, 3)
+    cells = cells[:, :, 2*scale:4*scale].mean(axis=2)
+    magenta = (cells[:, :, 0] > 180) & (cells[:, :, 1] < 85) & (cells[:, :, 2] > 180)
+    indices = np.where(magenta.sum(axis=1) == 1, magenta.argmax(axis=1), -1)
+    return phase, indices, rows[:, 254*scale:]
+
+
+def solid_cap(line, scale):
+    """Locate the white slider cap on the striped chart, excluding the clear lens."""
+    # During the fade the unfilled side can already look white while
+    # blue ink still shows through the other side. A bright patch inside
+    # the lens isn't an edge. Require rail contrast outside both ends.
+    white = np.flatnonzero(line.min(axis=1) > 240)
+    if (len(white) < 30*scale or np.any(np.diff(white) != 1) or
+            white[0] < 34*scale or white[-1] >= 286*scale or
+            max(line[white[0]-3*scale, 0], line[white[-1]+3*scale, 0]) > 215):
+        return None
+
+    def boundary(red, start):
+        # Half contrast against the local rail. The two sides have
+        # different backgrounds and the video edges are antialiased.
+        level = (red[start] + red[start-3*scale])/2
+        i = start
+        while i > start-3*scale and red[i-1] > level:
+            i -= 1
+        return (i-.5+(level-red[i-1])/max(1, red[i]-red[i-1]))/scale
+
+    left = boundary(line[:, 0], white[0])
+    right = 320-boundary(line[::-1, 0], len(line)-1-white[-1])
+    return {"widthPt": round(float(right-left), 3), "centerPt": round(float((left+right)/2), 3)}
+
+
+def release_frames(indices, rails, scale, motion, up, stop):
+    # Use the first frame bearing each sample. An omitted probe is a gap,
+    # never a reason to reuse its neighbour or infer time from frame rate.
+    readings = []
+    last = -1
+    for frame in range(up, stop):
+        i = int(indices[frame])
+        if i < 0 or i == last:
+            continue
+        if i < last or i >= len(motion):
+            return {"excluded": "Release marker out of order or outside the contact log"}
+        sample = motion[i]
+        readings.append({"frame": frame, "probe": i, "elapsed": sample["elapsed"],
+                         "slider": sample["bindings"]["slider"], "cap": solid_cap(rails[frame], scale)})
+        last = i
+    return {"observed": readings, "missing": len(motion)-len(readings)}
+
+
+def control_drags(pts, runs, folder, probes=None):
     # Keep older single-pass studies readable. The tap, stationary picker
     # hold and final tap may have no visible down frame at all.
     repeat = (folder / "06-picker-repeat-forward.json").is_file()
@@ -145,10 +205,17 @@ def control_drags(pts, runs, folder):
         inputs.append((stem[3:], path.name, json.loads(path.read_text()), offset, direction))
     timeline, selected = sample_drags(pts, runs, inputs, keep_gaps=True)
     # Input and binding share a clock even if the movie dropped frames.
-    for name, _, path, _, _ in inputs:
+    for (name, _, path, _, _), (_, _, up) in zip(inputs, drag_markers(runs, keep_gaps=True)):
         if name.startswith("slider-") and (binding := slider_binding(path)):
             timeline[name]["sliderBinding"] = binding
             print(name, "slider binding", binding)
+            if probes is not None:
+                stop = next((i for _, i in runs if i > up), len(pts))
+                report = release_frames(*probes, path[-1]["releaseMotion"], up, stop)
+                timeline[name]["releaseFrames"] = report
+                widths = [r["cap"]["widthPt"] for r in report.get("observed", []) if r["cap"]]
+                print(name, "solid cap range, pt", (min(widths), max(widths)) if widths else "unobserved",
+                      "missing probes", report.get("missing", report.get("excluded")))
     return timeline, selected
 
 
@@ -327,9 +394,14 @@ def sample(movie, output, hold_only=False):
     pts = np.array([float(f["best_effort_timestamp_time"]) for f in
                     probe("-show_entries", "frame=best_effort_timestamp_time")["frames"]])
     ffmpeg = ["ffmpeg", "-loglevel", "fatal", "-i", movie]
-    marker = f"crop=4:4:{20*scale-2}:{marker_y-2},scale=1:1"
-    samples = np.frombuffer(subprocess.check_output([*ffmpeg, "-vf", marker, "-fps_mode", "passthrough",
-                            "-pix_fmt", "rgb24", "-f", "rawvideo", "-"]), dtype=np.uint8).reshape(-1, 3)
+    probes = None
+    if conditions.get("releaseProbe"):
+        samples, indices, rails = probe_rows(ffmpeg, scale, marker_y)
+        probes = (indices, rails, scale)
+    else:
+        marker = f"crop=4:4:{20*scale-2}:{marker_y-2},scale=1:1"
+        samples = np.frombuffer(subprocess.check_output([*ffmpeg, "-vf", marker, "-fps_mode", "passthrough",
+                                "-pix_fmt", "rgb24", "-f", "rawvideo", "-"]), dtype=np.uint8).reshape(-1, 3)
     assert len(samples) == len(pts)
     colors = np.where(np.ptp(samples, axis=1) > 150, np.argmax(samples, axis=1), -1)
     runs = [(color, next(indices)[0]) for color, indices in groupby(enumerate(colors), key=lambda v: v[1])]
@@ -346,7 +418,7 @@ def sample(movie, output, hold_only=False):
         print("Visible slider rail, backdrop and rim at", scale, "×. Still frames only.")
         return
     if conditions.get("fixture") == "controls" and (output/"01-tap.json").exists():
-        timeline, selected = control_drags(pts, runs, output)
+        timeline, selected = control_drags(pts, runs, output, probes)
         export_frames(ffmpeg, output, selected, scale)
         optics = {}
         for name, entry in timeline.items():

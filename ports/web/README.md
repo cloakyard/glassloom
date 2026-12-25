@@ -1479,7 +1479,7 @@ Pulling a finger past either stop stretches the rail and thumb together. The val
 
 Set `touch.trackExpansion` or `pointer.trackExpansion` to add that many CSS pixels at full lift without changing the hit area. Both default to 0. Edge dispersion defaults to 0.2 CSS px for touch and 0.1 for a pointer.
 
-The default spring uses a 235 ms duration and 0.24 bounce, with 0.30 bounce on touch release. An explicit `spring.bounce` applies to both phases unless you also set `releaseBounce`. Set `spring.releaseBounce` to `0` for a return without rebound. `spring.velocityWindow` smooths drag speed over 40 ms. Set it to `0` to disable speed-based stretch while keeping the thumb lift and elastic end stops. Reduce Motion keeps the enlarged thumb stationary relative to the playhead.
+Press and mouse or pen release use a 235 ms spring with 0.24 bounce. Touch release uses 450 ms and 0.30 bounce. Explicit `spring.duration` and `spring.bounce` values apply to both phases unless you override them with `releaseDuration` or `releaseBounce`. Set `spring.releaseBounce` to `0` for a return without rebound. `spring.velocityWindow` smooths drag speed over 40 ms. Set it to `0` to disable speed-based stretch while keeping the thumb lift and elastic end stops. Reduce Motion keeps the enlarged thumb stationary relative to the playhead.
 
 For continuous scrubbing (`step="any"`), a finger can catch the thumb anywhere within its lifted width. The default grip radius is half the wider of its resting and lifted widths, with a minimum of 22 CSS pixels. Override `gripRadius` to change that area.
 

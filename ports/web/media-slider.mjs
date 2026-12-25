@@ -223,9 +223,9 @@ export function mountMediaSlider(field,options = {}) {
   const pointer = {width:coarse ? 44 : 30,height:coarse ? 28 : 24,stretch:3,zoom:1.18,dispersion:.1,trackExpansion:0,...options.pointer};
   const timing = {duration:235,bounce:.24,velocityWindow:40,...options.spring};
   const spring = controlLift(timing);
-  // SwiftUI's 37 × 24 pt touch cap briefly reaches about 36 × 23.3 pt.
-  // Keep an explicit spring override and the mouse/pen response intact.
-  const rebound = createSpring({duration:timing.releaseDuration ?? timing.duration,
+  // The 37 × 24 pt SwiftUI touch cap compresses to about 36 × 23.3 pt
+  // near 300 ms. Keep the faster pickup and mouse/pen response intact.
+  const rebound = createSpring({duration:timing.releaseDuration ?? options.spring?.duration ?? 450,
     bounce:timing.releaseBounce ?? options.spring?.bounce ?? .30});
   if (!host || host.classList.contains("gl-media-slider") || field.tagName!=="INPUT" ||
       field.type!=="range" || win.getComputedStyle(field).writingMode!=="horizontal-tb")
