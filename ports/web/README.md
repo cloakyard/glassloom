@@ -1492,6 +1492,7 @@ For continuous scrubbing (`step="any"`), a finger can catch the thumb anywhere w
 | Setting | Finger travel |
 | --- | --- |
 | `"auto"` (default) | 10 CSS px on compact screens. In viewports at least 700 px wide and taller than 560 px, pickup normally uses 12 px. After crossing 10 px, the next outward sample sets pickup up to 21 px. If it already covers twice the crossing distance, pickup is capped at 15 px. A first crossing of 12–15 px requires an earlier sample on that side. Jumping beyond 15 px skips the adjustment. |
+| `"delivered"` | Same as `"auto"` except when a tablet receives the crossing and the next move starts with a coalesced outward sample. Travel then starts at the crossing. Choose this to follow the observed iPad gesture. Batching can affect the result. |
 | Positive number | A fixed distance in CSS pixels. Near an end, the slider reserves at least half the remaining distance for reaching the limit. |
 | `0` | Direct tracking along the visible thumb span. |
 
@@ -1511,6 +1512,8 @@ const scrubber = mountMediaSlider(field, {
 The lens starts closing at lift. The native range keeps sending `input` as its value moves. Use those events for the time label and `change` for the single seek at rest. Keep playback updates paused until `onEnd`. Catching the moving thumb commits its visible value before a new edit begins. Escape or `scrubber.cancel()` rolls the edit back. Calling `scrubber.setValue(seconds)` replaces it silently.
 
 With `true`, speed is smoothed across samples, including coalesced contacts. This keeps the landing stable when a browser batches moves differently. To follow the release observed in SwiftUI touch recordings, use `touch: {momentum: {sampling: "delivered"}}`. This mode measures the last two moving intervals between delivered events. A short slowdown before lift has less influence. It drops the earlier speed on reversal. Batching can change the landing in this mode. Both modes use intermediate contacts for the lens.
+
+Choose pickup and release independently. For example, a tablet that delivers a crossing at 15 px followed by one event containing 21 and 27 px advances 12 px with delivered pickup and 6 px with automatic pickup. To use delivered events for both phases, set `touch: {dragThreshold: "delivered", momentum: {sampling: "delivered"}}`. On `mountTouchSlider`, the corresponding options are `touchThreshold` and `touchMomentum`.
 
 A slow release moves slightly and returns to the lift value. A fast release keeps the last moving speed, even after holding still. If the browser delivers the release at least one `duration` late, the slider commits at the lift position immediately. When the release is older than the thumb’s release duration, the lens clears without replaying its animation. To tune momentum, replace `true` with an object. Values are nonnegative.
 

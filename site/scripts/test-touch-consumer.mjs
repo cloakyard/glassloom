@@ -450,6 +450,38 @@ export async function checkMediaSlider(page,src) {
       }
     }
     automatic.destroy();
+    // On the iPad a 15 px crossing followed by 21 and 27 in one
+    // delivery started travel at 15. Separate deliveries used 21.
+    // Keep ordinary auto pickup independent of packet boundaries.
+    for (const dragThreshold of ["auto","delivered"]) {
+      const scrub = mountMediaSlider(field,{width:37,touch:{dragThreshold}});
+      const box = field.getBoundingClientRect();
+      for (const sign of [1,-1]) for (const grouping of ["separate","together","after"]) {
+        scrub.setValue(15);
+        const sample = d=>new PointerEvent("pointermove",{pointerType:"touch",pointerId:8,
+          isPrimary:true,bubbles:true,clientX:box.left+126+sign*d,clientY:box.top+box.height/2});
+        const packet = (...travel)=>{
+          const points = travel.map(sample), move = points.at(-1);
+          Object.defineProperty(move,"getCoalescedEvents",{value:()=>points});
+          field.dispatchEvent(move);
+        };
+        send("pointerdown",126);
+        packet(9.5);
+        if (grouping==="together") packet(15,21,27);
+        else {
+          packet(15);
+          if (grouping==="after") packet(21,27);
+          else { packet(21); packet(27); }
+        }
+        const threshold = dragThreshold==="delivered" && grouping==="after" ? 15 : 21;
+        const expected = d=>15+sign*20*(d-threshold)/252;
+        if (Math.abs(field.valueAsNumber-expected(27))>.0001) throw Error("Wrong delivered pickup");
+        send("pointerup",126+sign*66);
+        if (Math.abs(field.valueAsNumber-expected(66))>.0001 || changes.pop()!==field.valueAsNumber)
+          throw Error("Delivered pickup moved after engagement");
+      }
+      scrub.destroy();
+    }
     // A numeric override keeps phone travel even on a larger screen.
     const timeline = mountMediaSlider(field,{width:37,height:24,spring:{duration:100},touch:{dragThreshold:10}});
     // SwiftUI controls fixture, starting one quarter along the range.

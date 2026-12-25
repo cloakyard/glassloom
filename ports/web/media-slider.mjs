@@ -232,7 +232,6 @@ export function mountMediaSlider(field,options = {}) {
       field.type!=="range" || win.getComputedStyle(field).writingMode!=="horizontal-tb")
     throw new TypeError("Expected a horizontal range in its own container");
   if (![width,height,touch.width,touch.height,pointer.width,pointer.height].every(n=>Number.isFinite(n)&&n>0) ||
-      (touch.dragThreshold!=="auto" && !(Number.isFinite(touch.dragThreshold) && touch.dragThreshold>=0)) ||
       ![gripRadius,touch.stretch,pointer.stretch,touch.trackExpansion,pointer.trackExpansion,touch.endTravel,timing.velocityWindow].every(n=>Number.isFinite(n)&&n>=0) ||
       !(Number.isFinite(touch.endCompression) && touch.endCompression>=0 && touch.endCompression<1) ||
       ![touch.zoom,pointer.zoom].every(n=>Number.isFinite(n)&&n>=1) ||

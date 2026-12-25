@@ -236,7 +236,7 @@ async function replay({src,traces}) {
     }
     // Keep the default seek gate below. The opt-in mode has to keep
     // the same lift value and commit once regardless of packet grouping.
-    let projected, releasePath, deliveredError, intervalError, intervalPath, earlyCount;
+    let projected, releasePath, deliveredError, intervalError, intervalPath, earlyCount, packet;
     if (motion && idle!=null) {
       const direct = trial(trace,hz,false,{momentum:true});
       const grouped = trial(trace,hz,true,{momentum:true});
@@ -252,12 +252,20 @@ async function replay({src,traces}) {
         probes:hz===60 ? motion : undefined});
       if (delivered.commits!==1 || delivered.atLift!==a.value || (stale && delivered.value!==a.value))
         throw Error("Delivered sampling changed pickup, stale lift or commit count in "+trace.name);
+      // Vary pickup alone. This trial uses actual packet boundaries at
+      // every refresh rate and never substitutes for the default seek.
+      const grip = trial(trace,hz,false,{threshold:"delivered",recorded:true,
+        momentum:{sampling:"delivered"},probes:hz===60 ? motion : undefined});
+      if (grip.commits!==1 || (stale && grip.value!==grip.atLift))
+        throw Error("Delivered pickup changed stale lift or commit count in "+trace.name);
       // Equal absolute errors can hide landings on opposite sides.
       const previous = landings.get(trace);
       if (previous && (252*Math.abs(previous.direct-direct.value)>=.0001 ||
+          252*Math.abs(previous.grip-grip.value)>=.0001 ||
+          252*Math.abs(previous.lift-grip.atLift)>=.0001 ||
           252*Math.abs(previous.delivered-delivered.value)>=.0001))
         throw Error("Cadence changed momentum in "+trace.name);
-      landings.set(trace,{direct:direct.value,delivered:delivered.value});
+      landings.set(trace,{direct:direct.value,delivered:delivered.value,grip:grip.value,lift:grip.atLift});
       intervalError = 252*Math.abs(delivered.value-motion.at(-1).bindings.slider);
       if (hz===60) {
         const sampled = trial(trace,hz,false,{momentum:true,recorded:true,probes:motion});
@@ -267,6 +275,8 @@ async function replay({src,traces}) {
         const path = t=>motion.map((p,i)=>252*Math.abs(t.frames.at(i-motion.length).value-p.bindings.slider));
         releasePath = path(sampled);
         intervalPath = path(delivered);
+        packet = {lift:252*Math.abs(grip.atLift-expected),path:path(grip),
+          idle:252*Math.abs(grip.value-motion.at(-1).bindings.slider)};
         earlyCount = motion.filter(p=>p.elapsed<=.125).length;
       }
     }
@@ -280,7 +290,7 @@ async function replay({src,traces}) {
     const threshold = hz===60 && end!=null ? pickup(trace) : undefined;
     const afterPickup = threshold==null ? null : 252*Math.abs(trial(trace,hz,false,{threshold}).value-expected);
     results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end,idle,probeError,matched:choices.length>0,
-      pathError:Math.max(a.pathError,b.pathError),observations:a.observations,threshold,afterPickup,nextDown,projected,releasePath,deliveredError,intervalError,intervalPath,earlyCount});
+      pathError:Math.max(a.pathError,b.pathError),observations:a.observations,threshold,afterPickup,nextDown,projected,releasePath,deliveredError,intervalError,intervalPath,earlyCount,packet});
   }
   return results;
 }
@@ -349,10 +359,15 @@ try {
       console.log("Recorded packets, mean idle error",mean(comparison.map(row=>row.deliveredError)),
         "pt, delivered",mean(comparison.map(row=>row.intervalError)),"pt, within 0.5 pt",
         comparison.filter(row=>row.intervalError<.5).length,"of",comparison.length);
+      const changed = comparison.map(row=>row.packet.idle-row.intervalError);
+      console.log("Delivered pickup, mean lift error",mean(comparison.map(row=>row.packet.lift)),
+        "pt, release",mean(comparison.flatMap(row=>row.packet.path)),"pt, idle",mean(comparison.map(row=>row.packet.idle)),
+        "pt, within 0.5 pt",comparison.filter(row=>row.packet.idle<.5).length,"of",comparison.length,
+        "improved",changed.filter(d=>d<-.0001).length,"worse",changed.filter(d=>d>.0001).length);
       console.log(comparison.length,"strokes, mean idle error",mean(comparison.map(row=>row.idle)),
         "pt, with momentum",mean(comparison.map(row=>row.projected)),"pt, peak",Math.max(...comparison.map(row=>row.projected)),"pt");
       for (const row of comparison) console.log(row.name,"idle",row.idle,"pt, with momentum",row.projected,"pt",
-        "recorded dispatch",row.deliveredError,"pt, delivered",row.intervalError,"pt");
+        "recorded dispatch",row.deliveredError,"pt, delivered",row.intervalError,"pt, delivered pickup",row.packet.idle,"pt");
     }
     const measured = bound.filter(row=>row.afterPickup!=null);
     if (measured.length) {

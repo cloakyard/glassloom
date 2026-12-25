@@ -7,7 +7,7 @@ const tabletPickup = 12, crossingLimit = 15, fastestPickup = 21;
 // Resolve the limit once per grip. Rotation and split-window changes
 // can alter the next gesture, but never one already in progress.
 function pickup(win,threshold) {
-  if (threshold!=="auto") return threshold;
+  if (typeof threshold==="number") return threshold;
   const {tablet,shortHeight} = editorDefaults.breakpoints;
   return win.innerWidth>=tablet && win.innerHeight>shortHeight ? tabletPickup : compactPickup;
 }
@@ -40,7 +40,8 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   if (field.tagName !== "INPUT" || field.type !== "range") throw new TypeError("Expected a range input");
   if (!Number.isFinite(inset) || inset < 0) throw new RangeError("Invalid thumb inset");
   if (![gripRadius,touchGripRadius].every(n=>Number.isFinite(n) && n>=0) ||
-      (touchThreshold!=="auto" && !(Number.isFinite(touchThreshold) && touchThreshold>=0)))
+      (touchThreshold!=="auto" && touchThreshold!=="delivered" &&
+        !(Number.isFinite(touchThreshold) && touchThreshold>=0)))
     throw new RangeError("Invalid slider grip or touch threshold");
   const glide = momentum(touchMomentum);
   const events = new AbortController(), {signal} = events;
@@ -94,7 +95,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     return {min,max,step,form,low,high,direction,writingMode,box,origin,span,reversed,down,grip,
       length,fraction,scrubbing:false,threshold,
       kinetic:glide && threshold && !reduced.matches ? {at:down,speed:0,rate:0,advance:0} : null,
-      crossing:touchThreshold==="auto" && threshold>compactPickup ? 0 : null,
+      crossing:typeof touchThreshold==="string" && threshold>compactPickup ? 0 : null,
       offset:grip && !overhang ? down-center : 0};
   }
   function position(event,final=true) {
@@ -397,6 +398,17 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       // each intermediate contact in order without exposing a transient
       // value. Stepped ranges keep the browser's own quantization.
       const path = history && active.step.toLowerCase()==="any";
+      // In the iPad traces a crossing delivered on its own could
+      // already engage the thumb before the next packet. Its first
+      // coalesced move then counts as travel, not a second pickup.
+      // Never infer a packet boundary within the history itself.
+      if (path && touchThreshold==="delivered" && Math.abs(active.crossing)>=compactPickup) {
+        const crossing = active.crossing;
+        if ((coordinate(history[0])-active.down)*Math.sign(crossing)>Math.abs(crossing)) {
+          active.threshold = Math.min(Math.abs(crossing),active.span/2);
+          active.crossing = null;
+        }
+      }
       if (path) for (const point of history) {
         if (active.kinetic && !glide.delivered) sampleSpeed(point);
         const fraction = sampleFraction(point);
