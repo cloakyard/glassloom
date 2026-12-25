@@ -176,6 +176,18 @@ async function replay(engine, dir) {
     }
     async function step(name, action, expected, label) {
       const awaitSpeech = table || interaction || toolbar || splits;
+      // DOM focus can arrive before Orca attaches to the document. Sending
+      // Insert+A twice during the page summary leaves the radio group in
+      // browse mode. Wait for the reader's first slider announcement. A
+      // buffered log still gets the usual strict sticky-mode check below.
+      if (interaction && name==="sticky") {
+        const deadline = Date.now()+8500;
+        while (Date.now()<deadline) {
+          if (/SPEECH OUTPUT: '[^'\n]*Sun position/.test(await readFile(debug,"utf8"))) break;
+          await wait(200);
+        }
+        await wait(500);
+      }
       const offset = awaitSpeech ? (await stat(debug)).size : 0;
       const start = Date.now();
       if (typeof action === "string") key(action);
@@ -194,10 +206,14 @@ async function replay(engine, dir) {
       // timestamp checks still reject speech from another action.
       if (awaitSpeech) {
         const loading = name === "sticky" || name === "first" || (interaction && name === "frost");
-        const deadline = loading ? 30000 : interaction ? 4000 : 8500;
+        const toggle = interaction && (name==="frosted" || name==="clear");
+        const deadline = loading ? 30000 : interaction && !toggle ? 4000 : 8500;
         while (Date.now() - start < deadline) {
           const output = (await readFile(debug)).subarray(offset).toString();
-          if (output.split("\n").some(line => line.includes("SPEECH OUTPUT:") && line.includes(label))) break;
+          if (output.split("\n").some(line => {
+            const text = line.match(/SPEECH OUTPUT: '(.*?)'(?: |$)/)?.[1];
+            return toggle ? text?.split(/\W+/).includes(label) : text?.includes(label);
+          })) break;
           await wait(200);
         }
       } else if (name === "sticky") {

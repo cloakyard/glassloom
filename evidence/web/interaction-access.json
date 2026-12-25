@@ -3,7 +3,7 @@
   "environment": "Isolated Xvfb and AT-SPI per browser, opaque surfaces, generated speech text",
   "browsers": {
     "chromium": {
-      "version": "159.0.8154.6",
+      "version": "161.0.8219.4",
       "steps": {
         "sticky": {
           "target": "Focus mode is sticky",
@@ -135,7 +135,7 @@
       }
     },
     "firefox": {
-      "version": "162.0",
+      "version": "162.0.1",
       "steps": {
         "sticky": {
           "target": "Focus mode is sticky",
