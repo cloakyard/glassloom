@@ -6,9 +6,11 @@ import {mkdtemp,readFile,readdir,rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {dirname,join} from "node:path";
 import {fileURLToPath} from "node:url";
-import {chromium} from "playwright";
+import {chromium,firefox,webkit} from "playwright";
 
 const root = process.argv[2];
+const engine = [chromium,firefox,webkit].find(e=>e.name()===(process.argv[3] ?? "chromium"));
+if (!engine) throw Error("Expected chromium, firefox or webkit");
 if (!root) throw Error("Pass an extracted SwiftUI menus artifact");
 const cases = [];
 for (const path of (await readdir(root,{recursive:true})).sort()) {
@@ -27,7 +29,6 @@ for (const path of (await readdir(root,{recursive:true})).sort()) {
       assert.equal(mode,backdrop);
       return {name,open:open==="true",value};
     });
-  console.log(conditions.device,backdrop,results.map(r=>[r.name,r.open,r.value]));
   const disabled = results.some(r=>r.name==="disabled");
   assert.deepEqual(results.map(r=>r.name),disabled ?
     ["beyond","terrain","disabled","row-disabled","row-beyond","row-up","quick-terrain"] :
@@ -46,6 +47,10 @@ for (const path of (await readdir(root,{recursive:true})).sort()) {
   cases.push({conditions,anchor,paths,results,disabled});
 }
 assert(cases.length,"No menu studies");
+for (const device of new Set(cases.map(c=>c.conditions.device))) {
+  const modes = cases.filter(c=>c.conditions.device===device).map(c=>c.conditions.backdrop);
+  assert.deepEqual(modes.sort(),["dark","light"],"Expected both appearances for "+device);
+}
 
 async function replay({anchor,paths,results,disabled}) {
   const {mountCommands} = await import("/index.mjs");
@@ -108,20 +113,21 @@ let browser;
 try {
   const builder = fileURLToPath(new URL("../../ports/web/build.mjs",import.meta.url));
   const version = execFileSync(process.execPath,[builder,join(build,"web")],{encoding:"utf8"}).trim();
-  browser = await chromium.launch();
-  console.log(version,browser.version());
+  browser = await engine.launch();
+  console.log(version,engine.name(),browser.version());
   const mismatches = [];
   for (const study of cases) {
     const {width,height,scale,device,os,backdrop} = study.conditions;
     console.log(device,os,backdrop,study.anchor);
     const page = await browser.newPage({viewport:{width,height},deviceScaleFactor:scale,
-      isMobile:true,hasTouch:true,colorScheme:backdrop});
+      isMobile:engine!==firefox,hasTouch:true,colorScheme:backdrop});
     await page.route("http://localhost/**",route=>{
       const path = new URL(route.request().url()).pathname;
       if (path==="/") return route.fulfill({contentType:"text/html",body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="commands.css"><nav></nav>'});
       return route.fulfill({path:join(build,"web",version,path)});
     });
     await page.goto("http://localhost/");
+    assert.deepEqual(await page.evaluate(()=>[innerWidth,innerHeight,devicePixelRatio]),[width,height,scale]);
     const outcomes = await page.evaluate(replay,study);
     assert.deepEqual(await page.pageErrors(),[]);
     await page.close();
