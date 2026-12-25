@@ -251,13 +251,16 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
             let rail = textureSampleLevel(backdrop, filtering, rail_uv, 0.0).rgb;
             color = mix(color, rail, 0.38 * edge * -light);
         }
-        let shade = select(0.42 * max(0.0, -light), 0.37 * upper, dark);
+        // In dark appearance the top reflection falls away toward
+        // the right shoulder even on a uniformly coloured track.
+        let shade = select(0.42 * max(0.0, -light), (0.37 - 0.26 * normal.x) * upper, dark);
         color *= 1.0 - shade * edge - 0.08 * upper * turn * (1.0 - edge);
         shine = select(0.10, 0.24, dark) * max(0.0, light);
         glow = 0.10 * shine;
     } else if dark {
         // The dark switch has a broad reflection along its lower lip.
-        color *= 1.0 - 0.17 * max(0.0, -light) * edge;
+        let shoulder = upper * max(0.0, -normal.x);
+        color *= 1.0 - (0.17 + 0.22 * shoulder) * max(0.0, -light) * edge;
         shine = 0.26 * max(0.0, light) + 0.05 * upper;
         glow = 0.17 * lower + 0.11 * upper;
     } else {
@@ -265,6 +268,11 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
         color *= (1.0 - shade * edge) * (1.0 - 0.09 * smoothstep(0.0, 0.8, turn) * (1.0 - edge));
         shine = 0.24 * max(0.0, light) * (1.0 - 0.70 * lower * lower);
         glow = 0.08 * shine;
+    }
+    // A narrow shadow follows the upper lip. Keep it behind the
+    // reflection and fade it out before the flat face of the lens.
+    if selection || !dark {
+        color *= 1.0 - 0.09 * upper * upper * turn * (1.0 - edge);
     }
     return mix(color, vec3f(1), saturate(shine * edge * rim.highlight + glow * halo));
 }
