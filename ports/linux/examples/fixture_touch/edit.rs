@@ -204,9 +204,12 @@ impl Replay {
         assert_eq!(code.read(cx).len_utf16(), 5);
         self.trace.push(json!([event, actual, mark.is_some()]));
         let next = self.sequence.get(step + 1).and_then(|s| s[0][0].as_str());
-        if next == Some("lift") {
-            // Deliver the final sampled position and release in one dispatch
-            // turn, before the editor can run its first pending scroll frame.
+        // A slow software frame can exceed the long-press deadline. Only
+        // explicit holds should wait after contact. Keep a tap, initial
+        // motion or keyboard interruption in the same dispatch turn.
+        let immediate = event[0] == "down" && matches!(next, Some("up" | "move" | "key"));
+        if immediate || next == Some("lift") {
+            // A final move and lift also precede the first scroll frame.
             return self.advance(w, cx);
         }
         if matches!(next, Some("hold" | "edge" | "rest" | "line")) {
