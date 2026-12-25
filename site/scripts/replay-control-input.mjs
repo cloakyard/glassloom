@@ -13,10 +13,14 @@ if (!root) throw Error("Pass a directory of extracted SwiftUI controls artifacts
 const traces = [];
 const captures = new Map();
 for (const name of (await readdir(root,{recursive:true})).sort()) {
-  const match = /\d\d-(switch|picker|slider)-(?:repeat-)?(forward|return|on|off|short)\.json$/.exec(name);
+  const match = /(\d\d)-(switch|picker|slider)-(?:repeat-)?(forward|return|on|off|short|tap|hold)\.json$/.exec(name);
   if (!match) continue;
+  const [,index,kind,action] = match;
   const points = JSON.parse(await readFile(join(root,name),"utf8"));
-  assert(points.length>2 && points[0].phase==="down" && points.at(-1).phase==="up",name);
+  const stationary = action==="tap" || action==="hold";
+  // Older logs lack the starting switch state for a tap after a partial drag.
+  if (stationary && !points[0]?.bindings) continue;
+  assert(points.length>=(stationary ? 2 : 3) && points[0].phase==="down" && points.at(-1).phase==="up",name);
   for (const [i,p] of points.entries()) {
     assert([p.x,p.y,p.seconds].every(Number.isFinite) && p.seconds>=(points[i-1]?.seconds ?? 0),name);
     if (i && i<points.length-1) assert.equal(p.phase,"move",name);
@@ -30,18 +34,17 @@ for (const name of (await readdir(root,{recursive:true})).sort()) {
     assert(["light","dark"].includes(backdrop),folder);
     captures.set(folder,{viewport:{width,height},deviceScaleFactor:scale,colorScheme:backdrop});
   }
-  traces.push({name,folder,kind:match[1],reverse:["return","off"].includes(match[2]),
+  traces.push({name,folder,index:Number(index),kind,reverse:["return","off"].includes(action),
     offset:points[0].x-captures.get(folder).viewport.width/2,points});
 }
 assert.equal(new Set(traces.map(t=>t.kind)).size,3,"Expected slider, switch and picker contacts");
 
-// No other action edits the slider between these fixture strokes. A value
-// read during pointer-up can still be stale. Keep both observations.
+// Picker and switch bindings can change after up. Never infer their
+// settled state from the gesture name or skip across a missing contact.
 for (let i=0;i<traces.length-1;i++) {
   const trace = traces[i], next = traces[i+1];
-  if (trace.kind!=="slider" || dirname(trace.name)!==dirname(next.name)) continue;
-  const index = name=>Number(/(\d\d)-(?:switch|slider)-/.exec(name)?.[1]);
-  if (index(next.name)===index(trace.name)+1) trace.nextDown = next.points[0].bindings?.slider;
+  if (trace.folder===next.folder && next.index===trace.index+1)
+    trace.following = next.points[0].bindings;
 }
 
 async function replay({src,traces}) {
@@ -63,9 +66,9 @@ async function replay({src,traces}) {
       '<div class="gl-segmented"><button role="radio">Near</button><button role="radio">Mid</button><button role="radio">Far</button></div>' :
       '<div><input type="range" style="width:252px" step="any" min="0" max="1"></div>';
     const el = host.querySelector(picker ? ".gl-segmented" : "input");
-    if (toggle) el.checked = reverse;
+    if (toggle) el.checked = points[0].bindings?.alerts ?? reverse;
     else if (!picker) el.value = points[0].bindings?.slider ?? (reverse ? .75 : .25);
-    let selection = reverse ? 2 : 0, commits = 0;
+    let selection = points[0].bindings?.selection ?? (reverse ? 2 : 0), commits = 0;
     el.onchange = ()=>commits++;
     const control = toggle ? mountSwitch(el) : picker ?
       mountPicker(el,i=>{ commits++; selection=i; control.update(i); }) :
@@ -159,15 +162,22 @@ async function replay({src,traces}) {
     const peak = key=>Math.max(...a.frames.map((frame,i)=>Math.abs(frame[key]-b.frames[i][key])));
     const expected = trace.kind==="slider" ? trace.points.at(-1).bindings?.slider : undefined;
     const end = expected==null ? null : 252*Math.abs(a.value-expected);
-    const release = trace.kind==="slider" ? trace.points.at(-1).afterRelease : undefined;
-    const idle = release==null ? null : 252*Math.abs(a.value-release.bindings.slider);
-    if (release && (!(release.elapsed>0) || release.bindings.sliderEditing || !Number.isFinite(idle)))
+    const release = trace.points.at(-1).afterRelease;
+    const key = {slider:"slider",picker:"selection",switch:"alerts"}[trace.kind];
+    const idle = trace.kind!=="slider" || !release ? null : 252*Math.abs(a.value-release.bindings.slider);
+    if (release && (!(release.elapsed>0) || (trace.kind==="slider" &&
+        (release.bindings.sliderEditing || !Number.isFinite(idle)))))
       throw Error("Invalid post-release sample in "+trace.name);
-    const nextDown = trace.nextDown==null ? null : 252*Math.abs(a.value-trace.nextDown);
+    const following = trace.following?.[key];
+    const nextDown = trace.kind!=="slider" || following==null ? null : 252*Math.abs(a.value-following);
+    const choices = trace.kind==="slider" ? [] :
+      [release?.bindings[key],following].filter(value=>value!=null);
+    if (choices.some(value=>value!==a.value))
+      throw Error("Selection mismatch "+trace.name+" Web "+a.value+" SwiftUI "+choices);
     if (a.observations && (a.observations<2 || end==null)) throw Error("Incomplete slider binding in "+trace.name);
     const threshold = hz===60 && end!=null ? pickup(trace) : undefined;
     const afterPickup = threshold==null ? null : 252*Math.abs(trial(trace,hz,false,threshold).value-expected);
-    results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end,idle,
+    results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end,idle,matched:choices.length>0,
       pathError:Math.max(a.pathError,b.pathError),observations:a.observations,threshold,afterPickup,nextDown});
   }
   return results;
@@ -200,11 +210,12 @@ try {
     assert.deepEqual(await page.pageErrors(),[]);
     await page.close();
   }
-  console.log(version,chromium.name(),browser.version(),traces.length,"drags");
+  console.log(version,chromium.name(),browser.version(),traces.length,"gestures");
   for (const kind of ["switch","picker","slider"]) {
     const rows = results.filter(r=>r.kind===kind);
     console.log(kind,rows.length,"trials, peak differences",Math.max(...rows.map(r=>r.px)),"px,",
       Math.max(...rows.map(r=>r.tint)),"tint percentage points");
+    if (kind!=="slider") console.log(kind,rows.filter(row=>row.matched).length,"trials with a confirmed native selection");
   }
   const bound = results.filter(row=>row.end!=null);
   if (bound.length) {

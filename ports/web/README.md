@@ -1422,7 +1422,7 @@ For paired fields, use `onBegin(pointerType)` to save the draft after the slider
 
 For a media timeline, pass `previewOnPress: true` to preview a bare-track press immediately. Update the time label on `input` and seek the decoder on `change`. The default waits for finger travel or release. Set `gripRadius` in CSS pixels to make the thumb easier to catch without changing the track limits. It defaults to `inset`.
 
-For the same finger tracking as a continuous media timeline, set `step="any"` and pass `{touchThreshold: 10, touchGripRadius: 28.5}` to `mountTouchSlider`. The plain slider defaults to direct tracking. Keyboard and pen input keep their existing handling.
+For the same finger tracking as a continuous media timeline, set `step="any"` and pass `{touchThreshold: "auto", touchGripRadius: 28.5}` to `mountTouchSlider`. The plain slider defaults to direct tracking. Keyboard and pen input keep their existing handling.
 
 For a setting that should change only when a finger starts on the thumb, use `mountTouchSlider(input, {thumbOnly: true})`. For the glass timeline use `mountMediaSlider(input, {touch: {thumbOnly: true}})`. A finger that starts outside `gripRadius` can cross the thumb without grabbing it. Mouse, pen and keyboard behavior stays the same.
 
@@ -1481,9 +1481,17 @@ Set `touch.trackExpansion` or `pointer.trackExpansion` to add that many CSS pixe
 
 The default spring uses a 235 ms duration and 0.24 bounce. `spring.velocityWindow` smooths drag speed over 40 ms. Set it to `0` to disable speed-based stretch while keeping the thumb lift and elastic end stops. Reduce Motion keeps the enlarged thumb stationary relative to the playhead.
 
-For continuous scrubbing (`step="any"`), a finger can catch the thumb within its lifted width, including when you pick it up again for a return stroke. The default radius is half the wider of its resting and lifted widths, with a minimum of 22 CSS pixels. Override `gripRadius` to change that area. The first 10 pixels of travel lift the lens without changing the value. Further travel uses the full rail width, so a 116 px drag along a 252 px rail advances by 106/252 of the range. Near either end, the thumb closes the remaining gap to the limit. If you grab the outer rim, the initial travel is capped at half the distance to the edge in that direction.
+For continuous scrubbing (`step="any"`), a finger can catch the thumb anywhere within its lifted width. The default grip radius is half the wider of its resting and lifted widths, with a minimum of 22 CSS pixels. Override `gripRadius` to change that area.
 
-Adjust `touch.dragThreshold` in CSS pixels. Set it to `0` to restore direct tracking. A bare-rail press still seeks to the contact unless `touch.thumbOnly` is set. Pen, mouse and numeric steps keep direct tracking. Intermediate touch samples can stretch the continuous thumb without sending extra `input` events.
+`touch.dragThreshold` sets how far the finger can move while lifting the lens before the value changes.
+
+| Setting | Finger travel |
+| --- | --- |
+| `"auto"` (default) | 12 CSS px when the viewport is at least 700 px wide and taller than 560 px, 10 px otherwise. The slider chooses once per press. |
+| Positive number | A fixed distance in CSS pixels. Near an end, the slider reserves at least half the remaining distance for reaching the limit. |
+| `0` | Direct tracking along the visible thumb span. |
+
+After pickup, travel uses the full rail width. With a 10 px threshold, a 116 px drag along a 252 px rail advances by 106/252 of the range. After moving twice the threshold, the thumb eases through the starting position on reversal. A bare-rail press seeks to the contact unless `touch.thumbOnly` is set. Pen, mouse and numeric steps keep direct tracking. Intermediate touch samples can stretch the continuous thumb without sending extra `input` events.
 
 ## Search a collection
 

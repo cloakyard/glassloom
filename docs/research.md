@@ -837,24 +837,22 @@ Each replay committed once. The contact logs are independent of movie timing. Th
 
 ### Finger travel on Web media sliders
 
-The [controls study](https://github.com/cloakyard/glassloom/actions/runs/51747335623) recorded SwiftUI values after each event on iOS 26.5 (3×) and iPadOS 26.5 (2×), both simulator build 23F77. Each family supplied eight 116 pt XCTest strokes across light and dark appearances. Only the last contact in a packet has an observed binding.
+The [first study](https://github.com/cloakyard/glassloom/actions/runs/51747335623) recorded eight 116 pt XCTest strokes per simulator in light and dark appearances. The [follow-up](https://github.com/cloakyard/glassloom/actions/runs/51750231977) shortened four strokes to 66 pt. SwiftUI ran on iOS 26.5 (402 × 874 pt, 3×) and iPadOS 26.5 (820 × 1180 pt, 2×), both build 23F77. Each delivered event supplies one binding observation, even when it carries several contacts.
 
-The [Web media slider](../ports/web/README.md#magnify-a-media-timeline) lifts over 10 px by default and uses the full rail for subsequent travel. From 25%, a 116 pt stroke on this 252 pt rail ends at 67.06%. The old mapping divided by 215 px of visible thumb travel and reached 78.95%. A return stroke can start anywhere within the lifted thumb. One iPad contact landed about 25 pt from the settled centre. Treating it as a rail press caused an [unintended seek](https://github.com/cloakyard/glassloom/actions/runs/51752432515) and a peak error of 28.98 pt.
+The [media slider](../ports/web/README.md#magnify-a-media-timeline) accepts a return stroke across the lifted thumb. A contact 25 pt from the resting centre previously caused an [unintended seek](https://github.com/cloakyard/glassloom/actions/runs/51752432515). Once the thumb lifts, travel uses the full 252 pt rail. The 66 pt strokes moved the SwiftUI value by 56 pt on iPhone and 54 pt on iPad in both directions and appearances. Web therefore reserves 10 px on compact viewports and 12 px on larger ones by default. The latter is also the midpoint of the 10–14 pt range observed on longer iPad strokes.
 
-The [packaged control replay](https://github.com/cloakyard/glassloom/actions/runs/51752773954) measured the range in Chromium 161 after widening the grip. Errors are in points of rail travel.
+The table shows peak absolute error in points of rail travel. Chromium 161 replayed the [packaged control](https://github.com/cloakyard/glassloom/commit/d18019107a86150b8bee8f7e37721ecad81558ff) at the recorded viewport and scale. Compare the fixed 10 px pickup in the [first replay](https://github.com/cloakyard/glassloom/actions/runs/51752773954) and [follow-up replay](https://github.com/cloakyard/glassloom/actions/runs/51754041120).
 
-| Simulator | Observed values | Peak during drag | Peak at release |
-| --- | ---: | ---: | ---: |
-| iPhone | 669 | 4.33 | <0.000002 |
-| iPad | 659 | 7.50 | 4.00 |
+| Simulator and strokes | Observations | During drag | At lift | At next press |
+| --- | ---: | ---: | ---: | ---: |
+| iPhone, 116 pt | 669 | 4.33 | <0.000002 | <0.000002 |
+| iPhone, 116 and 66 pt | 444 | 99.67 | 99.67 | <0.000004 |
+| iPad, 116 pt | 659 | 5.50 | 2.00 | 2.00 |
+| iPad, 116 and 66 pt | 536 | 4.50 | 1.00 | 1.00 |
 
-The iPad missed the 0.5 pt release target. The same 116 pt stroke left 10, 11 or 14 pt of initial travel unapplied in SwiftUI. Web keeps the configured threshold consistent. Its edge adjustment still needs a device comparison.
+Peak iPad lift error fell from 4.00 to 2.00 pt and from 2.50 to 1.00 pt. Both exceed the 0.5 pt target. On one iPhone stroke a 1.73 s gap preceded a packet with 106 contacts. SwiftUI read 27.51% at lift and 67.06% at the next press. Both observations remain in the check. The earlier recordings lack an independent reading between them.
 
-The [follow-up study](https://github.com/cloakyard/glassloom/actions/runs/51750231977) added a 66 pt stroke. The iPhone applied 56 pt to the binding and the iPad applied 54 pt in both directions and appearances. The [second replay](https://github.com/cloakyard/glassloom/actions/runs/51754041120) checks both lift-off and the following press. One iPhone stroke read 27.51% at lift-off and 67.06% at the next press. The peak error was 99.67 pt at lift-off and below 0.000004 pt at the next press. On iPad the peak was 2.50 pt at both observations. Both release checks remain open.
-
-To isolate pickup, the replay also tries the position two delivered events before the first changed value as the drag origin. This brought all eight iPad releases within 0.000006 pt but made the short iPhone strokes 0.67 pt worse. This diagnostic leaves the default comparison unchanged.
-
-Across both families, 44 slider, picker and switch gestures at 60, 30 and 15 Hz produced 132 comparisons. Individual and grouped events yielded the same sampled thumb width, picker position, switch position and tint. Each gesture committed once. The thumb relaxes from the time of the last movement, even if a packet ends in a pause.
+Across the four sets, 104 gestures replayed at 60, 30 and 15 Hz gave 312 comparisons. Individual and grouped delivery agreed on sampled thumb width, picker position, switch position and tint. Each gesture committed once. The next recorded selection matched Web on all 120 picker trials and 72 switch trials with a following observation. The last switch tap in each sequence had no following observation. Physical iOS 27 and iPadOS 27 checks remain open, including reversals and travel near the rail ends.
 
 ### Bitmap layout and template tint
 
