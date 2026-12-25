@@ -423,16 +423,18 @@ export async function checkMediaSlider(page,src) {
         throw Error("Fast tablet pickup or commit changed");
       automatic.setValue(10);
       // The faster iPad recording jumped from 9.5 to exactly 15 pt.
-      // A fresh press has no preceding sample to justify this adjustment.
-      for (const approached of [true,false]) {
+      // Sparse delivery after the crossing keeps the 15 pt limit.
+      // With another close sample the measured pickup reaches 21 pt.
+      for (const [approached,next,travel] of [[false,0,54],[true,0,51],[true,21,45],[true,23,45]]) {
         send("pointerdown",68);
         const cap = sample(83);
         if (approached && grouped) Object.defineProperty(cap,"getCoalescedEvents",{value:()=>[sample(77.5),cap]});
         else if (approached) field.dispatchEvent(sample(77.5));
         field.dispatchEvent(cap);
+        if (next) send("pointermove",68+next);
         send("pointermove",134);
         send("pointerup",134);
-        const expected = 10+20*(approached ? 51 : 54)/252;
+        const expected = 10+20*travel/252;
         if (Math.abs(field.valueAsNumber-expected)>.0001 || changes.pop()!==field.valueAsNumber)
           throw Error("Tablet lost the pickup boundary");
         automatic.setValue(10);

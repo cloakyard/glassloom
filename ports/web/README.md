@@ -1489,7 +1489,7 @@ For continuous scrubbing (`step="any"`), a finger can catch the thumb anywhere w
 
 | Setting | Finger travel |
 | --- | --- |
-| `"auto"` (default) | 10 CSS px on compact screens. In viewports at least 700 px wide and taller than 560 px, pickup normally uses 12 px. When the finger crosses 10 px, the next outward sample sets the distance, up to 15 px. A first jump directly to 12 px or beyond keeps the normal threshold unless an earlier sample approached it from the same side. A jump beyond 15 px skips this adjustment. |
+| `"auto"` (default) | 10 CSS px on compact screens. In viewports at least 700 px wide and taller than 560 px, pickup normally uses 12 px. After crossing 10 px, the next outward sample sets pickup up to 21 px. If it already covers twice the crossing distance, pickup is capped at 15 px. A first crossing of 12–15 px requires an earlier sample on that side. Jumping beyond 15 px skips the adjustment. |
 | Positive number | A fixed distance in CSS pixels. Near an end, the slider reserves at least half the remaining distance for reaching the limit. |
 | `0` | Direct tracking along the visible thumb span. |
 

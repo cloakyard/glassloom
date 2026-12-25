@@ -3,7 +3,7 @@ import {createSpring,dragSpeed} from "./spring.mjs";
 import {editorDefaults} from "./editor-space.mjs";
 
 const compactPickup = 10;
-const tabletPickup = 12, fastestPickup = 15;
+const tabletPickup = 12, crossingLimit = 15, fastestPickup = 21;
 // Resolve the limit once per grip. Rotation and split-window changes
 // can alter the next gesture, but never one already in progress.
 function pickup(win,threshold) {
@@ -116,10 +116,14 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
         const previous = direction*track.crossing;
         if (distance>=room/2) track.crossing = null;
         else if (previous>=compactPickup && distance>previous) {
-          track.threshold = Math.min(distance,fastestPickup,span/2);
+          // At 320 pt/s the next sample reached 20.5–21 pt. If it
+          // already spans twice the crossing, the finger has entered
+          // free travel. Don't consume that sparse jump as pickup.
+          const limit = distance>=2*previous ? crossingLimit : fastestPickup;
+          track.threshold = Math.min(distance,limit,span/2);
           track.crossing = null;
         } else if (distance<track.threshold) track.crossing = dx;
-        else if (previous>0 && distance<=fastestPickup) {
+        else if (previous>0 && distance<=crossingLimit) {
           // Hold the value here. A fractional preview at the crossing
           // would move backwards when the next sample sets the origin.
           track.threshold = Math.min(distance,span/2);
