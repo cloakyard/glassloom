@@ -6,6 +6,11 @@ export const editorDefaults = Object.freeze({
   delay:300,
 });
 
+// Top bars use the larger layout's tab geometry, including split windows.
+export function spaciousDock(bar) {
+  return bar.dataset.glSpace === "tablet" || bar.dataset.glSpace === "wide";
+}
+
 export function editorBreakpoints(overrides) {
   if (overrides === undefined) return editorDefaults.breakpoints;
   const sizes = {...editorDefaults.breakpoints,...overrides};

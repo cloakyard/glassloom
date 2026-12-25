@@ -77,7 +77,7 @@ async function replay({targets,results,conditions}) {
       if (Math.abs(box.x+box.width/2-x-w/2)>.5 || Math.abs(box.y+box.height/2-y-h/2)>.5)
         throw Error("Misaligned replay target "+tab.id);
     }
-    for (const {points} of results) {
+    for (const {name,points} of results) {
       const start = document.elementFromPoint(points[0].x,points[0].y);
       if (!tabs.includes(start)) throw Error("Recorded contact missed all tabs");
       const initial = dock.value, time = performance.now();
@@ -92,11 +92,18 @@ async function replay({targets,results,conditions}) {
         } else if (packet.length) throw Error("Unfinished contact packet");
         start.dispatchEvent(event);
         packet = [];
+        // Earlier samples within a packet have no independent SwiftUI
+        // reading. Compare the binding once, when the event was delivered.
+        if (conditions.releaseProbe && targets[p.bindings?.selection]?.label!==dock.value)
+          throw Error(name+" selection differs at "+p.phase+" ("+p.seconds+" s)");
         if (p.phase!=="up" && (dock.value!==initial || changes.length))
           throw Error("Preview committed before release");
       }
-      outcomes.push({value:dock.value,callbacks:changes.splice(0)});
       for (const animation of dock.indicator.getAnimations()) animation.finish();
+      const after = points.at(-1).afterRelease;
+      if (after && targets[after.bindings.selection]?.label!==dock.value)
+        throw Error(name+" selection differs after release");
+      outcomes.push({value:dock.value,callbacks:changes.splice(0)});
     }
   } finally { dock.destroy(); }
   return outcomes;

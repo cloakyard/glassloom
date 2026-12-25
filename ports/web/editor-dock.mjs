@@ -1,6 +1,6 @@
 import {bindContact} from "./contact.mjs";
 import {controlLift,createSpring,dragSpeed} from "./spring.mjs";
-import {editorBreakpoints, editorDefaults, watchEditorSpace} from "./editor-space.mjs";
+import {editorBreakpoints, editorDefaults, spaciousDock, watchEditorSpace} from "./editor-space.mjs";
 
 const translate = (x,y) => "translate("+x+"px,"+y+"px)";
 const contains = (box,x,y) => x >= box.left && x < box.right && y >= box.top && y < box.bottom;
@@ -15,6 +15,8 @@ export function dockOptions(options) {
   spring.response = createSpring({duration});
   if (!Number.isFinite(lift) || lift < 0 || lift > 4)
     throw new RangeError("Expected a lens lift within the four pixel inset");
+  if (spring.edgeTravel !== undefined && (!Number.isFinite(spring.edgeTravel) || spring.edgeTravel < 0))
+    throw new RangeError("Expected nonnegative tab edge travel");
   spring.press = controlLift({...spring,duration:duration*.65,
     minimumLift:spring.minimumLift ?? Math.min(72,duration*.25)});
   return {...options,spring,breakpoints:editorBreakpoints(options.breakpoints)};
@@ -65,8 +67,9 @@ function lensFeedback(face,win,spring,invalidate) {
       response.press(started);
       schedule();
     },
-    move(velocity,overrun,time) {
+    move(velocity,overrun,time,span) {
       if (!held) return;
+      width = span;
       pull = overrun*overrun;
       const peak = face.hasAttribute("data-gl-mouse") ? 650 : 560;
       travel = Math.min(1,Math.abs(velocity)/peak)*Math.min(1,spring.lift);
@@ -224,8 +227,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       if (drag && root.hasAttribute("data-gl-pressed")) {
         lens.press(drag.grip ?? drag.start.box);
         if (root.hasAttribute("data-gl-tracking")) {
-          if (drag.pull) lens.move(0,drag.pull,drag.time);
-          place(drag.grip,drag.area,drag.grip.left+drag.offset);
+          placeGrip(true);
         }
       }
       return;
@@ -254,13 +256,32 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     release(true);
     position();
   }
+  function placeGrip(moved) {
+    const {grip,offset,slots} = drag;
+    const x = grip.left+offset;
+    let box = grip;
+    if (slots) {
+      // The tablet capsule changes width between unequal labels. Keep
+      // the original grip under the finger, including on a reversal.
+      const center = x+grip.width/2;
+      let i = 0;
+      while (i+1<slots.length && center>slots[i].center) i++;
+      const a = slots[Math.max(0,i-1)], b = slots[i];
+      const span = b.center-a.center;
+      const t = span ? Math.min(1,(center-a.center)/span) : 0;
+      drag.face.width = a.box.width+(b.box.width-a.box.width)*t;
+      box = drag.face;
+    }
+    if (moved) lens.move(drag.speed,drag.pull ?? 0,drag.time,box.width);
+    place(box,drag.area,x+(grip.width-box.width)/2);
+  }
   // Integrate the resisted path, including any reversal between two
   // paints. The contact bounds and the hit-tested tab stay fixed.
   function travel(dx,time,release) {
     const {grip,left,right} = drag;
     const raw = grip.left+dx;
     const edge = Math.max(left,Math.min(right-grip.width,raw));
-    const limit = Math.min(16,grip.width*.14);
+    const limit = spring.edgeTravel ?? (drag.slots ? 2.75 : Math.min(16,grip.width*.14));
     const at = limit && spring.duration ? edge+limit*Math.tanh((raw-edge)/limit) : edge;
     const offset = at-grip.left, delta = offset-drag.offset;
     if (delta || release) {
@@ -270,7 +291,6 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       drag.pull = limit ? Math.abs(at-edge)/limit : 0;
       if (delta) drag.moved = true;
     }
-    return at;
   }
   const cancel = bindContact(root,{signal,capture:false,coalesced:true,
     begin(e) {
@@ -330,6 +350,15 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         // the moving lens still follows the tab under the pointer.
         const visible = motion && marker.getBoundingClientRect();
         drag.grip ??= visible && contains(visible,x,y) ? visible : start.box;
+        if (drag.direct && spaciousDock(root)) {
+          // Sort measured centres once, in physical order even in RTL.
+          for (const item of items) item.center = item.box.left+item.box.width/2;
+          drag.slots = items.slice().sort((a,b)=>a.center-b.center);
+          const half = drag.grip.width/2;
+          drag.left = drag.slots[0].center-half;
+          drag.right = drag.slots.at(-1).center+half;
+          drag.face = {top:drag.grip.top,height:drag.grip.height};
+        }
         if (!reduced.matches && !root.hasAttribute("data-gl-pressed")) lens.press(drag.grip);
         root.toggleAttribute("data-gl-tracking",true);
         root.toggleAttribute("data-gl-pressed",true);
@@ -340,15 +369,14 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       drag.moved = false;
       if (history && !reduced.matches)
         for (const point of history) travel(point.clientX-x,point.timeStamp,false);
-      const at = travel(dx,e.timeStamp,up);
+      travel(dx,e.timeStamp,up);
       if (reduced.matches) {
         if (drag.target) place(drag.target.box,area);
         else position();
       } else {
         // A final movement on pointerup can release edge resistance.
         // A stationary up must leave the existing decay alone.
-        if (drag.moved) lens.move(drag.speed,drag.pull,drag.time);
-        place(drag.grip,area,at);
+        placeGrip(drag.moved);
       }
     },
     end({axis},event) {

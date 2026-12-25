@@ -1244,7 +1244,7 @@ async function checkEditorOptions(page,src) {
 // over a moving sample and the entire subsequent hold in the same event.
 export async function checkPressMotion(page,src) {
   await page.evaluate(async src => {
-    const {mountTabDock,mountGlassButton} = await import(src);
+    const {mountTabDock,mountGlassButton,tabDockLayers} = await import(src);
     const host = document.body.appendChild(document.createElement("main"));
     host.style.cssText = "position:fixed;left:0;top:0;width:340px;height:250px";
     host.innerHTML = '<nav><div data-gl-section="tabs" role="tablist">' +
@@ -1325,6 +1325,47 @@ export async function checkPressMotion(page,src) {
       view.dispatchEvent(point("down",step));
       view.dispatchEvent(point("up",step));
       if (changes.join()!==view.id) throw Error("Next tap failed after revocation");
+      dock.destroy();
+
+      // iPadOS 26.5 Simulator. A stationary 80 pt end pull moved the
+      // outline about 3 pt without changing its width or height.
+      host.style.width = "820px";
+      host.style.height = "700px";
+      bar.style.cssText = "left:100px;width:154px;--gl-tab-height:44px";
+      edit.style.flex = "0 0 66px";
+      view.style.flex = "0 0 80px";
+      for (const dir of ["ltr","rtl"]) {
+        bar.dir = dir;
+        dock = mountTabDock(bar,{selection:view.id,adaptive:{container:host}});
+        const [plate,glass] = tabDockLayers(dock);
+        const center = rect=>rect.x+rect.width/2;
+        const left = center(edit.getBoundingClientRect()), right = center(view.getBoundingClientRect());
+        const direction = Math.sign(right-left);
+        function sample(type,x) {
+          view.dispatchEvent(point(type,x-center(a)));
+          tick(600);
+          plate.material(bar.getBoundingClientRect(),2,false);
+          return dock.indicator.firstChild.getBoundingClientRect();
+        }
+        try {
+          const rest = sample("down",right), edge = sample("move",right+80*direction);
+          const travel = direction*(center(edge)-center(rest));
+          if (Math.abs(rest.width-102)>1 || Math.abs(rest.height-55)>1 || Math.abs(travel-3)>.6 ||
+              Math.abs(edge.width-rest.width)>.5 || Math.abs(edge.height-rest.height)>.5)
+            throw Error("Tablet end pull changed shape "+[dir,rest.width,rest.height,travel,edge.width,edge.height]);
+          const middle = sample("move",(left+right)/2), far = sample("move",left);
+          if (Math.abs(far.width-88)>1 || Math.abs(middle.width-(far.width+rest.width)/2)>1 ||
+              center(view.getBoundingClientRect())!==right || dock.value!==view.id)
+            throw Error("Unequal tabs lost their interpolated width or moved a target");
+          sample("up",left);
+          if (dock.value!==edit.id || frames.size) throw Error("Tablet release failed to settle");
+        } finally {
+          plate.destroy();
+          glass.destroy();
+          dock.destroy();
+        }
+      }
+      dock = null;
     } finally {
       dock?.destroy();
       save?.destroy();

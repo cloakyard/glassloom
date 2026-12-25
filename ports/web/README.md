@@ -95,9 +95,19 @@ surface = mountSurface({...options, layers: tabDockLayers(dock)})
 
 The pair caches neutral and accented lettering separately. During a press it reserves the expanded texture width once so the lettering stays sharp at full lift. Clear magnifiers filter the compressed strokes along the rim while keeping the center sharp. With a mouse the bar stays still. The lens grows by 3 px per edge and the label under its center magnifies up to 1.14×. At the boundary both labels return to normal size. With touch or pen the lens can magnify parts of two labels up to 1.17×. The buttons stay in place.
 
-For touch and pen, the raised lens adds 15.5–24% of the width beyond the press inset. Narrow tabs get proportionally more room. Pass `overhangX` to set a fixed fraction. The vertical fraction `overhangY` defaults to 0.25. The bar and its artwork widen together about the centre by up to `spread` (0.05 of the bar width), limited by available space. The buttons retain their original hit regions. For a mouse, `spread`, `overhangX` and `overhangY` default to zero. Pass explicit options such as `tabDockLayers(dock, {zoom: 1.1, spread: 0})` to override those values for every input. Set `--gl-tab-selection` on the dock to a canvas color for the resting capsule.
+The adaptive layout and input select the lens geometry. Lift adds a 3 px inset on each side by default. The table shows the extra magnification beyond that inset.
 
-During a touch or pen drag, the lens stretches along a fast sweep and compresses when pulled against either end. The read-only `dock.deformation` ranges from −1 at full compression to 1 at full stretch. Pass `elasticity` to `tabDockLayers` to set the maximum fractional change in width. It defaults to 0.10 and accepts values from 0 to 0.25. Setting it to 0 keeps the press lift and edge resistance. Mouse input retains the smaller pointer lens.
+| Input and layout | Extra width | Extra height | Bar spread |
+| --- | --- | --- | --- |
+| Touch or pen, phone or short | 15.5–24% | 25% | 5% |
+| Touch or pen, tablet or wide | Up to 16 px, capped at 24% | 10% | 6.6% |
+| Mouse | 0 | 0 | 0 |
+
+The bar widens around its center as space allows. In tablet and wide layouts the lens follows the lettering, interpolates between unequal widths and keeps its shape during an outward pull. In these layouts the grip travels at most 2.75 px past either end. Spreading the bar also shifts the visible lens slightly. Phone and short layouts compress the lens at the ends. Set `adaptive.spring.edgeTravel` to override the travel limit in pixels. Zero stops at the edge.
+
+Pass `overhangX`, `overhangY` or `spread` as fractions to override the corresponding column for all inputs. For example, `tabDockLayers(dock, {zoom: 1.1, spread: 0})` keeps the bar still. Set `--gl-tab-selection` to a canvas color for the resting capsule.
+
+The read-only `dock.deformation` ranges from −1 at full resistance to 1 at full stretch. The default maximum stretch is 10%. An explicit `elasticity` from 0 to 0.25 controls both stretch and compression on all touch layouts. Zero keeps the pressure lift and resistance without changing the lens proportions.
 
 The magnifier rises with travel on a quick switch. Catching it mid-glide preserves its current lift. `settleWidth` controls the rise and landing distance as a fraction of the destination width (default 0.16). `dispersion` caps colour separation at the curved edge (default 0.2 CSS px). Set it to zero to keep only magnification and refraction.
 
@@ -1402,7 +1412,7 @@ Both mounts accept `spring`, `profiles`, `zoom` and `dispersion`. The default sp
 
 The switch defaults to `zoom: 1`. Increase it to enlarge the track beneath the thumb. During a drag, the rail starts changing colour when the thumb crosses the centre, even if it crosses back before the next paint. Keyboard activation starts the change immediately. Set `spring.onDuration` and `spring.offDuration` in milliseconds to tune each direction. They default to 1.9 and 1.2 times the spring duration respectively.
 
-When the browser supplies `getCoalescedEvents()`, the switch and segmented picker follow the intermediate touch positions. The tab dock uses the same history for its release speed. A quick reversal still counts as a drag. Selection commits only on release. Browsers without this API use the delivered pointer position.
+When the browser supplies `getCoalescedEvents()`, the switch and segmented picker follow the intermediate touch positions. The tab dock uses the same history for its release speed. Stretch ages from the last movement, so a late packet containing a stationary hold cannot replay the flick. A quick reversal still counts as a drag. Selection commits only on release. Browsers without this API use the delivered pointer position.
 
 The [touch replay](../../evidence/web/touch.json) checks switching from touch to keyboard and mouse, rollback and scrolling. Touch-opened menus use larger rows even when the browser sends a mouse click after the tap.
 

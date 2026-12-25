@@ -1,5 +1,6 @@
 import {editorLayer} from "./surface.mjs";
 import {GlassProfiles} from "./profiles.mjs";
+import {spaciousDock} from "./editor-space.mjs";
 
 // Keep text and the rail sharp. The raised lens samples a wider footprint
 // only at the bevel. Respect any custom profile, including its frost.
@@ -78,7 +79,9 @@ export function tabDockLayers(dock, options = {}) {
   // press spring. A finger needs additional clearance around the grip.
   // Honor explicit dimensions on both input paths, including hybrids.
   const direct = {zoom,overhangX,overhangY,spread};
+  const tablet = {...direct,overhangY:options.overhangY ?? .10,spread:options.spread ?? .066};
   const autoWidth = options.overhangX === undefined;
+  const autoElasticity = options.elasticity === undefined;
   const pointer = {zoom:options.zoom ?? 1.14,overhangX:options.overhangX ?? 0,
     overhangY:options.overhangY ?? 0,spread:options.spread ?? 0};
   let lift = 0, moving = false, outset = 0, geometry = direct, focus = 1;
@@ -91,6 +94,7 @@ export function tabDockLayers(dock, options = {}) {
     land();
     bar.removeAttribute("data-gl-tab-ink");
     face.style.scale = "";
+    face.style.translate = "";
     outset = 0;
     moving = false;
   }
@@ -179,6 +183,7 @@ export function tabDockLayers(dock, options = {}) {
     if (!lifted) {
       land();
       if (face.style.scale) face.style.scale = "";
+      if (face.style.translate) face.style.translate = "";
       return {...material,...ink(box,scale,key+active.id,paint)};
     }
     target = active.getBoundingClientRect();
@@ -203,7 +208,7 @@ export function tabDockLayers(dock, options = {}) {
       const rise = launchLift+(1-launchLift)*ramp(launchCenter);
       lift = Math.max(lift,Math.min(rise,ramp(target.x+target.width/2)));
     }
-    geometry = mouse ? pointer : direct;
+    geometry = mouse ? pointer : touch && spaciousDock(bar) ? tablet : direct;
     const margin = Math.min(box.width*geometry.spread/2,box.height*.2,
       Math.max(0,Math.min(box.left,win.innerWidth-box.right)-1));
     // Reserve the fully spread width for the entire gesture. The texture
@@ -212,16 +217,21 @@ export function tabDockLayers(dock, options = {}) {
     const padding = Math.floor(margin*scale)/scale;
     outset = lift*padding;
     const plateBox = padding ? {width:box.width+2*padding,height:box.height} : box;
-    // The held capsule widens by about a tenth in a fast sweep. Its
-    // height changes more during travel than at a compressed end.
-    const strain = geometry===direct ? elasticity*(dock.deformation ?? 0) : 0;
+    // The tablet's end pull shifts the capsule without squeezing it.
+    // An explicit elasticity still controls both directions on all sizes.
+    const shape = dock.deformation ?? 0;
+    const strain = geometry===pointer || (geometry===tablet && shape<0 && autoElasticity)
+      ? 0 : elasticity*shape;
     // A short label still needs a finger-sized shoulder. The SwiftUI
     // three-tab bar lifts an 89 × 52 slot to about 116 × 73 points.
-    const extra = geometry===direct && autoWidth
-      ? Math.max(overhangX,Math.min(.24,.38*grip.height/grip.width)) : geometry.overhangX;
+    let extra = geometry.overhangX;
+    if (autoWidth && geometry===direct) extra = Math.max(overhangX,Math.min(.24,.38*grip.height/grip.width));
+    if (autoWidth && geometry===tablet) extra = Math.min(.24,16/(grip.width+6));
     const sx = (1+extra*lift)*(1+strain);
     const sy = (1+geometry.overhangY*lift)*(1-strain*(strain>0 ? 1.6 : 1.2));
     face.style.scale = sx+" "+sy;
+    // Follow the spread ink, leaving the hit targets and grip untouched.
+    face.style.translate = geometry===tablet && outset ? (2*(center-box.x)/box.width-1)*outset+"px" : "";
     const lens = face.getBoundingClientRect();
     // Paint both sets of symbols once at full spread. Their centres
     // move with the glass, while the DOM stays in its original bounds.

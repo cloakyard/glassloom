@@ -800,7 +800,13 @@ The Mac button darkened during an inside press. An 18 pt drag released inside an
 
 The [SwiftUI tab study](https://github.com/cloakyard/glassloom/actions/runs/51565839618) recorded an iPhone 17 and iPad (A16) on the 26.5 simulators, build 23F77. The phone targets overlapped by 8 pt near the bottom. The tablet targets were 66, 86.5 and 80 pt wide at the top. The [Web replay](../site/scripts/replay-tab-input.mjs) checks each target center within 0.5 pt and retains a minimum Web height of 44 px.
 
-In both appearances the five gestures ended on Routes, Routes, Saved, Map and Saved. Chromium 161, Firefox 162 and WebKit 27.2 on Linux each matched all 20 outcomes, with one callback per change and none for the hold. This checks settled selection. The original recording lacks per-event selection readings, so the native commit time remains open.
+In both appearances the five gestures ended on Routes, Routes, Saved, Map and Saved. Chromium 161, Firefox 162 and WebKit 27.2 on Linux each matched all 20 outcomes, with one callback per change and none for the hold. This checks settled selection. The original recording lacks per-event selection readings.
+
+The [iPadOS 26.5 follow-up](https://github.com/cloakyard/glassloom/actions/runs/51816031501/job/160191823630) recorded the binding at each delivered event and added an 80 pt pull at each end. All 16 sequences kept the previous page until lift. Each browser matched the native selection at all 413 delivered events and 16 checks after release, including the callback count for each gesture. The fresh iPhone job was cancelled in the queue.
+
+The Saved rim moved about 2.5 pt in light mode and 2.75 pt in dark mode, measured at the horizontal centerline. The dark outline stayed near 102 × 55 pt. In Chromium 161 on Linux at 2× with software WebGL 2, travel fell from 11.2 to 2.9 px and the lens held at 102 × 55 px. The Web test uses 44 px targets for the native 36 pt row and allows 3 ± 0.6 px of travel and 0.5 px of size change. The mirrored layout is a Web regression check. The recording used left-to-right labels.
+
+The comparison covers selection and geometry. On a 10 px stripe pattern the dark Web plate still obscures more of the background. The rim contrast, lettering and physical touch latency need separate checks.
 
 ### Web button pressure
 
