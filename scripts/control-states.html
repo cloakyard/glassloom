@@ -197,6 +197,7 @@ function draw(){
   el('score').textContent+=' In the 2 pt bands along the edge, the difference is '+inside.toFixed(2)+' inside and '+outside.toFixed(2)+' outside.';
   const lip=sample.lipErrors?.[stage];
   if(lip!=null)el('score').textContent+=' The top edge differs by '+lip.toFixed(2)+' out of 255 across the median RGB channels.';
+  if(sample.reflection?.native)el('score').textContent+=' Across the next five rows, the on/off rail color change differs by '+sample.reflection.error.toFixed(2)+' out of 255.';
  }
 }
 function showFilm(traces){

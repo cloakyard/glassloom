@@ -1,0 +1,15 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -1539,5 +1539,11 @@
+   if (minify && q.glass_members == 1 && q.glass_diameters[2] > 0.0) {
+     float width = max(0.5, q.glass_diameters[1]);
+-    float bevel = 1.0 - smoothstep(width, 3.0 * width, -distance);
++    // The rail is strongest at the lip and remains faintly visible
++    // several points inside the switch. A cubic with a sloped start
++    // and a flat landing brings the reflected ray back to the face
++    // without a second sample or a hard seam during lift.
++    float span = clamp(0.6 * radius, width, 6.0 * width);
++    float t = saturate((-distance - 0.5 * width) / span);
++    float bevel = (1.0 - t) * (1.0 - t) * (1.0 + 0.8 * t);
+     float upper = smoothstep(0.0, 0.75, -normal.y);
+     // In Aqua the upper reflection releases the track slightly sooner.

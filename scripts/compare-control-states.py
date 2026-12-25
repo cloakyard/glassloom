@@ -446,7 +446,11 @@ def sample(folder, control):
         base = "disabled" if key in ("disabled-held", "blocked") else "rest"
         feedback[key] = int(np.count_nonzero(np.abs(tile - contact[base]).max(axis=2) > 1))
     edges = control_edges(regions, settings["scale"], control, settings)
+    reflection = {}
+    if control == "Switch" and {"lifted", "selected-lifted"} <= edges.keys():
+        reflection = switch_reflection(regions, settings["scale"])
     return dict(settings=settings, pointer=pointer, frames=frames, values=values, errors=errors,
+                reflection=reflection,
                 accentSides=accent_sides(regions, settings, control),
                 edges=edges, lipErrors=thumb_lip_errors(regions, edges, control, settings["scale"]),
                 feedback=feedback, focus=focus, drift=drift, interior=interior, revisits=revisits,
@@ -475,18 +479,19 @@ def thumb_lip_errors(regions, edges, control, scale):
     return errors
 
 
-def switch_reflection(sample):
-    """Compare the same upper lip relative to the moving cap, off and on."""
-    scale = sample["settings"]["scale"]
-    def blue(channel, state, offset):
-        raw = base64.b64decode(sample["frames"][channel][state])
-        with Image.open(io.BytesIO(raw)) as tile:
-            x = tile.width // 2 + offset * scale
-            y = tile.height // 2 - 14 * scale
-            strip = tile.crop((x-6*scale, y, x+6*scale, y+scale))
-            return float(np.median(np.asarray(strip)[:, :, 2]))
-    return [blue(channel, "selected-lifted", 9) - blue(channel, "lifted", -9)
-            for channel in ("swiftui", "gpui")]
+def switch_reflection(regions, scale):
+    """Follow the rail's color from the rim into the face, relative to the cap."""
+    def strip(source, state, offset):
+        tile = regions[source][state]
+        x = tile.shape[1] // 2 + offset * scale
+        y = tile.shape[0] // 2 - 14 * scale
+        rows = tile[y:y+5*scale, x-6*scale:x+6*scale]
+        return np.median(rows.reshape(5, -1, 3), axis=1)
+
+    native, glass = [strip(source, "selected-lifted", 9) - strip(source, "lifted", -9)
+                     for source in ("swiftui", "gpui")]
+    return dict(native=native.tolist(), glass=glass.tolist(),
+                error=round(float(np.abs(native-glass).mean()), 2))
 
 
 def check_feedback(studies, thumbs=False):
@@ -519,11 +524,15 @@ def check_feedback(studies, thumbs=False):
                 if "one-left" in pixels or "blocked-move" in pixels:
                     clear.extend(("one-left", "blocked-move"))
                 if control == "Switch":
-                    if {"lifted", "selected-lifted"} <= sample.get("edges", {}).keys():
-                        native, glass = switch_reflection(sample)
+                    if reflection := sample.get("reflection"):
+                        native, glass = (np.array(reflection[key])[:, 2] for key in ("native", "glass"))
                         print(f"{label} reflected rail change (blue / 255): SwiftUI {native}, Glassloom {glass}")
-                        if native >= 40 and glass < native / 2:
+                        if native[0] >= 40 and glass[0] < native[0] / 2:
                             failures.append(f"{label} upper lip lost the selected rail")
+                        # One bright line alone can hide an abrupt, empty band below it.
+                        if sample["settings"]["scale"] == 1 and native[0] >= 40:
+                            if np.max(np.abs(native-glass)) > 14 or reflection["error"] > 5:
+                                failures.append(f"{label} reflected rail falls off differently from SwiftUI")
                     # Older traces end during recoil. Never grade an
                     # in-flight thumb against a stationary one.
                     if "after-recoil" in pixels:
