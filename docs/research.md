@@ -881,7 +881,7 @@ On all four fast iPad strokes, the first contact beyond 10 pt was at 11 pt and t
 
 [Chromium replay](../site/scripts/replay-control-input.mjs) kept the same lift value and one commit for individual and grouped events at 15, 30 and 60 Hz. The table compares the Web and SwiftUI bindings at rest in points of rail travel. Each row contains eight strokes, counted once. The strict 0.5 pt limit for the default mode still fails on fast strokes.
 
-| iOS or iPadOS 26.5 recording | Precise mean error | Momentum mean error | Momentum worst error |
+| iOS or iPadOS 26.5 recording | Precise mean error | Smoothed mean error | Smoothed worst error |
 | --- | ---: | ---: | ---: |
 | [iPhone, slow and fast](https://github.com/cloakyard/glassloom/actions/runs/51762880900/job/160021970441) | 7.15 | 0.34 | 1.29 |
 | [iPad, slow and fast](https://github.com/cloakyard/glassloom/actions/runs/51777929353/job/160070380121) | 8.49 | 1.27 | 4.56 |
@@ -898,6 +898,19 @@ Both [re-grip runs](https://github.com/cloakyard/glassloom/actions/runs/51777586
 The table uses the original contact timestamps. The [dispatch replay](../site/scripts/replay-control-input.mjs) also delivers each packet at its recorded receipt time. One dark iPhone stroke delivered 51 samples together. At lift the binding had moved just 7.67 pt. The observer received the lift 1.39 s late. Starting a fresh throw increased landing error from 34.49 to 44.62 pt. The [Web slider](https://github.com/cloakyard/glassloom/commit/7599162fb94584109f4db3f94aae856f42f58af5) now commits at lift when the entire release duration has already elapsed. The eight-stroke mean with recorded dispatch fell from 12.01 to 10.74 pt. The 34.49 pt residual remains unexplained.
 
 Of the 24 strokes with a delivery clock, only that late lift changed its landing. Each stroke committed once. Local Chromium 161 replay across seven complete recordings covered 182 gestures at 15, 30 and 60 Hz. All 378 switch and picker trials with a native selection agreed. Six recordings exceeded the 0.5 pt limit for a slider endpoint, inactive value or subsequent press. The slow iPhone recording passed.
+
+**Release from delivered events.** The [two-interval mode](https://github.com/cloakyard/glassloom/commit/5a8f537e) weights the previous moving interval at 80% and the latest at 20%. Reversing drops the earlier speed. If lift shares the last move’s timestamp, the projection subtracts the distance Web already displayed. The [spring](https://github.com/cloakyard/glassloom/commit/f2a6f1b1) starts at a quarter of the estimated speed with a 360 ms response and commits at 450 ms. This is an empirical fit. Browser batching can change the result.
+
+Chromium 161, WebKit 27.2 and Firefox 162 replayed the same seven iOS and iPadOS 26.5 Simulator recordings on Linux. Each engine produced the results below to the precision shown. Both modes received the recorded packets. Four recordings lacked receipt times and used the last contact time of each packet. Errors are absolute differences in binding position on the 252 pt rail. Each timed reading counts once, independent of the display cadence sweep.
+
+| Measurement | Smoothed | Delivered |
+| --- | ---: | ---: |
+| First 125 ms, 300 readings | 1.60 pt | 0.97 pt |
+| Full release, 1,726 readings | 2.15 pt | 1.13 pt |
+| At rest, 56 strokes | 2.43 pt | 1.18 pt |
+| Landings within 0.5 pt | 33 | 50 |
+
+Four tablet pickups missed by 1–1.5 pt. The delayed iPhone lift missed by 34.49 pt and another iPhone drag began moving 27.33 pt later in SwiftUI. All six are included. With the default precise slider, 29 of 56 strokes exceeded the limit at rest. Switch and picker selections matched in all 378 trials per engine. The measurements cover binding position. Optics and physical devices require separate checks.
 
 On five eligible held slider frames from the [first medium-speed iPhone capture](https://github.com/cloakyard/glassloom/actions/runs/51777929353/job/160070380089), mean stripe-spacing error was 0.149 pt. Mean absolute RGB error within the outer two points of the rim was 14.24/255. [The comparison](../scripts/webgpu/compare.py) used software Vulkan and excluded one light return where stripes crossed the bevel. Physical iOS 27 and iPadOS 27 remain unverified.
 

@@ -172,8 +172,13 @@ jobs:
       - name: Replay delivered controls in the Web package
         run: |
           npm ci --prefix site --no-audit --no-fund --ignore-scripts
-          site/node_modules/.bin/playwright install --with-deps --only-shell chromium
-          node site/scripts/replay-control-input.mjs capture
+          site/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox webkit
+          # Keep the other engine results when a precise slider misses.
+          status=0
+          for engine in chromium firefox webkit; do
+            node site/scripts/replay-control-input.mjs capture "$engine" || status=1
+          done
+          exit "$status"
       - name: Measure both appearances and keep timing exclusions
         if: ${{ !cancelled() && steps.source.outputs.run != '' }}
         run: |

@@ -6,9 +6,11 @@ import {mkdtemp,readFile,readdir,rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {dirname,join} from "node:path";
 import {fileURLToPath} from "node:url";
-import {chromium} from "playwright";
+import {chromium,firefox,webkit} from "playwright";
 
 const root = process.argv[2];
+const engine = [chromium,firefox,webkit].find(e=>e.name()===(process.argv[3] ?? "chromium"));
+if (!engine) throw Error("Expected chromium, firefox or webkit");
 if (!root) throw Error("Pass a directory of extracted SwiftUI controls artifacts");
 const traces = [];
 const captures = new Map();
@@ -206,7 +208,7 @@ async function replay({src,traces}) {
         trough<.26 || trough>.36)
       throw Error("Fast slider release failed to settle");
   }
-  const results = [];
+  const results = [], landings = new Map();
   for (const trace of traces) for (const hz of [60,30,15]) {
     const a = trial(trace,hz,false), b = trial(trace,hz,true);
     if (a.commits!==1 || b.commits!==1 || a.value!==b.value) throw Error("Commit mismatch in "+trace.name);
@@ -250,6 +252,12 @@ async function replay({src,traces}) {
         probes:hz===60 ? motion : undefined});
       if (delivered.commits!==1 || delivered.atLift!==a.value || (stale && delivered.value!==a.value))
         throw Error("Delivered sampling changed pickup, stale lift or commit count in "+trace.name);
+      // Equal absolute errors can hide landings on opposite sides.
+      const previous = landings.get(trace);
+      if (previous && (252*Math.abs(previous.direct-direct.value)>=.0001 ||
+          252*Math.abs(previous.delivered-delivered.value)>=.0001))
+        throw Error("Cadence changed momentum in "+trace.name);
+      landings.set(trace,{direct:direct.value,delivered:delivered.value});
       intervalError = 252*Math.abs(delivered.value-motion.at(-1).bindings.slider);
       if (hz===60) {
         const sampled = trial(trace,hz,false,{momentum:true,recorded:true,probes:motion});
@@ -283,12 +291,12 @@ try {
   const builder = fileURLToPath(new URL("../../ports/web/build.mjs",import.meta.url));
   const build = join(scratch,"web");
   const version = execFileSync(process.execPath,[builder,build],{encoding:"utf8"}).trim();
-  browser = await chromium.launch();
+  browser = await engine.launch();
   // Use the actual fixture dimensions. A desktop-sized page would apply
   // tablet pickup to every phone stroke even if the track width matched.
   const results = [];
   for (const [folder,conditions] of captures) {
-    const page = await browser.newPage({hasTouch:true,isMobile:true,...conditions});
+    const page = await browser.newPage({hasTouch:true,isMobile:engine!==firefox,...conditions});
     await page.route("http://localhost/**",route=>{
       const path = new URL(route.request().url()).pathname;
       if (path==="/") return route.fulfill({contentType:"text/html",
@@ -304,7 +312,7 @@ try {
     assert.deepEqual(await page.pageErrors(),[]);
     await page.close();
   }
-  console.log(version,chromium.name(),browser.version(),traces.length,"gestures");
+  console.log(version,engine.name(),browser.version(),traces.length,"gestures");
   for (const kind of ["switch","picker","slider"]) {
     const rows = results.filter(r=>r.kind===kind);
     console.log(kind,rows.length,"trials, peak differences",Math.max(...rows.map(r=>r.px)),"px,",
@@ -329,14 +337,6 @@ try {
     if (next.length) console.log(next.length,"following presses, peak slider error",
       Math.max(...next.map(row=>row.nextDown)),"pt of rail travel");
     const comparison = bound.filter(row=>row.releasePath);
-    const landings = new Map();
-    for (const row of bound) if (row.projected!=null) {
-      const previous = landings.get(row.name);
-      if (previous)
-        assert(Math.abs(previous.projected-row.projected)<.0001 && Math.abs(previous.intervalError-row.intervalError)<.0001,
-          "Cadence changed momentum in "+row.name);
-      landings.set(row.name,row);
-    }
     if (comparison.length) {
       const mean = values=>values.reduce((s,x)=>s+x,0)/values.length;
       const samples = comparison.flatMap(row=>row.releasePath);
@@ -361,9 +361,16 @@ try {
         "pt, default error",row.end,"pt, next press error",row.nextDown,"pt, matched pickup error",row.afterPickup,"pt");
     }
   }
-  for (const row of results)
-    assert(row.px<.01 && row.tint<.01 && (row.end==null || row.end<.5) &&
-      (row.idle==null || row.idle<.5) && (row.nextDown==null || row.nextDown<.5),JSON.stringify(row));
+  // Report every failed contact without dumping the sampled trajectories.
+  // Keep packet stability and the default precise seek as separate checks.
+  const failures = [];
+  for (const {name,hz,px,tint,end,idle,nextDown} of results) {
+    if (!(px<.01 && tint<.01))
+      failures.push({name,hz,packetDifference:{px,tint}});
+    if (![end,idle,nextDown].every(error=>error==null || error<.5))
+      failures.push({name,hz,preciseErrorPt:{end,idle,nextDown}});
+  }
+  assert(!failures.length,engine.name()+" control replay failures\n"+failures.map(f=>JSON.stringify(f)).join("\n"));
 } finally {
   await browser?.close();
   await rm(scratch,{recursive:true,force:true});
