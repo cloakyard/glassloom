@@ -49,7 +49,7 @@ For an existing app, run the [library-only installer](#try-02-in-an-existing-app
 
 For a download, open a successful [Glass profiles and browser optics run on dev](https://github.com/cloakyard/glassloom/actions/workflows/glass-profiles.yml?branch=dev). Sign in to GitHub and download `Glassloom-Web-dev-<hash>.zip` from **Artifacts**. Extract it and open the `glassloom-web` directory in a terminal.
 
-To build the same package locally with Git and Node.js 24, start in a new parent directory. The builder uses Node built-ins and refuses to overwrite an existing output directory.
+To build the same package locally with Git and the latest Node.js LTS release, start in a new parent directory. The builder uses Node built-ins and refuses to overwrite an existing output directory.
 
 ```sh
 git clone --depth 1 --branch dev --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git glassloom-web-src
@@ -317,7 +317,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory glassloom-web
 
 Open [Volume](http://127.0.0.1:8080/) on the same computer. Press Right on the slider to change 50% to 51%, or choose **Try the glass fader**. Stop the server with Ctrl+C.
 
-To build the example from source instead, use Git, Node.js 24 and Python 3. The Web build runs without Rust or npm installation.
+To build the example from source instead, use Git, Node.js LTS and Python 3. The Web build runs without Rust or npm installation.
 
 ### Build and serve the slider
 
@@ -376,7 +376,7 @@ The sidebar and inspector need only `editor.css`. For the tab dock, load `layout
 
 ### Try the React editor on dev
 
-With Node.js 24, start **inside** the [development Web package](#get-the-development-web-package), next to `create-react.mjs`. Choose a new sibling directory for the app.
+With Node.js LTS, start **inside** the [development Web package](#get-the-development-web-package), next to `create-react.mjs`. Choose a new sibling directory for the app.
 
 ```sh
 node create-react.mjs ../tone-editor
@@ -4370,7 +4370,7 @@ Each layout ran once after 24 warm-up updates. The 4K window extended past the d
 
 ### Run the Web study on dev
 
-From a full checkout of `dev` with Node.js 24, build into a new directory. To test an extracted development ZIP, skip the build and replace `../frame-preview` with the path to its `glassloom-web` directory. The [browser study](../site/scripts/measure-frames.mjs) moves the same photo one CSS pixel per update behind 1, 8 and 24 controls at 2×. It compares opaque buttons, individual glass and shared rows at 1080p and 4K.
+From a full checkout of `dev` with Node.js LTS, build into a new directory. To test an extracted development ZIP, skip the build and replace `../frame-preview` with the path to its `glassloom-web` directory. The [browser study](../site/scripts/measure-frames.mjs) moves the same photo one CSS pixel per update behind 1, 8 and 24 controls at 2×. It compares opaque buttons, individual glass and shared rows at 1080p and 4K.
 
 ```sh
 npm ci --prefix site

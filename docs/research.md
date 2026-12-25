@@ -817,7 +817,7 @@ A [separate recording](https://github.com/cloakyard/glassloom/actions/runs/51755
 
 The [vGPU comparison](../scripts/webgpu/compare.py) renders the same stripe pattern and approximate track colors with Dawn on Mesa llvmpipe. It omits labels, outer shadows and browser composition. Moving controls, physical hardware and version 27 need separate checks.
 
-Use Node 24 with a WebGPU adapter. The first two commands run the regression checks without a simulator. For the comparison, install Pillow and NumPy and extract the held frame artifacts for each family and study into separate subdirectories of `captures/`. The repository retains the measurements after the workflow artifacts expire. Pass `--shader path/to/glass.wgsl` to test a saved revision against the same frames.
+Use Node.js LTS with a WebGPU adapter. The first two commands run the regression checks without a simulator. For the comparison, install Pillow and NumPy and extract the held frame artifacts for each family and study into separate subdirectories of `captures/`. The repository retains the measurements after the workflow artifacts expire. Pass `--shader path/to/glass.wgsl` to test a saved revision against the same frames.
 
 ```sh
 npm ci --prefix scripts/webgpu --ignore-scripts

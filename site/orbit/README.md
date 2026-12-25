@@ -4,7 +4,7 @@ Try the music player from the [Glassloom film](../../artwork/film/README.md) in 
 
 ## Run the player
 
-From a full checkout, use Node 24, npm and FFmpeg with WebP and MP3 encoding. Choose a new output name.
+From a full checkout, use Node.js LTS, npm and FFmpeg with WebP and MP3 encoding. Choose a new output name.
 
 ```sh
 npm ci --prefix site

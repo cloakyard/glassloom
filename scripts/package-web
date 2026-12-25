@@ -57,7 +57,7 @@ To change tools without closing search, keep their IDs stable and pass
 a new array to the sidebar's setItems method or the React items prop.
 
 For the optional React 19 example, stop the server with Ctrl+C. From the
-same glassloom-web folder, use Node.js 24 and a new sibling directory.
+same glassloom-web folder, use Node.js LTS and a new sibling directory.
 
     node create-react.mjs ../tone-editor
     cd ../tone-editor

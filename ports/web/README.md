@@ -6,7 +6,7 @@ This experimental JavaScript port shares [glass.wgsl](../../shaders/glass.wgsl) 
 
 This guide covers **0.3 development**. Get the [development ZIP or a minimal checkout](../../docs/integration.md#get-the-development-web-package) for the editors, React starter and automatic label contrast. The [published 0.2 ZIP](../../docs/integration.md#run-the-packaged-slider) contains the slider demos and GPU check.
 
-From the repository root, choose a new output directory. Use Node.js 24 and Python 3 (`py -3` on Windows). The [builder](build.mjs) uses Node built-ins and writes HTML, CSS, ES modules, the untouched WGSL file and the MIT license. The plain Web demo needs no npm install.
+From the repository root, choose a new output directory. Use the latest Node.js LTS release and Python 3 (`py -3` on Windows). The [builder](build.mjs) uses Node built-ins and writes HTML, CSS, ES modules, the untouched WGSL file and the MIT license. The plain Web demo needs no npm install.
 
 ```sh
 node ports/web/build.mjs ./volume-demo
@@ -52,7 +52,7 @@ Call `tools.open()` from an app shortcut. Escape returns to the field you were e
 
 ### Try the React editor
 
-From inside the generated Web folder or the extracted `glassloom-web` directory, use Node 24 and a new output directory. The generator copies local files. Only the install step downloads packages.
+From inside the generated Web folder or the extracted `glassloom-web` directory, use Node.js LTS and a new output directory. The generator copies local files. Only the install step downloads packages.
 
 ```sh
 node create-react.mjs ../tone-editor

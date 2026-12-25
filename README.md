@@ -108,7 +108,7 @@ For an existing app, run the same `cargo add` command in the package that owns t
 
 ### Try it in a browser
 
-[Move a lens over a glass panel](https://glassloom.cloakyard.com/showcase/interaction/) or [check GPU support](https://glassloom.cloakyard.com/check-gpu/). To run locally, [serve the 0.2 Web ZIP](docs/integration.md#run-the-packaged-slider) or [build 0.3 from source](docs/integration.md#get-the-development-web-package) with Node.js 24. The Web preview runs without Rust.
+[Move a lens over a glass panel](https://glassloom.cloakyard.com/showcase/interaction/) or [check GPU support](https://glassloom.cloakyard.com/check-gpu/). To run locally, [serve the 0.2 Web ZIP](docs/integration.md#run-the-packaged-slider) or [build 0.3 from source](docs/integration.md#get-the-development-web-package) with Node.js LTS. The Web preview runs without Rust.
 
 ## Development
 
@@ -130,7 +130,7 @@ In Git Bash with MSVC and the Windows SDK installed, run `python scripts/install
 
 ### Showcase
 
-Use Node.js 22.23.4 or newer and npm.
+Use the latest Node.js LTS and npm. To reproduce CI locally, match [the Node version](site/.node-version) and the `packageManager` entry in [site/package.json](site/package.json).
 
 ```sh
 npm --prefix site ci
