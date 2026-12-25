@@ -178,7 +178,13 @@ jobs:
       - name: Verify the extracted app in Chromium, Firefox and WebKit
         env:
           GLASSLOOM_WEB_PACKAGE: ${{ runner.temp }}/unpacked/glassloom-web
-        run: node site/scripts/test-web-consumer.mjs ${{ inputs.stress && '--stress' || '' }}
+        run: |
+          if [[ "${{ inputs.stress }}" == true ]]; then
+            node site/scripts/test-web-consumer.mjs --stress
+          else
+            node site/scripts/test-web-consumer.mjs --write
+            git diff --exit-code -- evidence/web/consumer.json
+          fi
       - name: Typecheck and run the React editor from the extracted ZIP
         env:
           GLASSLOOM_WEB_PACKAGE: ${{ runner.temp }}/unpacked/glassloom-web

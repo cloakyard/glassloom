@@ -328,6 +328,38 @@ export async function checkMediaSlider(page,src) {
     // playhead returns to exactly the same value within one pointermove.
     field.step = "any";
     const timeline = mountMediaSlider(field,{width:37,height:24,spring:{duration:100}});
+    // SwiftUI controls fixture, starting one quarter along the range.
+    // Re-grip 21 px from the new centre without a rail seek on down.
+    const commits = [];
+    field.onchange = ()=>commits.push(field.valueAsNumber);
+    const close = (expected) => {
+      if (Math.abs(field.valueAsNumber-expected)>.0001)
+        throw Error("Expected playhead "+expected+" got "+field.valueAsNumber);
+    };
+    for (const dir of ["ltr","rtl"]) {
+      field.dir = dir;
+      const at = x=>dir==="rtl" ? 252-x : x;
+      timeline.setValue(10);
+      const before = commits.length;
+      send("pointerdown",at(68));
+      send("pointermove",at(78));
+      close(10);
+      send("pointermove",at(184));
+      close(5+20*.670634925365448);
+      send("pointerup",at(184));
+      send("pointerdown",at(184));
+      close(5+20*.670634925365448);
+      send("pointerup",at(68));
+      close(10);
+      send("pointerdown",at(68));
+      send("pointermove",at(252));
+      close(25);
+      send("pointermove",at(0));
+      close(5);
+      send("pointercancel",at(0));
+      close(10);
+      if (commits.length!==before+2) throw Error("Wrong number of timeline commits");
+    }
     timeline.setValue(15);
     send("pointerdown",126);
     for (let i=0;i<60 && Number(timeline.thumb.dataset.lift||0)<1;i++) await next();
@@ -350,6 +382,14 @@ export async function checkMediaSlider(page,src) {
     send("pointercancel",126);
     timeline.destroy();
     field.oninput = null;
+    field.dir = "ltr";
+    const direct = mountMediaSlider(field,{width:37,touch:{dragThreshold:0}});
+    direct.setValue(10);
+    send("pointerdown",68);
+    send("pointermove",184);
+    close(10+20*116/215);
+    send("pointercancel",184);
+    direct.destroy();
     field.removeAttribute("step");
     // Disabling speed feedback must keep lift and native range editing.
     field.dir = "ltr";

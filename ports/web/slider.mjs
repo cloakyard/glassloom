@@ -3,10 +3,12 @@ import {bindContact, sameBox} from "./contact.mjs";
 // The native range retains labels, focus, keyboard and ordinary mouse handling.
 // Finger and pen previews use its own range/step sanitization, including decimal steps.
 export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewOnPress = false,
-  thumbOnly = false, mouse = false, onBegin, onEnd, onCancel, onOverrun, onSample} = {}) {
+  thumbOnly = false, mouse = false, touchThreshold = 0, touchGripRadius = gripRadius,
+  onBegin, onEnd, onCancel, onOverrun, onSample} = {}) {
   if (field.tagName !== "INPUT" || field.type !== "range") throw new TypeError("Expected a range input");
   if (!Number.isFinite(inset) || inset < 0) throw new RangeError("Invalid thumb inset");
-  if (!Number.isFinite(gripRadius) || gripRadius < 0) throw new RangeError("Invalid slider grip radius");
+  if (![gripRadius,touchGripRadius,touchThreshold].every(n=>Number.isFinite(n) && n>=0))
+    throw new RangeError("Invalid slider grip or touch threshold");
   const events = new AbortController(), {signal} = events;
   const original = field.style.touchAction, win = field.ownerDocument.defaultView;
   const isVertical = mode => /^(vertical|sideways)-/.test(mode);
@@ -44,17 +46,42 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     const fraction = (valueAsNumber-low)/(high-low);
     const down = coordinate(event);
     const center = origin + inset + span*(reversed ? 1-fraction : fraction);
-    const grip = Math.abs(down-center) <= gripRadius;
+    const relative = finger && touchThreshold>0 && step.toLowerCase()==="any";
+    const grip = Math.abs(down-center) <= (relative ? touchGripRadius : gripRadius);
     // At a limit the outer half of the thumb is beyond the track. Counting
     // that overhang as travel shifts the entire return stroke by half a thumb.
     const overhang = (valueAsNumber === low || valueAsNumber === high) &&
       (down < origin+inset || down > origin+length-inset);
     return {min,max,step,form,low,high,direction,writingMode,box,origin,span,reversed,down,grip,
+      length,fraction,threshold:relative && grip ? Math.min(touchThreshold,span/2) : 0,
       offset:grip && !overhang ? down-center : 0};
   }
   function position(event,final=true) {
     const {low,high,origin,span,reversed,grip,down,offset} = track;
     const at = coordinate(event);
+    if (track.threshold) {
+      // A continuous finger drag starts at the binding, even on an
+      // off-centre re-grip. Use the full rail for travel. The narrower
+      // span still positions the visible thumb and determines stretch.
+      const dx = at-down;
+      const travel = Math.max(0,Math.abs(dx)-track.threshold);
+      if (!travel) {
+        if (final) track.overrun = 0;
+        return start;
+      }
+      const direction = dx>0 ? 1 : -1;
+      const sign = reversed ? -direction : direction;
+      const remaining = (sign>0 ? 1-track.fraction : track.fraction)*track.length;
+      // A field flush with the edge of the screen has no space outside
+      // for continued travel. Close any remaining gap over the end cap.
+      const edge = direction>0 ? origin+track.length-at : at-origin;
+      const gap = Math.max(0,remaining-travel);
+      const cap = Math.min(inset,edge+travel);
+      const rest = edge<=0 ? 0 : edge<cap ? gap*edge/cap : gap;
+      if (final) track.overrun = direction*Math.max(0,travel-remaining,-edge);
+      if (!rest) return sign>0 ? high : low;
+      return sign>0 ? high-rest/track.length*(high-low) : low+rest/track.length*(high-low);
+    }
     // Preserve the exact value for a stationary thumb, even with step="any".
     const distance = at-offset-origin-inset;
     const clamped = Math.max(0,Math.min(span,distance));
