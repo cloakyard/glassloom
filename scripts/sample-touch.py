@@ -57,11 +57,12 @@ def align_drag(trace, down, move, up):
     return min(up, move+(trace["halfTravel"]-trace["firstMove"]))
 
 
-def drag_markers(runs):
-    # Taps can be shorter than a movie frame. Pair only full drags by
-    # their green markers, never renumber files after a missing contact.
-    return [(d, m, u) for (a, d), (b, m), (c, u) in zip(runs, runs[1:], runs[2:])
-            if (a, b, c) == (0, 1, 2)]
+def drag_markers(runs, *, keep_gaps=False):
+    # Taps can be shorter than a movie frame. Only a green move between
+    # two releases identifies a missing down without borrowing a timestamp.
+    return [(d if a == 0 else None, m, u)
+            for (a, d), (b, m), (c, u) in zip(runs, runs[1:], runs[2:])
+            if (b, c) == (1, 2) and (a == 0 or (keep_gaps and a == 2))]
 
 
 def slider_drags(pts, runs, paths):
@@ -94,19 +95,24 @@ def control_drags(pts, runs, folder):
         path = folder / (stem + ".json")
         direction = -1 if stem.endswith(("-return", "-off")) else 1
         inputs.append((stem[3:], path.name, json.loads(path.read_text()), offset, direction))
-    return sample_drags(pts, runs, inputs)
+    return sample_drags(pts, runs, inputs, keep_gaps=True)
 
 
-def sample_drags(pts, runs, inputs):
-    strokes = drag_markers(runs)
-    if len(strokes) != len(inputs):
-        raise ValueError(f"Expected {len(inputs)} complete drags, observed {len(strokes)}")
+def sample_drags(pts, runs, inputs, *, keep_gaps=False):
+    strokes = drag_markers(runs, keep_gaps=keep_gaps)
+    moves = sum(color == 1 for color, _ in runs)
+    if len(strokes) != len(inputs) or moves != len(inputs):
+        raise ValueError(f"Expected {len(inputs)} complete drags, observed {len(strokes)} pairs and {moves} moves")
     timeline = {}
     selected = {}
     for (name, filename, path, offset, direction), (d, m, u) in zip(inputs, strokes):
         trace = contacts(path)
         if (path[-1]["x"]-path[0]["x"])*direction <= 0:
             raise ValueError(f"Unexpected drag direction in {filename}")
+        if d is None:
+            timeline[name] = {"file": filename, "input": trace, "frames": {},
+                              "excluded": "Missing down marker between releases"}
+            continue
         down, move, up = (float(pts[i]) for i in (d, m, u))
         info = {"file": filename, "input": trace,
                 "down": down, "movementBegan": move, "up": up, "frames": {}}

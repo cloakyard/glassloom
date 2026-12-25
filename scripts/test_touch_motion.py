@@ -57,6 +57,15 @@ class TouchMotionTests(unittest.TestCase):
                 self.assertIn(("slider-repeat-return", "up", 80), selected[1950])
             self.assertIn(("slider-forward", "up", 80), selected[slot*200+150])
             self.assertIn(("switch-short", "up", 195), selected[len(pts)-50])
+            # The iPad movie showed blue, green, blue on the first
+            # picker drag. Keep its slot empty and the next drag aligned.
+            partial, frames = read(pts, runs[:6]+runs[7:], folder)
+            self.assertIn("Missing down", partial["picker-forward"]["excluded"])
+            self.assertFalse(partial["picker-forward"]["frames"])
+            self.assertEqual(partial["picker-return"], entries["picker-return"])
+            self.assertEqual(frames, selected)
+            with self.assertRaisesRegex(ValueError, "complete drags"):
+                read(pts, runs[:6]+runs[9:], folder)
             with self.assertRaisesRegex(ValueError, "complete drags"):
                 read(pts, runs[1:], folder)
 
