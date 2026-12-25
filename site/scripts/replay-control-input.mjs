@@ -258,14 +258,26 @@ async function replay({src,traces}) {
         momentum:{sampling:"delivered"},probes:hz===60 ? motion : undefined});
       if (grip.commits!==1 || (stale && grip.value!==grip.atLift))
         throw Error("Delivered pickup changed stale lift or commit count in "+trace.name);
+      // Test the late-input policy against the same packet clock. Never
+      // manufacture a stall by delaying a frame on the replay machine.
+      const down = trace.points[0];
+      const missed = down.delivered-down.seconds>=.45;
+      const recovery = trial(trace,hz,false,{threshold:"delivered",recorded:true,
+        momentum:{sampling:"delivered",lateInput:"settle"},probes:hz===60 ? motion : undefined});
+      if (missed ? recovery.commits || 252*Math.abs(recovery.value-down.bindings.slider)>=.0001 :
+          recovery.commits!==1 || (stale && recovery.value!==recovery.atLift) ||
+          (!stale && (recovery.value!==grip.value || recovery.atLift!==grip.atLift)))
+        throw Error("Late input leaked a commit or changed an ordinary release in "+trace.name);
       // Equal absolute errors can hide landings on opposite sides.
       const previous = landings.get(trace);
       if (previous && (252*Math.abs(previous.direct-direct.value)>=.0001 ||
           252*Math.abs(previous.grip-grip.value)>=.0001 ||
+          252*Math.abs(previous.recovery-recovery.value)>=.0001 ||
           252*Math.abs(previous.lift-grip.atLift)>=.0001 ||
           252*Math.abs(previous.delivered-delivered.value)>=.0001))
         throw Error("Cadence changed momentum in "+trace.name);
-      landings.set(trace,{direct:direct.value,delivered:delivered.value,grip:grip.value,lift:grip.atLift});
+      landings.set(trace,{direct:direct.value,delivered:delivered.value,grip:grip.value,
+        recovery:recovery.value,lift:grip.atLift});
       intervalError = 252*Math.abs(delivered.value-motion.at(-1).bindings.slider);
       if (hz===60) {
         const sampled = trial(trace,hz,false,{momentum:true,recorded:true,probes:motion});
@@ -275,7 +287,8 @@ async function replay({src,traces}) {
         const path = t=>motion.map((p,i)=>252*Math.abs(t.frames.at(i-motion.length).value-p.bindings.slider));
         releasePath = path(sampled);
         intervalPath = path(delivered);
-        packet = {lift:252*Math.abs(grip.atLift-expected),path:path(grip),
+        packet = {lift:252*Math.abs(grip.atLift-expected),path:path(grip),missed,stale,
+          recovery:252*Math.abs(recovery.value-motion.at(-1).bindings.slider),recoveryPath:path(recovery),
           idle:252*Math.abs(grip.value-motion.at(-1).bindings.slider)};
         earlyCount = motion.filter(p=>p.elapsed<=.125).length;
       }
@@ -304,8 +317,13 @@ try {
   browser = await engine.launch();
   // Use the actual fixture dimensions. A desktop-sized page would apply
   // tablet pickup to every phone stroke even if the track width matched.
+  // Load the package once per device geometry and appearance. Every
+  // trial still mounts and destroys its own controls and animation queue.
+  const groups = Map.groupBy(traces,t=>JSON.stringify(captures.get(t.folder)));
   const results = [];
-  for (const [folder,conditions] of captures) {
+  for (const group of groups.values()) {
+    const {folder} = group[0];
+    const conditions = captures.get(folder);
     const page = await browser.newPage({hasTouch:true,isMobile:engine!==firefox,...conditions});
     await page.route("http://localhost/**",route=>{
       const path = new URL(route.request().url()).pathname;
@@ -317,7 +335,6 @@ try {
     const {viewport,deviceScaleFactor} = conditions;
     assert.deepEqual(await page.evaluate(()=>[innerWidth,innerHeight,devicePixelRatio]),
       [viewport.width,viewport.height,deviceScaleFactor],folder);
-    const group = traces.filter(t=>t.folder===folder);
     results.push(...await page.evaluate(replay,{src:"/index.mjs",traces:group}));
     assert.deepEqual(await page.pageErrors(),[]);
     await page.close();
@@ -364,6 +381,11 @@ try {
         "pt, release",mean(comparison.flatMap(row=>row.packet.path)),"pt, idle",mean(comparison.map(row=>row.packet.idle)),
         "pt, within 0.5 pt",comparison.filter(row=>row.packet.idle<.5).length,"of",comparison.length,
         "improved",changed.filter(d=>d<-.0001).length,"worse",changed.filter(d=>d>.0001).length);
+      console.log("Late input,",comparison.filter(row=>row.packet.stale).length,"expired lifts,",
+        comparison.filter(row=>row.packet.missed).length,"expired presses, mean release error",
+        mean(comparison.flatMap(row=>row.packet.recoveryPath)),"pt, idle",
+        mean(comparison.map(row=>row.packet.recovery)),"pt, within 0.5 pt",
+        comparison.filter(row=>row.packet.recovery<.5).length,"of",comparison.length);
       console.log(comparison.length,"strokes, mean idle error",mean(comparison.map(row=>row.idle)),
         "pt, with momentum",mean(comparison.map(row=>row.projected)),"pt, peak",Math.max(...comparison.map(row=>row.projected)),"pt");
       for (const row of comparison) console.log(row.name,"idle",row.idle,"pt, with momentum",row.projected,"pt",

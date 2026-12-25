@@ -935,8 +935,11 @@ The [replay](../site/scripts/replay-control-input.mjs) used 52 iPad and 44 iPhon
 | Default precise seek | 34 | 6 | 8.87 pt |
 | Delivered momentum, automatic pickup | 65 | 13 | 2.04 pt |
 | Delivered momentum and pickup | 70 | 14 | 1.84 pt |
+| Both with [late input recovery](../ports/web/README.md#recover-delayed-touch-input) | 73 | 15 | 0.45 pt |
 
 The 1 ms window corrected two landings with delivered pickup and left 94 unchanged. The [new iPad recordings](https://github.com/cloakyard/glassloom/actions/runs/51804026038/job/160153572964) accounted for both new misses. One lift reached the app 2.14 s late and missed by 19.94 pt. The earlier 45 pt miss is also included. Switch and picker selections matched in all 648 confirmed trials per browser at 15, 30 and 60 Hz.
+
+Recovery changed four strokes. A press delayed by 1.63 s left the binding alone. Three established drags with lifts delayed by 0.74–2.14 s landed immediately at the projected value. Mean error over the release readings fell from 1.80 to 0.73 pt. The other 92 traces stayed unchanged. One fast phone return still missed by 27.33 pt. These are simulator measurements and need independent validation on physical touchscreens.
 
 The [iPhone comparison](https://github.com/cloakyard/glassloom/actions/runs/51804026038/job/160158032927) found a mean stripe-spacing difference of 0.060 pt and a rim difference of 12.37 levels out of 255 over nine held frames. Only one [iPad picker frame](https://github.com/cloakyard/glassloom/actions/runs/51804026038/job/160158032913) qualified. Both used software Vulkan and failed the default precise seek check.
 

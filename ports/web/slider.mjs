@@ -19,9 +19,11 @@ function momentum(settings) {
   if (settings!==true && (!settings || typeof settings!=="object" || Array.isArray(settings)))
     throw new TypeError("Expected slider momentum settings or a boolean");
   const {projection=99,minSpeed=100,maxTravel=48,velocityWindow=32,duration=450,
-    sampling="smoothed",lastWeight=.2,liftWindow=1,launch=sampling==="delivered" ? .25 : 1,
+    sampling="smoothed",lastWeight=.2,liftWindow=1,lateInput="precise",
+    launch=sampling==="delivered" ? .25 : 1,
     response=sampling==="delivered" ? .8*duration : duration} = settings;
   if (!["smoothed","delivered"].includes(sampling) || lastWeight>1 || launch>1 ||
+      (lateInput!=="precise" && !(lateInput==="settle" && sampling==="delivered")) ||
       response>duration || (duration && !response) ||
       ![projection,minSpeed,maxTravel,velocityWindow,duration,lastWeight,liftWindow,launch,response].every(n=>Number.isFinite(n) && n>=0))
     throw new RangeError("Invalid slider momentum");
@@ -29,7 +31,22 @@ function momentum(settings) {
   const curve = createSpring({duration});
   return {projection,minSpeed,maxTravel,velocityWindow,duration,curve,
     flight:response===duration ? curve : createSpring({duration:response}),
-    delivered:sampling==="delivered",lastWeight,liftWindow,launch};
+    delivered:sampling==="delivered",settle:lateInput==="settle",lastWeight,liftWindow,launch};
+}
+
+// The display can stall after the grip is established. A move and lift
+// delivered together after the spring has expired have never been painted.
+// Project once from the preceding binding, without showing the stale move
+// or starting an animation. A real hold or a fresh up keeps normal tracking.
+function settledValue(active,glide,value,released) {
+  const {kinetic:k,low,high,reversed,length} = active;
+  const gap = released-k.time;
+  if (!k.pending || !k.advance || !active.scrubbing || gap<0 || gap>glide.liftWindow ||
+      value<=low || value>=high || !glide.projection || Math.abs(k.speed)<glide.minSpeed)
+    return value;
+  const distance = Math.min(glide.maxTravel,Math.abs(k.speed)*glide.projection/1000);
+  const direction = Math.sign(k.speed)*(reversed ? -1 : 1);
+  return Math.max(low,Math.min(high,k.pending.from+direction*distance*(high-low)/length));
 }
 
 // The native range retains labels, focus, keyboard and ordinary mouse handling.
@@ -351,6 +368,13 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       if (!finger && event.pointerType !== "pen" && !((touching || mouse) && event.pointerType === "mouse")) return false;
       if (!field.isConnected || field.type !== "range" || field.matches(":disabled")) return false;
       event.preventDefault();
+      // A down that already expired must not steal focus, interrupt a
+      // newer release or publish a seek on a track that was never held.
+      if (finger && glide?.settle && touchThreshold!==0 && field.step.toLowerCase()==="any" &&
+          !reduced.matches && win.performance.now()-event.timeStamp>=glide.duration) {
+        if (!track) preview = field.value;
+        return false;
+      }
       // Catch the current presentation, never the old projected target.
       if (track?.coast) {
         track.coast.check();
@@ -398,6 +422,9 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       if (finger && !axis && (event.type !== "pointerup" || track.grip)) return;
       if (finger && axis && axis !== (vertical ? "y" : "x")) return;
       const active = track;
+      const k = active.kinetic;
+      const late = k && glide.settle && !reduced.matches &&
+        win.performance.now()-event.timeStamp>=glide.duration;
       // A single packet may include both pickup and reversal. Integrate
       // each intermediate contact in order without exposing a transient
       // value. Stepped ranges keep the browser's own quantization.
@@ -414,14 +441,33 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
         }
       }
       if (path) for (const point of history) {
-        if (active.kinetic && !glide.delivered) sampleSpeed(point);
+        if (k && !glide.delivered) sampleSpeed(point);
         const fraction = sampleFraction(point);
-        onSample?.(point.timeStamp,active.span,fraction);
+        if (!late) onSample?.(point.timeStamp,active.span,fraction);
         if (track!==active) return;
       }
-      if (active.kinetic) sampleSpeed(event);
+      if (k) sampleSpeed(event);
+      const value = position(event);
+      if (late) {
+        if (event.type==="pointermove") {
+          // The next event can still cancel, resume normal tracking or
+          // replace this packet. Keep only the last two positions.
+          const pending = k.pending ??= {value:field.valueAsNumber};
+          if (k.at!==pending.at) {
+            pending.from = pending.value;
+            pending.at = k.at;
+          }
+          pending.value = Number(value);
+        } else {
+          // Still inside bindContact's interruption guards. A synchronous
+          // input handler can revoke this release before change is sent.
+          write(settledValue(active,glide,value,event.timeStamp));
+        }
+        return;
+      }
+      if (k?.pending) k.pending = undefined;
       const previous = preview;
-      write(position(event));
+      write(value);
       if (track===active && (previous!==preview || path))
         onSample?.(event.timeStamp,active.span);
       // The final coordinate may already be back inside the rail. Release

@@ -1515,7 +1515,7 @@ With `true`, speed is smoothed across samples, including coalesced contacts. Thi
 
 Choose pickup and release independently. For example, a tablet that delivers a crossing at 15 px followed by one event containing 21 and 27 px advances 12 px with delivered pickup and 6 px with automatic pickup. To use delivered events for both phases, set `touch: {dragThreshold: "delivered", momentum: {sampling: "delivered"}}`. On `mountTouchSlider`, the corresponding options are `touchThreshold` and `touchMomentum`.
 
-A slow release moves slightly and returns to the lift value. A fast release keeps the last moving speed, even after holding still. If the browser delivers the release at least one `duration` late, the slider commits at the lift position immediately. When the release is older than the thumb’s release duration, the lens clears without replaying its animation. To tune momentum, replace `true` with an object. Values are nonnegative.
+A slow release moves slightly and returns to the lift value. A fast release keeps the last moving speed, even after holding still. By default, a release delayed by at least one `duration` commits the lift position immediately. When the release is older than the thumb’s release duration, the lens clears without replaying its animation. To tune momentum, replace `true` with an object. Numeric options are nonnegative.
 
 | Option | Default | Effect |
 | --- | ---: | --- |
@@ -1524,6 +1524,7 @@ A slow release moves slightly and returns to the lift value. A fast release keep
 | `maxTravel` | 48 | Maximum travel in CSS px, bounded by the rail ends |
 | `sampling` | `"smoothed"` | Use `"delivered"` for the two most recent moving intervals |
 | `lastWeight` | 0.2 | Weight of the newest interval from 0 to 1 in delivered mode. The previous interval gets the rest. |
+| `lateInput` | `"precise"` | With delivered sampling, choose `"settle"` to skip expired presses and recover a delayed final movement. |
 | `liftWindow` | 1 | In delivered mode, count the last move only once if the finger lifts within this many milliseconds of it. Set to 0 to require identical timestamps. |
 | `velocityWindow` | 32 | Milliseconds of smoothing in smoothed mode |
 | `duration` | 450 | Milliseconds until the release commits |
@@ -1533,6 +1534,22 @@ A slow release moves slightly and returns to the lift value. A fast release keep
 Use `launch` and `response` to change how a fast drag settles without changing its destination or commit time. Slow returns use the full duration and speed.
 
 Zero `duration`, `velocityWindow` or `maxTravel` disables coasting. Reduce Motion, a zero-duration media spring, bare-track presses, direct tracking, fixed steps, mouse, pen and keyboard keep precise seeking. For a plain range use `mountTouchSlider(field, {touchThreshold: "auto", touchMomentum: true})`. The same settings object works in place of `true`.
+
+### Recover delayed touch input
+
+For a timeline that should coast even when the main thread stalls, opt in on a continuous range.
+
+```js
+const scrubber = mountMediaSlider(field, {
+  touch: {
+    dragThreshold: "delivered",
+    momentum: {sampling: "delivered", lateInput: "settle"},
+  },
+  invalidate: () => surface?.invalidate(),
+});
+```
+
+If the initial press is already one `duration` late, the control ignores it. During a drag it skips expired previews. If the last move and lift both arrive late with timestamps within `liftWindow`, a fast drag can commit the projected position immediately. The control uses the two most recent positions and skips the expired animation. Fresh movement resumes tracking. Cancellation or a replacement value still takes precedence.
 
 ## Search a collection
 

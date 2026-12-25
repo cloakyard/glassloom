@@ -776,6 +776,50 @@ export async function checkMediaSlider(page,src) {
         throw Error("Expired grip left a delayed seek or glass animation");
     });
     delivered.destroy();
+    const settle = mountMediaSlider(field,{width:37,touch:{dragThreshold:10,
+      momentum:{sampling:"delivered",lateInput:"settle"}},onEnd:()=>ends++});
+    withClock(()=>{
+      for (const dir of ["ltr","rtl"]) for (const result of ["settle","cancel","replace","resume","missed"]) {
+        field.dir = dir;
+        const at = x=>dir==="rtl" ? 252-x : x;
+        settle.setValue(15);
+        ends = commits.length = 0;
+        let previews = 0;
+        field.oninput = ()=>previews++;
+        const missed = result==="missed";
+        const start = time-(missed ? 1600 : 0);
+        send("pointerdown",126,start);
+        for (const [ms,x] of [[50,150],[100,158]]) {
+          advance(50);
+          send("pointermove",at(x),start+ms);
+        }
+        const live = missed ? 15 : 15+20*22/252;
+        close(live);
+        advance(900);
+        const previous = previews;
+        // Last packet spans 6 px. Don't publish that expired position
+        // even briefly. The two moving intervals predict 15.048 px.
+        const last = packet(at(164),start+150);
+        Object.defineProperty(last,"getCoalescedEvents",{value:()=>[packet(at(162),start+140),last]});
+        field.dispatchEvent(last);
+        close(live);
+        if (previews!==previous) throw Error("Stalled packet leaked a preview");
+        if (result==="cancel") send("pointercancel",at(164),time);
+        if (result==="replace") field.oninput = ()=>settle.setValue(9);
+        if (result==="resume") send("pointermove",at(174),time);
+        send("pointerup",at(result==="resume" ? 174 : 164),result==="resume" ? time : start+150);
+        if (result==="settle" && (previews!==previous+1 || frames.size || settle.thumb.hasAttribute("data-lift")))
+          throw Error("Stale lift replayed a spring or exposed intermediate values");
+        advance(600);
+        close(result==="settle" ? live+20*15.048/252 : result==="resume" ? 15+20*38/252 :
+          result==="replace" ? 9 : 15);
+        if (commits.length!==Number(result==="settle" || result==="resume") ||
+            (missed && (ends || previews)) || frames.size)
+          throw Error("Invalid stalled edit lifetime "+dir+" "+result);
+        field.oninput = null;
+      }
+    });
+    settle.destroy();
     field.removeAttribute("step");
     // Disabling speed feedback must keep lift and native range editing.
     field.dir = "ltr";
