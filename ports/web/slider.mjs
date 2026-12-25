@@ -101,15 +101,23 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       const direction = dx>0 ? 1 : -1;
       const room = direction>0 ? origin+track.length-down : down-origin;
       const distance = Math.abs(dx);
-      // A tablet crossing at 10–11 pt left one more outward sample
-      // before editing, reaching 15 pt on the faster SwiftUI strokes.
-      // Keep the normal limit if the first event skips the entire band.
+      // Tablet pickup includes one outward sample after crossing
+      // 10 pt. The first crossing can skip straight to 12–12.5 pt.
+      // Require a preceding sample on that side for such a jump, so
+      // a sparse drag directly to 12 pt retains the ordinary threshold.
       if (track.crossing!=null) {
+        const previous = direction*track.crossing;
         if (distance>=room/2) track.crossing = null;
-        else if (direction*track.crossing>=compactPickup && distance>Math.abs(track.crossing)) {
+        else if (previous>=compactPickup && distance>previous) {
           track.threshold = Math.min(distance,fastestPickup,span/2);
           track.crossing = null;
-        } else track.crossing = distance>=track.threshold ? null : dx;
+        } else if (distance<track.threshold) track.crossing = dx;
+        else if (previous>0 && distance<fastestPickup) {
+          // Hold the value here. A fractional preview at the crossing
+          // would move backwards when the next sample sets the origin.
+          track.threshold = Math.min(distance,span/2);
+          track.crossing = dx;
+        } else track.crossing = null;
       }
       const threshold = Math.min(track.threshold,Math.max(0,room/2));
       // Once fully engaged, ease back through the original grip instead of

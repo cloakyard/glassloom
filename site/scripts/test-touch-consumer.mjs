@@ -362,6 +362,22 @@ export async function checkMediaSlider(page,src) {
       send("pointermove",42);
       if (Math.abs(field.valueAsNumber-(10-20*15/252))>.0001) throw Error("Tablet reversal changed pickup");
       send("pointercancel",42);
+      // A medium-speed tablet stroke crosses both 10 and 12 px
+      // in one move. The value must stay fixed through the next sample
+      // even when all three positions arrive in separate frames.
+      send("pointerdown",68);
+      const pickup = [77.5,80.5,83].map(sample);
+      let inputs = 0;
+      const count = ()=>inputs++;
+      field.addEventListener("input",count);
+      if (grouped) Object.defineProperty(pickup[2],"getCoalescedEvents",{value:()=>pickup});
+      else for (const point of pickup.slice(0,2)) field.dispatchEvent(point);
+      field.dispatchEvent(pickup[2]);
+      field.removeEventListener("input",count);
+      if (inputs || field.valueAsNumber!==10) throw Error("Tablet crossing previewed a false start");
+      send("pointermove",134);
+      if (Math.abs(field.valueAsNumber-(10+20*51/252))>.0001) throw Error("Tablet missed the second sample");
+      send("pointercancel",134);
       // At three times the requested speed, all four 66 pt SwiftUI
       // drags advanced 51 pt by lift. Keep the release observation
       // independent of the subsequent native deceleration.
