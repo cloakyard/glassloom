@@ -3,7 +3,7 @@ import {bindContact, sameBox} from "./contact.mjs";
 // The native range retains labels, focus, keyboard and ordinary mouse handling.
 // Finger and pen previews use its own range/step sanitization, including decimal steps.
 export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewOnPress = false,
-  thumbOnly = false, mouse = false, onBegin, onEnd, onCancel, onOverrun} = {}) {
+  thumbOnly = false, mouse = false, onBegin, onEnd, onCancel, onOverrun, onSample} = {}) {
   if (field.tagName !== "INPUT" || field.type !== "range") throw new TypeError("Expected a range input");
   if (!Number.isFinite(inset) || inset < 0) throw new RangeError("Invalid thumb inset");
   if (!Number.isFinite(gripRadius) || gripRadius < 0) throw new RangeError("Invalid slider grip radius");
@@ -173,6 +173,9 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       // scroll or interruption still owns the rollback until pointerup.
       if (previewOnPress && track && !track.grip && ownsTrack()) write(position(event));
       if (!track) return false;
+      // A track tap sets the initial position. Only travel after this
+      // preview can stretch the thumb. Use the original input clock.
+      onSample?.(event.timeStamp,track.span);
     },
     move({axis},event) {
       if (!ownsTrack()) return cancel();
@@ -181,7 +184,9 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       if (finger && !axis && (event.type !== "pointerup" || track.grip)) return;
       if (finger && axis && axis !== (vertical ? "y" : "x")) return;
       const active = track;
+      const previous = preview;
       write(position(event));
+      if (track===active && previous!==preview) onSample?.(event.timeStamp,active.span);
       if (finger && axis && track===active && event.type==="pointermove") onOverrun?.(active.overrun);
     },
     end({axis}) {

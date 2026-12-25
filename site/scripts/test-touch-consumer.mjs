@@ -310,6 +310,19 @@ export async function checkMediaSlider(page,src) {
           elastic.rail.style.getPropertyValue("--gl-pull-left")) throw Error("Stale tension after cancellation");
     }
     elastic.destroy();
+    // Disabling speed feedback must keep lift and native range editing.
+    field.dir = "ltr";
+    const quiet = mountMediaSlider(field,{width:37,height:24,spring:{duration:100,velocityWindow:0}});
+    quiet.setValue(15);
+    send("pointerdown",126);
+    for (let i=0;i<60 && Number(quiet.thumb.dataset.lift||0)<1;i++) await next();
+    await new Promise(resolve=>setTimeout(resolve,180));
+    send("pointermove",202);
+    await next();
+    if (field.valueAsNumber<=15 || Math.abs(quiet.thumb.getBoundingClientRect().width-57)>.15)
+      throw Error("Slider velocity override changed the lift or added stretch");
+    send("pointercancel",202);
+    quiet.destroy();
     form.remove();
     return changes;
   },src);

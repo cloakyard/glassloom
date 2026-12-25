@@ -120,7 +120,7 @@ const dock = mountTabDock(tabs, {adaptive: {
 | Setting | Default and behavior |
 | --- | --- |
 | `breakpoints` | Positive CSS pixels. Short layout takes priority at width ≥ `shortWidth` (520) and height ≤ `shortHeight` (560). Otherwise `tablet` (700) and `wide` (1000) are minimum widths. Keep `tablet < wide`. |
-| `adaptive.spring` | `duration` is the spring period in ms (350). Zero or Reduce Motion skips all tab animation. `reversalImpulse` (0.16) sets the return speed as a fraction of the non-overshooting limit, from 0 to 1. `velocityWindow` (40 ms) smooths the speed of a committed drag. Set it to zero to release from rest. |
+| `adaptive.spring` | `duration` is the spring period in ms (350). Zero or Reduce Motion skips all tab animation. `reversalImpulse` (0.16) sets the return speed as a fraction of the non-overshooting limit, from 0 to 1. `velocityWindow` (40 ms) smooths drag speed. A flick after a hold carries momentum. Pausing before release lets it fade. Set the window to zero to release from rest. |
 | `adaptive.spring.lift`, `adaptive.spring.bounce` | `lift` adds 0–4 CSS pixels per edge while pressed (3). Set it to zero to disable the effect. `bounce` controls the press spring (0.25, from 0 up to but excluding 1). Travel between tabs stays smooth. |
 | `adaptive.spring.minimumLift`, `releaseDuration`, `releaseBounce` | All three belong inside `adaptive.spring`. A tap sustains lift for up to 72 ms by default, capped at a quarter of the travel period. Release inherits the press period (65% of the travel period) and bounce. Override either independently. Selection commits immediately. |
 | `dock.lift` | Read the current lift from 0 to 1 in the layer's material callback. It follows the spring through release, including quick taps, and stays at zero with Reduce Motion. |
@@ -1473,7 +1473,9 @@ At mount, a coarse pointer such as a touchscreen selects a 37 × 24 px resting t
 
 Pulling a finger past either stop stretches the rail and thumb together. The value stays at the limit and the hit area stays fixed. `touch.endTravel` caps this extra travel in CSS pixels (6 by default, 0 disables it). `touch.endCompression` sets the maximum fraction of rail thickness lost during that pull (default 0.36, from 0 up to but excluding 1). Reduce Motion disables the elastic pull.
 
-Set `touch.trackExpansion` or `pointer.trackExpansion` to add that many CSS pixels at full lift without changing the hit area. Both default to 0. Edge dispersion defaults to 0.2 CSS px for touch and 0.1 for a pointer. The default spring uses a 235 ms duration and 0.24 bounce. Reduce Motion keeps the enlarged thumb stationary relative to the playhead.
+Set `touch.trackExpansion` or `pointer.trackExpansion` to add that many CSS pixels at full lift without changing the hit area. Both default to 0. Edge dispersion defaults to 0.2 CSS px for touch and 0.1 for a pointer.
+
+The default spring uses a 235 ms duration and 0.24 bounce. `spring.velocityWindow` smooths drag speed over 40 ms. Set it to `0` to disable speed-based stretch while keeping the thumb lift and elastic end stops. Reduce Motion keeps the enlarged thumb stationary relative to the playhead.
 
 ## Search a collection
 

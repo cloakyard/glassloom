@@ -1,5 +1,5 @@
 import {bindContact} from "./contact.mjs";
-import {controlLift,createSpring} from "./spring.mjs";
+import {controlLift,createSpring,dragSpeed} from "./spring.mjs";
 import {editorBreakpoints, editorDefaults, watchEditorSpace} from "./editor-space.mjs";
 
 const translate = (x,y) => "translate("+x+"px,"+y+"px)";
@@ -315,14 +315,13 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         const at = limit && spring.duration ? edge+limit*Math.tanh((raw-edge)/limit) : edge;
         // Filter actual lens travel, including the resisted portion.
         // Equal speeds sampled at 60 and 120 Hz give the same response.
-        const dt = e.timeStamp-drag.time;
-        if (spring.velocityWindow && dt > 0) {
-          const speed = (at-grip.left-drag.offset)*1000/dt;
-          drag.speed += (speed-drag.speed)*-Math.expm1(-dt/spring.velocityWindow);
-          drag.time = e.timeStamp;
-          drag.offset = at-grip.left;
+        const offset = at-grip.left, delta = offset-drag.offset;
+        if (delta || e.type === "pointerup") {
+          drag.speed = dragSpeed(drag.speed,delta,e.timeStamp-drag.time,spring.velocityWindow);
+          drag.time = Math.max(drag.time,e.timeStamp);
+          drag.offset = offset;
+          if (e.type !== "pointerup") lens.move(drag.speed,limit ? Math.abs(at-edge)/limit : 0);
         }
-        if (e.type !== "pointerup") lens.move(drag.speed,limit ? Math.abs(at-edge)/limit : 0);
         place(grip,area,at);
       }
     },

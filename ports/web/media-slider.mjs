@@ -1,17 +1,17 @@
 import {mountTouchSlider} from "./slider.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
-import {controlLift} from "./spring.mjs";
+import {controlLift,dragSpeed} from "./spring.mjs";
 import {GlassProfiles} from "./profiles.mjs";
 import {editorLayer} from "./surface.mjs";
 
 // Keep the range's hit box and end stops still. The rail and thumb can
 // stretch together, then sleep during a stationary hold.
-function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,spring,instant,invalidate}) {
+function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,spring,velocityWindow,instant,invalidate}) {
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   const native = win.matchMedia("(forced-colors: active), (prefers-contrast: more)");
   let height = restHeight;
   let size = pointer, frame = 0, held = false;
-  let at = 0, last = 0, speed = 0, span = 0;
+  let at = 0, sampledAt, last = 0, speed = 0, span = 0;
   let pull = 0, offset = 0, compression = 0;
   function schedule() {
     if (!frame && !signal.aborted) frame = win.requestAnimationFrame(draw);
@@ -57,6 +57,7 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     win.cancelAnimationFrame(frame);
     spring.reset();
     speed = pull = 0;
+    sampledAt = undefined;
     if (held) spring.press(win.performance.now());
     draw(win.performance.now());
   }
@@ -76,23 +77,25 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     press(type,started) {
       held = true;
       speed = pull = 0;
-      last = 0;
-      span = rail.getBoundingClientRect().width-width;
+      sampledAt = undefined;
       height = el.offsetHeight || restHeight;
       size = type === "touch" ? touch : pointer;
       el.dataset.contact = type;
       spring.press(started);
       schedule();
     },
-    move(fraction) {
-      if (!held || reduced.matches || instant || (last && fraction===at)) return;
-      const now = win.performance.now(), dt = now-last;
-      if (last && dt>0) {
-        const v = Math.max(-1200,Math.min(1200,(fraction-at)*span*1000/dt));
-        speed += (v-speed)*-Math.expm1(-dt/40);
+    move(fraction,time,length) {
+      span = length;
+      if (!held || reduced.matches || native.matches || instant || !velocityWindow || !size.stretch) return;
+      if (sampledAt!=null) {
+        if (fraction===at) return;
+        time = Math.max(time,sampledAt);
+        const v = dragSpeed(speed,(fraction-at)*span,time-sampledAt,velocityWindow);
+        speed = Math.max(-1200,Math.min(1200,v));
+        last = win.performance.now();
         schedule();
       }
-      last = now;
+      sampledAt = time;
       at = fraction;
     },
     release(cancelled = false) {
@@ -203,13 +206,13 @@ export function mountMediaSlider(field,options = {}) {
   const touch = {width:57,height:37,stretch:4,zoom:1.08,dispersion:.2,trackExpansion:0,
     endTravel:6,endCompression:.36,...options.touch};
   const pointer = {width:coarse ? 44 : 30,height:coarse ? 28 : 24,stretch:3,zoom:1.18,dispersion:.1,trackExpansion:0,...options.pointer};
-  const timing = {duration:235,bounce:.24,...options.spring};
+  const timing = {duration:235,bounce:.24,velocityWindow:40,...options.spring};
   const spring = controlLift(timing);
   if (!host || host.classList.contains("gl-media-slider") || field.tagName!=="INPUT" ||
       field.type!=="range" || win.getComputedStyle(field).writingMode!=="horizontal-tb")
     throw new TypeError("Expected a horizontal range in its own container");
   if (![width,height,touch.width,touch.height,pointer.width,pointer.height].every(n=>Number.isFinite(n)&&n>0) ||
-      ![gripRadius,touch.stretch,pointer.stretch,touch.trackExpansion,pointer.trackExpansion,touch.endTravel].every(n=>Number.isFinite(n)&&n>=0) ||
+      ![gripRadius,touch.stretch,pointer.stretch,touch.trackExpansion,pointer.trackExpansion,touch.endTravel,timing.velocityWindow].every(n=>Number.isFinite(n)&&n>=0) ||
       !(Number.isFinite(touch.endCompression) && touch.endCompression>=0 && touch.endCompression<1) ||
       ![touch.zoom,pointer.zoom].every(n=>Number.isFinite(n)&&n>=1) ||
       ![touch.dispersion,pointer.dispersion].every(n=>Number.isFinite(n)&&n>=0&&n<=1))
@@ -229,17 +232,18 @@ export function mountMediaSlider(field,options = {}) {
     return high>low ? Math.max(0,Math.min(1,(field.valueAsNumber-low)/(high-low))) : 0;
   }
   const config = {win,signal,rail,thumb,width,restHeight:height,touch,pointer,spring,
-    instant:timing.duration===0,invalidate,fraction};
+    instant:timing.duration===0,velocityWindow:timing.velocityWindow,invalidate,fraction};
   const motion = thumbMotion(config);
+  let displayed;
   function refresh() {
     if (signal.aborted) return;
     const f = fraction();
+    displayed = f;
     rail.style.setProperty("--progress","calc("+100*f+"% + "+(1-2*f)*width/2+"px)");
     // At the stops the whole rail is filled or empty. The value still
     // positions the centre of the thumb half a cap inside the track.
     if (f===0 || f===1) rail.style.setProperty("--gl-end-fill",100*f+"%");
     else rail.style.removeProperty("--gl-end-fill");
-    motion.move(f);
     if (thumb.hasAttribute("data-lift")) invalidate();
   }
   let started;
@@ -249,6 +253,7 @@ export function mountMediaSlider(field,options = {}) {
   const slider = mountTouchSlider(field,{
     inset:width/2,gripRadius,mouse:true,previewOnPress:true,thumbOnly:touch.thumbOnly,
     onOverrun:motion.overrun,
+    onSample(time,span) { motion.move(displayed,time,span); },
     onBegin(type) {
       motion.press(type,started);
       onBegin?.(type);
@@ -260,10 +265,6 @@ export function mountMediaSlider(field,options = {}) {
       refresh();
     },
   });
-  // Seed velocity after a bare-track preview, or immediately on a grip.
-  field.addEventListener("pointerdown",event=>{
-    if (event.isPrimary && event.button===0) motion.move(fraction());
-  },{signal});
   field.addEventListener("input",refresh,{signal});
   field.getRootNode().addEventListener("reset",e=>{
     if (e.target===field.form) win.queueMicrotask(()=>{

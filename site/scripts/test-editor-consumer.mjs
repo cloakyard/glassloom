@@ -1160,7 +1160,7 @@ async function checkEditorOptions(page,src) {
     instant.destroy();
     // Deliver the same 96 pt drag at two input rates. A stationary hold
     // must dissipate launch speed without changing the selected panel.
-    function release(samples,wait,velocityWindow) {
+    function release(samples,wait,velocityWindow,dwell=0,duration=100) {
       const changes = [];
       const dock = mountTabDock(bar,{selection:"a",onChange:key => changes.push(key),
         adaptive:{container:host,spring:{velocityWindow}}});
@@ -1173,8 +1173,8 @@ async function checkEditorOptions(page,src) {
         first.dispatchEvent(event);
       }
       send("pointerdown",0,0);
-      for (let i=1;i<=samples;i++) send("pointermove",96*i/samples,100*i/samples);
-      send("pointerup",96,100+wait);
+      for (let i=1;i<=samples;i++) send("pointermove",96*i/samples,dwell+duration*i/samples);
+      send("pointerup",96,dwell+duration+wait);
       if (changes.join() !== "b") throw Error("Release did not commit once");
       const indicator = dock.indicator;
       const [animation] = indicator.getAnimations();
@@ -1189,6 +1189,11 @@ async function checkEditorOptions(page,src) {
     const held = release(12,400,40), idle = release(12,0,0);
     if (Math.abs(fast-dense) > .1 || Math.abs(held-idle) > .1 || fast-held < 5)
       throw Error("Unexpected release speeds "+[fast,dense,held,idle]);
+    // One sparse flick after a long quiet hold still carries momentum.
+    // Repeated time stamps are common when input clocks are rounded.
+    const afterHold = release(1,0,40,800,16), batched = release(3,0,40,0,0);
+    if (afterHold-held < 5 || batched-held < 5 || Math.abs(release(3,400,40,0,0)-idle) > .1)
+      throw Error("Lost the last flick or kept its momentum after a pause "+[afterHold,batched,held]);
     // Unequal tab widths must not jump at launch or during a reversal.
     first.style.flex = "0 0 100px";
     const unequal = mountTabDock(bar,{selection:"a",adaptive:{container:host}});

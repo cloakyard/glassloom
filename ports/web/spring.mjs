@@ -34,6 +34,19 @@ export function createSpring({duration = 350, bounce = 0} = {}) {
   return {sample,omega,firstZero};
 }
 
+// Smooth signed displacement over elapsed input time. A quiet hold ages
+// the old speed fully, but the first move after it is recent travel.
+// Integrating distance also preserves moves with identical timestamps.
+const oneWindow = -Math.expm1(-1);
+export function dragSpeed(speed,distance,elapsed,windowMs) {
+  if (!windowMs) return 0;
+  const interval = Math.max(Number.EPSILON,windowMs);
+  const age = Math.max(0,elapsed)/interval;
+  const lost = -Math.expm1(-age);
+  const weight = age > 1 ? oneWindow : age ? lost/age : 1;
+  return (1-lost)*speed+distance*1000/interval*weight;
+}
+
 // A short tap can start and end between two frames. Give its pressure
 // pulse time to rise without delaying selection, seeking or cancellation.
 // Evaluate the release analytically, even after a skipped display frame.

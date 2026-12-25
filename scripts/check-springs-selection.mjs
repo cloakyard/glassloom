@@ -1,6 +1,20 @@
 import assert from "node:assert/strict";
 import {selectionMotion} from "../ports/web/selection-motion.mjs";
-import {createSpring} from "../ports/web/spring.mjs";
+import {createSpring,dragSpeed} from "../ports/web/spring.mjs";
+
+// A 600 px/s sweep followed by a 300 px/s reversal. Coalescing or
+// splitting either leg must preserve the release velocity.
+for (const hz of [30,60,90,120,144]) {
+  let speed = 0;
+  const dt = 1000/hz;
+  for (const v of [600,-300])
+    for (let i=0;i<hz/3;i++) speed = dragSpeed(speed,v/hz,dt,40);
+  const retained = Math.exp(-1000/120);
+  const expected = 600*(1-retained)*retained-300*(1-retained);
+  assert(Math.abs(speed-expected)<1e-8,`drag changed direction differently at ${hz} Hz`);
+}
+assert.equal(dragSpeed(dragSpeed(0,10,0,40),-10,0,40),0);
+assert.equal(dragSpeed(100,50,16,0),0);
 
 // One gesture, identical input timestamps. A delayed frame must not
 // apply the final direction to the entire preceding interval.
