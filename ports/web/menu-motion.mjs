@@ -281,10 +281,17 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   // A single contact can reveal a menu, browse and invoke a command.
   // Bind to the opener since a finger retains capture through the reveal.
   function attach(opener,open,close) {
-    let shown, timer, anchor;
+    let shown, timer, anchor, pressure;
     const expanded = () => opener.getAttribute("aria-expanded")==="true";
+    function settle() {
+      pressure?.cancel();
+      pressure = undefined;
+    }
     function show() {
       win.clearTimeout(timer);
+      // Measure the original button, even if a quick slide interrupted
+      // the press. A real move of its parent still cancels the opening.
+      settle();
       if (shown || expanded() || opener.matches(':disabled,[aria-disabled="true"]') ||
           !sameBox(anchor,opener.getBoundingClientRect())) return;
       open();
@@ -306,9 +313,24 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         anchor = opener.getBoundingClientRect();
         shown = false;
         opener.setAttribute("data-gl-menu-pressed","");
-        timer = win.setTimeout(show,260);
+        // The held SwiftUI trigger grows from 119 × 51 to about
+        // 136 × 58 pt. Bound the reach for wide toolbar titles. Let
+        // the pressure subside before the menu replaces the button.
+        const hold = 260;
+        if (!reduced.matches && opener.animate) {
+          const scale = 1+Math.min(.14,17/Math.max(1,anchor.width,anchor.height));
+          pressure = opener.animate([
+            {scale:"1",easing:"cubic-bezier(.3,0,.3,1)"},
+            {scale:String(scale),offset:.62},
+            {scale:String(scale),offset:.78,easing:"ease-in-out"},
+            {scale:"1"},
+          ],{duration:hold,composite:"add"});
+          reduced.addEventListener("change",settle,{signal:lifetime});
+        }
+        timer = win.setTimeout(show,hold);
         lifetime.addEventListener("abort",()=>{
           win.clearTimeout(timer);
+          settle();
           opener.removeAttribute("data-gl-menu-pressed");
         },{once:true});
       },

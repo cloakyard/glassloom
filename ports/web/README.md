@@ -605,7 +605,9 @@ Label each icon button with `aria-label` and attach its action to the original b
 
 Menus open at full size with a mouse or keyboard, including Shift+F10 on a row. With touch, the menu expands over its button and opens upward when there’s more room above. Row menus expand from the contact point. Tap to open, or hold and slide to an enabled item. Lift to choose it. Sliding past the rows and lifting clears the preview and keeps the menu open. Tap outside to dismiss. Short lists also support sliding after opening. Longer lists keep native scrolling.
 
-Labels fade in as the opening clears them. The highlight glides between visible commands while their labels stay still. Lifting selects the command under your finger, even while the highlight is moving. Reduce Motion makes the highlight follow immediately. Set `--gl-menu-highlight` to customise its fill. Changing the list or disabling a command during a slide cancels the gesture. Press an arrow key to switch to keyboard highlighting.
+Hold a toolbar or command button to see it brighten and lift. The menu opens from the button’s resting bounds. Press an arrow key to reveal the focused command immediately. Closing midway reverses the visible outline. Tree and table menus return to the original contact point if the row is still there.
+
+Only visible commands accept a slide. The highlight follows your finger while the labels stay still. Lifting chooses the row under your finger even if the highlight is catching up. Changing the list or disabling a command during a slide cancels the gesture. Set `--gl-menu-press` for the button wash and `--gl-menu-highlight` for the row fill. Reduce Motion skips the lift, reveal, glide and return.
 
 Dismissal releases the commands and restores focus immediately. An empty surface briefly folds back into the button. Tap the same button again to catch the surface mid-return when the button and panel bounds are unchanged. Reduce Motion skips both animations.
 
@@ -1506,7 +1508,7 @@ const scrubber = mountMediaSlider(field, {
 
 The lens starts closing at lift. The native range keeps sending `input` as its value moves. Use those events for the time label and `change` for the single seek at rest. Keep playback updates paused until `onEnd`. Catching the moving thumb commits its visible value before a new edit begins. Escape or `scrubber.cancel()` rolls the edit back. Calling `scrubber.setValue(seconds)` replaces it silently.
 
-A slow release moves slightly and returns to the lift value. A fast release keeps the last moving speed, even after holding still. To tune it, replace `true` with an object. Values are nonnegative.
+A slow release moves slightly and returns to the lift value. A fast release keeps the last moving speed, even after holding still. If the browser delivers the release at least one `duration` late, the slider commits at the lift position immediately. To tune it, replace `true` with an object. Values are nonnegative.
 
 | Option | Default | Effect |
 | --- | ---: | --- |

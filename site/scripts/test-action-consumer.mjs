@@ -144,6 +144,38 @@ async function checkMenuSlides(page,src) {
         if (popup.querySelector("[data-gl-preview]")!==(expected??null) ||
             document.activeElement!==popup) throw Error("Incorrect slide preview or menu focus");
       };
+      // A slide can interrupt the held button at maximum pressure.
+      // The menu must replace the original, unscaled target.
+      opener.style.cssText = "width:119px;height:51px;box-sizing:border-box";
+      const rest = opener.getBoundingClientRect();
+      const press = () => opener.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,
+        pointerId:1,pointerType:"touch",isPrimary:true,buttons:1,clientX:rest.x+60,clientY:rest.y+25}));
+      for (const path of ["cancel","move","slide"]) {
+        press();
+        const lift = opener.getAnimations().find(a=>a.effect.getKeyframes().some(f=>f.scale));
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          if (lift) throw Error("Reduced motion animated a menu press");
+        } else {
+          lift.pause();
+          lift.currentTime = .7*lift.effect.getTiming().duration;
+          const held = opener.getBoundingClientRect();
+          if (Math.abs(held.width-136)>1 || Math.abs(held.height-58)>1 || opener.offsetWidth!==119)
+            throw Error("Incorrect menu press footprint");
+        }
+        if (path==="move") bar.style.translate = "4px";
+        if (path!=="cancel") {
+          send(opener,"pointermove",null);
+          if (popup.matches(":popover-open")!==(path==="slide")) throw Error("Lost menu press anchor");
+          const box = popup.getBoundingClientRect();
+          if (path==="slide" && (Math.abs(box.x-rest.x)>1 || Math.abs(box.y-rest.y)>1))
+            throw Error("Opening used the enlarged button");
+        }
+        send(opener,"pointercancel",null);
+        bar.style.translate = "";
+        if (opener.hasAttribute("data-gl-menu-pressed") || popup.matches(":popover-open") ||
+            opener.getBoundingClientRect().width!==rest.width) throw Error("Press survived cancellation");
+      }
+      opener.style.cssText = "";
       const opening = reveal();
       if (getComputedStyle(popup).outlineStyle!=="none") throw Error("Touch drew a focus ring around the panel");
       if (CSS.supports("backdrop-filter","blur(1px)") &&
