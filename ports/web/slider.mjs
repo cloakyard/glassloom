@@ -2,12 +2,13 @@ import {bindContact, sameBox} from "./contact.mjs";
 import {editorDefaults} from "./editor-space.mjs";
 
 const compactPickup = 10;
+const tabletPickup = 12, fastestPickup = 15;
 // Resolve the limit once per grip. Rotation and split-window changes
 // can alter the next gesture, but never one already in progress.
 function pickup(win,threshold) {
   if (threshold!=="auto") return threshold;
   const {tablet,shortHeight} = editorDefaults.breakpoints;
-  return win.innerWidth>=tablet && win.innerHeight>shortHeight ? 12 : compactPickup;
+  return win.innerWidth>=tablet && win.innerHeight>shortHeight ? tabletPickup : compactPickup;
 }
 
 // The native range retains labels, focus, keyboard and ordinary mouse handling.
@@ -83,15 +84,15 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       const direction = dx>0 ? 1 : -1;
       const room = direction>0 ? origin+track.length-down : down-origin;
       const distance = Math.abs(dx);
-      // SwiftUI on the tablet often takes one more outward sample after
-      // crossing 10 pt. Use it only inside the pickup band, before the
-      // first edit. Fast strokes and edge grips keep their existing limit.
+      // A tablet crossing at 10–11 pt left one more outward sample
+      // before editing, reaching 15 pt on the faster SwiftUI strokes.
+      // Keep the normal limit if the first event skips the entire band.
       if (track.crossing!=null) {
-        if (distance>=track.threshold || distance>=room/2) track.crossing = null;
+        if (distance>=room/2) track.crossing = null;
         else if (direction*track.crossing>=compactPickup && distance>Math.abs(track.crossing)) {
-          track.threshold = distance;
+          track.threshold = Math.min(distance,fastestPickup,span/2);
           track.crossing = null;
-        } else track.crossing = dx;
+        } else track.crossing = distance>=track.threshold ? null : dx;
       }
       const threshold = Math.min(track.threshold,Math.max(0,room/2));
       // Once fully engaged, ease back through the original grip instead of

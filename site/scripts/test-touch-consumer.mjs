@@ -333,7 +333,7 @@ export async function checkMediaSlider(page,src) {
     }
     elastic.destroy();
     field.step = "any";
-    // This page uses the 820 px tablet viewport. Both 66 pt iPad
+    // This page uses the 820 px tablet viewport. The slower 66 pt iPad
     // strokes advanced 54 pt. A second gesture must start from rest.
     field.dir = "ltr";
     const automatic = mountMediaSlider(field,{width:37,height:24});
@@ -362,6 +362,19 @@ export async function checkMediaSlider(page,src) {
       send("pointermove",42);
       if (Math.abs(field.valueAsNumber-(10-20*15/252))>.0001) throw Error("Tablet reversal changed pickup");
       send("pointercancel",42);
+      // At three times the requested speed, all four 66 pt SwiftUI
+      // drags advanced 51 pt by lift. Keep the release observation
+      // independent of the subsequent native deceleration.
+      send("pointerdown",68);
+      const fast = [79,83,87.5].map(sample);
+      const end = sample(134);
+      if (grouped) Object.defineProperty(end,"getCoalescedEvents",{value:()=>fast});
+      else for (const point of fast) field.dispatchEvent(point);
+      field.dispatchEvent(end);
+      send("pointerup",134);
+      if (Math.abs(field.valueAsNumber-(10+20*51/252))>.0001 || changes.pop()!==field.valueAsNumber)
+        throw Error("Fast tablet pickup or commit changed");
+      automatic.setValue(10);
     }
     automatic.destroy();
     // A numeric override keeps phone travel even on a larger screen.
