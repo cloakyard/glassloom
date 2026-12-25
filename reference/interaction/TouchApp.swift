@@ -5,6 +5,7 @@ import UIKit
 // without installing a recognizer on any control. The movie includes it for alignment.
 final class TouchApplication: UIApplication {
     private let marker = CALayer()
+    private let probe = CALayer()
     private struct Bindings: Encodable {
         let slider: Double
         let sliderEditing: Bool
@@ -47,6 +48,7 @@ final class TouchApplication: UIApplication {
         case .began:
             color = .red
             phase = "down"
+            probe.removeFromSuperlayer()
             down = touch.timestamp
             samples.removeAll(keepingCapacity: true)
         case .moved:
@@ -98,6 +100,16 @@ final class TouchApplication: UIApplication {
                         result[last].afterRelease = sample
                     }
                     if !slider { break }
+                    // Stamp the sample index beside the phase marker. Simulator
+                    // movie timestamps can jump or repeat during the return.
+                    // Keep this outside the chart and off the SwiftUI view tree.
+                    CATransaction.begin()
+                    CATransaction.setDisableActions(true)
+                    self.probe.frame = CGRect(x: 32 + 6 * CGFloat(motion.count), y: self.marker.frame.minY,
+                                             width: 6, height: 8)
+                    self.probe.backgroundColor = UIColor.magenta.cgColor
+                    if self.probe.superlayer == nil { window.layer.addSublayer(self.probe) }
+                    CATransaction.commit()
                     motion.append(sample)
                     if elapsed >= 0.6 {
                         result[last].releaseMotion = motion
@@ -289,6 +301,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "fixture": presentations ? "presentations" : sliders ? "sliders" : tabs ? "tabs" : menu ? "menu" : "controls",
             "maximumFramesPerSecond": scene.screen.maximumFramesPerSecond,
             "markerY": window.bounds.midY + 229,
+            "releaseProbe": studyModel != nil,
             "reduceMotion": UIAccessibility.isReduceMotionEnabled,
             "reduceTransparency": UIAccessibility.isReduceTransparencyEnabled,
             "increaseContrast": window.traitCollection.accessibilityContrast == .high
