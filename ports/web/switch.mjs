@@ -51,17 +51,19 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
   rail.setAttribute("aria-hidden","true");
   rail.append(thumb);
   let drag, layers, tint = Number(field.checked), speed = 0;
-  const motion = selectionMotion(win,signal,()=>Number(field.checked),(position,lift,moving,dt,still)=>{
-    if (moving) rail.style.setProperty("--gl-slide",position);
-    else rail.style.removeProperty("--gl-slide");
-    // The native rail starts tinting as the raised thumb crosses centre.
-    // It returns to grey faster. Reversing keeps the displayed colour and
-    // velocity without starting a second timer or changing the checkbox.
-    const target = drag ? Number(position>=.5) : Number(field.checked);
+  let target = tint, mixing = false;
+  // The rail returns to grey faster. Keep its colour and velocity
+  // through successive reversals, with just one paint per frame.
+  function track(next,dt,still) {
+    target = next;
     const color = still ? {value:target,velocity:0} : (target ? on : off).sample(tint,target,speed,dt);
-    const mixing = Math.abs(color.value-target)>.002 || Math.abs(color.velocity)>.05;
+    mixing = Math.abs(color.value-target)>.002 || Math.abs(color.velocity)>.05;
     tint = mixing ? color.value : target;
     speed = mixing ? color.velocity : 0;
+  }
+  const motion = selectionMotion(win,signal,()=>Number(field.checked),(position,lift,moving)=>{
+    if (moving) rail.style.setProperty("--gl-slide",position);
+    else rail.style.removeProperty("--gl-slide");
     rail.toggleAttribute("data-gl-on",!!target);
     rail.toggleAttribute("data-gl-mixing",mixing);
     if (mixing) rail.style.setProperty("--gl-tint",Math.min(100,Math.max(0,100*tint))+"%");
@@ -78,7 +80,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
     // should not wake the compositor or upload a fresh track texture.
     if (layers && (raised || lift)) invalidate();
     return mixing;
-  },spring);
+  },spring,track);
   field.before(rail);
   host.classList.add("gl-switch");
   rail.toggleAttribute("data-gl-on",field.checked);

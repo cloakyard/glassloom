@@ -1396,7 +1396,7 @@ For refraction, pass `{invalidate: () => surface.invalidate()}` as the final opt
 
 Both mounts accept `spring`, `profiles`, `zoom` and `dispersion`. The default spring uses a 245 ms duration, 0.18 bounce and 82 ms minimum lift. Set `spring.followDuration` to 0 for direct tracking. Reduce Motion skips lift and travel. The picker defaults to `zoom: 1.025` and carries label emphasis with the raised lens. With the default clear finish, the lens compresses the image slightly across its face and bends it back at the rim. `zoom` adjusts this refraction. Set `dispersion: 0` to remove colour separation at the rim.
 
-The switch defaults to `zoom: 1`. Increase it to enlarge the track beneath the thumb. The rail tint follows the thumb with separate `spring.onDuration` and `spring.offDuration` values in milliseconds. They default to 1.9 and 1.2 times the spring duration respectively.
+The switch defaults to `zoom: 1`. Increase it to enlarge the track beneath the thumb. During a drag, the rail starts changing colour when the visible thumb crosses the centre. Keyboard activation starts the change immediately. Set `spring.onDuration` and `spring.offDuration` in milliseconds to tune each direction. They default to 1.9 and 1.2 times the spring duration respectively.
 
 The [touch replay](../../evidence/web/touch.json) checks switching from touch to keyboard and mouse, rollback and scrolling. Touch-opened menus use larger rows even when the browser sends a mouse click after the tap.
 

@@ -24,10 +24,9 @@ for (const hz of [30,60,90,120,144,0]) {
     callback = undefined;
     draw(t);
   }
-  const lens = selectionMotion(win,controller.signal,()=>0,(x,lift,moving,dt)=>{
-    face = x;
-    elapsed += dt;
-  },spring);
+  let selected = 0;
+  const lens = selectionMotion(win,controller.signal,()=>selected,x=>{ face = x; },
+    spring,(_,dt)=>{ elapsed += dt; });
   let i = 1;
   function until(t) {
     while (hz && i*1000/hz<t) frame(i++*1000/hz);
@@ -54,4 +53,80 @@ for (const hz of [30,60,90,120,144,0]) {
   assert.equal(lens.press(),face,"an unpainted release shifted the next grip");
   controller.abort();
   assert(!callback);
+
+  // A picker update precedes the new binding. Checkbox change arrives
+  // afterwards. Either can reverse twice before a busy display repaints.
+  for (const picker of [true,false]) {
+    const controls = new AbortController();
+    now = selected = 0;
+    i = 1;
+    let onTime = 0;
+    const track = (on,dt)=>{ if (on) onTime += dt; };
+    const motion = selectionMotion(win,controls.signal,()=>selected,x=>{ face = x; },
+      spring,picker ? undefined : track);
+    function update(next) {
+      if (picker) motion.settle(selected,next);
+      selected = next;
+      if (!picker) motion.refresh();
+    }
+    const travel = createSpring(spring);
+    let expected = travel.sample(0,1,0,38);
+    expected = travel.sample(expected.value,0,expected.velocity,23);
+    expected = travel.sample(expected.value,1,expected.velocity,39);
+    update(1);
+    until(38); update(0);
+    until(61); update(1);
+    frame(100);
+    assert(Math.abs(face-expected.value)<1e-8,
+      `${picker ? "picker" : "switch"} reversal at ${hz} Hz saw ${face} instead of ${expected.value}`);
+    if (!picker) assert(Math.abs(onTime-77)<1e-8,"rail lost the time before a binding reversal");
+    frame(1100);
+    assert.equal(face,1);
+    assert(!callback,"settled controls should sleep");
+    if (picker) {
+      update(0);
+      frame(1140);
+      update(-1);
+      assert.equal(face,-1);
+      assert(!callback,"clearing selection left a stale paint");
+      update(2);
+      assert.equal(motion.press(),2,"a new selection inherited the interrupted slide");
+    }
+    controls.abort();
+  }
+
+  // Half travel of a critically damped unit step is at
+  // (1 + t) exp(-t) = 0.5. Only time beyond that point tints the rail.
+  const hold = new AbortController();
+  now = 0;
+  i = 1;
+  let active = 0;
+  const toggle = selectionMotion(win,hold.signal,()=>0,()=>{},spring,(on,dt)=>{
+    if (on) active += dt;
+  });
+  toggle.press();
+  toggle.move(1);
+  until(120);
+  frame(120);
+  assert(Math.abs(active-(120-1678.34699/drag.omega))<.25,
+    `rail at ${hz} Hz used ${active} ms of tint after crossing the centre`);
+  hold.abort();
+
+  // Let pressure go quiet before approaching the exact commit threshold.
+  // The final face and rail must agree even when no more frames follow.
+  for (const initial of [0,1]) {
+    let tint;
+    now = 0;
+    const grip = new AbortController();
+    const motion = selectionMotion(win,grip.signal,()=>initial,x=>{ face = x; },
+      spring,on=>{ tint = on; });
+    motion.press();
+    frame(1000);
+    motion.move(.5);
+    while (callback && now<2000) frame(now+1000/(hz || 1));
+    assert(!callback);
+    assert.equal(face,.5);
+    assert.equal(tint,1,"the settled tint disagrees with release at the exact centre");
+    grip.abort();
+  }
 }

@@ -2,7 +2,7 @@ import {controlLift,createSpring} from "./spring.mjs";
 
 // The binding, finger and travelling face can have different positions.
 // A re-grip takes the visible position, and a quiet hold needs no timer.
-export function selectionMotion(win,signal,goal,paint,spring) {
+export function selectionMotion(win,signal,goal,paint,spring,track) {
   const timing = {duration:245,bounce:.18,minimumLift:82,...spring};
   const pressure = controlLift(timing), travel = createSpring(timing);
   // A finger moves the target continuously. Dampen that chase without
@@ -11,19 +11,39 @@ export function selectionMotion(win,signal,goal,paint,spring) {
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   const contrast = win.matchMedia("(forced-colors: active), (prefers-contrast: more)");
   let frame = 0, position = goal(), displayed = position, velocity = 0, grip;
-  let sampledAt = 0, paintedAt = 0;
+  let destination = position;
+  let sampledAt = 0;
   const instant = () => !timing.duration || reduced.matches || contrast.matches;
   function schedule(now = win.performance.now()) {
     if (frame || signal.aborted) return;
-    sampledAt = paintedAt = now;
+    sampledAt = now;
     frame = win.requestAnimationFrame(draw);
   }
   // Integrate up to each change of direction, even if several contacts
-  // arrive in a single frame. Only draw() advances the rail tint clock.
+  // arrive in a single frame. Only draw() touches the DOM.
   function advance(now,target,still) {
     const response = grip == null ? travel : follow;
+    const dt = now-sampledAt;
     const point = still ? {value:target,velocity:0} :
-      response.sample(position,target,velocity,now-sampledAt);
+      response.sample(position,target,velocity,dt);
+    if (track) {
+      // A binding changes the rail immediately. Under direct contact,
+      // split the interval at the thumb's crossing instead of tinting
+      // the whole preceding frame. Only a crossing needs extra samples.
+      const on = grip==null ? target : Number(point.value>=.5);
+      let before = 0;
+      if (grip!=null && !still && follow.omega && on!==Number(position>=.5)) {
+        let lo = 0, hi = dt;
+        while (hi-lo>.25) {
+          const mid = (lo+hi)/2;
+          if (Number(follow.sample(position,target,velocity,mid).value>=.5)===on) hi = mid;
+          else lo = mid;
+        }
+        before = (lo+hi)/2;
+        track(1-on,before,false);
+      }
+      track(on,dt-before,still);
+    }
     position = point.value;
     velocity = point.velocity;
     sampledAt = now;
@@ -33,20 +53,37 @@ export function selectionMotion(win,signal,goal,paint,spring) {
     grip = value;
     schedule(now);
   }
+  // Changes from the keyboard, assistive activation or the host can
+  // reverse an in-flight spring between paints. Finish the old interval
+  // before following the new binding, preserving its release velocity.
+  function commit(next) {
+    const now = win.performance.now();
+    if (frame && grip==null && next!==destination)
+      advance(Math.max(now,sampledAt),destination,instant());
+    destination = next;
+    schedule(now);
+  }
   function draw(now) {
     frame = 0;
     // The animation timestamp can predate a just-delivered pointer event.
     now = Math.max(now,sampledAt);
-    const target = grip ?? goal();
+    // Form reset can change the checkbox after the reset event returns.
+    destination = goal();
+    const target = grip ?? destination;
     const still = instant();
     const sample = still ? {lift:0,moving:false} : pressure.sample(now);
-    const dt = now-paintedAt;
-    paintedAt = now;
     advance(now,target,still);
     const moving = Math.abs(position-target)>.001 || Math.abs(velocity)>.05;
-    if (!moving) { position = target; velocity = 0; }
+    if (!moving) {
+      // A quiet hold can finish a fraction short of the exact midpoint.
+      // Snap the rail to the same side as the final face and release.
+      if (track && grip!=null && (position>=.5)!==(target>=.5))
+        track(Number(target>=.5),0,still);
+      position = target;
+      velocity = 0;
+    }
     displayed = position;
-    const pending = paint(position,Math.min(1,sample.lift),moving || grip != null,dt,still);
+    const pending = paint(position,Math.min(1,sample.lift),moving || grip != null);
     if (!signal.aborted && (moving || sample.moving || pending)) frame = win.requestAnimationFrame(draw);
   }
   for (const media of [reduced,contrast]) media.addEventListener("change",()=>{
@@ -61,6 +98,7 @@ export function selectionMotion(win,signal,goal,paint,spring) {
       // when the next event is a hold and no pointermove arrives.
       const now = win.performance.now();
       if (!frame) displayed = goal();
+      else if (track) track(destination,Math.max(0,now-sampledAt),instant());
       grip = position = displayed;
       velocity = 0;
       sampledAt = now;
@@ -74,15 +112,24 @@ export function selectionMotion(win,signal,goal,paint,spring) {
       if (grip===value) return;
       retarget(value,win.performance.now());
     },
-    settle(from) {
+    settle(from,next) {
+      if (from<0 || next<0) {
+        // An empty picker has no segment to travel to or from.
+        win.cancelAnimationFrame(frame);
+        frame = velocity = 0;
+        pressure.reset();
+        displayed = position = destination = next;
+        paint(next,0,false);
+        return;
+      }
       if (!frame) displayed = position = from;
-      schedule();
+      commit(next);
     },
     release(cancelled) {
       const now = win.performance.now();
       pressure.release(now,cancelled);
       retarget(undefined,now);
     },
-    refresh:schedule,
+    refresh() { commit(goal()); },
   };
 }

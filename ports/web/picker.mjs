@@ -226,10 +226,7 @@ export function mountPicker(group, onChange, optics = {}) {
       const blocked = new Set(unavailable);
       if (value !== selected || blocked.has(preview) ||
           (drag && (blocked.has(drag.origin) || blocked.has(drag.over)))) cancel();
-      if (motion && value!==selected) {
-        if (selected<0 || value<0) group.style.setProperty("--gl-index",value);
-        else motion.settle(selected);
-      }
+      if (motion && value!==selected) motion.settle(selected,value);
       selected = value;
       choices.forEach((button, i) => { button.disabled = blocked.has(i); });
       group.setAttribute("aria-disabled", String(cursor() < 0));
