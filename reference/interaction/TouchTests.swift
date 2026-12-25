@@ -198,9 +198,9 @@ final class TouchTests: XCTestCase {
             control.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5))
         }
         func drag(_ from: XCUICoordinate, _ dx: CGFloat, _ dy: CGFloat = 0,
-                  speed: XCUIGestureVelocity = 80) {
+                  speed: XCUIGestureVelocity = 80, hold: TimeInterval = 0.5) {
             from.press(forDuration: 0.5, thenDragTo: from.withOffset(CGVector(dx: dx, dy: dy)),
-                       withVelocity: speed, thenHoldForDuration: 0.5)
+                       withVelocity: speed, thenHoldForDuration: hold)
         }
         button.tap()
         drag(point(button), 19)
@@ -219,19 +219,17 @@ final class TouchTests: XCTestCase {
         XCTAssertTrue(picker["Mid"].firstMatch.isSelected)
 
         let slider = app.sliders.firstMatch
-        // Keep the 116 pt baseline. Repeat the earlier 66 pt stroke at
-        // three times the requested speed. Keep the dwell
-        // identical so pickup and release can be measured independently.
-        let strokes: [(travel: CGFloat, regrip: CGFloat, speed: XCUIGestureVelocity)] =
-            [(116, 0.73, 80), (66, 0.48, 240)]
+        // Compare with the earlier 66 pt recordings at 80 and 240 with
+        // a 500 ms hold. Isolate speed first, then lift without a pause.
+        let strokes: [(speed: XCUIGestureVelocity, hold: TimeInterval)] = [(160, 0.5), (240, 0)]
         for stroke in strokes {
             let initial = slider.value as? String
-            drag(point(slider, 0.27), stroke.travel, speed: stroke.speed)
+            drag(point(slider, 0.27), 66, speed: stroke.speed, hold: stroke.hold)
             // Give each release trace 600 ms plus scheduling headroom.
             Thread.sleep(forTimeInterval: 0.85)
             let high = slider.value as? String
             XCTAssertNotEqual(high, initial)
-            drag(point(slider, stroke.regrip), -stroke.travel, speed: stroke.speed)
+            drag(point(slider, 0.48), -66, speed: stroke.speed, hold: stroke.hold)
             Thread.sleep(forTimeInterval: 0.85)
             XCTAssertNotEqual(slider.value as? String, high)
         }

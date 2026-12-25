@@ -21,6 +21,7 @@ final class TouchApplication: UIApplication {
         let x, y: CGFloat
         let phase: String
         let bindings: Bindings?
+        let delivered: TimeInterval?
         var afterRelease: Release?
         var releaseMotion: [Release]?
     }
@@ -67,10 +68,13 @@ final class TouchApplication: UIApplication {
         // positions have no independently observed value or presentation time.
         let model = (window.windowScene?.delegate as? InteractionScene)?.studyModel
         let bindings = model.map { read($0) }
+        let delivered = ProcessInfo.processInfo.systemUptime - down
         for (index, point) in contacts.enumerated() {
             let position = point.location(in: window)
+            let last = index == contacts.count - 1
             samples.append(Contact(seconds: point.timestamp - down, x: position.x, y: position.y,
-                                   phase: phase, bindings: index == contacts.count - 1 ? bindings : nil))
+                                   phase: phase, bindings: last ? bindings : nil,
+                                   delivered: last ? delivered : nil))
         }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -86,7 +90,10 @@ final class TouchApplication: UIApplication {
             // The control can still be editing 100 ms after lift. Observe the
             // binding without posting events or invalidating the SwiftUI view.
             let start = down, released = ProcessInfo.processInfo.systemUptime
+            // A whole drag may arrive in one packet, before SwiftUI
+            // publishes its first editing state. Still sample the rail.
             let slider = points.contains { $0.bindings?.sliderEditing == true }
+                || points.first.map { abs($0.y - window.bounds.midY - 80) <= 22 } == true
             Task { @MainActor in
                 var result = points
                 let last = points.count - 1
