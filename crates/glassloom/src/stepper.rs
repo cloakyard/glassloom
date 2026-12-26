@@ -345,10 +345,15 @@ impl RenderOnce for GlassStepper {
             move |bounds, hit, w, cx| {
                 if !disabled {
                     let mid = bounds.center().y;
-                    crate::touch::on_press(w, paint_state.entity_id(), hit, move |at| {
+                    let owner = paint_state.entity_id();
+                    // Keep the preview, cancellation and release on one display
+                    // link. A layer hint switches Metal into a separate AppKit
+                    // transaction in the middle of a direct-contact sequence.
+                    crate::touch::on_stationary_contact(w, hit, move |at, w, cx| {
                         let half = if at.y < mid { Half::Up } else { Half::Down };
-                        half.available(scale, value)
-                            .then_some(usize::from(half == Half::Down))
+                        if half.available(scale, value) {
+                            w.preview_touch(owner, usize::from(half == Half::Down), cx);
+                        }
                     });
                 }
                 if paint_state.read(cx).bounds != bounds {
@@ -555,7 +560,11 @@ impl RenderOnce for GlassStepper {
                         s.schedule(w, cx);
                         cx.notify();
                     });
-                    crate::request_glass_frame(w);
+                    // A direct tap emits a synchronous down/up pair on lift.
+                    // Only a physical mouse needs a separate held frame.
+                    if !w.last_input_was_touch() {
+                        crate::request_glass_frame(w);
+                    }
                     down(Input::Pointer(next), w, cx);
                 })
                 .on_mouse_up(MouseButton::Left, release.clone())

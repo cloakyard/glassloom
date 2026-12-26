@@ -20,6 +20,19 @@ pub(crate) fn on_press(
     hit: Hitbox,
     part: impl Fn(gpui::Point<Pixels>) -> Option<usize> + 'static,
 ) {
+    on_stationary_contact(w, hit, move |at, w, cx| {
+        if let Some(index) = part(at) {
+            preview_press(w, owner, index, cx);
+        }
+    });
+}
+
+/// Offer the initial contact once, before movement establishes an axis.
+pub(crate) fn on_stationary_contact(
+    w: &mut Window,
+    hit: Hitbox,
+    offer: impl Fn(gpui::Point<Pixels>, &mut Window, &mut App) + 'static,
+) {
     w.on_mouse_event(move |event: &TouchDragEvent, phase, w, cx| {
         let at = event.start_position;
         if phase.bubble()
@@ -29,9 +42,8 @@ pub(crate) fn on_press(
             && at.x < hit.bounds.right()
             && at.y < hit.bounds.bottom()
             && hit.is_hovered_at(at, w)
-            && let Some(index) = part(at)
         {
-            preview_press(w, owner, index, cx);
+            offer(at, w, cx);
         }
     });
 }

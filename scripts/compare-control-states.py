@@ -494,12 +494,12 @@ def switch_reflection(regions, scale):
                 error=round(float(np.abs(native-glass).mean()), 2))
 
 
-def check_feedback(studies, thumbs=False):
+def check_feedback(studies, controls_to_check):
     """Guard actual contact feedback even if every binding is correct."""
     failures = []
     for mode, themes in studies.items():
         for theme, controls in themes.items():
-            for control in ({"Slider", "Switch"} if thumbs else REGIONS.keys() - INDICATOR_Y.keys()):
+            for control in controls_to_check:
                 label = f"{mode} {theme} {control}"
                 sample = controls.get(control)
                 if not sample or not sample.get("feedback"):
@@ -516,11 +516,21 @@ def check_feedback(studies, thumbs=False):
                 # affect at least 1% of the crop at either display scale.
                 w, h = sample["region"]
                 area = w * h * sample["settings"]["scale"] ** 2
-                for stage in ("held", "repeat-press", "steady", "ready"):
+                presses = ["held", "repeat-press", "steady", "ready"]
+                if control == "Stepper":
+                    presses.append("returned")
+                    # A frozen enabled face can pass all the checks against
+                    # the disabled baseline if that baseline is stale too.
+                    for stage in ("minimum", "maximum", "disabled"):
+                        if pixels.get(stage, 0) < .01 * area:
+                            failures.append(f"{label} still shows the resting face at {stage}")
+                for stage in presses:
                     if pixels.get(stage, 0) < .01 * area:
                         focus = sample.get("focus", {}).get(stage, "unrecorded")
                         failures.append(f"{label} has no visible response at {stage} (focus {focus})")
                 clear = ["cancelled", "cancel-press", "after-press", "disabled-held", "blocked"]
+                if control == "Stepper":
+                    clear.extend(("released", "middle"))
                 if "one-left" in pixels or "blocked-move" in pixels:
                     clear.extend(("one-left", "blocked-move"))
                 if control == "Switch":
@@ -546,13 +556,15 @@ def check_feedback(studies, thumbs=False):
         raise ValueError("\n".join(failures))
 
 
-def check_tracks(studies, thumbs=False):
+def check_tracks(studies, controls_to_check):
     """Compare the effect of Reduce Transparency at rest, independently of label rasterization."""
     if "standard" not in studies or "initial" not in studies:
         print("No second accessibility pass. Skipping flat track comparison.")
         return
     for theme in ("light", "dark"):
-        for control in (("Switch",) if thumbs else ("Picker", "Stepper", "Switch")):
+        for control in ("Picker", "Stepper", "Switch"):
+            if control not in controls_to_check:
+                continue
             first, second = [studies[key][theme][control] for key in ("initial", "standard")]
             a, b = first["settings"], second["settings"]
             if a["reduceTransparency"] == b["reduceTransparency"] or a["increaseContrast"] or b["increaseContrast"]:
@@ -582,7 +594,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("artifact", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--thumbs", action="store_true", help="Require just the switch and slider replay")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--thumbs", action="store_true", help="Require just the switch and slider replay")
+    scope.add_argument("--stepper", action="store_true", help="Require just the stepper replay")
     parser.add_argument("--touch", type=Path, help="Optional appkit-touch/touch.json from the same commit")
     parser.add_argument("--check-tracks", action="store_true",
                         help="Require flat tracks to stay stable when the native reference does")
@@ -619,10 +633,19 @@ def main():
     print(len(samples), "runs,", sum(len(s["errors"]) for s in samples), "paired frames,",
           sum(len(s["frames"].get("contact", {})) for s in samples), "contact frames,",
           sum(not s["match"] for s in samples), "runs with different pointer values or counts")
+    required = REGIONS.keys() - INDICATOR_Y.keys()
+    if args.thumbs:
+        required = {"Switch", "Slider"}
+    elif args.stepper:
+        required = {"Stepper"}
+    if args.check_tracks or args.check_feedback:
+        for group, themes in studies.items():
+            if set(themes) != {"light", "dark"}:
+                raise ValueError(f"Missing appearance in {group}")
     if args.check_tracks:
-        check_tracks(studies, args.thumbs)
+        check_tracks(studies, required)
     if args.check_feedback:
-        check_feedback(studies, args.thumbs)
+        check_feedback(studies, required)
 
 
 if __name__ == "__main__":
