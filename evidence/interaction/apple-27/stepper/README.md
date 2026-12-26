@@ -29,3 +29,21 @@ cargo test --locked -p glassloom --lib stepper::
 scripts/compare-touch-appkit --stepper
 scripts/compare-touch-appkit --stepper --check-recorded
 ```
+
+## Scrolling host
+
+In a [SwiftUI ScrollView](../handoff/README.md), the first repeat arrived at a median 654.4 ms. With a fast upward swipe, crossing 10 pt at 133 ms moved the viewport. A slower swipe that reached the same distance near 250 ms moved neither the value nor the viewport. On GPUI the original contact route sets a 150 ms grace period for the opt-in stepper. This places the first tick at 652 ms and leaves the remaining cadence intact. The experiment does not pinpoint the exact threshold.
+
+The [Mac replay](../../touch/macos/scroll-stepper.json) ran on macOS 27.3.1 with simulated AppKit contacts at revision `b6a701de`. It checked 23 snapshots and six callbacks. The value, role and vertical position of the slider, stepper and gauge had to agree throughout.
+
+- After 83 ms, a vertical move across the seam scrolled all three controls by 14 pt, then 40 pt in total. The next tap at the new location changed the value once.
+- After 233 ms, leaving the target and returning did not scroll or trigger a step.
+- At 617 ms there was no repeat. Lifting committed one step. A separate press had repeated by 733 ms and lifting added none.
+- Crossing after the first repeat produced another step in the opposite direction within 433 ms of the crossing. Restarting the clock would have missed that observation.
+
+The Mac arrows are stacked. SwiftUI on the simulators placed the halves side by side. These tests compare ownership and callback timing. The Mac reading times include dispatch and observation overhead. The replay does not establish hardware touch timing or the browser's choice of gesture.
+
+```sh
+scripts/compare-touch-appkit --scroll-stepper
+scripts/compare-touch-appkit --scroll-stepper --check-recorded
+```

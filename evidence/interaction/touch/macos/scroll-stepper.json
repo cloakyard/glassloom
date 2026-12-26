@@ -1,0 +1,703 @@
+{
+  "source": "Simulated direct contacts sent to GPUIView",
+  "macOS": "27.3.1",
+  "arch": "arm64",
+  "revision": "b6a701de2142f8689cc181452c792bc020fbcf06",
+  "run": null,
+  "studies": {
+    "ranges": [
+      {
+        "action": [
+          "initial"
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 50
+          }
+        }
+      },
+      {
+        "action": [
+          "down",
+          350,
+          84,
+          1,
+          220
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 50
+          }
+        },
+        "elapsedMs": 233.252
+      },
+      {
+        "action": [
+          "move",
+          350,
+          44
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 50
+          }
+        },
+        "elapsedMs": 207.825
+      },
+      {
+        "action": [
+          "move",
+          350,
+          84
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 50
+          }
+        },
+        "elapsedMs": 208.598
+      },
+      {
+        "action": [
+          "still"
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 50
+          }
+        },
+        "elapsedMs": 633.306
+      },
+      {
+        "action": [
+          "up",
+          350,
+          84
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 50
+          }
+        },
+        "elapsedMs": 207.917
+      },
+      {
+        "action": [
+          "down",
+          350,
+          70,
+          1,
+          590
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 50
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 50
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 50
+          }
+        },
+        "elapsedMs": 616.896
+      },
+      {
+        "action": [
+          "up",
+          350,
+          70
+        ],
+        "callbacks": [
+          "stepper 55"
+        ],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 55
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 55
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 55
+          }
+        },
+        "elapsedMs": 208.149
+      },
+      {
+        "action": [
+          "down",
+          350,
+          70,
+          1,
+          700
+        ],
+        "callbacks": [
+          "stepper 60"
+        ],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 60
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 60
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 60
+          }
+        },
+        "elapsedMs": 733.017
+      },
+      {
+        "action": [
+          "move",
+          350,
+          70,
+          1,
+          100
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 60
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 60
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 60
+          }
+        },
+        "elapsedMs": 108.512
+      },
+      {
+        "action": [
+          "up",
+          350,
+          70
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 60
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 60
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 60
+          }
+        },
+        "elapsedMs": 208.158
+      },
+      {
+        "action": [
+          "down",
+          350,
+          70,
+          1,
+          220
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 60
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 60
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 60
+          }
+        },
+        "elapsedMs": 233.239
+      },
+      {
+        "action": [
+          "move",
+          350,
+          84,
+          1,
+          560
+        ],
+        "callbacks": [
+          "stepper 55"
+        ],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 55
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 55
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 55
+          }
+        },
+        "elapsedMs": 591.451
+      },
+      {
+        "action": [
+          "up",
+          350,
+          84
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 55
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 55
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 55
+          }
+        },
+        "elapsedMs": 208.381
+      },
+      {
+        "action": [
+          "down",
+          350,
+          70,
+          1,
+          830
+        ],
+        "callbacks": [
+          "stepper 60"
+        ],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 60
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 60
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 60
+          }
+        },
+        "elapsedMs": 874.777
+      },
+      {
+        "action": [
+          "move",
+          350,
+          84,
+          1,
+          410
+        ],
+        "callbacks": [
+          "stepper 55"
+        ],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 55
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 55
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 55
+          }
+        },
+        "elapsedMs": 433.078
+      },
+      {
+        "action": [
+          "up",
+          350,
+          84
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 55
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 55
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 55
+          }
+        },
+        "elapsedMs": 208.366
+      },
+      {
+        "action": [
+          "down",
+          350,
+          84,
+          1,
+          80
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 108,
+            "value": 55
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 64,
+            "value": 55
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 64,
+            "value": 55
+          }
+        },
+        "elapsedMs": 82.99
+      },
+      {
+        "action": [
+          "move",
+          350,
+          70
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 94,
+            "value": 55
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 50,
+            "value": 55
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 50,
+            "value": 55
+          }
+        },
+        "elapsedMs": 208.306
+      },
+      {
+        "action": [
+          "move",
+          350,
+          44
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 68,
+            "value": 55
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 24,
+            "value": 55
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 24,
+            "value": 55
+          }
+        },
+        "elapsedMs": 208.244
+      },
+      {
+        "action": [
+          "up",
+          350,
+          44
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 68,
+            "value": 55
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 24,
+            "value": 55
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 24,
+            "value": 55
+          }
+        },
+        "elapsedMs": 208.399
+      },
+      {
+        "action": [
+          "down",
+          350,
+          30
+        ],
+        "callbacks": [],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 68,
+            "value": 55
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 24,
+            "value": 55
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 24,
+            "value": 55
+          }
+        },
+        "elapsedMs": 216.664
+      },
+      {
+        "action": [
+          "up",
+          350,
+          30
+        ],
+        "callbacks": [
+          "stepper 60"
+        ],
+        "accessibility": {
+          "Current strength": {
+            "focused": false,
+            "role": "AXLevelIndicator",
+            "top": 68,
+            "value": 60
+          },
+          "Fine adjustment": {
+            "focused": false,
+            "role": "AXIncrementor",
+            "top": 24,
+            "value": 60
+          },
+          "Glass strength": {
+            "focused": false,
+            "role": "AXSlider",
+            "top": 24,
+            "value": 60
+          }
+        },
+        "elapsedMs": 208.295
+      }
+    ]
+  }
+}
