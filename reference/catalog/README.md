@@ -345,6 +345,25 @@ The [iPhone](../../evidence/interaction/apple-27/catalog/first-shortcut/iPhone.j
 stayed on compact detail in both appearances. Its subsequent inspector
 shortcut worked. Unchanged detail alone cannot prove delivery of the first key.
 
+#### First key after a pause
+
+In a [separate iPad run](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle.json)
+on iPadOS 27.3 (24C64), XCTest waited three seconds after the pin count
+changed and checked that Routes was still hittable before sending any key.
+The [first light frame](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle-light-first.png)
+shows the system keyboard detection prompt over a collapsed sidebar.
+The [next frame](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle-light-settled.png)
+shows detail alone. In dark mode the sidebar remained visible
+[immediately](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle-dark-first.png)
+and [after six seconds](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle-dark-settled.png).
+The [second shortcut](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle-dark-second.png)
+hid it. This still counts as a first-key failure. The pause did not reliably
+prevent it. Test order, keyboard attachment and appearance are confounded.
+
+To repeat, apply [the diagnostic patch](../../evidence/interaction/apple-27/catalog/first-shortcut/idle.patch)
+to a clean checkout of `d2ab8325` and run `./scripts/compare-catalog iPad --first-shortcut`.
+Only the test changes. Both observations stay outside the baseline.
+
 ### Toolbar commands
 
 Apple [describes toolbar customization](https://developer.apple.com/documentation/swiftui/view/toolbar%28id%3Acontent%3A%29)

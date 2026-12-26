@@ -97,7 +97,7 @@ class InteractionAuditTests(unittest.TestCase):
         directory = audit.ROOT / "evidence/interaction/apple-27/catalog/first-shortcut"
         check = runpy.run_path(str(audit.ROOT / "scripts/compare-catalog"))["first_sidebar_key"]
         marker = "Catalog first shortcut without preparatory key\n"
-        for family in ("iPhone", "iPad"):
+        for family in ("iPhone", "iPad", "iPad-idle"):
             report = json.loads((directory / f"{family}.json").read_text())
             self.assertFalse(report["preparatoryKey"])
             self.assertEqual(set(report["plan"]), {"testCommandPanels"})
@@ -111,6 +111,19 @@ class InteractionAuditTests(unittest.TestCase):
                 self.assertEqual(run["status"] == 0, run["tests"]["testCommandPanels"] == "Passed")
                 self.assertEqual("failure" in run, run["status"] != 0)
                 self.assertTrue((directory / run["firstShortcutScreenshot"]).exists())
+                if family == "iPad-idle":
+                    self.assertEqual(report["idleSeconds"], 3)
+                    self.assertTrue((directory / report["patch"]).is_file())
+                    self.assertEqual(key, run["keyEvents"][0])
+                    self.assertTrue((directory / run["settledScreenshot"]).is_file())
+                    traits = run["conditions"]["testCommandPanels"]
+                    self.assertEqual((traits["platform"], traits["appearance"]), ("iPadOS", mode))
+                    self.assertIn(traits["windowSample"], range(1, 42))
+                    if run["status"] != 0:
+                        self.assertTrue((directory / run["secondShortcutScreenshot"]).is_file())
+                        self.assertEqual(len(run["keyEvents"]), 2)
+                        self.assertTrue(check(marker + run["keyEvents"][1]))
+                        self.assertEqual(run["tests"]["testCommandPanels"], "Failed")
 
     def test_shared_helpers_exclude_their_definitions(self):
         users = dict(audit.shared_calls())

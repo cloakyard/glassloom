@@ -1,0 +1,115 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testCommandPanels": {
+      "page": "panelCommands",
+      "targets": {
+        "SidebarCommands": "toggle the tablet sidebar and check compact detail stays in place on phone",
+        "InspectorCommands": "open and close with the shortcut, then repeat with the toolbar"
+      }
+    }
+  },
+  "modes": {
+    "light": {
+      "tests": {
+        "testCommandPanels": "Passed"
+      },
+      "pages": {
+        "panelCommands": {
+          "height": 1180,
+          "scale": 2,
+          "increaseContrast": false,
+          "width": 820,
+          "windowSample": 3,
+          "platform": "iPadOS",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "light",
+          "page": "panelCommands",
+          "presented": false
+        }
+      },
+      "conditions": {
+        "testCommandPanels": {
+          "height": 1180,
+          "scale": 2,
+          "increaseContrast": false,
+          "width": 820,
+          "windowSample": 3,
+          "platform": "iPadOS",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "light",
+          "page": "panelCommands",
+          "presented": false
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "keyEvents": [
+        "t =    19.02s Type 's' key with modifiers '\u2318\u2303' (0x14)",
+        "t =    25.52s Type 'i' key with modifiers '\u2318\u2303' (0x14)",
+        "t =    27.43s Type 'i' key with modifiers '\u2318\u2303' (0x14)",
+        "t =    30.37s Type 's' key with modifiers '\u2318\u2303' (0x14)"
+      ],
+      "firstKeyEvent": "t =    19.02s Type 's' key with modifiers '\u2318\u2303' (0x14)",
+      "firstShortcutScreenshot": "iPad-idle-light-first.png",
+      "settledScreenshot": "iPad-idle-light-settled.png"
+    },
+    "dark": {
+      "tests": {
+        "testCommandPanels": "Failed"
+      },
+      "pages": {
+        "panelCommands": {
+          "page": "panelCommands",
+          "scale": 2,
+          "width": 820,
+          "reduceMotion": false,
+          "platform": "iPadOS",
+          "appearance": "dark",
+          "reduceTransparency": false,
+          "height": 1180,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "windowSample": 2
+        }
+      },
+      "conditions": {
+        "testCommandPanels": {
+          "page": "panelCommands",
+          "scale": 2,
+          "width": 820,
+          "reduceMotion": false,
+          "platform": "iPadOS",
+          "appearance": "dark",
+          "reduceTransparency": false,
+          "height": 1180,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "windowSample": 2
+        }
+      },
+      "status": 65,
+      "matchingConditions": true,
+      "keyEvents": [
+        "t =    16.08s Type 's' key with modifiers '\u2318\u2303' (0x14)",
+        "t =    24.14s Type 's' key with modifiers '\u2318\u2303' (0x14)"
+      ],
+      "firstKeyEvent": "t =    16.08s Type 's' key with modifiers '\u2318\u2303' (0x14)",
+      "failure": "Only the second sidebar shortcut hid the sidebar",
+      "firstShortcutScreenshot": "iPad-idle-dark-first.png",
+      "settledScreenshot": "iPad-idle-dark-settled.png",
+      "secondShortcutScreenshot": "iPad-idle-dark-second.png"
+    }
+  },
+  "preparatoryKey": false,
+  "sourceRevision": "d2ab8325",
+  "patch": "idle.patch",
+  "idleSeconds": 3
+}
