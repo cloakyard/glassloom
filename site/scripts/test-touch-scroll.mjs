@@ -1,5 +1,5 @@
-// Run with node site/scripts/test-touch-scroll.mjs [unpacked glassloom-web directory].
-// Trace the paths in CatalogTests.testScrollTracking with Chromium's own
+// Run with node site/scripts/test-touch-scroll.mjs [--origins|--distance] [unpacked glassloom-web directory].
+// Trace the SwiftUI scrolling fixtures in CatalogTests with Chromium's own
 // scroll arbitration. Synthetic PointerEvents cannot start a native pan.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
@@ -16,8 +16,10 @@ const controls = [
   ["Slider",.5,.93,[0,1,100]],
 ];
 const original = [0,1,50];
+const needsReset = values => values.some((value,i)=>value!==original[i]);
+const movesUp = phase => phase==="up" || phase.startsWith("diagonal") || phase==="rail" || phase==="media-rail";
 
-async function fixture() {
+async function fixture(origins) {
   const {mountSwitch,mountPicker,mountMediaSlider,mountTouchSlider} = await import("/index.mjs");
   const host = document.body.appendChild(document.createElement("main"));
   host.style.cssText = "width:390px;height:610px;overflow:auto";
@@ -64,6 +66,12 @@ async function fixture() {
       y = e.clientY;
       trace.hit = fields[trace.name].contains(e.target);
       trace.action = getComputedStyle(fields[trace.name]).touchAction;
+      if (origins) {
+        if (trace.name==="Toggle") {
+          const thumb = wrap.querySelector(".gl-switch-thumb").getBoundingClientRect();
+          trace.hitZone = (Toggle.checked ? "On" : "Off")+(x>=thumb.left && x<=thumb.right ? "Thumb" : "Rail");
+        } else trace.hitZone = e.target.textContent;
+      }
     } else if (type==="pointermove") {
       trace.moveMs ??= Math.round(e.timeStamp-start);
       // The first 8 px sample locks an axis. The 10 px pan decision
@@ -80,6 +88,13 @@ async function fixture() {
       trace.endMs = Math.round(e.timeStamp-start);
     }
   },true);
+  // A browser pan cancels the pointer stream before reaching the end.
+  // The final touch still gives us the path delivered by Chromium.
+  if (origins) host.addEventListener("touchend",e=>{
+    const point = e.changedTouches[0];
+    trace.dx = point.clientX-x;
+    trace.dy = point.clientY-y;
+  },{capture:true,passive:true});
   return {
     reset() { host.scrollTop = 0; },
     point(name,fraction,plainRail) {
@@ -92,19 +107,41 @@ async function fixture() {
   };
 }
 
-function verify(row) {
+function verifyTracking(row) {
+  const {name,phase,holdMs} = row;
+  const changed = controls.find(([key])=>key===name)[3];
+  const returning = phase==="reset" || phase==="left";
+  const forward = phase==="right" || (name==="Toggle" && phase==="up" && holdMs===720);
+  verify(row,returning ? changed : original,forward ? changed : original);
+}
+
+function verifyOrigin(row) {
+  const {zone,phase,holdMs,setup,reset} = row;
+  const on = zone.startsWith("On");
+  const checked = [1,1,50], before = on ? checked : original;
+  const pan = phase==="up" && holdMs===80;
+  // Exposed switch starts act like a press even if the finger travels
+  // back across the thumb. Unselected picker starts require a tap.
+  let after = before;
+  if (row.name==="Toggle" && !pan) after = on ? original : checked;
+  if (row.name==="Picker" && phase==="tap") after = [0,zone==="Near" ? 0 : 2,50];
+  assert.equal(row.hitZone,zone,"Wrong starting zone");
+  assert.equal(!!setup,on,zone+" setup tap");
+  if (setup) verify(setup,original,before);
+  verify(row,before,after);
+  assert.equal(!!reset,needsReset(after),zone+" reset tap");
+  if (reset) verify(reset,after,original);
+}
+
+function verify(row,before,expected) {
   const {name,phase,holdMs,moveMs,ended,prevented,scroll,peak,scale} = row;
   const index = controls.findIndex(([key])=>key===name);
-  const changed = controls[index][3];
-  const slide = phase==="right" || phase==="left";
-  const returning = phase==="reset" || phase==="left";
   const pinch = phase==="pinch", media = phase==="media-rail", rail = media || phase==="rail";
   const pan = holdMs===80 && (rail || (phase==="up" && name!=="Slider"));
-  const commit = slide || phase==="reset" || (name==="Toggle" && phase==="up" && holdMs===720);
-  const expected = commit && !returning ? changed : original;
-  const label = [name,phase,holdMs].join(" ");
+  const commit = before[index]!==expected[index];
+  const label = [row.zone ?? name,phase,holdMs].join(" ");
   assert(row.trusted && row.hit,label+" missed the intended control");
-  assert.deepEqual(row.before,returning ? changed : original,label);
+  assert.deepEqual(row.before,before,label);
   assert.equal(row.earlyActions,0,label+" activated before lift");
   assert.deepEqual(row.after,expected,label);
   assert.deepEqual(row.changes,commit ? [[name,expected[index]]] : [],label);
@@ -112,7 +149,7 @@ function verify(row) {
   // The media thumb can lift on contact without publishing a value.
   // The plain rail stays put. The media rail opts into an immediate
   // preview, which must roll back even when the browser never takes over.
-  const scrub = name==="Slider" && slide;
+  const scrub = name==="Slider" && (phase==="right" || phase==="left");
   assert.deepEqual(row.inputs,scrub ? [75,expected[index]] : media ? [75,50] : [],label);
   if (rail) {
     const preview = media ? 75 : 50;
@@ -120,10 +157,12 @@ function verify(row) {
     // the starting value at lift, verified above in the final binding.
     assert.deepEqual(row.levels,{down:preview,held:preview,beforeLift:pan ? 50 : preview},label);
   }
-  if (scrub || row.edits.length) assert.deepEqual(row.edits,["begin","end"],label);
+  if (name!=="Slider") assert.deepEqual(row.edits,[],label);
+  else if (scrub || row.edits.length) assert.deepEqual(row.edits,["begin","end"],label);
   assert.equal(row.multi,pinch,label);
-  if (phase!=="reset") {
+  if (phase!=="reset" && phase!=="tap") {
     assert(moveMs>=holdMs-2,label+" missing or premature first move");
+    if (row.zone) assert(Number.isFinite(row.panMs),label+" missing 10 px crossing");
     if (holdMs===80) assert(row.panMs<150,label+" short move reached 10 px late");
   }
   if (pinch) {
@@ -135,12 +174,48 @@ function verify(row) {
     return;
   }
   assert.equal(ended,pan ? "pointercancel" : "pointerup",label);
-  assert.equal(prevented,(phase==="up" || rail) && !pan,label);
+  assert.equal(prevented,movesUp(phase) && !pan,label);
   if (pan) assert(scroll>100 && scroll<=148 && peak<=148,label+" did not pan");
   else assert.equal(Math.max(peak,scroll),0,label);
 }
 
-async function run(unpacked) {
+async function originTrials(gesture,distance) {
+  const samples = [];
+  async function trial(zone,from,phase,hold,to,offset) {
+    const name = zone.startsWith("On") || zone.startsWith("Off") ? "Toggle" : "Picker";
+    // Match the native fixture's setup and restoration taps on the same
+    // live controls. Only the scroll offset is reset programmatically.
+    const setup = zone.startsWith("On") ? await gesture("Toggle","tap",60,.5) : undefined;
+    const row = await gesture(name,phase,hold,from,to,offset);
+    const reset = needsReset(row.after) ? await gesture(name,"tap",60,.5) : undefined;
+    samples.push({zone,from,setup,...row,reset});
+  }
+  for (const [zone,from] of [["OffRail",.75],["Near",1/6],["OnRail",.25],["Far",5/6]]) {
+    const direction = from<.5 ? 1 : -1, across = direction>0 ? "right" : "left";
+    if (distance) {
+      await trial(zone,from,across,80,1-from);
+      if (zone.endsWith("Rail")) {
+        await trial(zone,from,"edge",450,direction>0 ? .95 : .05);
+        await trial(zone,from,"beyond",450,from,96*direction);
+      } else {
+        for (const hold of [80,450]) await trial(zone,from,"within",hold,from,20*direction);
+      }
+      await trial(zone,from,"tap",0);
+    } else {
+      for (const hold of [80,720]) await trial(zone,from,"up",hold);
+      await trial(zone,from,across,450,1-from);
+    }
+  }
+  if (!distance) {
+    await trial("OffThumb",.25,"diagonalRight",450,.25,96);
+    await trial("OnThumb",.75,"diagonalLeft",450,.75,-96);
+    await trial("Mid",.5,"diagonalLeft",450,.5,-96);
+    await trial("Mid",.5,"diagonalRight",450,.5,96);
+  }
+  return samples;
+}
+
+async function run(unpacked,origins) {
   const scratch = await mkdtemp(join(tmpdir(),"glassloom-scroll-"));
   let browser;
   try {
@@ -159,17 +234,19 @@ async function run(unpacked) {
       return route.fulfill({path:join(web,version,path)});
     });
     await page.goto("http://localhost/");
-    const panel = await page.evaluateHandle(fixture);
+    const panel = await page.evaluateHandle(fixture,origins);
     const session = await page.context().newCDPSession(page);
     const send = (type,...touchPoints)=>session.send("Input.dispatchTouchEvent",{type,touchPoints});
     const samples = [];
-    async function gesture(name,phase,holdMs,from,to=from) {
+    async function gesture(name,phase,holdMs,from,to=from,offset) {
       // Reset only the host offset. Carry the actual bindings, focus and
       // contact history into the next gesture on the same mounted controls.
       await panel.evaluate(p=>p.reset());
       await page.waitForTimeout(100);
       const {x,y,width} = await panel.evaluate((p,args)=>p.point(...args),[name,from,phase==="rail"]);
       const levels = phase==="rail" || phase==="media-rail" ? {} : undefined;
+      const dx = offset ?? (to-from)*width;
+      const dy = movesUp(phase) ? -148 : 0;
       await send("touchStart",{x,y,id:1});
       if (levels) levels.down = await panel.evaluate(p=>p.read().after[2]);
       await page.waitForTimeout(holdMs);
@@ -181,9 +258,8 @@ async function run(unpacked) {
           await page.waitForTimeout(26);
           await send("touchMove",...pair(i*15));
         }
-      } else if (phase!=="reset") {
+      } else if (phase!=="reset" && phase!=="tap") {
         // Aim for the fixture's 300 pt/s and 550 ms hold at the destination.
-        const dx = (to-from)*width, dy = to===from ? -148 : 0;
         const distance = Math.hypot(dx,dy), steps = Math.ceil(distance/8);
         const begin = performance.now();
         for (let i=1;i<=steps;i++) {
@@ -201,32 +277,39 @@ async function run(unpacked) {
       await send("touchEnd");
       await page.waitForTimeout(200);
       const row = {phase,holdMs,earlyActions,levels,...await panel.evaluate(p=>p.read())};
-      samples.push(row);
+      if (origins) {
+        assert(Math.abs(row.dx-dx)<1 && Math.abs(row.dy-dy)<1,name+" "+phase+" missed destination");
+      } else samples.push(row);
       if (phase==="pinch") await session.send("Emulation.setPageScaleFactor",{pageScaleFactor:1});
       return row;
     }
-    for (const [name,from,to] of controls) {
-      await gesture(name,"up",80,from);
-      const held = await gesture(name,"up",720,from);
-      if (name==="Toggle" && held.after[0]) await gesture(name,"reset",60,to);
-      await gesture(name,"right",450,from,to);
-      await gesture(name,"left",450,to,from);
+    if (origins) samples.push(...await originTrials(gesture,origins==="testScrollDistance"));
+    else {
+      for (const [name,from,to] of controls) {
+        await gesture(name,"up",80,from);
+        const held = await gesture(name,"up",720,from);
+        if (name==="Toggle" && held.after[0]) await gesture(name,"reset",60,to);
+        await gesture(name,"right",450,from,to);
+        await gesture(name,"left",450,to,from);
+      }
+      for (const phase of ["rail","media-rail"])
+        for (const hold of [80,720]) await gesture("Slider",phase,hold,.75);
+      for (const [name,from] of controls) await gesture(name,"pinch",65,from);
     }
-    for (const phase of ["rail","media-rail"])
-      for (const hold of [80,720]) await gesture("Slider",phase,hold,.75);
-    for (const [name,from] of controls) await gesture(name,"pinch",65,from);
     assert.deepEqual(await page.pageErrors(),[]);
     return {version,chromium:browser.version(),platform:process.platform,
       os:process.platform==="darwin" ? execFileSync("sw_vers",["-productVersion"],{encoding:"utf8"}).trim() : undefined,
       input:"Chromium Input.dispatchTouchEvent",viewport,
-      scope:"CatalogTests.testScrollTracking paths in CSS pixels. Web grip callbacks can precede a value edit. The range pinch checks permission and reports the observed zoom.",samples};
+      scope:origins ? "CatalogTests."+origins+" in CSS pixels. Relative starts use Web hit geometry. Setup and reset taps use CDP. Only scroll offset resets programmatically." :
+        "CatalogTests.testScrollTracking paths in CSS pixels. Web grip callbacks can precede a value edit. The range pinch checks permission and reports the observed zoom.",samples};
   } finally {
     await browser?.close();
     await rm(scratch,{recursive:true,force:true});
   }
 }
 
-const report = await run(process.argv[2] ?? process.env.GLASSLOOM_WEB_PACKAGE);
-try { report.samples.forEach(verify); }
+const origins = process.argv[2]==="--origins" ? "testScrollOrigins" : process.argv[2]==="--distance" ? "testScrollDistance" : null;
+const report = await run(process.argv[origins ? 3 : 2] ?? process.env.GLASSLOOM_WEB_PACKAGE,origins);
+try { report.samples.forEach(origins ? verifyOrigin : verifyTracking); }
 catch (error) { console.error(JSON.stringify(report.samples)); throw error; }
 console.log(JSON.stringify(report,null,2));
