@@ -120,9 +120,15 @@ export function mountPicker(group, onChange, optics = {}) {
     });
     if (focus) choices[position]?.focus({preventScroll: !!drag});
   }
+  function release(cancelled) {
+    if (drag?.from!=null) motion.release(cancelled);
+    drag = null;
+  }
   function cancel() {
     cancelContact();
-    drag = null;
+    // A focus handler can redirect the press while begin() is still
+    // running, before bindContact can deliver its cancellation.
+    release(true);
     preview = null;
   }
   function select(i) {
@@ -198,13 +204,13 @@ export function mountPicker(group, onChange, optics = {}) {
       paint();
     },
     end() {
-      if (drag.from!=null) motion.release(drag.over<0);
-      select(drag.over);
+      const {over} = drag;
+      release(over<0);
+      select(over);
       return false;
     },
     cancel() {
-      if (drag.from!=null) motion.release(true);
-      drag = null;
+      release(true);
       paint();
     },
   });

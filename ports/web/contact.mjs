@@ -255,6 +255,10 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     }
   }
   function update(start,event) {
+    // A host can hide and restore the same control before another move
+    // in this task. Revoke the preview before it can publish stale input.
+    start.checkRemoval();
+    if (contact !== start) return;
     // The first excursion decides pan intent, even if the finger has
     // already returned. Keep earlier samples for physics only. Hit testing,
     // layout reads and binding changes belong to the dispatched event.

@@ -120,11 +120,23 @@ export async function checkSwitchAndPicker(page,src) {
     // two positions within Playing that should share the same ink.
     const home = ()=>group.style.getPropertyValue("--gl-index")==="0" &&
       group.style.getPropertyValue("--gl-lift")==="0";
-    for (let i=0;i<120;i++) {
-      await frame();
-      if (home()) break;
+    async function settlePicker() {
+      for (let i=0;i<120;i++) {
+        await frame();
+        if (home()) return;
+      }
+      throw Error("Picker did not settle");
     }
-    expect(home(),"Picker did not settle after reversal");
+    await settlePicker();
+    // A host can move focus away synchronously while the selected
+    // segment is taking its grip. The aborted lift must not survive.
+    field.focus();
+    group.firstElementChild.addEventListener("focus",()=>field.focus(),{once:true});
+    send(group,"down",1/6);
+    send(group,"up",1/6);
+    await settlePicker();
+    expect(document.activeElement===field && !group.querySelector("[data-pressed]"),
+      "Redirecting focus left an abandoned picker press");
     send(group,"down",.12);
     for (let i=0;i<30 && Number(group.style.getPropertyValue("--gl-lift"))<.9;i++) await frame();
     const box = group.getBoundingClientRect();
@@ -1171,6 +1183,18 @@ export async function checkSliderTracking(page,src) {
     paused.send("pointerup",58);
     const afterFreeze = paused.finish();
     if (afterFreeze.join() !== "25,change") throw Error("Interrupted slider start: "+afterFreeze.join());
+    // A stale move can reach the restored control before the observer
+    // callback. Even a rolled-back input would seek the host twice.
+    const hidden = range();
+    hidden.send("pointerdown",108);
+    host.hidden = true;
+    host.hidden = false;
+    hidden.send("pointermove",158);
+    hidden.send("pointerup",158);
+    hidden.send("pointerdown",108);
+    hidden.send("pointerup",58);
+    const afterHide = hidden.finish();
+    if (afterHide.join() !== "25,change") throw Error("Stale preview after hide: "+afterHide.join());
     const reused = range();
     reused.send("pointerdown",108);
     reused.send("pointermove",158);
