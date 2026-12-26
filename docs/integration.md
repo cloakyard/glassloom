@@ -135,6 +135,15 @@ python3 scripts/measure-tab-press.py "$review" --compare "$recording/after.json"
 
 Review the omitted frames, each direction and the first 100 ms separately. The score pairs exact fixture timestamps and estimates the curved sides from native pixels. Reserve a second, independent recording for validation. Add `--held-out` only when neither model was tuned on that recording.
 
+For a moving drag, save one trace per build. Run the first command once with each package and set `before` and `after` to the resulting files. Preserve the original gesture logs alongside the movies.
+
+```sh
+node site/scripts/replay-tab-input.mjs "$recording" webkit "$trace" --drag
+python3 scripts/measure-tab-drag.py "$recording" "$before" "$after" --json "$result"
+```
+
+The [27.3 comparison](../evidence/interaction/apple-27/tabs/README.md) uses the first visible frame matching a unique delivered coordinate within one device pixel. Compare each speed in both directions. A repeated coordinate cannot identify a unique frame during a reversal.
+
 ### Check the development packages on Mac
 
 Use a full `dev` checkout with [the macOS build tools](#macos-setup), Python 3.11 or newer and Node.js. Run from the repository root in a graphical session with Accessibility access for the terminal running the slider check. Choose a new directory for each rehearsal. This builds both desktop source trees and tests the packaged macOS app locally without publishing.
@@ -458,7 +467,7 @@ function attachTabs(tabs, editor, options) {
     adaptive: {
       container: editor,
       invalidate: () => surface?.invalidate(),
-      spring: {followDuration: 180, widthDuration: 300}
+      spring: {followDuration: 215, widthDuration: 300}
     }
   })
   surface = mountSurface({
@@ -1436,9 +1445,9 @@ Use `.tab_lens(GlassTabLens { magnification: 1.10, ..Default::default() })` to s
 
 Call `.tab_elasticity(GlassTabElasticity { plate_travel: px(0.), ..Default::default() })` to keep the backing still while the lens moves. By default the bar can grow up to 3 logical pixels taller on press or wider on pull. The lens can travel another 2.75 logical pixels past an end tab’s center. Set `edge_travel` to zero to disable the pull while keeping the press.
 
-`GlassTabElasticity::follow_duration` controls the touch trail (180 ms) and `duration` controls resizing and rebound (300 ms). The lens period caps both. Mouse tracking stays direct.
+`GlassTabElasticity::follow_duration` controls the touch trail (215 ms) and `duration` controls resizing and rebound (300 ms). The lens period caps both. For sparse moves the trail can span up to 12 pt or 15% of the lens width, whichever is smaller. At speed that limit grows to 44 pt or 60% of the width, whichever is smaller. Mouse tracking stays direct.
 
-On touch, a rightward drag widens the lens and a leftward drag makes it taller. `GlassTabElasticity::sweep` sets the maximum fractional width change (default 0.10, range 0–0.25). Zero keeps only the small shoulder movement. Use `..Default::default()` in existing struct literals or supply `sweep` explicitly.
+On touch, the lens widens in either direction. Its velocity retains the direction of travel through a reversal. `GlassTabElasticity::sweep` sets the maximum fractional width change (default 0.10, range 0–0.25). Zero keeps only the small shoulder movement. Use `..Default::default()` in existing struct literals or supply `sweep` explicitly.
 
 ### Size split views
 
@@ -4036,9 +4045,15 @@ For a first pass through the inventory, use the [native catalog](../reference/ca
 
 For actual control motion, run `./scripts/compare-touch` with XcodeGen, FFmpeg (including ffprobe), the same Python dependencies and a 27.x simulator runtime installed. The script uses the newest installed 27.x runtime and a disposable iPhone 17 Pro by default. For iPad, copy the device type identifier from `xcrun simctl list devicetypes | grep iPad` and run `GLASS_IOS_DEVICE_TYPE="<identifier>" ./scripts/compare-touch`. It records standard and reduced motion, keeps the contact traces, video timestamps and XCTest results under `target/`, then deletes the simulator. Verify timing on hardware separately.
 
-Use `./scripts/compare-touch --study iPhone` or `./scripts/compare-touch --study iPad` for the glass button, segmented picker, slider and switch. Each appearance has 16 contact files. The slider test reads the current grip before each 66 pt drag and lifts immediately. XCTest requests 120 and 320 pt/s. The contact timestamps give the actual speed. The [iPhone 17 capture](https://github.com/cloakyard/glassloom/actions/runs/51581757733) on iOS 26.5 shows the button growing from roughly 120 to 136 pt across during a hold. Use this recording for shape. Its video clock jumps during playback.
+For a standalone glass button, run `./scripts/compare-touch --buttons iPhone` and repeat with `iPad`. The [button study](../evidence/interaction/apple-27/buttons/README.md) compares three widths during press, hold, drag and release. Run `node site/scripts/replay-button-input.mjs` against the archived measurements. A raised face can remain visible after leaving the control. Check the action count independently.
+
+Run `./scripts/compare-touch --stepper iPhone` and repeat with `iPad`. Compare the [binding timestamps](../evidence/interaction/apple-27/stepper/README.md) while holding still, crossing the center and leaving the group. A stationary finger can generate many edits between two delivered touch events. Web steppers opt into the measured acceleration with `touchRepeat: true`. By default, a short touch or hold commits once on release.
+
+Use `./scripts/compare-touch --study iPhone` or `./scripts/compare-touch --study iPad` for the glass button, segmented picker, slider and switch. Each appearance has 16 contact files. The slider test reads the current grip before each 66 pt drag and lifts immediately. XCTest requests 120 and 320 pt/s. The contact timestamps give the actual speed.
 
 Set `capture` to the recording directory containing the light and dark folders. With the site dependencies and Playwright Chromium installed, run `node site/scripts/replay-control-input.mjs "$capture"`. To use another installed Playwright browser, append `webkit` or `firefox`. Replay checks the packaged controls at 15, 30 and 60 Hz. When release samples are available it compares [both slider momentum modes](../ports/web/README.md#let-a-slider-coast-after-lift) during the first 125 ms, over the full release and at rest. These measurements are diagnostics. The command still fails if the default precise slider differs from SwiftUI by 0.5 pt or more at lift, at rest or at the next press.
+
+To test delivered pickup and momentum together, run `node site/scripts/replay-control-input.mjs evidence/interaction/apple-27/sliders webkit --delivered-landings`. The [27.3 replay](../evidence/interaction/apple-27/sliders/README.md) checks the settled position and next press against the same 0.5 pt tolerance. It reports lift separately. Fast strokes can continue beyond lift in SwiftUI, while the default precise slider stops there.
 
 To inspect the video, run `python3 scripts/sample-touch.py "$capture/light.mp4" "$capture/light"` and repeat with `dark` in both paths. The reader pairs the visible drags with their numbered input logs and writes control crops and `timeline.json`. Use only the frames listed for that gesture. The reader flags a backwards clock or marker drift over 100 ms. The [iPad A16 study](https://github.com/cloakyard/glassloom/actions/runs/51636406045) uses iPadOS 26.5. These exploratory runs remain separate from the 27.x timing check.
 
