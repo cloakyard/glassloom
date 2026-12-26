@@ -47,3 +47,20 @@ The Mac arrows are stacked. SwiftUI on the simulators placed the halves side by 
 scripts/compare-touch-appkit --scroll-stepper
 scripts/compare-touch-appkit --scroll-stepper --check-recorded
 ```
+
+## Neighboring controls
+
+After the scroll change, the default AppKit replay at `eb432bea` on macOS 27.3.1 returned the same 466 observations and 118 callbacks as the [archived macOS 26.7.3 run](../../touch/macos/touch.json). The separate [free-standing stepper](../../touch/macos/stepper.json) also matched its earlier 34 observations and ten callbacks. The comparison used the entire `studies` object in each file, including all recorded accessibility fields. The original run metadata remains in the archive.
+
+```sh
+scripts/compare-touch-appkit
+scripts/compare-touch-appkit --stepper
+python3 - <<'PYTHON'
+from pathlib import Path
+import json
+for name in ("touch.json", "stepper.json"):
+    saved = Path("evidence/interaction/touch/macos") / name
+    fresh = Path("target/appkit-touch") / name
+    assert json.loads(saved.read_text())["studies"] == json.loads(fresh.read_text())["studies"]
+PYTHON
+```
