@@ -93,6 +93,28 @@ class InteractionAuditTests(unittest.TestCase):
         for name, records in audit.catalog_results(files).items():
             self.assertTrue(audit.passed_catalog(records), name)
 
+    def test_scroll_tracking_is_a_separate_measured_sequence(self):
+        tool = runpy.run_path(str(audit.ROOT / "scripts/compare-catalog"))
+        self.assertTrue(tool["TRACKING"].keys().isdisjoint(tool["TESTS"]))
+        check = tool["tracking_sequence"]
+        rows = []
+        for control in ("Toggle", "Picker", "Slider"):
+            for phase, hold, start, end in [
+                ("up", 80, [50, 350], [50, 202]),
+                ("up", 720, [50, 350], [50, 202]),
+                ("right", 450, [50, 350], [78, 350]),
+                ("left", 450, [78, 350], [50, 350]),
+            ]:
+                rows.append({"control": control, "phase": phase, "holdMs": hold, "frame": [30, 330, 70, 40],
+                             "from": start, "to": end})
+        self.assertTrue(check(rows))
+        self.assertFalse(check(rows[:-1]))
+        self.assertFalse(check([rows[1], rows[0], *rows[2:]]))
+        shifted = [dict(row, frame=[32, 330, 70, 40]) for row in rows]
+        self.assertFalse(check(shifted, rows))
+        for field, value in (("holdMs", 100), ("to", [50, 185]), ("frame", [30, 331, 70, 40])):
+            self.assertFalse(check([dict(rows[0], **{field: value}), *rows[1:]]))
+
     def test_first_shortcut_reports_remain_separate_from_prepared_panel_runs(self):
         directory = audit.ROOT / "evidence/interaction/apple-27/catalog/first-shortcut"
         check = runpy.run_path(str(audit.ROOT / "scripts/compare-catalog"))["first_sidebar_key"]

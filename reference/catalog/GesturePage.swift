@@ -21,6 +21,7 @@ struct GesturePage: View {
 
     var body: some View {
         switch page {
+        case "tracking": TrackingPage()
         case "joined": joined
         case "commands": commands
         case "chrome": chrome
@@ -296,6 +297,46 @@ struct GesturePage: View {
             }
             Section("Waypoints") {
                 ForEach(0..<40, id: \.self) { index in Text("Site \(index)") }
+            }
+        }
+    }
+}
+
+// Keep the controls in one native scroll view. All measurement is passive:
+// no gesture recognizers, synthetic touch handlers or scroll position writes.
+private struct TrackingPage: View {
+    @State private var alerts = false
+    @State private var range = 1
+    @State private var level = 50.0
+    @State private var changes = 0
+    @State private var starts = 0
+    @State private var ends = 0
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text("Alerts \(alerts ? 1 : 0), range \(range), level \(Int(level))")
+                .accessibilityIdentifier("bindings")
+            Text("Changes \(changes), edits \(starts)/\(ends)")
+                .font(.caption).accessibilityIdentifier("transitions")
+            ScrollView {
+                VStack(spacing: 40) {
+                    Text("Route controls").font(.headline)
+                    Toggle("Depth alerts", isOn: $alerts).labelsHidden()
+                        .onChange(of: alerts) { changes += 1 }
+                    Picker("Range", selection: $range) {
+                        Text("Near").tag(0)
+                        Text("Mid").tag(1)
+                        Text("Far").tag(2)
+                    }.pickerStyle(.segmented)
+                        .onChange(of: range) { changes += 1 }
+                    Slider(value: $level, in: 0...100, step: 25, onEditingChanged: { editing in
+                        if editing { starts += 1 } else { ends += 1 }
+                    }).onChange(of: level) { changes += 1 }
+                    ForEach(1...24, id: \.self) { Text("Stop \($0)") }
+                }
+                .frame(width: 288)
+                .padding(.top, 184)
+                .frame(maxWidth: .infinity)
             }
         }
     }

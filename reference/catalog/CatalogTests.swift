@@ -133,6 +133,86 @@ final class CatalogTests: XCTestCase {
         capture("Stepper at upper limit")
     }
 
+    func testScrollTracking() throws {
+        let app = launch("tracking")
+        let bindings = app.staticTexts["bindings"], transitions = app.staticTexts["transitions"]
+        let title = app.staticTexts["Route controls"]
+        for label in [bindings, transitions, title] { require(label) }
+        let original = "Alerts 0, range 1, level 50"
+        XCTAssertEqual(bindings.label, original)
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let top = title.frame.midY
+        let controls: [(String, XCUIElement, CGFloat, CGFloat, String)] = [
+            ("Toggle", app.switches.firstMatch, 0.25, 0.75, "Alerts 1, range 1, level 50"),
+            ("Picker", app.segmentedControls.firstMatch, 0.5, 5.0/6, "Alerts 0, range 2, level 50"),
+            ("Slider", app.sliders.firstMatch, 0.5, 0.93, "Alerts 0, range 1, level 100"),
+        ]
+        for (name, control, from, to, changed) in controls {
+            require(control)
+            XCTAssertTrue(control.isHittable)
+            let frame = control.frame
+            func point(_ fraction: CGFloat) -> XCUICoordinate {
+                origin.withOffset(CGVector(dx: frame.minX + frame.width * fraction, dy: frame.midY))
+            }
+            let start = point(from), end = point(to)
+            func drag(_ phase: String, _ a: XCUICoordinate, _ b: XCUICoordinate, _ holdMs: Int) throws -> CGFloat {
+                let before = bindings.label, counters = transitions.label
+                a.press(forDuration: Double(holdMs) / 1000, thenDragTo: b,
+                        withVelocity: 300, thenHoldForDuration: 0.55)
+                let moved = top - title.frame.midY
+                let row: [String: Any] = [
+                    "control": name, "phase": phase, "holdMs": holdMs, "scrollPt": moved,
+                    "frame": [frame.minX, frame.minY, frame.width, frame.height],
+                    "from": [a.screenPoint.x, a.screenPoint.y], "to": [b.screenPoint.x, b.screenPoint.y],
+                    "before": before, "after": bindings.label,
+                    "initialCounts": counters, "finalCounts": transitions.label,
+                ]
+                let data = try JSONSerialization.data(withJSONObject: row, options: [.sortedKeys])
+                print("ScrollTracking " + String(decoding: data, as: UTF8.self))
+                return moved
+            }
+            for hold in [80, 720] {
+                let baseline = transitions.label
+                let lift = start.withOffset(CGVector(dx: 0, dy: -148))
+                let moved = try drag("up", start, lift, hold)
+                capture("\(name) up \(hold) ms")
+                // A held switch releases as a toggle even this far outside.
+                // The picker and slider keep their original values.
+                if name == "Toggle" && hold == 720 {
+                    XCTAssertEqual(bindings.label, changed)
+                    control.tap()
+                } else {
+                    XCTAssertEqual(bindings.label, original)
+                    XCTAssertEqual(transitions.label, baseline)
+                }
+                // Starting on the slider thumb also prevents scrolling
+                // during the shorter contact, without starting an edit.
+                if hold == 80 && name != "Slider" {
+                    XCTAssertGreaterThan(moved, 100)
+                    XCTAssertLessThanOrEqual(moved, 148)
+                    // Restore the top using the empty leading gutter.
+                    let blank = origin.withOffset(CGVector(dx: 32, dy: top))
+                    blank.press(forDuration: 0.1, thenDragTo: blank.withOffset(CGVector(dx: 0, dy: 208)),
+                                withVelocity: 450, thenHoldForDuration: 0.35)
+                } else {
+                    XCTAssertEqual(moved, 0, accuracy: 1)
+                }
+                XCTAssertEqual(title.frame.midY, top, accuracy: 1)
+                XCTAssertEqual(bindings.label, original)
+            }
+            let right = try drag("right", start, end, 450)
+            XCTAssertEqual(right, 0, accuracy: 1)
+            XCTAssertEqual(bindings.label, changed)
+            if name == "Slider" { XCTAssertTrue(transitions.label.hasSuffix("edits 1/1")) }
+            capture("\(name) changed")
+            let left = try drag("left", end, start, 450)
+            XCTAssertEqual(left, 0, accuracy: 1)
+            XCTAssertEqual(bindings.label, original)
+            if name == "Slider" { XCTAssertTrue(transitions.label.hasSuffix("edits 2/2")) }
+        }
+        capture("All values restored")
+    }
+
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         require(element, file: file, line: line)
         element.tap()
