@@ -18,6 +18,37 @@ def face(scale, span, offset=0):
 
 
 class ButtonPressTests(unittest.TestCase):
+    def test_isolated_holds_reset_the_clock_and_require_complete_releases(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            row = np.concatenate([face(2, span) for span in (62, 120, 220)])
+            ids = np.repeat(np.arange(18), 2)
+            durations = [50, 95, 155, 230, 350, 500] * 3
+            for i, ms in enumerate(durations):
+                press = dict(phase="down", y=450 + reader["OFFSETS"][i//6],
+                             origin=100+i*2, delivered=.001, bindings=dict(actions=i),
+                             pressMotion=[dict(elapsed=.017)])
+                release = dict(phase="up", delivered=.001+ms/1000, bindings=dict(actions=i+1),
+                               releaseMotion=[dict(elapsed=.41, bindings=dict(actions=i+1))])
+                path = root/f"gesture-{i+1}.json"
+                path.write_text(json.dumps([press, release]))
+
+            def measure():
+                return reader["retaps"](root, dict(scale=2, height=900, fixture="dwell"),
+                                        np.array([-1]+[0, 2]*18), np.zeros(37, dtype=int),
+                                        np.array([row]*37), np.r_[-1, ids])["groups"]
+
+            groups = measure()
+            self.assertEqual([g["rest"] for g in groups], [62]*6+[120]*6+[220]*6)
+            for group, ms in zip(groups, durations):
+                tap, = group["taps"]
+                self.assertEqual((tap["down"], tap["up"]), (0, ms))
+                self.assertEqual(tap["release"], [[410, group["rest"]]])
+            release["releaseMotion"][0]["elapsed"] = .05
+            path.write_text(json.dumps([press, release]))
+            with self.assertRaisesRegex(ValueError, "Incomplete release"):
+                measure()
+
     def test_two_shoulders_exclude_the_label(self):
         for scale in (2, 3):
             for span in (62, 78, 120, 136, 220, 236):

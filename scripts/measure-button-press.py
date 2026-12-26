@@ -88,8 +88,12 @@ def retaps(folder, settings, colors, indices, rows, ids):
             mask = (ids == i) & (colors == color)
             samples = readings(lines[mask], scale, indices[mask], event[name+"Motion"])
             tap[name] = samples
-        if (dwell or i % 6 in (0, 2, 5)) and up["releaseMotion"][-1]["bindings"]["actions"] != i+1:
-            raise ValueError("Missing action after tap sequence")
+        if dwell or i % 6 in (0, 2, 5):
+            release = up["releaseMotion"]
+            if not release or release[-1]["bindings"]["actions"] != i+1:
+                raise ValueError("Missing action after tap sequence")
+            if dwell and release[-1]["elapsed"] < .4:
+                raise ValueError("Incomplete release after independent hold")
         taps.append(tap)
     return dict(conditions=settings, groups=groups)
 
