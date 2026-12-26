@@ -13,3 +13,11 @@ On macOS 27.3.1, headless Chromium 161.0.8219.4 using the SwiftShader flags from
 The [consumer receipt](../consumer.json) records the passing build. A passing repeat does not establish that the failure is fixed. The test now prints relevant browser warnings on failure. Pixel comparisons, renderer choice and failure conditions remain unchanged. The extracted preview had SHA-256 `6ef244d70c5db566333325ce94eed7d9e2f7704ffa3a68acaaaf63f169d5c167`.
 
 To repeat with the unpacked preview, point `GLASSLOOM_WEB_PACKAGE` at its `glassloom-web` folder and run `npm --prefix site run test:web-consumer`. Keep the first failure, including browser warnings. A comparison on physical GPU hardware remains open.
+
+## Follow-up on the framebuffer bindings
+
+Chromium later reported a blit feedback loop during a full comparison. The read and draw framebuffers were the same. The original frame 14 log did not include that warning, so the original failure's cause remains uncertain.
+
+Two [regression checks](../../../site/scripts/check-backdrop-reuse.mjs) now change one actual WebGL binding immediately after a canvas transfer. The first puts the snapshot on the draw side after uploading the backdrop. The second puts it on the read side after uploading foreground artwork. Each check requires a single transfer, the same live snapshot, and pixel equality with a fresh render. Both failed on `glassloom-2c428c2279678393` with the same blit feedback warning.
+
+The [new transfer path](../../../ports/web/webgl.mjs) restores the active target and explicitly sets both sides before copying. No retry, error suppression or snapshot replacement is involved. On macOS 27.3.1, Chromium 161.0.8219.4 with SwiftShader passed both disturbed transfers, all 150 WebGL comparisons, 12 cycles of each restore path and 12 rotations on the isolated renderer build `glassloom-af2138ede909aadc`. The same run passed 170 overlay frames and three artwork revocations without stale draws. This establishes the repair for the reproduced binding faults. Other intermittent failures and physical graphics drivers require separate checks.
