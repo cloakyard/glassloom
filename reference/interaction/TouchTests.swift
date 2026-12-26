@@ -15,6 +15,89 @@ final class TouchTests: XCTestCase {
     func testPresentationsLight() { presentations("light") }
     func testPresentationsDark() { presentations("dark") }
 
+    func testHandoffLight() { handoff("light") }
+    func testHandoffDark() { handoff("dark") }
+
+    private func handoff(_ appearance: String) {
+        let app = XCUIApplication()
+        app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance
+        app.launchEnvironment["GLASS_TOUCH_HANDOFF"] = "1"
+        XCUIDevice.shared.orientation = .portrait
+        app.launch()
+        let stepper = app.steppers.firstMatch
+        let button = app.buttons["scrolling"].firstMatch
+        let fixed = app.buttons["fixed"].firstMatch
+        guard stepper.waitForExistence(timeout: 10), button.isHittable, fixed.isHittable else {
+            return XCTFail("Missing scroll controls")
+        }
+        let status = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Actions '")).firstMatch
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let start = button.frame.midY
+        func center(_ control: XCUIElement) -> XCUICoordinate {
+            let frame = control.frame
+            return origin.withOffset(CGVector(dx: frame.midX, dy: frame.midY))
+        }
+        let face = center(button), plus = center(stepper.buttons["Increment"])
+        let minus = center(stepper.buttons["Decrement"])
+        func report(_ label: String) {
+            Thread.sleep(forTimeInterval: 0.55)
+            print("Handoff", label, "scroll", start - button.frame.midY, status.label)
+        }
+        func vertical(_ point: XCUICoordinate, _ hold: TimeInterval, velocity: XCUIGestureVelocity = 300) {
+            point.press(forDuration: hold, thenDragTo: point.withOffset(CGVector(dx: 0, dy: -148)),
+                        withVelocity: velocity, thenHoldForDuration: 0.7)
+            report("up")
+            // Reset with a real downward swipe on blank content. Every
+            // following probe must start with the controls back at the top.
+            let blank = origin.withOffset(CGVector(dx: 42, dy: start - 130))
+            blank.press(forDuration: 0.1, thenDragTo: blank.withOffset(CGVector(dx: 0, dy: 208)),
+                        withVelocity: 450, thenHoldForDuration: 0.35)
+            report("reset")
+            XCTAssertEqual(button.frame.midY, start, accuracy: 1)
+        }
+        // Use the same XCTest event sequences on both sides of the
+        // scrolling boundary. Keep the coordinate taps as a separate probe.
+        for target in [fixed, button] {
+            target.doubleTap()
+            report("element double")
+            target.tap(withNumberOfTaps: 3, numberOfTouches: 1)
+            report("element triple")
+            target.press(forDuration: 0.22)
+            report("short hold")
+        }
+        face.tap()
+        report("tap")
+        face.doubleTap()
+        report("double")
+        face.press(forDuration: 0.72)
+        report("hold")
+        for hold in [0.08, 0.72] {
+            vertical(face, hold)
+            face.doubleTap()
+            report("recovery")
+        }
+        for (point, other) in [(plus, minus), (minus, plus)] {
+            point.tap()
+            report("tap")
+            point.doubleTap()
+            report("double")
+            point.press(forDuration: 1.35)
+            report("hold")
+            for hold in [0.12, 1.35] {
+                point.press(forDuration: hold, thenDragTo: other, withVelocity: 250, thenHoldForDuration: 1.2)
+                report("cross")
+            }
+            // Keep the initial dwell fixed while changing the time to
+            // cross 10 pt. Then vary dwell at the original drag speed.
+            let drags: [(TimeInterval, XCUIGestureVelocity)] = [(0.08, 300), (0.08, 75), (0.22, 300), (1.35, 300)]
+            for (hold, velocity) in drags {
+                vertical(point, hold, velocity: velocity)
+                point.tap()
+                report("recovery")
+            }
+        }
+    }
+
     func testStepperLight() { stepper("light") }
     func testStepperDark() { stepper("dark") }
 

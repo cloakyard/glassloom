@@ -8,7 +8,11 @@ final class TouchApplication: UIApplication {
     private let probe = CALayer()
     private let sequence = CALayer()
     private let tabPosition = ProcessInfo.processInfo.environment["GLASS_TOUCH_TABS"] == "1"
+    private let handoff = ProcessInfo.processInfo.environment["GLASS_TOUCH_HANDOFF"] == "1"
     private let buttons = ProcessInfo.processInfo.environment["GLASS_TOUCH_BUTTONS"] == "1"
+    private var buttonProbe: Bool { buttons || handoff }
+    private var quantity = 0
+    var scrollY: CGFloat = 0
     private let stepper = ProcessInfo.processInfo.environment["GLASS_TOUCH_STEPPER"] == "1"
     private struct Step: Encodable {
         let elapsed: TimeInterval
@@ -17,12 +21,14 @@ final class TouchApplication: UIApplication {
     private var steps = [Step]()
     private var stepOrigin: TimeInterval = 0
     func observeStep(_ value: Int) {
+        quantity = value
         steps.append(Step(elapsed: ProcessInfo.processInfo.systemUptime - stepOrigin, value: value))
     }
 
     private struct Bindings: Encodable {
         let actions: Int?
         let quantity: Int?
+        let scrollY: CGFloat?
         let slider: Double
         let sliderEditing: Bool
         let selection: Int
@@ -34,6 +40,7 @@ final class TouchApplication: UIApplication {
     }
     private struct Contact: Encodable {
         let origin: TimeInterval?
+        let tapCount: Int?
         let seconds: TimeInterval
         let x, y: CGFloat
         let phase: String
@@ -49,7 +56,9 @@ final class TouchApplication: UIApplication {
     private var down: TimeInterval = 0
 
     private func read(_ model: InteractionModel) -> Bindings {
-        Bindings(actions: buttons ? model.actions : nil, quantity: stepper ? model.actions : nil,
+        Bindings(actions: buttonProbe ? model.actions : nil,
+                 quantity: handoff ? quantity : stepper ? model.actions : nil,
+                 scrollY: handoff ? scrollY : nil,
                  slider: model.value, sliderEditing: model.sliderEditing,
                  selection: model.selection, alerts: model.alerts)
     }
@@ -92,7 +101,7 @@ final class TouchApplication: UIApplication {
     }
 
     override func sendEvent(_ event: UIEvent) {
-        if stepper, let touch = event.allTouches?.first, touch.phase == .began {
+        if stepper || handoff, let touch = event.allTouches?.first, touch.phase == .began {
             stepOrigin = touch.timestamp
             steps.removeAll(keepingCapacity: true)
         }
@@ -107,11 +116,11 @@ final class TouchApplication: UIApplication {
             down = touch.timestamp
             samples.removeAll(keepingCapacity: true)
         case .moved:
-            if buttons { probe.removeFromSuperlayer() }
+            if buttonProbe { probe.removeFromSuperlayer() }
             color = .green
             phase = "move"
         case .ended, .cancelled:
-            if buttons { probe.removeFromSuperlayer() }
+            if buttonProbe { probe.removeFromSuperlayer() }
             color = .blue
             phase = touch.phase == .ended ? "up" : "cancel"
         default: return
@@ -128,7 +137,8 @@ final class TouchApplication: UIApplication {
         for (index, point) in contacts.enumerated() {
             let position = point.location(in: window)
             let last = index == contacts.count - 1
-            samples.append(Contact(origin: buttons && phase == "down" ? down : nil,
+            samples.append(Contact(origin: buttonProbe && phase == "down" ? down : nil,
+                                   tapCount: handoff && phase == "down" ? touch.tapCount : nil,
                                    seconds: point.timestamp - down, x: position.x, y: position.y,
                                    phase: phase, bindings: last ? bindings : nil,
                                    delivered: last ? delivered : nil))
@@ -141,7 +151,7 @@ final class TouchApplication: UIApplication {
         // Keep each frame identifiable when the movie skips an entire
         // tap. The cyan index is zero-based. Only a tab drag needs a
         // separate x-coordinate above the phase marker.
-        if (tabPosition || buttons) && phase == "down" {
+        if (tabPosition || buttonProbe) && phase == "down" {
             sequence.frame = CGRect(x: 32 + 6 * CGFloat(gesture), y: marker.frame.minY - 24,
                                     width: 6, height: 6)
             sequence.backgroundColor = UIColor.cyan.cgColor
@@ -153,10 +163,13 @@ final class TouchApplication: UIApplication {
             if probe.superlayer == nil { window.layer.addSublayer(probe) }
         }
         CATransaction.commit()
-        if tabPosition || buttons, phase == "down", let model { observePress(model) }
+        if tabPosition || buttonProbe, phase == "down", let model { observePress(model) }
         if phase == "up" || phase == "cancel" {
             gesture += 1
             let file = URL.documentsDirectory.appendingPathComponent("gesture-\(gesture).json")
+            // Freeze writes at lift too. A rapid second contact resets
+            // the live step list before the first release probe finishes.
+            if handoff { samples[samples.count - 1].steps = steps }
             let points = samples
             guard phase == "up", let model else { return save(points, to: file) }
             // The control can still be editing 100 ms after lift. Observe the
@@ -166,9 +179,9 @@ final class TouchApplication: UIApplication {
             // entire drag was delivered together. Identify this fixture's
             // rail by its starting position, independent of that state.
             let slider = points.first.map { abs($0.y - window.bounds.midY - 80) <= 22 } == true
-            let trackRelease = slider || tabPosition || buttons
+            let trackRelease = slider || tabPosition || buttonProbe
             let interval: Duration = trackRelease ? .milliseconds(16) : .milliseconds(100)
-            let limit: TimeInterval = tabPosition || buttons ? 0.4 : 0.6
+            let limit: TimeInterval = tabPosition || buttonProbe ? 0.4 : 0.6
             Task { @MainActor in
                 var result = points
                 let last = points.count - 1
@@ -188,8 +201,8 @@ final class TouchApplication: UIApplication {
                 } while !Task.isCancelled
                 // A new tap can interrupt the first release. Preserve its
                 // stamped readings without extending into the next press.
-                if trackRelease && (self.buttons || self.down == start) { result[last].releaseMotion = motion }
-                if self.stepper && self.down == start { result[last].steps = self.steps }
+                if trackRelease && (self.buttonProbe || self.down == start) { result[last].releaseMotion = motion }
+                if (self.stepper || self.handoff) && self.down == start { result[last].steps = self.steps }
                 self.save(result, to: file)
             }
         }
@@ -212,6 +225,47 @@ private struct StepperStudy: View {
             .labelsHidden()
             Text("Quantity \(model.actions)").offset(y: 70)
         }
+        .ignoresSafeArea()
+        .preferredColorScheme(scheme)
+    }
+}
+
+// A real scrolling parent arbitrates the drag with both native controls.
+// Observe displacement without installing gestures or updating a view.
+private struct HandoffStudy: View {
+    let scheme: ColorScheme
+    @ObservedObject var model: InteractionModel
+    @State private var quantity = 0
+
+    private var action: some View {
+        Button("Soundings") { model.actions += 1 }
+            .buttonStyle(.glass)
+            .controlSize(.large)
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: 0) {
+                    Color.clear.frame(height: proxy.size.height / 2 - 50)
+                    action.accessibilityIdentifier("scrolling").frame(height: 100)
+                    Stepper("Quantity", value: Binding(get: { quantity }, set: { value in
+                        (UIApplication.shared as? TouchApplication)?.observeStep(value)
+                        quantity = value
+                    }), in: -100...100)
+                    .labelsHidden()
+                    .frame(height: 100)
+                    Text("Actions \(model.actions), quantity \(quantity)")
+                    Color.clear.frame(height: proxy.size.height)
+                }
+            }
+            .overlay {
+                action.accessibilityIdentifier("fixed").offset(y: -250)
+            }
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top }
+                action: { _, y in (UIApplication.shared as? TouchApplication)?.scrollY = y }
+        }
+        .background(Color(red: 0.22, green: 0.56, blue: 0.64))
         .ignoresSafeArea()
         .preferredColorScheme(scheme)
     }
@@ -398,7 +452,12 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
         let buttons = ProcessInfo.processInfo.environment["GLASS_TOUCH_BUTTONS"] == "1"
         let holds = ProcessInfo.processInfo.environment["GLASS_TOUCH_DWELL"]
         let stepper = ProcessInfo.processInfo.environment["GLASS_TOUCH_STEPPER"] == "1"
-        if stepper, let scheme {
+        let handoff = ProcessInfo.processInfo.environment["GLASS_TOUCH_HANDOFF"] == "1"
+        if handoff, let scheme {
+            let model = InteractionModel()
+            studyModel = model
+            window.rootViewController = UIHostingController(rootView: HandoffStudy(scheme: scheme, model: model))
+        } else if stepper, let scheme {
             let model = InteractionModel()
             studyModel = model
             window.rootViewController = UIHostingController(rootView: StepperStudy(scheme: scheme, model: model))
@@ -430,7 +489,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "platform": window.traitCollection.userInterfaceIdiom == .pad ? "iPadOS" : "iOS",
             "width": window.bounds.width, "height": window.bounds.height,
             "backdrop": study ?? "uniform",
-            "fixture": holds != nil ? "dwell" : stepper ? "stepper" : buttons ? "buttons" : presentations ? "presentations" : sliders ? "sliders" : tabs ? "tabs" : menu ? "menu" : "controls",
+            "fixture": handoff ? "handoff" : holds != nil ? "dwell" : stepper ? "stepper" : buttons ? "buttons" : presentations ? "presentations" : sliders ? "sliders" : tabs ? "tabs" : menu ? "menu" : "controls",
             "maximumFramesPerSecond": scene.screen.maximumFramesPerSecond,
             "markerY": window.bounds.midY + 229,
             "releaseProbe": studyModel != nil,

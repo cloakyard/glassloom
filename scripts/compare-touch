@@ -7,9 +7,9 @@ root="$PWD"
 mkdir -p target
 run=$(mktemp -d "$PWD/target/touch-comparison.XXXXXX")
 case "${1:-}" in
-    --study|--stepper|--buttons|--retaps|--dwell|--transitions|--menus|--tabs|--sliders|--presentations) exploratory=yes ;;
+    --study|--stepper|--handoff|--buttons|--retaps|--dwell|--transitions|--menus|--tabs|--sliders|--presentations) exploratory=yes ;;
     "") exploratory=no ;;
-    *) echo "Usage: $0 [--study|--stepper|--buttons|--retaps|--dwell|--transitions|--menus|--tabs|--sliders|--presentations iPhone|iPad]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [--study|--stepper|--handoff|--buttons|--retaps|--dwell|--transitions|--menus|--tabs|--sliders|--presentations iPhone|iPad]" >&2; exit 2 ;;
 esac
 if [ "$exploratory" = yes ]; then
     family=$2
@@ -74,6 +74,7 @@ for mode in $modes; do
             ;;
     esac
     if [ "${1:-}" = --stepper ]; then test_name=${test_name/Study/Stepper}; fi
+    if [ "${1:-}" = --handoff ]; then test_name=${test_name/Study/Handoff}; fi
     if [ "${1:-}" = --dwell ]; then test_name=${test_name/Study/Dwell}; fi
     if [ "${1:-}" = --transitions ]; then test_name=${test_name/Study/Transitions}; fi
     if [ "${1:-}" = --retaps ]; then test_name=${test_name/Study/Retaps}; fi
@@ -102,6 +103,7 @@ for mode in $modes; do
         if [ "$study_failure" = 0 ]; then study_failure=$status; fi
         continue
     fi
+    if [ "${1:-}" = --handoff ]; then continue; fi
     if [ "$exploratory" = yes ] && [ "$1" != --study ]; then
         python3 - "$mode" "$1" <<'PY'
 import json, sys
@@ -259,6 +261,9 @@ PY
         "$mode/conditions.json" "$mode"
 done
 if [ "$study_failure" != 0 ]; then exit "$study_failure"; fi
+if [ "${1:-}" = --handoff ]; then
+    "${PYTHON:-python3}" "$root/scripts/verify-touch-handoff.py" "$run" > "$run/handoff.json"
+fi
 if [ "$exploratory" = yes ]; then
     echo "Exploratory SwiftUI captures: $run"
     exit 0

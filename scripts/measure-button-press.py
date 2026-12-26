@@ -38,13 +38,13 @@ def readings(rows, scale, stamps, clock):
     return list(seen.values())
 
 
-def sequence_ids(movie, scale, y):
+def sequence_ids(movie, scale, y, count=18):
     # A tap can fit between two frames. Use the independent cyan marker,
     # never the number of red-to-blue transitions seen so far.
-    crop = f"crop={18*6*scale}:4:{32*scale}:{y-25*scale-2}:exact=1"
+    crop = f"crop={count*6*scale}:4:{32*scale}:{y-25*scale-2}:exact=1"
     raw = subprocess.check_output(["ffmpeg", "-v", "fatal", "-i", movie, "-vf", crop,
                                    "-fps_mode", "passthrough", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"])
-    cells = np.frombuffer(raw, dtype=np.uint8).reshape(-1, 4, 18, 6*scale, 3)
+    cells = np.frombuffer(raw, dtype=np.uint8).reshape(-1, 4, count, 6*scale, 3)
     r, g, b = cells[:, :, :, 2*scale:4*scale].mean(axis=(1, 3)).transpose(2, 0, 1)
     cyan = (r < 100) & (g > 150) & (b > 150)
     ids = np.where(cyan.sum(axis=1) == 1, cyan.argmax(axis=1), -1)
