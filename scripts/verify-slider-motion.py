@@ -66,6 +66,11 @@ class Recording:
             if name not in ("out", "return"):
                 assert last - times[-1] >= 380
                 i = self.index(last)
+                # A gap can span a whole press. The preceding presentation
+                # tells us nothing about the response to the new command,
+                # even when its position and width happen to match.
+                if name != "rest":  # The initial pose sends no input.
+                    assert self.times[i] >= times[-1], ("No frame after command", name)
                 assert abs(self.center[i]-x) <= 1, ("Wrong settled center", name, self.center[i])
                 expected = 19 if name in ("rest", "release", "drop") else 26
                 assert abs(self.width[i] - expected) <= 1, ("Stale settled width", name, self.width[i])

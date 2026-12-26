@@ -60,6 +60,15 @@ class TrackingTests(unittest.TestCase):
 
 
 class TravelTests(unittest.TestCase):
+    def test_missing_lift_is_unobserved_even_with_the_right_final_value_and_still(self):
+        folder = evidence.parent/"apple-27/slider-return/interrupted/first/light/normal"
+        tracking = runpy.run_path(str(scripts/"verify-slider-tracking.py"))
+        info = tracking["receipt"](folder, "light", "normal")
+        self.assertEqual(tracking["snapshot"](folder, info), (19., 0.))
+        self.assertEqual(info["changes"], 45)
+        with self.assertRaisesRegex(AssertionError, "No frame after command.*lift"):
+            tracking["checked"](folder, "light", "normal")
+
     def test_measurement_rows_match_the_original_and_reject_stale_or_missing_pixels(self):
         checked = runpy.run_path(str(scripts/"verify-slider-tracking.py"))["checked"]
         source = evidence/"travel/first/light/smooth"
