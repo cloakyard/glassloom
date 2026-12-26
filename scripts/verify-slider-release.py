@@ -56,12 +56,12 @@ def transition(run, phase):
     return readings, (times, centers, widths)
 
 
-def profile_mae(reference, other):
+def profile_mae(reference, other, window_ms=WINDOW_MS):
     """Integrate exact absolute error of the two last-presented frame sequences."""
     # A sample every 10 ms can miss a frame. Form intervals wherever either
     # recording presents a frame. No resampling, warping or inferred motion.
     ticks = np.union1d(reference[0], other[0])
-    edges = np.r_[0, ticks[(ticks > 0) & (ticks < WINDOW_MS)], WINDOW_MS]
+    edges = np.r_[0, ticks[(ticks > 0) & (ticks < window_ms)], window_ms]
     duration = np.diff(edges)
 
     def seen(frames):
@@ -69,7 +69,7 @@ def profile_mae(reference, other):
         i = np.searchsorted(times, edges[:-1], side="right") - 1
         return np.array([centers[i], widths[i]])
 
-    center, width = np.abs(seen(reference) - seen(other)) @ duration / WINDOW_MS
+    center, width = np.abs(seen(reference) - seen(other)) @ duration / window_ms
     return {"center_mae_pt": center, "width_mae_pt": width}
 
 
