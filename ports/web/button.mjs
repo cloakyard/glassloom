@@ -1,19 +1,22 @@
-import {watchGesture,auxiliaryPen} from "./contact.mjs";
+import {watchContact,watchGesture,auxiliaryPen} from "./contact.mjs";
 import {controlLift} from "./spring.mjs";
 import {editorLayer} from "./surface.mjs";
 
 // The native button owns activation, focus, implicit capture and scrolling.
 // Only its inner face grows. A raised face cannot steal an adjacent tap.
-export function mountGlassButton(button,{invalidate = () => {},touchScale = 1.13,
+export function mountGlassButton(button,{invalidate = () => {},touchScale,
   pointerScale = 1,spring,profiles} = {}) {
   const face = button.firstElementChild;
   if (button.tagName !== "BUTTON" || button.childElementCount !== 1 || face.tagName !== "SPAN" ||
       button.classList.contains("gl-button"))
     throw new TypeError("Expected a button with one span around its content");
-  if (![touchScale,pointerScale].every(n => Number.isFinite(n) && n>0))
+  if (![touchScale===undefined ? 1 : touchScale,pointerScale].every(n => Number.isFinite(n) && n>0))
     throw new RangeError("Invalid button scale");
   const timing = {duration:230,bounce:.2,releaseDuration:270,...spring};
-  const response = controlLift(timing);
+  const pointer = controlLift(timing);
+  const finger = controlLift({duration:450,bounce:.22,releaseDuration:380,
+    releaseBounce:spring?.bounce ?? .48,...spring});
+  let response = pointer, factor = pointerScale;
   const win = button.ownerDocument.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   const events = new AbortController(), {signal} = events;
@@ -26,7 +29,6 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale = 1.13
   function paint(now) {
     frame = undefined;
     const still = reduced.matches || !timing.duration;
-    const factor = direct ? touchScale : pointerScale;
     // Tint saturates at full pressure. Only a scaling face can show
     // overshoot, so a stationary pointer can sleep through a hidden arc.
     const p = still ? {lift:Number(held)} : response.sample(now,factor===1);
@@ -34,8 +36,9 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale = 1.13
     const nextPressed = !direct && p.lift>.01;
     const redraw = nextScale!==scale || nextPressed!==pressed;
     if (p.lift) {
-      face.style.setProperty("--gl-pressure",Math.min(1,p.lift));
-      face.style.setProperty("--gl-touch-pressure",direct ? Math.min(1,p.lift) : 0);
+      const tint = Math.max(0,Math.min(1,p.lift));
+      face.style.setProperty("--gl-pressure",tint);
+      face.style.setProperty("--gl-touch-pressure",direct ? tint : 0);
       if (nextScale!==scale) face.style.setProperty("--gl-scale",nextScale);
     } else if (lift) {
       face.style.removeProperty("--gl-pressure");
@@ -55,7 +58,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale = 1.13
     held = next;
     const now = win.performance.now();
     if (held) response.press(now);
-    else response.release(now,cancelled);
+    else response.release(now,cancelled,undefined,direct && factor>1);
     if (frame==null) frame = win.requestAnimationFrame(paint);
   }
   function finish(cancelled = true) {
@@ -63,34 +66,41 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale = 1.13
     tracking = undefined;
     pressure(false,cancelled);
   }
-  function begin(touch) {
-    direct = touch;
+  function begin(event) {
+    direct = event?.pointerType==="touch" || event?.pointerType==="pen";
+    const next = direct ? finger : pointer;
+    if (next!==response) response.reset();
+    response = next;
+    // The three SwiftUI sizes gained about 16 pt on the long axis.
+    // Read unscaled layout once so re-gripping never compounds the zoom.
+    factor = direct ? touchScale ?? 1+16/Math.max(44,face.offsetWidth,face.offsetHeight) : pointerScale;
     tracking = new AbortController();
     const opts = {capture:true,signal:tracking.signal};
-    watchGesture(button,tracking.signal,finish);
+    if (event) watchContact(button,event,opts,finish);
+    else watchGesture(button,tracking.signal,finish);
     pressure(true);
     return opts;
   }
   button.addEventListener("pointerdown",e => {
     if (tracking || !e.isPrimary || e.button!==0 || auxiliaryPen(e) || disabled()) return;
-    const opts = begin(e.pointerType==="touch" || e.pointerType==="pen");
+    const opts = begin(e);
     const owns = event => event.pointerId===e.pointerId;
+    // Both simulators retained the raised glass through lifts 56 pt past
+    // the edge, even when the action was cancelled. Do not extend hit testing.
+    const margin = e.pointerType==="touch" ? 60 : 0;
     win.addEventListener("pointermove",event => {
       if (!owns(event)) return;
       if (disabled() || auxiliaryPen(event) || (!direct && !(event.buttons&1))) return finish();
       const b = button.getBoundingClientRect();
-      pressure(event.clientX>=b.left && event.clientX<b.right &&
-        event.clientY>=b.top && event.clientY<b.bottom,true);
+      pressure(event.clientX>=b.left-margin && event.clientX<b.right+margin &&
+        event.clientY>=b.top-margin && event.clientY<b.bottom+margin,true);
     },opts);
     win.addEventListener("pointerup",event => { if (owns(event)) finish(false); },opts);
-    for (const type of ["pointercancel","lostpointercapture"])
-      win.addEventListener(type,event => { if (owns(event)) finish(); },opts);
-    win.addEventListener("pointerdown",finish,opts);
   },{signal});
   button.addEventListener("keydown",e => {
     if (tracking || e.repeat || e.isComposing || e.defaultPrevented || disabled() ||
         (e.key!==" " && e.key!=="Enter")) return;
-    const opts = begin(false);
+    const opts = begin();
     button.addEventListener("blur",finish,opts);
     win.addEventListener("keyup",event => { if (event.key===e.key) finish(false); },opts);
   },{signal});

@@ -166,10 +166,15 @@ export async function checkContactConsumer(page,src) {
         if (pressed() || draws!==2) throw Error("Button did not clear the optical press once");
         send("down");
         await until(raised);
-        if (width()!==rest || Math.abs(scale()-(reduced?1:1.13))>.015 || control.layer.target!==face ||
+        if (width()!==rest || Math.abs(scale()-(reduced?1:1+16/rest))>.015 || control.layer.target!==face ||
             (!reduced && draws<=2))
           throw Error("Button pressure changed its target or missed its optical face");
-        send("move",21+rest);
+        // The face stays up during a short excursion, including a hold
+        // outside the original hit area. Returning from farther out re-arms it.
+        send("move",20+rest+56);
+        await new Promise(resolve=>setTimeout(resolve,180));
+        if (!raised()) throw Error("Short excursion released the button");
+        send("move",20+rest+90);
         await until(() => !face.style.getPropertyValue("--gl-pressure"));
         send("move");
         await until(raised);
@@ -191,6 +196,14 @@ export async function checkContactConsumer(page,src) {
         send("up");
         if (clicks!==1 || control.layer.enabled() || face.style.getPropertyValue("--gl-pressure") ||
             button.classList.contains("gl-button")) throw Error("Button retained a grip after teardown");
+        const custom = mountGlassButton(button,{touchScale:1.13});
+        try {
+          send("down");
+          await until(raised);
+          if (Math.abs(scale()-(reduced?1:1.13))>.015) throw Error("Explicit touchScale was ignored");
+          send("cancel");
+          await until(()=>!face.style.getPropertyValue("--gl-pressure"));
+        } finally { custom.destroy(); }
       } finally { control.destroy(); button.remove(); }
     },src);
   } finally { await layout.evaluate(el => el.remove()); }
