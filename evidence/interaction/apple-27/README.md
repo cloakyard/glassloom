@@ -109,6 +109,8 @@ The Web model agreed about growth above 1 pt in 64/72 rapid sequences and 70/72 
 
 **[Steppers](stepper/README.md).** Eight stationary 5.25 s holds made 43 changes each. Median intervals fell from 502.01 ms for steps 1–5 to 101.76 ms for 6–20 and 51.97 ms thereafter. Crossing halves reversed direction and leaving the group stopped the repeats. The opt-in Web `touchRepeat` mode reproduced 43 changes per synthetic 5.25 s hold in each engine. Rust uses the same intervals with `.touch_repeat(true)`. Its deterministic test reached 43 changes. The separate AppKit stepper replay passed 34 frames and 10 callbacks. Physical touch and scroll handoff remain open.
 
+The separate [Mac Settings replay](settings/README.md) checked 13 states and eight window-return checkpoints per configuration. The GPUI slider takes focus during a pointer drag while SwiftUI leaves it in the profile field.
+
 On Mac the simulated AppKit sequence covered 466 states and 118 callbacks across eight examples. The opening menu previously clipped five of 76 accessibility row heights below 44 pt. Reading the viewport before the animated paint mask kept all 76 at 44 pt. The packaged slider passed increment, decrement, rounding and clamping. Both library window returns and nine toolbar phases passed. Separate Metal pointer captures gave mean slider width errors of 0.529 pt in light and 0.438 pt in dark appearance. These checks do not establish physical touch equivalence or platform-wide verification.
 
 ## Mac switch travel
