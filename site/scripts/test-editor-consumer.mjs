@@ -1126,7 +1126,8 @@ async function checkEditorOptions(page,src) {
     for (const bad of [{breakpoints:{tablet:900,wide:800}},{spring:{duration:-1}},
       {spring:{reversalImpulse:2}},{spring:{velocityWindow:-1}},{spring:{bounce:1}},{spring:{lift:5}},
       {spring:{widthDuration:-1}},{spring:{plateDuration:-1}},{spring:{plateBounce:1}},
-      {spring:{phoneSwitchDuration:-1}},{spring:{tabletSwitchDuration:-1}}]) {
+      {spring:{phoneSwitchDuration:-1}},{spring:{tabletSwitchDuration:-1}},
+      {spring:{switchShapeDuration:-1}}]) {
       const before = host.innerHTML;
       try { mountTabDock(bar,{adaptive:bad}); throw Error("Invalid configuration accepted"); }
       catch (error) { if (!(error instanceof RangeError) || host.innerHTML !== before) throw error; }
@@ -1431,6 +1432,36 @@ export async function checkPressMotion(page,src) {
         if (Math.abs(pulled.x-phone.x-6)>.6 || Math.abs(pulled.width-phone.width)>.5 ||
             Math.abs(pulled.height-phone.height)>.5)
           throw Error("Phone end pull changed the held outline");
+        // A reversal must start at the displayed outline. Replaying the
+        // same displacements in a single packet must reach the same shape.
+        function reverse(batch) {
+          const bounds = () => {
+            layers[0].material(bar.getBoundingClientRect(),2,false);
+            return dock.indicator.firstChild.getBoundingClientRect();
+          };
+          view.dispatchEvent(point("move",step));
+          tick(600);
+          const out = point("move",step-55);
+          if (!batch) view.dispatchEvent(out);
+          tick(32);
+          const before = bounds();
+          const back = point("move",step-5);
+          if (batch) Object.defineProperty(back,"getCoalescedEvents",{value:()=>[out]});
+          view.dispatchEvent(back);
+          tick(0);
+          const turn = bounds();
+          if (!batch && (Math.abs(turn.width-before.width)>.1 || Math.abs(turn.height-before.height)>.1))
+            throw Error("Changing direction snapped the lens");
+          tick(32);
+          const after = bounds();
+          if (!(turn.width<phone.width && turn.height>phone.height &&
+              after.width>phone.width && after.height<phone.height))
+            throw Error("Reversal lost signed deformation "+[turn.width,after.width]);
+          return [turn.width,turn.height,after.width,after.height];
+        }
+        const separate = reverse(false);
+        if (reverse(true).some((value,i)=>Math.abs(value-separate[i])>.1))
+          throw Error("Coalescing changed reversal geometry");
         // On the 360 pt/s simulator sweeps the pill trailed the finger by
         // roughly 25 points and the return was taller than the outward pass.
         function flick(from,direction) {
@@ -1591,6 +1622,9 @@ export async function checkPressMotion(page,src) {
       view.style.flexBasis = "158px";
       for (const size of [340,820]) for (const dir of ["ltr","rtl"]) {
         host.style.width = size+"px";
+        // Put the short destination four pixels from a viewport edge.
+        // A held press must leave space for the subsequent pull.
+        bar.style.left = (dir==="ltr" ? 4 : innerWidth-218-4)+"px";
         bar.dir = dir;
         dock = mountTabDock(bar,{selection:view.id,adaptive:{container:host}});
         const layers = tabDockLayers(dock), plate = layers[0];
@@ -1622,6 +1656,24 @@ export async function checkPressMotion(page,src) {
           return {...plate.paintBounds(box),pixels:foreground.width};
         }
         try {
+          // The outline follows a different clock from center travel.
+          // A phone flattens in either direction. A tablet follows the
+          // physical direction, including when the tab order is mirrored.
+          send("down",to,edit);
+          const switchMotion = dock.indicator.getAnimations()[0];
+          switchMotion.pause();
+          const seek = (ms,dt) => {
+            switchMotion.currentTime = Math.min(ms,switchMotion.effect.getTiming().duration);
+            sample(dt);
+            return dock.sweep;
+          };
+          const sign = size===340 ? 1 : side;
+          if (seek(40,40)!==0 || seek(166,126)*sign<.35 || seek(380,214)*sign>=0 ||
+              seek(600,220)!==0 || dock.value!==view.id || center(edit.getBoundingClientRect())!==to)
+            throw Error("Touch switch lost its lift, rebound or fixed target "+[size,dir,dock.sweep]);
+          send("cancel",to,edit);
+          for (const animation of dock.indicator.getAnimations()) animation.finish();
+          sample(800);
           send("down",from);
           sample(600);
           send("move",(from+to)/2);
@@ -1646,6 +1698,7 @@ export async function checkPressMotion(page,src) {
           const first = sample(16), stretched = sample(64), held = sample(520);
           if (!(first.width>base.width && stretched.width>first.width && stretched.height<base.height &&
                 held.width<stretched.width && side*dock.tension>.8) || frames.size ||
+              stretched.x<.99 || stretched.x+stretched.width>innerWidth-.99 ||
               base.pixels!==stretched.pixels || center(edit.getBoundingClientRect())!==to ||
               center(view.getBoundingClientRect())!==from || dock.value!==view.id)
             throw Error("Plate did not yield independently of layout "+[size,dir,first.width,stretched.width,held.width]);

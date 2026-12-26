@@ -17,6 +17,10 @@ export function dockOptions(options) {
   // phone time. Pressure, drag follow and landing have separate clocks.
   spring.phoneSwitch = createSpring({duration:spring.phoneSwitchDuration ?? duration*.9});
   spring.tabletSwitch = createSpring({duration:spring.tabletSwitchDuration ?? duration*.45});
+  // The touch outline is still settling after the center arrives.
+  // One free oscillation gives it a softer return than reversing travel.
+  spring.outline = createSpring({duration:spring.switchShapeDuration ?? duration*1.3,bounce:.75});
+  spring.outlineEnd = spring.outline.firstZero(0,spring.outline.omega,true);
   // The two touch bars trail a steady 85 pt/s stroke by about 6 pt.
   // Independent of the longer spring that lands on a destination.
   spring.follow = createSpring({duration:spring.followDuration ?? Math.min(180,duration)});
@@ -30,7 +34,9 @@ export function dockOptions(options) {
   if (spring.widthTransition !== undefined &&
       (!Number.isFinite(spring.widthTransition) || spring.widthTransition <= 0 || spring.widthTransition > 1))
     throw new RangeError("Expected a tab width transition above zero and at most one");
-  const press = createSpring({duration:duration*.65,bounce:spring.bounce});
+  const pressPeriod = duration*.65;
+  const press = createSpring({duration:pressPeriod,bounce:spring.bounce});
+  spring.outlineDelay = pressPeriod/4;
   const minimum = spring.minimumLift ?? Math.min(72,duration*.25);
   const release = createSpring({duration:spring.releaseDuration ?? duration*.65,
     bounce:spring.releaseBounce ?? spring.bounce});
@@ -53,7 +59,8 @@ export function dockOptions(options) {
 function lensFeedback(face,win,spring,invalidate,advance,span) {
   let frame = 0, held = false, value = 0, grip;
   let direct = false, plateLift = 0;
-  let travel = 0, lastMove = 0, pull = 0, deformation = 0, sweep = 0;
+  let travel = 0, turnFrom = 0, lastMove = 0, pull = 0, deformation = 0, sweep = 0;
+  let smoothing = false, impulse, outline = 0;
   let load = 0, recoil, tension = 0, flex = 0;
   const response = spring.makeLift();
   let magnifier;
@@ -73,6 +80,35 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     recoil = {...force(now),start:now};
     load = next;
     schedule();
+  }
+  // Integrate a 12 ms response to the 65 ms decaying velocity impulse.
+  // Keep the same clocks as GlassTabView. A turn passes through neutral
+  // even if opposite displacements arrive in a single contact packet.
+  function stretchAt(now) {
+    const dt = Math.max(0,now-lastMove);
+    if (dt>=320) return 0;
+    const slow = Math.exp(-dt/65);
+    if (!smoothing) return travel*slow;
+    const fast = Math.exp(-dt/12);
+    return turnFrom*fast+travel*(slow-fast)*(65/53);
+  }
+  function outlineAt(now,pressure) {
+    if (!impulse) return 0;
+    const elapsed = Math.max(0,now-impulse.start);
+    const t = Math.max(0,elapsed-spring.outlineDelay);
+    if ((!impulse.speed && elapsed>=320) || t>=spring.outlineEnd || (!held && !pressure)) {
+      impulse = undefined;
+      return 0;
+    }
+    // Pressure opens the glass before the directional change becomes
+    // visible. Preserve the last painted shape through a second touch.
+    const carry = impulse.from ? impulse.from*Math.exp(-elapsed/65) : 0;
+    if (!impulse.speed || !t) return carry;
+    const wave = spring.outline.sample(0,0,impulse.speed,t);
+    return carry+wave.value*pressure**4;
+  }
+  function relaxOutline(now) {
+    if (impulse?.speed) impulse = outline ? {start:now,from:outline,speed:0} : undefined;
   }
   function draw(now) {
     frame = 0;
@@ -95,22 +131,26 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     plateLift = plate ? Math.max(-.15,plate.lift) : 0;
     const pressure = Math.min(1,lift);
     setPressure(Math.max(pressure,carried?.lift ?? 0));
-    const residual = travel ? travel*Math.exp(-Math.max(0,now-lastMove)/65) : 0;
+    const residual = travel || turnFrom ? stretchAt(now) : 0;
     const stretch = Math.abs(residual) > .01 ? residual : 0;
     // Matched touch sweeps grow wider to the right and taller to the
     // left. Keep the signed motion separate from stationary resistance.
-    sweep = stretch*Math.sqrt(Math.abs(stretch))*(1-pull)*pressure;
-    deformation = Math.abs(sweep)-pull*pressure;
+    const drag = stretch*Math.sqrt(Math.abs(stretch))*(1-pull)*pressure;
+    outline = outlineAt(now,pressure);
+    sweep = Math.max(-1,Math.min(1,drag+outline));
+    deformation = Math.abs(drag)-pull*pressure;
     const pad = Math.max(-1,Math.min(4,spring.lift*lift));
     const x = Math.min(4,pad+stretch), y = pad-.35*stretch;
-    const animate = moving || carried?.moving || stretch;
+    // A new impulse or a reversal can be exactly zero at this instant.
+    const turning = smoothing && (travel || turnFrom) && now-lastMove<320;
+    const animate = moving || carried?.moving || stretch || turning;
     const width = span() || grip.width;
     face.style.transform = !animate && !held ? "" : "scale("+(1+2*x/width)+","+(1+2*y/grip.height)+")";
     // Queue the surface before the next sample. Otherwise two consecutive
     // samples can be coalesced into the same pending paint.
     invalidate?.();
-    if (animate || following || recoil || plate.moving) schedule();
-    else travel = 0;
+    if (animate || following || recoil || plate.moving || impulse) schedule();
+    else turnFrom = travel = 0;
   }
   function schedule() {
     if (!frame) frame = win.requestAnimationFrame(draw);
@@ -123,6 +163,15 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     get tension() { return tension; },
     get flex() { return flex; },
     resist,
+    switchAt(now,distance,width,tablet) {
+      if (!spring.outline.omega || !distance || !spring.lift) return;
+      // A long tablet switch widens going right and narrows going left.
+      // On the phone both directions initially flatten. Small corrections
+      // should carry proportionately less energy than a whole slot.
+      const slots = Math.abs(distance)/Math.max(1,width);
+      const amount = tablet ? Math.sign(distance)*Math.min(2,slots) : .8*Math.min(1,slots);
+      impulse = {start:now,from:outline,speed:amount*spring.outline.omega};
+    },
     press(box,started = win.performance.now(),glideLift) {
       if (!spring.lift || !spring.duration) return;
       held = true;
@@ -133,7 +182,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       // A quick tap can finish its pressure pulse mid-glide. Carry the
       // extra zoom on its own spring so neither the grip's padding nor
       // the bar jumps when a second touch catches and releases it.
-      if (!direct) magnifier = undefined;
+      if (!direct) magnifier = impulse = undefined;
       else if (glideLift>value) {
         magnifier ??= spring.makeLift();
         magnifier.press(started,glideLift);
@@ -146,18 +195,23 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     move(velocity,overrun,time,touch) {
       if (!held) return;
       pull = overrun*overrun;
+      // A coalesced move can include a long hold. Age the stretch from
+      // the last displacement, even when the whole packet arrived late.
+      const at = Math.min(time,win.performance.now());
+      relaxOutline(at);
+      turnFrom = touch && (travel || turnFrom) ? stretchAt(at) : 0;
+      smoothing = touch;
       const peak = face.hasAttribute("data-gl-mouse") ? 650 : 560;
       travel = Math.min(1,Math.abs(velocity)/peak)*Math.min(1,spring.lift);
       if (touch && velocity<0) travel = -travel;
-      // A coalesced move can include a long hold. Age the stretch from
-      // the last displacement, even when the whole packet arrived late.
-      lastMove = Math.min(time,win.performance.now());
+      lastMove = at;
       schedule();
     },
     release(cancelled,dragged) {
       if (!held) return;
       held = false;
       const now = win.performance.now();
+      relaxOutline(now);
       resist(0,now);
       const curve = dragged ? spring.dragReturn : undefined;
       response.release(now,cancelled,curve,false);
@@ -168,14 +222,14 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     reset() {
       win.cancelAnimationFrame(frame);
       response.reset();
-      magnifier = undefined;
+      magnifier = impulse = undefined;
       spring.plate.reset();
       direct = false;
       plateLift = 0;
       held = false;
       recoil = null;
       load = tension = flex = 0;
-      value = travel = pull = deformation = sweep = frame = 0;
+      value = travel = turnFrom = pull = deformation = sweep = outline = frame = 0;
       face.style.removeProperty("--gl-lens-lift");
       face.style.transform = "";
     },
@@ -257,7 +311,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const {left,top,width,height} = root.getBoundingClientRect();
     return {left,top,width,height,originX:left+root.clientLeft,originY:top+root.clientTop};
   }
-  function place(box,area,left = box.left,source) {
+  function place(box,area,left = box.left,source,started) {
     const x = left-area.originX, y = box.top-area.originY;
     const tracking = source==="catch" || root.hasAttribute("data-gl-tracking");
     if (!marker.hidden && !(tracking && motion) && last?.x === x && last.y === y && last.width === box.width &&
@@ -279,6 +333,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const response = source==="touch" ?
         (spaciousDock(root) ? spring.tabletSwitch : spring.phoneSwitch) : spring.response;
       motion = glide(marker,from,x,y,width,box.width,speed,response,spring.reversalImpulse);
+      if (motion && source==="touch")
+        lens.switchAt(started,x-from+(box.width-width)/2,(width+box.width)/2,spaciousDock(root));
     }
     if (motion) {
       // Name this particular animation. A subsequent keyboard switch can
@@ -449,7 +505,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       x = Math.max(first.box.left+Math.min(0,center-first.center),
         Math.min(last.box.right-box.width+Math.max(0,center-last.center),x));
     }
-    if (moved) lens.move(drag.speed,drag.pull ?? 0,drag.time,drag.touch);
+    if (moved && !drag.touch) lens.move(drag.speed,drag.pull ?? 0,drag.time,false);
     place(box,drag.area,x,frameTime===undefined ? "input" : "frame");
   }
   // Integrate the resisted path, including any reversal between two
@@ -509,6 +565,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       drag.time = Math.max(drag.time,time);
       drag.offset = offset;
       drag.pull = limit ? Math.abs(at-edge)/limit : 0;
+      if (delta && drag.touch && !reduced.matches) lens.move(drag.speed,drag.pull,drag.time,true);
       if (delta) drag.moved = true;
     }
   }
@@ -538,7 +595,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
           drag.grip = visible;
           place(visible,drag.area,visible.left,"catch");
         } else if (tab !== selected()) {
-          place(start.box,drag.area,start.box.left,drag.touch ? "touch" : undefined);
+          place(start.box,drag.area,start.box.left,drag.touch ? "touch" : undefined,started);
         }
         drag.direct = true;
         highlight(tab);

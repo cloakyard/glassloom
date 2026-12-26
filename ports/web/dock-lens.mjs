@@ -285,12 +285,15 @@ export function tabDockLayers(dock, options = {}) {
     // stays the same size as pressure changes, and at full lift each ink
     // pixel maps to one texel even on labels outside the lens.
     const padding = Math.floor(margin*scale)/scale;
-    // The backing can compress while the lens is still sliding.
+    // Split a narrow gutter between press and pull. Consuming the
+    // whole margin on press used to lock both ends against the screen.
+    // Keep the same texture allocation throughout the gesture.
+    const reach = touch ? Math.min(plateTravel,padding,clearance/2) : 0;
     const spreadLift = contact ? dock.plateLift ?? dock.lift : lift;
-    outset = spreadLift*padding;
+    outset = spreadLift*Math.min(padding,clearance-reach);
     // Anchor the far shoulder as the pulled end yields. Project the ink
     // and lens together, without resizing the texture or the DOM targets.
-    const flex = touch ? (dock.flex ?? 0)*Math.min(plateTravel,padding,clearance-outset) : 0;
+    const flex = (dock.flex ?? 0)*reach;
     shift = flex*Math.max(-1,Math.min(1,2*(dock.tension ?? 0)))/2;
     outset += flex/2;
     // The plate rises by 1.5 px per side with a 4 px inset. Allocate
