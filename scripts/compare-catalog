@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Capture native SwiftUI pages on a disposable iOS 27.1+ or iPadOS 27.1+ simulator.
+
+Use --check for an offline inventory check. The simulator run needs Xcode,
+XcodeGen and Pillow. Inspect the contact sheets and original PNGs under target/.
+A nonblank page is a smoke check, never an interaction or parity result.
+"""
+import argparse
+from collections import Counter
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+BUNDLE = "org.cloakyard.glass.catalog"
+
+# Each inventory item has one primary page or a reason for exclusion. Some
+# entries (such as toolbar items) can collapse into menus at compact widths.
+PAGES = {
+    "glass": "WindowGroup ZStack glassEffect GlassEffectContainer Material DefaultGlassEffectShape",
+    "groups": "ControlGroup GroupBox Form LabeledContent Divider",
+    "actions": "Button Link ShareLink PasteButton RenameButton EditButton Menu",
+    "values": "Toggle Picker Slider Stepper ColorPicker",
+    "calendar": "DatePicker MultiDatePicker",
+    "writing": "Text Label TextField SecureField TextInputBorderShape TextEditor ProgressView Gauge",
+    "split": "NavigationSplitView",
+    "tabs": "TabView Tab TabSection tabViewBottomAccessory",
+    "toolbar": "ToolbarItem ToolbarItemGroup ToolbarSpacer toolbar DefaultToolbarItem safeAreaBar scrollEdgeEffectStyle",
+    "inspector": "inspector",
+    "search": "NavigationStack NavigationLink searchable",
+    "sheet": "sheet presentationDetents",
+    "popover": "popover",
+    "alert": "alert",
+    "confirmationDialog": "confirmationDialog",
+    "fullScreenCover": "fullScreenCover ContentUnavailableView",
+    "list": "List OutlineGroup DisclosureGroup Section ForEach Group badge",
+    "table": "Table TableColumn TableRow DisclosureTableRow",
+    "layout": "Grid GridRow ArrangementView ViewThatFits GeometryReader Spacer HStack VStack",
+    "scroll": "ScrollView ScrollViewReader LazyHStack LazyVStack LazyHGrid LazyVGrid",
+    "art": "Image AsyncImage Canvas TimelineView PhaseAnimator KeyframeAnimator",
+    "gradients": "Color LinearGradient RadialGradient AngularGradient MeshGradient",
+    "shapes": "Rectangle RoundedRectangle UnevenRoundedRectangle ConcentricRectangle ContainerRelativeShape "
+              "Circle Ellipse Capsule Path",
+    "documents": "DocumentLaunchView NewDocumentButton",
+}
+CONFIGURED = [
+    ("glass", "CommandMenu CommandGroup SidebarCommands InspectorCommands ToolbarCommands "
+              "TextEditingCommands TextFormattingCommands", "Scene commands registered without a hardware keyboard"),
+    ("actions", "SharePreview contextMenu", "Secondary UI closed"),
+    ("search", "searchSuggestions searchScopes", "Search inactive"),
+    ("toolbar", "ToolbarTitleMenu ToolbarOverflowMenu", "Toolbar menus closed"),
+    ("list", "refreshable swipeActions", "No pull or swipe"),
+    ("files", "fileImporter fileExporter fileMover", "No file provider opened"),
+]
+EXCLUDED = [
+    ("HelpLink ImportFromDevicesCommands HSplitView VSplitView Window UtilityWindow WindowVisibilityToggle "
+     "MenuBarExtra Settings SettingsLink AlertScene", "Unavailable in the iOS SDK"),
+    ("DocumentGroup DocumentGroupLaunchScene", "Requires a document-based app scene"),
+]
+MODALS = {"sheet", "popover", "alert", "confirmationDialog", "fullScreenCover"}
+
+# These are scripted intentions only. XCResult reports actual execution.
+INTERACTIONS = {
+    "Button": "glass hold, far drag and release, next tap, double tap, disabled tap",
+    "searchable": "type into search and check matching and filtered rows",
+    "NavigationLink": "open a place and return to the list",
+    "DisclosureGroup": "collapse and expand saved places",
+    "List": "reveal and activate the action on a saved place",
+    "swipeActions": "swipe left, pin and check the target",
+    "TextField": "type and check the bound character count",
+    "SecureField": "transfer input and check the bound character count",
+    "TextEditor": "transfer input and check the bound character count",
+    "Picker": "tap and check the selected segment and binding",
+    "Stepper": "increment and check the binding",
+    "Toggle": "tap the switch and check its binding",
+}
+TEST_PAGES = {"testGlassButton": "actions", "testSearch": "search", "testNavigation": "search",
+              "testRowActions": "list", "testEditing": "writing", "testValues": "values"}
+
+
+def inventory():
+    items = {}
+
+    def assign(names, **details):
+        for name in names.split():
+            if name in items:
+                raise ValueError(f"Duplicate entry for {name}")
+            items[name] = details
+
+    for page, names in PAGES.items():
+        assign(names, page=page, scope="page")
+    for page, names, reason in CONFIGURED:
+        assign(names, page=page, scope="configured", reason=reason)
+    for names, reason in EXCLUDED:
+        assign(names, page=None, scope="excluded", reason=reason)
+    groups = json.loads((ROOT/"docs/swiftui-components.json").read_text())
+    expected = {item["name"] for g in groups if not g.get("reference") for item in g["items"]}
+    if expected != items.keys():
+        raise ValueError(f"Catalog and inventory differ: {sorted(expected ^ items.keys())}")
+    return items
+
+
+def sim(*args, **options):
+    return subprocess.check_output(["xcrun", "simctl", *args], text=True, **options).strip()
+
+
+def device_type(family):
+    kinds = json.loads(sim("list", "devicetypes", "--json"))["devicetypes"]
+    model = {"iPhone": "iPhone 17", "iPad": "iPad (A16)"}[family]
+    return next(d["identifier"] for d in kinds if d["name"] == model)
+
+
+def runtime():
+    releases = json.loads(sim("list", "runtimes", "--json"))["runtimes"]
+    choices = {tuple(map(int, r["version"].split("."))): r["identifier"] for r in releases
+               if r["isAvailable"] and ".SimRuntime.iOS-27-" in r["identifier"]}
+    if not choices or max(choices) < (27, 1):
+        raise SystemExit("Install an iOS 27.1 or later 27.x simulator runtime in Xcode.")
+    return choices[max(choices)]
+
+
+def build(folder, testing):
+    for source in ("Catalog.swift", "CatalogTests.swift", "project.yml"):
+        shutil.copy(ROOT/"reference/catalog"/source, folder)
+    subprocess.run(["xcodegen", "generate"], cwd=folder, check=True)
+    subprocess.run(["xcodebuild", "-quiet", "-scheme", "Catalog", "-configuration", "Debug",
+                    "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", "build",
+                    "build-for-testing" if testing else "build"],
+                   cwd=folder, check=True)
+    return folder/"build/Build/Products/Debug-iphonesimulator/Catalog.app"
+
+
+def has_content(image, page):
+    # Ignore the status bar and home indicator. The document title fades in
+    # first. Wait for the browser below it as well before accepting the frame.
+    sections = [(1, 5), (5, 9)] if page == "documents" else [(1, 9)]
+    for top, bottom in sections:
+        interior = image.crop((0, image.height*top//10, image.width, image.height*bottom//10))
+        if max(high-low for low, high in interior.convert("RGB").getextrema()) < 20:
+            return False
+    return True
+
+
+def capture(device, family, mode, page, receipt, output):
+    from PIL import Image
+
+    receipt.unlink(missing_ok=True)
+    sim("launch", "--terminate-running-process", device, BUNDLE, env=dict(os.environ, SIMCTL_CHILD_CATALOG_PAGE=page))
+    deadline = time.monotonic() + 15
+    while not receipt.exists():
+        if time.monotonic() >= deadline:
+            raise ValueError("Missing foreground window receipt")
+        time.sleep(.1)
+    info = json.loads(receipt.read_text())
+    sim("io", device, "screenshot", output, stderr=subprocess.DEVNULL)
+    if (info["page"], info["appearance"], info["platform"]) != (page, mode, "iPadOS" if family == "iPad" else "iOS"):
+        raise ValueError(f"Unexpected window conditions {info}")
+    if page in MODALS and not info["presented"]:
+        raise ValueError(f"Presentation not observed on {page}")
+    # The first document browser may still be starting its system process.
+    # Keep blank attempts and wait for content without relaxing the pixel test.
+    for attempt in range(4):
+        with Image.open(output) as image:
+            if image.size != tuple(round(info[k]*info["scale"]) for k in ("width", "height")):
+                raise ValueError(f"Screen size {image.size} differs from window {info}")
+            if has_content(image, page):
+                info["blankFrames"] = attempt
+                return info
+        if page != "documents" or attempt == 3:
+            raise ValueError("Blank screen interior")
+        output.rename(output.with_name(f"{output.stem}-blank-{attempt}.png"))
+        time.sleep(2)
+        sim("io", device, "screenshot", output, stderr=subprocess.DEVNULL)
+
+
+def test_cases(nodes):
+    for node in nodes:
+        if node["nodeType"] == "Test Case":
+            yield node["name"].removesuffix("()"), node["result"]
+        yield from test_cases(node.get("children", ()))
+
+
+def interactions(device, family, folder, test):
+    expected = [test] if test else list(TEST_PAGES)
+    report = {"input": "XCTest simulated touch and typing", "modes": {}}
+    failed = False
+    for mode in ("light", "dark"):
+        sim("ui", device, "appearance", mode)
+        bundle = folder/f"{mode}.xcresult"
+        command = ["xcodebuild", "test-without-building", "-scheme", "Catalog", "-destination", f"id={device}",
+                   "-derivedDataPath", "build", "-parallel-testing-enabled", "NO", "-resultBundlePath", bundle]
+        if test:
+            command.append(f"-only-testing:CatalogTests/CatalogTests/{test}")
+        with (folder/f"{mode}-tests.log").open("w") as log:
+            status = subprocess.run(command, cwd=folder, stdout=log, stderr=subprocess.STDOUT).returncode
+        results = json.loads(subprocess.check_output(
+            ["xcrun", "xcresulttool", "get", "test-results", "tests", "--path", bundle]))
+        cases = dict(test_cases(results["testNodes"]))
+        data = Path(sim("get_app_container", device, BUNDLE, "data"))/"Library/Caches"
+        pages = {TEST_PAGES[t] for t in expected}
+        receipts = {page: json.loads((data/f"{page}.json").read_text())
+                    for page in sorted(pages) if (data/f"{page}.json").exists()}
+        platform = "iPadOS" if family == "iPad" else "iOS"
+        observed = receipts.keys() == pages and all(
+            (receipt["page"], receipt["appearance"], receipt["platform"]) == (page, mode, platform)
+            for page, receipt in receipts.items())
+        failed |= bool(status) or not observed or cases != dict.fromkeys(expected, "Passed")
+        print(mode, cases, "matching page conditions", observed, flush=True)
+        report["modes"][mode] = dict(tests=cases, pages=receipts, status=status, matchingConditions=observed)
+        (folder/"interactions.json").write_text(json.dumps(report, indent=2)+"\n")
+    return int(failed)
+
+
+def run(family, items, selected, testing, test):
+    from PIL import Image, ImageDraw
+
+    kind, version = device_type(family), runtime()
+    (ROOT/"target").mkdir(exist_ok=True)
+    folder = Path(tempfile.mkdtemp(prefix=f"catalog-{family}-", dir=ROOT/"target"))
+    print(folder, flush=True)
+    app = build(folder, testing)
+    device = sim("create", "Glassloom catalog", kind, version)
+    pages = [selected] if selected else list(dict.fromkeys(item["page"] for item in items.values() if item["page"]))
+    report = dict(device=kind, runtime=version, input="Programmatic page launch, no touch or keyboard",
+                  scope="Nonblank page captures only. Check adaptive visibility, menu contents, motion, "
+                        "AsyncImage loading beyond its placeholder and input separately.",
+                  inventory=items, pages=pages, captures={}, failures={})
+    try:
+        sim("bootstatus", device, "-b")
+        if testing:
+            return interactions(device, family, folder, test)
+        sim("install", device, app)
+        receipt = Path(sim("get_app_container", device, BUNDLE, "data"))/"Library/Caches/conditions.json"
+        for mode in ("light", "dark"):
+            sim("ui", device, "appearance", mode)
+            sheet = Image.new("RGB", (5*200, ((len(pages)+4)//5)*360), "#808080")
+            labels = ImageDraw.Draw(sheet)
+            for i, page in enumerate(pages):
+                name = f"{mode}-{page}.png"
+                output = folder/name
+                print(name, flush=True)
+                try:
+                    report["captures"][name] = capture(device, family, mode, page, receipt, output)
+                except (ValueError, OSError, subprocess.CalledProcessError) as error:
+                    report["failures"][name] = str(error)
+                    print("FAILED", error, flush=True)
+                x, y = (i % 5)*200, (i//5)*360
+                labels.text((x+6, y+3), name, fill="white")
+                if output.exists():
+                    with Image.open(output) as image:
+                        image.thumbnail((192, 336))
+                        sheet.paste(image, (x+(200-image.width)//2, y+20))
+                (folder/"results.json").write_text(json.dumps(report, indent=2)+"\n")
+            sheet.save(folder/f"{mode}.jpg", quality=92)
+    finally:
+        subprocess.run(["xcrun", "simctl", "shutdown", device], stderr=subprocess.DEVNULL)
+        sim("delete", device)
+    print(f"{len(report['captures'])} page captures, {len(report['failures'])} failures · {folder}")
+    return int(bool(report["failures"]))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("family", choices=["iPhone", "iPad"], nargs="?")
+    parser.add_argument("--check", action="store_true", help="validate the mapping without a simulator")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--page", choices=[*PAGES, "files"], help="record a single page in both appearances")
+    modes.add_argument("--interactions", action="store_true", help="run XCTest instead of page captures")
+    parser.add_argument("--test", choices=TEST_PAGES, help="limit --interactions to a single case")
+    args = parser.parse_args()
+    entries = inventory()
+    print("SwiftUI inventory", dict(Counter(item["scope"] for item in entries.values())))
+    if not args.check:
+        if not args.family:
+            parser.error("Choose iPhone, iPad or --check")
+        if args.test and not args.interactions:
+            parser.error("--test requires --interactions")
+        raise SystemExit(run(args.family, entries, args.page, args.interactions, args.test))
