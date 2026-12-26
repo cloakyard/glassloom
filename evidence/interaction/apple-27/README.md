@@ -4,18 +4,20 @@ Recorded on Apple silicon with macOS 27.3.1 (26C91), Xcode 27.3 (27C47) and Swif
 
 ## Catalog and input
 
-The [native catalog](../../../reference/catalog/README.md) passed **184/184 XCTest executions** covering 115 of the 134 component names. The original 34 cases and 12 new cases each ran in light and dark on both devices with Reduce Motion off. Each receipt preserves its session and launch conditions. A case can exercise several components. Nineteen entries still lack a directed script here. Thirteen require a different scene or host. The others are PasteButton and five standard command groups. Each pass covers the assertions in that SwiftUI case. Port behavior and visual fidelity require separate comparisons.
+The [native catalog](../../../reference/catalog/README.md) passed **196/196 XCTest executions** covering 119 of the 134 component names. Each of 49 cases ran on both devices in both appearances with Reduce Motion off. The receipts preserve the three source sessions and their launch conditions. The newest cases exercise editor undo and redo, selection and underline, sidebar visibility and inspector presentation. The iPad hid and restored the sidebar. The compact phone kept its detail page. Both devices opened and closed the inspector.
+
+The tests send an unmodified arrow before the shortcuts because the simulator sometimes ignored the first key during calibration. The editor itself may handle some commands. Fifteen entries still lack a directed test here. Thirteen require a different host or scene. PasteButton and ToolbarCommands remain open. Port behavior and visual fidelity require separate comparisons.
 
 The [inventory](../../../scripts/audit_interactions.py) groups the entries into nine review areas. For still images, 103 entries map to reference pages, 18 are configured without showing their active state and 13 need a different host or scene. A scripted test can use a different page from the still.
 
 | Device | 25 light pages | 25 dark pages | XCTest results | Standard and reduced motion |
 | --- | --- | --- | --- | --- |
-| iPhone | [Light](iPhone-light.jpg) | [Dark](iPhone-dark.jpg) | [92/92 passed](catalog/iPhone.json) | [Controls](iPhone-comparison.png) · [Switch](iPhone-switch.png) · [Clock](iPhone-motion.json) |
-| iPad | [Light](iPad-light.jpg) | [Dark](iPad-dark.jpg) | [92/92 passed](catalog/iPad.json) | [Controls](iPad-comparison.png) · [Switch](iPad-switch.png) · [Clock](iPad-motion.json) |
+| iPhone | [Light](iPhone-light.jpg) | [Dark](iPhone-dark.jpg) | [98/98 passed](catalog/iPhone.json) | [Controls](iPhone-comparison.png) · [Switch](iPhone-switch.png) · [Clock](iPhone-motion.json) |
+| iPad | [Light](iPad-light.jpg) | [Dark](iPad-dark.jpg) | [98/98 passed](catalog/iPad.json) | [Controls](iPad-comparison.png) · [Switch](iPad-switch.png) · [Clock](iPad-motion.json) |
 
 The earlier six-case runs on [iPhone](iPhone-tests.json) and [iPad](iPad-tests.json) are excluded from the totals above. The initial iPhone switch test tapped the center of its labeled row. Tapping the child track changed both the accessibility value and SwiftUI binding on the repeat. The first document browser launch also produced blank frames. The catalog now checks for content below the title. The final phone run captured all 50 pages. A nonblank page can still hide adaptive controls.
 
-The expanded runs include 268 screenshots from 41 cases, with four matching sets of 67 states. They use the corrected midpoint for joined glass. At one spatial frequency, 12 pt black and white stripes, the five material thicknesses reduced measured contrast to 0–1 channel levels. Default glass retained more contrast, 31–32 in light and 47–49 in dark appearance. This reading alone cannot establish the blur radius. See the [catalog methods](../../../reference/catalog/README.md#read-the-273-results) and [indicator measurements](catalog/indicators-all.json).
+The expanded runs include 296 screenshots from 44 cases, with four matching sets of 74 states. They use the corrected midpoint for joined glass. At one spatial frequency, 12 pt black and white stripes, the five material thicknesses reduced measured contrast to 0–1 channel levels. Default glass retained more contrast, 31–32 in light and 47–49 in dark appearance. This reading alone cannot establish the blur radius. See the [catalog methods](../../../reference/catalog/README.md#read-the-273-results) and [indicator measurements](catalog/indicators-all.json).
 
 Check each case against its test plan, OS, page and appearance from the project root.
 
@@ -108,6 +110,8 @@ SwiftUI and Web agreed on growth above 1 pt in 64/72 rapid sequences, 70/72 orig
 **[Sliders](sliders/README.md).** With [delivered pickup and momentum](../../../ports/web/README.md#let-a-slider-coast-after-lift), 16/16 original and 16/16 [repeat landings](sliders/repeat/README.md) came within 0.5 pt in all three browsers. The repeat had 563 post-lift readings with 0.145 pt mean absolute error. At the same input event the moving values could still differ by 12.33 pt. Aligning to the preceding Web packet removed that difference. The repeat did not reproduce the pair of tablet moves that informed the 26.5 pt pickup. The default precise mode stops at lift and missed all eight fast landings again.
 
 **[Steppers](stepper/README.md).** Eight stationary 5.25 s holds made 43 changes each. Median intervals fell from 502.01 ms for steps 1–5 to 101.76 ms for 6–20 and 51.97 ms thereafter. Crossing halves reversed direction and leaving the group stopped the repeats. The opt-in Web `touchRepeat` mode reproduced 43 changes per synthetic 5.25 s hold in each engine. Rust uses the same intervals with `.touch_repeat(true)`. Its deterministic test reached 43 changes. The separate AppKit stepper replay passed 34 frames and 10 callbacks. Physical touch and scroll handoff remain open.
+
+The [two-drawable Mac comparison](slider-pacing/README.md) follows the thumb through fast travel, reversals and release. Advancing a display-link frame reduced mean center error on both continuous and stepped drags. Three drawables still tracked closer to SwiftUI. The reversal and release remain open.
 
 The [Mac Settings replay](settings/README.md) checked 13 states and eight window-return checkpoints per configuration. With Keyboard Navigation off, both apps kept the profile field active through a slider drag and Escape. Typing and deleting a character after release confirmed the input route. The [settled slider comparison](slider-geometry/README.md) matched 60 thumb centers, 24 rail endpoints and 126 tick centers at 2×.
 
