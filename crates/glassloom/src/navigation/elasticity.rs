@@ -8,7 +8,8 @@ use std::time::{Duration, Instant};
 /// of tab padding, label length and the size of the touch targets.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GlassTabElasticity {
-    /// Period of the critically damped touch follower. Zero removes its lag.
+    /// Period of the critically damped touch follower, normally 215 ms,
+    /// capped by [`GlassTabLens::duration`]. Zero removes its lag.
     pub follow_duration: Duration,
     /// Width and pull spring period, capped by [`GlassTabLens::duration`].
     /// Zero fits the width immediately and removes the pull response.
@@ -19,15 +20,15 @@ pub struct GlassTabElasticity {
     /// Maximum rise in backing height on touch and change in width under
     /// a pull. Zero fixes the plate without changing lens motion.
     pub plate_travel: Pixels,
-    /// Peak fractional change of the raised lens width during a touch
-    /// sweep (0 to 0.25). Zero keeps only the one-point shoulder pull.
+    /// Peak fractional width gain during a touch sweep in either direction
+    /// (0 to 0.25). Zero keeps only the one-point shoulder pull.
     pub sweep: f32,
 }
 
 impl Default for GlassTabElasticity {
     fn default() -> Self {
         Self {
-            follow_duration: Duration::from_millis(180),
+            follow_duration: Duration::from_millis(215),
             duration: Duration::from_millis(300),
             edge_travel: px(2.75),
             plate_travel: px(3.),
@@ -60,7 +61,8 @@ impl GlassTabElasticity {
     }
 }
 
-/// The finger drives a signed deformation which relaxes between events.
+/// Keep direction until a reversal has passed through zero. Only the
+/// painted stretch uses the magnitude of the filtered sweep.
 /// Integrate its 12 ms response to a decaying 65 ms impulse exactly. An
 /// interruption starts at the visible shape, even between two paints.
 #[derive(Clone, Copy)]
@@ -166,8 +168,9 @@ impl Response {
         };
     }
 
-    // Limit the lag on a sparse step without cutting off the steady
-    // trail of a fast sweep. Use the velocity at the input timestamp.
+    // Use the velocity at the input timestamp. Both 27.3 touch bars
+    // can trail a fast sweep by about 40 pt, but an isolated jump from
+    // rest should still leave the lens within 12 pt of the grip.
     pub fn follow(
         &mut self,
         target: Pixels,
@@ -188,8 +191,8 @@ impl Response {
         let span = f64::from(f32::from(width));
         let step = (span * 0.15).min(12.);
         let gap = (3. * self.from.velocity.abs() / omega)
-            .min(28.)
-            .min(span * 0.4)
+            .min(44.)
+            .min(span * 0.6)
             .max(step);
         // The velocity must respect the same limits as the displacement.
         // Otherwise a fast flick can coast through an unloaded end.

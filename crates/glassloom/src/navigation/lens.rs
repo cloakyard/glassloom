@@ -143,9 +143,9 @@ impl Frame {
     fn optical_bounds(self, style: GlassTabLens) -> Rect {
         let mut x = self.rect.size.width * style.expansion.width * self.lift * 0.5;
         let mut y = self.rect.size.height * style.expansion.height * self.lift * 0.5;
-        // Share the Web lens's one-point shoulder pull. Keep it inside
-        // the configured expansion when either axis is nearly disabled.
-        let pull = px(self.stretch.abs()).min(x).min(y) * self.stretch.signum();
+        // Both 27.3 sweep directions widen the shoulders. Keep the pull
+        // inside the configured expansion when either axis is nearly off.
+        let pull = px(self.stretch.abs()).min(x).min(y);
         x += pull;
         y -= pull * 0.35;
         // Match the touch dock's horizontal stretch and vertical squeeze
@@ -681,10 +681,8 @@ impl Motion {
             && style.expansion.width > 0.
             && style.expansion.height > 0.
         {
-            next.strain = self.elasticity.sweep
-                * next.stretch
-                * next.stretch.abs().sqrt()
-                * next.lift.min(1.);
+            let amount = next.stretch.abs();
+            next.strain = self.elasticity.sweep * amount * amount.sqrt() * next.lift.min(1.);
         }
         self.last = Some(next);
         next
@@ -1401,18 +1399,24 @@ mod tests {
             s.track(middle, ms(1120));
             assert_eq!(s.sample(ms(1500), style).rect.size.width, px(105.));
             s.track(short.center(), ms(1510));
-            for n in (1510..1800).step_by(8) {
+            for n in (1510..1920).step_by(5) {
                 let frame = s.sample(ms(n), style);
                 assert!(
                     frame.rect.left() >= short.left() && frame.rect.left() < short.left() + px(0.5)
                 );
-                assert!(frame.rect.size.width >= short.size.width);
+                if n < 1810 {
+                    assert!(frame.rect.size.width >= short.size.width);
+                } else {
+                    // Width lands within 300 ms. The critical follower
+                    // can still be closing the final fraction of a point.
+                    assert_eq!(frame.rect.size, short.size);
+                }
             }
-            assert_eq!(s.sample(ms(1810), style).rect, short);
+            assert_eq!(s.sample(ms(1920), style).rect, short);
             assert_eq!(s.current, usize::from(!reverse));
-            s.release(ms(1820));
-            s.sync(s.keys.clone(), usize::from(reverse), ms(1820));
-            assert_eq!(s.sample(ms(1820), style).rect, short);
+            s.release(ms(1930));
+            s.sync(s.keys.clone(), usize::from(reverse), ms(1930));
+            assert_eq!(s.sample(ms(1930), style).rect, short);
         }
     }
 
@@ -1508,7 +1512,7 @@ mod tests {
     }
 
     #[test]
-    fn touch_turns_are_continuous_and_follow_screen_direction() {
+    fn touch_turns_keep_signed_motion_but_widen_in_both_directions() {
         let now = Instant::now();
         let ms = |n| now + Duration::from_millis(n);
         let style = GlassTabLens::default();
@@ -1524,6 +1528,7 @@ mod tests {
             let at = |x| start + point(px(x), px(0.));
             s.track(at(40.), ms(710));
             let forward = s.sample(ms(742), style);
+            assert!(forward.stretch > 0. && s.velocity > 0.);
             let wide = forward.optical_bounds(style);
             assert!(
                 wide.size.width > rest.size.width + px(4.) && wide.size.height < rest.size.height
@@ -1533,15 +1538,61 @@ mod tests {
             s.track(at(25.), ms(742));
             s.track(at(0.), ms(742));
             let turn = s.sample(ms(742), style);
+            assert!(s.velocity < 0.);
             assert_eq!(turn.stretch, forward.stretch);
             assert_eq!(turn.strain, forward.strain);
             let back = s.sample(ms(774), style);
-            let tall = back.optical_bounds(style);
-            assert!(tall.size.width < rest.size.width && tall.size.height > rest.size.height);
-            assert!((tall.center().x - back.rect.center().x).abs() < px(0.001));
+            assert!(back.stretch < 0. && back.strain > 0.);
+            let returning = back.optical_bounds(style);
+            assert!(
+                returning.size.width > rest.size.width && returning.size.height < rest.size.height
+            );
+            assert!((returning.center().x - back.rect.center().x).abs() < px(0.001));
             assert_eq!(s.target(start), Some(s.current));
             assert_eq!(s.sample(ms(1100), style).optical_bounds(style), rest);
             assert!(s.sweep.is_none());
+        }
+    }
+
+    #[test]
+    fn matched_touch_sweeps_share_their_trail_and_outline() {
+        let now = Instant::now();
+        let style = GlassTabLens::default();
+        let sweep = |index: usize, step: f32, elasticity: f32| {
+            let mut s = two_tabs();
+            s.boxes[1].size.width = s.boxes[0].size.width;
+            s.elasticity.sweep = elasticity;
+            s.current = index;
+            let sign = if index == 0 { 1. } else { -1. };
+            let start = s.sample(now, style).rect.center();
+            s.begin(index, start, true, now);
+            let held = now + Duration::from_secs(1);
+            let rest = s.sample(held, style).optical_bounds(style);
+            let at = |i| start + point(px(sign * step * i as f32), px(0.));
+            // The Web replay uses twelve 60 Hz packets at each speed.
+            for i in 1..=12 {
+                s.track(at(i), held + Duration::from_secs_f64(f64::from(i) / 60.));
+            }
+            let frame = s.sample(held + Duration::from_millis(200), style);
+            let visual = frame.optical_bounds(style);
+            let lag = (at(12).x - frame.rect.center().x) * sign;
+            assert!(lag > px(4. * step) && lag < px(5. * step), "{lag:?}");
+            assert!(frame.stretch * sign > 0.);
+            assert!(visual.size.width > rest.size.width && visual.size.height < rest.size.height);
+            assert_eq!(s.target(at(12)), Some(1 - index));
+            assert_eq!(s.current, index);
+            (visual.size, lag)
+        };
+        for amount in [0., GlassTabElasticity::default().sweep] {
+            let mut width = px(0.);
+            for step in [6., 9.] {
+                let (right, lag) = sweep(0, step, amount);
+                let (left, return_lag) = sweep(1, step, amount);
+                assert_eq!(right, left);
+                assert!((lag - return_lag).abs() < px(0.001));
+                assert!(right.width > width);
+                width = right.width;
+            }
         }
     }
 
