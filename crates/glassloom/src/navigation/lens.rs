@@ -267,6 +267,15 @@ struct Pressure {
 }
 
 impl Pressure {
+    fn visible(mut point: GlassSpringSample) -> GlassSpringSample {
+        // An invisible undershoot cannot pull the next press down.
+        if !(0.0..=1.05).contains(&point.value) {
+            point.value = point.value.clamp(0., 1.05);
+            point.velocity = 0.;
+        }
+        point
+    }
+
     fn release(&mut self, now: Instant, period: Duration) {
         let minimum = (period / 4).min(Duration::from_millis(72));
         let up = now.max(self.down + minimum);
@@ -302,6 +311,10 @@ struct Motion {
     // including a cancellation or a release over a different-width tab.
     pointer_lens: Option<GlassTabLens>,
     press: Option<Pressure>,
+    // Only a caught glide can have extra magnification without the
+    // corresponding pressure on the backing.
+    backing: Option<Pressure>,
+    drag_landing: Option<usize>,
     period: Duration,
     velocity: f64,
     last: Option<Frame>,
@@ -327,6 +340,10 @@ impl Motion {
     }
 
     fn begin(&mut self, index: usize, at: Position, touch: bool, now: Instant) {
+        // Sample before replacing the grip. Even a cancelled contact can
+        // still be descending from its last displayed depth.
+        let pressure = Pressure::visible(self.pressure(now));
+        self.drag_landing = None;
         if !touch {
             self.pull = None;
         }
@@ -351,40 +368,52 @@ impl Motion {
             dragging: false,
         });
         self.velocity = 0.;
-        let mut from = GlassSpringSample {
-            value: self.last.map_or(0., |f| f.lift.into()),
-            velocity: 0.,
-        };
-        if let Some(press) = self.press {
-            // A re-grip catches the returning spring between paints. When
-            // crossing a gap the travelling lens can already be higher.
-            let mut point = press.sample(now, self.period);
-            if !(0.0..=1.05).contains(&point.value) {
-                // An invisible undershoot cannot pull the next press down.
-                point.value = point.value.clamp(0., 1.05);
-                point.velocity = 0.;
-            }
-            if self.last.is_none_or(|f| f.rect == self.boxes[self.current])
-                || point.value >= from.value
-            {
-                from = point;
-            }
+        let mut from = pressure;
+        if let Some(frame) = self.last
+            && frame.rect != self.boxes[self.current]
+            && f64::from(frame.lift) > pressure.value
+        {
+            from = GlassSpringSample {
+                value: frame.lift.into(),
+                velocity: 0.,
+            };
         }
-        self.press = Some(Pressure {
+        let press = Pressure {
             down: now,
             from,
             up: None,
-        });
+        };
+        // The lens may be high above a bar that has already settled.
+        // Continue the bar's own motion, including on repeated catches.
+        self.backing = if touch {
+            let plate = self
+                .backing
+                .map(|p| Pressure::visible(p.sample(now, self.period)))
+                .unwrap_or(pressure);
+            (plate != from).then_some(Pressure {
+                from: plate,
+                ..press
+            })
+        } else {
+            None
+        };
+        self.press = Some(press);
         self.start(now);
     }
 
     fn release(&mut self, now: Instant) {
         if let Some(grip) = self.grip.take() {
+            if grip.touch && grip.dragging {
+                self.drag_landing = Some(self.target(grip.at).unwrap_or(self.current));
+            }
             if let Some(pull) = &mut self.pull {
                 pull.retarget(0., now, self.period.min(self.elasticity.duration));
             }
             if let Some(press) = &mut self.press {
                 press.release(now, self.period);
+            }
+            if let Some(backing) = &mut self.backing {
+                backing.release(now, self.period);
             }
             let paused = now.saturating_duration_since(grip.time).as_secs_f64();
             self.velocity *= (-paused / 0.04).exp();
@@ -393,9 +422,16 @@ impl Motion {
     }
 
     fn cancel(&mut self, now: Instant) {
+        let plate = self.backing.take();
         self.press = None;
         self.velocity = 0.;
         self.release(now);
+        if let Some(mut backing) = plate {
+            let mut point = Pressure::visible(backing.sample(now, self.period));
+            point.velocity = 0.;
+            backing.up = Some((now, point));
+            self.backing = Some(backing);
+        }
     }
 
     fn track(&mut self, at: Position, now: Instant) {
@@ -454,9 +490,13 @@ impl Motion {
                 ..Self::default()
             };
         } else if current != self.current {
+            if self.drag_landing != Some(current) {
+                self.drag_landing = None;
+            }
             if self.grip.take().is_some() {
                 self.velocity = 0.;
                 self.press = None;
+                self.backing = None;
                 self.pull = None;
             }
             self.current = current;
@@ -464,25 +504,26 @@ impl Motion {
         }
     }
 
-    fn pressure(&self, now: Instant) -> f32 {
+    fn pressure(&self, now: Instant) -> GlassSpringSample {
         let target = if self.grip.is_some() { 1. } else { 0. };
         let Some((start, from)) = self.leg else {
-            return target;
+            return GlassSpringSample {
+                value: target,
+                velocity: 0.,
+            };
         };
         if let Some(press) = self.press {
-            return press.sample(now, self.period).value as f32;
+            return press.sample(now, self.period);
         }
         // Cancellation can discard the original press before the release
         // has been painted. Return from the last displayed depth.
         let spring = GlassSpring::new(self.period.mul_f64(0.65), 0.25).unwrap();
-        spring
-            .sample(
-                f64::from(from.lift),
-                f64::from(target),
-                0.,
-                now.saturating_duration_since(start),
-            )
-            .value as f32
+        spring.sample(
+            f64::from(from.lift),
+            target,
+            0.,
+            now.saturating_duration_since(start),
+        )
     }
 
     fn plate(&self, mut rect: Rect, now: Instant) -> Rect {
@@ -490,9 +531,11 @@ impl Motion {
         if self.period.is_zero() || self.pointer_lens.is_some() || travel == px(0.) {
             return rect;
         }
-        // The backing rises with the same pressure as the lens, even
-        // when the release happened between two display frames.
-        let rise = travel.min(rect.size.height * 0.1) * self.pressure(now).clamp(0., 1.);
+        let pressure = self
+            .backing
+            .map_or_else(|| self.pressure(now), |p| p.sample(now, self.period))
+            .value as f32;
+        let rise = travel.min(rect.size.height * 0.1) * pressure.clamp(0., 1.);
         rect.origin.y -= rise * 0.5;
         rect.size.height += rise;
         self.pull.map_or(rect, |pull| pull.plate(now, rect, travel))
@@ -564,9 +607,14 @@ impl Motion {
             let mix = |a: Pixels, b: Pixels| a + (b - a) * travel;
             next.rect.origin.x = mix(from.rect.left(), to.left());
             next.rect.size.width = mix(from.rect.size.width, to.size.width);
-            next.lift = self.pressure(now).clamp(0., 1.05);
-            if self.grip.is_none() && next.rect != to && to.size.width > px(0.) {
-                // Travel carries lift across the gap after a quick tap.
+            next.lift = (self.pressure(now).value as f32).clamp(0., 1.05);
+            if self.grip.is_none()
+                && self.drag_landing.is_none()
+                && next.rect != to
+                && to.size.width > px(0.)
+            {
+                // Travel carries a quick tap across the gap. A released
+                // touch drag can land while the outline is still sliding.
                 let distance = f32::from((next.rect.center().x - to.center().x).abs())
                     / f32::from(to.size.width * 0.16);
                 let u = distance.min(1.);
@@ -578,6 +626,8 @@ impl Motion {
                 // clock for release and a possible catch between paints.
                 if self.grip.is_none() || period.is_zero() {
                     self.press = None;
+                    self.backing = None;
+                    self.drag_landing = None;
                 }
                 if self.grip.is_none() {
                     self.velocity = 0.;
@@ -723,6 +773,8 @@ impl BarLens {
                         s.pull = None;
                         s.pointer_lens = None;
                         s.press = None;
+                        s.backing = None;
+                        s.drag_landing = None;
                         s.velocity = 0.;
                         s.leg = None;
                     }
@@ -1222,6 +1274,10 @@ mod tests {
                 bar.size.height + px(3.) * lens.lift
             );
             assert_eq!(s.plate(bar, up + Duration::from_millis(150)), bar);
+            // Re-gripping during either return must also catch the bar.
+            let height = s.plate(bar, mid).size.height;
+            s.begin(0, start, true, mid);
+            assert_eq!(s.plate(bar, mid).size.height, height);
         }
     }
 
@@ -1424,6 +1480,60 @@ mod tests {
             x
         };
         assert!(release(0) > release(400) + px(6.));
+    }
+
+    #[test]
+    fn catching_a_tap_in_flight_does_not_raise_the_backing_to_the_lens() {
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        let style = GlassTabLens::default();
+        let bar = Bounds::new(point(px(4.), px(0.)), size(px(236.), px(44.)));
+        for cancel in [false, true] {
+            let mut s = two_tabs();
+            s.sample(now, style);
+            s.begin(1, s.boxes[1].center(), true, now);
+            s.sample(at(67), style);
+            s.release(at(67));
+            s.sync(s.keys.clone(), 1, at(67));
+            let moving = s.sample(at(157), style);
+            let height = s.plate(bar, at(157)).size.height;
+            assert!(moving.lift > 0.75 && height < px(45.5));
+            let grab = moving.rect.center();
+            s.begin(s.target(grab).unwrap(), grab, true, at(157));
+            assert_eq!(s.sample(at(157), style), moving);
+            assert_eq!(s.plate(bar, at(157)).size.height, height);
+            s.track(grab - point(px(10.), px(0.)), at(165));
+            let before = s.sample(at(182), style);
+            let backing = s.plate(bar, at(182));
+            if cancel {
+                s.cancel(at(182));
+            } else {
+                s.release(at(182));
+            }
+            assert_eq!(s.sample(at(182), style), before);
+            assert_eq!(s.plate(bar, at(182)), backing);
+            assert_eq!(s.sample(at(1100), style).lift, 0.);
+            assert_eq!(s.plate(bar, at(1100)), bar);
+        }
+    }
+
+    #[test]
+    fn a_paused_touch_drag_lands_while_the_tab_is_still_sliding() {
+        let mut s = two_tabs();
+        let now = Instant::now();
+        let style = GlassTabLens::default();
+        let start = s.sample(now, style).rect.center();
+        s.begin(0, start, true, now);
+        s.track(point(px(120.), start.y), now + Duration::from_millis(450));
+        let up = now + Duration::from_secs(1);
+        let held = s.sample(up, style);
+        s.release(up);
+        s.sync(s.keys.clone(), 1, up);
+        assert_eq!(s.sample(up, style), held);
+        let slide = s.sample(up + Duration::from_millis(100), style);
+        assert!(slide.rect.center().x < s.boxes[1].center().x - px(15.));
+        assert!(slide.lift > 0. && slide.lift < 0.4);
+        assert_eq!(s.sample(up + Duration::from_millis(205), style).lift, 0.);
     }
 
     #[test]
