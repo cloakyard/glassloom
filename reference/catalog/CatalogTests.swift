@@ -1018,11 +1018,6 @@ final class CatalogTests: XCTestCase {
         require(app.staticTexts["Options hidden"])
         tap(pin)
         require(app.staticTexts["Pins 1"])
-        let from = pin.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        from.press(forDuration: 0.45, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 180)),
-                   withVelocity: 260, thenHoldForDuration: 0.25)
-        require(app.staticTexts["Pins 1"])
-        app.typeKey(.rightArrow, modifierFlags: [])
         app.typeKey("s", modifierFlags: [.command, .control])
         if tablet {
             require(show)
@@ -1044,7 +1039,17 @@ final class CatalogTests: XCTestCase {
             require(routes)
             XCTAssertTrue(routes.isHittable)
         }
-        tap(app.buttons["More options"])
+        // A downward drag from the top toolbar can move the whole iPad
+        // window. Use the bottom action and check that the window stays put.
+        let frame = app.frame
+        let options = app.buttons["More options"]
+        let from = options.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        from.press(forDuration: 0.45, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -180)),
+                   withVelocity: 260, thenHoldForDuration: 0.25)
+        XCTAssertEqual(app.frame, frame)
+        require(app.staticTexts["Options hidden"])
+        XCTAssertFalse(close.exists)
+        tap(options)
         tap(close)
         require(app.staticTexts["Options hidden"])
         require(app.staticTexts["Pins 1"])
