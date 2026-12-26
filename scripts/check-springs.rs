@@ -35,6 +35,6 @@ fn main() {
         velocity = velocity.max(dv);
         count += 1;
     }
-    assert_eq!(count, 1984);
+    assert_eq!(count, 5 * 4 * 124);
     println!("Rust vs SwiftUI: {count} samples, max error {position:.9} pt, {velocity:.9} pt/s");
 }

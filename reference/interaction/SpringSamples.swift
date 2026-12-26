@@ -6,7 +6,9 @@ import SwiftUI
 // Include the exact response fitted to the desktop switch. Its damped
 // angular frequency is 9.2 rad/s with an exponential decay of 8.4/s.
 let omega = hypot(8.4, 9.2)
-for (duration, bounce) in [(0.35, 0.0), (0.5, 0.15), (0.35, 0.30), (2 * Double.pi / omega, 1 - 8.4 / omega)] {
+// A highly elastic press still carries velocity through a long hold.
+for (duration, bounce) in [(0.35, 0.0), (0.5, 0.15), (0.35, 0.30),
+                           (2 * Double.pi / omega, 1 - 8.4 / omega), (0.245, 0.90)] {
     let spring = Spring(duration: duration, bounce: bounce)
     let runs: [(Double, Double, Double)] = [
         (32, 4, 0), (4, 32, 75), (44, 0, 320), (0, 0, -90)

@@ -91,8 +91,12 @@ export function createLift(response, minimumMs = 72, landing = response) {
     sample(now, cap = false) {
       if (now >= release) retarget(0,release);
       const p = at(now);
-      const moving = release !== Infinity || (curve.omega && (now-start)*curve.omega < 14000 &&
-        (Math.abs(p.value-target) > .001 || Math.abs(p.velocity) > .05));
+      // Spring energy decreases even through reversals. Bound both the
+      // remaining speed and excursion instead of timing out a long hold.
+      // Sampling must never erase the velocity a later release inherits.
+      const tolerance = Math.min(.05,.001*curve.omega);
+      const speed = Math.hypot(p.velocity,curve.omega*(p.value-target));
+      const moving = release !== Infinity || speed > tolerance;
       // A capped lens hides the overshoot. At the next crossing its
       // speed bounds every later speed and, divided by omega, every
       // later displacement. Sleep only if both are already negligible.
@@ -100,14 +104,16 @@ export function createLift(response, minimumMs = 72, landing = response) {
       if (cap && target && moving && release===Infinity && p.value>=1) {
         const crossing = curve.firstZero(p.value-1,p.velocity);
         if (crossing===Infinity ||
-            Math.abs(curve.sample(p.value,1,p.velocity,crossing).velocity)<=Math.min(.05,.001*curve.omega))
+            Math.abs(curve.sample(p.value,1,p.velocity,crossing).velocity)<=tolerance)
           return {lift:1,moving:false};
       }
-      if (!moving) { from = target; velocity = 0; }
-      const lift = moving ? p.value : target;
-      return {lift:cap ? Math.min(1,lift) : lift, moving:!!moving};
+      // Catching a descending face can carry it just below zero. Only
+      // a compressible solid cap or plate can display that part of the arc.
+      const value = moving ? p.value : target;
+      const lift = rebound ? value : Math.max(0,value);
+      return {lift:cap ? Math.min(1,lift) : lift, moving};
     },
-    reset() { from = target = velocity = start = 0; release = landed = Infinity; curve = response; recovery = undefined; },
+    reset() { from = target = velocity = start = 0; release = landed = Infinity; curve = response; recovery = rebound = undefined; },
   };
 }
 

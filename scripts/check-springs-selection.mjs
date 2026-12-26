@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {lensParameters} from "../ports/web/glass.mjs";
 import {selectionMotion} from "../ports/web/selection-motion.mjs";
 import {createSpring,dragSpeed} from "../ports/web/spring.mjs";
 
@@ -67,6 +68,27 @@ for (const hz of [30,60,90,120,144,0]) {
   assert.equal(lens.press(),face,"an unpainted release shifted the next grip");
   controller.abort();
   assert(!callback);
+
+  // Catch a returning thumb just before it reaches the floor. Its
+  // velocity still points down, but optical pressure cannot be negative.
+  {
+    const caught = new AbortController();
+    now = 0;
+    i = 1;
+    let lift;
+    const thumb = selectionMotion(win,caught.signal,()=>0,(_,value)=>{
+      lift = value;
+      lensParameters({x:0,y:0,width:38,height:24,radius:12,role:"switch",lift});
+    });
+    thumb.press();
+    until(158); thumb.release(false);
+    until(332); thumb.press();
+    frame(1000/3);
+    assert.equal(lift,0);
+    frame(350);
+    assert(lift>0,"A re-grip at the floor must resume lifting");
+    caught.abort();
+  }
 
   // The default switch and picker stop at full lift. Releasing during
   // the hidden overshoot must still inherit the spring's exact velocity.

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {controlLift,createLift,createSpring} from "../ports/web/spring.mjs";
 
 const rows = readFileSync(0,"utf8").trim().split("\n");
-assert.equal(rows.length,1984);
+assert.equal(rows.length,5*4*124);
 let position = 0, velocity = 0;
 for (const row of rows) {
   const [period,bounce,from,to,v,t,x,speed] = row.trim().split(/\s+/).map(Number);
@@ -14,6 +14,23 @@ for (const row of rows) {
   assert(position < 1e-8 && velocity < 1e-7,row+" "+JSON.stringify(point));
 }
 console.log("Web vs SwiftUI",rows.length,"samples, max error",position,"pt,",velocity,"pt/s");
+
+// Sampling a long hold must not change the velocity inherited at lift.
+// Include a suspended display that skips the entire press.
+const elastic = createSpring({duration:245,bounce:.9});
+const held = elastic.sample(0,1,0,600);
+const released = elastic.sample(held.value,0,held.velocity,32);
+for (const hz of [30,60,90,120,144,0]) {
+  for (const capped of [false,true]) {
+    const pulse = createLift(elastic);
+    pulse.press(0);
+    for (let frame=1; hz && frame*1000/hz<600; frame++)
+      assert(pulse.sample(frame*1000/hz,capped).moving,"Elastic hold stopped early at "+hz+" Hz");
+    pulse.release(600);
+    assert(Math.abs(pulse.sample(632,capped).lift-released.value)<1e-9);
+    assert.deepEqual(pulse.sample(1000,capped),{lift:0,moving:false});
+  }
+}
 
 // The press envelope is a Glassloom control behavior. A whole tap can
 // fit between two frames, including on a high refresh rate display.
