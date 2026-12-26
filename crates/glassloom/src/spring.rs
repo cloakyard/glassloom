@@ -113,6 +113,29 @@ impl GlassSpring {
         self.at_seconds(from, to, velocity, elapsed.as_secs_f64())
     }
 
+    // Time to rest for a released face. A compressible face follows the
+    // first negative arc back to zero, even if no frame saw that arc.
+    pub(crate) fn landing_seconds(self, from: GlassSpringSample, compress: bool) -> f64 {
+        if self.decay == 0. || (from.value == 0. && from.velocity <= 0.) {
+            return 0.;
+        }
+        let b = from.velocity + self.decay * from.value;
+        if self.frequency == 0. {
+            return if b * from.value < 0. {
+                -from.value / b
+            } else {
+                f64::INFINITY
+            };
+        }
+        let phase = (from.value * self.frequency).atan2(-b);
+        let arc = if compress || phase < 0. {
+            std::f64::consts::PI
+        } else {
+            0.
+        };
+        (phase + arc) / self.frequency
+    }
+
     pub(crate) fn at_seconds(self, from: f64, to: f64, velocity: f64, t: f64) -> GlassSpringSample {
         let d = self.decay;
         let w = self.frequency;
@@ -146,6 +169,33 @@ impl GlassSpring {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn landing_selects_a_zero_crossing_without_sampling_the_arc() {
+        let spring = GlassSpring::new(Duration::from_millis(380), 0.48).unwrap();
+        for (value, velocity) in [(1., 0.), (0.25, 4.), (0.5, -4.), (-0.1, -1.)] {
+            let start = GlassSpringSample { value, velocity };
+            for compress in [false, true] {
+                let end = spring.landing_seconds(start, compress);
+                let at = spring.at_seconds(value, 0., velocity, end);
+                assert!(at.value.abs() < 1e-14);
+                assert_eq!(at.velocity > 0., compress || value < 0.);
+            }
+        }
+        let smooth = GlassSpring::smooth(Duration::from_millis(350));
+        let mut start = GlassSpringSample {
+            value: 1.,
+            velocity: 0.,
+        };
+        assert!(smooth.landing_seconds(start, false).is_infinite());
+        start.velocity = -30.;
+        let end = smooth.landing_seconds(start, false);
+        assert!(smooth.at_seconds(1., 0., start.velocity, end).value.abs() < 1e-14);
+        assert_eq!(
+            GlassSpring::smooth(Duration::ZERO).landing_seconds(start, false),
+            0.
+        );
+    }
 
     #[test]
     fn sampled_velocity_restarts_the_same_curve_between_refreshes() {

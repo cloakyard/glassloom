@@ -1,4 +1,6 @@
 //! A desktop push button with a live glass face and one action shared by its input paths.
+mod touch_lift;
+
 use crate::{
     CheckState, GlassCalibration, GlassParameter, GlassSurface, Lens,
     focus::{fallback, focus, snapshot},
@@ -112,6 +114,7 @@ impl Tracking {
 
 struct ButtonState {
     feedback: Option<Box<crate::toolbar_highlight::Feedback>>,
+    touch_lift: Option<Box<touch_lift::Lift>>,
     focus: FocusHandle,
     tracking: Tracking,
     target: HitTarget,
@@ -930,6 +933,7 @@ fn paint_accent(
 impl RenderOnce for GlassButton {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         self.opaque |= crate::reduced_transparency(window);
+        let lifts_on_touch = self.lifts_on_touch();
         let state = window.use_keyed_state(self.id.clone(), cx, |window, cx| {
             // GPUI reads the tracked handle itself when building the tab order.
             let focus = self
@@ -943,13 +947,17 @@ impl RenderOnce for GlassButton {
             })
             .detach();
             cx.observe_window_activation(window, |state: &mut ButtonState, window, cx| {
-                if !window.is_window_active() && !same_app_handoff(window) {
-                    state.track(Tracking::Idle, cx);
+                if !window.is_window_active() {
+                    state.touch_lift = None;
+                    if !same_app_handoff(window) {
+                        state.track(Tracking::Idle, cx);
+                    }
                 }
             })
             .detach();
             ButtonState {
                 feedback: None,
+                touch_lift: None,
                 focus,
                 tracking: Tracking::Idle,
                 target: HitTarget::Shared,
@@ -988,6 +996,7 @@ impl RenderOnce for GlassButton {
             .touch_preview_started_at(state.entity_id())
             .filter(|_| !disabled);
         let pressed = touch.is_some() || matches!(tracking, Tracking::Pointer { inside: true, .. });
+        let lift = touch_lift::frame(&state, lifts_on_touch, touch.is_some(), window, cx);
         let dark = matches!(
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
@@ -1167,12 +1176,17 @@ impl RenderOnce for GlassButton {
                     };
                     if !disabled {
                         let padded = self.touch_size.is_some();
-                        crate::touch::on_press(
-                            window,
-                            state.entity_id(),
-                            hitbox.clone(),
-                            move |at| (padded || target.admits(at)).then_some(0),
-                        );
+                        let admits = move |at| padded || target.admits(at);
+                        if lifts_on_touch {
+                            touch_lift::observe(window, &state, hitbox.clone(), admits);
+                        } else {
+                            crate::touch::on_press(
+                                window,
+                                state.entity_id(),
+                                hitbox.clone(),
+                                move |at| admits(at).then_some(0),
+                            );
+                        }
                     }
                     if state.read(cx).target != target {
                         state.update(cx, |s, _| s.target = target);
@@ -1206,6 +1220,9 @@ impl RenderOnce for GlassButton {
                                 face.size.width = px(width);
                             }
                         }
+                        // Scale only the snapped face. Layout, focus, input and
+                        // accessibility all keep the original bounds and radius.
+                        let (face, radius) = touch_lift::geometry(face, radius, lift);
                         if style == GlassButtonStyle::Bordered {
                             let alpha = match (dark, disabled, pressed) {
                                 (true, false, true) if mac26_regular => 0x2a,
@@ -1237,7 +1254,11 @@ impl RenderOnce for GlassButton {
                                 mac26_regular: mac26_regular && !prominent && !self.opaque,
                                 exposure,
                             };
-                            if face_material.paint_lens(face, lens, window, calibration)
+                            let surface = GlassSurface {
+                                radius,
+                                ..face_material
+                            };
+                            if surface.paint_lens(face, lens, window, calibration)
                                 && let Some(pair) = exposure
                             {
                                 // Replace the one-point shader shadow along
