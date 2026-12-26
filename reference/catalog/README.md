@@ -18,6 +18,12 @@ invocation creates its own simulator, runs in light and dark appearances, then
 removes that simulator. Keep the printed `target/catalog-*` directory with its
 original sources and results.
 
+The catalog reads the foreground scene's key window one second after the
+page appears. If the simulator is still activating it, the catalog checks
+every 250 ms for up to ten more seconds. The `windowSample` field counts
+these checks starting at one. A missing record still fails validation.
+This wait runs independently of the gestures and keyboard events.
+
 **Page captures** record a foreground SwiftUI window and check its appearance,
 dimensions and nonblank content. Review both contact sheets and inspect the
 full-size PNGs before judging visibility. Adaptive layouts can collapse columns,

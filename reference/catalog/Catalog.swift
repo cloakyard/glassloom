@@ -115,16 +115,22 @@ private struct CatalogPage: View {
         }
     }
 
-    static func recordConditions(_ page: String) {
+    static func recordConditions(_ page: String, attempt: Int = 1) {
         let testCase = ProcessInfo.processInfo.environment["CATALOG_TEST_CASE"]
         // Read the live window after the initial presentation animation,
         // including when a full-screen cover hides the launching view.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + (attempt == 1 ? 1.0 : 0.25)) {
             guard let scene = UIApplication.shared.connectedScenes
                 .compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }),
-                  let window = scene.keyWindow else { return }
+                  let window = scene.keyWindow else {
+                // A newly booted simulator can still be activating the scene.
+                // Stay inside the capture deadline and never invent traits.
+                if attempt < 41 { recordConditions(page, attempt: attempt + 1) }
+                return
+            }
             let traits = window.traitCollection
             let conditions: [String: Any] = [
+                "windowSample": attempt,
                 "page": page, "os": ProcessInfo.processInfo.operatingSystemVersionString,
                 "platform": traits.userInterfaceIdiom == .pad ? "iPadOS" : "iOS",
                 "appearance": traits.userInterfaceStyle == .dark ? "dark" : "light",
