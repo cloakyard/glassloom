@@ -8,7 +8,7 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
 
-async function replay({gestures,groups}) {
+async function replay({gestures,groups,dwell}) {
   const {mountGlassButton} = await import("/index.mjs");
   let now = 0, id = 0;
   const frames = new Map();
@@ -21,8 +21,9 @@ async function replay({gestures,groups}) {
     frames.clear();
     for (const fn of batch) fn(now);
   }
-  const errors = groups ? {first:[],interrupted:[],retap:[],settle:[]} : {press:[],held:[],dragged:[],release:[]};
-  for (const g of groups ?? gestures) {
+  const errors = dwell ? {} : groups ? {first:[],interrupted:[],retap:[],settle:[]} : {press:[],held:[],dragged:[],release:[]};
+  const sequences = [];
+  for (const [index,g] of (groups ?? gestures).entries()) {
     if (g.excluded) continue;
     const button = document.body.appendChild(document.createElement("button"));
     button.innerHTML = "<span>Go</span>";
@@ -31,6 +32,7 @@ async function replay({gestures,groups}) {
     button.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%)";
     const controller = mountGlassButton(button);
     const box = button.getBoundingClientRect();
+    let observed = false, predicted = false;
     function send(type,x=0,y=0) {
       button.dispatchEvent(new PointerEvent("pointer"+type,{isPrimary:true,bubbles:true,
         pointerId:7,pointerType:"touch",buttons:type==="up"?0:1,
@@ -39,25 +41,32 @@ async function replay({gestures,groups}) {
     function compare(phase,time,native) {
       tick(time);
       const width = face.getBoundingClientRect().width;
-      errors[phase].push(Math.abs(width-native));
+      (errors[phase] ??= []).push(Math.abs(width-native));
+      // Use each recording's own resting width. Score both faces only
+      // at common clock stamps, never at an interpolated peak.
+      observed ||= native>g.rest+1;
+      predicted ||= width>box.width+1;
       if (Math.abs(button.getBoundingClientRect().width-box.width)>.01)
         throw Error("Pressure changed the button's layout width");
     }
     now = 0;
     if (groups) {
+      const duration = dwell && dwell[index%dwell.length];
       // One continuous clock per sequence. A new contact can take
       // ownership before the previous release reaches its first zero.
       for (const [i,tap] of g.taps.entries()) {
         if (now>tap.down) throw Error("Release readings crossed into the next tap");
         tick(tap.down);
         send("down");
-        for (const [ms,w] of tap.press) compare(i?"retap":"first",tap.down+ms,w);
+        const contact = duration ? duration+"ms-press" : i?"retap":"first";
+        for (const [ms,w] of tap.press) compare(contact,tap.down+ms,w);
         if (now>tap.up) throw Error("Press readings crossed into release");
         tick(tap.up);
         send("up");
-        const phase = i+1===g.taps.length ? "settle" : "interrupted";
+        const phase = duration ? duration+"ms-release" : i+1===g.taps.length ? "settle" : "interrupted";
         for (const [ms,w] of tap.release) compare(phase,tap.up+ms,w);
       }
+      sequences.push({key:duration ? duration+"ms" : g.taps.length+"-tap",observed,predicted});
       tick(now+3000);
     } else {
       // Preserve the stamped press and release clocks. Compare the settled
@@ -93,15 +102,17 @@ async function replay({gestures,groups}) {
     controller.destroy();
     button.remove();
   }
-  return errors;
+  return {errors,sequences};
 }
 
 const root = new URL("../../",import.meta.url);
-const scratch = await mkdtemp(join(tmpdir(),"glassloom-button-"));
 const builder = fileURLToPath(new URL("ports/web/build.mjs",root));
 const repeated = process.argv.includes("--retaps");
-const input = process.argv.slice(2).find(arg=>arg!=="--retaps") ??
-  fileURLToPath(new URL("evidence/interaction/apple-27/buttons"+(repeated?"/retaps":""),root));
+const dwell = process.argv.includes("--dwell") ? [50,95,155,230,350,500] : undefined;
+assert(!(repeated && dwell),"Choose --dwell or --retaps");
+const input = process.argv.slice(2).find(arg=>arg!=="--retaps" && arg!=="--dwell") ??
+  fileURLToPath(new URL("evidence/interaction/apple-27/buttons"+(dwell?"/dwell":repeated?"/retaps":""),root));
+const scratch = await mkdtemp(join(tmpdir(),"glassloom-button-"));
 try {
   const build = join(scratch,"web");
   const version = execFileSync(process.execPath,[builder,build],{encoding:"utf8"}).trim();
@@ -109,14 +120,17 @@ try {
   for (const engine of [chromium,firefox,webkit]) {
     const browser = await engine.launch();
     try {
-      const totals = {};
+      const totals = {}, visibility = {};
       for (const family of ["phone","tablet"]) for (const colorScheme of ["light","dark"]) {
         const file = join(input,family+"-"+colorScheme+".json");
         const data = JSON.parse(await readFile(file));
         const {conditions,gestures,groups} = data;
         const {width,height,scale} = conditions;
         assert.equal(conditions.backdrop,colorScheme);
-        if (repeated) assert.deepEqual(groups.map(g=>g.taps.length),[1,2,3,1,2,3,1,2,3]);
+        if (dwell) {
+          assert.equal(conditions.fixture,"dwell");
+          assert.deepEqual(groups.map(g=>g.taps.length),Array(18).fill(1));
+        } else if (repeated) assert.deepEqual(groups.map(g=>g.taps.length),[1,2,3,1,2,3,1,2,3]);
         else {
           assert.equal(gestures.length,24);
           assert(gestures.filter(g=>!g.excluded).length>=23,"Too many missing button drags");
@@ -130,7 +144,7 @@ try {
           return route.fulfill({path:join(build,version,path)});
         });
         await page.goto("http://localhost/");
-        const errors = await page.evaluate(replay,data);
+        const {errors,sequences} = await page.evaluate(replay,{gestures,groups,dwell});
         assert.deepEqual(await page.pageErrors(),[]);
         await page.close();
         for (const [phase,values] of Object.entries(errors)) {
@@ -138,14 +152,29 @@ try {
           assert(values.length && values.every(Number.isFinite));
           (totals[phase] ??= []).push(...values);
         }
+        for (const {key,observed,predicted} of sequences) {
+          const row = visibility[key] ??= {total:0,native:0,web:0,matched:0};
+          row.total++;
+          row.native += observed;
+          row.web += predicted;
+          row.matched += observed===predicted;
+        }
       }
+      if (dwell) for (const ms of dwell) {
+        assert.equal(visibility[ms+"ms"]?.total,12);
+        for (const phase of ["press","release"])
+          assert(totals[ms+"ms-"+phase]?.length,"No "+phase+" samples for "+ms+" ms");
+      }
+      if (repeated) totals.combined = Object.values(totals).flat();
       const limits = {press:2,held:1,dragged:1,release:1.6};
       const summary = Object.entries(totals).map(([phase,errors])=>{
         const mean = errors.reduce((a,b)=>a+b,0)/errors.length;
-        if (!repeated) assert(mean<=limits[phase],engine.name()+" "+phase+" mean width error "+mean+" pt");
-        return phase+" n="+errors.length+" MAE="+mean.toFixed(3);
+        if (!repeated && !dwell) assert(mean<=limits[phase],engine.name()+" "+phase+" mean width error "+mean+" pt");
+        const p95 = errors.sort((a,b)=>a-b)[Math.ceil(.95*errors.length)-1];
+        return phase+" n="+errors.length+" MAE="+mean.toFixed(3)+" p95="+p95.toFixed(3);
       });
       console.log(engine.name(),browser.version(),summary.join("  "));
+      if (repeated || dwell) console.log(engine.name(),"growth >1 pt",JSON.stringify(visibility));
     } finally { await browser.close(); }
   }
 } finally { await rm(scratch,{recursive:true,force:true}); }
