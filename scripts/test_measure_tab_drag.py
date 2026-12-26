@@ -28,6 +28,34 @@ class TabDragTests(unittest.TestCase):
         self.assertIsNone(reader["match"](points, 48, 3))
         self.assertIsNone(reader["match"](points, 56, 2))
 
+    def test_last_turn_marker_is_distinct_from_an_ordinary_sweep(self):
+        rows = np.zeros((3, 640, 3), dtype=np.uint8)
+        rows[0, (35+36*6)*2] = [0, 255, 255]
+        rows[1, 40] = [0, 255, 0]
+        rows[2, 42*2:48*2] = [255, 0, 255]
+        self.assertIsNone(reader["marker"](rows, 2, 15))
+        self.assertEqual(reader["marker"](rows, 2, 15, True), (36, 60))
+        rows[0, (35+35*6)*2] = [0, 255, 255]
+        self.assertIsNone(reader["marker"](rows, 2, 15, True))
+
+    def test_reversals_keep_the_original_selection_until_lift(self):
+        targets = [[0, 36, 66, 36], [66, 36, 130, 36], [196, 36, 66, 36]]
+        for name, (initial, start, end) in reader["TURNS"].items():
+            old, new = {"selection": initial}, {"selection": end}
+            centers = [x+w/2 for x, y, w, h in targets]
+            points = [dict(phase="down", x=centers[start], bindings=old, pressMotion=[dict(bindings=old)]),
+                      dict(phase="move", bindings=old),
+                      dict(phase="up", x=centers[end], bindings=new,
+                           releaseMotion=[dict(bindings=new, elapsed=.42)])]
+            self.assertEqual(reader["check_turn"](name, points, targets), 1 if end > start else -1)
+            points[1]["bindings"] = {"selection": start}
+            with self.assertRaisesRegex(ValueError, "selection"):
+                reader["check_turn"](name, points, targets)
+            points[1]["bindings"] = old
+            points[-1]["x"] = centers[start]
+            with self.assertRaisesRegex(ValueError, "contact path"):
+                reader["check_turn"](name, points, targets)
+
     def test_same_coordinates_but_different_packet_times_are_rejected(self):
         sweeps = [dict(name=name, drag=[dict(x=45, delivered=.5)]) for name in reader["SWEEPS"]]
         before = dict(conditions={}, targets=[], gestures=[{}]*15+sweeps)

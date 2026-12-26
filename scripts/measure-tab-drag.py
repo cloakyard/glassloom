@@ -2,8 +2,8 @@
 """Compare the moving tab rim against two replay-tab-input.mjs --drag traces.
 
 One optical sample per identifiable delivered position on the ten full
-sweeps. The fixture marker and bar share a movie frame, but the simulator
-and browser have separate presentation clocks.
+sweeps, or the eight early changes of course with --turns. The marker and
+bar share a movie frame. Simulator and browser presentation clocks differ.
 """
 import argparse
 from collections import Counter
@@ -12,6 +12,7 @@ from pathlib import Path
 import runpy
 
 import numpy as np
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 reader = runpy.run_path(str(HERE/"measure-tab-press.py"))
@@ -20,14 +21,26 @@ SWEEPS = tuple(f"{speed}-{side}" for speed in ("sweep", "flick", "medium", "repe
                for side in ("forward", "back"))
 
 
-def marker(rows, scale, left):
+# Each triple gives the initial selection, touch-down tab and lift tab.
+TURNS = {
+    "turn-home": (0, 2, 0), "turn-middle": (0, 2, 1), "turn-right": (1, 0, 2),
+    "turn-end": (2, 0, 2), "turn-center": (2, 0, 1), "turn-left": (1, 2, 0),
+    "continue-right": (0, 1, 2), "continue-left": (2, 1, 0),
+}
+
+
+def gestures(turns):
+    return dict(enumerate(TURNS, 29) if turns else enumerate(SWEEPS, 15))
+
+
+def marker(rows, scale, left, turns=False):
     """Return the zero-based sweep index and window coordinate for a green movement stamp."""
     r, g, b = rows[1, 20*scale]
     if not (r < 100 and g > 140 and b < 100):
         return None
     r, g, b = rows[0, 35*scale::6*scale].T
     ids = np.flatnonzero((r < 100) & (g > 150) & (b > 150))
-    if len(ids) != 1 or not 15 <= ids[0] < 15+len(SWEEPS):
+    if len(ids) != 1 or ids[0] not in gestures(turns):
         return None
     # The six-point magenta probe sits above the phase color. Unlike
     # the cyan identifier, its row has the same origin as the bar crop.
@@ -38,10 +51,12 @@ def marker(rows, scale, left):
     return int(ids[0]), left+float(pixels.mean()+.5)/scale
 
 
-def validate(before, after):
+def validate(before, after, turns=False):
     if any(before[k] != after[k] for k in ("conditions", "targets")):
         raise ValueError("Expected identical conditions and targets")
-    for index, name in enumerate(SWEEPS, 15):
+    if turns and not before["conditions"].get("tabTurnProbe"):
+        raise ValueError("Expected tab turn markers")
+    for index, name in gestures(turns).items():
         a, b = (study["gestures"][index] for study in (before, after))
         if a["name"] != name or b["name"] != name:
             raise ValueError(f"Expected {name}")
@@ -56,21 +71,45 @@ def match(points, x, scale):
     return matches[0] if len(matches) == 1 else None
 
 
-def measure(recording, before, after, counts):
-    validate(before, after)
+def check_turn(name, contacts, targets):
+    initial, origin, destination = TURNS[name]
+    centers = [x + w/2 for x, _, w, _ in targets]
+    start, end = contacts[0], contacts[-1]
+    if (start["phase"] != "down" or end["phase"] != "up"
+            or abs(start["x"] - centers[origin]) > 1 or abs(end["x"] - centers[destination]) > 1):
+        raise ValueError(f"Wrong contact path for {name}")
+    down = start["bindings"]["selection"]
+    if (down != initial or end["bindings"]["selection"] != destination
+            or any(p["bindings"]["selection"] != initial for p in contacts[:-1] if "bindings" in p)
+            or any(p["bindings"]["selection"] != initial for p in start["pressMotion"])
+            or not end["releaseMotion"] or end["releaseMotion"][-1]["elapsed"] < .4
+            or any(p["bindings"]["selection"] != destination for p in end["releaseMotion"])):
+        raise ValueError(f"Unexpected selection during {name}")
+    return 1 if centers[destination] > centers[origin] else -1
+
+
+def measure(recording, before, after, counts, turns=False, crops=None):
+    validate(before, after, turns)
     theme = before["conditions"]["backdrop"]
     if before["conditions"] != json.loads((recording/theme/"conditions.json").read_text()):
         raise ValueError("Movie and contact conditions differ")
-    for i, name in enumerate(SWEEPS, 15):
+    targets = [t["rect"] for t in before["targets"]]
+    directions = {}
+    for i, name in gestures(turns).items():
         contacts = json.loads((recording/theme/f"gesture-{i+1}.json").read_text())
         path = [(p["x"], p["delivered"]) for p in contacts if p["phase"] == "move" and "delivered" in p]
         if path != [(p["x"], p["delivered"]) for p in before["gestures"][i]["drag"]]:
             raise ValueError(f"Replay and recording have different {name} packets")
-    targets = [t["rect"] for t in before["targets"]]
+        if turns:
+            directions[name] = check_turn(name, contacts, targets)
+        else:
+            directions[name] = reader["direction"]("press-last" if name.endswith("forward") else "press-first", targets)
     scale = before["conditions"]["scale"]
     hits = set()
-    for markers, bar in frames(recording/f"{theme}.mp4", before):
-        stamp = marker(markers, scale, before["crop"][0])
+    if crops:
+        (crops/theme).mkdir(parents=True, exist_ok=True)
+    for frame, (markers, bar) in enumerate(frames(recording/f"{theme}.mp4", before)):
+        stamp = marker(markers, scale, before["crop"][0], turns)
         if stamp is None:
             continue
         i, x = stamp
@@ -89,10 +128,14 @@ def measure(recording, before, after, counts):
             counts["unreadable pairs"] += 1
             continue
         name = a["name"]
-        sign = reader["direction"]("press-last" if name.endswith("forward") else "press-first", targets)
-        row = dict(theme=theme, sweep=name, packet=j, direction=sign, native=native)
+        row = dict(theme=theme, sweep=name, packet=j, direction=directions[name], native=native)
         for key, (left, _, width, _) in zip(("before", "after"), lenses):
             row[key] = (left+width/2, width)
+        if turns:
+            point = a["drag"][j]
+            row.update(frame=frame, x=point["x"], delivered=point["delivered"])
+        if crops:
+            Image.fromarray(bar).save(crops/theme/f"{i}-{j}.webp", lossless=True)
         yield row
 
 
@@ -101,15 +144,21 @@ def main():
     for key in ("recording", "before", "after"):
         parser.add_argument(key, type=Path)
     parser.add_argument("--json", type=Path)
+    parser.add_argument("--turns", action="store_true", help="Use the six reversals and two continuing strokes")
+    parser.add_argument("--crops", type=Path, help="Save the matched SwiftUI images for review-tab-turns.py")
     parser.add_argument("--held-out", action="store_true", help="independent recording unused for tuning")
     args = parser.parse_args()
+    if args.crops and not (args.turns and args.json):
+        parser.error("--crops requires --turns and --json")
     a, b = reader["load"](args.before), reader["load"](args.after)
     counts = Counter()
-    rows = [r for theme in a for r in measure(args.recording, a[theme], b[theme], counts)]
+    rows = [r for theme in a for r in measure(args.recording, a[theme], b[theme], counts, args.turns, args.crops)]
     builds = {"before": a["dark"]["build"], "after": b["dark"]["build"]}
     totals = {}
-    for key in ("all", "light", "dark", *SWEEPS):
-        names = (key,) if key in SWEEPS else SWEEPS
+    trials = tuple(gestures(args.turns).values())
+    groups = {"reversals": trials[:6], "continuations": trials[6:]} if args.turns else {}
+    for key in ("all", "light", "dark", *groups, *trials):
+        names = (key,) if key in trials else groups.get(key, trials)
         themes = (key,) if key in a else tuple(a)
         data = reader["summary"]([r for r in rows if r["sweep"] in names and r["theme"] in themes], builds)
         data["total"] = sum(len(g["drag"]) for t in themes for g in a[t]["gestures"] if g["name"] in names)
@@ -120,6 +169,10 @@ def main():
     if args.json:
         report = dict(role="held-out" if args.held_out else "calibration", conditions=a["dark"]["conditions"],
                       builds=builds, excluded=counts, summary=totals)
+        if args.turns:
+            if a["dark"]["crop"] != a["light"]["crop"] or a["dark"]["targets"] != a["light"]["targets"]:
+                raise ValueError("Tab geometry changed across appearances")
+            report.update(crop=a["dark"]["crop"], targets=a["dark"]["targets"], samples=rows)
         args.json.write_text(json.dumps(report, indent=2, allow_nan=False)+"\n")
 
 
