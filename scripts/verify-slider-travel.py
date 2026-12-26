@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
 
 import numpy as np
@@ -41,6 +42,22 @@ def verify(root, *, legacy=False):
     return report
 
 
+def pack(source, dest, report):
+    """Keep every sampled pixel, the event clock and the independent final still."""
+    for order in ("first", "reverse"):
+        for theme in ("light", "dark"):
+            for mode in ("swiftui", *MODES):
+                path = Path(order)/theme/mode
+                run, _ = tracking["checked"](source/path, theme, mode)
+                folder = dest/path
+                folder.mkdir(parents=True, exist_ok=True)
+                for name in ("timeline.json", "settled.png"):
+                    shutil.copyfile(source/path/name, folder/name)
+                Image.fromarray(run.rows).save(folder/"sections.png")
+    assert verify(dest, legacy="double_buffer_tracking" not in report) == report
+    (dest/"results.json").write_text(json.dumps(report, indent=2)+"\n")
+
+
 def clip(root, theme):
     # Play the first trial continuously through the turn. Use the latest real
     # frame at each timestamp, including duplicates, with no motion synthesis.
@@ -48,6 +65,8 @@ def clip(root, theme):
     runs = [(tracking["checked"](folder/mode, theme, mode)[0], label)
             for mode, label in [("swiftui", "SwiftUI"), ("layer", "Direct tracking"),
                                 ("smooth", "Smooth tracking")]]
+    if any(run.frames is None for run, _ in runs):
+        raise ValueError("Video requires full captures. Use review-slider-motion.py for the measured rows.")
     font = ImageFont.load_default(size=26)
     bg, ink = ("#f8f9fa", "#202321") if theme == "light" else ("#18191a", "#f7f8fa")
     cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
@@ -76,6 +95,7 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--check-recorded", action="store_true")
     parser.add_argument("--video", action="store_true")
+    parser.add_argument("--pack", type=Path, help="Write a regradable archive of the measured rows and final stills")
     args = parser.parse_args()
     report = verify(args.directory, legacy=tracking["legacy_tracking"](args.directory, args.check_recorded))
     path = args.directory/"results.json"
@@ -83,6 +103,8 @@ if __name__ == "__main__":
         assert json.loads(path.read_text()) == report
     else:
         path.write_text(json.dumps(report, indent=2)+"\n")
+    if args.pack:
+        pack(args.directory, args.pack, report)
     for mode, row in report["summary"].items():
         print(mode, row)
     if args.video:

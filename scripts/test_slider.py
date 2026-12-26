@@ -60,6 +60,31 @@ class TrackingTests(unittest.TestCase):
 
 
 class TravelTests(unittest.TestCase):
+    def test_measurement_rows_match_the_original_and_reject_stale_or_missing_pixels(self):
+        checked = runpy.run_path(str(scripts/"verify-slider-tracking.py"))["checked"]
+        source = evidence/"travel/first/light/smooth"
+        original, row = checked(source, "light", "smooth")
+        with tempfile.TemporaryDirectory() as directory:
+            dest = Path(directory)
+            for name in ("timeline.json", "settled.png"):
+                shutil.copyfile(source/name, dest/name)
+            pixels = dest/"sections.png"
+            Image.fromarray(original.rows).save(pixels)
+            compact, result = checked(dest, "light", "smooth")
+            self.assertEqual(result, row)
+            self.assertIsNone(compact.frames)
+            np.testing.assert_array_equal(original.center, compact.center)
+            np.testing.assert_array_equal(original.width, compact.width)
+            Image.fromarray(original.rows[:-1]).save(pixels)
+            with self.assertRaisesRegex(AssertionError, "Invalid motion rows"):
+                checked(dest, "light", "smooth")
+            stale = original.rows.copy()
+            stale[-1] = original.rows[original.center.argmax()]
+            Image.fromarray(stale).save(pixels)
+            with self.assertRaisesRegex(AssertionError, "Wrong settled center|Stale stream"):
+                checked(dest, "light", "smooth")
+
+
     def test_smooth_and_fallback_cannot_exchange_recordings(self):
         travel = runpy.run_path(str(scripts/"verify-slider-travel.py"))
         for mode, other in [("smooth", "smooth-double"), ("smooth-double", "smooth")]:

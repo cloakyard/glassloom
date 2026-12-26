@@ -40,8 +40,19 @@ class Recording:
         self.os = info["os"]
         self.times = np.array(info["frames_ms"])
         assert np.all(np.diff(self.times) > 0) and self.times[0] < 150, "Invalid presentation times"
-        self.frames = recorded_frames(path, len(self.times), dimensions=(400, 80), compact=compact)
-        self.width, self.center = np.array([section(f) for f in self.frames]).T
+        # Compact evidence can retain just the lossless measurement row.
+        # Never let a sidecar hide a stale or broken full capture.
+        sections = path / "sections.png"
+        if compact and sections.exists() and not any((path / name).exists() for name in
+                                                      ("frames.bgra", "frames.webp", "frame-index.bin")):
+            self.frames = None
+            with Image.open(sections) as image:
+                assert image.size == (400, len(self.times)) and image.mode == "RGB", "Invalid motion rows"
+                self.rows = np.asarray(image)
+        else:
+            self.frames = recorded_frames(path, len(self.times), dimensions=(400, 80), compact=compact)
+            self.rows = self.frames[:, 32]
+        self.width, self.center = np.array([thumb_row(row) for row in self.rows]).T
         self.events = {}
         last, x = 0, 0
         for (name, (end, count, interval)), event in zip(PLAN.items(), info["events"], strict=True):
