@@ -157,6 +157,13 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
     @MainActor func contact(_ phase: String, _ p: CGPoint, finger: Int32 = 1) {
         GLControlContact(phase, p.x, p.y, finger)
     }
+    // The actor hop and synchronous AppKit responder call can both span
+    // captured frames. Measure them on the same host clock as the movie.
+    @MainActor func press(_ entered: String, _ returned: String) {
+        trace.mark(entered)
+        contact("down", start)
+        trace.mark(returned)
+    }
     #endif
     if touch {
         #if TRACKING_REFERENCE
@@ -164,7 +171,7 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         #else
         // An unclaimed vertical swipe should never be promoted to a tap.
         trace.mark("start")
-        await contact("down", start)
+        await press("pressEntered", "pressReturned")
         try await frame("held", wait: 100)
         trace.mark("exit")
         await contact("move", outside)
@@ -178,7 +185,7 @@ private func record(_ kind: SpecimenKind, _ recording: ControlRecording, _ direc
         // A second contact must extinguish feedback without a tap or edit.
         let second = CGPoint(x: 75, y: 90)
         trace.mark("repeatStart")
-        await contact("down", start)
+        await press("repeatEntered", "repeatReturned")
         // Sample a second press at the same offset as the first. Keep
         // the longer hold on its original clock, excluding capture cost.
         let clock = ContinuousClock()

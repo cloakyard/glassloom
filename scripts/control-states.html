@@ -281,6 +281,7 @@ function showMotion(){
     if(!hold)line.textContent+='No frame sampled after release';
     else{
      line.textContent+=hold.frames+' frames in '+Math.round(hold.duration)+' ms';
+     if(hold.queue!=null)line.textContent+=' · main thread wait '+hold.queue+' ms · responder '+hold.responder+' ms';
      if(hold.first!=null)line.textContent+=' · first frame at '+Math.round(hold.first)+' ms';
      if(hold.gap!=null)line.textContent+=' · longest frame gap '+Math.round(hold.gap)+' ms';
      for(const [patch,t] of Object.entries(hold.onset)){

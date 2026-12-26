@@ -116,6 +116,7 @@ def lift_timing(pixels, scale, control, times, baseline, end):
     return dict(onset=first_press(pixels, scale, control, times, baseline, end),
                 frames=len(held), duration=round(end * 1000, 2),
                 first=round(float(held[0]) * 1000, 2) if held.size else None,
+                last=round(float(held[-1]) * 1000, 2) if held.size else None,
                 gap=round(float(dt.max()) * 1000, 2) if dt.size else None)
 
 
@@ -209,6 +210,17 @@ def motion(folder, channels, control, scale):
             holds = [lift_timing(pixels, scale, control, times, baseline, marks["exit"] - marks["start"]),
                      lift_timing(pixels, scale, control, second, reset[-1], marks["repeatExit"] - marks["repeatStart"])
                      if reset.size else None]
+            if any(k in marks for k in ("pressEntered", "pressReturned", "repeatEntered", "repeatReturned")):
+                for hold, prefix, start, end in zip(holds, ("press", "repeat"), ("start", "repeatStart"),
+                                                     ("exit", "repeatExit"), strict=True):
+                    submitted = marks[start]
+                    entered = marks.get(prefix + "Entered", np.nan)
+                    returned = marks.get(prefix + "Returned", np.nan)
+                    if not submitted <= entered <= returned <= marks[end]:
+                        raise ValueError(f"Invalid {prefix} contact clock in {path}")
+                    if hold is not None:
+                        hold.update(queue=round((entered - submitted) * 1000, 2),
+                                    responder=round((returned - entered) * 1000, 2))
             times, pixels = times[:cutoff], pixels[:cutoff]
         if bar:
             # Amber fill has a high red channel against the teal field.
@@ -219,7 +231,7 @@ def motion(folder, channels, control, scale):
             reference = roi[baseline].astype(np.int16)
             values = [np.count_nonzero(np.any(np.abs(frame-reference) > 1, axis=2)) for frame in roi]
         events = {k: round((v-marks["start"])*1000, 2) for k, v in marks.items()
-                  if k not in ("repeatStart", "repeatExit")}
+                  if not k.startswith(("repeat", "pressEntered", "pressReturned"))}
         traces[channel] = dict(events=events, samples=[
             [round(float(t)*1000, 2), float(v)] for t, v in zip(times[baseline:], values[baseline:], strict=True)])
         if repeat:
@@ -519,6 +531,20 @@ def check_feedback(studies, controls_to_check):
                 presses = ["held", "repeat-press", "steady", "ready"]
                 if control == "Stepper":
                     presses.append("returned")
+                    trace = sample["motion"].get("contact")
+                    for number, hold in enumerate(trace.get("holds", []) if trace else [], 1):
+                        if not hold or not hold["frames"]:
+                            continue
+                        onset = hold["onset"]["Upper half"]
+                        # The paired press still is requested 100 ms after
+                        # the responder returns. Earlier frames alone cannot
+                        # establish that the movie missed the same state.
+                        deadline = 100 + hold.get("queue", 0) + hold.get("responder", 0)
+                        if onset is None and hold["last"] >= deadline:
+                            failures.append(f"{label} no pressed frame during hold {number}")
+                        elif onset is not None and "queue" in hold:
+                            print(f"{label} hold {number} queue {hold['queue']} ms, "
+                                  f"responder {hold['responder']} ms, visible at {onset} ms")
                     # A frozen enabled face can pass all the checks against
                     # the disabled baseline if that baseline is stale too.
                     for stage in ("minimum", "maximum", "disabled"):
