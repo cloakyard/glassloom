@@ -8,6 +8,7 @@ A nonblank page is a smoke check, never an interaction or parity result.
 import argparse
 from collections import Counter
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -292,6 +293,14 @@ TRACKING = {
         **dict.fromkeys(("Toggle", "Picker", "Slider"), "drag vertically and recover with horizontal drags in both directions"),
     })
 }
+SWEEP = {
+    "testScrollTiming": ("tracking", {
+        "ScrollView": "measure upward movement at different contact durations",
+        "Toggle": "start at the off thumb and check the binding after lift",
+        "Picker": "start on the selected segment and check the selection after lift",
+        "Slider": "compare thumb and track contacts on the same stepped slider",
+    })
+}
 
 
 def inventory():
@@ -317,7 +326,7 @@ def inventory():
         raise ValueError(f"Unknown interaction targets: {sorted(INTERACTIONS.keys() - items.keys())}")
     source = (ROOT/"reference/catalog/CatalogTests.swift").read_text()
     methods = set(re.findall(r"func (test\w+)\(", source))
-    planned = TESTS.keys() | TRACKING.keys()
+    planned = TESTS.keys() | TRACKING.keys() | SWEEP.keys()
     if methods != planned:
         raise ValueError(f"Catalog tests and interaction plan differ: {sorted(methods ^ planned)}")
     return items
@@ -433,9 +442,41 @@ def tracking_sequence(rows, light=None):
     return True
 
 
+def timing_sequence(rows, light=None):
+    """Validate delivered contact telemetry separately from requested dwell times."""
+    middle = [150, 250, 350, 500]
+    refine = [80, 100, 120, 135, 175, 200, 225, 720]
+    expected = [(control, hold) for group in (middle, refine)
+                for control in ("Toggle", "Picker") for hold in group]
+    expected += [(control, hold) for control in ("Slider", "SliderTrack") for hold in [80] + middle + [720]]
+    if [(row["control"], row["holdMs"]) for row in rows] != expected:
+        return False
+    if light is not None and len(rows) != len(light):
+        return False
+    frames = {}
+    previous_end = 0
+    for i, row in enumerate(rows):
+        x, y = row["from"]
+        geometry = row["frame"], row["from"]
+        if (row["phase"] != "up" or row["to"] != [x, y-148]
+                or geometry != frames.setdefault(row["control"], geometry)
+                or light is not None and geometry != (light[i]["frame"], light[i]["from"])):
+            return False
+        sample = row.get("contact", {})
+        keys = ("origin", "travelPt", "x", "y", "at1Ms", "at10Ms", "at17Ms", "endMs")
+        if not all(isinstance(sample.get(k), (int, float)) and math.isfinite(sample[k]) for k in keys):
+            return False
+        if (sample["origin"] <= previous_end or abs(sample["travelPt"]-148) > 1
+                or abs(sample["x"]-x) > 1 or abs(sample["y"]-y) > 1
+                or not 0 < sample["at1Ms"] <= sample["at10Ms"] <= sample["at17Ms"] < sample["endMs"]):
+            return False
+        previous_end = sample["origin"] + sample["endMs"]/1000
+    return frames["Slider"][0] == frames["SliderTrack"][0] and frames["Slider"][1] != frames["SliderTrack"][1]
+
+
 def interactions(device, family, folder, tests, *, first_shortcut=False):
-    tracking = tests == list(TRACKING)
-    plan = TRACKING if tracking else TESTS
+    plan = next((case for case in (SWEEP, TRACKING) if tests == list(case)), TESTS)
+    tracking = plan is not TESTS
     expected = tests or list(TEST_PAGES)
     report = {
         "device": device_type(family),
@@ -462,7 +503,7 @@ def interactions(device, family, folder, tests, *, first_shortcut=False):
         command = ["xcodebuild", "test-without-building", "-scheme", "Catalog", "-destination", f"id={device}",
                    "-derivedDataPath", "build", "-parallel-testing-enabled", "NO", "-resultBundlePath", bundle]
         if not tests:
-            for test in TRACKING:
+            for test in (*TRACKING, *SWEEP):
                 command.append(f"-skip-testing:CatalogTests/CatalogTests/{test}")
         for test in tests or []:
             command.append(f"-only-testing:CatalogTests/CatalogTests/{test}")
@@ -491,7 +532,8 @@ def interactions(device, family, folder, tests, *, first_shortcut=False):
             log = (folder/f"{mode}-tests.log").read_text()
             rows = [json.loads(line) for line in re.findall(r"^ScrollTracking (\{.*\})$", log, re.MULTILINE)]
             light = report["modes"].get("light", {}).get("tracking")
-            observed = observed and tracking_sequence(rows, light)
+            verify = timing_sequence if plan is SWEEP else tracking_sequence
+            observed = observed and verify(rows, light)
         failed |= bool(status) or not observed or cases != dict.fromkeys(expected, "Passed")
         print(mode, cases, "matching page conditions", observed, flush=True)
         pages = {receipt["page"]: receipt for receipt in receipts.values()}
@@ -723,6 +765,7 @@ if __name__ == "__main__":
     modes.add_argument("--interactions", action="store_true", help="run XCTest instead of page captures")
     modes.add_argument("--first-shortcut", action="store_true", help="run the panel case alone without a preparatory arrow")
     modes.add_argument("--scroll-tracking", action="store_true", help="measure vertical and horizontal drags separately from the catalog")
+    modes.add_argument("--scroll-timing", action="store_true", help="measure the effect of dwell and slider starting position")
     modes.add_argument("--extract-screenshots", type=Path, metavar="RUN",
                        help="export named screenshots from an existing interaction run")
     modes.add_argument("--measure-indicators", type=Path, metavar="RUN", nargs="+",
@@ -734,10 +777,10 @@ if __name__ == "__main__":
         if args.test:
             parser.error("--first-shortcut runs the panel case alone")
         args.interactions, args.test = True, ["testCommandPanels"]
-    if args.scroll_tracking:
+    if args.scroll_tracking or args.scroll_timing:
         if args.test:
-            parser.error("--scroll-tracking runs in isolation")
-        args.interactions, args.test = True, list(TRACKING)
+            parser.error("Scroll measurements run in isolation")
+        args.interactions, args.test = True, list(SWEEP if args.scroll_timing else TRACKING)
     if (args.test or args.screenshots) and not args.interactions:
         parser.error("--test and --screenshots require --interactions")
     if (args.extract_screenshots or args.measure_indicators) and (args.family or args.check):

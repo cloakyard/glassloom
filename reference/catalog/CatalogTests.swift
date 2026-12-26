@@ -133,8 +133,11 @@ final class CatalogTests: XCTestCase {
         capture("Stepper at upper limit")
     }
 
-    func testScrollTracking() throws {
-        let app = launch("tracking")
+    func testScrollTracking() throws { try track(sweep: false) }
+    func testScrollTiming() throws { try track(sweep: true) }
+
+    private func track(sweep: Bool, test: String = #function) throws {
+        let app = launch("tracking", test: test)
         let bindings = app.staticTexts["bindings"], transitions = app.staticTexts["transitions"]
         let title = app.staticTexts["Route controls"]
         for label in [bindings, transitions, title] { require(label) }
@@ -142,12 +145,17 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(bindings.label, original)
         let origin = app.coordinate(withNormalizedOffset: .zero)
         let top = title.frame.midY
-        let controls: [(String, XCUIElement, CGFloat, CGFloat, String)] = [
+        var controls: [(String, XCUIElement, CGFloat, CGFloat, String)] = [
             ("Toggle", app.switches.firstMatch, 0.25, 0.75, "Alerts 1, range 1, level 50"),
             ("Picker", app.segmentedControls.firstMatch, 0.5, 5.0/6, "Alerts 0, range 2, level 50"),
             ("Slider", app.sliders.firstMatch, 0.5, 0.93, "Alerts 0, range 1, level 100"),
         ]
-        for (name, control, from, to, changed) in controls {
+        if sweep {
+            controls.insert(contentsOf: Array(controls.prefix(2)), at: 2)
+            controls.append(("SliderTrack", app.sliders.firstMatch, 0.75, 0.5, "Alerts 0, range 1, level 75"))
+        }
+        for (index, item) in controls.enumerated() {
+            let (name, control, from, to, changed) = item
             require(control)
             XCTAssertTrue(control.isHittable)
             let frame = control.frame
@@ -160,25 +168,47 @@ final class CatalogTests: XCTestCase {
                 a.press(forDuration: Double(holdMs) / 1000, thenDragTo: b,
                         withVelocity: 300, thenHoldForDuration: 0.55)
                 let moved = top - title.frame.midY
-                let row: [String: Any] = [
+                var row: [String: Any] = [
                     "control": name, "phase": phase, "holdMs": holdMs, "scrollPt": moved,
                     "frame": [frame.minX, frame.minY, frame.width, frame.height],
                     "from": [a.screenPoint.x, a.screenPoint.y], "to": [b.screenPoint.x, b.screenPoint.y],
                     "before": before, "after": bindings.label,
                     "initialCounts": counters, "finalCounts": transitions.label,
                 ]
+                if sweep {
+                    let raw = try XCTUnwrap(transitions.value as? String)
+                    let contact = try JSONDecoder().decode([String: Double].self, from: Data(raw.utf8))
+                    row["contact"] = contact
+                    XCTAssertEqual(try XCTUnwrap(contact["travelPt"]), 148, accuracy: 1)
+                }
                 let data = try JSONSerialization.data(withJSONObject: row, options: [.sortedKeys])
                 print("ScrollTracking " + String(decoding: data, as: UTF8.self))
                 return moved
             }
-            for hold in [80, 720] {
+            let middle = [150, 250, 350, 500]
+            let refine = [80, 100, 120, 135, 175, 200, 225, 720]
+            let holds = index < 2 ? middle : index < 4 ? refine : [80] + middle + [720]
+            for hold in sweep ? holds : [80, 720] {
                 let baseline = transitions.label
                 let lift = start.withOffset(CGVector(dx: 0, dy: -148))
                 let moved = try drag("up", start, lift, hold)
                 capture("\(name) up \(hold) ms")
-                // A held switch releases as a toggle even this far outside.
-                // The picker and slider keep their original values.
-                if name == "Toggle" && hold == 720 {
+                if sweep {
+                    // Measure intermediate holds without assuming a timing
+                    // threshold. An effective scroll keeps all three values.
+                    if moved > 20 || name == "Picker" || name == "Slider" {
+                        XCTAssertEqual(bindings.label, original)
+                        XCTAssertEqual(transitions.label, baseline)
+                    } else if bindings.label != original {
+                        XCTAssertEqual(bindings.label, changed)
+                        if name == "Toggle" {
+                            control.tap()
+                        } else {
+                            start.press(forDuration: 0.45, thenDragTo: end,
+                                        withVelocity: 300, thenHoldForDuration: 0.55)
+                        }
+                    }
+                } else if name == "Toggle" && hold == 720 {
                     XCTAssertEqual(bindings.label, changed)
                     control.tap()
                 } else {
@@ -187,7 +217,7 @@ final class CatalogTests: XCTestCase {
                 }
                 // Starting on the slider thumb also prevents scrolling
                 // during the shorter contact, without starting an edit.
-                if hold == 80 && name != "Slider" {
+                if sweep ? moved > 20 : (hold == 80 && name != "Slider") {
                     XCTAssertGreaterThan(moved, 100)
                     XCTAssertLessThanOrEqual(moved, 148)
                     // Restore the top using the empty leading gutter.
@@ -200,6 +230,7 @@ final class CatalogTests: XCTestCase {
                 XCTAssertEqual(title.frame.midY, top, accuracy: 1)
                 XCTAssertEqual(bindings.label, original)
             }
+            if sweep { continue }
             let right = try drag("right", start, end, 450)
             XCTAssertEqual(right, 0, accuracy: 1)
             XCTAssertEqual(bindings.label, changed)
@@ -210,7 +241,7 @@ final class CatalogTests: XCTestCase {
             XCTAssertEqual(bindings.label, original)
             if name == "Slider" { XCTAssertTrue(transitions.label.hasSuffix("edits 2/2")) }
         }
-        capture("All values restored")
+        if !sweep { capture("All values restored") }
     }
 
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {

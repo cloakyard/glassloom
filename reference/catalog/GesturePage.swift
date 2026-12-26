@@ -311,6 +311,7 @@ private struct TrackingPage: View {
     @State private var changes = 0
     @State private var starts = 0
     @State private var ends = 0
+    @State private var contact = ""
 
     var body: some View {
         VStack(spacing: 8) {
@@ -318,6 +319,12 @@ private struct TrackingPage: View {
                 .accessibilityIdentifier("bindings")
             Text("Changes \(changes), edits \(starts)/\(ends)")
                 .font(.caption).accessibilityIdentifier("transitions")
+                .accessibilityValue(contact)
+                .background {
+                    if ProcessInfo.processInfo.environment["CATALOG_TEST_CASE"] == "testScrollTiming" {
+                        ScrollClock { contact = $0 }
+                    }
+                }
             ScrollView {
                 VStack(spacing: 40) {
                     Text("Route controls").font(.headline)
@@ -340,4 +347,70 @@ private struct TrackingPage: View {
             }
         }
     }
+}
+
+// Observe UITouch timestamps on the test window. This observer never begins
+// recognition and cannot prevent a control or scroll recognizer from winning.
+private struct ScrollClock: UIViewRepresentable {
+    let record: (String) -> Void
+
+    final class ClockView: UIView {
+        let clock = Clock(target: nil, action: nil)
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            clock.view?.removeGestureRecognizer(clock)
+            window?.addGestureRecognizer(clock)
+        }
+    }
+
+    final class Clock: UIGestureRecognizer {
+        var record: ((String) -> Void)?
+        var down: TimeInterval = 0
+        var start = CGPoint.zero
+        var sample: [String: Double] = [:]
+        override func canPrevent(_ other: UIGestureRecognizer) -> Bool { false }
+        override func canBePrevented(by other: UIGestureRecognizer) -> Bool { false }
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            guard let touch = touches.first else { return }
+            down = touch.timestamp
+            start = touch.location(in: view)
+            sample = ["origin": down, "x": start.x, "y": start.y]
+        }
+
+        override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+            guard let touch = touches.first else { return }
+            let distance = start.y - touch.location(in: view).y
+            for step in [1, 10, 17] where distance >= CGFloat(step) {
+                let key = "at\(step)Ms"
+                if sample[key] == nil { sample[key] = (touch.timestamp - down) * 1000 }
+            }
+        }
+
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+            defer { state = .failed }
+            guard let touch = touches.first else { return }
+            sample["travelPt"] = start.y - touch.location(in: view).y
+            sample["endMs"] = (touch.timestamp - down) * 1000
+            if let data = try? JSONEncoder().encode(sample) {
+                record?(String(decoding: data, as: UTF8.self))
+            }
+        }
+
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+            record?("")
+            state = .failed
+        }
+    }
+
+    func makeUIView(context: Context) -> ClockView {
+        let view = ClockView()
+        view.isUserInteractionEnabled = false
+        view.clock.delaysTouchesBegan = false
+        view.clock.delaysTouchesEnded = false
+        view.clock.cancelsTouchesInView = false
+        view.clock.record = record
+        return view
+    }
+    func updateUIView(_ view: ClockView, context: Context) {}
 }
