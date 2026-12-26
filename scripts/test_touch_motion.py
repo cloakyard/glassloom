@@ -167,6 +167,15 @@ class TouchMotionTests(unittest.TestCase):
             raised = bare.copy()
             raised[24*scale:26*scale, 146*scale:166*scale] = [40, 100, 150]
             check(rest, raised, rest, scale)
+            # The outer line and inner highlight can have equal and
+            # opposite contrast. A flat patch at the same mean must fail.
+            rim = raised[24*scale:26*scale, 149*scale:153*scale]
+            rim[:scale], rim[scale:] = 180, 240
+            check(rest, raised, rest, scale)
+            rim[:, ::2], rim[:, 1::2] = 180, 240
+            with self.assertRaisesRegex(ValueError, "rim"):
+                check(rest, raised, rest, scale)
+            rim[:] = 180
             with self.assertRaisesRegex(ValueError, "rim"):
                 check(rest, bare, rest, scale)
             with self.assertRaisesRegex(ValueError, "rail"):

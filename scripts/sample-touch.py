@@ -297,10 +297,13 @@ def slider_hold(pts, runs, path):
 
 def check_slider_hold(rest, lifted, released, scale):
     """Check the rail, both chart stripes and the upper rim of SliderStudy."""
-    def patch(frame, x, y):
+    def rows(frame, x, y):
         # Relative to the continuous slider centre in a 312 × 206 pt crop.
         x, y = x+156, y+43
-        return frame[y*scale:(y+2)*scale, x*scale:(x+4)*scale, :3].mean(axis=(0, 1))
+        return frame[y*scale:(y+2)*scale, x*scale:(x+4)*scale, :3].mean(axis=1)
+
+    def patch(frame, x, y):
+        return rows(frame, x, y).mean(axis=0)
 
     if any(frame.shape[:2] != (206*scale, 312*scale) for frame in (rest, lifted, released)):
         raise ValueError("Unexpected slider chart crop")
@@ -316,7 +319,10 @@ def check_slider_hold(rest, lifted, released, scale):
         raise ValueError("Backdrop stripes lost through the thumb")
     # A missing cap also exposes the chart and rail. Require a separate
     # edge response above the resting silhouette before accepting the crop.
-    if np.max(abs(patch(lifted, -7, -19) - patch(rest, -7, -19))) < 8:
+    # A dark outline and its bright reflection can cancel in a signed
+    # patch mean. Average along the edge before measuring row contrast.
+    edge = rows(lifted, -7, -19) - rows(rest, -7, -19)
+    if np.max(abs(edge).mean(axis=0)) < 8:
         raise ValueError("Missing lifted slider rim")
 
 
