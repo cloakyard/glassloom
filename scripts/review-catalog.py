@@ -52,6 +52,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog", type=Path, action="append", required=True, help="compare-catalog output folder")
     parser.add_argument("--output", type=Path, default=components.ROOT / "target/catalog-review.html")
+    parser.add_argument("--interactions", type=Path, action="append", default=[],
+                        help="interactions.json from compare-catalog, repeat for the other device")
     args = parser.parse_args()
     output = args.output.resolve()
     if len(args.catalog) != 2 or output.suffix.lower() != ".html":
@@ -60,7 +62,11 @@ def main():
     runs = sorted((read_run(folder, entries, output) for folder in args.catalog), key=lambda d: d["platform"])
     if runs[0]["platform"] == runs[1]["platform"]:
         parser.error("Choose both an iPhone and an iPad run")
+    records = audit.catalog_results(args.interactions)
     for entry in entries:
+        if entry["component"] in records:
+            entry["catalogTests"] = records[entry["component"]]
+            entry["passed"] = audit.passed_catalog(entry["catalogTests"])
         del entry["catalogEvidence"]
         entry["rust"] = list(entry["rust"])
         entry["checks"] = audit.REVIEWS[entry["review"]][0]

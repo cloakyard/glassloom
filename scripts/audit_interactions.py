@@ -83,6 +83,7 @@ FIXTURES = {
         "Slider": "hold and drag both ways at two speeds",
         "Toggle": "switch tap, midpoint hold and drags both ways",
     },
+    "stepper": {"Stepper": "tap, hold, cross halves and leave before lift in both directions"},
     "buttons": {"Button": "holds and outside lifts at three widths, with action counts"},
     "sliders": {"Slider": "rail tap and hold, overshoot and return, continuous and stepped"},
     "tabs": dict.fromkeys(("Tab", "TabView"), "tap, hold, drag both ways, edges and flicks"),
@@ -134,6 +135,50 @@ def inventory(groups):
             "staticFixture": pages[name],
             "scripted": {case: rows[name] for case, rows in cases.items() if name in rows},
         }
+
+
+def catalog_results(files):
+    """Associate successful XCTest cases with their own launch conditions.
+
+    A static page can differ from the page on which the action was tested.
+    A case result is evidence of simulator execution, never of port parity.
+    """
+    tests = runpy.run_path(str(ROOT / "scripts/compare-catalog"))["TESTS"]
+    records = {}
+    for path in files:
+        data = json.loads(path.read_text())
+        if not data.get("plan") or data.get("input") != "XCTest simulated touch and typing":
+            raise ValueError(f"Expected compare-catalog --interactions output with a test plan at {path}")
+        platforms = {receipt["platform"] for mode in data["modes"].values()
+                     for receipt in mode.get("conditions", {}).values()}
+        if len(platforms) != 1 or not platforms <= {"iOS", "iPadOS"}:
+            raise ValueError(f"Missing or mixed platform conditions in {path}")
+        platform, = platforms
+        device = data.get("device", "").split(".")[-1].split("-")[0]
+        if {"iPhone": "iOS", "iPad": "iPadOS"}.get(device) != platform:
+            raise ValueError(f"Device and platform differ in {path}")
+        for name, plan in data["plan"].items():
+            if tests.get(name) != (plan["page"], plan["targets"]):
+                raise ValueError(f"Test plan for {name} has changed since {path}")
+            for mode in ("light", "dark"):
+                report = data["modes"].get(mode, {})
+                info = report.get("conditions", {}).get(name, {})
+                status = report.get("tests", {}).get(name, "Missing")
+                if status == "Passed" and (info.get("page") != plan["page"]
+                        or info.get("appearance") != mode or not re.match(r"^(?:Version )?27\.", info.get("os", ""))):
+                    status = "Unmatched conditions"
+                result = dict(test=name, page=plan["page"], status=status, os=info.get("os"))
+                for component in plan["targets"]:
+                    device = records.setdefault(component, {}).setdefault(platform, {})
+                    if mode in device:
+                        raise ValueError(f"Duplicate result for {component} on {platform} in {mode}")
+                    device[mode] = result
+    return records
+
+
+def passed_catalog(results):
+    return all(results.get(platform, {}).get(mode, {}).get("status") == "Passed"
+               for platform in ("iOS", "iPadOS") for mode in ("light", "dark"))
 
 
 def shared_calls():
@@ -228,8 +273,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--json", action="store_true", help="include source and evidence paths for every target")
     parser.add_argument("--run", type=Path, action="append", default=[], help="a compare-touch output directory")
+    parser.add_argument("--interactions", type=Path, action="append", default=[],
+                        help="interactions.json from compare-catalog, repeat for the other device")
     args = parser.parse_args()
     rows = list(inventory(components.load_catalog()))
+    records = catalog_results(args.interactions)
+    for row in rows:
+        if args.interactions:
+            row["catalogTests"] = records.get(row["component"], {})
     calls = dict(shared_calls())
     appkit = appkit_input()
     captures = [r for run in args.run for r in traces(run)]
@@ -243,6 +294,12 @@ def main():
     count = sum(bool(r["scripted"]) for r in rows)
     print(f"{len(rows)} components · {count} directed targets across the simulator suites · "
           f"{len(rows)-count} without a directed test here")
+    if records:
+        passed = sum(map(passed_catalog, records.values()))
+        print(f"Catalog XCTest · {passed} of {len(records)} reported targets passed in both appearances on both devices")
+        for name, result in records.items():
+            if not passed_catalog(result):
+                print(f"  {name} · missing or unsuccessful case in at least one run")
     print("The default compare-touch tests request standard/reduced motion. Other studies request light/dark.")
     print("Tab and TabView share a sequence. Scripted gestures alone provide no evidence of execution.")
     print("The tests request separate drags. Reversal during one contact, interruption and re-grip remain open.")

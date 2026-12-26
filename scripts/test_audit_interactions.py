@@ -1,4 +1,5 @@
 import json
+import runpy
 from pathlib import Path
 import tempfile
 import unittest
@@ -25,10 +26,44 @@ class InteractionAuditTests(unittest.TestCase):
         self.assertIn("catalog", rows["Button"]["scripted"])
         self.assertEqual(rows["MenuBarExtra"]["staticFixture"]["scope"], "excluded")
         self.assertIn("buttons", rows["Button"]["scripted"])
+        self.assertEqual(set(rows["EditButton"]["scripted"]), {"catalog"})
         self.assertEqual(rows["HelpLink"]["scripted"], {})
         self.assertTrue(rows["EditButton"]["rust"]["GlassButton::edit"].endswith("/button.rs"))
         with self.assertRaisesRegex(ValueError, "NewControl"):
             list(audit.inventory(groups + [{"items": [{"name": "NewControl"}]}]))
+
+    def test_case_results_require_the_current_plan_and_four_matching_launches(self):
+        catalog = runpy.run_path(str(audit.ROOT / "scripts/compare-catalog"))
+        name = "testEditing"
+        page, targets = catalog["TESTS"][name]
+        with tempfile.TemporaryDirectory() as temp:
+            files = []
+            for platform, device in (("iOS", "iPhone-17"), ("iPadOS", "iPad-A16")):
+                report = dict(input="XCTest simulated touch and typing", device=device, modes={},
+                              plan={name: dict(page=page, targets=targets)})
+                for mode in ("light", "dark"):
+                    receipt = dict(platform=platform, os="Version 27.3", appearance=mode, page=page)
+                    report["modes"][mode] = dict(conditions={name: receipt}, tests={name: "Passed"})
+                files.append(Path(temp) / f"{device}.json")
+                files[-1].write_text(json.dumps(report))
+            def passed(paths):
+                return audit.passed_catalog(audit.catalog_results(paths)["TextField"])
+            self.assertFalse(passed(files[:1]))
+            self.assertTrue(passed(files))
+            with self.assertRaisesRegex(ValueError, "Duplicate"):
+                passed(files + files)
+            for key, value in (("appearance", "light"), ("os", "26.0"), ("page", "search")):
+                copy = json.loads(json.dumps(report))
+                copy["modes"]["dark"]["conditions"][name][key] = value
+                files[-1].write_text(json.dumps(copy))
+                self.assertFalse(passed(files))
+            report["modes"]["dark"]["tests"][name] = "Failed"
+            files[-1].write_text(json.dumps(report))
+            self.assertFalse(passed(files))
+            report["plan"][name]["targets"] = {"Button": "unrelated tap"}
+            files[-1].write_text(json.dumps(report))
+            with self.assertRaisesRegex(ValueError, "Test plan"):
+                passed(files)
 
     def test_shared_helpers_exclude_their_definitions(self):
         users = dict(audit.shared_calls())

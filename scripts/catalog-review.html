@@ -43,6 +43,11 @@
   #notes { margin-top:20px; padding:18px 20px; background:var(--paper); border-radius:18px }
   #notes p { font-size:1rem; margin-bottom:10px }
   #notes p:last-child { margin-bottom:0 }
+  #notes .results { display:flex; flex-wrap:wrap; gap:12px; margin:10px 0 }
+  .results section { flex:1 1 225px; background:var(--bg); padding:12px 16px; border-radius:12px }
+  .results span { display:block; color:var(--dim); font-size:.9rem; margin-top:4px }
+  .results .pass { color:var(--accent); font-weight:600 }
+  .results .warn { color:var(--warn) }
   #limits { max-width:100ch; margin-top:16px }
   @media(max-width:1040px) { #devices { grid-template-columns:1fr } article:first-child { max-width:550px } }
   @media(max-width:730px) {
@@ -88,6 +93,10 @@ const add = (parent,tag,text="") => {
 };
 const group=get("group"), filter=get("filter"), query=get("query"), list=get("list");
 const labels={page:"Reference page",configured:"Configured only",excluded:"Outside this fixture"};
+if (entries.some(e=>e.catalogTests)) {
+  filter.add(new Option("XCTest passed in all four runs","passed"));
+  filter.add(new Option("Catalog XCTest still open","open"));
+}
 for (const name of new Set(entries.map(e=>e.review))) group.add(new Option(name,name));
 function display(entry) {
   get("detail").hidden = !entry;
@@ -132,11 +141,31 @@ function display(entry) {
       add(fig,"figcaption",item.os+" · "+item.width+" × "+item.height+" pt · "+item.scale+"×");
     }
   }
+  if (entry.catalogTests) {
+    add(notes,"h2","SwiftUI catalog · XCTest");
+    add(notes,"p",entry.scripted.catalog);
+    const results=add(notes,"div");
+    results.className="results";
+    for (const {platform} of runs) {
+      const modes=entry.catalogTests[platform];
+      const box=add(results,"section");
+      add(box,"strong",platform+" Simulator");
+      if (!modes) { add(box,"span","No results supplied"); continue; }
+      add(box,"span",modes.light.test+" · "+modes.light.page);
+      for (const mode of ["light","dark"]) {
+        const {status,os}=modes[mode];
+        add(box,"span",[mode==="light" ? "Light" : "Dark",status,os?.replace(/^Version /,"")].filter(Boolean).join(" · "))
+          .className=status==="Passed"?"pass":"warn";
+      }
+    }
+    add(notes,"p","XCTest sent simulated touch and typing to SwiftUI. The case can use a different screen from the stills above.");
+  }
   add(notes,"h2","Checks still open");
   add(notes,"p",entry.checks+". "+entry.openCheck);
-  add(notes,"h2","Scripted input · execution unverified here");
+  const pending=Object.entries(entry.scripted).filter(([test])=>test!=="catalog" || !entry.catalogTests);
+  if (pending.length || !entry.catalogTests) add(notes,"h2","Scripted input · execution unverified here");
   if (!Object.keys(entry.scripted).length) add(notes,"p","No directed test for this entry in the two simulator suites.");
-  for (const [test,steps] of Object.entries(entry.scripted)) {
+  for (const [test,steps] of pending) {
     const command={catalog:"compare-catalog --interactions",native:"compare-touch"}[test] || "compare-touch --"+test;
     add(notes,"p",command+" · "+steps);
   }
@@ -152,6 +181,7 @@ function search() {
     const scripted=Object.keys(e.scripted).length>0;
     return (!term || [e.component,...e.rust].some(n=>n.toLowerCase().includes(term))) &&
       (!group.value || e.review===group.value) && (!filter.value || scope===filter.value ||
+        filter.value===(e.passed?"passed":"open") ||
         filter.value===(scripted?"script":"none") ||
         (filter.value==="missing" && page && runs.some(r=>Object.values(r.images[page]).some(i=>i.error))));
   });
