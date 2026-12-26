@@ -244,8 +244,11 @@ final class CatalogTests: XCTestCase {
         if !sweep { capture("All values restored") }
     }
 
-    func testScrollOrigins() throws {
-        let app = launch("tracking")
+    func testScrollOrigins() throws { try compareStarts(distance: false) }
+    func testScrollDistance() throws { try compareStarts(distance: true) }
+
+    private func compareStarts(distance: Bool, test: String = #function) throws {
+        let app = launch("tracking", test: test)
         let bindings = app.staticTexts["bindings"], counts = app.staticTexts["transitions"]
         let title = app.staticTexts["Route controls"]
         let toggle = app.switches.firstMatch, picker = app.segmentedControls.firstMatch
@@ -267,7 +270,20 @@ final class CatalogTests: XCTestCase {
             let x = frame.minX + fraction * frame.width
             let start = origin.withOffset(CGVector(dx: x, dy: frame.midY))
             let across = (1 - 2 * fraction) * frame.width
-            for hold in diagonal == nil ? [80, 720, 450] : [450] {
+            let direction = across < 0 ? "left" : "right"
+            let sign: CGFloat = across < 0 ? -1 : 1
+            let trials: [(String, Int, CGFloat, CGFloat)]
+            if let diagonal {
+                trials = [(diagonal < 0 ? "diagonalLeft" : "diagonalRight", 450, diagonal, -148)]
+            } else if distance {
+                let local: [(String, Int, CGFloat, CGFloat)] = isSwitch
+                    ? [("edge", 450, sign * 0.7 * frame.width, 0), ("beyond", 450, sign * 96, 0)]
+                    : [("within", 80, sign * 20, 0), ("within", 450, sign * 20, 0)]
+                trials = [(direction, 80, across, 0)] + local + [("tap", 0, 0, 0)]
+            } else {
+                trials = [("up", 80, 0, -148), ("up", 720, 0, -148), (direction, 450, across, 0)]
+            }
+            for (phase, hold, dx, dy) in trials {
                 XCTAssertEqual(bindings.label, original)
                 let prior = changes().count
                 if checkedStart { toggle.tap() }
@@ -275,19 +291,20 @@ final class CatalogTests: XCTestCase {
                 XCTAssertEqual(before, checkedStart ? checked : original)
                 XCTAssertEqual(control.frame, frame)
                 let initial = changes()
-                let dx = diagonal ?? (hold == 450 ? across : 0)
-                let dy: CGFloat = diagonal == nil && hold == 450 ? 0 : -148
-                let phase = dx == 0 ? "up" : dy == 0 ? (dx < 0 ? "left" : "right")
-                    : (dx < 0 ? "diagonalLeft" : "diagonalRight")
                 let end = start.withOffset(CGVector(dx: dx, dy: dy))
-                start.press(forDuration: Double(hold) / 1000, thenDragTo: end,
-                            withVelocity: 300, thenHoldForDuration: 0.55)
+                if phase == "tap" {
+                    start.tap()
+                } else {
+                    start.press(forDuration: Double(hold) / 1000, thenDragTo: end,
+                                withVelocity: 300, thenHoldForDuration: 0.55)
+                }
                 let raw = try XCTUnwrap(counts.value as? String)
                 let contact = try JSONDecoder().decode([String: Double].self, from: Data(raw.utf8))
                 XCTAssertEqual(try XCTUnwrap(contact["dxPt"]), dx, accuracy: 1)
                 XCTAssertEqual(try XCTUnwrap(contact["travelPt"]), -dy, accuracy: 1)
                 let scroll = top - title.frame.midY
                 let after = bindings.label, finalCounts = counts.label, final = changes()
+                if phase == "tap" { XCTAssertNotEqual(after, before) }
                 let shot = "\(zone) \(phase) \(hold) ms"
                 capture(shot)
                 var reset = [String]()
@@ -333,6 +350,7 @@ final class CatalogTests: XCTestCase {
         try run("Near", 1.0/6)
         try run("OnRail", 0.25, checkedStart: true)
         try run("Far", 5.0/6)
+        if distance { return }
         try run("OffThumb", 0.25, diagonal: 96)
         try run("OnThumb", 0.75, checkedStart: true, diagonal: -96)
         try run("Mid", 0.5, diagonal: -96)

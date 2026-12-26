@@ -314,6 +314,7 @@ private struct TrackingPage: View {
     @State private var contact = ""
     @State private var events = ""
     private let test = ProcessInfo.processInfo.environment["CATALOG_TEST_CASE"]
+    private var recordEvents: Bool { test == "testScrollOrigins" || test == "testScrollDistance" }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -324,7 +325,7 @@ private struct TrackingPage: View {
                 .font(.caption).accessibilityIdentifier("transitions")
                 .accessibilityValue(contact)
                 .background {
-                    if test == "testScrollTiming" || test == "testScrollOrigins" {
+                    if test == "testScrollTiming" || recordEvents {
                         ScrollClock { contact = $0 }
                     }
                 }
@@ -334,7 +335,7 @@ private struct TrackingPage: View {
                     Toggle("Depth alerts", isOn: $alerts).labelsHidden()
                         .onChange(of: alerts) {
                             changes += 1
-                            if test == "testScrollOrigins" { events += alerts ? "On " : "Off " }
+                            if recordEvents { events += alerts ? "On " : "Off " }
                         }
                     Picker("Range", selection: $range) {
                         Text("Near").tag(0)
@@ -343,7 +344,7 @@ private struct TrackingPage: View {
                     }.pickerStyle(.segmented)
                         .onChange(of: range) {
                             changes += 1
-                            if test == "testScrollOrigins" { events += ["Near ", "Mid ", "Far "][range] }
+                            if recordEvents { events += ["Near ", "Mid ", "Far "][range] }
                         }
                     Slider(value: $level, in: 0...100, step: 25, onEditingChanged: { editing in
                         if editing { starts += 1 } else { ends += 1 }

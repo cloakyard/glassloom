@@ -308,6 +308,14 @@ ORIGINS = {
         "ScrollView": "check position, value changes and recovery after each drag",
     })
 }
+DISTANCE = {
+    "testScrollDistance": ("tracking", {
+        "Toggle": "compare tap, fast crossing, opposite edge and outside release from a bare rail",
+        "Picker": "compare tap, fast crossing and short drags within an unselected segment",
+        "ScrollView": "verify stable position after horizontal contacts",
+    })
+}
+SUPPLEMENTS = (TRACKING, SWEEP, ORIGINS, DISTANCE)
 
 
 def inventory():
@@ -333,7 +341,7 @@ def inventory():
         raise ValueError(f"Unknown interaction targets: {sorted(INTERACTIONS.keys() - items.keys())}")
     source = (ROOT/"reference/catalog/CatalogTests.swift").read_text()
     methods = set(re.findall(r"func (test\w+)\(", source))
-    planned = TESTS.keys() | TRACKING.keys() | SWEEP.keys() | ORIGINS.keys()
+    planned = set(TESTS).union(*SUPPLEMENTS)
     if methods != planned:
         raise ValueError(f"Catalog tests and interaction plan differ: {sorted(methods ^ planned)}")
     return items
@@ -494,15 +502,21 @@ def timing_sequence(rows, light=None, *, speed_mode=None):
     return frames["Slider"][0] == frames["SliderTrack"][0] and frames["Slider"][1] != frames["SliderTrack"][1]
 
 
-def origins_sequence(rows, light=None):
+def origins_sequence(rows, light=None, *, distance=False):
     """Check starts, actual contact travel, sequence and recovery independently of handoff."""
     starts = {"OffRail": .75, "OnRail": .25, "Near": 1/6, "Far": 5/6,
               "OffThumb": .25, "OnThumb": .75, "Mid": .5}
-    cases = [(zone, phase, hold)
-             for zone, direction in (("OffRail", "left"), ("Near", "right"), ("OnRail", "right"), ("Far", "left"))
-             for phase, hold in (("up", 80), ("up", 720), (direction, 450))]
-    cases.extend([("OffThumb", "diagonalRight", 450), ("OnThumb", "diagonalLeft", 450),
-                  ("Mid", "diagonalLeft", 450), ("Mid", "diagonalRight", 450)])
+    cases = []
+    for zone, direction in (("OffRail", "left"), ("Near", "right"), ("OnRail", "right"), ("Far", "left")):
+        if distance:
+            local = [("edge", 450), ("beyond", 450)] if zone.endswith("Rail") else [("within", 80), ("within", 450)]
+            paths = [(direction, 80), *local, ("tap", 0)]
+        else:
+            paths = [("up", 80), ("up", 720), (direction, 450)]
+        cases.extend((zone, phase, hold) for phase, hold in paths)
+    if not distance:
+        cases.extend([("OffThumb", "diagonalRight", 450), ("OnThumb", "diagonalLeft", 450),
+                      ("Mid", "diagonalLeft", 450), ("Mid", "diagonalRight", 450)])
     if [(row["zone"], row["phase"], row["holdMs"]) for row in rows] != cases:
         return False
     if light is not None and (len(rows) != len(light) or any(
@@ -513,8 +527,10 @@ def origins_sequence(rows, light=None):
         zone, phase = row["zone"], row["phase"]
         x, y, w, h = row["frame"]
         start = starts[zone]
-        dx = {"up": 0, "diagonalLeft": -96, "diagonalRight": 96}.get(phase, w*(1-2*start))
-        up = 0 if phase in ("left", "right") else 148
+        sign = -1 if start > .5 else 1
+        dx = {"up": 0, "diagonalLeft": -96, "diagonalRight": 96, "tap": 0, "edge": sign*.7*w,
+              "beyond": sign*96, "within": sign*20}.get(phase, w*(1-2*start))
+        up = 148 if phase == "up" or phase.startswith("diagonal") else 0
         c = row["contact"]
         if (c["origin"] <= last or abs(c["x"] - x - start*w) > 1 or abs(c["y"] - y - h/2) > 1
                 or abs(c["dxPt"] - dx) > 1 or abs(c["travelPt"] - up) > 1
@@ -525,7 +541,7 @@ def origins_sequence(rows, light=None):
 
 
 def interactions(device, family, folder, tests, *, first_shortcut=False, speed=False):
-    plan = next((case for case in (SWEEP, TRACKING, ORIGINS) if tests == list(case)), TESTS)
+    plan = next((case for case in SUPPLEMENTS if tests == list(case)), TESTS)
     if speed and plan is not SWEEP:
         raise ValueError("Run the speed contrast with the timing case alone")
     tracking = plan is not TESTS
@@ -561,8 +577,9 @@ def interactions(device, family, folder, tests, *, first_shortcut=False, speed=F
         command = ["xcodebuild", "test-without-building", "-scheme", "Catalog", "-destination", f"id={device}",
                    "-derivedDataPath", "build", "-parallel-testing-enabled", "NO", "-resultBundlePath", bundle]
         if not tests:
-            for test in (*TRACKING, *SWEEP, *ORIGINS):
-                command.append(f"-skip-testing:CatalogTests/CatalogTests/{test}")
+            for supplement in SUPPLEMENTS:
+                for test in supplement:
+                    command.append(f"-skip-testing:CatalogTests/CatalogTests/{test}")
         for test in tests or []:
             command.append(f"-only-testing:CatalogTests/CatalogTests/{test}")
         started = time.time_ns()
@@ -596,8 +613,8 @@ def interactions(device, family, folder, tests, *, first_shortcut=False, speed=F
                     dark = report["modes"]["dark"]["tracking"]
                     observed = observed and len(dark) == 2 and all(
                         row[k] == other[k] for row, other in zip(rows, dark) for k in ("frame", "from", "to"))
-            elif plan is ORIGINS:
-                observed = observed and origins_sequence(rows, light)
+            elif plan is ORIGINS or plan is DISTANCE:
+                observed = observed and origins_sequence(rows, light, distance=plan is DISTANCE)
             else:
                 verify = timing_sequence if plan is SWEEP else tracking_sequence
                 observed = observed and verify(rows, light)
@@ -835,6 +852,7 @@ if __name__ == "__main__":
     modes.add_argument("--scroll-timing", action="store_true", help="measure the effect of dwell and slider starting position")
     modes.add_argument("--scroll-speed", action="store_true", help="repeat the rail timing and drag speed experiment")
     modes.add_argument("--scroll-origins", action="store_true", help="compare drags from selected and unselected positions")
+    modes.add_argument("--scroll-distance", action="store_true", help="compare taps and horizontal drags from unselected positions")
     modes.add_argument("--extract-screenshots", type=Path, metavar="RUN",
                        help="export named screenshots from an existing interaction run")
     modes.add_argument("--measure-indicators", type=Path, metavar="RUN", nargs="+",
@@ -846,10 +864,13 @@ if __name__ == "__main__":
         if args.test:
             parser.error("--first-shortcut runs the panel case alone")
         args.interactions, args.test = True, ["testCommandPanels"]
-    if args.scroll_tracking or args.scroll_timing or args.scroll_speed or args.scroll_origins:
+    scroll_plan = next((plan for selected, plan in (
+        (args.scroll_tracking, TRACKING), (args.scroll_timing or args.scroll_speed, SWEEP),
+        (args.scroll_origins, ORIGINS), (args.scroll_distance, DISTANCE)) if selected), None)
+    if scroll_plan:
         if args.test:
             parser.error("Scroll measurements run in isolation")
-        args.interactions, args.test = True, list(ORIGINS if args.scroll_origins else TRACKING if args.scroll_tracking else SWEEP)
+        args.interactions, args.test = True, list(scroll_plan)
     if (args.test or args.screenshots) and not args.interactions:
         parser.error("--test and --screenshots require --interactions")
     if (args.extract_screenshots or args.measure_indicators) and (args.family or args.check):
