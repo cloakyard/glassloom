@@ -38,7 +38,62 @@ def readings(rows, scale, stamps, clock):
     return list(seen.values())
 
 
-def analyze(folder):
+def sequence_ids(movie, scale, y):
+    # A tap can fit between two frames. Use the independent cyan marker,
+    # never the number of red-to-blue transitions seen so far.
+    crop = f"crop={18*6*scale}:4:{32*scale}:{y-25*scale-2}:exact=1"
+    raw = subprocess.check_output(["ffmpeg", "-v", "fatal", "-i", movie, "-vf", crop,
+                                   "-fps_mode", "passthrough", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"])
+    cells = np.frombuffer(raw, dtype=np.uint8).reshape(-1, 4, 18, 6*scale, 3)
+    r, g, b = cells[:, :, :, 2*scale:4*scale].mean(axis=(1, 3)).transpose(2, 0, 1)
+    cyan = (r < 100) & (g > 150) & (b > 150)
+    ids = np.where(cyan.sum(axis=1) == 1, cyan.argmax(axis=1), -1)
+    if (np.diff(ids[ids >= 0]) < 0).any():
+        raise ValueError("Out-of-order gesture markers")
+    return ids
+
+
+def retaps(folder, settings, colors, indices, rows, ids):
+    if len(ids) != len(colors) or len(list(folder.glob("gesture-*.json"))) != 18:
+        raise ValueError("Expected 18 taps and one sequence row per movie frame")
+    scale = settings["scale"]
+    strips = np.split(rows, len(OFFSETS), axis=1)
+    groups = []
+    # Keep the dispatch clock across touch-up and the next touch-down.
+    # No interpolation across a missing stamp or an interrupted release.
+    for i in range(18):
+        points = json.loads((folder/f"gesture-{i+1}.json").read_text())
+        down, up = points[0], points[-1]
+        if ((down["phase"], up["phase"]) != ("down", "up")
+                or down["bindings"]["actions"] != i or up["bindings"]["actions"] != i+1):
+            raise ValueError("Unexpected tap or action count")
+        row = i//6
+        if abs(down["y"] - settings["height"]/2 - OFFSETS[row]) > 1:
+            raise ValueError("Wrong button row")
+        lines = strips[row]
+        start = down["origin"] + down["delivered"]
+        if i % 6 in (0, 1, 3):
+            origin = start
+            match = np.flatnonzero(ids == i)
+            if not len(match) or match[0] == 0:
+                raise ValueError("No resting frame before tap sequence")
+            groups.append(dict(rest=width(lines[match[0]-1], scale), taps=[]))
+        tap = dict(actions=up["bindings"]["actions"], down=round(1000*(start-origin), 3),
+                   up=round(1000*(down["origin"] + up["delivered"]-origin), 3))
+        taps = groups[-1]["taps"]
+        if tap["up"] <= tap["down"] or (taps and taps[-1]["up"] >= tap["down"]):
+            raise ValueError("Tap clocks overlap")
+        for name, color, event in (("press", 0, down), ("release", 2, up)):
+            mask = (ids == i) & (colors == color)
+            samples = readings(lines[mask], scale, indices[mask], event[name+"Motion"])
+            tap[name] = samples
+        if i % 6 in (0, 2, 5) and up["releaseMotion"][-1]["bindings"]["actions"] != i+1:
+            raise ValueError("Missing action after tap sequence")
+        taps.append(tap)
+    return dict(conditions=settings, groups=groups)
+
+
+def analyze(folder, repeated=False):
     movie = folder.with_suffix(".mp4")
     settings = json.loads((folder/"conditions.json").read_text())
     if settings["fixture"] != "buttons" or settings["reduceMotion"]:
@@ -52,6 +107,8 @@ def analyze(folder):
     if len(pts) != len(phase):
         raise ValueError("Presentation count differs from the decoded frames")
     colors = np.where(np.ptp(phase, axis=1) > 150, np.argmax(phase, axis=1), -1)
+    if repeated:
+        return retaps(folder, settings, colors, indices, rows, sequence_ids(movie, scale, y))
     runs = [(color, next(group)[0]) for color, group in groupby(enumerate(colors), key=lambda p: p[1])]
     drags = touch["drag_markers"](runs)
     if len(drags) != 24:
@@ -94,5 +151,6 @@ def analyze(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path, help="light or dark directory from scripts/compare-touch --buttons")
+    parser.add_argument("--retaps", action="store_true", help="read a compare-touch --retaps recording")
     args = parser.parse_args()
-    print(json.dumps(analyze(args.folder), separators=(",", ":")))
+    print(json.dumps(analyze(args.folder, args.retaps), separators=(",", ":")))

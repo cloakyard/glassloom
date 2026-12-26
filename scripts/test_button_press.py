@@ -1,5 +1,7 @@
+import json
 from pathlib import Path
 import runpy
+import tempfile
 import unittest
 
 import numpy as np
@@ -31,3 +33,42 @@ class ButtonPressTests(unittest.TestCase):
         for bad in ([0, 1, 2, 4], [0, 1, 3, 2]):
             with self.assertRaises(ValueError):
                 reader["readings"](rows, 2, bad, clock)
+
+    def test_rapid_contacts_keep_independent_clocks_if_a_press_frame_is_lost(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            colors, stamps, ids, lines = [], [], [], []
+            r = face(2, 62)
+            def frame(i, phase, stamp):
+                colors.append(phase)
+                stamps.append(stamp)
+                ids.append(i)
+                lines.append(np.concatenate([r, r, r]))
+            frame(-1, -1, -1)
+            for i in range(18):
+                y = 450 + reader["OFFSETS"][i//6]
+                press = dict(phase="down", y=y, origin=10+i*.062, delivered=.001,
+                             bindings=dict(actions=i), pressMotion=[dict(elapsed=.02)])
+                release = dict(phase="up", delivered=.061, bindings=dict(actions=i+1), releaseMotion=[])
+                if i != 2:
+                    frame(i, 0, 0)
+                if i % 6 in (0, 2, 5):
+                    release["releaseMotion"] = [dict(elapsed=.018, bindings=dict(actions=i+1))]
+                    frame(i, 2, 0)
+                    frame(i, 2, 0)
+                (root/f"gesture-{i+1}.json").write_text(json.dumps([press, release]))
+
+            def measure():
+                return reader["retaps"](root, dict(scale=2, height=900), np.array(colors),
+                                        np.array(stamps), np.array(lines), np.array(ids))["groups"]
+            groups = measure()
+            self.assertEqual([len(g["taps"]) for g in groups], [1, 2, 3]*3)
+            first, second = groups[1]["taps"]
+            self.assertEqual(second["down"]-first["up"], 2)
+            self.assertEqual(first["release"], [])
+            self.assertEqual(second["press"], [])
+            self.assertEqual(second["release"], [[18, 62]])
+            release["bindings"]["actions"] = 17
+            (root/"gesture-18.json").write_text(json.dumps([press, release]))
+            with self.assertRaisesRegex(ValueError, "action count"):
+                measure()
