@@ -378,16 +378,22 @@
 }
 @media (any-pointer: coarse) {
   .gl-destinations[data-gl-dock] {
-    --gl-accent: var(--gl-editor-tint, light-dark(#0036b8, #20deff));
+    --gl-accent: var(--gl-editor-tint, light-dark(#0047c1, #1ad3ff));
+  }
+  /* Keep the same wash behind the label when the app paints only the
+     material and leaves the tab artwork in the DOM. */
+  .gl-destinations[data-gl-dock][data-gl-live] {
+    background: var(--gl-editor-live-face, light-dark(rgb(247 248 250 / .82), rgb(32 36 44 / .82)));
   }
   .gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) [data-gl-section] > [role=tab] {
-    gap: 5px;
+    gap: 4.5px;
+    letter-spacing: -.02em;
     font-size: .6875rem;
     font-weight: 500;
   }
   .gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) svg {
-    width: var(--gl-editor-icon-size, 24px);
-    height: var(--gl-editor-icon-size, 24px);
+    width: var(--gl-editor-icon-size, 25px);
+    height: var(--gl-editor-icon-size, 25px);
   }
   .gl-destinations:is([data-gl-space=tablet],[data-gl-space=wide]) [role=tab] {
     letter-spacing: -.02em;

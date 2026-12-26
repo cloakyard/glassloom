@@ -61,7 +61,7 @@ export function capsule(ctx,w,h) {
 function touchPlate() {
   const profile = new GlassProfiles();
   profile.set("frost.active.regular",1.35);
-  profile.set("brightness",-41,"dark");
+  profile.set("brightness",-62,"dark");
   profile.set("saturation",1.85,"dark");
   profile.set("saturation",1.10,"light");
   profile.set("halo.scale",.7);
@@ -91,7 +91,7 @@ export function tabDockLayers(dock, options = {}) {
   // press spring. A finger needs additional clearance around the grip.
   // Honor explicit dimensions on both input paths, including hybrids.
   const direct = {zoom,overhangX,overhangY,spread};
-  const tablet = {...direct,zoom:options.zoom ?? 1.015,overhangY:options.overhangY ?? .10,spread:options.spread ?? .066};
+  const tablet = {...direct,zoom:options.zoom ?? 1.015,overhangY:options.overhangY ?? .115,spread:options.spread ?? .066};
   const {plateInset = 4} = options;
   if (!Number.isFinite(plateInset) || plateInset<0)
     throw new RangeError("Expected a nonnegative tab plate inset");
@@ -139,7 +139,7 @@ export function tabDockLayers(dock, options = {}) {
     // its dark plate and darker than its light plate. As it lifts,
     // the plate itself brightens, including underneath unselected tabs.
     const fill = style.getPropertyValue("--gl-tab-selection").trim() ||
-      (touch ? (dark ? "#ffffff24" : "#00000016") : (dark ? "#00000070" : "#ffffffa8"));
+      (touch ? (dark ? "#ffffff1e" : "#00000016") : (dark ? "#00000070" : "#ffffffa8"));
     const key = JSON.stringify([color,wash,fill,accent,dark,touch,trim,font.fontSize,font.fontFamily,font.fontWeight,font.letterSpacing,
       style.direction,bar.dataset.glSpace,tabs.map(t=>[t.id,t.textContent,t.offsetLeft,t.offsetWidth,t.offsetTop,t.offsetHeight])]);
     const pressed = bar.hasAttribute("data-gl-pressed");
@@ -150,8 +150,8 @@ export function tabDockLayers(dock, options = {}) {
       if (wash || !touch) ctx.fillStyle = wash || (dark ? "#20242cc7" : "#f7f8fabd");
       else {
         const light = Math.round(lift*(dark ? 20 : 14));
-        ctx.fillStyle = dark ? "rgba("+(27+light)+","+(32+light)+","+(39+light)+",.76)" :
-          "rgba("+(233+light)+","+(243+light)+","+(252+light)+",.76)";
+        ctx.fillStyle = dark ? "rgba("+(27+light)+","+(32+light)+","+(39+light)+",.82)" :
+          "rgba("+(233+light)+","+(243+light)+","+(252+light)+",.82)";
       }
       ctx.fill();
     }
@@ -200,11 +200,16 @@ export function tabDockLayers(dock, options = {}) {
         if (selected && !lifted) selection(ctx,0,trim,b.width,b.height-2*trim,1);
         ctx.fillStyle = ctx.strokeStyle = selected ? accent : color;
         const x = label.x-b.x+label.width/2;
-        const y = top ? b.height/2+baseline : label.y-b.y+label.height/2;
+        // Leave a little more room under a stacked symbol. Apply the
+        // offset to both ink textures so crossing the rim keeps the
+        // baseline steady, even with an app's own font size.
+        const stacked = touch && !top && graphic?.height;
+        const y = top ? b.height/2+baseline : label.y-b.y+label.height/2+
+          (stacked ? .12*parseFloat(font.fontSize) : 0);
         const text = tab.textContent.trim();
         // Give the active title a little more weight without changing
         // advance widths at the handoff or emboldening an already bold face.
-        if (top && selected && Number(font.fontWeight)<=500) {
+        if ((top || stacked) && selected && Number(font.fontWeight)<=500) {
           ctx.lineWidth = parseFloat(font.fontSize)*.019;
           ctx.strokeText(text,x,y,b.width);
         }
@@ -268,13 +273,13 @@ export function tabDockLayers(dock, options = {}) {
     const strain = geometry===pointer || (shape<0 && autoElasticity)
       ? 0 : elasticity*shape;
     // A short label still needs a finger-sized shoulder. The SwiftUI
-    // three-tab bar lifts an 89 × 52 slot to about 116 × 73 points.
+    // three-tab bar lifts an 89 × 52 slot to about 116 × 75 points.
     let extra = geometry.overhangX;
     if (autoWidth && geometry===direct) extra = Math.max(overhangX,Math.min(.26,.415*grip.height/grip.width));
     if (autoWidth && geometry===tablet) extra = Math.min(.24,16/(grip.width+6));
     const sx = (1+extra*lift)*(1+strain);
     const overY = geometry===direct && options.overhangY===undefined
-      ? Math.min(overhangY,13/(grip.height+6)) : geometry.overhangY;
+      ? Math.min(overhangY,15/(grip.height+6)) : geometry.overhangY;
     const sy = (1+overY*lift)*(1-strain*(strain>0 ? 1.6 : 1.2));
     face.style.scale = sx+" "+sy;
     // Follow the spread ink, leaving the hit targets and grip untouched.
@@ -388,9 +393,9 @@ export function tabDockLayers(dock, options = {}) {
       rim:.14*lift,highlight:.22*lift,halo:.1*lift,
       lift:.12*lift,magnification:1+(geometry.zoom-1)*lift*focus};
     return {role:"switch",strength:0,profiles:reading,controlBevel:"tab",
-      lensOpacity:t*t*(3-2*t),brightness:(dark ? -7 : 16)/255,rim:.65,highlight:.77*lift,
+      lensOpacity:t*t*(3-2*t),brightness:(dark ? -5 : 19)/255,rim:dark ? .8 : 1,highlight:lift,
       bend:-edgeDepth*lift,magnification:1+(geometry.zoom-1)*lift,
-      dispersion:(options.dispersion ?? .6)*lift};
+      dispersion:(options.dispersion ?? .75)*lift};
   });
   return [{...layer,
     paintBounds(box) {

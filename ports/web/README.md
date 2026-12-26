@@ -99,8 +99,8 @@ The press spring adds 3 px per edge by default. The table shows the additional e
 
 | Input and layout | Extra width | Extra height | Bar spread | Zoom |
 | --- | --- | --- | --- | --- |
-| Touch or pen, phone or short | 15.5–26% | Up to 13 px, capped at 25% | 5% | 1.17× |
-| Touch or pen, tablet or wide | Up to 16 px, capped at 24% | 10% | 6.6% | 1.015× |
+| Touch or pen, phone or short | 15.5–26% | Up to 15 px, capped at 25% | 5% | 1.17× |
+| Touch or pen, tablet or wide | Up to 16 px, capped at 24% | 11.5% | 6.6% | 1.015× |
 | Mouse | 0 | 0 | 0 | Up to 1.14× |
 
 The bar widens around its center as space allows. The touch lens follows the expanded bar. On a phone the plate also grows by up to 1.5 px above and below the buttons. On tablets and wide layouts, the lens changes width in the middle third of the distance between tab centers. Set `adaptive.spring.widthTransition` to a fraction above 0 and up to 1 to adjust that interval. The lens follows the same path on reversal.
@@ -111,7 +111,9 @@ Pass `overhangX`, `overhangY` or `spread` as fractions to override the correspon
 
 The read-only `dock.deformation` ranges from −1 at full resistance to 1 at full stretch. By default the lens stretches by up to 10% on a sweep. To also compress it during an outward pull, pass an explicit `elasticity` to `tabDockLayers`. A value of 0.1 allows 10% in each direction. The maximum is 0.25. Zero keeps the pressure lift and resistance without changing the lens proportions.
 
-The magnifier rises with travel on a quick switch. Catching it mid-glide preserves its current lift. `settleWidth` controls the rise and landing distance as a fraction of the destination width (default 0.16). For touch and pen, `edgeDepth` limits how far the rounded ends pull lettering inward (default 7 CSS px). `dispersion` controls color separation at the edge (0–1, default 0.6 for touch and pen, 0.2 for a mouse). Set it to zero to keep only magnification and refraction.
+The magnifier rises with travel on a quick switch. Catching it mid-glide preserves its current lift. `settleWidth` controls the rise and landing distance as a fraction of the destination width (default 0.16). For touch and pen, `edgeDepth` limits how far the rounded ends pull lettering inward (default 7 CSS px).
+
+On touch, the upper and lower edges separate colors in opposite directions. The center stays sharp. Set `dispersion` from 0 to 1 (default 0.75 for touch and pen, 0.2 for a mouse). Zero keeps magnification and refraction without the color split.
 
 Keep both layers mounted until the motion settles. Pass `enabled: () => false` for the ordinary indicator. Invalidate the surface after changing the setting. Destroy the surface before the dock.
 
@@ -340,7 +342,7 @@ surface.destroy(); // When the host view is removed
 | `role` in a material | Choose `surface`, `button`, `menu`, `slider`, `switch` or `pull-sheet`. A group uses the surface role. The host supplies button `pressed` state and thumb `lift` from 0 to 1. Set `refracts: false` to disable displacement. |
 | `magnification` | An optional center scale for a lifted `slider` or `switch`. The default of 1 preserves the existing lens. Use a finite value ≥ 1, for example `1 + 0.14 * dock.lift`. The lens samples layers beneath it, including foreground artwork. Place the track or symbols before the lens in the layer list. |
 | `lensOpacity` | Fade a standalone `slider` or `switch` from the original pixels (0) to the full lens (1, the default). This includes the rim. Foreground artwork on the same layer stays visible. `tabDockLayers` handles the fade automatically. |
-| `dispersion` | For `pull-sheet` this is a fraction of the bend (see below). For `controlBevel: "tab"` it blends the rim from neutral (0) to full color separation (1) over a radius of up to 2 CSS px. Other single lenses use a maximum red-to-blue separation of 0 to 1 CSS px. The `lift.dispersion` profile defaults to 0.2 times the lift for sliders and switches. Ordinary panels, buttons and menus use `surface.dispersion` (default 0). Disabled for inactive and high-contrast rendering. |
+| `dispersion` | For `pull-sheet` this is a fraction of the bend (see below). For `controlBevel: "tab"` it blends from neutral (0) to full color separation (1). Each outer ray reaches up to 2 CSS px at the rounded ends. At the top and bottom the limit is the smaller of 80% of the bevel depth and 15% of the lens radius. Other single lenses use a maximum red-to-blue separation of 0 to 1 CSS px. The `lift.dispersion` profile defaults to 0.2 times the lift for sliders and switches. Ordinary panels, buttons and menus use `surface.dispersion` (default 0). Disabled for inactive and high-contrast rendering. |
 
 For a clear sheet sliding over a live backdrop, add `editorLayer(panel, () => ({role: "pull-sheet"}))` to the layer stack. Give the panel a uniform CSS corner radius, move the full panel with a transform and call `surface.invalidate()` after each move. The host handles input and dimming. Keep labels and buttons above the sheet. Omit `strength`, `standard` and `bend`.
 

@@ -831,9 +831,22 @@ The table compares `91cf148a` with the revised dock in Chromium 161 using softwa
 | Phone | 20.21 | 15.26 | 24.72 | 20.15 |
 | Tablet | 17.03 | 14.20 | 23.60 | 18.40 |
 
-On the phone an 80 pt outward pull moved the lens about 6 pt without squeezing it. Previously the Web lens moved 12 px and changed from 114 × 73 to 103 × 82 px. It now moves 5.8 px and stays at 116 × 73 px. Apps can still opt into compression with [`elasticity`](../ports/web/README.md#magnify-labels-under-a-moving-tab).
+On the phone an 80 pt outward pull moved the lens about 6 pt without squeezing it. Previously the Web lens moved 12 px and changed from 114 × 73 to 103 × 82 px. In `6c1cb52a` it moved 5.8 px and stayed at 116 × 73 px. Apps can still opt into compression with [`elasticity`](../ports/web/README.md#magnify-labels-under-a-moving-tab).
 
 Across 40 settled frames covering rest, lift, both pauses, outward pulls and opposite-brightness backgrounds, software WebGL 2 and WebGPU differed by at most one channel level. The native type, symbols and rim highlights still differ. These samples do not establish physical touch latency, display color or behavior on OS 27.
+
+#### Color at the raised edge
+
+In the same simulator frames a vertical stripe shifts right in red along the top edge and left along the bottom. Both Web renderers had those directions reversed. The [overlay test](../site/scripts/test-overlay-consumer.mjs) checks the order at both edges, a neutral edge at zero dispersion and an unchanged center. The shader still uses one sample on the flat face and three on the bevel.
+
+Using the same masks and pauses as above, the taller lens, corrected rays and revised lettering gave these mean absolute errors in Chromium 161 on Linux. The lip sample covers the upper and lower 8 pt inside the capsule mask.
+
+| Layout | Whole lens · `6c1cb52a` → revised | Inner 9 pt | Lips |
+| --- | ---: | ---: | ---: |
+| Phone | 15.26 → 13.26 | 20.15 → 17.82 | 21.12 → 15.22 |
+| Tablet | 14.20 → 12.58 | 18.40 → 15.58 | 17.88 → 13.34 |
+
+The phone held at 116 × 75 px through both outward pulls. Software WebGL 2 and WebGPU differed by at most one channel level across 32 paired frames. For the centered Routes label, solid ink against the adjacent face measured at least 4.65∶1 at rest and full lift over black in light appearance and white in dark appearance. This spot check excludes antialiased edges, custom colors and moving text.
 
 ### Web button pressure
 

@@ -796,6 +796,28 @@ export async function checkOverlay(page, src, backend) {
         if (await compare() || !scan().every((v,i)=>v===neutral[i]))
           throw Error("Disabling dispersion did not restore the full lens");
       }
+      // A vertical edge under the tab has opposite colour order on its
+      // two lips. Comparing the backends alone missed a reversed prism.
+      upper = {role:"switch",profiles,strength:0,bend:-7,controlBevel:"tab",dispersion:0};
+      symbol.fillStyle = "#444";
+      symbol.fillRect(0,0,icon.width,icon.height);
+      symbol.fillStyle = "#bbb";
+      symbol.fillRect(icon.width/2,0,icon.width/2,icon.height);
+      finish.foregroundKey++;
+      await compare();
+      const stripe = y => read.getImageData(69,y,2,1).data;
+      const splitAt = y => {
+        const p = stripe(y);
+        return (p[2]+p[6]-p[0]-p[4])/2;
+      };
+      const middle = stripe(32);
+      if ([15,48].some(y=>Math.abs(splitAt(y))>1))
+        throw Error(backend+" tinted a neutral tab with dispersion off");
+      upper.dispersion = .75;
+      if (await compare()) throw Error("Changing tab dispersion uploaded artwork");
+      const topSplit = splitAt(15), bottomSplit = splitAt(48), center = stripe(32);
+      if (topSplit<20 || bottomSplit>-20 || !middle.every((v,i)=>v===center[i]))
+        throw Error(backend+" lost tab lip separation or sharp center "+[topSplit,bottomSplit]);
       // Two colours meet directly under the playhead. The upper rim
       // should pick up each half locally, even when the fill reverses.
       // A switch at the same position must keep its own neutral bevel.

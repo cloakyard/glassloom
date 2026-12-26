@@ -201,29 +201,32 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     // the crest. A track's central compression would shrink the label.
     let travel = select(power * bend * screen / max(material.half_size, vec2f(1)), vec2f(0), tab);
     let offset = travel - screen * material.diameters.z;
-    let width = max(1.0, min(select(5.0, 10.0, tab) * material.scale, 0.35 * material.radius));
+    let lip = select(0.0, smoothstep(0.72, 1.0, abs(normal.y)), tab);
+    let width = max(1.0, min(select(5.0, 10.0 + 3.0 * lip, tab) * material.scale,
+                             (0.35 + 0.08 * lip) * material.radius));
     let depth = select(bend * 0.45, min(bend, 0.85 * width), tab);
     // A raised tab extends past its bar. The round ends fold the
     // lettering inward. At the top and bottom the bend reverses and
     // peaks early, carrying the exposed backdrop inside the plate.
-    let lip = select(0.0, smoothstep(0.72, 1.0, abs(normal.y)), tab);
-    let turn = smoothstep(-width, -0.34 * width * lip, distance);
+    let turn = smoothstep(-width, -0.42 * width * lip, distance);
     // Keep the face zoom through the ends of a tab. Replacing it with
     // the bevel alone can cancel the bend entirely on a wide symbol.
-    let shoulder = select(0.0, offset.x, tab);
+    let shoulder = select(0.0, offset.x * (1.0 - lip), tab);
     let ray = mix(offset, vec2f(shoulder, 0.0) - normal * depth * vec2f(1.0, 1.0 - 1.88 * lip), turn);
     let uv = (pixel + ray) / texture_size;
     var color = textureSampleLevel(backdrop, filtering, uv, 0.0).rgb;
     if tab && turn > 0.0 {
-        // Widen the ray footprint towards the crest. Stagger the two
-        // colour samples across the normal so the flat lips still bend
-        // vertical detail. A neutral field stays neutral at every angle.
-        let tangent = vec2f(-normal.y, normal.x);
-        let footprint = min(0.30 * depth, 2.0 * material.scale) * turn;
-        let span = (0.82 * normal + 0.57 * tangent) * footprint / texture_size;
+        // A vertical stripe shifts right in red at the upper lip and
+        // left at the lower one. The roll-off in colour starts before
+        // the main ray leaves the plate. Keep the opening smaller where
+        // the rounded ends meet lettering.
+        let aperture = mix(min(0.30 * depth, 2.0 * material.scale),
+                           min(0.80 * depth, 0.15 * material.radius), lip);
+        let footprint = aperture * smoothstep(-width, 0.12 * width, distance);
+        let span = normal.yx * footprint / texture_size;
         let inner = textureSampleLevel(backdrop, filtering, uv - span, 0.0).rgb;
         let outer = textureSampleLevel(backdrop, filtering, uv + span, 0.0).rgb;
-        let middle = 0.5 * color + 0.25 * (inner + outer);
+        let middle = 0.75 * color + 0.125 * (inner + outer);
         let split = material.diameters.x / material.scale;
         color = mix(middle, vec3f(outer.r, middle.g, inner.b), split);
     } else if turn > 0.0 {
@@ -249,7 +252,11 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
         let fringe = split * gradient.rb;
         color = 0.2 * (color + a + b + c + d) + vec3f(-fringe.x, 0, fringe.y);
     }
+    // The plate and its lettering brighten together. Light crossing the
+    // exposed lip travels farther through the glass, losing transmission
+    // before the outer reflection. Keep this independent of dispersion.
     color = 0.90 * color + select(0.0, 0.092, material.dark > 0.5);
+    color -= 0.042 * lip * turn;
     let rim = glass_rim(distance);
     // A custom rim can extend past the bevel. Skip the lighting only
     // where both the bevel and the entire halo have fallen to zero.
@@ -270,6 +277,7 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     if selection {
         // The picker reflects both shoulders, even at the rounded ends.
         shine = 0.04 + 0.50 * light * light + 0.22 * side * side;
+        shine += lip * select(0.45, 0.0, dark);
         glow = 0.07 * shine;
     } else if slider {
         // Reflect the local fill before shading the upper lip. Reversed
@@ -306,7 +314,7 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     // A narrow shadow follows the upper lip. Keep it behind the
     // reflection and fade it out before the flat face of the lens.
     if selection || !dark {
-        color *= 1.0 - 0.09 * upper * upper * turn * (1.0 - edge);
+        color *= 1.0 - 0.09 * upper * upper * turn * (1.0 - edge) * (1.0 - lip);
     }
     // Retain the underlying stripe colour through the reflection. Anchor
     // it to the green ray so neutral backdrops stay neutral. Reuse the
