@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import runpy
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -33,17 +34,40 @@ def cross_section(image, scale, center, dy, band, outer=False):
             "centerX": round(float(sum(edges))/(2*scale), 2)}
 
 
-def measure(root, source, control, scale):
+def measure(root, source, control, scale, *, solid_slider=False):
     touch = source in ("standard", "reduced")
-    x = {"button": [160]*5, "selection": [76, 76, 160, 244, 244],
-         "slider": [107, 107, 160, 215, 205]} if touch else {
+    if touch and control == "slider":
+        reader = runpy.run_path(str(Path(__file__).with_name("sample-touch.py")))
+    x = {"button": [160]*5, "selection": [76, 76, 160, 244, 244]} if touch else {
          "button": [180]*5, "selection": [127, 127, 180, 233, 233], "slider": [122, 122, 182, 245, 244]}
     band, dy = {"button": ((28, 82), 8), "selection": ((17, 63), 7), "slider": ((5, 38), 4)}[control]
     results, crops = {}, []
     for i, phase in enumerate(PHASES):
         frame = Image.open(root / source / f"{control}-{phase}.png")
         y = 39 if touch else {"button": 90, "selection": 170, "slider": 250}[control]
-        cx = x[control][i]
+        if touch and control == "slider":
+            # The fixture's midpoint is half of finger travel. The thumb can
+            # trail it. Locate the rail end (or the opaque cap covering it)
+            # on the centerline, then measure the rim on the original scanline.
+            pixels = np.asarray(frame.convert("RGB"))
+            line = pixels[y*scale-1:y*scale+2].mean(axis=0)
+            cap = reader["solid_cap"](line, scale)
+            if solid_slider or phase in ("rest", "released"):
+                assert cap and 35 <= cap["widthPt"] <= 39, (source, phase, "Missing white slider cap", cap)
+                cx = cap["centerPt"]
+            else:
+                assert cap is None, (source, phase, "Missing lifted slider", cap)
+                cx = reader["slider_fill_end"](pixels, scale)
+        else:
+            cx = x[control][i]
+        moving_picker = source == "standard" and control == "selection" and phase == "mid"
+        if moving_picker:
+            # On the 252 pt segmented track, first locate the shoulders
+            # above the lettering between the two end segments' centers.
+            # Compare their center with the ordinary rim scan below.
+            shoulder = cross_section(frame, scale, (cx, y), 12, (17, 84))
+            cx = shoulder["centerX"]
+            assert 118 < cx < 202, ("Picker outside middle segment", shoulder)
         if source == "gpui":
             cx, bottom = map(float, (root/source/f"{phase}.center").read_text().split())
             y = frame.height/scale-bottom
@@ -51,6 +75,13 @@ def measure(root, source, control, scale):
             metrics = {"width": None, "centerX": None, "observation": "No traveling rim scored"}
         else:
             metrics = cross_section(frame, scale, (cx, y), dy, band, control == "slider" and not touch)
+        if moving_picker:
+            assert abs(metrics["centerX"] - cx) < 2, ("Picker rim disagrees with shoulders", shoulder, metrics)
+            assert metrics["width"] > results["rest"]["width"] + 3, metrics
+        if touch and control == "slider":
+            assert abs(metrics["centerX"] - cx) < 2, (source, phase, "Slider rim disagrees with rail", cx, metrics)
+            if solid_slider:
+                metrics["whiteWidthPt"] = cap["widthPt"]
         if control == "button":
             rgb = np.array(frame.convert("RGB"))[round((y-4)*scale), round((cx+30)*scale)]
             metrics["fillRGB"] = list(map(int, rgb))
@@ -96,14 +127,24 @@ def verify(root, touch):
         assert not cond["increaseContrast"] and not cond["reduceTransparency"]
         result[source] = {}
         for control in (["slider"] if source == "gpui" else ["button", "selection", "slider"]):
-            metrics, crops = measure(root, source, control, cond["scale"])
+            # The 27.x simulator retains a white slider under Reduce Motion.
+            # The earlier archive lifted the slider even with motion reduced.
+            solid = (source == "reduced" and control == "slider" and
+                     cond["os"].removeprefix("Version ").startswith("27."))
+            metrics, crops = measure(root, source, control, cond["scale"], solid_slider=solid)
             result[source][control] = metrics
             rows.append((f"{source.capitalize() if touch else {'gpui':'GPUI Metal','swiftui':'SwiftUI'}[source]}  /  {control}", crops))
             at = lambda p, k: metrics[p][k]
             assert abs(at("rest","width")-at("released","width")) <= 2, (source, control, metrics)
             if control != "button":
                 assert at("released","centerX") > at("rest","centerX") + 45
-            if source == "standard" or control == "slider":
+            if touch and control == "slider":
+                assert abs(at("held", "centerX") - at("rest", "centerX")) < 2, metrics
+                assert at("held", "centerX") < at("mid", "centerX") < at("dragged", "centerX"), metrics
+            if solid:
+                for phase in ("held", "mid", "dragged"):
+                    assert abs(at("rest", "width") - at(phase, "width")) <= 2, metrics
+            elif source == "standard" or control == "slider":
                 assert at("held","width") > at("rest","width")+3, (source, control, metrics)
             if source == "reduced" and control in ("button", "selection"):
                 assert abs(at("rest", "width") - at("held", "width")) <= 2

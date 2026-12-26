@@ -14,6 +14,9 @@ def measure(root, mode, sheet):
     assert conditions["reduceMotion"] == (mode == "reduced")
     assert not conditions["increaseContrast"] and not conditions["reduceTransparency"]
     scale = conditions["scale"]
+    # On iOS and iPadOS 27, Reduce Motion keeps the opaque cap even as
+    # the switch moves. Older captures show a transparent lifted lens.
+    solid = mode == "reduced" and conditions["os"].removeprefix("Version ").startswith("27.")
     timing = json.loads((folder/"timeline.json").read_text())
     assert scale == timing["scale"] and scale in (2, 3)
     results = {}
@@ -22,17 +25,20 @@ def measure(root, mode, sheet):
         assert times["down"] < times["frames"]["held"] < times["movementBegan"] < times["up"]
         assert times["frames"]["released"] > times["up"]
         samples = {}
-        for i, phase in enumerate(("rest", "held", "released")):
+        columns = ("rest", "held", "released")
+        phases = ("rest", "held", "mid", "dragged", "released") if solid else columns
+        for phase in phases:
             with Image.open(folder/f"{name}-{phase}.png") as im:
                 frame = im.convert("RGB")
             w, h = frame.size
             assert (w, h) == (320*scale, 78*scale)
-            if name == "switch-on":
+            if name == "switch-on" and phase in columns:
+                i = columns.index(phase)
                 crop = frame.crop((w//2-50*scale, h//2-27*scale, w//2+50*scale, h//2+27*scale))
                 sheet.paste(crop.resize((300,162)), (8+i*308, 70 if mode == "standard" else 277))
             row = np.asarray(frame)[h//2-1:h//2+2].mean(axis=0)
             core = np.flatnonzero(row.min(axis=1) > 230)
-            if phase == "held":
+            if phase == "held" and not solid:
                 assert len(core) == 0
                 # Search from the measured resting center to exclude the track boundary.
                 x = round(w/2 + samples["rest"]["center_pt"]*scale)
@@ -48,12 +54,16 @@ def measure(root, mode, sheet):
                 assert 54 <= width <= 62
                 samples[phase] = {"rim_span_pt": round(width, 2)}
             else:
+                assert 35 <= len(core)/scale <= 39 and np.all(np.diff(core) == 1), (mode, name, phase, len(core)/scale)
                 left, right = int(core[0]), int(core[-1])+1
-                assert 35 <= len(core)/scale <= 39
                 samples[phase] = {"white_width_pt": round(len(core)/scale, 2)}
             samples[phase]["center_pt"] = round(((left+right)-w)/(2*scale), 2)
         assert direction*(samples["released"]["center_pt"]-samples["rest"]["center_pt"]) > 18
         assert abs(samples["rest"]["center_pt"]-samples["held"]["center_pt"]) < 2
+        if solid:
+            start, mid, end = (direction*samples[key]["center_pt"] for key in ("held", "mid", "dragged"))
+            assert start < mid < end, (name, "Missing switch travel", samples)
+            assert abs(samples["dragged"]["center_pt"]-samples["released"]["center_pt"]) < 2, samples
         results[name] = samples
     return results
 
