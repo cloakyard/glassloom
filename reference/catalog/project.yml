@@ -6,7 +6,7 @@ targets:
   Catalog:
     type: application
     platform: iOS
-    sources: [Catalog.swift]
+    sources: [Catalog.swift, GesturePage.swift]
     info:
       path: Info.plist
       properties:

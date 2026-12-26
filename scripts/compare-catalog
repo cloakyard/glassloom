@@ -10,6 +10,7 @@ from collections import Counter
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -63,23 +64,109 @@ EXCLUDED = [
 ]
 MODALS = {"sheet", "popover", "alert", "confirmationDialog", "fullScreenCover"}
 
-# These are scripted intentions only. XCResult reports actual execution.
-INTERACTIONS = {
-    "Button": "glass hold, far drag and release, next tap, double tap, disabled tap",
-    "searchable": "type into search and check matching and filtered rows",
-    "NavigationLink": "open a place and return to the list",
-    "DisclosureGroup": "collapse and expand saved places",
-    "List": "reveal and activate the action on a saved place",
-    "swipeActions": "swipe left, pin and check the target",
-    "TextField": "type and check the bound character count",
-    "SecureField": "transfer input and check the bound character count",
-    "TextEditor": "transfer input and check the bound character count",
-    "Picker": "tap and check the selected segment and binding",
-    "Stepper": "increment and check the binding",
-    "Toggle": "tap the switch and check its binding",
+# Check names describe intended direct gestures only. Each case keeps its
+# native launch route alongside those names. Use XCResult for actual execution.
+TESTS = {
+    "testGlassButton": ("actions", {
+        "Button": "glass hold, far drag and release, next tap, double tap, disabled tap",
+    }),
+    "testSearch": ("search", {
+        "searchable": "type into search and check matching and filtered rows",
+    }),
+    "testNavigation": ("search", {
+        "NavigationLink": "open a place and check destination details",
+        "NavigationStack": "tap the back button and check the original link",
+    }),
+    "testRowActions": ("list", {
+        "DisclosureGroup": "collapse and expand saved places",
+        "List": "reveal and activate the action on a saved place",
+        "swipeActions": "swipe left, pin and check the target",
+    }),
+    "testEditing": ("writing", {
+        "TextField": "type and check the bound character count",
+        "SecureField": "transfer input and check the bound character count",
+        "TextEditor": "transfer input and check the bound character count",
+    }),
+    "testValues": ("values", {
+        "Picker": "tap and check the selected segment and binding",
+        "Stepper": "increment, hold each direction and check both bounds",
+        "Toggle": "tap the switch track and check its value and binding",
+    }),
+    "testJoinedGlass": ("joined", {
+        "glassEffect": "hold an interactive glass button and drag off on the next press",
+        "GlassEffectContainer": "tap both members, separate and rejoin, check spacing and glass at the midpoint",
+        "ControlGroup": "tap both actions and check their distinct responses",
+    }),
+    "testLocalCommands": ("commands", {
+        "Link": "tap and check the URL intercepted by the app",
+        "EditButton": "enter and leave edit mode and check both transitions",
+        "RenameButton": "tap and check the rename action",
+    }),
+    "testContextMenu": ("commands", {
+        "Menu": "open, check the disabled entry and choose an enabled entry",
+        "contextMenu": "hold, dismiss outside, hold again and choose an action",
+    }),
+    "testToolbar": ("chrome", {
+        "ToolbarItem": "tap the primary action and check dispatch",
+        "ToolbarItemGroup": "hold, drag away, release and tap each bottom action",
+        "toolbar": "check distinct dispatch from primary and bottom bar actions",
+        "safeAreaBar": "tap the preview action and check dispatch",
+    }),
+    "testDialogs": ("dialogs", {
+        "alert": "cancel, reopen and confirm",
+        "confirmationDialog": "present and choose the destructive action on in-memory state",
+        "popover": "present and choose an action",
+    }),
+    "testPanels": ("panels", {
+        "inspector": "open and close the inspector",
+        "sheet": "pull partially, release and close the sheet",
+        "presentationDetents": "check return after a partial pull, drag to large and check binding and height",
+        "fullScreenCover": "present and close the full-screen view",
+    }),
+    "testScrollAndRefresh": ("travel", {
+        "ScrollView": "swipe and check the first item moves off screen",
+        "ScrollViewReader": "jump to each end and check reachable items",
+        "refreshable": "pull from the top and check refresh count",
+    }),
+    "testSplitNavigation": ("outline", {
+        "OutlineGroup": "expand the parent and choose a nested item",
+        "NavigationSplitView": "choose a nested sidebar destination and check detail content",
+    }),
+    "testTableSelection": ("tableActions", {
+        "Table": "select nested and top-level rows and check the selection",
+        "TableRow": "tap individual rows and check their identifiers",
+        "DisclosureTableRow": "collapse and expand, check child visibility",
+    }),
+    "testSearchOptions": ("searchOptions", {
+        "searchSuggestions": "choose a completion and check the bound query",
+        "searchScopes": "change scope and check the filtered rows",
+    }),
+    "testDates": ("dates", {
+        "DatePicker": "choose another date and check the bound day",
+        "MultiDatePicker": "select and deselect a day and check the count",
+    }),
+    "testTabActions": ("tabActions", {
+        **dict.fromkeys(("Tab", "TabView"), "switch to a library tab and back, check content and selection"),
+        "TabSection": "select a tab in a section and check the selected content",
+        "tabViewBottomAccessory": "tap the accessory in two tabs and check the active destination",
+    }),
+    "testFormAndColorPicker": ("formActions", {
+        "Form": "swipe and check the initial row moves off screen",
+        "ColorPicker": "pick a swatch, dismiss and check the binding changed",
+    }),
+    "testFileImporter": ("formActions", {
+        "fileImporter": "open and cancel the file picker without choosing a file",
+    }),
+    "testToolbarSearch": ("toolbar", {
+        "DefaultToolbarItem": "activate toolbar search, type and check the field",
+    }),
+    "testToolbarMenus": ("chrome", {
+        "ToolbarOverflowMenu": "choose duplicate in the overflow menu and check dispatch",
+        "ToolbarTitleMenu": "choose rename in the title menu and check dispatch",
+    }),
 }
-TEST_PAGES = {"testGlassButton": "actions", "testSearch": "search", "testNavigation": "search",
-              "testRowActions": "list", "testEditing": "writing", "testValues": "values"}
+TEST_PAGES = {name: page for name, (page, _) in TESTS.items()}
+INTERACTIONS = {target: action for _, targets in TESTS.values() for target, action in targets.items()}
 
 
 def inventory():
@@ -101,6 +188,12 @@ def inventory():
     expected = {item["name"] for g in groups if not g.get("reference") for item in g["items"]}
     if expected != items.keys():
         raise ValueError(f"Catalog and inventory differ: {sorted(expected ^ items.keys())}")
+    if not INTERACTIONS.keys() <= items.keys():
+        raise ValueError(f"Unknown interaction targets: {sorted(INTERACTIONS.keys() - items.keys())}")
+    source = (ROOT/"reference/catalog/CatalogTests.swift").read_text()
+    methods = set(re.findall(r"func (test\w+)\(", source))
+    if methods != TESTS.keys():
+        raise ValueError(f"Catalog tests and interaction plan differ: {sorted(methods ^ TESTS.keys())}")
     return items
 
 
@@ -124,7 +217,7 @@ def runtime():
 
 
 def build(folder, testing):
-    for source in ("Catalog.swift", "CatalogTests.swift", "project.yml"):
+    for source in ("Catalog.swift", "GesturePage.swift", "CatalogTests.swift", "project.yml"):
         shutil.copy(ROOT/"reference/catalog"/source, folder)
     subprocess.run(["xcodegen", "generate"], cwd=folder, check=True)
     subprocess.run(["xcodebuild", "-quiet", "-scheme", "Catalog", "-configuration", "Debug",
@@ -184,33 +277,45 @@ def test_cases(nodes):
         yield from test_cases(node.get("children", ()))
 
 
-def interactions(device, family, folder, test):
-    expected = [test] if test else list(TEST_PAGES)
-    report = {"input": "XCTest simulated touch and typing", "modes": {}}
+def interactions(device, family, folder, tests):
+    expected = tests or list(TEST_PAGES)
+    report = {
+        "device": device_type(family),
+        "input": "XCTest simulated touch and typing",
+        "plan": {test: {"page": TESTS[test][0], "targets": TESTS[test][1]} for test in expected},
+        "modes": {},
+    }
     failed = False
     for mode in ("light", "dark"):
         sim("ui", device, "appearance", mode)
         bundle = folder/f"{mode}.xcresult"
         command = ["xcodebuild", "test-without-building", "-scheme", "Catalog", "-destination", f"id={device}",
                    "-derivedDataPath", "build", "-parallel-testing-enabled", "NO", "-resultBundlePath", bundle]
-        if test:
+        for test in tests or []:
             command.append(f"-only-testing:CatalogTests/CatalogTests/{test}")
+        started = time.time_ns()
         with (folder/f"{mode}-tests.log").open("w") as log:
             status = subprocess.run(command, cwd=folder, stdout=log, stderr=subprocess.STDOUT).returncode
         results = json.loads(subprocess.check_output(
             ["xcrun", "xcresulttool", "get", "test-results", "tests", "--path", bundle]))
         cases = dict(test_cases(results["testNodes"]))
         data = Path(sim("get_app_container", device, BUNDLE, "data"))/"Library/Caches"
-        pages = {TEST_PAGES[t] for t in expected}
-        receipts = {page: json.loads((data/f"{page}.json").read_text())
-                    for page in sorted(pages) if (data/f"{page}.json").exists()}
+        # Each test launches a fresh window, even when two tests use the same route.
+        receipts = {}
+        for test in expected:
+            path = data/f"{test}.json"
+            if path.is_file() and path.stat().st_mtime_ns >= started:
+                receipts[test] = json.loads(path.read_text())
         platform = "iPadOS" if family == "iPad" else "iOS"
-        observed = receipts.keys() == pages and all(
-            (receipt["page"], receipt["appearance"], receipt["platform"]) == (page, mode, platform)
-            for page, receipt in receipts.items())
+        observed = receipts.keys() == set(expected) and all(
+            re.search(r"\b27\.\d+", receipt["os"]) and
+            (receipt["page"], receipt["appearance"], receipt["platform"]) == (TEST_PAGES[test], mode, platform)
+            for test, receipt in receipts.items())
         failed |= bool(status) or not observed or cases != dict.fromkeys(expected, "Passed")
         print(mode, cases, "matching page conditions", observed, flush=True)
-        report["modes"][mode] = dict(tests=cases, pages=receipts, status=status, matchingConditions=observed)
+        pages = {receipt["page"]: receipt for receipt in receipts.values()}
+        report["modes"][mode] = dict(tests=cases, pages=pages, conditions=receipts,
+                                     status=status, matchingConditions=observed)
         (folder/"interactions.json").write_text(json.dumps(report, indent=2)+"\n")
     return int(failed)
 
@@ -270,11 +375,13 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--page", choices=[*PAGES, "files"], help="record a single page in both appearances")
     modes.add_argument("--interactions", action="store_true", help="run XCTest instead of page captures")
-    parser.add_argument("--test", choices=TEST_PAGES, help="limit --interactions to a single case")
+    parser.add_argument("--test", action="append", choices=TEST_PAGES, help="run just this case (repeatable)")
     args = parser.parse_args()
     entries = inventory()
     print("SwiftUI inventory", dict(Counter(item["scope"] for item in entries.values())))
-    if not args.check:
+    if args.check:
+        print(f"Interaction plan: {len(TESTS)} cases covering {len(INTERACTIONS)} named targets")
+    else:
         if not args.family:
             parser.error("Choose iPhone, iPad or --check")
         if args.test and not args.interactions:

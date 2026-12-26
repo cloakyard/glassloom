@@ -1,0 +1,302 @@
+import SwiftUI
+
+/// Independent native interaction scenes. The original still fixtures
+/// keep their dimensions and styling. Only XCTest selects these routes.
+struct GesturePage: View {
+    let page: String
+    @State private var taps = 0
+    @State private var result = "Idle"
+    @State private var editing = EditMode.inactive
+    @State private var showing = ""
+    @State private var detent = PresentationDetent.height(280)
+    @State private var separated = false
+    @State private var selected: String?
+    @State private var expanded = true
+    @State private var keyword = ""
+    @State private var scope = 0
+    @State private var day = Date()
+    @State private var days = Set<DateComponents>()
+    @State private var tab = 0
+    @State private var color = Color.indigo
+
+    var body: some View {
+        switch page {
+        case "joined": joined
+        case "commands": commands
+        case "chrome": chrome
+        case "dialogs": dialogs
+        case "panels": panels
+        case "travel": travel
+        case "outline": outline
+        case "tableActions": table
+        case "searchOptions": searchOptions
+        case "dates": dates
+        case "tabActions": tabs
+        case "formActions": form
+        default: fatalError("Unknown catalog page \(page)")
+        }
+    }
+
+    private func record(_ action: String) {
+        taps += 1
+        result = "\(action) \(taps)"
+    }
+
+    private var joined: some View {
+        ZStack {
+            LinearGradient(colors: [.teal, .indigo], startPoint: .leading, endPoint: .trailing)
+                .ignoresSafeArea()
+            VStack(spacing: 34) {
+                Text(result)
+                GlassEffectContainer(spacing: 24) {
+                    HStack(spacing: separated ? 56 : 6) {
+                        forAction("Terrain", symbol: "mountain.2")
+                        forAction("Water", symbol: "drop")
+                    }
+                }
+                Button(separated ? "Join" : "Separate") {
+                    withAnimation { separated.toggle() }
+                }.buttonStyle(.glass)
+                ControlGroup {
+                    Button("Zoom in", systemImage: "plus") { record("In") }
+                    Button("Zoom out", systemImage: "minus") { record("Out") }
+                }.frame(maxWidth: 220)
+            }
+        }
+    }
+
+    private func forAction(_ name: String, symbol: String) -> some View {
+        Button { record(name) } label: {
+            Image(systemName: symbol)
+                .font(.title2)
+                .frame(width: 54, height: 54)
+                .glassEffect(.regular.interactive(), in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(name)
+    }
+
+    private var commands: some View {
+        VStack(spacing: 28) {
+            Text(result)
+            Link("Details", destination: URL(string: "catalog://place/lagoon")!)
+                .environment(\.openURL, OpenURLAction { url in
+                    record(url.lastPathComponent)
+                    return .handled
+                })
+            EditButton()
+            Text(editing.isEditing ? "Editing" : "Viewing")
+            RenameButton().renameAction { record("Rename") }
+            Menu("Choose layer") {
+                Button("Contours") { record("Contours") }
+                Button("Locked") { record("Locked") }.disabled(true)
+            }
+            Text("Lagoon").padding().contextMenu {
+                Button("Pin place") { record("Pin") }
+            }
+        }.environment(\.editMode, $editing)
+    }
+
+    private var chrome: some View {
+        NavigationStack {
+            Text(result)
+                .navigationTitle("Trip").navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Save") { record("Save") }
+                    }
+                    ToolbarItemGroup(placement: .bottomBar) {
+                        Button("Add stop", systemImage: "plus") { record("Add") }
+                        Button("Remove stop", systemImage: "minus") { record("Remove") }
+                    }
+                    ToolbarTitleMenu { Button("Rename trip") { record("Rename") } }
+                    ToolbarOverflowMenu { Button("Duplicate trip") { record("Copy") } }
+                }
+                .safeAreaBar(edge: .top) {
+                    Button("Preview trip") { record("Preview") }.buttonStyle(.glass)
+                }
+        }
+    }
+
+    private func shown(_ name: String) -> Binding<Bool> {
+        Binding(get: { showing == name }, set: { visible in
+            if visible { showing = name }
+            else if showing == name { showing = "" }
+        })
+    }
+
+    private var dialogs: some View {
+        VStack(spacing: 32) {
+            Text(result)
+            Button("Clear stops") { showing = "alert" }
+                .alert("Clear stops?", isPresented: shown("alert")) {
+                    Button("Keep stops", role: .cancel) {}
+                    Button("Clear", role: .destructive) { record("Clear") }
+                }
+            Button("Remove trip") { showing = "confirm" }
+                .confirmationDialog("Remove trip?", isPresented: shown("confirm"), titleVisibility: .visible) {
+                    Button("Remove", role: .destructive) { record("Remove") }
+                }
+            Button("Choose detail") { showing = "popover" }
+                .popover(isPresented: shown("popover")) {
+                    Button("Show hills") { showing = ""; record("Hills") }
+                        .padding().presentationCompactAdaptation(.popover)
+                }
+        }.buttonStyle(.glass)
+    }
+
+    private var panels: some View {
+        NavigationStack {
+            VStack(spacing: 28) {
+                Text(result)
+                Button("Show inspector") { showing = "inspector" }
+                Button("Show sheet") { showing = "sheet" }
+                Button("Show map") { showing = "cover" }
+            }
+            .buttonStyle(.glass)
+            .navigationTitle("Journey")
+        }
+        .inspector(isPresented: shown("inspector")) {
+            Button("Close inspector") { showing = ""; record("Inspector") }
+        }
+        .sheet(isPresented: shown("sheet")) {
+            VStack(spacing: 32) {
+                Text(detent == .large ? "Expanded details" : "Details")
+                Button("Close sheet") { showing = ""; record("Sheet") }
+            }
+            .presentationDetents([.height(280), .large], selection: $detent)
+            .presentationDragIndicator(.visible)
+        }
+        .fullScreenCover(isPresented: shown("cover")) {
+            Button("Close map") { showing = ""; record("Map") }
+        }
+    }
+
+    private var travel: some View {
+        ScrollViewReader { scroll in
+            VStack {
+                Text(result)
+                HStack {
+                    Button("Top") { scroll.scrollTo(0, anchor: .top) }
+                    Button("End") { scroll.scrollTo(39, anchor: .bottom) }
+                }
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(0..<40, id: \.self) { index in
+                            Text("Mile \(index)").frame(maxWidth: .infinity, minHeight: 68)
+                        }
+                    }
+                }.accessibilityIdentifier("miles")
+                .refreshable { record("Refresh") }
+            }
+        }
+    }
+
+    private struct Site: Identifiable {
+        let name: String
+        var children: [Site]? = nil
+        var id: String { name }
+    }
+
+    private var outline: some View {
+        NavigationSplitView {
+            List {
+                OutlineGroup([Site(name: "Trails", children: [Site(name: "Shore")])], children: \.children) { site in
+                    if site.children == nil {
+                        NavigationLink(site.name) { Text("Shore details") }
+                    } else {
+                        Text(site.name)
+                    }
+                }
+            }.navigationTitle("Routes")
+        } detail: {
+            Text("Choose a route")
+        }
+    }
+
+    private var table: some View {
+        VStack {
+            Text("Selected " + (selected ?? "none"))
+            Table(of: Site.self, selection: $selected) {
+                TableColumn("Place", value: \.name)
+                TableColumn("Initial") { site in Text(site.name.prefix(1)) }
+            } rows: {
+                DisclosureTableRow(Site(name: "Route"), isExpanded: $expanded) {
+                    TableRow(Site(name: "Shore"))
+                }
+                TableRow(Site(name: "Pine"))
+            }
+        }
+    }
+
+    private var searchOptions: some View {
+        NavigationStack {
+            List {
+                Text("Scope \(scope), query \(keyword)")
+                if scope == 0 { Text("Lagoon route") }
+                Text("Local route")
+            }
+            .navigationTitle("Trips")
+            .searchable(text: $keyword, placement: .navigationBarDrawer(displayMode: .always))
+            .searchSuggestions {
+                if keyword == "La" { Text("Lagoon suggestion").searchCompletion("Lagoon") }
+            }
+            .searchScopes($scope, activation: .onSearchPresentation) {
+                Text("All").tag(0)
+                Text("Nearby").tag(1)
+            }
+        }
+    }
+
+    private var dates: some View {
+        VStack {
+            if showing.isEmpty {
+                DatePicker("Departure", selection: $day, displayedComponents: .date)
+                    .datePickerStyle(.graphical)
+                Text("Day \(Calendar.current.component(.day, from: day))")
+                Button("Choose dates") { showing = "multiple" }
+            } else {
+                MultiDatePicker("Return dates", selection: $days)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Selected days \(days.count)")
+            }
+        }.padding().frame(maxWidth: 400)
+    }
+
+    private var tabs: some View {
+        VStack {
+            Text(result)
+            TabView(selection: $tab) {
+                Tab("Map", systemImage: "map", value: 0) { Text("Map panel") }
+                TabSection("Library") {
+                    Tab("Saved", systemImage: "bookmark", value: 1) { Text("Saved panel") }
+                    Tab("Recent", systemImage: "clock", value: 2) { Text("Recent panel") }
+                }
+            }
+            .tabViewStyle(.sidebarAdaptable)
+            .tabViewBottomAccessory {
+                Button("Mark destination") { record("Tab \(tab)") }
+            }
+        }
+    }
+
+    private var form: some View {
+        Form {
+            Section("Trip") {
+                ColorPicker("Marker", selection: $color)
+                    .onChange(of: color) { result = "Color changed" }
+                Button("Import notes") { showing = "import" }
+                    .fileImporter(isPresented: shown("import"), allowedContentTypes: [.plainText],
+                                  allowsMultipleSelection: false) { _ in
+                        record("Imported")
+                    } onCancellation: {
+                        record("Cancelled")
+                    }
+                Text(result)
+            }
+            Section("Waypoints") {
+                ForEach(0..<40, id: \.self) { index in Text("Site \(index)") }
+            }
+        }
+    }
+}

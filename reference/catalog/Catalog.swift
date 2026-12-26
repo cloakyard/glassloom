@@ -36,7 +36,8 @@ private let places = [
 
 private struct CatalogPage: View {
     let page: String
-    let testing = ProcessInfo.processInfo.environment["CATALOG_INTERACTIONS"] == "1"
+    let testCase = ProcessInfo.processInfo.environment["CATALOG_TEST_CASE"]
+    var testing: Bool { testCase != nil }
     @State private var presenting = false
     @State private var saves = 0
     @State private var expanded = true
@@ -72,7 +73,7 @@ private struct CatalogPage: View {
                     "scale": scene.screen.scale,
                     "presented": window.rootViewController?.presentedViewController != nil
                 ]
-                let file = URL.cachesDirectory.appendingPathComponent(testing ? "\(page).json" : "conditions.json")
+                let file = URL.cachesDirectory.appendingPathComponent((testCase ?? "conditions") + ".json")
                 do {
                     try JSONSerialization.data(withJSONObject: conditions).write(to: file, options: .atomic)
                 } catch { fatalError("Cannot save window conditions: \(error)") }
@@ -163,7 +164,7 @@ private struct CatalogPage: View {
             DocumentLaunchView("Trips", for: [.plainText]) {
                 NewDocumentButton("New trip", contentType: .plainText)
             } onDocumentOpen: { url in Text(url.lastPathComponent) }
-        default: fatalError("Unknown page \(page)")
+        default: GesturePage(page: page)
         }
     }
 
