@@ -418,5 +418,201 @@
     "quiet400ms": 6,
     "cancelled": 0,
     "bindingChanges": {}
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "buttons",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 3,
+    "role": "calibration",
+    "contacts": 24,
+    "moved": 24,
+    "quiet400ms": 24,
+    "cancelled": 0,
+    "bindingChanges": {
+      "actions up": 24
+    }
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "buttons",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 3,
+    "role": "calibration",
+    "contacts": 24,
+    "moved": 24,
+    "quiet400ms": 24,
+    "cancelled": 0,
+    "bindingChanges": {
+      "actions up": 24
+    }
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "buttons",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 2,
+    "role": "calibration",
+    "contacts": 24,
+    "moved": 24,
+    "quiet400ms": 24,
+    "cancelled": 0,
+    "bindingChanges": {
+      "actions up": 9
+    }
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "buttons",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 2,
+    "role": "calibration",
+    "contacts": 24,
+    "moved": 24,
+    "quiet400ms": 24,
+    "cancelled": 0,
+    "bindingChanges": {
+      "actions up": 9
+    }
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "tabs",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 3,
+    "role": "press-drag-validation",
+    "contacts": 29,
+    "moved": 20,
+    "quiet400ms": 25,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection up": 23
+    }
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "tabs",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 3,
+    "role": "press-drag-validation",
+    "contacts": 29,
+    "moved": 20,
+    "quiet400ms": 25,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection up": 23
+    }
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "tabs",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 2,
+    "role": "press-drag-validation",
+    "contacts": 29,
+    "moved": 20,
+    "quiet400ms": 25,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection up": 23
+    }
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "tabs",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 2,
+    "role": "press-drag-validation",
+    "contacts": 29,
+    "moved": 20,
+    "quiet400ms": 25,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection up": 23
+    }
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "stepper",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 3,
+    "role": "calibration",
+    "contacts": 10,
+    "moved": 6,
+    "quiet400ms": 6,
+    "cancelled": 0,
+    "bindingChanges": {
+      "quantity up": 8,
+      "quantity move": 4
+    }
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "stepper",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 3,
+    "role": "calibration",
+    "contacts": 10,
+    "moved": 6,
+    "quiet400ms": 6,
+    "cancelled": 0,
+    "bindingChanges": {
+      "quantity up": 8,
+      "quantity move": 4
+    }
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "stepper",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 2,
+    "role": "calibration",
+    "contacts": 10,
+    "moved": 6,
+    "quiet400ms": 6,
+    "cancelled": 0,
+    "bindingChanges": {
+      "quantity up": 8,
+      "quantity move": 4
+    }
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "stepper",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 2,
+    "role": "calibration",
+    "contacts": 10,
+    "moved": 6,
+    "quiet400ms": 6,
+    "cancelled": 0,
+    "bindingChanges": {
+      "quantity up": 8,
+      "quantity move": 4
+    }
   }
 ]
