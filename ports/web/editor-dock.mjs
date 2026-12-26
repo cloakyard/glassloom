@@ -13,6 +13,9 @@ export function dockOptions(options) {
       reversalImpulse < 0 || reversalImpulse > 1)
     throw new RangeError("Expected a nonnegative velocity window and a reversal impulse from 0 to 1");
   spring.response = createSpring({duration});
+  // A phone switch under the finger leads a keyboard glide. Keep the
+  // pressure, drag follow and landing clocks independent of this travel.
+  spring.phoneSwitch = createSpring({duration:spring.phoneSwitchDuration ?? duration*.9});
   // The two touch bars trail a steady 85 pt/s stroke by about 6 pt.
   // Independent of the longer spring that lands on a destination.
   spring.follow = createSpring({duration:spring.followDuration ?? Math.min(180,duration)});
@@ -180,10 +183,10 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
 
 // Both edges travel together. If the destination changes width, interpolate
 // the actual bounds so a refracting layer sees the same pill as the DOM.
-function glide(marker,from,to,y,width,nextWidth,speed,{response,reversalImpulse}) {
+function glide(marker,from,to,y,width,nextWidth,speed,response,reversalImpulse) {
   const distance = to-from;
   const span = Math.max(Math.abs(distance),Math.abs(to+nextWidth-from-width));
-  if (span < .02) return;
+  if (span < .02 || !response.omega) return;
   const {omega,sample} = response;
   // Input velocity belongs to the centre. An edge can be stationary
   // (or moving the other way) when a wide tab lands on a narrower one.
@@ -271,7 +274,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     if (last?.height !== box.height) marker.style.height = box.height+"px";
     last = {x,y,width:box.width,height:box.height,left:area.left,top:area.top};
     marker.style.transform = translate(x,y);
-    if (animate) motion = glide(marker,from,x,y,width,box.width,speed,spring);
+    if (animate) {
+      const response = source==="phone" ? spring.phoneSwitch : spring.response;
+      motion = glide(marker,from,x,y,width,box.width,speed,response,spring.reversalImpulse);
+    }
     if (motion) {
       // Name this particular animation. A subsequent keyboard switch can
       // interrupt it before the last touch profile has been cleared.
@@ -530,7 +536,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
           drag.grip = visible;
           place(visible,drag.area,visible.left,"catch");
         } else if (tab !== selected()) {
-          place(start.box,drag.area);
+          const phone = drag.touch && !spaciousDock(root);
+          place(start.box,drag.area,start.box.left,phone ? "phone" : undefined);
         }
         drag.direct = true;
         highlight(tab);

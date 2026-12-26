@@ -1125,7 +1125,8 @@ async function checkEditorOptions(page,src) {
       spring:{duration:editorDefaults.spring.duration*2,reversalImpulse:0}};
     for (const bad of [{breakpoints:{tablet:900,wide:800}},{spring:{duration:-1}},
       {spring:{reversalImpulse:2}},{spring:{velocityWindow:-1}},{spring:{bounce:1}},{spring:{lift:5}},
-      {spring:{widthDuration:-1}},{spring:{plateDuration:-1}},{spring:{plateBounce:1}}]) {
+      {spring:{widthDuration:-1}},{spring:{plateDuration:-1}},{spring:{plateBounce:1}},
+      {spring:{phoneSwitchDuration:-1}}]) {
       const before = host.innerHTML;
       try { mountTabDock(bar,{adaptive:bad}); throw Error("Invalid configuration accepted"); }
       catch (error) { if (!(error instanceof RangeError) || host.innerHTML !== before) throw error; }
@@ -1685,6 +1686,12 @@ export async function checkPressMotion(page,src) {
           checkFill();
           if (dock.value!==edit.id || Math.abs(center(rect())-to)>.1)
             throw Error("Press skipped the original tab");
+          // The phone leads the tablet on a fresh switch. Seek this
+          // glide before handing the same press to the drag recognizer.
+          flight.currentTime = 166;
+          const progress = (center(rect())-to)/(from-to);
+          if (Math.abs(progress-(size===340 ? .843 : .798))>.01)
+            throw Error("Unexpected touch switch travel "+[size,dir,progress]);
           flight.currentTime = 18;
           checkFill();
           const visible = rect();
