@@ -1491,6 +1491,27 @@ export async function checkPressMotion(page,src) {
         view.dispatchEvent(point("cancel",step));
         tick(600);
         if (dock.sweep || dock.deformation || dock.lift) throw Error("Cancelled sweep left the lens distorted");
+        // Hit the same end at the same velocity, with and without a
+        // pause before lifting. Only a live flick should keep stretching.
+        function land(pause, frames) {
+          for (const animation of dock.indicator.getAnimations()) animation.finish();
+          view.dispatchEvent(point("down",step));
+          tick(600);
+          flick(step-108,1,9);
+          tick(pause);
+          view.dispatchEvent(point("up",step));
+          for (let i=0;i<frames;i++) tick(80/frames);
+          const strain = dock.strain;
+          if (dock.value!==view.id || dock.lift<=0 || dock.lift>=1)
+            throw Error("Release lost selection or pressure");
+          for (const a of dock.indicator.getAnimations()) a.finish();
+          tick(700);
+          if (dock.lift || dock.strain) throw Error("Flick did not settle");
+          return strain;
+        }
+        const coast = land(0,1), smooth = land(0,8), quiet = land(400,1);
+        if (coast<.5 || coast>1 || Math.abs(coast-smooth)>.01 || quiet>.01)
+          throw Error("Tab retained stale motion or depended on paint cadence "+[coast,smooth,quiet]);
       } finally {
         layers.forEach(layer=>layer.destroy());
         symbol.remove();

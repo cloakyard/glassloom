@@ -20,6 +20,7 @@ export function dockOptions(options) {
   // The touch outline is still settling after the center arrives.
   // One free oscillation gives it a softer return than reversing travel.
   const pressPeriod = duration*.65;
+  spring.pressPeriod = pressPeriod;
   function outline(period,delay,bounce) {
     const wave = createSpring({duration:spring.switchShapeDuration ?? period,bounce});
     return {wave,delay,end:wave.firstZero(0,wave.omega,true)};
@@ -51,6 +52,10 @@ export function dockOptions(options) {
   const minimum = spring.minimumLift ?? Math.min(72,duration*.25);
   const release = createSpring({duration:spring.releaseDuration ?? duration*.65,
     bounce:spring.releaseBounce ?? spring.bounce});
+  // A settled touch or drag stays wide longer after lift. Keep quick
+  // taps on their own clock. The plate can still compress independently.
+  spring.touchReturn = spring.releaseDuration===undefined
+    ? createSpring({duration:duration*.95,bounce:spring.releaseBounce ?? spring.bounce}) : release;
   spring.makeLift = () => createLift(press,minimum,release);
   // A drag hands off a fully raised lens. Let it shrink a little more
   // slowly than a tap, independently of the distance left to travel.
@@ -69,9 +74,9 @@ export function dockOptions(options) {
 // same face. A stationary finger needs no frames after the lift settles.
 function lensFeedback(face,win,spring,invalidate,advance,span) {
   let frame = 0, held = false, value = 0, grip;
-  let direct = false, plateLift = 0;
+  let direct = false, plateLift = 0, heldSince, coast;
   let travel = 0, turnFrom = 0, lastMove = 0, pull = 0, deformation = 0, sweep = 0, strain = 0;
-  let smoothing = false, impulse, outline = 0, compression = 0, slip = 0;
+  let smoothing = false, impulse, outline = 0, compression = 0, slip = 0, spread = 0;
   let load = 0, recoil, tension = 0, flex = 0;
   const response = spring.makeLift();
   let magnifier;
@@ -104,7 +109,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     return turnFrom*fast+travel*(slow-fast)*(65/53);
   }
   function updateOutline(now,pressure) {
-    outline = compression = slip = 0;
+    outline = compression = slip = spread = 0;
     if (!impulse) return;
     const elapsed = Math.max(0,now-impulse.start);
     const {curve,speed} = impulse;
@@ -114,11 +119,12 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       return;
     }
     // Preserve the last painted shape through a second touch.
-    if (impulse.from || impulse.compression || impulse.slip) {
+    if (impulse.from || impulse.compression || impulse.slip || impulse.spread) {
       const carry = Math.exp(-elapsed/65);
       outline = impulse.from*carry;
       compression = impulse.compression*carry;
       slip = impulse.slip*carry;
+      spread = impulse.spread*carry;
     }
     // The leading shoulder lands first. The trailing shoulder then
     // recoils, moving the optical center without moving the hit target.
@@ -139,7 +145,13 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       const pace = Math.min(1,grip.velocity/spring.response.omega);
       const trail = impulse.leverage*rate*pace*grip.value*(1-grip.value);
       const wave = .03*lag*Math.min(1,4*grip.value);
-      slip += distance*(wave-trail)*Math.min(1,4*(1-phase));
+      // On launch the optical edge lags even on a one-slot move.
+      // Bound that extra lag by the grip's progress. Apply the same
+      // fraction to both edges so a widening rim also starts gently.
+      const delay = Math.min(grip.value/2,pace*pace/4)*(1-grip.value)**2;
+      const drift = (wave-trail-delay)*Math.min(1,4*(1-phase));
+      slip += distance*drift;
+      spread += impulse.change*Math.max(-grip.value,Math.min(1-grip.value,drift));
     }
     if (!t) return;
     const wave = curve.wave.sample(0,0,speed,t);
@@ -150,8 +162,8 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     compression = Math.min(1,compression+impulse.load*pressure*remaining**2);
   }
   function relaxOutline(now) {
-    if (impulse?.speed) impulse = outline || compression || slip
-      ? {start:now,from:outline,compression,slip,speed:0} : undefined;
+    if (impulse?.speed) impulse = outline || compression || slip || spread
+      ? {start:now,from:outline,compression,slip,spread,speed:0} : undefined;
   }
   function draw(now) {
     frame = 0;
@@ -182,20 +194,30 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     const drag = stretch*Math.sqrt(Math.abs(stretch))*(1-pull)*pressure;
     updateOutline(now,pressure);
     sweep = Math.max(-1,Math.min(1,drag+outline));
-    strain = Math.max(-1,Math.min(1,Math.abs(drag)+outline));
+    // Transfer remaining motion into a single width pulse at lift.
+    // Its clock continues through a re-grip, even across skipped frames.
+    let impact = 0;
+    if (coast) {
+      const phase = (now-coast.start)*spring.touchReturn.omega/1000;
+      if (phase>=Math.PI || !pressure) coast = undefined;
+      else impact = coast.energy*Math.sin(Math.max(0,phase));
+    }
+    strain = Math.max(-1,Math.min(1,Math.abs(drag)+outline+impact));
     deformation = Math.abs(drag)-pull*pressure;
     const pad = Math.max(-1,Math.min(4,spring.lift*lift));
-    const x = Math.min(4,pad+Math.abs(stretch)), y = pad-.35*Math.abs(stretch);
+    const width = span() || grip.width;
+    const limit = Math.min(8,width/4);
+    const x = Math.min(4,pad+Math.abs(stretch))+Math.max(-limit,Math.min(limit,spread/2));
+    const y = pad-.35*Math.abs(stretch);
     // A new impulse or a reversal can be exactly zero at this instant.
     const turning = smoothing && (travel || turnFrom) && now-lastMove<320;
     const animate = moving || carried?.moving || stretch || turning;
-    const width = span() || grip.width;
     const offset = slip ? "translateX("+slip+"px) " : "";
     face.style.transform = !animate && !held ? "" : offset+"scale("+(1+2*x/width)+","+(1+2*y/grip.height)+")";
     // Queue the surface before the next sample. Otherwise two consecutive
     // samples can be coalesced into the same pending paint.
     invalidate?.();
-    if (animate || following || recoil || plate.moving || impulse) schedule();
+    if (animate || following || recoil || plate.moving || impulse || coast) schedule();
     else turnFrom = travel = 0;
   }
   function schedule() {
@@ -211,7 +233,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     get tension() { return tension; },
     get flex() { return flex; },
     resist,
-    switchAt(now,distance,width,tablet) {
+    switchAt(now,distance,width,tablet,change) {
       const curve = tablet ? spring.tabletOutline : spring.phoneOutline;
       if (!curve.wave.omega || !distance || !spring.lift) return;
       // Both 27.3 bars widen on a new press in either direction.
@@ -224,12 +246,13 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       // Limit leverage across many destinations to two slot widths.
       // The additional trail cannot exceed 1/8 of that travel.
       const travel = Math.sign(distance)*Math.min(Math.abs(distance),2*width);
-      impulse = {start:now,from:outline,compression,slip,curve,tablet,speed,load:tablet ? 0 : amount,
-        motion,distance:travel,leverage:Math.min(2,slots)/4};
+      impulse = {start:now,from:outline,compression,slip,spread,curve,tablet,speed,load:tablet ? 0 : amount,
+        motion,change,distance:travel,leverage:Math.min(2,slots)/4};
     },
     press(box,started = win.performance.now(),glideLift) {
       if (!spring.lift || !spring.duration) return;
       held = true;
+      heldSince = started;
       pull = 0;
       grip = box;
       response.press(started);
@@ -237,7 +260,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       // A quick tap can finish its pressure pulse mid-glide. Carry the
       // extra zoom on its own spring so neither the grip's padding nor
       // the bar jumps when a second touch catches and releases it.
-      if (!direct) magnifier = impulse = undefined;
+      if (!direct) magnifier = impulse = coast = undefined;
       else if (glideLift>value) {
         magnifier ??= spring.makeLift();
         magnifier.press(started,glideLift);
@@ -262,13 +285,18 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       lastMove = at;
       schedule();
     },
-    release(cancelled,dragged) {
+    release(cancelled,dragged,touch,edge) {
       if (!held) return;
       held = false;
       const now = win.performance.now();
       relaxOutline(now);
       resist(0,now);
-      const curve = dragged ? spring.dragReturn : undefined;
+      const curve = touch && (dragged || now-heldSince>=spring.pressPeriod)
+        ? spring.touchReturn : dragged ? spring.dragReturn : undefined;
+      if (touch && dragged && !cancelled && curve.omega && !coast) {
+        const energy = stretchAt(now)**2*(1-pull)*(1+edge);
+        if (energy>.001) coast = {energy,start:now};
+      }
       response.release(now,cancelled,curve,false);
       magnifier?.release(now,cancelled,curve,false);
       if (direct) spring.plate.release(now,cancelled,spring.plateReturn);
@@ -277,14 +305,14 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     reset() {
       win.cancelAnimationFrame(frame);
       response.reset();
-      magnifier = impulse = undefined;
+      magnifier = impulse = coast = undefined;
       spring.plate.reset();
       direct = false;
       plateLift = 0;
       held = false;
       recoil = null;
       load = tension = flex = 0;
-      value = travel = turnFrom = pull = deformation = sweep = strain = outline = compression = slip = frame = 0;
+      value = travel = turnFrom = pull = deformation = sweep = strain = outline = compression = slip = spread = frame = 0;
       face.style.removeProperty("--gl-lens-lift");
       face.style.transform = "";
     },
@@ -389,7 +417,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         (spaciousDock(root) ? spring.tabletSwitch : spring.phoneSwitch) : spring.response;
       motion = glide(marker,from,x,y,width,box.width,speed,response,spring.reversalImpulse);
       if (motion && source==="touch")
-        lens.switchAt(started,x-from+(box.width-width)/2,(width+box.width)/2,spaciousDock(root));
+        lens.switchAt(started,x-from+(box.width-width)/2,(width+box.width)/2,spaciousDock(root),box.width-width);
     }
     if (motion) {
       // Name this particular animation. A subsequent keyboard switch can
@@ -463,7 +491,15 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   }
   function release(cancelled = false) {
     if (drag) highlight(null);
-    lens.release(cancelled,landing?.direct);
+    // A moving finger at a stop has no space left to coast. Transfer
+    // more of its motion into the rim within one spring time constant.
+    let edge = 0;
+    if (!cancelled && drag?.touch && drag.follow && drag.speed && landing?.direct) {
+      const left = drag.grip.left+drag.offset;
+      const room = drag.speed>0 ? drag.right-drag.grip.width-left : left-drag.left;
+      edge = Math.max(0,1-Math.max(0,room)*spring.follow.omega/Math.abs(drag.speed));
+    }
+    lens.release(cancelled,landing?.direct,drag?.touch,edge);
     drag = null;
     root.removeAttribute("data-gl-tracking");
     root.removeAttribute("data-gl-pressed");
