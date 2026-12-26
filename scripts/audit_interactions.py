@@ -83,6 +83,7 @@ FIXTURES = {
         "Slider": "hold and drag both ways at two speeds",
         "Toggle": "switch tap, midpoint hold and drags both ways",
     },
+    "buttons": {"Button": "holds and outside lifts at three widths, with action counts"},
     "sliders": {"Slider": "rail tap and hold, overshoot and return, continuous and stepped"},
     "tabs": dict.fromkeys(("Tab", "TabView"), "tap, hold, drag both ways, edges and flicks"),
     "menus": {"Menu": "tap, hold and slide to command, disabled row and outside"},

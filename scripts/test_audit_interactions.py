@@ -24,7 +24,8 @@ class InteractionAuditTests(unittest.TestCase):
         self.assertEqual(set(rows["swipeActions"]["scripted"]), {"catalog"})
         self.assertIn("catalog", rows["Button"]["scripted"])
         self.assertEqual(rows["MenuBarExtra"]["staticFixture"]["scope"], "excluded")
-        self.assertEqual(rows["EditButton"]["scripted"], {})
+        self.assertIn("buttons", rows["Button"]["scripted"])
+        self.assertEqual(rows["HelpLink"]["scripted"], {})
         self.assertTrue(rows["EditButton"]["rust"]["GlassButton::edit"].endswith("/button.rs"))
         with self.assertRaisesRegex(ValueError, "NewControl"):
             list(audit.inventory(groups + [{"items": [{"name": "NewControl"}]}]))

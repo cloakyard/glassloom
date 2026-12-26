@@ -8,7 +8,9 @@ final class TouchApplication: UIApplication {
     private let probe = CALayer()
     private let sequence = CALayer()
     private let tabPosition = ProcessInfo.processInfo.environment["GLASS_TOUCH_TABS"] == "1"
+    private let buttons = ProcessInfo.processInfo.environment["GLASS_TOUCH_BUTTONS"] == "1"
     private struct Bindings: Encodable {
+        let actions: Int?
         let slider: Double
         let sliderEditing: Bool
         let selection: Int
@@ -33,7 +35,7 @@ final class TouchApplication: UIApplication {
     private var down: TimeInterval = 0
 
     private func read(_ model: InteractionModel) -> Bindings {
-        Bindings(slider: model.value, sliderEditing: model.sliderEditing,
+        Bindings(actions: buttons ? model.actions : nil, slider: model.value, sliderEditing: model.sliderEditing,
                  selection: model.selection, alerts: model.alerts)
     }
 
@@ -86,6 +88,7 @@ final class TouchApplication: UIApplication {
             down = touch.timestamp
             samples.removeAll(keepingCapacity: true)
         case .moved:
+            if buttons { probe.removeFromSuperlayer() }
             color = .green
             phase = "move"
         case .ended, .cancelled:
@@ -131,7 +134,7 @@ final class TouchApplication: UIApplication {
             if probe.superlayer == nil { window.layer.addSublayer(probe) }
         }
         CATransaction.commit()
-        if tabPosition, phase == "down", let model { observePress(model) }
+        if tabPosition || buttons, phase == "down", let model { observePress(model) }
         if phase == "up" || phase == "cancel" {
             gesture += 1
             let file = URL.documentsDirectory.appendingPathComponent("gesture-\(gesture).json")
@@ -144,9 +147,9 @@ final class TouchApplication: UIApplication {
             // entire drag was delivered together. Identify this fixture's
             // rail by its starting position, independent of that state.
             let slider = points.first.map { abs($0.y - window.bounds.midY - 80) <= 22 } == true
-            let trackRelease = slider || tabPosition
+            let trackRelease = slider || tabPosition || buttons
             let interval: Duration = trackRelease ? .milliseconds(16) : .milliseconds(100)
-            let limit: TimeInterval = tabPosition ? 0.4 : 0.6
+            let limit: TimeInterval = tabPosition || buttons ? 0.4 : 0.6
             Task { @MainActor in
                 var result = points
                 let last = points.count - 1
@@ -170,6 +173,28 @@ final class TouchApplication: UIApplication {
                 self.save(result, to: file)
             }
         }
+    }
+}
+
+// Keep size, travel direction and distance independent of action delivery.
+// The background is uniform so the movie can distinguish both capsule edges.
+private struct ButtonStudy: View {
+    let scheme: ColorScheme
+    @ObservedObject var model: InteractionModel
+
+    var body: some View {
+        ZStack {
+            Color(red: 0.22, green: 0.56, blue: 0.64)
+            ForEach(Array(["Go", "Soundings", "Save selected locations"].enumerated()), id: \.offset) { i, title in
+                Button(title) { model.actions += 1 }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
+                    .offset(y: CGFloat(i - 1) * 130)
+            }
+            Text("Actions \(model.actions)").offset(y: 195)
+        }
+        .ignoresSafeArea()
+        .preferredColorScheme(scheme)
     }
 }
 
@@ -329,7 +354,12 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
         let tabs = ProcessInfo.processInfo.environment["GLASS_TOUCH_TABS"] == "1"
         let sliders = ProcessInfo.processInfo.environment["GLASS_TOUCH_SLIDERS"] == "1"
         let presentations = ProcessInfo.processInfo.environment["GLASS_TOUCH_PRESENTATIONS"] == "1"
-        if presentations, let scheme {
+        let buttons = ProcessInfo.processInfo.environment["GLASS_TOUCH_BUTTONS"] == "1"
+        if buttons, let scheme {
+            let model = InteractionModel()
+            studyModel = model
+            window.rootViewController = UIHostingController(rootView: ButtonStudy(scheme: scheme, model: model))
+        } else if presentations, let scheme {
             window.rootViewController = UIHostingController(rootView: PresentationStudy(scheme: scheme))
         } else if sliders, let scheme {
             window.rootViewController = UIHostingController(rootView: SliderStudy(scheme: scheme))
@@ -353,7 +383,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "platform": window.traitCollection.userInterfaceIdiom == .pad ? "iPadOS" : "iOS",
             "width": window.bounds.width, "height": window.bounds.height,
             "backdrop": study ?? "uniform",
-            "fixture": presentations ? "presentations" : sliders ? "sliders" : tabs ? "tabs" : menu ? "menu" : "controls",
+            "fixture": buttons ? "buttons" : presentations ? "presentations" : sliders ? "sliders" : tabs ? "tabs" : menu ? "menu" : "controls",
             "maximumFramesPerSecond": scene.screen.maximumFramesPerSecond,
             "markerY": window.bounds.midY + 229,
             "releaseProbe": studyModel != nil,

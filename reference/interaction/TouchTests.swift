@@ -15,6 +15,38 @@ final class TouchTests: XCTestCase {
     func testPresentationsLight() { presentations("light") }
     func testPresentationsDark() { presentations("dark") }
 
+    func testButtonsLight() { buttons("light") }
+    func testButtonsDark() { buttons("dark") }
+
+    private func buttons(_ appearance: String) {
+        let app = XCUIApplication()
+        app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance
+        app.launchEnvironment["GLASS_TOUCH_BUTTONS"] = "1"
+        XCUIDevice.shared.orientation = .portrait
+        app.launch()
+        let status = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Actions '")).firstMatch
+        guard status.waitForExistence(timeout: 10) else { return XCTFail("Missing action count") }
+        for title in ["Go", "Soundings", "Save selected locations"] {
+            let button = app.buttons[title].firstMatch
+            guard button.isHittable else { return XCTFail("Missing \(title)") }
+            let frame = button.frame
+            let center = button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            func drag(_ dx: CGFloat, _ dy: CGFloat) {
+                center.press(forDuration: 0.5, thenDragTo: center.withOffset(CGVector(dx: dx, dy: dy)),
+                             withVelocity: 225, thenHoldForDuration: 0.45)
+                Thread.sleep(forTimeInterval: 0.5)
+                print("Button study", title, frame, dx, dy, status.label)
+            }
+            drag(15, 0)
+            for distance: CGFloat in [6, 18, 32, 44, 56] {
+                let sign: CGFloat = appearance == "light" ? 1 : -1
+                drag(sign * (frame.width / 2 + distance), 0)
+            }
+            drag(0, -frame.height / 2 - 32)
+            drag(frame.width / 2 + 40, -frame.height / 2 - 20)
+        }
+    }
+
     private func presentations(_ appearance: String) {
         let app = XCUIApplication()
         app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance
