@@ -1,0 +1,7434 @@
+{
+  "light": {
+    "conditions": {
+      "backdrop": "light",
+      "device": "iPhone18,3",
+      "fixture": "handoff",
+      "height": 874,
+      "increaseContrast": false,
+      "markerY": 666,
+      "maximumFramesPerSecond": 60,
+      "os": "Version 27.3 (Build 24C64)",
+      "platform": "iOS",
+      "reduceMotion": false,
+      "reduceTransparency": false,
+      "releaseProbe": true,
+      "scale": 3,
+      "tabDirectionProbe": false,
+      "tabPositionProbe": false,
+      "tabPressProbe": false,
+      "tabReleaseProbe": false,
+      "tabSweepProbe": false,
+      "width": 402
+    },
+    "contacts": [
+      {
+        "control": "fixed",
+        "gesture": "double",
+        "tapCount": 1,
+        "gapMs": null,
+        "deliveryGapMs": null,
+        "start": [
+          201,
+          186.667
+        ],
+        "travel": [
+          0,
+          0.0
+        ],
+        "durationMs": 65.98,
+        "liftDeliveredMs": 69.506,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          0,
+          1
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "fixed",
+        "gesture": "double",
+        "tapCount": 2,
+        "gapMs": 0.007,
+        "deliveryGapMs": 1.789,
+        "start": [
+          201,
+          186.667
+        ],
+        "travel": [
+          0,
+          0.0
+        ],
+        "durationMs": 50.68,
+        "liftDeliveredMs": 69.884,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 409.245,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          1,
+          2
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "fixed",
+        "gesture": "triple",
+        "tapCount": 1,
+        "gapMs": 1546.275,
+        "deliveryGapMs": 1529.248,
+        "start": [
+          201,
+          186.667
+        ],
+        "travel": [
+          0,
+          0.0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 72.561,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          2,
+          3
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "fixed",
+        "gesture": "triple",
+        "tapCount": 2,
+        "gapMs": 0.0,
+        "deliveryGapMs": 1.336,
+        "start": [
+          201,
+          186.667
+        ],
+        "travel": [
+          0,
+          0.0
+        ],
+        "durationMs": 50.0,
+        "liftDeliveredMs": 55.93,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          3,
+          4
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "fixed",
+        "gesture": "triple",
+        "tapCount": 3,
+        "gapMs": 0.0,
+        "deliveryGapMs": 1.408,
+        "start": [
+          201,
+          186.667
+        ],
+        "travel": [
+          0,
+          0.0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 72.581,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 413.687,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          4,
+          5
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "fixed",
+        "gesture": "shortHold",
+        "tapCount": 1,
+        "gapMs": 1522.399,
+        "deliveryGapMs": 1518.538,
+        "start": [
+          201,
+          186.667
+        ],
+        "travel": [
+          0,
+          0.0
+        ],
+        "durationMs": 233.333,
+        "liftDeliveredMs": 250.334,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 407.323,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          5,
+          6
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "double",
+        "tapCount": 1,
+        "gapMs": 1546.198,
+        "deliveryGapMs": 1532.034,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 87.893,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          6,
+          7
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "double",
+        "tapCount": 2,
+        "gapMs": 0.0,
+        "deliveryGapMs": 1.449,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 50.0,
+        "liftDeliveredMs": 70.534,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 414.653,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          7,
+          7
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "triple",
+        "tapCount": 1,
+        "gapMs": 1538.901,
+        "deliveryGapMs": 1520.665,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 81.988,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          7,
+          8
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "triple",
+        "tapCount": 2,
+        "gapMs": 0.0,
+        "deliveryGapMs": 1.348,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 50.0,
+        "liftDeliveredMs": 64.841,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          8,
+          8
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "triple",
+        "tapCount": 3,
+        "gapMs": 0.0,
+        "deliveryGapMs": 1.838,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 81.828,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 406.595,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          8,
+          9
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "shortHold",
+        "tapCount": 1,
+        "gapMs": 1534.403,
+        "deliveryGapMs": 1521.509,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 233.333,
+        "liftDeliveredMs": 248.871,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 412.675,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          9,
+          10
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "tap",
+        "tapCount": 1,
+        "gapMs": 1552.22,
+        "deliveryGapMs": 1538.926,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 78.477,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 414.897,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          10,
+          11
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "coordinateDouble",
+        "tapCount": 1,
+        "gapMs": 1560.567,
+        "deliveryGapMs": 1550.933,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 84.901,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          11,
+          12
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "coordinateDouble",
+        "tapCount": 2,
+        "gapMs": 0.0,
+        "deliveryGapMs": 1.289,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 49.994,
+        "liftDeliveredMs": 67.434,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 409.408,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          12,
+          12
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "hold",
+        "tapCount": 1,
+        "gapMs": 1556.642,
+        "deliveryGapMs": 1541.382,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 733.333,
+        "liftDeliveredMs": 745.937,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 411.927,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          12,
+          13
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "early",
+        "tapCount": 1,
+        "gapMs": 1576.815,
+        "deliveryGapMs": 1566.645,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          -148
+        ],
+        "durationMs": 1283.157,
+        "liftDeliveredMs": 1302.407,
+        "moveMs": 100.0,
+        "tenPtMs": 133.333,
+        "tenPtDeliveredMs": 151.739,
+        "releaseMs": 410.956,
+        "scroll": [
+          0,
+          0,
+          138,
+          138,
+          138
+        ],
+        "actions": [
+          13,
+          13
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 1610.85,
+        "deliveryGapMs": 1593.112,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 956.608,
+        "moveMs": 133.333,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 156.997,
+        "releaseMs": 406.847,
+        "scroll": [
+          138,
+          -32,
+          138,
+          -32,
+          -2.333
+        ],
+        "actions": [
+          13,
+          13
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1255.728,
+        "deliveryGapMs": 1234.64,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 84.906,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          13,
+          14
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "recovery",
+        "tapCount": 2,
+        "gapMs": 0.0,
+        "deliveryGapMs": 1.518,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 50.0,
+        "liftDeliveredMs": 67.744,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 409.722,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          14,
+          14
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "held",
+        "tapCount": 1,
+        "gapMs": 1581.244,
+        "deliveryGapMs": 1567.798,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          -148
+        ],
+        "durationMs": 1933.333,
+        "liftDeliveredMs": 1954.378,
+        "moveMs": 750.0,
+        "tenPtMs": 783.333,
+        "tenPtDeliveredMs": 788.311,
+        "releaseMs": 410.116,
+        "scroll": [
+          0,
+          0,
+          138,
+          138,
+          138
+        ],
+        "actions": [
+          14,
+          14
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 1584.723,
+        "deliveryGapMs": 1565.563,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 958.919,
+        "moveMs": 133.333,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 155.86,
+        "releaseMs": 412.284,
+        "scroll": [
+          138,
+          -32,
+          138,
+          -32,
+          -2
+        ],
+        "actions": [
+          14,
+          14
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1260.425,
+        "deliveryGapMs": 1237.146,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 75.376,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          14,
+          15
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "recovery",
+        "tapCount": 2,
+        "gapMs": 0.0,
+        "deliveryGapMs": 1.421,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 49.728,
+        "liftDeliveredMs": 57.991,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 408.314,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "plus",
+        "gesture": "tap",
+        "tapCount": 1,
+        "gapMs": 1541.176,
+        "deliveryGapMs": 1534.31,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 86.416,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 412.43,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          0,
+          1
+        ],
+        "steps": [
+          [
+            86.171,
+            1
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "double",
+        "tapCount": 1,
+        "gapMs": 859.444,
+        "deliveryGapMs": 841.186,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          0
+        ],
+        "durationMs": 66.1,
+        "liftDeliveredMs": 74.335,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          1,
+          2
+        ],
+        "steps": [
+          [
+            74.163,
+            2
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "double",
+        "tapCount": 2,
+        "gapMs": 0.006,
+        "deliveryGapMs": 0.865,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          0
+        ],
+        "durationMs": 50.561,
+        "liftDeliveredMs": 58.055,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 409.735,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          2,
+          3
+        ],
+        "steps": [
+          [
+            57.8,
+            3
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "hold",
+        "tapCount": 1,
+        "gapMs": 868.833,
+        "deliveryGapMs": 862.806,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          0
+        ],
+        "durationMs": 1366.667,
+        "liftDeliveredMs": 1372.49,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 414.966,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          3,
+          5
+        ],
+        "steps": [
+          [
+            653.1,
+            4
+          ],
+          [
+            1155.13,
+            5
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "cross",
+        "tapCount": 1,
+        "gapMs": 880.6,
+        "deliveryGapMs": 876.224,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          -46.333,
+          0
+        ],
+        "durationMs": 1533.333,
+        "liftDeliveredMs": 1541.406,
+        "moveMs": 150.0,
+        "tenPtMs": 183.333,
+        "tenPtDeliveredMs": 191.165,
+        "releaseMs": 414.395,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          5,
+          3
+        ],
+        "steps": [
+          [
+            654.476,
+            4
+          ],
+          [
+            1155.446,
+            3
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "reverse",
+        "tapCount": 1,
+        "gapMs": 871.54,
+        "deliveryGapMs": 867.159,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          -46.333,
+          0
+        ],
+        "durationMs": 2766.667,
+        "liftDeliveredMs": 2787.104,
+        "moveMs": 1383.333,
+        "tenPtMs": 1416.667,
+        "tenPtDeliveredMs": 1419.979,
+        "releaseMs": 411.084,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          3,
+          1
+        ],
+        "steps": [
+          [
+            657.135,
+            4
+          ],
+          [
+            1157.932,
+            5
+          ],
+          [
+            1659.726,
+            4
+          ],
+          [
+            2160.188,
+            3
+          ],
+          [
+            2662.431,
+            2
+          ],
+          [
+            2764.503,
+            1
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "early",
+        "tapCount": 1,
+        "gapMs": 875.149,
+        "deliveryGapMs": 856.19,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          -148
+        ],
+        "durationMs": 1283.333,
+        "liftDeliveredMs": 1295.38,
+        "moveMs": 100.0,
+        "tenPtMs": 133.333,
+        "tenPtDeliveredMs": 144.898,
+        "releaseMs": 412.564,
+        "scroll": [
+          0,
+          0,
+          138,
+          138,
+          138
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          1,
+          1
+        ],
+        "steps": []
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 878.743,
+        "deliveryGapMs": 868.138,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 949.782,
+        "moveMs": 133.333,
+        "tenPtMs": 149.547,
+        "tenPtDeliveredMs": 165.977,
+        "releaseMs": 407.153,
+        "scroll": [
+          138,
+          -32,
+          138,
+          -32,
+          -2.333
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          1,
+          1
+        ],
+        "steps": []
+      },
+      {
+        "control": "plus",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1225.353,
+        "deliveryGapMs": 1210.268,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          0
+        ],
+        "durationMs": 65.882,
+        "liftDeliveredMs": 74.099,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 410.12,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          1,
+          2
+        ],
+        "steps": [
+          [
+            73.902,
+            2
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "slow",
+        "tapCount": 1,
+        "gapMs": 884.804,
+        "deliveryGapMs": 877.963,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          -148
+        ],
+        "durationMs": 2766.667,
+        "liftDeliveredMs": 2790.345,
+        "moveMs": 100.0,
+        "tenPtMs": 250.0,
+        "tenPtDeliveredMs": 256.919,
+        "releaseMs": 409.84,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          2,
+          2
+        ],
+        "steps": []
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 861.183,
+        "deliveryGapMs": 838.87,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 945.84,
+        "moveMs": 133.333,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 162.205,
+        "releaseMs": 404.746,
+        "scroll": [
+          0,
+          -97,
+          0,
+          -97,
+          -3.333
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          2,
+          2
+        ],
+        "steps": []
+      },
+      {
+        "control": "plus",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1273.808,
+        "deliveryGapMs": 1262.704,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 71.704,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 415.135,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          2,
+          3
+        ],
+        "steps": [
+          [
+            71.545,
+            3
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "delayed",
+        "tapCount": 1,
+        "gapMs": 878.933,
+        "deliveryGapMs": 875.327,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          -148
+        ],
+        "durationMs": 1433.333,
+        "liftDeliveredMs": 1443.079,
+        "moveMs": 250.0,
+        "tenPtMs": 283.333,
+        "tenPtDeliveredMs": 292.996,
+        "releaseMs": 407.328,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          3,
+          3
+        ],
+        "steps": []
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 876.094,
+        "deliveryGapMs": 867.635,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 950.488,
+        "moveMs": 133.333,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 166.615,
+        "releaseMs": 406.124,
+        "scroll": [
+          0,
+          -97,
+          0,
+          -97,
+          -3.333
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          3,
+          3
+        ],
+        "steps": []
+      },
+      {
+        "control": "plus",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1274.478,
+        "deliveryGapMs": 1258.704,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 75.587,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 412.719,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          3,
+          4
+        ],
+        "steps": [
+          [
+            75.411,
+            4
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "held",
+        "tapCount": 1,
+        "gapMs": 876.164,
+        "deliveryGapMs": 868.666,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          -148
+        ],
+        "durationMs": 2583.333,
+        "liftDeliveredMs": 2599.634,
+        "moveMs": 1383.333,
+        "tenPtMs": 1416.667,
+        "tenPtDeliveredMs": 1432.468,
+        "releaseMs": 406.277,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          4,
+          6
+        ],
+        "steps": [
+          [
+            654.74,
+            5
+          ],
+          [
+            1156.589,
+            6
+          ]
+        ]
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 869.081,
+        "deliveryGapMs": 854.207,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 947.363,
+        "moveMs": 133.333,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 163.539,
+        "releaseMs": 413.227,
+        "scroll": [
+          0,
+          -97,
+          0,
+          -97,
+          -3.333
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          6,
+          6
+        ],
+        "steps": []
+      },
+      {
+        "control": "plus",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1278.343,
+        "deliveryGapMs": 1266.535,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 85.274,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 409.944,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          6,
+          7
+        ],
+        "steps": [
+          [
+            85.096,
+            7
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "tap",
+        "tapCount": 1,
+        "gapMs": 854.344,
+        "deliveryGapMs": 837.123,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 80.979,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 410.774,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          7,
+          6
+        ],
+        "steps": [
+          [
+            80.792,
+            6
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "double",
+        "tapCount": 1,
+        "gapMs": 859.875,
+        "deliveryGapMs": 846.997,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 87.754,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          6,
+          5
+        ],
+        "steps": [
+          [
+            87.569,
+            5
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "double",
+        "tapCount": 2,
+        "gapMs": 0.0,
+        "deliveryGapMs": 0.899,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 50.0,
+        "liftDeliveredMs": 54.342,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 400.951,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          5,
+          4
+        ],
+        "steps": [
+          [
+            54.088,
+            4
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "hold",
+        "tapCount": 1,
+        "gapMs": 853.164,
+        "deliveryGapMs": 850.302,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 1366.667,
+        "liftDeliveredMs": 1385.048,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 409.25,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          4,
+          2
+        ],
+        "steps": [
+          [
+            654.441,
+            3
+          ],
+          [
+            1156.697,
+            2
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "cross",
+        "tapCount": 1,
+        "gapMs": 884.787,
+        "deliveryGapMs": 867.949,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          46.333,
+          0
+        ],
+        "durationMs": 1533.333,
+        "liftDeliveredMs": 1550.439,
+        "moveMs": 150.0,
+        "tenPtMs": 182.622,
+        "tenPtDeliveredMs": 199.388,
+        "releaseMs": 411.747,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          2,
+          4
+        ],
+        "steps": [
+          [
+            655.826,
+            3
+          ],
+          [
+            1156.684,
+            4
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "reverse",
+        "tapCount": 1,
+        "gapMs": 882.061,
+        "deliveryGapMs": 866.399,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          46.333,
+          0
+        ],
+        "durationMs": 2766.558,
+        "liftDeliveredMs": 2784.754,
+        "moveMs": 1383.333,
+        "tenPtMs": 1416.667,
+        "tenPtDeliveredMs": 1434.516,
+        "releaseMs": 411.248,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          4,
+          6
+        ],
+        "steps": [
+          [
+            654.253,
+            3
+          ],
+          [
+            1156.568,
+            2
+          ],
+          [
+            1658.092,
+            3
+          ],
+          [
+            2160.434,
+            4
+          ],
+          [
+            2662.634,
+            5
+          ],
+          [
+            2764.951,
+            6
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "early",
+        "tapCount": 1,
+        "gapMs": 873.261,
+        "deliveryGapMs": 856.486,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          -148
+        ],
+        "durationMs": 1283.333,
+        "liftDeliveredMs": 1294.959,
+        "moveMs": 100.0,
+        "tenPtMs": 133.333,
+        "tenPtDeliveredMs": 144.668,
+        "releaseMs": 410.415,
+        "scroll": [
+          0,
+          0,
+          138,
+          138,
+          138
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          6,
+          6
+        ],
+        "steps": []
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 876.371,
+        "deliveryGapMs": 866.507,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 932.472,
+        "liftDeliveredMs": 935.338,
+        "moveMs": 133.333,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 168.064,
+        "releaseMs": 402.041,
+        "scroll": [
+          138,
+          -32,
+          138,
+          -32,
+          -2.333
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          6,
+          6
+        ],
+        "steps": []
+      },
+      {
+        "control": "minus",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1218.472,
+        "deliveryGapMs": 1217.003,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 84.217,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 412.705,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          6,
+          5
+        ],
+        "steps": [
+          [
+            83.942,
+            5
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "slow",
+        "tapCount": 1,
+        "gapMs": 870.102,
+        "deliveryGapMs": 854.079,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          -148
+        ],
+        "durationMs": 2766.667,
+        "liftDeliveredMs": 2780.855,
+        "moveMs": 100.0,
+        "tenPtMs": 250.0,
+        "tenPtDeliveredMs": 265.012,
+        "releaseMs": 411.882,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          5,
+          5
+        ],
+        "steps": []
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 873.684,
+        "deliveryGapMs": 860.829,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 940.406,
+        "moveMs": 133.333,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 156.618,
+        "releaseMs": 410.079,
+        "scroll": [
+          0,
+          -97,
+          0,
+          -97,
+          -3.333
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          5,
+          5
+        ],
+        "steps": []
+      },
+      {
+        "control": "minus",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1266.683,
+        "deliveryGapMs": 1261.012,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 73.54,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 411.193,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          5,
+          4
+        ],
+        "steps": [
+          [
+            73.35,
+            4
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "delayed",
+        "tapCount": 1,
+        "gapMs": 867.352,
+        "deliveryGapMs": 861.811,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          -148
+        ],
+        "durationMs": 1433.333,
+        "liftDeliveredMs": 1439.621,
+        "moveMs": 250.0,
+        "tenPtMs": 283.333,
+        "tenPtDeliveredMs": 290.366,
+        "releaseMs": 409.918,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          4,
+          4
+        ],
+        "steps": []
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 872.873,
+        "deliveryGapMs": 868.003,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 949.765,
+        "moveMs": 133.137,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 166.467,
+        "releaseMs": 411.84,
+        "scroll": [
+          0,
+          -97,
+          0,
+          -97,
+          -3.333
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          4,
+          4
+        ],
+        "steps": []
+      },
+      {
+        "control": "minus",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1277.659,
+        "deliveryGapMs": 1262.647,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 72.195,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 409.816,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          4,
+          3
+        ],
+        "steps": [
+          [
+            72.03,
+            3
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "held",
+        "tapCount": 1,
+        "gapMs": 872.643,
+        "deliveryGapMs": 868.592,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          -148
+        ],
+        "durationMs": 2582.879,
+        "liftDeliveredMs": 2599.87,
+        "moveMs": 1383.333,
+        "tenPtMs": 1416.667,
+        "tenPtDeliveredMs": 1433.28,
+        "releaseMs": 410.624,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          3,
+          1
+        ],
+        "steps": [
+          [
+            653.817,
+            2
+          ],
+          [
+            1155.416,
+            1
+          ]
+        ]
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 861.571,
+        "deliveryGapMs": 845.871,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 955.589,
+        "moveMs": 116.667,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 154.95,
+        "releaseMs": 409.114,
+        "scroll": [
+          0,
+          -97,
+          0,
+          -97,
+          -3.333
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          1,
+          1
+        ],
+        "steps": []
+      },
+      {
+        "control": "minus",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1289.513,
+        "deliveryGapMs": 1268.652,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 65.742,
+        "liftDeliveredMs": 82.409,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 408.138,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          1,
+          0
+        ],
+        "steps": [
+          [
+            82.216,
+            0
+          ]
+        ]
+      }
+    ],
+    "optics": [
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            23.97,
+            122.333
+          ],
+          [
+            42.31,
+            122.333
+          ]
+        ],
+        "release": []
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            20.42,
+            122.333
+          ],
+          [
+            37.62,
+            125.0
+          ],
+          [
+            55.73,
+            125.0
+          ]
+        ],
+        "release": [
+          [
+            20.75,
+            128.0
+          ],
+          [
+            37.24,
+            127.333
+          ],
+          [
+            55.39,
+            126.667
+          ],
+          [
+            72.82,
+            126.0
+          ],
+          [
+            89.47,
+            124.667
+          ],
+          [
+            107.61,
+            124.0
+          ],
+          [
+            125.76,
+            123.667
+          ],
+          [
+            143.92,
+            122.667
+          ],
+          [
+            162.07,
+            122.0
+          ],
+          [
+            180.3,
+            122.0
+          ],
+          [
+            197.8,
+            121.333
+          ],
+          [
+            215.85,
+            120.667
+          ],
+          [
+            234.0,
+            120.667
+          ],
+          [
+            251.93,
+            120.667
+          ],
+          [
+            270.06,
+            121.333
+          ],
+          [
+            286.26,
+            121.333
+          ],
+          [
+            302.95,
+            122.0
+          ],
+          [
+            320.5,
+            122.0
+          ],
+          [
+            338.28,
+            122.0
+          ],
+          [
+            356.13,
+            122.0
+          ],
+          [
+            374.26,
+            122.0
+          ],
+          [
+            391.1,
+            122.0
+          ],
+          [
+            409.25,
+            122.0
+          ]
+        ]
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            19.84,
+            122.333
+          ],
+          [
+            38.04,
+            122.333
+          ],
+          [
+            56.15,
+            122.333
+          ]
+        ],
+        "release": []
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            20.26,
+            125.0
+          ],
+          [
+            37.49,
+            125.0
+          ]
+        ],
+        "release": []
+      },
+      {
+        "beforePt": 125.0,
+        "press": [
+          [
+            19.91,
+            132.667
+          ],
+          [
+            36.48,
+            132.667
+          ],
+          [
+            54.68,
+            132.667
+          ]
+        ],
+        "release": [
+          [
+            19.38,
+            128.667
+          ],
+          [
+            36.33,
+            128.667
+          ],
+          [
+            53.82,
+            126.667
+          ],
+          [
+            71.97,
+            125.333
+          ],
+          [
+            90.11,
+            124.0
+          ],
+          [
+            107.01,
+            122.0
+          ],
+          [
+            125.18,
+            121.333
+          ],
+          [
+            143.33,
+            120.667
+          ],
+          [
+            161.49,
+            120.667
+          ],
+          [
+            179.68,
+            120.0
+          ],
+          [
+            197.83,
+            120.0
+          ],
+          [
+            215.49,
+            120.667
+          ],
+          [
+            233.63,
+            120.667
+          ],
+          [
+            251.74,
+            120.667
+          ],
+          [
+            269.87,
+            121.333
+          ],
+          [
+            288.02,
+            121.333
+          ],
+          [
+            306.15,
+            122.0
+          ],
+          [
+            324.3,
+            122.0
+          ],
+          [
+            342.44,
+            122.0
+          ],
+          [
+            360.61,
+            122.0
+          ],
+          [
+            378.8,
+            122.0
+          ],
+          [
+            397.07,
+            122.0
+          ],
+          [
+            413.69,
+            122.0
+          ]
+        ]
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            19.28,
+            122.333
+          ],
+          [
+            37.52,
+            122.333
+          ],
+          [
+            54.64,
+            122.333
+          ],
+          [
+            72.77,
+            122.333
+          ],
+          [
+            90.84,
+            125.0
+          ],
+          [
+            109.02,
+            125.0
+          ],
+          [
+            126.5,
+            132.667
+          ],
+          [
+            144.61,
+            133.0
+          ],
+          [
+            162.74,
+            133.0
+          ],
+          [
+            181.02,
+            137.333
+          ],
+          [
+            198.4,
+            137.333
+          ],
+          [
+            215.42,
+            137.333
+          ],
+          [
+            232.1,
+            138.0
+          ]
+        ],
+        "release": [
+          [
+            18.72,
+            138.0
+          ],
+          [
+            35.67,
+            134.0
+          ],
+          [
+            53.82,
+            129.333
+          ],
+          [
+            71.99,
+            126.667
+          ],
+          [
+            90.15,
+            125.0
+          ],
+          [
+            108.29,
+            123.667
+          ],
+          [
+            124.69,
+            122.0
+          ],
+          [
+            141.48,
+            120.667
+          ],
+          [
+            159.71,
+            120.0
+          ],
+          [
+            178.03,
+            119.333
+          ],
+          [
+            196.3,
+            119.333
+          ],
+          [
+            214.55,
+            119.333
+          ],
+          [
+            231.04,
+            120.0
+          ],
+          [
+            249.06,
+            121.0
+          ],
+          [
+            265.56,
+            120.667
+          ],
+          [
+            282.38,
+            121.333
+          ],
+          [
+            299.79,
+            121.333
+          ],
+          [
+            316.31,
+            122.0
+          ],
+          [
+            334.53,
+            122.333
+          ],
+          [
+            352.74,
+            122.0
+          ],
+          [
+            370.94,
+            122.0
+          ],
+          [
+            389.12,
+            122.0
+          ],
+          [
+            407.32,
+            122.0
+          ]
+        ]
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            17.66,
+            122.333
+          ],
+          [
+            34.33,
+            122.333
+          ],
+          [
+            51.0,
+            122.333
+          ],
+          [
+            69.13,
+            122.333
+          ]
+        ],
+        "release": []
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            20.46,
+            122.333
+          ]
+        ],
+        "release": [
+          [
+            19.28,
+            122.333
+          ],
+          [
+            37.6,
+            122.333
+          ],
+          [
+            55.76,
+            122.333
+          ],
+          [
+            72.52,
+            122.333
+          ],
+          [
+            90.69,
+            122.333
+          ],
+          [
+            108.37,
+            122.333
+          ],
+          [
+            125.74,
+            122.333
+          ],
+          [
+            143.91,
+            122.333
+          ],
+          [
+            162.09,
+            122.333
+          ],
+          [
+            180.28,
+            122.333
+          ],
+          [
+            197.3,
+            122.333
+          ],
+          [
+            215.54,
+            122.333
+          ],
+          [
+            233.55,
+            122.333
+          ],
+          [
+            251.76,
+            122.333
+          ],
+          [
+            269.96,
+            122.333
+          ],
+          [
+            288.23,
+            122.333
+          ],
+          [
+            306.47,
+            122.333
+          ],
+          [
+            324.77,
+            122.333
+          ],
+          [
+            342.44,
+            122.333
+          ],
+          [
+            360.71,
+            122.333
+          ],
+          [
+            379.03,
+            122.333
+          ],
+          [
+            396.4,
+            122.333
+          ],
+          [
+            414.65,
+            122.333
+          ]
+        ]
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            17.79,
+            122.333
+          ],
+          [
+            35.24,
+            122.333
+          ],
+          [
+            53.38,
+            122.333
+          ],
+          [
+            71.46,
+            122.333
+          ]
+        ],
+        "release": []
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            18.96,
+            122.333
+          ],
+          [
+            37.17,
+            122.333
+          ]
+        ],
+        "release": []
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            19.75,
+            125.0
+          ],
+          [
+            37.99,
+            125.0
+          ],
+          [
+            54.92,
+            125.0
+          ]
+        ],
+        "release": [
+          [
+            18.84,
+            128.0
+          ],
+          [
+            35.65,
+            126.667
+          ],
+          [
+            53.75,
+            126.0
+          ],
+          [
+            70.15,
+            124.667
+          ],
+          [
+            88.26,
+            124.0
+          ],
+          [
+            106.48,
+            123.333
+          ],
+          [
+            124.71,
+            122.0
+          ],
+          [
+            142.54,
+            122.333
+          ],
+          [
+            160.57,
+            121.333
+          ],
+          [
+            178.45,
+            121.333
+          ],
+          [
+            196.72,
+            120.667
+          ],
+          [
+            214.92,
+            120.667
+          ],
+          [
+            232.14,
+            120.667
+          ],
+          [
+            249.82,
+            121.333
+          ],
+          [
+            268.03,
+            121.333
+          ],
+          [
+            284.46,
+            121.333
+          ],
+          [
+            302.68,
+            122.0
+          ],
+          [
+            319.2,
+            122.0
+          ],
+          [
+            337.43,
+            122.333
+          ],
+          [
+            354.01,
+            122.333
+          ],
+          [
+            372.24,
+            122.333
+          ],
+          [
+            388.72,
+            122.0
+          ],
+          [
+            406.6,
+            122.0
+          ]
+        ]
+      },
+      {
+        "beforePt": 122.0,
+        "press": [
+          [
+            18.26,
+            122.333
+          ],
+          [
+            36.5,
+            122.333
+          ],
+          [
+            54.62,
+            122.333
+          ],
+          [
+            72.74,
+            122.333
+          ],
+          [
+            89.58,
+            125.0
+          ],
+          [
+            107.7,
+            125.0
+          ],
+          [
+            125.79,
+            125.0
+          ],
+          [
+            143.92,
+            132.0
+          ],
+          [
+            161.59,
+            132.0
+          ],
+          [
+            179.71,
+            136.667
+          ],
+          [
+            197.44,
+            136.667
+          ],
+          [
+            215.62,
+            136.667
+          ],
+          [
+            233.84,
+            138.0
+          ]
+        ],
+        "release": [
+          [
+            20.22,
+            138.0
+          ],
+          [
+            38.58,
+            134.0
+          ],
+          [
+            56.4,
+            129.333
+          ],
+          [
+            74.58,
+            126.667
+          ],
+          [
+            92.85,
+            124.667
+          ],
+          [
+            111.08,
+            123.333
+          ],
+          [
+            129.34,
+            122.333
+          ],
+          [
+            145.88,
+            120.667
+          ],
+          [
+            164.13,
+            119.333
+          ],
+          [
+            182.38,
+            119.333
+          ],
+          [
+            200.46,
+            119.333
+          ],
+          [
+            218.58,
+            120.0
+          ],
+          [
+            235.21,
+            120.0
+          ],
+          [
+            253.19,
+            120.667
+          ],
+          [
+            271.43,
+            121.333
+          ],
+          [
+            288.2,
+            121.333
+          ],
+          [
+            305.66,
+            121.333
+          ],
+          [
+            323.78,
+            122.0
+          ],
+          [
+            342.02,
+            122.0
+          ],
+          [
+            360.27,
+            122.0
+          ],
+          [
+            377.85,
+            122.0
+          ],
+          [
+            395.39,
+            122.0
+          ],
+          [
+            412.68,
+            122.0
+          ]
+        ]
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            19.11,
+            122.333
+          ],
+          [
+            36.88,
+            122.333
+          ],
+          [
+            54.96,
+            122.333
+          ],
+          [
+            73.06,
+            122.333
+          ]
+        ],
+        "release": [
+          [
+            19.38,
+            122.333
+          ],
+          [
+            37.57,
+            122.333
+          ],
+          [
+            55.69,
+            122.333
+          ],
+          [
+            73.16,
+            122.333
+          ],
+          [
+            91.31,
+            122.333
+          ],
+          [
+            109.45,
+            122.333
+          ],
+          [
+            127.58,
+            122.333
+          ],
+          [
+            145.72,
+            122.333
+          ],
+          [
+            163.86,
+            122.333
+          ],
+          [
+            181.98,
+            122.333
+          ],
+          [
+            200.11,
+            122.333
+          ],
+          [
+            218.25,
+            122.333
+          ],
+          [
+            236.36,
+            122.333
+          ],
+          [
+            254.49,
+            122.333
+          ],
+          [
+            272.17,
+            122.333
+          ],
+          [
+            290.31,
+            122.333
+          ],
+          [
+            308.14,
+            122.333
+          ],
+          [
+            326.45,
+            122.333
+          ],
+          [
+            344.01,
+            122.333
+          ],
+          [
+            361.43,
+            122.333
+          ],
+          [
+            379.67,
+            122.333
+          ],
+          [
+            396.64,
+            122.333
+          ],
+          [
+            414.9,
+            122.333
+          ]
+        ]
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            19.08,
+            122.333
+          ],
+          [
+            37.26,
+            122.333
+          ],
+          [
+            55.38,
+            122.333
+          ],
+          [
+            72.31,
+            122.333
+          ]
+        ],
+        "release": []
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            20.11,
+            122.333
+          ]
+        ],
+        "release": [
+          [
+            19.23,
+            122.333
+          ],
+          [
+            37.44,
+            122.0
+          ],
+          [
+            55.59,
+            122.0
+          ],
+          [
+            73.6,
+            122.0
+          ],
+          [
+            91.71,
+            122.0
+          ],
+          [
+            108.59,
+            122.0
+          ],
+          [
+            126.84,
+            122.0
+          ],
+          [
+            145.06,
+            122.0
+          ],
+          [
+            163.05,
+            122.0
+          ],
+          [
+            179.4,
+            122.0
+          ],
+          [
+            196.74,
+            122.0
+          ],
+          [
+            214.78,
+            122.0
+          ],
+          [
+            232.43,
+            122.0
+          ],
+          [
+            250.45,
+            122.0
+          ],
+          [
+            267.37,
+            122.0
+          ],
+          [
+            285.69,
+            122.0
+          ],
+          [
+            303.86,
+            122.0
+          ],
+          [
+            320.39,
+            122.0
+          ],
+          [
+            336.68,
+            122.0
+          ],
+          [
+            354.76,
+            122.0
+          ],
+          [
+            372.96,
+            122.0
+          ],
+          [
+            391.22,
+            122.0
+          ],
+          [
+            409.41,
+            122.0
+          ]
+        ]
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            17.23,
+            122.333
+          ],
+          [
+            35.4,
+            122.333
+          ],
+          [
+            53.51,
+            122.333
+          ],
+          [
+            71.61,
+            122.333
+          ],
+          [
+            89.72,
+            124.667
+          ],
+          [
+            107.81,
+            124.667
+          ],
+          [
+            125.79,
+            132.667
+          ],
+          [
+            143.01,
+            132.667
+          ],
+          [
+            161.11,
+            132.667
+          ],
+          [
+            179.21,
+            137.333
+          ],
+          [
+            196.45,
+            137.333
+          ],
+          [
+            214.57,
+            137.333
+          ],
+          [
+            232.71,
+            138.0
+          ],
+          [
+            250.94,
+            138.0
+          ],
+          [
+            269.25,
+            138.0
+          ],
+          [
+            287.47,
+            138.0
+          ],
+          [
+            305.71,
+            138.0
+          ],
+          [
+            323.92,
+            138.0
+          ],
+          [
+            342.16,
+            137.333
+          ],
+          [
+            359.94,
+            137.333
+          ],
+          [
+            378.22,
+            137.333
+          ],
+          [
+            396.04,
+            137.333
+          ],
+          [
+            413.59,
+            137.333
+          ]
+        ],
+        "release": [
+          [
+            21.69,
+            137.333
+          ],
+          [
+            38.36,
+            137.333
+          ],
+          [
+            55.05,
+            135.333
+          ],
+          [
+            71.78,
+            133.333
+          ],
+          [
+            88.36,
+            131.333
+          ],
+          [
+            106.57,
+            128.667
+          ],
+          [
+            124.8,
+            126.0
+          ],
+          [
+            142.98,
+            124.667
+          ],
+          [
+            159.67,
+            123.333
+          ],
+          [
+            177.91,
+            122.333
+          ],
+          [
+            196.17,
+            120.667
+          ],
+          [
+            214.41,
+            120.0
+          ],
+          [
+            232.56,
+            119.333
+          ],
+          [
+            250.81,
+            120.0
+          ],
+          [
+            269.21,
+            120.0
+          ],
+          [
+            287.24,
+            120.667
+          ],
+          [
+            305.52,
+            120.667
+          ],
+          [
+            323.32,
+            121.333
+          ],
+          [
+            341.58,
+            121.333
+          ],
+          [
+            359.8,
+            121.333
+          ],
+          [
+            378.03,
+            121.667
+          ],
+          [
+            394.39,
+            122.0
+          ],
+          [
+            411.93,
+            122.333
+          ]
+        ]
+      }
+    ],
+    "frames": [
+      [
+        322,
+        342,
+        425
+      ],
+      [
+        637,
+        660,
+        734
+      ],
+      [
+        1880,
+        1906,
+        1912
+      ],
+      [
+        2814,
+        2840,
+        2846
+      ]
+    ]
+  },
+  "dark": {
+    "conditions": {
+      "backdrop": "dark",
+      "device": "iPhone18,3",
+      "fixture": "handoff",
+      "height": 874,
+      "increaseContrast": false,
+      "markerY": 666,
+      "maximumFramesPerSecond": 60,
+      "os": "Version 27.3 (Build 24C64)",
+      "platform": "iOS",
+      "reduceMotion": false,
+      "reduceTransparency": false,
+      "releaseProbe": true,
+      "scale": 3,
+      "tabDirectionProbe": false,
+      "tabPositionProbe": false,
+      "tabPressProbe": false,
+      "tabReleaseProbe": false,
+      "tabSweepProbe": false,
+      "width": 402
+    },
+    "contacts": [
+      {
+        "control": "fixed",
+        "gesture": "double",
+        "tapCount": 1,
+        "gapMs": null,
+        "deliveryGapMs": null,
+        "start": [
+          201,
+          186.667
+        ],
+        "travel": [
+          0,
+          0.0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 77.137,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          0,
+          1
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "fixed",
+        "gesture": "double",
+        "tapCount": 2,
+        "gapMs": 0.0,
+        "deliveryGapMs": 1.893,
+        "start": [
+          201,
+          186.667
+        ],
+        "travel": [
+          0,
+          0.0
+        ],
+        "durationMs": 50.0,
+        "liftDeliveredMs": 60.281,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 409.25,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          1,
+          2
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "fixed",
+        "gesture": "triple",
+        "tapCount": 1,
+        "gapMs": 1537.284,
+        "deliveryGapMs": 1529.15,
+        "start": [
+          201,
+          186.667
+        ],
+        "travel": [
+          0,
+          0.0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 89.422,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          2,
+          3
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "fixed",
+        "gesture": "triple",
+        "tapCount": 2,
+        "gapMs": 0.0,
+        "deliveryGapMs": 1.262,
+        "start": [
+          201,
+          186.667
+        ],
+        "travel": [
+          0,
+          0.0
+        ],
+        "durationMs": 50.0,
+        "liftDeliveredMs": 56.098,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          3,
+          4
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "fixed",
+        "gesture": "triple",
+        "tapCount": 3,
+        "gapMs": 0.0,
+        "deliveryGapMs": 1.504,
+        "start": [
+          201,
+          186.667
+        ],
+        "travel": [
+          0,
+          0.0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 72.683,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 408.443,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          4,
+          5
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "fixed",
+        "gesture": "shortHold",
+        "tapCount": 1,
+        "gapMs": 1522.863,
+        "deliveryGapMs": 1518.782,
+        "start": [
+          201,
+          186.667
+        ],
+        "travel": [
+          0,
+          0.0
+        ],
+        "durationMs": 233.333,
+        "liftDeliveredMs": 250.907,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 415.756,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          5,
+          6
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "double",
+        "tapCount": 1,
+        "gapMs": 1550.762,
+        "deliveryGapMs": 1535.794,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 82.932,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          6,
+          7
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "double",
+        "tapCount": 2,
+        "gapMs": 0.0,
+        "deliveryGapMs": 1.335,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 50.0,
+        "liftDeliveredMs": 65.737,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 407.782,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          7,
+          7
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "triple",
+        "tapCount": 1,
+        "gapMs": 1542.231,
+        "deliveryGapMs": 1528.803,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 73.824,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          7,
+          8
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "triple",
+        "tapCount": 2,
+        "gapMs": 0.0,
+        "deliveryGapMs": 1.23,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 50.0,
+        "liftDeliveredMs": 56.605,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          8,
+          8
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "triple",
+        "tapCount": 3,
+        "gapMs": 0.0,
+        "deliveryGapMs": 1.661,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 73.824,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 406.342,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          8,
+          9
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "shortHold",
+        "tapCount": 1,
+        "gapMs": 1524.407,
+        "deliveryGapMs": 1519.453,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 233.333,
+        "liftDeliveredMs": 251.021,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 407.733,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          9,
+          10
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "tap",
+        "tapCount": 1,
+        "gapMs": 1566.673,
+        "deliveryGapMs": 1551.212,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 82.786,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 411.159,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          10,
+          11
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "coordinateDouble",
+        "tapCount": 1,
+        "gapMs": 1561.576,
+        "deliveryGapMs": 1547.984,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 88.068,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          11,
+          12
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "coordinateDouble",
+        "tapCount": 2,
+        "gapMs": 0.0,
+        "deliveryGapMs": 1.293,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 50.0,
+        "liftDeliveredMs": 70.643,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 408.068,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          12,
+          12
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "hold",
+        "tapCount": 1,
+        "gapMs": 1567.802,
+        "deliveryGapMs": 1551.197,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 733.333,
+        "liftDeliveredMs": 754.75,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 410.83,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          12,
+          13
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "early",
+        "tapCount": 1,
+        "gapMs": 1575.024,
+        "deliveryGapMs": 1555.818,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          -148
+        ],
+        "durationMs": 1283.333,
+        "liftDeliveredMs": 1295.843,
+        "moveMs": 100.0,
+        "tenPtMs": 133.333,
+        "tenPtDeliveredMs": 145.533,
+        "releaseMs": 406.635,
+        "scroll": [
+          0,
+          0,
+          138,
+          138,
+          138
+        ],
+        "actions": [
+          13,
+          13
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 1576.644,
+        "deliveryGapMs": 1565.575,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 952.094,
+        "moveMs": 133.333,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 167.818,
+        "releaseMs": 402.168,
+        "scroll": [
+          138,
+          -32,
+          138,
+          -32,
+          -2.333
+        ],
+        "actions": [
+          13,
+          13
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1246.461,
+        "deliveryGapMs": 1230.276,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 88.524,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          13,
+          14
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "recovery",
+        "tapCount": 2,
+        "gapMs": 0.0,
+        "deliveryGapMs": 1.199,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 50.0,
+        "liftDeliveredMs": 71.483,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 406.349,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          14,
+          14
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "held",
+        "tapCount": 1,
+        "gapMs": 1587.036,
+        "deliveryGapMs": 1567.805,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          -148
+        ],
+        "durationMs": 1933.333,
+        "liftDeliveredMs": 1952.358,
+        "moveMs": 750.0,
+        "tenPtMs": 782.672,
+        "tenPtDeliveredMs": 785.466,
+        "releaseMs": 406.884,
+        "scroll": [
+          0,
+          0,
+          138,
+          138,
+          138
+        ],
+        "actions": [
+          14,
+          14
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 1571.927,
+        "deliveryGapMs": 1565.566,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.021,
+        "liftDeliveredMs": 946.455,
+        "moveMs": 133.333,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 162.247,
+        "releaseMs": 409.857,
+        "scroll": [
+          138,
+          -32,
+          138,
+          -32,
+          -2.333
+        ],
+        "actions": [
+          14,
+          14
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1220.342,
+        "deliveryGapMs": 1209.193,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 76.407,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          14,
+          15
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "scrolling",
+        "gesture": "recovery",
+        "tapCount": 2,
+        "gapMs": 0.0,
+        "deliveryGapMs": 1.288,
+        "start": [
+          201,
+          437
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 49.059,
+        "liftDeliveredMs": 59.148,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 409.361,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          0,
+          0
+        ],
+        "steps": []
+      },
+      {
+        "control": "plus",
+        "gesture": "tap",
+        "tapCount": 1,
+        "gapMs": 1545.012,
+        "deliveryGapMs": 1536.317,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 84.323,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 403.839,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          0,
+          1
+        ],
+        "steps": [
+          [
+            84.061,
+            1
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "double",
+        "tapCount": 1,
+        "gapMs": 860.11,
+        "deliveryGapMs": 843.861,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 88.351,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          1,
+          2
+        ],
+        "steps": [
+          [
+            88.118,
+            2
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "double",
+        "tapCount": 2,
+        "gapMs": 0.0,
+        "deliveryGapMs": 0.919,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          0
+        ],
+        "durationMs": 50.0,
+        "liftDeliveredMs": 71.495,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 411.35,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          2,
+          3
+        ],
+        "steps": [
+          [
+            71.217,
+            3
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "hold",
+        "tapCount": 1,
+        "gapMs": 860.187,
+        "deliveryGapMs": 840.027,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          0
+        ],
+        "durationMs": 1366.667,
+        "liftDeliveredMs": 1378.712,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 400.057,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          3,
+          5
+        ],
+        "steps": [
+          [
+            653.681,
+            4
+          ],
+          [
+            1155.651,
+            5
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "cross",
+        "tapCount": 1,
+        "gapMs": 880.896,
+        "deliveryGapMs": 870.3,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          -46.333,
+          0
+        ],
+        "durationMs": 1533.333,
+        "liftDeliveredMs": 1547.976,
+        "moveMs": 150.0,
+        "tenPtMs": 182.373,
+        "tenPtDeliveredMs": 197.11,
+        "releaseMs": 414.54,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          5,
+          3
+        ],
+        "steps": [
+          [
+            653.84,
+            4
+          ],
+          [
+            1156.26,
+            3
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "reverse",
+        "tapCount": 1,
+        "gapMs": 893.71,
+        "deliveryGapMs": 882.961,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          -46.333,
+          0
+        ],
+        "durationMs": 2766.667,
+        "liftDeliveredMs": 2770.515,
+        "moveMs": 1383.333,
+        "tenPtMs": 1416.667,
+        "tenPtDeliveredMs": 1436.939,
+        "releaseMs": 409.471,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          3,
+          1
+        ],
+        "steps": [
+          [
+            656.387,
+            4
+          ],
+          [
+            1156.837,
+            5
+          ],
+          [
+            1658.633,
+            4
+          ],
+          [
+            2160.098,
+            3
+          ],
+          [
+            2662.554,
+            2
+          ],
+          [
+            2764.824,
+            1
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "early",
+        "tapCount": 1,
+        "gapMs": 876.742,
+        "deliveryGapMs": 874.322,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          -148
+        ],
+        "durationMs": 1283.333,
+        "liftDeliveredMs": 1294.375,
+        "moveMs": 100.0,
+        "tenPtMs": 133.333,
+        "tenPtDeliveredMs": 143.544,
+        "releaseMs": 411.307,
+        "scroll": [
+          0,
+          0,
+          138,
+          138,
+          138
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          1,
+          1
+        ],
+        "steps": []
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 877.485,
+        "deliveryGapMs": 867.825,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 949.874,
+        "moveMs": 133.333,
+        "tenPtMs": 149.09,
+        "tenPtDeliveredMs": 165.767,
+        "releaseMs": 410.683,
+        "scroll": [
+          138,
+          -32,
+          138,
+          -32,
+          -2.333
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          1,
+          1
+        ],
+        "steps": []
+      },
+      {
+        "control": "plus",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1222.568,
+        "deliveryGapMs": 1207.577,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 76.758,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 411.922,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          1,
+          2
+        ],
+        "steps": [
+          [
+            76.488,
+            2
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "slow",
+        "tapCount": 1,
+        "gapMs": 875.698,
+        "deliveryGapMs": 867.138,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          -148
+        ],
+        "durationMs": 2766.667,
+        "liftDeliveredMs": 2784.724,
+        "moveMs": 100.0,
+        "tenPtMs": 250.0,
+        "tenPtDeliveredMs": 267.967,
+        "releaseMs": 409.397,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          2,
+          2
+        ],
+        "steps": []
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 878.423,
+        "deliveryGapMs": 861.775,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 939.471,
+        "moveMs": 116.667,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 156.682,
+        "releaseMs": 410.397,
+        "scroll": [
+          0,
+          -97,
+          0,
+          -97,
+          -3.333
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          2,
+          2
+        ],
+        "steps": []
+      },
+      {
+        "control": "plus",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1275.472,
+        "deliveryGapMs": 1270.843,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 80.506,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 410.966,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          2,
+          3
+        ],
+        "steps": [
+          [
+            80.279,
+            3
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "delayed",
+        "tapCount": 1,
+        "gapMs": 911.784,
+        "deliveryGapMs": 900.226,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          -148
+        ],
+        "durationMs": 1433.333,
+        "liftDeliveredMs": 1452.64,
+        "moveMs": 250.0,
+        "tenPtMs": 283.333,
+        "tenPtDeliveredMs": 302.102,
+        "releaseMs": 416.848,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          3,
+          3
+        ],
+        "steps": []
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 873.095,
+        "deliveryGapMs": 866.401,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 945.838,
+        "moveMs": 133.333,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 162.126,
+        "releaseMs": 412.56,
+        "scroll": [
+          0,
+          -97,
+          0,
+          -97,
+          -3.333
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          3,
+          3
+        ],
+        "steps": []
+      },
+      {
+        "control": "plus",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1276.538,
+        "deliveryGapMs": 1266.783,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 85.704,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 411.958,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          3,
+          4
+        ],
+        "steps": [
+          [
+            85.477,
+            4
+          ]
+        ]
+      },
+      {
+        "control": "plus",
+        "gesture": "held",
+        "tapCount": 1,
+        "gapMs": 883.482,
+        "deliveryGapMs": 866.957,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          -148
+        ],
+        "durationMs": 2583.333,
+        "liftDeliveredMs": 2602.424,
+        "moveMs": 1383.333,
+        "tenPtMs": 1416.667,
+        "tenPtDeliveredMs": 1435.719,
+        "releaseMs": 414.162,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          4,
+          6
+        ],
+        "steps": [
+          [
+            655.369,
+            5
+          ],
+          [
+            1157.659,
+            6
+          ]
+        ]
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 877.005,
+        "deliveryGapMs": 859.329,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 942.176,
+        "moveMs": 133.285,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 158.49,
+        "releaseMs": 409.609,
+        "scroll": [
+          0,
+          -97,
+          0,
+          -97,
+          -3.333
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          6,
+          6
+        ],
+        "steps": []
+      },
+      {
+        "control": "plus",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1273.63,
+        "deliveryGapMs": 1266.472,
+        "start": [
+          224.333,
+          537
+        ],
+        "travel": [
+          0.0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 84.799,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 414.184,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          6,
+          7
+        ],
+        "steps": [
+          [
+            84.585,
+            7
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "tap",
+        "tapCount": 1,
+        "gapMs": 864.623,
+        "deliveryGapMs": 847.911,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 87.079,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 414.859,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          7,
+          6
+        ],
+        "steps": [
+          [
+            86.834,
+            6
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "double",
+        "tapCount": 1,
+        "gapMs": 866.516,
+        "deliveryGapMs": 847.59,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 87.098,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 0,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          6,
+          5
+        ],
+        "steps": [
+          [
+            86.889,
+            5
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "double",
+        "tapCount": 2,
+        "gapMs": 0.0,
+        "deliveryGapMs": 0.993,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 50.0,
+        "liftDeliveredMs": 70.446,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 411.174,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          5,
+          4
+        ],
+        "steps": [
+          [
+            70.135,
+            4
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "hold",
+        "tapCount": 1,
+        "gapMs": 880.811,
+        "deliveryGapMs": 861.92,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 1366.667,
+        "liftDeliveredMs": 1373.6,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 408.768,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          4,
+          2
+        ],
+        "steps": [
+          [
+            654.363,
+            3
+          ],
+          [
+            1156.259,
+            2
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "cross",
+        "tapCount": 1,
+        "gapMs": 921.209,
+        "deliveryGapMs": 916.407,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          46.333,
+          0
+        ],
+        "durationMs": 1533.333,
+        "liftDeliveredMs": 1552.312,
+        "moveMs": 150.0,
+        "tenPtMs": 183.333,
+        "tenPtDeliveredMs": 201.435,
+        "releaseMs": 410.123,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          2,
+          4
+        ],
+        "steps": [
+          [
+            656.14,
+            3
+          ],
+          [
+            1158.327,
+            4
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "reverse",
+        "tapCount": 1,
+        "gapMs": 923.268,
+        "deliveryGapMs": 905.843,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          46.333,
+          0
+        ],
+        "durationMs": 2766.667,
+        "liftDeliveredMs": 2780.296,
+        "moveMs": 1383.333,
+        "tenPtMs": 1416.172,
+        "tenPtDeliveredMs": 1429.482,
+        "releaseMs": 410.553,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          4,
+          6
+        ],
+        "steps": [
+          [
+            654.313,
+            3
+          ],
+          [
+            1155.863,
+            2
+          ],
+          [
+            1656.879,
+            3
+          ],
+          [
+            2157.794,
+            4
+          ],
+          [
+            2660.209,
+            5
+          ],
+          [
+            2761.723,
+            6
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "early",
+        "tapCount": 1,
+        "gapMs": 891.875,
+        "deliveryGapMs": 881.825,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          -148
+        ],
+        "durationMs": 1283.333,
+        "liftDeliveredMs": 1303.851,
+        "moveMs": 100.0,
+        "tenPtMs": 133.333,
+        "tenPtDeliveredMs": 139.623,
+        "releaseMs": 411.719,
+        "scroll": [
+          0,
+          0,
+          138,
+          138,
+          138
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          6,
+          6
+        ],
+        "steps": []
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 894.879,
+        "deliveryGapMs": 875.734,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 942.802,
+        "moveMs": 133.333,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 158.099,
+        "releaseMs": 409.622,
+        "scroll": [
+          138,
+          -32,
+          138,
+          -32,
+          -2.333
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          6,
+          6
+        ],
+        "steps": []
+      },
+      {
+        "control": "minus",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1243.817,
+        "deliveryGapMs": 1235.894,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 81.374,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 410.462,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          6,
+          5
+        ],
+        "steps": [
+          [
+            81.139,
+            5
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "slow",
+        "tapCount": 1,
+        "gapMs": 921.039,
+        "deliveryGapMs": 907.877,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          -148
+        ],
+        "durationMs": 2766.389,
+        "liftDeliveredMs": 2777.012,
+        "moveMs": 100.0,
+        "tenPtMs": 250.0,
+        "tenPtDeliveredMs": 260.634,
+        "releaseMs": 415.845,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          5,
+          5
+        ],
+        "steps": []
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 893.408,
+        "deliveryGapMs": 884.163,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 950.714,
+        "moveMs": 133.034,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 167.063,
+        "releaseMs": 411.93,
+        "scroll": [
+          0,
+          -97,
+          0,
+          -97,
+          -3.333
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          5,
+          5
+        ],
+        "steps": []
+      },
+      {
+        "control": "minus",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1298.601,
+        "deliveryGapMs": 1283.211,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 85.154,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 411.5,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          5,
+          4
+        ],
+        "steps": [
+          [
+            84.883,
+            4
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "delayed",
+        "tapCount": 1,
+        "gapMs": 881.945,
+        "deliveryGapMs": 866.923,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          -148
+        ],
+        "durationMs": 1433.333,
+        "liftDeliveredMs": 1454.503,
+        "moveMs": 250.0,
+        "tenPtMs": 283.333,
+        "tenPtDeliveredMs": 288.036,
+        "releaseMs": 417.131,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          4,
+          4
+        ],
+        "steps": []
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 886.525,
+        "deliveryGapMs": 866.692,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 950.711,
+        "moveMs": 133.333,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 166.661,
+        "releaseMs": 401.29,
+        "scroll": [
+          0,
+          -97,
+          0,
+          -97,
+          -3.333
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          4,
+          4
+        ],
+        "steps": []
+      },
+      {
+        "control": "minus",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1282.584,
+        "deliveryGapMs": 1282.744,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 84.167,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 416.963,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          4,
+          3
+        ],
+        "steps": [
+          [
+            83.945,
+            3
+          ]
+        ]
+      },
+      {
+        "control": "minus",
+        "gesture": "held",
+        "tapCount": 1,
+        "gapMs": 894.748,
+        "deliveryGapMs": 878.624,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          -148
+        ],
+        "durationMs": 2583.333,
+        "liftDeliveredMs": 2589.797,
+        "moveMs": 1366.667,
+        "tenPtMs": 1416.667,
+        "tenPtDeliveredMs": 1423.846,
+        "releaseMs": 408.414,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          3,
+          1
+        ],
+        "steps": [
+          [
+            654.674,
+            2
+          ],
+          [
+            1155.669,
+            1
+          ]
+        ]
+      },
+      {
+        "control": "background",
+        "gesture": "reset",
+        "tapCount": 1,
+        "gapMs": 869.386,
+        "deliveryGapMs": 866.369,
+        "start": [
+          42,
+          307
+        ],
+        "travel": [
+          0,
+          208.333
+        ],
+        "durationMs": 933.333,
+        "liftDeliveredMs": 954.087,
+        "moveMs": 133.333,
+        "tenPtMs": 150.0,
+        "tenPtDeliveredMs": 170.086,
+        "releaseMs": 409.703,
+        "scroll": [
+          0,
+          -97,
+          0,
+          -97,
+          -3.333
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          1,
+          1
+        ],
+        "steps": []
+      },
+      {
+        "control": "minus",
+        "gesture": "recovery",
+        "tapCount": 1,
+        "gapMs": 1281.529,
+        "deliveryGapMs": 1262.136,
+        "start": [
+          178,
+          537
+        ],
+        "travel": [
+          0,
+          0
+        ],
+        "durationMs": 66.667,
+        "liftDeliveredMs": 71.682,
+        "moveMs": null,
+        "tenPtMs": null,
+        "tenPtDeliveredMs": null,
+        "releaseMs": 400.028,
+        "scroll": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "actions": [
+          15,
+          15
+        ],
+        "quantity": [
+          1,
+          0
+        ],
+        "steps": [
+          [
+            71.467,
+            0
+          ]
+        ]
+      }
+    ],
+    "optics": [
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            23.81,
+            122.333
+          ],
+          [
+            41.65,
+            122.333
+          ]
+        ],
+        "release": []
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            20.97,
+            125.0
+          ],
+          [
+            39.22,
+            125.0
+          ]
+        ],
+        "release": [
+          [
+            19.8,
+            128.667
+          ],
+          [
+            36.13,
+            127.333
+          ],
+          [
+            54.25,
+            126.667
+          ],
+          [
+            72.4,
+            126.0
+          ],
+          [
+            89.32,
+            124.667
+          ],
+          [
+            105.98,
+            124.0
+          ],
+          [
+            124.11,
+            123.667
+          ],
+          [
+            142.25,
+            122.667
+          ],
+          [
+            160.35,
+            122.0
+          ],
+          [
+            176.94,
+            122.0
+          ],
+          [
+            195.06,
+            121.333
+          ],
+          [
+            213.18,
+            120.667
+          ],
+          [
+            229.5,
+            120.667
+          ],
+          [
+            247.61,
+            120.667
+          ],
+          [
+            265.7,
+            121.333
+          ],
+          [
+            283.81,
+            121.333
+          ],
+          [
+            301.9,
+            121.333
+          ],
+          [
+            319.99,
+            122.0
+          ],
+          [
+            338.06,
+            122.0
+          ],
+          [
+            356.17,
+            122.0
+          ],
+          [
+            373.01,
+            122.333
+          ],
+          [
+            391.1,
+            122.333
+          ],
+          [
+            409.25,
+            122.333
+          ]
+        ]
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            18.61,
+            122.333
+          ],
+          [
+            36.84,
+            122.333
+          ],
+          [
+            54.64,
+            125.0
+          ],
+          [
+            71.66,
+            125.0
+          ]
+        ],
+        "release": []
+      },
+      {
+        "beforePt": 125.0,
+        "press": [
+          [
+            19.99,
+            132.0
+          ]
+        ],
+        "release": []
+      },
+      {
+        "beforePt": 132.0,
+        "press": [
+          [
+            19.58,
+            132.0
+          ],
+          [
+            37.78,
+            136.667
+          ],
+          [
+            55.88,
+            136.667
+          ]
+        ],
+        "release": [
+          [
+            19.78,
+            134.667
+          ],
+          [
+            37.98,
+            130.0
+          ],
+          [
+            56.07,
+            127.333
+          ],
+          [
+            73.37,
+            125.333
+          ],
+          [
+            91.52,
+            124.0
+          ],
+          [
+            109.74,
+            122.0
+          ],
+          [
+            127.97,
+            121.333
+          ],
+          [
+            146.19,
+            120.667
+          ],
+          [
+            163.21,
+            120.0
+          ],
+          [
+            181.33,
+            119.333
+          ],
+          [
+            199.55,
+            120.0
+          ],
+          [
+            217.72,
+            120.0
+          ],
+          [
+            235.85,
+            120.667
+          ],
+          [
+            252.81,
+            120.667
+          ],
+          [
+            269.47,
+            120.667
+          ],
+          [
+            287.65,
+            121.333
+          ],
+          [
+            304.46,
+            122.0
+          ],
+          [
+            322.69,
+            122.0
+          ],
+          [
+            339.45,
+            122.0
+          ],
+          [
+            356.7,
+            122.0
+          ],
+          [
+            374.67,
+            122.0
+          ],
+          [
+            391.96,
+            122.0
+          ],
+          [
+            408.44,
+            122.0
+          ]
+        ]
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            19.13,
+            122.333
+          ],
+          [
+            37.28,
+            122.333
+          ],
+          [
+            54.65,
+            122.333
+          ],
+          [
+            70.93,
+            122.333
+          ],
+          [
+            89.03,
+            125.0
+          ],
+          [
+            105.91,
+            125.0
+          ],
+          [
+            123.7,
+            132.0
+          ],
+          [
+            140.43,
+            132.0
+          ],
+          [
+            158.58,
+            132.0
+          ],
+          [
+            176.73,
+            132.0
+          ],
+          [
+            194.94,
+            136.667
+          ],
+          [
+            211.44,
+            136.667
+          ],
+          [
+            229.34,
+            136.667
+          ]
+        ],
+        "release": [
+          [
+            21.49,
+            138.0
+          ],
+          [
+            38.5,
+            134.0
+          ],
+          [
+            56.7,
+            130.0
+          ],
+          [
+            73.92,
+            126.667
+          ],
+          [
+            91.58,
+            124.667
+          ],
+          [
+            109.32,
+            123.333
+          ],
+          [
+            126.58,
+            122.333
+          ],
+          [
+            144.82,
+            120.667
+          ],
+          [
+            162.28,
+            120.0
+          ],
+          [
+            180.49,
+            119.333
+          ],
+          [
+            198.57,
+            119.333
+          ],
+          [
+            216.82,
+            120.0
+          ],
+          [
+            235.0,
+            120.0
+          ],
+          [
+            252.5,
+            120.667
+          ],
+          [
+            269.59,
+            120.667
+          ],
+          [
+            287.78,
+            121.333
+          ],
+          [
+            306.54,
+            121.333
+          ],
+          [
+            324.77,
+            122.0
+          ],
+          [
+            342.78,
+            122.0
+          ],
+          [
+            361.05,
+            122.0
+          ],
+          [
+            379.3,
+            122.0
+          ],
+          [
+            397.54,
+            122.0
+          ],
+          [
+            415.76,
+            122.0
+          ]
+        ]
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            19.41,
+            122.333
+          ],
+          [
+            37.59,
+            122.333
+          ],
+          [
+            54.47,
+            122.333
+          ],
+          [
+            71.19,
+            122.333
+          ]
+        ],
+        "release": []
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            18.74,
+            122.0
+          ],
+          [
+            35.13,
+            122.0
+          ]
+        ],
+        "release": [
+          [
+            20.65,
+            122.0
+          ],
+          [
+            38.85,
+            122.0
+          ],
+          [
+            56.96,
+            122.0
+          ],
+          [
+            73.34,
+            122.0
+          ],
+          [
+            89.63,
+            122.0
+          ],
+          [
+            106.31,
+            122.0
+          ],
+          [
+            123.02,
+            122.0
+          ],
+          [
+            141.23,
+            122.0
+          ],
+          [
+            157.57,
+            122.0
+          ],
+          [
+            174.5,
+            122.0
+          ],
+          [
+            191.12,
+            122.0
+          ],
+          [
+            209.35,
+            122.0
+          ],
+          [
+            227.52,
+            122.0
+          ],
+          [
+            245.68,
+            122.0
+          ],
+          [
+            263.86,
+            122.333
+          ],
+          [
+            282.04,
+            122.333
+          ],
+          [
+            300.19,
+            122.333
+          ],
+          [
+            318.31,
+            122.333
+          ],
+          [
+            336.45,
+            122.333
+          ],
+          [
+            353.53,
+            122.333
+          ],
+          [
+            371.51,
+            122.333
+          ],
+          [
+            389.65,
+            122.333
+          ],
+          [
+            407.78,
+            122.333
+          ]
+        ]
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            19.13,
+            122.333
+          ],
+          [
+            37.31,
+            122.333
+          ],
+          [
+            54.17,
+            122.333
+          ]
+        ],
+        "release": []
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            19.89,
+            122.333
+          ],
+          [
+            38.09,
+            122.333
+          ]
+        ],
+        "release": []
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            18.21,
+            125.0
+          ],
+          [
+            36.42,
+            125.0
+          ],
+          [
+            54.54,
+            125.0
+          ]
+        ],
+        "release": [
+          [
+            19.99,
+            127.333
+          ],
+          [
+            36.39,
+            127.333
+          ],
+          [
+            53.5,
+            126.0
+          ],
+          [
+            71.62,
+            124.667
+          ],
+          [
+            89.07,
+            124.0
+          ],
+          [
+            107.21,
+            123.333
+          ],
+          [
+            124.03,
+            122.667
+          ],
+          [
+            142.31,
+            121.333
+          ],
+          [
+            160.28,
+            121.333
+          ],
+          [
+            177.81,
+            121.333
+          ],
+          [
+            196.05,
+            120.667
+          ],
+          [
+            214.25,
+            120.667
+          ],
+          [
+            232.37,
+            120.667
+          ],
+          [
+            249.45,
+            121.333
+          ],
+          [
+            266.26,
+            121.333
+          ],
+          [
+            282.8,
+            121.333
+          ],
+          [
+            299.53,
+            121.333
+          ],
+          [
+            317.64,
+            121.333
+          ],
+          [
+            335.76,
+            122.333
+          ],
+          [
+            353.85,
+            122.333
+          ],
+          [
+            371.94,
+            122.333
+          ],
+          [
+            389.67,
+            122.333
+          ],
+          [
+            406.34,
+            122.0
+          ]
+        ]
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            19.05,
+            122.333
+          ],
+          [
+            37.23,
+            122.333
+          ],
+          [
+            55.34,
+            122.333
+          ],
+          [
+            72.34,
+            122.333
+          ],
+          [
+            90.42,
+            125.0
+          ],
+          [
+            108.53,
+            125.0
+          ],
+          [
+            126.59,
+            132.0
+          ],
+          [
+            144.38,
+            132.0
+          ],
+          [
+            161.58,
+            132.0
+          ],
+          [
+            180.28,
+            137.333
+          ],
+          [
+            198.44,
+            137.333
+          ],
+          [
+            216.6,
+            137.333
+          ],
+          [
+            234.78,
+            138.0
+          ]
+        ],
+        "release": [
+          [
+            21.41,
+            134.0
+          ],
+          [
+            39.62,
+            128.667
+          ],
+          [
+            57.77,
+            128.667
+          ],
+          [
+            75.96,
+            126.667
+          ],
+          [
+            93.76,
+            124.667
+          ],
+          [
+            111.01,
+            122.0
+          ],
+          [
+            129.25,
+            122.0
+          ],
+          [
+            145.94,
+            120.667
+          ],
+          [
+            162.47,
+            120.0
+          ],
+          [
+            178.79,
+            119.333
+          ],
+          [
+            196.03,
+            119.333
+          ],
+          [
+            214.24,
+            120.0
+          ],
+          [
+            233.31,
+            120.0
+          ],
+          [
+            249.77,
+            121.0
+          ],
+          [
+            267.96,
+            120.667
+          ],
+          [
+            284.67,
+            121.333
+          ],
+          [
+            302.88,
+            121.333
+          ],
+          [
+            320.22,
+            122.0
+          ],
+          [
+            337.99,
+            122.333
+          ],
+          [
+            354.67,
+            122.0
+          ],
+          [
+            372.29,
+            122.0
+          ],
+          [
+            390.49,
+            122.0
+          ],
+          [
+            407.73,
+            122.0
+          ]
+        ]
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            18.75,
+            122.333
+          ],
+          [
+            36.95,
+            122.333
+          ],
+          [
+            53.17,
+            122.333
+          ],
+          [
+            71.26,
+            122.333
+          ]
+        ],
+        "release": [
+          [
+            20.05,
+            122.333
+          ],
+          [
+            36.29,
+            122.333
+          ],
+          [
+            54.4,
+            122.333
+          ],
+          [
+            72.53,
+            122.333
+          ],
+          [
+            89.5,
+            122.333
+          ],
+          [
+            107.62,
+            122.333
+          ],
+          [
+            124.14,
+            122.333
+          ],
+          [
+            141.03,
+            122.333
+          ],
+          [
+            159.25,
+            122.333
+          ],
+          [
+            176.2,
+            122.333
+          ],
+          [
+            194.42,
+            122.333
+          ],
+          [
+            212.6,
+            122.333
+          ],
+          [
+            230.78,
+            122.333
+          ],
+          [
+            249.06,
+            122.333
+          ],
+          [
+            266.67,
+            122.333
+          ],
+          [
+            284.08,
+            122.333
+          ],
+          [
+            302.27,
+            122.333
+          ],
+          [
+            320.36,
+            122.333
+          ],
+          [
+            338.47,
+            122.333
+          ],
+          [
+            356.66,
+            122.333
+          ],
+          [
+            374.73,
+            122.333
+          ],
+          [
+            392.95,
+            122.333
+          ],
+          [
+            411.16,
+            122.333
+          ]
+        ]
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            18.31,
+            122.333
+          ],
+          [
+            34.94,
+            122.333
+          ],
+          [
+            53.03,
+            122.333
+          ],
+          [
+            70.09,
+            122.333
+          ]
+        ],
+        "release": []
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            19.56,
+            122.333
+          ],
+          [
+            37.85,
+            122.333
+          ]
+        ],
+        "release": [
+          [
+            19.24,
+            122.333
+          ],
+          [
+            37.48,
+            122.333
+          ],
+          [
+            55.04,
+            122.333
+          ],
+          [
+            73.15,
+            122.333
+          ],
+          [
+            91.27,
+            122.333
+          ],
+          [
+            109.32,
+            122.333
+          ],
+          [
+            127.46,
+            122.333
+          ],
+          [
+            144.58,
+            122.333
+          ],
+          [
+            161.26,
+            122.333
+          ],
+          [
+            179.44,
+            122.333
+          ],
+          [
+            195.61,
+            122.333
+          ],
+          [
+            213.71,
+            122.333
+          ],
+          [
+            231.86,
+            122.333
+          ],
+          [
+            250.12,
+            122.333
+          ],
+          [
+            266.53,
+            122.333
+          ],
+          [
+            283.75,
+            122.333
+          ],
+          [
+            302.05,
+            122.333
+          ],
+          [
+            319.5,
+            122.333
+          ],
+          [
+            337.59,
+            122.333
+          ],
+          [
+            355.73,
+            122.333
+          ],
+          [
+            373.2,
+            122.333
+          ],
+          [
+            390.13,
+            122.333
+          ],
+          [
+            408.07,
+            122.333
+          ]
+        ]
+      },
+      {
+        "beforePt": 122.333,
+        "press": [
+          [
+            18.72,
+            122.333
+          ],
+          [
+            36.92,
+            122.333
+          ],
+          [
+            55.02,
+            122.333
+          ],
+          [
+            72.1,
+            122.333
+          ],
+          [
+            88.69,
+            124.667
+          ],
+          [
+            106.8,
+            124.667
+          ],
+          [
+            124.88,
+            132.0
+          ],
+          [
+            142.84,
+            132.0
+          ],
+          [
+            160.51,
+            132.0
+          ],
+          [
+            178.43,
+            132.0
+          ],
+          [
+            196.53,
+            136.667
+          ],
+          [
+            214.68,
+            136.667
+          ],
+          [
+            232.88,
+            138.0
+          ],
+          [
+            251.01,
+            138.0
+          ],
+          [
+            268.85,
+            138.0
+          ],
+          [
+            287.45,
+            138.0
+          ],
+          [
+            305.74,
+            138.0
+          ],
+          [
+            323.93,
+            137.333
+          ],
+          [
+            340.35,
+            137.333
+          ],
+          [
+            357.37,
+            137.333
+          ],
+          [
+            374.96,
+            137.333
+          ],
+          [
+            392.91,
+            137.333
+          ],
+          [
+            411.02,
+            137.333
+          ]
+        ],
+        "release": [
+          [
+            21.13,
+            137.333
+          ],
+          [
+            38.23,
+            137.333
+          ],
+          [
+            56.44,
+            135.0
+          ],
+          [
+            74.64,
+            133.333
+          ],
+          [
+            92.88,
+            131.333
+          ],
+          [
+            111.17,
+            128.667
+          ],
+          [
+            127.77,
+            126.667
+          ],
+          [
+            144.94,
+            124.667
+          ],
+          [
+            162.14,
+            123.0
+          ],
+          [
+            179.55,
+            122.333
+          ],
+          [
+            197.09,
+            120.667
+          ],
+          [
+            215.48,
+            120.0
+          ],
+          [
+            233.66,
+            119.667
+          ],
+          [
+            251.37,
+            119.667
+          ],
+          [
+            268.5,
+            120.0
+          ],
+          [
+            286.47,
+            120.667
+          ],
+          [
+            303.92,
+            120.667
+          ],
+          [
+            321.4,
+            120.667
+          ],
+          [
+            339.64,
+            121.333
+          ],
+          [
+            356.21,
+            121.333
+          ],
+          [
+            374.4,
+            122.0
+          ],
+          [
+            392.61,
+            122.0
+          ],
+          [
+            410.83,
+            122.0
+          ]
+        ]
+      }
+    ],
+    "frames": [
+      [
+        330,
+        351,
+        435
+      ],
+      [
+        635,
+        656,
+        729
+      ],
+      [
+        1943,
+        1969,
+        1974
+      ],
+      [
+        2937,
+        2964,
+        2969
+      ]
+    ]
+  }
+}
