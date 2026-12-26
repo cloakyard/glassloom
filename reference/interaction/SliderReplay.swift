@@ -19,6 +19,8 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, stepped
     try await stream.startCapture()
     let start = CMClockGetTime(CMClockGetHostTimeClock()).seconds
     func elapsed() -> Double { (CMClockGetTime(CMClockGetHostTimeClock()).seconds - start) * 1000 }
+    let regrip = ProcessInfo.processInfo.environment["GLASS_SLIDER_REGRIP"] == "1"
+    var values = [Int32]()
     var events = [[String: Any]]()
     var x: CGFloat = stepped ? 205 : 180
     func phase(_ name: String, _ type: NSEvent.EventType?, _ to: CGFloat,
@@ -33,8 +35,23 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, stepped
         }
         try await Task.sleep(for: .milliseconds(hold))
         events.append(["name": name, "from": from, "to": to, "times": times, "end": elapsed()])
+        if regrip { values.append(await command(0)) }
     }
-    if stepped {
+    if regrip {
+        // Catch the returning lens at the same stop. Each 58 pt stroke
+        // spans exactly a quarter of the continuous thumb's 232 pt path.
+        guard !stepped else { throw ReplayError(message: "Re-grip requires a continuous slider") }
+        try await phase("rest", nil, 180)
+        let holds = [(18, 44), (50, 80), (105, 110), (160, 80), (230, 44), (420, 110)]
+        for (leg, (pause, gap)) in holds.enumerated() {
+            let target: CGFloat = leg.isMultiple(of: 2) ? 238 : 180
+            try await phase("press-\(leg)", .leftMouseDown, x, hold: 240)
+            try await phase("drag-\(leg)", .leftMouseDragged, target, steps: 4, interval: 18, hold: pause)
+            try await phase("drop-\(leg)", .leftMouseUp, target, hold: gap)
+            try await phase("catch-\(leg)", .leftMouseDown, target, hold: 260)
+            try await phase("release-\(leg)", .leftMouseUp, target, hold: 260)
+        }
+    } else if stepped {
         try await phase("rest", nil, 205)
         try await phase("lift", .leftMouseDown, 205)
         for leg in 0..<8 {
@@ -64,6 +81,7 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, stepped
         "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
         "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency,
         "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast]
+    if regrip { receipt["phaseValues"] = values }
     if stepped {
         let count = await command(5)
         var values = [Int32]()

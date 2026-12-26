@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare two smooth two-drawable builds against the same SwiftUI window recording."""
+"""Compare two builds against the same SwiftUI window recording."""
 import argparse
 import hashlib
 import json
@@ -19,17 +19,25 @@ travel = runpy.run_path(str(ROOT/"scripts/verify-slider-travel.py"))
 stepped = runpy.run_path(str(ROOT/"scripts/verify-stepped-swiftui.py"))
 tracking = travel["tracking"]
 LABELS = ("before", "swiftui", "after")
+TRACKING = ("continuous", "stepped")
+REGRIP = ("regrip", "regrip-double")
 
 
-def cases():
-    for style in ("continuous", "stepped"):
+def cases(styles=TRACKING):
+    for style in styles:
         for order in ("first", "reverse"):
             for theme in ("light", "dark"):
                 forward = (order == "first") == (theme == "light")
                 yield style, order, theme, LABELS if forward else LABELS[::-1]
 
 
-def capture(root, before, after):
+def schedule(style, label):
+    if label == "swiftui":
+        return label
+    return "smooth" if style == "regrip" else "smooth-double"
+
+
+def capture(root, before, after, styles=TRACKING):
     def digest(path):
         return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -42,7 +50,7 @@ def capture(root, before, after):
                     "reference/interaction/SliderReplay.swift", "reference/interaction/SliderReference.swift",
                     "-target", f"{platform.machine()}-apple-macos26.0", "-o", native], cwd=ROOT, check=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith("GLASS_SLIDER_")}
-    for style, order, theme, labels in cases():
+    for style, order, theme, labels in cases(styles):
         for label in labels:
             folder = root/style/order/theme/label
             folder.mkdir(parents=True)
@@ -50,30 +58,40 @@ def capture(root, before, after):
             conditions = dict(env)
             if style == "stepped":
                 conditions["GLASS_SLIDER_STEPPED"] = "1"
+            if style in REGRIP:
+                conditions["GLASS_SLIDER_REGRIP"] = "1"
+            conditions["GLASS_SLIDER_SCHEDULE"] = schedule(style, label)
             if label == "swiftui":
                 command = [native, folder, theme] + (["--stepped"] if style == "stepped" else [])
-                conditions["GLASS_SLIDER_SCHEDULE"] = label
             else:
                 build = before if label == "before" else after
                 if digest(build) != builds[label]:
                     raise RuntimeError(f"{label} probe changed during capture")
                 command = [build, "--capture-slider-motion", folder, theme]
-                conditions["GLASS_SLIDER_SCHEDULE"] = "smooth-double"
             subprocess.run(command, env=conditions, cwd=ROOT, check=True)
 
 
-def verify(root, dest=None):
+def verify(root, dest=None, styles=TRACKING):
+    if any(style in REGRIP for style in styles):
+        regrip = runpy.run_path(str(ROOT/"scripts/verify-slider-regrip.py"))
     builds = json.loads((root/"builds.json").read_text())
     assert set(builds) == {"before", "after"} and builds["before"] != builds["after"]
     runs, summary, versions = {}, {}, set()
-    for style, order, theme, labels in cases():
+    for style, order, theme, labels in cases(styles):
         key = f"{style}/{order}/{theme}"
         runs[key] = rows = {"launch_order": list(labels)}
         for label in ("swiftui", "before", "after"):
             relative = Path(key)/label
             folder = root/relative
-            mode = label if label == "swiftui" else "smooth-double"
-            if style == "continuous":
+            mode = schedule(style, label)
+            if style in REGRIP:
+                run, row = regrip["recording"](folder, theme, mode)
+                versions.add(run.os)
+                if label == "swiftui":
+                    reference = run
+                else:
+                    row.update(regrip["compare"](reference, run))
+            elif style == "continuous":
                 run, row = tracking["checked"](folder, theme, mode)
                 versions.add(run.os)
                 row.update(tracking["timing"](run), **travel["intermediate"](run, mode))
@@ -96,13 +114,21 @@ def verify(root, dest=None):
                 target.mkdir(parents=True, exist_ok=True)
                 for file in ("settled.png", "timeline.json"):
                     shutil.copyfile(folder/file, target/file)
-                if style == "continuous":
+                if style != "stepped":
                     Image.fromarray(run.rows).save(target/"sections.png")
                 else:
                     shutil.copyfile(folder/"sections.png", target/"sections.png")
     assert len(versions) == 1, ("Expected a common macOS version", versions)
-    for style in ("continuous", "stepped"):
+    for style in styles:
         samples = [row for key, row in runs.items() if key.startswith(style+"/")]
+        if style in REGRIP:
+            summary[style] = {
+                key: {
+                    label: round(float(np.mean([r[label][key] for r in samples])), 3)
+                    for label in ("before", "after")
+                } for key in ("drop_mae_pt", "catch_mae_pt", "release_mae_pt", "trough_mae_pt")
+            }
+            continue
         summary[style] = {
             label: round(float(np.mean([r[label]["mae_pt"] for r in samples])), 3)
             for label in ("before", "after")
@@ -123,14 +149,17 @@ def main():
     group.add_argument("--check-recorded", type=Path)
     group.add_argument("--grade", type=Path)
     parser.add_argument("--pack", type=Path)
+    parser.add_argument("--regrip", action="store_true",
+                        help="Record six interrupted releases at both smooth buffering depths")
     args = parser.parse_args()
+    styles = REGRIP if args.regrip else TRACKING
     root = args.check_recorded or args.grade
     if args.probes:
         (ROOT/"target").mkdir(exist_ok=True)
         root = Path(tempfile.mkdtemp(dir=ROOT/"target", prefix="slider-pacing."))
         print(root, flush=True)
-        capture(root, *(p.resolve() for p in args.probes))
-    report = verify(root, args.pack)
+        capture(root, *(p.resolve() for p in args.probes), styles=styles)
+    report = verify(root, args.pack, styles)
     path = root/"results.json"
     if args.check_recorded:
         assert json.loads(path.read_text()) == report
@@ -138,7 +167,7 @@ def main():
         path.write_text(json.dumps(report, indent=2)+"\n")
     if args.pack:
         shutil.copyfile(root/"builds.json", args.pack/"builds.json")
-        assert verify(args.pack) == report
+        assert verify(args.pack, styles=styles) == report
         shutil.copyfile(path, args.pack/"results.json")
     print(json.dumps(report["summary"], indent=2))
 

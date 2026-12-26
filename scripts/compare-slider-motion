@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 tracking=
 case "${1:-}" in --tracking|--travel|--stepped|--geometry) tracking=$1; shift ;; esac
-unset GLASS_SLIDER_SCHEDULE GLASS_SLIDER_STEPPED GLASS_SLIDER_GEOMETRY
+unset GLASS_SLIDER_REGRIP GLASS_SLIDER_SCHEDULE GLASS_SLIDER_STEPPED GLASS_SLIDER_GEOMETRY
 if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-slider-motion [--tracking|--travel|--stepped|--geometry] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
