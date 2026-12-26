@@ -1,0 +1,232 @@
+// Run with node site/scripts/test-touch-scroll.mjs [unpacked glassloom-web directory].
+// Trace the paths in CatalogTests.testScrollTracking with Chromium's own
+// scroll arbitration. Synthetic PointerEvents cannot start a native pan.
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {mkdtemp,readdir,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import {chromium} from "playwright";
+
+const root = fileURLToPath(new URL("../../",import.meta.url));
+const controls = [
+  ["Toggle",.25,.75,[1,1,50]],
+  ["Picker",.5,5/6,[0,2,50]],
+  ["Slider",.5,.93,[0,1,100]],
+];
+const original = [0,1,50];
+
+async function fixture() {
+  const {mountSwitch,mountPicker,mountMediaSlider,mountTouchSlider} = await import("/index.mjs");
+  const host = document.body.appendChild(document.createElement("main"));
+  host.style.cssText = "width:390px;height:610px;overflow:auto";
+  const content = host.appendChild(document.createElement("section"));
+  content.style.cssText = "display:flex;flex-direction:column;gap:40px;width:288px;margin:auto;padding:184px 0 750px";
+  content.innerHTML = '<strong>Route controls</strong><span style="align-self:center"><input type="checkbox" role="switch" aria-label="Depth alerts"></span>'+
+    '<div class="gl-segmented" role="radiogroup" aria-label="Range">'+
+    ["Near","Mid","Far"].map(s=>'<button type="button" role="radio">'+s+'</button>').join("")+
+    '</div><div><input type="range" min="0" max="100" value="50" step="25" aria-label="Level"></div>'+
+    '<input type="range" min="0" max="100" value="50" step="25" aria-label="Plain level" style="margin:0;height:44px">';
+  const [,wrap,group,rail,plain] = content.children;
+  const fields = {Toggle:wrap.firstChild,Picker:group,Slider:rail.firstChild};
+  const {Toggle,Slider} = fields;
+  let selection = 1, trace, start, x, y;
+  mountSwitch(Toggle);
+  const picker = mountPicker(group,i=>{
+    trace.changes.push(["Picker",i]);
+    selection = i;
+    picker.update(i);
+  });
+  picker.update(selection);
+  const grip = {onBegin:()=>trace.edits.push("begin"),onEnd:()=>trace.edits.push("end")};
+  mountMediaSlider(Slider,grip);
+  mountTouchSlider(plain,grip);
+  const values = ()=>[Number(Toggle.checked),selection,fields.Slider.valueAsNumber];
+  Toggle.onchange = ()=>trace.changes.push(["Toggle",Number(Toggle.checked)]);
+  for (const field of [Slider,plain]) {
+    field.onchange = ()=>trace.changes.push(["Slider",field.valueAsNumber]);
+    field.oninput = ()=>trace.inputs.push(field.valueAsNumber);
+  }
+  // Count clicks visible to the application after compatibility suppression.
+  host.addEventListener("click",e=>trace.clicks.push([e.target.tagName,e.detail,e.isTrusted]));
+  host.addEventListener("scroll",()=>{ trace.peak = Math.max(trace.peak,host.scrollTop); });
+  host.addEventListener("touchmove",e=>{
+    trace.prevented ||= e.defaultPrevented;
+    trace.multi ||= e.touches.length>1;
+  },{passive:true});
+  for (const type of ["pointerdown","pointermove","pointercancel","pointerup"]) host.addEventListener(type,e=>{
+    if (!e.isPrimary) return;
+    trace.trusted &&= e.isTrusted && e.pointerType==="touch";
+    if (type==="pointerdown") {
+      start = e.timeStamp;
+      x = e.clientX;
+      y = e.clientY;
+      trace.hit = fields[trace.name].contains(e.target);
+      trace.action = getComputedStyle(fields[trace.name]).touchAction;
+    } else if (type==="pointermove") {
+      trace.moveMs ??= Math.round(e.timeStamp-start);
+      // The first 8 px sample locks an axis. The 10 px pan decision
+      // can occur in a later packet, including a coalesced sample.
+      if (trace.panMs==null) {
+        for (const point of [...e.getCoalescedEvents(),e]) {
+          if (Math.max(Math.abs(point.clientX-x),Math.abs(point.clientY-y))<10) continue;
+          trace.panMs = Math.round(1000*(point.timeStamp-start))/1000;
+          break;
+        }
+      }
+    } else {
+      trace.ended = type;
+      trace.endMs = Math.round(e.timeStamp-start);
+    }
+  },true);
+  return {
+    reset() { host.scrollTop = 0; },
+    point(name,fraction,plainRail) {
+      fields.Slider = plainRail ? plain : Slider;
+      trace = {name,before:values(),changes:[],clicks:[],inputs:[],edits:[],peak:0,trusted:true,prevented:false,multi:false};
+      const b = fields[name].getBoundingClientRect();
+      return {x:b.left+b.width*fraction,y:b.top+b.height/2,width:b.width};
+    },
+    read:()=>({...trace,after:values(),scroll:host.scrollTop,scale:visualViewport.scale}),
+  };
+}
+
+function verify(row) {
+  const {name,phase,holdMs,moveMs,ended,prevented,scroll,peak,scale} = row;
+  const index = controls.findIndex(([key])=>key===name);
+  const changed = controls[index][3];
+  const slide = phase==="right" || phase==="left";
+  const returning = phase==="reset" || phase==="left";
+  const pinch = phase==="pinch", media = phase==="media-rail", rail = media || phase==="rail";
+  const pan = holdMs===80 && (rail || (phase==="up" && name!=="Slider"));
+  const commit = slide || phase==="reset" || (name==="Toggle" && phase==="up" && holdMs===720);
+  const expected = commit && !returning ? changed : original;
+  const label = [name,phase,holdMs].join(" ");
+  assert(row.trusted && row.hit,label+" missed the intended control");
+  assert.deepEqual(row.before,returning ? changed : original,label);
+  assert.equal(row.earlyActions,0,label+" activated before lift");
+  assert.deepEqual(row.after,expected,label);
+  assert.deepEqual(row.changes,commit ? [[name,expected[index]]] : [],label);
+  assert.deepEqual(row.clicks,commit && name==="Toggle" ? [["INPUT",0,false]] : [],label);
+  // The media thumb can lift on contact without publishing a value.
+  // The plain rail stays put. The media rail opts into an immediate
+  // preview, which must roll back even when the browser never takes over.
+  const scrub = name==="Slider" && slide;
+  assert.deepEqual(row.inputs,scrub ? [75,expected[index]] : media ? [75,50] : [],label);
+  if (rail) {
+    const preview = media ? 75 : 50;
+    // A browser pan cancels before lift. A retained media grip restores
+    // the starting value at lift, verified above in the final binding.
+    assert.deepEqual(row.levels,{down:preview,held:preview,beforeLift:pan ? 50 : preview},label);
+  }
+  if (scrub || row.edits.length) assert.deepEqual(row.edits,["begin","end"],label);
+  assert.equal(row.multi,pinch,label);
+  if (phase!=="reset") {
+    assert(moveMs>=holdMs-2,label+" missing or premature first move");
+    if (holdMs===80) assert(row.panMs<150,label+" short move reached 10 px late");
+  }
+  if (pinch) {
+    // Chromium's range input can consume the gesture itself even without
+    // Glassloom. Report its scale and check that the app left zoom available.
+    assert(!prevented && row.action.includes("pinch-zoom"),label);
+    assert(ended==="pointercancel" || ended==="pointerup",label);
+    if (name!=="Slider") assert(scale>1,label+" did not zoom");
+    return;
+  }
+  assert.equal(ended,pan ? "pointercancel" : "pointerup",label);
+  assert.equal(prevented,(phase==="up" || rail) && !pan,label);
+  if (pan) assert(scroll>100 && scroll<=148 && peak<=148,label+" did not pan");
+  else assert.equal(Math.max(peak,scroll),0,label);
+}
+
+async function run(unpacked) {
+  const scratch = await mkdtemp(join(tmpdir(),"glassloom-scroll-"));
+  let browser;
+  try {
+    const web = unpacked ? resolve(unpacked) : join(scratch,"web");
+    if (!unpacked) execFileSync(process.execPath,["ports/web/build.mjs",web],{cwd:root});
+    const versions = (await readdir(web)).filter(n=>/^glassloom-[a-f0-9]{16}$/.test(n));
+    assert.equal(versions.length,1,"Expected one versioned module directory");
+    const version = versions[0];
+    browser = await chromium.launch();
+    const viewport = {width:414,height:760};
+    const page = await browser.newPage({viewport,hasTouch:true,isMobile:true});
+    await page.route("http://localhost/**",route=>{
+      const path = new URL(route.request().url()).pathname;
+      if (path==="/") return route.fulfill({contentType:"text/html",body:
+        '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/layout.css"><body></body>'});
+      return route.fulfill({path:join(web,version,path)});
+    });
+    await page.goto("http://localhost/");
+    const panel = await page.evaluateHandle(fixture);
+    const session = await page.context().newCDPSession(page);
+    const send = (type,...touchPoints)=>session.send("Input.dispatchTouchEvent",{type,touchPoints});
+    const samples = [];
+    async function gesture(name,phase,holdMs,from,to=from) {
+      // Reset only the host offset. Carry the actual bindings, focus and
+      // contact history into the next gesture on the same mounted controls.
+      await panel.evaluate(p=>p.reset());
+      await page.waitForTimeout(100);
+      const {x,y,width} = await panel.evaluate((p,args)=>p.point(...args),[name,from,phase==="rail"]);
+      const levels = phase==="rail" || phase==="media-rail" ? {} : undefined;
+      await send("touchStart",{x,y,id:1});
+      if (levels) levels.down = await panel.evaluate(p=>p.read().after[2]);
+      await page.waitForTimeout(holdMs);
+      if (levels) levels.held = await panel.evaluate(p=>p.read().after[2]);
+      if (phase==="pinch") {
+        const pair = d=>[{x:x-d,y,id:1},{x:x+55+d,y,id:2}];
+        await send("touchStart",...pair(0));
+        for (let i=1;i<=7;i++) {
+          await page.waitForTimeout(26);
+          await send("touchMove",...pair(i*15));
+        }
+      } else if (phase!=="reset") {
+        // Aim for the fixture's 300 pt/s and 550 ms hold at the destination.
+        const dx = (to-from)*width, dy = to===from ? -148 : 0;
+        const distance = Math.hypot(dx,dy), steps = Math.ceil(distance/8);
+        const begin = performance.now();
+        for (let i=1;i<=steps;i++) {
+          const wait = begin+(i-1)*distance/steps/.3-performance.now();
+          if (wait>0) await page.waitForTimeout(wait);
+          await send("touchMove",{x:x+dx*i/steps,y:y+dy*i/steps,id:1});
+        }
+        await page.waitForTimeout(550);
+      }
+      // Range input previews are allowed. Activation and final change
+      // events belong to release, including after a stationary hold.
+      const held = await panel.evaluate(p=>p.read());
+      if (levels) levels.beforeLift = held.after[2];
+      const earlyActions = held.changes.length + held.clicks.length;
+      await send("touchEnd");
+      await page.waitForTimeout(200);
+      const row = {phase,holdMs,earlyActions,levels,...await panel.evaluate(p=>p.read())};
+      samples.push(row);
+      if (phase==="pinch") await session.send("Emulation.setPageScaleFactor",{pageScaleFactor:1});
+      return row;
+    }
+    for (const [name,from,to] of controls) {
+      await gesture(name,"up",80,from);
+      const held = await gesture(name,"up",720,from);
+      if (name==="Toggle" && held.after[0]) await gesture(name,"reset",60,to);
+      await gesture(name,"right",450,from,to);
+      await gesture(name,"left",450,to,from);
+    }
+    for (const phase of ["rail","media-rail"])
+      for (const hold of [80,720]) await gesture("Slider",phase,hold,.75);
+    for (const [name,from] of controls) await gesture(name,"pinch",65,from);
+    assert.deepEqual(await page.pageErrors(),[]);
+    return {version,chromium:browser.version(),platform:process.platform,
+      os:process.platform==="darwin" ? execFileSync("sw_vers",["-productVersion"],{encoding:"utf8"}).trim() : undefined,
+      input:"Chromium Input.dispatchTouchEvent",viewport,
+      scope:"CatalogTests.testScrollTracking paths in CSS pixels. Web grip callbacks can precede a value edit. The range pinch checks permission and reports the observed zoom.",samples};
+  } finally {
+    await browser?.close();
+    await rm(scratch,{recursive:true,force:true});
+  }
+}
+
+const report = await run(process.argv[2] ?? process.env.GLASSLOOM_WEB_PACKAGE);
+try { report.samples.forEach(verify); }
+catch (error) { console.error(JSON.stringify(report.samples)); throw error; }
+console.log(JSON.stringify(report,null,2));
