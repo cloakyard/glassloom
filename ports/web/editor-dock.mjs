@@ -19,8 +19,13 @@ export function dockOptions(options) {
   spring.tabletSwitch = createSpring({duration:spring.tabletSwitchDuration ?? duration*.45});
   // The touch outline is still settling after the center arrives.
   // One free oscillation gives it a softer return than reversing travel.
-  spring.outline = createSpring({duration:spring.switchShapeDuration ?? duration*1.3,bounce:.75});
-  spring.outlineEnd = spring.outline.firstZero(0,spring.outline.omega,true);
+  const pressPeriod = duration*.65;
+  function outline(period,delay) {
+    const wave = createSpring({duration:spring.switchShapeDuration ?? period,bounce:.75});
+    return {wave,delay,end:wave.firstZero(0,wave.omega,true)};
+  }
+  spring.phoneOutline = outline(duration,pressPeriod/5);
+  spring.tabletOutline = outline(duration*1.3,pressPeriod/4);
   // The two touch bars trail a steady 85 pt/s stroke by about 6 pt.
   // Independent of the longer spring that lands on a destination.
   spring.follow = createSpring({duration:spring.followDuration ?? Math.min(180,duration)});
@@ -34,9 +39,7 @@ export function dockOptions(options) {
   if (spring.widthTransition !== undefined &&
       (!Number.isFinite(spring.widthTransition) || spring.widthTransition <= 0 || spring.widthTransition > 1))
     throw new RangeError("Expected a tab width transition above zero and at most one");
-  const pressPeriod = duration*.65;
   const press = createSpring({duration:pressPeriod,bounce:spring.bounce});
-  spring.outlineDelay = pressPeriod/4;
   const minimum = spring.minimumLift ?? Math.min(72,duration*.25);
   const release = createSpring({duration:spring.releaseDuration ?? duration*.65,
     bounce:spring.releaseBounce ?? spring.bounce});
@@ -95,17 +98,18 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
   function outlineAt(now,pressure) {
     if (!impulse) return 0;
     const elapsed = Math.max(0,now-impulse.start);
-    const t = Math.max(0,elapsed-spring.outlineDelay);
-    if ((!impulse.speed && elapsed>=320) || t>=spring.outlineEnd || (!held && !pressure)) {
+    const {curve,speed} = impulse;
+    const t = speed ? Math.max(0,elapsed-curve.delay) : 0;
+    if ((speed ? t>=curve.end : elapsed>=320) || (!held && !pressure)) {
       impulse = undefined;
       return 0;
     }
     // Pressure opens the glass before the directional change becomes
     // visible. Preserve the last painted shape through a second touch.
     const carry = impulse.from ? impulse.from*Math.exp(-elapsed/65) : 0;
-    if (!impulse.speed || !t) return carry;
-    const wave = spring.outline.sample(0,0,impulse.speed,t);
-    return carry+wave.value*pressure**4;
+    if (!t) return carry;
+    const wave = curve.wave.sample(0,0,speed,t);
+    return carry+wave.value*(impulse.tablet ? pressure**4 : pressure);
   }
   function relaxOutline(now) {
     if (impulse?.speed) impulse = outline ? {start:now,from:outline,speed:0} : undefined;
@@ -164,13 +168,15 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     get flex() { return flex; },
     resist,
     switchAt(now,distance,width,tablet) {
-      if (!spring.outline.omega || !distance || !spring.lift) return;
-      // A long tablet switch widens going right and narrows going left.
-      // On the phone both directions initially flatten. Small corrections
-      // should carry proportionately less energy than a whole slot.
+      const curve = tablet ? spring.tabletOutline : spring.phoneOutline;
+      if (!curve.wave.omega || !distance || !spring.lift) return;
+      // Held switches on the bottom phone bar compress going right.
+      // The top tablet bar widens in that direction. On both layouts
+      // the physical displacement includes any change in slot width.
       const slots = Math.abs(distance)/Math.max(1,width);
-      const amount = tablet ? Math.sign(distance)*Math.min(2,slots) : .8*Math.min(1,slots);
-      impulse = {start:now,from:outline,speed:amount*spring.outline.omega};
+      const amount = tablet ? Math.min(2,slots) : -1.5*Math.min(1,slots);
+      const speed = Math.sign(distance)*amount*curve.wave.omega;
+      impulse = {start:now,from:outline,curve,tablet,speed};
     },
     press(box,started = win.performance.now(),glideLift) {
       if (!spring.lift || !spring.duration) return;

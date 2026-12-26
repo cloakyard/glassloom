@@ -1657,20 +1657,24 @@ export async function checkPressMotion(page,src) {
         }
         try {
           // The outline follows a different clock from center travel.
-          // A phone flattens in either direction. A tablet follows the
-          // physical direction, including when the tab order is mirrored.
+          // The bottom and top bars flex in opposite directions for
+          // the same physical switch, including with mirrored controls.
           send("down",to,edit);
           const switchMotion = dock.indicator.getAnimations()[0];
           switchMotion.pause();
           const seek = (ms,dt) => {
             switchMotion.currentTime = Math.min(ms,switchMotion.effect.getTiming().duration);
             sample(dt);
-            return dock.sweep;
+            return {sweep:dock.sweep,height:face.getBoundingClientRect().height};
           };
-          const sign = size===340 ? 1 : side;
-          if (seek(40,40)!==0 || seek(166,126)*sign<.35 || seek(380,214)*sign>=0 ||
-              seek(600,220)!==0 || dock.value!==view.id || center(edit.getBoundingClientRect())!==to)
-            throw Error("Touch switch lost its lift, rebound or fixed target "+[size,dir,dock.sweep]);
+          const sign = size===340 ? -side : side;
+          const opening = seek(40,40), crest = seek(166,126);
+          const comingBack = seek(340,174), rest = seek(600,260);
+          if (opening.sweep!==0 || crest.sweep*sign<.35 || comingBack.sweep*sign>=0 || rest.sweep!==0 ||
+              (rest.height-crest.height)*sign<1 || (comingBack.height-rest.height)*sign<=0 ||
+              dock.value!==view.id || center(edit.getBoundingClientRect())!==to)
+            throw Error("Touch switch lost its lift, rebound or fixed target "+
+              JSON.stringify({size,dir,opening,crest,comingBack,rest}));
           send("cancel",to,edit);
           for (const animation of dock.indicator.getAnimations()) animation.finish();
           sample(800);
