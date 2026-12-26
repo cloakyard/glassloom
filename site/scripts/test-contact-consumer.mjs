@@ -521,7 +521,7 @@ async function checkReducedControls(page,src) {
 // browser click, including after the panel becomes available again.
 async function checkPanelInput(page,src) {
   const panel = await page.evaluateHandle(async src=>{
-    const {mountStepper,mountSwitch,mountTabDock,mountSplitPanes} = await import(src);
+    const {mountStepper,mountSwitch,mountTabDock,mountSplitPanes,mountGlassButton,mountPopover,mountPicker} = await import(src);
     const host = document.body.appendChild(document.createElement("div"));
     host.style.cssText = "position:fixed;top:4px;left:4px;width:300px;z-index:2147483647";
     const root = host.attachShadow({mode:"open"});
@@ -529,8 +529,10 @@ async function checkPanelInput(page,src) {
       '<input hidden type="number" value="0"><span><button>−</button><button>+</button></span>'+
       '<nav><div data-gl-section="tabs"><button role="tab" id="a" aria-controls="one">A</button>'+
       '<button role="tab" id="b" aria-controls="two">B</button></div></nav>'+
-      '<section id="one"></section><section id="two"></section><input id="editor">';
-    const [wrap,panes,field,buttons,nav,,,editor] = root.children;
+      '<section id="one"></section><section id="two"></section><input id="editor">'+
+      '<button><span>Details</span></button><dialog>Details</dialog>'+
+      '<div class="gl-segmented"><button role="radio">A</button><button role="radio">B</button></div>';
+    const [wrap,panes,field,buttons,nav,,,editor,opener,dialog,group] = root.children;
     const checkbox = wrap.firstChild, [minus,plus] = buttons.children;
     minus.type = plus.type = "button";
     await Promise.all(["layout","editor"].map(name=>new Promise((resolve,reject)=>{
@@ -545,9 +547,13 @@ async function checkPanelInput(page,src) {
     const split = mountSplitPanes(panes,{initial:100,onResize:x=>commits.push(x)});
     const stepper = mountStepper(field,{decrement:minus,increment:plus,repeatDelay:60000});
     const dock = mountTabDock(nav,{adaptive:{container:host},onChange:key=>{ commits.push(key); editor.focus(); }});
-    return {host,checkbox,plus,editor,divider:split.divider,tab:root.getElementById("b"),
+    const button = mountGlassButton(opener,{spring:{duration:0}});
+    const popup = mountPopover({opener,dialog});
+    const picker = mountPicker(group,i=>{ picker.update(i); editor.focus(); });
+    picker.update(0);
+    return {host,checkbox,plus,editor,opener,dialog,choice:group.lastChild,divider:split.divider,tab:root.getElementById("b"),
       read:()=>[checkbox.checked,field.valueAsNumber,split.value,dock.value,commits.slice()],
-      destroy(){for(const control of [dock,stepper,toggle,split]) control.destroy(); host.remove();}};
+      destroy(){for(const control of [picker,popup,button,dock,stepper,toggle,split]) control.destroy(); host.remove();}};
   },src);
   async function press(name,dx=0) {
     const [x,y] = await panel.evaluate((p,key)=>{
@@ -560,6 +566,13 @@ async function checkPanelInput(page,src) {
   }
   try {
     await panel.evaluate(p=>p.host.setAttribute("aria-disabled","true"));
+    await press("opener");
+    assert(await panel.evaluate(async p=>{
+      await new Promise(requestAnimationFrame);
+      return !p.opener.firstChild.style.getPropertyValue("--gl-pressure");
+    }),"Blocked popover button reacted to a press");
+    await page.mouse.up();
+    assert(await panel.evaluate(p=>!p.dialog.open),"Popover crossed a disabled shadow host");
     for (const key of ["checkbox","tab","divider","plus"]) {
       await press(key,key==="divider" ? 34 : 0);
       if (key==="plus") await panel.evaluate(p=>p.host.removeAttribute("aria-disabled"));
@@ -588,6 +601,13 @@ async function checkPanelInput(page,src) {
     await page.mouse.up();
     assert.deepEqual(await panel.evaluate(p=>p.read()),[true,1,134,"b",[134,"b"]]);
     assert(await panel.evaluate(p=>p.editor.matches(":focus")),"Dock overrode the host's new focus");
+    await press("choice");
+    await page.mouse.up();
+    assert(await panel.evaluate(p=>p.editor.matches(":focus") && p.choice.ariaChecked==="true"),
+      "Picker overrode the host's new focus");
+    await press("opener");
+    await page.mouse.up();
+    assert(await panel.evaluate(p=>p.dialog.open),"Enabled popover did not reopen");
   } finally {
     await panel.evaluate(p=>p.destroy());
     await panel.dispose();

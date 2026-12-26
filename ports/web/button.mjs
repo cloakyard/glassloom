@@ -1,4 +1,4 @@
-import {watchContact,watchGesture,auxiliaryPen} from "./contact.mjs";
+import {watchContact,watchGesture,auxiliaryPen,disabledRegion} from "./contact.mjs";
 import {buttonLift,controlLift} from "./spring.mjs";
 import {editorLayer} from "./surface.mjs";
 
@@ -29,7 +29,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
   const layer = editorLayer(face,() => ({role:"button",pressed,
     ...(profiles && {profiles})}));
   layer.enabled = () => !signal.aborted;
-  const disabled = () => button.matches(":disabled,[aria-disabled=true]") || !button.isConnected;
+  const disabled = () => !button.isConnected || button.matches(":disabled") || disabledRegion(button);
   function paint(now) {
     frame = undefined;
     const still = reduced.matches || !timing.duration;

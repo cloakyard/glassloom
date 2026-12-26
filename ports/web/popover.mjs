@@ -1,5 +1,5 @@
 import {availableArea, intersect} from "./editing-viewport.mjs";
-import {bindBackdropTap,touchActivation} from "./contact.mjs";
+import {bindBackdropTap,disabledRegion,touchActivation} from "./contact.mjs";
 import {touchMenuPosition} from "./menu-motion.mjs";
 import {mountTouchSlider} from "./slider.mjs";
 
@@ -32,8 +32,7 @@ function place(anchor, width, height, box, edge, rtl) {
 // A proxy can be visible while its source group is collapsed. Check the
 // command itself and explicit availability on its ancestors, not its size.
 export function commandAvailable(command) {
-  return command.isConnected && !command.hidden && !command.matches(":disabled") &&
-    !command.closest('[aria-disabled="true" i], [inert]');
+  return command.isConnected && !command.hidden && !command.matches(":disabled") && !disabledRegion(command);
 }
 
 // Track roughly one CSS pixel of movement for a partially clipped 44px

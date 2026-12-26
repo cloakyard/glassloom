@@ -133,8 +133,10 @@ export function mountPicker(group, onChange, optics = {}) {
   }
   function select(i) {
     cancel();
+    const scope = group.getRootNode(), focus = scope.activeElement;
     if (available(i) && i !== selected) onChange(i);
-    paint(true);
+    // A selection can replace the picker or transfer focus to its editor.
+    if (!controller.signal.aborted) paint(scope.activeElement===focus);
   }
   function hit(e) {
     const i = choices.indexOf(group.getRootNode().elementFromPoint(e.clientX, e.clientY)?.closest("button"));
