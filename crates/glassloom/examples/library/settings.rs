@@ -95,10 +95,13 @@ impl Settings {
                 ))),
                 is_resizable: false,
                 is_minimizable: false,
+                #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                window_background: gpui::WindowBackgroundAppearance::Transparent,
                 ..Default::default()
             },
             move |w, cx| {
                 configure(w);
+                let system_background = glassloom::use_system_window_background(w);
                 w.set_window_title("Library Settings");
                 cx.new(|cx| {
                     let profile = prefs.read(cx).profile.clone();
@@ -123,7 +126,11 @@ impl Settings {
                     })
                     .detach();
                     cx.observe(&prefs, |_, _, cx| cx.notify()).detach();
-                    SettingsView { prefs, field }
+                    SettingsView {
+                        prefs,
+                        field,
+                        system_background,
+                    }
                 })
             },
         );
@@ -131,6 +138,7 @@ impl Settings {
 }
 
 struct SettingsView {
+    system_background: bool,
     prefs: Entity<Preferences>,
     field: Entity<GlassTextField>,
 }
@@ -153,7 +161,9 @@ impl Render for SettingsView {
             .text_size(px(13.))
             .line_height(px(16.))
             .p(px(16.))
-            .bg(rgb(if dark { 0x252424 } else { 0xffffff }))
+            .when(!self.system_background, |view| {
+                view.bg(rgb(if dark { 0x252424 } else { 0xffffff }))
+            })
             .text_color(rgb(if dark { 0xf7f7f8 } else { 0x202124 }))
             .key_context("LibrarySettings")
             .on_action(|_: &CloseWindow, w, _| w.remove_window())

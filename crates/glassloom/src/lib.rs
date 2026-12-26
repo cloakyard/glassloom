@@ -101,7 +101,9 @@ mod indicators;
 mod progress_timer;
 pub use indicators::{GlassGauge, GlassProgressView};
 mod frame;
-pub use frame::{GlassBuffering, GlassFramePacing, request_glass_frame};
+pub use frame::{
+    GlassBuffering, GlassFramePacing, request_glass_frame, use_system_window_background,
+};
 mod label;
 mod launch;
 pub use label::{GlassLabel, GlassLabelStyle, GlassText};

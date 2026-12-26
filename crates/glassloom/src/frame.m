@@ -1,6 +1,17 @@
 #import <AppKit/AppKit.h>
 #import <QuartzCore/CAMetalLayer.h>
 
+// Resolve the semantic color when AppKit draws the window. This lets the
+// host follow appearance and desktop tint changes without baking a sampled
+// wallpaper color into an opaque GPUI quad.
+bool gpg_system_window_background(void *host) {
+    if (![NSThread isMainThread]) return false;
+    NSView *view = (__bridge NSView *)host;
+    if (!view.window || !view.layer || view.layer.opaque) return false;
+    view.window.backgroundColor = NSColor.windowBackgroundColor;
+    return true;
+}
+
 // Coalesce with the current AppKit transaction. Never display synchronously
 // while GPUI still holds the mutable view.
 bool gpg_request_glass_frame(void *host) {

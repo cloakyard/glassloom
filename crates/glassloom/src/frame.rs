@@ -1,5 +1,34 @@
 use gpui::Window;
 
+/// Install the system window background behind a transparent GPUI root.
+///
+/// Call once in the window factory after choosing the appearance. If this
+/// returns false, paint a fallback in the root view. Only AppKit windows
+/// with a transparent rendering layer can use the native background.
+#[must_use]
+pub fn use_system_window_background(window: &Window) -> bool {
+    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    {
+        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+        unsafe extern "C" {
+            fn gpg_system_window_background(host: *mut std::ffi::c_void) -> bool;
+        }
+        let Ok(handle) = HasWindowHandle::window_handle(window) else {
+            return false;
+        };
+        let RawWindowHandle::AppKit(view) = handle.as_raw() else {
+            return false;
+        };
+        // The view is borrowed for the duration of this main-thread call.
+        unsafe { gpg_system_window_background(view.ns_view.as_ptr()) }
+    }
+    #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+    {
+        let _ = window;
+        false
+    }
+}
+
 /// Ask the active macOS window to display an already pending GPUI update.
 ///
 /// Call once after changing a scrolling backdrop and calling `cx.notify()`
