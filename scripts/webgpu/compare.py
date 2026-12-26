@@ -1,6 +1,7 @@
 """Compare held SwiftUI crops with the Web touch shader, in points and RGB levels."""
 import argparse
 import json
+from math import ceil
 from pathlib import Path
 import runpy
 import subprocess
@@ -33,7 +34,7 @@ def captures(root):
                 continue
             control = name.split("-")[0]
             # These are the rail centers in the 320 × 78 pt Controls.swift
-            # crops on the 26.5 simulators, independent of the shader.
+            # crops, independent of the shader.
             midpoint = 39
             if control == "slider":
                 center = reader["slider_fill_end"](pixels, scale)
@@ -54,6 +55,19 @@ def lens_inset(scene):
     x = (x+.5)/scale - scene["center"]
     radius = scene["height"]/2
     return radius - np.hypot(y, np.maximum(0, abs(x) - (scene["width"]/2 - radius)))
+
+
+def lip_contrast(pixels, scene):
+    """Mean RGB difference between the lower and upper straight lips."""
+    scale = scene["scale"]
+    top = scene["midpoint"] - scene["height"]/2
+    half = (scene["width"] - scene["height"])/2
+    # Match held-controls.mjs. Include pixel centres 1 to <3 pt inside
+    # the upper edge and mirror those rows across the lens centre.
+    first, end = (ceil((top+d)*scale-.5) for d in (1, 3))
+    left, right = (ceil((scene["center"]+d)*scale-.5) for d in (-half, half))
+    mirror = round(2*scene["midpoint"]*scale)
+    return pixels[mirror-end:mirror-first, left:right].mean() - pixels[first:end, left:right].mean()
 
 
 def render(scenes, shader, folder):
@@ -83,6 +97,7 @@ def compare(root, shader, scratch, baseline=None):
     if baseline and render(scenes, baseline, previous) != rendered:
         raise SystemExit("The two shaders need identical control geometry")
     rows = []
+    lips = {}
     changes = []
     failures = []
     for index, (path, name, pixels, spacing, _) in zip(indices, frames):
@@ -97,6 +112,8 @@ def compare(root, shader, scratch, baseline=None):
         label = f"{path.parent.relative_to(root)}/{name}"
         print(f"{label}   {spacing:.3f} → {span:.3f} pt   rim {error:.2f}/255")
         rows.append((scene["name"], abs(span-spacing), error))
+        key = (scene["name"], "dark" if scene["dark"] else "light", scale)
+        lips.setdefault(key, []).append((lip_contrast(pixels, scene), lip_contrast(drawn, scene)))
         if baseline:
             old = rgb(previous, index, scale)
             old_error = np.abs(reference - old[rim]).mean()
@@ -111,6 +128,10 @@ def compare(root, shader, scratch, baseline=None):
             face = inset >= 5
             if not np.array_equal(old[face], drawn[face]):
                 failures.append(f"{label} changed pixels beyond the 5 pt bevel")
+    for (kind, theme, scale), values in sorted(lips.items()):
+        native, web = zip(*values)
+        print(f"{kind} {theme} {scale}× ({len(values)})   lower minus upper lip 1–3 pt   "
+              f"SwiftUI {min(native):.2f}–{max(native):.2f}   Web {min(web):.2f}–{max(web):.2f} /255")
     for kind in sorted({row[0] for row in rows}) + ["all"]:
         errors = [(span, rim) for control, span, rim in rows if kind in (control, "all")]
         span, rim = np.mean(errors, axis=0)

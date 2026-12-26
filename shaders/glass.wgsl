@@ -277,56 +277,36 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     let dark = material.dark > 0.5;
     let upper = max(0.0, -normal.y);
     let lower = max(0.0, normal.y);
-    var shine: f32;
-    var glow: f32;
-    if selection {
-        // The picker reflects both shoulders, even at the rounded ends.
-        shine = 0.04 + 0.50 * light * light + 0.22 * side * side;
-        shine += lip * select(0.45, 0.0, dark);
-        glow = 0.07 * shine;
-    } else if slider {
-        // Reflect the local fill before shading the upper lip. Reversed
-        // rails keep their own color on either side of the playhead.
-        if edge > 0.0 && light < 0.0 {
+
+    if !tab {
+        // The playhead folds a narrow strip of the local rail into its
+        // upper edge. Sample at the current x so reversed fills still
+        // meet directly over the value. Keep the lighting shared.
+        if slider && upper > 0.0 && rim.inset < 1.0 {
             let rail_uv = vec2f(pixel.x, material.center.y) / texture_size;
             let rail = textureSampleLevel(backdrop, filtering, rail_uv, 0.0).rgb;
-            color = mix(color, rail, edge * -light * (0.38 + 0.56 * side * side));
+            color = mix(color, rail, 0.14 * upper * (1.0 - smoothstep(0.55, 1.0, rim.inset)));
         }
-        // In dark appearance the top reflection falls away toward
-        // the right shoulder even on a uniformly coloured track.
-        let shade = select(0.43 * max(0.0, -light) * (1.0 - 0.60 * side),
-                           (0.37 - 0.26 * normal.x) * upper, dark);
-        color *= 1.0 - shade * edge - 0.08 * upper * turn * (1.0 - edge);
-        shine = select(0.10, 0.24, dark) * max(0.0, light)
-              + select(0.0, 0.04 * upper * max(0.0, normal.x), dark);
-        glow = 0.12 * shine;
-    } else if dark {
-        // The dark switch has a broad reflection along its lower lip.
-        let shoulder = upper * max(0.0, -normal.x);
-        color *= 1.0 - (0.17 + 0.22 * shoulder) * max(0.0, -light) * edge;
-        shine = 0.25 * max(0.0, light) + 0.05 * upper + 0.08 * side * edge;
-        // The brightest part of the lower reflection sits inside
-        // the rim. Keep the outer line and curved ends subdued.
-        glow = 0.17 * lower * lower * lower * (1.0 + lower * (1.0 - edge)) + 0.13 * upper * upper * upper;
-    } else {
-        let shade = saturate(-1.04 * light - 0.34 * normal.x);
-        // The narrow leading shadow clears before the broader reflection.
-        let roll = 1.0 - smoothstep(0.53, 1.17, rim.inset);
-        color *= (1.0 - shade * roll) * (1.0 - 0.09 * smoothstep(0.0, 0.8, turn) * (1.0 - edge));
-        shine = 0.24 * max(0.0, light) * (1.0 - 0.70 * lower * lower);
-        glow = 0.08 * shine;
+        // A common reflection on both horizontal lips. The lower lip
+        // carries a broader glow toward the face. Fade to a shaded arc
+        // through the end caps without changing the refracted sample.
+        let shoulder = normal.y * normal.y;
+        let facing = shoulder * shoulder;
+        let roll = smoothstep(-0.05, 0.50, rim.inset);
+        let crest = (1.0 - smoothstep(0.65, 1.60, rim.inset)) * rim.highlight;
+        let glow = 0.06 + select(0.32, 0.04, dark) * lower * (1.0 - edge);
+        let reflection = facing * (0.17 * roll * crest + glow * halo);
+        let shade = 0.12 * (1.0 - roll) + 0.08 * side * side * turn;
+        return mix(color * (1.0 - shade), vec3f(1), saturate(reflection))
+             + tint * (0.14 * saturate(crest));
     }
-    // A narrow shadow follows the upper lip. Keep it behind the
-    // reflection and fade it out before the flat face of the lens.
-    if selection || !dark {
-        color *= 1.0 - 0.09 * upper * upper * turn * (1.0 - edge) * (1.0 - lip);
-    }
-    // Retain the underlying stripe colour through the reflection. Anchor
-    // it to the green ray so neutral backdrops stay neutral. Reuse the
-    // dispersed taps above and bound the tint for boosted highlights.
+    // Tabs carry the reflection around the raised plate and its ends.
+    let shine = 0.04 + 0.50 * light * light + 0.22 * side * side + lip * select(0.45, 0.0, dark);
+    let glow = 0.07 * shine;
+    color *= 1.0 - 0.09 * upper * upper * turn * (1.0 - edge) * (1.0 - lip);
     let crest = edge * rim.highlight;
     let reflection = saturate(shine * crest + glow * halo);
-    return mix(color, vec3f(1), reflection) + tint * (select(0.14, 0.52, selection && dark) * saturate(crest));
+    return mix(color, vec3f(1), reflection) + tint * (select(0.14, 0.52, dark) * saturate(crest));
 }
 
 // Linux CPU adapters use the ordinary path only for active standalone lenses.
