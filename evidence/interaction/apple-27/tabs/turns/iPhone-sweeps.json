@@ -1,0 +1,225 @@
+{
+  "role": "calibration",
+  "conditions": {
+    "backdrop": "dark",
+    "device": "iPhone18,3",
+    "fixture": "tabs",
+    "height": 874,
+    "increaseContrast": false,
+    "markerY": 666,
+    "maximumFramesPerSecond": 60,
+    "os": "Version 27.3 (Build 24C64)",
+    "platform": "iOS",
+    "reduceMotion": false,
+    "reduceTransparency": false,
+    "releaseProbe": true,
+    "scale": 3,
+    "tabDirectionProbe": true,
+    "tabPositionProbe": true,
+    "tabPressProbe": true,
+    "tabReleaseProbe": true,
+    "tabSweepProbe": true,
+    "tabTurnProbe": true,
+    "width": 402
+  },
+  "builds": {
+    "before": {
+      "version": "glassloom-5e6f4bd6f60890d1",
+      "engine": "webkit",
+      "browser": "27.2"
+    },
+    "after": {
+      "version": "glassloom-2c428c2279678393",
+      "engine": "webkit",
+      "browser": "27.2"
+    }
+  },
+  "excluded": {
+    "repeated frames": 515,
+    "unreadable pairs": 46
+  },
+  "summary": {
+    "all": {
+      "used": 543,
+      "total": 777,
+      "before": {
+        "centerMAE": 2.021,
+        "widthMAE": 1.895,
+        "centerBias": 0.621
+      },
+      "after": {
+        "centerMAE": 1.783,
+        "widthMAE": 1.895,
+        "centerBias": 0.235
+      }
+    },
+    "light": {
+      "used": 353,
+      "total": 412,
+      "before": {
+        "centerMAE": 2.214,
+        "widthMAE": 2.101,
+        "centerBias": 1.188
+      },
+      "after": {
+        "centerMAE": 1.825,
+        "widthMAE": 2.101,
+        "centerBias": 0.711
+      }
+    },
+    "dark": {
+      "used": 190,
+      "total": 365,
+      "before": {
+        "centerMAE": 1.663,
+        "widthMAE": 1.513,
+        "centerBias": -0.432
+      },
+      "after": {
+        "centerMAE": 1.704,
+        "widthMAE": 1.513,
+        "centerBias": -0.649
+      }
+    },
+    "sweep-forward": {
+      "used": 128,
+      "total": 162,
+      "before": {
+        "centerMAE": 1.083,
+        "widthMAE": 1.071,
+        "centerBias": -0.201
+      },
+      "after": {
+        "centerMAE": 1.083,
+        "widthMAE": 1.071,
+        "centerBias": -0.201
+      }
+    },
+    "sweep-back": {
+      "used": 93,
+      "total": 139,
+      "before": {
+        "centerMAE": 1.534,
+        "widthMAE": 1.086,
+        "centerBias": -1.084
+      },
+      "after": {
+        "centerMAE": 1.534,
+        "widthMAE": 1.086,
+        "centerBias": -1.084
+      }
+    },
+    "flick-forward": {
+      "used": 53,
+      "total": 58,
+      "before": {
+        "centerMAE": 2.349,
+        "widthMAE": 2.383,
+        "centerBias": 1.032
+      },
+      "after": {
+        "centerMAE": 2.073,
+        "widthMAE": 2.383,
+        "centerBias": 0.502
+      }
+    },
+    "flick-back": {
+      "used": 40,
+      "total": 52,
+      "before": {
+        "centerMAE": 2.786,
+        "widthMAE": 2.467,
+        "centerBias": 1.173
+      },
+      "after": {
+        "centerMAE": 2.622,
+        "widthMAE": 2.467,
+        "centerBias": 0.597
+      }
+    },
+    "medium-forward": {
+      "used": 57,
+      "total": 79,
+      "before": {
+        "centerMAE": 1.278,
+        "widthMAE": 1.26,
+        "centerBias": 0.401
+      },
+      "after": {
+        "centerMAE": 1.278,
+        "widthMAE": 1.26,
+        "centerBias": 0.401
+      }
+    },
+    "medium-back": {
+      "used": 59,
+      "total": 82,
+      "before": {
+        "centerMAE": 1.589,
+        "widthMAE": 1.822,
+        "centerBias": 0.641
+      },
+      "after": {
+        "centerMAE": 1.589,
+        "widthMAE": 1.822,
+        "centerBias": 0.64
+      }
+    },
+    "repeat-forward": {
+      "used": 35,
+      "total": 64,
+      "before": {
+        "centerMAE": 2.277,
+        "widthMAE": 2.288,
+        "centerBias": 2.259
+      },
+      "after": {
+        "centerMAE": 1.924,
+        "widthMAE": 2.288,
+        "centerBias": 1.881
+      }
+    },
+    "repeat-back": {
+      "used": 29,
+      "total": 64,
+      "before": {
+        "centerMAE": 2.744,
+        "widthMAE": 2.561,
+        "centerBias": 0.553
+      },
+      "after": {
+        "centerMAE": 2.306,
+        "widthMAE": 2.561,
+        "centerBias": 0.042
+      }
+    },
+    "fast-forward": {
+      "used": 22,
+      "total": 44,
+      "before": {
+        "centerMAE": 5.266,
+        "widthMAE": 5.168,
+        "centerBias": 4.435
+      },
+      "after": {
+        "centerMAE": 3.08,
+        "widthMAE": 5.168,
+        "centerBias": 1.563
+      }
+    },
+    "fast-back": {
+      "used": 27,
+      "total": 33,
+      "before": {
+        "centerMAE": 5.133,
+        "widthMAE": 4.394,
+        "centerBias": 4.029
+      },
+      "after": {
+        "centerMAE": 3.835,
+        "widthMAE": 4.394,
+        "centerBias": 1.544
+      }
+    }
+  }
+}
