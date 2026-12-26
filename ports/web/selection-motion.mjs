@@ -1,4 +1,4 @@
-import {controlLift,createSpring} from "./spring.mjs";
+import {controlLift,createSpring,motionClock} from "./spring.mjs";
 
 // The binding, finger and travelling face can have different positions.
 // A re-grip takes the visible position, and a quiet hold needs no timer.
@@ -12,7 +12,8 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
   const contrast = win.matchMedia("(forced-colors: active), (prefers-contrast: more)");
   let frame = 0, position = goal(), displayed = position, velocity = 0, grip;
   let destination = position;
-  let sampledAt = 0;
+  const clock = motionClock(win);
+  let sampledAt = 0, activation;
   const instant = () => !timing.duration || reduced.matches || contrast.matches;
   // Only the two-stop rail has elastic overtravel. Keep its solid
   // thumb inside the stops both on a preference change and on new input.
@@ -76,7 +77,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
   // reverse an in-flight spring between paints. Finish the old interval
   // before following the new binding, preserving its release velocity.
   function commit(next) {
-    const now = win.performance.now();
+    const now = clock.input(activation);
     if (frame && grip==null && next!==destination)
       advance(Math.max(now,sampledAt),destination,instant());
     destination = next;
@@ -85,7 +86,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
   function draw(now) {
     frame = 0;
     // The animation timestamp can predate a just-delivered pointer event.
-    now = Math.max(now,sampledAt);
+    now = clock.frame(Math.max(now,sampledAt));
     // Form reset can change the checkbox after the reset event returns.
     destination = goal();
     const target = grip ?? destination;
@@ -123,10 +124,10 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
   signal.addEventListener("abort",()=>win.cancelAnimationFrame(frame),{once:true});
   return {
     get contrast() { return contrast.matches; },
-    press() {
+    press(stamp) {
       // A re-grip arrests travel at the last displayed position, even
       // when the next event is a hold and no pointermove arrives.
-      const now = win.performance.now();
+      const now = clock.input(stamp);
       if (!frame || instant()) displayed = goal();
       else if (track) track(destination,Math.max(0,now-sampledAt),instant());
       grip = position = displayed;
@@ -141,8 +142,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
       // surface. An in-flight spring already owns its next frame.
       value = limit(value);
       if (grip===value) return;
-      const now = win.performance.now();
-      retarget(value,Number.isFinite(time) ? Math.min(time,now) : now);
+      retarget(value,clock.input(time));
     },
     settle(from,next) {
       if (from<0 || next<0) {
@@ -157,8 +157,15 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
       if (!frame) displayed = position = from;
       commit(next);
     },
-    release(cancelled) {
-      const now = win.performance.now();
+    // A synchronous checkbox change or controlled selection belongs to
+    // the lift. Later host renders and keyboard changes keep their own time.
+    activate(stamp,action) {
+      const previous = activation;
+      activation = stamp;
+      try { action(); } finally { activation = previous; }
+    },
+    release(cancelled,stamp) {
+      const now = clock.input(stamp);
       if (cancelled && instant() && !signal.aborted) {
         grip = undefined;
         return snap(now);

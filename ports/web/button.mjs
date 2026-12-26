@@ -1,5 +1,5 @@
 import {watchContact,watchGesture,auxiliaryPen,disabledRegion} from "./contact.mjs";
-import {buttonLift,controlLift} from "./spring.mjs";
+import {buttonLift,controlLift,motionClock} from "./spring.mjs";
 import {editorLayer} from "./surface.mjs";
 
 // The native button owns activation, focus, implicit capture and scrolling.
@@ -22,6 +22,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
   let geometry;
   let response = pointer, factor = pointerScale;
   const win = button.ownerDocument.defaultView;
+  const clock = motionClock(win);
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   const events = new AbortController(), {signal} = events;
   let tracking, direct, frame, held = false, lift = 0, scale = 1, pressed = false;
@@ -32,6 +33,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
   const disabled = () => !button.isConnected || button.matches(":disabled") || disabledRegion(button);
   function paint(now) {
     frame = undefined;
+    now = clock.frame(now);
     const still = reduced.matches || !timing.duration;
     // Tint saturates at full pressure. Only a scaling face can show
     // overshoot, so a stationary pointer can sleep through a hidden arc.
@@ -60,10 +62,10 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     // needs another pass through the surface.
     if (redraw) invalidate();
   }
-  function pressure(next,cancelled = false) {
+  function pressure(next,cancelled = false,stamp) {
     if (held===next) return;
     held = next;
-    const now = win.performance.now();
+    const now = clock.input(stamp);
     if (held) {
       response.press(now);
       geometry?.press(now);
@@ -73,10 +75,10 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     }
     if (frame==null) frame = win.requestAnimationFrame(paint);
   }
-  function finish(cancelled = true) {
+  function finish(cancelled = true,stamp) {
     tracking?.abort();
     tracking = undefined;
-    pressure(false,cancelled);
+    pressure(false,cancelled,stamp);
   }
   function begin(event) {
     direct = event?.pointerType==="touch" || event?.pointerType==="pen";
@@ -93,7 +95,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     const opts = {capture:true,signal:tracking.signal};
     if (event) watchContact(button,event,opts,finish);
     else watchGesture(button,tracking.signal,finish);
-    pressure(true);
+    pressure(true,false,event?.pointerType==="touch" ? event.timeStamp : undefined);
     return opts;
   }
   button.addEventListener("pointerdown",e => {
@@ -108,9 +110,9 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
       if (disabled() || auxiliaryPen(event) || (!direct && !(event.buttons&1))) return finish();
       const b = button.getBoundingClientRect();
       pressure(event.clientX>=b.left-margin && event.clientX<b.right+margin &&
-        event.clientY>=b.top-margin && event.clientY<b.bottom+margin,true);
+        event.clientY>=b.top-margin && event.clientY<b.bottom+margin,true,e.pointerType==="touch" ? event.timeStamp : undefined);
     },opts);
-    win.addEventListener("pointerup",event => { if (owns(event)) finish(false); },opts);
+    win.addEventListener("pointerup",event => { if (owns(event)) finish(false,e.pointerType==="touch" ? event.timeStamp : undefined); },opts);
   },{signal});
   button.addEventListener("keydown",e => {
     if (tracking || e.repeat || e.isComposing || e.defaultPrevented || disabled() ||

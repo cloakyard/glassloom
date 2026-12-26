@@ -85,10 +85,10 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
   host.classList.add("gl-switch");
   const focusSource = controlFocus(field,signal);
   rail.toggleAttribute("data-gl-on",field.checked);
-  function release(cancelled) {
+  function release(cancelled,stamp) {
     if (!drag) return;
     drag = null;
-    motion.release(cancelled);
+    motion.release(cancelled,stamp);
   }
   function follow(dx,time) {
     const raw = drag.from+dx*drag.factor;
@@ -114,7 +114,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
       focusSource(e.pointerType);
       const box = e.pointerType==="touch" && thumb.getBoundingClientRect();
       const heldThumb = box && e.clientX>=box.left && e.clientX<=box.right && scrollAxes(field)?.y;
-      const position = motion.press();
+      const position = motion.press(e.pointerType==="touch" ? e.timeStamp : undefined);
       drag = {heldThumb,checked:field.checked,box:field.getBoundingClientRect(),position,from:position,direction,
         factor:direction/span,touch:e.pointerType==="touch"};
     },
@@ -133,12 +133,14 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
     },
     end(_,event) {
       const {tracking,position,checked,touch,crossed} = drag;
-      release(false);
+      const stamp = touch ? event.timeStamp : undefined;
+      release(false,stamp);
       // Chromium can omit the compatibility click on a quick tap just
       // after a drag. Activate the native field on touch release and let
       // bindContact consume any follow-up click, just as for a slide.
       if (!tracking && event.pointerType!=="touch") return;
-      if (!tracking || (touch && !crossed) || checked!==(position>=.5)) field.click();
+      if (!tracking || (touch && !crossed) || checked!==(position>=.5))
+        motion.activate(stamp,()=>field.click());
       return false;
     },
     cancel() { release(true); },

@@ -34,9 +34,11 @@ async function replay({gestures,groups,dwell}) {
     const box = button.getBoundingClientRect();
     let observed = false, predicted = false;
     function send(type,x=0,y=0) {
-      button.dispatchEvent(new PointerEvent("pointer"+type,{isPrimary:true,bubbles:true,
+      const event = new PointerEvent("pointer"+type,{isPrimary:true,bubbles:true,
         pointerId:7,pointerType:"touch",buttons:type==="up"?0:1,
-        clientX:box.left+box.width/2+x,clientY:box.top+box.height/2+y}));
+        clientX:box.left+box.width/2+x,clientY:box.top+box.height/2+y});
+      Object.defineProperty(event,"timeStamp",{value:now});
+      button.dispatchEvent(event);
     }
     function compare(phase,time,native) {
       tick(time);

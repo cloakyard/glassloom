@@ -1,7 +1,7 @@
 import {mountTouchSlider} from "./slider.mjs";
 import {controlFocus} from "./contact.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
-import {controlLift,createSpring,dragSpeed} from "./spring.mjs";
+import {controlLift,createSpring,dragSpeed,motionClock} from "./spring.mjs";
 import {GlassProfiles} from "./profiles.mjs";
 import {editorLayer} from "./surface.mjs";
 
@@ -10,6 +10,7 @@ import {editorLayer} from "./surface.mjs";
 function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,spring,rebound,velocityWindow,instant,invalidate}) {
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   const native = win.matchMedia("(forced-colors: active), (prefers-contrast: more)");
+  const clock = motionClock(win);
   let height = restHeight;
   let size = pointer, frame = 0, held = false;
   let at = 0, sampledAt, last = 0, speed = 0, span = 0;
@@ -19,6 +20,7 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
   }
   function draw(now) {
     frame = 0;
+    now = clock.frame(now);
     const still = reduced.matches || instant;
     // SwiftUI retains the resting solid cap under Reduce Motion. An
     // explicit zero-duration spring can still request instant magnification.
@@ -94,7 +96,7 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
       height = el.offsetHeight || restHeight;
       size = type === "touch" ? touch : pointer;
       el.dataset.contact = type;
-      spring.press(started);
+      spring.press(clock.input(started));
       schedule();
     },
     move(fraction,time,length) {
@@ -117,9 +119,9 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
       sampledAt = time;
       at = fraction;
     },
-    release(cancelled = false) {
+    release(stamp) {
       held = false;
-      spring.release(win.performance.now(),cancelled,size===touch ? rebound : undefined);
+      spring.release(clock.input(size===touch ? stamp : undefined),false,size===touch ? rebound : undefined);
       schedule();
     },
     reset() { held = false; reset(); },
@@ -288,7 +290,7 @@ export function mountMediaSlider(field,options = {}) {
       // should have settled. Clear the lens without replaying a press.
       // The slider still commits the position from the final contact.
       if (released!=null && win.performance.now()-released>=releaseDuration) motion.reset();
-      else motion.release();
+      else motion.release(released);
     },
     onEnd,
     onCancel() {

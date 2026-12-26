@@ -1,0 +1,104 @@
+// A blocked main thread may deliver an entire touch just before paint.
+// Compare the same press and release times with and without input delay.
+// Use the mounted controls so both optical and binding clocks participate.
+export async function checkContactMotion(page,src) {
+  await page.evaluate(async src=>{
+    const {mountGlassButton,mountSwitch,mountPicker,mountMediaSlider} = await import(src);
+    const host = document.body.appendChild(document.createElement("div"));
+    host.style.cssText = "position:fixed;z-index:2147483647;left:0;top:0;width:270px";
+    const {requestAnimationFrame:request,cancelAnimationFrame:cancel} = window;
+    const clock = Object.getOwnPropertyDescriptor(performance,"now");
+    const frames = new Map();
+    let now = performance.now()+1000, id = 0;
+    function paint() {
+      const batch = [...frames.values()];
+      frames.clear();
+      for (const fn of batch) fn(now);
+    }
+    function replay(name,delay,up,at) {
+      const start = now+1200;
+      now = start;
+      const changes = [];
+      let control,field,read,fraction=.5;
+      switch (name) {
+        case "button":
+          host.innerHTML = '<button><span>Save</span></button>';
+          field = host.firstChild;
+          control = mountGlassButton(field);
+          read = ()=>[+field.firstChild.style.getPropertyValue("--gl-pressure"),
+            +field.firstChild.style.getPropertyValue("--gl-scale") || 1];
+          break;
+        case "switch":
+          host.innerHTML = '<span><input type="checkbox"></span>';
+          field = host.firstChild.firstChild;
+          fraction = .25;
+          field.onchange = ()=>changes.push(field.checked);
+          control = mountSwitch(field);
+          read = ()=>[+(control.thumb.dataset.lift || 0),
+            parseFloat(getComputedStyle(control.rail).getPropertyValue("--gl-slide")),
+            parseFloat(control.rail.style.getPropertyValue("--gl-tint") || (field.checked ? "100" : "0"))];
+          break;
+        case "picker": {
+          host.innerHTML = '<div class="gl-segmented"><button role="radio">A</button><button role="radio">B</button></div>';
+          const group = host.firstChild;
+          field = group.firstChild;
+          control = mountPicker(group,i=>{ changes.push(i); control.update(i); });
+          control.update(0);
+          read = ()=>[+group.style.getPropertyValue("--gl-lift"),+group.style.getPropertyValue("--gl-index")];
+          break;
+        }
+        case "slider":
+          host.innerHTML = '<div><input type="range" value="50" style="width:252px"></div>';
+          field = host.firstChild.firstChild;
+          field.onchange = ()=>changes.push(field.value);
+          control = mountMediaSlider(field);
+          read = ()=>[+(control.thumb.dataset.lift || 0),control.thumb.getBoundingClientRect().width];
+      }
+      function send(type,time,offset=0) {
+        now = start+(delay ? at : time);
+        const b = field.getBoundingClientRect();
+        const event = new PointerEvent("pointer"+type,{bubbles:true,cancelable:true,pointerId:9,
+          isPrimary:true,pointerType:"touch",clientX:b.left+b.width*fraction+offset,clientY:b.top+b.height/2});
+        Object.defineProperty(event,"timeStamp",{value:start+time});
+        field.dispatchEvent(event);
+      }
+      try {
+        send("down",0);
+        if (up!=null) {
+          if (name==="picker") send("move",up/2,132);
+          send("up",up,name==="picker" ? 132 : 0);
+        }
+        now = start+at;
+        paint();
+        const values = read();
+        return {values,changes,pending:frames.size};
+      } finally {
+        control.destroy();
+        host.replaceChildren();
+      }
+    }
+    try {
+      Object.defineProperty(performance,"now",{configurable:true,value:()=>now});
+      window.requestAnimationFrame = fn=>{ frames.set(++id,fn); return id; };
+      window.cancelAnimationFrame = i=>frames.delete(i);
+      const failures = [];
+      for (const name of ["switch","picker","button","slider"]) {
+        for (const [up,at] of [[null,94],[32,82],[204,250],[204,1100]]) {
+          const a = replay(name,false,up,at), b = replay(name,true,up,at);
+          const expected = up==null ? "" : name==="switch" ? "true" : name==="picker" ? "1" : "";
+          if ((up==null && a.values[0]===0 && !matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active), (prefers-contrast: more)").matches) ||
+              a.changes.join()!==expected || b.changes.join()!==expected || a.pending!==b.pending ||
+              a.values.some((v,i)=>!(Math.abs(v-b.values[i])<.001)) || (at===1100 && b.pending))
+            failures.push({name,up,at,a,b});
+        }
+      }
+      if (failures.length) throw Error("Delayed touch motion "+JSON.stringify(failures));
+    } finally {
+      if (clock) Object.defineProperty(performance,"now",clock);
+      else delete performance.now;
+      window.requestAnimationFrame = request;
+      window.cancelAnimationFrame = cancel;
+      host.remove();
+    }
+  },src);
+}

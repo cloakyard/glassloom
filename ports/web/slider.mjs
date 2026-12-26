@@ -456,7 +456,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
         if (track) ownsTrack() ? commit() : restore();
         if (contact.aborted || signal.aborted || !field.isConnected || field.matches(":disabled")) return false;
       }
-      const started = onBegin && win.performance.now();
+      const started = onBegin && (finger ? event.timeStamp : win.performance.now());
       const candidate = measure(event);
       if (!candidate) return false;
       // A direct touch on the bare rail can belong to a scrolling parent.

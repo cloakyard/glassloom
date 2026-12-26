@@ -120,8 +120,8 @@ export function mountPicker(group, onChange, optics = {}) {
     });
     if (focus) choices[position]?.focus({preventScroll: !!drag});
   }
-  function release(cancelled) {
-    if (drag?.from!=null) motion.release(cancelled);
+  function release(cancelled,stamp) {
+    if (drag?.from!=null) motion.release(cancelled,stamp);
     drag = null;
   }
   function cancel() {
@@ -185,7 +185,7 @@ export function mountPicker(group, onChange, optics = {}) {
         choices:watchChoices(group,cancelContact),
         box:group.getBoundingClientRect(), direction:win.getComputedStyle(group).direction==="rtl" ? -1 : 1};
       lifetime.addEventListener("abort",drag.choices.disconnect,{once:true});
-      if (motion && origin===selected) drag.from = motion.press();
+      if (motion && origin===selected) drag.from = motion.press(drag.touch ? e.timeStamp : undefined);
       preview = null;
       paint(true);
     },
@@ -207,10 +207,11 @@ export function mountPicker(group, onChange, optics = {}) {
       drag.over = over;
       paint();
     },
-    end() {
-      const {over} = drag;
-      release(over<0);
-      select(over);
+    end(_,event) {
+      const {over,touch} = drag;
+      release(over<0,touch ? event.timeStamp : undefined);
+      if (motion && touch) motion.activate(event.timeStamp,()=>select(over));
+      else select(over);
       return false;
     },
     cancel() {

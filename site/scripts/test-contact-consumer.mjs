@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {checkContactMotion} from "./test-contact-motion.mjs";
 import {readFile} from "node:fs/promises";
 
 // A list can change underneath a held contact without resizing the window.
@@ -132,6 +133,7 @@ export async function checkContactConsumer(page,src) {
     await checkPanelInput(page,src);
     await checkSlottedControls(page,src);
     await checkScrollHandoff(page,src);
+    await checkContactMotion(page,src);
     await checkIndicators(page);
     await checkReducedControls(page,src);
     await checkStepperRepeat(page,src);

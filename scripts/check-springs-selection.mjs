@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {lensParameters} from "../ports/web/glass.mjs";
 import {selectionMotion} from "../ports/web/selection-motion.mjs";
-import {createSpring,dragSpeed} from "../ports/web/spring.mjs";
+import {createSpring,dragSpeed,motionClock} from "../ports/web/spring.mjs";
 
 // A 600 px/s sweep followed by a 300 px/s reversal. Coalescing or
 // splitting either leg must preserve the release velocity.
@@ -277,4 +277,20 @@ for (const hz of [30,60,90,120,144,0]) {
   preference(false);
   assert.equal(lift,0);
   controls.abort();
+}
+
+// Time-stamped input can arrive after the paint it would have changed.
+// A stale packet must never integrate backward or defer a fresh grip.
+{
+  let time = 82;
+  const clock = motionClock({performance:{now:()=>time}});
+  assert.equal(clock.input(10),10);
+  assert.equal(clock.frame(58),58);
+  assert.equal(clock.input(24),58);
+  assert.equal(clock.input(1e12),82);
+  assert.equal(clock.frame(75),82);
+  time = 120;
+  assert.equal(clock.input(NaN),120);
+  time = 141;
+  assert.equal(clock.input(),141);
 }

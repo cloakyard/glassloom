@@ -52,6 +52,21 @@ export function dragSpeed(speed,distance,elapsed,windowMs,continuous = false) {
   return (1-lost)*speed+distance*1000/interval*weight;
 }
 
+// Deliveries can trail the finger by an entire press. Age the optical
+// response from input time, without rewinding past a displayed frame or
+// advancing beyond this document's clock on a foreign timestamp.
+export function motionClock(win) {
+  let last = 0;
+  const frame = time => last = Math.max(last,time);
+  return {
+    frame,
+    input(stamp) {
+      const now = win.performance.now();
+      return frame(Number.isFinite(stamp) && stamp>=0 ? Math.min(now,stamp) : now);
+    },
+  };
+}
+
 // A short tap can start and end between two frames. Give its pressure
 // pulse time to rise without delaying selection, seeking or cancellation.
 // Evaluate the release analytically, even after a skipped display frame.
