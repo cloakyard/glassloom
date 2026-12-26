@@ -9,7 +9,11 @@ import {fileURLToPath} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
 
 const root = process.argv[2];
-const engine = [chromium,firefox,webkit].find(e=>e.name()===(process.argv[3] ?? "chromium"));
+const args = process.argv.slice(3);
+const deliveredLandings = args.at(-1)==="--delivered-landings";
+if (deliveredLandings) args.pop();
+if (args.length>1) throw Error("Expected [engine] [--delivered-landings]");
+const engine = [chromium,firefox,webkit].find(e=>e.name()===(args[0] ?? "chromium"));
 if (!engine) throw Error("Expected chromium, firefox or webkit");
 if (!root) throw Error("Pass a directory of extracted SwiftUI controls artifacts");
 const traces = [];
@@ -184,7 +188,7 @@ async function replay({src,traces}) {
   // Diagnose pickup separately from subsequent travel. The first changed
   // SwiftUI binding tracks the previous delivered move in the fixture.
   // Infer a candidate pickup from the contact before that move, without
-  // using release data. Keep the unmodified default trial as the gate.
+  // using release data. This diagnostic never substitutes for a trial.
   function pickup({points,kind}) {
     if (kind!=="slider") return;
     const delivered = points.filter(p=>p.bindings && p.phase!=="up");
@@ -236,7 +240,7 @@ async function replay({src,traces}) {
     }
     // Keep the default seek gate below. The opt-in mode has to keep
     // the same lift value and commit once regardless of packet grouping.
-    let projected, releasePath, deliveredError, intervalError, intervalPath, earlyCount, packet;
+    let projected, releasePath, deliveredError, intervalError, intervalPath, earlyCount, packet, landing;
     if (motion && idle!=null) {
       const direct = trial(trace,hz,false,{momentum:true});
       const grouped = trial(trace,hz,true,{momentum:true});
@@ -258,6 +262,9 @@ async function replay({src,traces}) {
         momentum:{sampling:"delivered"},probes:hz===60 ? motion : undefined});
       if (grip.commits!==1 || (stale && grip.value!==grip.atLift))
         throw Error("Delivered pickup changed stale lift or commit count in "+trace.name);
+      const following = trace.following?.slider;
+      landing = {idle:252*Math.abs(grip.value-motion.at(-1).bindings.slider),
+        nextDown:following==null ? null : 252*Math.abs(grip.value-following)};
       // Test the late-input policy against the same packet clock. Never
       // manufacture a stall by delaying a frame on the replay machine.
       const down = trace.points[0];
@@ -289,7 +296,7 @@ async function replay({src,traces}) {
         intervalPath = path(delivered);
         packet = {lift:252*Math.abs(grip.atLift-expected),path:path(grip),missed,stale,
           recovery:252*Math.abs(recovery.value-motion.at(-1).bindings.slider),recoveryPath:path(recovery),
-          idle:252*Math.abs(grip.value-motion.at(-1).bindings.slider)};
+          idle:landing.idle};
         earlyCount = motion.filter(p=>p.elapsed<=.125).length;
       }
     }
@@ -302,7 +309,7 @@ async function replay({src,traces}) {
     if (a.observations && (a.observations<2 || end==null)) throw Error("Incomplete slider binding in "+trace.name);
     const threshold = hz===60 && end!=null ? pickup(trace) : undefined;
     const afterPickup = threshold==null ? null : 252*Math.abs(trial(trace,hz,false,{threshold}).value-expected);
-    results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end,idle,probeError,matched:choices.length>0,
+    results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end,idle,landing,probeError,matched:choices.length>0,
       pathError:Math.max(a.pathError,b.pathError),observations:a.observations,threshold,afterPickup,nextDown,projected,releasePath,deliveredError,intervalError,intervalPath,earlyCount,packet});
   }
   return results;
@@ -398,13 +405,18 @@ try {
         "pt, default error",row.end,"pt, next press error",row.nextDown,"pt, matched pickup error",row.afterPickup,"pt");
     }
   }
-  // Report every failed contact without dumping the sampled trajectories.
-  // Keep packet stability and the default precise seek as separate checks.
+  // Keep the precise seek check as the default. The separate delivered
+  // check requires both measured landing observations at each cadence.
+  // It makes no claim about the value at lift or the in-flight path.
+  console.log("Checking",deliveredLandings ? "delivered landings" : "precise seeking");
   const failures = [];
-  for (const {name,hz,px,tint,end,idle,nextDown} of results) {
+  for (const {name,kind,hz,px,tint,end,idle,nextDown,landing} of results) {
     if (!(px<.01 && tint<.01))
       failures.push({name,hz,packetDifference:{px,tint}});
-    if (![end,idle,nextDown].every(error=>error==null || error<.5))
+    if (deliveredLandings && kind==="slider") {
+      if (!landing || ![landing.idle,landing.nextDown].every(error=>Number.isFinite(error) && error<.5))
+        failures.push({name,hz,deliveredErrorPt:landing ?? "missing release motion"});
+    } else if (![end,idle,nextDown].every(error=>error==null || error<.5))
       failures.push({name,hz,preciseErrorPt:{end,idle,nextDown}});
   }
   assert(!failures.length,engine.name()+" control replay failures\n"+failures.map(f=>JSON.stringify(f)).join("\n"));
