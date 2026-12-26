@@ -94,13 +94,22 @@ def side_samples(contacts, before, after, direction):
         times = [p["elapsed"] for p in contact[phase+"Motion"]]
         if any([p["elapsed"] for p in g[phase]] != times for g in (before, after)):
             raise ValueError(f"Wrong {phase} clock for {before['name']}")
-        initial, origin, _ = TURNS[before["name"]]
+        name = before["name"]
+        if phase == "press" and name in SWEEPS:
+            # These presses begin on the selected tab. Only their
+            # post-sweep releases involve travel to another slot.
+            continue
+        if name in TURNS:
+            initial, origin, _ = TURNS[name]
+            press_direction = 1 if origin > initial else -1
+        else:
+            press_direction = direction
         for j, elapsed in enumerate(times):
             if (phase == "press" and elapsed > .1) or (phase == "release" and j >= 9):
                 break
             sample = dict(sweep=before["name"], phase=phase, packet=j, elapsed=elapsed,
                           delivered=contact["delivered"]+elapsed, x=contact["x"],
-                          direction=direction if phase == "release" else (1 if origin > initial else -1))
+                          direction=direction if phase == "release" else press_direction)
             for key, trace in (("before", before), ("after", after)):
                 lens = trace[phase][j]["lens"]
                 if lens is not None:
@@ -120,21 +129,27 @@ def measure(recording, before, after, counts, turns=False, crops=None, sides=Non
         raise ValueError("Movie and contact conditions differ")
     targets = [t["rect"] for t in before["targets"]]
     directions, stamps = {}, {}
-    for i, name in gestures(turns).items():
+    trials = gestures(turns)
+    if sides is not None and not turns:
+        trials.update(enumerate(reader["SWITCHES"], 25))
+    for i, name in trials.items():
         contacts = json.loads((recording/theme/f"gesture-{i+1}.json").read_text())
+        a, b = (study["gestures"][i] for study in (before, after))
+        if a["name"] != name or b["name"] != name:
+            raise ValueError(f"Expected {name}")
         path = [(p["x"], p["delivered"]) for p in contacts if p["phase"] == "move" and "delivered" in p]
-        if path != [(p["x"], p["delivered"]) for p in before["gestures"][i]["drag"]]:
+        if any(path != [(p["x"], p["delivered"]) for p in g.get("drag", [])] for g in (a, b)):
             raise ValueError(f"Replay and recording have different {name} packets")
         if turns:
             directions[name] = check_turn(name, contacts, targets)
-            if sides is not None:
-                a, b = (study["gestures"][i] for study in (before, after))
-                for sample in side_samples(contacts, a, b, directions[name]):
-                    sample["theme"] = theme
-                    stamps[i, sample["phase"], sample["packet"]] = sample
-                    sides.append(sample)
         else:
-            directions[name] = reader["direction"]("press-last" if name.endswith("forward") else "press-first", targets)
+            trip = name if name in reader["TRIPS"] else "press-last" if name.endswith("forward") else "press-first"
+            directions[name] = reader["direction"](trip, targets)
+        if sides is not None:
+            for sample in side_samples(contacts, a, b, directions[name]):
+                sample["theme"] = theme
+                stamps[i, sample["phase"], sample["packet"]] = sample
+                sides.append(sample)
     scale = before["conditions"]["scale"]
     hits = set()
     if crops:
@@ -186,14 +201,17 @@ def main():
     for key in ("recording", "before", "after"):
         parser.add_argument(key, type=Path)
     parser.add_argument("--json", type=Path)
-    parser.add_argument("--turns", action="store_true", help="Use the six reversals and two continuing strokes")
+    study = parser.add_mutually_exclusive_group()
+    study.add_argument("--landings", action="store_true",
+                       help="Also compare the first release frames on sweeps and the four held switches")
+    study.add_argument("--turns", action="store_true", help="Use the six reversals and two continuing strokes")
     parser.add_argument("--crops", type=Path, help="Save the matched SwiftUI images for review-tab-turns.py")
     parser.add_argument("--held-out", action="store_true", help="independent recording unused for tuning")
     args = parser.parse_args()
     if args.crops and not (args.turns and args.json):
         parser.error("--crops requires --turns and --json")
     a, b = reader["load"](args.before), reader["load"](args.after)
-    counts, sides = Counter(), []
+    counts, sides = Counter(), [] if args.turns or args.landings else None
     rows = [r for theme in a for r in measure(args.recording, a[theme], b[theme], counts, args.turns, args.crops, sides)]
     builds = {"before": a["dark"]["build"], "after": b["dark"]["build"]}
     totals = {}
@@ -208,6 +226,13 @@ def main():
         print(key, data)
     if not all(d["used"] for d in totals.values()):
         parser.error("Missing a whole sweep")
+    if args.landings:
+        held = [s for s in sides if s["sweep"] in reader["TRIPS"]]
+        release = [s for s in sides if s["sweep"] in SWEEPS]
+        phases = dict(held=side_summary(held, builds), sweepRelease=reader["summary"](release, builds))
+        if not all(r["used"] for r in (*phases["held"].values(), phases["sweepRelease"])):
+            parser.error("No paired observations in a landing phase")
+        print("landings", phases)
     if args.json:
         report = dict(role="held-out" if args.held_out else "calibration", conditions=a["dark"]["conditions"],
                       builds=builds, excluded=counts, summary=totals)
@@ -216,6 +241,8 @@ def main():
                 raise ValueError("Tab geometry changed across appearances")
             report.update(crop=a["dark"]["crop"], targets=a["dark"]["targets"], samples=rows,
                           clocks=sides, phases=side_summary(sides, builds))
+        if args.landings:
+            report.update(targets=a["dark"]["targets"], phases=phases)
         args.json.write_text(json.dumps(report, indent=2, allow_nan=False)+"\n")
 
 

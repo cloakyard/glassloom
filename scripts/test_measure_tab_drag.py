@@ -76,6 +76,23 @@ class TabDragTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "release clock"):
             list(reader["side_samples"]([down, up], trace, after, -1))
 
+    def test_sweep_landing_skips_the_stationary_start_and_pairs_both_lenses(self):
+        first = dict(x=1, delivered=.01, pressMotion=[dict(elapsed=.02)])
+        last = dict(x=9, delivered=.40, releaseMotion=[dict(elapsed=.02), dict(elapsed=.04)])
+        visible = dict(elapsed=.02, lens=[4, 0, 8, 10])
+        trace = dict(name="sweep-forward", press=[visible], release=[visible, dict(visible, elapsed=.04)])
+        revised = deepcopy(trace)
+        revised["release"][1]["lens"] = None
+        rows = list(reader["side_samples"]([first, last], trace, revised, 1))
+        self.assertEqual([r["phase"] for r in rows], ["release", "release"])
+        self.assertEqual(rows[0]["before"], (8, 8))
+        self.assertNotIn("after", rows[1])
+        # A held switch also has a travelling press, with the same sign.
+        trace["name"] = revised["name"] = "press-back"
+        held = list(reader["side_samples"]([first, last], trace, revised, -1))
+        self.assertEqual([(s["phase"], s["direction"]) for s in held],
+                         [("press", -1), ("release", -1), ("release", -1)])
+
     def test_same_coordinates_but_different_packet_times_are_rejected(self):
         sweeps = [dict(name=name, drag=[dict(x=45, delivered=.5)]) for name in reader["SWEEPS"]]
         before = dict(conditions={}, targets=[], gestures=[{}]*15+sweeps)

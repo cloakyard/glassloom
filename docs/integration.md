@@ -146,6 +146,18 @@ python3 scripts/measure-tab-drag.py "$recording" "$before" "$after" --json "$res
 
 The [27.3 comparison](../evidence/interaction/apple-27/tabs/README.md) uses the first visible frame matching a unique delivered coordinate within one device pixel. Compare each speed in both directions. A repeated coordinate cannot identify a unique frame during a reversal.
 
+To inspect changes of direction, record each family with `scripts/compare-touch --tab-turns iPhone` and `scripts/compare-touch --tab-turns iPad`. Each run adds six reversals and two continuations. On each recording, replay both Web builds with `--drag` as above. Run these commands with `device` set to `iPhone` or `iPad`.
+
+```sh
+mkdir -p target/tab-landing
+python3 scripts/measure-tab-drag.py "$recording" "$before" "$after" --landings \
+  --json "target/tab-landing/$device-landings.json"
+python3 scripts/measure-tab-drag.py "$recording" "$before" "$after" --turns \
+  --json "target/tab-landing/$device-turns.json" --crops "target/tab-frames/$device"
+```
+
+After both families finish, run `python3 scripts/review-tab-turns.py target/tab-landing --crops target/tab-frames --output target/turns.html`. The table jumps to the first matched sample of a press, drag or lift. Compare only lenses visible in both builds. A missing frame contributes no error measurement. Reserve `--held-out` for independent recordings that did not inform the change.
+
 ### Check the development packages on Mac
 
 Use a full `dev` checkout with [the macOS build tools](#macos-setup), Python 3.11 or newer and Node.js. Run from the repository root in a graphical session with Accessibility access for the terminal running the slider check. Choose a new directory for each rehearsal. This builds both desktop source trees and tests the packaged macOS app locally without publishing.
