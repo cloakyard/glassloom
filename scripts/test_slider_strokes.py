@@ -105,6 +105,16 @@ class SliderStrokeTests(unittest.TestCase):
         self.assertEqual(strokes["compare"](ref, other)["out-0"],
                          dict(center_pt=0, moving_pt=0, braking_pt=1, recoil_pt=0))
 
+    def test_holdout_requires_a_full_uninterrupted_recoil(self):
+        events = {name: dict(start=100, last=200, end=600)
+                  for name in ("slow", "fast", "out", "back", "return")}
+        events["out"]["end"] = events["return"]["end"] = 220
+        data = dict(frames=[[0, 0, 26], [600, 0, 26]], events=events)
+        self.assertEqual(list(strokes["held_drags"](data, False).legs), ["slow", "fast", "back"])
+        events["fast"]["end"] = 550
+        with self.assertRaisesRegex(ValueError, "Insufficient hold"):
+            strokes["held_drags"](data, False)
+
 
 if __name__ == "__main__":
     unittest.main()

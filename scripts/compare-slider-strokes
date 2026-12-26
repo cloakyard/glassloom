@@ -8,6 +8,9 @@ after each run's final command. Peak time is the first observed maximum
 during travel or braking, relative to the last command. All errors use the
 last visible frame, weighting by elapsed time within each leg and giving all
 28 legs across appearances equal weight in the summary.
+
+--holdout applies the same windows to held drags in an independently checked
+compare-slider-pacing archive. It leaves that archive and its grades intact.
 """
 import argparse
 import hashlib
@@ -196,14 +199,59 @@ def verify(root, dest=None):
     return dict(probe_sha256=digest, runs=runs, summary=summary)
 
 
+def held_drags(trace, stepped):
+    times, center, width = np.asarray(trace["frames"]).T
+    # Outward travel immediately reverses, and the final return ends in a
+    # mouse-up. Neither offers an uninterrupted 360 ms observation window.
+    names = [f"drag-{i}" for i in range(8)] if stepped else ["slow", "fast", "back"]
+    legs = {}
+    for name in names:
+        event = trace["events"][name]
+        if event["end"] - event["last"] < 360:
+            raise ValueError(f"Insufficient hold after {name}")
+        legs[name] = event["start"], event["last"]
+    return SimpleNamespace(times=times, center=center, width=width, legs=legs)
+
+
+def holdout(root):
+    versions, summary = set(), {}
+    for style in ("continuous", "stepped"):
+        stepped = style == "stepped"
+        paired = review["shared_reference"](root, stepped)
+        results = {}
+        for label, key in (("before", "pairedPrior"), ("after", "pairedCandidate")):
+            scores = []
+            for pair in paired[key].values():
+                versions.update(run["os"] for run in pair.values())
+                native = held_drags(pair["swiftui"], stepped)
+                probe = held_drags(pair["smooth-double"], stepped)
+                scores.extend(compare(native, probe).values())
+            results[label] = scores
+        row = {label: {k: rounded(np.mean([s[k] for s in scores])) for k in scores[0]}
+               for label, scores in results.items()}
+        pairs = list(zip(results["before"], results["after"], strict=True))
+        row["legs"] = len(pairs)
+        row["closer_recoil"] = sum(a["recoil_pt"] > b["recoil_pt"] for a, b in pairs)
+        summary[style] = row
+    if len(versions) != 1:
+        raise ValueError("Expected a common OS for the paired recordings")
+    return summary
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--probe", type=Path)
     group.add_argument("--check-recorded", type=Path)
     group.add_argument("--grade", type=Path)
+    group.add_argument("--holdout", type=Path)
     parser.add_argument("--pack", type=Path)
     args = parser.parse_args()
+    if args.holdout:
+        if args.pack:
+            parser.error("--holdout only reads an existing archive")
+        print(json.dumps(holdout(args.holdout), indent=2))
+        return
     root = capture(args.probe.resolve()) if args.probe else args.check_recorded or args.grade
     report = verify(root, args.pack)
     path = root / "results.json"

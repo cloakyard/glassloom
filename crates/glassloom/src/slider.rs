@@ -89,7 +89,7 @@ impl GlassSliderThumbFrame {
 impl GlassSliderThumb {
     const LIFT: f32 = 0.125;
     pub(crate) const GROWTH: f32 = 7.;
-    const SETTLED: f32 = 0.361;
+    const SETTLED: f32 = 0.380;
 
     pub fn press(&mut self, x: Pixels) {
         self.press_at(x, Instant::now());
@@ -187,18 +187,20 @@ impl GlassSliderThumb {
             let u = ((age - start) / (end - start)).clamp(0., 1.);
             (u * u * (3. - 2. * u), 6. * u * (1. - u) / (end - start))
         };
-        // The measured 2× Mac thumb grows by 2.5–3 pt, passes its held
-        // width near 100 ms and narrows by 2.5–3 pt before settling.
-        let recoil = (self.distance * 0.052).min(2.65);
-        if age >= 0.190 {
-            let (restore, speed) = ramp(0.190, Self::SETTLED);
+        // Both arcs use the same gain. A reversal cancels signed stretch
+        // while the total distance still contributes to the recoil. The
+        // measured 2× Mac thumb stays narrow near 200 ms after the stop.
+        let amplitude = |travel: f32| (travel * 0.060).min(2.7);
+        let recoil = amplitude(self.distance);
+        if age >= 0.210 {
+            let (restore, speed) = ramp(0.210, Self::SETTLED);
             return (recoil * (restore - 1.), recoil * speed);
         }
         if age >= 0.080 {
             let (compress, speed) = ramp(0.060, 0.170);
             return (-recoil * compress, -recoil * speed);
         }
-        let target = (self.travel.abs() * 0.060).min(2.7);
+        let target = amplitude(self.travel.abs());
         let moving = crate::GlassSpring::smooth(std::time::Duration::from_millis(120)).at_seconds(
             self.previous.into(),
             target.into(),
@@ -573,6 +575,32 @@ mod tests {
                 assert!(result[119] > 0. && result[163] < 0.);
                 assert_eq!(result[215], 0.);
             }
+        }
+    }
+
+    #[test]
+    fn recoil_is_bounded_in_both_directions_and_returns_smoothly() {
+        let start = Instant::now();
+        let moved = start + Duration::from_millis(240);
+        let at = |ms| moved + Duration::from_millis(ms);
+        for distance in [-100., -40., 40., 100.] {
+            let mut thumb = GlassSliderThumb::default();
+            thumb.press_at(px(0.), start);
+            thumb.move_at(px(distance), moved);
+            // After a long hold the first sample retains 80% of its travel.
+            let depth = if distance.abs() == 40. { 1.92 } else { 2.7 };
+            for ms in [170, 190, 210] {
+                let (frame, _, speed, moving) = thumb.motion(at(ms), false);
+                assert!(moving && (frame.strain + depth).abs() < 1e-5);
+                assert_eq!(speed, 0.);
+            }
+            let (middle, _, speed, moving) = thumb.motion(at(295), false);
+            assert!(moving && speed > 0. && (middle.strain + depth * 0.5).abs() < 1e-5);
+            assert_eq!(thumb.strain(0.380), (0., 0.));
+            assert_eq!(
+                thumb.geometry(at(380), false),
+                (GlassSliderThumbFrame::HELD, false)
+            );
         }
     }
 
