@@ -1,0 +1,775 @@
+{
+  "role": "supplementary held-out check",
+  "phase": "first 100 ms after lift",
+  "units": "pt",
+  "input": "XCTest touch",
+  "coordinate": "horizontal rim center",
+  "observations": [
+    {
+      "device": "iPad",
+      "frame": "dark-1-release-0.png",
+      "gesture": "tap",
+      "ms": 31.89825000026758,
+      "native": 390.25,
+      "before": 393.7498321533203,
+      "after": 393.1991271972656
+    },
+    {
+      "device": "iPad",
+      "frame": "dark-1-release-1.png",
+      "gesture": "tap",
+      "ms": 52.83049999979994,
+      "native": 395.25,
+      "before": 397.96917724609375,
+      "after": 397.58087158203125
+    },
+    {
+      "device": "iPad",
+      "frame": "dark-1-release-2.png",
+      "gesture": "tap",
+      "ms": 71.0119166660661,
+      "native": 398.25,
+      "before": 400.0273132324219,
+      "after": 399.7415771484375
+    },
+    {
+      "device": "iPad",
+      "frame": "dark-1-release-3.png",
+      "gesture": "tap",
+      "ms": 87.526583332874,
+      "native": 399.25,
+      "before": 401.1436309814453,
+      "after": 400.9267883300781
+    },
+    {
+      "device": "iPad",
+      "frame": "dark-5-release-0.png",
+      "gesture": "last",
+      "ms": 29.198291666943987,
+      "native": 449.5,
+      "before": 469.28663635253906,
+      "after": 466.7711181640625
+    },
+    {
+      "device": "iPad",
+      "frame": "dark-5-release-1.png",
+      "gesture": "last",
+      "ms": 46.28870833403198,
+      "native": 475.25,
+      "before": 477.64007568359375,
+      "after": 475.73968505859375
+    },
+    {
+      "device": "iPad",
+      "frame": "dark-5-release-2.png",
+      "gesture": "last",
+      "ms": 64.5770833334609,
+      "omit": "weak or ambiguous rim"
+    },
+    {
+      "device": "iPad",
+      "frame": "dark-5-release-3.png",
+      "gesture": "last",
+      "ms": 82.74116666689224,
+      "native": 485.25,
+      "before": 485.1282043457031,
+      "after": 484.1508483886719
+    },
+    {
+      "device": "iPad",
+      "frame": "dark-7-release-0.png",
+      "gesture": "first",
+      "ms": 25.99820833256672,
+      "native": 352.75,
+      "before": 341.1441345214844,
+      "after": 342.73875427246094
+    },
+    {
+      "device": "iPad",
+      "frame": "dark-7-release-1.png",
+      "gesture": "first",
+      "ms": 44.307083332569164,
+      "native": 340.0,
+      "before": 333.41578674316406,
+      "after": 334.59840393066406
+    },
+    {
+      "device": "iPad",
+      "frame": "dark-7-release-2.png",
+      "gesture": "first",
+      "ms": 60.610166666265286,
+      "omit": "weak or ambiguous rim"
+    },
+    {
+      "device": "iPad",
+      "frame": "dark-7-release-3.png",
+      "gesture": "first",
+      "ms": 78.6272083332733,
+      "native": 327.25,
+      "before": 327.459228515625,
+      "after": 328.0765838623047
+    },
+    {
+      "device": "iPad",
+      "frame": "dark-7-release-4.png",
+      "gesture": "first",
+      "ms": 96.20962499957386,
+      "native": 324.0,
+      "before": 326.56561279296875,
+      "after": 327.0256805419922
+    },
+    {
+      "device": "iPad",
+      "frame": "dark-15-release-0.png",
+      "gesture": "reset-map",
+      "ms": 27.501291666339966,
+      "native": 332.25,
+      "before": 329.4760284423828,
+      "after": 329.7021026611328
+    },
+    {
+      "device": "iPad",
+      "frame": "dark-15-release-1.png",
+      "gesture": "reset-map",
+      "ms": 45.773208333230286,
+      "omit": "weak or ambiguous rim"
+    },
+    {
+      "device": "iPad",
+      "frame": "dark-15-release-2.png",
+      "gesture": "reset-map",
+      "ms": 63.88304166648595,
+      "native": 325.75,
+      "before": 325.58518981933594,
+      "after": 325.7062225341797
+    },
+    {
+      "device": "iPad",
+      "frame": "dark-15-release-3.png",
+      "gesture": "reset-map",
+      "ms": 82.00108333312528,
+      "native": 325.75,
+      "before": 325.26429748535156,
+      "after": 325.35313415527344
+    },
+    {
+      "device": "iPad",
+      "frame": "light-1-release-0.png",
+      "gesture": "tap",
+      "ms": 31.211333333885705,
+      "native": 391.0,
+      "before": 393.7366180419922,
+      "after": 393.20538330078125
+    },
+    {
+      "device": "iPad",
+      "frame": "light-1-release-1.png",
+      "gesture": "tap",
+      "ms": 49.81516666703101,
+      "native": 398.25,
+      "before": 397.5936279296875,
+      "after": 397.2040557861328
+    },
+    {
+      "device": "iPad",
+      "frame": "light-1-release-2.png",
+      "gesture": "tap",
+      "ms": 67.91254166728322,
+      "native": 398.25,
+      "before": 399.80487060546875,
+      "after": 399.517822265625
+    },
+    {
+      "device": "iPad",
+      "frame": "light-1-release-3.png",
+      "gesture": "tap",
+      "ms": 86.29504166674451,
+      "native": 400.75,
+      "before": 401.1132354736328,
+      "after": 400.9021759033203
+    },
+    {
+      "device": "iPad",
+      "frame": "light-5-release-0.png",
+      "gesture": "last",
+      "ms": 28.35770833371498,
+      "native": 464.0,
+      "before": 474.81689453125,
+      "after": 473.7356414794922
+    },
+    {
+      "device": "iPad",
+      "frame": "light-5-release-1.png",
+      "gesture": "last",
+      "ms": 46.59420833377226,
+      "omit": "unreadable stamp"
+    },
+    {
+      "device": "iPad",
+      "frame": "light-5-release-2.png",
+      "gesture": "last",
+      "ms": 64.71304166734626,
+      "native": 483.25,
+      "before": 484.41087341308594,
+      "after": 483.8553924560547
+    },
+    {
+      "device": "iPad",
+      "frame": "light-5-release-3.png",
+      "gesture": "last",
+      "ms": 82.80825000019831,
+      "native": 487.625,
+      "before": 485.92555236816406,
+      "after": 485.51637268066406
+    },
+    {
+      "device": "iPad",
+      "frame": "light-7-release-0.png",
+      "gesture": "first",
+      "ms": 25.611375000153203,
+      "native": 346.5,
+      "before": 337.7943878173828,
+      "after": 338.7023010253906
+    },
+    {
+      "device": "iPad",
+      "frame": "light-7-release-1.png",
+      "gesture": "first",
+      "ms": 43.889874999877065,
+      "native": 335.25,
+      "before": 331.4874572753906,
+      "after": 332.1363067626953
+    },
+    {
+      "device": "iPad",
+      "frame": "light-7-release-2.png",
+      "gesture": "first",
+      "ms": 61.09275000017078,
+      "native": 328.5,
+      "before": 328.3334197998047,
+      "after": 328.8042449951172
+    },
+    {
+      "device": "iPad",
+      "frame": "light-7-release-3.png",
+      "gesture": "first",
+      "ms": 79.27645833387942,
+      "native": 324.0,
+      "before": 326.80723571777344,
+      "after": 327.1517791748047
+    },
+    {
+      "device": "iPad",
+      "frame": "light-7-release-4.png",
+      "gesture": "first",
+      "ms": 97.41987500001414,
+      "native": 324.0,
+      "before": 326.2440490722656,
+      "after": 326.4981384277344
+    },
+    {
+      "device": "iPad",
+      "frame": "light-15-release-0.png",
+      "gesture": "reset-map",
+      "ms": 24.739458333897346,
+      "native": 334.75,
+      "before": 330.20782470703125,
+      "after": 330.4539489746094
+    },
+    {
+      "device": "iPad",
+      "frame": "light-15-release-1.png",
+      "gesture": "reset-map",
+      "ms": 43.02208333319868,
+      "native": 326.5,
+      "before": 327.1122283935547,
+      "after": 327.2926483154297
+    },
+    {
+      "device": "iPad",
+      "frame": "light-15-release-2.png",
+      "gesture": "reset-map",
+      "ms": 61.11237500044808,
+      "native": 326.5,
+      "before": 325.73133850097656,
+      "after": 325.8633575439453
+    },
+    {
+      "device": "iPad",
+      "frame": "light-15-release-3.png",
+      "gesture": "reset-map",
+      "ms": 79.23654166643246,
+      "native": 325.5,
+      "before": 325.27638244628906,
+      "after": 325.3732147216797
+    },
+    {
+      "device": "iPad",
+      "frame": "light-15-release-4.png",
+      "gesture": "reset-map",
+      "ms": 96.26595833378815,
+      "native": 325.5,
+      "before": 325.3334197998047,
+      "after": 325.4062042236328
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-1-release-0.png",
+      "gesture": "tap",
+      "ms": 24.913958332945185,
+      "native": 147.66666666666666,
+      "before": 157.6352996826172,
+      "after": 155.97604751586914
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-1-release-1.png",
+      "gesture": "tap",
+      "ms": 43.153124999662396,
+      "native": 157.5,
+      "before": 166.93801879882812,
+      "after": 165.6886444091797
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-1-release-2.png",
+      "gesture": "tap",
+      "ms": 61.19920833316428,
+      "native": 166.16666666666666,
+      "before": 174.60507583618164,
+      "after": 173.66071701049805
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-1-release-3.png",
+      "gesture": "tap",
+      "ms": 79.73991666676739,
+      "native": 173.16666666666666,
+      "before": 180.94426345825195,
+      "after": 180.23547744750977
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-1-release-4.png",
+      "gesture": "tap",
+      "ms": 96.65929166658316,
+      "native": 180.0,
+      "before": 185.52415466308594,
+      "after": 184.97844696044922
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-5-release-0.png",
+      "gesture": "last",
+      "ms": 23.247874999469786,
+      "native": 194.16666666666666,
+      "before": 206.93865966796875,
+      "after": 200.18958282470703
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-5-release-1.png",
+      "gesture": "last",
+      "ms": 41.5447083332765,
+      "native": 212.66666666666666,
+      "before": 225.04258728027344,
+      "after": 219.9692611694336
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-5-release-2.png",
+      "gesture": "last",
+      "ms": 59.700041666474135,
+      "native": 228.5,
+      "before": 239.61872100830078,
+      "after": 235.79267120361328
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-5-release-3.png",
+      "gesture": "last",
+      "ms": 77.85104166669043,
+      "native": 241.5,
+      "before": 251.10091400146484,
+      "after": 248.213134765625
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-5-release-4.png",
+      "gesture": "last",
+      "ms": 95.94445833317877,
+      "native": 252.66666666666666,
+      "before": 259.93128204345703,
+      "after": 257.74855041503906
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-7-release-0.png",
+      "gesture": "first",
+      "ms": 24.40041666613979,
+      "native": 204.5,
+      "before": 188.15856170654297,
+      "after": 194.5580825805664
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-7-release-1.png",
+      "gesture": "first",
+      "ms": 42.6480416663253,
+      "native": 185.83333333333334,
+      "before": 171.32163619995117,
+      "after": 176.13236236572266
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-7-release-2.png",
+      "gesture": "first",
+      "ms": 60.84820833257254,
+      "native": 171.0,
+      "before": 157.85988235473633,
+      "after": 161.48340225219727
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-7-release-3.png",
+      "gesture": "first",
+      "ms": 78.41508333331149,
+      "native": 147.0,
+      "before": 147.67554473876953,
+      "after": 150.4342269897461
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-7-release-4.png",
+      "gesture": "first",
+      "ms": 96.5124583326542,
+      "native": 147.0,
+      "before": 139.59619903564453,
+      "after": 141.68054962158203
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-15-release-0.png",
+      "gesture": "reset-map",
+      "ms": 22.30704166686337,
+      "native": 150.5,
+      "before": 148.40582275390625,
+      "after": 149.97639083862305
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-15-release-1.png",
+      "gesture": "reset-map",
+      "ms": 40.57149999971443,
+      "native": 141.33333333333334,
+      "before": 140.30094528198242,
+      "after": 141.4801902770996
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-15-release-2.png",
+      "gesture": "reset-map",
+      "ms": 58.71220833341795,
+      "native": 133.66666666666666,
+      "before": 134.0115966796875,
+      "after": 134.90003967285156
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-15-release-3.png",
+      "gesture": "reset-map",
+      "ms": 76.81570833301521,
+      "native": 127.33333333333333,
+      "before": 129.23207473754883,
+      "after": 129.90252685546875
+    },
+    {
+      "device": "iPhone",
+      "frame": "dark-15-release-4.png",
+      "gesture": "reset-map",
+      "ms": 94.98975000042265,
+      "native": 123.16666666666667,
+      "before": 125.64530944824219,
+      "after": 126.14799499511719
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-1-release-0.png",
+      "gesture": "tap",
+      "ms": 25.833291666458535,
+      "native": 141.0,
+      "before": 152.31724166870117,
+      "after": 150.7841033935547
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-1-release-1.png",
+      "gesture": "tap",
+      "ms": 43.558291666158766,
+      "native": 151.16666666666666,
+      "before": 162.09540557861328,
+      "after": 160.9301643371582
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-1-release-2.png",
+      "gesture": "tap",
+      "ms": 61.32824999986042,
+      "native": 160.16666666666666,
+      "before": 170.48310470581055,
+      "after": 169.59769821166992
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-1-release-3.png",
+      "gesture": "tap",
+      "ms": 79.57579166668438,
+      "native": 167.33333333333334,
+      "before": 177.55596923828125,
+      "after": 176.88791275024414
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-1-release-4.png",
+      "gesture": "tap",
+      "ms": 97.6804166666625,
+      "native": 173.66666666666666,
+      "before": 183.14870071411133,
+      "after": 182.64340591430664
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-5-release-0.png",
+      "gesture": "last",
+      "ms": 22.62724999945931,
+      "native": 209.66666666666666,
+      "before": 220.3101348876953,
+      "after": 214.3388900756836
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-5-release-1.png",
+      "gesture": "last",
+      "ms": 38.913208332814975,
+      "native": 225.0,
+      "before": 234.46015167236328,
+      "after": 229.83783721923828
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-5-release-2.png",
+      "gesture": "last",
+      "ms": 57.03762499979348,
+      "native": 239.33333333333334,
+      "before": 247.13703155517578,
+      "after": 243.6554946899414
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-5-release-3.png",
+      "gesture": "last",
+      "ms": 75.12904166651424,
+      "native": 251.5,
+      "before": 256.9585418701172,
+      "after": 254.33175659179688
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-5-release-4.png",
+      "gesture": "last",
+      "ms": 93.25116666695976,
+      "native": 261.3333333333333,
+      "before": 264.45556640625,
+      "after": 262.4729309082031
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-7-release-0.png",
+      "gesture": "first",
+      "ms": 22.50987499974144,
+      "native": 212.5,
+      "before": 200.00816345214844,
+      "after": 206.89775848388672
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-7-release-1.png",
+      "gesture": "first",
+      "ms": 40.75829166595213,
+      "native": 193.5,
+      "before": 181.1130142211914,
+      "after": 186.29852294921875
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-7-release-2.png",
+      "gesture": "first",
+      "ms": 58.88212499939982,
+      "native": 177.83333333333334,
+      "before": 165.73558807373047,
+      "after": 169.6496238708496
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-7-release-3.png",
+      "gesture": "first",
+      "ms": 77.01116666612506,
+      "native": 163.83333333333334,
+      "before": 153.53038787841797,
+      "after": 156.48640060424805
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-7-release-4.png",
+      "gesture": "first",
+      "ms": 95.11495833339723,
+      "native": 152.0,
+      "before": 144.08141708374023,
+      "after": 146.3158187866211
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-15-release-0.png",
+      "gesture": "reset-map",
+      "ms": 21.579208333605493,
+      "native": 159.0,
+      "before": 155.88430786132812,
+      "after": 157.63030242919922
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-15-release-1.png",
+      "gesture": "reset-map",
+      "ms": 38.73662499972852,
+      "native": 148.83333333333334,
+      "before": 146.92218017578125,
+      "after": 148.258544921875
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-15-release-2.png",
+      "gesture": "reset-map",
+      "ms": 54.903625000406464,
+      "native": 141.0,
+      "before": 139.99266052246094,
+      "after": 141.03225326538086
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-15-release-3.png",
+      "gesture": "reset-map",
+      "ms": 72.11441666640894,
+      "native": 134.83333333333334,
+      "before": 134.11163330078125,
+      "after": 134.9078483581543
+    },
+    {
+      "device": "iPhone",
+      "frame": "light-15-release-4.png",
+      "gesture": "reset-map",
+      "ms": 88.76808333388908,
+      "native": 129.16666666666666,
+      "before": 129.68813705444336,
+      "after": 130.30352020263672
+    }
+  ],
+  "iPad": {
+    "conditions": {
+      "backdrop": "dark",
+      "device": "iPad15,7",
+      "fixture": "tabs",
+      "height": 1180,
+      "increaseContrast": false,
+      "markerY": 819,
+      "maximumFramesPerSecond": 60,
+      "os": "Version 27.3 (Build 24C64)",
+      "platform": "iPadOS",
+      "reduceMotion": false,
+      "reduceTransparency": false,
+      "releaseProbe": true,
+      "scale": 2,
+      "tabDirectionProbe": true,
+      "tabPositionProbe": true,
+      "tabPressProbe": true,
+      "tabReleaseProbe": true,
+      "tabSweepProbe": true,
+      "width": 820
+    },
+    "builds": {
+      "before": {
+        "version": "glassloom-b50190cdc138a6a6",
+        "engine": "webkit",
+        "browser": "27.2"
+      },
+      "after": {
+        "version": "glassloom-0f2f700b30a3e727",
+        "engine": "webkit",
+        "browser": "27.2"
+      }
+    }
+  },
+  "iPhone": {
+    "conditions": {
+      "backdrop": "dark",
+      "device": "iPhone18,3",
+      "fixture": "tabs",
+      "height": 874,
+      "increaseContrast": false,
+      "markerY": 666,
+      "maximumFramesPerSecond": 60,
+      "os": "Version 27.3 (Build 24C64)",
+      "platform": "iOS",
+      "reduceMotion": false,
+      "reduceTransparency": false,
+      "releaseProbe": true,
+      "scale": 3,
+      "tabDirectionProbe": true,
+      "tabPositionProbe": true,
+      "tabPressProbe": true,
+      "tabReleaseProbe": true,
+      "tabSweepProbe": true,
+      "width": 402
+    },
+    "builds": {
+      "before": {
+        "version": "glassloom-b50190cdc138a6a6",
+        "engine": "webkit",
+        "browser": "27.2"
+      },
+      "after": {
+        "version": "glassloom-0f2f700b30a3e727",
+        "engine": "webkit",
+        "browser": "27.2"
+      }
+    }
+  },
+  "centerMAE": {
+    "iPhone": {
+      "used": 40,
+      "total": 40,
+      "omitted": {},
+      "before": 7.636,
+      "after": 5.409
+    },
+    "iPad": {
+      "used": 31,
+      "total": 35,
+      "omitted": {
+        "weak or ambiguous rim": 3,
+        "unreadable stamp": 1
+      },
+      "before": 3.212,
+      "after": 2.887
+    },
+    "all": {
+      "used": 71,
+      "total": 75,
+      "omitted": {
+        "weak or ambiguous rim": 3,
+        "unreadable stamp": 1
+      },
+      "before": 5.704,
+      "after": 4.308
+    }
+  }
+}
