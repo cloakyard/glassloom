@@ -13,9 +13,10 @@ export function dockOptions(options) {
       reversalImpulse < 0 || reversalImpulse > 1)
     throw new RangeError("Expected a nonnegative velocity window and a reversal impulse from 0 to 1");
   spring.response = createSpring({duration});
-  // A phone switch under the finger leads a keyboard glide. Keep the
-  // pressure, drag follow and landing clocks independent of this travel.
+  // The tablet reaches a fresh touch destination in about half the
+  // phone time. Pressure, drag follow and landing have separate clocks.
   spring.phoneSwitch = createSpring({duration:spring.phoneSwitchDuration ?? duration*.9});
+  spring.tabletSwitch = createSpring({duration:spring.tabletSwitchDuration ?? duration*.45});
   // The two touch bars trail a steady 85 pt/s stroke by about 6 pt.
   // Independent of the longer spring that lands on a destination.
   spring.follow = createSpring({duration:spring.followDuration ?? Math.min(180,duration)});
@@ -275,7 +276,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     last = {x,y,width:box.width,height:box.height,left:area.left,top:area.top};
     marker.style.transform = translate(x,y);
     if (animate) {
-      const response = source==="phone" ? spring.phoneSwitch : spring.response;
+      const response = source==="touch" ?
+        (spaciousDock(root) ? spring.tabletSwitch : spring.phoneSwitch) : spring.response;
       motion = glide(marker,from,x,y,width,box.width,speed,response,spring.reversalImpulse);
     }
     if (motion) {
@@ -536,8 +538,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
           drag.grip = visible;
           place(visible,drag.area,visible.left,"catch");
         } else if (tab !== selected()) {
-          const phone = drag.touch && !spaciousDock(root);
-          place(start.box,drag.area,start.box.left,phone ? "phone" : undefined);
+          place(start.box,drag.area,start.box.left,drag.touch ? "touch" : undefined);
         }
         drag.direct = true;
         highlight(tab);
