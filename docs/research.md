@@ -942,6 +942,12 @@ These samples informed the tuning. The arc fit estimates the edge as the raised 
 
 On the dark phone the top rim dimmed on the first release frame, while the lens was still raised. Across the same six drags, average the brightest RGB mean in each of the central 80 pixel columns of the upper lip. SwiftUI fell from 145 to 71 out of 255. The revised WebGL 2 lens fell from 136 to 72. Dimming the entire gesture made four of six held rims less accurate, so the change applies only on release.
 
+#### Catching a tab switch
+
+The [Web regression test](../site/scripts/test-editor-consumer.mjs) reads the painted selection before the first animation callback. On 52 and 158 CSS px tabs, the old fill jumped 105 px ahead of the lens. The test checks both edges against the displayed face within 1 px in both reading directions on phone and tablet layouts.
+
+In Chromium 161 on Linux, tap for 67 ms, catch the lens at 141 ms, drag 10 px and release at 166 ms. Across eight switches between equal phone slots and unequal tablet slots, the instantaneous width change at that second release fell from 9.90–10.29 CSS px to under 0.01 px. This compares consecutive states at the same browser time. It tests continuity under synthetic input, without measuring Apple display latency.
+
 ### Web button pressure
 
 With the default pointer scale of 1, a held button stops requesting frames once the remaining spring motion is hidden by the tint limit and any later pressure change is below 0.001. A release still samples the analytical spring. A face configured to grow keeps its visible overshoot.

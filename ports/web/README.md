@@ -127,7 +127,9 @@ Pass `overhangX`, `overhangY` or `spread` as fractions to override the correspon
 
 On touch, the lens widens on a rightward sweep and grows taller on a leftward sweep. The read-only `dock.sweep` reports this motion from −1 to 1 and returns to zero during a hold. By default the layer uses it to vary the width by up to 10%. Set `elasticity` explicitly on `tabDockLayers` to use `dock.deformation` instead. This stretches the lens in either direction of travel and compresses it at a resisted end. The maximum is 0.25. Zero disables the layer’s extra scaling.
 
-For a tap or keyboard switch, `settleWidth` controls the magnifier’s rise and landing distance as a fraction of the destination width (default 0.16). After a touch or pen drag, the release spring controls magnification independently of that distance. `edgeDepth` limits how far the rounded ends pull lettering inward. It defaults to 10 CSS px on phone and short layouts and 7 CSS px on tablet and wide layouts.
+For a tap or keyboard switch, `settleWidth` controls the magnifier’s rise and landing distance as a fraction of the destination width (default 0.16). A finger or pen can catch a moving selection at its visible width and zoom. After a drag, the release spring controls magnification independently of the distance still to travel.
+
+`edgeDepth` limits how far the rounded ends pull lettering inward. It defaults to 10 CSS px on phone and short layouts and 7 CSS px on tablet and wide layouts.
 
 On touch, the upper and lower edges separate colors in opposite directions. The center stays sharp. Set `dispersion` from 0 to 1 (default 0.75 for touch and pen, 0.2 for a mouse). Zero keeps magnification and refraction without the color split.
 
