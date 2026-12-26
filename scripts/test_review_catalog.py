@@ -1,0 +1,64 @@
+import json
+from pathlib import Path
+import runpy
+import struct
+import tempfile
+import unittest
+
+import audit_interactions as audit
+
+
+add_screenshots = runpy.run_path(str(audit.ROOT / "scripts/review-catalog.py"))["add_screenshots"]
+
+
+class ReviewCatalogTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.path = self.root / "interactions.json"
+        self.manifest = self.root / "screenshots.json"
+        self.name = "testPanels Expanded sheet.png"
+        self.image = self.root / "light" / self.name
+        self.image.parent.mkdir()
+        self.image.write_bytes(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + struct.pack(">II", 1206, 2622))
+        self.manifest.write_text(json.dumps({"light": [self.name], "dark": []}))
+        page, targets = runpy.run_path(str(audit.ROOT / "scripts/compare-catalog"))["TESTS"]["testPanels"]
+        info = dict(platform="iOS", page=page, os="Version 27.3", appearance="light",
+                    width=402, height=874, scale=3)
+        mode = dict(conditions={"testPanels": info}, tests={"testPanels": "Passed"})
+        self.report = dict(device="iPhone-17", input="XCTest simulated touch and typing",
+                           modes={"light": mode}, plan={"testPanels": dict(page=page, targets=targets)})
+
+    def read(self):
+        self.path.write_text(json.dumps(self.report))
+        run = dict(model="iPhone 17", platform="iOS")
+        add_screenshots(self.path, [run], audit.catalog_results([self.path]), self.root / "index.html")
+        return run.get("states", {}).get("testPanels", {})
+
+    def test_only_listed_attachments_of_matching_passes_are_shown(self):
+        (self.image.parent / "testPanels Older run.png").write_bytes(self.image.read_bytes())
+        states = self.read()
+        self.assertEqual(list(states), ["Expanded sheet"])
+        self.assertEqual(list(states["Expanded sheet"]), ["light"])
+        self.assertEqual(states["Expanded sheet"]["light"]["src"], "light/testPanels%20Expanded%20sheet.png")
+        self.report["modes"]["light"]["conditions"]["testPanels"]["appearance"] = "dark"
+        self.assertEqual(self.read(), {})
+        self.manifest.unlink()
+        self.assertEqual(self.read(), {})
+
+    def test_missing_or_mismatched_pixels_are_unavailable(self):
+        self.image.write_bytes(b"truncated")
+        self.assertIn("error", self.read()["Expanded sheet"]["light"])
+        self.image.unlink()
+        self.assertIn("error", self.read()["Expanded sheet"]["light"])
+
+    def test_paths_and_duplicates_are_rejected(self):
+        for names in ([self.name, self.name], ["testPanels ../other.png"], ["testUnknown Sheet.png"]):
+            self.manifest.write_text(json.dumps({"light": names}))
+            with self.assertRaises(ValueError):
+                self.read()
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import struct
 from urllib.parse import quote
 
 import audit_interactions as audit
@@ -48,6 +49,48 @@ def read_run(folder, entries, output):
     return dict(model=model.replace("-", " "), platform=platform, input=report["input"], images=images)
 
 
+def add_screenshots(path, runs, records, output):
+    """Use only listed XCTest attachments from cases with matching launch receipts."""
+    folder = path.resolve().parent
+    manifest = folder / "screenshots.json"
+    if not manifest.is_file():
+        return
+    report = json.loads(path.read_text())
+    model = report["device"].split(".")[-1].replace("-", " ")
+    run = next((run for run in runs if run["model"] == model), None)
+    if not run:
+        raise ValueError(f"No matching reference device for {model}")
+    for mode, files in json.loads(manifest.read_text()).items():
+        if mode not in ("light", "dark"):
+            raise ValueError(f"Unknown appearance in {manifest}")
+        for name in files:
+            test, _, title = name.removesuffix(".png").partition(" ")
+            if not title or not name.endswith(".png") or Path(name).name != name or test not in report["plan"]:
+                raise ValueError(f"Unexpected attachment {name!r} in {manifest}")
+            component = next(iter(report["plan"][test]["targets"]))
+            result = records[component][run["platform"]][mode]
+            if result["test"] != test or result["status"] != "Passed":
+                continue
+            state = run.setdefault("states", {}).setdefault(test, {}).setdefault(title, {})
+            if mode in state:
+                raise ValueError(f"Duplicate {mode} capture for {name}")
+            info = report["modes"][mode]["conditions"][test]
+            image = folder / mode / name
+            if image.resolve() != image or not image.is_file():
+                state[mode] = dict(error="Original PNG unavailable")
+                continue
+            with image.open("rb") as stream:
+                header = stream.read(24)
+            size = tuple(info[k] * info["scale"] for k in ("width", "height"))
+            if (len(header) != 24 or not header.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+                    or struct.unpack(">II", header[16:]) != size):
+                state[mode] = dict(error="PNG does not match the recorded screen size")
+                continue
+            state[mode] = dict(src=quote(os.path.relpath(image, output.parent)),
+                               os=result["os"].removeprefix("Version "), scale=info["scale"],
+                               width=info["width"], height=info["height"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog", type=Path, action="append", required=True, help="compare-catalog output folder")
@@ -63,6 +106,8 @@ def main():
     if runs[0]["platform"] == runs[1]["platform"]:
         parser.error("Choose both an iPhone and an iPad run")
     records = audit.catalog_results(args.interactions)
+    for path in args.interactions:
+        add_screenshots(path, runs, records, output)
     for entry in entries:
         if entry["component"] in records:
             entry["catalogTests"] = records[entry["component"]]

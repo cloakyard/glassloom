@@ -32,6 +32,7 @@
   h2 { margin:0; font-size:1.12rem; letter-spacing:-.02em }
   p { margin:4px 0 }
   #scope { color:var(--accent); font-weight:600; margin:10px 0 16px }
+  #state { width:min(100%,30rem); margin-bottom:18px; background:var(--paper) }
   #devices { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:24px }
   article { min-width:0 }
   .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:10px }
@@ -78,6 +79,7 @@
   <h1 id="title"></h1>
   <p id="api"></p>
   <p id="scope"></p>
+  <select id="state" aria-label="Reference page or XCTest case capture" hidden></select>
   <div id="devices"></div>
   <section id="notes"></section>
   <p id="limits"></p>
@@ -111,36 +113,15 @@ function display(entry) {
   get("api").textContent=entry.rust.join("   ·   ");
   get("scope").textContent=[labels[scope],page,reason].filter(Boolean).join("   ·   ");
   const devices=get("devices"), notes=get("notes");
-  devices.replaceChildren();
+  const state=get("state");
+  const test=Object.values(entry.catalogTests || {})[0]?.light.test;
+  const titles=new Set(runs.flatMap(run=>Object.keys(run.states?.[test] || {})));
+  state.hidden=!titles.size;
+  state.replaceChildren(new Option("Reference page",""));
+  for (const title of titles) state.add(new Option("XCTest · "+title,title));
+  state.onchange=()=>showImages(devices,page,test,state.value);
+  state.onchange();
   notes.replaceChildren();
-  if (page) for (const run of runs) {
-    const article=add(devices,"article");
-    add(article,"h2",run.model+" · "+run.platform+" Simulator");
-    const pair=add(article,"div");
-    pair.className="pair";
-    for (const [mode,item] of Object.entries(run.images[page])) {
-      const fig=add(pair,"figure");
-      const label=mode==="light"?"Light":"Dark";
-      add(fig,"small",label);
-      if (item.error) {
-        add(fig,"p","Missing capture · "+item.error).className="missing";
-        continue;
-      }
-      const link=add(fig,"a");
-      link.href=item.src;
-      link.target="_blank";
-      link.rel="noopener";
-      const img=add(link,"img");
-      img.alt="Open full "+label.toLowerCase()+" "+page+" page on "+run.model;
-      img.onerror=()=>{
-        item.error="Original PNG unavailable";
-        link.remove();
-        add(fig,"p",item.error).className="missing";
-      };
-      img.src=item.src;
-      add(fig,"figcaption",item.os+" · "+item.width+" × "+item.height+" pt · "+item.scale+"×");
-    }
-  }
   if (entry.catalogTests) {
     add(notes,"h2","SwiftUI catalog · XCTest");
     add(notes,"p",entry.scripted.catalog);
@@ -158,7 +139,7 @@ function display(entry) {
           .className=status==="Passed"?"pass":"warn";
       }
     }
-    add(notes,"p","XCTest sent simulated touch and typing to SwiftUI. The case can use a different screen from the stills above.");
+    add(notes,"p","XCTest sent simulated touch and typing to SwiftUI. A case can cover several controls. Its captures may show a different screen from the reference page.");
   }
   add(notes,"h2","Checks still open");
   add(notes,"p",entry.checks+". "+entry.openCheck);
@@ -173,6 +154,40 @@ function display(entry) {
     ". Open a capture for the full PNG. Pages can contain several controls or hide them at compact widths. "+
     "These stills cannot establish motion, input, accessibility or Glassloom parity." :
     "This entry needs a different host. No capture is expected in this catalog.";
+}
+function showImages(devices,page,test,state) {
+  devices.replaceChildren();
+  if (!page && !state) return;
+  for (const run of runs) {
+    const article=add(devices,"article");
+    add(article,"h2",run.model+" · "+run.platform+" Simulator");
+    const pair=add(article,"div");
+    pair.className="pair";
+    const images=state ? run.states?.[test]?.[state] : run.images[page];
+    for (const mode of ["light","dark"]) {
+      const item=images?.[mode] || {error:"No matching case capture"};
+      const fig=add(pair,"figure");
+      const label=mode==="light"?"Light":"Dark";
+      add(fig,"small",label);
+      if (item.error) {
+        add(fig,"p","Missing capture · "+item.error).className="missing";
+        continue;
+      }
+      const link=add(fig,"a");
+      link.href=item.src;
+      link.target="_blank";
+      link.rel="noopener";
+      const img=add(link,"img");
+      img.alt="Open full "+label.toLowerCase()+" "+(state || page+" page")+" on "+run.model;
+      img.onerror=()=>{
+        item.error="Original PNG unavailable";
+        link.remove();
+        add(fig,"p",item.error).className="missing";
+      };
+      img.src=item.src;
+      add(fig,"figcaption",item.os+" · "+item.width+" × "+item.height+" pt · "+item.scale+"×");
+    }
+  }
 }
 function search() {
   const term=query.value.trim().toLowerCase();
