@@ -7,6 +7,7 @@ import {tmpdir} from "node:os";
 import {dirname,join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
+import {sliderPickup} from "./slider-pickup.mjs";
 
 const root = process.argv[2];
 const args = process.argv.slice(3);
@@ -55,6 +56,7 @@ for (const name of (await readdir(root,{recursive:true})).sort()) {
     captures.set(folder,{viewport:{width,height},deviceScaleFactor:scale,colorScheme:backdrop});
   }
   traces.push({name,folder,index:Number(index),kind,reverse:["return","off"].includes(action),
+    pickup:kind==="slider" ? sliderPickup(points) : undefined,
     offset:points[0].x-captures.get(folder).viewport.width/2,points});
 }
 assert.equal(new Set(traces.map(t=>t.kind)).size,3,"Expected slider, switch and picker contacts");
@@ -77,7 +79,7 @@ async function replay({src,traces}) {
   window.requestAnimationFrame = fn=>{ pending.set(++id,fn); return id; };
   window.cancelAnimationFrame = id=>pending.delete(id);
 
-  function trial({points,kind,reverse,offset},hz,batch,{threshold,momentum=false,probes,recorded=false}={}) {
+  function trial({points,kind,reverse,offset,pickup},hz,batch,{threshold,momentum=false,probes,recorded=false}={}) {
     now = 0;
     const host = document.body.appendChild(document.createElement("div"));
     host.style.cssText = "width:252px;margin:64px";
@@ -120,7 +122,7 @@ async function replay({src,traces}) {
       }
     }
     const up = receipt.at(-1);
-    let atLift;
+    let atLift, aligned = 0;
     let i = 0, pathError = 0, observations = 0, lifted = false, cleared;
     const times = Array.from({length:Math.ceil((up-1000+700)*hz/1000)},(_,i)=>1000+i*1000/hz);
     // A separate trial samples the live range at the exact recorded
@@ -143,6 +145,10 @@ async function replay({src,traces}) {
           Object.defineProperty(e,"getCoalescedEvents",{value:()=>samples});
         }
         now = receipt[i-1];
+        // A separate diagnostic uses the same packet alignment as the
+        // pickup inference. Keep the unshifted errors below as well.
+        if (recorded && threshold==="delivered" && pickup && i-1>=pickup.first && e.type==="pointermove")
+          aligned = Math.max(aligned,252*Math.abs(el.valueAsNumber-points[i-1].bindings.slider));
         el.dispatchEvent(e);
         if (kind==="slider" && e.type==="pointerup") atLift = el.valueAsNumber;
         // Only compare values the two controls received at the same
@@ -182,18 +188,7 @@ async function replay({src,traces}) {
     control.destroy();
     host.remove();
     if (pending.size) throw Error("Detached control kept a pending frame");
-    return {frames,commits,value,atLift,pathError,observations};
-  }
-
-  // Diagnose pickup separately from subsequent travel. The first changed
-  // SwiftUI binding tracks the previous delivered move in the fixture.
-  // Infer a candidate pickup from the contact before that move, without
-  // using release data. This diagnostic never substitutes for a trial.
-  function pickup({points,kind}) {
-    if (kind!=="slider") return;
-    const delivered = points.filter(p=>p.bindings && p.phase!=="up");
-    const first = delivered.findIndex(p=>p.bindings.slider!==delivered[0].bindings.slider);
-    if (first>=2) return Math.abs(delivered[first-2].x-delivered[0].x);
+    return {frames,commits,value,atLift,pathError,observations,aligned};
   }
 
   // The fixture holds before lifting. Also release at speed, when the
@@ -296,7 +291,7 @@ async function replay({src,traces}) {
         intervalPath = path(delivered);
         packet = {lift:252*Math.abs(grip.atLift-expected),path:path(grip),missed,stale,
           recovery:252*Math.abs(recovery.value-motion.at(-1).bindings.slider),recoveryPath:path(recovery),
-          idle:landing.idle};
+          idle:landing.idle,aligned:grip.aligned,contactError:grip.pathError};
         earlyCount = motion.filter(p=>p.elapsed<=.125).length;
       }
     }
@@ -307,10 +302,11 @@ async function replay({src,traces}) {
     if (choices.some(value=>value!==a.value))
       throw Error("Selection mismatch "+trace.name+" Web "+a.value+" SwiftUI "+choices);
     if (a.observations && (a.observations<2 || end==null)) throw Error("Incomplete slider binding in "+trace.name);
-    const threshold = hz===60 && end!=null ? pickup(trace) : undefined;
+    const threshold = hz===60 && end!=null ? trace.pickup?.distance : undefined;
     const afterPickup = threshold==null ? null : 252*Math.abs(trial(trace,hz,false,{threshold}).value-expected);
     results.push({name:trace.name,kind:trace.kind,hz,px:peak("face"),tint:peak("tint"),end,idle,landing,probeError,matched:choices.length>0,
-      pathError:Math.max(a.pathError,b.pathError),observations:a.observations,threshold,afterPickup,nextDown,projected,releasePath,deliveredError,intervalError,intervalPath,earlyCount,packet});
+      pathError:Math.max(a.pathError,b.pathError),observations:a.observations,threshold,pickupCount:trace.pickup?.count,
+      afterPickup,nextDown,projected,releasePath,deliveredError,intervalError,intervalPath,earlyCount,packet});
   }
   return results;
 }
@@ -396,13 +392,18 @@ try {
       console.log(comparison.length,"strokes, mean idle error",mean(comparison.map(row=>row.idle)),
         "pt, with momentum",mean(comparison.map(row=>row.projected)),"pt, peak",Math.max(...comparison.map(row=>row.projected)),"pt");
       for (const row of comparison) console.log(row.name,"idle",row.idle,"pt, with momentum",row.projected,"pt",
-        "recorded dispatch",row.deliveredError,"pt, delivered",row.intervalError,"pt, delivered pickup",row.packet.idle,"pt");
+        "recorded dispatch",row.deliveredError,"pt, delivered",row.intervalError,"pt, delivered pickup",row.packet.idle,
+        "pt, next press",row.landing.nextDown,"pt, lift",row.packet.lift,"pt, mean release",mean(row.packet.path),
+        "pt, peak same-contact error",row.packet.contactError,"pt");
     }
     const measured = bound.filter(row=>row.afterPickup!=null);
     if (measured.length) {
-      console.log("Pickup diagnostic, one trial per source stroke at 60 Hz");
+      console.log("Pickup inferred from consistent moving bindings,",measured.length,"of",
+        bound.filter(row=>row.hz===60).length,"strokes at 60 Hz");
       for (const row of measured) console.log(row.name,"pickup",row.threshold,
-        "pt, default error",row.end,"pt, next press error",row.nextDown,"pt, matched pickup error",row.afterPickup,"pt");
+        "pt, default error",row.end,"pt, next press error",row.nextDown,"pt, matched pickup error",row.afterPickup,"pt,",
+        row.pickupCount,"moving bindings",row.packet ?
+          "with delivered pickup, peak previous-packet error "+row.packet.aligned+" pt" : "");
     }
   }
   // Keep the precise seek check as the default. The separate delivered
