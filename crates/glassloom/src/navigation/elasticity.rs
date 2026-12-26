@@ -19,6 +19,9 @@ pub struct GlassTabElasticity {
     /// Maximum rise in backing height on touch and change in width under
     /// a pull. Zero fixes the plate without changing lens motion.
     pub plate_travel: Pixels,
+    /// Peak fractional change of the raised lens width during a touch
+    /// sweep (0 to 0.25). Zero keeps only the one-point shoulder pull.
+    pub sweep: f32,
 }
 
 impl Default for GlassTabElasticity {
@@ -28,6 +31,7 @@ impl Default for GlassTabElasticity {
             duration: Duration::from_millis(300),
             edge_travel: px(2.75),
             plate_travel: px(3.),
+            sweep: 0.10,
         }
     }
 }
@@ -47,7 +51,43 @@ impl GlassTabElasticity {
             duration: self.duration,
             edge_travel: travel(self.edge_travel, default.edge_travel),
             plate_travel: travel(self.plate_travel, default.plate_travel),
+            sweep: if self.sweep.is_finite() {
+                self.sweep.clamp(0., 0.25)
+            } else {
+                default.sweep
+            },
         }
+    }
+}
+
+/// The finger drives a signed deformation which relaxes between events.
+/// Integrate its 12 ms response to a decaying 65 ms impulse exactly. An
+/// interruption starts at the visible shape, even between two paints.
+#[derive(Clone, Copy)]
+pub(super) struct Sweep {
+    start: Instant,
+    from: f32,
+    drive: f32,
+}
+
+impl Sweep {
+    pub fn retarget(previous: Option<Self>, now: Instant, velocity: f64) -> Self {
+        Self {
+            start: now,
+            from: previous.map_or(0., |s| s.sample(now)),
+            drive: (velocity as f32 / 560.).clamp(-1., 1.),
+        }
+    }
+
+    pub fn sample(self, now: Instant) -> f32 {
+        let t = now.saturating_duration_since(self.start).as_secs_f32();
+        let fast = (-t / 0.012).exp();
+        let slow = (-t / 0.065).exp();
+        self.from * fast + self.drive * (slow - fast) * (65. / 53.)
+    }
+
+    pub fn settled(self, now: Instant) -> bool {
+        now.saturating_duration_since(self.start) >= Duration::from_millis(320)
     }
 }
 

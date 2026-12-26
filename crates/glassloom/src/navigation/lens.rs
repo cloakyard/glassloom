@@ -1,6 +1,6 @@
 //! One moving optical selection for the whole bar, including section gaps.
 //! Only the preview moves. A destination still belongs to the host.
-use super::elasticity::{Axis, Response};
+use super::elasticity::{Axis, Response, Sweep};
 use super::*;
 use crate::{
     GlassCalibration, GlassSpring, GlassSpringSample, GlassSurface, Lens,
@@ -125,6 +125,7 @@ struct Frame {
     rect: Rect,
     lift: f32,
     stretch: f32,
+    strain: f32,
     pointer: bool,
 }
 
@@ -144,9 +145,14 @@ impl Frame {
         let mut y = self.rect.size.height * style.expansion.height * self.lift * 0.5;
         // Share the Web lens's one-point shoulder pull. Keep it inside
         // the configured expansion when either axis is nearly disabled.
-        let pull = px(self.stretch).min(x).min(y);
+        let pull = px(self.stretch.abs()).min(x).min(y) * self.stretch.signum();
         x += pull;
         y -= pull * 0.35;
+        // Match the touch dock's horizontal stretch and vertical squeeze
+        // about the optical center. Neither the slot nor the hitbox moves.
+        let strain = self.strain;
+        x += (self.rect.size.width * 0.5 + x) * strain;
+        y -= (self.rect.size.height * 0.5 + y) * strain * if strain > 0. { 1.6 } else { 1.2 };
         Bounds::new(
             self.rect.origin - point(x, y),
             size(
@@ -307,6 +313,7 @@ struct Motion {
     grip: Option<Grip>,
     elasticity: GlassTabElasticity,
     pull: Option<Response>,
+    sweep: Option<Sweep>,
     // Keep the pointer's optical profile until the landing finishes,
     // including a cancellation or a release over a different-width tab.
     pointer_lens: Option<GlassTabLens>,
@@ -346,6 +353,7 @@ impl Motion {
         self.drag_landing = None;
         if !touch {
             self.pull = None;
+            self.sweep = None;
         }
         // Catch the visible lens before the first movement sample. Grabbing
         // it halfway home should never snap to the nearest tab first.
@@ -472,9 +480,27 @@ impl Motion {
                         .get_or_insert_with(|| Response::new(Axis::Pull, 0., now))
                         .retarget(load, now, period);
                 }
-                if dt > 0. {
-                    let velocity = (grip.center.target() - previous) / dt;
-                    self.velocity += (velocity - self.velocity) * -(-dt / 0.04).exp_m1();
+                let delta = grip.center.target() - previous;
+                if grip.touch && delta != 0. {
+                    // Identical timestamps are common in a coalesced packet.
+                    // Keep their displacement. A long hold ages the previous
+                    // speed, but should not dilute the first new movement.
+                    let age = dt / 0.04;
+                    let lost = -(-age).exp_m1();
+                    let weight = if age > 1. {
+                        -(-1_f64).exp_m1()
+                    } else if age > 0. {
+                        lost / age
+                    } else {
+                        1.
+                    };
+                    self.velocity = (1. - lost) * self.velocity + delta * weight / 0.04;
+                    if !self.period.is_zero() {
+                        self.sweep = Some(Sweep::retarget(self.sweep, now, self.velocity));
+                    }
+                    grip.time = now;
+                } else if !grip.touch && dt > 0. {
+                    self.velocity += (delta / dt - self.velocity) * -(-dt / 0.04).exp_m1();
                     grip.time = now;
                 }
             }
@@ -569,20 +595,28 @@ impl Motion {
         // The deformation relaxes while the finger is stationary, even
         // after the press spring has settled. Keep it out of hit testing.
         let relax = |at| (-now.saturating_duration_since(at).as_secs_f32() / 0.065).exp();
-        let mut stretch = self.grip.map_or(0., |grip| {
-            (self.velocity.abs() as f32 / 650.).min(1.) * relax(grip.time)
-        });
-        if let Some((start, from)) = self.leg {
-            stretch = stretch.max(from.stretch * relax(start));
+        if style.duration.is_zero() || self.sweep.is_some_and(|s| s.settled(now)) {
+            self.sweep = None;
         }
-        if stretch < 0.01 || style.duration.is_zero() {
+        let pointer = self.pointer_lens.is_some();
+        let mut stretch = self.sweep.map_or(0., |s| s.sample(now));
+        if pointer {
+            stretch = self.grip.map_or(0., |grip| {
+                (self.velocity.abs() as f32 / 650.).min(1.) * relax(grip.time)
+            });
+            if let Some((start, from)) = self.leg {
+                stretch = stretch.max(from.stretch * relax(start));
+            }
+        }
+        if stretch.abs() < 0.01 || style.duration.is_zero() {
             stretch = 0.;
         }
         let mut next = Frame {
             rect: to,
             lift,
             stretch,
-            pointer: self.pointer_lens.is_some(),
+            strain: 0.,
+            pointer,
         };
         if let Some((start, from)) = self.leg {
             let t = now.saturating_duration_since(start);
@@ -637,9 +671,20 @@ impl Motion {
                     rect: to,
                     lift,
                     stretch: if drag { stretch } else { 0. },
+                    strain: 0.,
                     pointer: self.pointer_lens.is_some(),
                 };
             }
+        }
+        if !next.pointer
+            && next.stretch != 0.
+            && style.expansion.width > 0.
+            && style.expansion.height > 0.
+        {
+            next.strain = self.elasticity.sweep
+                * next.stretch
+                * next.stretch.abs().sqrt()
+                * next.lift.min(1.);
         }
         self.last = Some(next);
         next
@@ -771,6 +816,7 @@ impl BarLens {
                         s.boxes.extend(boxes);
                         s.grip = None;
                         s.pull = None;
+                        s.sweep = None;
                         s.pointer_lens = None;
                         s.press = None;
                         s.backing = None;
@@ -781,7 +827,8 @@ impl BarLens {
                     s.sample(now, style)
                 });
                 let s = state.read(cx);
-                if frame.stretch > 0.
+                if frame.stretch != 0.
+                    || s.sweep.is_some()
                     || s.leg.is_some()
                     || s.pull.is_some_and(|p| p.moving(now))
                     || (!style.duration.is_zero()
@@ -1461,6 +1508,44 @@ mod tests {
     }
 
     #[test]
+    fn touch_turns_are_continuous_and_follow_screen_direction() {
+        let now = Instant::now();
+        let ms = |n| now + Duration::from_millis(n);
+        let style = GlassTabLens::default();
+        for reverse in [false, true] {
+            let mut s = two_tabs();
+            if reverse {
+                s.boxes.reverse();
+                s.current = 1;
+            }
+            let start = s.sample(now, style).rect.center();
+            s.begin(s.current, start, true, now);
+            let rest = s.sample(ms(700), style).optical_bounds(style);
+            let at = |x| start + point(px(x), px(0.));
+            s.track(at(40.), ms(710));
+            let forward = s.sample(ms(742), style);
+            let wide = forward.optical_bounds(style);
+            assert!(
+                wide.size.width > rest.size.width + px(4.) && wide.size.height < rest.size.height
+            );
+            // Two packets may share a timestamp. Both positions matter,
+            // but neither should teleport the optical shape.
+            s.track(at(25.), ms(742));
+            s.track(at(0.), ms(742));
+            let turn = s.sample(ms(742), style);
+            assert_eq!(turn.stretch, forward.stretch);
+            assert_eq!(turn.strain, forward.strain);
+            let back = s.sample(ms(774), style);
+            let tall = back.optical_bounds(style);
+            assert!(tall.size.width < rest.size.width && tall.size.height > rest.size.height);
+            assert!((tall.center().x - back.rect.center().x).abs() < px(0.001));
+            assert_eq!(s.target(start), Some(s.current));
+            assert_eq!(s.sample(ms(1100), style).optical_bounds(style), rest);
+            assert!(s.sweep.is_none());
+        }
+    }
+
+    #[test]
     fn a_flick_carries_speed_but_a_paused_finger_releases_from_rest() {
         let now = Instant::now();
         let style = GlassTabLens::default();
@@ -1713,6 +1798,7 @@ mod tests {
                 rect: s.boxes[0],
                 lift: 0.,
                 stretch: 0.,
+                strain: 0.,
                 pointer: false,
             }
         );
