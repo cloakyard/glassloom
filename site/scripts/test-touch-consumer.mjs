@@ -764,6 +764,30 @@ export async function checkMediaSlider(page,src) {
         if (frames.size || commits.length!==1 || commits[0]!==field.valueAsNumber)
           throw Error("Unsettled delivered release for "+dir+" "+path);
       }
+      // A reversal eases through the grip. The last 10 px of finger
+      // travel move the binding only 7.5 px. A simultaneous lift should
+      // project from the preceding delivered value in either direction.
+      for (const dir of ["ltr","rtl"]) {
+        field.dir = dir;
+        const at = x=>dir==="rtl" ? 252-x : x;
+        delivered.setValue(15);
+        ends = commits.length = 0;
+        send("pointerdown",126,time);
+        for (const x of [162,146]) {
+          advance(50);
+          send("pointermove",at(x),time);
+        }
+        const previous = field.valueAsNumber;
+        advance(50);
+        const move = packet(at(136),time);
+        Object.defineProperty(move,"getCoalescedEvents",{value:()=>[packet(at(142),time-25),move]});
+        field.dispatchEvent(move);
+        send("pointerup",at(136),time);
+        close(previous-20*7.5/252);
+        advance(600);
+        close(previous-20*(.8*320+.2*200)*.099/252);
+        if (ends!==1 || commits.length!==1 || frames.size) throw Error("Unsettled reversal");
+      }
       // A stalled iPad delivered down 1.627 s late and the entire
       // 66 pt return together. Keep the seek, drop the expired lens.
       field.dir = "ltr";

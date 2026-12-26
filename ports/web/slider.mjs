@@ -197,7 +197,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     const fraction = clamped/span;
     return low + (reversed ? 1-fraction : fraction)*(high-low);
   }
-  function sampleSpeed(point) {
+  function sampleSpeed(point,value) {
     const k = track.kinetic;
     if (!k) return;
     const at = coordinate(point), delta = at-k.at;
@@ -214,7 +214,12 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       const rate = dt>0 ? delta*1000/dt : 0;
       k.speed = k.rate*rate>0 ? k.rate+(rate-k.rate)*glide.lastWeight : rate;
       k.rate = rate;
-      k.advance = point.type==="pointermove" ? Math.abs(delta) : 0;
+      // Finger velocity determines the throw. Only subtract travel
+      // already applied to the binding. During pickup, reversal and
+      // near an end stop those distances can differ.
+      const from = k.pending?.value ?? field.valueAsNumber;
+      k.advance = point.type==="pointermove"
+        ? Math.abs(value-from)*track.length/(track.high-track.low) : 0;
     } else if (k.time!=null) {
       const speed = k.speed*delta<0 ? 0 : k.speed;
       k.speed = dragSpeed(speed,delta,time-k.time,glide.velocityWindow,true);
@@ -461,8 +466,8 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
         if (!late) onSample?.(point.timeStamp,active.span,fraction);
         if (track!==active) return;
       }
-      if (k) sampleSpeed(event);
       const value = position(event,true,crossingPacket);
+      if (k) sampleSpeed(event,value);
       if (late) {
         if (event.type==="pointermove") {
           // The next event can still cancel, resume normal tracking or
