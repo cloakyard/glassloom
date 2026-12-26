@@ -3292,6 +3292,8 @@ python3 scripts/verify-slider-tracking.py evidence/interaction/slider/tracking -
 
 #### Continuous slider travel
 
+On [macOS 27.3.1](../evidence/interaction/apple-27/slider-pacing/README.md), advancing the display link during smooth two-drawable edits reduced mean center error from 7.238 to 5.205 pt on continuous drags and from 6.110 to 4.257 pt on stepped drags. The reversal still peaked about 17.5 ms later than SwiftUI. Three drawables remain the default. The table below covers the original tracking policy.
+
 The native thumb crossed the space between pointer events. GPUI previously drew each requested position directly. An early redraw shortened the delay but left those jumps visible. The [light](../evidence/interaction/slider/travel/light.mp4) and [dark](../evidence/interaction/slider/travel/dark.mp4) clips replay the first trial at one-eighth speed. Each row starts 50 ms before its first fast move. The numbers show the signed center position relative to the track midpoint. We kept each recorded frame on screen until the next one arrived.
 
 On macOS 27.2.1 at 2× we repeated the same path twice in each appearance and reversed the launch order. This [20-window comparison](../evidence/interaction/slider/travel/results.json) uses fresh SwiftUI references. The center metric gives the fast drag, outward turn and return equal weight. Width includes all nine phases. An intermediate frame has a center more than 0.75 pt from the nearest commanded position on that leg. The count covers frames from the first command up to the last, excluding the hold.

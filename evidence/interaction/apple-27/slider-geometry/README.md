@@ -26,6 +26,8 @@ scripts/compare-slider-motion --geometry
 
 ## Tracking a moving thumb
 
+The following results precede the [display-link comparison](../slider-pacing/README.md), which also archives the earlier continuous measurement rows.
+
 The pointer replay used AppKit events in light and dark mode at 2×, first in one launch order and then the reverse. The [stepped controls](../slider-stepped/results.json) used a 272 pt width and 252 pt of travel, with 20 intervals. All four modes published 256 changes across 32 drags each. SwiftUI can also repeat the initial value on press. The [continuous replay](continuous.json) used a 252 pt control and measured the fast strokes and reversals. Each mode had 104 timing observations. The reported errors compare rendered centers, in points, against SwiftUI at corresponding times.
 
 | Mode | Stepped mean error | Continuous mean error | Stepped frames between stops |
