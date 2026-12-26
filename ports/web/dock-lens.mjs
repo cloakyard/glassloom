@@ -281,16 +281,14 @@ export function tabDockLayers(dock, options = {}) {
     reflection = dark && geometry===direct && returning ? releaseHighlight : 1;
     const clearance = Math.max(0,Math.min(box.left,win.innerWidth-box.right)-1);
     const margin = Math.min(box.width*geometry.spread/2,box.height*.2,clearance);
-    // Reserve the fully spread width for the entire gesture. The texture
-    // stays the same size as pressure changes, and at full lift each ink
-    // pixel maps to one texel even on labels outside the lens.
-    const padding = Math.floor(margin*scale)/scale;
     // Split a narrow gutter between press and pull. Consuming the
     // whole margin on press used to lock both ends against the screen.
-    // Keep the same texture allocation throughout the gesture.
-    const reach = touch ? Math.min(plateTravel,padding,clearance/2) : 0;
+    // Allocate at the resulting full press width. The texture stays
+    // fixed throughout the gesture and settled ink maps 1:1 to texels.
+    const reach = touch ? Math.min(plateTravel,margin,clearance/2) : 0;
+    const padding = Math.floor(Math.min(margin,clearance-reach)*scale)/scale;
     const spreadLift = contact ? dock.plateLift ?? dock.lift : lift;
-    outset = spreadLift*Math.min(padding,clearance-reach);
+    outset = spreadLift*padding;
     // Anchor the far shoulder as the pulled end yields. Project the ink
     // and lens together, without resizing the texture or the DOM targets.
     const flex = (dock.flex ?? 0)*reach;
