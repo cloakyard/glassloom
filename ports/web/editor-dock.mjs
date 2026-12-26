@@ -49,6 +49,7 @@ export function dockOptions(options) {
       (!Number.isFinite(spring.widthTransition) || spring.widthTransition <= 0 || spring.widthTransition > 1))
     throw new RangeError("Expected a tab width transition above zero and at most one");
   const press = createSpring({duration:pressPeriod,bounce:spring.bounce});
+  spring.pressOmega = press.omega;
   const minimum = spring.minimumLift ?? Math.min(72,duration*.25);
   const release = createSpring({duration:spring.releaseDuration ?? duration*.65,
     bounce:spring.releaseBounce ?? spring.bounce});
@@ -145,10 +146,13 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       const pace = Math.min(1,grip.velocity/spring.response.omega);
       const trail = impulse.leverage*rate*pace*grip.value*(1-grip.value);
       const wave = .03*lag*Math.min(1,4*grip.value);
-      // On launch the optical edge lags even on a one-slot move.
-      // Bound that extra lag by the grip's progress. Apply the same
-      // fraction to both edges so a widening rim also starts gently.
-      const delay = Math.min(grip.value/2,pace*pace/4)*(1-grip.value)**2;
+      // While the grip outruns the pressure spring, the shoulders
+      // also store energy later in the crossing. Combine that load
+      // with the launch lag without adding a second clock. Both
+      // edges follow the same fraction, including unequal labels.
+      const launch = Math.min(grip.value/2,pace*pace/4)*(1-grip.value)**2;
+      const load = impulse.excess*grip.value**3*rate**2;
+      const delay = Math.hypot(launch,load);
       const drift = (wave-trail-delay)*Math.min(1,4*(1-phase));
       slip += distance*drift;
       spread += impulse.change*Math.max(-grip.value,Math.min(1-grip.value,drift));
@@ -246,7 +250,10 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       // Limit leverage across many destinations to two slot widths.
       // The additional trail cannot exceed 1/8 of that travel.
       const travel = Math.sign(distance)*Math.min(Math.abs(distance),2*width);
-      impulse = {start:now,from:outline,compression,slip,spread,curve,tablet,speed,load:tablet ? 0 : amount,
+      // Fraction of the step energy above that of the press, using
+      // the same mass and displacement for the two spring frequencies.
+      const excess = Math.max(0,1-(spring.pressOmega/motion.omega)**2);
+      impulse = {start:now,from:outline,compression,slip,spread,curve,tablet,speed,excess,load:tablet ? 0 : amount,
         motion,change,distance:travel,leverage:Math.min(2,slots)/4};
     },
     press(box,started = win.performance.now(),glideLift) {

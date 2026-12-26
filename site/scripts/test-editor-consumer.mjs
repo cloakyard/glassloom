@@ -1651,22 +1651,29 @@ export async function checkPressMotion(page,src) {
         host.style.width = size+"px";
         bar.dir = dir;
         const center = b=>b.left+b.width/2;
-        function opening(gap) {
+        function opening(gap,frames = 0) {
           bar.style.width = 168+gap+"px";
           view.style.marginInlineStart = gap+"px";
-          dock = mountTabDock(bar,{selection:view.id,adaptive:{container:host}});
+          // Give both layouts the same rapid switch. The delay belongs
+          // to the relative spring rates, independent of the breakpoint.
+          const spring = frames ? {phoneSwitchDuration:157.5,tabletSwitchDuration:157.5} : {};
+          dock = mountTabDock(bar,{selection:view.id,adaptive:{container:host,spring}});
           const start = center(view.getBoundingClientRect()), end = center(edit.getBoundingClientRect());
           edit.dispatchEvent(point("down",end-center(a)));
           const motion = dock.indicator.getAnimations()[0];
           motion.pause();
-          const ms = size===340 ? 64 : 32;
-          motion.currentTime = ms;
-          tick(ms);
+          const ms = frames ? 60 : size===340 ? 64 : 32;
+          const count = frames || 1;
+          for (let i=1;i<=count;i++) {
+            motion.currentTime = ms*i/count;
+            tick(ms/count);
+          }
           const grip = center(dock.indicator.getBoundingClientRect());
           const rim = center(dock.indicator.firstChild.getBoundingClientRect());
           const trail = Math.sign(end-start)*(grip-rim);
           const progress = (grip-start)/(end-start), lift = dock.lift;
-          if (dock.value!==view.id || !(progress>.3 && progress<.4 && trail>0 && trail<.5*Math.abs(grip-start)))
+          const travelled = frames ? progress>.68 && progress<.70 : progress>.3 && progress<.4;
+          if (dock.value!==view.id || !travelled || !(trail>0 && trail<.5*Math.abs(grip-start)))
             throw Error("Touch switch stalled or committed early "+[size,dir,gap,progress,trail]);
           edit.dispatchEvent(point("cancel",end-center(a)));
           dock.destroy();
@@ -1675,6 +1682,9 @@ export async function checkPressMotion(page,src) {
         const one = opening(0), two = opening(80);
         if (two.trail<2*one.trail+2 || Math.abs(one.progress-two.progress)>.001 || Math.abs(one.lift-two.lift)>.001)
           throw Error("Long switch lost its optical trail "+JSON.stringify({size,dir,one,two}));
+        const rapid = opening(0,1), stepped = opening(0,6);
+        if (rapid.trail<7 || rapid.trail>11 || Math.abs(rapid.trail-stepped.trail)>.05)
+          throw Error("Fast rim missed the loaded portion of travel "+JSON.stringify({size,dir,rapid,stepped}));
       }
       view.style.marginInlineStart = "";
       // An app's short and long labels can differ by several times.
