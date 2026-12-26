@@ -73,11 +73,13 @@ function touchPlate() {
 export function tabDockLayers(dock, options = {}) {
   const {enabled = () => true, finish = () => ({}), paintIcon,
     zoom = 1.17, dispersion = .2, overhangX = .155, overhangY = .25, settleWidth = .16, spread = .05,
-    elasticity = .10, plateTravel = 3, edgeDepth = 10, releaseHighlight = .2} = options;
+    elasticity = .10, switchCompression = .035, plateTravel = 3, edgeDepth = 10, releaseHighlight = .2} = options;
   const marker = dock.indicator;
   if (!marker?.parentElement) throw new TypeError("Expected a mounted adaptive tab dock");
   if (!Number.isFinite(releaseHighlight) || releaseHighlight<0 || releaseHighlight>1)
     throw new RangeError("Expected a tab release highlight between zero and one");
+  if (!Number.isFinite(switchCompression) || switchCompression<0 || switchCompression>.1)
+    throw new RangeError("Expected tab switch compression from 0 to 0.1");
   if (![zoom,dispersion,overhangX,overhangY,settleWidth,spread,elasticity,plateTravel,edgeDepth].every(Number.isFinite) ||
       dispersion<0 || dispersion>1 || elasticity<0 || elasticity>.25 || plateTravel<0 ||
       zoom<1 || edgeDepth<0 || overhangX<0 || overhangY<0 || settleWidth<=0 || spread<0 || spread>1)
@@ -303,17 +305,20 @@ export function tabDockLayers(dock, options = {}) {
     // The touch bar's end pull shifts the capsule without squeezing it.
     // An explicit elasticity still controls both directions on all sizes.
     const shape = dock.deformation ?? 0;
-    const strain = geometry===pointer ? 0 : elasticity*(autoElasticity
-      ? dock.sweep ?? Math.max(0,shape) : shape);
+    const sweep = dock.sweep ?? Math.max(0,shape);
+    const strain = geometry===pointer ? 0 : elasticity*(autoElasticity ? sweep : shape);
+    // The phone loses a little area even as the stretch changes sign.
+    // Its narrower shoulder yields more than the one being drawn out.
+    const squeeze = geometry===direct && autoElasticity ? switchCompression*(dock.compression ?? 0) : 0;
     // A short label still needs a finger-sized shoulder. The SwiftUI
     // three-tab bar lifts to about 116 × 74 points across held drags.
     let extra = geometry.overhangX;
     if (autoWidth && geometry===direct) extra = Math.max(overhangX,Math.min(.26,.415*grip.height/grip.width));
     if (autoWidth && geometry===tablet) extra = Math.min(.21,16/(grip.width+6));
-    const sx = (1+extra*lift+2*shoulder(grip)*(1-lift)/grip.width)*(1+strain);
+    const sx = (1+extra*lift+2*shoulder(grip)*(1-lift)/grip.width)*(1+strain-squeeze*(1-.5*sweep));
     const overY = geometry===direct && options.overhangY===undefined
       ? Math.min(overhangY,14/(grip.height+6)) : geometry.overhangY;
-    const sy = (1+overY*lift-2*trim*(1-lift)/grip.height)*(1-strain*(strain>0 ? 1.6 : 1.2));
+    const sy = (1+overY*lift-2*trim*(1-lift)/grip.height)*(1-strain*(strain>0 ? 1.6 : 1.2)-squeeze);
     face.style.scale = sx+" "+sy;
     // Follow the spread ink, leaving the hit targets and grip untouched.
     face.style.translate = touch && (outset || shift) ? shift+(2*(center-box.x)/box.width-1)*outset+"px" : "";

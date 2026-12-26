@@ -1669,8 +1669,22 @@ export async function checkPressMotion(page,src) {
           };
           const sign = size===340 ? -side : side;
           const opening = seek(40,40), crest = seek(166,126);
-          const comingBack = seek(340,174), rest = seek(600,260);
+          // Isolate the change in area from the change in slot width.
+          // At the phone's neutral crossing both axes contract, even
+          // though the travelling grip is still resizing underneath.
+          seek(220,54);
+          const middle = face.getBoundingClientRect();
+          const control = tabDockLayers(dock,{switchCompression:0});
+          try {
+            control[0].material(box,2,false);
+            const baseline = face.getBoundingClientRect();
+            const ratios = [middle.width/baseline.width,middle.height/baseline.height];
+            if (ratios.some(r=>size===340 ? !(r>.95 && r<.98) : Math.abs(1-r)>.001))
+              throw Error("Unexpected compression crossing "+[size,dir,...ratios]);
+          } finally { for (const layer of control) layer.destroy(); }
+          const comingBack = seek(340,120), rest = seek(600,260);
           if (opening.sweep!==0 || crest.sweep*sign<.35 || comingBack.sweep*sign>=0 || rest.sweep!==0 ||
+              dock.compression!==0 ||
               (rest.height-crest.height)*sign<1 || (comingBack.height-rest.height)*sign<=0 ||
               dock.value!==view.id || center(edit.getBoundingClientRect())!==to)
             throw Error("Touch switch lost its lift, rebound or fixed target "+
@@ -1850,7 +1864,8 @@ export async function checkPressMotion(page,src) {
             throw Error("Lens jumped on second release "+[size,dir,heldFace.width,released.width,heldZoom,zoom()]);
           second?.finish();
           sample(800);
-          if (dock.lift || layers[1].enabled() || frames.size) throw Error("Caught lens kept animating");
+          if (dock.lift || dock.compression || layers[1].enabled() || frames.size)
+            throw Error("Caught lens kept animating");
         } finally {
           bar.style.removeProperty("--gl-tab-selection");
           bar.style.color = edit.style.color = view.style.color = "";
