@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Glassloom · SwiftUI reference</title>
+<style>
+  :root { color-scheme:light dark; font:15px/1.45 system-ui; --bg:#f4f5f8; --ink:#191b22; --dim:#525765;
+    --paper:white; --line:#d9dce3; --accent:#005ec2; --tint:#dfedff; --warn:#9b4300 }
+  @media(prefers-color-scheme:dark) {
+    :root { --bg:#131416; --ink:#f1f2f4; --dim:#b3b8c1; --paper:#202125; --line:#3b3e47;
+      --accent:#87beff; --tint:#153357; --warn:#ffbc79 }
+  }
+  * { box-sizing:border-box }
+  body { margin:0; display:grid; grid-template-columns:clamp(260px,23vw,330px) minmax(0,1fr); background:var(--bg); color:var(--ink) }
+  aside { position:sticky; top:0; height:100dvh; display:flex; flex-direction:column; gap:10px;
+    padding:24px 16px 0; background:var(--paper); border-right:1px solid var(--line) }
+  strong { font-weight:650 }
+  aside strong { font-size:1.3rem; letter-spacing:-.03em }
+  input,select { font:inherit; width:100%; min-height:44px; padding:0 12px; color:inherit;
+    background:var(--bg); border:1px solid var(--line); border-radius:13px }
+  input { border-radius:30px }
+  nav { overflow:auto; overflow-wrap:anywhere; padding:3px 4px 18px; margin:0 -4px }
+  nav a { display:flex; align-items:center; min-height:44px; padding:6px 12px; border-radius:12px; color:inherit; text-decoration:none }
+  nav a:hover { background:var(--bg) }
+  nav a[aria-current] { background:var(--tint); color:var(--accent); font-weight:600 }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:1px }
+  main { padding:clamp(20px,3vw,48px); max-width:1600px; width:100%; margin:auto; align-self:start; margin-block:0; overflow-wrap:anywhere }
+  small,output,figcaption,p { color:var(--dim); font-size:.9rem }
+  small { font-weight:600 }
+  h1 { margin:3px 0; font-size:clamp(1.8rem,3vw,2.6rem); letter-spacing:-.04em; line-height:1.18 }
+  h2 { margin:0; font-size:1.12rem; letter-spacing:-.02em }
+  p { margin:4px 0 }
+  #scope { color:var(--accent); font-weight:600; margin:10px 0 16px }
+  #devices { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:24px }
+  article { min-width:0 }
+  .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:10px }
+  figure { margin:0; display:flex; flex-direction:column; gap:6px }
+  figure a { display:block; border-radius:12px; overflow:hidden; box-shadow:0 0 0 1px var(--line); cursor:zoom-in }
+  img { display:block; width:100% }
+  figcaption { font-size:.82rem; font-variant-numeric:tabular-nums }
+  .missing { color:var(--warn); padding:12px; border:1px dashed currentColor; border-radius:12px; min-height:120px }
+  #notes { margin-top:20px; padding:18px 20px; background:var(--paper); border-radius:18px }
+  #notes p { font-size:1rem; margin-bottom:10px }
+  #notes p:last-child { margin-bottom:0 }
+  #limits { max-width:100ch; margin-top:16px }
+  @media(max-width:1040px) { #devices { grid-template-columns:1fr } article:first-child { max-width:550px } }
+  @media(max-width:730px) {
+    body { display:block }
+    aside { position:static; height:auto; padding:16px; border-right:0; border-bottom:1px solid var(--line) }
+    nav { max-height:144px }
+    main { padding:20px 14px }
+  }
+</style>
+<aside>
+  <strong>Glassloom</strong>
+  <input type="search" id="query" aria-label="Search SwiftUI or Rust name" placeholder="Find a component">
+  <select id="group" aria-label="Review area"><option value="">All review areas</option></select>
+  <select id="filter" aria-label="Reference and test filters">
+    <option value="">All entries</option>
+    <option value="page">Assigned to a page</option>
+    <option value="configured">Configured only</option>
+    <option value="excluded">Outside this fixture</option>
+    <option value="missing">Missing captures</option>
+    <option value="script">With scripted input</option>
+    <option value="none">Without scripted input</option>
+  </select>
+  <output id="count"></output>
+  <nav aria-label="SwiftUI components" id="list"></nav>
+</aside>
+<main id="detail">
+  <small id="area"></small>
+  <h1 id="title"></h1>
+  <p id="api"></p>
+  <p id="scope"></p>
+  <div id="devices"></div>
+  <section id="notes"></section>
+  <p id="limits"></p>
+</main>
+<script>
+const {entries,runs} = /*catalog*/;
+const get = id => document.getElementById(id);
+const add = (parent,tag,text="") => {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.append(el);
+  return el;
+};
+const group=get("group"), filter=get("filter"), query=get("query"), list=get("list");
+const labels={page:"Reference page",configured:"Configured only",excluded:"Outside this fixture"};
+for (const name of new Set(entries.map(e=>e.review))) group.add(new Option(name,name));
+function display(entry) {
+  get("detail").hidden = !entry;
+  if (!entry) return;
+  const {component,review,staticFixture:{scope,page,reason}}=entry;
+  for (const a of list.children) {
+    if (a.textContent===component) a.setAttribute("aria-current","true");
+    else a.removeAttribute("aria-current");
+  }
+  get("area").textContent="SwiftUI   /   "+review;
+  get("title").textContent=component;
+  get("api").textContent=entry.rust.join("   ·   ");
+  get("scope").textContent=[labels[scope],page,reason].filter(Boolean).join("   ·   ");
+  const devices=get("devices"), notes=get("notes");
+  devices.replaceChildren();
+  notes.replaceChildren();
+  if (page) for (const run of runs) {
+    const article=add(devices,"article");
+    add(article,"h2",run.model+" · "+run.platform+" Simulator");
+    const pair=add(article,"div");
+    pair.className="pair";
+    for (const [mode,item] of Object.entries(run.images[page])) {
+      const fig=add(pair,"figure");
+      const label=mode==="light"?"Light":"Dark";
+      add(fig,"small",label);
+      if (item.error) {
+        add(fig,"p","Missing capture · "+item.error).className="missing";
+        continue;
+      }
+      const link=add(fig,"a");
+      link.href=item.src;
+      link.target="_blank";
+      link.rel="noopener";
+      const img=add(link,"img");
+      img.alt="Open full "+label.toLowerCase()+" "+page+" page on "+run.model;
+      img.onerror=()=>{
+        item.error="Original PNG unavailable";
+        link.remove();
+        add(fig,"p",item.error).className="missing";
+      };
+      img.src=item.src;
+      add(fig,"figcaption",item.os+" · "+item.width+" × "+item.height+" pt · "+item.scale+"×");
+    }
+  }
+  add(notes,"h2","Checks still open");
+  add(notes,"p",entry.checks+". "+entry.openCheck);
+  add(notes,"h2","Scripted input · execution unverified here");
+  if (!Object.keys(entry.scripted).length) add(notes,"p","No directed test for this entry in the two simulator suites.");
+  for (const [test,steps] of Object.entries(entry.scripted)) {
+    const command={catalog:"compare-catalog --interactions",native:"compare-touch"}[test] || "compare-touch --"+test;
+    add(notes,"p",command+" · "+steps);
+  }
+  get("limits").textContent=page ? [...new Set(runs.map(r=>r.input))].join(" · ")+
+    ". Open a capture for the full PNG. Pages can contain several controls or hide them at compact widths. "+
+    "These stills cannot establish motion, input, accessibility or Glassloom parity." :
+    "This entry needs a different host. No capture is expected in this catalog.";
+}
+function search() {
+  const term=query.value.trim().toLowerCase();
+  const matches=entries.filter(e=>{
+    const {scope,page}=e.staticFixture;
+    const scripted=Object.keys(e.scripted).length>0;
+    return (!term || [e.component,...e.rust].some(n=>n.toLowerCase().includes(term))) &&
+      (!group.value || e.review===group.value) && (!filter.value || scope===filter.value ||
+        filter.value===(scripted?"script":"none") ||
+        (filter.value==="missing" && page && runs.some(r=>Object.values(r.images[page]).some(i=>i.error))));
+  });
+  get("count").textContent=matches.length+" of "+entries.length+" components";
+  list.replaceChildren();
+  for (const e of matches) {
+    const a=add(list,"a",e.component);
+    a.href="#"+e.component;
+  }
+  if (!matches.length) add(list,"p","No matches. Clear search or change a filter.");
+  display(matches.find(e=>e.component===location.hash.slice(1)) || matches[0]);
+  list.querySelector("[aria-current]")?.scrollIntoView({block:"nearest"});
+}
+for (const control of [group,filter,query]) control.oninput=search;
+window.onhashchange=()=>{
+  const target=entries.find(e=>e.component===location.hash.slice(1)) || entries[0];
+  if (![...list.children].some(a=>a.textContent===target.component)) {
+    group.value=filter.value=query.value="";
+    search();
+  } else {
+    display(target);
+    list.querySelector("[aria-current]").scrollIntoView({block:"nearest"});
+  }
+};
+search();
+</script>
+</html>

@@ -29,6 +29,16 @@ declares plain-text support. The title can fade in before the browser. The runne
 checks that both regions have content and retains early frames in separate PNGs.
 The test never opens or creates a document.
 
+Explore both runs side by side. Replace the variables with the printed catalog directories and keep the original PNGs beside the results.
+
+```sh
+python3 scripts/review-catalog.py --catalog "$phone" --catalog "$tablet"
+open target/catalog-review.html
+python3 scripts/audit_interactions.py
+```
+
+The offline index searches SwiftUI and Rust names and lists each entry's open checks. The audit groups controls by behavior and locates common glass, contact and spring code. Pass `--run "$recording"` once per 27.x `compare-touch` folder to inspect actual contact phases and binding changes. Use `--json` to keep the readings.
+
 **Interaction runs** use XCTest contacts and typing. Compare the individual case
 results in `interactions.json` with each appearance's log and XCResult bundle.
 Use `--interactions --test testGlassButton` for an isolated retry. A double tap
