@@ -84,6 +84,7 @@ FIXTURES = {
         "Toggle": "switch tap, midpoint hold and drags both ways",
     },
     "stepper": {"Stepper": "tap, hold, cross halves and leave before lift in both directions"},
+    "dwell": {"Button": "six independent press durations, with release samples at three widths"},
     "retaps": {"Button": "single, double and triple taps during recoil at three widths"},
     "buttons": {"Button": "holds and outside lifts at three widths, with action counts"},
     "sliders": {"Slider": "rail tap and hold, overshoot and return, continuous and stepped"},

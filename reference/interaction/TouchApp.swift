@@ -396,6 +396,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
         let sliders = ProcessInfo.processInfo.environment["GLASS_TOUCH_SLIDERS"] == "1"
         let presentations = ProcessInfo.processInfo.environment["GLASS_TOUCH_PRESENTATIONS"] == "1"
         let buttons = ProcessInfo.processInfo.environment["GLASS_TOUCH_BUTTONS"] == "1"
+        let dwell = ProcessInfo.processInfo.environment["GLASS_TOUCH_DWELL"] == "1"
         let stepper = ProcessInfo.processInfo.environment["GLASS_TOUCH_STEPPER"] == "1"
         if stepper, let scheme {
             let model = InteractionModel()
@@ -429,7 +430,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "platform": window.traitCollection.userInterfaceIdiom == .pad ? "iPadOS" : "iOS",
             "width": window.bounds.width, "height": window.bounds.height,
             "backdrop": study ?? "uniform",
-            "fixture": stepper ? "stepper" : buttons ? "buttons" : presentations ? "presentations" : sliders ? "sliders" : tabs ? "tabs" : menu ? "menu" : "controls",
+            "fixture": dwell ? "dwell" : stepper ? "stepper" : buttons ? "buttons" : presentations ? "presentations" : sliders ? "sliders" : tabs ? "tabs" : menu ? "menu" : "controls",
             "maximumFramesPerSecond": scene.screen.maximumFramesPerSecond,
             "markerY": window.bounds.midY + 229,
             "releaseProbe": studyModel != nil,

@@ -56,6 +56,7 @@ def sequence_ids(movie, scale, y):
 def retaps(folder, settings, colors, indices, rows, ids):
     if len(ids) != len(colors) or len(list(folder.glob("gesture-*.json"))) != 18:
         raise ValueError("Expected 18 taps and one sequence row per movie frame")
+    dwell = settings.get("fixture") == "dwell"
     scale = settings["scale"]
     strips = np.split(rows, len(OFFSETS), axis=1)
     groups = []
@@ -72,7 +73,7 @@ def retaps(folder, settings, colors, indices, rows, ids):
             raise ValueError("Wrong button row")
         lines = strips[row]
         start = down["origin"] + down["delivered"]
-        if i % 6 in (0, 1, 3):
+        if dwell or i % 6 in (0, 1, 3):
             origin = start
             match = np.flatnonzero(ids == i)
             if not len(match) or match[0] == 0:
@@ -87,7 +88,7 @@ def retaps(folder, settings, colors, indices, rows, ids):
             mask = (ids == i) & (colors == color)
             samples = readings(lines[mask], scale, indices[mask], event[name+"Motion"])
             tap[name] = samples
-        if i % 6 in (0, 2, 5) and up["releaseMotion"][-1]["bindings"]["actions"] != i+1:
+        if (dwell or i % 6 in (0, 2, 5)) and up["releaseMotion"][-1]["bindings"]["actions"] != i+1:
             raise ValueError("Missing action after tap sequence")
         taps.append(tap)
     return dict(conditions=settings, groups=groups)
@@ -96,7 +97,8 @@ def retaps(folder, settings, colors, indices, rows, ids):
 def analyze(folder, repeated=False):
     movie = folder.with_suffix(".mp4")
     settings = json.loads((folder/"conditions.json").read_text())
-    if settings["fixture"] != "buttons" or settings["reduceMotion"]:
+    dwell = settings["fixture"] == "dwell"
+    if (not dwell and settings["fixture"] != "buttons") or settings["reduceMotion"]:
         raise ValueError("Expected a standard-motion button study")
     info = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0",
                        "-show_entries", "stream=width,height:frame=best_effort_timestamp_time", "-of", "json", movie]))
@@ -107,7 +109,7 @@ def analyze(folder, repeated=False):
     if len(pts) != len(phase):
         raise ValueError("Presentation count differs from the decoded frames")
     colors = np.where(np.ptp(phase, axis=1) > 150, np.argmax(phase, axis=1), -1)
-    if repeated:
+    if repeated or dwell:
         return retaps(folder, settings, colors, indices, rows, sequence_ids(movie, scale, y))
     runs = [(color, next(group)[0]) for color, group in groupby(enumerate(colors), key=lambda p: p[1])]
     drags = touch["drag_markers"](runs)
@@ -150,7 +152,7 @@ def analyze(folder, repeated=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("folder", type=Path, help="light or dark directory from scripts/compare-touch --buttons")
+    parser.add_argument("folder", type=Path, help="light or dark directory from compare-touch --buttons, --dwell or --retaps")
     parser.add_argument("--retaps", action="store_true", help="read a compare-touch --retaps recording")
     args = parser.parse_args()
     print(json.dumps(analyze(args.folder, args.retaps), separators=(",", ":")))

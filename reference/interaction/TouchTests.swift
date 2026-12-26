@@ -52,10 +52,14 @@ final class TouchTests: XCTestCase {
     func testRetapsLight() { buttons("light", retaps: true) }
     func testRetapsDark() { buttons("dark", retaps: true) }
 
-    private func buttons(_ appearance: String, retaps: Bool = false) {
+    func testDwellLight() { buttons("light", dwell: true) }
+    func testDwellDark() { buttons("dark", dwell: true) }
+
+    private func buttons(_ appearance: String, retaps: Bool = false, dwell: Bool = false) {
         let app = XCUIApplication()
         app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance
         app.launchEnvironment["GLASS_TOUCH_BUTTONS"] = "1"
+        if dwell { app.launchEnvironment["GLASS_TOUCH_DWELL"] = "1" }
         XCUIDevice.shared.orientation = .portrait
         app.launch()
         let status = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Actions '")).firstMatch
@@ -64,6 +68,16 @@ final class TouchTests: XCTestCase {
             let button = app.buttons[title].firstMatch
             guard button.isHittable else { return XCTFail("Missing \(title)") }
             let frame = button.frame
+            if dwell {
+                // Read the actual duration from the event log. Simulator
+                // timing can differ substantially from the request.
+                for duration in [0.050, 0.095, 0.155, 0.230, 0.350, 0.500] {
+                    button.press(forDuration: duration)
+                    Thread.sleep(forTimeInterval: 0.55)
+                    print("Dwell", title, frame, duration, status.label)
+                }
+                continue
+            }
             if retaps {
                 for amount in [1, 2, 3] {
                     switch amount {
