@@ -1419,7 +1419,9 @@ For a solid button, omit the options and the surface. Attach the action to the b
 
 Touch and pen grow the longer dimension of the face by about 16 CSS pixels. The label scales with it. To keep a fixed ratio across sizes, pass `touchScale: 1.13` for the previous behavior. Mouse and keyboard use `pointerScale` (1). A finger can move up to 60 CSS pixels outside the button before its pressure fades. This margin affects feedback only. The browser decides whether to activate the button or start scrolling.
 
-Reduce Motion keeps the colour change and skips scaling. The touch spring uses a 450 ms duration, 0.22 bounce, 380 ms return and 0.48 return bounce. The mouse and keyboard spring uses 230 ms, 0.2 bounce and a 270 ms return. Both use a 72 ms minimum lift. Set `spring` with `duration`, `bounce`, `releaseDuration`, `releaseBounce` and `minimumLift` to tune the response. A quick release never delays activation. Call `listen.cancel()` to end feedback or `listen.destroy()` before removing the button.
+On touch, the tint responds immediately and the face grows gradually. A brief tap can end before the growth is visible. From rest the face reaches about 63% of its full growth in 150 ms. Lift starts a 380 ms return with 0.48 bounce, carrying the current size and speed into the return. Press again while the face is still enlarged and it grows faster. Reduce Motion keeps the colour change and skips scaling.
+
+The touch tint and pen use a 450 ms spring with 0.22 bounce and the same return. Mouse and keyboard use 230 ms, 0.2 bounce and a 270 ms return. These springs have a 72 ms minimum lift. Setting either `touchScale` or `spring` makes touch scaling follow the tint spring too. Tune `spring` with `duration`, `bounce`, `releaseDuration`, `releaseBounce` and `minimumLift`. Feedback never delays activation. Call `listen.cancel()` to end feedback or `listen.destroy()` before removing the button.
 
 ## Navigate Settings
 

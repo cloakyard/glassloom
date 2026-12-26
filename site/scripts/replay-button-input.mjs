@@ -112,6 +112,12 @@ const dwell = process.argv.includes("--dwell") ? [50,95,155,230,350,500] : undef
 assert(!(repeated && dwell),"Choose --dwell or --retaps");
 const input = process.argv.slice(2).find(arg=>arg!=="--retaps" && arg!=="--dwell") ??
   fileURLToPath(new URL("evidence/interaction/apple-27/buttons"+(dwell?"/dwell":repeated?"/retaps":""),root));
+function report(label,errors,limit) {
+  const mean = errors.reduce((a,b)=>a+b,0)/errors.length;
+  if (limit!==undefined) assert(mean<=limit,label+" mean width error "+mean+" pt");
+  const p95 = errors.sort((a,b)=>a-b)[Math.ceil(.95*errors.length)-1];
+  return label+" n="+errors.length+" MAE="+mean.toFixed(3)+" p95="+p95.toFixed(3);
+}
 const scratch = await mkdtemp(join(tmpdir(),"glassloom-button-"));
 try {
   const build = join(scratch,"web");
@@ -120,7 +126,7 @@ try {
   for (const engine of [chromium,firefox,webkit]) {
     const browser = await engine.launch();
     try {
-      const totals = {}, visibility = {};
+      const totals = {}, visibility = {}, devices = {phone:[],tablet:[]};
       for (const family of ["phone","tablet"]) for (const colorScheme of ["light","dark"]) {
         const file = join(input,family+"-"+colorScheme+".json");
         const data = JSON.parse(await readFile(file));
@@ -151,6 +157,7 @@ try {
           if (phase==="interrupted" && !values.length) continue;
           assert(values.length && values.every(Number.isFinite));
           (totals[phase] ??= []).push(...values);
+          if (dwell || repeated || phase==="press") devices[family].push(...values);
         }
         for (const {key,observed,predicted} of sequences) {
           const row = visibility[key] ??= {total:0,native:0,web:0,matched:0};
@@ -165,15 +172,12 @@ try {
         for (const phase of ["press","release"])
           assert(totals[ms+"ms-"+phase]?.length,"No "+phase+" samples for "+ms+" ms");
       }
-      if (repeated) totals.combined = Object.values(totals).flat();
+      if (repeated || dwell) totals.combined = Object.values(totals).flat();
       const limits = {press:2,held:1,dragged:1,release:1.6};
-      const summary = Object.entries(totals).map(([phase,errors])=>{
-        const mean = errors.reduce((a,b)=>a+b,0)/errors.length;
-        if (!repeated && !dwell) assert(mean<=limits[phase],engine.name()+" "+phase+" mean width error "+mean+" pt");
-        const p95 = errors.sort((a,b)=>a-b)[Math.ceil(.95*errors.length)-1];
-        return phase+" n="+errors.length+" MAE="+mean.toFixed(3)+" p95="+p95.toFixed(3);
-      });
+      const summary = Object.entries(totals).map(([phase,errors])=>report(phase,errors,limits[phase]));
       console.log(engine.name(),browser.version(),summary.join("  "));
+      console.log(engine.name(),repeated || dwell ? "combined" : "press",
+        report("phone",devices.phone),report("tablet",devices.tablet));
       if (repeated || dwell) console.log(engine.name(),"growth >1 pt",JSON.stringify(visibility));
     } finally { await browser.close(); }
   }
