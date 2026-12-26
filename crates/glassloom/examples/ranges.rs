@@ -22,6 +22,7 @@ struct Example {
     disable_slider: bool,
     disable_stepper: bool,
     study: bool,
+    scroll_stepper: bool,
     scale: f32,
 }
 
@@ -73,7 +74,7 @@ impl Render for Example {
         let gauge = GlassGauge::new("gauge", "Current strength", self.range, self.value)
             .tint(rgb(0xffb65e));
         let row = |top| div().absolute().top(px(top)).left(px(40.)).w(px(320.));
-        div()
+        let page = div()
             .track_focus(&self.root)
             .on_key_down(GlassButton::handle_tab)
             .on_key_down(cx.listener(|host, event: &KeyDownEvent, window, cx| {
@@ -139,7 +140,18 @@ impl Render for Example {
                 row(216.)
                     .text_sm()
                     .child("D  Toggle slider      S  Toggle stepper"),
-            )
+            );
+        // Keep the same controls and AX peers for the scroll handoff replay.
+        if self.scroll_stepper {
+            div()
+                .id("ranges-scroll")
+                .size_full()
+                .overflow_y_scroll()
+                .child(page.h(px(520.)).flex_none())
+                .into_any_element()
+        } else {
+            page.into_any_element()
+        }
     }
 }
 
@@ -170,6 +182,7 @@ fn main() {
                     disable_stepper: false,
                     scale: 0.,
                     study: std::env::args().any(|arg| arg == "--study"),
+                    scroll_stepper: std::env::args().any(|arg| arg == "--scroll-stepper"),
                 })
             },
         );
