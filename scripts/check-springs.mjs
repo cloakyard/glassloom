@@ -105,11 +105,51 @@ for (const cancelled of [false,true]) {
   assert(turn(137,()=>button.release(137,false,undefined,true))>12);
   assert(turn(139,()=>button.press(139))>12);
   assert(turn(143,()=>button.release(143,cancelled,undefined,true))>0);
-  assert.equal(button.sample(396).lift<0,!cancelled,"Cancellation started a new compression");
-  assert.deepEqual(button.sample(900),{lift:0,moving:false});
+  // The rising face now returns earlier. Check the whole arc so a
+  // cancelled release cannot hide an undershoot between two samples.
+  let low = 0;
+  for (let ms=144;ms<=396;ms++) low = Math.min(low,button.sample(ms).lift);
+  if (cancelled) assert.equal(low,0,"Cancellation started a new compression");
+  else assert(low<-.08,"Release lost its compression");
+  assert.deepEqual(button.sample(396),{lift:0,moving:false});
   button.press(1000);
   button.release(1050,false,undefined,true);
   assert(button.sample(1080).lift*16<1,"A single brief tap grew a full pulse");
+}
+
+// A new grip can catch a cancelled return just above rest. If it
+// carries on below rest, the next release must not reveal a hidden dip.
+for (const cancelled of [false,true]) {
+  const button = buttonLift();
+  button.press(0);
+  button.release(150,true);
+  button.press(215);
+  assert(button.sample(215).lift>0);
+  const before = button.sample(235).lift;
+  assert(before<0);
+  button.release(235,cancelled,undefined,true);
+  assert.equal(button.sample(235).lift,before);
+  assert.deepEqual(button.sample(700),{lift:0,moving:false});
+}
+
+// The faster return depends on speed at lift, independent of when
+// the last frame was drawn. A long hold keeps the 380 ms return.
+for (const held of [110,150,175,600]) {
+  const q = (held/150)**6;
+  const h = -Math.expm1(-q), v = 6000*q*Math.exp(-q)/held;
+  const omega = 2000*Math.PI/380 + 2*Math.sqrt(h)*v;
+  const landing = createSpring({duration:2000*Math.PI/omega,bounce:.48});
+  for (const frame of [0,1000/60,1000/120]) {
+    const button = buttonLift();
+    button.press(0);
+    for (let t=frame;frame && t<held;t+=frame) button.sample(t);
+    button.release(held,false,undefined,true);
+    for (const t of [20,50,80,120]) {
+      const expected = landing.sample(h,0,v,t).value;
+      assert(Math.abs(button.sample(held+t).lift-expected)<1e-9,"Unexpected button return after "+held+" ms");
+    }
+    assert.deepEqual(button.sample(held+500),{lift:0,moving:false});
+  }
 }
 
 // A touch thumb has a solid phase after the optical lift. Catching it

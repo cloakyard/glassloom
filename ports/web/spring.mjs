@@ -71,8 +71,13 @@ export function createLift(response, minimumMs = 72, landing = response, precisi
     velocity = point.velocity;
     target = next;
     curve = next ? response : recovery || landing;
-    // Cancellation can catch a face below rest. Let the visible arc
-    // finish, even when a fresh release would stop at the first zero.
+    // Choose any state-dependent return once at the turn, even when
+    // the display skipped the entire press.
+    if (!next && typeof curve==="function") curve = curve(from,velocity);
+    // Catching a cancelled, descending plate can take it below rest
+    // during the new press. Show that arc before the next release.
+    if (next && response.compressible) rebound = true;
+    // A cancellation below rest must finish that existing arc.
     if (!next) rebound = compressOnRelease || (rebound && from<0);
     landed = next ? Infinity : now+curve.firstZero(from,velocity,rebound);
     recovery = undefined;
@@ -132,15 +137,17 @@ export function controlLift({duration,bounce,minimumLift = 72,releaseDuration = 
   return createLift(press,minimumLift,landing);
 }
 
+const buttonGain = lift => 2*Math.sqrt(Math.max(0,lift));
+
 // The 27.3 button grows continuously from contact. A brief tap usually
 // changes only the tint, while a second grip can catch a rising face.
 // Integrate a load increasing with the fifth power of elapsed time.
 // The resulting sixth-power envelope has no delay or minimum pulse.
 const buttonLoad = {
-  omega:40,
+  omega:40, compressible:true,
   sample(from,to,velocity,ms) {
     if (!ms) return {value:from,velocity};
-    const load = (ms*(1+2*Math.sqrt(Math.max(0,from)))/150)**6;
+    const load = (ms*(1+buttonGain(from))/150)**6;
     const remaining = Math.exp(-load);
     // The critically damped velocity term survives a change of target.
     const age = ms/25, tail = Math.exp(-age);
@@ -151,8 +158,17 @@ const buttonLoad = {
   },
 };
 
+// A face still growing at lift needs a stiffer return to arrest its
+// rise. Keep the incoming velocity. A settled face uses the old spring.
+const settledReturn = createSpring({duration:380,bounce:.48});
+function buttonReturn(lift,velocity) {
+  const extra = buttonGain(lift)*Math.max(0,velocity);
+  const omega = settledReturn.omega+extra;
+  return extra ? createSpring({duration:2000*Math.PI/omega,bounce:.48}) : settledReturn;
+}
+
 export function buttonLift() {
   // A re-grip can catch a very small residual and amplify it on the
   // next touch. Keep that position through the change of target.
-  return createLift(buttonLoad,0,createSpring({duration:380,bounce:.48}),1e-10);
+  return createLift(buttonLoad,0,buttonReturn,1e-10);
 }
