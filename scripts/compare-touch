@@ -7,9 +7,9 @@ root="$PWD"
 mkdir -p target
 run=$(mktemp -d "$PWD/target/touch-comparison.XXXXXX")
 case "${1:-}" in
-    --study|--buttons|--menus|--tabs|--sliders|--presentations) exploratory=yes ;;
+    --study|--stepper|--buttons|--menus|--tabs|--sliders|--presentations) exploratory=yes ;;
     "") exploratory=no ;;
-    *) echo "Usage: $0 [--study|--buttons|--menus|--tabs|--sliders|--presentations iPhone|iPad]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [--study|--stepper|--buttons|--menus|--tabs|--sliders|--presentations iPhone|iPad]" >&2; exit 2 ;;
 esac
 if [ "$exploratory" = yes ]; then
     family=$2
@@ -73,6 +73,7 @@ for mode in $modes; do
             xcrun simctl spawn "$device" defaults write com.apple.Accessibility ReduceMotionEnabled -bool "$value"
             ;;
     esac
+    if [ "${1:-}" = --stepper ]; then test_name=${test_name/Study/Stepper}; fi
     if [ "${1:-}" = --buttons ]; then test_name=${test_name/Study/Buttons}; fi
     if [ "${1:-}" = --menus ]; then test_name=${test_name/Study/Menu}; fi
     if [ "${1:-}" = --tabs ]; then test_name=${test_name/Study/Tabs}; fi
@@ -105,9 +106,26 @@ from pathlib import Path
 folder = Path(sys.argv[1])
 conditions = json.loads((folder/"conditions.json").read_text())
 print(conditions)
-fixture = {"--buttons":"buttons", "--tabs":"tabs", "--sliders":"sliders", "--menus":"menu", "--presentations":"presentations"}[sys.argv[2]]
+fixture = {"--stepper":"stepper", "--buttons":"buttons", "--tabs":"tabs", "--sliders":"sliders", "--menus":"menu", "--presentations":"presentations"}[sys.argv[2]]
 assert conditions["backdrop"] == folder.name and conditions["fixture"] == fixture
 assert not conditions["reduceMotion"] and not conditions["reduceTransparency"]
+if fixture == "stepper":
+    assert len(list(folder.glob("gesture-*.json"))) == 10
+    prior = 0
+    for i in range(1, 11):
+        points = json.loads((folder/f"gesture-{i}.json").read_text())
+        start, end = points[0], points[-1]
+        assert start["phase"] == "down" and end["phase"] == "up"
+        steps = end["steps"]
+        times = [p["elapsed"] for p in steps]
+        values = [prior]+[p["value"] for p in steps]
+        assert times == sorted(times) and all(abs(x-y) == 1 for x,y in zip(values, values[1:]))
+        assert values[-1] == end["afterRelease"]["bindings"]["quantity"]
+        if i in (3, 7):
+            assert len(steps) > 1 and all(y-x == (1 if i == 3 else -1) for x,y in zip(values, values[1:]))
+        print(i, round(end["seconds"], 3), [round(t, 3) for t in times], values)
+        prior = values[-1]
+    sys.exit(0)
 if fixture == "buttons":
     assert len(list(folder.glob("gesture-*.json"))) == 24
     count = 0

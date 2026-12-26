@@ -9,8 +9,20 @@ final class TouchApplication: UIApplication {
     private let sequence = CALayer()
     private let tabPosition = ProcessInfo.processInfo.environment["GLASS_TOUCH_TABS"] == "1"
     private let buttons = ProcessInfo.processInfo.environment["GLASS_TOUCH_BUTTONS"] == "1"
+    private let stepper = ProcessInfo.processInfo.environment["GLASS_TOUCH_STEPPER"] == "1"
+    private struct Step: Encodable {
+        let elapsed: TimeInterval
+        let value: Int
+    }
+    private var steps = [Step]()
+    private var stepOrigin: TimeInterval = 0
+    func observeStep(_ value: Int) {
+        steps.append(Step(elapsed: ProcessInfo.processInfo.systemUptime - stepOrigin, value: value))
+    }
+
     private struct Bindings: Encodable {
         let actions: Int?
+        let quantity: Int?
         let slider: Double
         let sliderEditing: Bool
         let selection: Int
@@ -26,6 +38,7 @@ final class TouchApplication: UIApplication {
         let phase: String
         let bindings: Bindings?
         let delivered: TimeInterval?
+        var steps: [Step]?
         var pressMotion: [Reading]?
         var afterRelease: Reading?
         var releaseMotion: [Reading]?
@@ -35,7 +48,8 @@ final class TouchApplication: UIApplication {
     private var down: TimeInterval = 0
 
     private func read(_ model: InteractionModel) -> Bindings {
-        Bindings(actions: buttons ? model.actions : nil, slider: model.value, sliderEditing: model.sliderEditing,
+        Bindings(actions: buttons ? model.actions : nil, quantity: stepper ? model.actions : nil,
+                 slider: model.value, sliderEditing: model.sliderEditing,
                  selection: model.selection, alerts: model.alerts)
     }
 
@@ -77,6 +91,10 @@ final class TouchApplication: UIApplication {
     }
 
     override func sendEvent(_ event: UIEvent) {
+        if stepper, let touch = event.allTouches?.first, touch.phase == .began {
+            stepOrigin = touch.timestamp
+            steps.removeAll(keepingCapacity: true)
+        }
         super.sendEvent(event)
         guard let touch = event.allTouches?.first, let window = touch.window else { return }
         let color: UIColor, phase: String
@@ -170,9 +188,31 @@ final class TouchApplication: UIApplication {
                         break
                     }
                 } while !Task.isCancelled
+                if self.stepper && self.down == start { result[last].steps = self.steps }
                 self.save(result, to: file)
             }
         }
+    }
+}
+
+// Record the binding write itself so several repeats during a quiet hold
+// remain distinguishable even without new pointer samples or movie frames.
+private struct StepperStudy: View {
+    let scheme: ColorScheme
+    @ObservedObject var model: InteractionModel
+
+    var body: some View {
+        ZStack {
+            Color(red: 0.22, green: 0.56, blue: 0.64)
+            Stepper("Quantity", value: Binding(get: { model.actions }, set: { value in
+                (UIApplication.shared as? TouchApplication)?.observeStep(value)
+                model.actions = value
+            }), in: -100...100)
+            .labelsHidden()
+            Text("Quantity \(model.actions)").offset(y: 70)
+        }
+        .ignoresSafeArea()
+        .preferredColorScheme(scheme)
     }
 }
 
@@ -355,7 +395,12 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
         let sliders = ProcessInfo.processInfo.environment["GLASS_TOUCH_SLIDERS"] == "1"
         let presentations = ProcessInfo.processInfo.environment["GLASS_TOUCH_PRESENTATIONS"] == "1"
         let buttons = ProcessInfo.processInfo.environment["GLASS_TOUCH_BUTTONS"] == "1"
-        if buttons, let scheme {
+        let stepper = ProcessInfo.processInfo.environment["GLASS_TOUCH_STEPPER"] == "1"
+        if stepper, let scheme {
+            let model = InteractionModel()
+            studyModel = model
+            window.rootViewController = UIHostingController(rootView: StepperStudy(scheme: scheme, model: model))
+        } else if buttons, let scheme {
             let model = InteractionModel()
             studyModel = model
             window.rootViewController = UIHostingController(rootView: ButtonStudy(scheme: scheme, model: model))
@@ -383,7 +428,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "platform": window.traitCollection.userInterfaceIdiom == .pad ? "iPadOS" : "iOS",
             "width": window.bounds.width, "height": window.bounds.height,
             "backdrop": study ?? "uniform",
-            "fixture": buttons ? "buttons" : presentations ? "presentations" : sliders ? "sliders" : tabs ? "tabs" : menu ? "menu" : "controls",
+            "fixture": stepper ? "stepper" : buttons ? "buttons" : presentations ? "presentations" : sliders ? "sliders" : tabs ? "tabs" : menu ? "menu" : "controls",
             "maximumFramesPerSecond": scene.screen.maximumFramesPerSecond,
             "markerY": window.bounds.midY + 229,
             "releaseProbe": studyModel != nil,

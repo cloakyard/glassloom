@@ -15,6 +15,37 @@ final class TouchTests: XCTestCase {
     func testPresentationsLight() { presentations("light") }
     func testPresentationsDark() { presentations("dark") }
 
+    func testStepperLight() { stepper("light") }
+    func testStepperDark() { stepper("dark") }
+
+    private func stepper(_ appearance: String) {
+        let app = XCUIApplication()
+        app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance
+        app.launchEnvironment["GLASS_TOUCH_STEPPER"] = "1"
+        XCUIDevice.shared.orientation = .portrait
+        app.launch()
+        let control = app.steppers.firstMatch
+        guard control.waitForExistence(timeout: 10) else { return XCTFail("Missing stepper") }
+        func point(_ name: String) -> XCUICoordinate {
+            let box = control.buttons[name].frame
+            return app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: box.midX, dy: box.midY))
+        }
+        let plus = point("Increment"), minus = point("Decrement")
+        plus.tap()
+        XCTAssertTrue(app.staticTexts["Quantity 1"].waitForExistence(timeout: 3))
+        minus.press(forDuration: 0.36)
+        XCTAssertTrue(app.staticTexts["Quantity 0"].waitForExistence(timeout: 3))
+        for (origin, other) in [(plus, minus), (minus, plus)] {
+            origin.press(forDuration: 5.25)
+            origin.press(forDuration: 0.2, thenDragTo: other, withVelocity: 350, thenHoldForDuration: 1.2)
+            origin.press(forDuration: 1.4, thenDragTo: other, withVelocity: 350, thenHoldForDuration: 1.2)
+            origin.press(forDuration: 1.4, thenDragTo: origin.withOffset(CGVector(dx: 0, dy: -125)),
+                         withVelocity: 350, thenHoldForDuration: 1.2)
+        }
+        Thread.sleep(forTimeInterval: 0.5)
+    }
+
     func testButtonsLight() { buttons("light") }
     func testButtonsDark() { buttons("dark") }
 
