@@ -746,7 +746,11 @@ impl GlassCalibration {
         let strain = strain * self.value(ThumbStretch);
         // Measure the stationary lens between drag reversals. The outer
         // shadow below the thumb isn't part of the refracting surface.
-        let (dx, dy) = if mac26 { (6., 4.) } else { (7., 6.) };
+        let (dx, dy) = if mac26 {
+            (6., 4.)
+        } else {
+            (crate::GlassSliderThumb::GROWTH, 6.)
+        };
         (20. + dx * growth + strain, 16. + dy * growth - 0.4 * strain)
     }
 

@@ -88,6 +88,7 @@ impl GlassSliderThumbFrame {
 
 impl GlassSliderThumb {
     const LIFT: f32 = 0.125;
+    pub(crate) const GROWTH: f32 = 7.;
     const SETTLED: f32 = 0.361;
 
     pub fn press(&mut self, x: Pixels) {
@@ -318,20 +319,28 @@ impl GlassSliderThumb {
         let (t, from) = self.lift.map_or((Self::LIFT, target), |(start, from)| {
             (now.saturating_duration_since(start).as_secs_f32(), from)
         });
-        if t >= Self::LIFT {
+        // A stretched lens has further to travel on release. Return the
+        // extra width at the nominal lift rate, keeping the clock fixed
+        // from the captured shape even if another contact interrupts it.
+        let duration = if held {
+            Self::LIFT
+        } else {
+            Self::LIFT * (1. + from.strain.max(0.) / Self::GROWTH)
+        };
+        if t >= duration {
             let moving = self.distance > 0. && age < Self::SETTLED;
             return (GlassSliderThumbFrame { strain, ..target }, 0., rate, moving);
         }
         let (lift, lift_speed) =
-            crate::spring::lift(from.lift, target.lift, self.lift_speed, t, Self::LIFT);
-        let u = t / Self::LIFT;
+            crate::spring::lift(from.lift, target.lift, self.lift_speed, t, duration);
+        let u = t / duration;
         let v = 1. - u;
         let fade = u * u * (3. - 2. * u);
-        let slope = 6. * u * v / Self::LIFT;
+        let slope = 6. * u * v / duration;
         // A new press follows the measured lift. The outgoing stretch
         // brakes over a shorter window to avoid a second pulse at release.
         let blend = fade + u * v * v;
-        let blend_rate = slope + v * (1. - 3. * u) / Self::LIFT;
+        let blend_rate = slope + v * (1. - 3. * u) / duration;
         let brake = (1. - t / 0.040).max(0.);
         let carry = self.handoff_rate * brake;
         let width = from.strain * (1. - fade) + strain * blend + carry * t * brake;
@@ -480,6 +489,56 @@ mod tests {
             assert_eq!(thumb.sample_at(now, false).lift, at);
             assert!((at - before).abs() > 1e-4);
             assert!(((at - before) - (after - at)).abs() < 4e-6);
+        }
+    }
+
+    #[test]
+    fn only_positive_stretch_extends_return_and_a_late_catch_keeps_both_rates() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for distance in [-80., 80.] {
+            let mut drag = GlassSliderThumb::default();
+            drag.press_at(px(0.), start);
+            drag.move_at(px(distance), at(200));
+            for ms in [235, 370, 600] {
+                let mut thumb = drag;
+                let drop = at(ms);
+                let shape = thumb.sample_at(drop, false);
+                thumb.release_at(drop);
+                assert_eq!(thumb.sample_at(drop, false), shape);
+                assert_eq!(
+                    thumb.geometry(drop, true),
+                    (GlassSliderThumbFrame::REST, false)
+                );
+                let catch = at(ms + 125);
+                let (frame, speed, rate, moving) = thumb.motion(catch, false);
+                if ms != 235 {
+                    assert!(shape.strain <= 0.);
+                    assert_eq!((frame, moving), (GlassSliderThumbFrame::REST, false));
+                    continue;
+                }
+                assert!(shape.strain > 1. && moving && frame.lift > 0.);
+                assert!(speed < 0. && rate < 0.);
+                assert_eq!(
+                    thumb.geometry(at(ms + 180), false),
+                    (GlassSliderThumbFrame::REST, false)
+                );
+                for touch in [false, true] {
+                    let mut held = thumb;
+                    if touch {
+                        held.preview_touch(true, catch);
+                    }
+                    held.press_at(px(distance), catch);
+                    let (visible, lift_speed, width_rate, active) = held.motion(catch, false);
+                    assert_eq!((visible, active), (frame, true));
+                    assert!((lift_speed - speed).abs() < 1e-5);
+                    assert!((width_rate - rate).abs() < 1e-5);
+                    assert_eq!(
+                        held.geometry(at(ms + 250), false),
+                        (GlassSliderThumbFrame::HELD, false)
+                    );
+                }
+            }
         }
     }
 
