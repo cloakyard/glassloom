@@ -47,7 +47,7 @@ static NSView *findView(NSView *root) {
 // Read native peers after each frame so a transient wrong value can't be
 // concealed by a later rollback or an extra callback.
 static NSArray *steps;
-static BOOL scrollStepper;
+static BOOL measureScroll;
 static NSDictionary<NSString *, NSView *> *peers(NSView *view) {
     NSMutableDictionary *peers = [NSMutableDictionary dictionary];
     for (NSView *child in view.subviews) {
@@ -66,7 +66,7 @@ static void record(NSView *view) {
         NSMutableDictionary *item = [@{@"value": node.accessibilityValue ?: [NSNull null],
                                        @"role": node.accessibilityRole,
                                        @"focused": @(node.isAccessibilityFocused)} mutableCopy];
-        if (scrollStepper) {
+        if (measureScroll) {
             // Measure pan from the live AX peers, in the contact's coordinate space.
             CGFloat top = view.isFlipped ? NSMinY(node.frame) : NSHeight(view.bounds) - NSMaxY(node.frame);
             item[@"top"] = @(top);
@@ -213,7 +213,7 @@ static void advance(size_t index) {
         return;
     }
     if (!(view.allowedTouchTypes & NSTouchTypeMaskDirect)) abort();
-    if (scrollStepper && index) {
+    if (measureScroll && index) {
         printf("elapsed %.3f\n", (NSProcessInfo.processInfo.systemUptime - lastInput) * 1000);
     }
     record(view);
@@ -242,7 +242,7 @@ static void advance(size_t index) {
     int64_t delay = [action isEqual:@"hold"] || [action isEqual:@"still"] ? 600 : 200;
     if ([action isEqual:@"fling"]) delay = 1400;
     // A fifth field requests a timed AX reading before the next event.
-    if (scrollStepper && [steps[index] count] == 5) delay = [steps[index][4] longLongValue];
+    if (measureScroll && [steps[index] count] == 5) delay = [steps[index][4] longLongValue];
     if (tapLift != SIZE_MAX) {
         // Two dispatch_after calls can miss the hold deadline under load.
         // Keep this three-event burst in one main-queue turn. advance still
@@ -259,7 +259,9 @@ __attribute__((constructor)) static void installReplay(void) {
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC),
                    dispatch_get_main_queue(), ^{
         NSString *sequence = NSProcessInfo.processInfo.environment[@"GLASSLOOM_APPKIT_REPLAY"];
-        scrollStepper = [NSProcessInfo.processInfo.arguments containsObject:@"--scroll-stepper"];
+        NSArray *arguments = NSProcessInfo.processInfo.arguments;
+        measureScroll = [arguments containsObject:@"--scroll-stepper"] ||
+                        [arguments containsObject:@"--scroll-controls"];
         steps = [NSJSONSerialization JSONObjectWithData:[sequence dataUsingEncoding:NSUTF8StringEncoding]
                                               options:0 error:nil];
         if (!steps.count) abort();

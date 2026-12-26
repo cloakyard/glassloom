@@ -10,11 +10,13 @@ import tempfile
 
 import calendar_touch
 import rows_touch
+import scroll_controls
 import targets_touch
 import edit_touch
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "target/appkit-touch"
+TARGET = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
+OUT = TARGET / "appkit-touch"
 COLUMN, ROW = "Column width", "Row height"
 
 # Each row has the input, the accessible value(s) after the frame and every
@@ -206,7 +208,7 @@ def parse_log(name, steps, lines):
     for line in lines:
         if line.startswith(("sample ", "edit ", "slider ", "stepper ", "column ", "row ", "switch change ", "menu choose ", "selection ", "playback ", "calendar ", "rows ")):
             events.append(line)
-        elif line.startswith("elapsed ") and steps is SCROLL_STEPPER:
+        elif line.startswith("elapsed "):
             elapsed = float(line.split()[1])
         elif line.startswith("ax "):
             index = len(frames)
@@ -232,6 +234,8 @@ def verify(name, frames, steps=None):
     steps = steps or STUDIES[name]
     if len(frames) != len(steps):
         raise ValueError((name, "expected frames", len(steps), "got", len(frames)))
+    if name.startswith("scroll-"):
+        return scroll_controls.verify(name, frames, steps)
     roles = {"ranges": {"Glass strength": "AXSlider", "Fine adjustment": "AXIncrementor",
                         "Current strength": "AXLevelIndicator"},
              "switch": {"Soundings": "AXCheckBox"},
@@ -319,9 +323,13 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--stepper", action="store_true", help="exercise the opt-in direct stepper clock in ranges")
     mode.add_argument("--scroll-stepper", action="store_true", help="check handoff between a repeating stepper and a scrolling host")
+    mode.add_argument("--scroll-controls", action="store_true", help="replay switch, picker and slider exits inside a scroll view")
     args = parser.parse_args()
     plans = {"ranges": SCROLL_STEPPER} if args.scroll_stepper else {"ranges": STEPPER} if args.stepper else STUDIES
     stem = "scroll-stepper" if args.scroll_stepper else "stepper" if args.stepper else "touch"
+    if args.scroll_controls:
+        stem = "scroll-controls"
+        plans = {"scroll-" + name: steps for name, steps in scroll_controls.plans().items()}
     filename = stem + ".json"
     os.chdir(ROOT)
     if args.check_recorded:
@@ -338,10 +346,14 @@ def main():
         obj = str(Path(scratch) / "DirectTouch.o")
         subprocess.run(["xcrun", "clang", "-fobjc-arc", "-fmodules", "-c",
                         "reference/interaction/DirectTouch.m", "-o", obj], check=True)
+        built = set()
         for name, steps in plans.items():
-            subprocess.run(["cargo", "rustc", "--locked", "-p", "glassloom", "--example",
-                            name, "--", "-C", f"link-arg={obj}"], check=True)
-            path = OUT / ((name if plans is STUDIES else stem) + ".log")
+            example = "ranges" if args.scroll_controls else name
+            if example not in built:
+                subprocess.run(["cargo", "rustc", "--locked", "-p", "glassloom", "--example",
+                                example, "--", "-C", f"link-arg={obj}"], check=True)
+                built.add(example)
+            path = OUT / ((name if plans is STUDIES or args.scroll_controls else stem) + ".log")
             actions = [step[0] for step in steps[1:]]
             sequence = json.dumps(actions)
             # Allow the extra travel time in the fast scrolling study.
@@ -350,7 +362,9 @@ def main():
                         for action in actions)
             timeout = max(35, 20 + delay)
             with path.open("w") as log:
-                command = [f"target/debug/examples/{name}", "--study"]
+                command = [TARGET / "debug/examples" / example, "--study"]
+                if args.scroll_controls:
+                    command.append("--scroll-controls")
                 if args.scroll_stepper:
                     command.append("--scroll-stepper")
                 subprocess.run(command, stdout=log, timeout=timeout,

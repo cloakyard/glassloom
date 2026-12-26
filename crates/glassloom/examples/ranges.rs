@@ -8,6 +8,10 @@ use glassloom::{
     },
 };
 
+#[cfg(target_os = "macos")]
+#[path = "ranges/scroll_controls.rs"]
+mod scroll_controls;
+
 #[cfg(target_os = "windows")]
 #[path = "ranges/dpi.rs"]
 mod dpi;
@@ -156,6 +160,10 @@ impl Render for Example {
 }
 
 fn main() {
+    #[cfg(target_os = "macos")]
+    if std::env::args().any(|arg| arg == "--scroll-controls") {
+        return scroll_controls::run();
+    }
     #[cfg(gpui_accesskit)]
     let app = Application::with_platform(gpui_linux::current_platform(false));
     #[cfg(not(gpui_accesskit))]
