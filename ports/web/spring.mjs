@@ -73,9 +73,12 @@ export function createLift(response, minimumMs = 72, landing = response) {
     release = Infinity;
   }
   return {
-    press(now) {
+    press(now, displayed) {
       if (now >= release) retarget(0,release);
       retarget(1,now);
+      // A travelling highlight can still be raised after its original
+      // pressure pulse has ended. Start a new grip at that visible height.
+      if (displayed!==undefined) { from = displayed; velocity = 0; }
     },
     // A custom return can either compress past rest (plate, slider)
     // or stop at the first crossing (released tab magnifier).

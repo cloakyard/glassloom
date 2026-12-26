@@ -1595,6 +1595,22 @@ export async function checkPressMotion(page,src) {
         const layers = tabDockLayers(dock), plate = layers[0];
         const rect = () => dock.indicator.getBoundingClientRect();
         const center = b=>(b.left+b.right)/2;
+        const face = dock.indicator.firstChild;
+        function checkFill() {
+          const {foreground} = plate.material(box,2,false);
+          const {width:w,height:h} = foreground;
+          const pixels = foreground.getContext("2d").getImageData(0,Math.floor(h/2),w,1).data;
+          let startPixel = w, endPixel = -1;
+          for (let x=0;x<w;x++) if (pixels[4*x+1]-pixels[4*x]>100) {
+            startPixel = Math.min(startPixel,x);
+            endPixel = x;
+          }
+          const outline = face.getBoundingClientRect();
+          const bounds = plate.paintBounds(box);
+          const edge = x => bounds.x+x*bounds.width/w;
+          if (Math.abs(edge(startPixel)-outline.left)>1 || Math.abs(edge(endPixel+1)-outline.right)>1)
+            throw Error("Selection split from its lens "+[size,dir,edge(startPixel),edge(endPixel+1),outline.left,outline.right]);
+        }
         const short = edit.getBoundingClientRect(), long = view.getBoundingClientRect();
         const from = center(long), to = center(short), side = Math.sign(to-from);
         const send = (type,x,node=view)=>node.dispatchEvent(point(type,x-center(a)));
@@ -1656,11 +1672,21 @@ export async function checkPressMotion(page,src) {
           for (const animation of dock.indicator.getAnimations()) animation.finish();
           sample(600);
           if (dock.value!==edit.id || dock.flex || dock.tension) throw Error("Missed the short tab on release");
+          bar.style.setProperty("--gl-tab-selection","#00ff00");
+          // Keep letter stems from hiding an edge under test.
+          bar.style.color = edit.style.color = view.style.color = "transparent";
           // Begin tracking before the compositor has reached the long tab.
           send("down",from);
           const flight = dock.indicator.getAnimations()[0];
           flight.pause();
+          // Invalidation can paint before the first pressure callback.
+          // The selection must start on the short tab in that frame.
+          flight.currentTime = 0;
+          checkFill();
+          if (dock.value!==edit.id || Math.abs(center(rect())-to)>.1)
+            throw Error("Press skipped the original tab");
           flight.currentTime = 18;
+          checkFill();
           const visible = rect();
           send("move",from-9*side);
           if (Math.abs(visible.width-rect().width)>.1 || Math.abs(visible.left-rect().left)>.1)
@@ -1673,15 +1699,11 @@ export async function checkPressMotion(page,src) {
           reduce(false);
           // Release just across the divider. The lens still has most of
           // the long label to cross, but the bar can already contract.
-          bar.style.setProperty("--gl-tab-selection","#00ff00");
-          // Keep letter stems from hiding an edge under test.
-          bar.style.color = edit.style.color = view.style.color = "transparent";
           const landing = to-36*side;
           send("down",to,edit);
           sample(600);
           send("move",landing,edit);
           const expanded = sample(600);
-          const face = dock.indicator.firstChild;
           const zoom = () => layers[1].material(face.getBoundingClientRect(),2,false).magnification-1;
           const raised = zoom();
           const darkRim = () => {
@@ -1709,18 +1731,7 @@ export async function checkPressMotion(page,src) {
           // have the same two edges, even on the inset tablet plate.
           if (!(raised>0 && dock.lift>.15 && dock.lift<.35 && Math.abs(zoom()/raised-dock.lift)<.01))
             throw Error("Magnification did not follow the release "+[size,dir,zoom(),raised,dock.lift]);
-          const {foreground} = plate.material(box,2,false);
-          const {width:w,height:h} = foreground;
-          const pixels = foreground.getContext("2d").getImageData(0,Math.floor(h/2),w,1).data;
-          let startPixel = w, endPixel = -1;
-          for (let x=0;x<w;x++) if (pixels[4*x+1]-pixels[4*x]>100) {
-            startPixel = Math.min(startPixel,x);
-            endPixel = x;
-          }
-          const outline = face.getBoundingClientRect();
-          const edge = x => returning.x+x*returning.width/w;
-          if (Math.abs(edge(startPixel)-outline.left)>1 || Math.abs(edge(endPixel+1)-outline.right)>1)
-            throw Error("Selection split from its lens "+[size,dir,edge(startPixel),edge(endPixel+1),outline.left,outline.right]);
+          checkFill();
           glide.currentTime = 200;
           const compressed = sample(100);
           if (compressed.width>=box.width || dock.plateLift>=0)
@@ -1741,6 +1752,41 @@ export async function checkPressMotion(page,src) {
           for (const animation of dock.indicator.getAnimations()) animation.finish();
           sample(600);
           if (dock.plateLift || frames.size || dock.value!==view.id) throw Error("Plate kept drawing after release");
+          // Tap, catch the moving lens after most of the tap pressure
+          // has gone, then drag and lift within the next two frames.
+          send("down",to,edit);
+          const tap = dock.indicator.getAnimations()[0];
+          tap.pause();
+          tap.currentTime = 0;
+          sample(0);
+          tap.currentTime = 67;
+          sample(67);
+          send("up",to,edit);
+          sample(0);
+          tap.currentTime = 141;
+          sample(74);
+          const grab = center(rect()), before = zoom(), flying = face.getBoundingClientRect();
+          const touched = grab>=short.left && grab<short.right ? edit : view;
+          send("down",grab,touched);
+          sample(0);
+          const grabbed = face.getBoundingClientRect();
+          if (before<=0 || Math.abs(zoom()-before)>.001 || Math.abs(grabbed.width-flying.width)>.1 ||
+              Math.abs(center(grabbed)-center(flying))>.1)
+            throw Error("Re-grip lost the travelling lens "+[size,dir,flying.width,grabbed.width]);
+          send("move",grab-10*side,touched);
+          sample(25);
+          const heldFace = face.getBoundingClientRect(), heldZoom = zoom();
+          send("up",grab-10*side,touched);
+          const second = dock.indicator.getAnimations()[0];
+          if (second) { second.pause(); second.currentTime = 0; }
+          sample(0);
+          const released = face.getBoundingClientRect();
+          if (Math.abs(released.width-heldFace.width)>.1 || Math.abs(released.height-heldFace.height)>.1 ||
+              Math.abs(zoom()-heldZoom)>.001)
+            throw Error("Lens jumped on second release "+[size,dir,heldFace.width,released.width,heldZoom,zoom()]);
+          second?.finish();
+          sample(800);
+          if (dock.lift || layers[1].enabled() || frames.size) throw Error("Caught lens kept animating");
         } finally {
           bar.style.removeProperty("--gl-tab-selection");
           bar.style.color = edit.style.color = view.style.color = "";

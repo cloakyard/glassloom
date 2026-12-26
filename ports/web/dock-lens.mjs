@@ -1,6 +1,6 @@
 import {editorLayer} from "./surface.mjs";
 import {GlassProfiles} from "./profiles.mjs";
-import {spaciousDock} from "./editor-space.mjs";
+import {spaciousDock,tabGlideLift} from "./editor-space.mjs";
 
 // Keep text and the rail sharp. The raised lens samples a wider footprint
 // only at the bevel. Respect any custom profile, including its frost.
@@ -152,7 +152,10 @@ export function tabDockLayers(dock, options = {}) {
     const pressed = bar.hasAttribute("data-gl-pressed");
     const animation = !reduced.matches && !pressed && marker.getAnimations()[0];
     const contact = touch && face.hasAttribute("data-gl-direct");
-    const lifted = !reduced.matches && (!!face.style.transform || animation || (pressed && lift>0) ||
+    // Contact highlights the destination synchronously. The first paint
+    // can precede the pressure spring, so follow the composited grip from
+    // touch-down instead of painting a resting capsule at that highlight.
+    const lifted = !reduced.matches && (!!face.style.transform || animation || (pressed && (contact || lift>0)) ||
       (touch && dock.flex) || (contact && dock.plateLift));
     function plate(ctx,w,h) {
       capsule(ctx,w,h);
@@ -252,7 +255,7 @@ export function tabDockLayers(dock, options = {}) {
     // on frame one. Measure both ends of this particular glide, including
     // reversals, and catch a travelling lens at its displayed pressure.
     if (flight !== animation) {
-      caught = pressed && flight ? lift : 0;
+      caught = pressed && flight && !contact ? lift : 0;
       flight = animation;
       launchCenter = previousCenter ?? center;
       launchLift = lift;
@@ -270,6 +273,7 @@ export function tabDockLayers(dock, options = {}) {
       };
       const rise = launchLift+(1-launchLift)*ramp(launchCenter);
       lift = Math.max(lift,Math.min(rise,ramp(target.x+target.width/2)));
+      tabGlideLift.set(animation,lift);
     }
     geometry = mouse ? pointer : top ? tablet : direct;
     // The dark phone loses the bright contact line on the first release

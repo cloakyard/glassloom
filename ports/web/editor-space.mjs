@@ -11,6 +11,10 @@ export function spaciousDock(bar) {
   return bar.dataset.glSpace === "tablet" || bar.dataset.glSpace === "wide";
 }
 
+// Share the last painted magnification with the input controller only
+// for the lifetime of the compositor animation that produced it.
+export const tabGlideLift = new WeakMap();
+
 export function editorBreakpoints(overrides) {
   if (overrides === undefined) return editorDefaults.breakpoints;
   const sizes = {...editorDefaults.breakpoints,...overrides};

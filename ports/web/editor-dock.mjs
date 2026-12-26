@@ -1,6 +1,6 @@
 import {bindContact} from "./contact.mjs";
 import {createLift,createSpring,dragSpeed} from "./spring.mjs";
-import {editorBreakpoints, editorDefaults, spaciousDock, watchEditorSpace} from "./editor-space.mjs";
+import {editorBreakpoints, editorDefaults, spaciousDock, tabGlideLift, watchEditorSpace} from "./editor-space.mjs";
 
 const translate = (x,y) => "translate("+x+"px,"+y+"px)";
 const contains = (box,x,y) => x >= box.left && x < box.right && y >= box.top && y < box.bottom;
@@ -30,7 +30,7 @@ export function dockOptions(options) {
   const minimum = spring.minimumLift ?? Math.min(72,duration*.25);
   const release = createSpring({duration:spring.releaseDuration ?? duration*.65,
     bounce:spring.releaseBounce ?? spring.bounce});
-  spring.press = createLift(press,minimum,release);
+  spring.makeLift = () => createLift(press,minimum,release);
   // A drag hands off a fully raised lens. Let it shrink a little more
   // slowly than a tap, independently of the distance left to travel.
   spring.dragReturn = spring.releaseDuration===undefined
@@ -39,19 +39,25 @@ export function dockOptions(options) {
   // the magnifier still has a long way to travel to its destination.
   spring.plateReturn = createSpring({duration:spring.plateDuration ?? spring.releaseDuration ?? duration,
     bounce:spring.plateBounce ?? spring.releaseBounce ?? options.spring?.bounce ?? .35});
-  spring.plate = createLift(press,minimum,release);
+  spring.plate = spring.makeLift();
   return {...options,spring,breakpoints:editorBreakpoints(options.breakpoints)};
 }
 
 // The inner face can lift and stretch without moving the contact bounds
 // or scaling the selection's translation. The GPU reads this
 // same face. A stationary finger needs no frames after the lift settles.
-function lensFeedback(face,win,spring,invalidate,advance) {
-  let frame = 0, held = false, value = 0, width, height;
+function lensFeedback(face,win,spring,invalidate,advance,span) {
+  let frame = 0, held = false, value = 0, grip;
   let direct = false, plateLift = 0;
   let travel = 0, lastMove = 0, pull = 0, deformation = 0, sweep = 0;
   let load = 0, recoil, tension = 0, flex = 0;
-  const response = spring.press;
+  const response = spring.makeLift();
+  let magnifier;
+  function setPressure(next) {
+    if (next===value) return;
+    value = next;
+    face.style.setProperty("--gl-lens-lift",String(value));
+  }
   // The grip runs out of travel well before the finger stops pulling.
   // Integrate that extra load separately, including between paints.
   function force(now) {
@@ -77,15 +83,14 @@ function lensFeedback(face,win,spring,invalidate,advance) {
       flex = Math.max(-1,Math.min(1,.15*Math.abs(tension)+(recoil ? 3.5*tension*rate : 0)));
     }
     const {lift,moving} = response.sample(now);
+    const carried = magnifier?.sample(now,true);
+    if (carried && !carried.moving && !held) magnifier = undefined;
     const plate = direct && spring.plate.sample(now,true);
     // Keep the first compression on landing. Catch it with its signed
     // velocity on a new press, including between animation frames.
     plateLift = plate ? Math.max(-.15,plate.lift) : 0;
     const pressure = Math.min(1,lift);
-    if (pressure !== value) {
-      value = pressure;
-      face.style.setProperty("--gl-lens-lift",String(value));
-    }
+    setPressure(Math.max(pressure,carried?.lift ?? 0));
     const residual = travel ? travel*Math.exp(-Math.max(0,now-lastMove)/65) : 0;
     const stretch = Math.abs(residual) > .01 ? residual : 0;
     // Matched touch sweeps grow wider to the right and taller to the
@@ -94,8 +99,9 @@ function lensFeedback(face,win,spring,invalidate,advance) {
     deformation = Math.abs(sweep)-pull*pressure;
     const pad = Math.max(-1,Math.min(4,spring.lift*lift));
     const x = Math.min(4,pad+stretch), y = pad-.35*stretch;
-    const animate = moving || stretch;
-    face.style.transform = !animate && !held ? "" : "scale("+(1+2*x/width)+","+(1+2*y/height)+")";
+    const animate = moving || carried?.moving || stretch;
+    const width = span() || grip.width;
+    face.style.transform = !animate && !held ? "" : "scale("+(1+2*x/width)+","+(1+2*y/grip.height)+")";
     // Queue the surface before the next sample. Otherwise two consecutive
     // samples can be coalesced into the same pending paint.
     invalidate?.();
@@ -113,18 +119,26 @@ function lensFeedback(face,win,spring,invalidate,advance) {
     get tension() { return tension; },
     get flex() { return flex; },
     resist,
-    press(box,started = win.performance.now()) {
+    press(box,started = win.performance.now(),glideLift) {
       if (!spring.lift || !spring.duration) return;
       held = true;
       pull = 0;
-      width = box.width; height = box.height;
+      grip = box;
       response.press(started);
       direct = face.hasAttribute("data-gl-direct");
+      // A quick tap can finish its pressure pulse mid-glide. Carry the
+      // extra zoom on its own spring so neither the grip's padding nor
+      // the bar jumps when a second touch catches and releases it.
+      if (!direct) magnifier = undefined;
+      else if (glideLift>value) {
+        magnifier ??= spring.makeLift();
+        magnifier.press(started,glideLift);
+        setPressure(glideLift);
+      } else magnifier?.press(started);
       if (direct) spring.plate.press(started);
       else spring.plate.reset();
       schedule();
     },
-    set span(value) { width = value; },
     move(velocity,overrun,time,touch) {
       if (!held) return;
       pull = overrun*overrun;
@@ -141,13 +155,16 @@ function lensFeedback(face,win,spring,invalidate,advance) {
       held = false;
       const now = win.performance.now();
       resist(0,now);
-      response.release(now,cancelled,dragged ? spring.dragReturn : undefined,false);
+      const curve = dragged ? spring.dragReturn : undefined;
+      response.release(now,cancelled,curve,false);
+      magnifier?.release(now,cancelled,curve,false);
       if (direct) spring.plate.release(now,cancelled,spring.plateReturn);
       schedule();
     },
     reset() {
       win.cancelAnimationFrame(frame);
       response.reset();
+      magnifier = undefined;
       spring.plate.reset();
       direct = false;
       plateLift = 0;
@@ -193,9 +210,11 @@ function glide(marker,from,to,y,width,nextWidth,speed,{response,reversalImpulse}
     previous = state;
   }
   const animation = marker.animate(keys,(keys.length-1)*interval);
-  return {animation, speed() {
-    return travel*sample(0,1,launch,Math.max(0,animation.currentTime)).velocity;
-  }};
+  const state = () => sample(0,1,launch,Math.max(0,animation.currentTime));
+  return {animation, speed:() => travel*state().velocity,
+    // Keep padding in points when catching a changing width. Use the
+    // compositor clock and the same spring, without a layout read.
+    span:width===nextWidth ? undefined : () => width+(nextWidth-width)*state().value};
 }
 
 export function availableTab(tab) {
@@ -216,7 +235,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   const face = doc.createElement("span");
   face.className = "gl-selection-face";
   marker.append(face);
-  const lens = lensFeedback(face,win,spring,invalidate,advance);
+  const lens = lensFeedback(face,win,spring,invalidate,advance,() => motion?.span?.() ?? last?.width);
   marker.setAttribute("aria-hidden","true");
   marker.hidden = true;
   const original = root.hidden;
@@ -422,7 +441,6 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       x = Math.max(first.box.left+Math.min(0,center-first.center),
         Math.min(last.box.right-box.width+Math.max(0,center-last.center),x));
     }
-    lens.span = box.width;
     if (moved) lens.move(drag.speed,drag.pull ?? 0,drag.time,drag.touch);
     place(box,drag.area,x,frameTime===undefined ? "input" : "frame");
   }
@@ -492,6 +510,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const tab = e.target.closest('button[role="tab"]');
       if (!tabs.includes(tab) || !usable(tab) || joined) return false;
       const started = win.performance.now();
+      const glideLift = motion && tabGlideLift.get(motion.animation);
       const items = tabs.filter(usable).map(node => ({node,box:node.getBoundingClientRect()}));
       const start = items.find(item => item.node === tab);
       // Keep the profile through the entire landing, even when pressure
@@ -520,7 +539,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // mouse click on another tab still belongs to the browser.
       if (drag.direct || tab === selected()) {
         root.toggleAttribute("data-gl-pressed",true);
-        if (!reduced.matches) lens.press(drag.grip ?? start.box,started);
+        if (!reduced.matches) lens.press(drag.grip ?? start.box,started,glideLift);
       }
     },
     move({axis,dx,dy,x,y},e,history) {
