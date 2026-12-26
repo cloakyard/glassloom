@@ -65,7 +65,7 @@ impl Contact {
     // A pan can still win during that interval, even across the seam.
     fn armed_at(self) -> Instant {
         if self.can_scroll {
-            self.down + Duration::from_millis(150)
+            self.down + crate::touch::SCROLL_HOLD
         } else {
             self.down
         }

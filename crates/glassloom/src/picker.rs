@@ -112,6 +112,15 @@ fn track_contact(
                 // The first offer can be stationary. Register interest now so
                 // the recognizer offers the first movement before scrolling.
                 if !w.claim_touch_drag_along(event, Axis::Horizontal) {
+                    if crate::touch::ScrollGrip::Held(state.read(cx).selected).claim_vertical(
+                        event,
+                        state.entity_id(),
+                        w,
+                    ) {
+                        // Exiting the held selection vertically neither selects
+                        // a neighbour nor hands an already held grip to the page.
+                        cx.stop_propagation();
+                    }
                     return;
                 }
                 index

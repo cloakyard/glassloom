@@ -504,12 +504,15 @@ impl RenderOnce for GlassSlider {
                         );
                     }
                 }
+                let profile = crate::GlassCalibration::for_window(w, _cx);
+                let center = point(x + offset, y);
+                let cap = Bounds::centered_at(center, frame.size(profile));
                 frame.paint(
-                    point(x + offset, y),
+                    center,
                     Hsla::from(rgb(0xffffff)).opacity(white * opacity),
                     GlassSurface::at_strength(self.strength, px(16.)).opaque(self.opaque),
                     w,
-                    crate::GlassCalibration::for_window(w, _cx),
+                    profile,
                 );
                 if tracking.read(_cx).bounds != bounds {
                     let held = tracking.update(_cx, |s, _| {
@@ -549,7 +552,15 @@ impl RenderOnce for GlassSlider {
                     {
                         use crate::touch::{self, Capture, Drag};
                         let update = drag.clone();
-                        touch::on_press(w, tracking.entity_id(), _hitbox.clone(), |_| Some(0));
+                        // A vertical exit belongs to the thumb immediately,
+                        // or to the rail after a hold. Neither starts an edit.
+                        touch::ScrollGrip::Slider.on_thumb(
+                            w,
+                            tracking.entity_id(),
+                            _hitbox.clone(),
+                            cap,
+                            |_, _| {},
+                        );
                         touch::on_drag(
                             w,
                             gpui::Axis::Horizontal,

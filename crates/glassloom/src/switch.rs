@@ -198,6 +198,7 @@ enum Gesture {
     Idle,
     Press(Point<Pixels>),
     Drag(bool),
+    TouchHold,
     TouchDrag(bool),
 }
 
@@ -214,14 +215,18 @@ impl Gesture {
         matches!(self, Self::Press(_) | Self::Drag(_))
     }
 
+    fn touch_tracking(self) -> bool {
+        matches!(self, Self::TouchHold | Self::TouchDrag(_))
+    }
+
     fn survives_disable(self, finish_drag: bool) -> bool {
-        finish_drag && !matches!(self, Self::Idle | Self::Press(_))
+        finish_drag && matches!(self, Self::Drag(_) | Self::TouchDrag(_))
     }
 
     fn release(self, checked: bool, right: bool) -> Option<bool> {
         match self {
             Self::Idle => None,
-            Self::Press(_) => Some(!checked),
+            Self::Press(_) | Self::TouchHold => Some(!checked),
             // A final move may be coalesced with mouse-up. Only a real drag
             // uses the release coordinate. An ordinary click always toggles.
             _ => (right != checked).then_some(right),
@@ -594,7 +599,9 @@ impl SwitchInput {
 
     fn preview(&mut self, checked: bool, now: Instant) {
         match self.gesture {
-            Gesture::Press(_) => self.thumb.press_at(checked, now, self.motion),
+            Gesture::Press(_) | Gesture::TouchHold => {
+                self.thumb.press_at(checked, now, self.motion)
+            }
             Gesture::Drag(side) | Gesture::TouchDrag(side) => {
                 self.thumb.drag_at(side, now, self.motion)
             }
@@ -874,21 +881,45 @@ impl RenderOnce for GlassSwitch {
                             .border_widths(px(3.)),
                     );
                 }
-                frame.paint_face(
-                    bounds,
-                    style,
-                    preparing,
-                    w,
-                    GlassCalibration::for_window(w, _cx),
+                let profile = GlassCalibration::for_window(w, _cx);
+                let cap = Bounds::centered_at(
+                    center + point(frame.offset(), px(0.)),
+                    frame.size(profile),
                 );
+                frame.paint_face(bounds, style, preparing, w, profile);
                 if preparing && frame.lift > 0. && !animating {
                     w.request_animation_frame();
                 }
                 {
                     use crate::touch::{self, Capture, Drag};
                     let change = release.clone();
+                    let begin = move |target: &gpui::Entity<State>,
+                                      gesture,
+                                      w: &mut Window,
+                                      cx: &mut App| {
+                        let down = w.touch_preview_started_at(target.entity_id());
+                        crate::focus::focus(&touch_focus, w, cx);
+                        target.update(cx, |s, cx| {
+                            if let Some(at) = down {
+                                s.input.begin_pending(s.checked, motion, at);
+                            }
+                            s.track(gesture, cx);
+                        });
+                    };
                     if !disabled {
-                        touch::on_press(w, tracking.entity_id(), _hitbox.clone(), |_| Some(0));
+                        let target = tracking.clone();
+                        let hold = begin.clone();
+                        touch::ScrollGrip::Held(usize::from(checked)).on_thumb(
+                            w,
+                            target.entity_id(),
+                            _hitbox.clone(),
+                            cap,
+                            move |w, cx| {
+                                if target.read(cx).input.gesture == Gesture::Idle {
+                                    hold(&target, Gesture::TouchHold, w, cx);
+                                }
+                            },
+                        );
                     }
                     touch::on_drag(
                         w,
@@ -897,22 +928,22 @@ impl RenderOnce for GlassSwitch {
                         tracking.clone(),
                         move |s| match s.input.gesture {
                             Gesture::Idle if !disabled => Capture::Available,
-                            Gesture::TouchDrag(_) => Capture::Tracking,
+                            gesture if gesture.touch_tracking() => Capture::Tracking,
                             _ => Capture::Blocked,
                         },
                         move |target, drag, w, cx| match drag {
                             Drag::Start { at, .. } => {
-                                let down = w.touch_preview_started_at(target.entity_id());
-                                crate::focus::focus(&touch_focus, w, cx);
-                                target.update(cx, |s, cx| {
-                                    if let Some(at) = down {
-                                        s.input.begin_pending(s.checked, motion, at);
-                                    }
-                                    s.track(Gesture::TouchDrag(at >= center.x), cx)
-                                });
+                                begin(target, Gesture::TouchDrag(at >= center.x), w, cx);
                             }
-                            Drag::Move(x) => target
-                                .update(cx, |s, cx| s.track(Gesture::TouchDrag(x >= center.x), cx)),
+                            Drag::Move(x) => {
+                                // Keep the original axis through lift. A vertical
+                                // exit is still a press, even with lateral drift.
+                                if matches!(target.read(cx).input.gesture, Gesture::TouchDrag(_)) {
+                                    target.update(cx, |s, cx| {
+                                        s.track(Gesture::TouchDrag(x >= center.x), cx)
+                                    });
+                                }
+                            }
                             Drag::End(x) => {
                                 let value = target.update(cx, |s, cx| {
                                     let value = s.input.gesture.release(checked, x >= center.x);
@@ -1042,7 +1073,7 @@ impl RenderOnce for GlassSwitch {
                     // SwiftUI keeps tracking a held mouse through Escape.
                     // Only direct touch owns a cancellable preview here.
                     if event.keystroke.key == "escape"
-                        && matches!(key_state.read(cx).input.gesture, Gesture::TouchDrag(_))
+                        && key_state.read(cx).input.gesture.touch_tracking()
                     {
                         key_state.update(cx, |s, cx| s.track(Gesture::Idle, cx));
                         w.prevent_default();
@@ -1064,6 +1095,30 @@ impl RenderOnce for GlassSwitch {
 mod tests {
     use super::*;
     use std::time::Duration;
+
+    #[test]
+    fn vertical_hold_releases_once_and_does_not_own_the_next_drag() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for checked in [false, true] {
+            let motion = GlassSwitchMotion::Glass;
+            let mut input = SwitchInput::new(checked, start, motion);
+            input.begin_pending(checked, motion, start);
+            input.track(Gesture::TouchHold, checked, at(167));
+            let hold = input.gesture;
+            assert!(hold.touch_tracking() && !hold.mouse_tracking());
+            assert!(!hold.survives_disable(true));
+            assert_eq!(hold.release(checked, checked), Some(!checked));
+            // Ending or interrupting the hold revokes a later lift.
+            input.track(Gesture::Idle, checked, at(180));
+            assert_eq!(input.gesture.release(checked, !checked), None);
+            input.begin_pending(checked, motion, at(185));
+            input.track(Gesture::TouchDrag(!checked), checked, at(220));
+            assert_eq!(input.gesture.release(checked, !checked), Some(!checked));
+            input.track(Gesture::TouchDrag(checked), checked, at(260));
+            assert_eq!(input.gesture.release(checked, checked), None);
+        }
+    }
 
     #[test]
     fn pending_touch_uses_down_time_across_late_paint_drag_and_regrip() {

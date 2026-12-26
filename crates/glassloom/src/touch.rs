@@ -1,6 +1,84 @@
 //! Directional edits share GPUI's competition with taps and scrolling.
 //! The control owns the edit so a redraw can revoke it before a late up.
 use gpui::{Along, App, Axis, Entity, Hitbox, Pixels, TouchDragEvent, TouchPhase, Window};
+use std::time::Duration;
+
+// Measured at the first decisive movement, not at the eventual lift.
+pub(crate) const SCROLL_HOLD: Duration = Duration::from_millis(150);
+
+/// A horizontal control in a scrolling parent can keep a vertical exit
+/// without starting a horizontal edit. The down hit belongs to the original
+/// preview, even if the lens grows or the selection changes before slop.
+#[derive(Clone, Copy)]
+pub(crate) enum ScrollGrip {
+    Slider,
+    Held(usize),
+}
+
+impl ScrollGrip {
+    // Distinguish track hits before a pressed cap can grow over the finger.
+    const TRACK: usize = usize::MAX;
+
+    fn down_part(self, on_thumb: bool) -> usize {
+        if !on_thumb {
+            return Self::TRACK;
+        }
+        match self {
+            Self::Slider => 0,
+            Self::Held(part) => part,
+        }
+    }
+
+    fn active(self, preview: Option<usize>, age: Duration) -> bool {
+        match self {
+            Self::Slider => {
+                preview == Some(0) || (preview == Some(Self::TRACK) && age >= SCROLL_HOLD)
+            }
+            Self::Held(part) => preview == Some(part) && age >= SCROLL_HOLD,
+        }
+    }
+
+    pub(crate) fn claim_vertical(
+        self,
+        event: &TouchDragEvent,
+        owner: gpui::EntityId,
+        w: &mut Window,
+    ) -> bool {
+        // Win32 delivers pen strokes through the same TouchDragEvent as
+        // fingers. Preserve that platform's existing axis decision for both.
+        !cfg!(target_os = "windows")
+            && matches!(event.phase, TouchPhase::Started)
+            && event.position != event.start_position
+            && !w.default_prevented()
+            && w.touch_preview_can_scroll(owner)
+            && w.touch_preview_started_at(owner)
+                .is_some_and(|at| self.active(w.touch_preview(owner), at.elapsed()))
+            && w.claim_touch_drag_along(event, Axis::Vertical)
+    }
+
+    pub(crate) fn on_thumb(
+        self,
+        w: &mut Window,
+        owner: gpui::EntityId,
+        hit: Hitbox,
+        thumb: gpui::Bounds<Pixels>,
+        take: impl Fn(&mut Window, &mut App) + 'static,
+    ) {
+        on_press(w, owner, hit.clone(), move |at| {
+            Some(self.down_part(thumb.contains(&at)))
+        });
+        w.on_mouse_event(move |event: &TouchDragEvent, phase, w, cx| {
+            if phase.bubble()
+                && matches!(event.phase, TouchPhase::Started)
+                && hit.is_hovered_at(event.start_position, w)
+                && self.claim_vertical(event, owner, w)
+            {
+                take(w, cx);
+                cx.stop_propagation();
+            }
+        });
+    }
+}
 
 /// Only the winning control may ask AppKit to present the first highlight.
 /// Keep subsequent drag samples on the normal display link.
@@ -199,4 +277,47 @@ pub(crate) fn tap_regions(
         .h(size.height)
         .child(control)
         .child(taps)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn vertical_exit_uses_the_original_grip_and_the_age_at_first_movement() {
+        // At 10 pt of travel the 80 and 100 ms XCTest holds measured about
+        // 133 and 167 ms. Both ended far later. Only the former scrolled.
+        let ms = Duration::from_millis;
+        for grip in [ScrollGrip::Held(0), ScrollGrip::Held(1), ScrollGrip::Slider] {
+            let part = grip.down_part(!matches!(grip, ScrollGrip::Slider));
+            for t in [0, 80, 133, 149] {
+                assert!(!grip.active(Some(part), ms(t)));
+            }
+            for t in [150, 167, 350, 720] {
+                assert!(grip.active(Some(part), ms(t)));
+            }
+            assert!(!grip.active(None, ms(720)));
+        }
+        // A different selection or a switch track hit cannot inherit the hold.
+        let selected = ScrollGrip::Held(1);
+        assert!(!selected.active(Some(0), ms(720)));
+        assert!(!selected.active(Some(selected.down_part(false)), ms(720)));
+    }
+
+    #[test]
+    fn slider_thumb_alone_can_immediately_reserve_the_vertical_axis() {
+        use gpui::{Bounds, point, px, size};
+        let grip = ScrollGrip::Slider;
+        let center = point(px(136.), px(13.));
+        let rest = Bounds::centered_at(center, size(px(20.), px(16.)));
+        let held = Bounds::centered_at(center, size(px(27.), px(22.)));
+        let down = |p| Some(grip.down_part(rest.contains(&p)));
+        assert!(grip.active(down(center), Duration::ZERO));
+        for offset in [-12., 12.] {
+            let rail = center + point(px(offset), px(0.));
+            assert!(held.contains(&rail));
+            assert!(!grip.active(down(rail), Duration::from_millis(133)));
+            assert!(grip.active(down(rail), Duration::from_millis(167)));
+        }
+    }
 }
