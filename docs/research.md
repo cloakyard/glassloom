@@ -962,14 +962,20 @@ The [desktop motion tests](../crates/glassloom/src/navigation/lens.rs) check tha
 
 In Chromium 161, hold the middle tab for 600 ms. Move 35 CSS px to one side, wait 32 ms and move 18 px past the starting point in the opposite direction. Across both directions on both layouts, the largest instantaneous width change fell from 21.25 px to less than 0.01 px. The height change fell from 17.28 px to less than 0.01 px. This compares the two sides of an input event at the same clock time. Desktop and Web use a 12 ms response to a decaying 65 ms impulse. These are tuning choices.
 
-In gestures 26–29 of the [press study](https://github.com/cloakyard/glassloom/actions/runs/51939111531), estimate width and height from the outer rims of every marked frame between 120 and 225 ms. Compare the rendered Web face in Chromium 161 at those times before and after adding the switch outline spring.
+With a 218 px bar 4 px from the viewport edge, the press used to consume the entire gutter. Across a pull, recoil and reversal, the backing width now varies by 1.83 px on both layouts. Sampling the same input at 30, 60 and 120 Hz gave matching bounds at shared timestamps. This checks animation timing in a simulated frame loop, without measuring rendering throughput.
+
+On the [second recording](https://github.com/cloakyard/glassloom/actions/runs/51945803689), the phone lens narrowed going right and widened going left before rebounding. Flattening both ways increased its mean width error from 9.2 to 10.8 pt. The revised phone spring follows physical direction and has a shorter period than the tablet spring.
+
+For gestures 26–29 in the [first study](https://github.com/cloakyard/glassloom/actions/runs/51939111531) and the repeat, estimate width and height from the outer rims of every marked frame between 120 and 225 ms. Compare the rendered Web face in Chromium 161 at those times, from `4f89980f3` to `fc4b55ef0`. The rebound check uses gestures 28 and 29 between 225 and 350 ms, measured after tuning.
 
 | Simulator · 26.5 | Frames | Mean absolute width error | Mean absolute height error |
 | --- | ---: | ---: | ---: |
-| iPhone 17 | 8 | 5.7 → 4.1 pt | 8.5 → 4.3 pt |
-| iPad (A16) | 11 | 10.1 → 2.8 pt | 6.5 → 1.7 pt |
+| iPhone 17, first | 8 | 5.7 → 3.6 pt | 8.5 → 5.7 pt |
+| iPhone 17, repeat | 19 | 9.2 → 4.0 pt | 6.1 → 2.3 pt |
+| iPhone 17, rebound | 12 | 9.5 → 5.6 pt | 7.2 → 3.7 pt |
+| iPad (A16), first | 11 | 10.1 → 2.8 pt | 6.5 → 1.7 pt |
 
-These estimates use the same frames as calibration. The light phone switch from Map to Saved at 166 ms still disagrees with the model. Its width error increased from about 11 to 18 pt. In the 11 tablet samples before 100 ms, mean width error also rose slightly, from 2.5 to 2.6 pt. Physical display timing remains open.
+The first studies and the repeated phone switches informed calibration. On the return from Saved to Map at 294 ms the Web lens was still about 10 pt too wide. In 11 tablet samples before 100 ms, mean width error rose slightly, from 2.5 to 2.6 pt. Replaying the 58 repeated phone gestures matched selections and callback counts in Chromium, Firefox and WebKit. Physical display timing remains open.
 
 ### Web button pressure
 

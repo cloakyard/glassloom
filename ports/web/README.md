@@ -129,7 +129,7 @@ On touch, the lens widens on a rightward sweep and grows taller on a leftward sw
 
 When a finger touches a different tab, `adaptive.spring.phoneSwitchDuration` controls travel on phone and short layouts (90% of `duration`, normally 315 ms). `adaptive.spring.tabletSwitchDuration` controls tablet and wide layouts (45%, normally 157.5 ms). Set either period to zero for immediate placement on that layout. Keyboard and pen switches use `duration`. Drag tracking, pressure and release keep their own timing.
 
-Hold a different tab to see the outline settle after the center arrives. The phone lens briefly flattens. The tablet lens follows the physical direction of travel, including in right-to-left layouts. Set `adaptive.spring.switchShapeDuration` to change the outline spring period (130% of `duration`, normally 455 ms). Zero disables this response while preserving drag feedback.
+Press and hold a different tab to see the outline settle after the center arrives. Moving right initially narrows the phone lens and widens the tablet lens. Moving left reverses that response, including in right-to-left layouts. The outline spring period defaults to `duration` on phone (350 ms) and 130% of `duration` on tablet (455 ms). Set `adaptive.spring.switchShapeDuration` to override both periods in milliseconds. Zero disables this response while preserving drag feedback.
 
 For a tap or keyboard switch, `settleWidth` controls the magnifier’s rise and landing distance as a fraction of the destination width (default 0.16). A finger or pen can catch a moving selection at its visible width and zoom. After a drag, the release spring controls magnification independently of the distance still to travel.
 
