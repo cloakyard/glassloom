@@ -129,6 +129,7 @@ export async function checkContactConsumer(page,src) {
   const layout = await page.addStyleTag({url:new URL("layout.css",new URL(src,page.url())).href});
   try {
     await checkPanelInput(page,src);
+    await checkSlottedControls(page,src);
     await checkIndicators(page);
     await checkReducedControls(page,src);
     await checkStepperRepeat(page,src);
@@ -515,6 +516,64 @@ async function checkReducedControls(page,src) {
     await fixture.dispose();
     await page.emulateMedia({reducedMotion:null});
   }
+}
+
+// The control stays in light DOM. A panel wrapped around the slot can
+// interrupt the edit without moving or disabling the control itself.
+async function checkSlottedControls(page,src) {
+  await page.evaluate(async src=>{
+    const {mountSwitch,mountGlassButton,mountPicker,mountTouchSlider} = await import(src);
+    const host = document.body.appendChild(document.createElement("div"));
+    host.style.cssText = "position:fixed;top:0;left:0;width:252px;z-index:2147483647";
+    const root = host.attachShadow({mode:"open"});
+    root.innerHTML = '<section><slot></slot></section><slot name="other"></slot>';
+    const gate = root.firstChild;
+    const panel = host.appendChild(document.createElement("div"));
+    panel.innerHTML = '<button type="button"><span>Go</span></button><div><input type="checkbox"></div>'+
+      '<div class="gl-segmented"><button role="radio">A</button><button role="radio">B</button></div>'+
+      '<input type="range" value="50" style="width:252px">';
+    const [button,box,group,range] = panel.children, field = box.firstChild;
+    const action = mountGlassButton(button,{spring:{duration:0}}), toggle = mountSwitch(field,{spring:{duration:0}});
+    const slider = mountTouchSlider(range);
+    let commits = 0;
+    const picker = mountPicker(group,i=>{ commits++; picker.update(i); });
+    picker.update(0);
+    function send(el,type,x) {
+      const b = el.getBoundingClientRect();
+      el.dispatchEvent(new PointerEvent("pointer"+type,{composed:true,bubbles:true,cancelable:true,
+        isPrimary:true,pointerType:"touch",pointerId:2,clientX:b.x+x*b.width,clientY:b.y+b.height/2}));
+    }
+    const frame = ()=>new Promise(requestAnimationFrame);
+    async function press(change,enabled=false) {
+      send(button,"down",.5);
+      await frame();
+      change();
+      await frame(); await frame();
+      if (+button.firstChild.style.getPropertyValue("--gl-pressure")!==Number(enabled))
+        throw Error("Button pressure crossed the slot boundary");
+      send(button,"up",.5);
+      for (const [el,x] of [[field,.2],[group,.25],[range,.5]]) {
+        send(el,"down",x);
+        send(el,"move",.8);
+        change();
+        send(el,"up",.8);
+      }
+      if (field.checked!==enabled || commits!==Number(enabled) || (enabled ? range.valueAsNumber<=50 : range.valueAsNumber!==50))
+        throw Error("Incorrect slotted switch, picker or range binding");
+    }
+    try {
+      gate.setAttribute("aria-disabled","true");
+      await press(()=>{});
+      gate.removeAttribute("aria-disabled");
+      await press(()=>{ gate.inert=true; gate.inert=false; });
+      await press(()=>{ panel.slot="other"; panel.slot=""; });
+      await press(()=>{ gate.remove(); root.prepend(gate); });
+      await press(()=>{ panel.slot=""; },true);
+    } finally {
+      for (const control of [action,toggle,picker,slider]) control.destroy();
+      host.remove();
+    }
+  },src);
 }
 
 // Use trusted mouse input. A rejected pointerdown can still produce a

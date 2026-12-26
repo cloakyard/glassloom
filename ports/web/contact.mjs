@@ -114,13 +114,15 @@ export function bindBackdropTap(dialog,signal,dismiss) {
 const panelAttributes = ["hidden","inert","aria-disabled"];
 const controlAttributes = [...panelAttributes,"disabled"];
 
+// A distributed control belongs to the panel around its slot too. Walk
+// through that panel before continuing at the shadow host.
+const contactParent = node => node.assignedSlot ?? node.parentNode ?? (node.nodeType===11 && node.host);
+
 // ARIA leaves activation to the application. Check the same ancestors
 // as the active contact observer, including hosts of nested shadow roots.
 export function disabledRegion(element) {
-  for (let node=element; node;) {
-    if (node.closest('[aria-disabled="true" i], [inert]')) return true;
-    const root = node.getRootNode();
-    node = root.nodeType===11 && root.host;
+  for (let node=element; node; node=contactParent(node)) {
+    if (node.nodeType===1 && node.matches('[aria-disabled="true" i], [inert]')) return true;
   }
   return false;
 }
@@ -135,12 +137,18 @@ export function watchGesture(element,signal,interrupt) {
   // isConnected and the final bounding box then look unchanged. Watch
   // only the active capture's parent chain, never a whole table subtree.
   const path = new Set();
+  const slots = [];
   function interrupted(records) {
+    // An earlier slot with the same name can take over without touching
+    // this path. Drain that change on release, before slotchange runs.
+    for (const [node,slot] of slots) if (node.assignedSlot !== slot) return interrupt();
     for (const record of records) {
       if (record.type === "attributes") {
         // Restoring a control before the next frame must not revive a
         // stale press. The final attribute alone misses that round trip.
         const {target,attributeName,oldValue} = record;
+        if ((attributeName==="slot" || attributeName==="name") &&
+            (target.getAttribute(attributeName) ?? "") === (oldValue ?? "")) continue;
         if (attributeName !== "aria-disabled" || oldValue?.toLowerCase() === "true" ||
             target.matches('[aria-disabled="true" i]')) return interrupt();
         continue;
@@ -151,7 +159,7 @@ export function watchGesture(element,signal,interrupt) {
     }
   }
   const observer = new win.MutationObserver(interrupted);
-  for (let node = element; node; node = node.parentNode ?? node.host) {
+  for (let node = element; node; node = contactParent(node)) {
     path.add(node);
     // A tab switch or a protected tool can take the whole panel out
     // of interaction and restore it in the same task. Restrict observation
@@ -164,8 +172,15 @@ export function watchGesture(element,signal,interrupt) {
     const own = node === element;
     const disabled = own || (node.tagName === "FIELDSET" &&
       !node.querySelector(":scope > legend")?.contains(element));
-    observer.observe(node,{childList:!own,attributeOldValue:true,
-      attributeFilter:disabled ? controlAttributes : panelAttributes});
+    let attributeFilter = disabled ? controlAttributes : panelAttributes;
+    const slot = node.assignedSlot;
+    if (slot) {
+      slots.push([node,slot]);
+      attributeFilter = [...attributeFilter,"slot"];
+      slot.addEventListener("slotchange",()=>interrupted([]),{signal});
+    }
+    if (node.localName==="slot") attributeFilter = [...attributeFilter,"name"];
+    observer.observe(node,{childList:!own,attributeOldValue:true,attributeFilter});
   }
   signal.addEventListener("abort", () => observer.disconnect(), {once:true});
   return () => interrupted(observer.takeRecords());
