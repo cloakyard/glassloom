@@ -129,6 +129,7 @@ export async function checkContactConsumer(page,src) {
   const layout = await page.addStyleTag({url:new URL("layout.css",new URL(src,page.url())).href});
   try {
     await checkReducedControls(page,src);
+    await checkStepperRepeat(page,src);
     await page.evaluate(async src => {
       const {mountGlassButton} = await import(src);
       const button = document.body.appendChild(document.createElement("button"));
@@ -445,4 +446,92 @@ async function checkReducedControls(page,src) {
     await fixture.dispose();
     await page.emulateMedia({reducedMotion:null});
   }
+}
+
+// The browser clock must not cause duplicate changes on release or burst
+// edits after a delayed frame. Advance only the stepper's timeout queue.
+async function checkStepperRepeat(page,src) {
+  await page.evaluate(async src=>{
+    const {mountStepper} = await import(src);
+    const form = document.body.appendChild(document.createElement("form"));
+    form.style.cssText = "position:fixed;top:0;left:0;z-index:2147483647";
+    form.innerHTML = '<input hidden type="number" min="-100" max="100" value="0">'+
+      '<span><button type="button">−</button><button type="button">+</button></span>';
+    const [field,group] = form.children, [minus,plus] = group.children;
+    const save = [window.setTimeout,window.clearTimeout];
+    const clock = Object.getOwnPropertyDescriptor(performance,"now");
+    const pending = new Map(), changes = [], inputs = [];
+    let now = 0, id = 0, control;
+    const assert = (ok,message)=>{ if (!ok) throw Error(message); };
+    function tick(ms) {
+      now += ms;
+      for (const [id,t] of [...pending]) if (t.at<=now) {
+        pending.delete(id);
+        t.fn();
+      }
+    }
+    function send(el,type,y=0) {
+      const b = el.getBoundingClientRect();
+      el.dispatchEvent(new PointerEvent("pointer"+type,{bubbles:true,cancelable:true,
+        pointerType:"touch",pointerId:5,isPrimary:true,clientX:b.left+b.width/2,clientY:b.top+b.height/2+y}));
+    }
+    try {
+      Object.defineProperty(performance,"now",{value:()=>now,configurable:true});
+      window.setTimeout = (fn,delay)=>{ pending.set(++id,{fn,at:now+delay}); return id; };
+      window.clearTimeout = id=>pending.delete(id);
+      field.onchange = ()=>changes.push(field.valueAsNumber);
+      field.oninput = ()=>inputs.push(field.valueAsNumber);
+      control = mountStepper(field,{decrement:minus,increment:plus,touchRepeat:true});
+      send(plus,"down");
+      tick(367);
+      assert(!changes.length,"Short touch fired early");
+      send(plus,"up");
+      assert(changes.join()==="1" && !pending.size,"Short touch did not commit once");
+      send(plus,"down");
+      for (let n=0;n<43;n++) {
+        const interval = n<5 ? 502 : n<20 ? 102 : 52;
+        tick(interval-1);
+        assert(changes.length===n+1,"Early repeat");
+        tick(1);
+        assert(changes[n+1]===n+2 && pending.size===1,"Missed repeat");
+      }
+      send(plus,"up");
+      assert(changes.length===44 && !pending.size,"Extra lift edit");
+      send(plus,"down");
+      tick(502); tick(502);
+      send(minus,"move");
+      tick(502); tick(502); tick(502); tick(102); tick(102);
+      send(minus,"up");
+      assert(changes.slice(-7).join()==="45,46,45,44,43,42,41","Crossing restarted the repeat clock");
+      send(minus,"down");
+      tick(2400);
+      tick(1);
+      assert(changes.at(-1)===40,"Stalled clock replayed missed ticks");
+      send(minus,"move",-125);
+      tick(5000);
+      send(minus,"up");
+      assert(changes.at(-1)===40 && !pending.size,"Leaving the control did not stop repeat");
+      for (const action of ["cancel","reset","change","remount","limit","disable","destroy"]) {
+        send(plus,"down");
+        if (action==="cancel") send(plus,"cancel");
+        if (action==="reset") form.reset();
+        if (action==="change") field.dispatchEvent(new Event("input"));
+        if (action==="remount") { group.remove(); form.append(group); }
+        if (action==="limit") field.max="90";
+        if (action==="disable") { plus.disabled=true; plus.disabled=false; }
+        if (action==="destroy") control.destroy();
+        send(plus,"up");
+        tick(1000);
+        assert(!pending.size && !group.querySelector("[data-gl-stepping]") && changes.at(-1)===40,
+          "Interrupted repeat committed after "+action);
+      }
+      assert(inputs.slice(0,-1).join()===changes.join(),"Unpaired stepper input and change");
+    } finally {
+      control?.destroy();
+      [window.setTimeout,window.clearTimeout] = save;
+      if (clock) Object.defineProperty(performance,"now",clock);
+      else delete performance.now;
+      form.remove();
+    }
+  },src);
 }

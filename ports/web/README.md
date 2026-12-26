@@ -1083,13 +1083,16 @@ const progress = document.querySelector("progress.gl-progress");
 const stepper = mountStepper(field, {
   decrement: document.querySelector("#minus"),
   increment: document.querySelector("#plus"),
+  touchRepeat: true,
 });
 field.addEventListener("input", () => {
   if (Number.isFinite(field.valueAsNumber)) setIndicator(progress, field.valueAsNumber);
 });
 ```
 
-A finger or pen commits on release. Crossing the divider cancels the tap. Mouse presses advance immediately and repeat after `repeatDelay` (500 ms), then every `repeatInterval` (100 ms). Leaving pauses repeat. Each edit emits native `input` and `change` events. Use a numeric step, including decimals. Set the field’s `disabled` or `readOnly` property to block both directions.
+With `touchRepeat: true`, a short touch changes the value once on release. A longer hold starts repeating after about half a second. The first five steps are spaced 502 ms apart, the next 15 use 102 ms and later steps use 52 ms. Sliding to the other half reverses direction without restarting that clock. Leaving the group or cancelling stops new steps. Already delivered changes remain. Lifting after a repeat makes no extra edit.
+
+By default a finger or pen commits on release in the original half. Crossing the divider cancels that tap. Pen input keeps this behavior with either setting. Mouse presses advance immediately and repeat after `repeatDelay` (500 ms), then every `repeatInterval` (100 ms). Leaving pauses repeat. Each edit emits native `input` and `change` events. Use a numeric step, including decimals. Set the field’s `disabled` or `readOnly` property to block both directions.
 
 An external `input` or `change` event stops a held repeat, even if it confirms the current value. Call `stepper.refresh()` after assigning a value without an event and `stepper.destroy()` before unmounting. Keep each button’s target at least 44 × 44 CSS pixels. Use `--gl-stepper-track`, `--gl-progress-height`, `--gl-progress-tint` and `--gl-progress-track` to adjust the appearance.
 

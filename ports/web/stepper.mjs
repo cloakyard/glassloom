@@ -1,9 +1,10 @@
 import {bindContact,sameBox} from "./contact.mjs";
 
 // One number field owns the value, form reset, bounds and decimal lattice.
-// A mouse advances on press and can repeat. Direct contact commits only
-// on release in the original half, so a scroll never edits the field.
-export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeatInterval = 100}) {
+// A mouse advances on press. A direct tap defaults to release in the
+// original half. Opting into touch repeat also enables sliding between halves.
+export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeatInterval = 100,
+  touchRepeat = false}) {
   const group = decrement?.parentElement;
   const buttons = [decrement,increment];
   if (field.tagName!=="INPUT" || field.type!=="number" || field.step==="any" ||
@@ -14,6 +15,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     throw new TypeError("Expected a stepped number field and two sibling buttons of type button");
   if (![repeatDelay,repeatInterval].every(n=>Number.isFinite(n) && n>0))
     throw new RangeError("Expected positive repeat intervals");
+  if (typeof touchRepeat!=="boolean") throw new TypeError("Expected a boolean touchRepeat");
   const win = field.ownerDocument.defaultView;
   const events = new AbortController(), {signal} = events;
   const previous = buttons.map(b => b.getAttribute("aria-disabled"));
@@ -74,35 +76,50 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     hold = undefined;
   }
   function available() {
+    // The value field is separate from the captured button group. A
+    // same-task limit change can precede the observer callback at lift.
+    if (observer.takeRecords().length) { refresh(); return false; }
     return field.isConnected && group.isConnected && field.value===hold.value &&
       buttons.every((b,i)=>b.parentElement===group && sameBox(hold.boxes[i],b.getBoundingClientRect()));
+  }
+  // Median intervals across eight native 5.25 s holds on 27.3. The clock
+  // follows the contact across the seam, independent of mouse settings.
+  function interval(current) {
+    if (!current.repeatingTouch) return repeatInterval;
+    return current.ticks<5 ? 502 : current.ticks<20 ? 102 : 52;
   }
   function schedule() {
     timer = win.setTimeout(() => {
       if (!hold || !available()) return cancel();
       const current = hold;
+      current.ticks++;
       const more = step(current.over);
       if (current!==hold || !more) return;
-      current.next += repeatInterval;
+      const delay = interval(current);
+      current.next += delay;
       const now = win.performance.now();
-      if (current.next<=now) current.next = now+repeatInterval;
+      // A blocked page must never replay a burst of missed edits.
+      if (current.next<=now) current.next = now+delay;
       schedule();
-    },Math.max(0,hold.next-win.performance.now()));
+    },Math.max(0,Math.ceil(hold.next-win.performance.now())));
   }
   const cancel = bindContact(group,{
     signal,
     begin(event,session) {
       const i = buttons.findIndex(b=>b.contains(event.target));
       if (i<0 || hold) return false;
+      observer.takeRecords();
       refresh();
       if (!canStep(i)) return false;
       const mouse = event.pointerType==="mouse";
       if (mouse) buttons[i].focus({preventScroll:true});
       if (session.aborted || signal.aborted || !canStep(i)) return false;
+      const repeatingTouch = event.pointerType==="touch" && touchRepeat;
       hold = {boxes:buttons.map(b=>b.getBoundingClientRect()),over:i,mouse,value:field.value,
-        next:win.performance.now()+repeatDelay};
+        repeatingTouch,ticks:0};
+      hold.next = win.performance.now()+(repeatingTouch ? interval(hold) : repeatDelay);
       buttons[i].setAttribute("data-gl-stepping","");
-      if (mouse && step(i) && !session.aborted && !signal.aborted) schedule();
+      if ((repeatingTouch || (mouse && step(i))) && !session.aborted && !signal.aborted) schedule();
       if (session.aborted || signal.aborted) clear();
     },
     move(_,event) {
@@ -110,20 +127,20 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
       const i = hold.boxes.findIndex(b=>event.clientX>=b.left && event.clientX<b.right &&
         event.clientY>=b.top && event.clientY<b.bottom);
       if (i===hold.over) return;
-      if (!hold.mouse) return cancel();
+      if (!hold.mouse && (!hold.repeatingTouch || i<0)) return cancel();
       win.clearTimeout(timer);
       buttons[hold.over]?.removeAttribute("data-gl-stepping");
       hold.over = i;
       if (i<0 || !canStep(i)) return;
       buttons[i].setAttribute("data-gl-stepping","");
       const now = win.performance.now();
-      if (hold.next<=now) hold.next = now+repeatInterval;
+      if (hold.next<=now) hold.next = now+interval(hold);
       schedule();
     },
     end() {
-      const {over,mouse} = hold;
+      const {over,mouse,ticks} = hold;
       clear();
-      if (!mouse && over>=0) step(over);
+      if (!mouse && !ticks && over>=0) step(over);
       return false;
     },
     cancel:clear,
