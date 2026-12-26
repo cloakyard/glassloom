@@ -110,7 +110,8 @@ assert not conditions["reduceMotion"] and not conditions["reduceTransparency"]
 if fixture in ("tabs", "sliders"):
     names = (("tap", "hold", "forward", "return", "last", "right-edge", "first", "left-edge",
               "before-crossing", "after-crossing", "reverse-near", "reverse-far",
-              "forward-near", "forward-far") if fixture == "tabs" else
+              "forward-near", "forward-far", "reset-map", "sweep-forward", "sweep-back",
+              "flick-forward", "flick-back") if fixture == "tabs" else
              ("hold", "beyond", "return", "rail-tap", "rail-hold", "steps", "steps-return"))
     assert len(list(folder.glob("gesture-*.json"))) == len(names)
     for index, name in enumerate(names, 1):
@@ -121,6 +122,12 @@ if fixture in ("tabs", "sliders"):
         if fixture == "tabs":
             path = [c["bindings"]["selection"] for c in contacts if "bindings" in c]
             assert path and set(path) <= {0, 1, 2}, name
+            if name.startswith(("sweep-", "flick-")):
+                direction = 1 if name.endswith("-forward") else -1
+                moves = [c for c in contacts if c["phase"] == "move" and "bindings" in c]
+                assert moves and (contacts[-1]["x"] - contacts[0]["x"]) * direction > 140, name
+                assert "afterRelease" in contacts[-1], name
+                print(name, "last move to lift (ms)", round(1000 * (contacts[-1]["seconds"] - moves[-1]["seconds"])))
             if name.endswith(("-crossing", "-near", "-far")):
                 moves = [c for c in contacts if c["phase"] == "move"]
                 assert moves and contacts[-1]["seconds"] - moves[-1]["seconds"] >= .4, name

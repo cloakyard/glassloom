@@ -171,6 +171,23 @@ final class TouchTests: XCTestCase {
         pause(1, 0.6, "reverse-far")
         pause(0, 0.4, "forward-near")
         pause(0, 0.6, "forward-far")
+
+        // The first sweeps differ in both distance and velocity. Traverse
+        // the same two slots in both directions before comparing lag.
+        points[0].tap()
+        report("reset-map")
+        func sweep(_ from: Int, _ to: Int, _ speed: XCUIGestureVelocity,
+                   _ hold: TimeInterval, _ name: String) {
+            points[from].press(forDuration: 0.45, thenDragTo: points[to],
+                               withVelocity: speed, thenHoldForDuration: hold)
+            report(name)
+        }
+        sweep(0, 2, 140, 0.4, "sweep-forward")
+        sweep(2, 0, 140, 0.4, "sweep-back")
+        // A fast lift leaves the visual spring behind the contact. Check
+        // the committed destination without waiting for the lens to settle.
+        sweep(0, 2, 360, 0, "flick-forward")
+        sweep(2, 0, 360, 0, "flick-back")
     }
 
     private func menu(_ appearance: String) {

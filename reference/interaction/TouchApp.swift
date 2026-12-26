@@ -324,6 +324,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "releaseProbe": studyModel != nil,
             "tabPositionProbe": tabs,
             "tabDirectionProbe": tabs,
+            "tabSweepProbe": tabs,
             "reduceMotion": UIAccessibility.isReduceMotionEnabled,
             "reduceTransparency": UIAccessibility.isReduceTransparencyEnabled,
             "increaseContrast": window.traitCollection.accessibilityContrast == .high
