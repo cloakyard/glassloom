@@ -385,6 +385,13 @@ async function checkPositions(page, grid) {
   assert.equal(await field.inputValue(), "2");
   await field.fill("3");
   await field.press("Tab");
+  const onSubmit = () => field.evaluate(el => el.form.querySelector('button[type="submit"]') ===
+    el.ownerDocument.activeElement);
+  // macOS WebKit can skip native buttons with plain Tab. Option-Tab
+  // includes them in that mode. Exercise keyboard navigation in both.
+  if (process.platform === "darwin" && page.context().browser()?.browserType().name() === "webkit" &&
+      !await onSubmit()) await field.press("Alt+Tab");
+  assert(await onSubmit(), "Keyboard traversal must reach the Move button");
   assert.deepEqual(await requests(), []);
   await page.keyboard.press("Enter");
   // The host declined a valid request, so the field must revert too.
