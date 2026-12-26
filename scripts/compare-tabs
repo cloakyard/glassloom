@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Record a SwiftUI tab study or inspect an existing one against the local Web package."""
+import argparse
+import json
+import runpy
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+recording_geometry = runpy.run_path(str(ROOT/"scripts/sample-touch.py"))["recording_geometry"]
+
+
+def capture(family):
+    command = [ROOT/"scripts/compare-touch", "--tabs", family]
+    with subprocess.Popen(command, stdout=subprocess.PIPE, text=True) as process:
+        folder = None
+        for line in process.stdout:
+            print(line, end="", flush=True)
+            if line.startswith("Exploratory SwiftUI captures: "):
+                folder = Path(line.partition(": ")[2].strip())
+        if process.wait():
+            raise subprocess.CalledProcessError(process.returncode, command)
+    if not folder:
+        raise ValueError("Missing capture directory")
+    return folder
+
+
+def marker(rows, scale):
+    # TouchApp.swift stamps the gesture and phase clocks in six-point cells.
+    # Sample their centres only. Refuse missing/ambiguous stamps instead of
+    # inferring a frame number from the movie's nominal frame rate.
+    r, g, b = rows[1, 20*scale]
+    if r > 160 and g < 90 and b < 110:
+        phase = "press"
+    elif b > 160 and r < 80 and g < 95:
+        phase = "release"
+    else:
+        return None
+    cells = rows[:, 35*scale::6*scale]
+    r, g, b = cells[0].T
+    gestures = np.flatnonzero((r < 100) & (g > 150) & (b > 150))
+    r, g, b = cells[1].T
+    samples = np.flatnonzero((r > 150) & (g < 105) & (b > 145))
+    if len(gestures) == len(samples) == 1:
+        return int(gestures[0]), phase, int(samples[0])
+
+
+def extract(movie, study, output):
+    conditions = study["conditions"]
+    info = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0",
+                                    "-show_entries", "stream=width,height", "-of", "json", movie])
+    stream = json.loads(info)["streams"][0]
+    scale, y = recording_geometry(conditions, stream["width"], stream["height"])
+    targets = [t["rect"] for t in study["targets"]]
+    x0, y0, _, height = targets[0]
+    right = targets[-1][0]+targets[-1][2]
+    # Retain the entire plate, including overhang at either end of a pull.
+    w = min(stream["width"], 2*round((right-x0+64)*scale/2))
+    h = 96*scale
+    left = max(0, min(stream["width"]-w, round((x0+right)*scale/2)-w//2))
+    top = max(0, min(stream["height"]-h, round((y0+height/2)*scale)-h//2))
+    study["crop"] = [v/scale for v in (left, top, w, h)]
+    # The simulator can emit duplicate or discontinuous timestamps. Number
+    # decoded frames before splitting so vstack never resamples a marker.
+    # Only stamp indices and the fixture clock supply the times shown.
+    graph = (f"[0:v]settb=1/60,setpts=N,split=3[a][b][c];[a]crop={w}:2:0:{y-25*scale}:exact=1[id];"
+             f"[b]crop={w}:2:0:{y}:exact=1[phase];[c]crop={w}:{h}:{left}:{top}:exact=1[bar];"
+             "[id][phase][bar]vstack=inputs=3")
+    cmd = ["ffmpeg", "-v", "error", "-xerror", "-threads", "2", "-i", movie,
+           "-filter_complex_threads", "1", "-filter_complex", graph, "-threads", "1",
+           "-fps_mode", "passthrough", "-enc_time_base", "1/60", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"]
+    gestures = study["gestures"]
+    count = 0
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE) as process:
+        while raw := process.stdout.read((h+4)*w*3):
+            pixels = np.frombuffer(raw, np.uint8).reshape(h+4, w, 3)
+            stamp = marker(pixels[:4:2], scale)
+            if stamp is None:
+                continue
+            i, phase, j = stamp
+            if i >= len(gestures) or j >= len(gestures[i][phase]):
+                raise ValueError(f"{movie} marker {stamp} disagrees with the contact log")
+            sample = gestures[i][phase][j]
+            if "src" in sample:
+                continue
+            sample["src"] = f"{movie.stem}-{i+1}-{phase}-{j}.png"
+            Image.fromarray(pixels[4:]).save(output/sample["src"], compress_level=1)
+            count += 1
+        if process.wait():
+            raise subprocess.CalledProcessError(process.returncode, cmd)
+    total = sum(len(g[key]) for g in gestures for key in ("press", "release"))
+    print(f"{movie.name} matched {count}/{total} clock samples", flush=True)
+    for phase in ("press", "release"):
+        if not any(s.get("src") for g in gestures for s in g[phase]):
+            raise ValueError(f"No readable {phase} stamps in {movie}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", help="iPhone, iPad or one touch-comparison directory")
+    parser.add_argument("--browser", choices=["webkit", "chromium", "firefox"], default="webkit")
+    args = parser.parse_args()
+    for tool in ("node", "ffmpeg", "ffprobe"):
+        if not shutil.which(tool):
+            parser.error(f"Install {tool} before recording")
+    if args.source in ("iPhone", "iPad"):
+        if not shutil.which("xcodegen") or not shutil.which("xcrun"):
+            parser.error("Install Xcode and XcodeGen to record a fresh study on macOS")
+        # Catch a missing browser before building and recording two movies.
+        subprocess.run(["node", "--input-type=module", "-e", "import {"+args.browser+
+                        "} from 'playwright'; await (await "+args.browser+".launch()).close()"],
+                       check=True, cwd=ROOT/"site")
+        folder = capture(args.source)
+    else:
+        folder = Path(args.source).resolve()
+    if not all((folder/f"{mode}.mp4").is_file() for mode in ("light", "dark")):
+        parser.error("Pass one complete --tabs study with light.mp4 and dark.mp4")
+    output = Path(tempfile.mkdtemp(prefix="tab-review-", dir=folder))
+    bounds = output/"bounds.json"
+    subprocess.run(["node", ROOT/"site/scripts/replay-tab-input.mjs", folder, args.browser, bounds], check=True)
+    studies = json.loads(bounds.read_text())
+    if len(studies) != 2:
+        raise ValueError("Expected one light and one dark study")
+    for study in studies:
+        extract(folder/(study["conditions"]["backdrop"]+".mp4"), study, output)
+    template = (ROOT/"scripts/tab-comparison.html").read_text()
+    data = json.dumps(studies, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
+    index = output/"index.html"
+    index.write_text(template.replace("/*study*/", data))
+    print(index.as_uri())
+
+
+if __name__ == "__main__":
+    main()

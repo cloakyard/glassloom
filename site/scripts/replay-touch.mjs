@@ -39,7 +39,7 @@ export async function replayTouch(cases,styles,replay,compare) {
       const outcomes = await page.evaluate(replay,study);
       assert.deepEqual(await page.pageErrors(),[]);
       await page.close();
-      compare(study,outcomes);
+      compare(study,outcomes,{version,engine:engine.name(),browser:browser.version()});
     }
   } finally {
     await browser?.close();

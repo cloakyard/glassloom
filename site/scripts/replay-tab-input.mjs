@@ -1,13 +1,15 @@
 // Replay native window coordinates against the packaged Web dock. Compare
 // settled selection independently of the magnifier's transient highlight.
 import assert from "node:assert/strict";
-import {readFile,readdir} from "node:fs/promises";
+import {readFile,readdir,writeFile} from "node:fs/promises";
 import {dirname,join} from "node:path";
 import {root,replayTouch} from "./replay-touch.mjs";
 
 const cases = [];
+const boundsPath = process.argv[4], studies = [];
 const labels = ["Map","Routes","Saved"];
-for (const path of (await readdir(root,{recursive:true})).sort()) {
+const paths = boundsPath ? ["dark/conditions.json","light/conditions.json"] : (await readdir(root,{recursive:true})).sort();
+for (const path of paths) {
   if (!path.endsWith("/conditions.json")) continue;
   const dir = dirname(join(root,path));
   const conditions = JSON.parse(await readFile(join(root,path),"utf8"));
@@ -45,22 +47,28 @@ for (const path of (await readdir(root,{recursive:true})).sort()) {
     }
     result.points = points;
   }
-  cases.push({conditions,targets,results});
+  if (boundsPath) {
+    assert(conditions.tabPressProbe,"Record the current tab fixture with press markers");
+    assert.equal(path,backdrop+"/conditions.json","Wrong appearance for the recording");
+  }
+  cases.push({conditions,targets,results,inspect:!!boundsPath});
 }
 
-async function replay({targets,results,conditions}) {
-  const {mountTabDock} = await import("/index.mjs");
+async function replay({targets,results,conditions,inspect}) {
+  const {mountTabDock,tabDockLayers} = await import("/index.mjs");
   const bar = document.querySelector("nav");
   const section = bar.appendChild(document.createElement("div"));
   section.dataset.glSection = "views";
   section.role = "tablist";
-  // Phone accessibility frames overlap. Inset both sides equally while
-  // retaining the actual unequal widths on tablets. Keep Web's 44 px floor.
+  // Phone accessibility frames overlap. Split them into disjoint targets
+  // but keep those half overlaps on the outer shoulders of the plate.
+  // Tablet frames meet exactly. Keep the browser's 44 px floor on both.
   const [[left,top,w,h],[middle,,mw],[right,,rw]] = targets.map(t=>t.rect);
   const overlap = Math.max(0,left+w-middle,middle+mw-right);
   const height = Math.max(44,h);
-  bar.style.cssText = "position:fixed;box-sizing:border-box;left:"+(left+overlap/2-4)+"px;top:"+
-    (top+(h-height)/2-4)+"px;width:"+(right+rw-left-overlap+8)+"px;--gl-tab-height:"+height+"px";
+  bar.style.cssText = "position:fixed;box-sizing:border-box;left:"+(left-4)+"px;top:"+
+    (top+(h-height)/2-4)+"px;width:"+(right+rw-left+8)+"px;--gl-tab-height:"+height+"px";
+  bar.style.paddingInline = 4+overlap/2+"px";
   const tabs = targets.map(({label,rect:[x,,width]},i)=>{
     const tab = section.appendChild(document.createElement("button"));
     tab.style.flex = "0 0 "+(width-overlap)+"px";
@@ -77,6 +85,50 @@ async function replay({targets,results,conditions}) {
   });
   const changes = [], outcomes = [];
   const dock = mountTabDock(bar,{adaptive:{},onChange:key=>changes.push(key)});
+  // Optional, isolated to this page. The movie markers follow delivery,
+  // while velocity and coalesced motion use the original contact timestamps.
+  function measure() {
+    const [plate,lens] = tabDockLayers(dock);
+    const area = bar.getBoundingClientRect(), pending = new Map();
+    let now = 1000, id = 0, animation, launch;
+    Object.defineProperty(performance,"now",{value:()=>now});
+    window.requestAnimationFrame = fn=>(pending.set(++id,fn),id);
+    window.cancelAnimationFrame = key=>pending.delete(key);
+    function frame(at) {
+      if (!Number.isFinite(at) || at<now) throw Error("Invalid tab probe time");
+      now = at;
+      const glide = dock.indicator.getAnimations()[0];
+      if (glide && glide!==animation) {
+        glide.pause();
+        launch = now;
+      }
+      animation = glide;
+      if (glide) {
+        glide.currentTime = Math.min(now-launch,glide.effect.getTiming().duration);
+        // A synchronous replay has no event loop turn for onfinish.
+        if (now-launch>=glide.effect.getTiming().duration) glide.onfinish?.();
+      }
+      const callbacks = [...pending.values()];
+      pending.clear();
+      for (const tick of callbacks) tick(now);
+    }
+    function read() {
+      plate.material(area,conditions.scale,conditions.backdrop==="dark");
+      const rect = ({x,y,width,height})=>[x,y,width,height];
+      return {plate:rect(plate.paintBounds(area)),
+        lens:lens.enabled() ? rect(dock.indicator.firstElementChild.getBoundingClientRect()) : null};
+    }
+    return {frame, sample(readings) {
+      const start = now;
+      frame(start);
+      read();
+      return readings.map(({elapsed})=>{
+        frame(start+elapsed*1000);
+        return {elapsed,...read()};
+      });
+    }, destroy() { lens.destroy(); plate.destroy(); }};
+  }
+  const clock = inspect && measure();
   try {
     for (const [i,tab] of tabs.entries()) {
       const [x,y,w,h] = targets[i].rect, box = tab.getBoundingClientRect();
@@ -87,6 +139,7 @@ async function replay({targets,results,conditions}) {
       const start = document.elementFromPoint(points[0].x,points[0].y);
       if (!tabs.includes(start)) throw Error("Recorded contact missed all tabs");
       const initial = dock.value, time = performance.now();
+      const bounds = {};
       let packet = [];
       for (const p of points) {
         const event = new PointerEvent("pointer"+p.phase,{bubbles:true,isPrimary:true,pointerId:1,
@@ -96,8 +149,11 @@ async function replay({targets,results,conditions}) {
           if (p.delivered==null) { packet.push(event); continue; }
           if (packet.length) Object.defineProperty(event,"getCoalescedEvents",{value:()=>packet});
         } else if (packet.length) throw Error("Unfinished contact packet");
+        if (clock) clock.frame(time+p.delivered*1000);
         start.dispatchEvent(event);
         packet = [];
+        if (clock && p.phase==="down") bounds.press = clock.sample(p.pressMotion);
+        if (clock && p.phase==="up") bounds.release = clock.sample(p.releaseMotion);
         // Earlier samples within a packet have no independent SwiftUI
         // reading. Compare the binding once, when the event was delivered.
         if (conditions.releaseProbe && targets[p.bindings?.selection]?.label!==dock.value)
@@ -111,6 +167,7 @@ async function replay({targets,results,conditions}) {
               throw Error(name+" selection differs "+elapsed+" s into press");
         }
       }
+      if (clock) clock.frame(performance.now()+1000);
       for (const animation of dock.indicator.getAnimations()) animation.finish();
       const after = points.at(-1).afterRelease;
       if (after && targets[after.bindings.selection]?.label!==dock.value)
@@ -122,14 +179,19 @@ async function replay({targets,results,conditions}) {
           if (targets[bindings.selection]?.label!==dock.value)
             throw Error(name+" selection differs "+elapsed+" s after release");
       }
-      outcomes.push({value:dock.value,callbacks:changes.splice(0)});
+      outcomes.push({value:dock.value,callbacks:changes.splice(0),bounds});
     }
-  } finally { dock.destroy(); }
+  } finally {
+    if (clock) clock.destroy();
+    dock.destroy();
+  }
   return outcomes;
 }
 
 const mismatches = [];
-await replayTouch(cases,["layout","editor"],replay,(study,outcomes)=>{
+await replayTouch(cases,["layout","editor"],replay,(study,outcomes,build)=>{
+  if (boundsPath) studies.push({build,conditions:study.conditions,targets:study.targets,
+    gestures:outcomes.map(({bounds},i)=>({name:study.results[i].name,...bounds}))});
   let previous = labels[0];
   for (const [i,{name,value,beforeUp,atUp}] of study.results.entries()) {
     const actual = outcomes[i];
@@ -141,3 +203,4 @@ await replayTouch(cases,["layout","editor"],replay,(study,outcomes)=>{
   }
 });
 assert.deepEqual(mismatches,[],"Tab selection or callback count differs from the recorded transition");
+if (boundsPath) await writeFile(boundsPath,JSON.stringify(studies));

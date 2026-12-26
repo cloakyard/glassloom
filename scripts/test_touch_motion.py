@@ -19,6 +19,22 @@ def point(seconds, x, phase="move"):
 
 
 class TouchMotionTests(unittest.TestCase):
+    def test_tab_stamp_distinguishes_press_from_lift_without_guessing_missing_marks(self):
+        stamp = runpy.run_path(str(Path(__file__).with_name("compare-tabs")))["marker"]
+        for scale in (2, 3):
+            rows = np.zeros((2, 320*scale, 3), dtype=np.uint8)
+            rows[0, 200*scale:206*scale] = [10, 234, 249]  # Gesture 29
+            rows[1, 16*scale:24*scale] = [237, 13, 20]
+            self.assertIsNone(stamp(rows, scale))  # Before the first reading
+            rows[1, 122*scale:128*scale] = [235, 5, 240]
+            self.assertEqual(stamp(rows, scale), (28, "press", 15))
+            rows[1, 16*scale:24*scale] = [0, 255, 0]
+            self.assertIsNone(stamp(rows, scale))  # A drag has no clock index
+            rows[1, 16*scale:24*scale] = [0, 20, 238]
+            self.assertEqual(stamp(rows, scale), (28, "release", 15))
+            rows[1, 128*scale:134*scale] = [255, 0, 255]
+            self.assertIsNone(stamp(rows, scale))  # Two visible stamps
+
     def test_release_probes_keep_visible_samples_without_interpolating_dropped_frames(self):
         read = reader["release_frames"]
         motion = [{"elapsed": t, "bindings": {"slider": value}}

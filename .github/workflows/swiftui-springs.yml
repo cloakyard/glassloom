@@ -16,6 +16,7 @@ on:
       - 'reference/interaction/Controls.swift'
       - 'reference/interaction/project.yml'
       - 'scripts/compare-touch'
+      - 'scripts/compare-tabs'
       - 'scripts/ci-xcode.py'
       - '.github/actions/web-toolchain/**'
       - 'site/.node-version'

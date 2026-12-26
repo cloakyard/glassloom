@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glassloom · Tab comparison</title>
+<style>
+  :root { color-scheme:light dark; font:16px/1.5 system-ui; font-variant-numeric:tabular-nums }
+  body { margin:auto; max-width:1024px; padding:clamp(16px,4vw,40px) }
+  h1 { margin:0; font-size:1.7rem }
+  p { margin:6px 0 20px }
+  button,select { font:inherit; min-height:44px; padding:0 12px }
+  .row { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin:14px 0 }
+  #frame { position:relative; overflow:hidden; background:#222; color:white }
+  img:not([hidden]) { display:block; width:100% }
+  #message { position:absolute; inset:0; display:grid; place-items:center; text-align:center }
+  i { position:absolute; box-sizing:border-box; border:2px solid var(--ink); border-radius:999px;
+      box-shadow:0 0 0 1px #1119,inset 0 0 0 1px #1119 }
+  label { display:flex; align-items:center; gap:5px; min-height:40px }
+  label::after { content:""; background:var(--ink); width:16px; height:4px; border:1px solid #8888 }
+  .lens { --ink:#00dbe4 }
+  .plate { --ink:#ff8f39 }
+  input[type=range] { flex:1; min-width:80px; height:40px }
+  #status { font-weight:600 }
+</style>
+<h1>SwiftUI tab comparison</h1>
+<p id="source"></p>
+<div class="row">
+  <select id="mode" aria-label="Appearance"></select>
+  <select id="gesture" aria-label="Gesture"></select>
+  <select id="phase" aria-label="Clock">
+    <option value="press">After touch down</option>
+    <option value="release">After lift</option>
+  </select>
+</div>
+<div id="frame">
+  <img alt="Recorded SwiftUI tab bar" id="native">
+  <div id="message"></div>
+  <i class="plate" hidden></i><i class="lens" hidden></i>
+</div>
+<div class="row">
+  <button id="prev" aria-label="Previous frame">←</button>
+  <input type="range" aria-label="Recorded frame" min="0" value="0" id="seek">
+  <button id="next" aria-label="Next frame">→</button>
+</div>
+<output id="status"></output>
+<div class="row">
+  <label class="lens"><input type="checkbox" checked> Web lens</label>
+  <label class="plate"><input type="checkbox" checked> Web bar</label>
+</div>
+<p id="sizes"></p>
+<p>Use the arrow keys to step through recorded samples. Missing clock marks are skipped.
+Press samples stop at the first move. The outlines show Web geometry at the marked time.
+Use the original movies to assess refraction and separate hardware runs to measure frame delivery.</p>
+<script>
+const studies = /*study*/;
+const get = id=>document.getElementById(id);
+const mode = get("mode"), gesture = get("gesture"), phase = get("phase"), seek = get("seek");
+const frame = get("frame"), native = get("native");
+let frames, samples, crop;
+for (const [i,s] of studies.entries()) mode.add(new Option(s.conditions.backdrop,i));
+for (const [i,g] of studies[0].gestures.entries()) gesture.add(new Option((i+1)+" · "+g.name,i));
+gesture.selectedIndex = studies[0].gestures.findIndex(g=>g.name==="press-first");
+function draw() {
+  const index = +seek.value, sample = frames[index];
+  get("prev").disabled = index===0;
+  get("next").disabled = index+1>=frames.length;
+  native.hidden = !sample;
+  get("message").textContent = sample ? "" : "No matching frames for this phase";
+  if (sample && native.getAttribute("src")!==sample.src) native.src = sample.src;
+  const stats = [];
+  for (const name of ["lens","plate"]) {
+    const outline = frame.querySelector("."+name);
+    const rect = sample?.[name];
+    outline.hidden = !rect || !document.querySelector("."+name+" input").checked;
+    if (!rect) continue;
+    const [x,y,w,h] = rect, [left,top,width,height] = crop;
+    outline.style.left = (x-left)*100/width+"%";
+    outline.style.top = (y-top)*100/height+"%";
+    outline.style.width = w*100/width+"%";
+    outline.style.height = h*100/height+"%";
+    stats.push((name==="lens" ? "Lens " : "Bar ")+w.toFixed(1)+" × "+h.toFixed(1)+" pt at x "+(x+w/2).toFixed(1));
+  }
+  get("sizes").textContent = stats.join("  ·  ");
+  const time = sample ? (sample.elapsed*1000).toFixed(1)+" ms · Frame "+(index+1)+"/"+frames.length+" · " : "";
+  get("status").textContent = time+frames.length+" of "+samples.length+" clock marks recorded";
+}
+function select(time) {
+  const s = studies[mode.value], {conditions:c,build:b} = s;
+  get("source").textContent = [c.platform,c.os,c.device,"simulated touch",b.engine,b.browser,b.version].join(" · ");
+  crop = s.crop;
+  frame.style.aspectRatio = crop[2]+"/"+crop[3];
+  samples = s.gestures[gesture.value][phase.value];
+  frames = samples.filter(f=>f.src);
+  seek.disabled = frames.length<2;
+  seek.max = Math.max(0,frames.length-1);
+  const distance = i=>Math.abs(frames[i].elapsed-time);
+  seek.value = frames.reduce((best,_,i)=>distance(i)<distance(best) ? i : best,0);
+  draw();
+}
+function step(by) { seek.value = +seek.value+by; draw(); }
+get("prev").onclick = ()=>step(-1);
+get("next").onclick = ()=>step(1);
+seek.oninput = draw;
+for (const input of document.querySelectorAll("input[type=checkbox]")) input.onchange = draw;
+mode.onchange = gesture.onchange = ()=>select(frames[+seek.value]?.elapsed ?? 0);
+phase.onchange = ()=>select(0);
+document.addEventListener("keydown",e=>{
+  if (e.target.matches("select,input") || e.altKey || e.metaKey || e.ctrlKey) return;
+  if (e.key==="ArrowLeft" || e.key==="ArrowRight") {
+    e.preventDefault();
+    step(e.key==="ArrowLeft" ? -1 : 1);
+  }
+});
+select(.294);
+</script>
+</html>
