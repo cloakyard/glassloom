@@ -196,6 +196,14 @@ final class TouchTests: XCTestCase {
         sweep(2, 0, 360, 0, "repeat-back")
         sweep(0, 2, 520, 0, "fast-forward")
         sweep(2, 0, 520, 0, "fast-back")
+
+        // Isolate a stationary press on another destination from a drag.
+        // On the tablet the first pair changes width in both directions.
+        for (index, name) in [(1, "press-next"), (0, "press-back"),
+                              (2, "press-last"), (0, "press-first")] {
+            points[index].press(forDuration: 0.8)
+            report(name)
+        }
     }
 
     private func menu(_ appearance: String) {

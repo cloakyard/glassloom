@@ -30,6 +30,7 @@ for (const path of (await readdir(root,{recursive:true})).sort()) {
   if (conditions.tabSweepProbe) names.push("reset-map","sweep-forward","sweep-back","flick-forward","flick-back");
   if (conditions.tabReleaseProbe) names.push("medium-forward","medium-back","repeat-forward","repeat-back",
     "fast-forward","fast-back");
+  if (conditions.tabPressProbe) names.push("press-next","press-back","press-last","press-first");
   assert.deepEqual(results.map(r=>r.name),names,path);
   assert.equal((await readdir(dir)).filter(f=>/^gesture-\d+\.json$/.test(f)).length,names.length,path);
   for (const [i,result] of results.entries()) {
@@ -103,6 +104,12 @@ async function replay({targets,results,conditions}) {
           throw Error(name+" selection differs at "+p.phase+" ("+p.seconds+" s)");
         if (p.phase!=="up" && (dock.value!==initial || changes.length))
           throw Error("Preview committed before release");
+        if (conditions.tabPressProbe && p.phase==="down") {
+          if (!Array.isArray(p.pressMotion)) throw Error(name+" missing press clock");
+          for (const {elapsed,bindings} of p.pressMotion)
+            if (targets[bindings.selection]?.label!==dock.value)
+              throw Error(name+" selection differs "+elapsed+" s into press");
+        }
       }
       for (const animation of dock.indicator.getAnimations()) animation.finish();
       const after = points.at(-1).afterRelease;

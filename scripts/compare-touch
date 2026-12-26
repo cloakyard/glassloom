@@ -112,7 +112,8 @@ if fixture in ("tabs", "sliders"):
               "before-crossing", "after-crossing", "reverse-near", "reverse-far",
               "forward-near", "forward-far", "reset-map", "sweep-forward", "sweep-back",
               "flick-forward", "flick-back", "medium-forward", "medium-back",
-              "repeat-forward", "repeat-back", "fast-forward", "fast-back") if fixture == "tabs" else
+              "repeat-forward", "repeat-back", "fast-forward", "fast-back",
+              "press-next", "press-back", "press-last", "press-first") if fixture == "tabs" else
              ("hold", "beyond", "return", "rail-tap", "rail-hold", "steps", "steps-return"))
     assert len(list(folder.glob("gesture-*.json"))) == len(names)
     for index, name in enumerate(names, 1):
@@ -121,6 +122,11 @@ if fixture in ("tabs", "sliders"):
         if name in ("forward", "return", "beyond", "steps", "steps-return", "right-edge", "left-edge"):
             assert any(c["phase"] == "move" for c in contacts), name
         if fixture == "tabs":
+            if name.startswith("press-") or name == "hold":
+                press = contacts[0]["pressMotion"]
+                assert press and press[-1]["elapsed"] >= .4, name
+                assert all(x["elapsed"] < y["elapsed"] for x,y in zip(press, press[1:])), name
+                assert all(sample["bindings"]["selection"] in (0, 1, 2) for sample in press), name
             path = [c["bindings"]["selection"] for c in contacts if "bindings" in c]
             assert path and set(path) <= {0, 1, 2}, name
             release = contacts[-1]["releaseMotion"]

@@ -6,6 +6,7 @@ import UIKit
 final class TouchApplication: UIApplication {
     private let marker = CALayer()
     private let probe = CALayer()
+    private let sequence = CALayer()
     private let tabPosition = ProcessInfo.processInfo.environment["GLASS_TOUCH_TABS"] == "1"
     private struct Bindings: Encodable {
         let slider: Double
@@ -13,7 +14,7 @@ final class TouchApplication: UIApplication {
         let selection: Int
         let alerts: Bool
     }
-    private struct Release: Encodable {
+    private struct Reading: Encodable {
         let elapsed: TimeInterval
         let bindings: Bindings
     }
@@ -23,8 +24,9 @@ final class TouchApplication: UIApplication {
         let phase: String
         let bindings: Bindings?
         let delivered: TimeInterval?
-        var afterRelease: Release?
-        var releaseMotion: [Release]?
+        var pressMotion: [Reading]?
+        var afterRelease: Reading?
+        var releaseMotion: [Reading]?
     }
     private var samples = [Contact]()
     private var gesture = 0
@@ -39,6 +41,36 @@ final class TouchApplication: UIApplication {
         DispatchQueue.global(qos: .utility).async {
             do { try JSONEncoder().encode(points).write(to: file, options: .atomic) }
             catch { fatalError("Cannot record gesture: \(error)") }
+        }
+    }
+
+    // The movie can drop or repeat frames. The phase color identifies
+    // press vs release and the adjacent marker indexes that phase's clock.
+    private func stamp(_ index: Int) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        probe.frame = CGRect(x: 32 + 6 * CGFloat(index), y: marker.frame.minY, width: 6, height: 8)
+        probe.backgroundColor = UIColor.magenta.cgColor
+        if probe.superlayer == nil { marker.superlayer?.addSublayer(probe) }
+        CATransaction.commit()
+    }
+
+    private func observePress(_ model: InteractionModel) {
+        let start = down, received = ProcessInfo.processInfo.systemUptime
+        samples[0].pressMotion = []
+        Task { @MainActor in
+            var index = 0
+            repeat {
+                try? await Task.sleep(for: .milliseconds(16))
+                // The first move takes the probe back for its x coordinate.
+                guard self.down == start, self.samples.count == 1 else { return }
+                let elapsed = ProcessInfo.processInfo.systemUptime - received
+                let sample = Reading(elapsed: elapsed, bindings: self.read(model))
+                self.samples[0].pressMotion?.append(sample)
+                self.stamp(index)
+                index += 1
+                if elapsed >= 0.4 { return }
+            } while !Task.isCancelled
         }
     }
 
@@ -86,11 +118,20 @@ final class TouchApplication: UIApplication {
         // dropped movie frame. Record the delivered x on a separate row
         // far from the bar, without adding a recognizer or a SwiftUI view.
         if tabPosition, let point = samples.last {
+            // Keep each movie frame identifiable even if an entire tap
+            // is missing. The first gesture is index zero on this row.
+            if phase == "down" {
+                sequence.frame = CGRect(x: 32 + 6 * CGFloat(gesture), y: marker.frame.minY - 24,
+                                        width: 6, height: 6)
+                sequence.backgroundColor = UIColor.cyan.cgColor
+                if sequence.superlayer == nil { window.layer.addSublayer(sequence) }
+            }
             probe.frame = CGRect(x: point.x - 3, y: marker.frame.minY - 12, width: 6, height: 6)
             probe.backgroundColor = UIColor.magenta.cgColor
             if probe.superlayer == nil { window.layer.addSublayer(probe) }
         }
         CATransaction.commit()
+        if tabPosition, phase == "down", let model { observePress(model) }
         if phase == "up" || phase == "cancel" {
             gesture += 1
             let file = URL.documentsDirectory.appendingPathComponent("gesture-\(gesture).json")
@@ -109,26 +150,17 @@ final class TouchApplication: UIApplication {
             Task { @MainActor in
                 var result = points
                 let last = points.count - 1
-                var motion = [Release]()
+                var motion = [Reading]()
                 repeat {
                     try? await Task.sleep(for: interval)
                     guard self.down == start else { break }
                     let elapsed = ProcessInfo.processInfo.systemUptime - released
-                    let sample = Release(elapsed: elapsed, bindings: self.read(model))
+                    let sample = Reading(elapsed: elapsed, bindings: self.read(model))
                     if result[last].afterRelease == nil && elapsed >= 0.1 {
                         result[last].afterRelease = sample
                     }
                     if !trackRelease { break }
-                    // Stamp the sample index beside the phase marker. Simulator
-                    // movie timestamps can jump or repeat during the return.
-                    // Keep this outside the chart and off the SwiftUI view tree.
-                    CATransaction.begin()
-                    CATransaction.setDisableActions(true)
-                    self.probe.frame = CGRect(x: 32 + 6 * CGFloat(motion.count), y: self.marker.frame.minY,
-                                             width: 6, height: 8)
-                    self.probe.backgroundColor = UIColor.magenta.cgColor
-                    if self.probe.superlayer == nil { window.layer.addSublayer(self.probe) }
-                    CATransaction.commit()
+                    self.stamp(motion.count)
                     motion.append(sample)
                     if elapsed >= limit {
                         result[last].releaseMotion = motion
@@ -329,6 +361,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "tabDirectionProbe": tabs,
             "tabSweepProbe": tabs,
             "tabReleaseProbe": tabs,
+            "tabPressProbe": tabs,
             "reduceMotion": UIAccessibility.isReduceMotionEnabled,
             "reduceTransparency": UIAccessibility.isReduceTransparencyEnabled,
             "increaseContrast": window.traitCollection.accessibilityContrast == .high
