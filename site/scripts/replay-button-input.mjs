@@ -108,10 +108,10 @@ async function replay({gestures,groups,dwell}) {
 const root = new URL("../../",import.meta.url);
 const builder = fileURLToPath(new URL("ports/web/build.mjs",root));
 const repeated = process.argv.includes("--retaps");
-const dwell = process.argv.includes("--dwell") ? [50,95,155,230,350,500] : undefined;
-assert(!(repeated && dwell),"Choose --dwell or --retaps");
+const holds = process.argv.includes("--dwell");
+assert(!(repeated && holds),"Choose --dwell or --retaps");
 const input = process.argv.slice(2).find(arg=>arg!=="--retaps" && arg!=="--dwell") ??
-  fileURLToPath(new URL("evidence/interaction/apple-27/buttons"+(dwell?"/dwell":repeated?"/retaps":""),root));
+  fileURLToPath(new URL("evidence/interaction/apple-27/buttons"+(holds?"/dwell":repeated?"/retaps":""),root));
 function report(label,errors,limit) {
   const mean = errors.reduce((a,b)=>a+b,0)/errors.length;
   if (limit!==undefined) assert(mean<=limit,label+" mean width error "+mean+" pt");
@@ -127,14 +127,21 @@ try {
     const browser = await engine.launch();
     try {
       const totals = {}, visibility = {}, devices = {phone:[],tablet:[]};
+      let dwell;
       for (const family of ["phone","tablet"]) for (const colorScheme of ["light","dark"]) {
         const file = join(input,family+"-"+colorScheme+".json");
         const data = JSON.parse(await readFile(file));
         const {conditions,gestures,groups} = data;
         const {width,height,scale} = conditions;
         assert.equal(conditions.backdrop,colorScheme);
-        if (dwell) {
+        if (holds) {
           assert.equal(conditions.fixture,"dwell");
+          // Earlier recordings predate the requested-duration field.
+          const requested = conditions.requestedDwellMs ?? [50,95,155,230,350,500];
+          assert(Array.isArray(requested) && requested.length===6 && new Set(requested).size===6 &&
+            requested.every(ms=>Number.isFinite(ms) && ms>0),"Expected six distinct hold durations");
+          dwell ??= requested;
+          assert.deepEqual(requested,dwell,"Mismatched hold order across recordings");
           assert.deepEqual(groups.map(g=>g.taps.length),Array(18).fill(1));
         } else if (repeated) assert.deepEqual(groups.map(g=>g.taps.length),[1,2,3,1,2,3,1,2,3]);
         else {

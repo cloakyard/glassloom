@@ -1,6 +1,58 @@
 # Glass button press, drag and lift
 
-## Continuous touch response
+## Return during a rising press
+
+The previous spring carried the face too far after some intermediate presses. On a [new set of 72 holds](transitions), accounting for speed at lift reduced mean absolute width error from **2.263 to 1.553 pt**. The 95th percentile fell from **8.208 to 5.354 pt**. These results compare WebKit 27.2 with SwiftUI at all 2,305 common video stamps, including the unchanged press phase.
+
+The new return preserves incoming size and velocity. Let `h` be the fraction of full growth and `v` its velocity per second at lift. The return uses `ω = 2π / 0.380 + 2√max(0,h) × max(0,v)` radians per second, with 0.48 bounce. We reuse the press curve’s gain and evaluate it once at lift. At rest or while descending, the original 380 ms spring applies. No width, device or requested duration enters the equation. This is a Glassloom approximation.
+
+We selected the rule using the phone’s earlier drag presses, initial rapid taps and first six holds. We then checked the earlier tablet recordings and repeat taps, which we had seen during the previous study. The new trials below were withheld until the rule was fixed. XCTest pressed each of the three SwiftUI buttons in light and dark on the same iOS 27.3 and iPadOS 27.3 simulators (24C64). All 72 fired once. Both Web versions and SwiftUI exceeded 1 pt of growth in every trial.
+
+| New holds | Samples | MAE before → after, pt | p95 before → after, pt |
+| --- | ---: | ---: | ---: |
+| iPhone 17 | 1,157 | 2.370 → 1.599 | 8.499 → 5.391 |
+| iPad A16 | 1,148 | 2.154 → 1.507 | 7.730 → 5.297 |
+
+The following rows isolate the return. The recordings store the requested order in `conditions.requestedDwellMs`. Replay uses each delivered lift time. Each row combines 12 trials in the order recorded.
+
+| Requested ms | Delivered ms | Release stamps | Release MAE before → after, pt | Release p95 before → after, pt |
+| ---: | ---: | ---: | ---: | ---: |
+| 155 | 152.0–187.6 | 282 | 3.121 → 1.700 | 9.119 → 5.069 |
+| 75 | 88.3–99.5 | 283 | 1.118 → 1.102 | 3.251 → 3.409 |
+| 205 | 215.7–232.3 | 282 | 2.569 → 2.563 | 8.750 → 8.750 |
+| 115 | 116.4–135.6 | 282 | 2.494 → 0.932 | 7.450 → 2.817 |
+| 175 | 182.6–199.7 | 282 | 2.282 → 1.426 | 7.328 → 5.180 |
+| 135 | 149.5–170.1 | 282 | 3.460 → 1.524 | 10.356 → 4.323 |
+
+The largest gains occur when the face is still rising quickly. The 75 ms return’s p95 worsened slightly and the 205 ms p95 stayed high. The six earlier holds improved from 1.577 to 1.343 pt MAE and 6.844 to 5.729 pt p95. Initial rapid taps improved from 0.925 to 0.885 pt MAE and 4.274 to 4.244 pt p95. The repeat improved from 1.077 to 1.001 pt MAE and 4.580 to 4.406 pt p95. Those gains came on release. The second and third presses still had a repeat p95 of 14.187 pt. Visibility agreement stayed at 64 of 72 rapid sequences and 70 of 72 earlier holds. All four drag phases retained their previous scores.
+
+The numbers measure the inner span’s width at recorded times. A simulator movie can miss frames. The comparison leaves physical input, actual display latency, the tint, refraction, browser action dispatch and motion between readings unverified. A separate synthetic regression presses at 0 ms, cancels at 150 ms, catches the descending button at 215 ms and lifts again at 235 ms. The new press keeps the visible compression through the turn.
+
+### Reproduce the return comparison
+
+Run `scripts/compare-touch --transitions iPhone` and repeat with `iPad`. Pass each light and dark directory to `python3 scripts/measure-button-press.py` and store the outputs under the four names in [transitions](transitions). Use `node site/scripts/replay-button-input.mjs --dwell evidence/interaction/apple-27/buttons/transitions` to replay the archive. Files without the requested times use the six durations of the [earlier holds](dwell).
+
+The paired runs used the same base package, changing only `spring.mjs`. The build IDs were `glassloom-c83b0ae5986e366b` and `glassloom-ba171a090fd2f665`. Chromium 161 and Firefox 162 also passed the replays.
+
+```sh
+records="$PWD/evidence/interaction/apple-27/buttons"
+for revision in 5dcf9497 728c99b9; do
+  work=$(mktemp -d)
+  git archive 5dcf9497 ports/web LICENSE shaders/glass.wgsl crates/glassloom/src/calibration.rs | tar -x -C "$work"
+  git show "$revision:ports/web/spring.mjs" > "$work/ports/web/spring.mjs"
+  mkdir -p "$work/site/scripts"
+  cp site/scripts/replay-button-input.mjs "$work/site/scripts/"
+  ln -s "$PWD/site/node_modules" "$work/site/node_modules"
+  replay="$work/site/scripts/replay-button-input.mjs"
+  node "$replay" --dwell "$records/transitions"
+  node "$replay" --dwell "$records/dwell"
+  node "$replay" --retaps "$records/retaps/initial"
+  node "$replay" --retaps "$records/retaps"
+  node "$replay" "$records"
+done
+```
+
+## Earlier continuous touch response
 
 The updated Web button agreed with SwiftUI about visible growth in **64 of 72 rapid sequences**, up from 28. It agreed on 18 of 24 singles, 23 of 24 doubles and 23 of 24 triples. We count a sequence as growing when the face exceeds its own resting width by more than 1 pt at least once at a common sample time. A small change can still be visible in the tint. The width test says nothing about activation.
 
