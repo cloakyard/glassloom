@@ -514,8 +514,10 @@ fn peer(
     focused: bool,
 ) -> impl IntoElement {
     canvas(
-        |_, _, _| (),
-        move |bounds, _, w, cx| {
+        // Use the scroll viewport that registered the hit target. The
+        // opening lens adds a smaller, animated mask during paint only.
+        |bounds, w, _| bounds.intersect(&w.content_mask().bounds),
+        move |_, visible, w, cx| {
             let enabled = action.is_some();
             let action = action.unwrap_or_else(|| Rc::new(|_, _| {}));
             let node = w.use_keyed_state("menu-access", cx, |w, cx| {
@@ -524,14 +526,7 @@ fn peer(
             node.update(cx, |node, _| {
                 if let Some(node) = node {
                     node.menu_role(item, expanded);
-                    node.update(
-                        &label,
-                        bounds.intersect(&w.content_mask().bounds),
-                        enabled,
-                        focused,
-                        None,
-                        action,
-                    )
+                    node.update(&label, visible, enabled, focused, None, action)
                 }
             });
         },
