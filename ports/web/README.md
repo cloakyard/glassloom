@@ -109,6 +109,10 @@ The press spring adds 3 px per edge by default. The table shows the additional e
 
 The bar widens around its center as space allows. The touch lens follows the expanded bar. On a phone the plate also grows by up to 1.5 px above and below the buttons.
 
+Release just inside a wide tab. The bar contracts while the lens travels to the center. A second touch catches the bar in motion. Use `adaptive.spring.plateDuration` and `plateBounce` to tune this return. The period defaults to `duration` (350 ms) and the bounce to 0.35. Explicit `releaseDuration` and `releaseBounce` also apply to the plate unless overridden. A custom `bounce` applies when neither bounce override is set. Set `plateBounce: 0` for a smooth return.
+
+For custom rendering, `dock.plateLift` measures the spread from rest (0) to fully pressed (1). A brief negative value down to −0.15 indicates compression. Touch and pen drive this value. Reduce Motion resets it to zero.
+
 Drag across unequal tabs and pause. The touch lens keeps resizing from its visible width. Similar widths switch targets at the divider. For very different widths the target changes gradually between the two centers. At either end the outer edge stays on the rail while the inside edge catches up.
 
 Set `adaptive.spring.widthDuration` in milliseconds to tune the resize spring. It defaults to the shorter of 300 ms and `duration`, uses `bounce` and stops on reaching the target. Zero changes width immediately. Mouse, pen and touch with `followDuration: 0` use position alone. To specify the transition distance on any input, set `widthTransition` to a fraction above 0 and up to 1. For example, `0.2` uses the middle fifth of the distance between centers and overrides `widthDuration`.

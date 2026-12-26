@@ -919,6 +919,14 @@ The [browser replay](https://github.com/cloakyard/glassloom/actions/runs/5191526
 
 In the same iPhone 17 dark recording, the left pull’s plate measured about 64 pt tall at release and 60 ms later, then 62 pt at 133 ms. The [desktop tab view](../crates/glassloom/src/navigation/lens.rs) uses the press spring for this rise and a separate spring for the horizontal pull. Its default direct touch resistance follows the tablet curve. The Rust tests check geometry and timing. Matching desktop touch recordings remain open.
 
+#### Tab bar return after lift
+
+The [Web bar](../ports/web/README.md#magnify-labels-under-a-moving-tab) now contracts independently of the lens. This matters most when the contact ends just across a divider. The lens can still be moving toward the new label when the bar first compresses.
+
+In the [same simulator study](https://github.com/cloakyard/glassloom/actions/runs/51912880711), compare the shoulder opposite the destination to its resting position. Across the middle 16 pixel rows, track the bright rim on the dark phone and the dark rim on the light tablet. Use the median from 300 ms onward as rest. Match the first 240 ms after lift by the recorded sample index, then compare with the change in `paintBounds` in Chromium 161 on Linux.
+
+Relative to `c425b819`, mean absolute displacement error fell from 1.27 to 0.45 pt on iPhone 17 (95 samples) and 1.88 to 0.61 pt on iPad (A16) (55 samples). These samples informed the tuning. The light phone rim was hard to separate from the background and the dark tablet recording missed a release. The figures cover geometry on 26.5 simulators. Physical touch and display timing remain open.
+
 ### Web button pressure
 
 With the default pointer scale of 1, a held button stops requesting frames once the remaining spring motion is hidden by the tint limit and any later pressure change is below 0.001. A release still samples the analytical spring. A face configured to grow keeps its visible overshoot.

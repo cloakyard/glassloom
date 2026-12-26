@@ -1125,7 +1125,7 @@ async function checkEditorOptions(page,src) {
       spring:{duration:editorDefaults.spring.duration*2,reversalImpulse:0}};
     for (const bad of [{breakpoints:{tablet:900,wide:800}},{spring:{duration:-1}},
       {spring:{reversalImpulse:2}},{spring:{velocityWindow:-1}},{spring:{bounce:1}},{spring:{lift:5}},
-      {spring:{widthDuration:-1}}]) {
+      {spring:{widthDuration:-1}},{spring:{plateDuration:-1}},{spring:{plateBounce:1}}]) {
       const before = host.innerHTML;
       try { mountTabDock(bar,{adaptive:bad}); throw Error("Invalid configuration accepted"); }
       catch (error) { if (!(error instanceof RangeError) || host.innerHTML !== before) throw error; }
@@ -1671,6 +1671,38 @@ export async function checkPressMotion(page,src) {
           if (dock.tension || dock.flex || frames.size) throw Error("Reduced motion retained tension");
           send("cancel",from);
           reduce(false);
+          // Release just across the divider. The lens still has most of
+          // the long label to cross, but the bar can already contract.
+          const landing = to-36*side;
+          send("down",to,edit);
+          sample(600);
+          send("move",landing,edit);
+          const expanded = sample(600);
+          send("up",landing,edit);
+          const glide = dock.indicator.getAnimations()[0];
+          glide.pause();
+          glide.currentTime = 100;
+          const returning = sample(100);
+          if (dock.value!==view.id || Math.abs(center(rect())-from)<12 ||
+              !(returning.width>box.width && returning.width<expanded.width-2) ||
+              returning.pixels!==expanded.pixels || center(edit.getBoundingClientRect())!==to)
+            throw Error("Backing waited for the travelling lens "+[size,dir,expanded.width,returning.width]);
+          glide.currentTime = 200;
+          const compressed = sample(100);
+          if (compressed.width>=box.width || dock.plateLift>=0)
+            throw Error("Released bar missed compression");
+          // Catch the first negative lobe. Neither the backing nor the
+          // outline should restart at the nearest resting position.
+          const caught = rect();
+          send("down",center(caught));
+          if (Math.abs(sample(0).width-compressed.width)>.05 || Math.abs(rect().left-caught.left)>.1)
+            throw Error("Catching the landing reset the bar");
+          const heldAgain = sample(600);
+          if (heldAgain.width!==expanded.width || frames.size) throw Error("Second hold did not settle");
+          send("up",center(caught));
+          for (const animation of dock.indicator.getAnimations()) animation.finish();
+          sample(600);
+          if (dock.plateLift || frames.size || dock.value!==view.id) throw Error("Plate kept drawing after release");
         } finally {
           for (const layer of layers) layer.destroy();
           dock.destroy();

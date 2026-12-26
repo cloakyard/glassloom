@@ -145,7 +145,9 @@ export function tabDockLayers(dock, options = {}) {
       style.direction,bar.dataset.glSpace,tabs.map(t=>[t.id,t.textContent,t.offsetLeft,t.offsetWidth,t.offsetTop,t.offsetHeight])]);
     const pressed = bar.hasAttribute("data-gl-pressed");
     const animation = !reduced.matches && !pressed && marker.getAnimations()[0];
-    const lifted = !reduced.matches && (!!face.style.transform || animation || (pressed && lift>0) || (touch && dock.flex));
+    const contact = touch && face.hasAttribute("data-gl-direct");
+    const lifted = !reduced.matches && (!!face.style.transform || animation || (pressed && lift>0) ||
+      (touch && dock.flex) || (contact && dock.plateLift));
     function plate(ctx,w,h) {
       capsule(ctx,w,h);
       if (wash || !touch) ctx.fillStyle = wash || (dark ? "#20242cc7" : "#f7f8fabd");
@@ -261,7 +263,10 @@ export function tabDockLayers(dock, options = {}) {
     // stays the same size as pressure changes, and at full lift each ink
     // pixel maps to one texel even on labels outside the lens.
     const padding = Math.floor(margin*scale)/scale;
-    outset = lift*padding;
+    // A slow landing between labels can keep the lens fully magnified.
+    // Let the plate settle under it on the contact clock instead.
+    const spreadLift = contact ? dock.plateLift ?? dock.lift : lift;
+    outset = spreadLift*padding;
     // Anchor the far shoulder as the pulled end yields. Project the ink
     // and lens together, without resizing the texture or the DOM targets.
     const flex = touch ? (dock.flex ?? 0)*Math.min(plateTravel,padding,clearance-outset) : 0;
@@ -270,7 +275,7 @@ export function tabDockLayers(dock, options = {}) {
     // The plate rises by 1.5 px per side with a 4 px inset. Allocate
     // its largest texture once, including when motion reverses in flight.
     const rise = top ? .375*trim : touch ? Math.min(1.5,padding) : 0;
-    inset = trim-rise*lift+flex*.25;
+    inset = trim-rise*spreadLift+flex*.25;
     const height = box.height-2*inset;
     const plateBox = {width:box.width+2*padding,height:box.height-2*(trim-rise)};
     // The touch bar's end pull shifts the capsule without squeezing it.

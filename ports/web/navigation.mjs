@@ -176,6 +176,7 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
   },adaptive);
   return {indicator:editor?.marker, get value() { return tabs.value; }, get selection() { return selection; },
     get lift() { return editor?.lift ?? 0; },
+    get plateLift() { return editor?.plateLift ?? 0; },
     get deformation() { return editor?.deformation ?? 0; },
     get sweep() { return editor?.sweep ?? 0; },
     get tension() { return editor?.tension ?? 0; },

@@ -1,5 +1,5 @@
 import {bindContact} from "./contact.mjs";
-import {controlLift,createSpring,dragSpeed} from "./spring.mjs";
+import {createLift,createSpring,dragSpeed} from "./spring.mjs";
 import {editorBreakpoints, editorDefaults, spaciousDock, watchEditorSpace} from "./editor-space.mjs";
 
 const translate = (x,y) => "translate("+x+"px,"+y+"px)";
@@ -26,8 +26,16 @@ export function dockOptions(options) {
   if (spring.widthTransition !== undefined &&
       (!Number.isFinite(spring.widthTransition) || spring.widthTransition <= 0 || spring.widthTransition > 1))
     throw new RangeError("Expected a tab width transition above zero and at most one");
-  spring.press = controlLift({...spring,duration:duration*.65,
-    minimumLift:spring.minimumLift ?? Math.min(72,duration*.25)});
+  const press = createSpring({duration:duration*.65,bounce:spring.bounce});
+  const minimum = spring.minimumLift ?? Math.min(72,duration*.25);
+  const release = createSpring({duration:spring.releaseDuration ?? duration*.65,
+    bounce:spring.releaseBounce ?? spring.bounce});
+  spring.press = createLift(press,minimum,release);
+  // Both rise under the same finger. On lift the bar returns even when
+  // the magnifier still has a long way to travel to its destination.
+  spring.plateReturn = createSpring({duration:spring.plateDuration ?? spring.releaseDuration ?? duration,
+    bounce:spring.plateBounce ?? spring.releaseBounce ?? options.spring?.bounce ?? .35});
+  spring.plate = createLift(press,minimum,release);
   return {...options,spring,breakpoints:editorBreakpoints(options.breakpoints)};
 }
 
@@ -36,6 +44,7 @@ export function dockOptions(options) {
 // same face. A stationary finger needs no frames after the lift settles.
 function lensFeedback(face,win,spring,invalidate,advance) {
   let frame = 0, held = false, value = 0, width, height;
+  let direct = false, plateLift = 0;
   let travel = 0, lastMove = 0, pull = 0, deformation = 0, sweep = 0;
   let load = 0, recoil, tension = 0, flex = 0;
   const response = spring.press;
@@ -64,6 +73,10 @@ function lensFeedback(face,win,spring,invalidate,advance) {
       flex = Math.max(-1,Math.min(1,.15*Math.abs(tension)+(recoil ? 3.5*tension*rate : 0)));
     }
     const {lift,moving} = response.sample(now);
+    const plate = direct && spring.plate.sample(now,true);
+    // Keep the first compression on landing. Catch it with its signed
+    // velocity on a new press, including between animation frames.
+    plateLift = plate ? Math.max(-.15,plate.lift) : 0;
     const pressure = Math.min(1,lift);
     if (pressure !== value) {
       value = pressure;
@@ -82,7 +95,7 @@ function lensFeedback(face,win,spring,invalidate,advance) {
     // Queue the surface before the next sample. Otherwise two consecutive
     // samples can be coalesced into the same pending paint.
     invalidate?.();
-    if (animate || following || recoil) schedule();
+    if (animate || following || recoil || plate.moving) schedule();
     else travel = 0;
   }
   function schedule() {
@@ -90,6 +103,7 @@ function lensFeedback(face,win,spring,invalidate,advance) {
   }
   return {
     get value() { return value; },
+    get plateLift() { return plateLift; },
     get deformation() { return deformation; },
     get sweep() { return sweep; },
     get tension() { return tension; },
@@ -101,6 +115,9 @@ function lensFeedback(face,win,spring,invalidate,advance) {
       pull = 0;
       width = box.width; height = box.height;
       response.press(started);
+      direct = face.hasAttribute("data-gl-direct");
+      if (direct) spring.plate.press(started);
+      else spring.plate.reset();
       schedule();
     },
     set span(value) { width = value; },
@@ -118,13 +135,18 @@ function lensFeedback(face,win,spring,invalidate,advance) {
     release(cancelled) {
       if (!held) return;
       held = false;
-      resist(0,win.performance.now());
-      response.release(win.performance.now(),cancelled);
+      const now = win.performance.now();
+      resist(0,now);
+      response.release(now,cancelled);
+      if (direct) spring.plate.release(now,cancelled,spring.plateReturn);
       schedule();
     },
     reset() {
       win.cancelAnimationFrame(frame);
       response.reset();
+      spring.plate.reset();
+      direct = false;
+      plateLift = 0;
       held = false;
       recoil = null;
       load = tension = flex = 0;
@@ -685,6 +707,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   // The initial layout callback runs before the dock is returned to its host.
   position();
   return {sync,marker,get lift() { return lens.value; },get deformation() { return lens.deformation; },
+    get plateLift() { return lens.plateLift; },
     get sweep() { return lens.sweep; },
     get tension() { return lens.tension; },get flex() { return lens.flex; },destroy() {
     events.abort();
