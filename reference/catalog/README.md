@@ -398,6 +398,23 @@ do
 done
 ```
 
+To inspect each contact, give the viewer the `interactions.json` files
+from the four timing and speed directories above. Use the original two
+scroll-tracking directories for the positional arguments.
+
+```sh
+python3 scripts/review-scroll-tracking.py "$iphone_run" "$ipad_run" \
+  --timing "$phone_timing/interactions.json" "$tablet_timing/interactions.json" \
+  --speed "$phone_speed/interactions.json" "$tablet_speed/interactions.json" \
+  --timing-images --web evidence/web/scroll-tracking/chromium.json \
+  --previous evidence/web/scroll-tracking/before.json --output target/scroll.html
+```
+
+Expand **Native timing** and select the start of a drag to inspect its
+full screenshot. The viewer embeds 216 frames. With only the [archived
+reports](../../evidence/web/scroll-tracking/README.md#replay), omit
+`--timing-images` to keep the timing tables alongside the original 40 frames.
+
 The [iPhone](../../evidence/interaction/apple-27/catalog/scroll-timing/iPhone.json)
 and [iPad](../../evidence/interaction/apple-27/catalog/scroll-timing/iPad.json)
 timing runs each record 36 drags per appearance. At 300 pt/s, the switch

@@ -34,6 +34,25 @@ svg{display:block;width:100%;height:auto}
 .stats{align-items:flex-start;justify-content:space-between}
 .stats p{font-size:13px}
 .stats b{font-size:18px;display:block;font-weight:600;color:#191b20;letter-spacing:-.02em}
+table{width:100%;font-size:14px;border-collapse:collapse;text-align:right}
+th,td{padding:7px 0;border-bottom:1px solid #ebedf1}
+th{font-weight:550}
+tr:last-child td,tbody tr:last-child th{border-bottom:0}
+th:first-child{text-align:left}
+thead th{color:var(--sub);font-size:12px;font-weight:500}
+.current{color:#095ba8;background:#f1f6ff}
+.comparison :is(th,td){padding:7px 4px}
+.comparison tr:last-child:not(.current){color:var(--sub)}
+details{margin-bottom:18px}
+summary{font-size:15px;font-weight:600;cursor:pointer;min-height:30px}
+#timing{background:white;border-radius:20px;padding:16px 18px}
+#timing p,#web{font-size:13px;margin-top:6px;overflow-wrap:anywhere}
+#timing table{max-width:665px;margin-top:10px}
+#timing td,#timing th{padding:6px 4px}
+#timing button{padding:0;min-height:32px;color:#095ba8;text-decoration:underline;text-underline-offset:3px;font-size:inherit}
+#timing .scroll{color:#095ba8;font-weight:600}
+@media(max-width:980px){.comparison{font-size:13px}}
+@media(max-width:420px){#timing :is(th,td){font-size:11px;padding:6px 2px}}
 section{margin:16px 0}
 section p{margin-top:4px}
 #restored{background:#e9f1fc;color:#095ba8}
@@ -65,10 +84,16 @@ dialog .line{padding:5px 10px 5px 16px;font-size:14px;font-weight:600}
   <div aria-live="polite"><h2 id="outcome"></h2><p id="return"></p></div>
   <button id="restored">See final screen</button>
 </section>
+<details id="timing" hidden>
+  <summary></summary>
+  <p>Each row is a separate upward drag in SwiftUI. Hold and speed are the requested delay and speed in pt/s. The 10 pt column shows elapsed time from touch down. A fast swipe can keep scrolling after lift.</p>
+  <div></div>
+</details>
 <footer>
-  <div>Each upward drag spans 148 pt. All three gestures move at 300 pt/s and end with a 550 ms hold.<br>
+  <div>The three cards show 300 pt/s drags with a 550 ms pause before lift. Each upward drag spans 148 pt.<br>
     <span id="note"></span> Select a crop to open its full screenshot.</div>
   <span id="source"></span>
+  <p id="web" hidden></p>
 </footer>
 <dialog aria-labelledby="title"><div class="line"><span id="title"></span><button id="close">Done</button></div><img alt=""></dialog>
 <template>
@@ -84,10 +109,33 @@ dialog .line{padding:5px 10px 5px 16px;font-size:14px;font-weight:600}
 </template>
 <script>
 const studies = __STUDIES__;
+const web = __WEB__;
 const $ = id => document.getElementById(id);
 const modal = document.querySelector("dialog"), cards = document.querySelector("main");
 const selection = {family:"iPhone",mode:"Light",control:"Switch",state:"After lift"};
 const picture = (study,key) => "data:image/png;base64,"+study.images[key];
+function table(headers,caption) {
+  const t = document.createElement("table");
+  t.setAttribute("aria-label",caption);
+  function row(group,values,head=false) {
+    const tr = group.insertRow();
+    values.forEach((text,i)=>{
+      const c = document.createElement(head || !i ? "th" : "td");
+      if(head || !i) c.scope = head ? "col" : "row";
+      c.textContent = text;
+      tr.append(c);
+    });
+    return tr;
+  }
+  row(t.createTHead(),headers,true);
+  const body = t.createTBody();
+  return {element:t,add:values=>row(body,values)};
+}
+if(web.length) {
+  $("web").hidden = false;
+  $("web").textContent = "Web readings use one Chromium touch replay for every device and appearance. Only the SwiftUI screenshots and point measurements change with those filters. "+
+    web.map((w,i)=>(i ? "Earlier" : "Current")+" build "+w.version.slice("glassloom-".length)+" in Chromium "+w.chromium).join(". ")+".";
+}
 function showFrame(study,key,title){
   $("title").textContent = title;
   const img = modal.querySelector("img");
@@ -106,8 +154,28 @@ function draw(){
   const index = ["Switch","Picker","Slider"].indexOf(control);
   const rows = study.rows.slice(index*4,index*4+4);
   function value(description){
-    const n = Number(description.match(/\d+/g)[index]);
+    const n = Array.isArray(description) ? description[index] : Number(description.match(/\d+/g)[index]);
     return [n ? "On":"Off",["Near","Mid","Far"][n],String(n)][index];
+  }
+  $("timing").hidden = !study.timing;
+  if(study.timing) {
+    const group = study.timing.filter(r=>r.control===rows[0].control || (index===2 && r.control==="SliderTrack"));
+    $("timing").querySelector("summary").textContent = "Native timing · "+control+" · "+group.length+" drags";
+    const timings = table(["Start","Hold","Speed","10 pt","Page","After"],control+" timing");
+    for(const r of group) {
+      const start = {Toggle:"Thumb",Picker:"Mid",Slider:"Thumb",SliderTrack:"Track"}[r.control];
+      const tr = timings.add([start,r.holdMs+" ms",r.speed ?? 300,Math.round(r.contact.at10Ms)+" ms",Math.round(r.scrollPt)+" pt",value(r.after)]);
+      if(Math.abs(r.scrollPt)>1) tr.cells[4].className = "scroll";
+      if(r.image){
+        const button = document.createElement("button");
+        const caption = family+" · "+control+" · "+start+" · "+r.holdMs+" ms · "+(r.speed ?? 300)+" pt/s";
+        button.textContent = start;
+        button.setAttribute("aria-label","Full screenshot for "+caption);
+        button.onclick = () => showFrame(study,r.image,caption);
+        tr.cells[0].replaceChildren(button);
+      }
+    }
+    $("timing").querySelector("div").replaceChildren(timings.element);
   }
   cards.replaceChildren();
   const span = Math.min(width,Math.max(340,rows[0].frame[2]+24));
@@ -134,6 +202,17 @@ function draw(){
     const [travel,change] = item.querySelectorAll("b");
     travel.textContent = Math.round(r.scrollPt*10)/10+" pt";
     change.textContent = value(r.before)+" → "+value(r.after);
+    if(web.length){
+      const results = table(["Run","Page travel","Value"],title+" outcomes");
+      results.element.className = "comparison";
+      results.add(["SwiftUI",travel.textContent,change.textContent]);
+      for(const [j,run] of web.entries()){
+        const row = run.rows[index*4+i];
+        const tr = results.add([j ? "Web earlier" : "Web now",row.scroll+" px",value(row.before)+" → "+value(row.after)]);
+        if(!j) tr.className = "current";
+      }
+      item.querySelector(".stats").replaceWith(results.element);
+    }
     cards.append(item);
   }
   const [short,long,,back] = rows;
