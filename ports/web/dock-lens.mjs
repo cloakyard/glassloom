@@ -305,7 +305,7 @@ export function tabDockLayers(dock, options = {}) {
     // The touch bar's end pull shifts the capsule without squeezing it.
     // An explicit elasticity still controls both directions on all sizes.
     const shape = dock.deformation ?? 0;
-    const sweep = dock.sweep ?? Math.max(0,shape);
+    const sweep = dock.strain ?? dock.sweep ?? Math.max(0,shape);
     const strain = geometry===pointer ? 0 : elasticity*(autoElasticity ? sweep : shape);
     // The phone loses a little area even as the stretch changes sign.
     // Its narrower shoulder yields more than the one being drawn out.

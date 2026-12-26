@@ -30,9 +30,9 @@ export function dockOptions(options) {
   spring.tabletOutline = outline(duration*1.3,pressPeriod/4,.75);
   // Both bars carry the trailing rim past the grip on the same clock.
   spring.rimPeriod = spring.switchShapeDuration ?? duration*1.5;
-  // The two touch bars trail a steady 85 pt/s stroke by about 6 pt.
-  // Independent of the longer spring that lands on a destination.
-  spring.follow = createSpring({duration:spring.followDuration ?? Math.min(180,duration)});
+  // Both bars trail a slow 85 pt/s stroke by about 6 pt. At 520 pt/s
+  // a moving grip can trail by 40 pt. Keep landing independent.
+  spring.follow = createSpring({duration:spring.followDuration ?? Math.min(215,duration)});
   spring.width = createSpring({duration:spring.widthDuration ?? Math.min(300,duration),bounce:spring.bounce});
   spring.pull = createSpring({duration:spring.pullDuration ?? Math.min(300,duration),
     bounce:spring.pullBounce ?? spring.bounce});
@@ -66,7 +66,7 @@ export function dockOptions(options) {
 function lensFeedback(face,win,spring,invalidate,advance,span) {
   let frame = 0, held = false, value = 0, grip;
   let direct = false, plateLift = 0;
-  let travel = 0, turnFrom = 0, lastMove = 0, pull = 0, deformation = 0, sweep = 0;
+  let travel = 0, turnFrom = 0, lastMove = 0, pull = 0, deformation = 0, sweep = 0, strain = 0;
   let smoothing = false, impulse, outline = 0, compression = 0, slip = 0;
   let load = 0, recoil, tension = 0, flex = 0;
   const response = spring.makeLift();
@@ -166,14 +166,16 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     setPressure(Math.max(pressure,carried?.lift ?? 0));
     const residual = travel || turnFrom ? stretchAt(now) : 0;
     const stretch = Math.abs(residual) > .01 ? residual : 0;
-    // Matched touch sweeps grow wider to the right and taller to the
-    // left. Keep the signed motion separate from stationary resistance.
+    // On 27.3 both directions widen during a continuous sweep. Keep
+    // signed velocity through the turn and let the stretch fall to
+    // zero as the finger reverses. The switch rebound can still narrow.
     const drag = stretch*Math.sqrt(Math.abs(stretch))*(1-pull)*pressure;
     updateOutline(now,pressure);
     sweep = Math.max(-1,Math.min(1,drag+outline));
+    strain = Math.max(-1,Math.min(1,Math.abs(drag)+outline));
     deformation = Math.abs(drag)-pull*pressure;
     const pad = Math.max(-1,Math.min(4,spring.lift*lift));
-    const x = Math.min(4,pad+stretch), y = pad-.35*stretch;
+    const x = Math.min(4,pad+Math.abs(stretch)), y = pad-.35*Math.abs(stretch);
     // A new impulse or a reversal can be exactly zero at this instant.
     const turning = smoothing && (travel || turnFrom) && now-lastMove<320;
     const animate = moving || carried?.moving || stretch || turning;
@@ -194,6 +196,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     get plateLift() { return plateLift; },
     get deformation() { return deformation; },
     get sweep() { return sweep; },
+    get strain() { return strain; },
     get compression() { return compression; },
     get tension() { return tension; },
     get flex() { return flex; },
@@ -270,7 +273,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       held = false;
       recoil = null;
       load = tension = flex = 0;
-      value = travel = turnFrom = pull = deformation = sweep = outline = compression = slip = frame = 0;
+      value = travel = turnFrom = pull = deformation = sweep = strain = outline = compression = slip = frame = 0;
       face.style.removeProperty("--gl-lens-lift");
       face.style.transform = "";
     },
@@ -588,7 +591,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         // Keep the tighter limit until the lens itself has gained speed.
         const omega = spring.follow.omega;
         const step = Math.min(12,grip.width*.15);
-        let gap = Math.max(step,Math.min(28,grip.width*.4,3*Math.abs(point.velocity)/omega));
+        let gap = Math.max(step,Math.min(44,grip.width*.6,3*Math.abs(point.velocity)/omega));
         if (drag.catching) {
           // Continue the approach to a newly pressed tab from the
           // displayed centre. Don't teleport it into the tracking band.
@@ -842,6 +845,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   return {sync,marker,get lift() { return lens.value; },get deformation() { return lens.deformation; },
     get plateLift() { return lens.plateLift; },
     get sweep() { return lens.sweep; },
+    get strain() { return lens.strain; },
     get compression() { return lens.compression; },
     get tension() { return lens.tension; },get flex() { return lens.flex; },destroy() {
     events.abort();

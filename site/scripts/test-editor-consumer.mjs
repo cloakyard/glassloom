@@ -1453,37 +1453,41 @@ export async function checkPressMotion(page,src) {
           view.dispatchEvent(back);
           tick(0);
           const turn = bounds();
+          const reverseSweep = dock.sweep;
           if (!batch && (Math.abs(turn.width-before.width)>.1 || Math.abs(turn.height-before.height)>.1))
             throw Error("Changing direction snapped the lens");
           tick(32);
           const after = bounds();
-          if (!(turn.width<phone.width && turn.height>phone.height &&
+          if (!(reverseSweep<0 && dock.sweep>0 && turn.width>phone.width && turn.height<phone.height &&
               after.width>phone.width && after.height<phone.height))
-            throw Error("Reversal lost signed deformation "+[turn.width,after.width]);
+            throw Error("Reversal lost direction or stretch "+[reverseSweep,dock.sweep,turn.width,after.width]);
           return [turn.width,turn.height,after.width,after.height];
         }
         const separate = reverse(false);
         if (reverse(true).some((value,i)=>Math.abs(value-separate[i])>.1))
           throw Error("Coalescing changed reversal geometry");
-        // On the 360 pt/s simulator sweeps the pill trailed the finger by
-        // roughly 25 points and the return was taller than the outward pass.
-        function flick(from,direction) {
+        // On the 27.3 sweeps the pill trails the finger further as
+        // velocity grows. Both directions widen the optical face.
+        function flick(from,direction,delta=6) {
           view.dispatchEvent(point("move",from));
           tick(600);
           for (let i=1;i<=12;i++) {
             tick(1000/60);
-            view.dispatchEvent(point("move",from+direction*i*6));
+            view.dispatchEvent(point("move",from+direction*i*delta));
           }
           layers[0].material(bar.getBoundingClientRect(),2,false);
-          const lag = direction*(from+direction*72-grip());
-          if (lag<20 || lag>28.1 || direction*dock.sweep<=0 || dock.value!==view.id)
+          const lag = direction*(from+direction*12*delta-grip());
+          if (lag<4*delta || lag>5*delta || direction*dock.sweep<=0 || dock.value!==view.id)
             throw Error("Continuous flick lost its lag or direction "+[lag,direction,dock.sweep]);
           return dock.indicator.firstChild.getBoundingClientRect();
         }
         const back = flick(step,-1), out = flick(step-72,1);
-        if (back.width>=phone.width || back.height<=phone.height ||
-            out.width<=phone.width || out.height>=phone.height)
-          throw Error("Opposite flicks lost their distinct outlines "+[back.width,back.height,out.width,out.height]);
+        const fastBack = flick(step,-1,9), fastOut = flick(step-108,1,9);
+        if (back.width<=phone.width || back.height>=phone.height ||
+            out.width<=phone.width || out.height>=phone.height ||
+            Math.abs(out.width-back.width)>.1 || Math.abs(fastOut.width-fastBack.width)>.1 ||
+            fastOut.width<=out.width)
+          throw Error("Opposite flicks lost their matched stretch "+[back.width,out.width,fastBack.width,fastOut.width]);
         view.dispatchEvent(point("cancel",step));
         tick(600);
         if (dock.sweep || dock.deformation || dock.lift) throw Error("Cancelled sweep left the lens distorted");
