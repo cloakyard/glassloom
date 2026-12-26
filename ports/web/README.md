@@ -95,7 +95,7 @@ surface = mountSurface({...options, layers: tabDockLayers(dock)})
 
 The lens responds to small horizontal movements before the gesture locks. The buttons stay in place. The finger’s release position chooses the tab, even if the lens is still catching up.
 
-Touch uses a short tracking spring. Set `adaptive.spring.followDuration` in milliseconds to adjust its response. It defaults to the shorter of 180 ms and `duration`. Set it to zero for immediate tracking. The lens trails the resisted grip by at most 12 px or 15% of the starting width, whichever is smaller. Mouse and pen track directly.
+Touch uses a short tracking spring. Set `adaptive.spring.followDuration` in milliseconds to adjust its response. It defaults to the shorter of 180 ms and `duration`. Set it to zero for immediate tracking. On a single jump from rest, the lens trails the resisted grip by at most 12 px or 15% of the starting width, whichever is smaller. As it gains speed, that limit can rise to 28 px or 40% of the starting width, whichever is smaller. Mouse and pen track directly.
 
 On a phone, each magnified symbol stays centered over its label as the bar spreads. The rim can cross two symbols at once. Only the parts inside the lens carry the accent. On a tablet, the whole destination label changes color. A fully raised tablet lens reuses the lettering until the destination or appearance changes.
 
@@ -117,7 +117,7 @@ Pulling past either end preserves the touch lens shape. The grip travels up to 5
 
 Pass `overhangX`, `overhangY` or `spread` as fractions to override the corresponding column for all inputs. For example, `tabDockLayers(dock, {zoom: 1.1, spread: 0})` keeps the bar still. On a touch tablet the plate is inset up to `plateInset` (4 CSS px) at the top and bottom. The resting plate keeps at least 44 px of height. The inset never shrinks the hit targets. Set `--gl-tab-selection` to a canvas color for the resting capsule.
 
-The read-only `dock.deformation` ranges from −1 at full resistance to 1 at full stretch. By default the lens stretches by up to 10% on a sweep. To also compress it during an outward pull, pass an explicit `elasticity` to `tabDockLayers`. A value of 0.1 allows 10% in each direction. The maximum is 0.25. Zero keeps the pressure lift and resistance without changing the lens proportions.
+On touch, the lens widens on a rightward sweep and grows taller on a leftward sweep. The read-only `dock.sweep` reports this motion from −1 to 1 and returns to zero during a hold. By default the layer uses it to vary the width by up to 10%. Set `elasticity` explicitly on `tabDockLayers` to use `dock.deformation` instead. This stretches the lens in either direction of travel and compresses it at a resisted end. The maximum is 0.25. Zero disables the layer’s extra scaling.
 
 The magnifier rises with travel on a quick switch. Catching it mid-glide preserves its current lift. `settleWidth` controls the rise and landing distance as a fraction of the destination width (default 0.16). For touch and pen, `edgeDepth` limits how far the rounded ends pull lettering inward. It defaults to 10 CSS px on phone and short layouts and 7 CSS px on tablet and wide layouts.
 

@@ -1430,7 +1430,28 @@ export async function checkPressMotion(page,src) {
         if (Math.abs(pulled.x-phone.x-6)>.6 || Math.abs(pulled.width-phone.width)>.5 ||
             Math.abs(pulled.height-phone.height)>.5)
           throw Error("Phone end pull changed the held outline");
+        // On the 360 pt/s simulator sweeps the pill trailed the finger by
+        // roughly 25 points and the return was taller than the outward pass.
+        function flick(from,direction) {
+          view.dispatchEvent(point("move",from));
+          tick(600);
+          for (let i=1;i<=12;i++) {
+            tick(1000/60);
+            view.dispatchEvent(point("move",from+direction*i*6));
+          }
+          layers[0].material(bar.getBoundingClientRect(),2,false);
+          const lag = direction*(from+direction*72-grip());
+          if (lag<20 || lag>28.1 || direction*dock.sweep<=0 || dock.value!==view.id)
+            throw Error("Continuous flick lost its lag or direction "+[lag,direction,dock.sweep]);
+          return dock.indicator.firstChild.getBoundingClientRect();
+        }
+        const back = flick(step,-1), out = flick(step-72,1);
+        if (back.width>=phone.width || back.height<=phone.height ||
+            out.width<=phone.width || out.height>=phone.height)
+          throw Error("Opposite flicks lost their distinct outlines "+[back.width,back.height,out.width,out.height]);
         view.dispatchEvent(point("cancel",step));
+        tick(600);
+        if (dock.sweep || dock.deformation || dock.lift) throw Error("Cancelled sweep left the lens distorted");
       } finally {
         layers.forEach(layer=>layer.destroy());
         symbol.remove();

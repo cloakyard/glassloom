@@ -34,7 +34,7 @@ export function dockOptions(options) {
 // same face. A stationary finger needs no frames after the lift settles.
 function lensFeedback(face,win,spring,invalidate,advance) {
   let frame = 0, held = false, value = 0, width, height;
-  let travel = 0, lastMove = 0, pull = 0, deformation = 0;
+  let travel = 0, lastMove = 0, pull = 0, deformation = 0, sweep = 0;
   const response = spring.press;
   function draw(now) {
     frame = 0;
@@ -46,11 +46,11 @@ function lensFeedback(face,win,spring,invalidate,advance) {
       face.style.setProperty("--gl-lens-lift",String(value));
     }
     const residual = travel ? travel*Math.exp(-Math.max(0,now-lastMove)/65) : 0;
-    const stretch = residual > .01 ? residual : 0;
-    // Moving through the bar draws the glass out along the drag.
-    // At a resisted end the same lens shortens and grows taller. Keep
-    // that shape during a stationary hold without running another clock.
-    deformation = (stretch*Math.sqrt(stretch)*(1-pull)-pull)*pressure;
+    const stretch = Math.abs(residual) > .01 ? residual : 0;
+    // Matched touch sweeps grow wider to the right and taller to the
+    // left. Keep the signed motion separate from stationary resistance.
+    sweep = stretch*Math.sqrt(Math.abs(stretch))*(1-pull)*pressure;
+    deformation = Math.abs(sweep)-pull*pressure;
     const pad = Math.max(-1,Math.min(4,spring.lift*lift));
     const x = Math.min(4,pad+stretch), y = pad-.35*stretch;
     const animate = moving || stretch;
@@ -67,6 +67,7 @@ function lensFeedback(face,win,spring,invalidate,advance) {
   return {
     get value() { return value; },
     get deformation() { return deformation; },
+    get sweep() { return sweep; },
     press(box,started = win.performance.now()) {
       if (!spring.lift || !spring.duration) return;
       held = true;
@@ -76,11 +77,12 @@ function lensFeedback(face,win,spring,invalidate,advance) {
       schedule();
     },
     set span(value) { width = value; },
-    move(velocity,overrun,time) {
+    move(velocity,overrun,time,touch) {
       if (!held) return;
       pull = overrun*overrun;
       const peak = face.hasAttribute("data-gl-mouse") ? 650 : 560;
       travel = Math.min(1,Math.abs(velocity)/peak)*Math.min(1,spring.lift);
+      if (touch && velocity<0) travel = -travel;
       // A coalesced move can include a long hold. Age the stretch from
       // the last displacement, even when the whole packet arrived late.
       lastMove = Math.min(time,win.performance.now());
@@ -96,7 +98,7 @@ function lensFeedback(face,win,spring,invalidate,advance) {
       win.cancelAnimationFrame(frame);
       response.reset();
       held = false;
-      value = travel = pull = deformation = frame = 0;
+      value = travel = pull = deformation = sweep = frame = 0;
       face.style.removeProperty("--gl-lens-lift");
       face.style.transform = "";
     },
@@ -340,7 +342,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       box = drag.face;
     }
     lens.span = box.width;
-    if (moved) lens.move(drag.speed,drag.pull ?? 0,drag.time);
+    if (moved) lens.move(drag.speed,drag.pull ?? 0,drag.time,drag.touch);
     place(box,drag.area,x+(grip.width-box.width)/2,frameTime===undefined ? "input" : "frame");
   }
   // Integrate the resisted path, including any reversal between two
@@ -362,13 +364,16 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       }
       if (drag.follow && !reduced.matches) {
         const point = sampleGrip(time);
-        // A quick flick must not leave the lens on the previous tab.
-        // Preserve velocity on a turn, but never carry it past an end.
-        const gap = Math.min(12,grip.width*.15);
+        // One large input step must not strand the lens. During a
+        // continuous sweep, allow the critical spring's steady lag
+        // (2v / omega) plus one time constant of travel between inputs.
+        // Keep the tighter limit until the lens itself has gained speed.
+        const omega = spring.follow.omega;
+        const step = Math.min(12,grip.width*.15);
+        const gap = Math.max(step,Math.min(28,grip.width*.4,3*Math.abs(point.velocity)/omega));
         const low = Math.max(offset-gap,left-grip.left-limit);
         const high = Math.min(offset+gap,right-grip.width-grip.left+limit);
         const value = Math.max(low,Math.min(high,point.value));
-        const omega = spring.follow.omega;
         point.velocity = Math.max((low-value)*omega,Math.min((high-value)*omega,point.velocity));
         point.value = value;
         drag.trail = point;
@@ -396,7 +401,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         time:e.timeStamp, origin:e.clientX, speed:0, offset:0,
         left:Math.min(...items.map(item => item.box.left)), right:Math.max(...items.map(item => item.box.right))};
       if (e.pointerType === "touch" || e.pointerType === "pen") {
-        drag.follow = e.pointerType==="touch" && spring.duration && spring.lift && spring.follow.omega;
+        drag.touch = e.pointerType==="touch";
+        drag.follow = drag.touch && spring.duration && spring.lift && spring.follow.omega;
         // Stop a moving selection at contact, before the horizontal gesture
         // threshold. Otherwise a slow grab catches it several frames late.
         const visible = motion && marker.getBoundingClientRect();
@@ -599,7 +605,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   });
   // The initial layout callback runs before the dock is returned to its host.
   position();
-  return {sync,marker,get lift() { return lens.value; },get deformation() { return lens.deformation; },destroy() {
+  return {sync,marker,get lift() { return lens.value; },get deformation() { return lens.deformation; },
+    get sweep() { return lens.sweep; },destroy() {
     events.abort();
     sizes.disconnect();
     changes.disconnect();

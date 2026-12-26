@@ -271,8 +271,8 @@ export function tabDockLayers(dock, options = {}) {
     // The touch bar's end pull shifts the capsule without squeezing it.
     // An explicit elasticity still controls both directions on all sizes.
     const shape = dock.deformation ?? 0;
-    const strain = geometry===pointer || (shape<0 && autoElasticity)
-      ? 0 : elasticity*shape;
+    const strain = geometry===pointer ? 0 : elasticity*(autoElasticity
+      ? dock.sweep ?? Math.max(0,shape) : shape);
     // A short label still needs a finger-sized shoulder. The SwiftUI
     // three-tab bar lifts to about 116 × 74 points across held drags.
     let extra = geometry.overhangX;

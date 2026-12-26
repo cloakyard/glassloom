@@ -892,7 +892,22 @@ Using the same recordings, input clock and arc matches as above, the width error
 | First recording · 139 samples | 1.67 → 0.75 | 8.19 → 2.48 |
 | Second recording · 74 samples | 1.91 → 1.18 | 7.13 → 2.94 |
 
-The second run still includes a 14.2 pt miss where a stationary contact spans multiple frames. A position marker alone cannot determine time into a hold. The phone uses a fixed width and its sampled outline was unchanged.
+The second run still includes a 14.2 pt miss where a stationary contact spans multiple frames. A position marker alone cannot determine time into a hold. The phone uses a fixed slot width and its outline was unchanged by the divider adjustment.
+
+#### Matched sweeps and flicks
+
+The [next study](https://github.com/cloakyard/glassloom/actions/runs/51907126400) swept between Map and Saved in both directions on the same simulators. XCTest requested 140 pt/s with a 400 ms pause and 360 pt/s with immediate release. The fast tablet lens trailed by up to about 28 pt. The return narrowed the lens and made it taller on the phone. The Web dock now allows more travel as the lens gains speed and uses signed velocity for the sweep. A single jump from rest retains the tighter bound.
+
+Mean absolute errors in points compare `5b710c4c` with the revised dock in Chromium 161 on Linux. The sample includes the earlier gestures in this recording. The flick rows are subsets. The arc search extended to 35 pt on the new sweeps to include larger offsets.
+
+| Simulator · 26.5 (23F77) | Matched samples | Center | Width |
+| --- | ---: | ---: | ---: |
+| iPad (A16) · dark | 217 | 2.17 → 1.10 | 1.83 → 0.79 |
+| iPad · flicks | 27 | 10.80 → 2.27 | 6.29 → 1.84 |
+| iPhone 17 · both appearances | 101 | 2.19 → 1.74 | 1.72 → 0.97 |
+| iPhone · flicks | 6 | 11.16 → 3.49 | 7.23 → 1.76 |
+
+Only six phone flick frames had usable arcs. The measurements cover simulated input in a left-to-right interface. Physical touch, mirrored layouts on Apple devices and display latency remain open.
 
 ### Web button pressure
 
