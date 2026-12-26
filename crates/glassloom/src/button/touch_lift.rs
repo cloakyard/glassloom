@@ -70,16 +70,11 @@ impl Lift {
         if self.release.is_some() {
             return;
         }
-        // A resolved tap may arrive before the first paint. The minimum
-        // pulse affects only the glass. Pan and cancellation return at once.
-        let start = if tapped {
-            now.max(self.start + Duration::from_millis(72))
-        } else {
-            now
-        };
-        let from = self.sample(start);
+        // A very short tap can activate with almost no change of width.
+        // Never keep growing after lift just to produce a visible pulse.
+        let from = self.sample(now);
         self.release = Some(Release {
-            start,
+            start: now,
             from,
             landing: Self::return_curve().landing_seconds(from, tapped),
         });
@@ -100,14 +95,22 @@ impl Lift {
                 elapsed,
             );
         }
-        GlassSpring::new(Duration::from_millis(450), 0.22)
-            .unwrap()
-            .sample(
-                self.from.value,
-                1.,
-                self.from.velocity,
-                now.saturating_duration_since(self.start),
-            )
+        // Same continuous load as buttonLift in ports/web/spring.mjs.
+        // A raised face responds sooner to a second grip. Decay its
+        // inherited velocity separately so both position and speed agree
+        // at the turn, even when the plate is compressed below rest.
+        let t = now.saturating_duration_since(self.start).as_secs_f64();
+        if t == 0. {
+            return self.from;
+        }
+        let GlassSpringSample { value, velocity } = self.from;
+        let load = (t * (1. + 2. * value.max(0.).sqrt()) / 0.150).powi(6);
+        let age = t / 0.025;
+        let tail = (-age).exp();
+        GlassSpringSample {
+            value: value - (1. - value) * (-load).exp_m1() + velocity * t * tail,
+            velocity: (1. - value) * 6. * load * (-load).exp() / t + velocity * (1. - age) * tail,
+        }
     }
 
     fn frame(&mut self, now: Instant, held: bool) -> (f32, bool) {
@@ -115,9 +118,9 @@ impl Lift {
             self.release(now, false);
         }
         let p = self.sample(now);
-        if let Some(release) = &self.release {
-            (p.value as f32, now < release.start || p != REST)
-        } else if (p.value - 1.).abs() < 0.001 && p.velocity.abs() < 0.01 {
+        if self.release.is_some() {
+            (p.value as f32, p != REST)
+        } else if p.velocity.hypot(40. * (p.value - 1.)) <= 4e-9 {
             (1., false)
         } else {
             (p.value as f32, true)
@@ -246,14 +249,15 @@ mod tests {
                     lift.frame(at(ms * 1_000), true);
                 }
             }
-            assert!((lift.frame(at(78_310), true).0 - 0.333964).abs() < 1e-6);
+            assert!((lift.frame(at(78_310), true).0 - 0.020043).abs() < 1e-6);
+            assert!((lift.frame(at(137_000), true).0 - 0.440362).abs() < 1e-6);
             lift.release(at(600_000), true);
             if !skip {
                 for ms in 601..812 {
                     lift.frame(at(ms * 1_000), false);
                 }
             }
-            assert!((lift.frame(at(812_350), false).0 + 0.145696).abs() < 1e-6);
+            assert!((lift.frame(at(812_350), false).0 + 0.145530).abs() < 1e-6);
             assert_eq!(lift.frame(at(980_000), false), (0., false));
         }
     }
@@ -280,12 +284,29 @@ mod tests {
     }
 
     #[test]
-    fn short_taps_pulse_and_cancelled_contacts_stop_at_rest() {
+    fn releasing_a_rising_plate_preserves_speed_without_a_minimum_pulse() {
+        let t = Instant::now();
+        let mut lift = Lift::press(None, t);
+        let up = t + Duration::from_millis(137);
+        let caught = lift.sample(up);
+        lift.release(up, true);
+        assert_eq!(lift.sample(up), caught);
+        let peak = lift.sample(up + Duration::from_millis(55));
+        assert!((peak.value - 0.752892).abs() < 1e-6);
+        let mut tap = Lift::press(None, t);
+        tap.release(t + Duration::from_millis(50), true);
+        for ms in 50..=500 {
+            let width_gain = 16. * tap.frame(t + Duration::from_millis(ms), false).0;
+            assert!(width_gain.abs() < 1.);
+        }
+    }
+
+    #[test]
+    fn instantaneous_taps_and_cancelled_contacts_stop_at_rest() {
         let t = Instant::now();
         let mut tap = Lift::press(None, t);
         tap.release(t, true);
-        assert_eq!(tap.frame(t, false), (0., true));
-        assert!(tap.frame(t + Duration::from_millis(90), false).0 > 0.3);
+        assert_eq!(tap.frame(t, false), (0., false));
         let mut cancelled = Lift::press(None, t);
         assert_eq!(cancelled.frame(t, false), (0., false));
         let mut held = Lift::press(None, t);
