@@ -1,0 +1,216 @@
+[
+  {
+    "input": "XCTest simulated touch and typing",
+    "modes": {
+      "light": {
+        "tests": {
+          "testEditing": "Passed",
+          "testGlassButton": "Passed",
+          "testNavigation": "Passed",
+          "testRowActions": "Passed",
+          "testSearch": "Passed",
+          "testValues": "Failed"
+        },
+        "pages": {
+          "actions": {
+            "increaseContrast": false,
+            "height": 874,
+            "reduceTransparency": false,
+            "reduceMotion": false,
+            "scale": 3,
+            "width": 402,
+            "appearance": "light",
+            "presented": false,
+            "os": "Version 27.3 (Build 24C64)",
+            "page": "actions",
+            "platform": "iOS"
+          },
+          "list": {
+            "increaseContrast": false,
+            "presented": false,
+            "scale": 3,
+            "reduceTransparency": false,
+            "height": 874,
+            "reduceMotion": false,
+            "page": "list",
+            "platform": "iOS",
+            "appearance": "light",
+            "width": 402,
+            "os": "Version 27.3 (Build 24C64)"
+          },
+          "search": {
+            "reduceTransparency": false,
+            "width": 402,
+            "presented": false,
+            "increaseContrast": false,
+            "page": "search",
+            "os": "Version 27.3 (Build 24C64)",
+            "platform": "iOS",
+            "reduceMotion": false,
+            "height": 874,
+            "appearance": "light",
+            "scale": 3
+          },
+          "values": {
+            "platform": "iOS",
+            "appearance": "light",
+            "presented": false,
+            "reduceMotion": false,
+            "height": 874,
+            "page": "values",
+            "os": "Version 27.3 (Build 24C64)",
+            "increaseContrast": false,
+            "width": 402,
+            "reduceTransparency": false,
+            "scale": 3
+          },
+          "writing": {
+            "os": "Version 27.3 (Build 24C64)",
+            "reduceMotion": false,
+            "platform": "iOS",
+            "appearance": "light",
+            "page": "writing",
+            "reduceTransparency": false,
+            "height": 874,
+            "presented": false,
+            "width": 402,
+            "increaseContrast": false,
+            "scale": 3
+          }
+        },
+        "status": 65,
+        "matchingConditions": true
+      },
+      "dark": {
+        "tests": {
+          "testEditing": "Passed",
+          "testGlassButton": "Passed",
+          "testNavigation": "Passed",
+          "testRowActions": "Passed",
+          "testSearch": "Passed",
+          "testValues": "Failed"
+        },
+        "pages": {
+          "actions": {
+            "platform": "iOS",
+            "reduceTransparency": false,
+            "scale": 3,
+            "page": "actions",
+            "height": 874,
+            "width": 402,
+            "appearance": "dark",
+            "presented": false,
+            "os": "Version 27.3 (Build 24C64)",
+            "reduceMotion": false,
+            "increaseContrast": false
+          },
+          "list": {
+            "reduceTransparency": false,
+            "os": "Version 27.3 (Build 24C64)",
+            "width": 402,
+            "presented": false,
+            "increaseContrast": false,
+            "page": "list",
+            "reduceMotion": false,
+            "scale": 3,
+            "height": 874,
+            "platform": "iOS",
+            "appearance": "dark"
+          },
+          "search": {
+            "page": "search",
+            "os": "Version 27.3 (Build 24C64)",
+            "presented": false,
+            "increaseContrast": false,
+            "reduceMotion": false,
+            "reduceTransparency": false,
+            "platform": "iOS",
+            "height": 874,
+            "scale": 3,
+            "appearance": "dark",
+            "width": 402
+          },
+          "values": {
+            "scale": 3,
+            "page": "values",
+            "increaseContrast": false,
+            "appearance": "dark",
+            "platform": "iOS",
+            "reduceMotion": false,
+            "reduceTransparency": false,
+            "width": 402,
+            "os": "Version 27.3 (Build 24C64)",
+            "height": 874,
+            "presented": false
+          },
+          "writing": {
+            "appearance": "dark",
+            "page": "writing",
+            "platform": "iOS",
+            "reduceMotion": false,
+            "width": 402,
+            "scale": 3,
+            "os": "Version 27.3 (Build 24C64)",
+            "reduceTransparency": false,
+            "increaseContrast": false,
+            "height": 874,
+            "presented": false
+          }
+        },
+        "status": 65,
+        "matchingConditions": true
+      }
+    },
+    "fixture": "initial row tap"
+  },
+  {
+    "input": "XCTest simulated touch and typing",
+    "modes": {
+      "light": {
+        "tests": {
+          "testValues": "Passed"
+        },
+        "pages": {
+          "values": {
+            "platform": "iOS",
+            "appearance": "light",
+            "os": "Version 27.3 (Build 24C64)",
+            "presented": false,
+            "reduceTransparency": false,
+            "reduceMotion": false,
+            "height": 874,
+            "page": "values",
+            "scale": 3,
+            "increaseContrast": false,
+            "width": 402
+          }
+        },
+        "status": 0,
+        "matchingConditions": true
+      },
+      "dark": {
+        "tests": {
+          "testValues": "Passed"
+        },
+        "pages": {
+          "values": {
+            "page": "values",
+            "presented": false,
+            "increaseContrast": false,
+            "width": 402,
+            "scale": 3,
+            "appearance": "dark",
+            "reduceTransparency": false,
+            "os": "Version 27.3 (Build 24C64)",
+            "reduceMotion": false,
+            "platform": "iOS",
+            "height": 874
+          }
+        },
+        "status": 0,
+        "matchingConditions": true
+      }
+    },
+    "fixture": "switch track"
+  }
+]

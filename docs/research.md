@@ -964,9 +964,9 @@ In Chromium 161, hold the middle tab for 600 ms. Move 35 CSS px to one side, wai
 
 With a 218 px bar 4 px from the viewport edge, the press used to consume the entire gutter. Across a pull, recoil and reversal, the backing width now varies by 1.83 px on both layouts. Sampling the same input at 30, 60 and 120 Hz gave matching bounds at shared timestamps. This checks animation timing in a simulated frame loop, without measuring rendering throughput.
 
-On the [second recording](https://github.com/cloakyard/glassloom/actions/runs/51945803689), the phone lens narrowed going right and widened going left before rebounding. Flattening both ways increased its mean width error from 9.2 to 10.8 pt. The revised phone spring follows physical direction and has a shorter period than the tablet spring.
+On the [second 26.5 recording](https://github.com/cloakyard/glassloom/actions/runs/51945803689), the phone lens narrowed going right and widened going left before rebounding. Flattening both ways increased its mean width error from 9.2 to 10.8 pt. That revision used a directional phone spring with a shorter period than the tablet spring.
 
-At the change of direction the phone lens can shrink along both axes. The [Web dock](../ports/web/editor-dock.mjs) now separates this brief compression from directional stretch and softens the return for short trips. Dragging out of a switch or touching down again carries the displayed compression into the next movement.
+At the change of direction the phone lens can shrink along both axes. The 26.5 fit separated this brief compression from directional stretch and softened the return for short trips. Dragging out of a switch or touching down again carries the displayed compression into the next movement.
 
 For gestures 26–29 in the [first study](https://github.com/cloakyard/glassloom/actions/runs/51939111531) and the repeat, estimate the outer rims on marked frames between 120 and 225 ms. Compare the rendered Web face in Chromium 161 on Linux at the same elapsed times, from `1bc7dd65c` to `16e888c5c`. The rebound samples cover 225–350 ms in the repeat. Adjacent switches are gestures 26 and 27. The longer switches are 28 and 29.
 
@@ -979,11 +979,17 @@ For gestures 26–29 in the [first study](https://github.com/cloakyard/glassloom
 | iPad (A16), first | 11 | 2.8 pt unchanged | 1.7 pt unchanged |
 | iPad (A16), repeat | 10 | 3.3 pt unchanged | 1.5 pt unchanged |
 
-On the dark phone return from Saved to Map at 294 ms, SwiftUI measured about 100.3 pt wide. Web went from 110.5 to 102.0 pt. The repeat informed calibration. Width error increased on the earlier phone recording. Repeat on a fresh 27.x capture before drawing conclusions about timing. Only two of the ten tablet repeat samples were in light mode.
+On the dark phone return from Saved to Map at 294 ms, SwiftUI measured about 100.3 pt wide. Web went from 110.5 to 102.0 pt. The repeat informed calibration. Width error increased on the earlier phone recording. Only two of the ten tablet repeat samples were in light mode.
 
 The [frame viewer](integration.md#compare-tab-motion-on-mac) fits the bar to the outer accessibility frames and splits overlapping phone targets at their midpoints. Preserving the half overlaps as padding restored the reference width from 266 to 274 pt at rest without moving any target centers. The four 26.5 movies (build 23F77, simulated touch) yielded 1,719 distinct marked press and release frames. All 116 gestures matched selections and callback counts in Chromium, Firefox and WebKit. This checks input independently of rendering latency.
 
 Across 4,345 logged times, WebKit and the other two engines agreed on whether the lens was active at 4,344. Where both drew the lens, all four bounds differed by less than 0.05 CSS px from WebKit. At 183.3 ms after lifting on the dark tablet’s `reset-map`, Firefox had stopped the lens layer while WebKit and Chromium still reported a 66 × 36 pt face. The movie skipped that mark. Check the last visible highlight on the next capture.
+
+#### Pressing another tab on 27.3
+
+On the [new recordings](../evidence/interaction/apple-27/README.md#pressing-another-tab), a new press opened the lens in either direction. This differs from a continuous sweep, where the sign of the finger velocity matters. The [Web dock](../ports/web/editor-dock.mjs) now uses travel magnitude for the initial shape impulse. A compact bar releases its compression as it opens. Neither response moves the hit areas.
+
+The [rim reader](../scripts/measure-tab-press.py) measures both curved ends independently of the Web bounds. On two additional recordings held back from tuning, mean absolute width error over four presses per appearance fell from 8.97 to 2.29 pt on iPhone and from 6.65 to 3.06 pt on iPad. Center errors remained 4.28 and 6.22 pt. On iPad the first 100 ms of the two longer switches averaged 22.02 pt of center error. The difference varies between runs. Check the frame clock and the onset of travel on hardware before changing the selection spring.
 
 ### Web button pressure
 
@@ -992,6 +998,10 @@ With the default pointer scale of 1, a held button stops requesting frames once 
 Against `29ba0242`, a 600 ms keyboard hold took 10 press callbacks instead of 19 at a simulated 60 Hz and 19 instead of 38 at 120 Hz. Including release, the totals were 22 vs 31 and 42 vs 61. Across seven holds from 48 to 600 ms in Chromium 161, Firefox 162 and WebKit 27.2 on Linux, the maximum pressure difference was below 0.00025. Scale and surface invalidation counts were unchanged. These counts measure scheduled callbacks only.
 
 ### Held touch controls
+
+In the [27.3 comparison](../evidence/interaction/apple-27/README.md#held-glass), the lower lip of a switch, picker or slider was brighter than the upper one. The earlier control-specific shadows exaggerated that difference. A shared reflection follows the surface normal, a narrow shadow fades into the crest and a broader reflection extends below it. The slider still refracts the local rail color. The [35 native crops used for grading](../evidence/interaction/apple-27/held) improved individually, with mean rim error falling from 23.98 to 10.47 levels out of 255. Stripe positions stayed fixed to 0.001 pt and the flat face stayed pixel-identical. This measures a stationary grip.
+
+#### Earlier 26.5 comparisons
 
 The [SwiftUI fixture](../reference/interaction/Controls.swift) raises three controls over alternating 10 pt stripes. The [initial](https://github.com/cloakyard/glassloom/actions/runs/51636406045), [second](https://github.com/cloakyard/glassloom/actions/runs/51726276393) and [repeat](https://github.com/cloakyard/glassloom/actions/runs/51730577985) recordings supplied 21 calibration frames. XCTest delivered the contacts on iPhone and iPad simulators at 3× and 2× on 26.5 (23F77).
 
@@ -1006,13 +1016,13 @@ The [long strokes](https://github.com/cloakyard/glassloom/actions/runs/517473356
 | Segmented picker | 15 | 0.110 pt | 9.240 | 8.373 |
 | All | 42 | 0.107 pt | 12.888 | 12.215 |
 
-Rim error is the mean absolute RGB difference in the outer 2 pt inside the lens, on a 0–255 scale. Each frame has equal weight. The upper lip now shades the band immediately inside the reflection. Dark sliders and switches also vary the shade around the curved ends. Each frame improved on this measure. Stripe spacing was unchanged to 0.001 pt.
+Rim error is the mean absolute RGB difference in the outer 2 pt inside the lens, on a 0–255 scale. Each frame has equal weight. That build shaded the band immediately inside the reflection and varied it around the curved ends of dark sliders and switches. Each frame improved on this measure. Stripe spacing was unchanged to 0.001 pt.
 
 The [offscreen test](../scripts/webgpu/held-controls.mjs) compares mean RGB across matching columns 1–3 pt inside the straight upper and lower edges. The three dark iPhone switch frames showed a difference of 17.8–17.9 levels. Restoring the lower reflection raised the difference from 4.7 to 17.8 levels on the simulated chart. The test checks the direction of the light and allows five levels beyond the recorded range for the unlabelled chart.
 
 A [separate recording](https://github.com/cloakyard/glassloom/actions/runs/51755201142) supplied four eligible light-mode frames, one per control on iPhone and one slider on iPad. Mean rim error fell from 13.549 to 12.857. All four improved and mean spacing error stayed at 0.099 pt. Both jobs stopped at the early editing check described [below](#finger-travel-on-web-media-sliders). The saved movies and contact logs were processed locally with the same timing exclusions. Neither job reached dark mode.
 
-**Curved ends and reflected color.** The Web shader now narrows the leading shadow on light switches, reflects more of the local slider fill at the ends and carries the backdrop color through the picker highlight. It reuses the existing five bevel samples. The dark switch lip difference on the bare chart is now 16.3 levels at both 2× and 3×.
+**Curved ends and reflected color.** The 26.5 fit narrowed the leading shadow on light switches, reflected more of the local slider fill at the ends and carried the backdrop color through the picker highlight. It reuses the existing five bevel samples. The dark switch lip difference on the bare chart is now 16.3 levels at both 2× and 3×.
 
 After tuning on 103 frames, the [vGPU comparison](../scripts/webgpu/compare.py) used six separate iOS and iPadOS 26.5 Simulator recordings (23F77) in light and dark appearances. The first 28 eligible frames came from [two](https://github.com/cloakyard/glassloom/actions/runs/51788553668) [iPad runs](https://github.com/cloakyard/glassloom/actions/runs/51793058314), [one iPhone run](https://github.com/cloakyard/glassloom/actions/runs/51799982707/job/160140719743) and [both families](https://github.com/cloakyard/glassloom/actions/runs/51804026038). The [new iPhone recording](https://github.com/cloakyard/glassloom/actions/runs/51809341021/job/160182926626) supplied 14 more. Four slider returns were too close to the bevel to measure.
 
@@ -4286,6 +4296,8 @@ We then enabled macOS Reduce Motion and ran `--system-reduced` with the app over
 
 #### Spring position and velocity
 
+On macOS 27.3.1 and both [27.3 simulators](../evidence/interaction/apple-27/README.md#shared-motion), a fifth response with 0.90 bounce brought each comparison to 2,480 position and velocity samples. The worst Rust differences were below 0.00000034 pt and 0.0000102 pt/s. Web stayed below 2.14 × 10⁻¹⁴ pt and 4.55 × 10⁻¹³ pt/s. A long hold must preserve the velocity inherited at release, even if a display frame is skipped. A second press during braking should start at the displayed height and incoming speed. These are separate tests from comparing the solver to SwiftUI.
+
 On macOS 26.7.3 with Xcode 26.6, [SwiftUI Spring](../reference/interaction/SpringSamples.swift) supplied 1,984 samples per solver. Each of four responses (smooth, two levels of bounce and the desktop switch fit) started from four input states, including an impulse at the target. We sampled every 1/120 s through one second, then checked 93 ms, 147 ms and two seconds separately. No display or input device was involved.
 
 | Maximum absolute difference from SwiftUI | Position (pt) | Velocity (pt/s) |
@@ -4558,7 +4570,9 @@ The [offscreen WGSL checks](../evidence/interaction/lines/offscreen.txt) scored 
 
 ### Reduce Motion
 
-The disposable iOS simulator reported Reduce Motion through UIKit before each replay. With it enabled, the button measured 118 pt throughout. The picker kept its 75.3 pt resting highlight on press. During the drag it faded the selection, leaving no clear traveling rim to grade in the two sampled moving states. The slider still enlarged from 35 to 56 pt on press and returned to 35.3 pt on release. GPUI's thumb accepts a host-supplied motion preference and skips velocity-driven stretch at reduced motion. The 460 pt/s saturation speed and 120 ms decay window are implementation choices. These five samples constrain the visible widths but do not uniquely determine the timing curve. The probe reads the live macOS preference. The [Mac toolbar replay](#refining-interrupted-motion) covers reduced motion for a pair of buttons. Desktop slider and picker captures with that preference enabled and physical touch tests remain open. [Reduced-motion replay](../evidence/interaction/ios/reduced/gestures.mp4) · [UIKit conditions](../evidence/interaction/ios/reduced/conditions.json)
+On the [27.3 simulators](../evidence/interaction/apple-27/README.md#shared-motion), Reduce Motion kept the switch and slider caps white during touch travel. The button stayed 118 pt wide on both devices. The reduced picker and slider recordings sample the first movement and release boundaries, so the exact hold timing remains open.
+
+The earlier 26.2 simulator reported Reduce Motion through UIKit before each replay. With it enabled, the button measured 118 pt throughout. The picker kept its 75.3 pt resting highlight on press. During the drag it faded the selection, leaving no clear traveling rim to grade in the two sampled moving states. The slider still enlarged from 35 to 56 pt on press and returned to 35.3 pt on release. GPUI's thumb accepts a host-supplied motion preference and skips velocity-driven stretch at reduced motion. The 460 pt/s saturation speed and 120 ms decay window are implementation choices. These five samples constrain the visible widths but do not uniquely determine the timing curve. The probe reads the live macOS preference. The [Mac toolbar replay](#refining-interrupted-motion) covers reduced motion for a pair of buttons. Desktop slider and picker captures with that preference enabled and physical touch tests remain open. [Reduced-motion replay](../evidence/interaction/ios/reduced/gestures.mp4) · [UIKit conditions](../evidence/interaction/ios/reduced/conditions.json)
 
 ### Liquid Glass behavior coverage
 

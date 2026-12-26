@@ -33,9 +33,11 @@ Applications can use the experimental surface on macOS Metal and on the separate
 
 ### Next run on Mac
 
-1. **Verify the packaged app.** The [last rehearsal](https://github.com/cloakyard/glassloom/actions/runs/51947672581) passed the source builds, Linux consumer and Windows checks. The macOS consumer job was cancelled. [Rebuild the development archives and check the installed slider](integration.md#check-the-development-packages-on-mac) in a graphical session with Accessibility access.
-2. **Record fresh SwiftUI tabs.** Run the [iPhone and iPad comparison](integration.md#compare-tab-motion-on-mac) on 27.x. Inspect the first 100 ms, adjacent switches, both ends and the return from Saved to Map. In the [26.5 calibration](research.md#changing-direction-and-switching-tabs), mean width error on the long phone rebound fell from 5.6 to 1.8 pt. Earlier phone presses still vary between recordings. Keep the fresh run separate from tuning.
-3. **Check live input.** Verify unequal labels, fast reversal, re-grip and cancellation on physical devices. Compare the moving rim and plate at 60 and 120 Hz with standard and reduced motion. Check Metal on the Mac and Web on iPhone and iPad. Keep Orbit deferred until this comparison is reviewed.
+The [Apple 27.3 study](../evidence/interaction/apple-27/README.md) includes the [Mac package rehearsal](integration.md#check-the-development-packages-on-mac), four SwiftUI tab recordings and light and dark reference pages from both simulators. The Mac built all 13 development archives. The installed app passed external API and slider accessibility checks. The [hosted rehearsal](https://github.com/cloakyard/glassloom/actions/runs/51947672581) remains a separate run.
+
+1. **Measure the start of travel.** In a fresh [iPhone and iPad comparison](integration.md#compare-tab-motion-on-mac), the new press model improved width on both bars. Check the early center error on the longer iPad switches, the moving rim and the return from Saved to Map. Keep timing measurements separate from shape calibration.
+2. **Check live input.** Verify unequal labels, fast reversal, re-grip and cancellation on physical devices at 60 and 120 Hz with standard and reduced motion. Repeat the coalesced slider pickup that missed by 6 pt. Compare Metal on Mac and Web on iPhone and iPad. Keep Orbit deferred until this comparison is reviewed.
+3. **Extend the [catalog checks](../reference/catalog/README.md).** Inspect the 18 configured entries in their active states and test command routing on the appropriate hosts. Check focus, VoiceOver and display timing outside the simulator. A captured page alone leaves each component’s verification open.
 
 ### First changes on dev
 

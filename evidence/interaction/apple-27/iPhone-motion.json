@@ -1,0 +1,208 @@
+{
+  "standard": {
+    "conditions": {
+      "backdrop": "uniform",
+      "device": "iPhone18,3",
+      "fixture": "controls",
+      "height": 874,
+      "increaseContrast": false,
+      "markerY": 666,
+      "maximumFramesPerSecond": 60,
+      "os": "Version 27.3 (Build 24C64)",
+      "platform": "iOS",
+      "reduceMotion": false,
+      "reduceTransparency": false,
+      "releaseProbe": false,
+      "scale": 3,
+      "tabDirectionProbe": false,
+      "tabPositionProbe": false,
+      "tabPressProbe": false,
+      "tabReleaseProbe": false,
+      "tabSweepProbe": false,
+      "width": 402
+    },
+    "movieSeconds": {
+      "button": {
+        "down": 19.138333,
+        "movementBegan": 19.778333,
+        "up": 20.365,
+        "frames": {
+          "rest": 19.138333,
+          "held": 19.643333,
+          "mid": 19.81,
+          "dragged": 20.243333,
+          "releasing": 20.425,
+          "released": 20.861667
+        }
+      },
+      "excursion": {
+        "down": 21.915,
+        "movementBegan": 22.593333,
+        "up": 23.696667,
+        "frames": {
+          "rest": 21.915,
+          "held": 22.41,
+          "mid": 22.876667,
+          "dragged": 23.576667,
+          "releasing": 23.758333,
+          "released": 24.195
+        }
+      },
+      "selection": {
+        "down": 24.831667,
+        "movementBegan": 25.461667,
+        "up": 26.866667,
+        "frames": {
+          "rest": 24.831667,
+          "held": 25.36,
+          "mid": 25.895,
+          "dragged": 26.745,
+          "releasing": 26.928333,
+          "released": 27.36
+        }
+      },
+      "slider": {
+        "down": 28.313333,
+        "movementBegan": 28.976667,
+        "up": 30.165,
+        "frames": {
+          "rest": 28.16,
+          "held": 28.876667,
+          "mid": 29.298333,
+          "dragged": 30.045,
+          "releasing": 30.226667,
+          "released": 30.66
+        }
+      },
+      "switch-on": {
+        "down": 32.838333,
+        "movementBegan": 33.511667,
+        "up": 34.265,
+        "frames": {
+          "rest": 32.838333,
+          "held": 33.411667,
+          "mid": 33.611667,
+          "dragged": 34.145,
+          "releasing": 34.328333,
+          "released": 34.76
+        }
+      },
+      "switch-off": {
+        "down": 35.833333,
+        "movementBegan": 36.51,
+        "up": 37.265,
+        "frames": {
+          "rest": 35.833333,
+          "held": 36.41,
+          "mid": 36.61,
+          "dragged": 37.143333,
+          "releasing": 37.328333,
+          "released": 37.761667
+        }
+      }
+    }
+  },
+  "reduced": {
+    "conditions": {
+      "backdrop": "uniform",
+      "device": "iPhone18,3",
+      "fixture": "controls",
+      "height": 874,
+      "increaseContrast": false,
+      "markerY": 666,
+      "maximumFramesPerSecond": 60,
+      "os": "Version 27.3 (Build 24C64)",
+      "platform": "iOS",
+      "reduceMotion": true,
+      "reduceTransparency": false,
+      "releaseProbe": false,
+      "scale": 3,
+      "tabDirectionProbe": false,
+      "tabPositionProbe": false,
+      "tabPressProbe": false,
+      "tabReleaseProbe": false,
+      "tabSweepProbe": false,
+      "width": 402
+    },
+    "movieSeconds": {
+      "button": {
+        "down": 8.556667,
+        "movementBegan": 9.196667,
+        "up": 9.781667,
+        "frames": {
+          "rest": 8.556667,
+          "held": 9.196667,
+          "mid": 9.23,
+          "dragged": 9.781667,
+          "releasing": 9.848333,
+          "released": 10.28
+        }
+      },
+      "excursion": {
+        "down": 10.803333,
+        "movementBegan": 11.481667,
+        "up": 12.585,
+        "frames": {
+          "rest": 10.698333,
+          "held": 11.481667,
+          "mid": 11.763333,
+          "dragged": 12.413333,
+          "releasing": 12.653333,
+          "released": 13.081667
+        }
+      },
+      "selection": {
+        "down": 13.575,
+        "movementBegan": 14.246667,
+        "up": 15.686667,
+        "frames": {
+          "rest": 13.466667,
+          "held": 14.246667,
+          "mid": 14.68,
+          "dragged": 15.686667,
+          "releasing": 15.751667,
+          "released": 16.008333
+        }
+      },
+      "slider": {
+        "down": 16.008333,
+        "movementBegan": 16.68,
+        "up": 17.886667,
+        "frames": {
+          "rest": 15.886667,
+          "held": 16.68,
+          "mid": 17.013333,
+          "dragged": 17.886667,
+          "releasing": 17.931667,
+          "released": 18.246667
+        }
+      },
+      "switch-on": {
+        "down": 19.493333,
+        "movementBegan": 20.165,
+        "up": 20.913333,
+        "frames": {
+          "rest": 19.493333,
+          "held": 20.068333,
+          "mid": 20.263333,
+          "dragged": 20.796667,
+          "releasing": 20.98,
+          "released": 21.413333
+        }
+      },
+      "switch-off": {
+        "down": 21.23,
+        "movementBegan": 21.896667,
+        "up": 22.661667,
+        "frames": {
+          "rest": 21.115,
+          "held": 21.798333,
+          "mid": 21.996667,
+          "dragged": 22.548333,
+          "releasing": 22.728333,
+          "released": 23.163333
+        }
+      }
+    }
+  }
+}

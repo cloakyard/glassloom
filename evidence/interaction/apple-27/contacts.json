@@ -1,0 +1,422 @@
+[
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "controls",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 3,
+    "contacts": 16,
+    "moved": 13,
+    "quiet400ms": 14,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection after": 5,
+      "slider move": 4,
+      "slider up": 2,
+      "slider after": 4,
+      "sliderEditing move": 4,
+      "sliderEditing after": 4,
+      "alerts after": 4
+    }
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "controls",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 3,
+    "contacts": 16,
+    "moved": 13,
+    "quiet400ms": 14,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection after": 5,
+      "slider move": 4,
+      "slider up": 2,
+      "slider after": 4,
+      "sliderEditing move": 4,
+      "sliderEditing after": 4,
+      "alerts after": 4
+    }
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "controls",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 2,
+    "contacts": 16,
+    "moved": 13,
+    "quiet400ms": 14,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection after": 5,
+      "sliderEditing move": 4,
+      "sliderEditing after": 4,
+      "slider move": 4,
+      "slider up": 2,
+      "slider after": 4,
+      "alerts after": 4
+    }
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "controls",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 2,
+    "contacts": 16,
+    "moved": 13,
+    "quiet400ms": 14,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection after": 5,
+      "slider move": 4,
+      "slider up": 2,
+      "slider after": 4,
+      "sliderEditing move": 4,
+      "sliderEditing after": 4,
+      "alerts after": 4
+    }
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "menu",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 2,
+    "contacts": 18,
+    "moved": 7,
+    "quiet400ms": 5,
+    "cancelled": 0,
+    "bindingChanges": {}
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "menu",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 2,
+    "contacts": 18,
+    "moved": 7,
+    "quiet400ms": 5,
+    "cancelled": 0,
+    "bindingChanges": {}
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "menu",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 3,
+    "contacts": 18,
+    "moved": 7,
+    "quiet400ms": 5,
+    "cancelled": 0,
+    "bindingChanges": {}
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "menu",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 3,
+    "contacts": 18,
+    "moved": 7,
+    "quiet400ms": 5,
+    "cancelled": 0,
+    "bindingChanges": {}
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "presentations",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 3,
+    "contacts": 10,
+    "moved": 1,
+    "quiet400ms": 1,
+    "cancelled": 0,
+    "bindingChanges": {}
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "presentations",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 3,
+    "contacts": 10,
+    "moved": 1,
+    "quiet400ms": 1,
+    "cancelled": 0,
+    "bindingChanges": {}
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "presentations",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 2,
+    "contacts": 10,
+    "moved": 1,
+    "quiet400ms": 1,
+    "cancelled": 0,
+    "bindingChanges": {}
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "presentations",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 2,
+    "contacts": 10,
+    "moved": 1,
+    "quiet400ms": 1,
+    "cancelled": 0,
+    "bindingChanges": {}
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "tabs",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 3,
+    "role": "calibration",
+    "contacts": 29,
+    "moved": 20,
+    "quiet400ms": 25,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection up": 23
+    }
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "tabs",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 3,
+    "role": "calibration",
+    "contacts": 29,
+    "moved": 20,
+    "quiet400ms": 25,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection up": 23
+    }
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "tabs",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 2,
+    "role": "calibration",
+    "contacts": 29,
+    "moved": 20,
+    "quiet400ms": 25,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection up": 23
+    }
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "tabs",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 2,
+    "role": "calibration",
+    "contacts": 29,
+    "moved": 20,
+    "quiet400ms": 25,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection up": 23
+    }
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "tabs",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 3,
+    "role": "held-out",
+    "contacts": 29,
+    "moved": 20,
+    "quiet400ms": 25,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection up": 23
+    }
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "tabs",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 3,
+    "role": "held-out",
+    "contacts": 29,
+    "moved": 20,
+    "quiet400ms": 25,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection up": 23
+    }
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "tabs",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 2,
+    "role": "held-out",
+    "contacts": 29,
+    "moved": 20,
+    "quiet400ms": 25,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection up": 23
+    }
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "tabs",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 2,
+    "role": "held-out",
+    "contacts": 29,
+    "moved": 20,
+    "quiet400ms": 25,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection up": 23
+    }
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "sliders",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 3,
+    "contacts": 7,
+    "moved": 4,
+    "quiet400ms": 6,
+    "cancelled": 0,
+    "bindingChanges": {}
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "sliders",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 3,
+    "contacts": 7,
+    "moved": 4,
+    "quiet400ms": 6,
+    "cancelled": 0,
+    "bindingChanges": {}
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "sliders",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 2,
+    "contacts": 7,
+    "moved": 4,
+    "quiet400ms": 6,
+    "cancelled": 0,
+    "bindingChanges": {}
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "sliders",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 2,
+    "contacts": 7,
+    "moved": 4,
+    "quiet400ms": 6,
+    "cancelled": 0,
+    "bindingChanges": {}
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "controls",
+    "backdrop": "uniform",
+    "reduceMotion": true,
+    "scale": 3,
+    "contacts": 6,
+    "moved": 6,
+    "quiet400ms": 6,
+    "cancelled": 0,
+    "bindingChanges": {}
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "controls",
+    "backdrop": "uniform",
+    "reduceMotion": false,
+    "scale": 3,
+    "contacts": 6,
+    "moved": 6,
+    "quiet400ms": 6,
+    "cancelled": 0,
+    "bindingChanges": {}
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "controls",
+    "backdrop": "uniform",
+    "reduceMotion": true,
+    "scale": 2,
+    "contacts": 6,
+    "moved": 6,
+    "quiet400ms": 6,
+    "cancelled": 0,
+    "bindingChanges": {}
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "controls",
+    "backdrop": "uniform",
+    "reduceMotion": false,
+    "scale": 2,
+    "contacts": 6,
+    "moved": 6,
+    "quiet400ms": 6,
+    "cancelled": 0,
+    "bindingChanges": {}
+  }
+]

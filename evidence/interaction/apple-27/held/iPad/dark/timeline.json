@@ -1,0 +1,242 @@
+{
+  "scale": 2,
+  "exploratory": true,
+  "movieSeconds": {
+    "press": {
+      "input": {
+        "samples": 16,
+        "duration": 1.25,
+        "travelPt": 19.0,
+        "firstMove": 0.5166666666666515,
+        "halfTravel": 0.6166666666665606
+      },
+      "down": 12.176667,
+      "movementBegan": 12.698333,
+      "up": 13.433333,
+      "frames": {
+        "held": 12.598333
+      }
+    },
+    "leave": {
+      "input": {
+        "samples": 112,
+        "duration": 2.84946904166668,
+        "travelPt": 148.77197084574996,
+        "firstMove": 0.5166666666666515,
+        "halfTravel": 1.3901260694526354
+      },
+      "down": 14.493333,
+      "movementBegan": 15.015,
+      "up": 17.35,
+      "frames": {
+        "held": 14.915
+      }
+    },
+    "picker-forward": {
+      "input": {
+        "samples": 130,
+        "duration": 3.099999999999909,
+        "travelPt": 168.0,
+        "firstMove": 0.5166666666666515,
+        "halfTravel": 1.5166666666666515
+      },
+      "down": 18.37,
+      "movementBegan": 18.886667,
+      "up": 21.473333,
+      "frames": {
+        "held": 18.8
+      }
+    },
+    "picker-return": {
+      "input": {
+        "samples": 131,
+        "duration": 3.099999999999909,
+        "travelPt": 168.0,
+        "firstMove": 0.5166666666666515,
+        "halfTravel": 1.5166666666666515
+      },
+      "down": 23.021667,
+      "movementBegan": 23.551667,
+      "up": 26.123333,
+      "frames": {
+        "held": 23.468333
+      }
+    },
+    "picker-repeat-forward": {
+      "input": {
+        "samples": 130,
+        "duration": 3.099999999999909,
+        "travelPt": 168.0,
+        "firstMove": 0.5166666666666515,
+        "halfTravel": 1.5166666666666515
+      },
+      "down": 27.59,
+      "movementBegan": 28.118333,
+      "up": 30.71,
+      "frames": {
+        "held": 28.035
+      }
+    },
+    "picker-repeat-return": {
+      "input": {
+        "samples": 130,
+        "duration": 3.099999999999909,
+        "travelPt": 168.0,
+        "firstMove": 0.5166666666666515,
+        "halfTravel": 1.5166666666666515
+      },
+      "down": 32.106667,
+      "movementBegan": 32.636667,
+      "up": 35.223333,
+      "frames": {
+        "held": 32.551667
+      }
+    },
+    "slider-forward": {
+      "input": {
+        "samples": 35,
+        "duration": 1.066666666666606,
+        "travelPt": 65.5,
+        "firstMove": 0.5166666666666515,
+        "halfTravel": 0.7649999999999864
+      },
+      "down": 38.85,
+      "movementBegan": 39.366667,
+      "up": 39.92,
+      "frames": {
+        "held": 39.285
+      }
+    },
+    "slider-return": {
+      "input": {
+        "samples": 35,
+        "duration": 1.066666666666606,
+        "travelPt": 66.0,
+        "firstMove": 0.5166666666666515,
+        "halfTravel": 0.7666666666666515
+      },
+      "down": 42.201667,
+      "movementBegan": 42.716667,
+      "up": 43.271667,
+      "frames": {
+        "held": 42.633333
+      }
+    },
+    "slider-repeat-forward": {
+      "input": {
+        "samples": 15,
+        "duration": 0.716666666666697,
+        "travelPt": 65.5,
+        "firstMove": 0.5166666666666515,
+        "halfTravel": 0.5993589743591113
+      },
+      "down": 45.551667,
+      "movementBegan": 46.088333,
+      "up": 46.291667,
+      "frames": {
+        "held": 46.001667
+      }
+    },
+    "slider-repeat-return": {
+      "input": {
+        "samples": 15,
+        "duration": 0.716666666666697,
+        "travelPt": 66.0,
+        "firstMove": 0.5166666666666515,
+        "halfTravel": 0.5989996250000331
+      },
+      "down": 48.816667,
+      "movementBegan": 49.333333,
+      "up": 49.525,
+      "frames": {
+        "held": 49.25
+      }
+    },
+    "switch-on": {
+      "input": {
+        "samples": 30,
+        "duration": 1.433333333333394,
+        "travelPt": 34.0,
+        "firstMove": 0.5166666666666515,
+        "halfTravel": 0.7083333333333712
+      },
+      "down": 51.858333,
+      "movementBegan": 52.383333,
+      "up": 53.305,
+      "frames": {
+        "held": 52.3
+      }
+    },
+    "switch-off": {
+      "input": {
+        "samples": 30,
+        "duration": 1.433333333333394,
+        "travelPt": 34.0,
+        "firstMove": 0.5166666666666515,
+        "halfTravel": 0.7083333333333712
+      },
+      "down": 54.751667,
+      "movementBegan": 55.283333,
+      "up": 56.255,
+      "frames": {
+        "held": 55.2
+      }
+    },
+    "switch-short": {
+      "input": {
+        "samples": 12,
+        "duration": 1.1332944583334665,
+        "travelPt": 10.0,
+        "firstMove": 0.5166666666666515,
+        "halfTravel": 0.5611111111110555
+      },
+      "down": 57.621667,
+      "movementBegan": 58.188333,
+      "up": 58.77,
+      "frames": {
+        "held": 58.113333
+      }
+    }
+  },
+  "heldSpacing": {
+    "picker-forward": {
+      "abovePt": 38.45,
+      "belowPt": 38.608
+    },
+    "picker-return": {
+      "abovePt": 38.586,
+      "belowPt": 38.668
+    },
+    "picker-repeat-forward": {
+      "abovePt": 38.549,
+      "belowPt": 38.614
+    },
+    "picker-repeat-return": {
+      "abovePt": 38.553,
+      "belowPt": 38.746
+    },
+    "slider-forward": {
+      "abovePt": 30.16,
+      "belowPt": 30.062
+    },
+    "slider-return": {
+      "excluded": "Slider stripes too close to the bevel"
+    },
+    "slider-repeat-forward": {
+      "abovePt": 30.173,
+      "belowPt": 30.0
+    },
+    "slider-repeat-return": {
+      "abovePt": 29.77,
+      "belowPt": 30.051
+    },
+    "switch-on": {
+      "abovePt": 18.929,
+      "belowPt": 18.153
+    },
+    "switch-short": {
+      "abovePt": 18.63,
+      "belowPt": 18.474
+    }
+  }
+}
