@@ -1,0 +1,81 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import audit_interactions as audit
+
+
+def point(phase, t, x=0):
+    return dict(phase=phase, seconds=t, x=x, y=1)
+
+
+class InteractionAuditTests(unittest.TestCase):
+    def test_each_target_has_a_review_without_inheriting_fixture_coverage(self):
+        groups = audit.components.load_catalog()
+        rows = {row["component"]: row for row in audit.inventory(groups)}
+        self.assertEqual(set(rows), {i["name"] for g in groups if not g.get("reference") for i in g["items"]})
+        self.assertEqual(set(rows["Slider"]["scripted"]), {"native", "study", "sliders"})
+        self.assertEqual(rows["Tab"]["scripted"], rows["TabView"]["scripted"])
+        self.assertEqual(rows["ProgressView"]["scripted"], {})
+        self.assertEqual(rows["ProgressView"]["staticFixture"]["page"], "writing")
+        self.assertEqual(rows["contextMenu"]["staticFixture"]["scope"], "configured")
+        self.assertEqual(rows["swipeActions"]["staticFixture"]["scope"], "configured")
+        self.assertEqual(set(rows["swipeActions"]["scripted"]), {"catalog"})
+        self.assertIn("catalog", rows["Button"]["scripted"])
+        self.assertEqual(rows["MenuBarExtra"]["staticFixture"]["scope"], "excluded")
+        self.assertEqual(rows["EditButton"]["scripted"], {})
+        self.assertTrue(rows["EditButton"]["rust"]["GlassButton::edit"].endswith("/button.rs"))
+        with self.assertRaisesRegex(ValueError, "NewControl"):
+            list(audit.inventory(groups + [{"items": [{"name": "NewControl"}]}]))
+
+    def test_shared_helpers_exclude_their_definitions(self):
+        users = dict(audit.shared_calls())
+        self.assertIn("slider.rs", users["spring::lift"])
+        self.assertIn("switch.rs", users["spring::lift"])
+        self.assertIn("picker.mjs", users["selectionMotion"])
+        self.assertIn("switch.mjs", users["selectionMotion"])
+        self.assertNotIn("selection-motion.mjs", users["selectionMotion"])
+
+    def test_move_back_to_origin_and_cancellation_are_retained(self):
+        down = point("down", 0)
+        event = audit.contact([down, point("move", .1), point("move", .5, 3),
+                               point("move", .5), point("cancel", .6)])
+        self.assertEqual(event, dict(quietMs=500, moved=True, end="cancel", lastMoveToEndMs=100,
+                                     bindingChanges=None, pressReadings=0, releaseReadings=0))
+        self.assertFalse(audit.contact([down, point("up", .7, 15)])["moved"])
+        for invalid in ([down], [down, point("move", .3), point("up", .1)],
+                        [down, point("up", .1, float("nan"))]):
+            with self.assertRaises(ValueError):
+                audit.contact(invalid)
+
+    def test_binding_changes_are_distinct_from_the_contact_path(self):
+        def reading(value):
+            return {"bindings": {"selection": value}}
+        down, move, up = point("down", 0), point("move", .4, 50), point("up", .5, 55)
+        down.update(reading(0))
+        up.update(reading(1), afterRelease=reading(1), releaseMotion=[reading(1), reading(2)])
+        self.assertEqual(audit.contact([down, move, up])["bindingChanges"], {"selection": ["up", "after"]})
+        move.update(reading(1))
+        self.assertEqual(audit.contact([down, move, up])["bindingChanges"], {"selection": ["move", "after"]})
+
+    def test_simulator_input_keeps_conditions_and_rejects_earlier_runtimes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            mode = Path(temp) / "light"
+            mode.mkdir()
+            conditions = mode / "conditions.json"
+            (mode / "gesture-1.json").write_text(json.dumps([point("down", 0), point("up", .8)]))
+            for version in ("27.3", "26.5"):
+                settings = dict(os=f"Version {version} (Build example)", platform="iPadOS")
+                conditions.write_text(json.dumps(settings))
+                if version == "27.3":
+                    result, = audit.traces(mode.parent)
+                    self.assertEqual(result["conditions"], settings)
+                    self.assertEqual(result["contacts"]["gesture-1.json"]["quietMs"], 800)
+                else:
+                    with self.assertRaisesRegex(ValueError, "27"):
+                        list(audit.traces(mode.parent))
+
+
+if __name__ == "__main__":
+    unittest.main()
