@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 
 @main
 struct Catalog: App {
+    @UIApplicationDelegateAdaptor(ToolbarMenuObserver.self) private var menuObserver
     private let shortcuts = ProcessInfo.processInfo.environment["CATALOG_PAGE"] == "shortcuts"
     @State private var command = "No command"
     var body: some Scene {
@@ -27,7 +28,9 @@ struct Catalog: App {
             }
             SidebarCommands()
             InspectorCommands()
-            ToolbarCommands()
+            if ProcessInfo.processInfo.environment["CATALOG_OMIT_TOOLBAR"] != "1" {
+                ToolbarCommands()
+            }
             TextEditingCommands()
             TextFormattingCommands()
         }

@@ -4,10 +4,11 @@ import XCTest
 import UIKit
 
 final class CatalogTests: XCTestCase {
-    private func launch(_ page: String, test: String = #function) -> XCUIApplication {
+    private func launch(_ page: String, test: String = #function, omitToolbar: Bool = false) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchEnvironment["CATALOG_PAGE"] = page
+        if omitToolbar { app.launchEnvironment["CATALOG_OMIT_TOOLBAR"] = "1" }
         app.launchEnvironment["CATALOG_TEST_CASE"] = String(test.prefix { $0 != "(" })
         XCUIDevice.shared.orientation = .portrait
         app.launch()
@@ -1010,7 +1011,9 @@ final class CatalogTests: XCTestCase {
     }
 
     func testCommandPanels() {
-        let app = launchCommandPage("panelCommands")
+        let initial = ProcessInfo.processInfo.environment["CATALOG_FIRST_SHORTCUT"] == "1"
+        let app = initial ? launch("panelCommands") : launchCommandPage("panelCommands")
+        if initial { print("Catalog first shortcut without preparatory key") }
         let tablet = UIDevice.current.userInterfaceIdiom == .pad
         let pin = app.buttons["Pin stop"]
         let close = app.buttons["Close options"]
@@ -1029,6 +1032,7 @@ final class CatalogTests: XCTestCase {
         tap(pin)
         require(app.staticTexts["Pins 1"])
         app.typeKey("s", modifierFlags: [.command, .control])
+        if initial { capture("First sidebar shortcut") }
         if tablet {
             require(show)
             XCTAssertFalse(routes.isHittable)
@@ -1064,5 +1068,46 @@ final class CatalogTests: XCTestCase {
         require(app.staticTexts["Options hidden"])
         require(app.staticTexts["Pins 1"])
         capture("Restored after dismissal")
+    }
+
+    func testToolbarCommands() {
+        let tablet = UIDevice.current.userInterfaceIdiom == .pad
+        for enabled in [false, true] {
+            let app = launch("toolbarCommands", test: enabled ? #function : "toolbarBaseline", omitToolbar: !enabled)
+            require(app.buttons["Pin stop"])
+            // The keyboard creates the main menu lazily. Neither chord
+            // should hide the editor toolbar on these mobile layouts.
+            app.typeKey("t", modifierFlags: [.command, .option])
+            app.typeKey("t", modifierFlags: [.command, .control])
+            require(app.buttons["Pin stop"])
+            tap(app.buttons["Inspect commands"])
+            require(app.staticTexts[enabled ? "Registered Customize Toolbar…" : "No toolbar commands"])
+            tap(app.buttons["Toolbar menu"])
+            let dismiss = app.buttons["Dismiss menu"]
+            let customize = app.buttons["Customize Toolbar…"]
+            require(dismiss)
+            if enabled && tablet {
+                require(customize)
+                capture("Registered commands")
+                tap(customize)
+                require(app.navigationBars["Customize"])
+                require(app.staticTexts["Drag to remove items"])
+                capture("Editor controls")
+                tap(app.buttons["Done"].firstMatch)
+                XCTAssertTrue(app.navigationBars["Customize"].waitForNonExistence(timeout: 5))
+            } else {
+                XCTAssertFalse(customize.exists)
+                capture(enabled ? "Registered commands" : "Without toolbar commands")
+                tap(dismiss)
+            }
+            if !tablet {
+                tap(app.buttons["More"].firstMatch)
+                require(app.buttons["Find stop"].firstMatch)
+                if enabled { capture("Editor controls") }
+            }
+            tap(app.buttons["Find stop"].firstMatch)
+            require(app.staticTexts["Pins 0, searches 1"])
+            if enabled { capture("Editor action") }
+        }
     }
 }

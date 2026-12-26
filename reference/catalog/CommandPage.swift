@@ -31,6 +31,8 @@ struct CommandPage: View {
                     .focused($focused).frame(height: 100)
                 done
             }.padding()
+        case "toolbarCommands":
+            ToolbarCommandPage()
         case "panelCommands":
             NavigationSplitView(columnVisibility: $columns) {
                 VStack {
@@ -78,4 +80,67 @@ struct CommandPage: View {
 
     private var focusStatus: some View { Text(focused ? "Editing" : "Unfocused") }
     private var done: some View { Button("Done") { focused = false }.buttonStyle(.glass) }
+}
+
+
+// Inspect the public main-menu group after SwiftUI installs its commands.
+// Keep the original menu elements and let UIKit choose the available actions.
+final class ToolbarMenuObserver: UIResponder, UIApplicationDelegate {
+    static var elements: [UIMenuElement]?
+
+    override func buildMenu(with builder: UIMenuBuilder) {
+        super.buildMenu(with: builder)
+        guard builder.system == .main,
+              ProcessInfo.processInfo.environment["CATALOG_PAGE"] == "toolbarCommands" else { return }
+        Self.elements = builder.menu(for: .toolbar)?.children ?? []
+    }
+}
+
+private struct ToolbarCommandPage: View {
+    @State private var pins = 0
+    @State private var finds = 0
+    @State private var menu: [UIMenuElement]?
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 20) {
+                Text("Pins \(pins), searches \(finds)")
+                Button("Inspect commands") { menu = ToolbarMenuObserver.elements }
+                if let menu {
+                    Text(menu.isEmpty ? "No toolbar commands" : "Registered " + menu.map(\.title).joined())
+                    ToolbarMenuButton(items: menu).frame(width: 180, height: 48)
+                }
+            }
+            .navigationTitle("Routes")
+            .toolbarRole(.editor)
+            .toolbar(id: "trip-editor") {
+                ToolbarItem(id: "pin", placement: .primaryAction) {
+                    Button("Pin stop", systemImage: "pin") { pins += 1 }
+                }
+                ToolbarItem(id: "search", placement: .secondaryAction) {
+                    Button("Find stop", systemImage: "magnifyingglass") { finds += 1 }
+                }
+                ToolbarItem(id: "route", placement: .secondaryAction) {
+                    Button("Map stop", systemImage: "map") { pins += 2 }
+                }
+            }
+        }
+    }
+}
+
+private struct ToolbarMenuButton: UIViewRepresentable {
+    let items: [UIMenuElement]
+
+    func makeUIView(context: Context) -> UIButton {
+        let button = UIButton(type: .system)
+        button.setTitle("Toolbar menu", for: .normal)
+        button.showsMenuAsPrimaryAction = true
+        return button
+    }
+
+    func updateUIView(_ button: UIButton, context: Context) {
+        // Keep a visible dismissal action even if the system omits every
+        // toolbar command in the compact layout.
+        button.menu = UIMenu(children: items + [UIAction(title: "Dismiss menu") { _ in }])
+    }
 }

@@ -29,7 +29,8 @@ class InteractionAuditTests(unittest.TestCase):
         self.assertIn("dwell", rows["Button"]["scripted"])
         self.assertIn("transitions", rows["Button"]["scripted"])
         self.assertEqual(set(rows["EditButton"]["scripted"]), {"catalog"})
-        for name in ("InspectorCommands", "SidebarCommands", "TextEditingCommands", "TextFormattingCommands"):
+        for name in ("InspectorCommands", "SidebarCommands", "TextEditingCommands",
+                     "TextFormattingCommands", "ToolbarCommands"):
             self.assertEqual(rows[name]["staticFixture"]["scope"], "configured")
             self.assertEqual(set(rows[name]["scripted"]), {"catalog"})
         self.assertEqual(rows["HelpLink"]["scripted"], {})

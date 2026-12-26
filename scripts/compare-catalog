@@ -270,6 +270,9 @@ TESTS = {
     "testTextCommands": ("textCommands", {
         "TextFormattingCommands": "select all and toggle underline twice, checking the attributed text",
     }),
+    "testToolbarCommands": ("toolbarCommands", {
+        "ToolbarCommands": "compare the native menu with and without the group, open customization on iPad and check compact overflow on iPhone",
+    }),
     "testCommandPanels": ("panelCommands", {
         "SidebarCommands": "toggle the tablet sidebar and check compact detail stays in place on phone",
         "InspectorCommands": "open and close with the shortcut, then repeat with the toolbar",
@@ -387,7 +390,7 @@ def test_cases(nodes):
         yield from test_cases(node.get("children", ()))
 
 
-def interactions(device, family, folder, tests):
+def interactions(device, family, folder, tests, *, first_shortcut=False):
     expected = tests or list(TEST_PAGES)
     report = {
         "device": device_type(family),
@@ -395,6 +398,14 @@ def interactions(device, family, folder, tests):
         "plan": {test: {"page": TESTS[test][0], "targets": TESTS[test][1]} for test in expected},
         "modes": {},
     }
+    environment = os.environ.copy()
+    key = "TEST_RUNNER_CATALOG_FIRST_SHORTCUT"
+    environment.pop(key, None)
+    if first_shortcut:
+        if expected != ["testCommandPanels"]:
+            raise ValueError("Run the first shortcut in isolation")
+        environment[key] = "1"
+        report["preparatoryKey"] = False
     failed = False
     for mode in ("light", "dark"):
         # Start each panel experiment with fresh scene state. The runner owns
@@ -409,7 +420,7 @@ def interactions(device, family, folder, tests):
             command.append(f"-only-testing:CatalogTests/CatalogTests/{test}")
         started = time.time_ns()
         with (folder/f"{mode}-tests.log").open("w") as log:
-            status = subprocess.run(command, cwd=folder, stdout=log, stderr=subprocess.STDOUT).returncode
+            status = subprocess.run(command, cwd=folder, env=environment, stdout=log, stderr=subprocess.STDOUT).returncode
         results = json.loads(subprocess.check_output(
             ["xcrun", "xcresulttool", "get", "test-results", "tests", "--path", bundle]))
         cases = dict(test_cases(results["testNodes"]))
@@ -425,6 +436,10 @@ def interactions(device, family, folder, tests):
             re.search(r"\b27\.\d+", receipt["os"]) and
             (receipt["page"], receipt["appearance"], receipt["platform"]) == (TEST_PAGES[test], mode, platform)
             for test, receipt in receipts.items())
+        if first_shortcut:
+            log = (folder/f"{mode}-tests.log").read_text()
+            first = re.search(r"Type '([^']+)' key", log)
+            observed = observed and "Catalog first shortcut without preparatory key" in log and bool(first and first[1] == "s")
         failed |= bool(status) or not observed or cases != dict.fromkeys(expected, "Passed")
         print(mode, cases, "matching page conditions", observed, flush=True)
         pages = {receipt["page"]: receipt for receipt in receipts.values()}
@@ -594,7 +609,7 @@ def measure_indicators(folder):
     return rows
 
 
-def run(family, items, selected, testing, test, screenshots=False):
+def run(family, items, selected, testing, test, screenshots=False, first_shortcut=False):
     from PIL import Image, ImageDraw
 
     kind, version = device_type(family), runtime()
@@ -611,7 +626,7 @@ def run(family, items, selected, testing, test, screenshots=False):
     try:
         sim("bootstatus", device, "-b")
         if testing:
-            status = interactions(device, family, folder, test)
+            status = interactions(device, family, folder, test, first_shortcut=first_shortcut)
             if screenshots:
                 export_screenshots(folder)
             return status
@@ -652,6 +667,7 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--page", choices=[*PAGES, "files"], help="record a single page in both appearances")
     modes.add_argument("--interactions", action="store_true", help="run XCTest instead of page captures")
+    modes.add_argument("--first-shortcut", action="store_true", help="run the panel case alone without a preparatory arrow")
     modes.add_argument("--extract-screenshots", type=Path, metavar="RUN",
                        help="export named screenshots from an existing interaction run")
     modes.add_argument("--measure-indicators", type=Path, metavar="RUN", nargs="+",
@@ -659,6 +675,10 @@ if __name__ == "__main__":
     parser.add_argument("--screenshots", action="store_true", help="export screenshots after --interactions")
     parser.add_argument("--test", action="append", choices=TEST_PAGES, help="run just this case (repeatable)")
     args = parser.parse_args()
+    if args.first_shortcut:
+        if args.test:
+            parser.error("--first-shortcut runs the panel case alone")
+        args.interactions, args.test = True, ["testCommandPanels"]
     if (args.test or args.screenshots) and not args.interactions:
         parser.error("--test and --screenshots require --interactions")
     if (args.extract_screenshots or args.measure_indicators) and (args.family or args.check):
@@ -675,4 +695,4 @@ if __name__ == "__main__":
     else:
         if not args.family:
             parser.error("Choose iPhone, iPad or --check")
-        raise SystemExit(run(args.family, entries, args.page, args.interactions, args.test, args.screenshots))
+        raise SystemExit(run(args.family, entries, args.page, args.interactions, args.test, args.screenshots, args.first_shortcut))
