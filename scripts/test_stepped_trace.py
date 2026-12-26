@@ -21,6 +21,11 @@ class SteppedTraceTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "missing intermediate centers"):
             stepped["recording"](source, "light", "smooth-double")
 
+    def test_interrupted_hold_cannot_pass_on_its_final_still(self):
+        folder = evidence.parent/"apple-27/slider-pacing/interrupted/after"
+        with self.assertRaisesRegex(AssertionError, "drag-1.*unsettled frame.*sample age ms"):
+            stepped["recording"](folder, "dark", "smooth-double")
+
     def test_changed_step_rejected_even_with_correct_release(self):
         source = evidence/"stepped/first/light/smooth"
         with tempfile.TemporaryDirectory() as tmp:

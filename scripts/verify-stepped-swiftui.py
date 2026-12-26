@@ -54,12 +54,17 @@ def recording(folder, theme, mode, *, legacy=False):
         assert event["name"] == name and event["from"] == start and event["to"] == end
         assert last <= command[0] <= command[-1] <= event["end"] - 380
         held = sample(event["end"] - 10)
-        assert abs(center[held] - end) <= 1 and abs(width[held] - (19 if name in ("rest", "release") else 26)) <= 1
+        expected_width = 19 if name in ("rest", "release") else 26
+        assert abs(center[held] - end) <= 1 and abs(width[held] - expected_width) <= 1, (
+            folder, name, "unsettled frame", float(center[held]), float(width[held]),
+            "sample age ms", round(float(event["end"] - times[held]), 2))
         start, last = end, event["end"]
         if not name.startswith("drag"):
             assert len(command) == 1
             continue
-        assert len(command) == 10 and np.all((np.diff(command) >= 15) & (np.diff(command) < 60))
+        intervals = np.diff(command)
+        assert len(command) == 10 and np.all((intervals >= 15) & (intervals < 60)), (
+            folder, name, "invalid command spacing ms", intervals.tolist())
         # Match relative time inside each command interval, then the first 40 ms of settling.
         when = np.r_[np.concatenate([np.linspace(a, b, 4, endpoint=False)
                                      for a, b in zip(command, command[1:])]), command[-1] + np.arange(0, 41, 4)]
