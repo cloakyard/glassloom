@@ -88,6 +88,25 @@ class MotionReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "distinct probe"):
             review["shared_reference"](self.root, True)
 
+    def test_catches_use_the_actual_down_time_and_the_minimum_in_the_visible_interval(self):
+        folder = scripts.parent / "evidence/interaction/apple-27/slider-return/regrip"
+        for style, mode in (("regrip", "smooth"), ("regrip-double", "smooth-double")):
+            pairs = review["shared_reference"](folder, False, style)
+            for key, prior in pairs["pairedPrior"].items():
+                candidate = pairs["pairedCandidate"][key]
+                self.assertIs(prior["swiftui"], candidate["swiftui"])
+                trace = candidate[mode]
+                self.assertEqual(len(trace["events"]), 6)
+                recorded = json.loads((folder / style / key / "after/timeline.json").read_text())["events"]
+                for i, event in enumerate(trace["events"].values()):
+                    drop, catch = recorded[3 + 5*i:5 + 5*i]
+                    self.assertEqual(event["start"], catch["times"][0])
+                    self.assertEqual(event["gap"], event["start"] - drop["times"][0])
+                    self.assertEqual(event["end"], event["start"] + 220)
+                    frames = np.asarray(trace["frames"])
+                    a, b = np.searchsorted(frames[:, 0], [drop["times"][0], event["end"]], side="right")
+                    self.assertEqual(event["minimum"], frames[a-1:b, 2].min())
+
     def test_capture_metadata_is_inert_and_runs_share_an_os(self):
         label = "</script><script>unexpected()</script>"
         group = {"swiftui": {"os": label}, "smooth": {"os": label}}

@@ -4,6 +4,7 @@
 Supply --stepped and/or --continuous for the original recordings. To compare a
 revision, supply its --candidate-stepped and/or --candidate-continuous folder.
 Add --paired with a compare-slider-pacing archive to share a reference between builds.
+Add --regrip to inspect the return and catch at both buffering depths.
 This reads the measured row from each frame. It never packs or changes a run.
 """
 import argparse
@@ -108,10 +109,14 @@ def recording(folder, theme, mode, stepped):
         lag = timing(name, event, times, widths, centers)
         events[name] = {"start": commands[0], "last": commands[-1], "end": event["end"],
                         "timing": lag}
+    return trace(info["os"], events, times, centers, widths, rows)
+
+
+def trace(os_version, events, times, centers, widths, rows):
     # Lossless PNG with one row per presentation, including unchanged frames.
     png = io.BytesIO()
     Image.fromarray(rows).save(png, format="PNG")
-    return {"os": info["os"], "events": events, "frames": np.column_stack((times, centers, widths)).tolist(),
+    return {"os": os_version, "events": events, "frames": np.column_stack((times, centers, widths)).tolist(),
             "pixels": base64.b64encode(png.getvalue()).decode("ascii")}
 
 
@@ -135,22 +140,43 @@ def study(root, stepped):
     return captures
 
 
-def shared_reference(root, stepped):
+def regrip_trace(verify, folder, theme, mode):
+    run, _ = verify["recording"](folder, theme, mode)
+    events = {}
+    for i, leg in enumerate(run.legs):
+        start = leg["catch"]
+        events[f"catch-{i}"] = dict(start=start, last=start, end=start + verify["WINDOW_MS"],
+                                    gap=leg["gap"], pause=leg["drop"] - run.events[f"drag-{i}"][-1],
+                                    minimum=leg["trough"])
+    return trace(run.os, events, run.times, run.center, run.width, run.rows)
+
+
+def shared_reference(root, stepped, regrip=None):
     # In the alternating three-window study the two probes used the same
     # schedule. Build identity comes from the archive, not a mode name.
     hashes = json.loads((root / "builds.json").read_text())
     if not hashes.get("before") or not hashes.get("after") or hashes["before"] == hashes["after"]:
         raise ValueError("Expected two distinct probe builds")
+    # Load once per study. The verifier uses the raw frame reader here.
+    if regrip:
+        verify = runpy.run_path(str(Path(__file__).with_name("verify-slider-regrip.py")))
+    style = regrip or ("stepped" if stepped else "continuous")
+    mode = "smooth" if style == "regrip" else "smooth-double"
+
+    def read(folder, theme, mode):
+        return (regrip_trace(verify, folder, theme, mode) if regrip
+                else recording(folder, theme, mode, stepped))
+
     variants = {"pairedPrior": {}, "pairedCandidate": {}}
     for order in ("first", "reverse"):
         for theme in ("light", "dark"):
             key = f"{order}/{theme}"
-            folder = root / ("stepped" if stepped else "continuous") / key
-            native = recording(folder / "swiftui", theme, "swiftui", stepped)
+            folder = root / style / key
+            native = read(folder / "swiftui", theme, "swiftui")
             for name, version in (("pairedPrior", "before"), ("pairedCandidate", "after")):
                 variants[name][key] = {
                     "swiftui": native,
-                    "smooth-double": recording(folder / version, theme, "smooth-double", stepped),
+                    mode: read(folder / version, theme, mode),
                 }
     return variants
 
@@ -173,10 +199,11 @@ def main():
         parser.add_argument("--" + name, type=Path)
         parser.add_argument("--candidate-" + name, type=Path)
     parser.add_argument("--paired", type=Path, help="Shared SwiftUI reference from compare-slider-pacing")
+    parser.add_argument("--regrip", type=Path, help="Paired interrupted returns from compare-slider-pacing --regrip")
     parser.add_argument("--output", type=Path, default=Path("target/slider-motion.html"))
     args = parser.parse_args()
-    if not (args.stepped or args.continuous) or args.output.suffix.lower() != ".html":
-        parser.error("Supply --stepped or --continuous and an HTML destination")
+    if not (args.regrip or args.stepped or args.continuous) or args.output.suffix.lower() != ".html":
+        parser.error("Supply a motion study and an HTML destination")
     studies = {}
     for name in ("stepped", "continuous"):
         original, candidate = getattr(args, name), getattr(args, "candidate_" + name)
@@ -188,6 +215,9 @@ def main():
                 studies[name]["candidate"] = study(candidate, name == "stepped")
             if args.paired:
                 studies[name].update(shared_reference(args.paired, name == "stepped"))
+    if args.regrip:
+        for kind in ("regrip", "regrip-double"):
+            studies[kind] = shared_reference(args.regrip, False, kind)
     write_report(studies, args.output)
     print(args.output)
 
@@ -302,10 +332,11 @@ details p{margin-bottom:10px;max-width:100ch}
 const $=id=>document.getElementById(id);
 const {os,studies}=JSON.parse($("trace").textContent);
 const chart=$("chart"), cursor=$("cursor");
-const displays={stepped:"Stepped",continuous:"Continuous",light:"Light",dark:"Dark",first:"First",reverse:"Second",reduced:"Reduced",
+const displays={regrip:"Re-grip · 3 buffers","regrip-double":"Re-grip · 2 buffers",stepped:"Stepped",continuous:"Continuous",light:"Light",dark:"Dark",first:"First",reverse:"Second",reduced:"Reduced",
   prior:"Original",candidate:"Candidate",both:"Both full runs",shared:"Shared reference",smooth:"Smooth · default","smooth-double":"Smooth · double",
   layer:"Direct · early redraw",normal:"Direct · default","smooth-reduced":"Reduced motion",
   lift:"Press",slow:"Slow drag",fast:"Fast drag",back:"Reversal",release:"Release",relift:"Second press",drop:"Release in motion"};
+for(let i=0;i<6;i++)displays["catch-"+i]="Catch "+(i+1)+(i%2?" · left":" · right");
 for(let i=0;i<8;i++)displays["drag-"+i]="Drag "+(i+1)+(i%2?" · right":" · left");
 $("system").textContent="macOS "+os.replace(/^Version /,"")+" · Metal";
 function choices(id,keys,fallback){
@@ -319,12 +350,13 @@ function common(objects){
   return Object.keys(objects[0]).filter(k=>objects.every(obj=>Object.hasOwn(obj,k)));
 }
 function median(group,mode,id,phase){
+  const grip=phase.startsWith("catch-");
   const all=Object.values(group).filter(run=>run[mode]&&run[id]).flatMap(run=>
     Object.entries(run[id].events).filter(([name])=>phase.startsWith("drag-")?name.startsWith("drag-"):name===phase)
-      .map(([,event])=>event.timing));
+      .map(([,event])=>grip?event.minimum:event.timing));
   const scores=all.filter(Number.isFinite).sort((a,b)=>a-b), n=scores.length;
   const value=n?(scores[Math.floor((n-1)/2)]+scores[Math.floor(n/2)])/2:null;
-  return '<small>Median · '+n+'/'+all.length+'</small><b>'+(n?value.toFixed(1)+" ms":"Unavailable")+'</b>';
+  return '<small>Median · '+n+'/'+all.length+'</small><b>'+(n?value.toFixed(grip?2:1)+(grip?" pt":" ms"):"Unavailable")+'</b>';
 }
 function last(frames,ms){
   let lo=0,hi=frames.length;
@@ -349,14 +381,14 @@ function setup(change=""){
   const orders=pairs.filter(key=>key.endsWith("/"+theme)).map(key=>key.split("/")[0]);
   const order=choices("order",orders,"first"), runs=selected.map(group=>group[order+"/"+theme]);
   const mode=choices("mode",common(runs).filter(m=>m!=="swiftui"),"smooth-double");
-  const phase=choices("phase",Object.keys(runs[0][mode].events).filter(k=>k!=="out"&&k!=="return"),kind==="continuous"?"back":"drag-0");
-  const press=phase==="lift"||phase==="relift", release=phase==="release"||phase==="drop", turn=phase==="back";
-  if(!change||change==="phase"||change==="kind")measure=press||release?"width":"distance";
-  const metric=turn?"Turn time":press||release?"Half width":"Midpoint delay";
-  $("origin").textContent="0 ms · "+(turn?"first reverse command":press?"mouse down":release?"mouse up":"first drag command");
+  const phase=choices("phase",Object.keys(runs[0][mode].events).filter(k=>k!=="out"&&k!=="return"),kind==="continuous"?(studies.regrip?"drop":"back"):kind==="stepped"?"drag-0":"catch-1");
+  const grip=phase.startsWith("catch-"),press=phase==="lift"||phase==="relift", release=phase==="release"||phase==="drop", turn=phase==="back";
+  if(!change||change==="phase"||change==="kind")measure=grip||press||release?"width":"distance";
+  const metric=grip?"Minimum width":turn?"Turn time":press||release?"Half width":"Midpoint delay";
+  $("origin").textContent="0 ms · "+(grip?"second mouse down":turn?"first reverse command":press?"mouse down":release?"mouse up":"first drag command");
   $("limit").textContent=order==="reduced"?"This is a GPUI control override. No matching SwiftUI reduced recording is available.":
-    shared?"Both builds use the SwiftUI recording captured between them. Choose Both full runs to compare other tracking modes.":"";
-  $("help").textContent=(turn?"Turn time is the first captured maximum from 40 ms before to 70 ms after reversal.":
+    shared?"Both builds use the SwiftUI recording captured between them."+(canPair?" Choose Both full runs to compare other tracking modes.":""):"";
+  $("help").textContent=(grip?"Each card shows the pause after the drag and the gap before the catch. Minimum width covers release through 220 ms after the catch.":turn?"Turn time is the first captured maximum from 40 ms before to 70 ms after reversal.":
     press||release?"Half width is the first frame across 22.5 pt, halfway between the resting and held widths.":
     "Midpoint delay runs from the command at half travel to the first frame at or past that position.")+
     " Each strip shows the measured pixels. Time runs down and position runs left to right. The white line marks the selected instant.";
@@ -375,23 +407,25 @@ function setup(change=""){
       const card=document.createElement("section");
       card.className="card"+(native?" native":"")+(original?" prior":"");
       card.style.setProperty("--color","var(--"+color+")");
+      const reading=grip?event.minimum.toFixed(2)+" pt":event.timing===null?"Unavailable":event.timing.toFixed(1)+" ms";
+      const interval=grip?'<div class="meta"><small>Pause '+Math.round(event.pause)+' ms</small><small>Gap '+Math.round(event.gap)+' ms</small></div>':"";
       card.innerHTML='<h2>'+label+'</h2><div class="meta"><strong></strong><small></small></div>'+
         '<div class="strip"><canvas width="400" height="200" aria-hidden="true"></canvas><i></i></div>'+
-        '<div class="meta"><small>'+metric+'</small><b>'+(event.timing===null?"Unavailable":event.timing.toFixed(1)+" ms")+'</b></div>'+
-        '<div class="meta">'+median(selected[index],mode,id,phase)+'</div>';
+        '<div class="meta"><small>'+metric+'</small><b>'+reading+'</b></div>'+
+        '<div class="meta">'+median(selected[index],mode,id,phase)+'</div>'+interval;
       $("lanes").appendChild(card);
       traces.push({frames,rest,anchor,event,color,native,original,source,card});
     }
   }
-  const pre=t=>turn?t.anchor-t.source.events.out.start:phase==="drop"?t.anchor-t.source.events.return.start:0;
+  const pre=t=>grip?t.event.gap:turn?t.anchor-t.source.events.out.start:phase==="drop"?t.anchor-t.source.events.return.start:0;
   start=-Math.ceil(Math.max(...traces.map(pre))/20)*20-40;
-  end=Math.ceil(Math.max(...traces.map(t=>t.event.last-t.anchor))/20)*20+(measure==="width"?320:110);
+  end=Math.ceil(Math.max(...traces.map(t=>t.event.last-t.anchor))/20)*20+(grip?220:measure==="width"?320:110);
   const first=Math.ceil(Math.max(...traces.map(t=>t.frames[0][0]-t.anchor)));
   const final=Math.floor(Math.min(...traces.map(t=>Math.min(t.frames.at(-1)[0],t.event.end)-t.anchor)));
   start=Math.max(start,first);end=Math.min(end,final);
   cursor.min=start;cursor.max=end;
   cursor.value=change&&change!=="kind"&&change!=="phase"?previousTime:
-    turn?20:release||press?100:Math.round((traces[0].event.last-traces[0].anchor)*.55);
+    grip?20:turn?20:release||press?100:Math.round((traces[0].event.last-traces[0].anchor)*.55);
   for(const t of traces)strip(t,start,end);
   draw();
 }
