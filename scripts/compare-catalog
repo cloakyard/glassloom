@@ -351,9 +351,13 @@ def runtime():
     return choices[max(choices)]
 
 
-def build(folder, testing):
+def build(folder, testing, *, speed=False):
     for source in ("Catalog.swift", "GesturePage.swift", "ResponsePage.swift", "AdaptivePage.swift", "CommandPage.swift", "CatalogTests.swift", "project.yml"):
         shutil.copy(ROOT/"reference/catalog"/source, folder)
+    if speed:
+        # Replay the archived XCTest variant on the disposable copy only.
+        patch = ROOT/"evidence/interaction/apple-27/catalog/scroll-timing/speed.patch"
+        subprocess.run(["patch", "-f", "-F", "0", "-p3", "-i", patch], cwd=folder, check=True)
     subprocess.run(["xcodegen", "generate"], cwd=folder, check=True)
     subprocess.run(["xcodebuild", "-quiet", "-scheme", "Catalog", "-configuration", "Debug",
                     "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", "build",
@@ -442,14 +446,21 @@ def tracking_sequence(rows, light=None):
     return True
 
 
-def timing_sequence(rows, light=None):
+def timing_sequence(rows, light=None, *, speed_mode=None):
     """Validate delivered contact telemetry separately from requested dwell times."""
     middle = [150, 250, 350, 500]
     refine = [80, 100, 120, 135, 175, 200, 225, 720]
     expected = [(control, hold) for group in (middle, refine)
                 for control in ("Toggle", "Picker") for hold in group]
     expected += [(control, hold) for control in ("Slider", "SliderTrack") for hold in [80] + middle + [720]]
-    if [(row["control"], row["holdMs"]) for row in rows] != expected:
+    if speed_mode:
+        speeds = [("SliderTrack", hold, 300) for hold in (100, 120)]
+        if speed_mode == "light":
+            speeds += [(control, hold, speed) for speed in (150, 600)
+                       for control in ("Toggle", "Picker", "SliderTrack") for hold in (80, 100)]
+        if [(row["control"], row["holdMs"], row.get("speed")) for row in rows] != speeds:
+            return False
+    elif [(row["control"], row["holdMs"]) for row in rows] != expected:
         return False
     if light is not None and len(rows) != len(light):
         return False
@@ -471,11 +482,15 @@ def timing_sequence(rows, light=None):
                 or not 0 < sample["at1Ms"] <= sample["at10Ms"] <= sample["at17Ms"] < sample["endMs"]):
             return False
         previous_end = sample["origin"] + sample["endMs"]/1000
+    if speed_mode:
+        return True
     return frames["Slider"][0] == frames["SliderTrack"][0] and frames["Slider"][1] != frames["SliderTrack"][1]
 
 
-def interactions(device, family, folder, tests, *, first_shortcut=False):
+def interactions(device, family, folder, tests, *, first_shortcut=False, speed=False):
     plan = next((case for case in (SWEEP, TRACKING) if tests == list(case)), TESTS)
+    if speed and plan is not SWEEP:
+        raise ValueError("Run the speed contrast with the timing case alone")
     tracking = plan is not TESTS
     expected = tests or list(TEST_PAGES)
     report = {
@@ -487,13 +502,19 @@ def interactions(device, family, folder, tests, *, first_shortcut=False):
     environment = os.environ.copy()
     key = "TEST_RUNNER_CATALOG_FIRST_SHORTCUT"
     environment.pop(key, None)
+    if speed:
+        report["sourcePatch"] = "speed.patch"
+        report["plan"]["testScrollTiming"]["targets"] = dict(SWEEP["testScrollTiming"][1],
+                                                              Slider="Start on the bare track at 75% width")
     if first_shortcut:
         if expected != ["testCommandPanels"]:
             raise ValueError("Run the first shortcut in isolation")
         environment[key] = "1"
         report["preparatoryKey"] = False
     failed = False
-    for mode in ("light", "dark"):
+    for mode in (("dark", "light") if speed else ("light", "dark")):
+        if speed:
+            environment["TEST_RUNNER_CATALOG_SPEED_CONTRAST"] = "1" if mode == "light" else "0"
         # Avoid restoring an inspector or a previous document in the next
         # appearance. Only uninstall on this runner's disposable device.
         if mode == "dark" and {"testCommandPanels", "testDocumentScene"}.intersection(expected):
@@ -532,8 +553,15 @@ def interactions(device, family, folder, tests, *, first_shortcut=False):
             log = (folder/f"{mode}-tests.log").read_text()
             rows = [json.loads(line) for line in re.findall(r"^ScrollTracking (\{.*\})$", log, re.MULTILINE)]
             light = report["modes"].get("light", {}).get("tracking")
-            verify = timing_sequence if plan is SWEEP else tracking_sequence
-            observed = observed and verify(rows, light)
+            if speed:
+                observed = observed and timing_sequence(rows, speed_mode=mode)
+                if mode == "light":
+                    dark = report["modes"]["dark"]["tracking"]
+                    observed = observed and len(dark) == 2 and all(
+                        row[k] == other[k] for row, other in zip(rows, dark) for k in ("frame", "from", "to"))
+            else:
+                verify = timing_sequence if plan is SWEEP else tracking_sequence
+                observed = observed and verify(rows, light)
         failed |= bool(status) or not observed or cases != dict.fromkeys(expected, "Passed")
         print(mode, cases, "matching page conditions", observed, flush=True)
         pages = {receipt["page"]: receipt for receipt in receipts.values()}
@@ -705,14 +733,14 @@ def measure_indicators(folder):
     return rows
 
 
-def run(family, items, selected, testing, test, screenshots=False, first_shortcut=False):
+def run(family, items, selected, testing, test, screenshots=False, first_shortcut=False, speed=False):
     from PIL import Image, ImageDraw
 
     kind, version = device_type(family), runtime()
     (ROOT/"target").mkdir(exist_ok=True)
     folder = Path(tempfile.mkdtemp(prefix=f"catalog-{family}-", dir=ROOT/"target"))
     print(folder, flush=True)
-    app = build(folder, testing)
+    app = build(folder, testing, speed=speed)
     device = sim("create", "Glassloom catalog", kind, version)
     pages = [selected] if selected else list(dict.fromkeys(item["page"] for item in items.values() if item["page"]))
     report = dict(device=kind, runtime=version, input="Programmatic page launch, no touch or keyboard",
@@ -722,7 +750,7 @@ def run(family, items, selected, testing, test, screenshots=False, first_shortcu
     try:
         sim("bootstatus", device, "-b")
         if testing:
-            status = interactions(device, family, folder, test, first_shortcut=first_shortcut)
+            status = interactions(device, family, folder, test, first_shortcut=first_shortcut, speed=speed)
             if screenshots:
                 export_screenshots(folder)
             return status
@@ -766,6 +794,7 @@ if __name__ == "__main__":
     modes.add_argument("--first-shortcut", action="store_true", help="run the panel case alone without a preparatory arrow")
     modes.add_argument("--scroll-tracking", action="store_true", help="measure vertical and horizontal drags separately from the catalog")
     modes.add_argument("--scroll-timing", action="store_true", help="measure the effect of dwell and slider starting position")
+    modes.add_argument("--scroll-speed", action="store_true", help="repeat the rail timing and drag speed experiment")
     modes.add_argument("--extract-screenshots", type=Path, metavar="RUN",
                        help="export named screenshots from an existing interaction run")
     modes.add_argument("--measure-indicators", type=Path, metavar="RUN", nargs="+",
@@ -777,10 +806,10 @@ if __name__ == "__main__":
         if args.test:
             parser.error("--first-shortcut runs the panel case alone")
         args.interactions, args.test = True, ["testCommandPanels"]
-    if args.scroll_tracking or args.scroll_timing:
+    if args.scroll_tracking or args.scroll_timing or args.scroll_speed:
         if args.test:
             parser.error("Scroll measurements run in isolation")
-        args.interactions, args.test = True, list(SWEEP if args.scroll_timing else TRACKING)
+        args.interactions, args.test = True, list(TRACKING if args.scroll_tracking else SWEEP)
     if (args.test or args.screenshots) and not args.interactions:
         parser.error("--test and --screenshots require --interactions")
     if (args.extract_screenshots or args.measure_indicators) and (args.family or args.check):
@@ -797,4 +826,5 @@ if __name__ == "__main__":
     else:
         if not args.family:
             parser.error("Choose iPhone, iPad or --check")
-        raise SystemExit(run(args.family, entries, args.page, args.interactions, args.test, args.screenshots, args.first_shortcut))
+        raise SystemExit(run(args.family, entries, args.page, args.interactions, args.test,
+                             args.screenshots, args.first_shortcut, args.scroll_speed))

@@ -1,0 +1,67 @@
+--- a/reference/catalog/CatalogTests.swift
++++ b/reference/catalog/CatalogTests.swift
+@@ -151,13 +151,17 @@
+             ("Slider", app.sliders.firstMatch, 0.5, 0.93, "Alerts 0, range 1, level 100"),
+         ]
+         if sweep {
+-            controls.insert(contentsOf: Array(controls.prefix(2)), at: 2)
+-            controls.append(("SliderTrack", app.sliders.firstMatch, 0.75, 0.5, "Alerts 0, range 1, level 75"))
++            controls.removeLast()
++            let track = ("SliderTrack", app.sliders.firstMatch, CGFloat(0.75), CGFloat(0.5), "Alerts 0, range 1, level 75")
++            let group = controls + [track]
++            let contrast = ProcessInfo.processInfo.environment["CATALOG_SPEED_CONTRAST"] == "1"
++            controls = contrast ? [track] + group + group : [track]
+         }
+         for (index, item) in controls.enumerated() {
+             let (name, control, from, to, changed) = item
+             require(control)
+             XCTAssertTrue(control.isHittable)
++            let velocity = index == 0 ? 300 : index <= 3 ? 150 : 600
+             let frame = control.frame
+             func point(_ fraction: CGFloat) -> XCUICoordinate {
+                 origin.withOffset(CGVector(dx: frame.minX + frame.width * fraction, dy: frame.midY))
+@@ -166,10 +170,10 @@
+             func drag(_ phase: String, _ a: XCUICoordinate, _ b: XCUICoordinate, _ holdMs: Int) throws -> CGFloat {
+                 let before = bindings.label, counters = transitions.label
+                 a.press(forDuration: Double(holdMs) / 1000, thenDragTo: b,
+-                        withVelocity: 300, thenHoldForDuration: 0.55)
++                        withVelocity: XCUIGestureVelocity(rawValue: CGFloat(velocity)), thenHoldForDuration: 0.55)
+                 let moved = top - title.frame.midY
+                 var row: [String: Any] = [
+-                    "control": name, "phase": phase, "holdMs": holdMs, "scrollPt": moved,
++                    "control": name, "phase": phase, "speed": velocity, "holdMs": holdMs, "scrollPt": moved,
+                     "frame": [frame.minX, frame.minY, frame.width, frame.height],
+                     "from": [a.screenPoint.x, a.screenPoint.y], "to": [b.screenPoint.x, b.screenPoint.y],
+                     "before": before, "after": bindings.label,
+@@ -185,14 +189,12 @@
+                 print("ScrollTracking " + String(decoding: data, as: UTF8.self))
+                 return moved
+             }
+-            let middle = [150, 250, 350, 500]
+-            let refine = [80, 100, 120, 135, 175, 200, 225, 720]
+-            let holds = index < 2 ? middle : index < 4 ? refine : [80] + middle + [720]
++            let holds = index == 0 ? [100, 120] : [80, 100]
+             for hold in sweep ? holds : [80, 720] {
+                 let baseline = transitions.label
+                 let lift = start.withOffset(CGVector(dx: 0, dy: -148))
+                 let moved = try drag("up", start, lift, hold)
+-                capture("\(name) up \(hold) ms")
++                capture("\(name) up \(hold) ms at \(velocity)")
+                 if sweep {
+                     // Measure intermediate holds without assuming a timing
+                     // threshold. An effective scroll keeps all three values.
+@@ -219,10 +221,11 @@
+                 // during the shorter contact, without starting an edit.
+                 if sweep ? moved > 20 : (hold == 80 && name != "Slider") {
+                     XCTAssertGreaterThan(moved, 100)
+-                    XCTAssertLessThanOrEqual(moved, 148)
++                    // The fast swipe can advance beyond the 148 pt finger travel.
++                    if velocity != 600 { XCTAssertLessThanOrEqual(moved, 148) }
+                     // Restore the top using the empty leading gutter.
+-                    let blank = origin.withOffset(CGVector(dx: 32, dy: top))
+-                    blank.press(forDuration: 0.1, thenDragTo: blank.withOffset(CGVector(dx: 0, dy: 208)),
++                    let blank = origin.withOffset(CGVector(dx: 32, dy: 200))
++                    blank.press(forDuration: 0.1, thenDragTo: blank.withOffset(CGVector(dx: 0, dy: min(550, moved + 70))),
+                                 withVelocity: 450, thenHoldForDuration: 0.35)
+                 } else {
+                     XCTAssertEqual(moved, 0, accuracy: 1)
