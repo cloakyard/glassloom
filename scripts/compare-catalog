@@ -320,7 +320,56 @@ def interactions(device, family, folder, tests):
     return int(failed)
 
 
-def run(family, items, selected, testing, test):
+def export_screenshots(folder):
+    """Publish only the named PNG attachments from this report's passing cases."""
+    folder = folder.resolve()
+    report = json.loads((folder/"interactions.json").read_text())
+    if not report.get("plan") or not report.get("modes"):
+        raise ValueError(f"Missing interaction plan or results in {folder}")
+    index = folder/"screenshots.json"
+    # Ignore earlier exports, including partial runs. Publish the new list only
+    # after both appearances have been processed from fresh Xcode manifests.
+    index.unlink(missing_ok=True)
+    screenshots = {"light": [], "dark": []}
+    with tempfile.TemporaryDirectory(dir=folder) as temp:
+        for mode, names in screenshots.items():
+            result = report["modes"].get(mode)
+            if not result:
+                continue
+            raw = Path(temp)/mode
+            subprocess.run(["xcrun", "xcresulttool", "export", "attachments", "--filter", "*.png",
+                            "--path", folder/f"{mode}.xcresult", "--output-path", raw],
+                           check=True, stdout=subprocess.DEVNULL)
+            output = folder/mode
+            if output.is_symlink():
+                raise ValueError(f"Refusing to export through {output}")
+            output.mkdir(exist_ok=True)
+            for item in json.loads((raw/"manifest.json").read_text()):
+                test = item["testIdentifier"].rsplit("/", 1)[-1].removesuffix("()")
+                info = result.get("conditions", {}).get(test, {})
+                if (test not in report["plan"] or result["tests"].get(test) != "Passed"
+                        or info.get("page") != report["plan"][test]["page"] or info.get("appearance") != mode):
+                    continue
+                for attachment in item["attachments"]:
+                    if attachment["isAssociatedWithFailure"]:
+                        continue
+                    # Xcode appends _<ordinal>_<UUID>.png to the screenshot title.
+                    title = attachment["suggestedHumanReadableName"].rsplit("_", 2)[0]
+                    name = f"{test} {title}.png"
+                    source = raw/attachment["exportedFileName"]
+                    if (not title or Path(name).name != name or name in names or source.parent != raw
+                            or source.is_symlink() or source.suffix != ".png"):
+                        raise ValueError(f"Invalid or duplicate screenshot for {test} in {mode}")
+                    source.replace(output/name)
+                    names.append(name)
+            names.sort()
+        staged = Path(temp)/index.name
+        staged.write_text(json.dumps(screenshots, indent=2)+"\n")
+        staged.replace(index)
+    print(f"{sum(map(len, screenshots.values()))} screenshots · {index}")
+
+
+def run(family, items, selected, testing, test, screenshots=False):
     from PIL import Image, ImageDraw
 
     kind, version = device_type(family), runtime()
@@ -337,7 +386,10 @@ def run(family, items, selected, testing, test):
     try:
         sim("bootstatus", device, "-b")
         if testing:
-            return interactions(device, family, folder, test)
+            status = interactions(device, family, folder, test)
+            if screenshots:
+                export_screenshots(folder)
+            return status
         sim("install", device, app)
         receipt = Path(sim("get_app_container", device, BUNDLE, "data"))/"Library/Caches/conditions.json"
         for mode in ("light", "dark"):
@@ -375,15 +427,22 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--page", choices=[*PAGES, "files"], help="record a single page in both appearances")
     modes.add_argument("--interactions", action="store_true", help="run XCTest instead of page captures")
+    modes.add_argument("--extract-screenshots", type=Path, metavar="RUN",
+                       help="export named screenshots from an existing interaction run")
+    parser.add_argument("--screenshots", action="store_true", help="export screenshots after --interactions")
     parser.add_argument("--test", action="append", choices=TEST_PAGES, help="run just this case (repeatable)")
     args = parser.parse_args()
+    if (args.test or args.screenshots) and not args.interactions:
+        parser.error("--test and --screenshots require --interactions")
+    if args.extract_screenshots and (args.family or args.check):
+        parser.error("Use --extract-screenshots RUN by itself")
     entries = inventory()
     print("SwiftUI inventory", dict(Counter(item["scope"] for item in entries.values())))
     if args.check:
         print(f"Interaction plan: {len(TESTS)} cases covering {len(INTERACTIONS)} named targets")
+    elif args.extract_screenshots:
+        export_screenshots(args.extract_screenshots)
     else:
         if not args.family:
             parser.error("Choose iPhone, iPad or --check")
-        if args.test and not args.interactions:
-            parser.error("--test requires --interactions")
-        raise SystemExit(run(args.family, entries, args.page, args.interactions, args.test))
+        raise SystemExit(run(args.family, entries, args.page, args.interactions, args.test, args.screenshots))

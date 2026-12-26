@@ -8,8 +8,8 @@ expect English system labels. Run the commands from the repository root.
 ./scripts/compare-catalog --check
 ./scripts/compare-catalog iPhone
 ./scripts/compare-catalog iPad
-./scripts/compare-catalog iPhone --interactions
-./scripts/compare-catalog iPad --interactions
+./scripts/compare-catalog iPhone --interactions --screenshots
+./scripts/compare-catalog iPad --interactions --screenshots
 ```
 
 `--check` compares the page assignments with [the inventory](../../docs/swiftui-components.json)
@@ -48,12 +48,19 @@ window conditions keyed by case. The runner checks the OS, device family,
 appearance and page. A passing case requires all its assertions to hold.
 Several API names can share a single gesture.
 
-Open either result bundle in Xcode to inspect screenshot attachments. To
-extract the originals from a run saved in `$run`, use the Xcode command below.
+Add `--screenshots` to export the named PNGs from passing cases. To export
+from an existing run without starting a simulator, point `$run` at the directory
+containing `interactions.json`, `light.xcresult` and `dark.xcresult`.
 
 ```sh
-xcrun xcresulttool export attachments --path "$run/light.xcresult" --output-path "$run/light-attachments"
+./scripts/compare-catalog --extract-screenshots "$run"
 ```
+
+The exporter preserves the Xcode bundles and writes files such as
+`light/testJoinedGlass Joined glass.png`. Each export rebuilds
+`screenshots.json` from fresh Xcode attachment lists. The viewer ignores files
+outside that index. Open either bundle in Xcode to inspect other attachments
+and diagnose failures.
 
 ## Read the 27.3 results
 
@@ -107,17 +114,24 @@ and never reads the clipboard.
 ## Review pages alongside results
 
 Set `$phone` and `$tablet` to the printed **page capture** directories with
-their original PNGs. Use the saved interaction receipts below or substitute
-two new `interactions.json` files.
+their original PNGs. For the local screenshots, set `$phoneTests` and
+`$tabletTests` to the two **interaction run** directories. Each
+`--interactions` argument lets the viewer discover `screenshots.json` beside
+its receipt. Choose an attachment title to compare the same case side by side
+on both devices in both appearances. Several controls can share a case.
 
 ```sh
-records=evidence/interaction/apple-27/catalog
 python3 scripts/review-catalog.py --catalog "$phone" --catalog "$tablet" \
-  --interactions "$records/iPhone.json" --interactions "$records/iPad.json"
+  --interactions "$phoneTests/interactions.json" --interactions "$tabletTests/interactions.json"
 open target/catalog-review.html
+records=evidence/interaction/apple-27/catalog
 python3 scripts/audit_interactions.py \
   --interactions "$records/iPhone.json" --interactions "$records/iPad.json"
 ```
+
+For a results-only review, pass the two saved JSON receipts used in the audit
+to the viewer. The repository stores those receipts separately from local
+screenshots and result bundles.
 
 The index searches SwiftUI and Rust names and lists open checks. The audit
 groups controls by behavior and locates shared glass, contact and spring code.
