@@ -196,9 +196,7 @@ pub async fn check_drag_for_capture(handle: gpui::WindowHandle<Probe>, cx: &mut 
         handle
             .update(cx, |view, window, _| {
                 let bounds = view.strength_bounds.expect("strength track geometry");
-                let x = bounds.left()
-                    + px(15.)
-                    + (bounds.size.width - px(30.)) * (f32::from(percent) / 100.);
+                let x = glassloom::GlassSlider::thumb_center(bounds, f32::from(percent) / 100.);
                 crate::mac::strength_pointer(window, phase, point(x, bounds.center().y));
             })
             .unwrap();
@@ -263,9 +261,7 @@ pub async fn capture_slider(
         let (center, top) = handle
             .update(cx, |view, window, _| {
                 let bounds = view.strength_bounds.unwrap();
-                let x = bounds.left()
-                    + px(15.)
-                    + (bounds.size.width - px(30.)) * (percent as f32 / 100.);
+                let x = glassloom::GlassSlider::thumb_center(bounds, percent as f32 / 100.);
                 if let Some(phase) = phase {
                     crate::mac::strength_pointer(window, phase, point(x, bounds.center().y));
                 }
@@ -316,7 +312,7 @@ pub async fn capture_slider(
             handle
                 .update(cx, |view, window, _| {
                     let b = view.strength_bounds.unwrap();
-                    let x = b.left() + px(15.) + (b.size.width - px(30.)) * (target as f32 / 100.);
+                    let x = glassloom::GlassSlider::thumb_center(b, target as f32 / 100.);
                     crate::mac::strength_pointer(window, phase, point(x, b.center().y));
                 })
                 .unwrap();

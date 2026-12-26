@@ -16,13 +16,39 @@ type Editing = Rc<dyn Fn(bool, &mut Window, &mut App)>;
 
 impl GlassValueRange {
     fn at(self, bounds: Bounds<Pixels>, x: Pixels) -> f64 {
-        let fraction = (x - bounds.left() - px(15.)) / travel(bounds);
+        let rail = Rail::new(bounds);
+        let fraction = (x - rail.start) / rail.travel;
         self.snap(self.min + f64::from(fraction.clamp(0., 1.)) * self.span())
     }
 }
 
-fn travel(bounds: Bounds<Pixels>) -> Pixels {
-    (bounds.size.width - px(30.)).max(px(1.))
+// Keep pointer mapping, tracking, the cap and the tick marks in one
+// coordinate system. Lifting the cap never changes the available travel.
+struct Rail {
+    start: Pixels,
+    travel: Pixels,
+    overhang: Pixels,
+    tick_padding: Pixels,
+}
+
+impl Rail {
+    fn new(bounds: Bounds<Pixels>) -> Self {
+        // SwiftUI 27 on Mac paints edge to edge. The resting 20 pt cap
+        // stays inside the control, even on a continuous slider. Keep the
+        // existing spacing on hosts with different recorded geometry.
+        let flush = cfg!(target_os = "macos") && !crate::control_style::macos_26();
+        let inset = px(if flush { 10. } else { 15. });
+        Self {
+            start: bounds.left() + inset,
+            travel: (bounds.size.width - inset * 2.).max(px(1.)),
+            overhang: if flush { inset } else { px(0.) },
+            tick_padding: px(if flush { 0. } else { 1. }),
+        }
+    }
+
+    fn center(&self, fraction: f32) -> Pixels {
+        self.start + self.travel * fraction.clamp(0., 1.)
+    }
 }
 
 // The active rail changes on contact, independently of the spring, value
@@ -168,6 +194,13 @@ pub struct GlassSlider {
 }
 
 impl GlassSlider {
+    /// Horizontal center of the settled thumb in the control's bounds.
+    /// Pass the value range's normalized fraction. This excludes transient
+    /// tracking lag, so a pointer can target a stop even during animation.
+    pub fn thumb_center(bounds: Bounds<Pixels>, fraction: f32) -> Pixels {
+        Rail::new(bounds).center(fraction)
+    }
+
     /// Use this control's accessible name as the visible form label too.
     pub fn labeled(self) -> crate::GlassLabeledContent {
         crate::GlassLabeledContent::new(self.label.clone(), self).centered()
@@ -189,7 +222,7 @@ impl GlassSlider {
             editing: None,
             focus: None,
             disabled: false,
-            ticks: crate::control_style::macos_26(),
+            ticks: cfg!(target_os = "macos"),
             smooth_tracking: false,
             strength: 0.,
             opaque: false,
@@ -204,7 +237,7 @@ impl GlassSlider {
         self
     }
     /// Show tick marks below stepped values when there is space for them.
-    /// On macOS 26 the system style shows them by default.
+    /// On macOS the system style shows them by default.
     pub fn ticks(mut self, show: bool) -> Self {
         self.ticks = show;
         self
@@ -385,7 +418,7 @@ impl RenderOnce for GlassSlider {
                         s.follow,
                         scale.fraction(previous),
                         scale.fraction(next),
-                        travel(s.bounds),
+                        Rail::new(s.bounds).travel,
                         Instant::now(),
                     )
                 });
@@ -410,8 +443,9 @@ impl RenderOnce for GlassSlider {
         let face = canvas(
             |_bounds, _window, _| _window.insert_hitbox(_bounds, gpui::HitboxBehavior::Normal),
             move |bounds: Bounds<Pixels>, _hitbox, w, _cx| {
-                let length = travel(bounds);
-                let x = bounds.left() + px(15.);
+                let rail = Rail::new(bounds);
+                let length = rail.travel;
+                let x = rail.start;
                 let y = bounds.center().y;
                 let target = length * scale.fraction(value);
                 let now = Instant::now();
@@ -435,12 +469,19 @@ impl RenderOnce for GlassSlider {
                             .border_widths(px(2.)),
                     );
                 }
-                let filled = if muted { px(0.) } else { offset };
-                for (width, color) in [(length, track), (filled, accent)] {
+                let filled = if muted {
+                    px(0.)
+                } else {
+                    rail.overhang + offset
+                };
+                for (width, color) in [(length + rail.overhang * 2., track), (filled, accent)] {
                     if width > px(0.) {
                         w.paint_quad(
                             fill(
-                                Bounds::new(point(x, y - px(3.)), size(width, px(6.))),
+                                Bounds::new(
+                                    point(x - rail.overhang, y - px(3.)),
+                                    size(width, px(6.)),
+                                ),
                                 color.opacity(opacity),
                             )
                             .corner_radii(px(3.)),
@@ -450,10 +491,10 @@ impl RenderOnce for GlassSlider {
                 if self.ticks {
                     let mark = Hsla::from(rgb(if dark { 0xffffff } else { 0 }))
                         .opacity(if disabled { 0.075 } else { 0.20 });
-                    // The 21 marks span 252 pt under a 280 pt control.
                     let scale_factor = w.scale_factor();
-                    for at in tick_positions(scale, length + px(2.)) {
-                        let left = ((x + at - px(2.)) * scale_factor).round() / scale_factor;
+                    for at in tick_positions(scale, length + rail.tick_padding * 2.) {
+                        let left = x + at - rail.tick_padding - px(1.);
+                        let left = (left * scale_factor).round() / scale_factor;
                         w.paint_quad(
                             fill(
                                 Bounds::new(point(left, y + px(6.)), size(px(2.), px(2.))),
@@ -850,6 +891,24 @@ mod tests {
         assert_eq!(drag.resolve(scale, 38., &mut last), Some(37.125));
         assert_eq!(Input::Set(20.).resolve(scale, 37., &mut last), Some(20.));
         assert_eq!(drag.resolve(scale, 20., &mut last), Some(37.125));
+    }
+
+    #[test]
+    fn cap_positions_round_trip_through_the_pointer_map_at_every_stop() {
+        for width in [32., 140., 280., 408.] {
+            let bounds = Bounds::new(point(px(16.), px(0.)), size(px(width), px(26.)));
+            for scale in [discrete(0., 100., 5.), GlassValueRange::new(0.0..=100.)] {
+                for stop in 0..=20 {
+                    let value = (stop * 5) as f64;
+                    let x = GlassSlider::thumb_center(bounds, scale.fraction(value));
+                    assert!((scale.at(bounds, x) - value).abs() < 0.0001);
+                    if cfg!(target_os = "macos") && !crate::control_style::macos_26() {
+                        let expected = 26. + (width - 20.) * stop as f32 / 20.;
+                        assert!((x - px(expected)).abs() < px(0.0001));
+                    }
+                }
+            }
+        }
     }
 
     #[test]

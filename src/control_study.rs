@@ -335,11 +335,7 @@ impl Render for Specimen {
                                 (i % 5) as f64 / 4.,
                                 |_, _, _| {},
                             );
-                            let slider = if i >= 5 {
-                                slider.step(0.05).ticks(true)
-                            } else {
-                                slider
-                            };
+                            let slider = if i >= 5 { slider.step(0.05) } else { slider };
                             div().h(px(44.)).flex().items_center().child(slider)
                         }))
                     }));
@@ -381,7 +377,7 @@ impl Render for Specimen {
                 .items_center()
                 .justify_center()
                 .bg(rgb(0x388fa3))
-                .child(div().w(px(if stepped { 280. } else { 252. })).child(slider));
+                .child(div().w(px(if stepped { 272. } else { 252. })).child(slider));
         }
         if self.control == Control::Checkbox {
             let host =
