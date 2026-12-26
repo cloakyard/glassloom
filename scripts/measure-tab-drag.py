@@ -16,7 +16,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 reader = runpy.run_path(str(HERE/"measure-tab-press.py"))
-frames = runpy.run_path(str(HERE/"compare-tabs"))["frames"]
+movie = runpy.run_path(str(HERE/"compare-tabs"))
 SWEEPS = tuple(f"{speed}-{side}" for speed in ("sweep", "flick", "medium", "repeat", "fast")
                for side in ("forward", "back"))
 
@@ -88,13 +88,38 @@ def check_turn(name, contacts, targets):
     return 1 if centers[destination] > centers[origin] else -1
 
 
-def measure(recording, before, after, counts, turns=False, crops=None):
+def side_samples(contacts, before, after, direction):
+    """Align stamped press and release clocks separately from movement positions."""
+    for phase, contact in (("press", contacts[0]), ("release", contacts[-1])):
+        times = [p["elapsed"] for p in contact[phase+"Motion"]]
+        if any([p["elapsed"] for p in g[phase]] != times for g in (before, after)):
+            raise ValueError(f"Wrong {phase} clock for {before['name']}")
+        initial, origin, _ = TURNS[before["name"]]
+        for j, elapsed in enumerate(times):
+            if (phase == "press" and elapsed > .1) or (phase == "release" and j >= 9):
+                break
+            sample = dict(sweep=before["name"], phase=phase, packet=j, elapsed=elapsed,
+                          delivered=contact["delivered"]+elapsed, x=contact["x"],
+                          direction=direction if phase == "release" else (1 if origin > initial else -1))
+            for key, trace in (("before", before), ("after", after)):
+                lens = trace[phase][j]["lens"]
+                if lens is not None:
+                    sample[key] = (lens[0]+lens[2]/2, lens[2])
+            yield sample
+
+
+def side_summary(rows, builds):
+    return {phase: reader["summary"]([s for s in rows if s["phase"] == phase], builds)
+            for phase in ("press", "release")}
+
+
+def measure(recording, before, after, counts, turns=False, crops=None, sides=None):
     validate(before, after, turns)
     theme = before["conditions"]["backdrop"]
     if before["conditions"] != json.loads((recording/theme/"conditions.json").read_text()):
         raise ValueError("Movie and contact conditions differ")
     targets = [t["rect"] for t in before["targets"]]
-    directions = {}
+    directions, stamps = {}, {}
     for i, name in gestures(turns).items():
         contacts = json.loads((recording/theme/f"gesture-{i+1}.json").read_text())
         path = [(p["x"], p["delivered"]) for p in contacts if p["phase"] == "move" and "delivered" in p]
@@ -102,13 +127,30 @@ def measure(recording, before, after, counts, turns=False, crops=None):
             raise ValueError(f"Replay and recording have different {name} packets")
         if turns:
             directions[name] = check_turn(name, contacts, targets)
+            if sides is not None:
+                a, b = (study["gestures"][i] for study in (before, after))
+                for sample in side_samples(contacts, a, b, directions[name]):
+                    sample["theme"] = theme
+                    stamps[i, sample["phase"], sample["packet"]] = sample
+                    sides.append(sample)
         else:
             directions[name] = reader["direction"]("press-last" if name.endswith("forward") else "press-first", targets)
     scale = before["conditions"]["scale"]
     hits = set()
     if crops:
         (crops/theme).mkdir(parents=True, exist_ok=True)
-    for frame, (markers, bar) in enumerate(frames(recording/f"{theme}.mp4", before)):
+    for frame, (markers, bar) in enumerate(movie["frames"](recording/f"{theme}.mp4", before)):
+        if stamps and (key := movie["marker"](markers, scale)) in stamps:
+            row = stamps.pop(key)
+            row["frame"] = frame
+            if "before" in row and "after" in row:
+                native = reader["rim"](bar, scale, targets)
+                if native is not None:
+                    row["native"] = native
+                    if crops:
+                        name = "-".join(map(str, key))
+                        Image.fromarray(bar).save(crops/theme/f"{name}.webp", lossless=True)
+            continue
         stamp = marker(markers, scale, before["crop"][0], turns)
         if stamp is None:
             continue
@@ -151,8 +193,8 @@ def main():
     if args.crops and not (args.turns and args.json):
         parser.error("--crops requires --turns and --json")
     a, b = reader["load"](args.before), reader["load"](args.after)
-    counts = Counter()
-    rows = [r for theme in a for r in measure(args.recording, a[theme], b[theme], counts, args.turns, args.crops)]
+    counts, sides = Counter(), []
+    rows = [r for theme in a for r in measure(args.recording, a[theme], b[theme], counts, args.turns, args.crops, sides)]
     builds = {"before": a["dark"]["build"], "after": b["dark"]["build"]}
     totals = {}
     trials = tuple(gestures(args.turns).values())
@@ -172,7 +214,8 @@ def main():
         if args.turns:
             if a["dark"]["crop"] != a["light"]["crop"] or a["dark"]["targets"] != a["light"]["targets"]:
                 raise ValueError("Tab geometry changed across appearances")
-            report.update(crop=a["dark"]["crop"], targets=a["dark"]["targets"], samples=rows)
+            report.update(crop=a["dark"]["crop"], targets=a["dark"]["targets"], samples=rows,
+                          clocks=sides, phases=side_summary(sides, builds))
         args.json.write_text(json.dumps(report, indent=2, allow_nan=False)+"\n")
 
 

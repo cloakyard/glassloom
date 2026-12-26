@@ -56,6 +56,26 @@ class TabDragTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "contact path"):
                 reader["check_turn"](name, points, targets)
 
+    def test_press_and_lift_clocks_are_relative_to_independent_deliveries(self):
+        # The display clock is measured from delivery, not hardware contact.
+        down = dict(x=50, delivered=.012, pressMotion=[dict(elapsed=t) for t in (.02, .1, .11)])
+        up = dict(x=12, delivered=.4, releaseMotion=[dict(elapsed=.02*j) for j in range(1, 12)])
+        def bounds(samples):
+            return [dict(elapsed=p["elapsed"], lens=[8, 0, 22, 16]) for p in samples]
+        trace = dict(name="turn-home", press=bounds(down["pressMotion"]), release=bounds(up["releaseMotion"]))
+        after = deepcopy(trace)
+        after["release"][0]["lens"] = None
+        samples = list(reader["side_samples"]([down, up], trace, after, -1))
+        self.assertEqual(len(samples), 2 + 9)
+        self.assertAlmostEqual(samples[0]["delivered"], .032)
+        self.assertAlmostEqual(samples[2]["delivered"], .42)
+        self.assertEqual([r["direction"] for r in samples], [1]*2 + [-1]*9)
+        self.assertEqual(samples[2]["before"], (19, 22))
+        self.assertNotIn("after", samples[2])
+        after["release"][0]["elapsed"] += .001
+        with self.assertRaisesRegex(ValueError, "release clock"):
+            list(reader["side_samples"]([down, up], trace, after, -1))
+
     def test_same_coordinates_but_different_packet_times_are_rejected(self):
         sweeps = [dict(name=name, drag=[dict(x=45, delivered=.5)]) for name in reader["SWEEPS"]]
         before = dict(conditions={}, targets=[], gestures=[{}]*15+sweeps)
