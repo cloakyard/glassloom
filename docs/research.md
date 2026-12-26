@@ -974,8 +974,9 @@ For gestures 26–29 in the [first study](https://github.com/cloakyard/glassloom
 | iPhone 17, repeat | 19 | 9.2 → 4.0 pt | 6.1 → 2.3 pt |
 | iPhone 17, rebound | 12 | 9.5 → 5.6 pt | 7.2 → 3.7 pt |
 | iPad (A16), first | 11 | 10.1 → 2.8 pt | 6.5 → 1.7 pt |
+| iPad (A16), repeat | 10 | 9.7 → 3.3 pt | 6.8 → 1.5 pt |
 
-The first studies and the repeated phone switches informed calibration. On the return from Saved to Map at 294 ms the Web lens was still about 10 pt too wide. In 11 tablet samples before 100 ms, mean width error rose slightly, from 2.5 to 2.6 pt. Replaying the 58 repeated phone gestures matched selections and callback counts in Chromium, Firefox and WebKit. Physical display timing remains open.
+The first studies and the repeated phone switches informed calibration. The tablet repeat used unchanged settings. Only two of its ten frames were in light mode. On the phone return from Saved to Map at 294 ms the Web lens was still about 10 pt too wide. In 11 early tablet samples before 100 ms, mean width error rose from 2.5 to 2.6 pt. All 116 repeated gestures matched selections and callback counts in Chromium, Firefox and WebKit. Physical display timing remains open.
 
 ### Web button pressure
 
