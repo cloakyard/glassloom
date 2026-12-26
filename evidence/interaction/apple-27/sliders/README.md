@@ -10,18 +10,27 @@ The [Web controller](../../../../ports/web/slider.mjs) can opt into both deliver
 | iPad | 250 | 0.962 pt | 0.181 pt | 7/8 | 8/8 |
 | Both | 526 | 0.534 pt | 0.163 pt | 15/16 | 16/16 |
 
-On the [fast forward tablet stroke](iPad/dark/11-slider-repeat-forward.json), the crossing at 14.5 pt arrived with the 20.5 pt contact. The next delivered move reached 26.5 pt. SwiftUI started measuring travel there. The earlier controller started 6 pt too soon. The revised controller allows one additional outward move no larger than the step inside that packet. A reversal, jump, lift or another coalesced packet ends the allowance. This recording informed the change. Independent repeats of this packet pattern and physical touch remain open.
+On the [fast forward tablet stroke](iPad/dark/11-slider-repeat-forward.json), the crossing at 14.5 pt arrived with the 20.5 pt contact. The next delivered move reached 26.5 pt. SwiftUI started measuring travel there. The earlier controller started 6 pt too soon. The revised controller allows one additional outward move no larger than the step inside that packet. A reversal, jump, lift or another coalesced packet ends the allowance. This recording informed the change. The [independent repeat](repeat/README.md) matched all 16 landings but delivered the two contacts separately. This packet pattern and physical touch still need independent validation.
 
 When a move and lift arrive together, projection subtracts the travel already applied to the value. The [browser tests](../../../../site/scripts/test-touch-consumer.mjs) cover a coalesced reversal where 10 px of finger motion move the value by 7.5 px. That reversal is synthetic. The recorded drags all moved in one direction.
 
+## When the binding changes
+
+The [pickup diagnostic](../../../../site/scripts/slider-pickup.mjs) subtracts travel already visible in the SwiftUI binding from the preceding delivered contact’s displacement. This yields 10 pt across all eight iPhone strokes, even when the first recorded crossing is at 15 pt. The old diagnostic used a nearby sample as the origin, which could overstate pickup by 5 pt.
+
+Comparing the 247 moving SwiftUI readings with Web’s preceding packet gave a peak difference below 0.00001 pt. Comparing both bindings after the same packet gave a peak gap of 12.5 pt. This timing difference remains visible even when both land at the same position. The diagnostic does not change the landing checks.
+
 ## Reproduce
 
-With the site dependencies and Playwright browsers installed, run from the repository root. The baseline is `54b16221` and the revised slider is `f58b41be`. The measured Web build was `glassloom-62af17a1527f1772`.
+With the site dependencies and Playwright browsers installed, run from the repository root. The baseline is `54b16221` and the revised slider is `f58b41be`. The measured Web build was `glassloom-62af17a1527f1772`. The commands below replay only the original recordings. Passing the parent directory also includes the independent repeat.
 
 ```sh
 capture=evidence/interaction/apple-27/sliders
+node site/scripts/test-slider-pickup.mjs
 for engine in chromium firefox webkit; do
-  node site/scripts/replay-control-input.mjs "$capture" "$engine" --delivered-landings
+  for device in iPhone iPad; do
+    node site/scripts/replay-control-input.mjs "$capture/$device" "$engine" --delivered-landings
+  done
 done
 ```
 
