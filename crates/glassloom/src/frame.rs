@@ -70,11 +70,22 @@ pub fn window_backdrop(window: &Window) -> Option<gpui::Hsla> {
 /// appear after a newer layer update. Prefer ordinary GPUI scheduling
 /// when intermediate positions must stay in order.
 pub fn request_glass_frame(window: &Window) -> bool {
+    request_frame(window, false)
+}
+
+pub(crate) fn request_tracking_frame(window: &Window) {
+    request_frame(window, true);
+}
+
+fn request_frame(window: &Window, tracking: bool) -> bool {
     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
     {
         use raw_window_handle::{HasWindowHandle, RawWindowHandle};
         unsafe extern "C" {
-            fn gpg_request_glass_frame(host: *mut std::ffi::c_void) -> bool;
+            fn gpg_request_glass_frame(
+                host: *mut std::ffi::c_void,
+                two_drawables: *mut bool,
+            ) -> bool;
         }
         if window.confirmed_redraws() {
             return false;
@@ -87,11 +98,17 @@ pub fn request_glass_frame(window: &Window) -> bool {
         };
         // The borrowed handle keeps the NSView valid for this call. The
         // helper checks the UI thread and retains no pointer to the view.
-        unsafe { gpg_request_glass_frame(view.ns_view.as_ptr()) }
+        let mut two_drawables = false;
+        let requested =
+            unsafe { gpg_request_glass_frame(view.ns_view.as_ptr(), &mut two_drawables) };
+        if tracking && two_drawables {
+            window.request_tracking_frame();
+        }
+        requested
     }
     #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
     {
-        let _ = window;
+        let _ = (window, tracking);
         false
     }
 }

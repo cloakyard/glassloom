@@ -64,6 +64,7 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-glyph-definition.patch" \
         "$PWD/patches/gpui-0.2.2-glass-mip-generation.patch" \
         "$PWD/patches/gpui-0.2.2-glass-pacing.patch" \
+        "$PWD/patches/gpui-0.2.2-glass-input-frame.patch" \
         "$PWD/patches/gpui-0.2.2-glass-mip-depth.patch" \
         "$PWD/patches/gpui-0.2.2-glass-clear-shoulder.patch" \
         "$PWD/patches/gpui-0.2.2-glass-regular-rim.patch" \

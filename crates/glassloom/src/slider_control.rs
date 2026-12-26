@@ -429,9 +429,9 @@ impl RenderOnce for GlassSlider {
             if let Some((next, follow)) = next {
                 change(next, w, cx);
                 if follow {
-                    // A layer request is optional. GPUI's ordinary callback
-                    // also drives the response on two-buffer Macs and other hosts.
-                    crate::request_glass_frame(w);
+                    // The visual response uses the same curve whether or
+                    // not this window accepts an early frame.
+                    crate::frame::request_tracking_frame(w);
                 }
             }
         });

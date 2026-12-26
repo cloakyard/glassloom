@@ -33,15 +33,18 @@ bool gpg_window_backdrop(void *host, uint32_t *rgba) {
 
 // Coalesce with the current AppKit transaction. Never display synchronously
 // while GPUI still holds the mutable view.
-bool gpg_request_glass_frame(void *host) {
+bool gpg_request_glass_frame(void *host, bool *two_drawables) {
     if (![NSThread isMainThread]) return false;
     NSView *view = (__bridge NSView *)host;
     if (!view.window.isKeyWindow || view.isHiddenOrHasHiddenAncestor || !view.layer) return false;
     // AppKit transaction presentation with only two drawable slots can
-    // strand a stale frame after rapid reversals. Leave GPUI's normal
-    // display-link update pending. Read the live layer after replacements.
+    // strand a stale frame after rapid reversals. Report the live layer
+    // so interactive updates can use the existing display link instead.
     if ([view.layer isKindOfClass:CAMetalLayer.class] &&
-        ((CAMetalLayer *)view.layer).maximumDrawableCount == 2) return false;
+        ((CAMetalLayer *)view.layer).maximumDrawableCount == 2) {
+        *two_drawables = true;
+        return false;
+    }
     [view.layer setNeedsDisplay];
     return true;
 }

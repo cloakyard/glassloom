@@ -23,13 +23,24 @@ impl Presentation {
 }
 
 #[derive(Default)]
+enum Tracking {
+    #[default]
+    Idle,
+    Requested,
+    Drawing,
+    Submitted(Presentation),
+}
+
+#[derive(Default)]
 pub(crate) struct Pacing {
     current: Option<Presentation>,
+    tracking: Tracking,
 }
 
 impl Pacing {
     pub(crate) fn set_enabled(&mut self, enabled: bool) {
         if self.enabled() != enabled {
+            self.cancel_tracking();
             self.current = enabled.then(Presentation::default);
         }
     }
@@ -54,8 +65,46 @@ impl Pacing {
         !self.current.as_ref().is_some_and(Presentation::confirmed)
     }
 
-    pub(crate) fn receipt(&self) -> Option<Presentation> {
+    pub(crate) fn receipt(&mut self) -> Option<Presentation> {
+        // Only a successful encode can install a presentation callback.
+        if matches!(self.tracking, Tracking::Drawing) {
+            let frame = Presentation::default();
+            self.tracking = Tracking::Submitted(frame.clone());
+            return Some(frame);
+        }
         self.current.clone()
+    }
+
+    /// Merge successive input notifications into one main-queue wakeup.
+    pub(crate) fn request_tracking(&mut self) -> bool {
+        // Do not enqueue another early draw while both slots may be busy.
+        // A subsequent input still dirties the window for its regular tick.
+        if self.enabled()
+            || matches!(self.tracking, Tracking::Requested | Tracking::Drawing)
+            || matches!(&self.tracking, Tracking::Submitted(frame) if !frame.confirmed())
+        {
+            return false;
+        }
+        self.tracking = Tracking::Requested;
+        true
+    }
+
+    /// A two-drawable window can block waiting for the early frame to
+    /// present. Coalesce only the very next animation tick while it is
+    /// outstanding. A lost presentation callback cannot stall the window.
+    pub(crate) fn advanced_tick(&mut self) -> bool {
+        match std::mem::take(&mut self.tracking) {
+            Tracking::Requested => {
+                self.tracking = Tracking::Drawing;
+                false
+            }
+            Tracking::Submitted(frame) => !frame.confirmed(),
+            Tracking::Idle | Tracking::Drawing => false,
+        }
+    }
+
+    pub(crate) fn cancel_tracking(&mut self) {
+        self.tracking = Tracking::Idle;
     }
 }
 
@@ -101,5 +150,71 @@ mod tests {
         drop(first);
         frame.presented(4.);
         assert!(second.should_repeat());
+    }
+
+    #[test]
+    fn tracking_merges_input_and_only_one_unconfirmed_animation_tick() {
+        let mut pacing = Pacing::default();
+        assert!(pacing.request_tracking());
+        assert!(!pacing.request_tracking());
+        assert!(!pacing.advanced_tick());
+        let receipt = pacing.receipt().unwrap();
+        receipt.presented(0.);
+        assert!(pacing.advanced_tick());
+        assert!(!pacing.advanced_tick());
+        assert!(pacing.receipt().is_none() && pacing.should_repeat());
+
+        assert!(pacing.request_tracking());
+        assert!(!pacing.advanced_tick());
+        pacing.receipt().unwrap().presented(1.);
+        assert!(!pacing.advanced_tick());
+    }
+
+    #[test]
+    fn a_burst_cannot_queue_another_draw_until_the_slot_is_free() {
+        let mut pacing = Pacing::default();
+        assert!(pacing.request_tracking());
+        assert!(!pacing.advanced_tick());
+        assert!(!pacing.request_tracking());
+        let prior = pacing.receipt().unwrap();
+        assert!(!pacing.request_tracking());
+        prior.presented(1.);
+        assert!(pacing.request_tracking());
+        assert!(!pacing.advanced_tick());
+        let _new_frame = pacing.receipt().unwrap();
+        prior.presented(1.);
+        assert!(pacing.advanced_tick());
+        assert!(!pacing.advanced_tick());
+    }
+
+    #[test]
+    fn replacing_the_link_or_switching_policies_forgets_pending_tracking() {
+        let mut pacing = Pacing::default();
+        assert!(pacing.request_tracking());
+        pacing.cancel_tracking();
+        assert!(!pacing.advanced_tick());
+        assert!(pacing.receipt().is_none());
+
+        assert!(pacing.request_tracking());
+        assert!(!pacing.advanced_tick());
+        let prior = pacing.receipt().unwrap();
+        pacing.set_enabled(true);
+        prior.presented(1.);
+        assert!(pacing.should_repeat());
+        assert!(!pacing.request_tracking());
+        assert!(!pacing.advanced_tick());
+        pacing.set_enabled(false);
+        assert!(pacing.receipt().is_none());
+        assert!(pacing.request_tracking());
+    }
+
+    #[test]
+    fn failure_to_acquire_a_drawable_leaves_the_next_tick_available() {
+        let mut pacing = Pacing::default();
+        assert!(pacing.request_tracking());
+        assert!(!pacing.advanced_tick());
+        // No receipt was installed, for instance after next_drawable failed.
+        assert!(!pacing.advanced_tick());
+        assert!(pacing.receipt().is_none());
     }
 }
