@@ -3755,6 +3755,8 @@ Keep one `GlassSliderThumb::default()` in the horizontal slider's state. Call `p
 
 Paint the thumb after the track. `center` is the value’s logical position on that track. Reserve 16 pt on either end for the widest thumb. The host supplies its accessibility preferences. The thumb schedules redraws through lift, recoil and release. Keep painting it after `is_pressed()` becomes false so the release can finish. A new press starts from the shape currently visible. With Reduce Motion enabled, press and release go directly to the held and resting sizes.
 
+If the pointer stops while still pressed, the thumb narrows, holds its narrowest shape from 170 to 210 ms after the last move and returns to its held width by 380 ms. During a reversal, opposing movements cancel part of the stretch while both contribute to the recoil. A release interrupts this motion at the current width and velocity. See the [Mac stroke and re-grip measurements](../evidence/interaction/apple-27/slider-recoil/README.md).
+
 ```rust
 thumb.paint(
     center,

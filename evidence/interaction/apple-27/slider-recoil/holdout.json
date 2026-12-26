@@ -1,0 +1,34 @@
+{
+  "continuous": {
+    "before": {
+      "center_pt": 4.46,
+      "moving_pt": 0.41,
+      "braking_pt": 0.795,
+      "recoil_pt": 0.433
+    },
+    "after": {
+      "center_pt": 4.647,
+      "moving_pt": 0.399,
+      "braking_pt": 0.802,
+      "recoil_pt": 0.426
+    },
+    "legs": 12,
+    "closer_recoil": 5
+  },
+  "stepped": {
+    "before": {
+      "center_pt": 4.382,
+      "moving_pt": 0.19,
+      "braking_pt": 0.658,
+      "recoil_pt": 0.555
+    },
+    "after": {
+      "center_pt": 3.917,
+      "moving_pt": 0.203,
+      "braking_pt": 0.611,
+      "recoil_pt": 0.249
+    },
+    "legs": 32,
+    "closer_recoil": 32
+  }
+}

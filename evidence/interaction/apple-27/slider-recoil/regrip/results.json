@@ -1,0 +1,2750 @@
+{
+  "builds": {
+    "before": "496623eae8c04dcdb90c255689eb2488f328355959451d963b03626146129b4b",
+    "after": "58455b53dbf8adf8705899cae8dd0d2a782c3f454e683f7605d8245357039cf2"
+  },
+  "runs": {
+    "regrip/first/light": {
+      "launch_order": [
+        "before",
+        "swiftui",
+        "after"
+      ],
+      "swiftui": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 707,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 20.074,
+            "gap_ms": 46.307,
+            "drop_pt": 26.5,
+            "catch_pt": 26.5,
+            "trough_pt": 25.5
+          },
+          {
+            "pause_ms": 53.211,
+            "gap_ms": 85.445,
+            "drop_pt": 27.5,
+            "catch_pt": 24.0,
+            "trough_pt": 23.0
+          },
+          {
+            "pause_ms": 107.299,
+            "gap_ms": 116.24,
+            "drop_pt": 26.5,
+            "catch_pt": 21.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 167.467,
+            "gap_ms": 84.901,
+            "drop_pt": 25.0,
+            "catch_pt": 21.5,
+            "trough_pt": 21.0
+          },
+          {
+            "pause_ms": 231.613,
+            "gap_ms": 47.141,
+            "drop_pt": 24.0,
+            "catch_pt": 23.5,
+            "trough_pt": 23.0
+          },
+          {
+            "pause_ms": 429.852,
+            "gap_ms": 114.019,
+            "drop_pt": 26.0,
+            "catch_pt": 22.0,
+            "trough_pt": 21.0
+          }
+        ]
+      },
+      "before": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 764,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 20.175,
+            "gap_ms": 47.057,
+            "drop_pt": 27.5,
+            "catch_pt": 28.0,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 53.405,
+            "gap_ms": 83.498,
+            "drop_pt": 28.5,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 110.781,
+            "gap_ms": 115.15,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          },
+          {
+            "pause_ms": 166.829,
+            "gap_ms": 83.321,
+            "drop_pt": 25.0,
+            "catch_pt": 22.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 241.885,
+            "gap_ms": 47.012,
+            "drop_pt": 25.0,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 425.037,
+            "gap_ms": 116.749,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          }
+        ],
+        "changes": 24,
+        "drop_mae_pt": 0.641,
+        "catch_mae_pt": 0.54,
+        "release_mae_pt": 0.245,
+        "trough_mae_pt": 1.083,
+        "max_gap_difference_ms": 2.73,
+        "leg_errors": [
+          {
+            "drop_pt": 0.903,
+            "catch_pt": 0.358,
+            "release_pt": 0.149,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.487,
+            "catch_pt": 0.406,
+            "release_pt": 0.279,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.489,
+            "catch_pt": 0.895,
+            "release_pt": 0.198,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.324,
+            "catch_pt": 0.432,
+            "release_pt": 0.38,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 1.08,
+            "catch_pt": 0.479,
+            "release_pt": 0.317,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.565,
+            "catch_pt": 0.67,
+            "release_pt": 0.149,
+            "trough_pt": 2.0
+          }
+        ]
+      },
+      "after": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 760,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 18.742,
+            "gap_ms": 46.296,
+            "drop_pt": 27.5,
+            "catch_pt": 27.0,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 53.21,
+            "gap_ms": 85.415,
+            "drop_pt": 28.5,
+            "catch_pt": 23.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 108.704,
+            "gap_ms": 114.844,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          },
+          {
+            "pause_ms": 160.256,
+            "gap_ms": 84.606,
+            "drop_pt": 24.0,
+            "catch_pt": 21.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 239.371,
+            "gap_ms": 47.031,
+            "drop_pt": 24.0,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 430.66,
+            "gap_ms": 116.341,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          }
+        ],
+        "changes": 24,
+        "drop_mae_pt": 0.421,
+        "catch_mae_pt": 0.465,
+        "release_mae_pt": 0.299,
+        "trough_mae_pt": 1.083,
+        "max_gap_difference_ms": 2.322,
+        "leg_errors": [
+          {
+            "drop_pt": 0.629,
+            "catch_pt": 0.373,
+            "release_pt": 0.313,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.503,
+            "catch_pt": 0.397,
+            "release_pt": 0.365,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.458,
+            "catch_pt": 0.497,
+            "release_pt": 0.2,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.375,
+            "catch_pt": 0.46,
+            "release_pt": 0.263,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.137,
+            "catch_pt": 0.44,
+            "release_pt": 0.299,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.424,
+            "catch_pt": 0.622,
+            "release_pt": 0.355,
+            "trough_pt": 2.0
+          }
+        ]
+      }
+    },
+    "regrip/first/dark": {
+      "launch_order": [
+        "after",
+        "swiftui",
+        "before"
+      ],
+      "swiftui": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 707,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 20.104,
+            "gap_ms": 47.038,
+            "drop_pt": 26.5,
+            "catch_pt": 26.5,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 53.725,
+            "gap_ms": 85.452,
+            "drop_pt": 27.5,
+            "catch_pt": 24.0,
+            "trough_pt": 22.5
+          },
+          {
+            "pause_ms": 109.82,
+            "gap_ms": 112.885,
+            "drop_pt": 26.5,
+            "catch_pt": 20.0,
+            "trough_pt": 19.5
+          },
+          {
+            "pause_ms": 170.771,
+            "gap_ms": 84.566,
+            "drop_pt": 25.0,
+            "catch_pt": 21.5,
+            "trough_pt": 21.0
+          },
+          {
+            "pause_ms": 239.49,
+            "gap_ms": 47.026,
+            "drop_pt": 24.0,
+            "catch_pt": 23.5,
+            "trough_pt": 23.0
+          },
+          {
+            "pause_ms": 438.856,
+            "gap_ms": 115.733,
+            "drop_pt": 26.0,
+            "catch_pt": 21.5,
+            "trough_pt": 20.0
+          }
+        ]
+      },
+      "before": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 768,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 18.733,
+            "gap_ms": 44.2,
+            "drop_pt": 27.5,
+            "catch_pt": 27.0,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 53.734,
+            "gap_ms": 85.438,
+            "drop_pt": 28.5,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 111.998,
+            "gap_ms": 117.434,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          },
+          {
+            "pause_ms": 170.756,
+            "gap_ms": 81.902,
+            "drop_pt": 25.0,
+            "catch_pt": 22.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 240.227,
+            "gap_ms": 47.021,
+            "drop_pt": 25.0,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 422.959,
+            "gap_ms": 116.714,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          }
+        ],
+        "changes": 24,
+        "drop_mae_pt": 0.519,
+        "catch_mae_pt": 0.466,
+        "release_mae_pt": 0.286,
+        "trough_mae_pt": 0.667,
+        "max_gap_difference_ms": 4.549,
+        "leg_errors": [
+          {
+            "drop_pt": 0.702,
+            "catch_pt": 0.275,
+            "release_pt": 0.493,
+            "trough_pt": 0.0
+          },
+          {
+            "drop_pt": 0.652,
+            "catch_pt": 0.411,
+            "release_pt": 0.115,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.351,
+            "catch_pt": 0.503,
+            "release_pt": 0.408,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.334,
+            "catch_pt": 0.449,
+            "release_pt": 0.273,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.674,
+            "catch_pt": 0.389,
+            "release_pt": 0.212,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.401,
+            "catch_pt": 0.766,
+            "release_pt": 0.214,
+            "trough_pt": 1.0
+          }
+        ]
+      },
+      "after": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 775,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 20.089,
+            "gap_ms": 47.17,
+            "drop_pt": 28.0,
+            "catch_pt": 27.0,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 53.432,
+            "gap_ms": 82.492,
+            "drop_pt": 28.0,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 111.146,
+            "gap_ms": 116.754,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          },
+          {
+            "pause_ms": 168.044,
+            "gap_ms": 82.868,
+            "drop_pt": 24.0,
+            "catch_pt": 21.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 242.051,
+            "gap_ms": 47.022,
+            "drop_pt": 24.0,
+            "catch_pt": 23.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 446.572,
+            "gap_ms": 114.752,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          }
+        ],
+        "changes": 24,
+        "drop_mae_pt": 0.494,
+        "catch_mae_pt": 0.482,
+        "release_mae_pt": 0.305,
+        "trough_mae_pt": 0.667,
+        "max_gap_difference_ms": 3.869,
+        "leg_errors": [
+          {
+            "drop_pt": 0.741,
+            "catch_pt": 0.29,
+            "release_pt": 0.208,
+            "trough_pt": 0.0
+          },
+          {
+            "drop_pt": 0.459,
+            "catch_pt": 0.299,
+            "release_pt": 0.346,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.688,
+            "catch_pt": 0.437,
+            "release_pt": 0.497,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.37,
+            "catch_pt": 0.653,
+            "release_pt": 0.314,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.326,
+            "catch_pt": 0.477,
+            "release_pt": 0.266,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.377,
+            "catch_pt": 0.738,
+            "release_pt": 0.2,
+            "trough_pt": 1.0
+          }
+        ]
+      }
+    },
+    "regrip/reverse/light": {
+      "launch_order": [
+        "after",
+        "swiftui",
+        "before"
+      ],
+      "swiftui": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 727,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 20.073,
+            "gap_ms": 46.798,
+            "drop_pt": 26.5,
+            "catch_pt": 27.5,
+            "trough_pt": 26.0
+          },
+          {
+            "pause_ms": 52.883,
+            "gap_ms": 85.419,
+            "drop_pt": 27.5,
+            "catch_pt": 24.5,
+            "trough_pt": 22.5
+          },
+          {
+            "pause_ms": 112.081,
+            "gap_ms": 111.747,
+            "drop_pt": 26.5,
+            "catch_pt": 20.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 162.048,
+            "gap_ms": 84.831,
+            "drop_pt": 25.0,
+            "catch_pt": 21.5,
+            "trough_pt": 21.0
+          },
+          {
+            "pause_ms": 232.013,
+            "gap_ms": 47.027,
+            "drop_pt": 24.0,
+            "catch_pt": 23.5,
+            "trough_pt": 22.5
+          },
+          {
+            "pause_ms": 448.101,
+            "gap_ms": 110.823,
+            "drop_pt": 26.0,
+            "catch_pt": 22.0,
+            "trough_pt": 21.0
+          }
+        ]
+      },
+      "before": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 777,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 19.596,
+            "gap_ms": 46.265,
+            "drop_pt": 27.5,
+            "catch_pt": 27.0,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 52.079,
+            "gap_ms": 85.445,
+            "drop_pt": 28.5,
+            "catch_pt": 23.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 112.213,
+            "gap_ms": 116.713,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          },
+          {
+            "pause_ms": 165.529,
+            "gap_ms": 85.439,
+            "drop_pt": 25.0,
+            "catch_pt": 22.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 243.393,
+            "gap_ms": 47.016,
+            "drop_pt": 25.0,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 429.763,
+            "gap_ms": 117.401,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          }
+        ],
+        "changes": 24,
+        "drop_mae_pt": 0.618,
+        "catch_mae_pt": 0.465,
+        "release_mae_pt": 0.26,
+        "trough_mae_pt": 1.0,
+        "max_gap_difference_ms": 6.577,
+        "leg_errors": [
+          {
+            "drop_pt": 0.531,
+            "catch_pt": 0.34,
+            "release_pt": 0.265,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.525,
+            "catch_pt": 0.304,
+            "release_pt": 0.269,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.679,
+            "catch_pt": 0.423,
+            "release_pt": 0.304,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.35,
+            "catch_pt": 0.452,
+            "release_pt": 0.224,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.965,
+            "catch_pt": 0.398,
+            "release_pt": 0.351,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.658,
+            "catch_pt": 0.873,
+            "release_pt": 0.146,
+            "trough_pt": 2.0
+          }
+        ]
+      },
+      "after": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 775,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 20.082,
+            "gap_ms": 47.028,
+            "drop_pt": 27.5,
+            "catch_pt": 27.0,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 53.461,
+            "gap_ms": 85.768,
+            "drop_pt": 28.5,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 112.076,
+            "gap_ms": 117.408,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          },
+          {
+            "pause_ms": 165.907,
+            "gap_ms": 85.428,
+            "drop_pt": 24.0,
+            "catch_pt": 21.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 235.396,
+            "gap_ms": 44.775,
+            "drop_pt": 24.0,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 441.62,
+            "gap_ms": 115.413,
+            "drop_pt": 26.0,
+            "catch_pt": 21.0,
+            "trough_pt": 19.0
+          }
+        ],
+        "changes": 24,
+        "drop_mae_pt": 0.435,
+        "catch_mae_pt": 0.495,
+        "release_mae_pt": 0.358,
+        "trough_mae_pt": 1.0,
+        "max_gap_difference_ms": 5.661,
+        "leg_errors": [
+          {
+            "drop_pt": 0.617,
+            "catch_pt": 0.337,
+            "release_pt": 0.259,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.685,
+            "catch_pt": 0.448,
+            "release_pt": 0.716,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.278,
+            "catch_pt": 0.451,
+            "release_pt": 0.359,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.492,
+            "catch_pt": 0.583,
+            "release_pt": 0.427,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.11,
+            "catch_pt": 0.36,
+            "release_pt": 0.131,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.43,
+            "catch_pt": 0.792,
+            "release_pt": 0.258,
+            "trough_pt": 2.0
+          }
+        ]
+      }
+    },
+    "regrip/reverse/dark": {
+      "launch_order": [
+        "before",
+        "swiftui",
+        "after"
+      ],
+      "swiftui": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 724,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 20.093,
+            "gap_ms": 47.03,
+            "drop_pt": 26.5,
+            "catch_pt": 26.5,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 53.442,
+            "gap_ms": 85.452,
+            "drop_pt": 27.5,
+            "catch_pt": 24.0,
+            "trough_pt": 22.5
+          },
+          {
+            "pause_ms": 108.886,
+            "gap_ms": 116.701,
+            "drop_pt": 26.5,
+            "catch_pt": 20.5,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 169.448,
+            "gap_ms": 85.439,
+            "drop_pt": 25.0,
+            "catch_pt": 21.5,
+            "trough_pt": 20.5
+          },
+          {
+            "pause_ms": 243.395,
+            "gap_ms": 46.177,
+            "drop_pt": 24.0,
+            "catch_pt": 23.5,
+            "trough_pt": 23.0
+          },
+          {
+            "pause_ms": 448.134,
+            "gap_ms": 116.287,
+            "drop_pt": 26.0,
+            "catch_pt": 21.5,
+            "trough_pt": 19.5
+          }
+        ]
+      },
+      "before": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 771,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 19.027,
+            "gap_ms": 47.153,
+            "drop_pt": 27.5,
+            "catch_pt": 27.0,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 50.157,
+            "gap_ms": 85.417,
+            "drop_pt": 28.5,
+            "catch_pt": 23.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 108.543,
+            "gap_ms": 116.634,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          },
+          {
+            "pause_ms": 166.879,
+            "gap_ms": 83.201,
+            "drop_pt": 25.0,
+            "catch_pt": 22.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 239.705,
+            "gap_ms": 47.01,
+            "drop_pt": 25.0,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 426.286,
+            "gap_ms": 117.543,
+            "drop_pt": 26.0,
+            "catch_pt": 19.0,
+            "trough_pt": 19.0
+          }
+        ],
+        "changes": 24,
+        "drop_mae_pt": 0.575,
+        "catch_mae_pt": 0.446,
+        "release_mae_pt": 0.333,
+        "trough_mae_pt": 0.583,
+        "max_gap_difference_ms": 2.238,
+        "leg_errors": [
+          {
+            "drop_pt": 0.738,
+            "catch_pt": 0.269,
+            "release_pt": 0.301,
+            "trough_pt": 0.0
+          },
+          {
+            "drop_pt": 0.396,
+            "catch_pt": 0.356,
+            "release_pt": 0.352,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.353,
+            "catch_pt": 0.484,
+            "release_pt": 0.56,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.233,
+            "catch_pt": 0.469,
+            "release_pt": 0.261,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.816,
+            "catch_pt": 0.404,
+            "release_pt": 0.372,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.912,
+            "catch_pt": 0.696,
+            "release_pt": 0.155,
+            "trough_pt": 0.5
+          }
+        ]
+      },
+      "after": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 775,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 18.104,
+            "gap_ms": 44.577,
+            "drop_pt": 27.5,
+            "catch_pt": 27.0,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 51.825,
+            "gap_ms": 83.217,
+            "drop_pt": 28.5,
+            "catch_pt": 23.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 108.597,
+            "gap_ms": 116.523,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          },
+          {
+            "pause_ms": 171.007,
+            "gap_ms": 83.325,
+            "drop_pt": 24.0,
+            "catch_pt": 22.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 242.629,
+            "gap_ms": 47.03,
+            "drop_pt": 24.0,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 446.377,
+            "gap_ms": 113.824,
+            "drop_pt": 26.0,
+            "catch_pt": 21.0,
+            "trough_pt": 19.0
+          }
+        ],
+        "changes": 24,
+        "drop_mae_pt": 0.409,
+        "catch_mae_pt": 0.429,
+        "release_mae_pt": 0.21,
+        "trough_mae_pt": 0.583,
+        "max_gap_difference_ms": 2.463,
+        "leg_errors": [
+          {
+            "drop_pt": 0.652,
+            "catch_pt": 0.295,
+            "release_pt": 0.338,
+            "trough_pt": 0.0
+          },
+          {
+            "drop_pt": 0.397,
+            "catch_pt": 0.312,
+            "release_pt": 0.207,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.411,
+            "catch_pt": 0.505,
+            "release_pt": 0.24,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.289,
+            "catch_pt": 0.467,
+            "release_pt": 0.131,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.147,
+            "catch_pt": 0.456,
+            "release_pt": 0.218,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.555,
+            "catch_pt": 0.537,
+            "release_pt": 0.125,
+            "trough_pt": 0.5
+          }
+        ]
+      }
+    },
+    "regrip-double/first/light": {
+      "launch_order": [
+        "before",
+        "swiftui",
+        "after"
+      ],
+      "swiftui": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 724,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 20.428,
+            "gap_ms": 44.664,
+            "drop_pt": 26.5,
+            "catch_pt": 27.0,
+            "trough_pt": 25.5
+          },
+          {
+            "pause_ms": 50.611,
+            "gap_ms": 82.079,
+            "drop_pt": 27.5,
+            "catch_pt": 24.0,
+            "trough_pt": 23.0
+          },
+          {
+            "pause_ms": 110.653,
+            "gap_ms": 117.434,
+            "drop_pt": 27.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.5
+          },
+          {
+            "pause_ms": 163.543,
+            "gap_ms": 82.629,
+            "drop_pt": 25.0,
+            "catch_pt": 21.5,
+            "trough_pt": 20.5
+          },
+          {
+            "pause_ms": 241.37,
+            "gap_ms": 47.034,
+            "drop_pt": 24.0,
+            "catch_pt": 23.5,
+            "trough_pt": 23.0
+          },
+          {
+            "pause_ms": 438.276,
+            "gap_ms": 117.465,
+            "drop_pt": 26.0,
+            "catch_pt": 21.5,
+            "trough_pt": 21.0
+          }
+        ]
+      },
+      "before": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 780,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 22.695,
+            "gap_ms": 45.037,
+            "drop_pt": 27.5,
+            "catch_pt": 28.0,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 53.225,
+            "gap_ms": 81.606,
+            "drop_pt": 28.0,
+            "catch_pt": 25.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 114.788,
+            "gap_ms": 117.819,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          },
+          {
+            "pause_ms": 170.066,
+            "gap_ms": 88.678,
+            "drop_pt": 25.0,
+            "catch_pt": 21.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 248.631,
+            "gap_ms": 49.801,
+            "drop_pt": 25.0,
+            "catch_pt": 25.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 431.55,
+            "gap_ms": 116.576,
+            "drop_pt": 26.0,
+            "catch_pt": 21.0,
+            "trough_pt": 19.0
+          }
+        ],
+        "changes": 24,
+        "drop_mae_pt": 0.559,
+        "catch_mae_pt": 0.551,
+        "release_mae_pt": 0.333,
+        "trough_mae_pt": 0.917,
+        "max_gap_difference_ms": 6.049,
+        "leg_errors": [
+          {
+            "drop_pt": 0.624,
+            "catch_pt": 0.305,
+            "release_pt": 0.408,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.721,
+            "catch_pt": 0.306,
+            "release_pt": 0.454,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.393,
+            "catch_pt": 0.486,
+            "release_pt": 0.224,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.316,
+            "catch_pt": 0.396,
+            "release_pt": 0.209,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.843,
+            "catch_pt": 0.529,
+            "release_pt": 0.356,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.457,
+            "catch_pt": 1.283,
+            "release_pt": 0.347,
+            "trough_pt": 2.0
+          }
+        ]
+      },
+      "after": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 778,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 24.288,
+            "gap_ms": 49.001,
+            "drop_pt": 27.5,
+            "catch_pt": 27.0,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 51.517,
+            "gap_ms": 86.856,
+            "drop_pt": 28.5,
+            "catch_pt": 25.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 112.075,
+            "gap_ms": 117.422,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          },
+          {
+            "pause_ms": 166.891,
+            "gap_ms": 85.409,
+            "drop_pt": 24.0,
+            "catch_pt": 21.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 245.4,
+            "gap_ms": 44.322,
+            "drop_pt": 24.0,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 448.086,
+            "gap_ms": 113.917,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          }
+        ],
+        "changes": 24,
+        "drop_mae_pt": 0.475,
+        "catch_mae_pt": 0.504,
+        "release_mae_pt": 0.203,
+        "trough_mae_pt": 0.917,
+        "max_gap_difference_ms": 4.777,
+        "leg_errors": [
+          {
+            "drop_pt": 0.663,
+            "catch_pt": 0.299,
+            "release_pt": 0.246,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.831,
+            "catch_pt": 0.444,
+            "release_pt": 0.222,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.329,
+            "catch_pt": 0.542,
+            "release_pt": 0.199,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.327,
+            "catch_pt": 0.415,
+            "release_pt": 0.222,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.233,
+            "catch_pt": 0.403,
+            "release_pt": 0.144,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.466,
+            "catch_pt": 0.922,
+            "release_pt": 0.188,
+            "trough_pt": 2.0
+          }
+        ]
+      }
+    },
+    "regrip-double/first/dark": {
+      "launch_order": [
+        "after",
+        "swiftui",
+        "before"
+      ],
+      "swiftui": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 719,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 20.098,
+            "gap_ms": 46.592,
+            "drop_pt": 27.0,
+            "catch_pt": 26.5,
+            "trough_pt": 26.0
+          },
+          {
+            "pause_ms": 53.432,
+            "gap_ms": 82.409,
+            "drop_pt": 27.5,
+            "catch_pt": 24.0,
+            "trough_pt": 22.5
+          },
+          {
+            "pause_ms": 112.121,
+            "gap_ms": 113.451,
+            "drop_pt": 27.0,
+            "catch_pt": 20.5,
+            "trough_pt": 19.0
+          },
+          {
+            "pause_ms": 165.277,
+            "gap_ms": 85.293,
+            "drop_pt": 25.0,
+            "catch_pt": 21.5,
+            "trough_pt": 20.5
+          },
+          {
+            "pause_ms": 235.632,
+            "gap_ms": 47.04,
+            "drop_pt": 24.0,
+            "catch_pt": 23.5,
+            "trough_pt": 23.0
+          },
+          {
+            "pause_ms": 428.104,
+            "gap_ms": 117.443,
+            "drop_pt": 26.0,
+            "catch_pt": 21.5,
+            "trough_pt": 21.0
+          }
+        ]
+      },
+      "before": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 781,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 20.08,
+            "gap_ms": 45.932,
+            "drop_pt": 27.5,
+            "catch_pt": 27.0,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 57.809,
+            "gap_ms": 85.447,
+            "drop_pt": 28.5,
+            "catch_pt": 24.0,
+            "trough_pt": 21.0
+          },
+          {
+            "pause_ms": 114.121,
+            "gap_ms": 115.905,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          },
+          {
+            "pause_ms": 166.902,
+            "gap_ms": 85.433,
+            "drop_pt": 25.0,
+            "catch_pt": 22.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 239.366,
+            "gap_ms": 48.939,
+            "drop_pt": 24.0,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 432.172,
+            "gap_ms": 116.581,
+            "drop_pt": 26.0,
+            "catch_pt": 22.0,
+            "trough_pt": 19.0
+          }
+        ],
+        "changes": 24,
+        "drop_mae_pt": 0.539,
+        "catch_mae_pt": 0.597,
+        "release_mae_pt": 0.303,
+        "trough_mae_pt": 1.0,
+        "max_gap_difference_ms": 3.038,
+        "leg_errors": [
+          {
+            "drop_pt": 0.647,
+            "catch_pt": 0.304,
+            "release_pt": 0.451,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.372,
+            "catch_pt": 0.501,
+            "release_pt": 0.179,
+            "trough_pt": 1.5
+          },
+          {
+            "drop_pt": 0.346,
+            "catch_pt": 0.628,
+            "release_pt": 0.139,
+            "trough_pt": 0.0
+          },
+          {
+            "drop_pt": 0.429,
+            "catch_pt": 0.544,
+            "release_pt": 0.385,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.903,
+            "catch_pt": 0.518,
+            "release_pt": 0.396,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.537,
+            "catch_pt": 1.086,
+            "release_pt": 0.27,
+            "trough_pt": 2.0
+          }
+        ]
+      },
+      "after": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 782,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 20.068,
+            "gap_ms": 49.865,
+            "drop_pt": 27.5,
+            "catch_pt": 27.0,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 56.578,
+            "gap_ms": 85.008,
+            "drop_pt": 28.5,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 112.081,
+            "gap_ms": 117.415,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          },
+          {
+            "pause_ms": 175.752,
+            "gap_ms": 85.355,
+            "drop_pt": 24.0,
+            "catch_pt": 21.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 238.118,
+            "gap_ms": 47.055,
+            "drop_pt": 24.0,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 439.715,
+            "gap_ms": 116.738,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          }
+        ],
+        "changes": 24,
+        "drop_mae_pt": 0.383,
+        "catch_mae_pt": 0.554,
+        "release_mae_pt": 0.219,
+        "trough_mae_pt": 0.833,
+        "max_gap_difference_ms": 3.964,
+        "leg_errors": [
+          {
+            "drop_pt": 0.483,
+            "catch_pt": 0.463,
+            "release_pt": 0.392,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.447,
+            "catch_pt": 0.48,
+            "release_pt": 0.31,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.475,
+            "catch_pt": 0.61,
+            "release_pt": 0.113,
+            "trough_pt": 0.0
+          },
+          {
+            "drop_pt": 0.36,
+            "catch_pt": 0.486,
+            "release_pt": 0.177,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.114,
+            "catch_pt": 0.411,
+            "release_pt": 0.18,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.417,
+            "catch_pt": 0.872,
+            "release_pt": 0.144,
+            "trough_pt": 2.0
+          }
+        ]
+      }
+    },
+    "regrip-double/reverse/light": {
+      "launch_order": [
+        "after",
+        "swiftui",
+        "before"
+      ],
+      "swiftui": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 721,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 19.425,
+            "gap_ms": 44.57,
+            "drop_pt": 26.5,
+            "catch_pt": 27.0,
+            "trough_pt": 25.5
+          },
+          {
+            "pause_ms": 51.958,
+            "gap_ms": 85.461,
+            "drop_pt": 27.5,
+            "catch_pt": 24.0,
+            "trough_pt": 22.5
+          },
+          {
+            "pause_ms": 106.484,
+            "gap_ms": 116.562,
+            "drop_pt": 26.5,
+            "catch_pt": 20.5,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 170.22,
+            "gap_ms": 85.446,
+            "drop_pt": 24.5,
+            "catch_pt": 21.5,
+            "trough_pt": 21.0
+          },
+          {
+            "pause_ms": 234.839,
+            "gap_ms": 44.835,
+            "drop_pt": 24.0,
+            "catch_pt": 23.5,
+            "trough_pt": 23.0
+          },
+          {
+            "pause_ms": 441.569,
+            "gap_ms": 111.748,
+            "drop_pt": 26.0,
+            "catch_pt": 22.0,
+            "trough_pt": 21.0
+          }
+        ]
+      },
+      "before": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 777,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 18.509,
+            "gap_ms": 49.93,
+            "drop_pt": 27.5,
+            "catch_pt": 27.0,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 51.456,
+            "gap_ms": 88.308,
+            "drop_pt": 28.0,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 114.682,
+            "gap_ms": 117.434,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          },
+          {
+            "pause_ms": 161.523,
+            "gap_ms": 88.607,
+            "drop_pt": 25.0,
+            "catch_pt": 21.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 236.693,
+            "gap_ms": 48.269,
+            "drop_pt": 24.0,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 430.037,
+            "gap_ms": 116.713,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          }
+        ],
+        "changes": 24,
+        "drop_mae_pt": 0.542,
+        "catch_mae_pt": 0.546,
+        "release_mae_pt": 0.235,
+        "trough_mae_pt": 1.0,
+        "max_gap_difference_ms": 5.36,
+        "leg_errors": [
+          {
+            "drop_pt": 0.751,
+            "catch_pt": 0.35,
+            "release_pt": 0.201,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.679,
+            "catch_pt": 0.319,
+            "release_pt": 0.308,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.481,
+            "catch_pt": 0.615,
+            "release_pt": 0.105,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.302,
+            "catch_pt": 0.571,
+            "release_pt": 0.451,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.682,
+            "catch_pt": 0.421,
+            "release_pt": 0.211,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.355,
+            "catch_pt": 0.999,
+            "release_pt": 0.135,
+            "trough_pt": 2.0
+          }
+        ]
+      },
+      "after": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 778,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 23.145,
+            "gap_ms": 48.552,
+            "drop_pt": 27.5,
+            "catch_pt": 27.0,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 52.977,
+            "gap_ms": 90.107,
+            "drop_pt": 28.5,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 116.909,
+            "gap_ms": 116.756,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          },
+          {
+            "pause_ms": 168.257,
+            "gap_ms": 85.41,
+            "drop_pt": 24.0,
+            "catch_pt": 21.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 236.502,
+            "gap_ms": 47.204,
+            "drop_pt": 24.0,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 427.403,
+            "gap_ms": 115.558,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          }
+        ],
+        "changes": 24,
+        "drop_mae_pt": 0.455,
+        "catch_mae_pt": 0.554,
+        "release_mae_pt": 0.223,
+        "trough_mae_pt": 1.0,
+        "max_gap_difference_ms": 4.646,
+        "leg_errors": [
+          {
+            "drop_pt": 0.893,
+            "catch_pt": 0.299,
+            "release_pt": 0.342,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.478,
+            "catch_pt": 0.434,
+            "release_pt": 0.266,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.634,
+            "catch_pt": 0.599,
+            "release_pt": 0.147,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.264,
+            "catch_pt": 0.56,
+            "release_pt": 0.175,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.09,
+            "catch_pt": 0.467,
+            "release_pt": 0.202,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.369,
+            "catch_pt": 0.963,
+            "release_pt": 0.208,
+            "trough_pt": 2.0
+          }
+        ]
+      }
+    },
+    "regrip-double/reverse/dark": {
+      "launch_order": [
+        "before",
+        "swiftui",
+        "after"
+      ],
+      "swiftui": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 717,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 20.096,
+            "gap_ms": 45.589,
+            "drop_pt": 26.5,
+            "catch_pt": 27.5,
+            "trough_pt": 25.5
+          },
+          {
+            "pause_ms": 53.661,
+            "gap_ms": 85.43,
+            "drop_pt": 27.5,
+            "catch_pt": 24.5,
+            "trough_pt": 22.5
+          },
+          {
+            "pause_ms": 111.129,
+            "gap_ms": 117.427,
+            "drop_pt": 27.0,
+            "catch_pt": 20.5,
+            "trough_pt": 18.5
+          },
+          {
+            "pause_ms": 162.667,
+            "gap_ms": 84.555,
+            "drop_pt": 25.0,
+            "catch_pt": 21.5,
+            "trough_pt": 21.0
+          },
+          {
+            "pause_ms": 234.916,
+            "gap_ms": 47.048,
+            "drop_pt": 24.0,
+            "catch_pt": 23.5,
+            "trough_pt": 23.0
+          },
+          {
+            "pause_ms": 424.897,
+            "gap_ms": 116.909,
+            "drop_pt": 26.0,
+            "catch_pt": 21.5,
+            "trough_pt": 20.0
+          }
+        ]
+      },
+      "before": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 781,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 20.105,
+            "gap_ms": 49.394,
+            "drop_pt": 27.5,
+            "catch_pt": 27.0,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 55.476,
+            "gap_ms": 85.127,
+            "drop_pt": 28.5,
+            "catch_pt": 25.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 112.079,
+            "gap_ms": 120.99,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          },
+          {
+            "pause_ms": 175.484,
+            "gap_ms": 85.454,
+            "drop_pt": 25.0,
+            "catch_pt": 21.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 247.282,
+            "gap_ms": 50.993,
+            "drop_pt": 25.0,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 420.774,
+            "gap_ms": 120.169,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          }
+        ],
+        "changes": 24,
+        "drop_mae_pt": 0.562,
+        "catch_mae_pt": 0.51,
+        "release_mae_pt": 0.308,
+        "trough_mae_pt": 0.75,
+        "max_gap_difference_ms": 3.945,
+        "leg_errors": [
+          {
+            "drop_pt": 0.591,
+            "catch_pt": 0.431,
+            "release_pt": 0.659,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.399,
+            "catch_pt": 0.329,
+            "release_pt": 0.432,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.531,
+            "catch_pt": 0.488,
+            "release_pt": 0.134,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.345,
+            "catch_pt": 0.539,
+            "release_pt": 0.223,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 1.122,
+            "catch_pt": 0.429,
+            "release_pt": 0.233,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.384,
+            "catch_pt": 0.841,
+            "release_pt": 0.169,
+            "trough_pt": 1.0
+          }
+        ]
+      },
+      "after": {
+        "os": "Version 27.3.1 (Build 26C91)",
+        "frames": 778,
+        "phase_values": [
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000,
+          5000,
+          7500,
+          7500,
+          7500,
+          7500,
+          7500,
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "legs": [
+          {
+            "pause_ms": 19.899,
+            "gap_ms": 47.094,
+            "drop_pt": 27.0,
+            "catch_pt": 27.0,
+            "trough_pt": 25.0
+          },
+          {
+            "pause_ms": 57.16,
+            "gap_ms": 91.747,
+            "drop_pt": 28.0,
+            "catch_pt": 24.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 105.203,
+            "gap_ms": 116.301,
+            "drop_pt": 26.0,
+            "catch_pt": 20.0,
+            "trough_pt": 19.0
+          },
+          {
+            "pause_ms": 171.546,
+            "gap_ms": 83.318,
+            "drop_pt": 24.0,
+            "catch_pt": 21.0,
+            "trough_pt": 20.0
+          },
+          {
+            "pause_ms": 240.826,
+            "gap_ms": 50.891,
+            "drop_pt": 24.0,
+            "catch_pt": 24.0,
+            "trough_pt": 22.0
+          },
+          {
+            "pause_ms": 431.727,
+            "gap_ms": 118.004,
+            "drop_pt": 26.0,
+            "catch_pt": 21.0,
+            "trough_pt": 19.0
+          }
+        ],
+        "changes": 24,
+        "drop_mae_pt": 0.341,
+        "catch_mae_pt": 0.671,
+        "release_mae_pt": 0.438,
+        "trough_mae_pt": 1.083,
+        "max_gap_difference_ms": 6.317,
+        "leg_errors": [
+          {
+            "drop_pt": 0.393,
+            "catch_pt": 0.349,
+            "release_pt": 0.667,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.549,
+            "catch_pt": 0.949,
+            "release_pt": 0.394,
+            "trough_pt": 2.5
+          },
+          {
+            "drop_pt": 0.321,
+            "catch_pt": 0.601,
+            "release_pt": 0.586,
+            "trough_pt": 0.5
+          },
+          {
+            "drop_pt": 0.366,
+            "catch_pt": 0.419,
+            "release_pt": 0.198,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.122,
+            "catch_pt": 0.475,
+            "release_pt": 0.339,
+            "trough_pt": 1.0
+          },
+          {
+            "drop_pt": 0.297,
+            "catch_pt": 1.235,
+            "release_pt": 0.442,
+            "trough_pt": 1.0
+          }
+        ]
+      }
+    }
+  },
+  "summary": {
+    "regrip": {
+      "drop_mae_pt": {
+        "before": 0.588,
+        "after": 0.44
+      },
+      "catch_mae_pt": {
+        "before": 0.479,
+        "after": 0.468
+      },
+      "release_mae_pt": {
+        "before": 0.281,
+        "after": 0.293
+      },
+      "trough_mae_pt": {
+        "before": 0.833,
+        "after": 0.833
+      }
+    },
+    "regrip-double": {
+      "drop_mae_pt": {
+        "before": 0.55,
+        "after": 0.413
+      },
+      "catch_mae_pt": {
+        "before": 0.551,
+        "after": 0.571
+      },
+      "release_mae_pt": {
+        "before": 0.295,
+        "after": 0.271
+      },
+      "trough_mae_pt": {
+        "before": 0.917,
+        "after": 0.958
+      }
+    }
+  }
+}
