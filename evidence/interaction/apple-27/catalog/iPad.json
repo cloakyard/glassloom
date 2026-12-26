@@ -327,6 +327,13 @@
         "fileMover": "cancel moving a local marker and verify the original bytes remain"
       }
     },
+    "testDocumentScene": {
+      "page": "documentGroup",
+      "targets": {
+        "DocumentGroupLaunchScene": "create a new route from the native document browser",
+        "DocumentGroup": "check the new document and change its bound route"
+      }
+    },
     "testDocumentPreparation": {
       "page": "creation",
       "targets": {
@@ -425,7 +432,8 @@
         "testCommandPanels": "Passed",
         "testEditingCommands": "Passed",
         "testTextCommands": "Passed",
-        "testToolbarCommands": "Passed"
+        "testToolbarCommands": "Passed",
+        "testDocumentScene": "Passed"
       },
       "pages": {
         "actions": {
@@ -1025,6 +1033,19 @@
           "reduceMotion": false,
           "increaseContrast": false,
           "presented": false
+        },
+        "documentGroup": {
+          "reduceTransparency": false,
+          "reduceMotion": false,
+          "page": "documentGroup",
+          "width": 820,
+          "presented": false,
+          "platform": "iPadOS",
+          "increaseContrast": false,
+          "scale": 2,
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "light",
+          "height": 1180
         }
       },
       "conditions": {
@@ -1677,6 +1698,19 @@
           "reduceMotion": false,
           "increaseContrast": false,
           "presented": false
+        },
+        "testDocumentScene": {
+          "reduceTransparency": false,
+          "reduceMotion": false,
+          "page": "documentGroup",
+          "width": 820,
+          "presented": false,
+          "platform": "iPadOS",
+          "increaseContrast": false,
+          "scale": 2,
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "light",
+          "height": 1180
         }
       },
       "status": 0,
@@ -1733,7 +1767,8 @@
         "testCommandPanels": "Passed",
         "testEditingCommands": "Passed",
         "testTextCommands": "Passed",
-        "testToolbarCommands": "Passed"
+        "testToolbarCommands": "Passed",
+        "testDocumentScene": "Passed"
       },
       "pages": {
         "actions": {
@@ -2333,6 +2368,19 @@
           "os": "Version 27.3 (Build 24C64)",
           "platform": "iPadOS",
           "width": 820
+        },
+        "documentGroup": {
+          "height": 1180,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "page": "documentGroup",
+          "os": "Version 27.3 (Build 24C64)",
+          "scale": 2,
+          "presented": false,
+          "appearance": "dark",
+          "increaseContrast": false,
+          "width": 820,
+          "platform": "iPadOS"
         }
       },
       "conditions": {
@@ -2985,6 +3033,19 @@
           "os": "Version 27.3 (Build 24C64)",
           "platform": "iPadOS",
           "width": 820
+        },
+        "testDocumentScene": {
+          "height": 1180,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "page": "documentGroup",
+          "os": "Version 27.3 (Build 24C64)",
+          "scale": 2,
+          "presented": false,
+          "appearance": "dark",
+          "increaseContrast": false,
+          "width": 820,
+          "platform": "iPadOS"
         }
       },
       "status": 0,
@@ -3072,6 +3133,16 @@
       "sourceRevision": "f80c40fc",
       "tests": [
         "testToolbarCommands"
+      ],
+      "status": {
+        "light": 0,
+        "dark": 0
+      }
+    },
+    {
+      "sourceRevision": "314e6d57",
+      "tests": [
+        "testDocumentScene"
       ],
       "status": {
         "light": 0,

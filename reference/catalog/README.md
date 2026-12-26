@@ -58,12 +58,21 @@ do
 done
 ```
 
+Run the document scene independently to create and edit a new local file.
+The test uses the document browser on a fresh simulator for each family.
+
+```sh
+./scripts/compare-catalog iPhone --interactions --screenshots --test testDocumentScene
+./scripts/compare-catalog iPad --interactions --screenshots --test testDocumentScene
+```
+
 The [command scenes](CommandPage.swift) use the standard commands on the
 catalog's `WindowGroup`. Run these four cases together to check focus,
 selection, panel visibility and toolbar customization without changing the
-clipboard. For a run that includes the panel case, the runner saves the light results and
+clipboard. For a run that includes the panel or document scene case, the runner
+saves the light results and
 reinstalls the catalog app on its disposable simulator before dark mode.
-This prevents the previous inspector layout from carrying into the next run.
+This prevents the previous inspector layout or document from carrying into the next run.
 
 ```sh
 for family in iPhone iPad
@@ -122,20 +131,22 @@ use channel medians from 6 × 2 pt patches to limit the effect of dithering.
 The [iPhone 17](../../evidence/interaction/apple-27/catalog/iPhone.json) and
 [iPad A16](../../evidence/interaction/apple-27/catalog/iPad.json) receipts
 record iOS and iPadOS 27.3 (24C64) on Xcode 27.3 (27C47). Both simulators ran
-in portrait with standard motion, transparency and contrast. Each of the 50
-cases passed on both devices in both appearances, for 200 executions. Each device
-and appearance produced 78 named screenshots from 45 cases, for 312 screenshots.
+in portrait with standard motion, transparency and contrast. Each of the 51
+cases passed on both devices in both appearances, for 204 executions. Each device
+and appearance produced 79 reviewed screenshots from 46 cases, for 316 screenshots.
 
-Each receipt combines four independent successful sessions. The `sessions`
+Each receipt combines five independent successful sessions. The `sessions`
 field lists the source revision, cases and exit status for each. The first
 34 cases retain their original results from `78a89804`. The next 12 cases
 ran together on a fresh pair of simulators with sources from `90f4e5f7`.
 Three command cases used `b62094cc`. The toolbar comparison used `f80c40fc`.
-The original case plans, launch conditions and attachments remain unchanged.
+The document scene used `314e6d57`. The original case plans, launch conditions
+and attachments remain unchanged.
 
-The 120 named targets include 44 of 45 Must have, 48 of 53 Good to have and
-28 of 36 Post-1.0 entries. The remaining 14 include 13 excluded from
-the page catalog and `PasteButton`. We left the pasteboard untouched.
+The 122 named targets include 44 of 45 Must have, 48 of 53 Good to have and
+30 of 36 Post-1.0 entries. Eleven APIs are unavailable on these devices.
+`PasteButton` remains untested because we could not verify isolation from
+the host pasteboard. We left the clipboard untouched.
 The counts describe native reference coverage. Glassloom platform checks
 remain separate.
 
@@ -158,6 +169,7 @@ remain separate.
 | Toolbar commands | Compare the system menu with and without `ToolbarCommands`. Open customization on iPad, then verify the secondary action on both devices. |
 | Editor commands | Undo and redo a field edit, release focus and read back the value. Select all in an attributed editor, apply and remove underline, then replace the selection. |
 | Navigation commands | Check the sidebar shortcut on both size classes. Open and close the inspector with the keyboard, cancel a toolbar drag and confirm that the next tap works. |
+| Document scenes | Start in the native document browser, create a plain-text route and change the new document through its binding. |
 | System actions | Read the share preview title and dismiss outside. Cancel two file destination pickers. Cancel document preparation before the browser can open a new file. |
 
 ### Settled glass
@@ -263,8 +275,19 @@ disposable app's temporary directory, cancels the move, verifies the original
 bytes and removes the marker. The document browser exposes two controls
 named “New trip”. The test waits for the browser title and taps the wide
 action. Its preparation callback counts the attempt and throws
-`CancellationError`. Saving, sharing, selecting a document and opening an
-editor remain outside these checks.
+`CancellationError`.
+
+The [document scene](Catalog.swift) launches a separate SwiftUI app with
+`DocumentGroupLaunchScene` and `DocumentGroup` in place of the usual
+`WindowGroup`. The test taps the wide “Create route” action, checks for
+“Route Lagoon”, changes the file binding and verifies that “Route Pine”
+replaces the initial text. The viewer opens the XCTest images directly
+because the still catalog has no page for either scene. The light iPhone
+browser attachment caught an empty transition frame. The combined viewer
+uses the final edited document for all four runs and keeps the earlier
+attachments in the source bundles. This checks creation
+and in-memory editing on disposable devices. Reopening, saving, recovery,
+conflicts and sharing remain unverified.
 
 The split arrangement uses a local size-class override, keeping the device
 in portrait. The table uses the actual device size class. The input test
@@ -303,7 +326,7 @@ fixed. Floating windows and external displays remain open.
 Run `./scripts/compare-catalog iPad --first-shortcut` or substitute `iPhone`.
 This diagnostic runs the panel case alone and checks the XCTest log for
 Control-Command-S as the first key event. Its four runs are separate from the
-200 baseline executions. A failed assertion returns a nonzero exit status.
+204 baseline executions. A failed assertion returns a nonzero exit status.
 Open the result bundle to see the first screenshot even on a failed run.
 
 The [iPad report](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad.json)
