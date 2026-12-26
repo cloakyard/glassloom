@@ -1583,6 +1583,84 @@ export async function checkPressMotion(page,src) {
           dock.destroy();
         }
       }
+      // An app's short and long labels can differ by several times.
+      // Check both physical ends, including a hold past the last centre.
+      bar.style.width = "218px";
+      edit.style.flexBasis = "52px";
+      view.style.flexBasis = "158px";
+      for (const size of [340,820]) for (const dir of ["ltr","rtl"]) {
+        host.style.width = size+"px";
+        bar.dir = dir;
+        dock = mountTabDock(bar,{selection:view.id,adaptive:{container:host}});
+        const layers = tabDockLayers(dock), plate = layers[0];
+        const rect = () => dock.indicator.getBoundingClientRect();
+        const center = b=>(b.left+b.right)/2;
+        const short = edit.getBoundingClientRect(), long = view.getBoundingClientRect();
+        const from = center(long), to = center(short), side = Math.sign(to-from);
+        const send = (type,x,node=view)=>node.dispatchEvent(point(type,x-center(a)));
+        const box = bar.getBoundingClientRect();
+        function sample(dt) {
+          tick(dt);
+          const {foreground} = plate.material(box,2,false);
+          return {...plate.paintBounds(box),pixels:foreground.width};
+        }
+        try {
+          send("down",from);
+          sample(600);
+          send("move",(from+to)/2);
+          const start = rect().width;
+          sample(60);
+          const part = rect().width;
+          sample(540);
+          const half = rect().width;
+          if (start!==long.width || !(start>part && part>half) || Math.abs(half-105)>.1)
+            throw Error("Unequal drag skipped its intermediate width "+[size,dir,start,part,half]);
+          send("move",to);
+          if (Math.abs(rect().width-half)>.1) throw Error("Width snapped at the end");
+          for (let i=0;i<12;i++) {
+            sample(16);
+            const r = rect();
+            if (side<0 ? r.left<short.left-.1 : r.right>short.right+.1)
+              throw Error("A shrinking lens escaped past the end");
+          }
+          const base = sample(600);
+          if (rect().width!==short.width || frames.size) throw Error("Short label did not settle");
+          send("move",to+80*side);
+          const first = sample(16), stretched = sample(64), held = sample(520);
+          if (!(first.width>base.width && stretched.width>first.width && stretched.height<base.height &&
+                held.width<stretched.width && side*dock.tension>.8) || frames.size ||
+              base.pixels!==stretched.pixels || center(edit.getBoundingClientRect())!==to ||
+              center(view.getBoundingClientRect())!==from || dock.value!==view.id)
+            throw Error("Plate did not yield independently of layout "+[size,dir,first.width,stretched.width,held.width]);
+          send("move",to);
+          const rebound = sample(60);
+          if (rebound.width>=base.width || rebound.height<=base.height)
+            throw Error("Unloading did not compress the plate");
+          sample(600);
+          if (dock.flex || dock.tension || frames.size) throw Error("Unloaded bar kept moving");
+          send("up",to);
+          sample(600);
+          if (dock.value!==edit.id) throw Error("Missed the short tab on release");
+          // Begin tracking before the compositor has reached the long tab.
+          send("down",from);
+          const flight = dock.indicator.getAnimations()[0];
+          flight.pause();
+          flight.currentTime = 18;
+          const visible = rect();
+          send("move",from-9*side);
+          if (Math.abs(visible.width-rect().width)>.1 || Math.abs(visible.left-rect().left)>.1)
+            throw Error("First move dropped the visible lens");
+          sample(80);
+          if (side*dock.tension>=0) throw Error("Opposite pull kept the old direction");
+          reduce(true);
+          if (dock.tension || dock.flex || frames.size) throw Error("Reduced motion retained tension");
+          send("cancel",from);
+          reduce(false);
+        } finally {
+          for (const layer of layers) layer.destroy();
+          dock.destroy();
+        }
+      }
       dock = null;
     } finally {
       dock?.destroy();

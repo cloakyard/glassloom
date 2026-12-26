@@ -178,6 +178,8 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
     get lift() { return editor?.lift ?? 0; },
     get deformation() { return editor?.deformation ?? 0; },
     get sweep() { return editor?.sweep ?? 0; },
+    get tension() { return editor?.tension ?? 0; },
+    get flex() { return editor?.flex ?? 0; },
     get placement() { return root.dataset.glDock; }, update,
     destroy() {
       destroyed = true;

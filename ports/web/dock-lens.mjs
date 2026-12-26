@@ -73,11 +73,11 @@ function touchPlate() {
 export function tabDockLayers(dock, options = {}) {
   const {enabled = () => true, finish = () => ({}), paintIcon,
     zoom = 1.17, dispersion = .2, overhangX = .155, overhangY = .25, settleWidth = .16, spread = .05,
-    elasticity = .10, edgeDepth = 10} = options;
+    elasticity = .10, plateTravel = 3, edgeDepth = 10} = options;
   const marker = dock.indicator;
   if (!marker?.parentElement) throw new TypeError("Expected a mounted adaptive tab dock");
-  if (![zoom,dispersion,overhangX,overhangY,settleWidth,spread,elasticity,edgeDepth].every(Number.isFinite) ||
-      dispersion<0 || dispersion>1 || elasticity<0 || elasticity>.25 ||
+  if (![zoom,dispersion,overhangX,overhangY,settleWidth,spread,elasticity,plateTravel,edgeDepth].every(Number.isFinite) ||
+      dispersion<0 || dispersion>1 || elasticity<0 || elasticity>.25 || plateTravel<0 ||
       zoom<1 || edgeDepth<0 || overhangX<0 || overhangY<0 || settleWidth<=0 || spread<0 || spread>1)
     throw new RangeError("Invalid tab lens geometry");
   const bar = marker.parentElement, face = marker.firstElementChild;
@@ -100,7 +100,7 @@ export function tabDockLayers(dock, options = {}) {
   const autoElasticity = options.elasticity === undefined;
   const pointer = {zoom:options.zoom ?? 1.14,overhangX:options.overhangX ?? 0,
     overhangY:options.overhangY ?? 0,spread:options.spread ?? 0};
-  let lift = 0, moving = false, outset = 0, inset = 0, geometry = direct, focus = 1;
+  let lift = 0, moving = false, outset = 0, inset = 0, shift = 0, geometry = direct, focus = 1;
   let plateProfile, slots;
   let flight, previousCenter, launchCenter, launchLift = 0, caught = 0;
   function land() {
@@ -112,13 +112,13 @@ export function tabDockLayers(dock, options = {}) {
     bar.removeAttribute("data-gl-tab-ink");
     face.style.scale = "";
     face.style.translate = "";
-    inset = outset = 0;
+    inset = outset = shift = 0;
     moving = false;
   }
   const layer = editorLayer(bar,(box,scale,dark)=>{
     const material = finish(box,scale,dark);
     moving = false;
-    inset = outset = 0;
+    inset = outset = shift = 0;
     if (!enabled() || marker.hidden) {
       reset();
       return material;
@@ -145,7 +145,7 @@ export function tabDockLayers(dock, options = {}) {
       style.direction,bar.dataset.glSpace,tabs.map(t=>[t.id,t.textContent,t.offsetLeft,t.offsetWidth,t.offsetTop,t.offsetHeight])]);
     const pressed = bar.hasAttribute("data-gl-pressed");
     const animation = !reduced.matches && !pressed && marker.getAnimations()[0];
-    const lifted = !reduced.matches && (!!face.style.transform || animation || (pressed && lift>0));
+    const lifted = !reduced.matches && (!!face.style.transform || animation || (pressed && lift>0) || (touch && dock.flex));
     function plate(ctx,w,h) {
       capsule(ctx,w,h);
       if (wash || !touch) ctx.fillStyle = wash || (dark ? "#20242cc7" : "#f7f8fabd");
@@ -255,17 +255,22 @@ export function tabDockLayers(dock, options = {}) {
       lift = Math.max(lift,Math.min(rise,ramp(target.x+target.width/2)));
     }
     geometry = mouse ? pointer : top ? tablet : direct;
-    const margin = Math.min(box.width*geometry.spread/2,box.height*.2,
-      Math.max(0,Math.min(box.left,win.innerWidth-box.right)-1));
+    const clearance = Math.max(0,Math.min(box.left,win.innerWidth-box.right)-1);
+    const margin = Math.min(box.width*geometry.spread/2,box.height*.2,clearance);
     // Reserve the fully spread width for the entire gesture. The texture
     // stays the same size as pressure changes, and at full lift each ink
     // pixel maps to one texel even on labels outside the lens.
     const padding = Math.floor(margin*scale)/scale;
     outset = lift*padding;
+    // Anchor the far shoulder as the pulled end yields. Project the ink
+    // and lens together, without resizing the texture or the DOM targets.
+    const flex = touch ? (dock.flex ?? 0)*Math.min(plateTravel,padding,clearance-outset) : 0;
+    shift = flex*Math.max(-1,Math.min(1,2*(dock.tension ?? 0)))/2;
+    outset += flex/2;
     // The plate rises by 1.5 px per side with a 4 px inset. Allocate
     // its largest texture once, including when motion reverses in flight.
     const rise = top ? .375*trim : touch ? Math.min(1.5,padding) : 0;
-    inset = trim-rise*lift;
+    inset = trim-rise*lift+flex*.25;
     const height = box.height-2*inset;
     const plateBox = {width:box.width+2*padding,height:box.height-2*(trim-rise)};
     // The touch bar's end pull shifts the capsule without squeezing it.
@@ -284,7 +289,7 @@ export function tabDockLayers(dock, options = {}) {
     const sy = (1+overY*lift)*(1-strain*(strain>0 ? 1.6 : 1.2));
     face.style.scale = sx+" "+sy;
     // Follow the spread ink, leaving the hit targets and grip untouched.
-    face.style.translate = touch && outset ? (2*(center-box.x)/box.width-1)*outset+"px" : "";
+    face.style.translate = touch && (outset || shift) ? shift+(2*(center-box.x)/box.width-1)*outset+"px" : "";
     const opacity = 1-lift*lift*(3-2*lift);
     const resting = [grip.x-box.x,grip.y-box.y,grip.width,grip.height-2*inset];
     moving = lift>0;
@@ -321,7 +326,7 @@ export function tabDockLayers(dock, options = {}) {
     const base = variant(plain,false);
     const accentInk = variant(tinted,true);
     // Keep the neutral plate under the lettering throughout the handoff.
-    const rect = [lens.x-box.x,lens.y-box.y-inset,lens.width,lens.height];
+    const rect = [lens.x-box.x-shift,lens.y-box.y-inset,lens.width,lens.height];
     // SwiftUI's Mac dock accents a whole destination. Use the moving
     // center (not the cursor) so an off-center grab keeps its offset.
     let region = rect;
@@ -400,7 +405,7 @@ export function tabDockLayers(dock, options = {}) {
   });
   return [{...layer,
     paintBounds(box) {
-      return outset || inset ? {x:box.x-outset,y:box.y+inset,width:box.width+2*outset,height:box.height-2*inset} : box;
+      return outset || inset || shift ? {x:box.x-outset+shift,y:box.y+inset,width:box.width+2*outset,height:box.height-2*inset} : box;
     },
     present(state) {
       layer.present(state);
