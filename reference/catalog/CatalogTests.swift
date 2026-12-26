@@ -480,4 +480,261 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(field.value as? String, "Trip")
         capture("Toolbar search active")
     }
+
+    func testIndicatorUpdates() throws {
+        let app = launch("indicators")
+        let distance = app.descendants(matching: .any)["distance"].firstMatch
+        let fuel = app.descendants(matching: .any)["fuel"].firstMatch
+        let title = app.staticTexts["Trip readings"]
+        // LabeledContent exposes one combined accessibility label. Its
+        // narrower child holds only the name and has no separate value.
+        let oldValue = app.staticTexts["Remaining, 75 km"]
+        for item in [distance, fuel, oldValue, title] { require(item) }
+        let before = try [distance, fuel].map { try XCTUnwrap($0.value as? String) }
+        let height = app.buttons["Change"].frame.minY - title.frame.minY
+        capture("Quarter complete")
+        tap(app.buttons["Change"])
+        require(app.staticTexts["Destination in range"])
+        let after = try [distance, fuel].map { try XCTUnwrap($0.value as? String) }
+        print("Native progress and gauge", before, after)
+        for i in 0..<2 {
+            XCTAssertTrue(before[i].contains("25"))
+            XCTAssertTrue(after[i].contains("75"))
+        }
+        require(app.staticTexts["Remaining, 25 km"])
+        XCTAssertFalse(oldValue.exists)
+        XCTAssertGreaterThan(app.buttons["Restore"].frame.minY - title.frame.minY, height + 50)
+        capture("Three quarters complete")
+    }
+
+    func testAdaptiveLayout() {
+        let app = launch("fitting")
+        let region = app.staticTexts["Region"]
+        let text = app.staticTexts["directions"]
+        let divider = labeled("Route divider", in: app)
+        func gap(_ width: Int) -> CGFloat {
+            let label = app.staticTexts["\(width) pt"]
+            require(label)
+            XCTAssertEqual(region.frame.midY, label.frame.midY, accuracy: 1)
+            XCTAssertEqual(divider.frame.width, CGFloat(width), accuracy: 1)
+            XCTAssertGreaterThan(divider.frame.minY, label.frame.maxY)
+            return label.frame.minX - region.frame.maxX
+        }
+        require(app.staticTexts["Departure from the northern shore"])
+        require(divider)
+        let wideGap = gap(320)
+        let height = text.frame.height
+        let bottom = text.frame.maxY - region.frame.minY
+        capture("Wide proposal")
+        tap(app.buttons["Change"])
+        require(app.staticTexts["Departure"])
+        XCTAssertFalse(app.staticTexts["Departure from the northern shore"].exists)
+        XCTAssertEqual(wideGap - gap(160), 160, accuracy: 2)
+        XCTAssertGreaterThan(text.frame.height, height + 10)
+        XCTAssertGreaterThan(text.frame.maxY - region.frame.minY, bottom + 10)
+        capture("Narrow proposal")
+        tap(app.buttons["Restore"])
+        XCTAssertEqual(gap(320), wideGap, accuracy: 1)
+    }
+
+    func testRowIdentity() {
+        let app = launch("rows")
+        let reverse = app.buttons["Reverse"], remove = app.buttons["Remove all"]
+        require(app.staticTexts["Destinations"])
+        require(app.staticTexts["Stops 2"])
+        tap(app.buttons["Shore visits 0"])
+        let shore = app.buttons["Shore visits 1"], pine = app.buttons["Pine visits 0"]
+        require(shore)
+        XCTAssertLessThan(shore.frame.midY, pine.frame.midY)
+        tap(reverse)
+        require(shore)
+        XCTAssertGreaterThan(shore.frame.midY, pine.frame.midY)
+        capture("Reordered visits")
+        tap(remove)
+        require(app.staticTexts["No waypoints"])
+        for item in [reverse, remove] {
+            require(item)
+            XCTAssertFalse(item.isEnabled)
+        }
+        capture("Empty collection")
+        tap(app.buttons["Add shore"])
+        require(app.staticTexts["Stops 1"])
+        require(app.buttons["Shore visits 0"])
+        XCTAssertTrue(reverse.isEnabled && remove.isEnabled)
+    }
+
+    func testSymbolLayout() {
+        let app = launch("symbols")
+        let symbol = app.images["Terrain symbol"].firstMatch
+        let label = labeled("Terrain layer", in: app)
+        require(symbol)
+        require(label)
+        let icon = symbol.frame, width = label.frame.width
+        capture("Title and icon")
+        tap(app.buttons["Change"])
+        require(label)
+        XCTAssertLessThan(label.frame.width, width - 30)
+        XCTAssertEqual(symbol.frame.width, icon.width * 2, accuracy: 2)
+        XCTAssertEqual(symbol.frame.height, icon.height * 2, accuracy: 2)
+        capture("Icon with accessible name")
+    }
+
+    func testGridTracks() {
+        let app = launch("tracks")
+        func box(_ label: String) -> CGRect { app.staticTexts[label].frame }
+        require(app.staticTexts["Place"])
+        let space = box("Height").minX - box("Place").minX
+        XCTAssertEqual(box("North 0").midY, box("North 3").midY, accuracy: 1)
+        XCTAssertEqual(box("East 0").midX, box("East 2").midX, accuracy: 1)
+        capture("Adaptive tracks")
+        tap(app.buttons["Change"])
+        require(app.staticTexts["Northern shoreline"])
+        XCTAssertGreaterThan(box("Height").minX - box("Place").minX, space + 40)
+        XCTAssertEqual(box("Height").minX, box("15 m").minX, accuracy: 1)
+        XCTAssertEqual(box("15 m").midY, box("Northern shoreline").midY, accuracy: 1)
+        XCTAssertGreaterThan(box("North 3").minY, box("North 0").maxY)
+        XCTAssertGreaterThan(box("East 2").minX, box("East 0").maxX)
+        capture("Inserted row and reflowed tracks")
+    }
+
+    func testShapeProfiles() throws {
+        let app = launch("profiles")
+        let width = app.frame.width
+        require(labeled("Square edges", in: app))
+        let first = capture("White fills")
+        tap(app.buttons["Change"])
+        let second = capture("Black fills")
+        // Changing white to black distinguishes painted points from exposed
+        // backdrop. Test the opposite change at the center of the overlay.
+        func check(_ name: String, _ x: CGFloat, _ y: CGFloat, _ direction: Int) throws {
+            let box = labeled(name, in: app).frame
+            // The circle exposes its inscribed square as its native frame.
+            // Anchor every probe to the same centered 96 × 60 pt proposal.
+            let point = CGPoint(x: box.midX - 48 + x, y: box.midY - 30 + y)
+            let change = try sample(first, at: point, width: width) - sample(second, at: point, width: width)
+            if direction == 0 {
+                XCTAssertLessThan(abs(change), 5, name)
+            } else {
+                XCTAssertGreaterThan(change * Double(direction), 220, name)
+            }
+        }
+        for shape in ["Square edges", "Round edges", "One round edge", "Circle", "Ellipse",
+                      "Capsule", "Inherited", "Concentric", "Canvas ellipse", "Reference"] {
+            try check(shape, 48, 30, 1)
+            try check(shape, 4, 4, ["Square edges", "Reference"].contains(shape) ? 1 : 0)
+        }
+        try check("One round edge", 92, 4, 1)
+        try check("Circle", 9, 30, 0)
+        try check("Ellipse", 9, 30, 1)
+        try check("Capsule", 9, 30, 1)
+        try check("Triangle", 20, 42, 1)
+        try check("Triangle", 76, 18, 0)
+        try check("Layers", 48, 30, -1)
+        try check("Layers", 8, 30, 1)
+    }
+
+    func testGradientReversal() throws {
+        let app = launch("ramp")
+        let width = app.frame.width
+        require(labeled("Linear", in: app))
+        let first = capture("Dark to light")
+        tap(app.buttons["Change"])
+        let second = capture("Light to dark")
+        for name in ["Linear", "Radial", "Angular", "Mesh"] {
+            let box = labeled(name, in: app).frame
+            let a = CGPoint(x: name == "Radial" ? box.midX : box.minX + 18,
+                            y: name == "Angular" ? box.midY - 30 : box.midY)
+            let b = CGPoint(x: name == "Radial" ? box.midX + 45 : box.maxX - 18,
+                            y: name == "Angular" ? box.midY + 30 : box.midY)
+            let origin = name == "Angular" ? CGPoint(x: b.x, y: a.y) : a
+            let before = try sample(first, at: origin, width: width) - sample(first, at: b, width: width)
+            let after = try sample(second, at: origin, width: width) - sample(second, at: b, width: width)
+            XCTAssertGreaterThan(abs(before), 120, name)
+            XCTAssertGreaterThan(abs(after), 120, name)
+            XCTAssertLessThan(before * after, 0, name)
+        }
+    }
+
+    func testTimelinePause() {
+        let app = launch("ticker")
+        let tick = app.staticTexts["tick"]
+        require(tick)
+        tap(app.buttons["Resume"])
+        let start = tick.label
+        let advance = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", start), object: tick)
+        wait(for: [advance], timeout: 3)
+        tap(app.buttons["Pause"])
+        let paused = tick.label
+        XCTAssertNotEqual(paused, start)
+        capture("Paused timeline")
+        Thread.sleep(forTimeInterval: 0.45)
+        XCTAssertEqual(tick.label, paused)
+    }
+
+    func testMaterialBackdrop() throws {
+        let app = launch("layers")
+        let width = app.frame.width
+        require(labeled("Backdrop Regular", in: app))
+        let bare = capture("Exposed stripes")
+        tap(app.buttons["Change"])
+        let covered = capture("Five materials and glass")
+        for name in ["Ultra thin", "Thin", "Regular", "Thick", "Ultra thick", "Default glass"] {
+            let frame = labeled("Backdrop " + name, in: app).frame
+            func contrast(_ screenshot: XCUIScreenshot) throws -> Double {
+                let white = CGPoint(x: frame.midX - 6, y: frame.midY)
+                let black = CGPoint(x: frame.midX + 6, y: frame.midY)
+                return try abs(sample(screenshot, at: white, width: width)
+                               - sample(screenshot, at: black, width: width))
+            }
+            let before = try contrast(bare), after = try contrast(covered)
+            print("Stripe contrast", name, before, after)
+            XCTAssertGreaterThan(before, 235, name)
+            XCTAssertLessThan(after, before - 35, name)
+            if name == "Default glass" {
+                let corner = CGPoint(x: frame.minX + 4, y: frame.minY + 4)
+                XCTAssertEqual(try sample(bare, at: corner, width: width),
+                               try sample(covered, at: corner, width: width), accuracy: 10)
+            }
+        }
+    }
+
+    func testLazyAxes() {
+        let app = launch("lazyAxes")
+        func endpoints(_ visible: Int, _ hidden: Int) {
+            for axis in ["East", "South"] {
+                let end = app.staticTexts["\(axis) \(visible)"]
+                require(end)
+                XCTAssertTrue(end.isHittable)
+                XCTAssertFalse(app.staticTexts["\(axis) \(hidden)"].isHittable)
+            }
+        }
+        endpoints(0, 59)
+        tap(app.buttons["Last stops"])
+        endpoints(59, 0)
+        capture("Far lazy stack endpoints")
+        tap(app.buttons["First stops"])
+        endpoints(0, 59)
+    }
+
+    func testSceneReturn() {
+        let app = launch("lifecycle")
+        require(app.staticTexts["First visit"])
+        tap(app.buttons["Pin"])
+        require(app.buttons["Unpin"])
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        require(app.staticTexts["Active again"])
+        require(app.buttons["Unpin"])
+        capture("Reactivated scene")
+    }
+
+    func testAnimationResponses() {
+        let app = launch("animations")
+        require(app.staticTexts["Highest phase 0"])
+        require(app.staticTexts["Waiting for return"])
+        tap(app.buttons["Animate"])
+        require(app.staticTexts["Highest phase 2"])
+        require(app.staticTexts["Returned from peak"])
+        capture("Phase and keyframe completion")
+    }
 }

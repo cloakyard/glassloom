@@ -33,7 +33,7 @@ struct GesturePage: View {
         case "dates": dates
         case "tabActions": tabs
         case "formActions": form
-        default: fatalError("Unknown catalog page \(page)")
+        default: ResponsePage(page: page)
         }
     }
 

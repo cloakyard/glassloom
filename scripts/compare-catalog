@@ -64,7 +64,7 @@ EXCLUDED = [
 ]
 MODALS = {"sheet", "popover", "alert", "confirmationDialog", "fullScreenCover"}
 
-# Check names describe intended direct gestures only. Each case keeps its
+# Each named target has a gesture or measured response. Each case keeps its
 # native launch route alongside those names. Use XCResult for actual execution.
 TESTS = {
     "testGlassButton": ("actions", {
@@ -164,6 +164,66 @@ TESTS = {
         "ToolbarOverflowMenu": "choose duplicate in the overflow menu and check dispatch",
         "ToolbarTitleMenu": "choose rename in the title menu and check dispatch",
     }),
+    "testIndicatorUpdates": ("indicators", {
+        "ProgressView": "change progress and check the accessible percent",
+        "Gauge": "check the native capacity value at two levels",
+        "LabeledContent": "verify the label retains its changing distance value",
+        "GroupBox": "insert a detail and measure expansion below the heading",
+    }),
+    "testAdaptiveLayout": ("fitting", {
+        "GeometryReader": "check reported width at two proposals and after restoration",
+        "HStack": "verify baseline alignment across both widths",
+        "Spacer": "measure how much of the width change the gap absorbs",
+        "Divider": "check the separator spans the new width below the labels",
+        "ViewThatFits": "check the selected title changes with the horizontal proposal",
+        "Text": "measure the same directions wrapping to more lines",
+        "VStack": "measure vertical growth after wrapping",
+    }),
+    "testRowIdentity": ("rows", {
+        "ForEach": "reverse rows and check that the visit count follows the place",
+        "Group": "toggle two actions together when the last place is removed and restored",
+        "Section": "check the header and the footer count before and after repopulation",
+        "ContentUnavailableView": "empty the list and invoke the recovery action",
+    }),
+    "testSymbolLayout": ("symbols", {
+        "Image": "resize a symbol and measure both dimensions",
+        "Label": "hide the title and check the icon retains its accessible name",
+    }),
+    "testGridTracks": ("tracks", {
+        "Grid": "measure the common column widening after insertion",
+        "GridRow": "insert a row and check its column and vertical alignment",
+        "LazyVGrid": "narrow the available width and verify column reflow",
+        "LazyHGrid": "reduce the available height and verify row reflow",
+    }),
+    "testShapeProfiles": ("profiles", {
+        **dict.fromkeys("Rectangle RoundedRectangle UnevenRoundedRectangle Circle Ellipse Capsule "
+                        "ConcentricRectangle ContainerRelativeShape Path Canvas".split(),
+                        "invert the fill and compare painted and exposed points"),
+        "Color": "check the full black to white range on a reference tile",
+        "ZStack": "check opposing color changes on the foreground and exposed backing",
+    }),
+    "testGradientReversal": ("ramp", {
+        **dict.fromkeys(("LinearGradient", "RadialGradient", "AngularGradient", "MeshGradient"),
+                        "reverse the colors and check contrast reverses at two fixed points"),
+    }),
+    "testTimelinePause": ("ticker", {
+        "TimelineView": "resume ticks, check advancement, pause and verify stability",
+    }),
+    "testMaterialBackdrop": ("layers", {
+        "Material": "compare stripe contrast with and without all five thicknesses",
+        "DefaultGlassEffectShape": "verify softened stripes near the center and exposed corner",
+    }),
+    "testLazyAxes": ("lazyAxes", {
+        "LazyHStack": "jump across variable widths and check reachable endpoints both ways",
+        "LazyVStack": "jump across variable heights and check reachable endpoints both ways",
+    }),
+    "testSceneReturn": ("lifecycle", {
+        "WindowGroup": "background and reactivate the scene and check retained selection",
+    }),
+    "testAnimationResponses": ("animations", {
+        "PhaseAnimator": "trigger a finite sequence and check arrival at the last phase",
+        "KeyframeAnimator": "check the animated value crosses halfway before returning",
+    }),
 }
 TEST_PAGES = {name: page for name, (page, _) in TESTS.items()}
 INTERACTIONS = {target: action for _, targets in TESTS.values() for target, action in targets.items()}
@@ -217,7 +277,7 @@ def runtime():
 
 
 def build(folder, testing):
-    for source in ("Catalog.swift", "GesturePage.swift", "CatalogTests.swift", "project.yml"):
+    for source in ("Catalog.swift", "GesturePage.swift", "ResponsePage.swift", "CatalogTests.swift", "project.yml"):
         shutil.copy(ROOT/"reference/catalog"/source, folder)
     subprocess.run(["xcodegen", "generate"], cwd=folder, check=True)
     subprocess.run(["xcodebuild", "-quiet", "-scheme", "Catalog", "-configuration", "Debug",
