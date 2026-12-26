@@ -122,15 +122,20 @@ def slider_binding(path):
             "previousDispatch": response}
 
 
-def probe_rows(ffmpeg, scale, marker_y):
-    """Read the phase, probe strip and rail centre from the same four scanlines."""
+def probe_rows(ffmpeg, scale, marker_y, offsets=(80,)):
+    """Read phase, sample index and horizontal sections in a single movie pass."""
     # TouchApp advances one 6 pt magenta cell for each recorded reading.
-    # Decode only the two narrow strips, even on a full-resolution iPad.
-    graph = (f"split[m][r];[m]crop={254*scale}:4:{18*scale}:{marker_y-2}:exact=1[tag];"
-             f"[r]crop={320*scale}:4:(iw-ow)/2:ih/2+{80*scale-2}:exact=1[rail];[tag][rail]hstack")
+    # Decode only four scanlines per section even on a full-resolution iPad.
+    sources = "".join(f"[s{i}]" for i in range(len(offsets)))
+    strips = "".join(f"[s{i}]crop={320*scale}:4:(iw-ow)/2:ih/2{offset*scale-2:+}:exact=1[r{i}];"
+                     for i, offset in enumerate(offsets))
+    labels = "".join(f"[r{i}]" for i in range(len(offsets)))
+    graph = (f"split={len(offsets)+1}[m]{sources};[m]crop={254*scale}:4:{18*scale}:{marker_y-2}:exact=1[tag];"
+             f"{strips}[tag]{labels}hstack={len(offsets)+1}")
     raw = subprocess.check_output([*ffmpeg, "-vf", graph, "-fps_mode", "passthrough",
                                    "-pix_fmt", "rgb24", "-f", "rawvideo", "-"])
-    rows = np.frombuffer(raw, dtype=np.uint8).reshape(-1, 4, 574*scale, 3).mean(axis=1)
+    width = (254 + 320*len(offsets))*scale
+    rows = np.frombuffer(raw, dtype=np.uint8).reshape(-1, 4, width, 3).mean(axis=1)
     phase = rows[:, 2*scale-2:2*scale+2].mean(axis=1)
     cells = rows[:, 14*scale:254*scale].reshape(-1, 40, 6*scale, 3)
     cells = cells[:, :, 2*scale:4*scale].mean(axis=2)
