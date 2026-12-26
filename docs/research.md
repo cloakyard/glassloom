@@ -909,6 +909,14 @@ Mean absolute errors in points compare `5b710c4c` with the revised dock in Chrom
 
 The [packaged replay](https://github.com/cloakyard/glassloom/actions/runs/51911329366) matched 2,501 selection readings and 76 releases in each of Chromium, Firefox and WebKit. Only six phone flick frames had usable arcs. The measurements cover simulated input in a left-to-right interface. Physical touch, mirrored layouts on Apple devices and display latency remain open.
 
+#### Pulling past the outer tabs
+
+During an 80 pt XCTest pull, the iPhone rim moved about 4 pt early and continued yielding. The iPad rim barely moved at first. The [recordings](https://github.com/cloakyard/glassloom/actions/runs/51912880711) used iPhone 17 and iPad (A16) simulators on 26.5 (23F77). The Web dock now separates grip travel from a spring that stretches and compresses the bar. The bar response and large label differences are design estimates. Physical touch on iOS and iPadOS 27 remains unverified.
+
+For each dark recording, take the brightest outer rim across the middle 12 pixel rows on either end. Match the contact marker to a delivered input within one device pixel. Compare the outer edge of the Web lens in Chromium 161 on Linux at that input. Mean absolute horizontal error fell from 0.55 to 0.33 pt on the phone (11 matches) and 1.28 to 0.24 pt on the tablet (9 matches) between `12488bc9` and `65f21b70`. These samples informed the tuning. They measure one edge during the pull, without scoring the release animation.
+
+The [browser replay](https://github.com/cloakyard/glassloom/actions/runs/51915269904) checked selection and callbacks over 100 gestures per browser, including 1,944 readings after lift. The [component tests](../site/scripts/test-editor-consumer.mjs) also interrupt a switch between 52 and 158 px labels, reverse the pull, and check fixed hit targets in both reading directions.
+
 ### Web button pressure
 
 With the default pointer scale of 1, a held button stops requesting frames once the remaining spring motion is hidden by the tint limit and any later pressure change is below 0.001. A release still samples the analytical spring. A face configured to grow keeps its visible overshoot.
