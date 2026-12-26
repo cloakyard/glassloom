@@ -302,8 +302,8 @@ struct GesturePage: View {
     }
 }
 
-// Keep the controls in one native scroll view. Only the timing case adds
-// a passive observer to the window. Neither case writes a scroll position.
+// Keep the controls in one native scroll view. The timing and starting-point
+// cases add a passive observer to the window. No case writes a scroll position.
 private struct TrackingPage: View {
     @State private var alerts = false
     @State private var range = 1
@@ -312,16 +312,19 @@ private struct TrackingPage: View {
     @State private var starts = 0
     @State private var ends = 0
     @State private var contact = ""
+    @State private var events = ""
+    private let test = ProcessInfo.processInfo.environment["CATALOG_TEST_CASE"]
 
     var body: some View {
         VStack(spacing: 8) {
             Text("Alerts \(alerts ? 1 : 0), range \(range), level \(Int(level))")
                 .accessibilityIdentifier("bindings")
+                .accessibilityValue(events)
             Text("Changes \(changes), edits \(starts)/\(ends)")
                 .font(.caption).accessibilityIdentifier("transitions")
                 .accessibilityValue(contact)
                 .background {
-                    if ProcessInfo.processInfo.environment["CATALOG_TEST_CASE"] == "testScrollTiming" {
+                    if test == "testScrollTiming" || test == "testScrollOrigins" {
                         ScrollClock { contact = $0 }
                     }
                 }
@@ -329,13 +332,19 @@ private struct TrackingPage: View {
                 VStack(spacing: 40) {
                     Text("Route controls").font(.headline)
                     Toggle("Depth alerts", isOn: $alerts).labelsHidden()
-                        .onChange(of: alerts) { changes += 1 }
+                        .onChange(of: alerts) {
+                            changes += 1
+                            if test == "testScrollOrigins" { events += alerts ? "On " : "Off " }
+                        }
                     Picker("Range", selection: $range) {
                         Text("Near").tag(0)
                         Text("Mid").tag(1)
                         Text("Far").tag(2)
                     }.pickerStyle(.segmented)
-                        .onChange(of: range) { changes += 1 }
+                        .onChange(of: range) {
+                            changes += 1
+                            if test == "testScrollOrigins" { events += ["Near ", "Mid ", "Far "][range] }
+                        }
                     Slider(value: $level, in: 0...100, step: 25, onEditingChanged: { editing in
                         if editing { starts += 1 } else { ends += 1 }
                     }).onChange(of: level) { changes += 1 }
@@ -380,7 +389,8 @@ private struct ScrollClock: UIViewRepresentable {
 
         override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
             guard let touch = touches.first else { return }
-            let distance = start.y - touch.location(in: view).y
+            let point = touch.location(in: view)
+            let distance = hypot(point.x - start.x, point.y - start.y)
             for step in [1, 10, 17] where distance >= CGFloat(step) {
                 let key = "at\(step)Ms"
                 if sample[key] == nil { sample[key] = (touch.timestamp - down) * 1000 }
@@ -391,6 +401,7 @@ private struct ScrollClock: UIViewRepresentable {
             defer { state = .failed }
             guard let touch = touches.first else { return }
             sample["travelPt"] = start.y - touch.location(in: view).y
+            sample["dxPt"] = touch.location(in: view).x - start.x
             sample["endMs"] = (touch.timestamp - down) * 1000
             if let data = try? JSONEncoder().encode(sample) {
                 record?(String(decoding: data, as: UTF8.self))

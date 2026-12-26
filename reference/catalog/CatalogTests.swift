@@ -244,6 +244,101 @@ final class CatalogTests: XCTestCase {
         if !sweep { capture("All values restored") }
     }
 
+    func testScrollOrigins() throws {
+        let app = launch("tracking")
+        let bindings = app.staticTexts["bindings"], counts = app.staticTexts["transitions"]
+        let title = app.staticTexts["Route controls"]
+        let toggle = app.switches.firstMatch, picker = app.segmentedControls.firstMatch
+        for item in [bindings, counts, title, toggle, picker] { require(item) }
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let top = title.frame.midY
+        let original = "Alerts 0, range 1, level 50", checked = "Alerts 1, range 1, level 50"
+        func changes() -> [String] {
+            (bindings.value as? String ?? "").split(separator: " ").map(String.init)
+        }
+
+        // Hold the starting value constant within a comparison. Restore
+        // the position and every binding with real touch between trials.
+        func run(_ zone: String, _ fraction: CGFloat, checkedStart: Bool = false,
+                 diagonal: CGFloat? = nil) throws {
+            let isSwitch = zone.hasPrefix("Off") || zone.hasPrefix("On")
+            let control = isSwitch ? toggle : picker
+            let frame = control.frame
+            let x = frame.minX + fraction * frame.width
+            let start = origin.withOffset(CGVector(dx: x, dy: frame.midY))
+            let across = (1 - 2 * fraction) * frame.width
+            for hold in diagonal == nil ? [80, 720, 450] : [450] {
+                XCTAssertEqual(bindings.label, original)
+                let prior = changes().count
+                if checkedStart { toggle.tap() }
+                let before = bindings.label, initialCounts = counts.label
+                XCTAssertEqual(before, checkedStart ? checked : original)
+                XCTAssertEqual(control.frame, frame)
+                let initial = changes()
+                let dx = diagonal ?? (hold == 450 ? across : 0)
+                let dy: CGFloat = diagonal == nil && hold == 450 ? 0 : -148
+                let phase = dx == 0 ? "up" : dy == 0 ? (dx < 0 ? "left" : "right")
+                    : (dx < 0 ? "diagonalLeft" : "diagonalRight")
+                let end = start.withOffset(CGVector(dx: dx, dy: dy))
+                start.press(forDuration: Double(hold) / 1000, thenDragTo: end,
+                            withVelocity: 300, thenHoldForDuration: 0.55)
+                let raw = try XCTUnwrap(counts.value as? String)
+                let contact = try JSONDecoder().decode([String: Double].self, from: Data(raw.utf8))
+                XCTAssertEqual(try XCTUnwrap(contact["dxPt"]), dx, accuracy: 1)
+                XCTAssertEqual(try XCTUnwrap(contact["travelPt"]), -dy, accuracy: 1)
+                let scroll = top - title.frame.midY
+                let after = bindings.label, finalCounts = counts.label, final = changes()
+                let shot = "\(zone) \(phase) \(hold) ms"
+                capture(shot)
+                var reset = [String]()
+                if scroll > 20 {
+                    XCTAssertGreaterThan(scroll, 100)
+                    XCTAssertEqual(before, after)
+                    XCTAssertEqual(initialCounts, finalCounts)
+                    let blank = origin.withOffset(CGVector(dx: 32, dy: top))
+                    blank.press(forDuration: 0.1, thenDragTo: blank.withOffset(CGVector(dx: 0, dy: 208)),
+                                withVelocity: 450, thenHoldForDuration: 0.35)
+                    reset.append("Scroll to top")
+                } else {
+                    XCTAssertEqual(scroll, 0, accuracy: 1)
+                }
+                if after != original {
+                    if isSwitch {
+                        XCTAssertEqual(after, checked)
+                        toggle.tap()
+                        reset.append("Tap switch")
+                    } else {
+                        XCTAssertTrue(["Alerts 0, range 0, level 50", "Alerts 0, range 2, level 50"].contains(after))
+                        picker.buttons["Mid"].tap()
+                        reset.append("Tap Mid")
+                    }
+                }
+                XCTAssertEqual(title.frame.midY, top, accuracy: 1)
+                XCTAssertEqual(bindings.label, original)
+                let row: [String: Any] = [
+                    "control": isSwitch ? "Toggle" : "Picker", "zone": zone, "phase": phase,
+                    "holdMs": hold, "scrollPt": scroll, "contact": contact, "attachment": shot,
+                    "frame": [frame.minX, frame.minY, frame.width, frame.height],
+                    "from": [start.screenPoint.x, start.screenPoint.y], "to": [end.screenPoint.x, end.screenPoint.y],
+                    "setup": Array(initial.dropFirst(prior)), "before": before, "after": after,
+                    "initialCounts": initialCounts, "events": Array(final.dropFirst(initial.count)),
+                    "finalCounts": finalCounts, "reset": reset, "resetEvents": Array(changes().dropFirst(final.count)),
+                    "afterReset": bindings.label, "resetCounts": counts.label,
+                ]
+                let data = try JSONSerialization.data(withJSONObject: row, options: [.sortedKeys])
+                print("ScrollTracking " + String(decoding: data, as: UTF8.self))
+            }
+        }
+        try run("OffRail", 0.75)
+        try run("Near", 1.0/6)
+        try run("OnRail", 0.25, checkedStart: true)
+        try run("Far", 5.0/6)
+        try run("OffThumb", 0.25, diagonal: 96)
+        try run("OnThumb", 0.75, checkedStart: true, diagonal: -96)
+        try run("Mid", 0.5, diagonal: -96)
+        try run("Mid", 0.5, diagonal: 96)
+    }
+
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         require(element, file: file, line: line)
         element.tap()
