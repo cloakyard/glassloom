@@ -4,7 +4,7 @@ import SwiftUI
 /// The fields report changes through real bindings, with no custom shortcuts.
 struct CommandPage: View {
     let page: String
-    @State private var draft = AttributedString("Shore")
+    @State private var draft = AttributedString()
     @State private var name = "Shore"
     @State private var selection = AttributedTextSelection()
     @FocusState private var focused: Bool
@@ -25,7 +25,7 @@ struct CommandPage: View {
             VStack(spacing: 16) {
                 focusStatus
                 Text(fullSelection ? "All selected" : "Partial or insertion")
-                Text(draft.runs.allSatisfy { $0.underlineStyle != nil } ? "Underlined" : "Plain")
+                Text(!draft.characters.isEmpty && draft.runs.allSatisfy { $0.underlineStyle != nil } ? "Underlined" : "Plain")
                 Text("Content " + String(draft.characters))
                 TextEditor(text: $draft, selection: $selection)
                     .focused($focused).frame(height: 100)

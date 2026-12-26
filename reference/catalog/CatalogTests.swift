@@ -957,8 +957,16 @@ final class CatalogTests: XCTestCase {
         capture("Lower limit")
     }
 
+    private func launchCommandPage(_ page: String, test: String = #function) -> XCUIApplication {
+        let app = launch(page, test: test)
+        // Connect the simulated keyboard before focusing an editor or
+        // measuring a shortcut. A first key can be consumed on attachment.
+        app.typeKey(.rightArrow, modifierFlags: [])
+        return app
+    }
+
     func testEditingCommands() {
-        let app = launch("editingCommands")
+        let app = launchCommandPage("editingCommands")
         let field = app.textFields.firstMatch
         require(app.staticTexts["Unfocused"])
         tap(field)
@@ -978,11 +986,13 @@ final class CatalogTests: XCTestCase {
     }
 
     func testTextCommands() {
-        let app = launch("textCommands")
+        let app = launchCommandPage("textCommands")
         let editor = app.textViews.firstMatch
         require(app.staticTexts["Plain"])
         tap(editor)
         require(app.staticTexts["Editing"])
+        editor.typeText("Shore")
+        require(app.staticTexts["Content Shore"])
         editor.typeKey(.rightArrow, modifierFlags: .command)
         editor.typeKey("a", modifierFlags: .command)
         require(app.staticTexts["All selected"])
@@ -999,8 +1009,8 @@ final class CatalogTests: XCTestCase {
         capture("Replaced selection")
     }
 
-    func testPanelCommands() {
-        let app = launch("panelCommands")
+    func testCommandPanels() {
+        let app = launchCommandPage("panelCommands")
         let tablet = UIDevice.current.userInterfaceIdiom == .pad
         let pin = app.buttons["Pin stop"]
         let close = app.buttons["Close options"]

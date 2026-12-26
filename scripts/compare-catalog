@@ -270,7 +270,7 @@ TESTS = {
     "testTextCommands": ("textCommands", {
         "TextFormattingCommands": "select all and toggle underline twice, checking the attributed text",
     }),
-    "testPanelCommands": ("panelCommands", {
+    "testCommandPanels": ("panelCommands", {
         "SidebarCommands": "toggle the tablet sidebar and check compact detail stays in place on phone",
         "InspectorCommands": "open and close with the shortcut, then repeat with the toolbar",
     }),
@@ -397,6 +397,10 @@ def interactions(device, family, folder, tests):
     }
     failed = False
     for mode in ("light", "dark"):
+        # Start each panel experiment with fresh scene state. The runner owns
+        # this disposable simulator and has already saved all light receipts.
+        if mode == "dark" and "testCommandPanels" in expected:
+            sim("uninstall", device, BUNDLE)
         sim("ui", device, "appearance", mode)
         bundle = folder/f"{mode}.xcresult"
         command = ["xcodebuild", "test-without-building", "-scheme", "Catalog", "-destination", f"id={device}",
