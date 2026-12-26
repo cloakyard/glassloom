@@ -907,7 +907,7 @@ Mean absolute errors in points compare `5b710c4c` with the revised dock in Chrom
 | iPhone 17 · both appearances | 101 | 2.19 → 1.74 | 1.72 → 0.97 |
 | iPhone · flicks | 6 | 11.16 → 3.49 | 7.23 → 1.76 |
 
-Only six phone flick frames had usable arcs. The measurements cover simulated input in a left-to-right interface. Physical touch, mirrored layouts on Apple devices and display latency remain open.
+The [packaged replay](https://github.com/cloakyard/glassloom/actions/runs/51911329366) matched 2,501 selection readings and 76 releases in each of Chromium, Firefox and WebKit. Only six phone flick frames had usable arcs. The measurements cover simulated input in a left-to-right interface. Physical touch, mirrored layouts on Apple devices and display latency remain open.
 
 ### Web button pressure
 

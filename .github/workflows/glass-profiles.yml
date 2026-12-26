@@ -198,6 +198,10 @@ jobs:
           if-no-files-found: error
       - name: Build and unpack the Web ZIP
         run: |
+          if ! git diff --exit-code -- evidence/web/consumer.json; then
+            echo "::error::Review web-consumer-$GITHUB_SHA and commit the updated report before packaging."
+            exit 1
+          fi
           python3 scripts/package-web "$RUNNER_TEMP/web" ${{ github.ref_name == 'dev' && '--preview' || '' }}
           python3 -m zipfile -e "$RUNNER_TEMP"/web/Glassloom-Web-*.zip "$RUNNER_TEMP/unpacked"
       - name: Verify the extracted app in Chromium, Firefox and WebKit
