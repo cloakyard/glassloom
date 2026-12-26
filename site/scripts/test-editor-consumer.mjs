@@ -1638,9 +1638,24 @@ export async function checkPressMotion(page,src) {
             throw Error("Unloading did not compress the plate");
           sample(600);
           if (dock.flex || dock.tension || frames.size) throw Error("Unloaded bar kept moving");
-          send("up",to);
+          // On the phone the rim gives early. On the tablet most of
+          // the displacement comes after the finger clears the tab.
+          send("move",to+20*side);
           sample(600);
-          if (dock.value!==edit.id) throw Error("Missed the short tab on release");
+          const early = side*(center(rect())-to);
+          send("move",to+80*side);
+          sample(600);
+          const late = side*(center(rect())-to);
+          if (late-early<1 || (size===340 ? early<3 || early>4.5 : early>.4))
+            throw Error("End resistance saturated early "+[size,dir,early,late]);
+          send("move",to+20*side);
+          sample(600);
+          send("up",to+20*side);
+          sample(60);
+          if (dock.flex>=0) throw Error("Lifting a loaded bar skipped the rebound");
+          for (const animation of dock.indicator.getAnimations()) animation.finish();
+          sample(600);
+          if (dock.value!==edit.id || dock.flex || dock.tension) throw Error("Missed the short tab on release");
           // Begin tracking before the compositor has reached the long tab.
           send("down",from);
           const flight = dock.indicator.getAnimations()[0];

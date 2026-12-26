@@ -406,10 +406,21 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     // tablet lens. The spreading plate adds a little to the grip travel.
     const limit = spring.edgeTravel ?? (drag.direct
       ? (drag.spacious ? 2.75 : 5.5) : Math.min(16,grip.width*.14));
-    const at = limit && spring.duration ? edge+limit*Math.tanh((raw-edge)/limit) : edge;
-    // The same pull should load the plate equally from any starting tab.
-    if (drag.direct && limit && !reduced.matches && spring.lift && spring.duration)
-      lens.resist(Math.tanh((raw-edge)/drag.area.height),Math.max(drag.time,time));
+    let offsetBeyond = 0;
+    if (limit && spring.duration) {
+      const contact = Math.tanh((raw-edge)/limit);
+      offsetBeyond = limit*contact;
+      if (drag.direct && !reduced.matches) {
+        // The phone gives about 4 pt early in the pull. The tablet
+        // barely moves until the finger passes the end. Both keep
+        // yielding on a long pull. Scale by the bar, never the label.
+        const load = (raw-edge)/drag.area.height;
+        offsetBeyond = limit*(drag.spacious ? Math.tanh((load/1.3)**3)
+          : .72*contact+.28*Math.tanh((load/1.1)**5));
+        if (spring.lift) lens.resist(Math.tanh(load),Math.max(drag.time,time));
+      }
+    }
+    const at = edge+offsetBeyond;
     const offset = at-grip.left, delta = offset-drag.offset;
     if (delta || release || drag.catching) {
       if (drag.timed) {

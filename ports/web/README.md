@@ -109,11 +109,13 @@ The press spring adds 3 px per edge by default. The table shows the additional e
 
 The bar widens around its center as space allows. The touch lens follows the expanded bar. On a phone the plate also grows by up to 1.5 px above and below the buttons.
 
-On tablets and wide layouts, drag a finger just across the divider between unequal tabs and pause. The lens keeps resizing to fit the new label. Reverse direction and it picks up from its current width. Set `adaptive.spring.widthDuration` in milliseconds to tune the response. It defaults to the shorter of 300 ms and `duration`, uses the configured `bounce` and stops on reaching the new width. Zero changes width immediately.
+Drag across unequal tabs and pause. The touch lens keeps resizing from its visible width. Similar widths switch targets at the divider. For very different widths the target changes gradually between the two centers. At either end the outer edge stays on the rail while the inside edge catches up.
 
-To tie width to the lens position instead, set `adaptive.spring.widthTransition` to a fraction above 0 and up to 1. For example, `0.2` spreads the change over the middle fifth of the distance between centers. This option takes precedence over `widthDuration`. Pen input and touch with `followDuration: 0` use the middle fifth by default.
+Set `adaptive.spring.widthDuration` in milliseconds to tune the resize spring. It defaults to the shorter of 300 ms and `duration`, uses `bounce` and stops on reaching the target. Zero changes width immediately. Mouse, pen and touch with `followDuration: 0` use position alone. To specify the transition distance on any input, set `widthTransition` to a fraction above 0 and up to 1. For example, `0.2` uses the middle fifth of the distance between centers and overrides `widthDuration`.
 
-Pulling past either end preserves the touch lens shape. The grip travels up to 5.5 px on phone and short layouts or 2.75 px on tablet and wide layouts. Bar spread shifts the lens slightly farther. Set `adaptive.spring.edgeTravel` to override the grip travel limit in pixels. Zero stops at the edge.
+Pull beyond either end with touch or pen. The grip travels up to 5.5 px on phone and short layouts or 2.75 px on tablet and wide layouts. The bar stretches toward the pull and compresses on return. Button targets stay fixed. Set `adaptive.spring.edgeTravel` to override the grip limit in pixels. Zero stops at the edge and disables the pull.
+
+The bar has its own `adaptive.spring.pullDuration` (the shorter of 300 ms and `duration`) and `pullBounce` (defaults to `bounce`). Set `pullDuration: 0` to keep only grip travel. The layer option `plateTravel` caps the width change in CSS pixels (default 3). A custom renderer can read `dock.tension` for direction and `dock.flex` for compression or expansion, both from −1 to 1.
 
 Pass `overhangX`, `overhangY` or `spread` as fractions to override the corresponding column for all inputs. For example, `tabDockLayers(dock, {zoom: 1.1, spread: 0})` keeps the bar still. On a touch tablet the plate is inset up to `plateInset` (4 CSS px) at the top and bottom. The resting plate keeps at least 44 px of height. The inset never shrinks the hit targets. Set `--gl-tab-selection` to a canvas color for the resting capsule.
 
