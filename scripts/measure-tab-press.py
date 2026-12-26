@@ -14,7 +14,17 @@ import numpy as np
 from PIL import Image
 
 
-SWITCHES = ("press-next", "press-back", "press-last", "press-first")
+TRIPS = {"press-next": (0, 1), "press-back": (1, 0), "press-last": (0, 2), "press-first": (2, 0)}
+SWITCHES = tuple(TRIPS)
+
+
+def direction(name, targets):
+    """Sign of travel in window coordinates, including mirrored targets."""
+    a, b = TRIPS[name]
+    centers = [x+width/2 for x, _, width, _ in targets]
+    if centers[a] == centers[b]:
+        raise ValueError("Coincident tab centers")
+    return 1 if centers[b] > centers[a] else -1
 
 
 def rim(rgb, scale, targets):
@@ -109,7 +119,8 @@ def measure(review, replays):
         targets = [t["rect"] for t in study["targets"]]
         for i, name, j, elapsed, lenses in switches([r[theme] for r in replays.values()]):
             path = review / f"{theme}-{i}-press-{j}.png"
-            row = dict(frame=path.name, switch=name, theme=theme, ms=elapsed*1000)
+            row = dict(frame=path.name, switch=name, theme=theme, ms=elapsed*1000,
+                       direction=direction(name, targets))
             if not path.is_file():
                 row["omit"] = "unreadable stamp"
             else:
@@ -133,7 +144,11 @@ def summary(rows, replays):
         for key in replays:
             errors = [np.subtract(r[key], r["native"]) for r in used]
             center, width = np.mean(np.abs(errors), axis=0)
-            result[key] = dict(centerMAE=round(float(center), 3), widthMAE=round(float(width), 3))
+            # Project onto travel so opposite switches don't cancel a
+            # systematic lead or lag. Keep absolute errors alongside it.
+            bias = np.mean([error[0]*r["direction"] for error, r in zip(errors, used)])
+            result[key] = dict(centerMAE=round(float(center), 3), widthMAE=round(float(width), 3),
+                               centerBias=round(float(bias), 3))
     return result
 
 
@@ -157,16 +172,19 @@ def main():
     groups["350+ ms"] = [r for r in rows if r["ms"] >= 350]
     for label, names in (("short", SWITCHES[:2]), ("long", SWITCHES[2:])):
         groups[f"{label} 0–100 ms"] = [r for r in groups["0–100 ms"] if r["switch"] in names]
+    for name in SWITCHES[2:]:
+        groups[f"{name} 0–100 ms"] = [r for r in groups["0–100 ms"] if r["switch"] == name]
     conditions = replays["before"]["dark"]["conditions"]
     builds = {key: replay["dark"]["build"] for key, replay in replays.items()}
     role = "held-out" if args.held_out else "calibration"
     skipped = Counter(r["omit"] for r in rows if "omit" in r)
     totals = {name: summary(group, replays) for name, group in groups.items()}
     print(role, conditions["platform"], conditions["os"], conditions["device"], "Simulator touch")
-    print("Web MAE in points (center / width)", " then ".join(replays))
+    print("Web errors in points (center MAE / width MAE / center bias, + ahead)", " then ".join(replays))
     for name, group in totals.items():
-        values = [f"{group[k]['centerMAE']:6.2f} / {group[k]['widthMAE']:6.2f}" for k in replays if k in group]
-        print(f"{name:14} {group['used']:3}/{group['total']:<3}", *values)
+        values = [f"{group[k]['centerMAE']:6.2f} / {group[k]['widthMAE']:6.2f} / {group[k]['centerBias']:+6.2f}"
+                  for k in replays if k in group]
+        print(f"{name:21} {group['used']:3}/{group['total']:<3}", *values)
     print("Omitted", dict(skipped))
     if args.json:
         report = dict(role=role, conditions=conditions, builds=builds, omitted=skipped, summary=totals,

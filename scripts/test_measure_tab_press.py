@@ -41,12 +41,19 @@ class TabPressTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "press clocks"):
             list(reader["switches"]([study, other]))
 
+    def test_bias_follows_the_physical_direction_of_each_switch(self):
+        targets = [(50, 0, 60, 36), (110, 0, 85, 36), (195, 0, 80, 36)]
+        for slots, expected in ((targets, 1), (targets[::-1], -1)):
+            directions = [reader["direction"](name, slots) for name in reader["SWITCHES"]]
+            self.assertEqual(directions, [expected, -expected, expected, -expected])
+
     def test_mean_absolute_errors_use_only_paired_frames(self):
-        rows = [dict(native=(30, 90), before=(27, 95), after=(30, 91)),
+        rows = [dict(direction=1, native=(30, 90), before=(27, 95), after=(30, 91)),
                 dict(omit="unreadable stamp"),
-                dict(native=(40, 92), before=(43, 89), after=(38, 91))]
+                dict(direction=-1, native=(40, 92), before=(43, 89), after=(38, 91))]
         self.assertEqual(reader["summary"](rows, ["before", "after"]), dict(
-            used=2, total=3, before=dict(centerMAE=3, widthMAE=4), after=dict(centerMAE=1, widthMAE=1)))
+            used=2, total=3, before=dict(centerMAE=3, widthMAE=4, centerBias=-3),
+            after=dict(centerMAE=1, widthMAE=1, centerBias=1)))
 
 
 if __name__ == "__main__":
