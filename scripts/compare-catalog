@@ -429,8 +429,8 @@ def export_screenshots(folder):
     print(f"{sum(map(len, screenshots.values()))} screenshots · {index}")
 
 
-def indicator_fills(image, scale, threshold):
-    """Measure the two uninterrupted blue fills, in top-to-bottom order."""
+def indicator_fills(image, scale, threshold, count):
+    """Measure uninterrupted blue fills in top-to-bottom order."""
     from PIL import ImageChops, ImageStat
 
     rgb = image.convert("RGB")
@@ -454,8 +454,8 @@ def indicator_fills(image, scale, threshold):
         else:
             left, top, right, _ = bands[-1]
             bands[-1] = (min(left, x), top, max(right, end), y+1)
-    if len(bands) != 2:
-        raise ValueError(f"Expected two blue indicator fills, saw {len(bands)}")
+    if len(bands) != count:
+        raise ValueError(f"Expected {count} blue indicator fills, saw {len(bands)}")
 
     def color(x, y):
         # Sample 6 × 2 pt to suppress single-code-value dithering.
@@ -465,8 +465,8 @@ def indicator_fills(image, scale, threshold):
     fills = []
     for x, y, end, bottom in bands:
         center = (y + bottom)//2
-        # Both values leave space for track and background samples just
-        # beyond the blue fill. Locate the far end against the group box.
+        # The fixtures leave space for track and background samples just
+        # beyond the blue fill. Locate the far end against the background.
         sample = end + 24*scale
         background = color(sample, center + 7*scale)
         track = color(sample, center)
@@ -482,42 +482,61 @@ def indicator_fills(image, scale, threshold):
     return fills
 
 
-def measure_indicators(folder):
-    """Check exported default-tint fills without starting a simulator."""
-    from PIL import Image
+def indicator_samples(folder, report, mode):
+    # The original writing page pairs 65% linear progress with a circular
+    # gauge. The interaction fixture uses two linear styles inside a GroupBox.
+    if "captures" in report:
+        name = f"{mode}-writing.png"
+        if name not in report["captures"] or name in report["failures"]:
+            raise ValueError(f"Missing page capture {name}")
+        yield folder/name, 65, report["captures"][name], "writing", ("ProgressView",)
+        return
 
     test = "testIndicatorUpdates"
-    report = json.loads((folder/"interactions.json").read_text())
     names = json.loads((folder/"screenshots.json").read_text())
+    result = report["modes"][mode]
+    if not result.get("matchingConditions") or result["tests"].get(test) != "Passed":
+        raise ValueError(f"Unverified {mode} indicators in {folder}")
+    for percent, title in [(25, "Quarter complete"), (75, "Three quarters complete")]:
+        name = f"{test} {title}.png"
+        if name not in names[mode]:
+            raise ValueError(f"Missing {mode} attachment {name}")
+        yield folder/mode/name, percent, result["conditions"][test], TEST_PAGES[test], ("ProgressView", "Gauge")
+
+
+def measure_indicators(folder):
+    """Check default-tint fills in page or XCTest captures without a simulator."""
+    from PIL import Image
+
+    reports = [folder/name for name in ("interactions.json", "results.json") if (folder/name).is_file()]
+    if len(reports) != 1:
+        raise ValueError(f"Expected one page or interaction report in {folder}")
+    report = json.loads(reports[0].read_text())
     rows = []
     for mode in ("light", "dark"):
-        result = report["modes"][mode]
-        info = result["conditions"][test]
-        if (not result.get("matchingConditions") or result["tests"].get(test) != "Passed"
-                or info["appearance"] != mode or info["platform"] not in ("iOS", "iPadOS")
-                or info["page"] != TEST_PAGES[test] or not re.match(r"^(?:Version )?27\.", info["os"])):
-            raise ValueError(f"Unverified {mode} indicators in {folder}")
-        scale = int(info["scale"])
-        if scale < 1 or scale != info["scale"]:
-            raise ValueError(f"Expected positive integer display scale in {folder}")
-        for percent, title in [(25, "Quarter complete"), (75, "Three quarters complete")]:
-            name = f"{test} {title}.png"
-            if name not in names[mode]:
-                raise ValueError(f"Missing {mode} attachment {name}")
-            with Image.open(folder/mode/name) as image:
+        for path, percent, info, page, controls in indicator_samples(folder, report, mode):
+            if (info["appearance"] != mode or info["platform"] not in ("iOS", "iPadOS")
+                    or info["page"] != page or not re.match(r"^(?:Version )?27\.", info["os"])):
+                raise ValueError(f"Unverified {mode} indicators in {folder}")
+            scale = int(info["scale"])
+            if scale < 1 or scale != info["scale"]:
+                raise ValueError(f"Expected positive integer display scale in {folder}")
+            with Image.open(path) as image:
                 if image.size != tuple(round(info[k]*scale) for k in ("width", "height")):
-                    raise ValueError(f"Unexpected screenshot size in {name}")
+                    raise ValueError(f"Unexpected screenshot size in {path}")
                 if image.info.get("srgb") is None:
-                    raise ValueError(f"Missing sRGB marker in {name}")
-                loose, strict = [indicator_fills(image, scale, t) for t in (70, 130)]
+                    raise ValueError(f"Missing sRGB marker in {path}")
+                loose, strict = [indicator_fills(image, scale, t, len(controls)) for t in (70, 130)]
             if loose != strict:
-                raise ValueError(f"Unstable fill edges in {name}")
+                raise ValueError(f"Unstable fill edges in {path}")
             for fill in strict:
-                if abs(fill["width"] - fill["trackWidth"]*percent/100)*scale > 1:
-                    raise ValueError(f"Fill differs from {percent}% by over one pixel in {name}")
+                # The writing page has fractional point targets (e.g. 240.5 pt).
+                tolerance = 0.5 if page == "writing" else 1/scale
+                if abs(fill["width"] - fill["trackWidth"]*percent/100) > tolerance:
+                    raise ValueError(f"Fill differs from {percent}% by over {tolerance:g} pt in {path}")
             rows.append(dict(device=report["device"], platform=info["platform"], os=info["os"],
-                             input=report["input"], appearance=mode, attachment=name,
-                             percent=percent, scale=scale, ProgressView=strict[0], Gauge=strict[1]))
+                             input=report["input"], appearance=mode, attachment=path.name,
+                             percent=percent, scale=scale, **dict(zip(controls, strict))))
     return rows
 
 

@@ -62,6 +62,26 @@ The exporter preserves the Xcode bundles and writes files such as
 outside that index. Open either bundle in Xcode to inspect other attachments
 and diagnose failures.
 
+### Measure the linear indicators
+
+Run `testIndicatorUpdates` or the full interaction suite with `--screenshots`.
+Set `$phoneTests` and `$tabletTests` to the directories containing each
+`screenshots.json`. For a second background, include the page capture
+directories `$phone` and `$tablet`. The measurement command runs offline.
+
+```sh
+./scripts/compare-catalog --measure-indicators "$phoneTests" "$tabletTests" "$phone" "$tablet"
+```
+
+The JSON reports sizes in points and sRGB colors for the default blue
+`ProgressView` and the `.accessoryLinearCapacity` gauge. The command locates
+long blue runs at two thresholds and checks that both locate the same edges.
+It follows the unfilled track to the background, then checks the fill width
+within one display pixel for the 25% and 75% readings. The writing page's
+65% progress target falls between whole points and allows half a point of
+rounding. Its gauge is circular and falls outside this check. Color samples
+use channel medians from 6 × 2 pt patches to limit the effect of dithering.
+
 ## Read the 27.3 results
 
 The [iPhone 17](../../evidence/interaction/apple-27/catalog/iPhone.json) and
