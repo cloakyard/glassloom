@@ -180,6 +180,8 @@ export function readingLinks(html) {
     .replaceAll('href="integration.md#enter-a-column-width"', 'href="/docs/build-a-table/#enter-a-column-width"')
     .replaceAll('href="integration.md#run-the-web-preview"', 'href="/docs/run-the-web-preview/"')
     .replaceAll('href="integration.md#try-glassloom-03"', 'href="/docs/try-glassloom-03/"')
+    .replace(/href="integration\.md#(compare-tab-motion-on-mac|check-the-development-packages-on-mac)"/g,
+      'href="/docs/try-glassloom-03/#$1"')
     .replaceAll('href="integration.md#choose-label-contrast-on-desktop"', 'href="/docs/put-glass-behind-content/#choose-label-contrast-on-desktop"')
     .replaceAll('href="integration.md#style-a-field-inside-a-card"', 'href="/docs/edit-single-line-fields/#style-a-field-inside-a-card"')
     .replaceAll('href="integration.md#install-from-cratesio"', 'href="/guide/#install-from-cratesio"')

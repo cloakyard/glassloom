@@ -77,6 +77,43 @@ Both paths give you `editor.html`, `create-react.mjs` and a versioned `glassloom
 
 For a pilot, check an unfinished edit through search and resize, the opaque fallback, undo and file replacement. Repeat with the intended hardware and input methods. See [platform coverage](#platform-support) and the [open release checks](roadmap.md#release-milestones).
 
+### Compare tab motion on Mac
+
+These contributor checks use a full `dev` checkout. Select full Xcode and install the iOS Simulator runtime. Check `xcrun simctl list devices available` before recording. The fixture prefers 27.x and accepts 26.x for exploratory comparisons. Use Python 3.11 or newer and the Node version in `site/.node-version`. From the repository root, install the missing tools once.
+
+```sh
+brew install xcodegen ffmpeg
+python3 -m venv target/glass-python
+source target/glass-python/bin/activate
+python3 -m pip install numpy pillow
+npm ci --prefix site
+site/node_modules/.bin/playwright install webkit
+```
+
+With the Python environment active, run each study separately.
+
+```sh
+./scripts/compare-tabs iPhone
+./scripts/compare-tabs iPad
+```
+
+Each run creates a temporary simulator, records both appearances, deletes that simulator and replays 29 gestures per appearance against a fresh Web build. Open the printed local link. Keep the HTML and PNGs together in their `tab-review-*` folder. To reuse a recording, pass the enclosing `target/touch-comparison.*` directory by its exact name instead of the device family. Use `--browser chromium` or `--browser firefox` with the corresponding Playwright browser installed.
+
+Start with **29 · press-first**. Step through the return to Map with the arrow keys. Compare **27 · press-back** for a shorter switch. Toggle the lens and bar separately. For **right-edge** and **left-edge**, select **After lift**. The viewer matches the first recorded frame for each visible clock mark and skips missing marks. During a drag the marker tracks position, so use the original movie for the moving finger. The outlines measure geometry. Verify optical effects and display timing on hardware.
+
+### Check the development packages on Mac
+
+Use a full `dev` checkout with stable Rust, Python 3.11 or newer and Node.js. Run in a graphical session with Accessibility access for the terminal running the slider check. Choose a new directory for each rehearsal. This builds both desktop source trees and tests the packaged macOS app locally without publishing.
+
+```sh
+./scripts/check-springs
+candidate="target/mac-candidate-$(date +%Y%m%d-%H%M%S)"
+python3 scripts/check-registry prepare-dev "$candidate" &&
+  python3 scripts/check-registry host --archives "$candidate/archives"
+```
+
+Look for the macOS slider accessibility result and the external API test result. A successful spring comparison alone covers solver output. It cannot confirm that the app presented every frame.
+
 ## Try Glassloom 0.2
 
 Build a native slider that changes a glass surface from Clear through Regular to Frosted. [Use the crate](#start-a-standalone-app) for a regular Cargo app. Follow the steps below to edit a local copy of Glassloom.

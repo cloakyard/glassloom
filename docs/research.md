@@ -966,17 +966,24 @@ With a 218 px bar 4 px from the viewport edge, the press used to consume the ent
 
 On the [second recording](https://github.com/cloakyard/glassloom/actions/runs/51945803689), the phone lens narrowed going right and widened going left before rebounding. Flattening both ways increased its mean width error from 9.2 to 10.8 pt. The revised phone spring follows physical direction and has a shorter period than the tablet spring.
 
-For gestures 26–29 in the [first study](https://github.com/cloakyard/glassloom/actions/runs/51939111531) and the repeat, estimate width and height from the outer rims of every marked frame between 120 and 225 ms. Compare the rendered Web face in Chromium 161 at those times, from `4f89980f3` to `fc4b55ef0`. The rebound check uses gestures 28 and 29 between 225 and 350 ms, measured after tuning.
+At the change of direction the phone lens can shrink along both axes. The [Web dock](../ports/web/editor-dock.mjs) now separates this brief compression from directional stretch and softens the return for short trips. Dragging out of a switch or touching down again carries the displayed compression into the next movement.
+
+For gestures 26–29 in the [first study](https://github.com/cloakyard/glassloom/actions/runs/51939111531) and the repeat, estimate the outer rims on marked frames between 120 and 225 ms. Compare the rendered Web face in Chromium 161 on Linux at the same elapsed times, from `1bc7dd65c` to `16e888c5c`. The rebound samples cover 225–350 ms in the repeat. Adjacent switches are gestures 26 and 27. The longer switches are 28 and 29.
 
 | Simulator · 26.5 | Frames | Mean absolute width error | Mean absolute height error |
 | --- | ---: | ---: | ---: |
-| iPhone 17, first | 8 | 5.7 → 3.6 pt | 8.5 → 5.7 pt |
-| iPhone 17, repeat | 19 | 9.2 → 4.0 pt | 6.1 → 2.3 pt |
-| iPhone 17, rebound | 12 | 9.5 → 5.6 pt | 7.2 → 3.7 pt |
-| iPad (A16), first | 11 | 10.1 → 2.8 pt | 6.5 → 1.7 pt |
-| iPad (A16), repeat | 10 | 9.7 → 3.3 pt | 6.8 → 1.5 pt |
+| iPhone 17, first | 8 | 3.6 → 4.5 pt | 5.7 → 4.2 pt |
+| iPhone 17, repeat | 19 | 4.0 → 1.2 pt | 2.3 → 1.7 pt |
+| iPhone 17, adjacent rebound | 9 | 2.5 → 0.9 pt | 2.2 → 1.0 pt |
+| iPhone 17, long rebound | 12 | 5.6 → 1.8 pt | 3.7 → 1.3 pt |
+| iPad (A16), first | 11 | 2.8 pt unchanged | 1.7 pt unchanged |
+| iPad (A16), repeat | 10 | 3.3 pt unchanged | 1.5 pt unchanged |
 
-The first studies and the repeated phone switches informed calibration. The tablet repeat used unchanged settings. Only two of its ten frames were in light mode. On the phone return from Saved to Map at 294 ms the Web lens was still about 10 pt too wide. In 11 early tablet samples before 100 ms, mean width error rose from 2.5 to 2.6 pt. All 116 repeated gestures matched selections and callback counts in Chromium, Firefox and WebKit. Physical display timing remains open.
+On the dark phone return from Saved to Map at 294 ms, SwiftUI measured about 100.3 pt wide. Web went from 110.5 to 102.0 pt. The repeat informed calibration. Width error increased on the earlier phone recording. Repeat on a fresh 27.x capture before drawing conclusions about timing. Only two of the ten tablet repeat samples were in light mode.
+
+The [frame viewer](integration.md#compare-tab-motion-on-mac) fits the bar to the outer accessibility frames and splits overlapping phone targets at their midpoints. Preserving the half overlaps as padding restored the reference width from 266 to 274 pt at rest without moving any target centers. The four 26.5 movies (build 23F77, simulated touch) yielded 1,719 distinct marked press and release frames. All 116 gestures matched selections and callback counts in Chromium, Firefox and WebKit. This checks input independently of rendering latency.
+
+Across 4,345 logged times, WebKit and the other two engines agreed on whether the lens was active at 4,344. Where both drew the lens, all four bounds differed by less than 0.05 CSS px from WebKit. At 183.3 ms after lifting on the dark tablet’s `reset-map`, Firefox had stopped the lens layer while WebKit and Chromium still reported a 66 × 36 pt face. The movie skipped that mark. Check the last visible highlight on the next capture.
 
 ### Web button pressure
 

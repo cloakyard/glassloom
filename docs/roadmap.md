@@ -31,6 +31,12 @@ Applications can use the experimental surface on macOS Metal and on the separate
 
 **Web editor adoption · [#25](https://github.com/cloakyard/glassloom/issues/25).** The dev ZIP includes a [React 19 starter](../ports/web/README.md#try-the-react-editor). The [consumer test](../site/scripts/test-react-consumer.mjs) exercises the 26, 22 and 13 item catalogs, command availability, draft selection and artwork revocation. The local baseline uses Debian 13 with browser keyboard, mouse and emulated touch input. Next, pilot the sidebar in CloakIMG, CloakPDF and CloakResume. Verify each app's real shortcuts, focus, history and file changes before enabling it by default. Keep adaptive tabs, the selection lens and precision inspector in preview.
 
+### Next run on Mac
+
+1. **Verify the packaged app.** The [last rehearsal](https://github.com/cloakyard/glassloom/actions/runs/51947672581) passed the source builds, Linux consumer and Windows checks. The macOS consumer job was cancelled. [Rebuild the development archives and check the installed slider](integration.md#check-the-development-packages-on-mac) in a graphical session with Accessibility access.
+2. **Record fresh SwiftUI tabs.** Run the [iPhone and iPad comparison](integration.md#compare-tab-motion-on-mac) on 27.x. Inspect the first 100 ms, adjacent switches, both ends and the return from Saved to Map. In the [26.5 calibration](research.md#changing-direction-and-switching-tabs), mean width error on the long phone rebound fell from 5.6 to 1.8 pt. Earlier phone presses still vary between recordings. Keep the fresh run separate from tuning.
+3. **Check live input.** Verify unequal labels, fast reversal, re-grip and cancellation on physical devices. Compare the moving rim and plate at 60 and 120 Hz with standard and reduced motion. Check Metal on the Mac and Web on iPhone and iPad. Keep Orbit deferred until this comparison is reviewed.
+
 ### First changes on dev
 
 - **Automatic text contrast.** [Web and React labels](../ports/web/README.md#adapt-text-to-the-glass) can request a solid backing for mixed photos. The [browser replay](../site/scripts/test-foreground-consumer.mjs) covers overlapping labels, stale reads and timeouts on WebGPU and WebGL 2. Desktop accepts [a known backdrop color](integration.md#choose-label-contrast-on-desktop). Compare moving images with SwiftUI and verify high contrast and reduced transparency on hardware.

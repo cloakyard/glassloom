@@ -83,7 +83,8 @@ for (const engine of [chromium, webkit, firefox]) {
       const unresolved = staticPage.locator('a[href^="../"], a[href^="integration.md"], a[href^="roadmap.md"], a[href^="research.md"]');
       assert.deepEqual(await unresolved.evaluateAll(links => links.map(a => a.getAttribute("href"))), [], route);
     }
-    for (const anchor of ["replay-linked-range-input", "anchor-a-popover-and-edit-a-color"]) {
+    for (const anchor of ["replay-linked-range-input", "anchor-a-popover-and-edit-a-color",
+      "compare-tab-motion-on-mac", "check-the-development-packages-on-mac"]) {
       const link = staticPage.locator(`a[href^="/docs/"][href$="#${anchor}"]`);
       await link.click();
       await staticPage.locator(`#${anchor}`).waitFor();
