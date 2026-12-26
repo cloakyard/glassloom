@@ -171,7 +171,9 @@ final class CatalogTests: XCTestCase {
         let terrain = app.buttons["Terrain"], water = app.buttons["Water"]
         require(terrain)
         let gap = water.frame.minX - terrain.frame.maxX
-        let point = CGPoint(x: (terrain.frame.maxX + water.frame.minX) / 2, y: terrain.frame.midY)
+        // Equal-size circles are centered in the window. The accessibility
+        // frames enclose unequal symbol glyphs, so their edges bias the sample.
+        let point = CGPoint(x: app.frame.midX, y: terrain.frame.midY)
         let width = app.frame.width
         let joined = try sample(capture("Joined glass"), at: point, width: width)
         terrain.press(forDuration: 0.65)
