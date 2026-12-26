@@ -155,13 +155,22 @@ final class TouchTests: XCTestCase {
         pull(0, -1, "left-edge")
         // Freeze the magnifier partway across each label. Use measured
         // centers because the tablet tabs have different widths.
-        let span = tabs[1].frame.midX - tabs[0].frame.midX
-        for (fraction, name) in [(CGFloat(1)/3, "before-crossing"), (CGFloat(2)/3, "after-crossing")] {
-            let destination = points[0].withOffset(CGVector(dx: span * fraction, dy: 0))
-            points[0].press(forDuration: 0.45, thenDragTo: destination,
-                            withVelocity: 65, thenHoldForDuration: 0.7)
+        func pause(_ source: Int, _ fraction: CGFloat, _ name: String) {
+            let span = tabs[1 - source].frame.midX - tabs[source].frame.midX
+            let destination = points[source].withOffset(CGVector(dx: span * fraction, dy: 0))
+            points[source].press(forDuration: 0.45, thenDragTo: destination,
+                                 withVelocity: 65, thenHoldForDuration: 0.7)
             report(name)
         }
+        pause(0, 1/3, "before-crossing")
+        pause(0, 2/3, "after-crossing")
+        // The original pauses sit outside the width transition. Approach
+        // the same two interior positions from opposite sides to reveal
+        // whether the lifted width or tint depends on the starting tab.
+        pause(1, 0.4, "reverse-near")
+        pause(1, 0.6, "reverse-far")
+        pause(0, 0.4, "forward-near")
+        pause(0, 0.6, "forward-far")
     }
 
     private func menu(_ appearance: String) {

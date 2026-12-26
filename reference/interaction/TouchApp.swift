@@ -323,6 +323,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "markerY": window.bounds.midY + 229,
             "releaseProbe": studyModel != nil,
             "tabPositionProbe": tabs,
+            "tabDirectionProbe": tabs,
             "reduceMotion": UIAccessibility.isReduceMotionEnabled,
             "reduceTransparency": UIAccessibility.isReduceTransparencyEnabled,
             "increaseContrast": window.traitCollection.accessibilityContrast == .high

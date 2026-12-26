@@ -26,6 +26,7 @@ for (const path of (await readdir(root,{recursive:true})).sort()) {
   const names = ["tap","hold","forward","return","last"];
   if (conditions.releaseProbe) names.push("right-edge","first","left-edge");
   if (conditions.tabPositionProbe) names.push("before-crossing","after-crossing");
+  if (conditions.tabDirectionProbe) names.push("reverse-near","reverse-far","forward-near","forward-far");
   assert.deepEqual(results.map(r=>r.name),names,path);
   assert.equal((await readdir(dir)).filter(f=>/^gesture-\d+\.json$/.test(f)).length,names.length,path);
   for (const [i,result] of results.entries()) {
