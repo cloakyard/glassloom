@@ -34,6 +34,7 @@ def edge_error(native, other, right):
 
 class Recording:
     def __init__(self, folder, theme, phases, reduced=False):
+        self.folder = folder
         info = json.loads((folder/"timeline.json").read_text())
         self.os = info["os"]
         assert info["key"] and info["scale"] == 2 and info["dark"] == (theme == "dark")
@@ -48,3 +49,17 @@ class Recording:
     def at(self, name, ms):
         idx = np.searchsorted(self.times, self.events[name]["ms"]+ms, side="right")-1
         return self.frames[max(0, idx)]
+
+    def stop(self, name, *, require_update=False):
+        """The last frame by the phase end, optionally requiring a new sample."""
+        event = self.events[name]
+        start, end = event["ms"], event["end"]
+        after = self.times.searchsorted(end, side="right")
+        # An unchanged hold can reuse the last presentation. A new lift
+        # can't borrow a white thumb before it or a later drag's glass.
+        if after == 0 or (require_update and self.times[after-1] < start):
+            before = f"{self.times[after-1]:.1f}" if after else "none"
+            following = f"{self.times[after]:.1f}" if after < len(self.times) else "none"
+            raise ValueError(f"{self.folder}: no recorded frame during {name} ({start:.1f}–{end:.1f} ms), "
+                             f"adjacent frames at {before} and {following} ms")
+        return self.frames[after-1]

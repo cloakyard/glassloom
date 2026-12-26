@@ -58,14 +58,16 @@ class Run(Recording):
         super().__init__(folder, theme, PHASES)
         self.stops, self.geometry = {}, {}
         count, last = 0, 0
+        held = False
         for name, event in self.events.items():
             count += name in CHANGES
             assert (event["changes"], event["value"]) == (count, count % 2), (folder, event)
             assert last <= event["ms"] < event["end"]
             last = event["end"]
-            image = self.at(name, event["end"]-event["ms"])
+            image = self.stop(name, require_update=name in HELD and not held)
+            held = name in HELD
             self.stops[name] = image
-            if name in HELD:
+            if held:
                 center, span = rim(image)
                 assert abs(center-(9 if name in PREVIEW_ON else -9)) < 2 and 48 <= span <= 53, (name, center, span)
                 self.geometry[name] = dict(center_pt=center, rim_span_pt=span)

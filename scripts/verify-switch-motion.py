@@ -32,7 +32,7 @@ def measure(run, reduced, previous):
         assert (event["changes"], event["value"]) == (count, count % 2), event
         assert last <= event["ms"] < event["end"]
         last = event["end"]
-        frame = run.at(name, last-event["ms"])
+        frame = run.stop(name, require_update=name.startswith("lift") and not reduced and not previous)
         if name in ("off", "cancel", "release-on", "release-off"):
             assert 62 <= len(white(frame)) <= 66 and abs(center(frame)-(9 if count == 1 else -9)) <= 1
         if name.startswith("back-"):
