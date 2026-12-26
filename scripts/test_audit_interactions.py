@@ -16,7 +16,7 @@ class InteractionAuditTests(unittest.TestCase):
         groups = audit.components.load_catalog()
         rows = {row["component"]: row for row in audit.inventory(groups)}
         self.assertEqual(set(rows), {i["name"] for g in groups if not g.get("reference") for i in g["items"]})
-        self.assertEqual(set(rows["Slider"]["scripted"]), {"native", "study", "sliders"})
+        self.assertEqual(set(rows["Slider"]["scripted"]), {"native", "study", "sliders", "catalog"})
         self.assertEqual(rows["Tab"]["scripted"], rows["TabView"]["scripted"])
         self.assertEqual(set(rows["ProgressView"]["scripted"]), {"catalog"})
         self.assertEqual(rows["ProgressView"]["staticFixture"]["page"], "writing")
