@@ -19,6 +19,19 @@ pub(crate) fn lift(from: f32, to: f32, velocity: f32, t: f32, duration: f32) -> 
     }
     let delta = to - from;
     let u = t / duration;
+    // A re-grip during braking can still be moving toward the new target
+    // faster than a monotone cubic allows. Ease out on a rescaled clock.
+    // Its initial rate matches the incoming velocity and its endpoint stays
+    // fixed. At rate 1 this joins the fastest ordinary cubic exactly.
+    let rate = velocity * duration / (3. * delta);
+    if rate > 1. {
+        let scale = 1. + (rate - 1.) * u;
+        let remaining = (1. - u) / scale;
+        return (
+            from + delta * (1. - remaining.powi(3)),
+            velocity * (remaining / scale).powi(2),
+        );
+    }
     let travel = u * u * (3. - 2. * u);
     let speed = 6. * delta * u * (1. - u) / duration;
     let window = if velocity * delta < 0. {
@@ -32,7 +45,7 @@ pub(crate) fn lift(from: f32, to: f32, velocity: f32, t: f32, duration: f32) -> 
     if window == 0. {
         return (from + delta * travel, speed);
     }
-    // For travel toward the target, bound the first Bézier control point.
+    // Guard against rounding at the boundary of the braking window.
     let velocity = velocity.clamp(-3. * from / window, 3. * (1. - from) / window);
     let v = (1. - t / window).max(0.);
     (
@@ -179,6 +192,41 @@ mod tests {
                     assert!((0.0..=1.0).contains(&value) && speed.is_finite());
                 }
                 assert_eq!(lift(from, 0., v, drop, drop), (0., 0.));
+            }
+        }
+    }
+
+    #[test]
+    fn catching_a_release_before_it_turns_keeps_the_incoming_speed() {
+        // Switch, slider and paired toolbar button. The second press arrives
+        // during braking, when the lift is still travelling toward full height.
+        for (rise, drop, slope, up) in [
+            (0.205, 0.205, 0., 0.151),
+            (0.125, 0.125, 1., 0.087),
+            (0.090, 0.125, 3., 0.028),
+        ] {
+            let (x, v) = lift(0., 1., slope / rise, up, rise);
+            for gap in [0., 0.001, 0.004] {
+                let (height, speed) = lift(x, 0., v, gap, drop);
+                assert!(speed > 3. * (1. - height) / rise);
+                // The same constraint applies when catching a falling face.
+                for (from, to, incoming) in [(height, 1., speed), (1. - height, 0., -speed)] {
+                    let sample = |t| lift(from, to, incoming, t, rise);
+                    assert_eq!(sample(0.), (from, incoming));
+                    let mut last = from;
+                    for n in 1..100 {
+                        let t = rise * (n as f32 / 100.);
+                        let (value, velocity) = sample(t);
+                        assert!((0.0..=1.0).contains(&value));
+                        assert!((value - last) * incoming >= 0.);
+                        assert!((0.0..=1.0).contains(&(velocity / incoming)));
+                        let dt = 0.0001;
+                        let derivative = (sample(t + dt).0 - sample(t - dt).0) / (2. * dt);
+                        assert!((velocity - derivative).abs() < 0.002);
+                        last = value;
+                    }
+                    assert_eq!(sample(rise), (to, 0.));
+                }
             }
         }
     }
