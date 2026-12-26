@@ -9,6 +9,8 @@ final class TouchTests: XCTestCase {
     func testMenuDark() { menu("dark") }
     func testTabsLight() { tabs("light") }
     func testTabsDark() { tabs("dark") }
+    func testTabTurnsLight() { tabs("light", turns: true) }
+    func testTabTurnsDark() { tabs("dark", turns: true) }
     func testSlidersLight() { sliders("light") }
     func testSlidersDark() { sliders("dark") }
 
@@ -286,14 +288,16 @@ final class TouchTests: XCTestCase {
         XCTAssertTrue(values.label.hasSuffix(" 0"))
     }
 
-    private func tabs(_ appearance: String) {
+    private func tabs(_ appearance: String, turns: Bool = false) {
         let app = XCUIApplication()
         app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance
         app.launchEnvironment["GLASS_TOUCH_TABS"] = "1"
+        if turns { app.launchEnvironment["GLASS_TOUCH_TAB_TURNS"] = "1" }
+        let labels = turns ? ["Map", "Destinations", "Pins"] : ["Map", "Routes", "Saved"]
         XCUIDevice.shared.orientation = .portrait
         app.launch()
         // The iPad top bar can have a different accessibility hierarchy.
-        let tabs = ["Map", "Routes", "Saved"].map { label in
+        let tabs = labels.map { label in
             app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
         }
         for tab in tabs {
@@ -310,7 +314,7 @@ final class TouchTests: XCTestCase {
             print("Tab result", action, page.label)
         }
         points[1].tap()
-        XCTAssertTrue(app.staticTexts["Current Routes"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Current " + labels[1]].waitForExistence(timeout: 5))
         report("tap")
         points[1].press(forDuration: 0.8)
         report("hold")
@@ -321,7 +325,7 @@ final class TouchTests: XCTestCase {
         points[2].press(forDuration: 0.5, thenDragTo: points[0], withVelocity: 140, thenHoldForDuration: 0.4)
         report("return")
         points[2].tap()
-        XCTAssertTrue(app.staticTexts["Current Saved"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Current " + labels[2]].waitForExistence(timeout: 5))
         report("last")
         // Let the finger leave each end of the bar without crossing the
         // screen edge. Hold long enough to separate resistance from speed.
@@ -389,6 +393,22 @@ final class TouchTests: XCTestCase {
             points[index].press(forDuration: 0.8)
             report(name)
         }
+        guard turns else { return }
+        // Press a different tab and change course while the rim is still
+        // catching up. The last two continue in the original direction.
+        func turn(_ from: Int, _ to: Int, _ pause: TimeInterval, _ name: String) {
+            points[from].press(forDuration: pause, thenDragTo: points[to],
+                               withVelocity: 520, thenHoldForDuration: 0)
+            report(name)
+        }
+        turn(2, 0, 0.06, "turn-home")
+        turn(2, 1, 0.12, "turn-middle")
+        turn(0, 2, 0.08, "turn-right")
+        turn(0, 2, 0.06, "turn-end")
+        turn(0, 1, 0.12, "turn-center")
+        turn(2, 0, 0.08, "turn-left")
+        turn(1, 2, 0.06, "continue-right")
+        turn(1, 0, 0.06, "continue-left")
     }
 
     private func menu(_ appearance: String) {

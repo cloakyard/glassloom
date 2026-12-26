@@ -313,17 +313,19 @@ private struct TabStudy: View {
     let scheme: ColorScheme
     @ObservedObject var model: InteractionModel
 
+    let labels: [String]
+
     private var page: some View {
         Stripes(scheme: scheme).ignoresSafeArea().overlay {
-            Text("Current " + ["Map", "Routes", "Saved"][model.selection])
+            Text("Current " + labels[model.selection])
         }
     }
 
     var body: some View {
         TabView(selection: $model.selection) {
-            Tab("Map", systemImage: "map", value: 0) { page }
-            Tab("Routes", systemImage: "point.topleft.down.to.point.bottomright.curvepath", value: 1) { page }
-            Tab("Saved", systemImage: "bookmark", value: 2) { page }
+            Tab(labels[0], systemImage: "map", value: 0) { page }
+            Tab(labels[1], systemImage: "point.topleft.down.to.point.bottomright.curvepath", value: 1) { page }
+            Tab(labels[2], systemImage: "bookmark", value: 2) { page }
         }
         .preferredColorScheme(scheme)
     }
@@ -446,6 +448,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
         let study = ProcessInfo.processInfo.environment["GLASS_TOUCH_APPEARANCE"]
         let scheme: ColorScheme? = study.map { $0 == "dark" ? .dark : .light }
         let menu = ProcessInfo.processInfo.environment["GLASS_TOUCH_MENU"] == "1"
+        let turns = ProcessInfo.processInfo.environment["GLASS_TOUCH_TAB_TURNS"] == "1"
         let tabs = ProcessInfo.processInfo.environment["GLASS_TOUCH_TABS"] == "1"
         let sliders = ProcessInfo.processInfo.environment["GLASS_TOUCH_SLIDERS"] == "1"
         let presentations = ProcessInfo.processInfo.environment["GLASS_TOUCH_PRESENTATIONS"] == "1"
@@ -472,7 +475,8 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
         } else if tabs, let scheme {
             let model = InteractionModel()
             studyModel = model
-            window.rootViewController = UIHostingController(rootView: TabStudy(scheme: scheme, model: model))
+            let labels = turns ? ["Map", "Destinations", "Pins"] : ["Map", "Routes", "Saved"]
+            window.rootViewController = UIHostingController(rootView: TabStudy(scheme: scheme, model: model, labels: labels))
         } else if menu, let scheme {
             window.rootViewController = UIHostingController(rootView: MenuStudy(scheme: scheme))
         } else {
@@ -502,6 +506,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "reduceTransparency": UIAccessibility.isReduceTransparencyEnabled,
             "increaseContrast": window.traitCollection.accessibilityContrast == .high
         ]
+        if turns { conditions["tabTurnProbe"] = true }
         if let holds {
             conditions["requestedDwellMs"] = holds.split(separator: ",").compactMap { Int($0) }
         }

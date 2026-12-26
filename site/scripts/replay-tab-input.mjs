@@ -8,7 +8,6 @@ import {root,replayTouch} from "./replay-touch.mjs";
 const cases = [];
 const boundsPath = process.argv[4], studies = [];
 const drag = process.argv[5]==="--drag";
-const labels = ["Map","Routes","Saved"];
 const paths = boundsPath ? ["dark/conditions.json","light/conditions.json"] : (await readdir(root,{recursive:true})).sort();
 for (const path of paths) {
   if (!path.endsWith("/conditions.json")) continue;
@@ -23,6 +22,7 @@ for (const path of paths) {
     assert(rect.length===4 && rect.every(Number.isFinite) && rect[2]>0 && rect[3]>0,path);
     return {label,rect};
   });
+  const labels = conditions.tabTurnProbe ? ["Map","Destinations","Pins"] : ["Map","Routes","Saved"];
   assert.deepEqual(targets.map(t=>t.label),labels,path);
   const results = [...log.matchAll(/^Tab result ([\w-]+) Current (\w+)/gm)]
     .map(([,name,value])=>({name,value}));
@@ -34,6 +34,8 @@ for (const path of paths) {
   if (conditions.tabReleaseProbe) names.push("medium-forward","medium-back","repeat-forward","repeat-back",
     "fast-forward","fast-back");
   if (conditions.tabPressProbe) names.push("press-next","press-back","press-last","press-first");
+  if (conditions.tabTurnProbe) names.push("turn-home","turn-middle","turn-right","turn-end",
+    "turn-center","turn-left","continue-right","continue-left");
   assert.deepEqual(results.map(r=>r.name),names,path);
   assert.equal((await readdir(dir)).filter(f=>/^gesture-\d+\.json$/.test(f)).length,names.length,path);
   for (const [i,result] of results.entries()) {
@@ -197,7 +199,7 @@ const mismatches = [];
 await replayTouch(cases,["layout","editor"],replay,(study,outcomes,build)=>{
   if (boundsPath) studies.push({build,conditions:study.conditions,targets:study.targets,
     gestures:outcomes.map(({bounds},i)=>({name:study.results[i].name,...bounds}))});
-  let previous = labels[0];
+  let previous = study.targets[0].label;
   for (const [i,{name,value,beforeUp,atUp}] of study.results.entries()) {
     const actual = outcomes[i];
     console.log(name,"SwiftUI",value,"Web",actual.value,"changes",actual.callbacks.length,
