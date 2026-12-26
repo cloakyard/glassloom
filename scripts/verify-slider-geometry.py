@@ -19,8 +19,8 @@ def measure(path):
         # GPUI can have one extra point below the fixed-height rows.
         assert image.width == 1816 and image.height in (944, 946), path
         pixels = np.asarray(image.convert("RGB"), dtype=int)[:944]
-    # At least four of the five rows show the complete track away
-    # from any given cap. Use the median for the dots under the cap.
+    # At a given position the cap obscures at most one of five rows.
+    # Take the median to see the dots even under the cap.
     for left, width in COLUMNS:
         x = left * 2
         for kind, first in (("continuous", 0), ("stepped", 5)):
@@ -74,9 +74,15 @@ def differences(report):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
+    parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
     data = compare(args.root)
     metrics = dict(differences(data))
     print(metrics)
-    (args.root / "geometry.json").write_text(json.dumps(dict(summary=metrics, captures=data), indent=2) + "\n")
+    output = args.root / "geometry.json"
+    result = dict(summary=metrics, captures=data)
+    if args.check_recorded:
+        assert json.loads(output.read_text()) == result, output
+    else:
+        output.write_text(json.dumps(result, indent=2) + "\n")
     assert all(row["max_pt"] <= 0.5 for row in metrics.values()), metrics

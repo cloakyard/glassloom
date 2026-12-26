@@ -338,6 +338,7 @@ motion(late/"repeat", 2)
 print("Reproduced the late first dark Wayland thumb position and both drags on its repeat")
 END
 slider=evidence/interaction/slider
+"$python" scripts/verify-slider-geometry.py evidence/interaction/apple-27/slider-geometry --check-recorded
 "$python" scripts/verify-slider.py "$slider/macos" --check-recorded
 "$python" scripts/verify-slider-motion.py "$slider/motion" --check-recorded
 "$python" scripts/verify-slider-motion.py "$slider/motion/repeat" --check-recorded
