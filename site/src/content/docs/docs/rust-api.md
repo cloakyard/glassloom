@@ -17,7 +17,7 @@ cargo doc --package glassloom --no-deps --open
 
 Open **Start with a surface**. Follow `GlassSurface::at_strength` to change the finish or `GlassSurface::with_adaptive_foreground` to choose a label color. To open the files yourself, omit `--open` and look for `doc/glassloom/index.html` under Cargo’s target directory.
 
-On Windows, `windows-glass` is an app feature in the [0.2 starter](/docs/try-windows-d3d11/#enable-glass-in-the-02-starter). Cargo rejects that feature when you select the dependency with `--package glassloom`. To check that your starter forwards it to the library, run this from the app directory and look for `glassloom feature "windows-glass"`.
+On Windows, both the [0.2 starter](/docs/try-windows-d3d11/#enable-glass-in-the-02-starter) and the [development starter](/docs/try-glassloom-03/#run-the-development-slider) expose `windows-glass` as an app feature. Cargo rejects that feature when you select the dependency with `--package glassloom`. To check that your starter forwards it to the library, run this from the app directory and look for `glassloom feature "windows-glass"`.
 
 ```sh
 cargo tree --locked --features windows-glass -i glassloom -e features
@@ -38,7 +38,12 @@ cargo tree --locked --features windows-glass -i glassloom -e features
 ## New in 0.3 development
 
 - [Choose black or white label text](/docs/put-glass-behind-content/#choose-label-contrast-on-desktop) with `GlassSurface::with_foreground_over` and a known background color.
+- [Adapt a glass text button or toggle](/docs/add-a-toggle-button/) to a uniform background with `GlassButton::opaque_backdrop`.
 - [Set a prompt color and focus ring](/docs/edit-single-line-fields/#style-a-field-inside-a-card) on `GlassTextField`, `GlassSecureField`, `GlassTextEditor` and `GlassSearch`.
 - [Share a spring between toolbar pairs](/docs/group-two-toolbar-buttons/#animate-the-gap) with `GlassPairSpring` and `GlassPairMotion::with_spring`.
+- [Retarget a custom spring](/docs/group-two-toolbar-buttons/#retarget-a-custom-spring) with `GlassSpring`. Carry both `value` and `velocity` from the previous `GlassSpringSample`.
+- [Tune tabs](/docs/navigate-between-views/#tune-the-tab-lens) with `GlassTabLens` for sizing and magnification and `GlassTabElasticity` for tracking, width and end resistance.
+- [Set menu reveal timing](/docs/add-a-glass-menu/) with `GlassMenuSurface::reveal_duration` or [animate determinate progress](/docs/show-progress-and-capacity/) with `GlassProgressView::animation_duration`.
+- [Draw a moving sheet](/docs/give-users-an-appearance-setting/#calibrate-a-shared-glass-profile) with `GlassSurface::pull_sheet`. Review [the four new profile keys](/docs/try-glassloom-03/#share-profiles-between-02-and-03) before exchanging files with 0.2.
 
-[Public exports](https://docs.rs/crate/glassloom/latest/source/src/lib.rs) · [Compatibility](/docs/api-compatibility/) · [Upgrade to 0.2](/docs/try-glassloom-02/#upgrade-to-02)
+[Development exports](https://github.com/cloakyard/glassloom/blob/dev/crates/glassloom/src/lib.rs) · [Published exports](https://docs.rs/crate/glassloom/latest/source/src/lib.rs) · [Compatibility](/docs/api-compatibility/) · [Upgrade to 0.2](/docs/try-glassloom-02/#upgrade-to-02)

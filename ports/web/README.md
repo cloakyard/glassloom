@@ -85,6 +85,8 @@ Destroy each controller before removing its nodes. The application owns undo, fi
 
 ### Magnify labels under a moving tab
 
+For a complete mount and cleanup example, see [Web tab motion](../../docs/integration.md#tune-web-tab-motion). To inspect press and release, [compare the same gesture with SwiftUI on Mac](../../docs/integration.md#compare-tab-motion-on-mac). The comparison shows the measured bar and lens bounds over recorded frames.
+
 Import `tabDockLayers` from the packaged `index.mjs` and load both layout.css and editor.css. Keep one short label per button. For icons, wrap the text in a span and draw the same SVG symbol in `paintIcon(ctx, tab, selected)` using a 24 × 24 coordinate system. [Field Notes](example/editor.mjs) shows both outline and filled paths.
 
 ```js
@@ -334,6 +336,8 @@ In the [browser replay](../../site/scripts/check-backdrop-reuse.mjs), a keyed ba
 Both renderers still present every frame. The [recorded counts](../../evidence/web/consumer.json) measure commands. Use a device trace to measure frame time.
 
 ### Tune a shared glass profile
+
+**Using 0.2 and 0.3 together?** Save a separate copy for 0.2. The development workbench reads 0.2 files and exports four additional keys that 0.2 rejects, even at their defaults. [Share a profile across versions](../../docs/integration.md#share-profiles-between-02-and-03).
 
 Run the showcase and open [Glass calibration](http://localhost:4321/showcase/calibration/) or open `calibration.html` from the offline build below. Start with Regular. Follow the orange line while you vary refraction. Use tonal steps to check the brightness change on neutral colors. For inactive windows the workbench selects the available SwiftUI backdrop automatically. It uses tonal steps at standard contrast and contours at increased contrast. Frosted compares against thick material over Regular glass.
 

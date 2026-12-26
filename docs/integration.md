@@ -19,6 +19,8 @@ Glassloom 0.3 is in development on the [`dev` branch](https://github.com/cloakya
 | A native Rust window on macOS, Windows or Linux | [Run the desktop starter](#run-the-development-slider) |
 | Field Notes, adaptive tabs or automatic label contrast | [Build the development Web package](#get-the-development-web-package) |
 | A React 19 sidebar and precision inspector | [Get the same Web package](#get-the-development-web-package), then [create the tone editor](#try-the-react-editor-on-dev) |
+| An existing 0.2 app | [Review the changes](#what-changed-for-existing-apps) and [keep compatible profiles](#share-profiles-between-02-and-03) |
+| A SwiftUI comparison on Mac | [Compare tab motion](#compare-tab-motion-on-mac) or [check the packaged desktop app](#check-the-development-packages-on-mac) |
 
 ### Run the development slider
 
@@ -68,18 +70,41 @@ Both paths give you `editor.html`, `create-react.mjs` and a versioned `glassloom
 
 | Area | How to adopt the change |
 | --- | --- |
-| Label contrast | Pass the color behind a desktop label to [`with_foreground_over`](#choose-label-contrast-on-desktop). On the Web, [select the labels to sample](#try-automatic-label-contrast). Both are opt-in. |
+| Label contrast | Pass a known background color to [`with_foreground_over`](#choose-label-contrast-on-desktop) for a label or [`GlassButton::opaque_backdrop`](#add-a-toggle-button) for a text button. On the Web, [select the labels to sample](#try-automatic-label-contrast). All are opt-in. |
 | Fields | [Set the prompt color or focus ring](#style-a-field-inside-a-card) on a text, secure, search or multiline field without replacing its editing state. |
-| Motion | [Share a spring](#animate-the-gap) between desktop toolbar pairs. The Web tab dock accepts [editor settings](#try-the-editor-on-dev) separately. |
+| Tab selection | Adjust [desktop lens size and elasticity](#tune-the-tab-lens) or [Web switch compression](#tune-web-tab-motion). Keep the current page visible until release. |
+| Motion | [Share a spring](#animate-the-gap) between toolbar pairs or [retarget a spring](#retarget-a-custom-spring) with the current velocity. Desktop [menus](#add-a-glass-menu) and [linear progress bars](#show-progress-and-capacity) have their own durations. |
+| Glass materials | [Control edge color separation and pull sheets](#calibrate-a-shared-glass-profile) with a shared profile. Keep a 0.2 copy for rollback. |
 | Interrupted drags | [Sliders](#add-a-glass-slider) and [tables](#build-a-table) stop tracking when their bounds change. Keep the last accepted mouse value and discard unfinished touch previews. |
 | Web editors | Adopt the [sidebar and inspector](#try-the-react-editor-on-dev) independently of the renderer. [Keep the canvases mounted](#update-an-editor-surface) when switching tools. Revoke artwork before changing files. |
 | Performance | [Compare full-frame and overlay rendering](#run-the-web-study-on-dev) on the same adapter. Check idle draws separately from motion and [compare spring travel](research.md#spring-travel-in-the-web-dock) against the recordings. |
 
 For a pilot, check an unfinished edit through search and resize, the opaque fallback, undo and file replacement. Repeat with the intended hardware and input methods. See [platform coverage](#platform-support) and the [open release checks](roadmap.md#release-milestones).
 
+### Share profiles between 0.2 and 0.3
+
+**Keep your 0.2 calibration file.** Rust and Web on `dev` read single and paired 0.2 profiles. Missing settings take their defaults. Saving from 0.3 writes four extra keys, even if you never change them. The 0.2 reader rejects unknown keys.
+
+| New key | Default | Range | Applies to |
+| --- | ---: | ---: | --- |
+| `lift.dispersion` | 0.2 | 0–1 | Color separation on raised controls |
+| `surface.dispersion` | 0 | 0–1 | Color separation on individual panels, buttons and menus |
+| `sheet.depth` | 25 | 0–64 | Maximum inward bend in logical points or CSS pixels |
+| `sheet.dispersion` | 0.8 | 0–1 | Color separation as a fraction of the sheet bend |
+
+To share edits with a 0.2 app, save a separate copy and remove the lines for those four keys, including any `light.` and `dark.` variants. Keep the header. For example, both versions accept this paired file.
+
+```text
+glassloom-calibration-v2
+light.highlight.scale=0.95
+dark.highlight.scale=0.85
+```
+
+Load it with [`text.parse::<GlassProfiles>()` in Rust](#tune-glass-by-appearance) or [`profiles.load(text)` in the browser](../ports/web/README.md#tune-a-shared-glass-profile). The v1 header specifies one profile for both appearances. The v2 header allows separate light and dark values. Both releases accept either header.
+
 ### Compare tab motion on Mac
 
-These contributor checks use a full `dev` checkout. Select full Xcode and install the iOS Simulator runtime. Check `xcrun simctl list devices available` before recording. The fixture prefers 27.x and accepts 26.x for exploratory comparisons. Use Python 3.11 or newer and the Node version in `site/.node-version`. From the repository root, install the missing tools once.
+Use the `dev` checkout on a Mac with Xcode selected and the iOS Simulator runtime installed. If you followed either sparse checkout above, run `git sparse-checkout add crates/glassloom/src ports/web reference/interaction scripts shaders site/scripts` from the checkout root. Check `xcrun simctl list devices available` before recording. The fixture prefers 27.x and accepts 26.x for exploratory comparisons. Use Python 3.11 or newer and the Node version in `site/.node-version`. Install the missing tools once.
 
 ```sh
 brew install xcodegen ffmpeg
@@ -103,7 +128,7 @@ Start with **29 · press-first**. Step through the return to Map with the arrow 
 
 ### Check the development packages on Mac
 
-Use a full `dev` checkout with stable Rust, Python 3.11 or newer and Node.js. Run in a graphical session with Accessibility access for the terminal running the slider check. Choose a new directory for each rehearsal. This builds both desktop source trees and tests the packaged macOS app locally without publishing.
+Use a full `dev` checkout with [the macOS build tools](#macos-setup), Python 3.11 or newer and Node.js. Run from the repository root in a graphical session with Accessibility access for the terminal running the slider check. Choose a new directory for each rehearsal. This builds both desktop source trees and tests the packaged macOS app locally without publishing.
 
 ```sh
 ./scripts/check-springs
@@ -413,6 +438,40 @@ Choose **Background** and select a local JPEG, PNG or WebP photo. Compare Liquid
 
 The sidebar and inspector need only `editor.css`. For the tab dock, load `layout.css` first. Keep both beside their matching JS and shader. Follow the [sidebar, inspector and privacy guide](https://github.com/cloakyard/glassloom/blob/dev/ports/web/README.md#bring-the-editor-controls-into-an-app).
 
+### Tune Web tab motion
+
+In the [0.3 Web package](#get-the-development-web-package), the dock owns input and selection. Two glass layers draw the bar and lens. Load `layout.css` before `editor.css`. Use the [tab markup](../ports/web/README.md#group-tabs-and-arrange-panes) and import `mountTabDock`, `mountSurface` and `tabDockLayers` from the same `glassloom-<hash>/index.mjs`.
+
+```js
+function attachTabs(tabs, editor, options) {
+  let surface
+  const dock = mountTabDock(tabs, {
+    adaptive: {
+      container: editor,
+      invalidate: () => surface?.invalidate(),
+      spring: {followDuration: 180, widthDuration: 300}
+    }
+  })
+  surface = mountSurface({
+    ...options,
+    scrollSource: editor,
+    layers: [...(options.layers ?? []), ...tabDockLayers(dock, {switchCompression: 0.035})]
+  })
+  return () => {
+    surface.destroy()
+    dock.destroy()
+  }
+}
+```
+
+Pass the tab bar, the editor container and the surface options (`art`, `canvas`, `shader`, `paintBackdrop` and any lower `layers`). Call the returned cleanup function before removing the view. [Field Notes](../ports/web/example/editor.mjs) also supplies a painter for its icons.
+
+- **Drag across unequal labels.** `followDuration` controls touch tracking and `widthDuration` controls resizing, both in milliseconds. An explicit `widthTransition` uses distance instead of the resize spring.
+- **Press another tab.** On phone and short layouts, the lens contracts briefly as its stretch reverses. Neighboring tabs rebound less than a two-tab jump. Set `switchCompression: 0` to remove that contraction. An explicit `elasticity` replaces the directional response.
+- **Pull beyond either end.** `adaptive.spring.edgeTravel` limits how far the grip moves beyond the end. The layer option `plateTravel` controls the bar’s flex separately. Neither moves the buttons.
+
+Check cancellation, a second touch during the return and Reduce Motion. [Lens options and defaults](../ports/web/README.md#magnify-labels-under-a-moving-tab) · [Compare a SwiftUI recording](#compare-tab-motion-on-mac)
+
 ### Try the React editor on dev
 
 With Node.js LTS, start **inside** the [development Web package](#get-the-development-web-package), next to `create-react.mjs`. Choose a new sibling directory for the app.
@@ -579,7 +638,7 @@ Use `glassloom::gpui` for the window, entities and elements passed to Glassloom.
 
 ## API compatibility
 
-Use the [0.3 development guide](#try-glassloom-03) to try new APIs before release. Desktop prompt styling, label contrast and shared spring settings are opt-in. Review interrupted drags if your app changes the layout during input.
+The [0.3 development guide](#try-glassloom-03) covers source builds, [new APIs](#what-changed-for-existing-apps) and [saved profile compatibility](#share-profiles-between-02-and-03). Desktop prompt styling, label contrast and shared spring settings are opt-in. Review interrupted drags if your app changes the layout during input.
 
 Glassloom 0.2 keeps the GPUI re-export and the Clear, Regular and Frosted stops at 0, 0.5 and 1. The packaged apps exercise existing calls and [new controls](../crates/glassloom/tests/api_0_2.rs) on all three desktops. See [upgrade to 0.2](#upgrade-to-02) for HTTP clients and split view callbacks.
 
@@ -1360,13 +1419,13 @@ The [two-tab example](../crates/glassloom/examples/navigation/scene.rs) keeps th
 
 ### Tune the tab lens
 
-Both desktop tab layouts use `GlassTabLens`. Drag across unequal labels to see the lens resize. Slide a finger past either end and the bar stretches toward it, then compresses on return. The page changes only on release over a tab. A gap or cancellation returns the lens to the host selection.
+In [0.3 from source](#try-glassloom-03), both desktop tab layouts use `GlassTabLens`. Drag across unequal labels to see the lens resize. Slide a finger past either end and the bar stretches toward it, then compresses on return. The page changes only on release over a tab. A gap or cancellation returns the lens to the host selection.
 
 Leave the lens unset for automatic sizing. A mouse adds 3 points per edge and magnifies the label under the center up to 1.14×. The label returns to its normal size at the tab boundary. Touch adds 21% to the width and 37% to the height and magnifies up to 1.17×. Neither changes the hit targets.
 
 Use `.tab_lens(GlassTabLens { magnification: 1.10, ..Default::default() })` to set one size and timing for both input methods. `GlassTabLens::default()` uses the touch dimensions and a 350 ms spring period. Set `duration` to `Duration::ZERO` for instant placement. The [Web equivalent](../ports/web/README.md#magnify-labels-under-a-moving-tab) uses two layers on one surface.
 
-In [0.3 from source](#try-glassloom-03), call `.tab_elasticity(GlassTabElasticity { plate_travel: px(0.), ..Default::default() })` to keep the backing still while the lens moves. By default the bar can grow up to 3 logical pixels taller on press or wider on pull. The lens can travel another 2.75 logical pixels past an end tab’s center. Set `edge_travel` to zero to disable the pull while keeping the press.
+Call `.tab_elasticity(GlassTabElasticity { plate_travel: px(0.), ..Default::default() })` to keep the backing still while the lens moves. By default the bar can grow up to 3 logical pixels taller on press or wider on pull. The lens can travel another 2.75 logical pixels past an end tab’s center. Set `edge_travel` to zero to disable the pull while keeping the press.
 
 `GlassTabElasticity::follow_duration` controls the touch trail (180 ms) and `duration` controls resizing and rebound (300 ms). The lens period caps both. Mouse tracking stays direct.
 
@@ -3031,7 +3090,7 @@ GlassButton::toggle("soundings", "Soundings", self.soundings, move |on, _, cx| {
 
 The regular-size button shows an accent when selected. Off and mixed look alike, as in the [SwiftUI comparison](research.md#glass-toggle-button). Use a checkbox when people need to see a mixed selection. For groups, derive the state with `CheckState::from_values` and apply the requested Boolean to every item. The button supports `.control_size(...)`, `.track_focus(...)`, `.disabled(...)` and `.strength(...)`. Strength controls the glass behind the unselected label. The selected face uses the accent color.
 
-On a uniform background, pass the same opaque sRGB color to `.opaque_backdrop(background)` and the parent’s `.bg(background)`. Omit the hint over artwork. In the development build, a regular-size glass text action or unselected toggle uses the color to adjust the live glass and choose black or white lettering together. The lettering stays stable while pressed. This requires no pixel readback.
+In [0.3 from source](#try-glassloom-03), pass the same opaque sRGB color to `GlassButton::opaque_backdrop` and the parent’s `.bg(background)` on a uniform background. Omit the hint over artwork. A regular-size glass text action or unselected toggle uses the color to adjust the live glass and choose black or white lettering together. The lettering stays stable while pressed. This requires no pixel readback.
 
 On macOS 26, the same hint lets a regular-size prominent text button with the standard blue accent brighten on press over black and darken over white. This applies to live glass in either appearance. A custom accent keeps its own treatment.
 
@@ -3203,7 +3262,7 @@ div().size_full().bg(background).child(
 )
 ```
 
-Mouse and keyboard triggers present the full command list immediately. A touch menu expands from its trigger, a context menu from the contact point and a branch from its parent row. These reveals take 400 ms including settling. Command labels fade in as the expanding panel makes room for them. Keyboard focus and scroll bounds are available immediately. To set one opening time for all inputs, pass `GlassMenuSurface::default().reveal_duration(duration)` to `.surface(...)`. Use `Duration::ZERO` to skip the reveal. Closing removes the commands immediately.
+In [0.3 from source](#try-glassloom-03), mouse and keyboard triggers present the full command list immediately. A touch menu expands from its trigger, a context menu from the contact point and a branch from its parent row. These reveals take 400 ms including settling. Command labels fade in as the expanding panel makes room for them. Keyboard focus and scroll bounds are available immediately. To set one opening time for all inputs, pass `GlassMenuSurface::default().reveal_duration(duration)` to `.surface(...)`. Use `Duration::ZERO` to skip the reveal. Reduce Motion takes priority. Closing removes the commands immediately.
 
 Use `GlassMenuSurface` when a custom popover or material preview needs to share the menu’s glass, corners and shadow. Its `element` returns a GPUI div. Size it or supply children. The element draws the material only. Use `GlassMenu` for commands, submenus, keyboard tracking and accessibility.
 
@@ -4070,6 +4129,9 @@ A custom canvas can pass `GlassCalibration::for_window(window, cx)` as the last 
 - Frost interpolates between Clear, Regular and Frosted, with separate stops for inactive windows. The global refraction scale applies to all lenses. An active pull sheet bypasses frost while refracting. The [group refraction scale](#measure-group-refraction) applies only to multi-member surfaces. A standalone surface keeps a shorter edge ray as its inactive material gets stronger. At the default settings a large surface samples up to 45 pt inward on Clear, 30 pt on Regular and 22.5 pt on Frosted. The reach is capped at 62.5% of the shorter side. Inactive groups, buttons, menus and lifted thumbs keep refraction off.
 - Adjust **Inactive refraction scale** with `GlassParameter::InactiveRefractionScale` or the profile key `inactive.refraction.scale`. It multiplies the inactive surface displacement from 0× to 2× and defaults to 1× in older profiles. After scaling, displacement is capped at 62.5% of the shorter side. Inactive groups, buttons, menus and thumbs stay flat. Set it to zero to restore the unbent diffuse treatment without changing active glass. Use `.refraction(false)` to opt out in both window states.
 - Surface refraction displaces the backdrop inward. Slider and switch refraction use positive magnitudes for the opposite direction on lift. Zero displacement also leaves the shader’s minifying path. Lengths are in logical points. Brightness is an additive channel offset divided by 255.
+
+**Color separation and pull sheets** require the [0.3 development build](#try-glassloom-03). See [profile compatibility](#share-profiles-between-02-and-03) before saving a file for a 0.2 app.
+
 - Set `lift.dispersion` (`GlassParameter::LiftDispersion`) to control the maximum red-to-blue separation on a raised thumb or tab lens. It defaults to 0.2 pt at full lift. Use `surface.dispersion` (`GlassParameter::SurfaceDispersion`) for a single panel, menu or button. It defaults to zero. Both accept 0–1 pt. The split follows the backdrop gradient at curved edges and fades toward the face. A uniform backdrop, a group, an inactive window, Increase Contrast or disabled refraction gives no split. The desktop filter needs a nonzero frost radius.
 - Use `GlassSurface::pull_sheet(px(56.))` for a clear sheet moving over live content. Translate the full-size surface inside a clip and keep foreground controls above it. The host owns the drag and outside dimming. The centre stays sharp. The quadratic bend reaches up to `sheet.depth` (`GlassParameter::SheetDepth`, default 25 pt), capped at 1/16 of the width and 1/4 of the height. In the outer quarter, `sheet.dispersion` (`GlassParameter::SheetDispersion`, default 0.8) offsets red and blue from green by a fraction of the bend, including on straight edges. Zero or Increase Contrast removes the colour split. An inactive sheet stays unbent.
 - Growth and stretch change the drawn thumbs. Each control still owns its hit area, input, timing and motion preferences. Solid fills and paired label contrast retain their existing color rules.

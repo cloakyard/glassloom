@@ -20,9 +20,9 @@
 
 Glassloom is a Rust UI library for GPUI. A glass surface samples the content behind it as you scroll or drag. Lines bend at the rim, the backdrop softens, and the text and controls above it stay sharp.
 
-The **0.2 release** includes shared appearance profiles, adaptive toolbars and tables. The separate [Web preview](ports/web/README.md) lets you tune a material in the browser and bring the same settings into a desktop app.
+**0.3 is in development on `dev`.** [Try it from source](docs/integration.md#try-glassloom-03) for adaptive label contrast, field styling, touch menus and adjustable tab motion. The [development Web package](docs/integration.md#get-the-development-web-package) includes Field Notes and a [React 19 starter](ports/web/README.md#try-the-react-editor).
 
-**[Try 0.3 from source](docs/integration.md#try-glassloom-03)** for opt-in label contrast, configurable field focus rings and shared toolbar springs. The [development Web package](docs/integration.md#get-the-development-web-package) includes Field Notes and an optional [React 19 starter](ports/web/README.md#try-the-react-editor).
+**0.2 is the published version.** [Install with Cargo](#start-a-desktop-app) or [download the Web preview](docs/integration.md#run-the-packaged-slider). If you share glass profiles between versions, [keep the original file](docs/integration.md#share-profiles-between-02-and-03).
 
 [Play Orbit offline](site/orbit/README.md) · [Watch the 44-second film](https://glassloom.cloakyard.com/#film) · [18-second vertical cut](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/artwork/film/vertical.mp4) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Documentation](https://glassloom.cloakyard.com/docs/)
 
@@ -112,7 +112,9 @@ For an existing app, run the same `cargo add` command in the package that owns t
 
 ## Development
 
-Use a full checkout for development and the showcase. If you used a sparse checkout, run `git sparse-checkout disable` from the repository root first.
+For a standalone app, follow the [desktop starter](docs/integration.md#run-the-development-slider) or [Web build](docs/integration.md#get-the-development-web-package) on `dev`. Each guide uses a small checkout. On Mac, [compare tab motion with SwiftUI](docs/integration.md#compare-tab-motion-on-mac) or [test an installed development package](docs/integration.md#check-the-development-packages-on-mac).
+
+To build the full workspace or run the showcase, use a full checkout. To expand a sparse checkout, run `git sparse-checkout disable` from the repository root.
 
 Prepare the pinned renderer after cloning or updating. Run `./scripts/prepare` on macOS, `GLASS_PYTHON=python sh scripts/prepare` in Git Bash on Windows or `./scripts/prepare-linux` on Linux.
 

@@ -8,9 +8,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
+- [Pull sheets and color separation](docs/integration.md#calibrate-a-shared-glass-profile) on desktop and Web. Use `GlassSurface::pull_sheet` or the Web material role `"pull-sheet"` for a moving sheet. [Keep a 0.2 copy of saved profiles](docs/integration.md#share-profiles-between-02-and-03) when testing the four new settings.
 - Web sliders can [coast after a finger drag](ports/web/README.md#let-a-slider-coast-after-lift). Opt in with `touch.momentum` on a media timeline or `touchMomentum` on a continuous touch slider. On tablets, `touch.dragThreshold: "delivered"` can start the drag earlier when the browser groups moves. With delivered sampling, [late input recovery](ports/web/README.md#recover-delayed-touch-input) can skip an expired gesture or finish a delayed drag without replaying its animation. Precise seeking stays the default.
 - [Orbit](site/orbit/README.md) brings the film’s player to an offline HTML file. Drag the sleeve, scrub three tracks and compare the same artwork with a native SwiftUI reference.
-- Desktop and Web menus open from the button or contact point. On Web, hold a toolbar or command button to lift it and slide to a visible choice. Dismissing a touch menu midway reverses its outline. Arrow keys reveal the focused command immediately.
+- [Touch menus](docs/integration.md#add-a-glass-menu) open from the button or contact point. Desktop apps can set `GlassMenuSurface::reveal_duration`. On Web, hold a toolbar or command button to lift it and slide to a visible choice. Dismissing a touch menu midway reverses its outline. Arrow keys reveal the focused command immediately.
 - Desktop and Web tabs magnify the moving selection and preserve its shape through touch reversals. Configure [desktop sweep strength](docs/integration.md#tune-the-tab-lens) with `GlassTabElasticity::sweep`. [Web tab springs](ports/web/README.md#magnify-labels-under-a-moving-tab) independently control travel, resizing across unequal labels and the outline settling after a switch. The current destination stays visible until release.
 - [Sample and retarget a spring](docs/integration.md#retarget-a-custom-spring) with `GlassSpring` on desktop or `createSpring` on Web. Both expose position and velocity.
 - Active Web editors [start with a smaller WebGPU or WebGL 2 shader](ports/web/README.md#reduce-shader-startup-work). Volume, Field Notes and the React hook omit group, button and inactive shading before compilation. Mixed layouts switch to the full shader without another download.
@@ -29,7 +30,6 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - The Web package includes a searchable icon sidebar and a Field Notes example. Adaptive tabs, a responsive inspector and precision fields are in preview.
 - Web apps can call `surface.setBackdrop(null)` to revoke artwork and `clear()` on the image loader to drop a pending or decoded photo. Field Notes demonstrates switching local backgrounds.
 - The Web sidebar can disable tools while search is open. Precision fields support arrow keys and optional deferred commits on blur.
-- Adaptive Web tabs follow a drag with a sliding highlight or refracting lens. Release over a destination to switch panels. Customize the selection tint with `--gl-editor-tint`.
 
 ### Fixed
 
@@ -78,6 +78,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
+- On phone layouts the Web tab lens briefly contracts on both axes and rebounds less for a neighboring tab. [Tune the squeeze](ports/web/README.md#magnify-labels-under-a-moving-tab) with `switchCompression` or read `dock.compression` in a custom painter. [Replay a SwiftUI capture on Mac](docs/integration.md#compare-tab-motion-on-mac) to compare the bar and lens separately.
 - [Desktop progress bars](docs/integration.md#show-progress-and-capacity) ease between known values and follow frequent updates. Set `.animation_duration(...)` to tune the transition. Reduce Motion and accessibility readings remain immediate.
 - Regular glass buttons on macOS 26 share the unselected toggle’s material. [Give either a uniform backdrop](docs/integration.md#add-a-toggle-button) to adapt the reflection, press feedback and lettering together on desktop. Prominent buttons have separate press and rim colors.
 - Slider and switch rims fade with the thumb during lift and release. [Held Web controls](docs/research.md#held-touch-controls) reflect the rail and backdrop colors around the curved ends. Linux keeps the moving lens centered at fractional scales. On macOS 26, the lifted Clear switch transmits more of the track in Aqua and retains the system accent in Dark Aqua.
