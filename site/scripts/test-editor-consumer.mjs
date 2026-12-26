@@ -1673,11 +1673,17 @@ export async function checkPressMotion(page,src) {
           reduce(false);
           // Release just across the divider. The lens still has most of
           // the long label to cross, but the bar can already contract.
+          bar.style.setProperty("--gl-tab-selection","#00ff00");
+          // Keep letter stems from hiding an edge under test.
+          bar.style.color = edit.style.color = view.style.color = "transparent";
           const landing = to-36*side;
           send("down",to,edit);
           sample(600);
           send("move",landing,edit);
           const expanded = sample(600);
+          const face = dock.indicator.firstChild;
+          const zoom = () => layers[1].material(face.getBoundingClientRect(),2,false).magnification-1;
+          const raised = zoom();
           send("up",landing,edit);
           const glide = dock.indicator.getAnimations()[0];
           glide.pause();
@@ -1687,10 +1693,31 @@ export async function checkPressMotion(page,src) {
               !(returning.width>box.width && returning.width<expanded.width-2) ||
               returning.pixels!==expanded.pixels || center(edit.getBoundingClientRect())!==to)
             throw Error("Backing waited for the travelling lens "+[size,dir,expanded.width,returning.width]);
+          // The distance to the destination must never pin the lens at
+          // full pressure. The fill taking over from the shader should
+          // have the same two edges, even on the inset tablet plate.
+          if (!(raised>0 && dock.lift>.15 && dock.lift<.35 && Math.abs(zoom()/raised-dock.lift)<.01))
+            throw Error("Magnification did not follow the release "+[size,dir,zoom(),raised,dock.lift]);
+          const {foreground} = plate.material(box,2,false);
+          const {width:w,height:h} = foreground;
+          const pixels = foreground.getContext("2d").getImageData(0,Math.floor(h/2),w,1).data;
+          let startPixel = w, endPixel = -1;
+          for (let x=0;x<w;x++) if (pixels[4*x+1]-pixels[4*x]>100) {
+            startPixel = Math.min(startPixel,x);
+            endPixel = x;
+          }
+          const outline = face.getBoundingClientRect();
+          const edge = x => returning.x+x*returning.width/w;
+          if (Math.abs(edge(startPixel)-outline.left)>1 || Math.abs(edge(endPixel+1)-outline.right)>1)
+            throw Error("Selection split from its lens "+[size,dir,edge(startPixel),edge(endPixel+1),outline.left,outline.right]);
           glide.currentTime = 200;
           const compressed = sample(100);
           if (compressed.width>=box.width || dock.plateLift>=0)
             throw Error("Released bar missed compression");
+          const height = long.height-(size===820 ? 8 : 0);
+          if (layers[1].enabled() || Math.abs(face.getBoundingClientRect().height-height)>.1 ||
+              view.getBoundingClientRect().height!==long.height)
+            throw Error("Landing changed the touch target or kept the optical inset raised");
           // Catch the first negative lobe. Neither the backing nor the
           // outline should restart at the nearest resting position.
           const caught = rect();
@@ -1704,6 +1731,8 @@ export async function checkPressMotion(page,src) {
           sample(600);
           if (dock.plateLift || frames.size || dock.value!==view.id) throw Error("Plate kept drawing after release");
         } finally {
+          bar.style.removeProperty("--gl-tab-selection");
+          bar.style.color = edit.style.color = view.style.color = "";
           for (const layer of layers) layer.destroy();
           dock.destroy();
         }

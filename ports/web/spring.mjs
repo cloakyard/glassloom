@@ -56,7 +56,7 @@ export function createLift(response, minimumMs = 72, landing = response) {
   if (!Number.isFinite(minimumMs) || minimumMs < 0)
     throw new RangeError("Expected a nonnegative minimum lift time");
   let from = 0, target = 0, velocity = 0, start = 0, release = Infinity;
-  let curve = response, landed = Infinity, rebound;
+  let curve = response, landed = Infinity, recovery, rebound;
   const at = now => now>=landed ? {value:0,velocity:0} :
     curve.sample(from,target,velocity,Math.max(0,now-start));
   function retarget(next,now) {
@@ -67,9 +67,9 @@ export function createLift(response, minimumMs = 72, landing = response) {
     from = point.value;
     velocity = point.velocity;
     target = next;
-    curve = next ? response : rebound || landing;
-    landed = next ? Infinity : now+curve.firstZero(from,velocity,!!rebound);
-    rebound = undefined;
+    curve = next ? response : recovery || landing;
+    landed = next ? Infinity : now+curve.firstZero(from,velocity,rebound);
+    recovery = undefined;
     release = Infinity;
   }
   return {
@@ -77,9 +77,12 @@ export function createLift(response, minimumMs = 72, landing = response) {
       if (now >= release) retarget(0,release);
       retarget(1,now);
     },
-    release(now, cancelled = false, reboundCurve) {
+    // A custom return can either compress past rest (plate, slider)
+    // or stop at the first crossing (released tab magnifier).
+    release(now, cancelled = false, returnCurve, compress = !!returnCurve) {
       if (!target) return;
-      rebound = cancelled ? undefined : reboundCurve;
+      recovery = cancelled ? undefined : returnCurve;
+      rebound = !cancelled && compress;
       release = cancelled ? now : Math.max(now,start+minimumMs);
     },
     sample(now, cap = false) {
@@ -101,7 +104,7 @@ export function createLift(response, minimumMs = 72, landing = response) {
       const lift = moving ? p.value : target;
       return {lift:cap ? Math.min(1,lift) : lift, moving:!!moving};
     },
-    reset() { from = target = velocity = start = 0; release = landed = Infinity; curve = response; rebound = undefined; },
+    reset() { from = target = velocity = start = 0; release = landed = Infinity; curve = response; recovery = undefined; },
   };
 }
 

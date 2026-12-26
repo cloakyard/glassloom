@@ -31,6 +31,10 @@ export function dockOptions(options) {
   const release = createSpring({duration:spring.releaseDuration ?? duration*.65,
     bounce:spring.releaseBounce ?? spring.bounce});
   spring.press = createLift(press,minimum,release);
+  // A drag hands off a fully raised lens. Let it shrink a little more
+  // slowly than a tap, independently of the distance left to travel.
+  spring.dragReturn = spring.releaseDuration===undefined
+    ? createSpring({duration:duration*.8,bounce:spring.releaseBounce ?? spring.bounce}) : release;
   // Both rise under the same finger. On lift the bar returns even when
   // the magnifier still has a long way to travel to its destination.
   spring.plateReturn = createSpring({duration:spring.plateDuration ?? spring.releaseDuration ?? duration,
@@ -132,12 +136,12 @@ function lensFeedback(face,win,spring,invalidate,advance) {
       lastMove = Math.min(time,win.performance.now());
       schedule();
     },
-    release(cancelled) {
+    release(cancelled,dragged) {
       if (!held) return;
       held = false;
       const now = win.performance.now();
       resist(0,now);
-      response.release(now,cancelled);
+      response.release(now,cancelled,dragged ? spring.dragReturn : undefined,false);
       if (direct) spring.plate.release(now,cancelled,spring.plateReturn);
       schedule();
     },
@@ -219,7 +223,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   const styled = root.classList.contains("gl-destinations");
   root.classList.add("gl-destinations");
   root.prepend(marker);
-  let joined = false, drag, last, motion, frame = 0, releaseSpeed = 0;
+  let joined = false, drag, last, motion, frame = 0, landing;
   const usable = tab => root.contains(tab) && availableTab(tab);
   const selected = () => tabs.find(tab => usable(tab) && tab.getAttribute("aria-selected") === "true");
   const matches = (node,box) => {
@@ -241,7 +245,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const visible = animate && motion ? marker.getBoundingClientRect() : null;
     const from = visible ? visible.left-area.originX : last?.x;
     const width = visible?.width ?? last?.width;
-    const speed = visible ? motion.speed() : releaseSpeed;
+    const speed = visible ? motion.speed() : landing?.speed ?? 0;
     stop();
     if (marker.hidden) marker.hidden = false;
     if (last?.width !== box.width) marker.style.width = box.width+"px";
@@ -250,6 +254,9 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     marker.style.transform = translate(x,y);
     if (animate) motion = glide(marker,from,x,y,width,box.width,speed,spring);
     if (motion) {
+      // Name this particular animation. A subsequent keyboard switch can
+      // interrupt it before the last touch profile has been cleared.
+      if (landing?.direct) motion.animation.id = "gl-tab-drag-return";
       motion.animation.onfinish = motion.animation.oncancel = settle;
       if (invalidate) frame = win.requestAnimationFrame(follow);
     }
@@ -318,14 +325,15 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   }
   function release(cancelled = false) {
     if (drag) highlight(null);
-    lens.release(cancelled);
+    lens.release(cancelled,landing?.direct);
     drag = null;
     root.removeAttribute("data-gl-tracking");
     root.removeAttribute("data-gl-pressed");
   }
   function reset() {
+    if (drag?.direct && root.hasAttribute("data-gl-tracking")) landing = {speed:0,direct:true};
     release(true);
-    position();
+    try { position(); } finally { landing = undefined; }
   }
   // Sample from the last input, never the last paint. A batch of older
   // positions then follows the same path as individually delivered moves.
@@ -594,7 +602,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const commit = next && usable(next) && matches(next,target.box) &&
         (tap ? contains(target.box,event.clientX,event.clientY) && matches(root,drag.area)
              : axis === "x" && matches(drag.start.node,drag.start.box));
-      releaseSpeed = commit ? drag.speed : 0;
+      landing = {speed:commit ? drag.speed : 0,direct:direct && axis==="x"};
       release(!commit);
       try {
         if (commit) {
@@ -606,7 +614,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
               (!direct || root.getRootNode().activeElement === next)) next.click();
         }
         position();
-      } finally { releaseSpeed = 0; }
+      } finally { landing = undefined; }
       return false;
     },
     cancel:reset,

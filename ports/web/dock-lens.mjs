@@ -93,9 +93,9 @@ export function tabDockLayers(dock, options = {}) {
   const direct = {zoom,overhangX,overhangY,spread,edgeDepth};
   const tablet = {...direct,zoom:options.zoom ?? 1.015,overhangY:options.overhangY ?? .115,
     spread:options.spread ?? .066,edgeDepth:options.edgeDepth ?? 7};
-  const {plateInset = 4} = options;
-  if (!Number.isFinite(plateInset) || plateInset<0)
-    throw new RangeError("Expected a nonnegative tab plate inset");
+  const {plateInset = 4, selectionOutset = 4} = options;
+  if (!Number.isFinite(plateInset) || plateInset<0 || !Number.isFinite(selectionOutset) || selectionOutset<0)
+    throw new RangeError("Expected nonnegative tab plate inset and selection outset");
   const autoWidth = options.overhangX === undefined;
   const autoElasticity = options.elasticity === undefined;
   const pointer = {zoom:options.zoom ?? 1.14,overhangX:options.overhangX ?? 0,
@@ -135,6 +135,10 @@ export function tabDockLayers(dock, options = {}) {
     // The native 36 pt tab sits inside a 44 pt plate. Keep the Web hit
     // targets at least 44 px tall and trim just the optical bounds.
     const trim = top ? Math.min(plateInset,Math.max(0,(box.height-44)/2)) : 0;
+    // The phone's resting selection overlaps neighbouring slots. Keep a
+    // four-point gutter on the outer tabs, even in a tightly fitted dock.
+    const shoulder = b => touch && !top ? Math.max(0,Math.min(selectionOutset,
+      b.left-box.left-4,box.right-b.right-4)) : 0;
     if (touch && !wash && !options.finish) material.defaultProfiles = plateProfile ??= touchPlate();
     // In SwiftUI's touch bar the resting selection is lighter than
     // its dark plate and darker than its light plate. As it lifts,
@@ -160,6 +164,8 @@ export function tabDockLayers(dock, options = {}) {
     }
     function selection(ctx,x,y,w,h,opacity) {
       ctx.save();
+      // The wash belongs to the plate even while the bevel overhangs it.
+      if (touch && lifted) ctx.clip();
       ctx.translate(x,y);
       capsule(ctx,w,h);
       ctx.fillStyle = fill;
@@ -200,7 +206,10 @@ export function tabDockLayers(dock, options = {}) {
         const selected = all ?? (tab===active);
         ctx.save();
         ctx.translate(b.x-box.x,b.y-box.y-(box.height-h)/2);
-        if (selected && !lifted) selection(ctx,0,trim,b.width,b.height-2*trim,1);
+        if (selected && !lifted) {
+          const pad = shoulder(b);
+          selection(ctx,-pad,trim,b.width+2*pad,b.height-2*trim,1);
+        }
         ctx.fillStyle = ctx.strokeStyle = selected ? accent : color;
         const x = label.x-b.x+label.width/2;
         // Leave a little more room under a stacked symbol. Apply the
@@ -248,7 +257,10 @@ export function tabDockLayers(dock, options = {}) {
     }
     previousCenter = center;
     lift = Math.max(dock.lift,caught);
-    if (animation) {
+    // A released drag already has a pressure trajectory. Reapplying the
+    // distance ramp holds the lens up over wide labels and can lift it
+    // again after a missed frame. Taps and keyboard glides still use it.
+    if (animation && animation.id!=="gl-tab-drag-return") {
       const ramp = x => {
         const t = Math.min(1,Math.abs(center-x)/(Math.max(1,target.width)*settleWidth));
         return t*t*(3-2*t);
@@ -263,8 +275,7 @@ export function tabDockLayers(dock, options = {}) {
     // stays the same size as pressure changes, and at full lift each ink
     // pixel maps to one texel even on labels outside the lens.
     const padding = Math.floor(margin*scale)/scale;
-    // A slow landing between labels can keep the lens fully magnified.
-    // Let the plate settle under it on the contact clock instead.
+    // The backing can compress while the lens is still sliding.
     const spreadLift = contact ? dock.plateLift ?? dock.lift : lift;
     outset = spreadLift*padding;
     // Anchor the far shoulder as the pulled end yields. Project the ink
@@ -288,21 +299,25 @@ export function tabDockLayers(dock, options = {}) {
     let extra = geometry.overhangX;
     if (autoWidth && geometry===direct) extra = Math.max(overhangX,Math.min(.26,.415*grip.height/grip.width));
     if (autoWidth && geometry===tablet) extra = Math.min(.21,16/(grip.width+6));
-    const sx = (1+extra*lift)*(1+strain);
+    const sx = (1+extra*lift+2*shoulder(grip)*(1-lift)/grip.width)*(1+strain);
     const overY = geometry===direct && options.overhangY===undefined
       ? Math.min(overhangY,14/(grip.height+6)) : geometry.overhangY;
-    const sy = (1+overY*lift)*(1-strain*(strain>0 ? 1.6 : 1.2));
+    const sy = (1+overY*lift-2*trim*(1-lift)/grip.height)*(1-strain*(strain>0 ? 1.6 : 1.2));
     face.style.scale = sx+" "+sy;
     // Follow the spread ink, leaving the hit targets and grip untouched.
     face.style.translate = touch && (outset || shift) ? shift+(2*(center-box.x)/box.width-1)*outset+"px" : "";
     const opacity = 1-lift*lift*(3-2*lift);
-    const resting = [grip.x-box.x,grip.y-box.y,grip.width,grip.height-2*inset];
+    // Fade into the same silhouette the shader is leaving. Keep the
+    // fully raised tablet path free of a second layout read.
+    const lens = !top || opacity ? face.getBoundingClientRect() : null;
+    const rect = lens && [lens.x-box.x-shift,lens.y-box.y-inset,lens.width,lens.height];
+    const resting = touch ? rect : [grip.x-box.x,grip.y-box.y,grip.width,grip.height];
     moving = lift>0;
     // In the top bar the whole destination changes tint at the crossing.
     // Once raised, the texture only changes on a new destination. The GPU
     // moves the optical boundary over this ink without another upload.
     if (top) {
-      const frame = opacity ? [lift,...resting].join("/") : "held";
+      const frame = opacity ? [lift,...resting,outset,inset].join("/") : "held";
       return {...material,...ink(plateBox,scale,key+active.id+"/"+frame,(ctx,w,h)=>{
         plate(ctx,w,h);
         if (opacity>0) {
@@ -316,7 +331,6 @@ export function tabDockLayers(dock, options = {}) {
         paint(ctx,w,h);
       })};
     }
-    const lens = face.getBoundingClientRect();
     // Paint both sets of symbols once at full spread. Their centres
     // move with the glass, while the DOM stays in its original bounds.
     function variant(cache,selected) {
@@ -331,7 +345,6 @@ export function tabDockLayers(dock, options = {}) {
     const base = variant(plain,false);
     const accentInk = variant(tinted,true);
     // Keep the neutral plate under the lettering throughout the handoff.
-    const rect = [lens.x-box.x-shift,lens.y-box.y-inset,lens.width,lens.height];
     // SwiftUI's Mac dock accents a whole destination. Use the moving
     // center (not the cursor) so an off-center grab keeps its offset.
     let region = rect;

@@ -109,7 +109,9 @@ The press spring adds 3 px per edge by default. The table shows the additional e
 
 The bar widens around its center as space allows. The touch lens follows the expanded bar. On a phone the plate also grows by up to 1.5 px above and below the buttons.
 
-Release just inside a wide tab. The bar contracts while the lens travels to the center. A second touch catches the bar in motion. Use `adaptive.spring.plateDuration` and `plateBounce` to tune this return. The period defaults to `duration` (350 ms) and the bounce to 0.35. Explicit `releaseDuration` and `releaseBounce` also apply to the plate unless overridden. A custom `bounce` applies when neither bounce override is set. Set `plateBounce: 0` for a smooth return.
+Drag just inside a wide tab and release. Magnification falls as the lens slides to the center. The selection fill follows the shrinking rim, even when the bar underneath it compresses. A second touch catches the moving lens. On phones, `tabDockLayers(dock, {selectionOutset: 4})` lets the resting selection extend up to 4 CSS px per side while leaving 4 px at either end of the bar. Set it to zero to match the button width.
+
+Use `adaptive.spring.plateDuration` and `plateBounce` to tune the bar’s return. The period defaults to `duration` (350 ms) and the bounce to 0.35. Explicit `releaseDuration` and `releaseBounce` also apply to the plate unless overridden. A custom `bounce` applies when neither bounce override is set. Set `plateBounce: 0` for a smooth return.
 
 For custom rendering, `dock.plateLift` measures the spread from rest (0) to fully pressed (1). A brief negative value down to −0.15 indicates compression. Touch and pen drive this value. Reduce Motion resets it to zero.
 
@@ -125,7 +127,7 @@ Pass `overhangX`, `overhangY` or `spread` as fractions to override the correspon
 
 On touch, the lens widens on a rightward sweep and grows taller on a leftward sweep. The read-only `dock.sweep` reports this motion from −1 to 1 and returns to zero during a hold. By default the layer uses it to vary the width by up to 10%. Set `elasticity` explicitly on `tabDockLayers` to use `dock.deformation` instead. This stretches the lens in either direction of travel and compresses it at a resisted end. The maximum is 0.25. Zero disables the layer’s extra scaling.
 
-The magnifier rises with travel on a quick switch. Catching it mid-glide preserves its current lift. `settleWidth` controls the rise and landing distance as a fraction of the destination width (default 0.16). For touch and pen, `edgeDepth` limits how far the rounded ends pull lettering inward. It defaults to 10 CSS px on phone and short layouts and 7 CSS px on tablet and wide layouts.
+For a tap or keyboard switch, `settleWidth` controls the magnifier’s rise and landing distance as a fraction of the destination width (default 0.16). After a touch or pen drag, the release spring controls magnification independently of that distance. `edgeDepth` limits how far the rounded ends pull lettering inward. It defaults to 10 CSS px on phone and short layouts and 7 CSS px on tablet and wide layouts.
 
 On touch, the upper and lower edges separate colors in opposite directions. The center stays sharp. Set `dispersion` from 0 to 1 (default 0.75 for touch and pen, 0.2 for a mouse). Zero keeps magnification and refraction without the color split.
 
@@ -150,7 +152,7 @@ const dock = mountTabDock(tabs, {adaptive: {
 | `breakpoints` | Positive CSS pixels. Short layout takes priority at width ≥ `shortWidth` (520) and height ≤ `shortHeight` (560). Otherwise `tablet` (700) and `wide` (1000) are minimum widths. Keep `tablet < wide`. |
 | `adaptive.spring` | `duration` is the spring period in ms (350). Zero or Reduce Motion skips all tab animation. `reversalImpulse` (0.16) sets the return speed as a fraction of the non-overshooting limit, from 0 to 1. `velocityWindow` (40 ms) smooths drag speed. A flick after a hold carries momentum. Pausing before release lets it fade. Set the window to zero to release from rest. |
 | `adaptive.spring.lift`, `adaptive.spring.bounce` | `lift` adds 0–4 CSS pixels per edge while pressed (3). Set it to zero to disable the effect. `bounce` controls the press spring (0.25, from 0 up to but excluding 1). Travel between tabs stays smooth. |
-| `adaptive.spring.minimumLift`, `releaseDuration`, `releaseBounce` | All three belong inside `adaptive.spring`. A tap sustains lift for up to 72 ms by default, capped at a quarter of the travel period. Release inherits the press period (65% of the travel period) and bounce. Override either independently. Selection commits immediately. |
+| `adaptive.spring.minimumLift`, `releaseDuration`, `releaseBounce` | A tap sustains lift for up to 72 ms by default, capped at a quarter of the travel period. The release period defaults to 80% of `duration` after a touch or pen drag and 65% otherwise. Release inherits the press bounce. Override either independently. Selection commits immediately. |
 | `dock.lift` | Read the current lift from 0 to 1 in the layer's material callback. It follows the spring through release, including quick taps, and stays at zero with Reduce Motion. |
 | `adaptive.fallbackFocus` | An element to focus when the dock disappears while focused. Both panes open first. If the element cannot receive focus the dock tries the selected pane and visible controls. |
 | Material | Pass [shared profiles](#tune-a-shared-glass-profile) to the surface. Use CSS for text, solid controls and the overlay painted over live glass. |
