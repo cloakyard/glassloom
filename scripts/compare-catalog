@@ -390,6 +390,13 @@ def test_cases(nodes):
         yield from test_cases(node.get("children", ()))
 
 
+def first_sidebar_key(log):
+    """XCTest prints Command plus Control as modifier mask 0x14."""
+    first = re.search(r"Type '([^']+)' key([^\n]*)", log)
+    return bool(first and first[1] == "s" and "(0x14)" in first[2]
+                and "Catalog first shortcut without preparatory key" in log)
+
+
 def interactions(device, family, folder, tests, *, first_shortcut=False):
     expected = tests or list(TEST_PAGES)
     report = {
@@ -438,8 +445,7 @@ def interactions(device, family, folder, tests, *, first_shortcut=False):
             for test, receipt in receipts.items())
         if first_shortcut:
             log = (folder/f"{mode}-tests.log").read_text()
-            first = re.search(r"Type '([^']+)' key", log)
-            observed = observed and "Catalog first shortcut without preparatory key" in log and bool(first and first[1] == "s")
+            observed = observed and first_sidebar_key(log)
         failed |= bool(status) or not observed or cases != dict.fromkeys(expected, "Passed")
         print(mode, cases, "matching page conditions", observed, flush=True)
         pages = {receipt["page"]: receipt for receipt in receipts.values()}

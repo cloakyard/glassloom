@@ -359,6 +359,12 @@
         "TextFormattingCommands": "select all and toggle underline twice, checking the attributed text"
       }
     },
+    "testToolbarCommands": {
+      "page": "toolbarCommands",
+      "targets": {
+        "ToolbarCommands": "compare the native menu with and without the group, open customization on iPad and check compact overflow on iPhone"
+      }
+    },
     "testCommandPanels": {
       "page": "panelCommands",
       "targets": {
@@ -418,7 +424,8 @@
         "testToolbarSpacing": "Passed",
         "testCommandPanels": "Passed",
         "testEditingCommands": "Passed",
-        "testTextCommands": "Passed"
+        "testTextCommands": "Passed",
+        "testToolbarCommands": "Passed"
       },
       "pages": {
         "actions": {
@@ -1005,6 +1012,19 @@
           "appearance": "light",
           "page": "panelCommands",
           "os": "Version 27.3 (Build 24C64)"
+        },
+        "toolbarCommands": {
+          "page": "toolbarCommands",
+          "appearance": "light",
+          "width": 402,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "scale": 3,
+          "platform": "iOS",
+          "reduceTransparency": false,
+          "height": 874,
+          "presented": false
         }
       },
       "conditions": {
@@ -1644,6 +1664,19 @@
           "appearance": "light",
           "page": "panelCommands",
           "os": "Version 27.3 (Build 24C64)"
+        },
+        "testToolbarCommands": {
+          "page": "toolbarCommands",
+          "appearance": "light",
+          "width": 402,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "scale": 3,
+          "platform": "iOS",
+          "reduceTransparency": false,
+          "height": 874,
+          "presented": false
         }
       },
       "status": 0,
@@ -1699,7 +1732,8 @@
         "testToolbarSpacing": "Passed",
         "testCommandPanels": "Passed",
         "testEditingCommands": "Passed",
-        "testTextCommands": "Passed"
+        "testTextCommands": "Passed",
+        "testToolbarCommands": "Passed"
       },
       "pages": {
         "actions": {
@@ -2286,6 +2320,19 @@
           "appearance": "dark",
           "increaseContrast": false,
           "platform": "iOS"
+        },
+        "toolbarCommands": {
+          "page": "toolbarCommands",
+          "appearance": "dark",
+          "width": 402,
+          "presented": false,
+          "platform": "iOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "height": 874,
+          "scale": 3
         }
       },
       "conditions": {
@@ -2925,6 +2972,19 @@
           "appearance": "dark",
           "increaseContrast": false,
           "platform": "iOS"
+        },
+        "testToolbarCommands": {
+          "page": "toolbarCommands",
+          "appearance": "dark",
+          "width": 402,
+          "presented": false,
+          "platform": "iOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "height": 874,
+          "scale": 3
         }
       },
       "status": 0,
@@ -3002,6 +3062,16 @@
         "testEditingCommands",
         "testTextCommands",
         "testCommandPanels"
+      ],
+      "status": {
+        "light": 0,
+        "dark": 0
+      }
+    },
+    {
+      "sourceRevision": "f80c40fc",
+      "tests": [
+        "testToolbarCommands"
       ],
       "status": {
         "light": 0,

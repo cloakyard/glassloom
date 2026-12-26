@@ -1,0 +1,95 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testCommandPanels": {
+      "page": "panelCommands",
+      "targets": {
+        "SidebarCommands": "toggle the tablet sidebar and check compact detail stays in place on phone",
+        "InspectorCommands": "open and close with the shortcut, then repeat with the toolbar"
+      }
+    }
+  },
+  "modes": {
+    "light": {
+      "tests": {
+        "testCommandPanels": "Passed"
+      },
+      "pages": {
+        "panelCommands": {
+          "reduceMotion": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "page": "panelCommands",
+          "width": 402,
+          "height": 874,
+          "increaseContrast": false,
+          "scale": 3,
+          "platform": "iOS",
+          "presented": false,
+          "appearance": "light"
+        }
+      },
+      "conditions": {
+        "testCommandPanels": {
+          "reduceMotion": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "page": "panelCommands",
+          "width": 402,
+          "height": 874,
+          "increaseContrast": false,
+          "scale": 3,
+          "platform": "iOS",
+          "presented": false,
+          "appearance": "light"
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "firstKeyEvent": "t =     5.70s Type 's' key with modifiers '\u2318\u2303' (0x14)",
+      "firstShortcutScreenshot": "iPhone-light.png"
+    },
+    "dark": {
+      "tests": {
+        "testCommandPanels": "Passed"
+      },
+      "pages": {
+        "panelCommands": {
+          "os": "Version 27.3 (Build 24C64)",
+          "width": 402,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "appearance": "dark",
+          "height": 874,
+          "increaseContrast": false,
+          "page": "panelCommands",
+          "presented": false,
+          "scale": 3
+        }
+      },
+      "conditions": {
+        "testCommandPanels": {
+          "os": "Version 27.3 (Build 24C64)",
+          "width": 402,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "appearance": "dark",
+          "height": 874,
+          "increaseContrast": false,
+          "page": "panelCommands",
+          "presented": false,
+          "scale": 3
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "firstKeyEvent": "t =     5.60s Type 's' key with modifiers '\u2318\u2303' (0x14)",
+      "firstShortcutScreenshot": "iPhone-dark.png"
+    }
+  },
+  "preparatoryKey": false,
+  "sourceRevision": "f80c40fc"
+}

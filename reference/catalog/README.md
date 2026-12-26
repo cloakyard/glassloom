@@ -59,9 +59,9 @@ done
 ```
 
 The [command scenes](CommandPage.swift) use the standard commands on the
-catalog's `WindowGroup`. Run these three cases together to check focus,
-selection and panel visibility without changing the clipboard. For a run
-that includes the panel case, the runner saves the light results and
+catalog's `WindowGroup`. Run these four cases together to check focus,
+selection, panel visibility and toolbar customization without changing the
+clipboard. For a run that includes the panel case, the runner saves the light results and
 reinstalls the catalog app on its disposable simulator before dark mode.
 This prevents the previous inspector layout from carrying into the next run.
 
@@ -69,7 +69,8 @@ This prevents the previous inspector layout from carrying into the next run.
 for family in iPhone iPad
 do
   ./scripts/compare-catalog "$family" --interactions --screenshots \
-    --test testCommandPanels --test testEditingCommands --test testTextCommands
+    --test testCommandPanels --test testEditingCommands --test testTextCommands \
+    --test testToolbarCommands
 done
 ```
 
@@ -121,21 +122,22 @@ use channel medians from 6 × 2 pt patches to limit the effect of dithering.
 The [iPhone 17](../../evidence/interaction/apple-27/catalog/iPhone.json) and
 [iPad A16](../../evidence/interaction/apple-27/catalog/iPad.json) receipts
 record iOS and iPadOS 27.3 (24C64) on Xcode 27.3 (27C47). Both simulators ran
-in portrait with standard motion, transparency and contrast. Each of the 49
-cases passed on both devices in both appearances, for 196 executions. Each device
-and appearance produced 74 named screenshots from 44 cases, for 296 screenshots.
+in portrait with standard motion, transparency and contrast. Each of the 50
+cases passed on both devices in both appearances, for 200 executions. Each device
+and appearance produced 78 named screenshots from 45 cases, for 312 screenshots.
 
-Each receipt combines three independent successful sessions. The `sessions`
+Each receipt combines four independent successful sessions. The `sessions`
 field lists the source revision, cases and exit status for each. The first
 34 cases retain their original results from `78a89804`. The next 12 cases
 ran together on a fresh pair of simulators with sources from `90f4e5f7`.
-The last three cases used the command scenes and tests from `b62094cc`.
+Three command cases used `b62094cc`. The toolbar comparison used `f80c40fc`.
 The original case plans, launch conditions and attachments remain unchanged.
 
-The 119 named targets include 44 of 45 Must have, 48 of 53 Good to have and
-27 of 36 Post-1.0 entries. The 15 remaining entries include 13 excluded from
-the page catalog, `PasteButton` and `ToolbarCommands`. The counts describe
-native reference coverage. Glassloom platform checks remain separate.
+The 120 named targets include 44 of 45 Must have, 48 of 53 Good to have and
+28 of 36 Post-1.0 entries. The remaining 14 include 13 excluded from
+the page catalog and `PasteButton`. We left the pasteboard untouched.
+The counts describe native reference coverage. Glassloom platform checks
+remain separate.
 
 | Area | What the tests check |
 | --- | --- |
@@ -153,6 +155,7 @@ native reference coverage. Glassloom platform checks remain separate.
 | Values and inputs | Change a text badge and hide a numeric badge by returning it to zero. Compare two input outline shapes and type in the field. Hold the stepped slider and drag past both ends. |
 | Local images | Pass invalid image data, verify the failure phase, then load an in-memory PNG and check its black and white halves. |
 | Command routing | Send Shift-Command-J and Shift-Command-K. Check separate callbacks for the group after New Item and the Places menu. |
+| Toolbar commands | Compare the system menu with and without `ToolbarCommands`. Open customization on iPad, then verify the secondary action on both devices. |
 | Editor commands | Undo and redo a field edit, release focus and read back the value. Select all in an attributed editor, apply and remove underline, then replace the selection. |
 | Navigation commands | Check the sidebar shortcut on both size classes. Open and close the inspector with the keyboard, cancel a toolbar drag and confirm that the next tap works. |
 | System actions | Read the share preview title and dismiss outside. Cancel two file destination pickers. Cancel document preparation before the browser can open a new file. |
@@ -276,7 +279,7 @@ Focus animations and other field styles remain open.
 ### Keyboard and window behavior
 
 XCTest sends keys to the active simulator app. The simulator sometimes
-ignored the first shortcut during calibration. Each command case sends
+ignored the first shortcut during calibration. The editor and panel cases send
 an unmodified right arrow before focusing an editor or opening a panel.
 The tests check each shortcut on its first attempt after that setup.
 
@@ -295,10 +298,41 @@ reported 702 × 1013.5 pt in place of 820 × 1180 pt. The recorded tests use
 the bottom toolbar for cancellation and check that the window frame stays
 fixed. Floating windows and external displays remain open.
 
-Option-Command-T and Control-Command-T left both toolbar actions visible
-in a separate experiment. That did not establish dispatch to
-`ToolbarCommands`. Hardware keyboard menu order and visibility also remain
-open.
+### First shortcut on a fresh launch
+
+Run `./scripts/compare-catalog iPad --first-shortcut` or substitute `iPhone`.
+This diagnostic runs the panel case alone and checks the XCTest log for
+Control-Command-S as the first key event. Its four runs are separate from the
+200 baseline executions. A failed assertion returns a nonzero exit status.
+Open the result bundle to see the first screenshot even on a failed run.
+
+The [iPad report](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad.json)
+records two failures. In [light](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad-light.png)
+and [dark](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad-dark.png),
+the sidebar stayed open and the Show Sidebar button never appeared during
+the six-second check. An earlier light calibration did hide the sidebar on
+the first shortcut, so the failure can vary between launches.
+The [iPhone](../../evidence/interaction/apple-27/catalog/first-shortcut/iPhone.json)
+stayed on compact detail in both appearances. Its subsequent inspector
+shortcut worked. Unchanged detail alone cannot prove delivery of the first key.
+
+### Toolbar commands
+
+Apple [describes toolbar customization](https://developer.apple.com/documentation/swiftui/view/toolbar%28id%3Acontent%3A%29)
+with an identified toolbar. The test launches the same editor twice,
+first omitting `ToolbarCommands` and then including it. Option-Command-T
+and Control-Command-T leave the primary action present. The fixture reads
+the public `UIMenuBuilder` toolbar group after keyboard input. Without the
+group the inspection returns no items. Adding it registers the system
+Customize Toolbar command on both devices.
+
+A fixture button presents the original system menu elements alongside a
+dismissal action. On iPad the command opens the native Customize panel.
+The test checks the removal instructions and closes the panel with Done.
+On iPhone the menu omits the command, and the secondary actions appear
+under More. Find stop increments the search count once on each device
+in both configurations. These results cover the app-provided menu surface.
+Hardware keyboard menu visibility, reordering and persistence remain open.
 
 ## Review pages alongside results
 

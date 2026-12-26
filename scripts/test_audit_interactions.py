@@ -90,6 +90,25 @@ class InteractionAuditTests(unittest.TestCase):
         for name, records in audit.catalog_results(files).items():
             self.assertTrue(audit.passed_catalog(records), name)
 
+    def test_first_shortcut_reports_remain_separate_from_prepared_panel_runs(self):
+        directory = audit.ROOT / "evidence/interaction/apple-27/catalog/first-shortcut"
+        check = runpy.run_path(str(audit.ROOT / "scripts/compare-catalog"))["first_sidebar_key"]
+        marker = "Catalog first shortcut without preparatory key\n"
+        for family in ("iPhone", "iPad"):
+            report = json.loads((directory / f"{family}.json").read_text())
+            self.assertFalse(report["preparatoryKey"])
+            self.assertEqual(set(report["plan"]), {"testCommandPanels"})
+            for mode in ("light", "dark"):
+                run = report["modes"][mode]
+                key = run["firstKeyEvent"]
+                self.assertTrue(check(marker + key))
+                self.assertFalse(check(marker + "Type '→' key\n" + key))
+                self.assertFalse(check(marker + key.replace("0x14", "0x10")))
+                self.assertTrue(run["matchingConditions"])
+                self.assertEqual(run["status"] == 0, run["tests"]["testCommandPanels"] == "Passed")
+                self.assertEqual("failure" in run, run["status"] != 0)
+                self.assertTrue((directory / run["firstShortcutScreenshot"]).exists())
+
     def test_shared_helpers_exclude_their_definitions(self):
         users = dict(audit.shared_calls())
         self.assertIn("slider.rs", users["spring::lift"])
