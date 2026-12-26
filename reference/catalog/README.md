@@ -58,6 +58,21 @@ do
 done
 ```
 
+The [command scenes](CommandPage.swift) use the standard commands on the
+catalog's `WindowGroup`. Run these three cases together to check focus,
+selection and panel visibility without changing the clipboard. For a run
+that includes the panel case, the runner saves the light results and
+reinstalls the catalog app on its disposable simulator before dark mode.
+This prevents the previous inspector layout from carrying into the next run.
+
+```sh
+for family in iPhone iPad
+do
+  ./scripts/compare-catalog "$family" --interactions --screenshots \
+    --test testCommandPanels --test testEditingCommands --test testTextCommands
+done
+```
+
 Read each `interactions.json` alongside the corresponding test log and
 `.xcresult` bundle. The plan names the launch page, SwiftUI APIs and gestures
 for each case. Each appearance records the actual XCTest results and fresh
@@ -106,21 +121,21 @@ use channel medians from 6 × 2 pt patches to limit the effect of dithering.
 The [iPhone 17](../../evidence/interaction/apple-27/catalog/iPhone.json) and
 [iPad A16](../../evidence/interaction/apple-27/catalog/iPad.json) receipts
 record iOS and iPadOS 27.3 (24C64) on Xcode 27.3 (27C47). Both simulators ran
-in portrait with standard motion, transparency and contrast. Each of the 46
-cases passed on both devices in both appearances, for 184 executions. Each device
-and appearance produced 67 named screenshots from 41 cases, for 268 screenshots.
+in portrait with standard motion, transparency and contrast. Each of the 49
+cases passed on both devices in both appearances, for 196 executions. Each device
+and appearance produced 74 named screenshots from 44 cases, for 296 screenshots.
 
-Each receipt combines two independent successful sessions. The `sessions`
+Each receipt combines three independent successful sessions. The `sessions`
 field lists the source revision, cases and exit status for each. The first
 34 cases retain their original results from `78a89804`. The next 12 cases
 ran together on a fresh pair of simulators with sources from `90f4e5f7`.
+The last three cases used the command scenes and tests from `b62094cc`.
 The original case plans, launch conditions and attachments remain unchanged.
 
-The 115 named targets include 44 of 45 Must have, 46 of 53 Good to have and
-25 of 36 Post-1.0 entries. The 19 remaining entries include 13 excluded from
-the page catalog, the paste control and five standard keyboard command
-groups. The counts describe native reference coverage. Glassloom platform
-checks remain separate.
+The 119 named targets include 44 of 45 Must have, 48 of 53 Good to have and
+27 of 36 Post-1.0 entries. The 15 remaining entries include 13 excluded from
+the page catalog, `PasteButton` and `ToolbarCommands`. The counts describe
+native reference coverage. Glassloom platform checks remain separate.
 
 | Area | What the tests check |
 | --- | --- |
@@ -138,6 +153,8 @@ checks remain separate.
 | Values and inputs | Change a text badge and hide a numeric badge by returning it to zero. Compare two input outline shapes and type in the field. Hold the stepped slider and drag past both ends. |
 | Local images | Pass invalid image data, verify the failure phase, then load an in-memory PNG and check its black and white halves. |
 | Command routing | Send Shift-Command-J and Shift-Command-K. Check separate callbacks for the group after New Item and the Places menu. |
+| Editor commands | Undo and redo a field edit, release focus and read back the value. Select all in an attributed editor, apply and remove underline, then replace the selection. |
+| Navigation commands | Check the sidebar shortcut on both size classes. Open and close the inspector with the keyboard, cancel a toolbar drag and confirm that the next tap works. |
 | System actions | Read the share preview title and dismiss outside. Cancel two file destination pickers. Cancel document preparation before the browser can open a new file. |
 
 ### Settled glass
@@ -255,8 +272,33 @@ rendered identically under both shape settings on each device in both
 appearances. The offline RGB comparison covered a 310 × 115 pt region
 centered horizontally and starting 165 pt above the screen midpoint.
 Focus animations and other field styles remain open.
-The shortcut test exercises two registered commands. Visibility and order
-in the hardware keyboard menu remain open.
+
+### Keyboard and window behavior
+
+XCTest sends keys to the active simulator app. The simulator sometimes
+ignored the first shortcut during calibration. Each command case sends
+an unmodified right arrow before focusing an editor or opening a panel.
+The tests check each shortcut on its first attempt after that setup.
+
+Command-Z and Shift-Command-Z changed the field binding in both
+directions. Command-A selected all five
+characters of “Shore”. Command-U toggled underline across that selection
+without changing the characters. Typing “Hill” then replaced the selection.
+The editor tests establish the responses with the command groups installed.
+The editor's own handling of those shortcuts may also contribute.
+
+Control-Command-S hid and restored the iPad sidebar. The compact phone
+remained on the detail page. Control-Command-I opened and closed the
+inspector on both devices. A downward drag from the iPad's top toolbar
+during calibration moved the app into a floating window. A later launch
+reported 702 × 1013.5 pt in place of 820 × 1180 pt. The recorded tests use
+the bottom toolbar for cancellation and check that the window frame stays
+fixed. Floating windows and external displays remain open.
+
+Option-Command-T and Control-Command-T left both toolbar actions visible
+in a separate experiment. That did not establish dispatch to
+`ToolbarCommands`. Hardware keyboard menu order and visibility also remain
+open.
 
 ## Review pages alongside results
 
