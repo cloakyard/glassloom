@@ -1,5 +1,22 @@
 import {bindContact,sameBox,watchGesture} from "./contact.mjs";
 
+// Snapshot the scrollable axes at contact down. Include distributed
+// controls and shadow hosts, but stop at a fixed panel over a long page.
+function scrollAxes(group) {
+  const doc = group.ownerDocument, win = doc.defaultView;
+  let x = false, y = false;
+  for (let el=group;el;el=el.assignedSlot ?? el.parentElement ?? el.getRootNode().host) {
+    const css = win.getComputedStyle(el), root = el===doc.scrollingElement;
+    // A visible root propagates the body's overflow to the viewport.
+    const overflow = root && css.overflowY==="visible" && doc.body ? win.getComputedStyle(doc.body) : css;
+    const canPan = mode=>mode==="auto" || mode==="scroll" || (root && mode==="visible");
+    x ||= canPan(overflow.overflowX) && el.clientWidth>0 && el.scrollWidth>el.clientWidth;
+    y ||= canPan(overflow.overflowY) && el.clientHeight>0 && el.scrollHeight>el.clientHeight;
+    if (root || css.position==="fixed" || (x && y)) break;
+  }
+  return x || y ? {x,y} : null;
+}
+
 // One number field owns the value, form reset, bounds and decimal lattice.
 // A mouse advances on press. A direct tap defaults to release in the
 // original half. Opting into touch repeat also enables sliding between halves.
@@ -127,22 +144,35 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
       if (session.aborted || signal.aborted || !canStep(i) ||
           (mouse && group.getRootNode().activeElement!==buttons[i])) return cancel();
       const repeatingTouch = event.pointerType==="touch" && touchRepeat;
+      const now = win.performance.now();
+      const axes = repeatingTouch && scrollAxes(group);
+      // Only the first deadline shifts in a scroll view. Subsequent ticks
+      // and crossings retain the same contact clock as a standalone hold.
       hold = {boxes:buttons.map(b=>b.getBoundingClientRect()),over:i,mouse,value:field.value,
-        checkField,repeatingTouch,ticks:0};
-      hold.next = win.performance.now()+(repeatingTouch ? interval(hold) : repeatDelay);
+        checkField,repeatingTouch,ticks:0,axes,armedAt:now+(axes ? 150 : 0)};
+      hold.next = hold.armedAt+(repeatingTouch ? interval(hold) : repeatDelay);
       buttons[i].setAttribute("data-gl-stepping","");
       if ((repeatingTouch || (mouse && step(i))) && !session.aborted && !signal.aborted) schedule();
       if (session.aborted || signal.aborted) clear();
     },
-    move(_,event) {
+    move({axis},event) {
       if (!available()) return cancel();
+      if (hold.exited) return;
+      if (hold.repeatingTouch && axis) {
+        const pan = hold.axes?.[axis];
+        if (pan && win.performance.now()<hold.armedAt) return cancel();
+        hold.tracking = axis==="x" || pan;
+      }
       const i = hold.boxes.findIndex(b=>event.clientX>=b.left && event.clientX<b.right &&
         event.clientY>=b.top && event.clientY<b.bottom);
       if (i===hold.over) return;
-      if (!hold.mouse && (!hold.repeatingTouch || i<0)) return cancel();
+      if (!hold.mouse && (!hold.repeatingTouch || (i<0 && !hold.tracking))) return cancel();
       win.clearTimeout(timer);
       buttons[hold.over]?.removeAttribute("data-gl-stepping");
       hold.over = i;
+      // Retain an owned touch until lift, but never restart its timer or
+      // activate the other arrow after leaving the face.
+      if (i<0 && hold.repeatingTouch) hold.exited = true;
       if (i<0 || !canStep(i)) return;
       buttons[i].setAttribute("data-gl-stepping","");
       const now = win.performance.now();
@@ -157,6 +187,12 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     },
     cancel:clear,
   });
+  // Pointer capture alone cannot keep a browser from starting a pan.
+  // Intercept only a cancelable, single-finger move on this stepper.
+  // The browser keeps early pans, multi-touch zoom and pointercancel.
+  if (touchRepeat) group.addEventListener("touchmove",event=>{
+    if (hold?.tracking && event.touches.length===1 && event.cancelable) event.preventDefault();
+  },{signal,passive:false});
   group.addEventListener("focusout",event=>{
     if (hold || !group.contains(event.relatedTarget)) cancel();
   },{signal});

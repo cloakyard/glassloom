@@ -636,10 +636,93 @@ async function checkStepperRepeat(page,src) {
         t.fn();
       }
     }
-    function send(el,type,y=0) {
+    function send(el,type,y=0,pointerType="touch") {
       const b = el.getBoundingClientRect();
-      el.dispatchEvent(new PointerEvent("pointer"+type,{bubbles:true,cancelable:true,
-        pointerType:"touch",pointerId:5,isPrimary:true,clientX:b.left+b.width/2,clientY:b.top+b.height/2+y}));
+      el.dispatchEvent(new PointerEvent("pointer"+type,{bubbles:true,cancelable:true,composed:true,
+        pointerType,pointerId:5,isPrimary:true,clientX:b.left+b.width/2,clientY:b.top+b.height/2+y}));
+    }
+    function prevented(count=1,cancelable=true) {
+      const move = new Event("touchmove",{bubbles:true,cancelable});
+      Object.defineProperty(move,"touches",{value:Array(count)});
+      return !plus.dispatchEvent(move);
+    }
+    function scrollingHost() {
+      // The button group is slotted into a scrolling shadow tree. Its
+      // ordinary parent chain ends at a fixed, non-scrolling form.
+      const host = form.appendChild(document.createElement("div"));
+      const root = host.attachShadow({mode:"open"});
+      root.innerHTML = '<div style="height:84px;width:200px;overflow:auto"><slot></slot><div></div></div>';
+      const viewport = root.firstChild, filler = viewport.lastChild;
+      host.append(group);
+      send(plus,"down");
+      tick(502);
+      send(plus,"up");
+      assert(changes.join()==="1","An empty scroll container delayed a standalone stepper");
+      filler.style.height = "240px";
+      assert(viewport.scrollHeight>viewport.clientHeight,"Missing scroll fixture");
+      send(plus,"down");
+      tick(80);
+      send(plus,"move",-12);
+      assert(!prevented() && !pending.size,"Early swipe failed to yield to the scroll view");
+      tick(800);
+      send(plus,"up");
+      send(plus,"down");
+      tick(100);
+      send(plus,"move",-3);
+      tick(120);
+      send(plus,"move",-48);
+      assert(prevented() && !prevented(2) && !prevented(1,false),"Late exit took over pinch zoom or lost the contact");
+      send(minus,"move");
+      tick(900);
+      send(minus,"up");
+      assert(changes.join()==="1" && !pending.size && !prevented(),"Returning after an exit restarted a stepper");
+      send(plus,"down");
+      tick(590);
+      assert(changes.length===1,"Standalone deadline used inside a scroll view");
+      send(plus,"up");
+      assert(changes.join()==="1,2","Short hold lost its single lift edit");
+      send(plus,"down");
+      tick(220);
+      send(minus,"move");
+      assert(prevented(),"The browser could take a seam crossing");
+      tick(431);
+      assert(changes.length===2,"Scroll grace expired early");
+      tick(1);
+      tick(502);
+      send(plus,"move");
+      for (const delay of [502,502,502,102]) tick(delay);
+      send(plus,"up");
+      assert(changes.join()==="1,2,1,0,1,2,3,4" && !pending.size,"Crossing reset the scroll-host clock");
+      send(plus,"down");
+      tick(652);
+      send(plus,"cancel");
+      tick(1000);
+      assert(changes.at(-1)===5 && !pending.size && !prevented(),"Cancellation retained a repeat");
+      send(plus,"down",0,"mouse");
+      assert(changes.at(-1)===6,"A scroll view delayed the mouse press");
+      tick(500);
+      send(plus,"up",0,"mouse");
+      assert(changes.at(-1)===7 && !pending.size,"A scroll view changed mouse repeat");
+      send(plus,"down",0,"pen");
+      tick(900);
+      send(minus,"move",0,"pen");
+      send(minus,"up",0,"pen");
+      assert(changes.at(-1)===7 && !pending.size,"Pen adopted touch repeat or seam crossing");
+      control.destroy();
+      control = mountStepper(field,{decrement:minus,increment:plus});
+      send(plus,"down");
+      tick(900);
+      assert(changes.at(-1)===7 && !pending.size,"Default stepper began repeating");
+      send(plus,"up");
+      assert(changes.at(-1)===8,"Default stepper lost its lift edit");
+      control.destroy();
+      control = mountStepper(field,{decrement:minus,increment:plus,touchRepeat:true});
+      assert(inputs.join()===changes.join(),"Unpaired scroll-host edits");
+      form.append(group);
+      host.remove();
+      inputs.length = changes.length = 0;
+      field.value = "0";
+      control.refresh();
     }
     try {
       Object.defineProperty(performance,"now",{value:()=>now,configurable:true});
@@ -648,6 +731,7 @@ async function checkStepperRepeat(page,src) {
       field.onchange = ()=>changes.push(field.valueAsNumber);
       field.oninput = ()=>inputs.push(field.valueAsNumber);
       control = mountStepper(field,{decrement:minus,increment:plus,touchRepeat:true});
+      scrollingHost();
       send(plus,"down");
       tick(367);
       assert(!changes.length,"Short touch fired early");
