@@ -1236,15 +1236,25 @@ button.gl-button:is(:disabled,[aria-disabled=true]) { cursor: default; opacity: 
   content: ""; position: absolute; inset: 6px 0; border-radius: inherit;
   background: currentColor; opacity: .12; pointer-events: none;
 }
-progress.gl-progress[value] {
-  appearance: none; display: block; height: var(--gl-progress-height,4px); padding: 0;
-  border: none; border-radius: 99px; overflow: hidden;
-  background: var(--gl-progress-track,light-dark(#0002,#fff3)); color: var(--gl-progress-tint,#008aff);
+/* Let the browser own the range, fill direction and forced-colour rendering. */
+@media not (forced-colors: active) {
+  progress.gl-progress[value], meter.gl-gauge {
+    appearance: none; display: block; height: var(--gl-progress-height,4px); padding: 0;
+    border: none; border-radius: 99px; overflow: hidden;
+    background: var(--gl-progress-track,light-dark(rgb(0 0 0 / 10%),rgb(255 255 255 / 14.5%)));
+    color: var(--gl-progress-tint,light-dark(#0087fc,#008ffc));
+  }
+  progress.gl-progress[value]::-webkit-progress-bar { background: transparent; }
+  /* Chromium otherwise gives the fill only half the track height. */
+  meter.gl-gauge::-webkit-meter-inner-element { grid-template-rows: 100%; }
+  meter.gl-gauge::-webkit-meter-bar { height: 100%; border: none; background: transparent; }
+  progress.gl-progress[value]::-webkit-progress-value,
+  meter.gl-gauge::-webkit-meter-optimum-value,
+  meter.gl-gauge::-webkit-meter-suboptimum-value,
+  meter.gl-gauge::-webkit-meter-even-less-good-value { background: currentColor; border-radius: 99px; }
+  progress.gl-progress[value]::-moz-progress-bar,
+  meter.gl-gauge::-moz-meter-bar { background: currentColor; border-radius: 99px; }
 }
-progress.gl-progress[value]::-webkit-progress-bar { background: transparent; }
-progress.gl-progress[value]::-webkit-progress-value { background: currentColor; border-radius: 99px; }
-progress.gl-progress[value]::-moz-progress-bar { background: currentColor; border-radius: 99px; }
 @media (forced-colors: active) {
   .gl-stepper::before { border: 1px solid ButtonText; }
-  progress.gl-progress[value] { appearance: auto; }
 }

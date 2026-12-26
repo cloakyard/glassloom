@@ -128,6 +128,7 @@ export async function checkContactConsumer(page,src) {
 
   const layout = await page.addStyleTag({url:new URL("layout.css",new URL(src,page.url())).href});
   try {
+    await checkIndicators(page);
     await checkReducedControls(page,src);
     await checkStepperRepeat(page,src);
     await page.evaluate(async src => {
@@ -247,6 +248,70 @@ export async function checkContactConsumer(page,src) {
   }
   assert.deepEqual({...result,counts},{actions:["Archive"],focused:true,width:80,skipped:true,native:[1,true],
     reopened:[2,true,true],dismissals:3,counts:[[0,0],[0,0],[0,0],[0,1]]});
+}
+
+// The host can be 4 px high while the browser paints just a 2 px fill.
+// Measure both axes of the painted area on the 288 pt SwiftUI track.
+export async function checkIndicators(page) {
+  const tray = await page.evaluateHandle(() => {
+    const host = document.body.appendChild(document.createElement("div"));
+    host.style.cssText = "position:fixed;top:0;left:0;z-index:1000;width:288px;background:light-dark(#f2f2f7,#1c1c1e)";
+    host.innerHTML = `
+      <progress class="gl-progress" max="4" value="1" aria-label="Upload"></progress>
+      <progress class="gl-progress" max="4" value="3" aria-label="Download"></progress>
+      <meter class="gl-gauge" min="10" max="18" value="12" aria-label="Capacity"></meter>
+      <meter class="gl-gauge" min="10" max="18" value="16" low="13" high="15" optimum="10" aria-label="Usage"></meter>
+      <meter class="gl-gauge" min="10" max="18" value="14" low="13" high="15" optimum="10" aria-label="Level"
+        dir="rtl" style="--gl-progress-height:8px;--gl-progress-tint:red;--gl-progress-track:black"></meter>`;
+    for (const bar of host.children) bar.style.width = "100%";
+    return host;
+  });
+  async function measure(scheme,tint,track) {
+    await tray.evaluate((host,scheme) => host.style.colorScheme = scheme,scheme);
+    const png = await tray.screenshot({scale:"css"});
+    const rows = await tray.evaluate(async (host,data) => {
+      const frame = new Image();
+      frame.src = "data:image/png;base64,"+data;
+      await frame.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = frame.width;
+      canvas.height = frame.height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(frame,0,0);
+      return Array.from(host.children, bar => {
+        const {offsetTop:y,offsetWidth:w,offsetHeight:h} = bar;
+        const pixels = ctx.getImageData(0,y,w,h).data;
+        const rtl = bar.dir==="rtl";
+        const rgb = (x,y) => [...pixels.subarray(4*(y*w+x),4*(y*w+x)+3)];
+        const filled = ([r,,b]) => (rtl ? r-b : b-r)>100;
+        const width = Array.from({length:w},(_,x)=>rgb(x,h/2)).filter(filled).length;
+        const height = Array.from({length:h},(_,y)=>rgb(rtl ? w-12 : 12,y)).filter(filled).length;
+        return {bounds:[w,h,width,height],tint:rgb(rtl ? w-12 : 12,h/2),track:rgb(rtl ? 12 : w-12,h/2)};
+      });
+    },png.toString("base64"));
+    assert.deepEqual(rows.map(row=>row.bounds),[[288,4,72,4],[288,4,216,4],[288,4,72,4],[288,4,216,4],[288,8,144,8]]);
+    const near = (actual,expected) => assert(actual.every((v,i)=>Math.abs(v-expected[i])<=2),
+      scheme+" found "+actual+" expected "+expected);
+    const custom = rows.pop();
+    near(custom.tint,[255,0,0]);
+    near(custom.track,[0,0,0]);
+    for (const row of rows) {
+      near(row.tint,tint);
+      near(row.track,track);
+    }
+  }
+  try {
+    assert.equal(await page.getByRole("meter",{name:"Capacity"}).count(),1);
+    assert.equal(await page.getByRole("progressbar",{name:"Upload"}).count(),1);
+    await measure("light",[0,135,252],[218,218,223]);
+    await measure("dark",[0,143,252],[61,61,64]);
+    await page.emulateMedia({forcedColors:"active"});
+    assert(await tray.evaluate(host => Array.from(host.children).every(bar => getComputedStyle(bar).appearance==="auto")));
+  } finally {
+    await page.emulateMedia({forcedColors:null});
+    await tray.evaluate(host => host.remove());
+    await tray.dispose();
+  }
 }
 
 // A native number field remains the single source of truth through

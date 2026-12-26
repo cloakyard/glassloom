@@ -1062,6 +1062,19 @@ Pass `context` to return the active target. Each command can define `enabled(tar
 
 [Lightbox](../../site/src/lightbox.ts) adds a browser-local Capture menu with `mountMenuExtra`. Its `setPanel(true)` switches the same trigger to a popover. `importFromDevices(provider)` reads optional photo, scan and sketch callbacks from the current source. The sample supplies local images without requesting hardware access. `toolbarDefault(item, {leading, trailing})` accepts two slot elements. Call `place("trailing")`, `place("hidden")`, `place("replace", otherButton)` or `place("leading")` to rearrange the actual control.
 
+## Show progress or a gauge
+
+Load `layout.css`. Use `progress` for completion of a task and `meter` for a reading within a range. Both controls keep their native role, label and value. No script is needed.
+
+```html
+<progress class="gl-progress" max="4" value="1" aria-label="Upload"></progress>
+<meter class="gl-gauge" min="10" max="18" value="16" aria-label="Capacity"></meter>
+```
+
+Set the width in your layout. Both tracks are 4 CSS pixels high. On the 288 pt track measured in SwiftUI on iOS and iPadOS 27.3, these fractions fill 72 and 216 pt. To update either control, assign its `value` or call `setIndicator(control, value)`. Omitting `value` on `progress` keeps the browser’s indeterminate display.
+
+Use `--gl-progress-height`, `--gl-progress-tint` and `--gl-progress-track` for both controls. The default tint and translucent track follow the active colour scheme. The gauge uses one tint across its entire range. If `low`, `high` or `optimum` conveys a warning, include it in visible text. Forced colours restore the browser’s own rendering.
+
 ## Link a stepper to progress
 
 Load `layout.css`. The two buttons share a number field’s value, bounds and step size. Keep the field visible if people should also be able to type an amount.
@@ -1094,7 +1107,7 @@ With `touchRepeat: true`, a short touch changes the value once on release. A lon
 
 By default a finger or pen commits on release in the original half. Crossing the divider cancels that tap. Pen input keeps this behavior with either setting. Mouse presses advance immediately and repeat after `repeatDelay` (500 ms), then every `repeatInterval` (100 ms). Leaving pauses repeat. Each edit emits native `input` and `change` events. Use a numeric step, including decimals. Set the field’s `disabled` or `readOnly` property to block both directions.
 
-An external `input` or `change` event stops a held repeat, even if it confirms the current value. Call `stepper.refresh()` after assigning a value without an event and `stepper.destroy()` before unmounting. Keep each button’s target at least 44 × 44 CSS pixels. Use `--gl-stepper-track`, `--gl-progress-height`, `--gl-progress-tint` and `--gl-progress-track` to adjust the appearance.
+An external `input` or `change` event stops a held repeat, even if it confirms the current value. Call `stepper.refresh()` after assigning a value without an event and `stepper.destroy()` before unmounting. Keep each button’s target at least 44 × 44 CSS pixels. Use `--gl-stepper-track` to adjust the stepper background.
 
 ## Swipe a row and resize a sheet
 
