@@ -23,3 +23,26 @@ Check the saved pixels from the repository root or run the live comparison on a 
 python3 scripts/verify-slider-geometry.py evidence/interaction/apple-27/slider-geometry --check-recorded
 scripts/compare-slider-motion --geometry
 ```
+
+## Tracking a moving thumb
+
+The pointer replay used AppKit events in light and dark mode at 2×, first in one launch order and then the reverse. The [stepped controls](../slider-stepped/results.json) used a 272 pt width and 252 pt of travel, with 20 intervals. All four modes published 256 changes across 32 drags each. SwiftUI can also repeat the initial value on press. The [continuous replay](continuous.json) used a 252 pt control and measured the fast strokes and reversals. Each mode had 104 timing observations. The reported errors compare rendered centers, in points, against SwiftUI at corresponding times.
+
+| Mode | Stepped mean error | Continuous mean error | Stepped frames between stops |
+| --- | ---: | ---: | ---: |
+| SwiftUI | Reference | Reference | 411 / 546 |
+| Direct with early redraw | 4.494 | 4.117 | 0 / 510 |
+| Smooth | 2.878 | 3.097 | 329 / 508 |
+| Smooth with two Metal buffers | 6.110 | 7.238 | 379 / 546 |
+
+The smooth mode with two buffers interpolated yet trailed the other smooth mode. On the continuous trial, median response was 27.57 ms and 13.43 ms respectively. Interpolation alone does not establish low latency. With Reduce Motion supplied to the control, all 16 additional stepped drags stayed on the grid and kept the held width. System motion settings were unchanged.
+
+One preliminary run had a 64.15 ms input gap, over the 60 ms limit. The table uses a full repeat. The previous verifier assumed that a declined early redraw also disabled interpolation. Since [the tracking change](../../../../crates/glassloom/src/slider_control.rs), a normal frame callback also drives smoothing. The verifier now requires at least two intermediate positions on each smooth leg in either buffer configuration. It still requires zero on the direct and reduced legs. Historical archives without the tracking mode field retain their original expectations.
+
+The stepped archive includes measured rows, event clocks and independently captured final stills. The continuous archive contains the report only. Use the following commands to grade the saved stepped pixels and repeat the live runs.
+
+```sh
+python3 scripts/verify-stepped-swiftui.py evidence/interaction/apple-27/slider-stepped --check-recorded
+scripts/compare-slider-motion --stepped
+scripts/compare-slider-motion --travel
+```

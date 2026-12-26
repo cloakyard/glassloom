@@ -15,6 +15,12 @@ stepped = runpy.run_path(str(scripts/"verify-stepped-swiftui.py"))
 
 
 class SteppedTraceTests(unittest.TestCase):
+    def test_double_buffer_requires_travel_between_steps_on_current_runs(self):
+        source = evidence/"stepped/first/light/smooth-double"
+        stepped["recording"](source, "light", "smooth-double", legacy=True)
+        with self.assertRaisesRegex(AssertionError, "missing intermediate centers"):
+            stepped["recording"](source, "light", "smooth-double")
+
     def test_changed_step_rejected_even_with_correct_release(self):
         source = evidence/"stepped/first/light/smooth"
         with tempfile.TemporaryDirectory() as tmp:

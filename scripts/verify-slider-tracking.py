@@ -16,6 +16,17 @@ LEGS = {"fast": (60, -10), "out": (-60, 12), "back": (36, -12)}
 BASE = Path(__file__).resolve().parents[1]/"evidence/interaction/slider/tracking/before"
 
 
+# Before 79271f98, smoothing required an accepted early redraw. Current
+# builds also ease on the ordinary display callback in two-buffer windows.
+# Only recorded results from the old schema use the earlier expectation.
+def legacy_tracking(root, check_recorded):
+    return check_recorded and "double_buffer_tracking" not in json.loads((root / "results.json").read_text())
+
+
+def expects_interpolation(mode, legacy):
+    return mode in ("swiftui", "smooth") or (mode == "smooth-double" and not legacy)
+
+
 def snapshot(folder, info):
     with Image.open(folder/"settled.png") as image:
         assert image.size == (720, info["windowHeightPx"])

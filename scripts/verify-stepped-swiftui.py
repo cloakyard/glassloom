@@ -12,7 +12,7 @@ tracking = runpy.run_path(str(Path(__file__).with_name("verify-slider-tracking.p
 MODES = ("swiftui", "layer", "smooth", "smooth-double")
 
 
-def recording(folder, theme, mode):
+def recording(folder, theme, mode, *, legacy=False):
     info = json.loads((folder/"timeline.json").read_text())
     assert info["key"] and info["scale"] == 2 and info["windowHeightPx"] in (680, 682)
     assert info["schedule"] == mode and info["dark"] == (theme == "dark") and info["final"] == 6000
@@ -65,12 +65,16 @@ def recording(folder, theme, mode):
                                      for a, b in zip(command, command[1:])]), command[-1] + np.arange(0, 41, 4)]
         compared.append(center[sample(when)])
         active = center[(times >= command[0]) & (times < command[-1])]
-        grid_offset = (active - 55) / 12.5
-        intermediate = int(np.count_nonzero(np.abs(grid_offset - np.rint(grid_offset)) * 12.5 > 1))
-        if mode in ("layer", "smooth-double", "smooth-reduced"):
-            assert intermediate == 0, (folder, name, "unexpected interpolation")
-        else:
+        # The current 272 pt control spans 252 pt between resting centers.
+        # Reproduce the original 250 pt measurement grid on archived runs.
+        span = 250 if legacy else 252
+        step = span / 20
+        grid_offset = (active - (180 - span / 2)) / step
+        intermediate = int(np.count_nonzero(np.abs(grid_offset - np.rint(grid_offset)) * step > 1))
+        if tracking["expects_interpolation"](mode, legacy):
             assert intermediate >= 2, (folder, name, "missing intermediate centers")
+        else:
+            assert intermediate == 0, (folder, name, "unexpected interpolation")
         shape = width[sample(command[-1] + np.array([32, 60, 155, 205, 440]))]
         if mode == "smooth-reduced":
             assert np.ptp(width[(times >= command[0]) & (times < event["end"])]) <= .5, "reduced thumb animated"
@@ -82,14 +86,14 @@ def recording(folder, theme, mode):
                                     binding_writes_recorded=len(edits), released_width_pt=final[0], drags=drags)
 
 
-def verify(root):
+def verify(root, *, legacy=False):
     runs, summary = {}, {}
     for order in ("first", "reverse"):
         for theme in ("light", "dark"):
             captures = {}
             for mode in MODES:
                 path = f"{order}/{theme}/{mode}"
-                captures[mode], runs[path] = recording(root/path, theme, mode)
+                captures[mode], runs[path] = recording(root/path, theme, mode, legacy=legacy)
                 error = np.abs(captures[mode] - captures["swiftui"])
                 runs[path]["center_mae_pt"] = round(float(error.mean()), 3)
     assert len({r["os"] for r in runs.values()}) == 1
@@ -102,9 +106,12 @@ def verify(root):
                              moving_frames=sum(d["moving_frames"] for d in drags))
     # The direct comparator requests the same early redraw as smoothing.
     assert summary["smooth"]["center_mae_pt"] < summary["layer"]["center_mae_pt"], "no gain against direct tracking"
-    reduced = {theme: recording(root/"reduced"/theme, theme, "smooth-reduced")[1] for theme in ("light", "dark")}
+    reduced = {theme: recording(root/"reduced"/theme, theme, "smooth-reduced", legacy=legacy)[1] for theme in ("light", "dark")}
     assert all(r["os"] == runs["first/light/swiftui"]["os"] for r in reduced.values())
-    return dict(summary=summary, runs=runs, reduced=reduced)
+    result = dict(summary=summary, runs=runs, reduced=reduced)
+    if not legacy:
+        result.update(double_buffer_tracking="smooth", travel_pt=252)
+    return result
 
 
 def pack(source, dest, result):
@@ -113,7 +120,7 @@ def pack(source, dest, result):
         folder.mkdir(parents=True, exist_ok=True)
         for name in ("sections.png", "timeline.json", "settled.png"):
             shutil.copyfile(source/key/name, folder/name)
-    assert verify(dest) == result
+    assert verify(dest, legacy="double_buffer_tracking" not in result) == result
 
 
 def travel_strips(root, check):
@@ -143,7 +150,7 @@ if __name__ == "__main__":
     parser.add_argument("--check-recorded", action="store_true")
     parser.add_argument("--pack", type=Path, help="Save the measured RGB row of every frame and final full-window stills")
     args = parser.parse_args()
-    result = verify(args.root)
+    result = verify(args.root, legacy=tracking["legacy_tracking"](args.root, args.check_recorded))
     if args.pack:
         pack(args.root, args.pack, result)
     root = args.pack or args.root

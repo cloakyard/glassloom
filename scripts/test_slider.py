@@ -66,9 +66,14 @@ class TravelTests(unittest.TestCase):
             with self.subTest(mode=mode):
                 folder = evidence/"travel/first/light"/mode
                 run, _ = travel["tracking"]["checked"](folder, "light", mode)
-                travel["intermediate"](run, mode)
+                travel["intermediate"](run, mode, legacy=True)
+                if mode == "smooth-double":
+                    with self.assertRaisesRegex(AssertionError, "Missing intermediate"):
+                        travel["intermediate"](run, mode)
+                else:
+                    travel["intermediate"](run, "smooth-double")
                 with self.assertRaisesRegex(AssertionError, "Unexpected smoothing|Missing intermediate"):
-                    travel["intermediate"](run, other)
+                    travel["intermediate"](run, other, legacy=True)
 
 
 class SliderTests(unittest.TestCase):

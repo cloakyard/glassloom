@@ -12,7 +12,7 @@ tracking = runpy.run_path(str(Path(__file__).with_name("verify-slider-tracking.p
 MODES = ("normal", "layer", "smooth", "smooth-double")
 
 
-def intermediate(run, mode):
+def intermediate(run, mode, *, legacy=False):
     # Inspect actual recorded frames. Ignore fractional motion up to 0.75 pt
     # from a commanded position to allow for rim and rasterization changes.
     frames = {}
@@ -22,7 +22,7 @@ def intermediate(run, mode):
         distance = center - origin
         residual = np.abs(distance - step * np.rint(distance / step))
         count = int(np.count_nonzero(residual > .75))
-        if mode == "smooth-double" or mode in ("normal", "layer"):
+        if not tracking["expects_interpolation"](mode, legacy):
             assert count == 0, ("Unexpected smoothing", mode, name, count)
         else:
             assert count >= 2, ("Missing intermediate motion", mode, name, count)
@@ -30,8 +30,10 @@ def intermediate(run, mode):
     return dict(frames_in_motion=frames)
 
 
-def verify(root):
-    report = tracking["matrix"](root, MODES, intermediate)
+def verify(root, *, legacy=False):
+    report = tracking["matrix"](root, MODES, lambda run, mode: intermediate(run, mode, legacy=legacy))
+    if not legacy:
+        report["double_buffer_tracking"] = "smooth"
     for mode, summary in report["summary"].items():
         frames = [f for run in report["runs"].values() for f in run[mode]["frames_in_motion"].values()]
         summary["intermediate"] = sum(f["intermediate"] for f in frames)
@@ -75,7 +77,7 @@ if __name__ == "__main__":
     parser.add_argument("--check-recorded", action="store_true")
     parser.add_argument("--video", action="store_true")
     args = parser.parse_args()
-    report = verify(args.directory)
+    report = verify(args.directory, legacy=tracking["legacy_tracking"](args.directory, args.check_recorded))
     path = args.directory/"results.json"
     if args.check_recorded:
         assert json.loads(path.read_text()) == report

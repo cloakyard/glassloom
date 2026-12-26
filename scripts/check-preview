@@ -351,6 +351,7 @@ slider=evidence/interaction/slider
 "$python" scripts/verify-slider-tracking.py "$slider/tracking" --check-recorded
 "$python" scripts/verify-slider-travel.py "$slider/travel" --check-recorded
 "$python" scripts/verify-stepped-swiftui.py "$slider/stepped" --check-recorded
+"$python" scripts/verify-stepped-swiftui.py evidence/interaction/apple-27/slider-stepped --check-recorded
 "$python" scripts/verify-slider-dispatch.py "$slider/dispatch" --check-recorded
 "$python" scripts/verify-slider-presentation.py "$slider/presentation" --check-recorded
 "$python" - "$slider/macos/ax.json" <<'PY'
