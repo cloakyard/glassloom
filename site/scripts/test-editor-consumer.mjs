@@ -1124,7 +1124,8 @@ async function checkEditorOptions(page,src) {
     const options = {container:host,breakpoints:{tablet:800,wide:910},
       spring:{duration:editorDefaults.spring.duration*2,reversalImpulse:0}};
     for (const bad of [{breakpoints:{tablet:900,wide:800}},{spring:{duration:-1}},
-      {spring:{reversalImpulse:2}},{spring:{velocityWindow:-1}},{spring:{bounce:1}},{spring:{lift:5}}]) {
+      {spring:{reversalImpulse:2}},{spring:{velocityWindow:-1}},{spring:{bounce:1}},{spring:{lift:5}},
+      {spring:{widthDuration:-1}}]) {
       const before = host.innerHTML;
       try { mountTabDock(bar,{adaptive:bad}); throw Error("Invalid configuration accepted"); }
       catch (error) { if (!(error instanceof RangeError) || host.innerHTML !== before) throw error; }
@@ -1445,7 +1446,8 @@ export async function checkPressMotion(page,src) {
       view.style.flex = "0 0 80px";
       for (const dir of ["ltr","rtl"]) {
         bar.dir = dir;
-        dock = mountTabDock(bar,{selection:view.id,adaptive:{container:host}});
+        let paints = 0;
+        dock = mountTabDock(bar,{selection:view.id,adaptive:{container:host,invalidate:()=>paints++}});
         const [plate,glass] = tabDockLayers(dock);
         const center = rect=>rect.x+rect.width/2;
         const left = center(edit.getBoundingClientRect()), right = center(view.getBoundingClientRect());
@@ -1491,9 +1493,43 @@ export async function checkPressMotion(page,src) {
               Math.abs(edge.width-rest.width)>.5 || Math.abs(edge.height-rest.height)>.5)
             throw Error("Tablet end pull changed shape "+[dir,rest.width,rest.height,travel,edge.width,edge.height]);
           const middle = sample("move",(left+right)/2), far = sample("move",left);
-          if (Math.abs(far.width-87)>1 || Math.abs(middle.width-(far.width+rest.width)/2)>1 ||
+          // The midpoint of unequal centres is already inside the wider tab.
+          if (Math.abs(far.width-87)>1 || Math.abs(middle.width-rest.width)>.5 ||
               center(view.getBoundingClientRect())!==right || dock.value!==view.id)
-            throw Error("Unequal tabs lost their interpolated width or moved a target");
+            throw Error("Unequal tabs missed the divider or moved a target");
+          // Move two points into View, then keep the finger still. Sample
+          // the unscaled marker to isolate width from lift and velocity.
+          const width = ()=>dock.indicator.getBoundingClientRect().width;
+          const enter = left+direction*35-center(a), back = left+direction*30-center(a);
+          view.dispatchEvent(point("move",enter));
+          const initial = width();
+          paints = 0;
+          tick(33);
+          const early = width();
+          if (paints!==1) throw Error("Width and lift did not share a paint "+paints);
+          tick(67);
+          const late = width();
+          tick(500);
+          if (Math.abs(initial-66)>.1 || early<67 || early>70 || late<74 || late>78 ||
+              Math.abs(width()-80)>.1 || frames.size || dock.value!==view.id)
+            throw Error("Tablet divider response "+[dir,initial,early,late,width()]);
+          // A short excursion can begin and end in a single input packet.
+          // Its turning width must match the unbatched stroke without a jump.
+          function turn(batch) {
+            sample("move",left);
+            if (!batch) view.dispatchEvent(point("move",enter));
+            tick(65);
+            const before = width(), event = point("move",back);
+            if (batch) Object.defineProperty(event,"getCoalescedEvents",
+              {value:()=>[point("move",enter,time-65)]});
+            view.dispatchEvent(event);
+            const result = width();
+            tick(600);
+            if ((!batch && Math.abs(before-result)>.05) || result<70 || Math.abs(width()-66)>.1 ||
+                frames.size || dock.value!==view.id) throw Error("Tablet reversal "+[dir,batch,before,result,width()]);
+            return result;
+          }
+          if (Math.abs(turn(false)-turn(true))>.05) throw Error("Batching changed the tablet width");
           // The iPad holds still fit their own label at 40% and 60%.
           // Return through the same coordinates from the opposite side.
           for (const fraction of [.4,.6,1,.6,.4]) {
@@ -1503,11 +1539,26 @@ export async function checkPressMotion(page,src) {
             if (Math.abs(hold.width-width)>.5 || Math.abs(center(hold)-x)>.6)
               throw Error("Tablet lost the held width or grip "+[dir,fraction,hold.width,center(hold)]);
           }
+          // Land on the selected centre before lifting so the real
+          // compositor clock isn't running alongside this mock clock.
+          sample("move",left);
           sample("up",left);
           if (dock.value!==edit.id || frames.size) throw Error("Tablet release failed to settle");
         } finally {
           plate.destroy();
           glass.destroy();
+          dock.destroy();
+        }
+        for (const [spring,expected] of [[{widthTransition:.2},73],[{widthDuration:0},80]]) {
+          dock = mountTabDock(bar,{selection:view.id,adaptive:{container:host,spring}});
+          view.dispatchEvent(point("down",right-center(a)));
+          view.dispatchEvent(point("move",left-center(a)));
+          tick(600);
+          view.dispatchEvent(point("move",(left+right)/2-center(a)));
+          if (spring.widthTransition) tick(600);
+          if (Math.abs(dock.indicator.getBoundingClientRect().width-expected)>.1)
+            throw Error("Tablet width setting ignored "+[dir,JSON.stringify(spring),dock.indicator.style.width]);
+          view.dispatchEvent(point("cancel",0));
           dock.destroy();
         }
       }

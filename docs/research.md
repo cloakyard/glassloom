@@ -852,7 +852,7 @@ The phone held at 116 × 75 px through both outward pulls. Software WebGL 2 and 
 
 The [two-direction study](https://github.com/cloakyard/glassloom/actions/runs/51897484967) added touch holds at 40% and 60% of the Map–Routes span on the iPhone 17 and iPad (A16) simulators, both on 26.5 (23F77). In each appearance a drag from Routes ended on the same page as a drag from Map at the same position. The binding stayed unchanged until release. Chromium, Firefox and WebKit each matched all 1,784 delivered selections and 56 release checks.
 
-On the iPad the distance between the bright arcs measured 86–87 pt at 40% and 108–109 pt at 60%, excluding the lettering. The Web lens now changes width over the middle fifth. In Chromium the outer bounds measured 87.1 and 108.5 px in either direction. The inset reflection and outer bounds can differ by a pixel. The exact curve between the pauses and the moving rim on physical devices remain unverified.
+On the iPad the distance between the bright arcs measured 86–87 pt at 40% and 108–109 pt at 60%, excluding the lettering. The first Web fit changed width over the middle fifth. In Chromium the outer bounds measured 87.1 and 108.5 px in either direction. The inset reflection and outer bounds can differ by a pixel.
 
 Across these eight frames per layout, whole-lens error against SwiftUI fell from 15.55 to 14.10 on tablet and 18.49 to 17.84 on phone, starting from `6c1cb52a`. The phone rim regressed in dark appearance. At the original one-third and two-thirds holds, the phone’s top and bottom highlights were 1–1.3 pt closer together in the new recordings.
 
@@ -880,6 +880,19 @@ The table shows mean absolute horizontal center error in points against SwiftUI.
 In the second recording, the phone rim also improved at the 40% and 60% holds. Its mean RGB error fell from 26.17 to 22.43 in dark appearance and 28.39 to 24.28 in light appearance. The [packaged replay](../site/scripts/replay-tab-input.mjs) matched all 1,725 delivered selection readings and 56 release checks in each of Chromium 161, Firefox 162 and WebKit 27.2 on Linux.
 
 For each distinct moving contact on a crossing or sweep, fit the two bright arcs in the same movie frame as the position marker. Match the nearest delivered coordinate within one device pixel. Compare the center with the Web face in Chromium 161 on Linux at the recorded input time. Exclude end pulls, indistinct arcs and the low-contrast light tablet rim. This compares geometry on an input clock. It includes simulator scheduling and excludes browser display latency. Fast return strokes and physical touch on OS 27 still need review.
+
+#### Crossing unequal tablet tabs
+
+The same contact position produced different widths on the way out and back. On the dark iPad (A16) simulator, the outline grew from about 87 pt to 91 pt around 33 ms after crossing from Map into Routes, reached 103–104 pt at 100 ms and settled near 109 pt. During a return it was still about 106 pt wide where `5b710c4c` had already narrowed to 91 pt. The Web dock now starts resizing when the finger enters the next tab. It can finish during a pause or reverse mid-flight.
+
+Using the same recordings, input clock and arc matches as above, the width errors in points were as follows.
+
+| Dark tablet · 26.5 (23F77) | Mean absolute error | 95th percentile |
+| --- | ---: | ---: |
+| First recording · 139 samples | 1.67 → 0.75 | 8.19 → 2.48 |
+| Second recording · 74 samples | 1.91 → 1.18 | 7.13 → 2.94 |
+
+The second run still includes a 14.2 pt miss where a stationary contact spans multiple frames. A position marker alone cannot determine time into a hold. The phone uses a fixed width and its sampled outline was unchanged.
 
 ### Web button pressure
 

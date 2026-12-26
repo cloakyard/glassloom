@@ -16,6 +16,7 @@ export function dockOptions(options) {
   // The two touch bars trail a steady 85 pt/s stroke by about 6 pt.
   // Independent of the longer spring that lands on a destination.
   spring.follow = createSpring({duration:spring.followDuration ?? Math.min(180,duration)});
+  spring.width = createSpring({duration:spring.widthDuration ?? Math.min(300,duration),bounce:spring.bounce});
   if (!Number.isFinite(lift) || lift < 0 || lift > 4)
     throw new RangeError("Expected a lens lift within the four pixel inset");
   if (spring.edgeTravel !== undefined && (!Number.isFinite(spring.edgeTravel) || spring.edgeTravel < 0))
@@ -172,9 +173,9 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const {left,top,width,height} = root.getBoundingClientRect();
     return {left,top,width,height,originX:left+root.clientLeft,originY:top+root.clientTop};
   }
-  function place(box,area,left = box.left,direct = false) {
+  function place(box,area,left = box.left,source) {
     const x = left-area.originX, y = box.top-area.originY;
-    const tracking = direct || root.hasAttribute("data-gl-tracking");
+    const tracking = source==="catch" || root.hasAttribute("data-gl-tracking");
     if (!marker.hidden && !(tracking && motion) && last?.x === x && last.y === y && last.width === box.width &&
         last.height === box.height && last.left === area.left && last.top === area.top) return;
     const animate = !marker.hidden && spring.duration > 0 && !reduced.matches && !tracking &&
@@ -195,7 +196,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       motion.animation.onfinish = motion.animation.oncancel = settle;
       if (invalidate) frame = win.requestAnimationFrame(follow);
     }
-    invalidate?.();
+    // The pressure frame notifies once, after both placement and scale.
+    if (source!=="frame") invalidate?.();
   }
   function position() {
     if (signal.aborted) return;
@@ -242,6 +244,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     if (drag) {
       drag.speed = 0;
       drag.trail = null;
+      drag.resize = null;
+      if (drag.timed) drag.span = (drag.target ?? drag.start).box.width;
     }
     lens.reset();
     invalidate?.();
@@ -273,12 +277,38 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     return trail ? spring.follow.sample(trail.value,offset,trail.velocity,Math.max(0,now-time))
       : {value:offset,velocity:0};
   }
-  function advance(now) {
-    if (!drag?.trail) return false;
-    placeGrip(false,now);
-    return !!drag.trail;
+  // The tablet outline responds to the divider under the contact. Its
+  // width can keep changing after the finger slows or stops. Integrate
+  // from input times so a reversal in a coalesced packet is not lost.
+  function sampleWidth(now) {
+    const {resize,span} = drag;
+    if (!resize || now>=resize.end) return {value:span,velocity:0};
+    return spring.width.sample(resize.value,span,resize.velocity,Math.max(0,now-resize.start));
   }
-  function placeGrip(moved,now = win.performance.now()) {
+  function fitSlot(x,time) {
+    // A sparse stroke can skip the entire last tab on an end pull.
+    // Clamp only the outline. The release still uses the real hit test.
+    const {slots} = drag;
+    const slot = x<slots[0].box.left ? slots[0] : x>=slots.at(-1).box.right ? slots.at(-1)
+      : slots.find(({box})=>x>=box.left && x<box.right);
+    if (!slot || slot.box.width===drag.span) return;
+    const start = Math.max(drag.time,time);
+    const {value,velocity} = sampleWidth(start);
+    drag.span = slot.box.width;
+    const distance = value-drag.span;
+    // Bound the carry on a reversal. firstZero measures a positive
+    // displacement, so reflect the velocity as well on an expansion.
+    const speed = Math.sign(velocity)*Math.min(Math.abs(velocity),Math.abs(distance)*spring.width.omega);
+    drag.resize = spring.width.omega && distance ? {value,velocity:speed,start,
+      end:start+spring.width.firstZero(Math.abs(distance),Math.sign(distance)*speed)} : null;
+  }
+  function advance(now) {
+    if (!drag?.trail && !drag?.resize) return false;
+    placeGrip(false,now);
+    return !!(drag.trail || drag.resize);
+  }
+  function placeGrip(moved,frameTime) {
+    const now = frameTime ?? win.performance.now();
     const {grip,slots} = drag;
     let offset = drag.offset;
     if (drag.trail) {
@@ -288,10 +318,17 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     }
     const x = grip.left+offset;
     let box = grip;
-    if (slots) {
-      // A hold 40% of the way across still fits the first title.
-      // By 60% it fits the second. Ease between the shoulders
-      // without shifting the centre or restarting a timer on reversal.
+    if (drag.timed) {
+      let width = drag.span;
+      if (drag.resize) {
+        const p = sampleWidth(now);
+        if (Math.abs(p.value-width)<.01 && Math.abs(p.velocity)<.5) drag.resize = null;
+        else width = p.value;
+      }
+      drag.face.width = width;
+      box = drag.face;
+    } else if (slots) {
+      // Pen and explicit distance-based transitions follow the grip.
       const center = x+grip.width/2;
       let i = 0;
       while (i+1<slots.length && center>slots[i].center) i++;
@@ -304,7 +341,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     }
     lens.span = box.width;
     if (moved) lens.move(drag.speed,drag.pull ?? 0,drag.time);
-    place(box,drag.area,x+(grip.width-box.width)/2);
+    place(box,drag.area,x+(grip.width-box.width)/2,frameTime===undefined ? "input" : "frame");
   }
   // Integrate the resisted path, including any reversal between two
   // paints. The contact bounds and the hit-tested tab stay fixed.
@@ -319,6 +356,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const at = limit && spring.duration ? edge+limit*Math.tanh((raw-edge)/limit) : edge;
     const offset = at-grip.left, delta = offset-drag.offset;
     if (delta || release) {
+      if (drag.timed) {
+        if (reduced.matches) drag.span = (drag.target ?? drag.start).box.width;
+        else fitSlot(drag.origin+dx,time);
+      }
       if (drag.follow && !reduced.matches) {
         const point = sampleGrip(time);
         // A quick flick must not leave the lens on the previous tab.
@@ -352,7 +393,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       face.toggleAttribute("data-gl-mouse",e.pointerType==="mouse");
       face.toggleAttribute("data-gl-direct",e.pointerType==="touch" || e.pointerType==="pen");
       drag = {area:measureDock(), items, start, rtl:root.matches(":dir(rtl)"),
-        time:e.timeStamp, speed:0, offset:0,
+        time:e.timeStamp, origin:e.clientX, speed:0, offset:0,
         left:Math.min(...items.map(item => item.box.left)), right:Math.max(...items.map(item => item.box.right))};
       if (e.pointerType === "touch" || e.pointerType === "pen") {
         drag.follow = e.pointerType==="touch" && spring.duration && spring.lift && spring.follow.omega;
@@ -361,7 +402,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         const visible = motion && marker.getBoundingClientRect();
         if (visible && contains(visible,e.clientX,e.clientY)) {
           drag.grip = visible;
-          place(visible,drag.area,visible.left,true);
+          place(visible,drag.area,visible.left,"catch");
         } else if (tab !== selected()) {
           place(start.box,drag.area);
         }
@@ -411,6 +452,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
           drag.left = drag.slots[0].center-half;
           drag.right = drag.slots.at(-1).center+half;
           drag.face = {top:drag.grip.top,height:drag.grip.height};
+          drag.timed = drag.follow && spring.widthTransition===undefined;
+          drag.span = drag.grip.width;
         }
         if (!reduced.matches && !root.hasAttribute("data-gl-pressed")) lens.press(drag.grip);
         root.toggleAttribute("data-gl-tracking",true);
