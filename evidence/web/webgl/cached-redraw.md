@@ -1,0 +1,15 @@
+# Intermittent cached backdrop redraw
+
+On macOS 27.3.1, headless Chromium 161.0.8219.4 using the SwiftShader flags from [the Web consumer](../../../site/scripts/test-web-consumer.mjs) switched to the opaque fallback twice during [backdrop reuse](../../../site/scripts/check-backdrop-reuse.mjs). Both failures were in WebGL 2 on cached frame 14. The final pass reported `0x502` (`INVALID_OPERATION`) after the backdrop key changed. The renderer checks the completed pass, so these observations do not identify the failing WebGL call.
+
+| Web version | Test | Observation |
+| --- | --- | --- |
+| `glassloom-5e6f4bd6f60890d1` | Full source run | Frame 14 failed |
+| `glassloom-2c428c2279678393` | Full source run | Passed |
+| `glassloom-2c428c2279678393` | First extracted preview run | Frame 14 failed |
+| Same preview | Isolated backdrop check | Both backends matched all 150 frames |
+| Same extracted files | Full run with driver warning collection | Passed |
+
+The [consumer receipt](../consumer.json) records the passing build. A passing repeat does not establish that the failure is fixed. The test now prints relevant browser warnings on failure. Pixel comparisons, renderer choice and failure conditions remain unchanged. The extracted preview had SHA-256 `6ef244d70c5db566333325ce94eed7d9e2f7704ffa3a68acaaaf63f169d5c167`.
+
+To repeat with the unpacked preview, point `GLASSLOOM_WEB_PACKAGE` at its `glassloom-web` folder and run `npm --prefix site run test:web-consumer`. Keep the first failure, including browser warnings. A comparison on physical GPU hardware remains open.

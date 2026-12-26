@@ -37,8 +37,11 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
     const page = await browser.newPage();
     // The public surface reason is deliberately broad. Keep the driver
     // message with this run so a failed draw can be traced to its pass.
+    const driverWarnings = new Set();
     let rendererWarning;
     page.on("console", message => {
+      if (["warning","error"].includes(message.type()) && /INVALID_(?:VALUE|ENUM|OPERATION|FRAMEBUFFER)|WebGL:.*error/i.test(message.text()))
+        driverWarnings.add(message.text());
       if (message.type() === "warning" && message.text().startsWith("Glassloom switched to an opaque surface"))
         rendererWarning = message.text();
     });
@@ -700,6 +703,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
       report[backend] = {...result,shaderRequests};
       if (cycles === 100) console.log(backend, result.rotations, "rotations,", result.resumes, "panel,", result.tabRestores, "tab and", result.pageRestores, "page restores passed");
     } catch (error) {
+      for (const warning of driverWarnings) console.error(warning);
       if (rendererWarning) console.error(rendererWarning);
       // A stalled driver must not prevent collecting the other backend's
       // measurements. The ordinary consumer test still fails immediately.
