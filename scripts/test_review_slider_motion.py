@@ -1,0 +1,96 @@
+"""Keep the offline motion review tied to the recorded pixels and clocks."""
+import base64
+import gzip
+import io
+import json
+from pathlib import Path
+import runpy
+import shutil
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+from PIL import Image
+
+scripts = Path(__file__).resolve().parent
+with patch.object(sys, "path", [str(scripts), *sys.path]):
+    review = runpy.run_path(str(scripts / "review-slider-motion.py"))
+archive = scripts.parent / "evidence/interaction/slider"
+
+
+class MotionReviewTests(unittest.TestCase):
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.root = Path(work.name)
+
+    def test_archived_rows_and_centers_match_the_motion_grader(self):
+        motion = review["motion"]
+        folder = archive / "travel/first/light/smooth"
+        run = motion["Recording"](folder, "light", compact=True)
+        data = review["recording"](folder, "light", "smooth", False)
+        frames = np.asarray(data["frames"])
+        np.testing.assert_array_equal(frames, np.column_stack((run.times, run.center, run.width)))
+        with Image.open(io.BytesIO(base64.b64decode(data["pixels"]))) as image:
+            np.testing.assert_array_equal(np.asarray(image), run.frames[:, 32])
+
+    def test_read_raw_captures_without_packing_or_overwriting_them(self):
+        frames = np.zeros((2, 80, 400, 4), dtype=np.uint8)
+        frames[1, 32, 50] = (10, 20, 30, 255)
+        for name, payload in [("frames.bgra", frames.tobytes()), ("frames.bgra.gz", gzip.compress(frames))]:
+            path = self.root / name
+            path.write_bytes(payload)
+            rows = review["measurement_rows"](self.root, 2)
+            np.testing.assert_array_equal(rows[1, 50], [30, 20, 10])
+            self.assertEqual(list(self.root.iterdir()), [path])
+            self.assertEqual(path.read_bytes(), payload)
+            path.unlink()
+
+    def test_disallow_unpaired_reference_and_mismatched_schedule(self):
+        directory = self.root / "first/light"
+        for mode in ("smooth", "swiftui"):
+            shutil.copytree(archive / "stepped/first/light" / mode, directory / mode)
+            if mode == "smooth":
+                with self.assertRaisesRegex(ValueError, "Missing paired"):
+                    review["study"](self.root, True)
+        seen = review["study"](self.root, True)["first/light"]
+        self.assertEqual(set(seen), {"smooth", "swiftui"})
+        with self.assertRaisesRegex(ValueError, "schedule"):
+            review["recording"](directory / "smooth", "light", "smooth-double", True)
+        file = directory / "smooth/timeline.json"
+        record = json.loads(file.read_text())
+        record["events"][2]["to"] += 1
+        file.write_text(json.dumps(record))
+        with self.assertRaisesRegex(ValueError, "command path"):
+            review["study"](self.root, True)
+
+    def test_first_observed_crossing_and_earliest_peak_without_interpolation(self):
+        t = np.array([18, 25, 45, 52, 64])
+        width = np.array([26, 26, 24, 21, 19])
+        center = np.array([-3, -1, 7, 7, 4])
+        event = dict(times=[20, 30, 40, 50], end=90, **{"from": 170, "to": 190})
+        timing = review["timing"]
+        self.assertEqual(timing("fast", event, t, width, center), 15)
+        self.assertEqual(timing("back", event, t, width, center), 25)
+        self.assertEqual(timing("release", event, t, width, center), 32)
+        self.assertIsNone(timing("release", {**event, "end": 52}, t, width, center))
+
+    def test_capture_metadata_is_inert_and_runs_share_an_os(self):
+        label = "</script><script>unexpected()</script>"
+        group = {"swiftui": {"os": label}, "smooth": {"os": label}}
+        studies = {"stepped": {"prior": {"first/light": group}}}
+        output = self.root / "review.html"
+        review["write_report"](studies, output)
+        page = output.read_text()
+        self.assertNotIn(label, page)
+        data = page.split('id="trace" type="application/json">', 1)[1].split("</script>", 1)[0]
+        self.assertEqual(json.loads(data)["studies"], studies)
+        group["swiftui"]["os"] = "different"
+        with self.assertRaisesRegex(ValueError, "common OS"):
+            review["write_report"](studies, output)
+
+
+if __name__ == "__main__":
+    unittest.main()
