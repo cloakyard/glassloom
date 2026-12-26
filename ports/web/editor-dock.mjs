@@ -128,8 +128,14 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       const rate = grip.velocity*Math.E/motion.omega;
       const carry = Math.min(1,rate*(3*Math.PI*phase-1));
       const lag = carry-Math.sin(2*Math.PI*phase);
-      const envelope = Math.min(1,4*grip.value,4*(1-phase));
-      slip += .03*distance*lag*envelope;
+      // Let the rim trail with kinetic energy. Normalize one velocity
+      // by this switch's peak and the other by the dock's frequency,
+      // so changing the overall duration preserves the shape. Weight
+      // both ends of the crossing to leave launch and arrival at rest.
+      const pace = Math.min(1,grip.velocity/spring.response.omega);
+      const trail = impulse.leverage*rate*pace*grip.value*(1-grip.value);
+      const wave = .03*lag*Math.min(1,4*grip.value);
+      slip += distance*(wave-trail)*Math.min(1,4*(1-phase));
     }
     if (!t) return;
     const wave = curve.wave.sample(0,0,speed,t);
@@ -212,9 +218,10 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       const speed = amount*curve.wave.omega;
       const motion = tablet ? spring.tabletSwitch : spring.phoneSwitch;
       // Limit leverage across many destinations to two slot widths.
+      // The additional trail cannot exceed 1/8 of that travel.
       const travel = Math.sign(distance)*Math.min(Math.abs(distance),2*width);
       impulse = {start:now,from:outline,compression,slip,curve,tablet,speed,load:tablet ? 0 : amount,
-        motion,distance:travel};
+        motion,distance:travel,leverage:Math.min(2,slots)/4};
     },
     press(box,started = win.performance.now(),glideLift) {
       if (!spring.lift || !spring.duration) return;

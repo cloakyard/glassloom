@@ -1622,6 +1622,40 @@ export async function checkPressMotion(page,src) {
           dock.destroy();
         }
       }
+      // A two-slot press strains the travelling rim more than twice
+      // as far as a one-slot press. The grip clock and pressure stay
+      // the same. Mirror the trip without changing label geometry.
+      edit.style.flexBasis = view.style.flexBasis = "80px";
+      for (const size of [340,820]) for (const dir of ["ltr","rtl"]) {
+        host.style.width = size+"px";
+        bar.dir = dir;
+        const center = b=>b.left+b.width/2;
+        function opening(gap) {
+          bar.style.width = 168+gap+"px";
+          view.style.marginInlineStart = gap+"px";
+          dock = mountTabDock(bar,{selection:view.id,adaptive:{container:host}});
+          const start = center(view.getBoundingClientRect()), end = center(edit.getBoundingClientRect());
+          edit.dispatchEvent(point("down",end-center(a)));
+          const motion = dock.indicator.getAnimations()[0];
+          motion.pause();
+          const ms = size===340 ? 64 : 32;
+          motion.currentTime = ms;
+          tick(ms);
+          const grip = center(dock.indicator.getBoundingClientRect());
+          const rim = center(dock.indicator.firstChild.getBoundingClientRect());
+          const trail = Math.sign(end-start)*(grip-rim);
+          const progress = (grip-start)/(end-start), lift = dock.lift;
+          if (dock.value!==view.id || !(progress>.3 && progress<.4 && trail>0 && trail<.5*Math.abs(grip-start)))
+            throw Error("Touch switch stalled or committed early "+[size,dir,gap,progress,trail]);
+          edit.dispatchEvent(point("cancel",end-center(a)));
+          dock.destroy();
+          return {trail,progress,lift};
+        }
+        const one = opening(0), two = opening(80);
+        if (two.trail<2*one.trail+2 || Math.abs(one.progress-two.progress)>.001 || Math.abs(one.lift-two.lift)>.001)
+          throw Error("Long switch lost its optical trail "+JSON.stringify({size,dir,one,two}));
+      }
+      view.style.marginInlineStart = "";
       // An app's short and long labels can differ by several times.
       // Check both physical ends, including a hold past the last centre.
       bar.style.width = "218px";
