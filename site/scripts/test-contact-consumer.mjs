@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
 
 // A list can change underneath a held contact without resizing the window.
 export async function checkContactConsumer(page,src) {
@@ -522,7 +523,25 @@ async function checkReducedControls(page,src) {
 // The first decisive sample can precede delivery by an entire hold.
 // Check both pan ownership and the binding after capture ends.
 async function checkScrollHandoff(page,src) {
-  await page.evaluate(async src=>{
+  // Reconstruct the three measured movement landmarks as a delayed input
+  // packet. Real browser scrolling is checked separately in test-touch-scroll.
+  const samples = [];
+  const archive = new URL("../../evidence/interaction/apple-27/catalog/scroll-timing/",import.meta.url);
+  for (const family of ["iPhone","iPad"]) for (const suffix of ["","-speed"]) {
+    const file = family+suffix+".json";
+    const report = JSON.parse(await readFile(new URL(file,archive),"utf8"));
+    for (const mode of ["light","dark"]) {
+      const run = report.modes[mode];
+      assert(run.matchingConditions && run.tests.testScrollTiming==="Passed");
+      assert.equal(run.tracking.length,suffix ? (mode==="light" ? 14 : 2) : 36);
+      for (const r of run.tracking) {
+        const label = [file,mode,r.control,r.holdMs,r.speed ?? 300].join(" ");
+        const path = [1,10,17].map(d=>[d,Math.round(r.contact["at"+d+"Ms"]*1000)/1000]);
+        samples.push({label,path,control:r.control,keep:Math.abs(r.scrollPt)<1,after:r.after});
+      }
+    }
+  }
+  await page.evaluate(async ({src,samples})=>{
     const {mountSwitch,mountPicker,mountTouchSlider} = await import(src);
     const host = document.body.appendChild(document.createElement("div"));
     host.style.cssText = "position:fixed;top:0;left:0;width:280px;z-index:2147483647";
@@ -530,14 +549,14 @@ async function checkScrollHandoff(page,src) {
     root.innerHTML = '<section style="height:190px;overflow:auto"><slot></slot><div style="height:400px"></div></section>';
     const panel = root.firstChild;
     host.innerHTML = '<span><input type="checkbox"></span>'+
-      '<div class="gl-segmented"><button role="radio">A</button><button role="radio">B</button></div>'+
+      '<div class="gl-segmented"><button role="radio">A</button><button role="radio">B</button><button role="radio">C</button></div>'+
       '<input type="range" value="50" style="width:200px">';
     const [box,group,range] = host.children, field = box.firstChild;
     const toggle = mountSwitch(field,{spring:{duration:0}});
     const changes = [];
     field.onchange = () => changes.push(field.checked);
     const picker = mountPicker(group,i=>changes.push(i));
-    picker.update(0);
+    picker.update(1);
     const slider = mountTouchSlider(range);
     range.oninput = () => changes.push(range.value);
     function press(target,fraction=.5,pointerType="touch") {
@@ -550,11 +569,11 @@ async function checkScrollHandoff(page,src) {
       }
       target.dispatchEvent(point("down",0,0));
       return {
-        move(ms,early) {
+        move(ms,path) {
           const event = point("move",-148,ms);
-          if (early) Object.defineProperty(event,"getCoalescedEvents",{value:()=>[
-            point("move",-7,120),point("move",-10,early),point("move",-24,210),
-          ]});
+          if (path) Object.defineProperty(event,"getCoalescedEvents",{
+            value:()=>path.map(([distance,time])=>point("move",-distance,time)),
+          });
           target.dispatchEvent(event);
         },
         pan(count=1,cancelable=true) {
@@ -566,10 +585,10 @@ async function checkScrollHandoff(page,src) {
       };
     }
     try {
-      for (const [target,fraction] of [[field,.25],[group.firstChild,.5],[range,.5],[range,.75]]) {
+      for (const [target,fraction] of [[field,.25],[group.children[1],.5],[range,.5],[range,.75]]) {
         for (const early of [149,150]) {
           const grip = press(target,fraction);
-          grip.move(720,early);
+          grip.move(720,[[7,120],[10,early],[24,210]]);
           const keep = (target===range && fraction===.5) || early===150;
           if (grip.pan()!==keep || grip.pan(2) || grip.pan(1,false))
             throw Error("Wrong scroll handoff for "+target.tagName+" at "+early);
@@ -597,11 +616,26 @@ async function checkScrollHandoff(page,src) {
         field.dispatchEvent(new MouseEvent("click",{detail:1,bubbles:true,cancelable:true}));
       }
       if (field.checked || changes.join()!=="true,false") throw Error("Held switch committed incorrectly "+changes);
+
+      const targets = {Toggle:[field,.25],Picker:[group.children[1],.5],Slider:[range,.5],SliderTrack:[range,.75]};
+      for (const {label,control,path,keep,after} of samples) {
+        changes.length = 0;
+        const grip = press(...targets[control]);
+        grip.move(path.at(-1)[1]+450,path);
+        if (grip.pan()!==keep || changes.length) throw Error("Native scroll handoff mismatch "+label);
+        grip.end(keep ? "up" : "cancel");
+        const index = [...group.querySelectorAll("button")].findIndex(b=>b.getAttribute("aria-checked")==="true");
+        const actual = "Alerts "+Number(field.checked)+", range "+index+", level "+range.value;
+        if (actual!==after || changes.join()!==(field.checked ? "true" : ""))
+          throw Error("Native binding mismatch "+label+" "+actual+" "+changes);
+        field.checked = false;
+        toggle.refresh();
+      }
     } finally {
       for (const control of [toggle,picker,slider]) control.destroy();
       host.remove();
     }
-  },src);
+  },{src,samples});
 }
 
 // The control stays in light DOM. A panel wrapped around the slot can
