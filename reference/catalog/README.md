@@ -337,6 +337,18 @@ single [scroll view](GesturePage.swift) and keeps the original coverage count.
 ./scripts/compare-catalog iPad --scroll-tracking --screenshots
 ```
 
+Use the two printed run directories to build an offline comparison. The
+viewer checks both appearances and embeds all 40 original screenshots.
+
+```sh
+python3 scripts/review-scroll-tracking.py "$iphone_run" "$ipad_run" --output target/scroll.html
+```
+
+Switch between **At rest** and **After lift** to see how the page moved
+under the contact. The dots and arrows show the requested start and end
+positions. The resting view uses the final reset screenshot. Select a crop
+to inspect the entire frame without the overlay.
+
 The [test](CatalogTests.swift) starts on the off switch thumb, the selected
 middle segment or the thumb of a slider at 50%. XCTest requests an 80 or
 720 ms hold, a 148 pt upward drag at 300 pt/s and a 550 ms pause before lift.

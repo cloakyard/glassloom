@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scroll or adjust · SwiftUI</title>
+<style>
+:root{font:16px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#191b20;background:#f3f4f7;--sub:#555e6e;--edge:#d9dee7}
+*{box-sizing:border-box}
+body{max-width:1190px;margin:auto;padding:clamp(14px,4vw,52px);font-variant-numeric:tabular-nums}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.045em;line-height:1.16}
+p,footer{color:var(--sub);font-size:14px}
+header p{margin-top:7px;font-weight:500}
+header,.tools,.group,.meta,.stats,.line,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.tools,.meta,.line,footer{justify-content:space-between}
+.tools{margin:26px 0 18px}
+button,label{font:inherit;font-size:14px;font-weight:550;cursor:pointer;color:inherit}
+button{border:0;background:transparent;padding:0 14px;border-radius:99px;min-height:42px}
+.group{background:#e3e7ee;border-radius:28px;padding:3px;gap:2px;flex-wrap:nowrap}
+[aria-pressed=true]{background:white;box-shadow:0 1px 4px #09203420}
+#control [aria-pressed=true]{background:#1e2634;color:white}
+label{display:flex;align-items:center;gap:7px;min-height:42px}
+input{margin:0;width:18px;height:18px;accent-color:#076ccd}
+main{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+article,section{border-radius:24px;padding:18px;background:white;box-shadow:0 3px 15px #10162808}
+h2{font-size:18px;letter-spacing:-.02em}
+.meta span{font-size:14px;color:var(--sub)}
+.frame{width:100%;padding:0;overflow:hidden;border:1px solid var(--edge);border-radius:14px;display:block;margin:15px 0;cursor:zoom-in}
+svg{display:block;width:100%;height:auto}
+.trace{stroke:#cb4800;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dark .trace{stroke:#ff9a54}
+.dark .dot{fill:#ff9a54}
+.hide .trace{display:none}
+.stats{align-items:flex-start;justify-content:space-between}
+.stats p{font-size:13px}
+.stats b{font-size:18px;display:block;font-weight:600;color:#191b20;letter-spacing:-.02em}
+section{margin:16px 0}
+section p{margin-top:4px}
+#restored{background:#e9f1fc;color:#095ba8}
+footer{gap:8px;line-height:1.55}
+#source{font-size:13px}
+dialog{border:0;padding:0;border-radius:19px;max-width:96vw;max-height:96vh}
+dialog::backdrop{background:#0c1528ab}
+dialog img{display:block;max-height:80vh;max-width:96vw;margin:auto}
+dialog .line{padding:5px 10px 5px 16px;font-size:14px;font-weight:600}
+@media(max-width:870px){main{gap:10px}article{padding:12px}button{padding:0 10px}.stats b{font-size:16px}}
+@media(max-width:740px){main{grid-template-columns:1fr}.tools{margin-top:12px}article{padding:16px}.frame{max-width:406px;margin:10px auto}.group button{padding:0 11px}}
+</style>
+<header>
+  <div><h1>Scroll or adjust?</h1><p>SwiftUI · ScrollView · XCTest touch</p></div>
+  <div class="line">
+    <div class="group" id="family" role="group" aria-label="Device"><button>iPhone</button><button>iPad</button></div>
+    <div class="group" id="mode" role="group" aria-label="Appearance"><button>Light</button><button>Dark</button></div>
+  </div>
+</header>
+<div class="tools">
+  <div class="group" id="control" role="group" aria-label="Control"><button>Switch</button><button>Picker</button><button>Slider</button></div>
+  <div class="line">
+    <div class="group" id="state" role="group" aria-label="Screenshot"><button>At rest</button><button>After lift</button></div>
+    <label><input type="checkbox" id="paths" checked> Show drag paths</label>
+  </div>
+</div>
+<main aria-label="Compare holds and directions"></main>
+<section class="line">
+  <div aria-live="polite"><h2 id="outcome"></h2><p id="return"></p></div>
+  <button id="restored">See final screen</button>
+</section>
+<footer>
+  <div>Each upward drag spans 148 pt. All three gestures move at 300 pt/s and end with a 550 ms hold.<br>
+    <span id="note"></span> Select a crop to open its full screenshot.</div>
+  <span id="source"></span>
+</footer>
+<dialog aria-labelledby="title"><div class="line"><span id="title"></span><button id="close">Done</button></div><img alt=""></dialog>
+<template>
+  <article>
+    <div class="meta"><h2></h2><span></span></div>
+    <button class="frame">
+      <svg aria-hidden="true"><image/><g class="trace"><path/><circle class="dot" cx="0" cy="0" r="4" fill="#cb4800"/></g></svg>
+    </button>
+    <div class="stats">
+      <p>Page travel<b></b></p><p>Value<b></b></p>
+    </div>
+  </article>
+</template>
+<script>
+const studies = __STUDIES__;
+const $ = id => document.getElementById(id);
+const modal = document.querySelector("dialog"), cards = document.querySelector("main");
+const selection = {family:"iPhone",mode:"Light",control:"Switch",state:"After lift"};
+const picture = (study,key) => "data:image/png;base64,"+study.images[key];
+function showFrame(study,key,title){
+  $("title").textContent = title;
+  const img = modal.querySelector("img");
+  img.src = picture(study,key);
+  img.alt = title;
+  modal.showModal();
+}
+function draw(){
+  const {family,mode,control,state} = selection;
+  const resting = state==="At rest";
+  const study = studies[family][mode.toLowerCase()];
+  const {platform,os,width,height,scale} = study.window;
+  document.body.classList.toggle("dark",mode==="Dark");
+  for(const group in selection)
+    for(const b of $(group).children) b.setAttribute("aria-pressed",b.textContent===selection[group]);
+  const index = ["Switch","Picker","Slider"].indexOf(control);
+  const rows = study.rows.slice(index*4,index*4+4);
+  function value(description){
+    const n = Number(description.match(/\d+/g)[index]);
+    return [n ? "On":"Off",["Near","Mid","Far"][n],String(n)][index];
+  }
+  cards.replaceChildren();
+  const span = Math.min(width,Math.max(340,rows[0].frame[2]+24));
+  const bounds = [(width-span)/2,rows[0].from[1]-191,span,242];
+  for(const [i,r] of rows.slice(0,3).entries()){
+    const item = document.querySelector("template").content.firstElementChild.cloneNode(true);
+    const title = ["Short hold","Long hold","Horizontal"][i];
+    item.querySelector("h2").textContent = title;
+    item.querySelector(".meta span").textContent = r.holdMs+" ms";
+    const frame = item.querySelector(".frame");
+    const caption = family+" · "+control+" · "+(resting ? "at rest" : title.toLowerCase());
+    const key = resting ? "All values restored" : r.image;
+    frame.setAttribute("aria-label","Full screenshot for "+caption);
+    frame.onclick = () => showFrame(study,key,caption);
+    const svg = frame.querySelector("svg"), image = svg.querySelector("image");
+    svg.setAttribute("viewBox",bounds.join(" "));
+    image.setAttribute("href",picture(study,key));
+    image.setAttribute("width",width);
+    image.setAttribute("height",height);
+    const [x,y] = r.from, [tx,ty] = r.to;
+    const length = Math.hypot(tx-x,ty-y);
+    svg.querySelector("g").setAttribute("transform",`translate(${x} ${y}) rotate(${Math.atan2(ty-y,tx-x)*180/Math.PI})`);
+    svg.querySelector("path").setAttribute("d",`M0 0 H${length} m-7 -5 l7 5 -7 5`);
+    const [travel,change] = item.querySelectorAll("b");
+    travel.textContent = Math.round(r.scrollPt*10)/10+" pt";
+    change.textContent = value(r.before)+" → "+value(r.after);
+    cards.append(item);
+  }
+  const [short,long,,back] = rows;
+  const scrolled = [short,long].map(r=>Math.abs(r.scrollPt)>1);
+  $("outcome").textContent = scrolled[0]===scrolled[1] ?
+    scrolled[0] ? "Both upward drags scrolled the page" : "The page stayed still on both upward drags" :
+    "Only the "+(scrolled[0]?"short":"long")+" hold let the page scroll";
+  $("return").textContent = (long.before!==long.after ? "A tap reset the switch before the horizontal drag. " : "")+
+    "Dragging back to the left changed the value from "+value(back.before)+" to "+value(back.after)+".";
+  $("note").textContent = resting ? "At rest uses the final reset screen. The numbers show each gesture’s outcome." :
+    "The dots mark the original touch points. Switch to At rest to see where the controls started.";
+  $("restored").onclick = () => showFrame(study,"All values restored",family+" · After all three controls");
+  $("source").textContent = platform+" "+os+" · "+width+" × "+height+" pt @"+scale+"×";
+}
+for(const group in selection)
+  for(const b of $(group).children) b.onclick = () => {selection[group]=b.textContent;draw()};
+$("paths").onchange = () => cards.classList.toggle("hide",!$("paths").checked);
+$("close").onclick = () => modal.close();
+draw();
+</script>
+</html>
