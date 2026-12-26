@@ -131,6 +131,8 @@ When a finger touches a different tab, `adaptive.spring.phoneSwitchDuration` con
 
 Press and hold a different tab to see the outline settle after the center arrives. Moving right initially narrows the phone lens and widens the tablet lens. Moving left reverses that response, including in right-to-left layouts. The outline spring period defaults to `duration` on phone (350 ms) and 130% of `duration` on tablet (455 ms). Set `adaptive.spring.switchShapeDuration` to override both periods in milliseconds. Zero disables this response while preserving drag feedback.
 
+On phones the lens briefly shrinks on both axes as the stretch changes direction. Short switches rebound less than a trip across two tabs. Set `tabDockLayers(dock, {switchCompression: 0})` to keep directional stretch alone. The default is 0.035 and the range is 0 to 0.1. An explicit `elasticity` replaces both effects. Custom painters can read `dock.compression` from 0 to 1 separately from the signed `dock.sweep`. Neither changes the hit targets.
+
 For a tap or keyboard switch, `settleWidth` controls the magnifier’s rise and landing distance as a fraction of the destination width (default 0.16). A finger or pen can catch a moving selection at its visible width and zoom. After a drag, the release spring controls magnification independently of the distance still to travel.
 
 `edgeDepth` limits how far the rounded ends pull lettering inward. It defaults to 10 CSS px on phone and short layouts and 7 CSS px on tablet and wide layouts.
