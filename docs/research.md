@@ -854,7 +854,32 @@ The [two-direction study](https://github.com/cloakyard/glassloom/actions/runs/51
 
 On the iPad the distance between the bright arcs measured 86–87 pt at 40% and 108–109 pt at 60%, excluding the lettering. The Web lens now changes width over the middle fifth. In Chromium the outer bounds measured 87.1 and 108.5 px in either direction. The inset reflection and outer bounds can differ by a pixel. The exact curve between the pauses and the moving rim on physical devices remain unverified.
 
-Across these eight frames per layout, whole-lens error against SwiftUI fell from 15.55 to 14.10 on tablet and 18.49 to 17.84 on phone, starting from `6c1cb52a`. The phone rim needs another pass. Its inner 9 pt improved from 30.92 to 28.48 in light appearance and worsened from 23.81 to 26.37 in dark appearance. At the original one-third and two-thirds holds, the phone’s top and bottom highlights were 1–1.3 pt closer together in the new recordings. A single fixed height does not match both runs.
+Across these eight frames per layout, whole-lens error against SwiftUI fell from 15.55 to 14.10 on tablet and 18.49 to 17.84 on phone, starting from `6c1cb52a`. The phone rim regressed in dark appearance. At the original one-third and two-thirds holds, the phone’s top and bottom highlights were 1–1.3 pt closer together in the new recordings.
+
+The revised phone lens measures about 116 × 74 px. Its deeper shoulders carry a symbol farther around the curve. In Chromium 161 on Linux, the whole lens improved in all eight crossing frames against `a7d9850a`. Mean RGB errors use the same masks and 0–255 scale as above.
+
+| Phone holds | Whole lens | Inner 9 pt |
+| --- | ---: | ---: |
+| 40% and 60%, dark | 17.50 → 16.06 | 26.37 → 22.67 |
+| 40% and 60%, light | 18.18 → 16.57 | 28.48 → 24.41 |
+| Earlier one-third and two-thirds, both appearances | 13.26 → 12.45 | 17.82 → 15.77 |
+
+All 24 settled tablet frames were unchanged. Across both layouts the software WebGPU and WebGL 2 captures differed by at most one channel level in 48 pairs. Symbol shapes, accent colors and the reflection near the plate ends still differ from SwiftUI.
+
+#### Following a moving finger
+
+The position marker in the [two-direction study](https://github.com/cloakyard/glassloom/actions/runs/51897484967) moved ahead of the pill during a sweep. On an 85 pt/s stroke the center trailed the corresponding point on the expanded bar by roughly 6 pt. The [Web dock](../ports/web/README.md#magnify-labels-under-a-moving-tab) now follows touch with a bounded, critically damped spring. It keeps velocity through a turn and uses the original contact to choose the tab on release.
+
+The table shows mean absolute horizontal center error in points against SwiftUI. Each comparison starts from `a7d9850a`. The [second run](https://github.com/cloakyard/glassloom/actions/runs/51902108152) used the same settings without retuning.
+
+| Simulator · 26.5 (23F77) | First recording | Second recording |
+| --- | ---: | ---: |
+| iPhone 17 · both appearances | 5.15 → 1.13 (287 samples) | 4.81 → 1.41 (110 samples) |
+| iPad (A16) · dark | 5.16 → 0.76 (139 samples) | 5.95 → 1.42 (74 samples) |
+
+In the second recording, the phone rim also improved at the 40% and 60% holds. Its mean RGB error fell from 26.17 to 22.43 in dark appearance and 28.39 to 24.28 in light appearance. The [packaged replay](../site/scripts/replay-tab-input.mjs) matched all 1,725 delivered selection readings and 56 release checks in each of Chromium 161, Firefox 162 and WebKit 27.2 on Linux.
+
+For each distinct moving contact on a crossing or sweep, fit the two bright arcs in the same movie frame as the position marker. Match the nearest delivered coordinate within one device pixel. Compare the center with the Web face in Chromium 161 on Linux at the recorded input time. Exclude end pulls, indistinct arcs and the low-contrast light tablet rim. This compares geometry on an input clock. It includes simulator scheduling and excludes browser display latency. Fast return strokes and physical touch on OS 27 still need review.
 
 ### Web button pressure
 
@@ -3198,6 +3223,8 @@ On macOS 26.7.3 at 1× with standard effects, [two](https://github.com/cloakyard
 
 The [stepper replay](https://github.com/cloakyard/glassloom/actions/runs/51895565896/job/160452080188) on macOS 26.7.3 at 1× checked two appearances with standard effects and with both Reduce Motion and Reduce Transparency enabled. In the [earlier light capture with reduced effects](https://github.com/cloakyard/glassloom/actions/runs/51825301991/job/160274727302), the value changed while the face stayed frozen. Keeping simulated GPUIView contact feedback on the display link restored all seven missing states in the replay. The four runs matched SwiftUI pointer values and action counts. The initial press was visible in the first captured frame in each run. The repeat took 19–67 ms from submission to visible change, so repeat timing remains open. Use `--stepper` to check this subset.
 
+In a [repeat run](https://github.com/cloakyard/glassloom/actions/runs/51901880451) the second stepper press took 26–69 ms to appear. A [follow-up](https://github.com/cloakyard/glassloom/actions/runs/51903090962) measured entry to and return from the AppKit responder on the capture clock. Across four simulated repeat presses, queue time was at most 0.01 ms and the call took 0.11–0.13 ms. The first visibly changed frame arrived 10–42 ms after submission. This leaves presentation and capture timing unresolved. Both runs passed the state and callback checks on macOS 26.7.3 at 1×.
+
 For read-only progress and capacity controls, **Value replay** pairs host updates at the same value and tint. For regular and prominent glass actions and toggles, compare the 300 ms background sample with the second capture 1.2 s later. Black and white also exercise bordered and plain buttons. Each outside release checks the value and action count. Older runs show only the samples they recorded.
 
 **Teal to white** and **White to black** repeat the extremes with the control enabled throughout. The [1× AppKit pointer replay](https://github.com/cloakyard/glassloom/actions/runs/51595335144) on macOS 26.7.3 showed why both visits matter. In light mode on black, the median SwiftUI glass button interior measured 165/255 on the first visit and 19/255 on the second at the later sample. Metal measured 19 both times. In dark mode on white, SwiftUI measured 253 then 127, while Metal stayed at 253. After releasing outside, all four comparisons were within one level. Compare the held and cancelled frames separately before changing the resting tint.
@@ -4170,7 +4197,7 @@ The dock now interpolates position and velocity together between spring samples.
 
 To separate timing from shape, the replay also tries offsets of 0–40 ms in 1 ms steps on the original six transitions, then applies one offset to the 12 repeat and retarget transitions. Both builds selected 21 ms. On those 12 recordings the new dock averaged 1.37 pt of error on the command clock and 0.32 pt after alignment. This diagnostic includes capture and frame scheduling effects. It cannot establish input latency. The controls apply no extra delay.
 
-The [adaptive dock](../ports/web/editor-dock.mjs) uses the toolbar fixture’s 350 ms smooth spring for selection and return. A direct drag stays under the pointer. The dock and [desktop pair](../crates/glassloom/src/pair_motion.rs) carry forward the speed of successive steps, limiting it to keep the lens inside a nearer destination. Reversals use the measured return impulse above.
+The [adaptive dock](../ports/web/editor-dock.mjs) uses the toolbar fixture’s 350 ms smooth spring for selection and return. Mouse and pen track directly. [Touch tracking](#touch-tab-selection) uses a separate spring. The dock and [desktop pair](../crates/glassloom/src/pair_motion.rs) carry forward the speed of successive steps, limiting it to keep the lens inside a nearer destination. Reversals use the measured return impulse above.
 
 The [dock replay](../site/scripts/test-editor-consumer.mjs) interrupts a spring with a pen, catches the returning lens with a simulated touch and cancels again. On Debian 13 in Chromium 161, Firefox 162.0.1 and WebKit 27.2, twelve pointer moves in one frame triggered twelve dock bounds reads on [the previous build](https://github.com/cloakyard/glassloom/blob/024e9dba/ports/web/editor-dock.mjs) and at most one on the updated build. Release checks the current layout even within that frame. These counts measure calls to `getBoundingClientRect()` on the dock. Display latency and hardware input rates remain unmeasured.
 

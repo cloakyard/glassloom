@@ -93,13 +93,17 @@ const dock = mountTabDock(tabs, {adaptive: {container: editor, invalidate: () =>
 surface = mountSurface({...options, layers: tabDockLayers(dock)})
 ```
 
-The lens follows small horizontal movements before the gesture locks. The buttons stay in place and a drag commits on release. On a phone, each magnified symbol stays centered over its label as the bar spreads. The rim can cross two symbols at once. Only the parts inside the lens carry the accent. On a tablet, the whole destination label changes color. A fully raised tablet lens reuses the lettering until the destination or appearance changes.
+The lens responds to small horizontal movements before the gesture locks. The buttons stay in place. The finger’s release position chooses the tab, even if the lens is still catching up.
+
+Touch uses a short tracking spring. Set `adaptive.spring.followDuration` in milliseconds to adjust its response. It defaults to the shorter of 180 ms and `duration`. Set it to zero for immediate tracking. The lens trails the resisted grip by at most 12 px or 15% of the starting width, whichever is smaller. Mouse and pen track directly.
+
+On a phone, each magnified symbol stays centered over its label as the bar spreads. The rim can cross two symbols at once. Only the parts inside the lens carry the accent. On a tablet, the whole destination label changes color. A fully raised tablet lens reuses the lettering until the destination or appearance changes.
 
 The press spring adds 3 px per edge by default. The table shows the additional expansion at full lift. With a mouse the zoom peaks at the center of each tab and falls to 1× between tabs.
 
 | Input and layout | Extra width | Extra height | Bar spread | Zoom |
 | --- | --- | --- | --- | --- |
-| Touch or pen, phone or short | 15.5–26% | Up to 15 px, capped at 25% | 5% | 1.17× |
+| Touch or pen, phone or short | 15.5–26% | Up to 14 px, capped at 25% | 5% | 1.17× |
 | Touch or pen, tablet or wide | Up to 16 px, capped at 21% | 11.5% | 6.6% | 1.015× |
 | Mouse | 0 | 0 | 0 | Up to 1.14× |
 
@@ -113,7 +117,7 @@ Pass `overhangX`, `overhangY` or `spread` as fractions to override the correspon
 
 The read-only `dock.deformation` ranges from −1 at full resistance to 1 at full stretch. By default the lens stretches by up to 10% on a sweep. To also compress it during an outward pull, pass an explicit `elasticity` to `tabDockLayers`. A value of 0.1 allows 10% in each direction. The maximum is 0.25. Zero keeps the pressure lift and resistance without changing the lens proportions.
 
-The magnifier rises with travel on a quick switch. Catching it mid-glide preserves its current lift. `settleWidth` controls the rise and landing distance as a fraction of the destination width (default 0.16). For touch and pen, `edgeDepth` limits how far the rounded ends pull lettering inward (default 7 CSS px).
+The magnifier rises with travel on a quick switch. Catching it mid-glide preserves its current lift. `settleWidth` controls the rise and landing distance as a fraction of the destination width (default 0.16). For touch and pen, `edgeDepth` limits how far the rounded ends pull lettering inward. It defaults to 10 CSS px on phone and short layouts and 7 CSS px on tablet and wide layouts.
 
 On touch, the upper and lower edges separate colors in opposite directions. The center stays sharp. Set `dispersion` from 0 to 1 (default 0.75 for touch and pen, 0.2 for a mouse). Zero keeps magnification and refraction without the color split.
 

@@ -1059,7 +1059,8 @@ async function checkDockMotion(page, first, second, a, b) {
       for (let dx=8;dx<=30;dx+=2) send("pointermove",dx);
     } finally { delete root.getBoundingClientRect; }
     if (reads > 1) throw Error("Repeated dock measurements in one frame: "+reads);
-    if (marker.getAnimations().length || Math.abs(left(marker)-origin-30) > 1)
+    const caught = left(marker)-origin;
+    if (marker.getAnimations().length || caught<17.9 || caught>30.1)
       throw Error("Catching the returning lens jumped to the underlying tab");
     send("pointercancel",30);
     if (dock.value !== "t0" || seek(40) <= 0) throw Error("Caught lens did not spring back");
@@ -1178,7 +1179,7 @@ async function checkEditorOptions(page,src) {
     function release(samples,wait,velocityWindow,dwell=0,duration=100,batch=false) {
       const changes = [];
       const dock = mountTabDock(bar,{selection:"a",onChange:key => changes.push(key),
-        adaptive:{container:host,spring:{velocityWindow}}});
+        adaptive:{container:host,spring:{velocityWindow,followDuration:0}}});
       const box = first.getBoundingClientRect();
       function point(type,dx,time) {
         const event = new PointerEvent(type,{bubbles:true,pointerId:29,isPrimary:true,
@@ -1280,6 +1281,7 @@ export async function checkPressMotion(page,src) {
       tick(30);
       if (!frames.size) throw Error("Sleeping button skipped its release");
       tick(500);
+      bar.style.setProperty("--gl-tab-height","54px");
       dock = mountTabDock(bar,{adaptive:{container:host},onChange:key=>changes.push(key)});
       const a = edit.getBoundingClientRect(), b = view.getBoundingClientRect();
       const step = b.left-a.left+(b.width-a.width)/2;
@@ -1296,7 +1298,37 @@ export async function checkPressMotion(page,src) {
       edit.dispatchEvent(packet);
       tick(16);
       if (dock.deformation || frames.size || dock.lift!==1) throw Error("Delayed tab motion replayed after a hold");
+      // At about 85 pt/s the recorded touch lens trailed the spreading
+      // plate's contact by roughly 6 pt. Compare the same inputs delivered
+      // separately and in one packet, then let it settle without input.
+      const grip = () => dock.indicator.getBoundingClientRect().left-a.left;
+      function stroke(batch) {
+        const samples = [];
+        for (let i=1;i<=16;i++) {
+          tick(24);
+          const event = point("move",40-2*i);
+          if (batch) samples.push(event);
+          else edit.dispatchEvent(event);
+        }
+        if (batch) {
+          const event = samples.pop();
+          Object.defineProperty(event,"getCoalescedEvents",{value:()=>samples});
+          edit.dispatchEvent(event);
+        }
+        const trail = grip()-8;
+        tick(600);
+        if (Math.abs(grip()-8)>.1 || frames.size || dock.value!==edit.id)
+          throw Error("Touch lens failed to settle over the hold");
+        return trail;
+      }
+      const trail = stroke(false);
+      edit.dispatchEvent(point("move",40));
+      tick(600);
+      const batched = stroke(true);
+      if (Math.abs(trail-6)>1 || Math.abs(trail-batched)>.1)
+        throw Error("Touch lens lost its tracking spring "+[trail,batched]);
       edit.dispatchEvent(point("move",80));
+      if (Math.abs(grip()-80)>12.1) throw Error("Lens fell behind a fast flick");
       tick(16);
       if (dock.deformation<.5) throw Error("Fresh flick lost its stretch");
       reduce(true);
@@ -1325,6 +1357,9 @@ export async function checkPressMotion(page,src) {
       view.dispatchEvent(point("down",step));
       view.dispatchEvent(point("up",step));
       if (changes.join()!==view.id) throw Error("Next tap failed after revocation");
+      // The manual RAF clock does not seek a compositor landing. Finish
+      // it before taking a fresh grip, or the press can catch it midair.
+      for (const animation of dock.indicator.getAnimations()) animation.finish();
       // The same direct text used by the layout examples must sit below
       // its symbol when the renderer takes over from the DOM.
       const symbol = document.createElementNS("http://www.w3.org/2000/svg","svg");
@@ -1359,7 +1394,9 @@ export async function checkPressMotion(page,src) {
           const {foreground:c} = layers[0].material(box,2,false);
           const bounds = layers[0].paintBounds(box);
           const lens = dock.indicator.firstChild.getBoundingClientRect();
-          const {magnification} = layers[1].material(lens,2,false);
+          const {magnification,bend} = layers[1].material(lens,2,false);
+          if (bend!==-10 || Math.abs(lens.height-74)>.1)
+            throw Error("Phone lift lost its shoulder depth or clearance "+[bend,lens.height,a.height]);
           const data = c.getContext("2d").getImageData(0,0,c.width,c.height).data;
           let sum = 0, count = 0;
           for (let i=0;i<data.length;i+=4) {
@@ -1437,7 +1474,7 @@ export async function checkPressMotion(page,src) {
           const rest = sample("down",right), key = ink.foregroundKey;
           const optics = glass.material(rest,2,false);
           if (plate.paintBounds(bar.getBoundingClientRect()).height!==47 ||
-              optics.controlBevel!=="tab" || optics.magnification!==1.015)
+              optics.controlBevel!=="tab" || optics.magnification!==1.015 || optics.bend!==-7)
             throw Error("Tablet lens lost its inset plate or magnification");
           const first = sample("move",right-3*direction);
           if (Math.abs(direction*(center(rest)-center(first))-3)>.6)

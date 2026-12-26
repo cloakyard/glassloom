@@ -202,7 +202,12 @@ fn touch_control(pixel: vec2f, texture_size: vec2f, normal: vec2f, distance: f32
     let travel = select(power * bend * screen / max(material.half_size, vec2f(1)), vec2f(0), tab);
     let offset = travel - screen * material.diameters.z;
     let lip = select(0.0, smoothstep(0.72, 1.0, abs(normal.y)), tab);
-    let width = max(1.0, min(select(5.0, 10.0 + 3.0 * lip, tab) * material.scale,
+    // Let a deep tab wall carry the entering symbol to the crest. A
+    // fixed 10 pt footprint clipped the ray at 8.5 pt on the phone.
+    // Keep the same 13 pt fold over the exposed top and bottom edges.
+    let wall = clamp(1.2 * bend, 10.0 * material.scale, 12.0 * material.scale);
+    let band = select(5.0 * material.scale, mix(wall, 13.0 * material.scale, lip), tab);
+    let width = max(1.0, min(band,
                              (0.35 + 0.08 * lip) * material.radius));
     let depth = select(bend * 0.45, min(bend, 0.85 * width), tab);
     // A raised tab extends past its bar. The round ends fold the

@@ -13,6 +13,9 @@ export function dockOptions(options) {
       reversalImpulse < 0 || reversalImpulse > 1)
     throw new RangeError("Expected a nonnegative velocity window and a reversal impulse from 0 to 1");
   spring.response = createSpring({duration});
+  // The two touch bars trail a steady 85 pt/s stroke by about 6 pt.
+  // Independent of the longer spring that lands on a destination.
+  spring.follow = createSpring({duration:spring.followDuration ?? Math.min(180,duration)});
   if (!Number.isFinite(lift) || lift < 0 || lift > 4)
     throw new RangeError("Expected a lens lift within the four pixel inset");
   if (spring.edgeTravel !== undefined && (!Number.isFinite(spring.edgeTravel) || spring.edgeTravel < 0))
@@ -28,12 +31,13 @@ export function dockOptions(options) {
 // The inner face can lift and stretch without moving the contact bounds
 // or scaling the selection's translation. The GPU reads this
 // same face. A stationary finger needs no frames after the lift settles.
-function lensFeedback(face,win,spring,invalidate) {
+function lensFeedback(face,win,spring,invalidate,advance) {
   let frame = 0, held = false, value = 0, width, height;
   let travel = 0, lastMove = 0, pull = 0, deformation = 0;
   const response = spring.press;
   function draw(now) {
     frame = 0;
+    const following = held && advance(now);
     const {lift,moving} = response.sample(now);
     const pressure = Math.min(1,lift);
     if (pressure !== value) {
@@ -53,7 +57,7 @@ function lensFeedback(face,win,spring,invalidate) {
     // Queue the surface before the next sample. Otherwise two consecutive
     // samples can be coalesced into the same pending paint.
     invalidate?.();
-    if (animate) schedule();
+    if (animate || following) schedule();
     else travel = 0;
   }
   function schedule() {
@@ -70,9 +74,9 @@ function lensFeedback(face,win,spring,invalidate) {
       response.press(started);
       schedule();
     },
-    move(velocity,overrun,time,span) {
+    set span(value) { width = value; },
+    move(velocity,overrun,time) {
       if (!held) return;
-      width = span;
       pull = overrun*overrun;
       const peak = face.hasAttribute("data-gl-mouse") ? 650 : 560;
       travel = Math.min(1,Math.abs(velocity)/peak)*Math.min(1,spring.lift);
@@ -150,7 +154,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   const face = doc.createElement("span");
   face.className = "gl-selection-face";
   marker.append(face);
-  const lens = lensFeedback(face,win,spring,invalidate);
+  const lens = lensFeedback(face,win,spring,invalidate,advance);
   marker.setAttribute("aria-hidden","true");
   marker.hidden = true;
   const original = root.hidden;
@@ -235,7 +239,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       }
       return;
     }
-    if (drag) drag.speed = 0;
+    if (drag) {
+      drag.speed = 0;
+      drag.trail = null;
+    }
     lens.reset();
     invalidate?.();
     settle();
@@ -259,8 +266,26 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     release(true);
     position();
   }
-  function placeGrip(moved) {
-    const {grip,offset,slots} = drag;
+  // Sample from the last input, never the last paint. A batch of older
+  // positions then follows the same path as individually delivered moves.
+  function sampleGrip(now) {
+    const {trail,offset,time} = drag;
+    return trail ? spring.follow.sample(trail.value,offset,trail.velocity,Math.max(0,now-time))
+      : {value:offset,velocity:0};
+  }
+  function advance(now) {
+    if (!drag?.trail) return false;
+    placeGrip(false,now);
+    return !!drag.trail;
+  }
+  function placeGrip(moved,now = win.performance.now()) {
+    const {grip,slots} = drag;
+    let offset = drag.offset;
+    if (drag.trail) {
+      const p = sampleGrip(now);
+      if (Math.abs(p.value-offset)<.01 && Math.abs(p.velocity)<.5) drag.trail = null;
+      else offset = p.value;
+    }
     const x = grip.left+offset;
     let box = grip;
     if (slots) {
@@ -277,7 +302,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       drag.face.width = a.box.width+(b.box.width-a.box.width)*t*t*(3-2*t);
       box = drag.face;
     }
-    if (moved) lens.move(drag.speed,drag.pull ?? 0,drag.time,box.width);
+    lens.span = box.width;
+    if (moved) lens.move(drag.speed,drag.pull ?? 0,drag.time);
     place(box,drag.area,x+(grip.width-box.width)/2);
   }
   // Integrate the resisted path, including any reversal between two
@@ -293,6 +319,19 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const at = limit && spring.duration ? edge+limit*Math.tanh((raw-edge)/limit) : edge;
     const offset = at-grip.left, delta = offset-drag.offset;
     if (delta || release) {
+      if (drag.follow && !reduced.matches) {
+        const point = sampleGrip(time);
+        // A quick flick must not leave the lens on the previous tab.
+        // Preserve velocity on a turn, but never carry it past an end.
+        const gap = Math.min(12,grip.width*.15);
+        const low = Math.max(offset-gap,left-grip.left-limit);
+        const high = Math.min(offset+gap,right-grip.width-grip.left+limit);
+        const value = Math.max(low,Math.min(high,point.value));
+        const omega = spring.follow.omega;
+        point.velocity = Math.max((low-value)*omega,Math.min((high-value)*omega,point.velocity));
+        point.value = value;
+        drag.trail = point;
+      }
       drag.speed = reduced.matches ? 0 : dragSpeed(drag.speed,delta,time-drag.time,spring.velocityWindow);
       drag.time = Math.max(drag.time,time);
       drag.offset = offset;
@@ -316,6 +355,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         time:e.timeStamp, speed:0, offset:0,
         left:Math.min(...items.map(item => item.box.left)), right:Math.max(...items.map(item => item.box.right))};
       if (e.pointerType === "touch" || e.pointerType === "pen") {
+        drag.follow = e.pointerType==="touch" && spring.duration && spring.lift && spring.follow.omega;
         // Stop a moving selection at contact, before the horizontal gesture
         // threshold. Otherwise a slow grab catches it several frames late.
         const visible = motion && marker.getBoundingClientRect();

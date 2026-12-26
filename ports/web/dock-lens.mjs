@@ -73,7 +73,7 @@ function touchPlate() {
 export function tabDockLayers(dock, options = {}) {
   const {enabled = () => true, finish = () => ({}), paintIcon,
     zoom = 1.17, dispersion = .2, overhangX = .155, overhangY = .25, settleWidth = .16, spread = .05,
-    elasticity = .10, edgeDepth = 7} = options;
+    elasticity = .10, edgeDepth = 10} = options;
   const marker = dock.indicator;
   if (!marker?.parentElement) throw new TypeError("Expected a mounted adaptive tab dock");
   if (![zoom,dispersion,overhangX,overhangY,settleWidth,spread,elasticity,edgeDepth].every(Number.isFinite) ||
@@ -90,8 +90,9 @@ export function tabDockLayers(dock, options = {}) {
   // The Mac pointer already gets the six-point expansion from the
   // press spring. A finger needs additional clearance around the grip.
   // Honor explicit dimensions on both input paths, including hybrids.
-  const direct = {zoom,overhangX,overhangY,spread};
-  const tablet = {...direct,zoom:options.zoom ?? 1.015,overhangY:options.overhangY ?? .115,spread:options.spread ?? .066};
+  const direct = {zoom,overhangX,overhangY,spread,edgeDepth};
+  const tablet = {...direct,zoom:options.zoom ?? 1.015,overhangY:options.overhangY ?? .115,
+    spread:options.spread ?? .066,edgeDepth:options.edgeDepth ?? 7};
   const {plateInset = 4} = options;
   if (!Number.isFinite(plateInset) || plateInset<0)
     throw new RangeError("Expected a nonnegative tab plate inset");
@@ -273,13 +274,13 @@ export function tabDockLayers(dock, options = {}) {
     const strain = geometry===pointer || (shape<0 && autoElasticity)
       ? 0 : elasticity*shape;
     // A short label still needs a finger-sized shoulder. The SwiftUI
-    // three-tab bar lifts an 89 × 52 slot to about 116 × 75 points.
+    // three-tab bar lifts to about 116 × 74 points across held drags.
     let extra = geometry.overhangX;
     if (autoWidth && geometry===direct) extra = Math.max(overhangX,Math.min(.26,.415*grip.height/grip.width));
     if (autoWidth && geometry===tablet) extra = Math.min(.21,16/(grip.width+6));
     const sx = (1+extra*lift)*(1+strain);
     const overY = geometry===direct && options.overhangY===undefined
-      ? Math.min(overhangY,15/(grip.height+6)) : geometry.overhangY;
+      ? Math.min(overhangY,14/(grip.height+6)) : geometry.overhangY;
     const sy = (1+overY*lift)*(1-strain*(strain>0 ? 1.6 : 1.2));
     face.style.scale = sx+" "+sy;
     // Follow the spread ink, leaving the hit targets and grip untouched.
@@ -394,7 +395,7 @@ export function tabDockLayers(dock, options = {}) {
       lift:.12*lift,magnification:1+(geometry.zoom-1)*lift*focus};
     return {role:"switch",strength:0,profiles:reading,controlBevel:"tab",
       lensOpacity:t*t*(3-2*t),brightness:(dark ? -5 : 19)/255,rim:dark ? .8 : 1,highlight:lift,
-      bend:-edgeDepth*lift,magnification:1+(geometry.zoom-1)*lift,
+      bend:-geometry.edgeDepth*lift,magnification:1+(geometry.zoom-1)*lift,
       dispersion:(options.dispersion ?? .75)*lift};
   });
   return [{...layer,
