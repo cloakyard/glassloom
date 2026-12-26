@@ -927,6 +927,21 @@ In the [same simulator study](https://github.com/cloakyard/glassloom/actions/run
 
 Relative to `c425b819`, mean absolute displacement error fell from 1.27 to 0.45 pt on iPhone 17 (95 samples) and 1.88 to 0.61 pt on iPad (A16) (55 samples). These samples informed the tuning. The light phone rim was hard to separate from the background and the dark tablet recording missed a release. The figures cover geometry on 26.5 simulators. Physical touch and display timing remain open.
 
+#### Landing after a paused tab drag
+
+In gestures 9–14 of the [tab study](https://github.com/cloakyard/glassloom/actions/runs/51912880711), the lens was already shrinking as it slid back to the label. The Web distance ramp kept it raised. [The revised dock](../ports/web/README.md#magnify-labels-under-a-moving-tab) uses the release spring for magnification and draws the returning fill at the same bounds as the lens. The tablet’s 36 px resting selection keeps its 44 px touch target.
+
+For each frame from 40 to 240 ms after release, fit two circular ends to the SwiftUI fill. Search within 13 pt of each previous Web edge. Compare the average RGB level 1.25 pt inside and outside each arc, masking lettering. Keep frames with at least eight levels of mean contrast at both ends. Compare the fitted width to the Web face at the recorded sample time in Chromium 161 on Linux.
+
+| Simulator · 26.5 (23F77) | Matched frames | Mean absolute width error · `48a8da92` → revised | First 40–140 ms |
+| --- | ---: | ---: | ---: |
+| iPhone 17 · light and dark | 53 | 4.27 → 2.55 pt | 5.30 → 2.81 pt (20 frames) |
+| iPad (A16) · light | 20 | 5.55 → 2.73 pt | 6.43 → 2.96 pt (10 frames) |
+
+These samples informed the tuning. The arc fit estimates the edge as the raised lens fades into the selection. It cannot separate both layers or measure physical display latency. The previous bar return scores were unchanged.
+
+On the dark phone the top rim dimmed on the first release frame, while the lens was still raised. Across the same six drags, average the brightest RGB mean in each of the central 80 pixel columns of the upper lip. SwiftUI fell from 145 to 71 out of 255. The revised WebGL 2 lens fell from 136 to 72. Dimming the entire gesture made four of six held rims less accurate, so the change applies only on release.
+
 ### Web button pressure
 
 With the default pointer scale of 1, a held button stops requesting frames once the remaining spring motion is hidden by the tint limit and any later pressure change is below 0.001. A release still samples the analytical spring. A face configured to grow keeps its visible overshoot.

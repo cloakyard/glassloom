@@ -131,6 +131,8 @@ For a tap or keyboard switch, `settleWidth` controls the magnifier’s rise and 
 
 On touch, the upper and lower edges separate colors in opposite directions. The center stays sharp. Set `dispersion` from 0 to 1 (default 0.75 for touch and pen, 0.2 for a mouse). Zero keeps magnification and refraction without the color split.
 
+In dark appearance on phone and short layouts, the bright rim softens as soon as the finger or pen lifts from a drag. `tabDockLayers(dock, {releaseHighlight: 0.2})` sets the fraction of the reflection retained during that return. Use 1 to keep the pressed highlight or 0 to remove it. This setting leaves the zoom and the tablet rim unchanged.
+
 Keep both layers mounted until the motion settles. Pass `enabled: () => false` for the ordinary indicator. Invalidate the surface after changing the setting. Destroy the surface before the dock.
 
 ### Configure an editor
