@@ -128,6 +128,7 @@ export async function checkContactConsumer(page,src) {
 
   const layout = await page.addStyleTag({url:new URL("layout.css",new URL(src,page.url())).href});
   try {
+    await checkReducedControls(page,src);
     await page.evaluate(async src => {
       const {mountGlassButton} = await import(src);
       const button = document.body.appendChild(document.createElement("button"));
@@ -362,4 +363,86 @@ async function checkSheetControls(page,src) {
     }
   },src);
   assert.deepEqual(result,{commits:[.3,.4,.5,.3,.4,0],detents:[420],value:0});
+}
+
+// The system preference can change while a thumb is already under the
+// finger. Keep input live, clear raised layers and restore the next grip.
+async function checkReducedControls(page,src) {
+  const fixture = await page.evaluateHandle(async src=>{
+    const {mountGlassButton,mountSwitch,mountPicker,mountMediaSlider} = await import(src);
+    const host = document.body.appendChild(document.createElement("div"));
+    host.style.cssText = "position:fixed;top:0;left:0;z-index:2147483647;width:252px";
+    host.innerHTML = '<button type="button"><span>Go</span></button><div><input type="checkbox"></div>'+
+      '<div class="gl-segmented"><button role="radio">A</button><button role="radio">B</button></div>'+
+      '<div><input type="range" min="0" max="100" value="50" step="any"></div>';
+    const [button,check,group,range] = host.children;
+    const field = check.firstChild, value = range.firstChild;
+    const action = mountGlassButton(button), toggle = mountSwitch(field);
+    const picker = mountPicker(group,i=>picker.update(i));
+    picker.update(0);
+    const slider = mountMediaSlider(value,{width:37,height:24});
+    function send(el,type,x) {
+      const b = el.getBoundingClientRect();
+      el.dispatchEvent(new PointerEvent("pointer"+type,{isPrimary:true,bubbles:true,cancelable:true,
+        pointerType:"touch",pointerId:10,clientX:b.x+x*b.width,clientY:b.y+b.height/2}));
+    }
+    const width = el=>el.getBoundingClientRect().width;
+    const frame = ()=>new Promise(requestAnimationFrame);
+    const assert = (condition,message)=>{ if (!condition) throw Error(message); };
+    const solid = () => Math.abs(width(slider.thumb)-37)<.1 && !slider.thumb.style.transform &&
+      !slider.layers.some(layer=>layer.enabled()) && !slider.rail.style.getPropertyValue("--gl-pull-left");
+    return {
+      async start() {
+        send(value,"down",.5);
+        send(value,"move",1.3);
+        for (let n=0;n<60 && width(slider.thumb)<50;n++) await frame();
+        assert(width(slider.thumb)>50 && value.valueAsNumber===100,"Missing initial raised slider");
+      },
+      async reduced() {
+        await frame(); await frame();
+        assert(solid(),"Reduce Motion left a lifted slider or stretched rail");
+        send(value,"up",1.3);
+        send(value,"down",.95);
+        send(value,"move",.4);
+        await frame();
+        assert(solid() && value.valueAsNumber<80,"Solid slider must still track a finger");
+        send(value,"up",.4);
+        send(button,"down",.5);
+        await frame();
+        assert(Math.abs(width(button.firstChild)-width(button))<.1 &&
+          +button.firstChild.style.getPropertyValue("--gl-pressure")===1,"Missing still button feedback");
+        send(button,"up",.5);
+        for (const [el,control] of [[group,picker],[field,toggle]]) {
+          send(el,"down",.25);
+          send(el,"move",.75);
+          await frame();
+          assert(!control.layers.some(layer=>layer.enabled()),"Reduced selection exposed a raised lens");
+          send(el,"up",.75);
+        }
+        await frame();
+        assert(field.checked && group.lastChild.ariaChecked==="true","Reduced selection lost a binding");
+      },
+      async restore() {
+        send(value,"down",.4);
+        for (let n=0;n<60 && width(slider.thumb)<50;n++) await frame();
+        assert(width(slider.thumb)>50,"Standard lift did not return");
+        send(value,"cancel",.4);
+        await frame();
+        assert(solid(),"Cancelled slider retained its lens");
+      },
+      destroy() { for (const c of [action,toggle,picker,slider]) c.destroy(); host.remove(); }
+    };
+  },src);
+  try {
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await fixture.evaluate(f=>f.start());
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await fixture.evaluate(f=>f.reduced());
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await fixture.evaluate(f=>f.restore());
+  } finally {
+    await fixture.evaluate(f=>f.destroy());
+    await fixture.dispose();
+    await page.emulateMedia({reducedMotion:null});
+  }
 }

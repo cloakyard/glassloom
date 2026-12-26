@@ -20,7 +20,10 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
   function draw(now) {
     frame = 0;
     const still = reduced.matches || instant;
-    const {lift:pressure,moving} = native.matches ? {lift:0} : still ? {lift:Number(held)} : spring.sample(now);
+    // SwiftUI retains the resting solid cap under Reduce Motion. An
+    // explicit zero-duration spring can still request instant magnification.
+    const {lift:pressure,moving} = native.matches || reduced.matches ? {lift:0}
+      : instant ? {lift:Number(held)} : spring.sample(now);
     const lift = Math.max(0,pressure);
     const live = el.dataset.lift!==undefined;
     // The 252 pt SwiftUI rail moved about 5 pt at the held end and
