@@ -276,7 +276,7 @@ export function tabDockLayers(dock, options = {}) {
     // three-tab bar lifts an 89 × 52 slot to about 116 × 75 points.
     let extra = geometry.overhangX;
     if (autoWidth && geometry===direct) extra = Math.max(overhangX,Math.min(.26,.415*grip.height/grip.width));
-    if (autoWidth && geometry===tablet) extra = Math.min(.24,16/(grip.width+6));
+    if (autoWidth && geometry===tablet) extra = Math.min(.21,16/(grip.width+6));
     const sx = (1+extra*lift)*(1+strain);
     const overY = geometry===direct && options.overhangY===undefined
       ? Math.min(overhangY,15/(grip.height+6)) : geometry.overhangY;

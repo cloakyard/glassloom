@@ -264,15 +264,15 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const x = grip.left+offset;
     let box = grip;
     if (slots) {
-      // A hold one third of the way across still fits the first title.
-      // By two thirds it fits the second. Ease between the shoulders
+      // A hold 40% of the way across still fits the first title.
+      // By 60% it fits the second. Ease between the shoulders
       // without shifting the centre or restarting a timer on reversal.
       const center = x+grip.width/2;
       let i = 0;
       while (i+1<slots.length && center>slots[i].center) i++;
       const a = slots[Math.max(0,i-1)], b = slots[i];
       const span = b.center-a.center;
-      const range = spring.widthTransition ?? 1/3;
+      const range = spring.widthTransition ?? .2;
       const t = span ? Math.max(0,Math.min(1,.5+((center-a.center)/span-.5)/range)) : 0;
       drag.face.width = a.box.width+(b.box.width-a.box.width)*t*t*(3-2*t);
       box = drag.face;

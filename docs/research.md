@@ -844,9 +844,17 @@ Using the same masks and pauses as above, the taller lens, corrected rays and re
 | Layout | Whole lens · `6c1cb52a` → revised | Inner 9 pt | Lips |
 | --- | ---: | ---: | ---: |
 | Phone | 15.26 → 13.26 | 20.15 → 17.82 | 21.12 → 15.22 |
-| Tablet | 14.20 → 12.58 | 18.40 → 15.58 | 17.88 → 13.34 |
+| Tablet | 14.20 → 12.36 | 18.40 → 15.09 | 17.88 → 13.44 |
 
-The phone held at 116 × 75 px through both outward pulls. Software WebGL 2 and WebGPU differed by at most one channel level across 32 paired frames. For the centered Routes label, solid ink against the adjacent face measured at least 4.65∶1 at rest and full lift over black in light appearance and white in dark appearance. This spot check excludes antialiased edges, custom colors and moving text.
+The phone held at 116 × 75 px through both outward pulls. Software WebGL 2 and WebGPU differed by at most one channel level across 48 paired frames, including the two-direction holds below. For the centered Routes label, solid ink against the adjacent face measured at least 4.65∶1 at rest and full lift over black in light appearance and white in dark appearance. This spot check excludes antialiased edges, custom colors and moving text.
+
+#### Approaching a tab from either direction
+
+The [two-direction study](https://github.com/cloakyard/glassloom/actions/runs/51897484967) added touch holds at 40% and 60% of the Map–Routes span on the iPhone 17 and iPad (A16) simulators, both on 26.5 (23F77). In each appearance a drag from Routes ended on the same page as a drag from Map at the same position. The binding stayed unchanged until release. Chromium, Firefox and WebKit each matched all 1,784 delivered selections and 56 release checks.
+
+On the iPad the distance between the bright arcs measured 86–87 pt at 40% and 108–109 pt at 60%, excluding the lettering. The Web lens now changes width over the middle fifth. In Chromium the outer bounds measured 87.1 and 108.5 px in either direction. The inset reflection and outer bounds can differ by a pixel. The exact curve between the pauses and the moving rim on physical devices remain unverified.
+
+Across these eight frames per layout, whole-lens error against SwiftUI fell from 15.55 to 14.10 on tablet and 18.49 to 17.84 on phone, starting from `6c1cb52a`. The phone rim needs another pass. Its inner 9 pt improved from 30.92 to 28.48 in light appearance and worsened from 23.81 to 26.37 in dark appearance. At the original one-third and two-thirds holds, the phone’s top and bottom highlights were 1–1.3 pt closer together in the new recordings. A single fixed height does not match both runs.
 
 ### Web button pressure
 

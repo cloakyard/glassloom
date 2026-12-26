@@ -100,10 +100,12 @@ The press spring adds 3 px per edge by default. The table shows the additional e
 | Input and layout | Extra width | Extra height | Bar spread | Zoom |
 | --- | --- | --- | --- | --- |
 | Touch or pen, phone or short | 15.5–26% | Up to 15 px, capped at 25% | 5% | 1.17× |
-| Touch or pen, tablet or wide | Up to 16 px, capped at 24% | 11.5% | 6.6% | 1.015× |
+| Touch or pen, tablet or wide | Up to 16 px, capped at 21% | 11.5% | 6.6% | 1.015× |
 | Mouse | 0 | 0 | 0 | Up to 1.14× |
 
-The bar widens around its center as space allows. The touch lens follows the expanded bar. On a phone the plate also grows by up to 1.5 px above and below the buttons. On tablets and wide layouts, the lens changes width in the middle third of the distance between tab centers. Set `adaptive.spring.widthTransition` to a fraction above 0 and up to 1 to adjust that interval. The lens follows the same path on reversal.
+The bar widens around its center as space allows. The touch lens follows the expanded bar. On a phone the plate also grows by up to 1.5 px above and below the buttons.
+
+On tablets and wide layouts, the lens keeps the first tab’s width for 40% of the distance between centers. It eases to the second width over the next 20% and follows the same path on reversal. Set `adaptive.spring.widthTransition` to a fraction above 0 and up to 1 to adjust that interval. For example, `1 / 3` spreads the change over the middle third.
 
 Pulling past either end preserves the touch lens shape. The grip travels up to 5.5 px on phone and short layouts or 2.75 px on tablet and wide layouts. Bar spread shifts the lens slightly farther. Set `adaptive.spring.edgeTravel` to override the grip travel limit in pixels. Zero stops at the edge.
 

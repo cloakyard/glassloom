@@ -1454,18 +1454,18 @@ export async function checkPressMotion(page,src) {
               Math.abs(edge.width-rest.width)>.5 || Math.abs(edge.height-rest.height)>.5)
             throw Error("Tablet end pull changed shape "+[dir,rest.width,rest.height,travel,edge.width,edge.height]);
           const middle = sample("move",(left+right)/2), far = sample("move",left);
-          if (Math.abs(far.width-88)>1 || Math.abs(middle.width-(far.width+rest.width)/2)>1 ||
+          if (Math.abs(far.width-87)>1 || Math.abs(middle.width-(far.width+rest.width)/2)>1 ||
               center(view.getBoundingClientRect())!==right || dock.value!==view.id)
             throw Error("Unequal tabs lost their interpolated width or moved a target");
-          // The SwiftUI pauses use fractions of the measured centre span.
-          // Re-approach the first coordinate after changing direction.
-          const near = sample("move",left+(right-left)/3);
-          const across = sample("move",left+2*(right-left)/3);
-          const back = sample("move",left+(right-left)/3);
-          if (Math.abs(near.width-far.width)>.5 || Math.abs(across.width-rest.width)>.5 ||
-              Math.abs(back.width-near.width)>.5 || Math.abs(center(back)-center(near))>.5 ||
-              Math.abs(center(near)-(2*center(far)+center(rest))/3)>.6)
-            throw Error("Tablet changed width outside the crossing or lost the grip on reversal");
+          // The iPad holds still fit their own label at 40% and 60%.
+          // Return through the same coordinates from the opposite side.
+          for (const fraction of [.4,.6,1,.6,.4]) {
+            const hold = sample("move",left+(right-left)*fraction);
+            const x = center(far)+(center(rest)-center(far))*fraction;
+            const width = fraction<.5 ? far.width : rest.width;
+            if (Math.abs(hold.width-width)>.5 || Math.abs(center(hold)-x)>.6)
+              throw Error("Tablet lost the held width or grip "+[dir,fraction,hold.width,center(hold)]);
+          }
           sample("up",left);
           if (dock.value!==edit.id || frames.size) throw Error("Tablet release failed to settle");
         } finally {
