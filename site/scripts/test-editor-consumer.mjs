@@ -1742,13 +1742,20 @@ export async function checkPressMotion(page,src) {
           sample(800);
           send("down",from);
           sample(600);
+          // Halfway between centres is still on the long label. It must
+          // retain its width even after the finger stops. Cross the actual
+          // divider by just two pixels and let the outline keep moving.
           send("move",(from+to)/2);
+          sample(600);
+          if (rect().width!==long.width) throw Error("Long label shrank before the divider");
+          send("move",to-side*(short.width/2-2));
           const start = rect().width;
           sample(60);
           const part = rect().width;
-          sample(540);
+          sample(100);
           const half = rect().width;
-          if (start!==long.width || !(start>part && part>half) || Math.abs(half-105)>.1)
+          if (start!==long.width || !(start>part && part>half && half>short.width) ||
+              part<long.width-(long.width-short.width)/4 || dock.value!==view.id)
             throw Error("Unequal drag skipped its intermediate width "+[size,dir,start,part,half]);
           send("move",to);
           if (Math.abs(rect().width-half)>.1) throw Error("Width snapped at the end");

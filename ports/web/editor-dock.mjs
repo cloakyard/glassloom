@@ -33,7 +33,11 @@ export function dockOptions(options) {
   // Both bars trail a slow 85 pt/s stroke by about 6 pt. At 520 pt/s
   // a moving grip can trail by 40 pt. Keep landing independent.
   spring.follow = createSpring({duration:spring.followDuration ?? Math.min(215,duration)});
-  spring.width = createSpring({duration:spring.widthDuration ?? Math.min(300,duration),bounce:spring.bounce});
+  const widthPeriod = spring.widthDuration ?? Math.min(300,duration);
+  spring.width = createSpring({duration:widthPeriod,bounce:spring.bounce});
+  spring.resize = ratio => ratio>1 && spring.widthDuration===undefined
+    ? createSpring({duration:widthPeriod*Math.min(2,ratio),bounce:spring.bounce})
+    : spring.width;
   spring.pull = createSpring({duration:spring.pullDuration ?? Math.min(300,duration),
     bounce:spring.pullBounce ?? spring.bounce});
   if (!Number.isFinite(lift) || lift < 0 || lift > 4)
@@ -482,9 +486,9 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   function sampleWidth(now) {
     const {resize,span} = drag;
     if (!resize || now>=resize.end) return {value:span,velocity:0};
-    return spring.width.sample(resize.value,span,resize.velocity,Math.max(0,now-resize.start));
+    return resize.wave.sample(resize.value,span,resize.velocity,Math.max(0,now-resize.start));
   }
-  function slotWidth(center,contact) {
+  function slotWidth(center) {
     const {slots} = drag;
     let i = 0;
     while (i+1<slots.length && center>slots[i].center) i++;
@@ -495,28 +499,31 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     // pixel makes the trailing edge run backwards. Broaden the handoff
     // with the difference in widths, up to the full centre distance.
     const range = spring.widthTransition ?? (span ? Math.min(1,Math.max(.2,1.5*Math.abs(change)/span)) : .2);
-    if (drag.timed && range<=.5) {
-      const slot = contact<slots[0].box.left ? slots[0] : contact>=slots.at(-1).box.right ? slots.at(-1)
-        : slots.find(({box})=>contact>=box.left && contact<box.right);
-      return slot?.box.width ?? drag.span;
-    }
     const t = span ? Math.max(0,Math.min(1,.5+((center-a.center)/span-.5)/range)) : 0;
     return a.box.width+change*t*t*(3-2*t);
   }
-  function fitSlot(center,x,time) {
+  function fitSlot(contact,time) {
     // A sparse stroke can skip the entire last tab on an end pull.
     // Clamp only the outline. The release still uses the real hit test.
-    const width = slotWidth(center,x);
+    const {slots} = drag;
+    const slot = contact<slots[0].box.left ? slots[0] : contact>=slots.at(-1).box.right ? slots.at(-1)
+      : slots.find(({box})=>contact>=box.left && contact<box.right);
+    const width = slot?.box.width ?? drag.span;
     if (width===drag.span) return;
     const start = Math.max(drag.time,time);
     const {value,velocity} = sampleWidth(start);
     drag.span = width;
     const distance = value-drag.span;
+    // For a fixed damping ratio, peak speed scales with distance / period.
+    // Give changes larger than a tab height proportionally more time,
+    // up to two periods. An explicit duration always wins.
+    const ratio = Math.abs(distance)/Math.max(1,drag.grip.height);
+    const wave = spring.resize(ratio);
     // Bound the carry on a reversal. firstZero measures a positive
     // displacement, so reflect the velocity as well on an expansion.
-    const speed = Math.sign(velocity)*Math.min(Math.abs(velocity),Math.abs(distance)*spring.width.omega);
-    drag.resize = spring.width.omega && distance ? {value,velocity:speed,start,
-      end:start+spring.width.firstZero(Math.abs(distance),Math.sign(distance)*speed)} : null;
+    const speed = Math.sign(velocity)*Math.min(Math.abs(velocity),Math.abs(distance)*wave.omega);
+    drag.resize = wave.omega && distance ? {wave,value,velocity:speed,start,
+      end:start+wave.firstZero(Math.abs(distance),Math.sign(distance)*speed)} : null;
   }
   function advance(now) {
     if (!drag?.trail && !drag?.resize) return false;
@@ -588,17 +595,23 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     if (delta || release || drag.catching) {
       if (drag.timed) {
         if (reduced.matches) drag.span = (drag.target ?? drag.start).box.width;
-        else fitSlot(at+grip.width/2,drag.origin+dx,time);
+        else fitSlot(drag.origin+dx,time);
       }
       if (drag.follow && !reduced.matches) {
         const point = sampleGrip(time);
         // One large input step must not strand the lens. During a
         // continuous sweep, allow the critical spring's steady lag
         // (2v / omega) plus one time constant of travel between inputs.
-        // Keep the tighter limit until the lens itself has gained speed.
+        // The lens can be momentarily still while the finger is already
+        // travelling back. Keep room for both velocities until they decay.
         const omega = spring.follow.omega;
         const step = Math.min(12,grip.width*.15);
-        let gap = Math.max(step,Math.min(44,grip.width*.6,3*Math.abs(point.velocity)/omega));
+        // A burst at one timestamp has distance but no sustained travel.
+        // Admit finger speed over the first spring time constant.
+        drag.firstTravel ??= time;
+        const elapsed = Math.max(0,time-drag.firstTravel);
+        const speed = Math.max(Math.abs(drag.speed)*Math.min(1,elapsed*omega/1000),Math.abs(point.velocity));
+        let gap = Math.max(step,Math.min(44,grip.width*.6,3*speed/omega));
         if (drag.catching) {
           // Continue the approach to a newly pressed tab from the
           // displayed centre. Don't teleport it into the tracking band.
