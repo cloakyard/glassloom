@@ -188,6 +188,14 @@ final class TouchTests: XCTestCase {
         // the committed destination without waiting for the lens to settle.
         sweep(0, 2, 360, 0, "flick-forward")
         sweep(2, 0, 360, 0, "flick-back")
+        // Repeat the short stroke to recover samples lost to video frame
+        // drops. Bracket it with two speeds outside the calibration set.
+        sweep(0, 2, 240, 0, "medium-forward")
+        sweep(2, 0, 240, 0, "medium-back")
+        sweep(0, 2, 360, 0, "repeat-forward")
+        sweep(2, 0, 360, 0, "repeat-back")
+        sweep(0, 2, 520, 0, "fast-forward")
+        sweep(2, 0, 520, 0, "fast-back")
     }
 
     private func menu(_ appearance: String) {

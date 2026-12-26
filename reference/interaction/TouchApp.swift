@@ -103,19 +103,22 @@ final class TouchApplication: UIApplication {
             // entire drag was delivered together. Identify this fixture's
             // rail by its starting position, independent of that state.
             let slider = points.first.map { abs($0.y - window.bounds.midY - 80) <= 22 } == true
+            let trackRelease = slider || tabPosition
+            let interval: Duration = trackRelease ? .milliseconds(16) : .milliseconds(100)
+            let limit: TimeInterval = tabPosition ? 0.4 : 0.6
             Task { @MainActor in
                 var result = points
                 let last = points.count - 1
                 var motion = [Release]()
                 repeat {
-                    try? await Task.sleep(for: slider ? .milliseconds(16) : .milliseconds(100))
+                    try? await Task.sleep(for: interval)
                     guard self.down == start else { break }
                     let elapsed = ProcessInfo.processInfo.systemUptime - released
                     let sample = Release(elapsed: elapsed, bindings: self.read(model))
                     if result[last].afterRelease == nil && elapsed >= 0.1 {
                         result[last].afterRelease = sample
                     }
-                    if !slider { break }
+                    if !trackRelease { break }
                     // Stamp the sample index beside the phase marker. Simulator
                     // movie timestamps can jump or repeat during the return.
                     // Keep this outside the chart and off the SwiftUI view tree.
@@ -127,7 +130,7 @@ final class TouchApplication: UIApplication {
                     if self.probe.superlayer == nil { window.layer.addSublayer(self.probe) }
                     CATransaction.commit()
                     motion.append(sample)
-                    if elapsed >= 0.6 {
+                    if elapsed >= limit {
                         result[last].releaseMotion = motion
                         break
                     }
@@ -325,6 +328,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "tabPositionProbe": tabs,
             "tabDirectionProbe": tabs,
             "tabSweepProbe": tabs,
+            "tabReleaseProbe": tabs,
             "reduceMotion": UIAccessibility.isReduceMotionEnabled,
             "reduceTransparency": UIAccessibility.isReduceTransparencyEnabled,
             "increaseContrast": window.traitCollection.accessibilityContrast == .high

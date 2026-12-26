@@ -28,6 +28,8 @@ for (const path of (await readdir(root,{recursive:true})).sort()) {
   if (conditions.tabPositionProbe) names.push("before-crossing","after-crossing");
   if (conditions.tabDirectionProbe) names.push("reverse-near","reverse-far","forward-near","forward-far");
   if (conditions.tabSweepProbe) names.push("reset-map","sweep-forward","sweep-back","flick-forward","flick-back");
+  if (conditions.tabReleaseProbe) names.push("medium-forward","medium-back","repeat-forward","repeat-back",
+    "fast-forward","fast-back");
   assert.deepEqual(results.map(r=>r.name),names,path);
   assert.equal((await readdir(dir)).filter(f=>/^gesture-\d+\.json$/.test(f)).length,names.length,path);
   for (const [i,result] of results.entries()) {
@@ -106,6 +108,13 @@ async function replay({targets,results,conditions}) {
       const after = points.at(-1).afterRelease;
       if (after && targets[after.bindings.selection]?.label!==dock.value)
         throw Error(name+" selection differs after release");
+      if (conditions.tabReleaseProbe) {
+        const readings = points.at(-1).releaseMotion;
+        if (!(readings?.at(-1)?.elapsed>=.4)) throw Error(name+" missing settling samples");
+        for (const {elapsed,bindings} of readings)
+          if (targets[bindings.selection]?.label!==dock.value)
+            throw Error(name+" selection differs "+elapsed+" s after release");
+      }
       outcomes.push({value:dock.value,callbacks:changes.splice(0)});
     }
   } finally { dock.destroy(); }
