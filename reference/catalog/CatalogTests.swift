@@ -956,4 +956,98 @@ final class CatalogTests: XCTestCase {
         require(app.staticTexts["Level 0"])
         capture("Lower limit")
     }
+
+    func testEditingCommands() {
+        let app = launch("editingCommands")
+        let field = app.textFields.firstMatch
+        require(app.staticTexts["Unfocused"])
+        tap(field)
+        require(app.staticTexts["Editing"])
+        field.typeKey(.rightArrow, modifierFlags: .command)
+        field.typeText("X")
+        require(app.staticTexts["Name ShoreX"])
+        field.typeKey("z", modifierFlags: .command)
+        require(app.staticTexts["Name Shore"])
+        capture("Undo in the active field")
+        field.typeKey("z", modifierFlags: [.command, .shift])
+        require(app.staticTexts["Name ShoreX"])
+        tap(app.buttons["Done"].firstMatch)
+        require(app.staticTexts["Unfocused"])
+        XCTAssertEqual(field.value as? String, "ShoreX")
+        capture("Redo after ending focus")
+    }
+
+    func testTextCommands() {
+        let app = launch("textCommands")
+        let editor = app.textViews.firstMatch
+        require(app.staticTexts["Plain"])
+        tap(editor)
+        require(app.staticTexts["Editing"])
+        editor.typeKey(.rightArrow, modifierFlags: .command)
+        editor.typeKey("a", modifierFlags: .command)
+        require(app.staticTexts["All selected"])
+        editor.typeKey("u", modifierFlags: .command)
+        require(app.staticTexts["Underlined"])
+        require(app.staticTexts["Content Shore"])
+        capture("Underlined selection")
+        editor.typeKey("u", modifierFlags: .command)
+        require(app.staticTexts["Plain"])
+        require(app.staticTexts["All selected"])
+        editor.typeText("Hill")
+        require(app.staticTexts["Content Hill"])
+        XCTAssertFalse(app.staticTexts["All selected"].exists)
+        capture("Replaced selection")
+    }
+
+    func testPanelCommands() {
+        let app = launch("panelCommands")
+        let tablet = UIDevice.current.userInterfaceIdiom == .pad
+        let pin = app.buttons["Pin stop"]
+        let close = app.buttons["Close options"]
+        if !tablet { tap(app.buttons["Open detail"]) }
+        tap(app.buttons["Reset layout"])
+        let routes = app.staticTexts["Routes"]
+        let show = app.buttons["Show Sidebar"].firstMatch
+        if tablet {
+            // A restored scene can still have a collapsed sidebar. Establish
+            // the starting state using the actual navigation control.
+            if show.exists { tap(show) }
+            require(routes)
+            XCTAssertTrue(routes.isHittable)
+        }
+        require(app.staticTexts["Options hidden"])
+        tap(pin)
+        require(app.staticTexts["Pins 1"])
+        let from = pin.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        from.press(forDuration: 0.45, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 180)),
+                   withVelocity: 260, thenHoldForDuration: 0.25)
+        require(app.staticTexts["Pins 1"])
+        app.typeKey(.rightArrow, modifierFlags: [])
+        app.typeKey("s", modifierFlags: [.command, .control])
+        if tablet {
+            require(show)
+            XCTAssertFalse(routes.isHittable)
+        } else {
+            require(app.staticTexts["All columns"])
+            require(app.navigationBars.buttons.firstMatch)
+            XCTAssertFalse(app.buttons["Open detail"].isHittable)
+        }
+        capture("After sidebar shortcut")
+        app.typeKey("i", modifierFlags: [.command, .control])
+        require(close)
+        capture("Inspector via shortcut")
+        app.typeKey("i", modifierFlags: [.command, .control])
+        XCTAssertTrue(close.waitForNonExistence(timeout: 5))
+        require(app.staticTexts["Options hidden"])
+        if tablet {
+            app.typeKey("s", modifierFlags: [.command, .control])
+            require(routes)
+            XCTAssertTrue(routes.isHittable)
+        }
+        tap(app.buttons["More options"])
+        tap(close)
+        require(app.staticTexts["Options hidden"])
+        require(app.staticTexts["Pins 1"])
+        capture("Restored after dismissal")
+    }
 }

@@ -264,6 +264,16 @@ TESTS = {
     "testBoundedSlider": ("adjustment", {
         "Slider": "hold a stepped thumb, drag beyond each end and verify both limits",
     }),
+    "testEditingCommands": ("editingCommands", {
+        "TextEditingCommands": "focus a field and check undo, redo and focus release",
+    }),
+    "testTextCommands": ("textCommands", {
+        "TextFormattingCommands": "select all and toggle underline twice, checking the attributed text",
+    }),
+    "testPanelCommands": ("panelCommands", {
+        "SidebarCommands": "toggle the tablet sidebar and check compact detail stays in place on phone",
+        "InspectorCommands": "open and close with the shortcut, then repeat with the toolbar",
+    }),
 }
 TEST_PAGES = {name: page for name, (page, _) in TESTS.items()}
 INTERACTIONS = {target: action for _, targets in TESTS.values() for target, action in targets.items()}
@@ -317,7 +327,7 @@ def runtime():
 
 
 def build(folder, testing):
-    for source in ("Catalog.swift", "GesturePage.swift", "ResponsePage.swift", "AdaptivePage.swift", "CatalogTests.swift", "project.yml"):
+    for source in ("Catalog.swift", "GesturePage.swift", "ResponsePage.swift", "AdaptivePage.swift", "CommandPage.swift", "CatalogTests.swift", "project.yml"):
         shutil.copy(ROOT/"reference/catalog"/source, folder)
     subprocess.run(["xcodegen", "generate"], cwd=folder, check=True)
     subprocess.run(["xcodebuild", "-quiet", "-scheme", "Catalog", "-configuration", "Debug",

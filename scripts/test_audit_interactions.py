@@ -29,6 +29,9 @@ class InteractionAuditTests(unittest.TestCase):
         self.assertIn("dwell", rows["Button"]["scripted"])
         self.assertIn("transitions", rows["Button"]["scripted"])
         self.assertEqual(set(rows["EditButton"]["scripted"]), {"catalog"})
+        for name in ("InspectorCommands", "SidebarCommands", "TextEditingCommands", "TextFormattingCommands"):
+            self.assertEqual(rows[name]["staticFixture"]["scope"], "configured")
+            self.assertEqual(set(rows[name]["scripted"]), {"catalog"})
         self.assertEqual(rows["HelpLink"]["scripted"], {})
         self.assertTrue(rows["EditButton"]["rust"]["GlassButton::edit"].endswith("/button.rs"))
         with self.assertRaisesRegex(ValueError, "NewControl"):
@@ -66,6 +69,25 @@ class InteractionAuditTests(unittest.TestCase):
             files[-1].write_text(json.dumps(report))
             with self.assertRaisesRegex(ValueError, "Test plan"):
                 passed(files)
+
+    def test_archived_catalog_sessions_preserve_their_own_launch_receipts(self):
+        directory = audit.ROOT / "evidence/interaction/apple-27/catalog"
+        files = [directory / f"{family}.json" for family in ("iPhone", "iPad")]
+        for path in files:
+            report = json.loads(path.read_text())
+            sessions = report["sessions"]
+            cases = [case for session in sessions for case in session["tests"]]
+            self.assertCountEqual(cases, list(report["plan"]))
+            for session in sessions:
+                self.assertTrue(session["sourceRevision"])
+                self.assertEqual(session["status"], {"light": 0, "dark": 0})
+            for mode in ("light", "dark"):
+                run = report["modes"][mode]
+                self.assertEqual(set(run["conditions"]), set(cases))
+                self.assertEqual(run["tests"], dict.fromkeys(cases, "Passed"))
+                self.assertTrue(run["matchingConditions"])
+        for name, records in audit.catalog_results(files).items():
+            self.assertTrue(audit.passed_catalog(records), name)
 
     def test_shared_helpers_exclude_their_definitions(self):
         users = dict(audit.shared_calls())

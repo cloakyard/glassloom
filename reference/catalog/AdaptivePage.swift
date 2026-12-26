@@ -155,7 +155,7 @@ struct AdaptivePage: View {
                 }
             } onDocumentOpen: { _ in Text("Unexpected document") }
                 .overlay(alignment: .bottom) { Text("Attempts \(attempts)").padding().allowsHitTesting(false) }
-        default: fatalError("Unknown catalog page \(page)")
+        default: CommandPage(page: page)
         }
     }
 
