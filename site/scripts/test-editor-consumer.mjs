@@ -1660,8 +1660,8 @@ export async function checkPressMotion(page,src) {
         }
         try {
           // The outline follows a different clock from center travel.
-          // The bottom and top bars flex in opposite directions for
-          // the same physical switch, including with mirrored controls.
+          // A fresh press widens both bars even when the controls
+          // are mirrored. Signed sweeps belong to continuous drags.
           send("down",to,edit);
           const switchMotion = dock.indicator.getAnimations()[0];
           switchMotion.pause();
@@ -1670,28 +1670,24 @@ export async function checkPressMotion(page,src) {
             sample(dt);
             return {sweep:dock.sweep,height:face.getBoundingClientRect().height};
           };
-          const sign = size===340 ? -side : side;
-          const opening = seek(40,40), crest = seek(166,126);
-          // Isolate the change in area from the change in slot width.
-          // At the phone's neutral crossing both axes contract, even
-          // though the travelling grip is still resizing underneath.
-          seek(220,54);
+          const opening = seek(40,40);
+          // Compare the early compression at identical slot width.
+          seek(100,60);
           const middle = face.getBoundingClientRect();
           const control = tabDockLayers(dock,{switchCompression:0});
           try {
             control[0].material(box,2,false);
             const baseline = face.getBoundingClientRect();
             const ratios = [middle.width/baseline.width,middle.height/baseline.height];
-            if (ratios.some(r=>size===340 ? !(r>.95 && r<.98) : Math.abs(1-r)>.001))
-              throw Error("Unexpected compression crossing "+[size,dir,...ratios]);
+            if (ratios.some(r=>size===340 ? !(r>.98 && r<.995) : Math.abs(1-r)>.001))
+              throw Error("Unexpected switch compression "+[size,dir,...ratios]);
           } finally { for (const layer of control) layer.destroy(); }
-          // The rebound of this one-slot phone switch should be
-          // visibly softer than its first crest, including in RTL.
-          const comingBack = seek(309,89), rest = seek(600,291);
-          if (opening.sweep!==0 || crest.sweep*sign<.35 || comingBack.sweep*sign>=0 || rest.sweep!==0 ||
-              (size===340 && Math.abs(comingBack.sweep)>.8*Math.abs(crest.sweep)) ||
-              dock.compression!==0 ||
-              (rest.height-crest.height)*sign<1 || (comingBack.height-rest.height)*sign<=0 ||
+          const crest = seek(166,66);
+          const turn = size===340 ? 510 : 390;
+          const comingBack = seek(turn,turn-166), rest = seek(800,800-turn);
+          if (opening.sweep<0 || opening.sweep>=crest.sweep || crest.sweep<.35 ||
+              comingBack.sweep>=0 || -comingBack.sweep>=crest.sweep || rest.sweep!==0 ||
+              dock.compression!==0 || rest.height-crest.height<1 || comingBack.height<=rest.height ||
               dock.value!==view.id || center(edit.getBoundingClientRect())!==to)
             throw Error("Touch switch lost its lift, rebound or fixed target "+
               JSON.stringify({size,dir,opening,crest,comingBack,rest}));

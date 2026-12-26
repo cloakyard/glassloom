@@ -126,6 +126,15 @@ Each run creates a temporary simulator, records both appearances, deletes that s
 
 Start with **29 · press-first**. Step through the return to Map with the arrow keys. Compare **27 · press-back** for a shorter switch. Toggle the lens and bar separately. For **right-edge** and **left-edge**, select **After lift**. The viewer matches the first recorded frame for each visible clock mark and skips missing marks. During a drag the marker tracks position, so use the original movie for the moving finger. The outlines measure geometry. Verify optical effects and display timing on hardware.
 
+To measure the horizontal rim on the four held switches, keep a review from the baseline Web build. Replay the same contacts with the new package on the same browser. Substitute the original recording and review directories below.
+
+```sh
+node site/scripts/replay-tab-input.mjs "$recording" webkit "$recording/after.json"
+python3 scripts/measure-tab-press.py "$review" --compare "$recording/after.json" --json "$recording/press.json"
+```
+
+Review the omitted frames, each direction and the first 100 ms separately. The score pairs exact fixture timestamps and estimates the curved sides from native pixels. Reserve a second, independent recording for validation. Add `--held-out` only when neither model was tuned on that recording.
+
 ### Check the development packages on Mac
 
 Use a full `dev` checkout with [the macOS build tools](#macos-setup), Python 3.11 or newer and Node.js. Run from the repository root in a graphical session with Accessibility access for the terminal running the slider check. Choose a new directory for each rehearsal. This builds both desktop source trees and tests the packaged macOS app locally without publishing.
@@ -467,7 +476,7 @@ function attachTabs(tabs, editor, options) {
 Pass the tab bar, the editor container and the surface options (`art`, `canvas`, `shader`, `paintBackdrop` and any lower `layers`). Call the returned cleanup function before removing the view. [Field Notes](../ports/web/example/editor.mjs) also supplies a painter for its icons.
 
 - **Drag across unequal labels.** `followDuration` controls touch tracking and `widthDuration` controls resizing, both in milliseconds. An explicit `widthTransition` uses distance instead of the resize spring.
-- **Press another tab.** On phone and short layouts, the lens contracts briefly as its stretch reverses. Neighboring tabs rebound less than a two-tab jump. Set `switchCompression: 0` to remove that contraction. An explicit `elasticity` replaces the directional response.
+- **Press another tab.** The lens widens on a fresh press in either direction. On phone and short layouts, a brief compression fades during the opening. Set `switchCompression: 0` to remove that contraction. An explicit `elasticity` replaces both effects.
 - **Pull beyond either end.** `adaptive.spring.edgeTravel` limits how far the grip moves beyond the end. The layer option `plateTravel` controls the bar’s flex separately. Neither moves the buttons.
 
 Check cancellation, a second touch during the return and Reduce Motion. [Lens options and defaults](../ports/web/README.md#magnify-labels-under-a-moving-tab) · [Compare a SwiftUI recording](#compare-tab-motion-on-mac)

@@ -24,8 +24,9 @@ export function dockOptions(options) {
     const wave = createSpring({duration:spring.switchShapeDuration ?? period,bounce});
     return {wave,delay,end:wave.firstZero(0,wave.omega,true)};
   }
-  // On the phone the return stroke is almost as large as the first.
-  spring.phoneOutline = outline(duration,pressPeriod/5,.925);
+  // The compact bar starts flexing with pressure and stays wide after
+  // arrival. The top bar rises later and completes its rebound sooner.
+  spring.phoneOutline = outline(duration*2,0,.85);
   spring.tabletOutline = outline(duration*1.3,pressPeriod/4,.75);
   // The two touch bars trail a steady 85 pt/s stroke by about 6 pt.
   // Independent of the longer spring that lands on a destination.
@@ -106,8 +107,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       impulse = undefined;
       return;
     }
-    // Pressure opens the glass before the directional change becomes
-    // visible. Preserve the last painted shape through a second touch.
+    // Preserve the last painted shape through a second touch.
     if (impulse.from || impulse.compression) {
       const carry = Math.exp(-elapsed/65);
       outline = impulse.from*carry;
@@ -115,17 +115,11 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     }
     if (!t) return;
     const wave = curve.wave.sample(0,0,speed,t);
-    if (impulse.tablet) {
-      outline += wave.value*pressure**4;
-      return;
-    }
-    // Adjacent phone switches have a similar first crest, but less
-    // rebound than a two-slot trip. Ease the loss in from zero velocity.
-    const phase = t/curve.end;
-    outline += wave.value*pressure*(1-(1-impulse.reach)*phase*phase);
-    // Both axes contract through the neutral crossing. Use the phase
-    // of the same oscillation so skipping a paint cannot shift the peak.
-    compression = Math.min(1,compression+impulse.load*pressure*4*phase*(1-phase));
+    outline += wave.value*(impulse.tablet ? pressure**4 : pressure);
+    // Unload the compact bar as it opens. Arrive at the first crossing
+    // with zero compression and zero compression speed.
+    const remaining = Math.max(0,1-2*t/curve.end);
+    compression = Math.min(1,compression+impulse.load*pressure*remaining**2);
   }
   function relaxOutline(now) {
     if (impulse?.speed) impulse = outline || compression
@@ -188,14 +182,13 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     switchAt(now,distance,width,tablet) {
       const curve = tablet ? spring.tabletOutline : spring.phoneOutline;
       if (!curve.wave.omega || !distance || !spring.lift) return;
-      // Held switches on the bottom phone bar compress going right.
-      // The top tablet bar widens in that direction. On both layouts
-      // the physical displacement includes any change in slot width.
+      // Both 27.3 bars widen on a new press in either direction.
+      // Travel between slot centers sets the impulse. Only the drag
+      // term carries signed finger velocity.
       const slots = Math.abs(distance)/Math.max(1,width);
-      const load = tablet ? 0 : Math.min(1,slots);
-      const amount = tablet ? Math.min(2,slots) : -1.15*load;
-      const speed = Math.sign(distance)*amount*curve.wave.omega;
-      impulse = {start:now,from:outline,compression,curve,tablet,speed,load,reach:Math.min(1,slots/2)};
+      const amount = Math.min(tablet ? 2 : 1,slots);
+      const speed = amount*curve.wave.omega;
+      impulse = {start:now,from:outline,compression,curve,tablet,speed,load:tablet ? 0 : amount};
     },
     press(box,started = win.performance.now(),glideLift) {
       if (!spring.lift || !spring.duration) return;
