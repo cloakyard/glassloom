@@ -917,6 +917,8 @@ For each dark recording, take the brightest outer rim across the middle 12 pixel
 
 The [browser replay](https://github.com/cloakyard/glassloom/actions/runs/51915269904) checked selection and callbacks over 100 gestures per browser, including 1,944 readings after lift. The [component tests](../site/scripts/test-editor-consumer.mjs) also interrupt a switch between 52 and 158 px labels, reverse the pull, and check fixed hit targets in both reading directions.
 
+In the same iPhone 17 dark recording, the left pull’s plate measured about 64 pt tall at release and 60 ms later, then 62 pt at 133 ms. The [desktop tab view](../crates/glassloom/src/navigation/lens.rs) uses the press spring for this rise and a separate spring for the horizontal pull. Its default direct touch resistance follows the tablet curve. The Rust tests check geometry and timing. Matching desktop touch recordings remain open.
+
 ### Web button pressure
 
 With the default pointer scale of 1, a held button stops requesting frames once the remaining spring motion is hidden by the tint limit and any later pressure change is below 0.001. A release still samples the analytical spring. A face configured to grow keeps its visible overshoot.

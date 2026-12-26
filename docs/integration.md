@@ -1321,11 +1321,15 @@ Use `.pop()` for Back. It returns `None` at the root. Save the vector from `.pop
 
 The [two-tab example](../crates/glassloom/examples/navigation/scene.rs) keeps the selected tab, folder and path in the host. Pass the selected key to `GlassTabView::new`, update it in the callback and call `cx.notify()`. Add each page with `.tab(GlassTab::new(key, title, build))`. Use unique, stable keys. On Windows, UI Automation clients can read the selected tab and use `SelectionItem.Select()` to switch pages. Selecting the current tab keeps the path and does not call the selection handler again. Only the selected builder runs. When activating a focused `GlassNavigationLink` removes it from the page, Glassloom moves focus through the remaining tab order. Give distinct controls stable IDs and keep Back mounted when it survives the page change. In a flat view a missing tab key leaves the body empty. Keep any state you need after switching tabs in the host or a retained entity.
 
-Both desktop tab layouts use `GlassTabLens`. Drag across two labels to preview the destination. A fast sweep stretches the lens slightly. Pause to let it round out, or flick to carry speed into the landing. The lens resists a pull past either end. The page changes only on release over a tab. A gap or cancellation returns the lens to the host selection.
+Both desktop tab layouts use `GlassTabLens`. Drag across unequal labels to see the lens resize. Slide a finger past either end and the bar stretches toward it, then compresses on return. The page changes only on release over a tab. A gap or cancellation returns the lens to the host selection.
 
 Leave the lens unset for automatic sizing. A mouse adds 3 points per edge and magnifies the label under the center up to 1.14×. The label returns to its normal size at the tab boundary. Touch adds 21% to the width and 37% to the height and magnifies up to 1.17×. Neither changes the hit targets.
 
 Use `.tab_lens(GlassTabLens { magnification: 1.10, ..Default::default() })` to set one size and timing for both input methods. `GlassTabLens::default()` uses the touch dimensions and a 350 ms spring period. Set `duration` to `Duration::ZERO` for instant placement. The [Web equivalent](../ports/web/README.md#magnify-labels-under-a-moving-tab) uses two layers on one surface.
+
+In [0.3 from source](#try-glassloom-03), call `.tab_elasticity(GlassTabElasticity { plate_travel: px(0.), ..Default::default() })` to keep the backing still while the lens moves. By default the bar can grow up to 3 logical pixels taller on press or wider on pull. The lens can travel another 2.75 logical pixels past an end tab’s center. Set `edge_travel` to zero to disable the pull while keeping the press.
+
+`GlassTabElasticity::follow_duration` controls the touch trail (180 ms) and `duration` controls resizing and rebound (300 ms). The lens period caps both. Mouse tracking stays direct.
 
 Give the view a bounded parent. Set `GlassNavigationSplitView::new(sidebar, detail).sidebar_width(px(176.))` to reserve a column. Pass `.detail_only(true)` to remove it and let the detail fill the view. See the [SwiftUI comparison](research.md#navigation-and-restoration) for the two-column baseline.
 

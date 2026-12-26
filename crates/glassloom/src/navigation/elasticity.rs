@@ -1,0 +1,196 @@
+//! Input-time springs for the moving outline and its backing plate.
+use super::*;
+use crate::{GlassSpring, GlassSpringSample};
+use gpui::{Bounds, point};
+use std::time::{Duration, Instant};
+
+/// Drag feedback for both layouts of [`GlassTabView`]. Values are independent
+/// of tab padding, label length and the size of the touch targets.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GlassTabElasticity {
+    /// Period of the critically damped touch follower. Zero removes its lag.
+    pub follow_duration: Duration,
+    /// Width and pull spring period, capped by [`GlassTabLens::duration`].
+    /// Zero fits the width immediately and removes the pull response.
+    pub duration: Duration,
+    /// Maximum touch travel beyond an outer tab center. Zero also prevents
+    /// loading the plate. Mouse drags retain desktop pointer resistance.
+    pub edge_travel: Pixels,
+    /// Maximum rise in backing height on touch and change in width under
+    /// a pull. Zero fixes the plate without changing lens motion.
+    pub plate_travel: Pixels,
+}
+
+impl Default for GlassTabElasticity {
+    fn default() -> Self {
+        Self {
+            follow_duration: Duration::from_millis(180),
+            duration: Duration::from_millis(300),
+            edge_travel: px(2.75),
+            plate_travel: px(3.),
+        }
+    }
+}
+
+impl GlassTabElasticity {
+    pub(super) fn resolved(self) -> Self {
+        let default = Self::default();
+        let travel = |v: Pixels, fallback| {
+            if f32::from(v).is_finite() {
+                v.max(px(0.))
+            } else {
+                fallback
+            }
+        };
+        Self {
+            follow_duration: self.follow_duration,
+            duration: self.duration,
+            edge_travel: travel(self.edge_travel, default.edge_travel),
+            plate_travel: travel(self.plate_travel, default.plate_travel),
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum Axis {
+    Center,
+    Width,
+    Pull,
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct Response {
+    axis: Axis,
+    start: Instant,
+    from: GlassSpringSample,
+    target: f64,
+    period: Duration,
+}
+
+impl Response {
+    pub fn new(axis: Axis, value: f64, now: Instant) -> Self {
+        Self {
+            axis,
+            start: now,
+            from: GlassSpringSample {
+                value,
+                velocity: 0.,
+            },
+            target: value,
+            period: Duration::ZERO,
+        }
+    }
+
+    fn sample(self, now: Instant) -> GlassSpringSample {
+        let elapsed = now.saturating_duration_since(self.start);
+        let rest = GlassSpringSample {
+            value: self.target,
+            velocity: 0.,
+        };
+        let width = self.axis == Axis::Width;
+        if self.period.is_zero() || elapsed >= self.period.mul_f64(if width { 1. } else { 1.9 }) {
+            return rest;
+        }
+        let spring = match self.axis {
+            Axis::Center => GlassSpring::smooth(self.period),
+            _ => GlassSpring::new(self.period, 0.25).unwrap(),
+        };
+        let p = spring.sample(self.from.value, self.target, self.from.velocity, elapsed);
+        // A label fits at the first crossing. Only the backing plate rebounds.
+        if (width && (p.value - self.target) * (self.from.value - self.target) <= 0.)
+            || (self.axis == Axis::Center
+                && (p.value - self.target).abs() < 0.01
+                && p.velocity.abs() < 0.5)
+        {
+            rest
+        } else {
+            p
+        }
+    }
+
+    pub fn retarget(&mut self, target: f64, now: Instant, period: Duration) {
+        if self.target == target && self.period == period {
+            return;
+        }
+        let mut from = self.sample(now);
+        if self.axis == Axis::Width && !period.is_zero() {
+            let limit = (from.value - target).abs() * std::f64::consts::TAU / period.as_secs_f64();
+            from.velocity = from.velocity.clamp(-limit, limit);
+        }
+        *self = Self {
+            axis: self.axis,
+            start: now,
+            from,
+            target,
+            period,
+        };
+    }
+
+    // Limit the lag on a sparse step without cutting off the steady
+    // trail of a fast sweep. Use the velocity at the input timestamp.
+    pub fn follow(
+        &mut self,
+        target: Pixels,
+        width: Pixels,
+        limits: (Pixels, Pixels),
+        now: Instant,
+        period: Duration,
+    ) {
+        let x = f64::from(f32::from(target));
+        if self.target == x && self.period == period {
+            return;
+        }
+        self.retarget(x, now, period);
+        if period.is_zero() {
+            return;
+        }
+        let omega = std::f64::consts::TAU / period.as_secs_f64();
+        let span = f64::from(f32::from(width));
+        let step = (span * 0.15).min(12.);
+        let gap = (3. * self.from.velocity.abs() / omega)
+            .min(28.)
+            .min(span * 0.4)
+            .max(step);
+        // The velocity must respect the same limits as the displacement.
+        // Otherwise a fast flick can coast through an unloaded end.
+        let low = (x - gap).max(f64::from(f32::from(limits.0))).min(x);
+        let high = (x + gap).min(f64::from(f32::from(limits.1))).max(x);
+        self.from.value = self.from.value.clamp(low, high);
+        let at = self.from.value;
+        self.from.velocity = self
+            .from
+            .velocity
+            .clamp((low - at) * omega, (high - at) * omega);
+    }
+
+    pub fn pixels(self, now: Instant) -> Pixels {
+        px(self.sample(now).value as f32)
+    }
+
+    pub fn target(self) -> f64 {
+        self.target
+    }
+
+    pub fn moving(self, now: Instant) -> bool {
+        let p = self.sample(now);
+        p.value != self.target || p.velocity != 0.
+    }
+
+    pub fn plate(self, now: Instant, mut rect: Bounds<Pixels>, travel: Pixels) -> Bounds<Pixels> {
+        let p = self.sample(now);
+        let tension = p.value.clamp(-1., 1.);
+        let rate = p.velocity * self.period.as_secs_f64() / std::f64::consts::TAU;
+        // Same signed change in spring energy as the Web dock. The far
+        // shoulder anchors the plate while the pulled shoulder yields.
+        let flex = (0.15 * tension.abs() + 3.5 * tension * rate).clamp(-1., 1.) as f32;
+        let dx = travel
+            .min(rect.size.height * 0.1)
+            .min(rect.size.width * 0.1)
+            * flex;
+        let shift = dx * (2. * tension).clamp(-1., 1.) as f32 * 0.5;
+        rect.origin += point(shift - dx * 0.5, dx * 0.25);
+        rect.size.width += dx;
+        rect.size.height -= dx * 0.5;
+        rect
+    }
+}

@@ -35,6 +35,23 @@ fn configure_editors(window: &mut Window, cx: &mut App) {
 }
 
 #[test]
+fn adjusting_tab_springs_preserves_host_selection_and_content_inset() {
+    use glassloom::{GlassTab, GlassTabElasticity, GlassTabView, gpui::div};
+    let tabs = GlassTabView::new("tabs", 2usize, |_, _, _| unreachable!())
+        .tab(GlassTab::new(1, "Map", div))
+        .tab(GlassTab::new(2, "Saved places", div))
+        .bar_metrics(Default::default());
+    let inset = tabs.bar_layout().unwrap().content_inset;
+    let adjusted = tabs.tab_elasticity(GlassTabElasticity {
+        follow_duration: Duration::ZERO,
+        plate_travel: px(6.),
+        ..Default::default()
+    });
+    assert_eq!(adjusted.visible_selection(), Some(&2));
+    assert_eq!(adjusted.bar_layout().unwrap().content_inset, inset);
+}
+
+#[test]
 fn repeated_toolbar_commands_keep_the_last_valid_destination() {
     for duration in [Duration::ZERO, Duration::from_millis(280)] {
         let spring = GlassPairSpring {

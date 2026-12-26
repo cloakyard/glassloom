@@ -7,10 +7,12 @@ use gpui::{
 use std::rc::Rc;
 mod columns;
 mod dock;
+mod elasticity;
 mod lens;
 mod metrics;
 pub use columns::{GlassNavigationColumn, GlassNavigationSplitView, GlassNavigationVisibility};
 pub use dock::{GlassTabAccessoryPlacement, GlassTabSection};
+pub use elasticity::GlassTabElasticity;
 pub use lens::GlassTabLens;
 pub use metrics::{GlassTabBarLayout, GlassTabBarMetrics};
 
@@ -135,6 +137,7 @@ pub struct GlassTabView<K: Eq + Clone + Into<ElementId> + 'static> {
     select: Select<K>,
     dock: Option<dock::Dock>,
     lens: Option<GlassTabLens>,
+    elasticity: GlassTabElasticity,
 }
 
 impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
@@ -150,6 +153,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
             select: Rc::new(select),
             dock: None,
             lens: None,
+            elasticity: GlassTabElasticity::default(),
         }
     }
 
@@ -158,6 +162,12 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
     /// Neither profile changes layout or hit targets.
     pub fn tab_lens(mut self, lens: GlassTabLens) -> Self {
         self.lens = Some(lens);
+        self
+    }
+
+    /// Tune width changes and touch resistance without affecting the hit targets.
+    pub fn tab_elasticity(mut self, elasticity: GlassTabElasticity) -> Self {
+        self.elasticity = elasticity.resolved();
         self
     }
 
@@ -191,8 +201,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
             .rounded(px(6.))
             .text_size(px(13.))
             .line_height(px(16.))
-            .text_color(ink)
-            .bg(rgb(if night { 0x393939 } else { 0xdedede }));
+            .text_color(ink);
         #[cfg(gpui_accesskit)]
         let bar = bar.id("tab-list").role(gpui::Role::TabList);
         #[cfg(target_os = "windows")]
@@ -217,9 +226,19 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
         let lens = keys
             .iter()
             .position(|k| *k == self.selected)
-            .map(|current| lens::BarLens::new(&self.id, &keys, current, self.lens, w, _cx));
+            .map(|current| {
+                lens::BarLens::new(&self.id, &keys, current, self.lens, self.elasticity, w, _cx)
+            });
         let moving = lens.as_ref().is_some_and(|lens| lens.moving);
+        let fill = rgb(if night { 0x393939 } else { 0xdedede });
         let mut bar = bar.relative();
+        bar = if let Some(lens) = &lens {
+            bar.child(lens.backdrop(move |bounds, w, _| {
+                w.paint_quad(gpui::fill(bounds, fill).corner_radii(px(6.)));
+            }))
+        } else {
+            bar.bg(fill)
+        };
         for tab in self.tabs {
             let selected = tab.key == self.selected;
             if selected {

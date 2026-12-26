@@ -227,7 +227,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
             .iter()
             .position(|k| Some(k) == selected.as_ref())
             .unwrap_or_default();
-        let lens = lens::BarLens::new(&self.id, &keys, current, self.lens, w, cx);
+        let lens = lens::BarLens::new(&self.id, &keys, current, self.lens, self.elasticity, w, cx);
         let landing = lens::Landing::Dock {
             radius: m.selection_radius,
             opaque: dock.opaque,
@@ -395,6 +395,9 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
             }
             strip = strip.child(group.child(row));
         }
+        let plate = lens.backdrop(move |bounds, w, cx| {
+            surface.paint_with_calibration(bounds, w, crate::GlassCalibration::for_window(w, cx));
+        });
         strip =
             strip.child(lens.overlay(titles, self.select.clone(), Some(handle.clone()), landing));
         let select = self.select;
@@ -408,7 +411,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
             .p(m.padding)
             .rounded(m.radius)
             .text_color(ink)
-            .child(surface);
+            .child(plate);
         if let Some(build) = dock.accessory {
             if layout.accessory == Some(GlassTabAccessoryPlacement::Expanded) {
                 panel = panel.child(
