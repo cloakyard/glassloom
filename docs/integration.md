@@ -1331,6 +1331,8 @@ In [0.3 from source](#try-glassloom-03), call `.tab_elasticity(GlassTabElasticit
 
 `GlassTabElasticity::follow_duration` controls the touch trail (180 ms) and `duration` controls resizing and rebound (300 ms). The lens period caps both. Mouse tracking stays direct.
 
+On touch, a rightward drag widens the lens and a leftward drag makes it taller. `GlassTabElasticity::sweep` sets the maximum fractional width change (default 0.10, range 0–0.25). Zero keeps only the small shoulder movement. Use `..Default::default()` in existing struct literals or supply `sweep` explicitly.
+
 Give the view a bounded parent. Set `GlassNavigationSplitView::new(sidebar, detail).sidebar_width(px(176.))` to reserve a column. Pass `.detail_only(true)` to remove it and let the detail fill the view. See the [SwiftUI comparison](research.md#navigation-and-restoration) for the two-column baseline.
 
 The [Waypoints example](../crates/glassloom/examples/waypoints.rs) adds a middle pane with `.content(pages)` and gives the dividers stable identities with `.resizable("journals", on_resize)`. Run `cargo run --locked -p glassloom --example waypoints` or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example waypoints` on Linux. Narrow the window and use 1, 2 and 3 to switch destinations. Press R to mirror the layout and 0 to reset both widths.

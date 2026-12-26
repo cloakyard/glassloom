@@ -958,6 +958,19 @@ On Linux, tap for 67 ms, catch the lens at 141 ms, drag 10 px and release at 166
 
 The [desktop motion tests](../crates/glassloom/src/navigation/lens.rs) check that a second grip can catch a travelling lens without pulling the backing up to its height. They also cover catching a cancellation and lowering the lens while a paused drag finishes sliding. Native touch hardware still needs comparison.
 
+#### Changing direction and switching tabs
+
+In Chromium 161, hold the middle tab for 600 ms. Move 35 CSS px to one side, wait 32 ms and move 18 px past the starting point in the opposite direction. Across both directions on both layouts, the largest instantaneous width change fell from 21.25 px to less than 0.01 px. The height change fell from 17.28 px to less than 0.01 px. This compares the two sides of an input event at the same clock time. Desktop and Web use a 12 ms response to a decaying 65 ms impulse. These are tuning choices.
+
+In gestures 26–29 of the [press study](https://github.com/cloakyard/glassloom/actions/runs/51939111531), estimate width and height from the outer rims of every marked frame between 120 and 225 ms. Compare the rendered Web face in Chromium 161 at those times before and after adding the switch outline spring.
+
+| Simulator · 26.5 | Frames | Mean absolute width error | Mean absolute height error |
+| --- | ---: | ---: | ---: |
+| iPhone 17 | 8 | 5.7 → 4.1 pt | 8.5 → 4.3 pt |
+| iPad (A16) | 11 | 10.1 → 2.8 pt | 6.5 → 1.7 pt |
+
+These estimates use the same frames as calibration. The light phone switch from Map to Saved at 166 ms still disagrees with the model. Its width error increased from about 11 to 18 pt. In the 11 tablet samples before 100 ms, mean width error also rose slightly, from 2.5 to 2.6 pt. Physical display timing remains open.
+
 ### Web button pressure
 
 With the default pointer scale of 1, a held button stops requesting frames once the remaining spring motion is hidden by the tint limit and any later pressure change is below 0.001. A release still samples the analytical spring. A face configured to grow keeps its visible overshoot.
