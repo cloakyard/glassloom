@@ -1,6 +1,6 @@
 # Touch tab motion on 27.3
 
-See the [later turn study](turns/README.md) for uneven labels, changes of direction during the switch and the first frames after lift.
+The [independent release comparison](landing/README.md) covers the most recent changes after lifting from holds, sweeps and reversals. See the [earlier turn study](turns/README.md) for uneven labels, changes of direction during the switch and the first frames after lift.
 
 XCTest drove SwiftUI in both appearances on iPhone 17 at 3× and iPad (A16) at 2×, using iOS and iPadOS 27.3 simulators (24C64). These repeat recordings were reserved for validation. WebKit 27.2 replayed the contact packets on macOS 27.3.1. The table shows mean absolute horizontal errors in points.
 
