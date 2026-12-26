@@ -1,4 +1,5 @@
 //! A desktop push button with a live glass face and one action shared by its input paths.
+mod pressure;
 mod touch_lift;
 
 use crate::{
@@ -114,7 +115,7 @@ impl Tracking {
 
 struct ButtonState {
     feedback: Option<Box<crate::toolbar_highlight::Feedback>>,
-    touch_lift: Option<Box<touch_lift::Lift>>,
+    touch_lift: Option<Box<pressure::Lift>>,
     focus: FocusHandle,
     tracking: Tracking,
     target: HitTarget,

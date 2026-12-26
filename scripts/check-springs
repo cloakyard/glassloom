@@ -28,3 +28,4 @@ rustc --edition 2024 scripts/check-springs.rs -o "$work/check"
 "$work/check" < "$work/native"
 node scripts/check-springs.mjs < "$work/native"
 node scripts/check-springs-selection.mjs
+node scripts/check-button-load.mjs | "$work/check" --buttons
