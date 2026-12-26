@@ -106,6 +106,16 @@ def verify(root):
     return report
 
 
+def travel_errors(native, run):
+    # Compare the travel part of each leg, without padding the
+    # fast phases with the much longer stationary holds.
+    travel = {}
+    for name in LEGS:
+        a, b = [r.sample(name, center=True)[:20] for r in (native, run)]
+        travel[name] = round(float(np.abs(a-b).mean()), 3)
+    return travel
+
+
 def matrix(root, modes, detail=None):
     report = {"runs": {}, "summary": {}}
     for order in ("first", "reverse"):
@@ -119,12 +129,7 @@ def matrix(root, modes, detail=None):
             for mode in modes:
                 run, result = checked(path/mode, theme, mode)
                 scores = motion["score"]([native, run])
-                # Compare the travel part of each leg, without padding the
-                # fast phases with the much longer stationary holds.
-                travel = {}
-                for name in LEGS:
-                    a, b = [r.sample(name, center=True)[:20] for r in (native, run)]
-                    travel[name] = round(float(np.abs(a-b).mean()), 3)
+                travel = travel_errors(native, run)
                 result.update(timing(run), travel_mae_pt=travel, width_mae_pt=scores["mean_pt"])
                 if detail:
                     result.update(detail(run, mode))

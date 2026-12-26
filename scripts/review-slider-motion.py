@@ -3,6 +3,7 @@
 
 Supply --stepped and/or --continuous for the original recordings. To compare a
 revision, supply its --candidate-stepped and/or --candidate-continuous folder.
+Add --paired with a compare-slider-pacing archive to share a reference between builds.
 This reads the measured row from each frame. It never packs or changes a run.
 """
 import argparse
@@ -134,6 +135,26 @@ def study(root, stepped):
     return captures
 
 
+def shared_reference(root, stepped):
+    # In the alternating three-window study the two probes used the same
+    # schedule. Build identity comes from the archive, not a mode name.
+    hashes = json.loads((root / "builds.json").read_text())
+    if not hashes.get("before") or not hashes.get("after") or hashes["before"] == hashes["after"]:
+        raise ValueError("Expected two distinct probe builds")
+    variants = {"pairedPrior": {}, "pairedCandidate": {}}
+    for order in ("first", "reverse"):
+        for theme in ("light", "dark"):
+            key = f"{order}/{theme}"
+            folder = root / ("stepped" if stepped else "continuous") / key
+            native = recording(folder / "swiftui", theme, "swiftui", stepped)
+            for name, version in (("pairedPrior", "before"), ("pairedCandidate", "after")):
+                variants[name][key] = {
+                    "swiftui": native,
+                    "smooth-double": recording(folder / version, theme, "smooth-double", stepped),
+                }
+    return variants
+
+
 def write_report(studies, output):
     versions = {run["os"] for variants in studies.values() for study in variants.values()
                 for group in study.values() for run in group.values()}
@@ -151,6 +172,7 @@ def main():
     for name in ("stepped", "continuous"):
         parser.add_argument("--" + name, type=Path)
         parser.add_argument("--candidate-" + name, type=Path)
+    parser.add_argument("--paired", type=Path, help="Shared SwiftUI reference from compare-slider-pacing")
     parser.add_argument("--output", type=Path, default=Path("target/slider-motion.html"))
     args = parser.parse_args()
     if not (args.stepped or args.continuous) or args.output.suffix.lower() != ".html":
@@ -164,6 +186,8 @@ def main():
             studies[name] = {"prior": study(original, name == "stepped")}
             if candidate:
                 studies[name]["candidate"] = study(candidate, name == "stepped")
+            if args.paired:
+                studies[name].update(shared_reference(args.paired, name == "stepped"))
     write_report(studies, args.output)
     print(args.output)
 
@@ -229,7 +253,7 @@ canvas{display:block;width:100%;height:96px}
 #limit{color:var(--prior);font-weight:550}
 summary{color:var(--ink);min-height:44px;padding:11px 0;font-weight:580}
 details p{margin-bottom:10px;max-width:100ch}
-@media(max-width:1110px){.controls{grid-template-columns:repeat(3,minmax(0,1fr))}#lanes{grid-template-columns:repeat(2,minmax(0,1fr))}.card:only-child{grid-column:span 2}}
+@media(max-width:1110px){.controls{grid-template-columns:repeat(3,minmax(0,1fr))}#lanes{grid-template-columns:repeat(2,minmax(0,1fr))}.card:only-child,.card.native:first-child:nth-last-child(3){grid-column:span 2}}
 @media(max-width:610px){
  .heading p{font-size:.92rem}.heading{margin:13px 0}.choice{width:100%}.choice button{flex:1}
  .controls{grid-template-columns:1fr 1fr}.card{padding:12px}.card h2{font-size:.89rem;gap:5px}
@@ -237,7 +261,7 @@ details p{margin-bottom:10px;max-width:100ch}
  .meta{display:grid}.meta:first-of-type{gap:1px}.strip{margin:7px 0}canvas{height:80px}
  #chart{height:211px}.row{margin:14px 0 6px;gap:4px}select{font-size:.86rem}
 }
-@media(max-width:366px){.card h2{font-size:.8rem}#lanes{grid-template-columns:1fr}.card:only-child{grid-column:auto}}
+@media(max-width:366px){.card h2{font-size:.8rem}#lanes{grid-template-columns:1fr}.card:only-child,.card.native:first-child:nth-last-child(3){grid-column:auto}}
 @media(forced-colors:active){button,select{border:1px solid ButtonText}.choice [aria-pressed=true]{outline:2px solid Highlight}}
 </style>
 <body>
@@ -269,7 +293,7 @@ details p{margin-bottom:10px;max-width:100ch}
 <p>These Mac tests sent scripted mouse events to each window separately. Zero marks submission on the host clock. The time of each visible frame comes from ScreenCaptureKit. The fixtures ran at 2×. The two passes alternate launch order. They also swap order between light and dark.</p>
 <p>Each strip uses the original horizontal row 4 pt above the track, across a 200 pt crop. The first and last pixels that differ from the left background by more than 15 RGB levels in any channel mark the edges. Their midpoint gives the position. The span gives the width. Edge rounding and changes in shading affect these estimates.</p>
 <p>Travel is signed and measured from the last frame before the first drag command. For a reversal the origin is the start of the outward drag. The graph holds each reading until the next captured frame. Lines between levels indicate a new observation. No motion is inferred between frames. The scrubber advances in milliseconds and playback runs at one-eighth speed.</p>
-<p>Each SwiftUI trace belongs to the same pass and appearance as the GPUI trace beside it. The command intervals can differ between runs. A comparison includes separate SwiftUI recordings for the original and candidate builds when both are available. The normal Metal window uses three drawables. Double buffering limits it to two. Choose Reduced under Pass for the stepped GPUI control override.</p>
+<p>Each SwiftUI trace belongs to the same pass and appearance as the GPUI trace beside it. The command intervals can differ between runs. Shared reference compares both builds with one SwiftUI recording made between them. The full runs each have their own SwiftUI reference. The normal Metal window uses three drawables. Double buffering limits it to two. Choose Reduced under Pass for the stepped GPUI control override.</p>
 <p>The first timing value belongs to the selected gesture. The median pools that gesture across the available passes and appearances for this tracking mode. For stepped travel it includes all eight drags per pass. A missing crossing contributes no timing estimate. The count shows measured timings out of all attempts.</p>
 <p>The slider’s value can update before the thumb moves on screen. This review measures visible motion and does not measure physical input latency, touchscreen behavior, display scanout or accessibility output. A single pass can be affected by capture timing and system load.</p>
 </details></footer>
@@ -279,7 +303,7 @@ const $=id=>document.getElementById(id);
 const {os,studies}=JSON.parse($("trace").textContent);
 const chart=$("chart"), cursor=$("cursor");
 const displays={stepped:"Stepped",continuous:"Continuous",light:"Light",dark:"Dark",first:"First",reverse:"Second",reduced:"Reduced",
-  prior:"Original",candidate:"Candidate",both:"Both",smooth:"Smooth · default","smooth-double":"Smooth · double",
+  prior:"Original",candidate:"Candidate",both:"Both full runs",shared:"Shared reference",smooth:"Smooth · default","smooth-double":"Smooth · double",
   layer:"Direct · early redraw",normal:"Direct · default","smooth-reduced":"Reduced motion",
   lift:"Press",slow:"Slow drag",fast:"Fast drag",back:"Reversal",release:"Release",relift:"Second press",drop:"Release in motion"};
 for(let i=0;i<8;i++)displays["drag-"+i]="Drag "+(i+1)+(i%2?" · right":" · left");
@@ -312,10 +336,12 @@ function setup(change=""){
   pause();
   const previousTime=+cursor.value;
   const kind=choices("kind",Object.keys(studies),"continuous");
-  const groups=studies[kind], sets=Object.keys(groups);
-  const canPair=sets.length===2&&common(Object.values(groups)).some(k=>common(sets.map(s=>groups[s][k])).some(m=>m!=="swiftui"));
-  const set=choices("set",canPair?["both",...sets]:sets,"both");
-  const versions=set==="both"?sets:[set];
+  const groups=studies[kind], sets=["prior","candidate"].filter(key=>groups[key]);
+  const canPair=sets.length===2&&common(sets.map(key=>groups[key])).some(k=>common(sets.map(s=>groups[s][k])).some(m=>m!=="swiftui"));
+  const options=canPair?["both",...sets]:sets;
+  if(groups.pairedPrior&&groups.pairedCandidate)options.unshift("shared");
+  const set=choices("set",options,options[0]),shared=set==="shared";
+  const versions=shared?["pairedPrior","pairedCandidate"]:set==="both"?sets:[set];
   const selected=versions.map(key=>groups[key]);
   const pairs=common(selected).filter(k=>common(selected.map(group=>group[k])).some(m=>m!=="swiftui"));
   const theme=choices("theme",[...new Set(pairs.map(k=>k.split("/")[1]))],matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");
@@ -328,7 +354,8 @@ function setup(change=""){
   if(!change||change==="phase"||change==="kind")measure=press||release?"width":"distance";
   const metric=turn?"Turn time":press||release?"Half width":"Midpoint delay";
   $("origin").textContent="0 ms · "+(turn?"first reverse command":press?"mouse down":release?"mouse up":"first drag command");
-  $("limit").textContent=order==="reduced"?"This is a GPUI control override. No matching SwiftUI reduced recording is available.":"";
+  $("limit").textContent=order==="reduced"?"This is a GPUI control override. No matching SwiftUI reduced recording is available.":
+    shared?"Both builds use the SwiftUI recording captured between them. Choose Both full runs to compare other tracking modes.":"";
   $("help").textContent=(turn?"Turn time is the first captured maximum from 40 ms before to 70 ms after reversal.":
     press||release?"Half width is the first frame across 22.5 pt, halfway between the resting and held widths.":
     "Midpoint delay runs from the command at half travel to the first frame at or past that position.")+
@@ -336,11 +363,11 @@ function setup(change=""){
   traces=[];
   $("lanes").replaceChildren();
   for(const [index,run] of runs.entries()){
-    const original=versions[index]==="prior", paired=set==="both";
+    const original=shared?index===0:versions[index]==="prior", paired=set==="both"||shared;
     for(const id of ["swiftui",mode]){
       const source=run[id];
-      if(!source)continue;
-      const native=id==="swiftui", label=(native?"SwiftUI":"GPUI")+(paired?(original?" · prior":" · new"):"");
+      if(!source||(shared&&index===1&&id==="swiftui"))continue;
+      const native=id==="swiftui", label=(native?"SwiftUI":"GPUI")+(paired&&!(shared&&native)?(original?" · prior":" · new"):"");
       const color=native?(paired&&!original?"fresh":"ref"):(original?"prior":"accent");
       const {events,frames}=source, event=events[phase], anchor=event.start;
       const origin=turn?events.out.start:phase==="drop"?events.return.start:anchor;

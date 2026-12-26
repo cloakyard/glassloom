@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Compare two smooth two-drawable builds against the same SwiftUI window recording."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import runpy
+import shutil
+import subprocess
+import tempfile
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+travel = runpy.run_path(str(ROOT/"scripts/verify-slider-travel.py"))
+stepped = runpy.run_path(str(ROOT/"scripts/verify-stepped-swiftui.py"))
+tracking = travel["tracking"]
+LABELS = ("before", "swiftui", "after")
+
+
+def cases():
+    for style in ("continuous", "stepped"):
+        for order in ("first", "reverse"):
+            for theme in ("light", "dark"):
+                forward = (order == "first") == (theme == "light")
+                yield style, order, theme, LABELS if forward else LABELS[::-1]
+
+
+def capture(root, before, after):
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    builds = {"before": digest(before), "after": digest(after)}
+    if builds["before"] == builds["after"]:
+        raise ValueError("Supply two different probe builds")
+    (root/"builds.json").write_text(json.dumps(builds, indent=2)+"\n")
+    native = root/"native"
+    subprocess.run(["xcrun", "swiftc", "reference/interaction/ControlRecording.swift",
+                    "reference/interaction/SliderReplay.swift", "reference/interaction/SliderReference.swift",
+                    "-target", f"{platform.machine()}-apple-macos26.0", "-o", native], cwd=ROOT, check=True)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GLASS_SLIDER_")}
+    for style, order, theme, labels in cases():
+        for label in labels:
+            folder = root/style/order/theme/label
+            folder.mkdir(parents=True)
+            print(style, order, theme, label, flush=True)
+            conditions = dict(env)
+            if style == "stepped":
+                conditions["GLASS_SLIDER_STEPPED"] = "1"
+            if label == "swiftui":
+                command = [native, folder, theme] + (["--stepped"] if style == "stepped" else [])
+                conditions["GLASS_SLIDER_SCHEDULE"] = label
+            else:
+                build = before if label == "before" else after
+                if digest(build) != builds[label]:
+                    raise RuntimeError(f"{label} probe changed during capture")
+                command = [build, "--capture-slider-motion", folder, theme]
+                conditions["GLASS_SLIDER_SCHEDULE"] = "smooth-double"
+            subprocess.run(command, env=conditions, cwd=ROOT, check=True)
+
+
+def verify(root, dest=None):
+    builds = json.loads((root/"builds.json").read_text())
+    assert set(builds) == {"before", "after"} and builds["before"] != builds["after"]
+    runs, summary, versions = {}, {}, set()
+    for style, order, theme, labels in cases():
+        key = f"{style}/{order}/{theme}"
+        runs[key] = rows = {"launch_order": list(labels)}
+        for label in ("swiftui", "before", "after"):
+            relative = Path(key)/label
+            folder = root/relative
+            mode = label if label == "swiftui" else "smooth-double"
+            if style == "continuous":
+                run, row = tracking["checked"](folder, theme, mode)
+                versions.add(run.os)
+                row.update(tracking["timing"](run), **travel["intermediate"](run, mode))
+                if label == "swiftui":
+                    reference = run
+                else:
+                    errors = tracking["travel_errors"](reference, run)
+                    row["legs_pt"] = errors
+                    row["mae_pt"] = round(float(np.mean(list(errors.values()))), 3)
+            else:
+                centers, row = stepped["recording"](folder, theme, mode)
+                versions.add(row["os"])
+                if label == "swiftui":
+                    native_centers = centers
+                else:
+                    row["mae_pt"] = round(float(np.abs(centers-native_centers).mean()), 3)
+            rows[label] = row
+            if dest:
+                target = dest/relative
+                target.mkdir(parents=True, exist_ok=True)
+                for file in ("settled.png", "timeline.json"):
+                    shutil.copyfile(folder/file, target/file)
+                if style == "continuous":
+                    Image.fromarray(run.rows).save(target/"sections.png")
+                else:
+                    shutil.copyfile(folder/"sections.png", target/"sections.png")
+    assert len(versions) == 1, ("Expected a common macOS version", versions)
+    for style in ("continuous", "stepped"):
+        samples = [row for key, row in runs.items() if key.startswith(style+"/")]
+        summary[style] = {
+            label: round(float(np.mean([r[label]["mae_pt"] for r in samples])), 3)
+            for label in ("before", "after")
+        }
+        summary[style]["improved_pairs"] = sum(r["after"]["mae_pt"] < r["before"]["mae_pt"] for r in samples)
+        if style == "continuous":
+            summary[style]["median_ms"] = {
+                label: round(float(np.median([r[label]["median_ms"] for r in samples])), 2)
+                for label in LABELS
+            }
+    return dict(builds=builds, runs=runs, summary=summary)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--probes", type=Path, nargs=2, metavar=("BEFORE", "AFTER"))
+    group.add_argument("--check-recorded", type=Path)
+    group.add_argument("--grade", type=Path)
+    parser.add_argument("--pack", type=Path)
+    args = parser.parse_args()
+    root = args.check_recorded or args.grade
+    if args.probes:
+        (ROOT/"target").mkdir(exist_ok=True)
+        root = Path(tempfile.mkdtemp(dir=ROOT/"target", prefix="slider-pacing."))
+        print(root, flush=True)
+        capture(root, *(p.resolve() for p in args.probes))
+    report = verify(root, args.pack)
+    path = root/"results.json"
+    if args.check_recorded:
+        assert json.loads(path.read_text()) == report
+    else:
+        path.write_text(json.dumps(report, indent=2)+"\n")
+    if args.pack:
+        shutil.copyfile(root/"builds.json", args.pack/"builds.json")
+        assert verify(args.pack) == report
+        shutil.copyfile(path, args.pack/"results.json")
+    print(json.dumps(report["summary"], indent=2))
+
+
+if __name__ == "__main__":
+    main()

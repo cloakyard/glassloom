@@ -77,6 +77,17 @@ class MotionReviewTests(unittest.TestCase):
         self.assertEqual(timing("release", event, t, width, center), 32)
         self.assertIsNone(timing("release", {**event, "end": 52}, t, width, center))
 
+    def test_alternating_builds_use_one_reference_and_distinct_binaries(self):
+        folder = scripts.parent/"evidence/interaction/apple-27/slider-pacing/paired"
+        pairs = review["shared_reference"](folder, False)
+        for key, prior in pairs["pairedPrior"].items():
+            candidate = pairs["pairedCandidate"][key]
+            self.assertIs(prior["swiftui"], candidate["swiftui"])
+            self.assertNotEqual(prior["smooth-double"]["frames"], candidate["smooth-double"]["frames"])
+        (self.root/"builds.json").write_text(json.dumps({"before": "x", "after": "x"}))
+        with self.assertRaisesRegex(ValueError, "distinct probe"):
+            review["shared_reference"](self.root, True)
+
     def test_capture_metadata_is_inert_and_runs_share_an_os(self):
         label = "</script><script>unexpected()</script>"
         group = {"swiftui": {"os": label}, "smooth": {"os": label}}

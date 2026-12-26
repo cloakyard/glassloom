@@ -21,6 +21,19 @@ The [new continuous run](continuous/results.json) recorded 104 of 104 half-step 
 
 The two-drawable thumb still peaked late on reversal, a median 19.3 ms from the first reverse command against 1.8 ms for SwiftUI. The mean absolute timing difference at half width on stationary release grew from 3.1 to 9.8 ms across four pairs. The unchanged three-drawable mode also varied between passes. Treat this as a travel improvement on this Mac. These recordings do not establish a general latency or release improvement.
 
+## Matched builds
+
+To distinguish scheduling changes from differences between the two full runs, the [paired replay](../../../../scripts/compare-slider-pacing) placed a fresh SwiftUI reference between two GPUI windows in each group. It alternated which probe launched first. The probes used the source of `10b9d3e8` and the tracking implementation committed in `d824d923`. Both used standard pacing, smooth tracking and two Metal drawables. The [recorded results](paired/results.json) include the binary hashes and individual legs.
+
+| Mean absolute center error | Earlier build | Revised build | Groups closer to SwiftUI |
+| --- | ---: | ---: | ---: |
+| Continuous | 7.473 pt | 5.502 pt | 4 of 4 |
+| Stepped | 5.900 pt | 4.254 pt | 4 of 4 |
+
+Continuous median half-step delay fell from 28.89 to 24.82 ms. SwiftUI measured 19.71 ms. The median turn arrived 20.9 ms after the first reverse command on the earlier build, 16.4 ms on the revised build and 3.0 ms on SwiftUI. The mean absolute difference at half width grew on release, from 4.5 to 8.7 ms after holding still and from 5.9 to 18.7 ms during travel. Each release comparison covers four groups. Inspect release separately before extending the scheduling change to another interaction.
+
+The last dark stepped group contained an [interrupted hold](interrupted/README.md). The on-screen width had not settled in the last available frame and a subsequent command interval reached 145.2 ms. We preserved all three recordings and repeated that group in the same order once the other foreground tests finished. The table includes the repeat. No timing or shape threshold changed.
+
 ## Regrade the recordings
 
 Each archive keeps the 400 px RGB measurement row from every frame, the clock and input trace, and an independent settled screenshot. The [earlier continuous](before/results.json) and [earlier stepped](../slider-stepped/results.json) archives supply the other half of the offline comparison. The viewer draws the last recorded frame at or before the chosen time.
@@ -31,8 +44,17 @@ python3 scripts/verify-slider-travel.py "$p/before" --check-recorded
 python3 scripts/verify-slider-travel.py "$p/continuous" --check-recorded
 python3 scripts/verify-stepped-swiftui.py "$p/../slider-stepped" --check-recorded
 python3 scripts/verify-stepped-swiftui.py "$p/stepped" --check-recorded
-python3 scripts/review-slider-motion.py --continuous "$p/before" --stepped "$p/../slider-stepped" \
+scripts/compare-slider-pacing --check-recorded "$p/paired"
+python3 scripts/review-slider-motion.py --paired "$p/paired" --continuous "$p/before" --stepped "$p/../slider-stepped" \
   --candidate-continuous "$p/continuous" --candidate-stepped "$p/stepped"
 ```
 
 For fresh recordings, run `scripts/compare-slider-motion --travel` and `scripts/compare-slider-motion --stepped` with a 2× key window. Each verifier accepts `--pack DIRECTORY` to save the measurements and check that the result survives the conversion.
+
+
+To repeat the matched study, build `glassloom-probe` in two separate checkouts with `scripts/prepare` and `cargo build --locked -p glassloom-probe`. Use the same build profile for both probes. Run from the revised checkout.
+
+```sh
+scripts/compare-slider-pacing --probes "$prior/target/debug/glassloom-probe" \
+  target/debug/glassloom-probe --pack target/paired-rows
+```
