@@ -66,6 +66,8 @@ Both paths give you `editor.html`, `create-react.mjs` and a versioned `glassloom
 - **Plain Web** — In `glassloom-web`, run `python3 -m http.server 8080 --bind 127.0.0.1` (Windows uses `py -3` in place of `python3`). Open [Field Notes](http://127.0.0.1:8080/editor.html) and [check editing and touch](#try-the-editor-on-dev).
 - **React** — Skip the Python server and [create a Vite app](#try-the-react-editor-on-dev) from the same folder.
 
+For a temporarily unavailable editor panel, set `inert` on its container. The development package also checks `aria-disabled="true"` on ancestors of switches, steppers, tab docks and split handles. Turning the panel back on during a press leaves the old gesture canceled. A held stepper stops repeating when it loses focus. If a tab selection callback moves focus into an editor, the dock leaves it there. See the [contact tests](../site/scripts/test-contact-consumer.mjs) and [pane tests](../site/scripts/test-pane-consumer.mjs).
+
 ### What changed for existing apps
 
 | Area | How to adopt the change |
