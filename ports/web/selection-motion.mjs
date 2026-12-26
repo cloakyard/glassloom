@@ -14,6 +14,9 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
   let destination = position;
   let sampledAt = 0;
   const instant = () => !timing.duration || reduced.matches || contrast.matches;
+  // Only the two-stop rail has elastic overtravel. Keep its solid
+  // thumb inside the stops both on a preference change and on new input.
+  const limit = value => track && reduced.matches && value!=null ? Math.max(0,Math.min(1,value)) : value;
   function schedule(now = win.performance.now()) {
     if (frame || signal.aborted) return;
     sampledAt = Math.max(sampledAt,now);
@@ -102,10 +105,19 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
     const pending = paint(position,sample.lift,moving || grip != null);
     if (!signal.aborted && (moving || sample.moving || pending)) frame = win.requestAnimationFrame(draw);
   }
-  for (const media of [reduced,contrast]) media.addEventListener("change",()=>{
+  function snap(now) {
+    win.cancelAnimationFrame(frame);
     pressure.reset();
+    grip = limit(grip);
+    draw(now);
+  }
+  for (const media of [reduced,contrast]) media.addEventListener("change",()=>{
+    // A re-grip or a suspended display can beat the next frame.
+    // Settle the face and the rail together while input is still live.
     const now = win.performance.now();
-    if (grip!=null && !instant()) pressure.press(now);
+    if (instant()) return snap(now);
+    pressure.reset();
+    if (grip!=null) pressure.press(now);
     schedule(now);
   },{signal});
   signal.addEventListener("abort",()=>win.cancelAnimationFrame(frame),{once:true});
@@ -115,7 +127,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
       // A re-grip arrests travel at the last displayed position, even
       // when the next event is a hold and no pointermove arrives.
       const now = win.performance.now();
-      if (!frame) displayed = goal();
+      if (!frame || instant()) displayed = goal();
       else if (track) track(destination,Math.max(0,now-sampledAt),instant());
       grip = position = displayed;
       velocity = 0;
@@ -127,6 +139,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
     move(value,time) {
       // Repeated samples at the same stop must not wake a settled
       // surface. An in-flight spring already owns its next frame.
+      value = limit(value);
       if (grip===value) return;
       const now = win.performance.now();
       retarget(value,Number.isFinite(time) ? Math.min(time,now) : now);
@@ -146,6 +159,10 @@ export function selectionMotion(win,signal,goal,paint,spring,track) {
     },
     release(cancelled) {
       const now = win.performance.now();
+      if (cancelled && instant() && !signal.aborted) {
+        grip = undefined;
+        return snap(now);
+      }
       pressure.release(now,cancelled);
       retarget(undefined,now);
     },

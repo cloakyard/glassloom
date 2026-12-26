@@ -66,6 +66,11 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   const reduced = glide && win.matchMedia("(prefers-reduced-motion: reduce)");
   const isVertical = mode => /^(vertical|sideways)-/.test(mode);
   let start, preview, track, finger, vertical;
+  // Forget the throw for this grip, including a stationary hold. A
+  // later preference change must not revive its sampled velocity.
+  reduced?.addEventListener("change",()=>{
+    if (reduced.matches && track) track.kinetic = null;
+  },{signal});
   // A host can reuse a mounted range for another document or track,
   // even when that track happens to have the same numeric value.
   let owner = 0;
@@ -306,7 +311,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       if (track!==active) return;
       if (!ownsTrack()) return restore();
       const elapsed = Math.max(0,now-begin);
-      const done = reduced.matches || elapsed>=glide.duration;
+      const done = !active.kinetic || reduced.matches || elapsed>=glide.duration;
       write(done ? target : from+scale*curve.sample(0,travel,velocity,elapsed).value);
       // An input listener can synchronously replace, reset or unmount us.
       if (track!==active) return;

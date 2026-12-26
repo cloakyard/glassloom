@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 // actual ink from the optical layers before and after the thumb lands.
 export async function checkSwitchAndPicker(page,src) {
   const result = await page.evaluate(async src => {
-    const {mountSwitch,mountPicker,lensParameters} = await import(src);
+    const {mountSwitch,mountPicker,mountTouchSlider,lensParameters} = await import(src);
     const form = document.body.appendChild(document.createElement("form"));
     form.style.cssText = "position:fixed;z-index:99999;top:12px;left:12px;width:300px;padding:0;margin:0;display:block";
     form.innerHTML = '<span><input type="checkbox" role="switch" aria-label="Repeat"></span>'+
@@ -17,11 +17,13 @@ export async function checkSwitchAndPicker(page,src) {
     let draws = 0;
     const picker = mountPicker(group,i=>{ selections.push(i); picker.update(i); },{invalidate:()=>draws++});
     picker.update(0);
-    const send = (el,type,x,y=.5,path) => {
+    const send = (el,type,x,y=.5,path,stamp) => {
       const b = el.getBoundingClientRect();
-      const point = (x,y) => new PointerEvent("pointer"+type,{pointerId:12,pointerType:"touch",isPrimary:true,
+      const name = type==="lostpointercapture" ? type : "pointer"+type;
+      const point = (x,y) => new PointerEvent(name,{pointerId:12,pointerType:"touch",isPrimary:true,
         clientX:b.left+b.width*x,clientY:b.top+b.height*y,cancelable:true,bubbles:true});
       const event = point(x,y);
+      if (stamp!=null) Object.defineProperty(event,"timeStamp",{value:stamp});
       if (path) Object.defineProperty(event,"getCoalescedEvents",{value:()=>path.map(p=>point(...p))});
       el.dispatchEvent(event);
     };
@@ -222,6 +224,71 @@ export async function checkSwitchAndPicker(page,src) {
     send(field,"up",.7-10/field.offsetWidth);
     expect(field.checked,"A ten-point switch contact should still activate on release");
     live.destroy();
+
+    // Change the motion preference and revoke the grip in one task.
+    // No animation frame can clear a stale position before the re-grip.
+    const media = window.matchMedia, preference = new EventTarget();
+    const reduce = matches=>{
+      preference.matches = matches;
+      preference.dispatchEvent(new Event("change"));
+    };
+    form.dir = "ltr";
+    const range = form.appendChild(document.createElement("input"));
+    Object.assign(range,{type:"range",min:0,max:252,step:"any",value:126});
+    range.style.cssText = "width:252px;margin:0";
+    const commits = [];
+    range.onchange = ()=>commits.push(range.valueAsNumber);
+    let rail,stripControl,slider;
+    try {
+      window.matchMedia = q=>q.includes("prefers-reduced-motion") ? preference : media(q);
+      rail = mountSwitch(field);
+      stripControl = mountPicker(group,i=>selections.push(i));
+      stripControl.update(0);
+      slider = mountTouchSlider(range,{inset:0,gripRadius:10,touchThreshold:10,touchMomentum:{sampling:"delivered"}});
+      for (const [el,control,start,end] of [[field,rail,.7,-.5],[group,stripControl,1/6,5/6]]) {
+        const lens = control.layers[1];
+        send(el,"down",start);
+        send(el,"move",end);
+        for (let n=0;n<60 && !lens.enabled();n++) await frame();
+        expect(lens.enabled(),"Missing grip before motion change");
+        reduce(true);
+        expect(!lens.enabled(),"Raised face survived a motion change");
+        if (el===field) expect(rail.rail.style.getPropertyValue("--gl-slide")==="0" &&
+          !rail.rail.hasAttribute("data-gl-mixing"),"Solid switch retained stretch or tint motion");
+        else expect(+group.style.getPropertyValue("--gl-index")===2,"Solid picker lost its live grip");
+        send(el,"lostpointercapture",end);
+        reduce(false);
+        send(el,"down",start);
+        await frame();
+        expect(el===field ? +rail.rail.style.getPropertyValue("--gl-slide")===1 :
+          +group.style.getPropertyValue("--gl-index")===0,"Re-gripped a cancelled selection");
+        send(el,"cancel",start);
+      }
+      // The same throw during a hold, after release and on a new grip.
+      // The held edit stays precise, the launched edit settles once,
+      // and only the fresh grip can launch another animation.
+      for (const phase of ["hold","coast","fresh"]) {
+        slider.setValue(126);
+        commits.length = 0;
+        const now = performance.now();
+        send(range,"down",.5);
+        for (const [x,age] of [[142,60],[158,40],[174,20]]) send(range,"move",x/252,.5,null,now-age);
+        if (phase==="hold") { reduce(true); reduce(false); }
+        expect(!commits.length && range.valueAsNumber===164,"Preference change committed a live scrub");
+        send(range,"up",174/252);
+        if (phase==="coast") { reduce(true); reduce(false); }
+        if (phase==="fresh") expect(!commits.length,"New grip lost its momentum");
+        else {
+          await frame();
+          expect(commits.join()===(phase==="hold" ? "164" : "212"),"Stale throw during "+phase);
+        }
+      }
+    } finally {
+      window.matchMedia = media;
+      slider?.destroy();
+      stripControl?.destroy();
+      rail?.destroy();
+    }
     form.remove();
     return {changes,selections};
   },src);

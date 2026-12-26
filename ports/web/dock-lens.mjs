@@ -111,14 +111,20 @@ export function tabDockLayers(dock, options = {}) {
     flight = previousCenter = undefined;
     lift = caught = 0;
   }
-  function reset() {
+  function clearMotion() {
     land();
-    bar.removeAttribute("data-gl-tab-ink");
     face.style.scale = "";
     face.style.translate = "";
     inset = outset = shift = 0;
     moving = false;
   }
+  function reset() {
+    clearMotion();
+    bar.removeAttribute("data-gl-tab-ink");
+  }
+  // The surface can be asleep while the dock clears its springs. Drop
+  // the optical stretch and cached motion before another grip or paint.
+  reduced.addEventListener("change",clearMotion);
   const layer = editorLayer(bar,(box,scale,dark)=>{
     const material = finish(box,scale,dark);
     moving = false;
@@ -447,7 +453,11 @@ export function tabDockLayers(dock, options = {}) {
       if (!state.live || !enabled() || marker.hidden) reset();
       else bar.toggleAttribute("data-gl-tab-ink",true);
     },
-    destroy() { reset(); layer.destroy(); },
+    destroy() {
+      reduced.removeEventListener("change",clearMotion);
+      reset();
+      layer.destroy();
+    },
   },{...lens,enabled:()=>moving,
     present({live}) { lens.present({live:live && enabled()}); },
   }];

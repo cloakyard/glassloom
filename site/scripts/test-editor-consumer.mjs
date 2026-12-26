@@ -1820,7 +1820,8 @@ export async function checkPressMotion(page,src) {
           sample(80);
           if (side*dock.tension>=0) throw Error("Opposite pull kept the old direction");
           reduce(true);
-          if (dock.tension || dock.flex || frames.size) throw Error("Reduced motion retained tension");
+          if (dock.tension || dock.flex || frames.size || face.style.scale || face.style.translate || layers[1].enabled())
+            throw Error("Reduced motion retained tension or a stretched face");
           send("cancel",from);
           reduce(false);
           // Release just across the divider. The lens still has most of

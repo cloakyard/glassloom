@@ -258,6 +258,11 @@ for (const hz of [30,60,90,120,144,0]) {
   function preference(matches) {
     reduced.matches = matches;
     reduced.dispatchEvent(new Event("change"));
+    if (matches) {
+      assert.equal(lift,0,"a suspended display must clear lift without waiting for a frame");
+      assert(!callback,"Reduce Motion left a pending selection frame");
+      return;
+    }
     const draw = callback;
     callback = undefined;
     draw(now+=500);
@@ -265,7 +270,6 @@ for (const hz of [30,60,90,120,144,0]) {
   }
   motion.press();
   preference(true);
-  assert.equal(lift,0);
   preference(false);
   assert.equal(lift,1);
   motion.release(false);
