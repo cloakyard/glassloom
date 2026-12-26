@@ -115,6 +115,32 @@ class InteractionAuditTests(unittest.TestCase):
         for field, value in (("holdMs", 100), ("to", [50, 185]), ("frame", [30, 331, 70, 40])):
             self.assertFalse(check([dict(rows[0], **{field: value}), *rows[1:]]))
 
+    def test_archived_scroll_tracking_records_the_effect_of_each_drag(self):
+        tool = runpy.run_path(str(audit.ROOT / "scripts/compare-catalog"))
+        directory = audit.ROOT / "evidence/interaction/apple-27/catalog/scroll-tracking"
+        for family, platform in (("iPhone", "iOS"), ("iPad", "iPadOS")):
+            report = json.loads((directory / f"{family}.json").read_text())
+            light = report["modes"]["light"]["tracking"]
+            for mode in ("light", "dark"):
+                run = report["modes"][mode]
+                self.assertEqual(run["tests"], {"testScrollTracking": "Passed"})
+                self.assertEqual(run["status"], 0)
+                self.assertTrue(run["matchingConditions"])
+                info = run["conditions"]["testScrollTracking"]
+                self.assertEqual((info["platform"], info["appearance"]), (platform, mode))
+                rows = run["tracking"]
+                self.assertTrue(tool["tracking_sequence"](rows, light))
+                for row in rows:
+                    upward = row["phase"] == "up"
+                    scroll = upward and row["holdMs"] == 80 and row["control"] != "Slider"
+                    toggled = upward and row["holdMs"] == 720 and row["control"] == "Toggle"
+                    self.assertEqual(row["after"] != row["before"], toggled or not upward)
+                    if scroll:
+                        self.assertGreater(row["scrollPt"], 100)
+                    else:
+                        self.assertAlmostEqual(row["scrollPt"], 0, delta=1)
+                self.assertTrue(rows[-1]["finalCounts"].endswith("edits 2/2"))
+
     def test_first_shortcut_reports_remain_separate_from_prepared_panel_runs(self):
         directory = audit.ROOT / "evidence/interaction/apple-27/catalog/first-shortcut"
         check = runpy.run_path(str(audit.ROOT / "scripts/compare-catalog"))["first_sidebar_key"]

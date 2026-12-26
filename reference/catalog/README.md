@@ -327,6 +327,51 @@ reported 702 × 1013.5 pt in place of 820 × 1180 pt. The recorded tests use
 the bottom toolbar for cancellation and check that the window frame stays
 fixed. Floating windows and external displays remain open.
 
+### Vertical scrolling and control tracking
+
+Run this supplemental case separately from the 51 catalog cases. It uses a
+single [scroll view](GesturePage.swift) and keeps the original coverage count.
+
+```sh
+./scripts/compare-catalog iPhone --scroll-tracking --screenshots
+./scripts/compare-catalog iPad --scroll-tracking --screenshots
+```
+
+The [test](CatalogTests.swift) starts on the off switch thumb, the selected
+middle segment or the thumb of a slider at 50%. XCTest requests an 80 or
+720 ms hold, a 148 pt upward drag at 300 pt/s and a 550 ms pause before lift.
+The displacement is the change in the heading's vertical position after
+release. A downward drag in the margin restores the scroll position. A tap
+restores a switch that changed. The next two drags start with 450 ms holds,
+move right and then back left in separate contacts and check both outcomes.
+
+Each `interactions.json` records 12 rows per appearance under
+`modes.light.tracking` and `modes.dark.tracking`. The runner compares the
+initial control frames and requested drag endpoints across appearances.
+`Changes` counts SwiftUI `onChange` notifications across the three bindings.
+`edits` counts start and end callbacks from the slider. These counters are
+cumulative and include the switch reset. The attachments show the states
+after lift, before any reset.
+
+The [iPhone 17](../../evidence/interaction/apple-27/catalog/scroll-tracking/iPhone.json)
+and [iPad A16](../../evidence/interaction/apple-27/catalog/scroll-tracking/iPad.json)
+receipts use iOS and iPadOS 27.3 (24C64) in portrait. The same control can
+give different results depending on the delay before moving.
+
+| Starting point | Up after 80 ms | Up after 720 ms | Next right and left drags |
+| --- | --- | --- | --- |
+| Off switch thumb | Page scrolled, switch stayed off | Page stayed still, switch turned on | After a reset tap, on then off |
+| Selected middle segment | Page scrolled, selection stayed put | Page and selection stayed put | Far, then Mid |
+| Slider thumb at 50% | Page and value stayed put | Page and value stayed put | 100%, then 50% |
+
+The short switch and picker drags moved the heading 138 pt on iPhone and
+131 pt on iPad in both appearances. The other vertical drags moved it 0 pt.
+The slider reported no editing callbacks during either vertical drag. The
+two horizontal drags each produced a start and an end. These are observations
+at specific positions and requested delays. The receipts cannot identify a
+gesture recognizer's cancellation phase, the precise handoff threshold or
+the behavior of an unselected segment or bare slider track.
+
 ### First shortcut on a fresh launch
 
 Run `./scripts/compare-catalog iPad --first-shortcut` or substitute `iPhone`.
