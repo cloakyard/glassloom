@@ -27,7 +27,7 @@ python3 scripts/audit_interactions.py \
 
 ### Touch fixture
 
-The [40 recordings](contacts.json) count each device and condition separately. The final 12 add 96 button drags, 116 tab contacts and 40 stepper contacts to the original 460. The slider study reuses contacts in the controls recordings.
+The [48 recordings](contacts.json) count each device and condition separately. The additional 20 recordings add 96 button drags, 144 taps, 116 tab contacts and 40 stepper contacts to the original 460. The slider study reuses contacts in the controls recordings.
 
 | Fixture | Recordings | Contacts | Moved | Initially still ≥400 ms |
 | --- | ---: | ---: | ---: | ---: |
@@ -36,9 +36,10 @@ The [40 recordings](contacts.json) count each device and condition separately. T
 | Presentations | 4 | 40 | 4 | 4 |
 | Tabs, three rounds | 12 | 348 | 240 | 300 |
 | Slider optics | 4 | 28 | 16 | 24 |
-| Buttons | 4 | 96 | 96 | 96 |
+| Button drags | 4 | 96 | 96 | 96 |
+| Single, double and triple button taps | 8 | 144 | 0 | 0 |
 | Stepper | 4 | 40 | 24 | 24 |
-| **Total** | **40** | **712** | **484** | **548** |
+| **Total** | **48** | **856** | **484** | **548** |
 
 Quiet time runs from contact to first recorded displacement or lift. A hold followed by a drag can count in both columns. No contact ended in a system cancel. A button declining to activate after an outside lift is a different event. Menu commands can receive events in other windows, so the counts describe the host window only. Catalog input and AppKit simulation are separate.
 
@@ -95,7 +96,7 @@ In each repeat round, WebKit 27.2, Chromium 161 and Firefox 162 matched all 116 
 
 Menu selection, visibility and callback counts matched seven scenarios per appearance and device in all three engines. Native XCTest also exercised stepper, sheet pull, alert dismissal and full-screen presentation. The six drags per motion setting use a separate uniform backdrop.
 
-**[Glass buttons](buttons/README.md).** Across three sizes, all 48 phone drags fired once and 18 of 48 tablet drags fired once. The face stayed enlarged even when SwiftUI declined the action. Two drags exceeded the 100 ms alignment limit. Across the other 94, mean absolute Web width error fell from 7.728 to 1.508 pt on press and 3.844 to 1.279 pt on release. These stamped measurements informed calibration. Browser activation, feedback between drag endpoints and the exact cutoff distance remain open.
+**[Glass buttons](buttons/README.md).** Across three sizes, all 48 phone drags fired once and 18 of 48 tablet drags fired once. The face stayed enlarged even when SwiftUI declined the action. Two drags exceeded the 100 ms alignment limit. Across the other 94, mean absolute Web width error fell from 7.728 to 1.508 pt on press and 3.844 to 1.279 pt on release. These stamped measurements informed calibration. All 144 [short taps](buttons/README.md#single-double-and-triple-taps) fired once in SwiftUI. On repeat, the Web face still differed by 6.448 pt during the second and third presses in WebKit. Browser activation, re-grip during visible recoil and the exact cutoff distance remain open.
 
 **[Sliders](sliders/README.md).** With [delivered pickup and momentum](../../../ports/web/README.md#let-a-slider-coast-after-lift), 16/16 landings came within 0.5 pt across the three browsers. One tablet recording informed the pickup change when two moves arrived together. An independent repeat is still needed. The fast strokes still differ by about 1 pt at lift. In the default precise mode the [control replay](../../../site/scripts/replay-control-input.mjs) still fails all eight fast landings in each browser. Precise seeking stops at lift. SwiftUI coasted as much as 21.57 pt farther on iPhone and 19.24 pt on iPad.
 
