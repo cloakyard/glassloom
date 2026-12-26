@@ -429,6 +429,98 @@ def export_screenshots(folder):
     print(f"{sum(map(len, screenshots.values()))} screenshots · {index}")
 
 
+def indicator_fills(image, scale, threshold):
+    """Measure the two uninterrupted blue fills, in top-to-bottom order."""
+    from PIL import ImageChops, ImageStat
+
+    rgb = image.convert("RGB")
+    red, green, blue = rgb.split()
+    mask = ImageChops.darker(
+        ImageChops.subtract(blue, red).point(lambda x: 255 if x > threshold else 0),
+        ImageChops.subtract(blue, green).point(lambda x: 255 if x > threshold / 2 else 0),
+    ).tobytes()
+    # Omit short runs such as text. The fill width is measured independently
+    # from the native percentage label and the width of the other indicator.
+    bands = []
+    minimum = b"\xff" * round(40 * scale)
+    for y in range(image.height):
+        row = mask[y*image.width:(y+1)*image.width] + b"\0"
+        x = row.find(minimum)
+        if x < 0:
+            continue
+        end = row.index(b"\0", x)
+        if not bands or bands[-1][3] != y:
+            bands.append((x, y, end, y+1))
+        else:
+            left, top, right, _ = bands[-1]
+            bands[-1] = (min(left, x), top, max(right, end), y+1)
+    if len(bands) != 2:
+        raise ValueError(f"Expected two blue indicator fills, saw {len(bands)}")
+
+    def color(x, y):
+        # Sample 6 × 2 pt to suppress single-code-value dithering.
+        patch = rgb.crop((x-3*scale, y-scale, x+3*scale, y+scale))
+        return tuple(ImageStat.Stat(patch).median)
+
+    fills = []
+    for x, y, end, bottom in bands:
+        center = (y + bottom)//2
+        # Both values leave space for track and background samples just
+        # beyond the blue fill. Locate the far end against the group box.
+        sample = end + 24*scale
+        background = color(sample, center + 7*scale)
+        track = color(sample, center)
+        if abs(background[1] - track[1]) < 16:
+            raise ValueError("Indistinct indicator track")
+        edge = next((i for i in range(sample, image.width)
+                     if abs(green.getpixel((i, center)) - background[1]) < 8), None)
+        if edge is None:
+            raise ValueError("Missing indicator track edge")
+        fills.append(dict(left=x/scale, width=(end-x)/scale, height=(bottom-y)/scale,
+                          trackWidth=(edge-x)/scale, fillSRGB="#%02X%02X%02X" % color((x+end)//2, center),
+                          trackSRGB="#%02X%02X%02X" % track, backgroundSRGB="#%02X%02X%02X" % background))
+    return fills
+
+
+def measure_indicators(folder):
+    """Check exported default-tint fills without starting a simulator."""
+    from PIL import Image
+
+    test = "testIndicatorUpdates"
+    report = json.loads((folder/"interactions.json").read_text())
+    names = json.loads((folder/"screenshots.json").read_text())
+    rows = []
+    for mode in ("light", "dark"):
+        result = report["modes"][mode]
+        info = result["conditions"][test]
+        if (not result.get("matchingConditions") or result["tests"].get(test) != "Passed"
+                or info["appearance"] != mode or info["platform"] not in ("iOS", "iPadOS")
+                or info["page"] != TEST_PAGES[test] or not re.match(r"^(?:Version )?27\.", info["os"])):
+            raise ValueError(f"Unverified {mode} indicators in {folder}")
+        scale = int(info["scale"])
+        if scale < 1 or scale != info["scale"]:
+            raise ValueError(f"Expected positive integer display scale in {folder}")
+        for percent, title in [(25, "Quarter complete"), (75, "Three quarters complete")]:
+            name = f"{test} {title}.png"
+            if name not in names[mode]:
+                raise ValueError(f"Missing {mode} attachment {name}")
+            with Image.open(folder/mode/name) as image:
+                if image.size != tuple(round(info[k]*scale) for k in ("width", "height")):
+                    raise ValueError(f"Unexpected screenshot size in {name}")
+                if image.info.get("srgb") is None:
+                    raise ValueError(f"Missing sRGB marker in {name}")
+                loose, strict = [indicator_fills(image, scale, t) for t in (70, 130)]
+            if loose != strict:
+                raise ValueError(f"Unstable fill edges in {name}")
+            for fill in strict:
+                if abs(fill["width"] - fill["trackWidth"]*percent/100)*scale > 1:
+                    raise ValueError(f"Fill differs from {percent}% by over one pixel in {name}")
+            rows.append(dict(device=report["device"], platform=info["platform"], os=info["os"],
+                             input=report["input"], appearance=mode, attachment=name,
+                             percent=percent, scale=scale, ProgressView=strict[0], Gauge=strict[1]))
+    return rows
+
+
 def run(family, items, selected, testing, test, screenshots=False):
     from PIL import Image, ImageDraw
 
@@ -489,13 +581,18 @@ if __name__ == "__main__":
     modes.add_argument("--interactions", action="store_true", help="run XCTest instead of page captures")
     modes.add_argument("--extract-screenshots", type=Path, metavar="RUN",
                        help="export named screenshots from an existing interaction run")
+    modes.add_argument("--measure-indicators", type=Path, metavar="RUN", nargs="+",
+                       help="check progress and gauge fills and print JSON with points and sRGB colors")
     parser.add_argument("--screenshots", action="store_true", help="export screenshots after --interactions")
     parser.add_argument("--test", action="append", choices=TEST_PAGES, help="run just this case (repeatable)")
     args = parser.parse_args()
     if (args.test or args.screenshots) and not args.interactions:
         parser.error("--test and --screenshots require --interactions")
-    if args.extract_screenshots and (args.family or args.check):
-        parser.error("Use --extract-screenshots RUN by itself")
+    if (args.extract_screenshots or args.measure_indicators) and (args.family or args.check):
+        parser.error("Supply the recorded run directories without a simulator family or --check")
+    if args.measure_indicators:
+        print(json.dumps([row for run in args.measure_indicators for row in measure_indicators(run)], indent=2))
+        raise SystemExit(0)
     entries = inventory()
     print("SwiftUI inventory", dict(Counter(item["scope"] for item in entries.values())))
     if args.check:
