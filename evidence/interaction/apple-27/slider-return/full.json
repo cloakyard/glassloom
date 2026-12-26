@@ -1,0 +1,407 @@
+{
+  "window_ms": 180,
+  "groups_per_table": 4,
+  "means": {
+    "full/continuous": {
+      "lift": {
+        "swiftui": {
+          "initial_pt": 19.0,
+          "early_ms": 40.717,
+          "half_ms": 65.305,
+          "late_ms": 97.812,
+          "interval_ms": 57.095
+        },
+        "smooth": {
+          "initial_pt": 19.0,
+          "early_ms": 25.052,
+          "half_ms": 64.869,
+          "late_ms": 91.362,
+          "interval_ms": 66.309,
+          "half_signed_ms": -0.437,
+          "half_mae_ms": 4.02,
+          "interval_mae_ms": 9.214,
+          "center_mae_pt": 0.003,
+          "width_mae_pt": 0.306
+        },
+        "smooth-double": {
+          "initial_pt": 19.0,
+          "early_ms": 25.072,
+          "half_ms": 71.084,
+          "late_ms": 99.03,
+          "interval_ms": 73.958,
+          "half_signed_ms": 5.779,
+          "half_mae_ms": 7.289,
+          "interval_mae_ms": 16.863,
+          "center_mae_pt": 0.003,
+          "width_mae_pt": 0.327
+        }
+      },
+      "release": {
+        "swiftui": {
+          "initial_pt": 26.0,
+          "input_gap_ms": 406.405,
+          "early_ms": 54.054,
+          "half_ms": 94.554,
+          "late_ms": 128.33,
+          "interval_ms": 74.277
+        },
+        "smooth": {
+          "initial_pt": 26.0,
+          "input_gap_ms": 411.471,
+          "early_ms": 55.346,
+          "half_ms": 94.319,
+          "late_ms": 121.459,
+          "interval_ms": 66.113,
+          "half_signed_ms": -0.234,
+          "half_mae_ms": 5.112,
+          "interval_mae_ms": 8.163,
+          "center_mae_pt": 0.074,
+          "width_mae_pt": 0.319
+        },
+        "smooth-double": {
+          "initial_pt": 26.0,
+          "input_gap_ms": 416.759,
+          "early_ms": 60.775,
+          "half_ms": 96.687,
+          "late_ms": 120.194,
+          "interval_ms": 59.419,
+          "half_signed_ms": 2.134,
+          "half_mae_ms": 2.868,
+          "interval_mae_ms": 14.858,
+          "center_mae_pt": 0.075,
+          "width_mae_pt": 0.264
+        }
+      },
+      "relift": {
+        "swiftui": {
+          "initial_pt": 19.0,
+          "input_gap_ms": 511.68,
+          "early_ms": 43.555,
+          "half_ms": 68.262,
+          "late_ms": 104.748,
+          "interval_ms": 61.193
+        },
+        "smooth": {
+          "initial_pt": 19.0,
+          "input_gap_ms": 521.061,
+          "early_ms": 31.172,
+          "half_ms": 66.922,
+          "late_ms": 93.463,
+          "interval_ms": 62.291,
+          "half_signed_ms": -1.34,
+          "half_mae_ms": 4.774,
+          "interval_mae_ms": 4.863,
+          "center_mae_pt": 0.006,
+          "width_mae_pt": 0.384
+        },
+        "smooth-double": {
+          "initial_pt": 19.0,
+          "input_gap_ms": 515.505,
+          "early_ms": 41.849,
+          "half_ms": 81.932,
+          "late_ms": 112.322,
+          "interval_ms": 70.473,
+          "half_signed_ms": 13.67,
+          "half_mae_ms": 13.67,
+          "interval_mae_ms": 9.998,
+          "center_mae_pt": 0.014,
+          "width_mae_pt": 0.382
+        }
+      },
+      "drop": {
+        "swiftui": {
+          "initial_pt": 27.625,
+          "input_gap_ms": 21.731,
+          "early_ms": 74.023,
+          "half_ms": 105.224,
+          "late_ms": 134.822,
+          "interval_ms": 60.8
+        },
+        "smooth": {
+          "initial_pt": 27.125,
+          "input_gap_ms": 21.216,
+          "early_ms": 61.436,
+          "half_ms": 95.983,
+          "late_ms": 126.218,
+          "interval_ms": 64.782,
+          "half_signed_ms": -9.241,
+          "half_mae_ms": 9.37,
+          "interval_mae_ms": 5.329,
+          "center_mae_pt": 0.46,
+          "width_mae_pt": 0.617
+        },
+        "smooth-double": {
+          "initial_pt": 27.125,
+          "input_gap_ms": 21.386,
+          "early_ms": 68.424,
+          "half_ms": 105.569,
+          "late_ms": 134.553,
+          "interval_ms": 66.129,
+          "half_signed_ms": 0.344,
+          "half_mae_ms": 4.603,
+          "interval_mae_ms": 5.329,
+          "center_mae_pt": 0.563,
+          "width_mae_pt": 0.395
+        }
+      }
+    },
+    "full/stepped": {
+      "lift": {
+        "swiftui": {
+          "initial_pt": 19.0,
+          "early_ms": 51.908,
+          "half_ms": 74.553,
+          "late_ms": 106.616,
+          "interval_ms": 54.708
+        },
+        "smooth": {
+          "initial_pt": 19.0,
+          "early_ms": 34.733,
+          "half_ms": 59.619,
+          "late_ms": 100.538,
+          "interval_ms": 65.805,
+          "half_signed_ms": -14.935,
+          "half_mae_ms": 14.935,
+          "interval_mae_ms": 11.097,
+          "center_mae_pt": 0.192,
+          "width_mae_pt": 0.772
+        },
+        "smooth-double": {
+          "initial_pt": 19.0,
+          "early_ms": 39.227,
+          "half_ms": 71.164,
+          "late_ms": 109.187,
+          "interval_ms": 69.961,
+          "half_signed_ms": -3.39,
+          "half_mae_ms": 4.456,
+          "interval_mae_ms": 15.253,
+          "center_mae_pt": 0.17,
+          "width_mae_pt": 0.566
+        }
+      },
+      "release": {
+        "swiftui": {
+          "initial_pt": 26.5,
+          "input_gap_ms": 508.906,
+          "early_ms": 53.622,
+          "half_ms": 97.395,
+          "late_ms": 130.546,
+          "interval_ms": 76.924
+        },
+        "smooth": {
+          "initial_pt": 26.5,
+          "input_gap_ms": 525.256,
+          "early_ms": 67.504,
+          "half_ms": 92.71,
+          "late_ms": 131.807,
+          "interval_ms": 64.303,
+          "half_signed_ms": -4.686,
+          "half_mae_ms": 4.686,
+          "interval_mae_ms": 12.621,
+          "center_mae_pt": 0.244,
+          "width_mae_pt": 0.383
+        },
+        "smooth-double": {
+          "initial_pt": 26.5,
+          "input_gap_ms": 510.247,
+          "early_ms": 62.656,
+          "half_ms": 85.348,
+          "late_ms": 130.129,
+          "interval_ms": 67.473,
+          "half_signed_ms": -12.048,
+          "half_mae_ms": 12.048,
+          "interval_mae_ms": 9.451,
+          "center_mae_pt": 0.25,
+          "width_mae_pt": 0.441
+        }
+      }
+    }
+  },
+  "rim_sensitivity": {
+    "full/continuous": {
+      "swiftui": {
+        "10": {
+          "lift": {
+            "half_ms": 61.214,
+            "interval_ms": 63.898
+          },
+          "release": {
+            "half_ms": 103.069,
+            "interval_ms": 93.41
+          },
+          "relift": {
+            "half_ms": 63.996,
+            "interval_ms": 69.916
+          },
+          "drop": {
+            "half_ms": 114.155,
+            "interval_ms": 80.397
+          }
+        },
+        "20": {
+          "lift": {
+            "half_ms": 65.305,
+            "interval_ms": 52.738
+          },
+          "release": {
+            "half_ms": 92.4,
+            "interval_ms": 67.553
+          },
+          "relift": {
+            "half_ms": 68.262,
+            "interval_ms": 55.788
+          },
+          "drop": {
+            "half_ms": 105.224,
+            "interval_ms": 49.178
+          }
+        }
+      },
+      "smooth": {
+        "10": {
+          "lift": {
+            "half_ms": 62.484,
+            "interval_ms": 64.144
+          },
+          "release": {
+            "half_ms": 94.319,
+            "interval_ms": 63.997
+          },
+          "relift": {
+            "half_ms": 66.922,
+            "interval_ms": 62.291
+          },
+          "drop": {
+            "half_ms": 98.306,
+            "interval_ms": 64.782
+          }
+        },
+        "20": {
+          "lift": {
+            "half_ms": 67.204,
+            "interval_ms": 68.899
+          },
+          "release": {
+            "half_ms": 92.31,
+            "interval_ms": 65.871
+          },
+          "relift": {
+            "half_ms": 66.922,
+            "interval_ms": 62.291
+          },
+          "drop": {
+            "half_ms": 95.983,
+            "interval_ms": 62.046
+          }
+        }
+      },
+      "smooth-double": {
+        "10": {
+          "lift": {
+            "half_ms": 66.54,
+            "interval_ms": 73.958
+          },
+          "release": {
+            "half_ms": 96.687,
+            "interval_ms": 59.419
+          },
+          "relift": {
+            "half_ms": 81.932,
+            "interval_ms": 68.491
+          },
+          "drop": {
+            "half_ms": 108.557,
+            "interval_ms": 67.953
+          }
+        },
+        "20": {
+          "lift": {
+            "half_ms": 71.084,
+            "interval_ms": 76.354
+          },
+          "release": {
+            "half_ms": 96.687,
+            "interval_ms": 64.027
+          },
+          "relift": {
+            "half_ms": 87.528,
+            "interval_ms": 66.047
+          },
+          "drop": {
+            "half_ms": 103.259,
+            "interval_ms": 66.129
+          }
+        }
+      }
+    },
+    "full/stepped": {
+      "swiftui": {
+        "10": {
+          "lift": {
+            "half_ms": 70.007,
+            "interval_ms": 66.781
+          },
+          "release": {
+            "half_ms": 99.806,
+            "interval_ms": 85.7
+          }
+        },
+        "20": {
+          "lift": {
+            "half_ms": 74.553,
+            "interval_ms": 52.912
+          },
+          "release": {
+            "half_ms": 95.359,
+            "interval_ms": 69.19
+          }
+        }
+      },
+      "smooth": {
+        "10": {
+          "lift": {
+            "half_ms": 59.619,
+            "interval_ms": 63.421
+          },
+          "release": {
+            "half_ms": 95.018,
+            "interval_ms": 61.817
+          }
+        },
+        "20": {
+          "lift": {
+            "half_ms": 61.682,
+            "interval_ms": 65.805
+          },
+          "release": {
+            "half_ms": 92.71,
+            "interval_ms": 64.303
+          }
+        }
+      },
+      "smooth-double": {
+        "10": {
+          "lift": {
+            "half_ms": 66.059,
+            "interval_ms": 69.961
+          },
+          "release": {
+            "half_ms": 89.844,
+            "interval_ms": 66.245
+          }
+        },
+        "20": {
+          "lift": {
+            "half_ms": 75.892,
+            "interval_ms": 69.961
+          },
+          "release": {
+            "half_ms": 85.348,
+            "interval_ms": 67.473
+          }
+        }
+      }
+    }
+  },
+  "os": "Version 27.3.1 (Build 26C91)"
+}
