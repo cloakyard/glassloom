@@ -24,7 +24,7 @@ def normalized(line):
     return re.sub(r"\s*[·•]\s*", " · ", line.strip())
 
 
-def grade(folder, theme, engine, require_pixels):
+def grade(folder, theme, engine, require_pixels, *, require_routing=False):
     raw = json.loads((folder / "observations.json").read_text())
     windows = engine == "windows"
     if not windows:
@@ -37,6 +37,18 @@ def grade(folder, theme, engine, require_pixels):
     states = raw["states"]
     assert [row["state"] for row in states] == list(STATES), (folder, "incomplete replay")
     by_name = {s["state"]: s for s in states}
+    routing = {}
+    if engine in ("swiftui", "gpui") and raw["keyboardUIMode"] == 0:
+        # The archived 27.2.1 study predates the keystroke probe. Require
+        # the complete sequence on a fresh run in standard keyboard mode.
+        if require_routing or "profileRouting" in raw:
+            checks = raw.get("profileRouting", {})
+            for key in ("afterSwitch", "afterPicker", "afterEscape"):
+                assert checks.get(key) == "AXTextField", (folder, key, checks)
+            for name in ("opened", "reused", "tracking", "edited"):
+                assert by_name[name]["focusedRole"] == "AXTextField", (folder, name)
+            assert checks.get("typed") == "atlasx" and checks.get("restored") == "atlas", (folder, checks)
+            routing["profile_routing"] = checks
     ocr = folder / "readback.json"
     readback = json.loads(ocr.read_text()) if ocr.exists() else {}
     if require_pixels or readback:
@@ -85,6 +97,7 @@ def grade(folder, theme, engine, require_pixels):
             assert all(v in image_text for v in required), (folder, state, required, image_text)
             assert ("Still water" in image_text) == (state == "library"), (png, image_text)
     return {
+        **routing,
         "states": len(states),
         "window_size_pt": settings_size,
         "body_rgb": background,
@@ -119,7 +132,10 @@ def main():
     elif args.linux:
         report = {e: grade(args.root / e, args.linux, e, args.check_recorded) for e in LINUX}
     else:
-        report = {t: {e: grade(args.root / t / e, t, e, True) for e in ("swiftui", "gpui")} for t in ("light", "dark")}
+        report = {
+            t: {e: grade(args.root / t / e, t, e, True, require_routing=not args.check_recorded)
+                for e in ("swiftui", "gpui")} for t in ("light", "dark")
+        }
     if not args.linux and not args.windows:
         for theme, runs in report.items():
             before = args.root / "before" / theme

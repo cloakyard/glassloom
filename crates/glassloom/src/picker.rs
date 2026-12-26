@@ -598,7 +598,7 @@ impl RenderOnce for GlassSegmentedPicker {
                 item = item
                     .on_mouse_down(MouseButton::Left, move |_, window, cx| {
                         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-                        if !crate::picker_access::pointer_takes_focus() {
+                        if !crate::focus::pointer_takes_focus() {
                             window.prevent_default();
                         }
                         down.update(cx, |s, cx| {

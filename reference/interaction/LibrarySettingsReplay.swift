@@ -48,6 +48,11 @@ func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningAp
   defer { if let cursor { CGWarpMouseCursorPosition(cursor) } }
   var states = [[String: Any]]()
   var secondLinkAction = "pending"
+  let keyboardMode = UserDefaults.standard.integer(forKey: "AppleKeyboardUIMode")
+  var profile = [String: String]()
+  func focusedRole() -> String {
+    attribute(app, kAXFocusedUIElementAttribute).map { role($0 as! AXUIElement) } ?? ""
+  }
   func snap(_ state: String, _ w: AXUIElement) async throws {
     try await pause(400)
     let bounds = try frame(w)
@@ -72,7 +77,7 @@ func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningAp
       contentFilter: filter, configuration: config)
     try NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])!.write(
       to: out.appendingPathComponent(state + ".png"))
-    let focus = attribute(app, kAXFocusedUIElementAttribute).map { role($0 as! AXUIElement) } ?? ""
+    let focus = focusedRole()
     let labels = tree(w).flatMap(names)
     var row: [String: Any] = [
       "state": state, "window": win.windowID, "title": win.title ?? "", "windows": windows().count,
@@ -104,7 +109,8 @@ func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningAp
         "increaseContrast": workspace.accessibilityDisplayShouldIncreaseContrast,
         "reduceTransparency": workspace.accessibilityDisplayShouldReduceTransparency,
         "reduceMotion": workspace.accessibilityDisplayShouldReduceMotion,
-        "keyboardUIMode": UserDefaults.standard.integer(forKey: "AppleKeyboardUIMode"),
+        "keyboardUIMode": keyboardMode,
+        "profileRouting": profile,
         "states": states,
       ],
       options: [.prettyPrinted, .sortedKeys]
@@ -220,7 +226,9 @@ func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningAp
     try await pause(40)
   }
   try await click(find(panel) { ["AXCheckBox", "AXSwitch"].contains(role($0)) })
+  profile["afterSwitch"] = focusedRole()
   try await click(find(panel) { names($0).contains("Large") })
+  profile["afterPicker"] = focusedRole()
   let rail = try frame(find(panel) { role($0) == "AXSlider" })
   let middle = CGPoint(x: rail.midX, y: rail.midY)
   let end = CGPoint(x: rail.maxX - 2, y: rail.midY)
@@ -230,10 +238,31 @@ func replaySettings(app: AXUIElement, library: AXUIElement, running: NSRunningAp
     try mouse(
       CGPoint(x: middle.x + CGFloat(i) / 6 * (end.x - middle.x), y: end.y), .leftMouseDragged)
     try await pause(60)
-    if i == 3 { try await snap("tracking", panel) }
+    if i == 3 {
+      try await snap("tracking", panel)
+      if keyboardMode == 0 {
+        key(pid, 53) // Escape while tracking. A pointer drag in SwiftUI continues.
+        try await pause()
+        profile["afterEscape"] = focusedRole()
+      }
+    }
   }
   try mouse(end, .leftMouseUp)
   try await snap("edited", panel)
+  if keyboardMode == 0 {
+    // Type without clicking the field or invoking Find. Restore the exact
+    // value before checking what the second window receives.
+    func profileText() throws -> String {
+      let field = try find(panel) { role($0) == "AXTextField" }
+      return attribute(field, kAXValueAttribute) as? String ?? ""
+    }
+    key(pid, 7) // x
+    try await pause()
+    profile["typed"] = try profileText()
+    key(pid, 51) // delete
+    try await pause()
+    profile["restored"] = try profileText()
+  }
   key(pid, 13, .maskCommand)
   try await snap("returned", library)
   key(pid, 35)

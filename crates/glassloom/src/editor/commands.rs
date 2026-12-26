@@ -39,6 +39,10 @@ impl Editor {
         cx: &Context<T>,
         apply: fn(&mut T, EditCommand, &mut Context<T>),
     ) -> E {
+        // Include masked, empty and composing editors, even when they
+        // currently have no available clipboard or undo action.
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let element = element.key_context(crate::focus::EDITOR_CONTEXT);
         let mut element = element;
         macro_rules! bind {
             ($op:ident) => {

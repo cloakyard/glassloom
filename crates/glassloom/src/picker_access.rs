@@ -27,13 +27,8 @@ pub(super) fn system_color(dark: bool, ring: bool) -> u32 {
     unsafe { gpg_picker_color(dark, ring) }
 }
 
-pub(super) fn pointer_takes_focus() -> bool {
-    unsafe { gpg_picker_pointer_takes_focus() }
-}
-
 unsafe extern "C" {
     fn gpg_picker_color(dark: bool, ring: bool) -> u32;
-    fn gpg_picker_pointer_takes_focus() -> bool;
     fn gpg_picker_new(
         host: *mut c_void,
         context: *mut c_void,

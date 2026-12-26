@@ -10,6 +10,36 @@ study = run_path(str(Path(__file__).with_name("verify-library-settings.py")))
 
 
 class SettingsReplayTest(unittest.TestCase):
+    def test_drag_keeps_the_editor_and_typed_text_reaches_it(self):
+        source = study["ARCHIVE"] / "light" / "gpui"
+        original = json.loads((source / "observations.json").read_text())
+        original["keyboardUIMode"] = 0
+        original["profileRouting"] = dict(afterSwitch="AXTextField", afterPicker="AXTextField",
+                                          afterEscape="AXTextField", typed="atlasx", restored="atlas")
+        for row in original["states"]:
+            if row["state"] in ("opened", "reused", "tracking", "edited"):
+                row["focusedRole"] = "AXTextField"
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for path in source.glob("*.png"):
+                (folder / path.name).symlink_to(path)
+
+            def check(report):
+                (folder / "observations.json").write_text(json.dumps(report))
+                return study["grade"](folder, "light", "gpui", False, require_routing=True)
+
+            self.assertEqual(check(original)["profile_routing"], original["profileRouting"])
+            for field in ("missing", "tracking", "edited", *original["profileRouting"]):
+                with self.subTest(field=field), self.assertRaises(AssertionError):
+                    report = deepcopy(original)
+                    if field == "missing":
+                        del report["profileRouting"]
+                    elif field in ("tracking", "edited"):
+                        next(s for s in report["states"] if s["state"] == field)["focusedRole"] = "AXSlider"
+                    else:
+                        del report["profileRouting"][field]
+                    check(report)
+
     def test_rejects_duplicate_window_stale_search_and_unconfirmed_action(self):
         source = study["ARCHIVE"] / "light" / "gpui"
         original = json.loads((source / "observations.json").read_text())

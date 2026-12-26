@@ -664,13 +664,27 @@ impl RenderOnce for GlassSlider {
                         return;
                     }
                     let at = Instant::now();
-                    focus::focus(&focus, w, cx);
+                    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                    let pointer_only = !focus::pointer_takes_focus();
+                    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                    let keep_editor = pointer_only
+                        && !w.last_input_was_touch()
+                        && w.context_stack()
+                            .iter()
+                            .any(|c| c.contains(focus::EDITOR_CONTEXT));
+                    #[cfg(not(all(target_os = "macos", not(gpui_accesskit))))]
+                    let keep_editor = false;
+                    if keep_editor {
+                        // The editor retains typing and Escape. The pointer
+                        // still owns the slider until mouse-up or interruption.
+                        w.prevent_default();
+                    } else {
+                        focus::focus(&focus, w, cx);
+                    }
                     pressed.update(cx, |s, cx| {
-                        // Keep Escape and assistive focus during the edit.
-                        // Ordinary AppKit clicks do not show a keyboard ring.
                         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                         {
-                            s.pointer_focus = !crate::picker_access::pointer_takes_focus();
+                            s.pointer_focus = pointer_only && !keep_editor;
                         }
                         s.thumb.press_at(e.position.x, at);
                         s.begin_edit(w, cx);

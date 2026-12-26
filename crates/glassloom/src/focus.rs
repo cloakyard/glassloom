@@ -1,6 +1,19 @@
-//! Restore keyboard traversal when a focused control leaves the window.
+//! Coordinate pointer focus, keyboard traversal and focus restoration.
 use gpui::{App, FocusHandle, WeakFocusHandle, Window};
 use std::rc::Rc;
+
+// A click on an ordinary Mac control can edit its value while typing
+// continues in the field. Full Keyboard Access changes that convention.
+#[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+pub(crate) const EDITOR_CONTEXT: &str = "GlassloomEditor";
+
+#[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+pub(crate) fn pointer_takes_focus() -> bool {
+    unsafe extern "C" {
+        fn gpg_picker_pointer_takes_focus() -> bool;
+    }
+    unsafe { gpg_picker_pointer_takes_focus() }
+}
 
 // Snapshot one circuit before a host removes controls from
 // traversal. A programmatically focused opener may itself be outside the ring.

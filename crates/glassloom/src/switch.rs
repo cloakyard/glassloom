@@ -1027,7 +1027,7 @@ impl RenderOnce for GlassSwitch {
                 .tab_stop(true)
                 .on_mouse_down(MouseButton::Left, move |event, _w, cx| {
                     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-                    if !crate::picker_access::pointer_takes_focus() {
+                    if !crate::focus::pointer_takes_focus() {
                         _w.prevent_default();
                     }
                     if state.read(cx).input.gesture != Gesture::Idle {
