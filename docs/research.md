@@ -948,9 +948,13 @@ The [press study](https://github.com/cloakyard/glassloom/actions/runs/5193911153
 
 Estimate the center halfway between the outer rims, then seek the Chromium 161 animation to the marked time at 3× scale. Across those eight frames (153–220 ms), mean absolute center error fell from approximately 4.7 to 2.2 pt with a 315 ms phone switch period. The light right-to-left switch across two tabs got worse at 153 ms (about 7 pt ahead). These are calibration frames. The changing aspect ratio and physical display timing remain open.
 
+The iPad (A16) simulator on the same build reached the destination earlier. Repeat at 2× with 66, 86.5 and 80 pt slots. Across all 17 frames marked strictly between 0 and 200 ms, mean absolute center error fell from about 33.5 to 4.0 pt when the tablet period changed from 350 to 157.5 ms. The largest remaining error was 12 pt at 40 ms. The dark two-tab return had no sample in this window. Both simulators ran at 60 Hz with motion and transparency enabled.
+
+Replaying all 29 gestures in both appearances on each layout matched SwiftUI selections and callback counts in Chromium, Firefox and WebKit. Seeking the same frames in Firefox 162 and WebKit 27.2 also gave about 2.2 pt mean error on phone and 4.0 pt on tablet. These checks do not establish visual parity on physical devices or OS 27.
+
 The [Web regression test](../site/scripts/test-editor-consumer.mjs) reads the painted selection before the first animation callback. On 52 and 158 CSS px tabs, the old fill jumped 105 px ahead of the lens. The test checks both edges against the displayed face within 1 px in both reading directions on phone and tablet layouts.
 
-In Chromium 161 on Linux, tap for 67 ms, catch the lens at 141 ms, drag 10 px and release at 166 ms. Across eight switches between equal phone slots and unequal tablet slots, the instantaneous width change at that second release fell from 9.90–10.29 CSS px to under 0.01 px. This compares consecutive states at the same browser time. It tests continuity under synthetic input, without measuring Apple display latency.
+On Linux, tap for 67 ms, catch the lens at 141 ms, drag 10 px and release at 166 ms. Across eight switches between equal phone slots and unequal tablet slots, the instantaneous width change at that second release fell from 9.90–10.29 CSS px in Chromium to under 0.01 px in all three browsers. Height also changed by less than 0.01 px. This compares consecutive states at the same browser time. It tests continuity under synthetic input, without measuring Apple display latency.
 
 The [desktop motion tests](../crates/glassloom/src/navigation/lens.rs) check that a second grip can catch a travelling lens without pulling the backing up to its height. They also cover catching a cancellation and lowering the lens while a paused drag finishes sliding. Native touch hardware still needs comparison.
 
