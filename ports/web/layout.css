@@ -1241,8 +1241,8 @@ button.gl-button:is(:disabled,[aria-disabled=true]) { cursor: default; opacity: 
   progress.gl-progress[value], meter.gl-gauge {
     appearance: none; display: block; height: var(--gl-progress-height,4px); padding: 0;
     border: none; border-radius: 99px; overflow: hidden;
-    background: var(--gl-progress-track,light-dark(rgb(0 0 0 / 10%),rgb(255 255 255 / 14.5%)));
-    color: var(--gl-progress-tint,light-dark(#0087fc,#008ffc));
+    background: var(--gl-progress-track,light-dark(rgb(142 142 147 / 24%),rgb(120 120 128 / 36%)));
+    color: var(--gl-progress-tint,light-dark(#0087fc,#0090fc));
   }
   progress.gl-progress[value]::-webkit-progress-bar { background: transparent; }
   /* Chromium otherwise gives the fill only half the track height. */

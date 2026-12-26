@@ -255,7 +255,7 @@ export async function checkContactConsumer(page,src) {
 export async function checkIndicators(page) {
   const tray = await page.evaluateHandle(() => {
     const host = document.body.appendChild(document.createElement("div"));
-    host.style.cssText = "position:fixed;top:0;left:0;z-index:1000;width:288px;background:light-dark(#f2f2f7,#1c1c1e)";
+    host.style.cssText = "position:fixed;top:0;left:0;z-index:1000;width:288px";
     host.innerHTML = `
       <progress class="gl-progress" max="4" value="1" aria-label="Upload"></progress>
       <progress class="gl-progress" max="4" value="3" aria-label="Download"></progress>
@@ -266,8 +266,8 @@ export async function checkIndicators(page) {
     for (const bar of host.children) bar.style.width = "100%";
     return host;
   });
-  async function measure(scheme,tint,track) {
-    await tray.evaluate((host,scheme) => host.style.colorScheme = scheme,scheme);
+  async function measure(scheme,background,tint,track) {
+    await tray.evaluate((host,style) => Object.assign(host.style,style),{colorScheme:scheme,background});
     const png = await tray.screenshot({scale:"css"});
     const rows = await tray.evaluate(async (host,data) => {
       const frame = new Image();
@@ -291,7 +291,7 @@ export async function checkIndicators(page) {
     },png.toString("base64"));
     assert.deepEqual(rows.map(row=>row.bounds),[[288,4,72,4],[288,4,216,4],[288,4,72,4],[288,4,216,4],[288,8,144,8]]);
     const near = (actual,expected) => assert(actual.every((v,i)=>Math.abs(v-expected[i])<=2),
-      scheme+" found "+actual+" expected "+expected);
+      scheme+" on "+background+" found "+actual+" expected "+expected);
     const custom = rows.pop();
     near(custom.tint,[255,0,0]);
     near(custom.track,[0,0,0]);
@@ -303,8 +303,11 @@ export async function checkIndicators(page) {
   try {
     assert.equal(await page.getByRole("meter",{name:"Capacity"}).count(),1);
     assert.equal(await page.getByRole("progressbar",{name:"Upload"}).count(),1);
-    await measure("light",[0,135,252],[218,218,223]);
-    await measure("dark",[0,143,252],[61,61,64]);
+    // Check the same translucent track over grouped and plain backgrounds.
+    await measure("light","#f2f2f7",[0,135,252],[218,218,223]);
+    await measure("light","#fff",[0,135,252],[228,228,229]);
+    await measure("dark","#1c1c1e",[0,144,252],[61,61,65]);
+    await measure("dark","#000",[0,144,252],[43,43,46]);
     await page.emulateMedia({forcedColors:"active"});
     assert(await tray.evaluate(host => Array.from(host.children).every(bar => getComputedStyle(bar).appearance==="auto")));
   } finally {
