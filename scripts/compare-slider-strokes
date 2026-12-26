@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Record and check bidirectional slider strokes at multiple speeds and distances.
+
+Each leg reports speed from the intervals between actual commands, excluding
+the initial displacement. Center and moving-width errors span the shorter
+observed drag. Braking and recoil compare width over 0–120 and 120–360 ms
+after each run's final command. Peak time is the first observed maximum
+during travel or braking, relative to the last command. All errors use the
+last visible frame, weighting by elapsed time within each leg and giving all
+28 legs across appearances equal weight in the summary.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import runpy
+import shutil
+import subprocess
+import tempfile
+from types import SimpleNamespace
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+release = runpy.run_path(str(ROOT / "scripts/verify-slider-release.py"))
+review = release["review"]
+thumb_row = review["motion"]["thumb_row"]
+# Stroke distance in points, number of commands, requested interval in ms.
+PATHS = ((60, 12, 40), (30, 3, 20), (60, 4, 20), (60, 12, 20),
+         (80, 8, 20), (60, 12, 10), (60, 6, 20))
+MODES = ("smooth", "swiftui", "smooth-double")
+
+
+def capture(probe):
+    (ROOT / "target").mkdir(exist_ok=True)
+    root = Path(tempfile.mkdtemp(dir=ROOT / "target", prefix="slider-strokes."))
+    print(root, flush=True)
+    native = root / "native"
+    subprocess.run(["xcrun", "swiftc", "reference/interaction/ControlRecording.swift",
+                    "reference/interaction/SliderReplay.swift", "reference/interaction/SliderReference.swift",
+                    "-target", f"{platform.machine()}-apple-macos26.0", "-o", native], cwd=ROOT, check=True)
+    digest = hashlib.sha256(probe.read_bytes()).hexdigest()
+    (root / "probe.sha256").write_text(digest + "\n")
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GLASS_SLIDER_")}
+    for theme in ("light", "dark"):
+        for mode in MODES if theme == "light" else MODES[::-1]:
+            folder = root / theme / mode
+            folder.mkdir(parents=True)
+            print(theme, mode, flush=True)
+            if mode == "swiftui":
+                cmd = [native, folder, theme]
+            else:
+                if hashlib.sha256(probe.read_bytes()).hexdigest() != digest:
+                    raise ValueError("Probe changed during capture")
+                cmd = [probe, "--capture-slider-motion", folder, theme]
+            subprocess.run(cmd, env=dict(env, GLASS_SLIDER_STROKES="1", GLASS_SLIDER_SCHEDULE=mode),
+                           cwd=ROOT, check=True)
+    return root
+
+
+def plan():
+    yield "rest", 180, 180, 1, 0
+    yield "lift", 180, 180, 1, 0
+    for i, (distance, count, interval) in enumerate(PATHS):
+        yield f"out-{i}", 180, 180 + distance, count, interval
+        yield f"back-{i}", 180 + distance, 180, count, interval
+    yield "release", 180, 180, 1, 0
+
+
+def receipt(info, theme, mode):
+    if (info["schedule"] != mode or info["dark"] != (theme == "dark") or not info["key"]
+            or info["scale"] != 2 or info["windowHeightPx"] not in (680, 682)
+            or info["reduceMotion"] or info["reduceTransparency"] or info["increaseContrast"]):
+        raise ValueError("Unexpected window, appearance or tracking mode")
+    expected = [round(5000 + (end - 180) * 10000 / 232) for _, _, end, _, _ in plan()]
+    if info["final"] != 5000 or info["phaseValues"] != expected:
+        raise ValueError(f"Wrong host values {info['phaseValues']}")
+    if mode != "swiftui" and (info["changes"] != 2 * sum(p[1] for p in PATHS) or info["declined"]):
+        raise ValueError(f"Lost or repeated edits ({info['changes']})")
+    previous = 0
+    for event, (name, start, end, count, interval) in zip(info["events"], plan(), strict=True):
+        times = np.asarray(event["times"], dtype=float)
+        if (event["name"], event["from"], event["to"], times.shape) != (name, start, end, (count,)):
+            raise ValueError(f"Unexpected command at {name}")
+        hold = 420 if count > 1 else 400
+        if (not np.isfinite(times).all() or not 0 <= times[0] - previous <= 30
+                or not hold - 1 <= event["end"] - times[-1] <= hold + 45
+                or not np.all((np.diff(times) >= interval - 1) & (np.diff(times) <= interval + 30))):
+            raise ValueError(f"Unexpected timing at {name}")
+        previous = event["end"]
+
+
+def rounded(x):
+    return round(float(x), 3)
+
+
+def recording(folder, theme, mode):
+    info = json.loads((folder / "timeline.json").read_text())
+    receipt(info, theme, mode)
+    times = np.asarray(info["frames_ms"], dtype=float)
+    if (times.ndim != 1 or len(times) < 2 or not np.isfinite(times).all()
+            or not (np.diff(times) > 0).all() or times[0] >= 150):
+        raise ValueError(f"Invalid frame clock in {folder}")
+    rows = review["measurement_rows"](folder, len(times))
+    widths, centers = np.array([thumb_row(row) for row in rows]).T
+    with Image.open(folder / "settled.png") as image:
+        if image.size != (720, info["windowHeightPx"]):
+            raise ValueError("Wrong settled image dimensions")
+        still = thumb_row(np.asarray(image.convert("RGB"))[-348, 160:560])
+    if still != (widths[-1], centers[-1]) or abs(still[0] - 19) > 1 or abs(still[1]) > .5:
+        raise ValueError("Final stream and independent still must both return to rest")
+    measurements, legs = {}, {}
+    for event in info["events"]:
+        name = event["name"]
+        commands = event["times"]
+        first, last = commands[0], commands[-1]
+        end = event["to"] - 180
+        # The first frame at an exact boundary can belong to the next command.
+        j = np.searchsorted(times, event["end"], side="left") - 1
+        span = 19 if name in ("rest", "release") else 26
+        if j < 0 or abs(widths[j] - span) > 1 or abs(centers[j] - end) > 1:
+            raise ValueError(f"Unsettled thumb in {folder} at {name}")
+        if len(commands) == 1:
+            visible = widths[(times >= first) & (times <= event["end"])]
+            if name != "rest" and not np.any((visible > 20) & (visible < 25)):
+                raise ValueError(f"No partial transition in {folder} at {name}")
+            continue
+        active = (times >= first) & (times < last + 120)
+        recoil = (times >= last + 120) & (times < last + 360)
+        x = centers[active]
+        distance = abs(event["to"] - event["from"])
+        on_path = (x > 3) & (x < distance - 3)
+        if (not np.any((times >= first) & (times < last)) or np.unique(x[on_path]).size < 2
+                or not np.any(recoil) or times[j] < last + 320):
+            raise ValueError(f"Incomplete travel or recovery in {folder} at {name}")
+        peak = np.flatnonzero(active)[np.argmax(widths[active])]
+        legs[name] = first, last
+        measurements[name] = dict(
+            duration_ms=rounded(last - first),
+            speed_pt_s=rounded(1000 * distance * (len(commands) - 1) / len(commands) / (last - first)),
+            peak_pt=float(widths[peak]), peak_from_last_ms=rounded(times[peak] - last),
+            trough_pt=float(widths[recoil].min()), held_pt=float(widths[j]))
+    result = dict(os=info["os"], frames=len(times), values=info["phaseValues"], strokes=measurements)
+    if mode != "swiftui":
+        result["changes"] = info["changes"]
+    return SimpleNamespace(times=times, center=centers, width=widths, rows=rows, legs=legs), result
+
+
+def compare(ref, other):
+    result = {}
+    for name, (start, end) in ref.legs.items():
+        a, b = other.legs[name]
+
+        def error(left, right, length):
+            return release["profile_mae"]((ref.times - left, ref.center, ref.width),
+                                          (other.times - right, other.center, other.width), length)
+
+        moving = error(start, a, min(end - start, b - a))
+        result[name] = dict(center_pt=rounded(moving["center_mae_pt"]),
+                            moving_pt=rounded(moving["width_mae_pt"]),
+                            braking_pt=rounded(error(end, b, 120)["width_mae_pt"]),
+                            recoil_pt=rounded(error(end + 120, b + 120, 240)["width_mae_pt"]))
+    return result
+
+
+def verify(root, dest=None):
+    digest = (root / "probe.sha256").read_text().strip()
+    if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+        raise ValueError("Missing probe identity")
+    runs, summary, versions = {}, {}, set()
+    for theme in ("light", "dark"):
+        runs[theme] = {}
+        for mode in ("swiftui", "smooth", "smooth-double"):
+            folder = root / theme / mode
+            run, row = recording(folder, theme, mode)
+            versions.add(row["os"])
+            if mode == "swiftui":
+                ref = run
+            else:
+                row["mae"] = compare(ref, run)
+            runs[theme][mode] = row
+            if dest:
+                target = dest / theme / mode
+                target.mkdir(parents=True, exist_ok=True)
+                for file in ("timeline.json", "settled.png"):
+                    shutil.copyfile(folder / file, target / file)
+                Image.fromarray(run.rows).save(target / "sections.png")
+    if len(versions) != 1:
+        raise ValueError("Expected a common OS")
+    for mode in ("smooth", "smooth-double"):
+        scores = [leg for run in runs.values() for leg in run[mode]["mae"].values()]
+        summary[mode] = {key: rounded(np.mean([s[key] for s in scores])) for key in scores[0]}
+    return dict(probe_sha256=digest, runs=runs, summary=summary)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--probe", type=Path)
+    group.add_argument("--check-recorded", type=Path)
+    group.add_argument("--grade", type=Path)
+    parser.add_argument("--pack", type=Path)
+    args = parser.parse_args()
+    root = capture(args.probe.resolve()) if args.probe else args.check_recorded or args.grade
+    report = verify(root, args.pack)
+    path = root / "results.json"
+    if args.check_recorded:
+        if report != json.loads(path.read_text()):
+            raise ValueError("Recorded stroke measurements changed")
+    else:
+        path.write_text(json.dumps(report, indent=2) + "\n")
+    if args.pack:
+        shutil.copyfile(root / "probe.sha256", args.pack / "probe.sha256")
+        if verify(args.pack) != report:
+            raise ValueError("Packed rows do not reproduce the stroke measurements")
+        shutil.copyfile(path, args.pack / "results.json")
+    print(json.dumps(report["summary"], indent=2))
+
+
+if __name__ == "__main__":
+    main()

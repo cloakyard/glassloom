@@ -20,6 +20,7 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, stepped
     let start = CMClockGetTime(CMClockGetHostTimeClock()).seconds
     func elapsed() -> Double { (CMClockGetTime(CMClockGetHostTimeClock()).seconds - start) * 1000 }
     let regrip = ProcessInfo.processInfo.environment["GLASS_SLIDER_REGRIP"] == "1"
+    let strokes = ProcessInfo.processInfo.environment["GLASS_SLIDER_STROKES"] == "1"
     var values = [Int32]()
     var events = [[String: Any]]()
     var x: CGFloat = stepped ? 205 : 180
@@ -35,9 +36,25 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, stepped
         }
         try await Task.sleep(for: .milliseconds(hold))
         events.append(["name": name, "from": from, "to": to, "times": times, "end": elapsed()])
-        if regrip { values.append(await command(0)) }
+        if regrip || strokes { values.append(await command(0)) }
     }
-    if regrip {
+    if strokes {
+        guard !stepped && !regrip else { throw ReplayError(message: "Strokes require a continuous slider") }
+        // Compare 60 pt at three cadences with identical 5 pt increments,
+        // then isolate travel distance at 10 pt per 20 ms. Keep the thumb
+        // held until the previous stroke's recoil has ended.
+        let paths = [(60, 12, 40), (30, 3, 20), (60, 4, 20), (60, 12, 20),
+                     (80, 8, 20), (60, 12, 10), (60, 6, 20)]
+        try await phase("rest", nil, 180)
+        try await phase("lift", .leftMouseDown, 180)
+        for (leg, (points, count, interval)) in paths.enumerated() {
+            try await phase("out-\(leg)", .leftMouseDragged, 180 + CGFloat(points),
+                            steps: count, interval: interval, hold: 420)
+            try await phase("back-\(leg)", .leftMouseDragged, 180,
+                            steps: count, interval: interval, hold: 420)
+        }
+        try await phase("release", .leftMouseUp, 180)
+    } else if regrip {
         // Catch the returning lens at the same stop. Each 58 pt stroke
         // spans exactly a quarter of the continuous thumb's 232 pt path.
         guard !stepped else { throw ReplayError(message: "Re-grip requires a continuous slider") }
@@ -81,7 +98,7 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, stepped
         "reduceMotion": ws.accessibilityDisplayShouldReduceMotion,
         "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency,
         "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast]
-    if regrip { receipt["phaseValues"] = values }
+    if regrip || strokes { receipt["phaseValues"] = values }
     if stepped {
         let count = await command(5)
         var values = [Int32]()
