@@ -511,12 +511,16 @@ async function checkStepperRepeat(page,src) {
       tick(5000);
       send(minus,"up");
       assert(changes.at(-1)===40 && !pending.size,"Leaving the control did not stop repeat");
-      for (const action of ["cancel","reset","change","remount","limit","disable","destroy"]) {
+      for (const action of ["cancel","reset","change","remount","field","fieldRepeat","limit","disable","destroy"]) {
         send(plus,"down");
         if (action==="cancel") send(plus,"cancel");
         if (action==="reset") form.reset();
         if (action==="change") field.dispatchEvent(new Event("input"));
         if (action==="remount") { group.remove(); form.append(group); }
+        if (action==="field" || action==="fieldRepeat") {
+          field.remove(); form.prepend(field);
+          if (action==="fieldRepeat") tick(502);
+        }
         if (action==="limit") field.max="90";
         if (action==="disable") { plus.disabled=true; plus.disabled=false; }
         if (action==="destroy") control.destroy();

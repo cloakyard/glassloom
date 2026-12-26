@@ -1,4 +1,4 @@
-import {bindContact,sameBox} from "./contact.mjs";
+import {bindContact,sameBox,watchGesture} from "./contact.mjs";
 
 // One number field owns the value, form reset, bounds and decimal lattice.
 // A mouse advances on press. A direct tap defaults to release in the
@@ -76,6 +76,10 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     hold = undefined;
   }
   function available() {
+    // A framework can remove and reattach the number field in the
+    // same task without moving either of the captured buttons.
+    hold.checkField();
+    if (!hold) return false;
     // The value field is separate from the captured button group. A
     // same-task limit change can precede the observer callback at lift.
     if (observer.takeRecords().length) { refresh(); return false; }
@@ -110,13 +114,15 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
       if (i<0 || hold) return false;
       observer.takeRecords();
       refresh();
-      if (!canStep(i)) return false;
+      if (!field.isConnected || !canStep(i)) return false;
+      const checkField = watchGesture(field,session,cancel);
       const mouse = event.pointerType==="mouse";
       if (mouse) buttons[i].focus({preventScroll:true});
+      checkField();
       if (session.aborted || signal.aborted || !canStep(i)) return false;
       const repeatingTouch = event.pointerType==="touch" && touchRepeat;
       hold = {boxes:buttons.map(b=>b.getBoundingClientRect()),over:i,mouse,value:field.value,
-        repeatingTouch,ticks:0};
+        checkField,repeatingTouch,ticks:0};
       hold.next = win.performance.now()+(repeatingTouch ? interval(hold) : repeatDelay);
       buttons[i].setAttribute("data-gl-stepping","");
       if ((repeatingTouch || (mouse && step(i))) && !session.aborted && !signal.aborted) schedule();
