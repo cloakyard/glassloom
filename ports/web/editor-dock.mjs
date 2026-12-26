@@ -28,6 +28,8 @@ export function dockOptions(options) {
   // arrival. The top bar rises later and completes its rebound sooner.
   spring.phoneOutline = outline(duration*2,0,.85);
   spring.tabletOutline = outline(duration*1.3,pressPeriod/4,.75);
+  // Both bars carry the trailing rim past the grip on the same clock.
+  spring.rimPeriod = spring.switchShapeDuration ?? duration*1.5;
   // The two touch bars trail a steady 85 pt/s stroke by about 6 pt.
   // Independent of the longer spring that lands on a destination.
   spring.follow = createSpring({duration:spring.followDuration ?? Math.min(180,duration)});
@@ -65,7 +67,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
   let frame = 0, held = false, value = 0, grip;
   let direct = false, plateLift = 0;
   let travel = 0, turnFrom = 0, lastMove = 0, pull = 0, deformation = 0, sweep = 0;
-  let smoothing = false, impulse, outline = 0, compression = 0;
+  let smoothing = false, impulse, outline = 0, compression = 0, slip = 0;
   let load = 0, recoil, tension = 0, flex = 0;
   const response = spring.makeLift();
   let magnifier;
@@ -98,7 +100,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     return turnFrom*fast+travel*(slow-fast)*(65/53);
   }
   function updateOutline(now,pressure) {
-    outline = compression = 0;
+    outline = compression = slip = 0;
     if (!impulse) return;
     const elapsed = Math.max(0,now-impulse.start);
     const {curve,speed} = impulse;
@@ -108,10 +110,26 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       return;
     }
     // Preserve the last painted shape through a second touch.
-    if (impulse.from || impulse.compression) {
+    if (impulse.from || impulse.compression || impulse.slip) {
       const carry = Math.exp(-elapsed/65);
       outline = impulse.from*carry;
       compression = impulse.compression*carry;
+      slip = impulse.slip*carry;
+    }
+    // The leading shoulder lands first. The trailing shoulder then
+    // recoils, moving the optical center without moving the hit target.
+    // Keep the initial lag inside the distance the grip has travelled.
+    if (speed && elapsed<spring.rimPeriod) {
+      const phase = elapsed/spring.rimPeriod;
+      const {motion,distance} = impulse;
+      const grip = motion.sample(0,1,0,elapsed);
+      // A critical unit step has peak velocity omega/e. Carry its
+      // motion through the turn as the pressure wave changes direction.
+      const rate = grip.velocity*Math.E/motion.omega;
+      const carry = Math.min(1,rate*(3*Math.PI*phase-1));
+      const lag = carry-Math.sin(2*Math.PI*phase);
+      const envelope = Math.min(1,4*grip.value,4*(1-phase));
+      slip += .03*distance*lag*envelope;
     }
     if (!t) return;
     const wave = curve.wave.sample(0,0,speed,t);
@@ -122,8 +140,8 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     compression = Math.min(1,compression+impulse.load*pressure*remaining**2);
   }
   function relaxOutline(now) {
-    if (impulse?.speed) impulse = outline || compression
-      ? {start:now,from:outline,compression,speed:0} : undefined;
+    if (impulse?.speed) impulse = outline || compression || slip
+      ? {start:now,from:outline,compression,slip,speed:0} : undefined;
   }
   function draw(now) {
     frame = 0;
@@ -160,7 +178,8 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     const turning = smoothing && (travel || turnFrom) && now-lastMove<320;
     const animate = moving || carried?.moving || stretch || turning;
     const width = span() || grip.width;
-    face.style.transform = !animate && !held ? "" : "scale("+(1+2*x/width)+","+(1+2*y/grip.height)+")";
+    const offset = slip ? "translateX("+slip+"px) " : "";
+    face.style.transform = !animate && !held ? "" : offset+"scale("+(1+2*x/width)+","+(1+2*y/grip.height)+")";
     // Queue the surface before the next sample. Otherwise two consecutive
     // samples can be coalesced into the same pending paint.
     invalidate?.();
@@ -188,7 +207,11 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       const slots = Math.abs(distance)/Math.max(1,width);
       const amount = Math.min(tablet ? 2 : 1,slots);
       const speed = amount*curve.wave.omega;
-      impulse = {start:now,from:outline,compression,curve,tablet,speed,load:tablet ? 0 : amount};
+      const motion = tablet ? spring.tabletSwitch : spring.phoneSwitch;
+      // Limit leverage across many destinations to two slot widths.
+      const travel = Math.sign(distance)*Math.min(Math.abs(distance),2*width);
+      impulse = {start:now,from:outline,compression,slip,curve,tablet,speed,load:tablet ? 0 : amount,
+        motion,distance:travel};
     },
     press(box,started = win.performance.now(),glideLift) {
       if (!spring.lift || !spring.duration) return;
@@ -247,7 +270,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       held = false;
       recoil = null;
       load = tension = flex = 0;
-      value = travel = turnFrom = pull = deformation = sweep = outline = compression = frame = 0;
+      value = travel = turnFrom = pull = deformation = sweep = outline = compression = slip = frame = 0;
       face.style.removeProperty("--gl-lens-lift");
       face.style.transform = "";
     },

@@ -1668,7 +1668,11 @@ export async function checkPressMotion(page,src) {
           const seek = (ms,dt) => {
             switchMotion.currentTime = Math.min(ms,switchMotion.effect.getTiming().duration);
             sample(dt);
-            return {sweep:dock.sweep,height:face.getBoundingClientRect().height};
+            const rim = face.getBoundingClientRect();
+            // Remove the plate's spread so we measure just the rim
+            // against the grip, positive toward the new destination.
+            const slip = side*(center(rim)-center(rect())-(parseFloat(face.style.translate)||0));
+            return {sweep:dock.sweep,height:rim.height,slip};
           };
           const opening = seek(40,40);
           // Compare the early compression at identical slot width.
@@ -1683,8 +1687,12 @@ export async function checkPressMotion(page,src) {
               throw Error("Unexpected switch compression "+[size,dir,...ratios]);
           } finally { for (const layer of control) layer.destroy(); }
           const crest = seek(166,66);
-          const turn = size===340 ? 510 : 390;
-          const comingBack = seek(turn,turn-166), rest = seek(800,800-turn);
+          const rimRebound = seek(390,224);
+          const comingBack = size===340 ? seek(510,120) : rimRebound;
+          const rest = seek(800,size===340 ? 290 : 410);
+          if (opening.slip>=-.25 || rimRebound.slip<2 || rimRebound.slip>5 || Math.abs(rest.slip)>.05)
+            throw Error("Rim did not trail, pass and return to the grip "+
+              JSON.stringify({size,dir,opening,rimRebound,rest}));
           if (opening.sweep<0 || opening.sweep>=crest.sweep || crest.sweep<.35 ||
               comingBack.sweep>=0 || -comingBack.sweep>=crest.sweep || rest.sweep!==0 ||
               dock.compression!==0 || rest.height-crest.height<1 || comingBack.height<=rest.height ||
