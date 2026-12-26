@@ -1536,7 +1536,7 @@ For continuous scrubbing (`step="any"`), a finger can catch the thumb anywhere w
 | Setting | Finger travel |
 | --- | --- |
 | `"auto"` (default) | 10 CSS px on compact screens. In viewports at least 700 px wide and taller than 560 px, pickup normally uses 12 px. After crossing 10 px, the next outward sample sets pickup up to 21 px. If it already covers twice the crossing distance, pickup is capped at 15 px. A first crossing of 12–15 px requires an earlier sample on that side. Jumping beyond 15 px skips the adjustment. |
-| `"delivered"` | Same as `"auto"` except when a tablet receives the crossing and the next move starts with a coalesced outward sample. Travel then starts at the crossing. Choose this to follow the observed iPad gesture. Batching can affect the result. |
+| `"delivered"` | On a tablet, use the delivered crossing as the start of travel when the next packet contains several outward moves. If the crossing itself was inside a packet, pickup can instead include one more outward move, up to the size of the last step in that packet. A reversal, larger jump, lift or another group of moves ends this allowance. Compact screens keep the 10 px threshold. |
 | Positive number | A fixed distance in CSS pixels. Near an end, the slider reserves at least half the remaining distance for reaching the limit. |
 | `0` | Direct tracking along the visible thumb span. |
 
@@ -1557,7 +1557,15 @@ The lens starts closing at lift. The native range keeps sending `input` as its v
 
 With `true`, speed is smoothed across samples, including coalesced contacts. This keeps the landing stable when a browser batches moves differently. To follow the release observed in SwiftUI touch recordings, use `touch: {momentum: {sampling: "delivered"}}`. This mode measures the last two moving intervals between delivered events. A short slowdown before lift has less influence. It drops the earlier speed on reversal. Batching can change the landing in this mode. Both modes use intermediate contacts for the lens.
 
-Choose pickup and release independently. For example, a tablet that delivers a crossing at 15 px followed by one event containing 21 and 27 px advances 12 px with delivered pickup and 6 px with automatic pickup. To use delivered events for both phases, set `touch: {dragThreshold: "delivered", momentum: {sampling: "delivered"}}`. On `mountTouchSlider`, the corresponding options are `touchThreshold` and `touchMomentum`.
+Choose pickup and release independently. To follow the iOS and iPadOS 27.3 touch recordings for both phases, set `touch: {dragThreshold: "delivered", momentum: {sampling: "delivered"}}`. On `mountTouchSlider`, the corresponding options are `touchThreshold` and `touchMomentum`.
+
+On a tablet, the same finger path can produce different results depending on which moves the browser delivers together. For example, suppose the finger has moved 9.5 px, followed by samples at 15, 21 and 27 px. The table shows how far the value advances along the rail by the last sample.
+
+| Browser delivery | Automatic pickup | Delivered pickup |
+| --- | ---: | ---: |
+| Three separate moves | 6 px | 6 px |
+| 15 px, then 21 and 27 px together | 6 px | 12 px |
+| 15 and 21 px together, then 27 px | 6 px | 0 px |
 
 A slow release moves slightly and returns to the lift value. A fast release keeps the last moving speed, even after holding still. By default, a release delayed by at least one `duration` commits the lift position immediately. When the release is older than the thumb’s release duration, the lens clears without replaying its animation. To tune momentum, replace `true` with an object. Numeric options are nonnegative.
 
@@ -1569,7 +1577,7 @@ A slow release moves slightly and returns to the lift value. A fast release keep
 | `sampling` | `"smoothed"` | Use `"delivered"` for the two most recent moving intervals |
 | `lastWeight` | 0.2 | Weight of the newest interval from 0 to 1 in delivered mode. The previous interval gets the rest. |
 | `lateInput` | `"precise"` | With delivered sampling, choose `"settle"` to skip expired presses and recover a delayed final movement. |
-| `liftWindow` | 1 | In delivered mode, count the last move only once if the finger lifts within this many milliseconds of it. Set to 0 to require identical timestamps. |
+| `liftWindow` | 1 | In delivered mode, subtract the last move’s value travel from the projection if the finger lifts within this many milliseconds. The finger may have moved farther than the value during pickup or reversal. Set to 0 to require identical timestamps. |
 | `velocityWindow` | 32 | Milliseconds of smoothing in smoothed mode |
 | `duration` | 450 | Milliseconds until the release commits |
 | `launch` | 1 smoothed, 0.25 delivered | Fraction of finger speed carried into the spring, from 0 to 1 |
