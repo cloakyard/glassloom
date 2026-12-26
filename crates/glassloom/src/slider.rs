@@ -88,6 +88,7 @@ impl GlassSliderThumbFrame {
 
 impl GlassSliderThumb {
     const LIFT: f32 = 0.125;
+    const BRAKE: f32 = 0.040;
     pub(crate) const GROWTH: f32 = 7.;
     const SETTLED: f32 = 0.380;
 
@@ -333,8 +334,24 @@ impl GlassSliderThumb {
             let moving = self.distance > 0. && age < Self::SETTLED;
             return (GlassSliderThumbFrame { strain, ..target }, 0., rate, moving);
         }
-        let (lift, lift_speed) =
-            crate::spring::lift(from.lift, target.lift, self.lift_speed, t, duration);
+        // A catch starts the same lift as a fresh press. Limit its launch
+        // to the fastest monotone cubic over the remaining distance, then
+        // brake the incoming motion alongside the outgoing stretch.
+        let launch = (3. * (1. - from.lift)).min(1.) / duration;
+        let (lift, lift_speed) = if held && from.lift > 0. && self.lift_speed < launch {
+            let (base, speed) = crate::spring::lift(from.lift, 1., launch, t, duration);
+            let deficit = launch - self.lift_speed;
+            // The braking term peaks at 4/27 of deficit × window. Shorten
+            // it near rest so the lift stays positive without clipping.
+            let window = Self::BRAKE.min(3. * from.lift / deficit);
+            let brake = (1. - t / window).max(0.);
+            (
+                base - deficit * t * brake * brake,
+                speed - deficit * brake * (3. * brake - 2.),
+            )
+        } else {
+            crate::spring::lift(from.lift, target.lift, self.lift_speed, t, duration)
+        };
         let u = t / duration;
         let v = 1. - u;
         let fade = u * u * (3. - 2. * u);
@@ -343,7 +360,7 @@ impl GlassSliderThumb {
         // brakes over a shorter window to avoid a second pulse at release.
         let blend = fade + u * v * v;
         let blend_rate = slope + v * (1. - 3. * u) / duration;
-        let brake = (1. - t / 0.040).max(0.);
+        let brake = (1. - t / Self::BRAKE).max(0.);
         let carry = self.handoff_rate * brake;
         let width = from.strain * (1. - fade) + strain * blend + carry * t * brake;
         let width_rate =
@@ -491,6 +508,51 @@ mod tests {
             assert_eq!(thumb.sample_at(now, false).lift, at);
             assert!((at - before).abs() > 1e-4);
             assert!(((at - before) - (after - at)).abs() < 4e-6);
+        }
+    }
+
+    #[test]
+    fn a_catch_recovers_the_press_response_without_skipping_the_incoming_velocity() {
+        let start = Instant::now();
+        let drop = start + Duration::from_millis(250);
+        let mut returning = GlassSliderThumb::default();
+        returning.press_at(px(10.), start);
+        returning.release_at(drop);
+        for gap in [1, 18, 44, 80, 110, 120, 124] {
+            let catch = drop + Duration::from_millis(gap);
+            let (from, incoming, _, _) = returning.motion(catch, false);
+            assert!(incoming < 0.);
+            let mut thumb = returning;
+            thumb.press_at(px(10.), catch);
+            let mut preview = returning;
+            preview.preview_touch(true, catch);
+            let (frame, speed, _, _) = thumb.motion(catch, false);
+            assert_eq!(frame, from);
+            assert!((speed - incoming).abs() < 1e-5);
+            for ms in 0..=125 {
+                let t = catch + Duration::from_millis(ms);
+                let (sample, velocity, _, _) = thumb.motion(t, false);
+                assert!((0.0..=1.0).contains(&sample.lift) && velocity.is_finite());
+                assert_eq!(preview.sample_at(t, false), sample);
+                assert_eq!(thumb.sample_at(t, true), GlassSliderThumbFrame::HELD);
+                if ms >= 40 {
+                    assert!(velocity >= 0. && sample.lift >= from.lift);
+                }
+            }
+            // At 80 ms into release, restarting the old slow cubic would
+            // leave the thumb below half lift for the next 40 ms.
+            if gap == 80 {
+                assert!(
+                    thumb
+                        .sample_at(catch + Duration::from_millis(40), false)
+                        .lift
+                        > 0.55
+                );
+            }
+            assert_eq!(
+                thumb.geometry(catch + Duration::from_millis(125), false),
+                (GlassSliderThumbFrame::HELD, false)
+            );
         }
     }
 
