@@ -198,13 +198,33 @@ mod tests {
         let caught = lift.sample(up);
         lift.release(up, true);
         assert_eq!(lift.sample(up), caught);
-        let peak = lift.sample(up + Duration::from_millis(55));
-        assert!((peak.value - 0.752892).abs() < 1e-6);
+        let returning = lift.sample(up + Duration::from_millis(55));
+        assert!(returning.velocity < 0.);
+        assert!((returning.value - 0.252126).abs() < 1e-6);
         let mut tap = Lift::press(None, t);
         tap.release(t + Duration::from_millis(50), true);
         for ms in 50..=500 {
             let width_gain = 16. * tap.frame(t + Duration::from_millis(ms), false).0;
             assert!(width_gain.abs() < 1.);
+        }
+    }
+
+    #[test]
+    fn regrip_after_cancellation_keeps_the_signed_arc_through_release() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let mut lift = Lift::press(None, start);
+        lift.release(at(150), false);
+        let incoming = lift.sample(at(215));
+        assert!(incoming.value > 0. && incoming.velocity < 0.);
+        for tapped in [true, false] {
+            let mut caught = Lift::press(Some(&lift), at(215));
+            assert_eq!(caught.sample(at(215)), incoming);
+            let compressed = caught.sample(at(235));
+            assert!(compressed.value < 0.);
+            caught.release(at(235), tapped);
+            assert_eq!(caught.sample(at(235)), compressed);
+            assert_eq!(caught.frame(at(650), false), (0., false));
         }
     }
 

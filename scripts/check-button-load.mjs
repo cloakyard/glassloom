@@ -4,12 +4,12 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {buttonLift} from "../ports/web/spring.mjs";
 
-for (const study of ["retaps/initial","retaps","dwell"]) {
+for (const study of ["retaps/initial","retaps","dwell","transitions"]) {
   let samples = 0, error = 0, sequences = 0, matches = 0;
   for (const device of ["phone","tablet"]) for (const mode of ["light","dark"]) {
     const file = "evidence/interaction/apple-27/buttons/"+study+"/"+device+"-"+mode+".json";
     const {groups} = JSON.parse(readFileSync(file,"utf8"));
-    assert.equal(groups.length,study==="dwell" ? 18 : 9);
+    assert.equal(groups.length,study.startsWith("retaps") ? 9 : 18);
     assert.equal(groups.flatMap(g=>g.taps).length,18);
     for (const {taps,rest} of groups) {
       const plate = buttonLift();
@@ -43,7 +43,7 @@ for (const study of ["retaps/initial","retaps","dwell"]) {
       sequences++;
     }
   }
-  assert.equal(samples,{"retaps/initial":995,retaps:988,dwell:2469}[study]);
+  assert.equal(samples,{"retaps/initial":995,retaps:988,dwell:2469,transitions:2305}[study]);
   console.error(study,samples,"native stamps, mean width error",(error/samples).toFixed(3),
     "pt, growth above 1 pt matched",matches+" of "+sequences);
 }

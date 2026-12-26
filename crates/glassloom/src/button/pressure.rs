@@ -17,6 +17,7 @@ pub(super) struct Lift {
 struct Release {
     start: Instant,
     from: GlassSpringSample,
+    curve: GlassSpring,
     landing: f64,
 }
 
@@ -31,8 +32,16 @@ impl Lift {
         }
     }
 
-    fn return_curve() -> GlassSpring {
-        GlassSpring::new(Duration::from_millis(380), 0.48).unwrap()
+    fn gain(height: f64) -> f64 {
+        2. * height.max(0.).sqrt()
+    }
+
+    fn return_curve(from: GlassSpringSample) -> GlassSpring {
+        // Arrest a rising plate sooner without discarding its velocity.
+        // Use the same gain as a re-grip, frozen at the lift timestamp.
+        // A settled or already falling plate keeps the 380 ms period.
+        let omega = std::f64::consts::TAU / 0.380 + Self::gain(from.value) * from.velocity.max(0.);
+        GlassSpring::new(Duration::from_secs_f64(std::f64::consts::TAU / omega), 0.48).unwrap()
     }
 
     pub(super) fn release(&mut self, now: Instant, tapped: bool) {
@@ -42,10 +51,12 @@ impl Lift {
         // A very short tap can activate with almost no change of width.
         // Never keep growing after lift just to produce a visible pulse.
         let from = self.sample(now);
+        let curve = Self::return_curve(from);
         self.release = Some(Release {
             start: now,
             from,
-            landing: Self::return_curve().landing_seconds(from, tapped),
+            curve,
+            landing: curve.landing_seconds(from, tapped),
         });
     }
 
@@ -57,12 +68,9 @@ impl Lift {
             if elapsed.as_secs_f64() >= release.landing {
                 return REST;
             }
-            return Self::return_curve().sample(
-                release.from.value,
-                0.,
-                release.from.velocity,
-                elapsed,
-            );
+            return release
+                .curve
+                .sample(release.from.value, 0., release.from.velocity, elapsed);
         }
         // Same continuous load as buttonLift in ports/web/spring.mjs.
         // A raised face responds sooner to a second grip. Decay its
@@ -73,7 +81,7 @@ impl Lift {
             return self.from;
         }
         let GlassSpringSample { value, velocity } = self.from;
-        let load = (t * (1. + 2. * value.max(0.).sqrt()) / 0.150).powi(6);
+        let load = (t * (1. + Self::gain(value)) / 0.150).powi(6);
         let age = t / 0.025;
         let tail = (-age).exp();
         GlassSpringSample {
