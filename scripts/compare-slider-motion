@@ -3,9 +3,9 @@
 set -eu
 cd "$(dirname "$0")/.."
 tracking=
-case "${1:-}" in --tracking|--travel|--stepped) tracking=$1; shift ;; esac
-unset GLASS_SLIDER_SCHEDULE GLASS_SLIDER_STEPPED
-if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-slider-motion [--tracking|--travel|--stepped] [built-probe]" >&2; exit 2; fi
+case "${1:-}" in --tracking|--travel|--stepped|--geometry) tracking=$1; shift ;; esac
+unset GLASS_SLIDER_SCHEDULE GLASS_SLIDER_STEPPED GLASS_SLIDER_GEOMETRY
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-slider-motion [--tracking|--travel|--stepped|--geometry] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     cargo build --locked -p glassloom-probe
@@ -16,6 +16,15 @@ run=$(mktemp -d "$PWD/target/slider-motion.XXXXXX")
 echo "Slider motion captures: $run"
 xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/SliderReplay.swift \
     reference/interaction/SliderReference.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+if [ "$tracking" = --geometry ]; then
+    export GLASS_SLIDER_GEOMETRY=1
+    for theme in light dark; do
+        mkdir -p "$run/$theme/swiftui"
+        "$run/native" "$run/$theme/swiftui" "$theme"
+        "$probe" --capture-slider-motion "$run/$theme/gpui" "$theme"
+    done
+    exec "${PYTHON:-python3}" scripts/verify-slider-geometry.py "$run"
+fi
 if [ "$tracking" = --stepped ]; then
     export GLASS_SLIDER_STEPPED=1
     for order in first reverse; do

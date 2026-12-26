@@ -33,6 +33,31 @@ private struct SliderSpecimen: View {
     }
 }
 
+private struct SliderGeometry: View {
+    private let widths: [CGFloat] = [140, 280, 408]
+    var body: some View {
+        HStack(spacing: 24) {
+            ForEach(widths, id: \.self) { width in
+                VStack(spacing: 0) {
+                    ForEach(0..<10, id: \.self) { index in
+                        let value = Binding.constant(Double(index % 5) / 4)
+                        Group {
+                            if index < 5 {
+                                Slider(value: value, in: 0...1)
+                            } else {
+                                Slider(value: value, in: 0...1, step: 0.05)
+                            }
+                        }
+                        .frame(width: width, height: 44)
+                    }
+                }
+            }
+        }
+        .padding(16)
+        .background(Color(red: 0.22, green: 0.56, blue: 0.64))
+    }
+}
+
 private final class SliderWindow: NSWindow {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
@@ -45,10 +70,16 @@ private final class SliderWindow: NSWindow {
         let stepped = CommandLine.arguments.contains("--stepped")
             || ProcessInfo.processInfo.environment["GLASS_SLIDER_STEPPED"] == "1"
         let model = SliderModel(stepped: stepped)
-        let window = SliderWindow(contentRect: CGRect(x: 0, y: 0, width: 360, height: 340),
+        let geometry = ProcessInfo.processInfo.environment["GLASS_SLIDER_GEOMETRY"] == "1"
+        let size = geometry ? CGSize(width: 908, height: 472) : CGSize(width: 360, height: 340)
+        let window = SliderWindow(contentRect: CGRect(origin: .zero, size: size),
                                   styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: CommandLine.arguments[2] == "dark" ? .darkAqua : .aqua)
-        window.contentView = NSHostingView(rootView: SliderSpecimen(model: model, stepped: stepped))
+        if geometry {
+            window.contentView = NSHostingView(rootView: SliderGeometry())
+        } else {
+            window.contentView = NSHostingView(rootView: SliderSpecimen(model: model, stepped: stepped))
+        }
         window.center()
         window.makeKeyAndOrderFront(nil)
         app.activate(ignoringOtherApps: true)

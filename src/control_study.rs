@@ -319,6 +319,31 @@ impl Render for Specimen {
                 );
         }
         if self.control == Control::Slider {
+            if std::env::var("GLASS_SLIDER_GEOMETRY").as_deref() == Ok("1") {
+                return div()
+                    .size_full()
+                    .flex()
+                    .p(px(16.))
+                    .gap(px(24.))
+                    .bg(rgb(0x388fa3))
+                    .children([140usize, 280, 408].into_iter().map(|width| {
+                        div().w(px(width as f32)).children((0..10).map(|i| {
+                            let slider = GlassSlider::new(
+                                ("rail", width * 10 + i),
+                                "Distance",
+                                0.0..=1.0,
+                                (i % 5) as f64 / 4.,
+                                |_, _, _| {},
+                            );
+                            let slider = if i >= 5 {
+                                slider.step(0.05).ticks(true)
+                            } else {
+                                slider
+                            };
+                            div().h(px(44.)).flex().items_center().child(slider)
+                        }))
+                    }));
+            }
             let schedule = std::env::var("GLASS_SLIDER_SCHEDULE");
             let hint = matches!(schedule.as_deref(), Ok("layer" | "both"));
             let smooth = matches!(
@@ -868,7 +893,14 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
             crate::probe_profile::install(cx);
         }
         let width = if menu_tree { 640. } else { 360. };
-        let bounds = Bounds::centered(None, size(px(width), px(340.)), cx);
+        let dimensions = if control == Control::Slider
+            && std::env::var("GLASS_SLIDER_GEOMETRY").as_deref() == Ok("1")
+        {
+            size(px(908.), px(472.))
+        } else {
+            size(px(width), px(340.))
+        };
+        let bounds = Bounds::centered(None, dimensions, cx);
         let handle = cx
             .open_window(
                 WindowOptions {

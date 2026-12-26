@@ -88,8 +88,24 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, stepped
         do {
             try await Task.sleep(for: .milliseconds(900))
             guard window.isKeyWindow else { throw ReplayError(message: "Slider window must be key") }
-            try await recordSlider(windowID: window.windowNumber, scale: window.backingScaleFactor,
-                                   directory: directory, stepped: stepped, command: command)
+            if ProcessInfo.processInfo.environment["GLASS_SLIDER_GEOMETRY"] == "1" {
+                let scale = window.backingScaleFactor
+                let recording = try await ControlRecording(windowID: window.windowNumber, scale: scale)
+                guard scale == 2, recording.config.width == 1816, [944, 946].contains(recording.config.height) else {
+                    throw ReplayError(message: "Expected 908 × 472 pt at 2×")
+                }
+                try await recording.capture(to: directory.appendingPathComponent("rails.png"))
+                let conditions: [String: Any] = [
+                    "os": ProcessInfo.processInfo.operatingSystemVersionString, "scale": scale,
+                    "dark": window.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua,
+                    "increaseContrast": NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast,
+                ]
+                try JSONSerialization.data(withJSONObject: conditions, options: [.prettyPrinted, .sortedKeys])
+                    .write(to: directory.appendingPathComponent("conditions.json"))
+            } else {
+                try await recordSlider(windowID: window.windowNumber, scale: window.backingScaleFactor,
+                                       directory: directory, stepped: stepped, command: command)
+            }
             guard window.isKeyWindow else { throw ReplayError(message: "Slider window lost focus") }
             _ = command(9)
             NSApp.terminate(nil)
