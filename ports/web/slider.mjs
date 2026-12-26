@@ -115,7 +115,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       crossing:typeof touchThreshold==="string" && threshold>compactPickup ? 0 : null,
       offset:grip && !overhang ? down-center : 0};
   }
-  function position(event,final=true) {
+  function position(event,final=true,crossingPacket=false) {
     const {low,high,origin,span,reversed,grip,down,offset} = track;
     const at = coordinate(event);
     if (track.threshold) {
@@ -129,6 +129,17 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       const direction = dx>0 ? 1 : -1;
       const room = direction>0 ? origin+track.length-down : down-origin;
       const distance = Math.abs(dx);
+      // If the threshold crossing was inside the last packet, the first
+      // delivered position was still pickup. Allow one more outward move
+      // no larger than the hidden step. A jump, reversal, up or another
+      // packet of intermediate contacts ends the allowance immediately.
+      if (track.pickupStep) {
+        const step = direction*track.pickupStep;
+        track.pickupStep = 0;
+        if (final && event.type==="pointermove" && distance<room/2 &&
+            distance>track.threshold && distance-track.threshold<=step)
+          track.threshold = Math.min(distance,span/2);
+      }
       // Tablet pickup includes one outward sample after crossing
       // 10 pt. The first crossing can reach the 15 pt cap.
       // Require a preceding sample on that side for such a jump, so
@@ -142,6 +153,8 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
           // free travel. Don't consume that sparse jump as pickup.
           const limit = distance>=2*previous ? crossingLimit : fastestPickup;
           track.threshold = Math.min(distance,limit,span/2);
+          if (crossingPacket && distance===track.threshold)
+            track.pickupStep = direction*(distance-previous);
           track.crossing = null;
         } else if (distance<track.threshold) track.crossing = dx;
         else if (previous>0 && distance<=crossingLimit) {
@@ -429,6 +442,8 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       // each intermediate contact in order without exposing a transient
       // value. Stepped ranges keep the browser's own quantization.
       const path = history && active.step.toLowerCase()==="any";
+      const crossingPacket = path && touchThreshold==="delivered" &&
+        active.crossing!=null && Math.abs(active.crossing)<compactPickup;
       // In the iPad traces a crossing delivered on its own could
       // already engage the thumb before the next packet. Its first
       // coalesced move then counts as travel, not a second pickup.
@@ -447,7 +462,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
         if (track!==active) return;
       }
       if (k) sampleSpeed(event);
-      const value = position(event);
+      const value = position(event,true,crossingPacket);
       if (late) {
         if (event.type==="pointermove") {
           // The next event can still cancel, resume normal tracking or

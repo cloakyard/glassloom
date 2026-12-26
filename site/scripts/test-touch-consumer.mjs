@@ -456,7 +456,20 @@ export async function checkMediaSlider(page,src) {
     for (const dragThreshold of ["auto","delivered"]) {
       const scrub = mountMediaSlider(field,{width:37,touch:{dragThreshold}});
       const box = field.getBoundingClientRect();
-      for (const sign of [1,-1]) for (const grouping of ["separate","together","after"]) {
+      // When the first crossing was coalesced with the next contact,
+      // the tablet used one more delivered step as its origin. A single
+      // large jump, another packet or a reversal must still count as travel.
+      const cases = [
+        {packets:[[9.5],[15],[21],[27]],auto:21},
+        {packets:[[9.5],[15,21,27]],auto:21},
+        {packets:[[9.5],[15],[21,27]],auto:21,delivered:15},
+        {packets:[[9],[14.5,20.5],[26.5]],auto:20.5,delivered:26.5},
+        {packets:[[7],[12,16],[19]],auto:16,delivered:19},
+        {packets:[[9],[14.5,20.5],[39]],auto:20.5},
+        {packets:[[9],[14.5,20.5],[26.5,33]],auto:20.5},
+        {packets:[[9],[14.5,20.5],[16],[26.5]],auto:20.5},
+      ];
+      for (const sign of [1,-1]) for (const {packets,auto,delivered=auto} of cases) {
         scrub.setValue(15);
         const sample = d=>new PointerEvent("pointermove",{pointerType:"touch",pointerId:8,
           isPrimary:true,bubbles:true,clientX:box.left+126+sign*d,clientY:box.top+box.height/2});
@@ -466,16 +479,11 @@ export async function checkMediaSlider(page,src) {
           field.dispatchEvent(move);
         };
         send("pointerdown",126);
-        packet(9.5);
-        if (grouping==="together") packet(15,21,27);
-        else {
-          packet(15);
-          if (grouping==="after") packet(21,27);
-          else { packet(21); packet(27); }
-        }
-        const threshold = dragThreshold==="delivered" && grouping==="after" ? 15 : 21;
+        for (const points of packets) packet(...points);
+        const threshold = dragThreshold==="delivered" ? delivered : auto;
         const expected = d=>15+sign*20*(d-threshold)/252;
-        if (Math.abs(field.valueAsNumber-expected(27))>.0001) throw Error("Wrong delivered pickup");
+        if (Math.abs(field.valueAsNumber-expected(packets.at(-1).at(-1)))>.0001)
+          throw Error("Wrong "+dragThreshold+" pickup for "+JSON.stringify(packets));
         send("pointerup",126+sign*66);
         if (Math.abs(field.valueAsNumber-expected(66))>.0001 || changes.pop()!==field.valueAsNumber)
           throw Error("Delivered pickup moved after engagement");
