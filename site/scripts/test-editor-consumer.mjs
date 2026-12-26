@@ -787,20 +787,23 @@ export async function checkInspector(page, src) {
     await verify(0,315);
     field.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true}));
     editor.applied = 0;
-    button.onclick = () => editor.applied++;
+    button.onclick = () => {
+      editor.applied++;
+      editor.heightAtClick = host.clientHeight;
+    };
     const box = button.getBoundingClientRect();
     return {x:box.left+box.width/2,y:box.top+box.height/2};
   });
   await page.touchscreen.tap(apply.x,apply.y);
   assert.deepEqual(await page.evaluate(() => {
-    const {host,keyboard,field,applied} = editor;
+    const {host,keyboard,field,applied,heightAtClick} = editor;
     keyboard.boundingRect = new DOMRect();
     keyboard.dispatchEvent(new Event("geometrychange"));
     field.style.removeProperty("height");
     host.style.removeProperty("padding");
     host.querySelector("h2").style.removeProperty("min-height");
-    return [applied,host.clientHeight];
-  }),[1,370],"The keyboard moved Apply during the tap");
+    return [applied,heightAtClick,host.clientHeight];
+  }),[1,315,370],"The keyboard moved Apply during the tap");
   const text = page.locator(".gl-precision input[type=text]").first();
   await text.focus();
   assert.deepEqual(await page.evaluate(async () => {

@@ -33,9 +33,10 @@ export function mountEditorLayout(root, {writing = false, breakpoints, onChange}
     const field = inside && (active.isContentEditable || active.matches("textarea") ||
       (active.matches("input") && textInputs.has(active.type))) ? active : null;
     let height = original, top = 0;
-    // A press moves focus to Apply before the click arrives. Keep that
-    // button in place until the keyboard actually retracts.
-    if (inside && (!viewport || viewport.scale === 1) &&
+    // WebKit can blur the field to the document body while Apply is
+    // pressed. Keep the target under the contact through mouseup even
+    // when the button never takes keyboard focus.
+    if ((inside || root.matches(":active")) && (!viewport || viewport.scale === 1) &&
         (keyboard?.boundingRect?.height || viewport?.height < win.innerHeight - 1)) {
       // Use the full lower limit, not the previous keyboard-constrained
       // height. Otherwise the inspector cannot expand as the keyboard moves.
