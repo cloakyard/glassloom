@@ -49,7 +49,10 @@ final class TouchTests: XCTestCase {
     func testButtonsLight() { buttons("light") }
     func testButtonsDark() { buttons("dark") }
 
-    private func buttons(_ appearance: String) {
+    func testRetapsLight() { buttons("light", retaps: true) }
+    func testRetapsDark() { buttons("dark", retaps: true) }
+
+    private func buttons(_ appearance: String, retaps: Bool = false) {
         let app = XCUIApplication()
         app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance
         app.launchEnvironment["GLASS_TOUCH_BUTTONS"] = "1"
@@ -61,6 +64,18 @@ final class TouchTests: XCTestCase {
             let button = app.buttons[title].firstMatch
             guard button.isHittable else { return XCTFail("Missing \(title)") }
             let frame = button.frame
+            if retaps {
+                for amount in [1, 2, 3] {
+                    switch amount {
+                    case 1: button.tap()
+                    case 2: button.doubleTap()
+                    default: button.tap(withNumberOfTaps: 3, numberOfTouches: 1)
+                    }
+                    Thread.sleep(forTimeInterval: 0.85)
+                    print("Retap", title, frame, "tap count", amount, status.label)
+                }
+                continue
+            }
             let center = button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             func drag(_ dx: CGFloat, _ dy: CGFloat) {
                 center.press(forDuration: 0.5, thenDragTo: center.withOffset(CGVector(dx: dx, dy: dy)),

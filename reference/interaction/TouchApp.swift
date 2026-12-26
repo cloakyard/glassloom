@@ -33,6 +33,7 @@ final class TouchApplication: UIApplication {
         let bindings: Bindings
     }
     private struct Contact: Encodable {
+        let origin: TimeInterval?
         let seconds: TimeInterval
         let x, y: CGFloat
         let phase: String
@@ -110,6 +111,7 @@ final class TouchApplication: UIApplication {
             color = .green
             phase = "move"
         case .ended, .cancelled:
+            if buttons { probe.removeFromSuperlayer() }
             color = .blue
             phase = touch.phase == .ended ? "up" : "cancel"
         default: return
@@ -126,7 +128,8 @@ final class TouchApplication: UIApplication {
         for (index, point) in contacts.enumerated() {
             let position = point.location(in: window)
             let last = index == contacts.count - 1
-            samples.append(Contact(seconds: point.timestamp - down, x: position.x, y: position.y,
+            samples.append(Contact(origin: buttons && phase == "down" ? down : nil,
+                                   seconds: point.timestamp - down, x: position.x, y: position.y,
                                    phase: phase, bindings: last ? bindings : nil,
                                    delivered: last ? delivered : nil))
         }
@@ -135,18 +138,16 @@ final class TouchApplication: UIApplication {
         marker.frame = CGRect(x: 16, y: window.bounds.midY + 225, width: 8, height: 8)
         marker.backgroundColor = color.cgColor
         if marker.superlayer == nil { window.layer.addSublayer(marker) }
-        // Timestamp alignment alone cannot resolve which move survived a
-        // dropped movie frame. Record the delivered x on a separate row
-        // far from the bar, without adding a recognizer or a SwiftUI view.
+        // Keep each frame identifiable when the movie skips an entire
+        // tap. The cyan index is zero-based. Only a tab drag needs a
+        // separate x-coordinate above the phase marker.
+        if (tabPosition || buttons) && phase == "down" {
+            sequence.frame = CGRect(x: 32 + 6 * CGFloat(gesture), y: marker.frame.minY - 24,
+                                    width: 6, height: 6)
+            sequence.backgroundColor = UIColor.cyan.cgColor
+            if sequence.superlayer == nil { window.layer.addSublayer(sequence) }
+        }
         if tabPosition, let point = samples.last {
-            // Keep each movie frame identifiable even if an entire tap
-            // is missing. The first gesture is index zero on this row.
-            if phase == "down" {
-                sequence.frame = CGRect(x: 32 + 6 * CGFloat(gesture), y: marker.frame.minY - 24,
-                                        width: 6, height: 6)
-                sequence.backgroundColor = UIColor.cyan.cgColor
-                if sequence.superlayer == nil { window.layer.addSublayer(sequence) }
-            }
             probe.frame = CGRect(x: point.x - 3, y: marker.frame.minY - 12, width: 6, height: 6)
             probe.backgroundColor = UIColor.magenta.cgColor
             if probe.superlayer == nil { window.layer.addSublayer(probe) }
@@ -183,11 +184,11 @@ final class TouchApplication: UIApplication {
                     if !trackRelease { break }
                     self.stamp(motion.count)
                     motion.append(sample)
-                    if elapsed >= limit {
-                        result[last].releaseMotion = motion
-                        break
-                    }
+                    if elapsed >= limit { break }
                 } while !Task.isCancelled
+                // A new tap can interrupt the first release. Preserve its
+                // stamped readings without extending into the next press.
+                if trackRelease && (self.buttons || self.down == start) { result[last].releaseMotion = motion }
                 if self.stepper && self.down == start { result[last].steps = self.steps }
                 self.save(result, to: file)
             }

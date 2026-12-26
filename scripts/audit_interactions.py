@@ -84,6 +84,7 @@ FIXTURES = {
         "Toggle": "switch tap, midpoint hold and drags both ways",
     },
     "stepper": {"Stepper": "tap, hold, cross halves and leave before lift in both directions"},
+    "retaps": {"Button": "single, double and triple taps during recoil at three widths"},
     "buttons": {"Button": "holds and outside lifts at three widths, with action counts"},
     "sliders": {"Slider": "rail tap and hold, overshoot and return, continuous and stepped"},
     "tabs": dict.fromkeys(("Tab", "TabView"), "tap, hold, drag both ways, edges and flicks"),
@@ -302,7 +303,7 @@ def main():
                 print(f"  {name} · missing or unsuccessful case in at least one run")
     print("The default compare-touch tests request standard/reduced motion. Other studies request light/dark.")
     print("Tab and TabView share a sequence. Scripted gestures alone provide no evidence of execution.")
-    print("The tests request separate drags. Reversal during one contact, interruption and re-grip remain open.")
+    print("The tests request separate drags. Rapid taps test immediate re-contact. Re-grip later in recoil remains open.")
     for role, (checks, _) in REVIEWS.items():
         section = [r for r in rows if r["review"] == role]
         print(f"\n{role} ({len(section)}) · {checks}")
