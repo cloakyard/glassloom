@@ -1,8 +1,75 @@
 import assert from "node:assert/strict";
 
+// Native ranges can seek through Touch Events despite a rejected
+// pointerdown. Use the browsers' tap and mouse paths, including release.
+async function checkRangeOwnership(page,src) {
+  const panel = await page.evaluateHandle(async src=>{
+    const {mountTouchSlider,mountMediaSlider} = await import(src);
+    const host = document.body.appendChild(document.createElement("div"));
+    host.style.cssText = "position:fixed;z-index:99999;top:8px;left:8px;width:300px";
+    host.innerHTML = '<input type="range" value="10" style="width:280px;height:44px">'+
+      '<div><input type="range" value="10"></div>';
+    const fields = [...host.querySelectorAll("input")], edits = [];
+    const plain = mountTouchSlider(fields[0]), media = mountMediaSlider(fields[1]);
+    for (const f of fields) for (const name of ["input","change"])
+      f.addEventListener(name,()=>edits.push([name,f.valueAsNumber]));
+    return {host,fields,plain,media,read:()=>[...fields.map(f=>f.valueAsNumber),edits.splice(0)]};
+  },src);
+  const point = (i,x)=>panel.evaluate(({fields},[i,x])=>{
+    const box = fields[i].getBoundingClientRect();
+    return [box.left+box.width*x,box.top+box.height/2];
+  },[i,x]);
+  const read = ()=>panel.evaluate(p=>p.read());
+  try {
+    await panel.evaluate(p=>p.host.setAttribute("aria-disabled","TRUE"));
+    for (const i of [0,1]) {
+      await page.touchscreen.tap(...await point(i,.8));
+      await panel.evaluate((p,i)=>p.fields[i].focus(),i);
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("End");
+    }
+    assert.deepEqual(await read(),[10,10,[]]);
+    await panel.evaluate(p=>p.host.removeAttribute("aria-disabled"));
+    await page.keyboard.press("ArrowRight");
+    assert.deepEqual(await read(),[10,11,[["input",11],["change",11]]]);
+    await page.touchscreen.tap(...await point(1,.6));
+    const [,seek,edits] = await read();
+    assert(seek>55 && seek<65);
+    assert.deepEqual(edits,[["input",seek],["change",seek]]);
+    // Catch an in-flight release with a blocked tap after a host edit.
+    await panel.evaluate(p=>{ p.media.setValue(34); p.host.setAttribute("aria-disabled","true"); });
+    await page.touchscreen.tap(...await point(1,.9));
+    assert.deepEqual(await read(),[10,34,[]]);
+    await panel.evaluate(p=>p.host.removeAttribute("aria-disabled"));
+    for (const replace of [false,true]) {
+      await page.mouse.move(...await point(0,.48));
+      await page.mouse.down();
+      const [preview] = await read();
+      assert(preview>40 && preview<55);
+      await panel.evaluate((p,replace)=>{
+        p.host.setAttribute("aria-disabled","true");
+        if (replace) p.plain.setValue(25);
+        p.host.removeAttribute("aria-disabled");
+      },replace);
+      await page.mouse.move(...await point(0,.85));
+      await page.mouse.up();
+      await page.mouse.move(...await point(0,.66));
+      assert.deepEqual(await read(),replace ? [25,34,[]] : [10,34,[["input",10]]]);
+    }
+    await page.mouse.click(...await point(0,.8));
+    const [next,,events] = await read();
+    assert(next>75 && next<85);
+    assert.deepEqual(events,[["input",next],["change",next]]);
+  } finally {
+    await panel.evaluate(({plain,media,host})=>{ plain.destroy(); media.destroy(); host.remove(); });
+    await panel.dispose();
+  }
+}
+
 // Keep the binding unchanged through a drag, including a reversal. Read
 // actual ink from the optical layers before and after the thumb lands.
 export async function checkSwitchAndPicker(page,src) {
+  await checkRangeOwnership(page,src);
   const result = await page.evaluate(async src => {
     const {mountSwitch,mountPicker,mountTouchSlider,lensParameters} = await import(src);
     const form = document.body.appendChild(document.createElement("form"));

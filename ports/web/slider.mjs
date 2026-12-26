@@ -1,4 +1,4 @@
-import {bindContact, sameBox, watchGesture} from "./contact.mjs";
+import {bindContact, disabledRegion, sameBox, watchGesture} from "./contact.mjs";
 import {createSpring,dragSpeed} from "./spring.mjs";
 import {editorDefaults} from "./editor-space.mjs";
 
@@ -355,6 +355,10 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   }
   field.addEventListener("touchstart", () => {
     win.clearTimeout(release);
+    // An unavailable panel rejects pointerdown before a preview exists.
+    // The range can still seek via Touch Events. Preserve the current
+    // binding without cancelling the browser's scroll or pinch gesture.
+    if (!track) preview = field.value;
     touching = true;
   },{signal,passive:true});
   for (const type of ["touchend","touchcancel"]) field.addEventListener(type,event => {
@@ -376,6 +380,50 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     event.stopImmediatePropagation();
     field.value = preview;
   },{signal,capture:true});
+  // A plain range keeps the browser's native mouse drag. Disabling a
+  // panel does not stop that drag. Let mouseup reach the native thumb
+  // (otherwise it can follow hover), but discard edits after interruption.
+  if (!mouse) field.addEventListener("mousedown",event=>{
+    if (!event.isTrusted || event.button!==0 || event.defaultPrevented || touching) return;
+    const guard = new AbortController();
+    const options = {signal:AbortSignal.any([signal,guard.signal]),capture:true};
+    const original = field.value, binding = owner;
+    let value = original, last = original, stopped = false;
+    const check = watchGesture(field,options.signal,()=>{
+      if (stopped) return;
+      stopped = true;
+      if (owner===binding && field.type==="range" && field.value===last && last!==original) {
+        field.value = original;
+        value = field.value;
+        notify("input");
+      }
+    });
+    function sample() {
+      // The host can replace the binding while the button is still down.
+      value = field.value;
+    }
+    win.addEventListener("mousemove",sample,options);
+    win.addEventListener("mouseup",e=>{
+      if (e.button!==0) return;
+      sample();
+      // Firefox can seek once more in the default action of mouseup.
+      win.setTimeout(()=>guard.abort(),0);
+    },options);
+    win.addEventListener("blur",()=>guard.abort(),{signal:options.signal});
+    for (const type of ["pointerdown","pointercancel","pagehide"])
+      win.addEventListener(type,()=>guard.abort(),options);
+    for (const type of ["input","change"]) field.addEventListener(type,e=>{
+      if (!e.isTrusted) return;
+      check();
+      if (!stopped && owner===binding) {
+        last = field.value;
+        if (type==="change") guard.abort();
+        return;
+      }
+      e.stopImmediatePropagation();
+      field.value = value;
+    },options);
+  },{signal});
   // onBegin can cancel before bindContact has installed the capture.
   function cancel() {
     cancelContact();
@@ -532,14 +580,14 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     attributes.disconnect();
   },{once:true});
   field.addEventListener("keydown",event => {
-    if (start == null && !touching) return;
     if (track?.coast && event.key==="Escape" && !event.isComposing) {
       event.preventDefault();
       event.stopPropagation();
       return restore();
     }
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","PageUp","PageDown","Home","End"].includes(event.key)) return;
+    if (disabledRegion(field)) return event.preventDefault();
+    if ((start == null && !touching) || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     // A tray can move without resizing the field. Validate the pointer's
     // preview before the browser uses it as the base for a keyboard step.
     if (track && !ownsTrack()) {
