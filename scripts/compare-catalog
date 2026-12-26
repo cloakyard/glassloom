@@ -224,6 +224,46 @@ TESTS = {
         "PhaseAnimator": "trigger a finite sequence and check arrival at the last phase",
         "KeyframeAnimator": "check the animated value crosses halfway before returning",
     }),
+    "testArrangement": ("arrangement", {
+        "ArrangementView": "switch compact to regular width and check split positions and restoration",
+    }),
+    "testColumns": ("columns", {
+        "TableColumn": "exchange the data in each column and check compact and regular visibility",
+    }),
+    "testBadges": ("badges", {
+        "badge": "switch a text badge and change a numeric badge from zero to seven",
+    }),
+    "testLocalImage": ("arriving", {
+        "AsyncImage": "fail decoding invalid data then verify pixels of a locally decoded PNG",
+    }),
+    "testInputBorder": ("border", {
+        "TextInputBorderShape": "compare capsule and rounded input outlines and type in the field",
+    }),
+    "testToolbarSpacing": ("spacing", {
+        "ToolbarSpacer": "switch from fixed to flexible and measure the gap between working actions",
+    }),
+    "testEdgeStyles": ("edges", {
+        "scrollEdgeEffectStyle": "swipe stripes under the bar and compare soft and hard edges at the same offset",
+    }),
+    "testSharePreview": ("sharing", {
+        "ShareLink": "open the system share sheet and dismiss without choosing a recipient",
+        "SharePreview": "verify the preview title differs from the payload",
+    }),
+    "testFileTransfers": ("transfers", {
+        "fileExporter": "cancel the export destination picker and check cancellation",
+        "fileMover": "cancel moving a local marker and verify the original bytes remain",
+    }),
+    "testDocumentPreparation": ("creation", {
+        "DocumentLaunchView": "start a new trip in the browser and verify cancellation leaves it available",
+        "NewDocumentButton": "tap the creation action and cancel in its preparation callback",
+    }),
+    "testShortcuts": ("shortcuts", {
+        "CommandMenu": "invoke the route command with its shortcut and check dispatch",
+        "CommandGroup": "invoke add place with its shortcut and check dispatch",
+    }),
+    "testBoundedSlider": ("adjustment", {
+        "Slider": "hold a stepped thumb, drag beyond each end and verify both limits",
+    }),
 }
 TEST_PAGES = {name: page for name, (page, _) in TESTS.items()}
 INTERACTIONS = {target: action for _, targets in TESTS.values() for target, action in targets.items()}
@@ -277,7 +317,7 @@ def runtime():
 
 
 def build(folder, testing):
-    for source in ("Catalog.swift", "GesturePage.swift", "ResponsePage.swift", "CatalogTests.swift", "project.yml"):
+    for source in ("Catalog.swift", "GesturePage.swift", "ResponsePage.swift", "AdaptivePage.swift", "CatalogTests.swift", "project.yml"):
         shutil.copy(ROOT/"reference/catalog"/source, folder)
     subprocess.run(["xcodegen", "generate"], cwd=folder, check=True)
     subprocess.run(["xcodebuild", "-quiet", "-scheme", "Catalog", "-configuration", "Debug",

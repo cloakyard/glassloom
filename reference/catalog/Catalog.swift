@@ -5,13 +5,26 @@ import UniformTypeIdentifiers
 
 @main
 struct Catalog: App {
+    private let shortcuts = ProcessInfo.processInfo.environment["CATALOG_PAGE"] == "shortcuts"
+    @State private var command = "No command"
     var body: some Scene {
         WindowGroup {
             CatalogPage(page: ProcessInfo.processInfo.environment["CATALOG_PAGE"] ?? "glass")
+                .overlay { if shortcuts { Text(command) } }
         }
         .commands {
-            CommandMenu("Places") { Button("Show route") {} }
-            CommandGroup(after: .newItem) { Button("Add place") {} }
+            CommandMenu("Places") {
+                if shortcuts {
+                    Button("Show route") { command = "Route command" }
+                        .keyboardShortcut("k", modifiers: [.command, .shift])
+                } else { Button("Show route") {} }
+            }
+            CommandGroup(after: .newItem) {
+                if shortcuts {
+                    Button("Add place") { command = "Place command" }
+                        .keyboardShortcut("j", modifiers: [.command, .shift])
+                } else { Button("Add place") {} }
+            }
             SidebarCommands()
             InspectorCommands()
             ToolbarCommands()
@@ -83,6 +96,7 @@ private struct CatalogPage: View {
 
     @ViewBuilder private var content: some View {
         switch page {
+        case "shortcuts": Color.clear
         case "glass": glass
         case "groups": groups
         case "actions": actions

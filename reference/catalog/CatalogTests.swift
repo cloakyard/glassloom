@@ -737,4 +737,223 @@ final class CatalogTests: XCTestCase {
         require(app.staticTexts["Returned from peak"])
         capture("Phase and keyframe completion")
     }
+
+    func testArrangement() {
+        let app = launch("arrangement")
+        let first = app.staticTexts["Primary"], second = app.staticTexts["Companion"]
+        require(first)
+        let center = first.frame.midX
+        XCTAssertFalse(second.exists)
+        capture("Compact proposal")
+        tap(app.buttons["Change"])
+        require(second)
+        capture("Regular proposal")
+        // 310 pt of available width splits into two panels, each 155 pt wide.
+        XCTAssertEqual(first.frame.midX, center - 77.5, accuracy: 1)
+        XCTAssertEqual(second.frame.midX, center + 77.5, accuracy: 1)
+        XCTAssertEqual(first.frame.midY, second.frame.midY, accuracy: 1)
+        tap(app.buttons["Restore"])
+        XCTAssertTrue(second.waitForNonExistence(timeout: 4))
+        XCTAssertEqual(first.frame.midX, center, accuracy: 1)
+    }
+
+    func testColumns() {
+        let app = launch("columns")
+        let name = labeled("Shore", in: app), height = labeled("42 m", in: app)
+        require(name)
+        let left = name.frame
+        let tablet = UIDevice.current.userInterfaceIdiom == .pad
+        if tablet {
+            require(height)
+            XCTAssertGreaterThan(height.frame.minX, left.maxX)
+        } else {
+            XCTAssertFalse(height.exists)
+        }
+        capture("Place first")
+        tap(app.buttons["Change"])
+        require(height)
+        XCTAssertEqual(height.frame.minX, left.minX, accuracy: 1)
+        XCTAssertEqual(height.frame.midY, left.midY, accuracy: 1)
+        if tablet {
+            require(name)
+            XCTAssertGreaterThan(name.frame.minX, height.frame.maxX)
+        } else {
+            XCTAssertFalse(name.exists)
+        }
+        capture("Height first")
+    }
+
+    func testBadges() {
+        let app = launch("badges")
+        let trails = app.staticTexts["Trails"], reports = app.staticTexts["Reports"]
+        require(trails)
+        require(reports)
+        XCTAssertEqual(trails.value as? String, "Reviewed")
+        XCTAssertEqual(reports.value as? String, "")
+        capture("Reviewed and zero")
+        tap(app.buttons["Change"])
+        XCTAssertEqual(trails.value as? String, "Pending")
+        XCTAssertEqual(reports.value as? String, "7")
+        capture("Pending and seven")
+        tap(app.buttons["Restore"])
+        XCTAssertEqual(reports.value as? String, "")
+        XCTAssertEqual(trails.value as? String, "Reviewed")
+    }
+
+    func testLocalImage() throws {
+        let app = launch("arriving")
+        require(app.staticTexts["Waiting for content"])
+        tap(app.buttons["Try invalid data"])
+        require(app.staticTexts["Image unavailable"])
+        capture("Decoding failed")
+        tap(app.buttons["Load locally"])
+        let image = labeled("Two tones", in: app)
+        require(image)
+        XCTAssertFalse(app.staticTexts["Image unavailable"].exists)
+        let photo = capture("Decoded locally")
+        let frame = image.frame
+        let left = try sample(photo, at: CGPoint(x: frame.midX - 40, y: frame.midY), width: app.frame.width)
+        let right = try sample(photo, at: CGPoint(x: frame.midX + 40, y: frame.midY), width: app.frame.width)
+        XCTAssertGreaterThan(right - left, 240)
+    }
+
+    func testInputBorder() throws {
+        let app = launch("border")
+        let field = app.textFields.firstMatch
+        let shape = labeled("Input outline", in: app)
+        require(shape)
+        let frame = shape.frame
+        let first = capture("Capsule input")
+        tap(app.buttons["Change"])
+        let second = capture("Rounded input")
+        XCTAssertEqual(shape.frame, frame)
+        let corner = CGPoint(x: frame.minX + 16, y: frame.minY + 5)
+        let center = CGPoint(x: frame.midX, y: frame.midY)
+        XCTAssertLessThan(try sample(first, at: corner, width: app.frame.width), 5)
+        XCTAssertGreaterThan(try sample(second, at: corner, width: app.frame.width), 250)
+        for shot in [first, second] {
+            XCTAssertGreaterThan(try sample(shot, at: center, width: app.frame.width), 250)
+        }
+        tap(field)
+        field.typeText("Hill")
+        XCTAssertEqual(field.value as? String, "Hill")
+    }
+
+    func testToolbarSpacing() {
+        let app = launch("spacing")
+        let start = app.buttons["Begin"], finish = app.buttons["Finish"]
+        tap(start)
+        require(app.staticTexts["Last action play"])
+        let inset = finish.frame.midX - start.frame.midX
+        capture("Fixed toolbar gap")
+        tap(app.buttons["Change"])
+        tap(finish)
+        require(app.staticTexts["Last action stop"])
+        let distance = finish.frame.midX - start.frame.midX
+        capture("Flexible toolbar gap")
+        print("Toolbar centers", inset, distance)
+        XCTAssertGreaterThan(distance, inset + 40)
+    }
+
+    func testEdgeStyles() throws {
+        let app = launch("edges")
+        let origin = app.staticTexts["Origin"]
+        require(origin)
+        let screen = app.frame
+        app.scrollViews.firstMatch.swipeUp()
+        XCTAssertFalse(origin.isHittable)
+        let soft = capture("Soft edge")
+        tap(app.buttons["Change edge"])
+        let hard = capture("Hard edge")
+        let bar = app.navigationBars.firstMatch.frame
+        func difference(at y: CGFloat) throws -> Double {
+            var total = 0.0
+            let xs = Array(stride(from: CGFloat(40), through: CGFloat(120), by: 2))
+            for x in xs {
+                let point = CGPoint(x: x, y: y)
+                let difference = try sample(soft, at: point, width: screen.width)
+                    - sample(hard, at: point, width: screen.width)
+                total += abs(difference)
+            }
+            return total / Double(xs.count)
+        }
+        // Sample just below the border, avoiding the single separator row.
+        let edge = try difference(at: bar.maxY + 2)
+        let interior = try difference(at: bar.maxY + 64)
+        print("Mean edge difference", edge, "interior", interior)
+        XCTAssertGreaterThan(edge, 15)
+        XCTAssertLessThan(interior, 2)
+    }
+
+    func testSharePreview() {
+        let app = launch("sharing")
+        tap(app.buttons["Share route"])
+        let preview = app.navigationBars["Blue inlet"].firstMatch
+        XCTAssertTrue(preview.waitForExistence(timeout: 20))
+        require(labeled("Blue inlet", in: app))
+        let outside = app.otherElements["PopoverDismissRegion"].firstMatch
+        require(outside)
+        capture("Local preview")
+        outside.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.15)).tap()
+        XCTAssertTrue(preview.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Share route"].isHittable)
+    }
+
+    func testFileTransfers() {
+        let app = launch("transfers")
+        for (name, result) in [("Export route", "Export cancelled"),
+                               ("Move route", "Move cancelled and source intact")] {
+            tap(app.buttons[name])
+            let cancel = app.buttons["Cancel"].firstMatch
+            XCTAssertTrue(cancel.waitForExistence(timeout: 20))
+            capture(name)
+            cancel.tap()
+            require(app.staticTexts[result])
+            XCTAssertTrue(cancel.waitForNonExistence(timeout: 4))
+        }
+    }
+
+    func testDocumentPreparation() throws {
+        let app = launch("creation")
+        // A second, narrow accessibility element exists before the browser
+        // appears. Only the visible full-width action starts preparation.
+        XCTAssertTrue(app.staticTexts["Trips"].firstMatch.waitForExistence(timeout: 20))
+        let candidates = app.buttons.matching(NSPredicate(format: "label == 'New trip'"))
+        let action = try XCTUnwrap(candidates.allElementsBoundByIndex.first { $0.frame.width > app.frame.width / 2 })
+        require(app.staticTexts["Attempts 0"])
+        capture("Document launch")
+        let point = CGVector(dx: action.frame.midX, dy: action.frame.midY)
+        app.coordinate(withNormalizedOffset: .zero).withOffset(point).tap()
+        require(app.staticTexts["Attempts 1"])
+        XCTAssertFalse(app.staticTexts["Unexpected document"].exists)
+        XCTAssertTrue(action.isHittable)
+        capture("Cancelled preparation")
+    }
+
+    func testShortcuts() {
+        let app = launch("shortcuts")
+        require(app.staticTexts["No command"])
+        app.typeKey("j", modifierFlags: [.command, .shift])
+        require(app.staticTexts["Place command"])
+        app.typeKey("k", modifierFlags: [.command, .shift])
+        require(app.staticTexts["Route command"])
+        capture("Menu command")
+    }
+
+    func testBoundedSlider() {
+        let app = launch("adjustment")
+        let slider = app.sliders.firstMatch
+        require(slider)
+        require(app.staticTexts["Level 50"])
+        let center = slider.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let end = center.withOffset(CGVector(dx: 176, dy: 0))
+        center.press(forDuration: 0.45, thenDragTo: end, withVelocity: 300, thenHoldForDuration: 0.3)
+        require(app.staticTexts["Level 100"])
+        capture("Upper limit")
+        let thumb = slider.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5))
+        thumb.press(forDuration: 0.45, thenDragTo: center.withOffset(CGVector(dx: -176, dy: 0)),
+                    withVelocity: 300, thenHoldForDuration: 0.3)
+        require(app.staticTexts["Level 0"])
+        capture("Lower limit")
+    }
 }

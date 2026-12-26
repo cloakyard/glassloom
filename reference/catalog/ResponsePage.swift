@@ -22,7 +22,7 @@ struct ResponsePage: View {
         case "lazyAxes": lazyAxes
         case "lifecycle": WindowLifecycle()
         case "animations": AnimationResponses()
-        default: fatalError("Unknown catalog page \(page)")
+        default: AdaptivePage(page: page)
         }
     }
 
