@@ -396,7 +396,7 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
         let sliders = ProcessInfo.processInfo.environment["GLASS_TOUCH_SLIDERS"] == "1"
         let presentations = ProcessInfo.processInfo.environment["GLASS_TOUCH_PRESENTATIONS"] == "1"
         let buttons = ProcessInfo.processInfo.environment["GLASS_TOUCH_BUTTONS"] == "1"
-        let dwell = ProcessInfo.processInfo.environment["GLASS_TOUCH_DWELL"] == "1"
+        let holds = ProcessInfo.processInfo.environment["GLASS_TOUCH_DWELL"]
         let stepper = ProcessInfo.processInfo.environment["GLASS_TOUCH_STEPPER"] == "1"
         if stepper, let scheme {
             let model = InteractionModel()
@@ -424,13 +424,13 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
         }
         self.window = window
         window.makeKeyAndVisible()
-        let conditions: [String: Any] = [
+        var conditions: [String: Any] = [
             "os": ProcessInfo.processInfo.operatingSystemVersionString, "scale": scene.screen.scale,
             "device": ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? UIDevice.current.model,
             "platform": window.traitCollection.userInterfaceIdiom == .pad ? "iPadOS" : "iOS",
             "width": window.bounds.width, "height": window.bounds.height,
             "backdrop": study ?? "uniform",
-            "fixture": dwell ? "dwell" : stepper ? "stepper" : buttons ? "buttons" : presentations ? "presentations" : sliders ? "sliders" : tabs ? "tabs" : menu ? "menu" : "controls",
+            "fixture": holds != nil ? "dwell" : stepper ? "stepper" : buttons ? "buttons" : presentations ? "presentations" : sliders ? "sliders" : tabs ? "tabs" : menu ? "menu" : "controls",
             "maximumFramesPerSecond": scene.screen.maximumFramesPerSecond,
             "markerY": window.bounds.midY + 229,
             "releaseProbe": studyModel != nil,
@@ -443,6 +443,9 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             "reduceTransparency": UIAccessibility.isReduceTransparencyEnabled,
             "increaseContrast": window.traitCollection.accessibilityContrast == .high
         ]
+        if let holds {
+            conditions["requestedDwellMs"] = holds.split(separator: ",").compactMap { Int($0) }
+        }
         let file = URL.documentsDirectory.appendingPathComponent("conditions.json")
         do {
             try JSONSerialization.data(withJSONObject: conditions, options: [.prettyPrinted, .sortedKeys])

@@ -27,6 +27,7 @@ class InteractionAuditTests(unittest.TestCase):
         self.assertEqual(rows["MenuBarExtra"]["staticFixture"]["scope"], "excluded")
         self.assertIn("buttons", rows["Button"]["scripted"])
         self.assertIn("dwell", rows["Button"]["scripted"])
+        self.assertIn("transitions", rows["Button"]["scripted"])
         self.assertEqual(set(rows["EditButton"]["scripted"]), {"catalog"})
         self.assertEqual(rows["HelpLink"]["scripted"], {})
         self.assertTrue(rows["EditButton"]["rust"]["GlassButton::edit"].endswith("/button.rs"))

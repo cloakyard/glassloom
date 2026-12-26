@@ -52,14 +52,22 @@ final class TouchTests: XCTestCase {
     func testRetapsLight() { buttons("light", retaps: true) }
     func testRetapsDark() { buttons("dark", retaps: true) }
 
-    func testDwellLight() { buttons("light", dwell: true) }
-    func testDwellDark() { buttons("dark", dwell: true) }
+    private let dwellMs = [50, 95, 155, 230, 350, 500]
+    func testDwellLight() { buttons("light", holds: dwellMs) }
+    func testDwellDark() { buttons("dark", holds: dwellMs) }
 
-    private func buttons(_ appearance: String, retaps: Bool = false, dwell: Bool = false) {
+    // Interleave short and long holds so timing is independent of row order.
+    private let transitionMs = [155, 75, 205, 115, 175, 135]
+    func testTransitionsLight() { buttons("light", holds: transitionMs) }
+    func testTransitionsDark() { buttons("dark", holds: transitionMs) }
+
+    private func buttons(_ appearance: String, retaps: Bool = false, holds: [Int] = []) {
         let app = XCUIApplication()
         app.launchEnvironment["GLASS_TOUCH_APPEARANCE"] = appearance
         app.launchEnvironment["GLASS_TOUCH_BUTTONS"] = "1"
-        if dwell { app.launchEnvironment["GLASS_TOUCH_DWELL"] = "1" }
+        if !holds.isEmpty {
+            app.launchEnvironment["GLASS_TOUCH_DWELL"] = holds.map { String($0) }.joined(separator: ",")
+        }
         XCUIDevice.shared.orientation = .portrait
         app.launch()
         let status = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Actions '")).firstMatch
@@ -68,10 +76,11 @@ final class TouchTests: XCTestCase {
             let button = app.buttons[title].firstMatch
             guard button.isHittable else { return XCTFail("Missing \(title)") }
             let frame = button.frame
-            if dwell {
+            if !holds.isEmpty {
                 // Read the actual duration from the event log. Simulator
                 // timing can differ substantially from the request.
-                for duration in [0.050, 0.095, 0.155, 0.230, 0.350, 0.500] {
+                for ms in holds {
+                    let duration = Double(ms) / 1000
                     button.press(forDuration: duration)
                     Thread.sleep(forTimeInterval: 0.55)
                     print("Dwell", title, frame, duration, status.label)
