@@ -974,5 +974,97 @@
       175,
       135
     ]
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "controls",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 3,
+    "role": "validation",
+    "contacts": 16,
+    "moved": 13,
+    "quiet400ms": 14,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection after": 5,
+      "sliderEditing move": 4,
+      "sliderEditing after": 4,
+      "slider move": 4,
+      "slider up": 2,
+      "slider after": 4,
+      "alerts after": 4
+    },
+    "releaseProbe": true
+  },
+  {
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "controls",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 3,
+    "role": "validation",
+    "contacts": 16,
+    "moved": 13,
+    "quiet400ms": 14,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection after": 5,
+      "sliderEditing move": 4,
+      "sliderEditing after": 4,
+      "slider move": 4,
+      "slider up": 2,
+      "slider after": 4,
+      "alerts after": 4
+    },
+    "releaseProbe": true
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "controls",
+    "backdrop": "dark",
+    "reduceMotion": false,
+    "scale": 2,
+    "role": "validation",
+    "contacts": 16,
+    "moved": 13,
+    "quiet400ms": 14,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection after": 5,
+      "sliderEditing move": 4,
+      "sliderEditing after": 4,
+      "slider move": 4,
+      "slider up": 2,
+      "slider after": 4,
+      "alerts after": 4
+    },
+    "releaseProbe": true
+  },
+  {
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "fixture": "controls",
+    "backdrop": "light",
+    "reduceMotion": false,
+    "scale": 2,
+    "role": "validation",
+    "contacts": 16,
+    "moved": 13,
+    "quiet400ms": 14,
+    "cancelled": 0,
+    "bindingChanges": {
+      "selection after": 5,
+      "slider move": 4,
+      "slider up": 2,
+      "slider after": 4,
+      "sliderEditing move": 4,
+      "sliderEditing after": 4,
+      "alerts after": 4
+    },
+    "releaseProbe": true
   }
 ]

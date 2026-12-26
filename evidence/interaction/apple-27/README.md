@@ -4,18 +4,18 @@ Recorded on Apple silicon with macOS 27.3.1 (26C91), Xcode 27.3 (27C47) and Swif
 
 ## Catalog and input
 
-The [native catalog](../../../reference/catalog/README.md) passed **136/136 XCTest executions** across 99 component names. Each device ran 34 cases in light and dark appearances with Reduce Motion off. A case can exercise several components. The separate [slider study](sliders/README.md) brings the two suites to **100 distinct scripted targets**. Of the 134 entries, 34 still have no direct script. These include materials and layout primitives that need checks in a host. Passing a SwiftUI case establishes only the assertions in that case. Port behavior and visual fidelity require separate comparisons.
+The [native catalog](../../../reference/catalog/README.md) passed **184/184 XCTest executions** covering 115 of the 134 component names. The original 34 cases and 12 new cases each ran in light and dark on both devices with Reduce Motion off. Each receipt preserves its session and launch conditions. A case can exercise several components. Nineteen entries still lack a directed script here. Thirteen require a different scene or host. The others are PasteButton and five standard command groups. Each pass covers the assertions in that SwiftUI case. Port behavior and visual fidelity require separate comparisons.
 
 The [inventory](../../../scripts/audit_interactions.py) groups the entries into nine review areas. For still images, 103 entries map to reference pages, 18 are configured without showing their active state and 13 need a different host or scene. A scripted test can use a different page from the still.
 
 | Device | 25 light pages | 25 dark pages | XCTest results | Standard and reduced motion |
 | --- | --- | --- | --- | --- |
-| iPhone | [Light](iPhone-light.jpg) | [Dark](iPhone-dark.jpg) | [68/68 passed](catalog/iPhone.json) | [Controls](iPhone-comparison.png) · [Switch](iPhone-switch.png) · [Clock](iPhone-motion.json) |
-| iPad | [Light](iPad-light.jpg) | [Dark](iPad-dark.jpg) | [68/68 passed](catalog/iPad.json) | [Controls](iPad-comparison.png) · [Switch](iPad-switch.png) · [Clock](iPad-motion.json) |
+| iPhone | [Light](iPhone-light.jpg) | [Dark](iPhone-dark.jpg) | [92/92 passed](catalog/iPhone.json) | [Controls](iPhone-comparison.png) · [Switch](iPhone-switch.png) · [Clock](iPhone-motion.json) |
+| iPad | [Light](iPad-light.jpg) | [Dark](iPad-dark.jpg) | [92/92 passed](catalog/iPad.json) | [Controls](iPad-comparison.png) · [Switch](iPad-switch.png) · [Clock](iPad-motion.json) |
 
 The earlier six-case runs on [iPhone](iPhone-tests.json) and [iPad](iPad-tests.json) are excluded from the totals above. The initial iPhone switch test tapped the center of its labeled row. Tapping the child track changed both the accessibility value and SwiftUI binding on the repeat. The first document browser launch also produced blank frames. The catalog now checks for content below the title. The final phone run captured all 50 pages. A nonblank page can still hide adaptive controls.
 
-The expanded runs include 180 screenshots from 29 cases, with four matching sets of 45 states. They use the corrected midpoint for joined glass. At one spatial frequency, 12 pt black and white stripes, the five material thicknesses reduced measured contrast to 0–1 channel levels. Default glass retained more contrast, 31–32 in light and 47–49 in dark appearance. This reading alone cannot establish the blur radius. See the [catalog methods](../../../reference/catalog/README.md#read-the-273-results) and [indicator measurements](catalog/indicators-all.json).
+The expanded runs include 268 screenshots from 41 cases, with four matching sets of 67 states. They use the corrected midpoint for joined glass. At one spatial frequency, 12 pt black and white stripes, the five material thicknesses reduced measured contrast to 0–1 channel levels. Default glass retained more contrast, 31–32 in light and 47–49 in dark appearance. This reading alone cannot establish the blur radius. See the [catalog methods](../../../reference/catalog/README.md#read-the-273-results) and [indicator measurements](catalog/indicators-all.json).
 
 Check each case against its test plan, OS, page and appearance from the project root.
 
@@ -27,20 +27,20 @@ python3 scripts/audit_interactions.py \
 
 ### Touch fixture
 
-The [56 recordings](contacts.json) count each device and condition separately. The latest eight add 116 tab contacts and 72 independent button holds to the previous 856. The slider study reuses contacts in the controls recordings.
+The [64 recordings](contacts.json) count each device and condition separately. The latest eight add 72 interleaved button holds and 64 control contacts to the previous 1,044. The slider repeat uses 16 drags from these control recordings. They count once.
 
 | Fixture | Recordings | Contacts | Moved | Initially still ≥400 ms |
 | --- | ---: | ---: | ---: | ---: |
-| Controls, including standard and reduced motion | 8 | 88 | 76 | 80 |
+| Controls, including standard and reduced motion | 12 | 152 | 128 | 136 |
 | Menu | 4 | 72 | 28 | 20 |
 | Presentations | 4 | 40 | 4 | 4 |
 | Tabs, four rounds | 16 | 464 | 320 | 400 |
 | Slider optics | 4 | 28 | 16 | 24 |
 | Button drags | 4 | 96 | 96 | 96 |
 | Single, double and triple button taps | 8 | 144 | 0 | 0 |
-| Independent button holds | 4 | 72 | 0 | 12 |
+| Independent button holds | 8 | 144 | 0 | 12 |
 | Stepper | 4 | 40 | 24 | 24 |
-| **Total** | **56** | **1,044** | **564** | **660** |
+| **Total** | **64** | **1,180** | **616** | **716** |
 
 Quiet time runs from contact to first recorded displacement or lift. A hold followed by a drag can count in both columns. No contact ended in a system cancel. A button declining to activate after an outside lift is a different event. Menu commands can receive events in other windows, so the counts describe the host window only. Catalog input and AppKit simulation are separate.
 
@@ -99,17 +99,17 @@ In each repeat round, WebKit 27.2, Chromium 161 and Firefox 162 matched all 116 
 
 Menu selection, visibility and callback counts matched seven scenarios per appearance and device in all three engines. Native XCTest also exercised stepper, sheet pull, alert dismissal and full-screen presentation. The six drags per motion setting use a separate uniform backdrop.
 
-**[Glass buttons](buttons/README.md).** Across three sizes, all 48 phone drags and 18 of 48 tablet drags fired once. The face stayed enlarged even when SwiftUI declined the action. Two drags exceeded the 100 ms alignment limit. On the other 94, press width error fell from 1.508 to 1.110 pt with continuous loading. Release error stayed at 1.279 pt. SwiftUI fired once for each of 144 short taps and 72 independent holds.
+**[Glass buttons](buttons/README.md).** Across three sizes, all 48 phone drags and 18 of 48 tablet drags fired once. The face stayed enlarged even when SwiftUI declined the action. Two drags exceeded the 100 ms alignment limit. On the other 94, press width error fell from 1.508 to 1.110 pt with continuous loading. Release error stayed at 1.279 pt. SwiftUI fired once for each of 144 short taps and 144 independent holds.
 
-The Web model agreed about growth above 1 pt in 64/72 rapid sequences and 70/72 independent holds. Mean width error on the holds fell from 1.944 to 1.577 pt. The 95th percentile rose from 6.394 to 6.844 pt. Release after the requested 155 ms hold needs another check. Across all 4,452 recorded timestamps Rust and Web predicted the same width gain within 0.000001 pt. This compares the shared motion. The painted label, actual frame delivery, browser activation and drag cutoff still need review.
+SwiftUI and Web agreed on growth above 1 pt in 64/72 rapid sequences, 70/72 original holds and 72/72 fresh holds. On the [fresh captures](buttons/README.md#return-during-a-rising-press), a speed-dependent return reduced WebKit’s mean absolute width error from 2.263 to 1.553 pt and the 95th percentile from 8.208 to 5.354 pt. At 75 ms the return’s 95th percentile rose from 3.251 to 3.409 pt. Across all 6,757 recorded timestamps Rust and Web predicted the same width gain within 0.000001 pt. The painted label, actual frame delivery, browser activation and drag cutoff still need review.
 
 **[Progress and capacity](../indicators/compact/README.md).** Both simulator layouts showed a 4 pt track with the same proportional fill. Mac and Web now share the track treatment across both indicators. Their settled fills matched the reference spans at 25% and 75%. Check moving fills separately.
 
-**[Sliders](sliders/README.md).** With [delivered pickup and momentum](../../../ports/web/README.md#let-a-slider-coast-after-lift), 16/16 landings came within 0.5 pt across the three browsers. One tablet recording informed the pickup change when two moves arrived together. An independent repeat is still needed. The fast strokes still differ by about 1 pt at lift. In the default precise mode the [control replay](../../../site/scripts/replay-control-input.mjs) still fails all eight fast landings in each browser. Precise seeking stops at lift. SwiftUI coasted as much as 21.57 pt farther on iPhone and 19.24 pt on iPad.
+**[Sliders](sliders/README.md).** With [delivered pickup and momentum](../../../ports/web/README.md#let-a-slider-coast-after-lift), 16/16 original and 16/16 [repeat landings](sliders/repeat/README.md) came within 0.5 pt in all three browsers. The repeat had 563 post-lift readings with 0.145 pt mean absolute error. At the same input event the moving values could still differ by 12.33 pt. Aligning to the preceding Web packet removed that difference. The repeat did not reproduce the pair of tablet moves that informed the 26.5 pt pickup. The default precise mode stops at lift and missed all eight fast landings again.
 
 **[Steppers](stepper/README.md).** Eight stationary 5.25 s holds made 43 changes each. Median intervals fell from 502.01 ms for steps 1–5 to 101.76 ms for 6–20 and 51.97 ms thereafter. Crossing halves reversed direction and leaving the group stopped the repeats. The opt-in Web `touchRepeat` mode reproduced 43 changes per synthetic 5.25 s hold in each engine. Rust uses the same intervals with `.touch_repeat(true)`. Its deterministic test reached 43 changes. The separate AppKit stepper replay passed 34 frames and 10 callbacks. Physical touch and scroll handoff remain open.
 
-The separate [Mac Settings replay](settings/README.md) checked 13 states and eight window-return checkpoints per configuration. The GPUI slider takes focus during a pointer drag while SwiftUI leaves it in the profile field.
+The [Mac Settings replay](settings/README.md) checked 13 states and eight window-return checkpoints per configuration. With Keyboard Navigation off, both apps kept the profile field active through a slider drag and Escape. Typing and deleting a character after release confirmed the input route. The [settled slider comparison](slider-geometry/README.md) matched 60 thumb centers, 24 rail endpoints and 126 tick centers at 2×.
 
 On Mac the simulated AppKit sequence covered 466 states and 118 callbacks across eight examples. The opening menu previously clipped five of 76 accessibility row heights below 44 pt. Reading the viewport before the animated paint mask kept all 76 at 44 pt. The packaged slider passed increment, decrement, rounding and clamping. Both library window returns and nine toolbar phases passed. Separate Metal pointer captures gave mean slider width errors of 0.529 pt in light and 0.438 pt in dark appearance. These checks do not establish physical touch equivalence or platform-wide verification.
 
