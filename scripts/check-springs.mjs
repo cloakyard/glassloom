@@ -101,3 +101,24 @@ assert(Math.abs(timeline.sample(676).lift-response.sample(compressed.value,1,com
 timeline.release(1200,false,cap);
 assert(cap.sample(1,0,0,320).value>0);
 assert.deepEqual(timeline.sample(1520),{lift:0,moving:false});
+
+// A second finger-down can catch a compressed face. Cancelling the
+// re-grip should finish that arc without adding a second rebound.
+for (const bounce of [0,.48]) {
+  const hand = createSpring({duration:450,bounce:.22});
+  const fall = createSpring({duration:380,bounce:.48});
+  const cancel = createSpring({duration:380,bounce});
+  const pulse = createLift(hand,72,cancel);
+  pulse.press(0);
+  pulse.release(600,false,fall);
+  pulse.press(810);
+  const caught = pulse.sample(811).lift;
+  assert(caught<-.14);
+  pulse.release(811,true);
+  assert.equal(pulse.sample(811).lift,caught);
+  assert(pulse.sample(827).lift<0);
+  assert.deepEqual(pulse.sample(1800),{lift:0,moving:false});
+  const zero = cancel.firstZero(-.1,5);
+  assert(zero>0 && Math.abs(cancel.sample(-.1,0,5,zero).value)<1e-10);
+  if (!bounce) assert.equal(cancel.firstZero(-.1,-5),Infinity);
+}

@@ -28,8 +28,11 @@ export function createSpring({duration = 350, bounce = 0} = {}) {
   function firstZero(from,velocity,rebound = false) {
     if (!omega || (from===0 && velocity<=0)) return 0;
     const b = velocity+decay*from;
-    if (!frequency) return b<0 ? -1000*from/b : Infinity;
-    return 1000*(Math.atan2(from*frequency,-b)+(rebound ? Math.PI : 0))/frequency;
+    if (!frequency) return b*from<0 ? -1000*from/b : Infinity;
+    const phase = Math.atan2(from*frequency,-b);
+    // Below rest, the next zero already ends the compression. Don't
+    // select a crossing in the past or add a second negative arc.
+    return 1000*(phase+(rebound || phase<0 ? Math.PI : 0))/frequency;
   }
   return {sample,omega,firstZero};
 }
@@ -56,7 +59,7 @@ export function createLift(response, minimumMs = 72, landing = response) {
   if (!Number.isFinite(minimumMs) || minimumMs < 0)
     throw new RangeError("Expected a nonnegative minimum lift time");
   let from = 0, target = 0, velocity = 0, start = 0, release = Infinity;
-  let curve = response, landed = Infinity, recovery, rebound;
+  let curve = response, landed = Infinity, recovery, rebound, compressOnRelease;
   const at = now => now>=landed ? {value:0,velocity:0} :
     curve.sample(from,target,velocity,Math.max(0,now-start));
   function retarget(next,now) {
@@ -68,6 +71,9 @@ export function createLift(response, minimumMs = 72, landing = response) {
     velocity = point.velocity;
     target = next;
     curve = next ? response : recovery || landing;
+    // Cancellation can catch a face below rest. Let the visible arc
+    // finish, even when a fresh release would stop at the first zero.
+    if (!next) rebound = compressOnRelease || (rebound && from<0);
     landed = next ? Infinity : now+curve.firstZero(from,velocity,rebound);
     recovery = undefined;
     release = Infinity;
@@ -85,7 +91,7 @@ export function createLift(response, minimumMs = 72, landing = response) {
     release(now, cancelled = false, returnCurve, compress = !!returnCurve) {
       if (!target) return;
       recovery = cancelled ? undefined : returnCurve;
-      rebound = !cancelled && compress;
+      compressOnRelease = !cancelled && compress;
       release = cancelled ? now : Math.max(now,start+minimumMs);
     },
     sample(now, cap = false) {
@@ -113,7 +119,7 @@ export function createLift(response, minimumMs = 72, landing = response) {
       const lift = rebound ? value : Math.max(0,value);
       return {lift:cap ? Math.min(1,lift) : lift, moving};
     },
-    reset() { from = target = velocity = start = 0; release = landed = Infinity; curve = response; recovery = rebound = undefined; },
+    reset() { from = target = velocity = start = 0; release = landed = Infinity; curve = response; recovery = rebound = compressOnRelease = undefined; },
   };
 }
 
