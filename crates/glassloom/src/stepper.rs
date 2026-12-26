@@ -54,6 +54,32 @@ impl Half {
     }
 }
 
+#[derive(Clone, Copy)]
+struct Contact {
+    down: Instant,
+    can_scroll: bool,
+}
+
+impl Contact {
+    // In a SwiftUI ScrollView the first repeat shifts by about 150 ms.
+    // A pan can still win during that interval, even across the seam.
+    fn armed_at(self) -> Instant {
+        if self.can_scroll {
+            self.down + Duration::from_millis(150)
+        } else {
+            self.down
+        }
+    }
+
+    fn accepts_drag(self, now: Instant, crossed: bool) -> bool {
+        if self.can_scroll {
+            now >= self.armed_at()
+        } else {
+            crossed
+        }
+    }
+}
+
 // The contact owns the clock. Crossing between arrows changes the
 // direction, not the deadline. Mouse repeat keeps its fixed interval.
 struct Hold {
@@ -71,10 +97,10 @@ impl Hold {
         }
     }
 
-    fn touch(half: Half, down: Instant) -> Self {
+    fn touch(half: Half, armed: Instant) -> Self {
         Self {
             over: Some(half),
-            next: down + Self::interval(Some(0)),
+            next: armed + Self::interval(Some(0)),
             touch_steps: Some(0),
         }
     }
@@ -118,7 +144,7 @@ struct State {
     bounds: Bounds<Pixels>,
     value: f64,
     hold: Option<Hold>,
-    pending_touch: Option<Instant>,
+    pending_touch: Option<Contact>,
     touch_bounds: Option<Bounds<Pixels>>,
     repeat: Option<gpui::Task<()>>,
     adjust: Option<(GlassValueRange, Adjust)>,
@@ -158,8 +184,8 @@ impl State {
         let action = half.target(scale, self.value);
         match phase {
             TouchPhase::Started => {
-                let down = self.pending_touch.take()?;
-                let mut contact = Hold::touch(half, down);
+                let armed = self.pending_touch.take()?.armed_at();
+                let mut contact = Hold::touch(half, armed);
                 contact.over = action.map(|_| half);
                 self.hold = Some(contact);
                 if action.is_some() {
@@ -243,19 +269,30 @@ fn direct_repeat(state: &gpui::Entity<State>, hit: gpui::Hitbox, w: &mut Window)
                        cx: &mut App| {
         let s = state.read(cx);
         if matches!(phase, TouchPhase::Started) {
-            // Leave early swipes to the surrounding scroll view. Only an
-            // actual crossing within the control can start a drag edit.
-            if s.hold.is_some()
-                || s.pending_touch.is_none()
-                || s.pending_touch != w.touch_preview_started_at(state.entity_id())
-                || !hit.is_hovered_at(at, w)
-                || w.default_prevented()
-            {
+            if s.hold.is_some() || w.default_prevented() {
+                return;
+            }
+            let origin = drag.map_or(at, |e| e.start_position);
+            if !hit.is_hovered_at(origin, w) {
+                return;
+            }
+            if let Some(e) = drag.filter(|e| e.position == e.start_position) {
+                // Request the directional offer on Linux without claiming a tap.
+                w.claim_touch_drag_along(e, gpui::Axis::Vertical);
+                return;
+            }
+            let Some(contact) = s.pending_touch else {
+                return;
+            };
+            if Some(contact.down) != w.touch_preview_started_at(state.entity_id()) {
                 return;
             }
             if let Some(e) = drag {
-                let origin = Half::at(hit.bounds, e.start_position);
-                if origin == Half::at(hit.bounds, at)
+                // Once armed inside a scroll view, even a straight exit
+                // belongs to this contact. direct() cancels it without a tap.
+                let crossed = hit.is_hovered_at(at, w)
+                    && Half::at(hit.bounds, origin) != Half::at(hit.bounds, at);
+                if !contact.accepts_drag(Instant::now(), crossed)
                     || !w.claim_touch_drag_along(e, gpui::Axis::Vertical)
                 {
                     return;
@@ -337,6 +374,7 @@ impl GlassStepper {
     }
     /// Enable accelerating direct-touch holds. A short tap still commits
     /// once at lift. Crossing between arrows changes repeat direction.
+    /// Within a scroll view the first 150 ms are reserved for a pan.
     /// Leaving the target cancels further edits. Mouse timing is unchanged.
     pub fn touch_repeat(mut self, enabled: bool) -> Self {
         self.touch_repeat = enabled;
@@ -511,7 +549,11 @@ impl RenderOnce for GlassStepper {
                             w.preview_touch(owner, usize::from(half == Half::Down), cx);
                             if self.touch_repeat {
                                 down.update(cx, |s, _| {
-                                    s.pending_touch = w.touch_preview_started_at(owner)
+                                    s.pending_touch =
+                                        w.touch_preview_started_at(owner).map(|down| Contact {
+                                            down,
+                                            can_scroll: w.touch_preview_can_scroll(owner),
+                                        })
                                 });
                             }
                         }
@@ -777,6 +819,39 @@ mod tests {
         assert_eq!(press.tick(at(1870)), Some(Half::Down));
         assert_eq!(press.tick(at(1871)), None);
         assert_eq!(press.tick(at(1970)), Some(Half::Down));
+    }
+
+    #[test]
+    fn a_scrolling_contact_yields_early_drags_and_offsets_only_the_first_tick() {
+        let down = Instant::now();
+        let at = |ms| down + Duration::from_millis(ms);
+        let contact = Contact {
+            down,
+            can_scroll: true,
+        };
+        for crossed in [false, true] {
+            for ms in [80, 133, 149] {
+                assert!(!contact.accepts_drag(at(ms), crossed));
+            }
+            for ms in [150, 220, 267, 500] {
+                assert!(contact.accepts_drag(at(ms), crossed));
+            }
+        }
+        let mut hold = Hold::touch(Half::Up, contact.armed_at());
+        assert_eq!(hold.tick(at(651)), None);
+        assert_eq!(hold.tick(at(652)), Some(Half::Up));
+        hold.retarget(Some(Half::Down), at(700));
+        for ms in [1154, 1656, 2158, 2660, 2762] {
+            assert_eq!(hold.tick(at(ms - 1)), None);
+            assert_eq!(hold.tick(at(ms)), Some(Half::Down));
+        }
+        let plain = Contact {
+            down,
+            can_scroll: false,
+        };
+        assert!(plain.accepts_drag(at(80), true));
+        assert!(!plain.accepts_drag(at(220), false));
+        assert_eq!(Hold::touch(Half::Up, plain.armed_at()).next, at(502));
     }
 
     #[test]

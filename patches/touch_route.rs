@@ -60,6 +60,12 @@ impl Window {
         self.pending_preview(owner).map(|(_, at)| at)
     }
 
+    /// Did this contact begin on a scroll route? Use the original hit
+    /// list so a repaint cannot change a pending control's repeat clock.
+    pub fn touch_preview_can_scroll(&self, owner: crate::EntityId) -> bool {
+        self.pending_preview(owner).is_some() && !self.touch_route.targets.is_empty()
+    }
+
     fn pending_preview(&self, owner: crate::EntityId) -> Option<(usize, Instant)> {
         let (id, part, at) = self.touch_route.feedback?;
         (id == owner && self.is_window_active()).then_some((part, at))
