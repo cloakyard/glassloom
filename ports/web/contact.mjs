@@ -243,7 +243,7 @@ export function watchContact(element,event,options,interrupt) {
 
 // Snapshot the scrollable axes at contact down. Include distributed
 // controls and shadow hosts, but stop at a fixed panel over a long page.
-export function scrollAxes(group) {
+function scrollAxes(group) {
   const doc = group.ownerDocument, win = doc.defaultView;
   let x = false, y = false;
   for (let el=group;el;el=el.assignedSlot ?? el.parentElement ?? el.getRootNode().host) {
@@ -265,6 +265,13 @@ export const scrollHoldMs = 150;
 function measurePan(start,point) {
   if (Math.max(Math.abs(point.clientX-start.x),Math.abs(point.clientY-start.y)) >= 10)
     start.afterHold = point.timeStamp-start.downAt >= scrollHoldMs;
+}
+
+// Inside a vertical scroll view the whole switch and segmented strip
+// share the delay, including the exposed rail and unselected options.
+// The starting position still decides what a horizontal drag can edit.
+export function heldVertical({axis,afterHold,scroll}) {
+  return axis==="y" && afterHold && scroll?.y;
 }
 
 // A second finger revokes ownership until both contacts lift. Native button
@@ -367,7 +374,9 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
         e.stopPropagation();
         interrupt();
       },options);
-      if (begin(event,listeners.signal) === false || signal.aborted) return;
+      const touch = event.pointerType==="touch";
+      const scroll = retainPan && touch ? scrollAxes(element) : null;
+      if (begin(event,listeners.signal,scroll) === false || signal.aborted) return;
       checkRemoval();
       if (listeners.signal.aborted || !element.isConnected) {
         suppress = true;
@@ -385,7 +394,7 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
         }
       }
       contact = {id, x:event.clientX, y:event.clientY, dx:0, dy:0, axis:null, listeners, checkRemoval,
-        touch:event.pointerType==="touch", downAt:event.timeStamp};
+        touch,scroll,downAt:event.timeStamp};
     } finally {
       starting = undefined;
       if (!contact) listeners.abort();

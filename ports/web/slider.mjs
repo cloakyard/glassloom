@@ -1,4 +1,4 @@
-import {bindContact, disabledRegion, sameBox, scrollAxes, watchGesture} from "./contact.mjs";
+import {bindContact, disabledRegion, sameBox, watchGesture} from "./contact.mjs";
 import {createSpring,dragSpeed} from "./spring.mjs";
 import {editorDefaults} from "./editor-space.mjs";
 
@@ -430,9 +430,9 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     restore();
   }
   // The thumb keeps an orthogonal drag immediately. A bare track
-  // shares the same scroll delay as a switch or selected segment.
-  const retainPan = ({axis,afterHold}) => axis===(vertical ? "x" : "y") &&
-    (track?.grip || (afterHold && track?.scrollable));
+  // shares the same scroll delay as a switch or segmented picker.
+  const retainPan = ({axis,afterHold,scroll}) => axis===(vertical ? "x" : "y") &&
+    (track?.grip || (afterHold && scroll?.[axis]));
   const cancelContact = bindContact(field, {
     signal,coalesced:!!onSample || touchThreshold!==0,retainPan,
     begin(event,contact) {
@@ -475,7 +475,6 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
           return false;
         }
       }
-      if (finger && !candidate.grip) candidate.scrollable = scrollAxes(field)?.[vertical ? "x" : "y"];
       owner++;
       track = candidate;
       track.form?.addEventListener("reset",formReset);

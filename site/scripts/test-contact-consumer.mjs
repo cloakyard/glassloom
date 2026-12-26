@@ -563,9 +563,9 @@ async function checkScrollHandoff(page,src) {
     range.oninput = () => changes.push(range.value);
     function press(target,fraction=.5,pointerType="touch") {
       const b = target.getBoundingClientRect();
-      function point(type,dy,ms) {
+      function point(type,dy,ms,dx=0) {
         const event = new PointerEvent("pointer"+type,{bubbles:true,cancelable:true,composed:true,
-          isPrimary:true,pointerType,pointerId:17,clientX:b.left+b.width*fraction,clientY:b.top+b.height/2+dy});
+          isPrimary:true,pointerType,pointerId:17,clientX:b.left+b.width*fraction+dx,clientY:b.top+b.height/2+dy});
         Object.defineProperty(event,"timeStamp",{value:1000+ms});
         return event;
       }
@@ -578,6 +578,12 @@ async function checkScrollHandoff(page,src) {
           });
           target.dispatchEvent(event);
         },
+        across(dx,ms,interrupt) {
+          target.dispatchEvent(point("move",0,ms,dx));
+          if (changes.length) throw Error("A press committed before release");
+          interrupt?.();
+          target.dispatchEvent(point("up",0,ms+550,dx));
+        },
         pan(count=1,cancelable=true) {
           const e = new Event("touchmove",{bubbles:true,cancelable,composed:true});
           Object.defineProperty(e,"touches",{value:Array(count)});
@@ -587,7 +593,9 @@ async function checkScrollHandoff(page,src) {
       };
     }
     try {
-      for (const [target,fraction] of [[field,.25],[group.children[1],.5],[range,.5],[range,.75]]) {
+      const grips = [[field,.25],[field,.75],[range,.5],[range,.75],
+        ...Array.from(group.children,button=>[button,.5])];
+      for (const [target,fraction] of grips) {
         for (const early of [149,150]) {
           const grip = press(target,fraction);
           grip.move(720,[[7,120],[10,early],[24,210]]);
@@ -602,13 +610,23 @@ async function checkScrollHandoff(page,src) {
           grip.end();
         }
       }
-      for (const grip of [()=>press(group.lastChild),()=>press(field,.25,"pen")]) {
-        const contact = grip();
+      for (const [target,fraction] of grips) {
+        // A pen on a bare rail seeks immediately and rolls back on
+        // cancel. Check that independent input pair separately below.
+        if (target===range && fraction!==.5) continue;
+        const contact = press(target,fraction,"pen");
         contact.move(720);
-        if (contact.pan()) throw Error("Unselected or indirect touch captured a pan");
+        if (contact.pan()) throw Error("Pen captured a touch pan");
         contact.end("cancel");
       }
-      if (changes.length || field.checked || range.value!=="50") throw Error("Pan or interruption edited a value");
+      if (changes.length || field.checked || range.value!=="50") throw Error("Pan or interruption edited a value "+JSON.stringify(changes));
+      const pen = press(range,.75,"pen");
+      pen.move(720);
+      if (pen.pan()) throw Error("A pen seek took touch scrolling");
+      pen.end("cancel");
+      if (changes.length!==2 || !(+changes[0]>50) || changes[1]!=="50" || range.value!=="50")
+        throw Error("Interrupted pen seek failed to roll back "+changes);
+      changes.length = 0;
       for (const start of [.25,.75]) {
         const contact = press(field,start);
         contact.move(720);
@@ -619,6 +637,40 @@ async function checkScrollHandoff(page,src) {
       }
       if (field.checked || changes.join()!=="true,false") throw Error("Held switch committed incorrectly "+changes);
 
+      // The rail and the thumb can end at the same x with different
+      // results. Keep the hit from before the thumb expanded or moved.
+      for (const dir of ["ltr","rtl"]) {
+        host.dir = dir;
+        const sign = dir==="ltr" ? 1 : -1;
+        const bare = sign>0 ? .75 : .25;
+        for (const ms of [80,450]) {
+          for (const checked of [false,true]) {
+            field.checked = checked;
+            toggle.refresh();
+            await new Promise(requestAnimationFrame);
+            const direction = checked ? sign : -sign;
+            const x = checked ? 1-bare : bare;
+            changes.length = 0;
+            press(field,x).across(direction*96,ms,()=>{
+              panel.setAttribute("aria-disabled","true");
+              panel.removeAttribute("aria-disabled");
+            });
+            if (changes.length || field.checked!==checked) throw Error("Interrupted rail press committed");
+            press(field,x).across(direction*96,ms);
+            field.dispatchEvent(new MouseEvent("click",{detail:1,bubbles:true,cancelable:true}));
+            if (field.checked===checked || changes.join()!==String(!checked))
+              throw Error("Wrong rail release "+dir+" "+ms+" "+checked);
+          }
+          changes.length = 0;
+          for (const [i,d] of [[0,sign],[2,-sign]]) {
+            for (const distance of [20,group.offsetWidth*2/3])
+              press(group.children[i]).across(d*distance,ms);
+          }
+          if (changes.length || group.children[1].getAttribute("aria-checked")!=="true")
+            throw Error("Unselected option started a slide");
+        }
+      }
+      host.dir = "ltr";
       const targets = {Toggle:[field,.25],Picker:[group.children[1],.5],Slider:[range,.5],SliderTrack:[range,.75]};
       for (const {label,control,path,keep,after} of samples) {
         changes.length = 0;
