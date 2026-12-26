@@ -1,8 +1,8 @@
 # SwiftUI catalog on iPhone and iPad
 
 Use Xcode with an iOS 27.1 or later 27.x simulator runtime, XcodeGen and Python
-with Pillow. The catalog uses the SDK's `ArrangementView`. Run the commands
-separately from the repository root.
+with Pillow. The catalog uses the SDK's `ArrangementView`. The XCTest queries
+expect English system labels. Run the commands from the repository root.
 
 ```sh
 ./scripts/compare-catalog --check
@@ -12,10 +12,11 @@ separately from the repository root.
 ./scripts/compare-catalog iPad --interactions
 ```
 
-`--check` checks the mapping against [the inventory](../../docs/swiftui-components.json)
-without launching a simulator. Each live invocation creates its own simulator,
-runs in light and dark appearances, then removes that simulator. Keep the printed
-`target/catalog-*` directory with its original sources and results.
+`--check` compares the page assignments with [the inventory](../../docs/swiftui-components.json)
+and the interaction plan with the XCTest methods. It runs offline. Each live
+invocation creates its own simulator, runs in light and dark appearances, then
+removes that simulator. Keep the printed `target/catalog-*` directory with its
+original sources and results.
 
 **Page captures** record a foreground SwiftUI window and check its appearance,
 dimensions and nonblank content. Review both contact sheets and inspect the
@@ -29,25 +30,102 @@ declares plain-text support. The title can fade in before the browser. The runne
 checks that both regions have content and retains early frames in separate PNGs.
 The test never opens or creates a document.
 
-Explore both runs side by side. Replace the variables with the printed catalog directories and keep the original PNGs beside the results.
+## Inspect native interactions
+
+The [XCTest cases](CatalogTests.swift) use simulated touch and typing. Dedicated
+[interaction scenes](GesturePage.swift) expose binding changes alongside the
+native controls. This lets the still pages retain their original layouts.
+Repeat `--test` for a focused run in both appearances.
 
 ```sh
-python3 scripts/review-catalog.py --catalog "$phone" --catalog "$tablet"
-open target/catalog-review.html
-python3 scripts/audit_interactions.py
+./scripts/compare-catalog iPad --interactions --test testJoinedGlass --test testPanels
 ```
 
-The offline index searches SwiftUI and Rust names and lists each entry's open checks. The audit groups controls by behavior and locates common glass, contact and spring code. Pass `--run "$recording"` once per 27.x `compare-touch` folder to inspect actual contact phases and binding changes. Use `--json` to keep the readings.
+Read each `interactions.json` alongside the corresponding test log and
+`.xcresult` bundle. The plan names the launch page, SwiftUI APIs and gestures
+for each case. Each appearance records the actual XCTest results and fresh
+window conditions keyed by case. The runner checks the OS, device family,
+appearance and page. A passing case requires all its assertions to hold.
+Several API names can share a single gesture.
 
-**Interaction runs** use XCTest contacts and typing. Compare the individual case
-results in `interactions.json` with each appearance's log and XCResult bundle.
-Use `--interactions --test testGlassButton` for an isolated retry. A double tap
-checks the action count. It leaves the spring phase at the next press unknown.
-The editing test reads character counts and never reads the clipboard.
-The values test taps the switch track inside its labeled form row, then checks
-the accessible value and bound state independently.
+Open either result bundle in Xcode to inspect screenshot attachments. To
+extract the originals from a run saved in `$run`, use the Xcode command below.
 
-These native references leave Glassloom comparisons, physical display timing,
-keyboard traversal and assistive technology open. Use [the touch studies](../../scripts/compare-touch)
+```sh
+xcrun xcresulttool export attachments --path "$run/light.xcresult" --output-path "$run/light-attachments"
+```
+
+## Read the 27.3 results
+
+The [iPhone 17](../../evidence/interaction/apple-27/catalog/iPhone.json) and
+[iPad A16](../../evidence/interaction/apple-27/catalog/iPad.json) receipts
+record iOS and iPadOS 27.3 (24C64) on Xcode 27.3 (27C47). Both simulators ran
+in portrait with standard motion, transparency and contrast. All 22 cases passed
+on both devices in both appearances. The plan maps these cases to 54 SwiftUI
+names. See each receipt for the exact actions behind each name.
+
+| Area | What the tests check |
+| --- | --- |
+| Glass and actions | Hold, release outside, tap again, double tap and tap a disabled button. Separate and rejoin two interactive glass buttons and check both spacing and midpoint color. |
+| Toolbars and menus | Cancel a bottom toolbar action by dragging away. Check individual dispatch, title and overflow menus, toolbar search, context-menu dismissal and a disabled menu entry. |
+| Selection and editing | Tap the actual switch track, verify the bound state, change a segment, hold the Stepper in both directions and tap each limit. Select and remove dates, pick a color and check text lengths. |
+| Search and navigation | Type a query, accept a suggestion and change scope. Open a link, navigate back, expand a sidebar group, switch tabs and check the accessory's destination. |
+| Collections | Expand and collapse rows, select nested and top-level rows, invoke a swipe action, scroll to both ends and pull to refresh. |
+| Presentations | Cancel and confirm alerts, check popovers, inspector and full-screen cover, pull a sheet and expand it to the large detent. Verify the file picker's cancellation callback. |
+
+The joined-glass test samples a 2 pt square in the gap between equal circles
+on a fixed gradient. The full runs at `b82a8372` used the icons' accessibility
+frames to locate the gap. The two symbols have different widths, which shifted
+the sample about 6 pt to the right. We repeated `testJoinedGlass` at `011e56a5`
+using the visual center of the pair and checked that same spot in the original
+screenshots. All four repeats matched the recorded test status and conditions.
+
+The table gives the corrected readings as mean sRGB channel values on a 0–255
+scale. The settled glass brightened the gap in light appearance and darkened
+it in dark appearance. The samples do not measure how the glass changes shape
+during the transition.
+
+| Simulator | Appearance | Joined | Separated | Rejoined |
+| --- | --- | ---: | ---: | ---: |
+| iPhone | Light | 199.3 | 150.0 | 199.3 |
+| iPhone | Dark | 156.0 | 165.0 | 156.0 |
+| iPad | Light | 199.3 | 150.0 | 199.3 |
+| iPad | Dark | 156.0 | 165.0 | 156.0 |
+
+During calibration a 290 pt pull refreshed the phone and left the tablet
+idle. Pulling through 55% of the scroll view height triggered both. On the
+catalog's Stepper with a range of 0 to 5, holding increment for 2.2 s from zero
+reached four on both devices. The limit tests use 3.2 s holds. These observations
+leave the minimum refresh distance and the Stepper repeat interval open.
+
+The phone exposes the Saved tab directly. The tablet selects it through the
+Library section. The color picker closes through a button on the phone and an
+outside tap on the tablet. The link test handles the URL inside the app. The
+file test cancels without selecting a file. Editing checks character counts
+and never reads the clipboard.
+
+## Review pages alongside results
+
+Set `$phone` and `$tablet` to the printed **page capture** directories with
+their original PNGs. Use the saved interaction receipts below or substitute
+two new `interactions.json` files.
+
+```sh
+records=evidence/interaction/apple-27/catalog
+python3 scripts/review-catalog.py --catalog "$phone" --catalog "$tablet" \
+  --interactions "$records/iPhone.json" --interactions "$records/iPad.json"
+open target/catalog-review.html
+python3 scripts/audit_interactions.py \
+  --interactions "$records/iPhone.json" --interactions "$records/iPad.json"
+```
+
+The index searches SwiftUI and Rust names and lists open checks. The audit
+groups controls by behavior and locates shared glass, contact and spring code.
+Pass `--run "$recording"` once per 27.x `compare-touch` folder to inspect contact
+phases and binding changes. Use `--json` to keep the readings.
+
+These native checks leave Glassloom comparisons, physical display timing,
+pressing again before the spring settles, pointer and keyboard traversal,
+accessibility settings and assistive technology open. Use [the touch studies](../../scripts/compare-touch)
 for recorded trajectories and [the spring checks](../../scripts/check-springs)
 for sampled position and velocity.

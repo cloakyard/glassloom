@@ -1,0 +1,1276 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testGlassButton": {
+      "page": "actions",
+      "targets": {
+        "Button": "glass hold, far drag and release, next tap, double tap, disabled tap"
+      }
+    },
+    "testSearch": {
+      "page": "search",
+      "targets": {
+        "searchable": "type into search and check matching and filtered rows"
+      }
+    },
+    "testNavigation": {
+      "page": "search",
+      "targets": {
+        "NavigationLink": "open a place and check destination details",
+        "NavigationStack": "tap the back button and check the original link"
+      }
+    },
+    "testRowActions": {
+      "page": "list",
+      "targets": {
+        "DisclosureGroup": "collapse and expand saved places",
+        "List": "reveal and activate the action on a saved place",
+        "swipeActions": "swipe left, pin and check the target"
+      }
+    },
+    "testEditing": {
+      "page": "writing",
+      "targets": {
+        "TextField": "type and check the bound character count",
+        "SecureField": "transfer input and check the bound character count",
+        "TextEditor": "transfer input and check the bound character count"
+      }
+    },
+    "testValues": {
+      "page": "values",
+      "targets": {
+        "Picker": "tap and check the selected segment and binding",
+        "Stepper": "increment, hold each direction and check both bounds",
+        "Toggle": "tap the switch track and check its value and binding"
+      }
+    },
+    "testJoinedGlass": {
+      "page": "joined",
+      "targets": {
+        "glassEffect": "hold an interactive glass button and drag off on the next press",
+        "GlassEffectContainer": "tap both members, separate and rejoin, check spacing and glass at the midpoint",
+        "ControlGroup": "tap both actions and check their distinct responses"
+      }
+    },
+    "testLocalCommands": {
+      "page": "commands",
+      "targets": {
+        "Link": "tap and check the URL intercepted by the app",
+        "EditButton": "enter and leave edit mode and check both transitions",
+        "RenameButton": "tap and check the rename action"
+      }
+    },
+    "testContextMenu": {
+      "page": "commands",
+      "targets": {
+        "Menu": "open, check the disabled entry and choose an enabled entry",
+        "contextMenu": "hold, dismiss outside, hold again and choose an action"
+      }
+    },
+    "testToolbar": {
+      "page": "chrome",
+      "targets": {
+        "ToolbarItem": "tap the primary action and check dispatch",
+        "ToolbarItemGroup": "hold, drag away, release and tap each bottom action",
+        "toolbar": "check distinct dispatch from primary and bottom bar actions",
+        "safeAreaBar": "tap the preview action and check dispatch"
+      }
+    },
+    "testDialogs": {
+      "page": "dialogs",
+      "targets": {
+        "alert": "cancel, reopen and confirm",
+        "confirmationDialog": "present and choose the destructive action on in-memory state",
+        "popover": "present and choose an action"
+      }
+    },
+    "testPanels": {
+      "page": "panels",
+      "targets": {
+        "inspector": "open and close the inspector",
+        "sheet": "pull partially, release and close the sheet",
+        "presentationDetents": "check return after a partial pull, drag to large and check binding and height",
+        "fullScreenCover": "present and close the full-screen view"
+      }
+    },
+    "testScrollAndRefresh": {
+      "page": "travel",
+      "targets": {
+        "ScrollView": "swipe and check the first item moves off screen",
+        "ScrollViewReader": "jump to each end and check reachable items",
+        "refreshable": "pull from the top and check refresh count"
+      }
+    },
+    "testSplitNavigation": {
+      "page": "outline",
+      "targets": {
+        "OutlineGroup": "expand the parent and choose a nested item",
+        "NavigationSplitView": "choose a nested sidebar destination and check detail content"
+      }
+    },
+    "testTableSelection": {
+      "page": "tableActions",
+      "targets": {
+        "Table": "select nested and top-level rows and check the selection",
+        "TableRow": "tap individual rows and check their identifiers",
+        "DisclosureTableRow": "collapse and expand, check child visibility"
+      }
+    },
+    "testSearchOptions": {
+      "page": "searchOptions",
+      "targets": {
+        "searchSuggestions": "choose a completion and check the bound query",
+        "searchScopes": "change scope and check the filtered rows"
+      }
+    },
+    "testDates": {
+      "page": "dates",
+      "targets": {
+        "DatePicker": "choose another date and check the bound day",
+        "MultiDatePicker": "select and deselect a day and check the count"
+      }
+    },
+    "testTabActions": {
+      "page": "tabActions",
+      "targets": {
+        "Tab": "switch to a library tab and back, check content and selection",
+        "TabView": "switch to a library tab and back, check content and selection",
+        "TabSection": "select a tab in a section and check the selected content",
+        "tabViewBottomAccessory": "tap the accessory in two tabs and check the active destination"
+      }
+    },
+    "testFormAndColorPicker": {
+      "page": "formActions",
+      "targets": {
+        "Form": "swipe and check the initial row moves off screen",
+        "ColorPicker": "pick a swatch, dismiss and check the binding changed"
+      }
+    },
+    "testFileImporter": {
+      "page": "formActions",
+      "targets": {
+        "fileImporter": "open and cancel the file picker without choosing a file"
+      }
+    },
+    "testToolbarSearch": {
+      "page": "toolbar",
+      "targets": {
+        "DefaultToolbarItem": "activate toolbar search, type and check the field"
+      }
+    },
+    "testToolbarMenus": {
+      "page": "chrome",
+      "targets": {
+        "ToolbarOverflowMenu": "choose duplicate in the overflow menu and check dispatch",
+        "ToolbarTitleMenu": "choose rename in the title menu and check dispatch"
+      }
+    }
+  },
+  "modes": {
+    "light": {
+      "tests": {
+        "testContextMenu": "Passed",
+        "testDates": "Passed",
+        "testDialogs": "Passed",
+        "testEditing": "Passed",
+        "testFileImporter": "Passed",
+        "testFormAndColorPicker": "Passed",
+        "testGlassButton": "Passed",
+        "testJoinedGlass": "Passed",
+        "testLocalCommands": "Passed",
+        "testNavigation": "Passed",
+        "testPanels": "Passed",
+        "testRowActions": "Passed",
+        "testScrollAndRefresh": "Passed",
+        "testSearch": "Passed",
+        "testSearchOptions": "Passed",
+        "testSplitNavigation": "Passed",
+        "testTabActions": "Passed",
+        "testTableSelection": "Passed",
+        "testToolbar": "Passed",
+        "testToolbarMenus": "Passed",
+        "testToolbarSearch": "Passed",
+        "testValues": "Passed"
+      },
+      "pages": {
+        "actions": {
+          "page": "actions",
+          "height": 874,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "presented": false,
+          "increaseContrast": false,
+          "platform": "iOS",
+          "reduceTransparency": false,
+          "width": 402,
+          "reduceMotion": false,
+          "appearance": "light"
+        },
+        "search": {
+          "appearance": "light",
+          "platform": "iOS",
+          "width": 402,
+          "page": "search",
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "reduceMotion": false,
+          "scale": 3,
+          "presented": false,
+          "increaseContrast": false
+        },
+        "list": {
+          "reduceMotion": false,
+          "platform": "iOS",
+          "increaseContrast": false,
+          "height": 874,
+          "scale": 3,
+          "appearance": "light",
+          "presented": false,
+          "page": "list",
+          "width": 402,
+          "reduceTransparency": false,
+          "os": "Version 27.3 (Build 24C64)"
+        },
+        "writing": {
+          "presented": false,
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "height": 874,
+          "width": 402,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "writing",
+          "platform": "iOS",
+          "appearance": "light",
+          "reduceTransparency": false,
+          "scale": 3
+        },
+        "values": {
+          "reduceMotion": false,
+          "platform": "iOS",
+          "height": 874,
+          "appearance": "light",
+          "width": 402,
+          "page": "values",
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "presented": false,
+          "reduceTransparency": false
+        },
+        "joined": {
+          "presented": false,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "appearance": "light",
+          "reduceTransparency": false,
+          "width": 402,
+          "increaseContrast": false,
+          "height": 874,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "joined"
+        },
+        "commands": {
+          "page": "commands",
+          "platform": "iOS",
+          "appearance": "light",
+          "reduceTransparency": false,
+          "scale": 3,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "height": 874,
+          "width": 402,
+          "increaseContrast": false
+        },
+        "chrome": {
+          "height": 874,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iOS",
+          "appearance": "light",
+          "width": 402,
+          "presented": false,
+          "page": "chrome",
+          "scale": 3
+        },
+        "dialogs": {
+          "page": "dialogs",
+          "appearance": "light",
+          "reduceTransparency": false,
+          "scale": 3,
+          "presented": false,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "width": 402,
+          "height": 874,
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)"
+        },
+        "panels": {
+          "presented": false,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "page": "panels",
+          "width": 402,
+          "increaseContrast": false,
+          "height": 874,
+          "reduceTransparency": false,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "light"
+        },
+        "travel": {
+          "increaseContrast": false,
+          "appearance": "light",
+          "platform": "iOS",
+          "width": 402,
+          "height": 874,
+          "scale": 3,
+          "presented": false,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "travel"
+        },
+        "outline": {
+          "increaseContrast": false,
+          "width": 402,
+          "page": "outline",
+          "appearance": "light",
+          "presented": false,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "platform": "iOS",
+          "height": 874
+        },
+        "tableActions": {
+          "platform": "iOS",
+          "page": "tableActions",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "width": 402,
+          "scale": 3,
+          "presented": false,
+          "appearance": "light",
+          "os": "Version 27.3 (Build 24C64)",
+          "height": 874,
+          "reduceMotion": false
+        },
+        "searchOptions": {
+          "height": 874,
+          "presented": false,
+          "page": "searchOptions",
+          "increaseContrast": false,
+          "appearance": "light",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "width": 402,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iOS"
+        },
+        "dates": {
+          "appearance": "light",
+          "presented": false,
+          "reduceMotion": false,
+          "width": 402,
+          "scale": 3,
+          "reduceTransparency": false,
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iOS",
+          "page": "dates",
+          "increaseContrast": false
+        },
+        "tabActions": {
+          "page": "tabActions",
+          "height": 874,
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "width": 402,
+          "scale": 3,
+          "platform": "iOS",
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "light",
+          "reduceTransparency": false
+        },
+        "formActions": {
+          "appearance": "light",
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "width": 402,
+          "height": 874,
+          "reduceTransparency": false,
+          "scale": 3,
+          "platform": "iOS",
+          "page": "formActions",
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)"
+        },
+        "toolbar": {
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "scale": 3,
+          "width": 402,
+          "page": "toolbar",
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "presented": false,
+          "platform": "iOS",
+          "appearance": "light"
+        }
+      },
+      "conditions": {
+        "testGlassButton": {
+          "page": "actions",
+          "height": 874,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "presented": false,
+          "increaseContrast": false,
+          "platform": "iOS",
+          "reduceTransparency": false,
+          "width": 402,
+          "reduceMotion": false,
+          "appearance": "light"
+        },
+        "testSearch": {
+          "increaseContrast": false,
+          "height": 874,
+          "scale": 3,
+          "width": 402,
+          "presented": false,
+          "reduceTransparency": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "page": "search",
+          "platform": "iOS",
+          "appearance": "light"
+        },
+        "testNavigation": {
+          "appearance": "light",
+          "platform": "iOS",
+          "width": 402,
+          "page": "search",
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "reduceMotion": false,
+          "scale": 3,
+          "presented": false,
+          "increaseContrast": false
+        },
+        "testRowActions": {
+          "reduceMotion": false,
+          "platform": "iOS",
+          "increaseContrast": false,
+          "height": 874,
+          "scale": 3,
+          "appearance": "light",
+          "presented": false,
+          "page": "list",
+          "width": 402,
+          "reduceTransparency": false,
+          "os": "Version 27.3 (Build 24C64)"
+        },
+        "testEditing": {
+          "presented": false,
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "height": 874,
+          "width": 402,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "writing",
+          "platform": "iOS",
+          "appearance": "light",
+          "reduceTransparency": false,
+          "scale": 3
+        },
+        "testValues": {
+          "reduceMotion": false,
+          "platform": "iOS",
+          "height": 874,
+          "appearance": "light",
+          "width": 402,
+          "page": "values",
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "presented": false,
+          "reduceTransparency": false
+        },
+        "testJoinedGlass": {
+          "presented": false,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "appearance": "light",
+          "reduceTransparency": false,
+          "width": 402,
+          "increaseContrast": false,
+          "height": 874,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "joined"
+        },
+        "testLocalCommands": {
+          "page": "commands",
+          "width": 402,
+          "scale": 3,
+          "platform": "iOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "appearance": "light",
+          "reduceMotion": false,
+          "presented": false,
+          "height": 874,
+          "reduceTransparency": false
+        },
+        "testContextMenu": {
+          "page": "commands",
+          "platform": "iOS",
+          "appearance": "light",
+          "reduceTransparency": false,
+          "scale": 3,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "height": 874,
+          "width": 402,
+          "increaseContrast": false
+        },
+        "testToolbar": {
+          "width": 402,
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "presented": false,
+          "scale": 3,
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "appearance": "light",
+          "platform": "iOS",
+          "page": "chrome",
+          "reduceMotion": false
+        },
+        "testDialogs": {
+          "page": "dialogs",
+          "appearance": "light",
+          "reduceTransparency": false,
+          "scale": 3,
+          "presented": false,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "width": 402,
+          "height": 874,
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)"
+        },
+        "testPanels": {
+          "presented": false,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "page": "panels",
+          "width": 402,
+          "increaseContrast": false,
+          "height": 874,
+          "reduceTransparency": false,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "light"
+        },
+        "testScrollAndRefresh": {
+          "increaseContrast": false,
+          "appearance": "light",
+          "platform": "iOS",
+          "width": 402,
+          "height": 874,
+          "scale": 3,
+          "presented": false,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "travel"
+        },
+        "testSplitNavigation": {
+          "increaseContrast": false,
+          "width": 402,
+          "page": "outline",
+          "appearance": "light",
+          "presented": false,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "platform": "iOS",
+          "height": 874
+        },
+        "testTableSelection": {
+          "platform": "iOS",
+          "page": "tableActions",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "width": 402,
+          "scale": 3,
+          "presented": false,
+          "appearance": "light",
+          "os": "Version 27.3 (Build 24C64)",
+          "height": 874,
+          "reduceMotion": false
+        },
+        "testSearchOptions": {
+          "height": 874,
+          "presented": false,
+          "page": "searchOptions",
+          "increaseContrast": false,
+          "appearance": "light",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "width": 402,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iOS"
+        },
+        "testDates": {
+          "appearance": "light",
+          "presented": false,
+          "reduceMotion": false,
+          "width": 402,
+          "scale": 3,
+          "reduceTransparency": false,
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iOS",
+          "page": "dates",
+          "increaseContrast": false
+        },
+        "testTabActions": {
+          "page": "tabActions",
+          "height": 874,
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "width": 402,
+          "scale": 3,
+          "platform": "iOS",
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "light",
+          "reduceTransparency": false
+        },
+        "testFormAndColorPicker": {
+          "scale": 3,
+          "page": "formActions",
+          "platform": "iOS",
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "width": 402,
+          "height": 874,
+          "reduceTransparency": false,
+          "appearance": "light"
+        },
+        "testFileImporter": {
+          "appearance": "light",
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "width": 402,
+          "height": 874,
+          "reduceTransparency": false,
+          "scale": 3,
+          "platform": "iOS",
+          "page": "formActions",
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)"
+        },
+        "testToolbarSearch": {
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "scale": 3,
+          "width": 402,
+          "page": "toolbar",
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "presented": false,
+          "platform": "iOS",
+          "appearance": "light"
+        },
+        "testToolbarMenus": {
+          "height": 874,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iOS",
+          "appearance": "light",
+          "width": 402,
+          "presented": false,
+          "page": "chrome",
+          "scale": 3
+        }
+      },
+      "status": 0,
+      "matchingConditions": true
+    },
+    "dark": {
+      "tests": {
+        "testContextMenu": "Passed",
+        "testDates": "Passed",
+        "testDialogs": "Passed",
+        "testEditing": "Passed",
+        "testFileImporter": "Passed",
+        "testFormAndColorPicker": "Passed",
+        "testGlassButton": "Passed",
+        "testJoinedGlass": "Passed",
+        "testLocalCommands": "Passed",
+        "testNavigation": "Passed",
+        "testPanels": "Passed",
+        "testRowActions": "Passed",
+        "testScrollAndRefresh": "Passed",
+        "testSearch": "Passed",
+        "testSearchOptions": "Passed",
+        "testSplitNavigation": "Passed",
+        "testTabActions": "Passed",
+        "testTableSelection": "Passed",
+        "testToolbar": "Passed",
+        "testToolbarMenus": "Passed",
+        "testToolbarSearch": "Passed",
+        "testValues": "Passed"
+      },
+      "pages": {
+        "actions": {
+          "increaseContrast": false,
+          "scale": 3,
+          "appearance": "dark",
+          "reduceMotion": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "presented": false,
+          "width": 402,
+          "page": "actions",
+          "height": 874,
+          "reduceTransparency": false,
+          "platform": "iOS"
+        },
+        "search": {
+          "page": "search",
+          "platform": "iOS",
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "width": 402,
+          "reduceMotion": false,
+          "scale": 3,
+          "presented": false,
+          "appearance": "dark"
+        },
+        "list": {
+          "scale": 3,
+          "presented": false,
+          "reduceTransparency": false,
+          "height": 874,
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "platform": "iOS",
+          "appearance": "dark",
+          "page": "list",
+          "width": 402,
+          "os": "Version 27.3 (Build 24C64)"
+        },
+        "writing": {
+          "height": 874,
+          "scale": 3,
+          "appearance": "dark",
+          "width": 402,
+          "page": "writing",
+          "os": "Version 27.3 (Build 24C64)",
+          "presented": false,
+          "increaseContrast": false,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "reduceTransparency": false
+        },
+        "values": {
+          "reduceTransparency": false,
+          "height": 874,
+          "platform": "iOS",
+          "appearance": "dark",
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "width": 402,
+          "page": "values",
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "presented": false
+        },
+        "joined": {
+          "reduceTransparency": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "width": 402,
+          "height": 874,
+          "scale": 3,
+          "page": "joined",
+          "presented": false,
+          "platform": "iOS",
+          "appearance": "dark"
+        },
+        "commands": {
+          "reduceMotion": false,
+          "platform": "iOS",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "width": 402,
+          "height": 874,
+          "page": "commands",
+          "scale": 3,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "dark"
+        },
+        "chrome": {
+          "presented": false,
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "appearance": "dark",
+          "reduceTransparency": false,
+          "width": 402,
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "chrome",
+          "platform": "iOS",
+          "scale": 3
+        },
+        "dialogs": {
+          "reduceTransparency": false,
+          "reduceMotion": false,
+          "height": 874,
+          "appearance": "dark",
+          "platform": "iOS",
+          "increaseContrast": false,
+          "page": "dialogs",
+          "width": 402,
+          "scale": 3,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)"
+        },
+        "panels": {
+          "increaseContrast": false,
+          "scale": 3,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "presented": false,
+          "appearance": "dark",
+          "os": "Version 27.3 (Build 24C64)",
+          "height": 874,
+          "width": 402,
+          "page": "panels"
+        },
+        "travel": {
+          "height": 874,
+          "presented": false,
+          "appearance": "dark",
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iOS",
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "scale": 3,
+          "page": "travel",
+          "width": 402
+        },
+        "outline": {
+          "scale": 3,
+          "page": "outline",
+          "height": 874,
+          "platform": "iOS",
+          "increaseContrast": false,
+          "presented": false,
+          "appearance": "dark",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "width": 402
+        },
+        "tableActions": {
+          "height": 874,
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iOS",
+          "width": 402,
+          "scale": 3,
+          "reduceMotion": false,
+          "appearance": "dark",
+          "reduceTransparency": false,
+          "page": "tableActions",
+          "presented": false
+        },
+        "searchOptions": {
+          "width": 402,
+          "scale": 3,
+          "increaseContrast": false,
+          "page": "searchOptions",
+          "appearance": "dark",
+          "platform": "iOS",
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "height": 874
+        },
+        "dates": {
+          "os": "Version 27.3 (Build 24C64)",
+          "scale": 3,
+          "page": "dates",
+          "increaseContrast": false,
+          "presented": false,
+          "width": 402,
+          "height": 874,
+          "reduceMotion": false,
+          "platform": "iOS",
+          "appearance": "dark",
+          "reduceTransparency": false
+        },
+        "tabActions": {
+          "page": "tabActions",
+          "presented": false,
+          "reduceTransparency": false,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "height": 874,
+          "reduceMotion": false,
+          "width": 402,
+          "appearance": "dark",
+          "platform": "iOS"
+        },
+        "formActions": {
+          "increaseContrast": false,
+          "page": "formActions",
+          "height": 874,
+          "scale": 3,
+          "reduceTransparency": false,
+          "width": 402,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "dark"
+        },
+        "toolbar": {
+          "reduceTransparency": false,
+          "increaseContrast": false,
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "scale": 3,
+          "presented": false,
+          "reduceMotion": false,
+          "width": 402,
+          "platform": "iOS",
+          "page": "toolbar",
+          "appearance": "dark"
+        }
+      },
+      "conditions": {
+        "testGlassButton": {
+          "increaseContrast": false,
+          "scale": 3,
+          "appearance": "dark",
+          "reduceMotion": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "presented": false,
+          "width": 402,
+          "page": "actions",
+          "height": 874,
+          "reduceTransparency": false,
+          "platform": "iOS"
+        },
+        "testSearch": {
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "page": "search",
+          "increaseContrast": false,
+          "scale": 3,
+          "width": 402,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "presented": false,
+          "appearance": "dark"
+        },
+        "testNavigation": {
+          "page": "search",
+          "platform": "iOS",
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "width": 402,
+          "reduceMotion": false,
+          "scale": 3,
+          "presented": false,
+          "appearance": "dark"
+        },
+        "testRowActions": {
+          "scale": 3,
+          "presented": false,
+          "reduceTransparency": false,
+          "height": 874,
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "platform": "iOS",
+          "appearance": "dark",
+          "page": "list",
+          "width": 402,
+          "os": "Version 27.3 (Build 24C64)"
+        },
+        "testEditing": {
+          "height": 874,
+          "scale": 3,
+          "appearance": "dark",
+          "width": 402,
+          "page": "writing",
+          "os": "Version 27.3 (Build 24C64)",
+          "presented": false,
+          "increaseContrast": false,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "reduceTransparency": false
+        },
+        "testValues": {
+          "reduceTransparency": false,
+          "height": 874,
+          "platform": "iOS",
+          "appearance": "dark",
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "width": 402,
+          "page": "values",
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "presented": false
+        },
+        "testJoinedGlass": {
+          "reduceTransparency": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "width": 402,
+          "height": 874,
+          "scale": 3,
+          "page": "joined",
+          "presented": false,
+          "platform": "iOS",
+          "appearance": "dark"
+        },
+        "testLocalCommands": {
+          "height": 874,
+          "platform": "iOS",
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "scale": 3,
+          "increaseContrast": false,
+          "appearance": "dark",
+          "reduceTransparency": false,
+          "page": "commands",
+          "width": 402
+        },
+        "testContextMenu": {
+          "reduceMotion": false,
+          "platform": "iOS",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "width": 402,
+          "height": 874,
+          "page": "commands",
+          "scale": 3,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "dark"
+        },
+        "testToolbar": {
+          "reduceTransparency": false,
+          "reduceMotion": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "width": 402,
+          "height": 874,
+          "page": "chrome",
+          "appearance": "dark",
+          "presented": false,
+          "platform": "iOS",
+          "scale": 3,
+          "increaseContrast": false
+        },
+        "testDialogs": {
+          "reduceTransparency": false,
+          "reduceMotion": false,
+          "height": 874,
+          "appearance": "dark",
+          "platform": "iOS",
+          "increaseContrast": false,
+          "page": "dialogs",
+          "width": 402,
+          "scale": 3,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)"
+        },
+        "testPanels": {
+          "increaseContrast": false,
+          "scale": 3,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "presented": false,
+          "appearance": "dark",
+          "os": "Version 27.3 (Build 24C64)",
+          "height": 874,
+          "width": 402,
+          "page": "panels"
+        },
+        "testScrollAndRefresh": {
+          "height": 874,
+          "presented": false,
+          "appearance": "dark",
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iOS",
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "scale": 3,
+          "page": "travel",
+          "width": 402
+        },
+        "testSplitNavigation": {
+          "scale": 3,
+          "page": "outline",
+          "height": 874,
+          "platform": "iOS",
+          "increaseContrast": false,
+          "presented": false,
+          "appearance": "dark",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "width": 402
+        },
+        "testTableSelection": {
+          "height": 874,
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iOS",
+          "width": 402,
+          "scale": 3,
+          "reduceMotion": false,
+          "appearance": "dark",
+          "reduceTransparency": false,
+          "page": "tableActions",
+          "presented": false
+        },
+        "testSearchOptions": {
+          "width": 402,
+          "scale": 3,
+          "increaseContrast": false,
+          "page": "searchOptions",
+          "appearance": "dark",
+          "platform": "iOS",
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "height": 874
+        },
+        "testDates": {
+          "os": "Version 27.3 (Build 24C64)",
+          "scale": 3,
+          "page": "dates",
+          "increaseContrast": false,
+          "presented": false,
+          "width": 402,
+          "height": 874,
+          "reduceMotion": false,
+          "platform": "iOS",
+          "appearance": "dark",
+          "reduceTransparency": false
+        },
+        "testTabActions": {
+          "page": "tabActions",
+          "presented": false,
+          "reduceTransparency": false,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "height": 874,
+          "reduceMotion": false,
+          "width": 402,
+          "appearance": "dark",
+          "platform": "iOS"
+        },
+        "testFormAndColorPicker": {
+          "reduceTransparency": false,
+          "appearance": "dark",
+          "page": "formActions",
+          "platform": "iOS",
+          "increaseContrast": false,
+          "scale": 3,
+          "presented": false,
+          "width": 402,
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false
+        },
+        "testFileImporter": {
+          "increaseContrast": false,
+          "page": "formActions",
+          "height": 874,
+          "scale": 3,
+          "reduceTransparency": false,
+          "width": 402,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "dark"
+        },
+        "testToolbarSearch": {
+          "reduceTransparency": false,
+          "increaseContrast": false,
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "scale": 3,
+          "presented": false,
+          "reduceMotion": false,
+          "width": 402,
+          "platform": "iOS",
+          "page": "toolbar",
+          "appearance": "dark"
+        },
+        "testToolbarMenus": {
+          "presented": false,
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "appearance": "dark",
+          "reduceTransparency": false,
+          "width": 402,
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "chrome",
+          "platform": "iOS",
+          "scale": 3
+        }
+      },
+      "status": 0,
+      "matchingConditions": true
+    }
+  }
+}
