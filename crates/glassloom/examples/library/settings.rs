@@ -153,6 +153,13 @@ impl Render for SettingsView {
             w.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
+        // AppKit draws the panel and any desktop tint. Metal sees only
+        // its own drawable, so back the interactive rows before sampling.
+        let backdrop = self
+            .system_background
+            .then(|| glassloom::window_backdrop(w))
+            .flatten();
+        let control_row = || div().when_some(backdrop, |row, color| row.bg(color));
         div()
             .size_full()
             .flex()
@@ -171,7 +178,7 @@ impl Render for SettingsView {
             .child(GlassText::new("profile-label", "Profile"))
             .child(self.field.clone())
             .child(
-                div()
+                control_row()
                     .flex()
                     .items_center()
                     .gap(px(12.))
@@ -188,7 +195,7 @@ impl Render for SettingsView {
                         },
                     )),
             )
-            .child(GlassSegmentedPicker::new(
+            .child(control_row().flex().child(GlassSegmentedPicker::new(
                 "label-size",
                 "Label size",
                 SIZES,
@@ -199,23 +206,25 @@ impl Render for SettingsView {
                         cx.notify();
                     })
                 },
-            ))
+            )))
             .child(GlassText::new("strength-label", "Glass strength"))
             .child(
-                GlassSlider::new(
-                    "strength",
-                    "Glass strength",
-                    0.0..=1.0,
-                    p.strength,
-                    move |v, _, cx| {
-                        slider.update(cx, |p, cx| {
-                            p.strength = v;
-                            cx.notify();
-                        })
-                    },
-                )
-                .step(0.05)
-                .ticks(true),
+                control_row().child(
+                    GlassSlider::new(
+                        "strength",
+                        "Glass strength",
+                        0.0..=1.0,
+                        p.strength,
+                        move |v, _, cx| {
+                            slider.update(cx, |p, cx| {
+                                p.strength = v;
+                                cx.notify();
+                            })
+                        },
+                    )
+                    .step(0.05)
+                    .ticks(true),
+                ),
             )
             .child(GlassText::new("settings-summary", p.summary()))
     }

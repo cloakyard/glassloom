@@ -103,6 +103,7 @@ pub use indicators::{GlassGauge, GlassProgressView};
 mod frame;
 pub use frame::{
     GlassBuffering, GlassFramePacing, request_glass_frame, use_system_window_background,
+    window_backdrop,
 };
 mod label;
 mod launch;

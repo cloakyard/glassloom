@@ -6,10 +6,25 @@ from runpy import run_path
 from tempfile import TemporaryDirectory
 import unittest
 
+from PIL import Image
+
 study = run_path(str(Path(__file__).with_name("verify-library-settings.py")))
 
 
 class SettingsReplayTest(unittest.TestCase):
+    def test_transparent_drawable_cannot_pass_as_the_held_lens(self):
+        path = study["ARCHIVE"].parent / "apple-27" / "settings"
+        for theme in ("light", "dark"):
+            with self.subTest(theme=theme):
+                def sample(name):
+                    with Image.open(path / (theme + "-" + name + ".png")) as image:
+                        return study["held_lens"](image, 2)
+
+                native = sample("swiftui-tracking")
+                study["compare_lenses"](native, sample("gpui-tracking"))
+                with self.assertRaises(AssertionError):
+                    study["compare_lenses"](native, sample("clear-layer"))
+
     def test_drag_keeps_the_editor_and_typed_text_reaches_it(self):
         source = study["ARCHIVE"] / "light" / "gpui"
         original = json.loads((source / "observations.json").read_text())

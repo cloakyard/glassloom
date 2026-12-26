@@ -29,6 +29,34 @@ pub fn use_system_window_background(window: &Window) -> bool {
     }
 }
 
+/// Resolve the opaque AppKit window color for painting behind a glass surface.
+/// The native window background is outside the Metal drawable. Call during
+/// render after [installing the system color](use_system_window_background)
+/// so the glass samples the current appearance. Returns `None` on other hosts
+/// and when the window deliberately lets the desktop show through.
+pub fn window_backdrop(window: &Window) -> Option<gpui::Hsla> {
+    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    {
+        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+        unsafe extern "C" {
+            fn gpg_window_backdrop(host: *mut std::ffi::c_void, rgba: *mut u32) -> bool;
+        }
+        let handle = HasWindowHandle::window_handle(window).ok()?;
+        let RawWindowHandle::AppKit(view) = handle.as_raw() else {
+            return None;
+        };
+        let mut color = 0;
+        // Both pointers are borrowed only for this synchronous main-thread read.
+        unsafe { gpg_window_backdrop(view.ns_view.as_ptr(), &mut color) }
+            .then(|| gpui::rgba(color).into())
+    }
+    #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+    {
+        let _ = window;
+        None
+    }
+}
+
 /// Ask the active macOS window to display an already pending GPUI update.
 ///
 /// Call once after changing a scrolling backdrop and calling `cx.notify()`

@@ -8,6 +8,11 @@
         "restored": "atlas",
         "typed": "atlasx"
       },
+      "held_lens_rgb": [
+        252,
+        252,
+        252
+      ],
       "states": 13,
       "window_size_pt": [
         440.0,
@@ -49,6 +54,11 @@
         "restored": "atlas",
         "typed": "atlasx"
       },
+      "held_lens_rgb": [
+        246,
+        246,
+        246
+      ],
       "states": 13,
       "window_size_pt": [
         440.0,
@@ -92,6 +102,11 @@
         "restored": "atlas",
         "typed": "atlasx"
       },
+      "held_lens_rgb": [
+        52,
+        52,
+        53
+      ],
       "states": 13,
       "window_size_pt": [
         440.0,
@@ -133,6 +148,11 @@
         "restored": "atlas",
         "typed": "atlasx"
       },
+      "held_lens_rgb": [
+        52,
+        52,
+        52
+      ],
       "states": 13,
       "window_size_pt": [
         440.0,

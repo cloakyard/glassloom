@@ -12,6 +12,25 @@ bool gpg_system_window_background(void *host) {
     return true;
 }
 
+// WindowServer composites the native background after Metal has sampled
+// the drawable. Resolve the semantic color in this view's appearance for
+// glass that needs an in-scene backdrop.
+bool gpg_window_backdrop(void *host, uint32_t *rgba) {
+    if (![NSThread isMainThread]) return false;
+    NSView *view = (__bridge NSView *)host;
+    if (!view.window) return false;
+    __block NSColor *color;
+    [view.effectiveAppearance performAsCurrentDrawingAppearance:^{
+        color = [view.window.backgroundColor colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    }];
+    if (!color || color.alphaComponent < 1.) return false;
+    *rgba = ((uint32_t)lround(fmin(1., fmax(0., color.redComponent)) * 255) << 24)
+          | ((uint32_t)lround(fmin(1., fmax(0., color.greenComponent)) * 255) << 16)
+          | ((uint32_t)lround(fmin(1., fmax(0., color.blueComponent)) * 255) << 8)
+          | 0xff;
+    return true;
+}
+
 // Coalesce with the current AppKit transaction. Never display synchronously
 // while GPUI still holds the mutable view.
 bool gpg_request_glass_frame(void *host) {
