@@ -7,6 +7,7 @@ import {root,replayTouch} from "./replay-touch.mjs";
 
 const cases = [];
 const boundsPath = process.argv[4], studies = [];
+const drag = process.argv[5]==="--drag";
 const labels = ["Map","Routes","Saved"];
 const paths = boundsPath ? ["dark/conditions.json","light/conditions.json"] : (await readdir(root,{recursive:true})).sort();
 for (const path of paths) {
@@ -51,10 +52,10 @@ for (const path of paths) {
     assert(conditions.tabPressProbe,"Record the current tab fixture with press markers");
     assert.equal(path,backdrop+"/conditions.json","Wrong appearance for the recording");
   }
-  cases.push({conditions,targets,results,inspect:!!boundsPath});
+  cases.push({conditions,targets,results,inspect:!!boundsPath,drag});
 }
 
-async function replay({targets,results,conditions,inspect}) {
+async function replay({targets,results,conditions,inspect,drag}) {
   const {mountTabDock,tabDockLayers} = await import("/index.mjs");
   const bar = document.querySelector("nav");
   const section = bar.appendChild(document.createElement("div"));
@@ -118,7 +119,7 @@ async function replay({targets,results,conditions,inspect}) {
       return {plate:rect(plate.paintBounds(area)),
         lens:lens.enabled() ? rect(dock.indicator.firstElementChild.getBoundingClientRect()) : null};
     }
-    return {frame, sample(readings) {
+    return {frame, move() { frame(now); return read().lens; }, sample(readings) {
       const start = now;
       frame(start);
       read();
@@ -153,6 +154,10 @@ async function replay({targets,results,conditions,inspect}) {
         start.dispatchEvent(event);
         packet = [];
         if (clock && p.phase==="down") bounds.press = clock.sample(p.pressMotion);
+        // The green marker and its coordinate belong to the delivered
+        // packet. Coalesced samples have no independent movie frame.
+        if (clock && drag && p.phase==="move")
+          (bounds.drag ??= []).push({x:p.x,delivered:p.delivered,lens:clock.move()});
         if (clock && p.phase==="up") bounds.release = clock.sample(p.releaseMotion);
         // Earlier samples within a packet have no independent SwiftUI
         // reading. Compare the binding once, when the event was delivered.

@@ -50,7 +50,8 @@ def marker(rows, scale):
         return int(gestures[0]), phase, int(samples[0])
 
 
-def extract(movie, study, output):
+def frames(movie, study):
+    """Decode the tab crop and its synchronized gesture, phase and position markers."""
     conditions = study["conditions"]
     info = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0",
                                     "-show_entries", "stream=width,height", "-of", "json", movie])
@@ -68,31 +69,36 @@ def extract(movie, study, output):
     # The simulator can emit duplicate or discontinuous timestamps. Number
     # decoded frames before splitting so vstack never resamples a marker.
     # Only stamp indices and the fixture clock supply the times shown.
-    graph = (f"[0:v]settb=1/60,setpts=N,split=3[a][b][c];[a]crop={w}:2:0:{y-25*scale}:exact=1[id];"
+    graph = (f"[0:v]settb=1/60,setpts=N,split=4[a][b][c][d];[a]crop={w}:2:0:{y-25*scale}:exact=1[id];"
              f"[b]crop={w}:2:0:{y}:exact=1[phase];[c]crop={w}:{h}:{left}:{top}:exact=1[bar];"
-             "[id][phase][bar]vstack=inputs=3")
+             f"[d]crop={w}:2:{left}:{y-13*scale}:exact=1[position];[id][phase][position][bar]vstack=inputs=4")
     cmd = ["ffmpeg", "-v", "error", "-xerror", "-threads", "2", "-i", movie,
            "-filter_complex_threads", "1", "-filter_complex", graph, "-threads", "1",
            "-fps_mode", "passthrough", "-enc_time_base", "1/60", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"]
-    gestures = study["gestures"]
-    count = 0
     with subprocess.Popen(cmd, stdout=subprocess.PIPE) as process:
-        while raw := process.stdout.read((h+4)*w*3):
-            pixels = np.frombuffer(raw, np.uint8).reshape(h+4, w, 3)
-            stamp = marker(pixels[:4:2], scale)
-            if stamp is None:
-                continue
-            i, phase, j = stamp
-            if i >= len(gestures) or j >= len(gestures[i][phase]):
-                raise ValueError(f"{movie} marker {stamp} disagrees with the contact log")
-            sample = gestures[i][phase][j]
-            if "src" in sample:
-                continue
-            sample["src"] = f"{movie.stem}-{i+1}-{phase}-{j}.png"
-            Image.fromarray(pixels[4:]).save(output/sample["src"], compress_level=1)
-            count += 1
+        while raw := process.stdout.read((h+6)*w*3):
+            pixels = np.frombuffer(raw, np.uint8).reshape(h+6, w, 3)
+            yield pixels[:6:2], pixels[6:]
         if process.wait():
             raise subprocess.CalledProcessError(process.returncode, cmd)
+
+
+def extract(movie, study, output):
+    gestures = study["gestures"]
+    count = 0
+    for rows, bar in frames(movie, study):
+        stamp = marker(rows, study["conditions"]["scale"])
+        if stamp is None:
+            continue
+        i, phase, j = stamp
+        if i >= len(gestures) or j >= len(gestures[i][phase]):
+            raise ValueError(f"{movie} marker {stamp} disagrees with the contact log")
+        sample = gestures[i][phase][j]
+        if "src" in sample:
+            continue
+        sample["src"] = f"{movie.stem}-{i+1}-{phase}-{j}.png"
+        Image.fromarray(bar).save(output/sample["src"], compress_level=1)
+        count += 1
     total = sum(len(g[key]) for g in gestures for key in ("press", "release"))
     print(f"{movie.name} matched {count}/{total} clock samples", flush=True)
     for phase in ("press", "release"):
