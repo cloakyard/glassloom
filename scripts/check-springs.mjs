@@ -1,6 +1,6 @@
 import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
-import {controlLift,createLift,createSpring} from "../ports/web/spring.mjs";
+import {buttonLift,controlLift,createLift,createSpring} from "../ports/web/spring.mjs";
 
 const rows = readFileSync(0,"utf8").trim().split("\n");
 assert.equal(rows.length,5*4*124);
@@ -85,6 +85,32 @@ const resumed = createSpring({duration:180,bounce:.2}).sample(catching.value,1,c
 assert(Math.abs(quick.sample(651).lift-resumed.value)<1e-9);
 assert.throws(()=>controlLift({minimumLift:-1}),RangeError);
 assert.throws(()=>controlLift({releaseBounce:1}),RangeError);
+
+// A brief contact has no fixed dead time or forced growth. Keep the
+// load and its slope through a fast release, catch and cancellation.
+for (const cancelled of [false,true]) {
+  const button = buttonLift();
+  button.press(0);
+  assert(button.sample(12).lift>0);
+  function turn(ms,change) {
+    const before = button.sample(ms-.001).lift;
+    const at = button.sample(ms).lift;
+    change();
+    assert(Math.abs(button.sample(ms).lift-at)<1e-9,"Button jumped on a turn");
+    const after = button.sample(ms+.001).lift;
+    const incoming = (at-before)*1e6, outgoing = (after-at)*1e6;
+    assert(Math.abs(incoming-outgoing)<.005,"Button dropped its incoming speed");
+    return incoming;
+  }
+  assert(turn(137,()=>button.release(137,false,undefined,true))>12);
+  assert(turn(139,()=>button.press(139))>12);
+  assert(turn(143,()=>button.release(143,cancelled,undefined,true))>0);
+  assert.equal(button.sample(396).lift<0,!cancelled,"Cancellation started a new compression");
+  assert.deepEqual(button.sample(900),{lift:0,moving:false});
+  button.press(1000);
+  button.release(1050,false,undefined,true);
+  assert(button.sample(1080).lift*16<1,"A single brief tap grew a full pulse");
+}
 
 // A touch thumb has a solid phase after the optical lift. Catching it
 // there preserves the displayed size and velocity, including between frames.

@@ -55,7 +55,7 @@ export function dragSpeed(speed,distance,elapsed,windowMs,continuous = false) {
 // A short tap can start and end between two frames. Give its pressure
 // pulse time to rise without delaying selection, seeking or cancellation.
 // Evaluate the release analytically, even after a skipped display frame.
-export function createLift(response, minimumMs = 72, landing = response) {
+export function createLift(response, minimumMs = 72, landing = response, precision = .001) {
   if (!Number.isFinite(minimumMs) || minimumMs < 0)
     throw new RangeError("Expected a nonnegative minimum lift time");
   let from = 0, target = 0, velocity = 0, start = 0, release = Infinity;
@@ -100,14 +100,14 @@ export function createLift(response, minimumMs = 72, landing = response) {
       // Spring energy decreases even through reversals. Bound both the
       // remaining speed and excursion instead of timing out a long hold.
       // Sampling must never erase the velocity a later release inherits.
-      const tolerance = Math.min(.05,.001*curve.omega);
+      const tolerance = Math.min(.05,precision*curve.omega);
       const speed = Math.hypot(p.velocity,curve.omega*(p.value-target));
       const moving = release !== Infinity || speed > tolerance;
       // A capped lens hides the overshoot. At the next crossing its
       // speed bounds every later speed and, divided by omega, every
       // later displacement. Sleep only if both are already negligible.
       // Keep the analytical state for a release during the hidden arc.
-      if (cap && target && moving && release===Infinity && p.value>=1) {
+      if (cap && target && moving && release===Infinity && p.value>=1 && curve.firstZero) {
         const crossing = curve.firstZero(p.value-1,p.velocity);
         if (crossing===Infinity ||
             Math.abs(curve.sample(p.value,1,p.velocity,crossing).velocity)<=tolerance)
@@ -130,4 +130,29 @@ export function controlLift({duration,bounce,minimumLift = 72,releaseDuration = 
   const landing = releaseDuration === duration && releaseBounce === bounce
     ? press : createSpring({duration:releaseDuration,bounce:releaseBounce});
   return createLift(press,minimumLift,landing);
+}
+
+// The 27.3 button grows continuously from contact. A brief tap usually
+// changes only the tint, while a second grip can catch a rising face.
+// Integrate a load increasing with the fifth power of elapsed time.
+// The resulting sixth-power envelope has no delay or minimum pulse.
+const buttonLoad = {
+  omega:40,
+  sample(from,to,velocity,ms) {
+    if (!ms) return {value:from,velocity};
+    const load = (ms*(1+2*Math.sqrt(Math.max(0,from)))/150)**6;
+    const remaining = Math.exp(-load);
+    // The critically damped velocity term survives a change of target.
+    const age = ms/25, tail = Math.exp(-age);
+    return {
+      value:from+(to-from)*-Math.expm1(-load)+velocity*ms/1000*tail,
+      velocity:(to-from)*6*load*remaining*1000/ms+velocity*(1-age)*tail,
+    };
+  },
+};
+
+export function buttonLift() {
+  // A re-grip can catch a very small residual and amplify it on the
+  // next touch. Keep that position through the change of target.
+  return createLift(buttonLoad,0,createSpring({duration:380,bounce:.48}),1e-10);
 }

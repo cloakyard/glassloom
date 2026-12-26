@@ -1,5 +1,5 @@
 import {watchContact,watchGesture,auxiliaryPen} from "./contact.mjs";
-import {controlLift} from "./spring.mjs";
+import {buttonLift,controlLift} from "./spring.mjs";
 import {editorLayer} from "./surface.mjs";
 
 // The native button owns activation, focus, implicit capture and scrolling.
@@ -16,6 +16,10 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
   const pointer = controlLift(timing);
   const finger = controlLift({duration:450,bounce:.22,releaseDuration:380,
     releaseBounce:spring?.bounce ?? .48,...spring});
+  // The tint responds immediately. Only the default touch geometry has
+  // the measured loading curve. Explicit springs keep one shared clock.
+  const optical = spring===undefined && touchScale===undefined ? buttonLift() : null;
+  let geometry;
   let response = pointer, factor = pointerScale;
   const win = button.ownerDocument.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
@@ -32,23 +36,26 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     // Tint saturates at full pressure. Only a scaling face can show
     // overshoot, so a stationary pointer can sleep through a hidden arc.
     const p = still ? {lift:Number(held)} : response.sample(now,factor===1);
-    const nextScale = still ? 1 : Math.max(.01,1+(factor-1)*p.lift);
+    const shape = !still && geometry ? geometry.sample(now) : p;
+    const nextScale = still ? 1 : Math.max(.01,1+(factor-1)*shape.lift);
     const nextPressed = !direct && p.lift>.01;
     const redraw = nextScale!==scale || nextPressed!==pressed;
     if (p.lift) {
       const tint = Math.max(0,Math.min(1,p.lift));
       face.style.setProperty("--gl-pressure",tint);
       face.style.setProperty("--gl-touch-pressure",direct ? tint : 0);
-      if (nextScale!==scale) face.style.setProperty("--gl-scale",nextScale);
     } else if (lift) {
       face.style.removeProperty("--gl-pressure");
-      face.style.removeProperty("--gl-scale");
       face.style.removeProperty("--gl-touch-pressure");
+    }
+    if (nextScale!==scale) {
+      if (nextScale===1) face.style.removeProperty("--gl-scale");
+      else face.style.setProperty("--gl-scale",nextScale);
     }
     lift = p.lift;
     scale = nextScale;
     pressed = nextPressed;
-    if (p.moving) frame = win.requestAnimationFrame(paint);
+    if (p.moving || shape.moving) frame = win.requestAnimationFrame(paint);
     // Pressure tint is CSS. Only a changed optical face or shader state
     // needs another pass through the surface.
     if (redraw) invalidate();
@@ -57,8 +64,13 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     if (held===next) return;
     held = next;
     const now = win.performance.now();
-    if (held) response.press(now);
-    else response.release(now,cancelled,undefined,direct && factor>1);
+    if (held) {
+      response.press(now);
+      geometry?.press(now);
+    } else {
+      response.release(now,cancelled,undefined,direct && factor>1);
+      geometry?.release(now,cancelled,undefined,true);
+    }
     if (frame==null) frame = win.requestAnimationFrame(paint);
   }
   function finish(cancelled = true) {
@@ -71,6 +83,9 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     const next = direct ? finger : pointer;
     if (next!==response) response.reset();
     response = next;
+    const shape = event?.pointerType==="touch" ? optical : null;
+    if (shape!==geometry) geometry?.reset();
+    geometry = shape;
     // The three SwiftUI sizes gained about 16 pt on the long axis.
     // Read unscaled layout once so re-gripping never compounds the zoom.
     factor = direct ? touchScale ?? 1+16/Math.max(44,face.offsetWidth,face.offsetHeight) : pointerScale;
@@ -107,8 +122,12 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
   reduced.addEventListener("change",() => {
     win.cancelAnimationFrame(frame);
     response.reset();
+    geometry?.reset();
     const now = win.performance.now();
-    if (held) response.press(now);
+    if (held) {
+      response.press(now);
+      geometry?.press(now);
+    }
     paint(now);
   },{signal});
   return {layer,cancel:finish,destroy() {
