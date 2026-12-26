@@ -115,13 +115,17 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     }
     if (!t) return;
     const wave = curve.wave.sample(0,0,speed,t);
-    outline += wave.value*(impulse.tablet ? pressure**4 : pressure);
+    if (impulse.tablet) {
+      outline += wave.value*pressure**4;
+      return;
+    }
+    // Adjacent phone switches have a similar first crest, but less
+    // rebound than a two-slot trip. Ease the loss in from zero velocity.
+    const phase = t/curve.end;
+    outline += wave.value*pressure*(1-(1-impulse.reach)*phase*phase);
     // Both axes contract through the neutral crossing. Use the phase
     // of the same oscillation so skipping a paint cannot shift the peak.
-    if (impulse.load) {
-      const phase = t/curve.end;
-      compression = Math.min(1,compression+impulse.load*pressure*4*phase*(1-phase));
-    }
+    compression = Math.min(1,compression+impulse.load*pressure*4*phase*(1-phase));
   }
   function relaxOutline(now) {
     if (impulse?.speed) impulse = outline || compression
@@ -191,7 +195,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       const load = tablet ? 0 : Math.min(1,slots);
       const amount = tablet ? Math.min(2,slots) : -1.15*load;
       const speed = Math.sign(distance)*amount*curve.wave.omega;
-      impulse = {start:now,from:outline,compression,curve,tablet,speed,load};
+      impulse = {start:now,from:outline,compression,curve,tablet,speed,load,reach:Math.min(1,slots/2)};
     },
     press(box,started = win.performance.now(),glideLift) {
       if (!spring.lift || !spring.duration) return;

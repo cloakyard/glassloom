@@ -1682,8 +1682,11 @@ export async function checkPressMotion(page,src) {
             if (ratios.some(r=>size===340 ? !(r>.95 && r<.98) : Math.abs(1-r)>.001))
               throw Error("Unexpected compression crossing "+[size,dir,...ratios]);
           } finally { for (const layer of control) layer.destroy(); }
-          const comingBack = seek(340,120), rest = seek(600,260);
+          // The rebound of this one-slot phone switch should be
+          // visibly softer than its first crest, including in RTL.
+          const comingBack = seek(309,89), rest = seek(600,291);
           if (opening.sweep!==0 || crest.sweep*sign<.35 || comingBack.sweep*sign>=0 || rest.sweep!==0 ||
+              (size===340 && Math.abs(comingBack.sweep)>.8*Math.abs(crest.sweep)) ||
               dock.compression!==0 ||
               (rest.height-crest.height)*sign<1 || (comingBack.height-rest.height)*sign<=0 ||
               dock.value!==view.id || center(edit.getBoundingClientRect())!==to)
