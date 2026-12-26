@@ -33,6 +33,9 @@ class InteractionAuditTests(unittest.TestCase):
                      "TextFormattingCommands", "ToolbarCommands"):
             self.assertEqual(rows[name]["staticFixture"]["scope"], "configured")
             self.assertEqual(set(rows[name]["scripted"]), {"catalog"})
+        for name in ("DocumentGroup", "DocumentGroupLaunchScene"):
+            self.assertEqual(rows[name]["staticFixture"]["scope"], "excluded")
+            self.assertEqual(set(rows[name]["scripted"]), {"catalog"})
         self.assertEqual(rows["HelpLink"]["scripted"], {})
         self.assertTrue(rows["EditButton"]["rust"]["GlassButton::edit"].endswith("/button.rs"))
         with self.assertRaisesRegex(ValueError, "NewControl"):

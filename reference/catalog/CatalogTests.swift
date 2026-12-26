@@ -914,6 +914,23 @@ final class CatalogTests: XCTestCase {
         }
     }
 
+    func testDocumentScene() throws {
+        let app = launch("documentGroup")
+        XCTAssertTrue(app.staticTexts["Route notes"].firstMatch.waitForExistence(timeout: 20))
+        capture("Document browser")
+        let candidates = app.buttons.matching(NSPredicate(format: "label == 'Create route'"))
+        // Ignore the narrow duplicate outside the active browser.
+        let action = try XCTUnwrap(candidates.allElementsBoundByIndex.first { $0.frame.width > app.frame.width / 2 })
+        let point = CGVector(dx: action.frame.midX, dy: action.frame.midY)
+        app.coordinate(withNormalizedOffset: .zero).withOffset(point).tap()
+        XCTAssertTrue(app.staticTexts["Route Lagoon"].waitForExistence(timeout: 20))
+        capture("Initial document")
+        tap(app.buttons["Change route"])
+        require(app.staticTexts["Route Pine"])
+        XCTAssertFalse(app.staticTexts["Route Lagoon"].exists)
+        capture("Changed document")
+    }
+
     func testDocumentPreparation() throws {
         let app = launch("creation")
         // A second, narrow accessibility element exists before the browser

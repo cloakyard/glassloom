@@ -4,6 +4,46 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 @main
+enum Entry {
+    @MainActor static func main() {
+        if ProcessInfo.processInfo.environment["CATALOG_PAGE"] == "documentGroup" {
+            Trips.main()
+        } else {
+            Catalog.main()
+        }
+    }
+}
+
+private struct Trip: FileDocument {
+    static let readableContentTypes: [UTType] = [.plainText]
+    var route: String
+    init() { route = "Lagoon" }
+    init(configuration: ReadConfiguration) throws {
+        guard let data = configuration.file.regularFileContents,
+              let text = String(data: data, encoding: .utf8) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        route = text
+    }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: Data(route.utf8))
+    }
+}
+
+private struct Trips: App {
+    var body: some Scene {
+        DocumentGroup(newDocument: Trip()) { file in
+            VStack {
+                Text("Route " + file.document.route)
+                Button("Change route") { file.document.route = "Pine" }
+            }.onAppear { CatalogPage.recordConditions("documentGroup") }
+        }
+        DocumentGroupLaunchScene("Route notes") {
+            NewDocumentButton("Create route", contentType: .plainText)
+        }
+    }
+}
+
 struct Catalog: App {
     @UIApplicationDelegateAdaptor(ToolbarMenuObserver.self) private var menuObserver
     private let shortcuts = ProcessInfo.processInfo.environment["CATALOG_PAGE"] == "shortcuts"
@@ -71,29 +111,34 @@ private struct CatalogPage: View {
         content.onAppear {
             presenting = true
             if testing { name = "" }
-            // Read the live window after the initial presentation animation,
-            // including when a full-screen cover hides the launching view.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                guard let scene = UIApplication.shared.connectedScenes
-                    .compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }),
-                      let window = scene.keyWindow else { return }
-                let traits = window.traitCollection
-                let conditions: [String: Any] = [
-                    "page": page, "os": ProcessInfo.processInfo.operatingSystemVersionString,
-                    "platform": traits.userInterfaceIdiom == .pad ? "iPadOS" : "iOS",
-                    "appearance": traits.userInterfaceStyle == .dark ? "dark" : "light",
-                    "increaseContrast": traits.accessibilityContrast == .high,
-                    "reduceMotion": UIAccessibility.isReduceMotionEnabled,
-                    "reduceTransparency": UIAccessibility.isReduceTransparencyEnabled,
-                    "width": window.bounds.width, "height": window.bounds.height,
-                    "scale": scene.screen.scale,
-                    "presented": window.rootViewController?.presentedViewController != nil
-                ]
-                let file = URL.cachesDirectory.appendingPathComponent((testCase ?? "conditions") + ".json")
-                do {
-                    try JSONSerialization.data(withJSONObject: conditions).write(to: file, options: .atomic)
-                } catch { fatalError("Cannot save window conditions: \(error)") }
-            }
+            Self.recordConditions(page)
+        }
+    }
+
+    static func recordConditions(_ page: String) {
+        let testCase = ProcessInfo.processInfo.environment["CATALOG_TEST_CASE"]
+        // Read the live window after the initial presentation animation,
+        // including when a full-screen cover hides the launching view.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            guard let scene = UIApplication.shared.connectedScenes
+                .compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }),
+                  let window = scene.keyWindow else { return }
+            let traits = window.traitCollection
+            let conditions: [String: Any] = [
+                "page": page, "os": ProcessInfo.processInfo.operatingSystemVersionString,
+                "platform": traits.userInterfaceIdiom == .pad ? "iPadOS" : "iOS",
+                "appearance": traits.userInterfaceStyle == .dark ? "dark" : "light",
+                "increaseContrast": traits.accessibilityContrast == .high,
+                "reduceMotion": UIAccessibility.isReduceMotionEnabled,
+                "reduceTransparency": UIAccessibility.isReduceTransparencyEnabled,
+                "width": window.bounds.width, "height": window.bounds.height,
+                "scale": scene.screen.scale,
+                "presented": window.rootViewController?.presentedViewController != nil
+            ]
+            let file = URL.cachesDirectory.appendingPathComponent((testCase ?? "conditions") + ".json")
+            do {
+                try JSONSerialization.data(withJSONObject: conditions).write(to: file, options: .atomic)
+            } catch { fatalError("Cannot save window conditions: \(error)") }
         }
     }
 

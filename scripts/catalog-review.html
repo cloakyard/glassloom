@@ -66,7 +66,7 @@
     <option value="">All entries</option>
     <option value="page">Assigned to a page</option>
     <option value="configured">Configured only</option>
-    <option value="excluded">Outside this fixture</option>
+    <option value="excluded">Outside the still catalog</option>
     <option value="missing">Missing captures</option>
     <option value="script">With scripted input</option>
     <option value="none">Without scripted input</option>
@@ -94,7 +94,7 @@ const add = (parent,tag,text="") => {
   return el;
 };
 const group=get("group"), filter=get("filter"), query=get("query"), list=get("list");
-const labels={page:"Reference page",configured:"Configured only",excluded:"Outside this fixture"};
+const labels={page:"Reference page",configured:"Configured only",excluded:"Outside the still catalog"};
 if (entries.some(e=>e.catalogTests)) {
   filter.add(new Option("XCTest passed in all four runs","passed"));
   filter.add(new Option("Catalog XCTest still open","open"));
@@ -117,7 +117,8 @@ function display(entry) {
   const test=Object.values(entry.catalogTests || {})[0]?.light.test;
   const titles=new Set(runs.flatMap(run=>Object.keys(run.states?.[test] || {})));
   state.hidden=!titles.size;
-  state.replaceChildren(new Option("Reference page",""));
+  state.replaceChildren();
+  if (page) state.add(new Option("Reference page",""));
   for (const title of titles) state.add(new Option("XCTest · "+title,title));
   state.onchange=()=>showImages(devices,page,test,state.value);
   state.onchange();
@@ -153,6 +154,7 @@ function display(entry) {
   get("limits").textContent=page ? [...new Set(runs.map(r=>r.input))].join(" · ")+
     ". Open a capture for the full PNG. Pages can contain several controls or hide them at compact widths. "+
     "These stills cannot establish motion, input, accessibility or Glassloom parity." :
+    titles.size ? "This entry uses a separate app scene. Open an XCTest capture for the full PNG." :
     "This entry needs a different host. No capture is expected in this catalog.";
 }
 function showImages(devices,page,test,state) {

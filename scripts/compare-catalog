@@ -253,6 +253,10 @@ TESTS = {
         "fileExporter": "cancel the export destination picker and check cancellation",
         "fileMover": "cancel moving a local marker and verify the original bytes remain",
     }),
+    "testDocumentScene": ("documentGroup", {
+        "DocumentGroupLaunchScene": "create a new route from the native document browser",
+        "DocumentGroup": "check the new document and change its bound route",
+    }),
     "testDocumentPreparation": ("creation", {
         "DocumentLaunchView": "start a new trip in the browser and verify cancellation leaves it available",
         "NewDocumentButton": "tap the creation action and cancel in its preparation callback",
@@ -415,9 +419,9 @@ def interactions(device, family, folder, tests, *, first_shortcut=False):
         report["preparatoryKey"] = False
     failed = False
     for mode in ("light", "dark"):
-        # Start each panel experiment with fresh scene state. The runner owns
-        # this disposable simulator and has already saved all light receipts.
-        if mode == "dark" and "testCommandPanels" in expected:
+        # Avoid restoring an inspector or a previous document in the next
+        # appearance. Only uninstall on this runner's disposable device.
+        if mode == "dark" and {"testCommandPanels", "testDocumentScene"}.intersection(expected):
             sim("uninstall", device, BUNDLE)
         sim("ui", device, "appearance", mode)
         bundle = folder/f"{mode}.xcresult"
