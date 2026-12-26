@@ -83,6 +83,10 @@ vertical offsets in points. `tenPtMs` uses the first raw input sample
 that reached 10 pt. `tenPtDeliveredMs` uses the first corresponding
 delivered event, which can contain multiple input samples.
 
+## Offline review
+
+Run `python3 scripts/review-touch-handoff.py` and open `target/handoff.html`. Switch between devices and appearances to compare the native crops. Select a contact to see its step writes, button dispatch and displacement. Contacts 31 and 34 compare upward drags from the same stepper half at two speeds. See the [GPUI scrolling replay](../stepper/README.md#scrolling-host) for the corresponding Mac checks.
+
 ## Reproduction
 
 Use XcodeGen, FFmpeg and Python with NumPy and Pillow. The runner creates

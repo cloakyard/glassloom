@@ -27,6 +27,18 @@ class HandoffTests(unittest.TestCase):
                 verify["check"](mode, record)
                 verify["check_optics"](record)
 
+    def test_offline_review_keeps_the_verified_frames_and_stamped_events(self):
+        import base64
+        review = runpy.run_path(str(HERE / "review-touch-handoff.py"))
+        data = review["read"](DATA)
+        for device, themes in data.items():
+            expected = json.loads((DATA / f"{device}.json").read_text())
+            for theme, record in themes.items():
+                prefix, image = record.pop("sheet").split(",", 1)
+                self.assertEqual(prefix, "data:image/png;base64")
+                self.assertEqual(base64.b64decode(image), (DATA / f"{device}-{theme}.png").read_bytes())
+                self.assertEqual(record, expected[theme])
+
     def test_matching_final_total_cannot_hide_duplicate_action(self):
         self.record["contacts"][7]["actions"][1] += 1
         self.reject("button dispatch")
