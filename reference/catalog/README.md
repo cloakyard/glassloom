@@ -28,18 +28,34 @@ individual captures and failures. To retry one page, append `--page documents`,
 for example. The [document browser](https://developer.apple.com/documentation/swiftui/documentlaunchview)
 declares plain-text support. The title can fade in before the browser. The runner
 checks that both regions have content and retains early frames in separate PNGs.
-The test never opens or creates a document.
+The page test never opens or creates a document.
 
 ## Inspect native interactions
 
 The [XCTest cases](CatalogTests.swift) use simulated touch and typing. Dedicated
 [interaction scenes](GesturePage.swift) expose binding changes alongside native
 controls. Separate [response scenes](ResponsePage.swift) let the tests change
-available space, data, fills and animation state. The page captures keep their
-original layouts. Repeat `--test` for a focused run in both appearances.
+available space, data, fills and animation state. The [adaptive scenes](AdaptivePage.swift)
+exercise size classes, scroll edges and system sheets. The page captures keep
+their original layouts. Repeat `--test` for a focused run in both appearances.
 
 ```sh
 ./scripts/compare-catalog iPad --interactions --test testJoinedGlass --test testPanels
+```
+
+To repeat the added adaptive, keyboard and presentation cases, run the same
+selection on each family. The tests send simulated shortcuts to the catalog
+app using XCTest.
+
+```sh
+for family in iPhone iPad
+do
+  ./scripts/compare-catalog "$family" --interactions --screenshots \
+    --test testArrangement --test testColumns --test testBadges \
+    --test testLocalImage --test testInputBorder --test testToolbarSpacing \
+    --test testEdgeStyles --test testSharePreview --test testFileTransfers \
+    --test testDocumentPreparation --test testShortcuts --test testBoundedSlider
+done
 ```
 
 Read each `interactions.json` alongside the corresponding test log and
@@ -90,16 +106,21 @@ use channel medians from 6 × 2 pt patches to limit the effect of dithering.
 The [iPhone 17](../../evidence/interaction/apple-27/catalog/iPhone.json) and
 [iPad A16](../../evidence/interaction/apple-27/catalog/iPad.json) receipts
 record iOS and iPadOS 27.3 (24C64) on Xcode 27.3 (27C47). Both simulators ran
-in portrait with standard motion, transparency and contrast. All 34 cases passed
-on both devices in both appearances, for 136 executions. Each device and
-appearance produced 45 named screenshots from 29 cases, for 180 screenshots.
-The receipts describe the inputs and responses checked in each case.
+in portrait with standard motion, transparency and contrast. Each of the 46
+cases passed on both devices in both appearances, for 184 executions. Each device
+and appearance produced 67 named screenshots from 41 cases, for 268 screenshots.
 
-The 99 named SwiftUI targets include 43 of 45 Must have, 36 of 53 Good to
-have and 20 of 36 Post-1.0 entries. The separate [touch tests](../../scripts/compare-touch)
-exercise the Slider. The Settings scene is unavailable on these simulators.
-The counts describe native reference coverage. Glassloom platform checks
-remain separate.
+Each receipt combines two independent successful sessions. The `sessions`
+field lists the source revision, cases and exit status for each. The first
+34 cases retain their original results from `78a89804`. The next 12 cases
+ran together on a fresh pair of simulators with sources from `90f4e5f7`.
+The original case plans, launch conditions and attachments remain unchanged.
+
+The 115 named targets include 44 of 45 Must have, 46 of 53 Good to have and
+25 of 36 Post-1.0 entries. The 19 remaining entries include 13 excluded from
+the page catalog, the paste control and five standard keyboard command
+groups. The counts describe native reference coverage. Glassloom platform
+checks remain separate.
 
 | Area | What the tests check |
 | --- | --- |
@@ -113,6 +134,11 @@ remain separate.
 | Identity and visibility | Reverse rows and check that each place keeps its visit count. Remove all rows, check disabled actions and use the empty view to recreate a place. Jump between the ends of both lazy stacks. |
 | Drawing | Reverse white and black fills and sample inside and outside shape boundaries. Check layer order and contrast reversal in four gradients. Measure symbol size and the accessible name of a title hidden beside an icon. |
 | Time and state | Check progress and capacity at 25% and 75%, pause a timeline and trigger a phase sequence and keyframes. Press Home in the simulator and return to the same window with its selection intact. |
+| Adaptive layouts | Change the local horizontal size class from compact to regular and back. Check both panels of a split arrangement. Swap table columns with each simulator's native size class. |
+| Values and inputs | Change a text badge and hide a numeric badge by returning it to zero. Compare two input outline shapes and type in the field. Hold the stepped slider and drag past both ends. |
+| Local images | Pass invalid image data, verify the failure phase, then load an in-memory PNG and check its black and white halves. |
+| Command routing | Send Shift-Command-J and Shift-Command-K. Check separate callbacks for the group after New Item and the Places menu. |
+| System actions | Read the share preview title and dismiss outside. Cancel two file destination pickers. Cancel document preparation before the browser can open a new file. |
 
 ### Settled glass
 
@@ -148,6 +174,26 @@ materials.
 | iPhone | Dark | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 47.0 |
 | iPad | Light | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 32.0 |
 | iPad | Dark | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 49.0 |
+
+### Toolbar spacing and scroll edges
+
+The spacing test taps each action and measures the center-to-center distance
+when a bottom toolbar switches from a fixed to a flexible spacer. The scroll
+test swipes vertical stripes under a navigation bar, then changes its top
+edge from soft to hard at the same scroll offset.
+
+The last two columns show mean absolute changes in sRGB channel values
+on a 0–255 scale. The test samples 2 pt squares from x = 40 to 120 pt at
+2 pt intervals. The near row lies 2 pt below the navigation bar to avoid
+the separator. The control row lies 64 pt below the bar. This comparison
+isolates the settled edge effect. Its response during a swipe remains open.
+
+| Simulator | Appearance | Fixed (pt) | Flexible (pt) | Near edge | Control row |
+| --- | --- | ---: | ---: | ---: | ---: |
+| iPhone | Light | 60 | 298 | 56.3 | 0.0 |
+| iPhone | Dark | 60 | 298 | 52.2 | 0.0 |
+| iPad | Light | 56 | 756 | 44.6 | 0.0 |
+| iPad | Dark | 56 | 756 | 43.2 | 0.0 |
 
 ### Linear progress and capacity
 
@@ -187,8 +233,30 @@ leave the minimum refresh distance and the Stepper repeat interval open.
 The phone exposes the Saved tab directly. The tablet selects it through the
 Library section. The color picker closes through a button on the phone and an
 outside tap on the tablet. The link test handles the URL inside the app. The
-file test cancels without selecting a file. Editing checks character counts
-and never reads the clipboard.
+import test cancels without selecting a file. Editing checks character counts
+and leaves the clipboard alone.
+
+The share fixture previews “Blue inlet” for the payload “Lagoon” and taps the
+outside dismissal region without choosing a destination. The export fixture
+only opens the destination picker. The move fixture writes a marker in the
+disposable app's temporary directory, cancels the move, verifies the original
+bytes and removes the marker. The document browser exposes two controls
+named “New trip”. The test waits for the browser title and taps the wide
+action. Its preparation callback counts the attempt and throws
+`CancellationError`. Saving, sharing, selecting a document and opening an
+editor remain outside these checks.
+
+The split arrangement uses a local size-class override, keeping the device
+in portrait. The table uses the actual device size class. The input test
+compares pixels from the same `TextInputBorderShape` drawn separately at
+240 × 100 pt and checks typing in the real field. The large shapes changed at
+the sampled corner. The unfocused `.roundedBorder` field
+rendered identically under both shape settings on each device in both
+appearances. The offline RGB comparison covered a 310 × 115 pt region
+centered horizontally and starting 165 pt above the screen midpoint.
+Focus animations and other field styles remain open.
+The shortcut test exercises two registered commands. Visibility and order
+in the hardware keyboard menu remain open.
 
 ## Review pages alongside results
 
