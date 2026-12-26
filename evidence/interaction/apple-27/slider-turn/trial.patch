@@ -1,0 +1,163 @@
+diff --git a/crates/glassloom/src/frame.rs b/crates/glassloom/src/frame.rs
+index 0d71f509..81a88ddb 100644
+--- a/crates/glassloom/src/frame.rs
++++ b/crates/glassloom/src/frame.rs
+@@ -70,14 +70,22 @@ pub fn window_backdrop(window: &Window) -> Option<gpui::Hsla> {
+ /// appear after a newer layer update. Prefer ordinary GPUI scheduling
+ /// when intermediate positions must stay in order.
+ pub fn request_glass_frame(window: &Window) -> bool {
+-    request_frame(window, false)
++    matches!(request_frame(window, false), Request::Layer)
+ }
+
+-pub(crate) fn request_tracking_frame(window: &Window) {
+-    request_frame(window, true);
++// Two Metal drawables require the asynchronous display-link path. Only
++// that path needs to account for the extra presentation delay.
++pub(crate) fn request_tracking_frame(window: &Window) -> bool {
++    matches!(request_frame(window, true), Request::DisplayLink)
+ }
+
+-fn request_frame(window: &Window, tracking: bool) -> bool {
++enum Request {
++    Skipped,
++    Layer,
++    DisplayLink,
++}
++
++fn request_frame(window: &Window, tracking: bool) -> Request {
+     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+     {
+         use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+@@ -88,13 +96,13 @@ fn request_frame(window: &Window, tracking: bool) -> bool {
+             ) -> bool;
+         }
+         if window.confirmed_redraws() {
+-            return false;
++            return Request::Skipped;
+         }
+         let Ok(handle) = HasWindowHandle::window_handle(window) else {
+-            return false;
++            return Request::Skipped;
+         };
+         let RawWindowHandle::AppKit(view) = handle.as_raw() else {
+-            return false;
++            return Request::Skipped;
+         };
+         // The borrowed handle keeps the NSView valid for this call. The
+         // helper checks the UI thread and retains no pointer to the view.
+@@ -103,13 +111,17 @@ fn request_frame(window: &Window, tracking: bool) -> bool {
+             unsafe { gpg_request_glass_frame(view.ns_view.as_ptr(), &mut two_drawables) };
+         if tracking && two_drawables {
+             window.request_tracking_frame();
++            Request::DisplayLink
++        } else if requested {
++            Request::Layer
++        } else {
++            Request::Skipped
+         }
+-        requested
+     }
+     #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+     {
+         let _ = (window, tracking);
+-        false
++        Request::Skipped
+     }
+ }
+
+diff --git a/crates/glassloom/src/slider_control.rs b/crates/glassloom/src/slider_control.rs
+index 8215ea70..b516ecf2 100644
+--- a/crates/glassloom/src/slider_control.rs
++++ b/crates/glassloom/src/slider_control.rs
+@@ -88,6 +88,7 @@ struct Follow {
+     from: f32,
+     to: f32,
+     moved: Instant,
++    queued: bool,
+ }
+
+ impl Follow {
+@@ -103,7 +104,12 @@ impl Follow {
+         let from = previous.map_or(from, |tracking| {
+             (tracking.offset(length * from, length, moved) / length).clamp(0., 1.)
+         });
+-        Self { from, to, moved }
++        Self {
++            from,
++            to,
++            moved,
++            queued: false,
++        }
+     }
+
+     fn offset(self, target: Pixels, length: Pixels, now: Instant) -> Pixels {
+@@ -118,6 +124,10 @@ impl Follow {
+         // Native moves show about 60% of a step on the first frame. Bound
+         // the initial gap before decay so a large jump also settles quickly.
+         let gap = ((length * self.from - target) * 0.42).clamp(px(-6.), px(6.));
++        // With two Metal drawables the first visible update arrives about
++        // one refresh later. Consume one half-life of the same easing on
++        // that path, without predicting motion past the published value.
++        let gap = if self.queued { gap * 0.5 } else { gap };
+         target + gap * (-age / 0.010).exp()
+     }
+ }
+@@ -424,14 +434,21 @@ impl RenderOnce for GlassSlider {
+                 });
+                 s.value = next;
+                 cx.notify();
+-                Some((next, follow))
++                Some((next, s.follow.map(|f| f.moved)))
+             });
+-            if let Some((next, follow)) = next {
++            if let Some((next, moved)) = next {
+                 change(next, w, cx);
+-                if follow {
+-                    // The visual response uses the same curve whether or
+-                    // not this window accepts an early frame.
+-                    crate::frame::request_tracking_frame(w);
++                if let Some(at) = moved
++                    && crate::frame::request_tracking_frame(w)
++                {
++                    // The host callback can replace or end this edit.
++                    target.update(cx, |s, _| {
++                        if let Some(f) = &mut s.follow
++                            && f.moved == at
++                        {
++                            f.queued = true;
++                        }
++                    });
+                 }
+             }
+         });
+@@ -834,7 +851,12 @@ mod tests {
+         use std::time::Duration;
+         let moved = Instant::now();
+         for (from, to, direction) in [(0., 1., 1.), (1., 0., -1.)] {
+-            let follow = Follow { from, to, moved };
++            let follow = Follow {
++                from,
++                to,
++                moved,
++                queued: false,
++            };
+             let error = |ms| {
+                 let target = px(500.) * to;
+                 let x = follow.offset(target, px(500.), moved + Duration::from_millis(ms));
+@@ -855,6 +877,7 @@ mod tests {
+             from: 0.4,
+             to: 0.5,
+             moved,
++            queued: false,
+         };
+         let x = follow.offset(px(50.), px(100.), moved);
+         assert!((x - px(45.8)).abs() < px(0.001));
+@@ -863,6 +886,7 @@ mod tests {
+             from: 0.5,
+             to: 0.4,
+             moved,
++            queued: false,
+         };
+         assert!(reverse.offset(px(40.), px(100.), moved) > px(40.));
+         assert_eq!(follow.offset(px(49.), px(100.), moved), px(49.));
