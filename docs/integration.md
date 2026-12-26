@@ -2371,7 +2371,7 @@ Import `size` and `px` from `glassloom::gpui`. Apply the target after setting th
 | --- | --- | --- |
 | Button or checkbox | `.in_touch_target(size(px(170.), px(44.)))` | Center the entire control, including its label. Allow enough room for the longest translation. |
 | Switch | `.in_touch_target(size(px(80.), px(44.)))` | Start a horizontal drag in the padding or tap to toggle. A vertical swipe can still scroll the parent. |
-| Stepper | `.in_touch_target(size(px(44.), px(88.)))` | Give each arrow 44 × 44 pt. A hold changes the value once on release. The midpoint belongs to the lower arrow. |
+| Stepper | `.in_touch_target(size(px(44.), px(88.)))` | Give each arrow 44 × 44 pt. By default a hold changes the value once on release. The midpoint belongs to the lower arrow. Set `.touch_repeat(true)` before sizing to accelerate. |
 | Segmented picker | `.touch_targets(size(px(80.), px(44.)))` | Set the minimum for **each** option. All options grow together to fit the longest label. |
 
 A tap must start and finish on the same enabled action. A horizontal picker drag can start in the padding, cross disabled options and preview another enabled choice. Only lifting over a different enabled option commits. Reversing to the original choice, lifting outside, cancelling or adding a second finger leaves the selection unchanged. A vertical swipe can still scroll the parent.
@@ -3529,6 +3529,10 @@ let indicators = div().w(px(240.)).flex().flex_col().child(download).child(stora
 
 Bars take the available width. Use `.circular()` for a 32 pt progress ring or a 58 pt capacity ring. The gauge requires a finite increasing range. Both controls clamp out-of-range values and treat NaN as the minimum. They expose the current reading without adding an extra Tab stop. Call `cx.notify()` after a host value changes. On Windows, supply a stable ID and a meaningful label for each indicator. UI Automation reads its name and range. An indeterminate progress indicator keeps its name and omits the numeric range until the total is known.
 
+For the [4 pt tracks measured on iPhone and iPad](../evidence/interaction/indicators/compact/README.md), call `.compact_linear()` on either control. A 288 pt track shows 72 pt of fill at 25% and 216 pt at 75%. The track blends with the backing in light and dark mode. A custom `.tint(...)` still controls the fill. Select one style per indicator. If you chain styles, the last call wins.
+
+Run `cargo run --locked -p glassloom --example indicators -- --compact` to try both bars alongside the rings. On a 2× Mac, `scripts/compare-indicators --compact` checks the rendered sizes, colors and accessibility values on grouped and plain backgrounds.
+
 In the 0.3 development build, a linear progress bar shows its first value immediately. Later changes ease over 500 ms. A new destination preserves forward motion and a reversal starts at the current edge. Set `.animation_duration(std::time::Duration::from_millis(250))` to shorten the transition or use `Duration::ZERO` for a host that already animates its values. App and system Reduce Motion take priority. Accessibility clients receive the new value immediately. Gauges, rings and timers keep their own behavior.
 
 When a total is unavailable, switch between the two constructors with the same ID and label. For example, let the host supply a fraction as an `Option<f64>`.
@@ -3600,6 +3604,7 @@ let change = move |value, _: &mut Window, cx: &mut App| {
 let slider = GlassSlider::new("slider", "Glass strength", range, self.value, change.clone())
     .strength(strength);
 let stepper = GlassStepper::new("stepper", "Fine adjustment", range, self.value, change)
+    .touch_repeat(true)
     .strength(strength);
 let gauge = GlassGauge::new("gauge", "Current strength", range, self.value);
 let preview = GlassSurface::at_strength(strength, px(22.));
@@ -3659,9 +3664,11 @@ let stepper = GlassStepper::new("quantity", "Quantity", 0.0..=20.0, self.value,
 
 Add `stepper` as a child of your layout. The default increment is one. A positive step starts at the lower bound and the final step can be shorter. Each arrow stops at its own limit. Use `.disabled(true)` to block both.
 
-A mouse press changes the value immediately. Holding repeats after half a second, then about every 100 ms. Drag outside to pause, return to resume or cross to the other arrow to reverse on the next repeat. Missed steps never accumulate. Releasing outside keeps earlier changes. A direct touch commits once on release.
+A mouse press changes the value immediately. Holding repeats after half a second, then about every 100 ms. Drag outside to pause, return to resume or cross to the other arrow to reverse on the next repeat. Missed steps never accumulate. Releasing outside keeps earlier changes. A direct touch commits once on release by default.
 
-On `dev`, a keyboard adjustment or accessibility action ends mouse repeat, even if the value stays the same. Escape stops a focused stepper’s hold and keeps the steps already applied. Press again to start another hold.
+With `.touch_repeat(true)`, direct touch follows the [SwiftUI stepper clock](../evidence/interaction/apple-27/stepper/README.md). The first five steps are 502 ms apart, the next fifteen 102 ms apart and later steps 52 ms apart. A short tap still commits once. Crossing the seam redirects the next tick without resetting the count. Leaving the group ends the hold, and lifting after a repeat adds no extra step. The host must keep the value up to date. Changing the range or supplying a different value ends the hold.
+
+On `dev`, a keyboard adjustment or accessibility action ends repeat for either input, even if the value stays the same. Escape stops a focused stepper’s hold and keeps the steps already applied. Press again to start another hold.
 
 The default stepper measures 20 × 26 pt on macOS 26 and 20 × 24 pt on other desktop targets. Use `.strength(fraction)` for a live Clear–Regular–Frosted background or `.opaque(true)` for a solid one. The native comparison covers the default face. With focus, Up and Down change the value and Home and End choose the bounds. Use `.track_focus(&handle)` for a host-owned focus handle. The example routes Tab at the root.
 
@@ -4045,9 +4052,11 @@ For a first pass through the inventory, use the [native catalog](../reference/ca
 
 For actual control motion, run `./scripts/compare-touch` with XcodeGen, FFmpeg (including ffprobe), the same Python dependencies and a 27.x simulator runtime installed. The script uses the newest installed 27.x runtime and a disposable iPhone 17 Pro by default. For iPad, copy the device type identifier from `xcrun simctl list devicetypes | grep iPad` and run `GLASS_IOS_DEVICE_TYPE="<identifier>" ./scripts/compare-touch`. It records standard and reduced motion, keeps the contact traces, video timestamps and XCTest results under `target/`, then deletes the simulator. Verify timing on hardware separately.
 
-For a standalone glass button, run `./scripts/compare-touch --buttons iPhone` and repeat with `iPad`. The [button study](../evidence/interaction/apple-27/buttons/README.md) compares three widths during press, hold, drag and release. Run `node site/scripts/replay-button-input.mjs` against the archived measurements. A raised face can remain visible after leaving the control. Check the action count independently. For [single, double and triple taps](../evidence/interaction/apple-27/buttons/README.md#single-double-and-triple-taps), use `--retaps` instead of `--buttons` and run `node site/scripts/replay-button-input.mjs --retaps` against the repeat recordings.
+For a standalone glass button, run `./scripts/compare-touch --buttons iPhone` and repeat with `iPad`. The [button study](../evidence/interaction/apple-27/buttons/README.md) compares three widths during press, hold, drag and release. Run `node site/scripts/replay-button-input.mjs` against the archived measurements. A raised face can remain visible after leaving the control. Check the action count independently. For [single, double and triple taps](../evidence/interaction/apple-27/buttons/README.md#continuous-touch-response), use `--retaps` instead of `--buttons` and run `node site/scripts/replay-button-input.mjs --retaps` against the repeat recordings.
 
-Run `./scripts/compare-touch --stepper iPhone` and repeat with `iPad`. Compare the [binding timestamps](../evidence/interaction/apple-27/stepper/README.md) while holding still, crossing the center and leaving the group. A stationary finger can generate many edits between two delivered touch events. Web steppers opt into the measured acceleration with `touchRepeat: true`. By default, a short touch or hold commits once on release.
+For independent holds, run `./scripts/compare-touch --dwell iPhone` and repeat with `iPad`. Six requested durations from 50 to 500 ms cover each width. Use `node site/scripts/replay-button-input.mjs --dwell` to replay the delivered contact times. The [cross-platform check](../scripts/check-springs) also compares the Rust and Web plate expansion at all 4,452 archived timestamps. The Web face scales with its label. Rust scales only the plate. The original target continues to own the input.
+
+Run `./scripts/compare-touch --stepper iPhone` and repeat with `iPad`. Compare the [binding timestamps](../evidence/interaction/apple-27/stepper/README.md) while holding still, crossing the center and leaving the group. A stationary finger can generate many edits between two delivered touch events. Set `touchRepeat: true` on Web or `.touch_repeat(true)` in Rust. Run `scripts/compare-touch-appkit --stepper` to exercise this mode against the Mac accessibility values. By default, a short touch or hold commits once on release.
 
 Use `./scripts/compare-touch --study iPhone` or `./scripts/compare-touch --study iPad` for the glass button, segmented picker, slider and switch. Each appearance has 16 contact files. The slider test reads the current grip before each 66 pt drag and lifts immediately. XCTest requests 120 and 320 pt/s. The contact timestamps give the actual speed.
 

@@ -14,6 +14,30 @@ DATA = HERE.parent/"evidence/interaction/indicators"
 
 
 class IndicatorChecks(unittest.TestCase):
+    def test_compact_tracks_follow_the_two_native_backdrops(self):
+        root = DATA/"compact"
+        rendered = verify["compact_frames"](root)
+        self.assertEqual(rendered, json.loads((root/"results.json").read_text()))
+        references = json.loads((DATA.parent/"apple-27/catalog/indicators-all.json").read_text())
+        for capture in references:
+            level = capture["percent"]
+            plain = level == 65
+            surface = "plain" if plain else "grouped"
+            samples = rendered[capture["appearance"]][surface]["samples"]
+            for control, key in (("Download", "ProgressView"), ("Capacity", "Gauge")):
+                if plain and key == "Gauge":
+                    continue  # The writing page has a circular capacity gauge.
+                reference = capture[key]
+                for sample in samples:
+                    if sample["control"] != control:
+                        continue
+                    if sample["level"] == level:
+                        self.assertEqual(sample["fillWidthPt"], reference["width"])
+                    for part in ("fill", "track"):
+                        if sample[part] is not None:
+                            color = bytes.fromhex(reference[part+"SRGB"].lstrip("#"))
+                            self.assertLessEqual(np.max(np.abs(np.array(sample[part])-list(color))), 2)
+
     def test_a_moving_bar_is_valid_only_in_the_early_capture(self):
         replay = runpy.run_path(str(HERE/"compare-control-states.py"))
         with tempfile.TemporaryDirectory() as tmp:
