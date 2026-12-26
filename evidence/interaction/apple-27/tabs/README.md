@@ -1,0 +1,23 @@
+# Touch tab motion on 27.3
+
+XCTest drove SwiftUI in both appearances on iPhone 17 at 3× and iPad (A16) at 2×, using iOS and iPadOS 27.3 simulators (24C64). These repeat recordings were reserved for validation. WebKit 27.2 replayed the contact packets on macOS 27.3.1. The table shows mean absolute horizontal errors in points.
+
+| Recording | Matched samples | Center before → after | Width before → after |
+| --- | ---: | ---: | ---: |
+| [iPhone press](iPhone-press.json) | 181 / 183 | 5.08 → 3.68 | 1.45 → 1.45 |
+| [iPad press](iPad-press.json) | 179 / 180 | 5.95 → 3.79 | 2.97 → 2.97 |
+| [iPhone drag](iPhone-drag.json) | 643 / 726 | 4.41 → 2.58 | 4.81 → 1.93 |
+| [iPad drag](iPad-drag.json) | 496 / 637 | 4.55 → 3.07 | 6.05 → 3.20 |
+
+**Press.** The [rim fit](../../../../scripts/measure-tab-press.py) pairs the four held switches per appearance by clock stamp. The change from `54b16221` to `6dc40da1` lets the trailing shoulder shift the optical center as it contracts. On two-slot switches the first 100 ms still averaged 13.08 pt of center error on iPhone and 20.79 pt on iPad. Positive `centerBias` means Web led SwiftUI along the direction of travel. The mean iPhone bias grew from +2.29 to +3.08 pt despite lower absolute error.
+
+**Drag.** The change from `6dc40da1` to `75652944` lets the lens widen in both directions and trail the finger farther during fast strokes. The [moving comparison](../../../../scripts/measure-tab-drag.py) uses ten full sweeps per appearance at 140, 240, 360 and 520 pt/s. It scores the first frame matching exactly one delivered coordinate within one device pixel. Totals count delivered moves. Repeated frames, unreadable rims and ambiguous positions cannot add samples. On the fastest forward stroke Web still led by 7.09 pt on iPhone and 8.80 pt on iPad.
+
+The [packaged replay](../../../../site/scripts/replay-tab-input.mjs) on `75652944` matched all 116 selections and 92 change callbacks in each of Chromium 161, Firefox 162 and WebKit 27.2. All changes waited for lift. The iPad capture wrapper stopped after both test suites passed. Both complete movies and all 58 gesture logs were recovered for offline replay. Simulator scheduling and dropped frames affect these measurements. Physical touch, pointer input, vertical deformation and display latency remain unverified here.
+
+Follow the [tab study](../../../../docs/integration.md#compare-tab-motion-on-mac) for press comparisons. For drag, use the same recording and replay script with each build. Save the two traces separately.
+
+```sh
+node site/scripts/replay-tab-input.mjs "$recording" webkit "$trace" --drag
+python3 scripts/measure-tab-drag.py "$recording" "$before" "$after" --json "$result"
+```
