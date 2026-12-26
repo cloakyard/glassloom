@@ -384,6 +384,69 @@ at specific positions and requested delays. The receipts cannot identify a
 gesture recognizer's cancellation phase, the precise handoff threshold or
 the behavior of an unselected segment or bare slider track.
 
+#### How long before the page stops scrolling?
+
+Two independent experiments use the same three controls. The first varies
+the delay before moving. The second adds two delays on the bare slider
+track and changes the drag speed. Both run on disposable simulators.
+
+```sh
+for family in iPhone iPad
+do
+  ./scripts/compare-catalog "$family" --scroll-timing --screenshots
+  ./scripts/compare-catalog "$family" --scroll-speed --screenshots
+done
+```
+
+The [iPhone](../../evidence/interaction/apple-27/catalog/scroll-timing/iPhone.json)
+and [iPad](../../evidence/interaction/apple-27/catalog/scroll-timing/iPad.json)
+timing runs each record 36 drags per appearance. At 300 pt/s, the switch
+and the selected segment use 12 requested delays from 80 to 720 ms. The
+slider starts at 50%. Six delays start on the thumb, six on the bare track
+72 pt to its right. Each contact moves 148 pt up and pauses for 550 ms
+before lift. All tests use simulated touch in portrait on 27.3 (24C64).
+
+Each row pairs XCTest's requested `holdMs` with observed `UITouch` timestamps.
+Only this timing fixture adds a window observer. It cannot win recognition,
+block another recognizer or delay touch delivery. The observer records the
+initial point, travel and timestamps without writing a control value.
+`contact.at1Ms`, `at10Ms` and `at17Ms` give elapsed time to the first delivered
+move reaching each distance. A single event can cross several distances.
+`contact.origin` is in seconds on the device's uptime clock.
+
+For the [iPhone](../../evidence/interaction/apple-27/catalog/scroll-timing/iPhone-speed.json)
+and [iPad](../../evidence/interaction/apple-27/catalog/scroll-timing/iPad-speed.json)
+speed runs, the script applies the
+[XCTest variant](../../evidence/interaction/apple-27/catalog/scroll-timing/speed.patch)
+to the temporary project copy. It checks the bare track at 100 and 120 ms
+at 300 pt/s in dark and light, then repeats the switch, selected segment
+and bare track at 80 and 100 ms with 150 and 600 pt/s in light alone.
+These recordings remain separate from the earlier 48 drags.
+
+The [first speed calibration](../../evidence/interaction/apple-27/catalog/scroll-timing/speed-calibration.json)
+failed when a fast swipe moved the heading 388 pt despite exactly 148 pt
+of touch travel. The replay still checks finger travel within 1 pt. At
+600 pt/s it records page displacement independently, then checks the return
+to the original position and bindings before the next contact.
+
+At 300 pt/s the switch, selected segment and bare track shared a boundary on
+both devices and appearances. The page scrolled at 80 ms and stayed still
+at every longer tested delay, starting at 100 ms. With 80 ms requested,
+the first delivered move reaching 10 pt arrived around 133 ms after touch
+down. With 100 ms requested, it arrived around 166 ms. The switch turned
+on only for the contacts that kept the page still. The selected segment
+never changed. Contacts starting on the slider thumb kept the page still
+even at 80 ms. All slider values remained at 50%.
+
+The light speed checks help explain why the requested hold alone is
+insufficient. At 80 ms, slowing the drag to 150 pt/s let the page stay
+still at all three starting points. Increasing it to 600 pt/s moved the
+heading 385–388 pt on iPhone and 368–369 pt on iPad. Both speeds kept
+the page still at 100 ms. At 600 pt/s the six scrolling contacts reached
+10 pt in 117–133 ms. The other six reached 10 pt at 150 ms.
+This is consistent with competition between elapsed time and distance
+traveled. It does not establish a precise timer or a fixed minimum distance.
+
 ### First shortcut on a fresh launch
 
 Run `./scripts/compare-catalog iPad --first-shortcut` or substitute `iPhone`.

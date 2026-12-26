@@ -302,8 +302,8 @@ struct GesturePage: View {
     }
 }
 
-// Keep the controls in one native scroll view. All measurement is passive:
-// no gesture recognizers, synthetic touch handlers or scroll position writes.
+// Keep the controls in one native scroll view. Only the timing case adds
+// a passive observer to the window. Neither case writes a scroll position.
 private struct TrackingPage: View {
     @State private var alerts = false
     @State private var range = 1

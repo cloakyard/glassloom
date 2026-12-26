@@ -1,0 +1,44 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+  "sourceRevision": "ed1709ce",
+  "appearance": "light",
+  "test": {
+    "testScrollTiming": "Failed"
+  },
+  "failure": "XCTAssertLessThanOrEqual failed: (\"388.0\") is greater than (\"148.0\")",
+  "observation": {
+    "after": "Alerts 0, range 1, level 50",
+    "before": "Alerts 0, range 1, level 50",
+    "contact": {
+      "at1Ms": 99.99999999854481,
+      "at10Ms": 116.66666666860692,
+      "at17Ms": 116.66666666860692,
+      "endMs": 883.333333335031,
+      "origin": 19319.608554958333,
+      "travelPt": 148,
+      "x": 186,
+      "y": 371
+    },
+    "control": "Toggle",
+    "finalCounts": "Changes 4, edits 0/0",
+    "frame": [
+      170.66666666666666,
+      357,
+      61,
+      28
+    ],
+    "from": [
+      185.91666666666666,
+      371
+    ],
+    "holdMs": 80,
+    "initialCounts": "Changes 4, edits 0/0",
+    "phase": "up",
+    "scrollPt": 388,
+    "speed": 600,
+    "to": [
+      185.91666666666666,
+      223
+    ]
+  }
+}

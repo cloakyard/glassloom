@@ -141,6 +141,65 @@ class InteractionAuditTests(unittest.TestCase):
                         self.assertAlmostEqual(row["scrollPt"], 0, delta=1)
                 self.assertTrue(rows[-1]["finalCounts"].endswith("edits 2/2"))
 
+    def test_scroll_sweep_checks_delivered_contacts_and_positions(self):
+        tool = runpy.run_path(str(audit.ROOT / "scripts/compare-catalog"))
+        self.assertTrue(tool["SWEEP"].keys().isdisjoint(tool["TESTS"].keys() | tool["TRACKING"].keys()))
+        check = tool["timing_sequence"]
+        directory = audit.ROOT / "evidence/interaction/apple-27/catalog/scroll-timing"
+        for family, platform in (("iPhone", "iOS"), ("iPad", "iPadOS")):
+            report = json.loads((directory / f"{family}.json").read_text())
+            light = report["modes"]["light"]["tracking"]
+            for mode in ("light", "dark"):
+                run = report["modes"][mode]
+                self.assertEqual(run["status"], 0)
+                self.assertTrue(run["matchingConditions"])
+                self.assertEqual(run["tests"], {"testScrollTiming": "Passed"})
+                info = run["conditions"]["testScrollTiming"]
+                self.assertEqual((info["platform"], info["appearance"], info["page"]), (platform, mode, "tracking"))
+                rows = run["tracking"]
+                self.assertTrue(check(rows, light))
+                self.assertFalse(check(rows[:-1]))
+                for row in rows:
+                    if row["scrollPt"] > 100 or row["control"] in ("Picker", "Slider"):
+                        self.assertEqual(row["before"], row["after"])
+                        self.assertEqual(row["initialCounts"], row["finalCounts"])
+                    if row["control"] == "Slider":
+                        self.assertAlmostEqual(row["scrollPt"], 0, delta=1)
+            for field, value in (("travelPt", 20), ("origin", 0), ("at1Ms", 9999), ("at10Ms", float("nan"))):
+                contact = dict(light[0]["contact"], **{field: value})
+                self.assertFalse(check([dict(light[0], contact=contact), *light[1:]]))
+            self.assertFalse(check([dict(light[0], contact=light[1]["contact"]), *light[1:]]))
+            self.assertFalse(check([dict(light[0], holdMs=99), *light[1:]]))
+
+    def test_speed_contrast_keeps_track_geometry_and_dwell_times(self):
+        tool = runpy.run_path(str(audit.ROOT / "scripts/compare-catalog"))
+        folder = audit.ROOT / "evidence/interaction/apple-27/catalog/scroll-timing"
+        for family in ("iPhone", "iPad"):
+            primary = json.loads((folder / f"{family}.json").read_text())
+            extra = json.loads((folder / f"{family}-speed.json").read_text())
+            self.assertEqual(primary["sourceRevision"], extra["sourceRevision"])
+            self.assertTrue((folder / extra["sourcePatch"]).is_file())
+            for mode in ("dark", "light"):
+                run = extra["modes"][mode]
+                self.assertTrue(run["matchingConditions"])
+                self.assertEqual(run["tests"], {"testScrollTiming": "Passed"})
+                self.assertEqual(run["status"], 0)
+                rows = run["tracking"]
+                self.assertTrue(tool["timing_sequence"](rows, speed_mode=mode))
+                corrupted = [dict(rows[0], speed=600), *rows[1:]]
+                self.assertFalse(tool["timing_sequence"](corrupted, speed_mode=mode))
+                originals = primary["modes"][mode]["tracking"]
+                for row in rows:
+                    original = next(x for x in originals if x["control"] == row["control"])
+                    for key in ("frame", "from", "to", "before"):
+                        self.assertEqual(row[key], original[key])
+                    if row["scrollPt"] > 100:
+                        self.assertEqual(row["after"], row["before"])
+        pilot = json.loads((folder / "speed-calibration.json").read_text())
+        self.assertEqual(pilot["test"], {"testScrollTiming": "Failed"})
+        sample = pilot["observation"]
+        self.assertGreater(sample["scrollPt"], sample["contact"]["travelPt"])
+
     def test_first_shortcut_reports_remain_separate_from_prepared_panel_runs(self):
         directory = audit.ROOT / "evidence/interaction/apple-27/catalog/first-shortcut"
         check = runpy.run_path(str(audit.ROOT / "scripts/compare-catalog"))["first_sidebar_key"]

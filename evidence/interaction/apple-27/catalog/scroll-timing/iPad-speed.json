@@ -1,0 +1,661 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+  "input": "XCTest simulated touch and typing",
+  "sourceRevision": "ed1709ce",
+  "sourcePatch": "speed.patch",
+  "plan": {
+    "testScrollTiming": {
+      "page": "tracking",
+      "targets": {
+        "ScrollView": "measure upward movement at different contact durations",
+        "Toggle": "start at the off thumb and check the binding after lift",
+        "Picker": "start on the selected segment and check the selection after lift",
+        "Slider": "Start on the bare track at 75% width"
+      }
+    }
+  },
+  "modes": {
+    "dark": {
+      "tests": {
+        "testScrollTiming": "Passed"
+      },
+      "pages": {
+        "tracking": {
+          "windowSample": 1,
+          "reduceTransparency": false,
+          "appearance": "dark",
+          "height": 1180,
+          "page": "tracking",
+          "reduceMotion": false,
+          "presented": false,
+          "width": 820,
+          "platform": "iPadOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "scale": 2
+        }
+      },
+      "conditions": {
+        "testScrollTiming": {
+          "windowSample": 1,
+          "reduceTransparency": false,
+          "appearance": "dark",
+          "height": 1180,
+          "page": "tracking",
+          "reduceMotion": false,
+          "presented": false,
+          "width": 820,
+          "platform": "iPadOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "scale": 2
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "tracking": [
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 133.33333333503106,
+            "at10Ms": 166.66666666787933,
+            "at17Ms": 183.33333333430346,
+            "endMs": 1182.6961250008026,
+            "origin": 19756.10773275,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 0, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 100,
+          "initialCounts": "Changes 0, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "speed": 300,
+          "to": [
+            482,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 150.0000000014552,
+            "at10Ms": 183.33333333430346,
+            "at17Ms": 200.0000000007276,
+            "endMs": 1200.0000000007276,
+            "origin": 19758.088070583333,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 0, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 120,
+          "initialCounts": "Changes 0, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "speed": 300,
+          "to": [
+            482,
+            334
+          ]
+        }
+      ]
+    },
+    "light": {
+      "tests": {
+        "testScrollTiming": "Passed"
+      },
+      "pages": {
+        "tracking": {
+          "scale": 2,
+          "presented": false,
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "page": "tracking",
+          "platform": "iPadOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "appearance": "light",
+          "width": 820,
+          "height": 1180,
+          "windowSample": 1
+        }
+      },
+      "conditions": {
+        "testScrollTiming": {
+          "scale": 2,
+          "presented": false,
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "page": "tracking",
+          "platform": "iPadOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "appearance": "light",
+          "width": 820,
+          "height": 1180,
+          "windowSample": 1
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "tracking": [
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 133.33333333503106,
+            "at10Ms": 166.66666666787933,
+            "at17Ms": 183.15970833282336,
+            "endMs": 1183.3333333343035,
+            "origin": 19778.198108375,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 0, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 100,
+          "initialCounts": "Changes 0, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "speed": 300,
+          "to": [
+            482,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 148.8602500030538,
+            "at10Ms": 183.33333333430346,
+            "at17Ms": 200.0000000007276,
+            "endMs": 1200.0000000007276,
+            "origin": 19780.190456416665,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 0, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 120,
+          "initialCounts": "Changes 0, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "speed": 300,
+          "to": [
+            482,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 99.99999999854481,
+            "at10Ms": 166.66666666787933,
+            "at17Ms": 216.66666666715173,
+            "endMs": 1633.333333331393,
+            "origin": 19782.253902166667,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 1, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 0, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "speed": 150,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 133.33333333503106,
+            "at10Ms": 200.0000000007276,
+            "at17Ms": 250,
+            "endMs": 1683.3333333343035,
+            "origin": 19787.41698875,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 3, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 100,
+          "initialCounts": "Changes 2, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "speed": 150,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 99.99999999854481,
+            "at10Ms": 166.66666666787933,
+            "at17Ms": 216.66666666715173,
+            "endMs": 1633.333333335031,
+            "origin": 19792.655355291667,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 4, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 4, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "speed": 150,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 133.33333333503106,
+            "at10Ms": 200.0000000007276,
+            "at17Ms": 250,
+            "endMs": 1683.2170833331475,
+            "origin": 19796.174407833332,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 4, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 100,
+          "initialCounts": "Changes 4, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "speed": 150,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 100.00000000218279,
+            "at10Ms": 166.66666666787933,
+            "at17Ms": 216.66666666715173,
+            "endMs": 1633.333333335031,
+            "origin": 19799.778882833332,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 4, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 4, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "speed": 150,
+          "to": [
+            482,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 133.33333333139308,
+            "at10Ms": 199.99999999708962,
+            "at17Ms": 250,
+            "endMs": 1683.3333333306655,
+            "origin": 19802.215721625,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 4, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 100,
+          "initialCounts": "Changes 4, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "speed": 150,
+          "to": [
+            482,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 100.00000000218279,
+            "at10Ms": 116.66666666860692,
+            "at17Ms": 116.66666666860692,
+            "endMs": 883.333333335031,
+            "origin": 19804.700323625,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 4, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 4, edits 0/0",
+          "phase": "up",
+          "scrollPt": 368,
+          "speed": 600,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 133.33333333139308,
+            "at10Ms": 149.9999999978172,
+            "at17Ms": 149.9999999978172,
+            "endMs": 916.6666666642413,
+            "origin": 19810.3054205,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 5, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 100,
+          "initialCounts": "Changes 4, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "speed": 600,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 100.00000000218279,
+            "at10Ms": 116.66666666860692,
+            "at17Ms": 116.66666666860692,
+            "endMs": 883.333333335031,
+            "origin": 19814.8009555,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 6, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 6, edits 0/0",
+          "phase": "up",
+          "scrollPt": 369,
+          "speed": 600,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 133.33333333503106,
+            "at10Ms": 150.0000000014552,
+            "at17Ms": 150.0000000014552,
+            "endMs": 916.6666666678793,
+            "origin": 19820.402901416666,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 6, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 100,
+          "initialCounts": "Changes 6, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "speed": 600,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 100.00000000218279,
+            "at10Ms": 116.66666666860692,
+            "at17Ms": 116.66666666860692,
+            "endMs": 883.333333335031,
+            "origin": 19823.223638041665,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 6, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 6, edits 0/0",
+          "phase": "up",
+          "scrollPt": 368,
+          "speed": 600,
+          "to": [
+            482,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 133.33333333503106,
+            "at10Ms": 150.0000000014552,
+            "at17Ms": 150.0000000014552,
+            "endMs": 916.6666666678793,
+            "origin": 19828.802123291665,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 6, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 100,
+          "initialCounts": "Changes 6, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "speed": 600,
+          "to": [
+            482,
+            334
+          ]
+        }
+      ]
+    }
+  }
+}

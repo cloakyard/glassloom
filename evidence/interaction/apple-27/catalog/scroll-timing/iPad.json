@@ -1,0 +1,2548 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testScrollTiming": {
+      "page": "tracking",
+      "targets": {
+        "ScrollView": "measure upward movement at different contact durations",
+        "Toggle": "start at the off thumb and check the binding after lift",
+        "Picker": "start on the selected segment and check the selection after lift",
+        "Slider": "compare thumb and track contacts on the same stepped slider"
+      }
+    }
+  },
+  "modes": {
+    "light": {
+      "tests": {
+        "testScrollTiming": "Passed"
+      },
+      "pages": {
+        "tracking": {
+          "presented": false,
+          "scale": 2,
+          "increaseContrast": false,
+          "platform": "iPadOS",
+          "appearance": "light",
+          "windowSample": 1,
+          "width": 820,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "reduceMotion": false,
+          "page": "tracking",
+          "height": 1180
+        }
+      },
+      "conditions": {
+        "testScrollTiming": {
+          "presented": false,
+          "scale": 2,
+          "increaseContrast": false,
+          "platform": "iPadOS",
+          "appearance": "light",
+          "windowSample": 1,
+          "width": 820,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "reduceMotion": false,
+          "page": "tracking",
+          "height": 1180
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "tracking": [
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 166.66666666787933,
+            "at10Ms": 200.0000000007276,
+            "at17Ms": 216.66666666715173,
+            "endMs": 1200.0000000007276,
+            "origin": 19454.927627083332,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 1, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 150,
+          "initialCounts": "Changes 0, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 266.6666666700621,
+            "at10Ms": 300.0000000029104,
+            "at17Ms": 315.81233333417913,
+            "endMs": 1316.6666666693345,
+            "origin": 19460.005938,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 3, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 250,
+          "initialCounts": "Changes 2, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 366.6666666686069,
+            "at10Ms": 400.0000000014552,
+            "at17Ms": 433.33333333430346,
+            "endMs": 1400.0000000014552,
+            "origin": 19464.913037958333,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 5, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 350,
+          "initialCounts": "Changes 4, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 516.6666666664241,
+            "at10Ms": 549.9999999992724,
+            "at17Ms": 583.3333333321207,
+            "endMs": 1566.6666666656965,
+            "origin": 19469.92909175,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 7, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 500,
+          "initialCounts": "Changes 6, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 166.66666666787933,
+            "at10Ms": 200.0000000007276,
+            "at17Ms": 216.66666666715173,
+            "endMs": 1200.0000000007276,
+            "origin": 19475.092875083334,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 8, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 150,
+          "initialCounts": "Changes 8, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 266.66666666642413,
+            "at10Ms": 316.38612499955343,
+            "at17Ms": 316.38612499955343,
+            "endMs": 1316.6666666656965,
+            "origin": 19478.182366916666,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 8, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 250,
+          "initialCounts": "Changes 8, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 366.6666666686069,
+            "at10Ms": 400.0000000014552,
+            "at17Ms": 415.6968750030501,
+            "endMs": 1400.0000000014552,
+            "origin": 19481.391020875,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 8, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 350,
+          "initialCounts": "Changes 8, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 516.6666666664241,
+            "at10Ms": 550.0000000029104,
+            "at17Ms": 583.3333333357587,
+            "endMs": 1566.6666666693345,
+            "origin": 19484.648132833332,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 8, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 500,
+          "initialCounts": "Changes 8, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 100.00000000218279,
+            "at10Ms": 133.33333333503106,
+            "at17Ms": 150.0000000014552,
+            "endMs": 1133.333333335031,
+            "origin": 19488.130807458332,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 8, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 8, edits 0/0",
+          "phase": "up",
+          "scrollPt": 131,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 133.33333333503106,
+            "at10Ms": 165.68958333300543,
+            "at17Ms": 183.33333333430346,
+            "endMs": 1182.369458332687,
+            "origin": 19491.73301325,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 9, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 100,
+          "initialCounts": "Changes 8, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 150.0000000014552,
+            "at10Ms": 183.33333333430346,
+            "at17Ms": 200.0000000007276,
+            "endMs": 1200.0000000007276,
+            "origin": 19496.438441166665,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 11, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 120,
+          "initialCounts": "Changes 10, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 166.66666666787933,
+            "at10Ms": 200.0000000007276,
+            "at17Ms": 216.66666666715173,
+            "endMs": 1200.0000000007276,
+            "origin": 19501.172911958332,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 13, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 135,
+          "initialCounts": "Changes 12, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 200.0000000007276,
+            "at10Ms": 233.33333333357587,
+            "at17Ms": 250,
+            "endMs": 1233.3333333335759,
+            "origin": 19505.91817045833,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 15, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 175,
+          "initialCounts": "Changes 14, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 233.33333333357587,
+            "at10Ms": 266.66666666642413,
+            "at17Ms": 283.33333333284827,
+            "endMs": 1266.6666250006529,
+            "origin": 19510.70024225,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 17, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 200,
+          "initialCounts": "Changes 16, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 250,
+            "at10Ms": 283.33333333284827,
+            "at17Ms": 299.9999999992724,
+            "endMs": 1299.9999999992724,
+            "origin": 19515.503793875,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 19, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 225,
+          "initialCounts": "Changes 18, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 750,
+            "at10Ms": 783.3333333328483,
+            "at17Ms": 799.9999999992724,
+            "endMs": 1783.3333333328483,
+            "origin": 19520.389352625,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 21, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 720,
+          "initialCounts": "Changes 20, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 99.99999999854481,
+            "at10Ms": 133.33333333139308,
+            "at17Ms": 149.9999999978172,
+            "endMs": 1133.333333331393,
+            "origin": 19525.760779625,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 131,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 133.33333333139308,
+            "at10Ms": 166.66666666424135,
+            "at17Ms": 183.33333333066548,
+            "endMs": 1182.3450416668493,
+            "origin": 19530.071788166668,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 100,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 150.0000000014552,
+            "at10Ms": 183.33333333430346,
+            "at17Ms": 200.0000000007276,
+            "endMs": 1200.0000000007276,
+            "origin": 19533.12207470833,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 120,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 183.33333333430346,
+            "at10Ms": 200.0000000007276,
+            "at17Ms": 216.66666666715173,
+            "endMs": 1200.0000000007276,
+            "origin": 19536.180710208333,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 135,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 216.66666666715173,
+            "at10Ms": 233.33333333357587,
+            "at17Ms": 250,
+            "endMs": 1233.3333333335759,
+            "origin": 19539.227508666667,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 175,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 233.3333333299379,
+            "at10Ms": 266.66666666642413,
+            "at17Ms": 283.33333333284827,
+            "endMs": 1266.6666249970149,
+            "origin": 19542.31888579167,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 200,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 249.11495833293884,
+            "at10Ms": 283.33333333284827,
+            "at17Ms": 299.91216666894616,
+            "endMs": 1299.4293750016368,
+            "origin": 19545.457804125,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 225,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 750,
+            "at10Ms": 783.3333333328483,
+            "at17Ms": 799.9999999992724,
+            "endMs": 1783.3333333328483,
+            "origin": 19548.633212916666,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 720,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 99.99999999854481,
+            "at10Ms": 133.33333333139308,
+            "at17Ms": 149.9999999978172,
+            "endMs": 1133.333333331393,
+            "origin": 19552.337279791667,
+            "travelPt": 148,
+            "x": 410,
+            "y": 482
+          },
+          "control": "Slider",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            482
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 166.66666666787933,
+            "at10Ms": 200.0000000007276,
+            "at17Ms": 216.53166666874313,
+            "endMs": 1200.0000000007276,
+            "origin": 19555.338369125,
+            "travelPt": 148,
+            "x": 410,
+            "y": 482
+          },
+          "control": "Slider",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            482
+          ],
+          "holdMs": 150,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 266.66666666642413,
+            "at10Ms": 299.9999999992724,
+            "at17Ms": 316.66662499992526,
+            "endMs": 1316.6666666656965,
+            "origin": 19558.406396125,
+            "travelPt": 148,
+            "x": 410,
+            "y": 482
+          },
+          "control": "Slider",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            482
+          ],
+          "holdMs": 250,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 383.33333333503106,
+            "at10Ms": 400.0000000014552,
+            "at17Ms": 416.6666666678793,
+            "endMs": 1400.0000000014552,
+            "origin": 19561.612257708333,
+            "travelPt": 148,
+            "x": 410,
+            "y": 482
+          },
+          "control": "Slider",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            482
+          ],
+          "holdMs": 350,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 516.6666666664241,
+            "at10Ms": 549.9999999992724,
+            "at17Ms": 566.6666666656965,
+            "endMs": 1566.6129583332804,
+            "origin": 19564.906105416667,
+            "travelPt": 148,
+            "x": 410,
+            "y": 482
+          },
+          "control": "Slider",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            482
+          ],
+          "holdMs": 500,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 750,
+            "at10Ms": 782.3243333332357,
+            "at17Ms": 799.9999999992724,
+            "endMs": 1783.3333333328483,
+            "origin": 19568.35098775,
+            "travelPt": 148,
+            "x": 410,
+            "y": 482
+          },
+          "control": "Slider",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            482
+          ],
+          "holdMs": 720,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 99.99999999854481,
+            "at10Ms": 133.33333333139308,
+            "at17Ms": 150.0000000014552,
+            "endMs": 1133.333333331393,
+            "origin": 19572.04742925,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 131,
+          "to": [
+            482,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 166.66666666787933,
+            "at10Ms": 200.0000000007276,
+            "at17Ms": 216.66666666715173,
+            "endMs": 1200.0000000007276,
+            "origin": 19575.608013125,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 150,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            482,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 266.4548749999085,
+            "at10Ms": 299.9999999992724,
+            "at17Ms": 316.403500000888,
+            "endMs": 1316.6666666656965,
+            "origin": 19577.638428625,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 250,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            482,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 366.6666666686069,
+            "at10Ms": 400.0000000014552,
+            "at17Ms": 416.6666666678793,
+            "endMs": 1400.0000000014552,
+            "origin": 19579.723632416666,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 350,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            482,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 516.6666666664241,
+            "at10Ms": 549.9999999992724,
+            "at17Ms": 566.2343333315221,
+            "endMs": 1566.6666666656965,
+            "origin": 19581.869487291668,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 500,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            482,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 750,
+            "at10Ms": 783.3333333328483,
+            "at17Ms": 799.9999999992724,
+            "endMs": 1783.3333333328483,
+            "origin": 19584.200816541666,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 720,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            482,
+            334
+          ]
+        }
+      ]
+    },
+    "dark": {
+      "tests": {
+        "testScrollTiming": "Passed"
+      },
+      "pages": {
+        "tracking": {
+          "increaseContrast": false,
+          "platform": "iPadOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "tracking",
+          "reduceTransparency": false,
+          "scale": 2,
+          "height": 1180,
+          "presented": false,
+          "windowSample": 1,
+          "appearance": "dark",
+          "reduceMotion": false,
+          "width": 820
+        }
+      },
+      "conditions": {
+        "testScrollTiming": {
+          "increaseContrast": false,
+          "platform": "iPadOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "tracking",
+          "reduceTransparency": false,
+          "scale": 2,
+          "height": 1180,
+          "presented": false,
+          "windowSample": 1,
+          "appearance": "dark",
+          "reduceMotion": false,
+          "width": 820
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "tracking": [
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 166.66666666787933,
+            "at10Ms": 200.0000000007276,
+            "at17Ms": 232.63125000084983,
+            "endMs": 1200.0000000007276,
+            "origin": 19605.515430375,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 1, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 150,
+          "initialCounts": "Changes 0, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 266.66666666642413,
+            "at10Ms": 300.0000000029104,
+            "at17Ms": 316.66662499992526,
+            "endMs": 1316.6666666693345,
+            "origin": 19610.29682208333,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 3, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 250,
+          "initialCounts": "Changes 2, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 366.66666666496894,
+            "at10Ms": 399.9999999978172,
+            "at17Ms": 416.34249999697204,
+            "endMs": 1399.9999999978172,
+            "origin": 19615.177549958335,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 5, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 350,
+          "initialCounts": "Changes 4, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 516.6666666664241,
+            "at10Ms": 549.9999999992724,
+            "at17Ms": 566.6666666656965,
+            "endMs": 1566.6666666656965,
+            "origin": 19620.132634875,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 7, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 500,
+          "initialCounts": "Changes 6, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 166.66666666424135,
+            "at10Ms": 199.99999999708962,
+            "at17Ms": 216.66666666715173,
+            "endMs": 1199.9999999970896,
+            "origin": 19625.322637333335,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 8, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 150,
+          "initialCounts": "Changes 8, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 266.66666666642413,
+            "at10Ms": 299.9999999992724,
+            "at17Ms": 316.66662499992526,
+            "endMs": 1316.6666666656965,
+            "origin": 19628.414625541667,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 8, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 250,
+          "initialCounts": "Changes 8, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 366.66666666496894,
+            "at10Ms": 399.9999999978172,
+            "at17Ms": 416.6666666678793,
+            "endMs": 1399.157791667676,
+            "origin": 19631.62498,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 8, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 350,
+          "initialCounts": "Changes 8, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 516.6666666664241,
+            "at10Ms": 549.9999999992724,
+            "at17Ms": 566.6666666656965,
+            "endMs": 1566.6666666656965,
+            "origin": 19634.933841291666,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 8, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 500,
+          "initialCounts": "Changes 8, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 99.99999999854481,
+            "at10Ms": 133.33333333139308,
+            "at17Ms": 149.9999999978172,
+            "endMs": 1133.333333331393,
+            "origin": 19638.438570041668,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 8, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 8, edits 0/0",
+          "phase": "up",
+          "scrollPt": 131,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 133.33333333503106,
+            "at10Ms": 166.66666666787933,
+            "at17Ms": 183.33333333430346,
+            "endMs": 1183.3333333343035,
+            "origin": 19642.053818041666,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 9, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 100,
+          "initialCounts": "Changes 8, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 149.9999999978172,
+            "at10Ms": 183.33333333430346,
+            "at17Ms": 200.0000000007276,
+            "endMs": 1200.0000000007276,
+            "origin": 19646.81407625,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 11, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 120,
+          "initialCounts": "Changes 10, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 165.56841666533728,
+            "at10Ms": 200.0000000007276,
+            "at17Ms": 216.66666666715173,
+            "endMs": 1200.0000000007276,
+            "origin": 19651.561548875,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 13, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 135,
+          "initialCounts": "Changes 12, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 200.0000000007276,
+            "at10Ms": 233.33333333357587,
+            "at17Ms": 250,
+            "endMs": 1233.3333333335759,
+            "origin": 19656.300913,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 15, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 175,
+          "initialCounts": "Changes 14, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 233.3333333299379,
+            "at10Ms": 266.66666666642413,
+            "at17Ms": 283.33333333284827,
+            "endMs": 1266.6666249970149,
+            "origin": 19661.08735,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 17, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 200,
+          "initialCounts": "Changes 16, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 250,
+            "at10Ms": 283.33333333284827,
+            "at17Ms": 299.9999999992724,
+            "endMs": 1299.9999999992724,
+            "origin": 19665.922715166667,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 19, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 225,
+          "initialCounts": "Changes 18, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 749.3963333326974,
+            "at10Ms": 783.3333333328483,
+            "at17Ms": 799.9999999992724,
+            "endMs": 1783.3333333328483,
+            "origin": 19670.79191575,
+            "travelPt": 148,
+            "x": 395,
+            "y": 341.5
+          },
+          "control": "Toggle",
+          "finalCounts": "Changes 21, edits 0/0",
+          "frame": [
+            379.5,
+            327.5,
+            61,
+            28
+          ],
+          "from": [
+            394.75,
+            341.5
+          ],
+          "holdMs": 720,
+          "initialCounts": "Changes 20, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            394.75,
+            193.5
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 100.00000000218279,
+            "at10Ms": 133.33333333503106,
+            "at17Ms": 150.0000000014552,
+            "endMs": 1133.333333335031,
+            "origin": 19676.166840458332,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 131,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 133.33333333139308,
+            "at10Ms": 166.66666666424135,
+            "at17Ms": 183.33333333066548,
+            "endMs": 1183.3333333306655,
+            "origin": 19680.485689833335,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 100,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 149.9999999978172,
+            "at10Ms": 183.33333333066548,
+            "at17Ms": 199.99999999708962,
+            "endMs": 1199.9999999970896,
+            "origin": 19683.559787541668,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 120,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 166.66666666787933,
+            "at10Ms": 200.0000000007276,
+            "at17Ms": 216.66666666715173,
+            "endMs": 1200.0000000007276,
+            "origin": 19686.656499375,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 135,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 200.0000000007276,
+            "at10Ms": 233.33333333357587,
+            "at17Ms": 266.0091249999823,
+            "endMs": 1233.3333333335759,
+            "origin": 19689.76504875,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 175,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 233.33333333357587,
+            "at10Ms": 266.66666666642413,
+            "at17Ms": 283.33333333648625,
+            "endMs": 1266.6666250006529,
+            "origin": 19692.940920791665,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 200,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 250,
+            "at10Ms": 282.88625000277534,
+            "at17Ms": 316.66662499992526,
+            "endMs": 1300.0000000029104,
+            "origin": 19696.12738725,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 225,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 750,
+            "at10Ms": 783.3333333328483,
+            "at17Ms": 799.9999999992724,
+            "endMs": 1783.3075416674546,
+            "origin": 19699.370508166667,
+            "travelPt": 148,
+            "x": 410,
+            "y": 411
+          },
+          "control": "Picker",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            395.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            411
+          ],
+          "holdMs": 720,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            263
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 99.99999999854481,
+            "at10Ms": 133.33333333139308,
+            "at17Ms": 149.9999999978172,
+            "endMs": 1133.333333331393,
+            "origin": 19703.138807958334,
+            "travelPt": 148,
+            "x": 410,
+            "y": 482
+          },
+          "control": "Slider",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            482
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 166.66666666787933,
+            "at10Ms": 199.67366666605812,
+            "at17Ms": 216.66666666715173,
+            "endMs": 1200.0000000007276,
+            "origin": 19706.181763208333,
+            "travelPt": 148,
+            "x": 410,
+            "y": 482
+          },
+          "control": "Slider",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            482
+          ],
+          "holdMs": 150,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 265.8264166675508,
+            "at10Ms": 299.9999999992724,
+            "at17Ms": 316.66662499992526,
+            "endMs": 1316.6666666656965,
+            "origin": 19709.325633666667,
+            "travelPt": 148,
+            "x": 410,
+            "y": 482
+          },
+          "control": "Slider",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            482
+          ],
+          "holdMs": 250,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 366.66666666496894,
+            "at10Ms": 399.9999999978172,
+            "at17Ms": 416.66666666424135,
+            "endMs": 1399.9999999978172,
+            "origin": 19712.526066041668,
+            "travelPt": 148,
+            "x": 410,
+            "y": 482
+          },
+          "control": "Slider",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            482
+          ],
+          "holdMs": 350,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 516.6666666664241,
+            "at10Ms": 549.9999999992724,
+            "at17Ms": 566.6666666693345,
+            "endMs": 1566.6666666693345,
+            "origin": 19715.807470541666,
+            "travelPt": 148,
+            "x": 410,
+            "y": 482
+          },
+          "control": "Slider",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            482
+          ],
+          "holdMs": 500,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 750,
+            "at10Ms": 783.3333333328483,
+            "at17Ms": 799.9999999992724,
+            "endMs": 1783.3333333328483,
+            "origin": 19719.278181916667,
+            "travelPt": 148,
+            "x": 410,
+            "y": 482
+          },
+          "control": "Slider",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            410,
+            482
+          ],
+          "holdMs": 720,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            410,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 100.00000000218279,
+            "at10Ms": 133.33333333503106,
+            "at17Ms": 150.0000000014552,
+            "endMs": 1133.333333335031,
+            "origin": 19723.008596375,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 131,
+          "to": [
+            482,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 166.66666666424135,
+            "at10Ms": 199.99999999708962,
+            "at17Ms": 216.66666666715173,
+            "endMs": 1199.9999999970896,
+            "origin": 19726.584426166668,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 150,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            482,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 266.66666666642413,
+            "at10Ms": 299.9999999992724,
+            "at17Ms": 316.66662499992526,
+            "endMs": 1316.6666666656965,
+            "origin": 19728.641240833334,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 250,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            482,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 366.66666666496894,
+            "at10Ms": 399.9999999978172,
+            "at17Ms": 416.6367083307705,
+            "endMs": 1399.9999999978172,
+            "origin": 19730.758180125,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 350,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            482,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 516.6666666664241,
+            "at10Ms": 549.9999999992724,
+            "at17Ms": 566.6666666656965,
+            "endMs": 1566.6666666656965,
+            "origin": 19732.936292625,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 500,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            482,
+            334
+          ]
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 750,
+            "at10Ms": 783.3333333328483,
+            "at17Ms": 799.9999999992724,
+            "endMs": 1783.3333333328483,
+            "origin": 19735.296270583334,
+            "travelPt": 148,
+            "x": 482,
+            "y": 482
+          },
+          "control": "SliderTrack",
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            266,
+            466.5,
+            288,
+            31
+          ],
+          "from": [
+            482,
+            482
+          ],
+          "holdMs": 720,
+          "initialCounts": "Changes 22, edits 0/0",
+          "phase": "up",
+          "scrollPt": 0,
+          "to": [
+            482,
+            334
+          ]
+        }
+      ]
+    }
+  },
+  "sourceRevision": "ed1709ce"
+}
