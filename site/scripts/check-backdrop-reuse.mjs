@@ -35,6 +35,13 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
   const failures = [];
   for (const backend of ["WebGPU", "WebGL 2"]) {
     const page = await browser.newPage();
+    // The public surface reason is deliberately broad. Keep the driver
+    // message with this run so a failed draw can be traced to its pass.
+    let rendererWarning;
+    page.on("console", message => {
+      if (message.type() === "warning" && message.text().startsWith("Glassloom switched to an opaque surface"))
+        rendererWarning = message.text();
+    });
     try {
       // Both independent surfaces and every resumed device must work from
       // the first verified response, even if the shader origin disappears.
@@ -131,7 +138,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           const [art, canvas, first, second] = host.children;
           art.style.cssText = "position:fixed;inset:0;width:393px;height:157px";
           for (const el of [first,second]) el.style.cssText = "position:fixed;left:31px;top:37px;width:110px;height:58px";
-          let strength = .5, key = 0, visible = true, pair = false, dark = false, resolve, reject;
+          let strength = .5, key = 0, visible = true, pair = false, dark = false, resolve, reject, frame = 0;
           let top = 1, clip, foreground, overlay, revision, lost, increased = false;
           const presented = [];
           const layers = [
@@ -159,7 +166,8 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             },
             onState(state) {
               if (state.reason === "backdrop-lost") { lost = state; return; }
-              if (state.reason) reject(new Error(state.detail));
+              if (state.reason) reject(new Error(backend+" "+(cached?"cached":"reference")+
+                " frame "+frame+" ("+state.reason+") "+state.detail));
               if (!state.backend) return;
               if (state.backend !== backend) return reject(new Error(state.mode));
               const ready = measure && performance.now();
@@ -170,7 +178,6 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
               resolve(read.getImageData(0,0,canvas.width,canvas.height).data,ready,copied);
             },
           });
-          let frame = 0;
           const sample = () => new Promise((ok, fail) => {
             resolve = ok; reject = fail;
             surface.invalidate();
@@ -693,6 +700,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
       report[backend] = {...result,shaderRequests};
       if (cycles === 100) console.log(backend, result.rotations, "rotations,", result.resumes, "panel,", result.tabRestores, "tab and", result.pageRestores, "page restores passed");
     } catch (error) {
+      if (rendererWarning) console.error(rendererWarning);
       // A stalled driver must not prevent collecting the other backend's
       // measurements. The ordinary consumer test still fails immediately.
       if (!instrument) throw error;
