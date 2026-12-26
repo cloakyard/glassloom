@@ -73,9 +73,11 @@ function touchPlate() {
 export function tabDockLayers(dock, options = {}) {
   const {enabled = () => true, finish = () => ({}), paintIcon,
     zoom = 1.17, dispersion = .2, overhangX = .155, overhangY = .25, settleWidth = .16, spread = .05,
-    elasticity = .10, plateTravel = 3, edgeDepth = 10} = options;
+    elasticity = .10, plateTravel = 3, edgeDepth = 10, releaseHighlight = .2} = options;
   const marker = dock.indicator;
   if (!marker?.parentElement) throw new TypeError("Expected a mounted adaptive tab dock");
+  if (!Number.isFinite(releaseHighlight) || releaseHighlight<0 || releaseHighlight>1)
+    throw new RangeError("Expected a tab release highlight between zero and one");
   if (![zoom,dispersion,overhangX,overhangY,settleWidth,spread,elasticity,plateTravel,edgeDepth].every(Number.isFinite) ||
       dispersion<0 || dispersion>1 || elasticity<0 || elasticity>.25 || plateTravel<0 ||
       zoom<1 || edgeDepth<0 || overhangX<0 || overhangY<0 || settleWidth<=0 || spread<0 || spread>1)
@@ -101,7 +103,7 @@ export function tabDockLayers(dock, options = {}) {
   const pointer = {zoom:options.zoom ?? 1.14,overhangX:options.overhangX ?? 0,
     overhangY:options.overhangY ?? 0,spread:options.spread ?? 0};
   let lift = 0, moving = false, outset = 0, inset = 0, shift = 0, geometry = direct, focus = 1;
-  let plateProfile, slots;
+  let plateProfile, slots, reflection = 1;
   let flight, previousCenter, launchCenter, launchLift = 0, caught = 0;
   function land() {
     flight = previousCenter = undefined;
@@ -260,7 +262,8 @@ export function tabDockLayers(dock, options = {}) {
     // A released drag already has a pressure trajectory. Reapplying the
     // distance ramp holds the lens up over wide labels and can lift it
     // again after a missed frame. Taps and keyboard glides still use it.
-    if (animation && animation.id!=="gl-tab-drag-return") {
+    const returning = contact && !pressed && (!animation || animation.id==="gl-tab-drag-return");
+    if (animation && !returning) {
       const ramp = x => {
         const t = Math.min(1,Math.abs(center-x)/(Math.max(1,target.width)*settleWidth));
         return t*t*(3-2*t);
@@ -269,6 +272,9 @@ export function tabDockLayers(dock, options = {}) {
       lift = Math.max(lift,Math.min(rise,ramp(target.x+target.width/2)));
     }
     geometry = mouse ? pointer : top ? tablet : direct;
+    // The dark phone loses the bright contact line on the first release
+    // frame. The wider glow recedes more slowly with the shrinking lens.
+    reflection = dark && geometry===direct && returning ? releaseHighlight : 1;
     const clearance = Math.max(0,Math.min(box.left,win.innerWidth-box.right)-1);
     const margin = Math.min(box.width*geometry.spread/2,box.height*.2,clearance);
     // Reserve the fully spread width for the entire gesture. The texture
@@ -417,7 +423,8 @@ export function tabDockLayers(dock, options = {}) {
       rim:.14*lift,highlight:.22*lift,halo:.1*lift,
       lift:.12*lift,magnification:1+(geometry.zoom-1)*lift*focus};
     return {role:"switch",strength:0,profiles:reading,controlBevel:"tab",
-      lensOpacity:t*t*(3-2*t),brightness:(dark ? -5 : 19)/255,rim:dark ? .8 : 1,highlight:lift,
+      lensOpacity:t*t*(3-2*t),brightness:(dark ? -5 : 19)/255,rim:dark ? .8 : 1,
+      highlight:lift*reflection,halo:Math.sqrt(reflection),
       bend:-geometry.edgeDepth*lift,magnification:1+(geometry.zoom-1)*lift,
       dispersion:(options.dispersion ?? .75)*lift};
   });

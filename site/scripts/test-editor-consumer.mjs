@@ -1684,9 +1684,20 @@ export async function checkPressMotion(page,src) {
           const face = dock.indicator.firstChild;
           const zoom = () => layers[1].material(face.getBoundingClientRect(),2,false).magnification-1;
           const raised = zoom();
+          const darkRim = () => {
+            plate.material(box,2,true);
+            return layers[1].material(face.getBoundingClientRect(),2,true).highlight;
+          };
+          const heldRim = darkRim();
           send("up",landing,edit);
           const glide = dock.indicator.getAnimations()[0];
           glide.pause();
+          glide.currentTime = 0;
+          // The dark phone loses the contact reflection before the
+          // outline contracts. A held lens and the tablet keep it.
+          const releasedRim = darkRim();
+          if (heldRim!==1 || releasedRim!==(size===340 ? .2 : 1) || Math.abs(zoom()-raised)>.001)
+            throw Error("Contact reflection changed magnification "+[size,dir,heldRim,releasedRim]);
           glide.currentTime = 100;
           const returning = sample(100);
           if (dock.value!==view.id || Math.abs(center(rect())-from)<12 ||
