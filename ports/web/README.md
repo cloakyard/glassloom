@@ -127,6 +127,8 @@ Pass `overhangX`, `overhangY` or `spread` as fractions to override the correspon
 
 On touch, the lens widens on a rightward sweep and grows taller on a leftward sweep. The read-only `dock.sweep` reports this motion from −1 to 1 and returns to zero during a hold. By default the layer uses it to vary the width by up to 10%. Set `elasticity` explicitly on `tabDockLayers` to use `dock.deformation` instead. This stretches the lens in either direction of travel and compresses it at a resisted end. The maximum is 0.25. Zero disables the layer’s extra scaling.
 
+On phone and short layouts, `adaptive.spring.phoneSwitchDuration` sets the spring period for touching a different tab. It defaults to 90% of `duration` (315 ms). Set it to zero for immediate placement. Tablet, keyboard and pen switches keep the main period.
+
 For a tap or keyboard switch, `settleWidth` controls the magnifier’s rise and landing distance as a fraction of the destination width (default 0.16). A finger or pen can catch a moving selection at its visible width and zoom. After a drag, the release spring controls magnification independently of the distance still to travel.
 
 `edgeDepth` limits how far the rounded ends pull lettering inward. It defaults to 10 CSS px on phone and short layouts and 7 CSS px on tablet and wide layouts.

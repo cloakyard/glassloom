@@ -944,9 +944,15 @@ On the dark phone the top rim dimmed on the first release frame, while the lens 
 
 #### Catching a tab switch
 
+The [press study](https://github.com/cloakyard/glassloom/actions/runs/51939111531) marks the gesture and the elapsed sample on each recorded frame. Gestures 26–29 hold a different destination for 800 ms. On the iPhone 17 simulator (26.5, 23F77), the first surviving frame between 150 and 225 ms in each switch showed the lens ahead of the original Web spring in both appearances.
+
+Estimate the center halfway between the outer rims, then seek the Chromium 161 animation to the marked time at 3× scale. Across those eight frames (153–220 ms), mean absolute center error fell from approximately 4.7 to 2.2 pt with a 315 ms phone switch period. The light right-to-left switch across two tabs got worse at 153 ms (about 7 pt ahead). These are calibration frames. The changing aspect ratio and physical display timing remain open.
+
 The [Web regression test](../site/scripts/test-editor-consumer.mjs) reads the painted selection before the first animation callback. On 52 and 158 CSS px tabs, the old fill jumped 105 px ahead of the lens. The test checks both edges against the displayed face within 1 px in both reading directions on phone and tablet layouts.
 
 In Chromium 161 on Linux, tap for 67 ms, catch the lens at 141 ms, drag 10 px and release at 166 ms. Across eight switches between equal phone slots and unequal tablet slots, the instantaneous width change at that second release fell from 9.90–10.29 CSS px to under 0.01 px. This compares consecutive states at the same browser time. It tests continuity under synthetic input, without measuring Apple display latency.
+
+The [desktop motion tests](../crates/glassloom/src/navigation/lens.rs) check that a second grip can catch a travelling lens without pulling the backing up to its height. They also cover catching a cancellation and lowering the lens while a paused drag finishes sliding. Native touch hardware still needs comparison.
 
 ### Web button pressure
 
