@@ -328,7 +328,7 @@ function glide(marker,from,to,y,width,nextWidth,speed,response,reversalImpulse) 
 
 export function availableTab(tab) {
   return !tab.hidden && !tab.matches(':disabled, [aria-disabled="true" i], [inert]') &&
-    !tab.closest("[data-gl-section]:is([hidden],[inert])");
+    !tab.closest('[data-gl-section]:is([hidden],[inert],[aria-disabled="true" i])');
 }
 
 // The indicator has no semantics or hit target. A host can optionally include
@@ -811,7 +811,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     changes.observe(el,{childList:el===root,attributes:true,attributeFilter:["dir"]});
   }
   for (const section of root.querySelectorAll(":scope > [data-gl-section]")) {
-    changes.observe(section,{childList:true,attributes:true,attributeFilter:["dir","inert"]});
+    changes.observe(section,{childList:true,attributes:true,attributeFilter:["dir","inert","aria-disabled"]});
   }
   for (const tab of tabs) {
     sizes.observe(tab);

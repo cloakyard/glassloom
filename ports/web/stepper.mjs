@@ -24,7 +24,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
   group.classList.add("gl-stepper");
   function canStep(i) {
     if (signal.aborted || field.type!=="number" || field.step==="any" ||
-        field.matches(":disabled") || field.readOnly || buttons[i].matches(":disabled")) return false;
+        field.matches(":disabled") || field.readOnly || buttons[i].matches(":disabled,[hidden],[inert]")) return false;
     probe.value = field.value;
     if (i) probe.stepUp(); else probe.stepDown();
     return probe.value!==field.value;
@@ -114,12 +114,18 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
       if (i<0 || hold) return false;
       observer.takeRecords();
       refresh();
-      if (!field.isConnected || !canStep(i)) return false;
+      if (!field.isConnected || !canStep(i)) return cancel();
       const checkField = watchGesture(field,session,cancel);
       const mouse = event.pointerType==="mouse";
-      if (mouse) buttons[i].focus({preventScroll:true});
+      if (mouse) {
+        // Focus belongs to the pressed half unless the host redirects
+        // it. Do not let a later default mousedown undo that handoff.
+        event.preventDefault();
+        buttons[i].focus({preventScroll:true});
+      }
       checkField();
-      if (session.aborted || signal.aborted || !canStep(i)) return false;
+      if (session.aborted || signal.aborted || !canStep(i) ||
+          (mouse && group.getRootNode().activeElement!==buttons[i])) return cancel();
       const repeatingTouch = event.pointerType==="touch" && touchRepeat;
       hold = {boxes:buttons.map(b=>b.getBoundingClientRect()),over:i,mouse,value:field.value,
         checkField,repeatingTouch,ticks:0};
@@ -151,6 +157,9 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     },
     cancel:clear,
   });
+  group.addEventListener("focusout",event=>{
+    if (hold || !group.contains(event.relatedTarget)) cancel();
+  },{signal});
   buttons.forEach((b,i) => {
     b.addEventListener("click",() => {
       cancel();
@@ -165,7 +174,8 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
   },{signal});
   const observer = new win.MutationObserver(() => { cancel(); refresh(); });
   observer.observe(field,{attributes:true,attributeFilter:["min","max","step","type","value","disabled","readonly"]});
-  for (const b of buttons) observer.observe(b,{attributes:true,attributeFilter:["disabled"]});
+  observer.observe(group,{childList:true});
+  for (const b of buttons) observer.observe(b,{attributes:true,attributeFilter:["disabled","hidden","inert"]});
   refresh();
   return {refresh,cancel,destroy() {
     if (signal.aborted) return;

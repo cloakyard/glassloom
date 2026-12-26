@@ -96,13 +96,20 @@ export async function checkPaneConsumer(page, src) {
       root.style.left = "0px";
       root.dir = "rtl";
     }
-    for (const pause of ["freeze","inert","hidden","aria-disabled"]) {
+    for (const pause of ["freeze","inert","hidden","aria-disabled","pane","paneAtLift"]) {
       contact(remount.divider, "pointerdown", 260);
       contact(remount.divider, "pointermove", 220);
       if (remount.value === reset) throw Error("Missing split preview before "+pause);
       if (pause === "freeze") {
         document.dispatchEvent(new Event("freeze"));
         document.dispatchEvent(new Event("resume"));
+      } else if (pause.startsWith("pane")) {
+        first.remove();
+        root.prepend(first);
+        if (pause==="pane") {
+          await Promise.resolve();
+          if (remount.value!==reset) throw Error("Detached pane retained its preview");
+        }
       } else {
         root.setAttribute(pause,"true");
         root.removeAttribute(pause);

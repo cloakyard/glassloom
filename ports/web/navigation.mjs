@@ -1,5 +1,6 @@
 import {availableTab, bindEditorDock, dockOptions} from "./editor-dock.mjs";
 import {bindDivider} from "./panes.mjs";
+import {disabledRegion} from "./contact.mjs";
 
 // Controls report user changes. Hosts can restore a snapshot with update()
 // without generating a second change or adding another history entry.
@@ -65,12 +66,15 @@ function bindTabs(group, onChange, showTogether) {
   }
   activate(initial);
   for (const tab of tabs) tab.addEventListener("click", () => {
-    if (!group.contains(tab) || !availableTab(tab)) return;
-    if (activate(tab)) onChange(tab.id);
-    tab.focus();
+    if (!group.contains(tab) || !availableTab(tab) || disabledRegion(group)) return;
+    const changed = activate(tab);
+    const scope = group.getRootNode(), focus = scope.activeElement;
+    if (changed) onChange(tab.id);
+    // The selection callback can open a document or focus its editor.
+    if (!signal.aborted && active===tab && scope.activeElement===focus) tab.focus();
   }, {signal});
   group.addEventListener("keydown", event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing || disabledRegion(group)) return;
     const choices = enabled(), i = choices.indexOf(event.target);
     if (i < 0) return;
     const vertical = group.getAttribute("aria-orientation") === "vertical";
@@ -117,7 +121,7 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
   // Explicitly choosing the temporary fallback replaces a hidden key.
   function reselect(event) {
     const tab = event.target.closest('button[role="tab"]');
-    if (tab && availableTab(tab) && tab.id === tabs.value && selection !== tab.id) select(tab.id);
+    if (tab && availableTab(tab) && tab.id === tabs.value && selection !== tab.id && !disabledRegion(root)) select(tab.id);
   }
   root.addEventListener("click", reselect);
   selection ??= tabs.value;

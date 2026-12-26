@@ -1,4 +1,4 @@
-import {bindContact, sameBox} from "./contact.mjs";
+import {bindContact, disabledRegion, sameBox, watchGesture} from "./contact.mjs";
 
 // The inspector sizes its trailing pane. A split sizes its leading pane.
 // A captured drag always uses the original pointer offset, even at a limit.
@@ -44,6 +44,10 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
     signal,
     begin(event,contact) {
       event.preventDefault();
+      if (!pane.isConnected || pane.hidden) return false;
+      // The pane can be a sibling of the separator. Restoring it at the
+      // same size must not transfer the old drag to a fresh layout.
+      const checkPane = pane.contains(divider) ? null : watchGesture(pane,contact,cancel);
       divider.removeAttribute("data-keyboard");
       const origin = {sign:direction(), bounds:bounds()};
       if (divider.getRootNode().activeElement !== divider) {
@@ -53,7 +57,8 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
       }
       begin();
       const {current, preferred} = range({measure:true});
-      drag = {start:current, original:preferred, ...origin, pointer:event.pointerType};
+      drag = {start:current, original:preferred, ...origin, pointer:event.pointerType,checkPane};
+      checkPane?.();
       if (contact.aborted) return;
       // Only an active drag needs cross-axis resize and ancestor scroll
       // checks. A stationary contact must not leave a stale preview.
@@ -65,6 +70,7 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
       win.addEventListener("scroll",check,{signal:contact,capture:true,passive:true});
     },
     move({axis,dx,dy}) {
+      drag?.checkPane?.();
       if (!drag) return;
       if (displaced()) {
         cancel();
@@ -79,6 +85,7 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
       if (current !== value) {
         divider.toggleAttribute("data-dragging",true);
         resize(value === drag.start ? drag.original : value);
+        drag?.checkPane?.();
       }
     },
     end() {
@@ -92,7 +99,7 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
     cancel:rollback,
   });
   divider.addEventListener("keydown", event => {
-    if (event.defaultPrevented || event.isComposing) return;
+    if (event.defaultPrevented || event.isComposing || disabledRegion(divider)) return;
     if (event.metaKey || event.altKey || event.ctrlKey) return;
     if (event.key === "Enter" && field && !sizeInput.disabled) {
       event.preventDefault();

@@ -1,4 +1,4 @@
-import {bindContact,sameBox,watchChoices} from "./contact.mjs";
+import {bindContact,disabledRegion,sameBox,watchChoices} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
 
@@ -106,7 +106,7 @@ export function mountPicker(group, onChange, optics = {}) {
   if (segmented) group.style.setProperty("--gl-count",choices.length);
   const active = () => choices.indexOf(group.getRootNode().activeElement);
   const available = i => !!choices[i] && group.contains(choices[i]) &&
-    !choices[i].matches(':disabled,[aria-disabled="true"],[hidden],[inert]');
+    !choices[i].matches(':disabled,[aria-disabled="true" i],[hidden],[inert]');
   function cursor() {
     if (available(preview)) return preview;
     return available(selected) ? selected : choices.findIndex((_,i) => available(i));
@@ -142,7 +142,7 @@ export function mountPicker(group, onChange, optics = {}) {
   }
   group.addEventListener("keydown", e => {
     group.removeAttribute("data-gl-direct");
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || disabledRegion(group)) return;
     const current = cursor();
     if (current < 0) return;
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {

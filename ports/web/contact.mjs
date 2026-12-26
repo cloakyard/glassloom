@@ -114,6 +114,17 @@ export function bindBackdropTap(dialog,signal,dismiss) {
 const panelAttributes = ["hidden","inert","aria-disabled"];
 const controlAttributes = [...panelAttributes,"disabled"];
 
+// ARIA leaves activation to the application. Check the same ancestors
+// as the active contact observer, including hosts of nested shadow roots.
+export function disabledRegion(element) {
+  for (let node=element; node;) {
+    if (node.closest('[aria-disabled="true" i], [inert]')) return true;
+    const root = node.getRootNode();
+    node = root.nodeType===11 && root.host;
+  }
+  return false;
+}
+
 // A frozen document may resume with the same focus, geometry and pointer
 // ID. End the gesture before timers or a late release can continue it.
 export function watchGesture(element,signal,interrupt) {
@@ -130,8 +141,8 @@ export function watchGesture(element,signal,interrupt) {
         // Restoring a control before the next frame must not revive a
         // stale press. The final attribute alone misses that round trip.
         const {target,attributeName,oldValue} = record;
-        if (attributeName !== "aria-disabled" || oldValue === "true" ||
-            target.getAttribute("aria-disabled") === "true") return interrupt();
+        if (attributeName !== "aria-disabled" || oldValue?.toLowerCase() === "true" ||
+            target.matches('[aria-disabled="true" i]')) return interrupt();
         continue;
       }
       for (const node of record.removedNodes) {
@@ -283,6 +294,12 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
   }
   element.addEventListener("pointerdown",event => {
     if (!event.isPrimary || event.button !== 0 || contact || starting || auxiliaryPen(event)) return;
+    if (disabledRegion(element)) {
+      // A disabled panel can reopen before the compatibility click.
+      suppress = true;
+      event.preventDefault();
+      return;
+    }
     suppress = false;
     // Focusing a control or starting a preview can synchronously suspend
     // the page, remount the view or hand the edit to another control.
@@ -330,7 +347,7 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     },options);
   },{signal});
   element.addEventListener("click",event => {
-    if (!suppress || event.detail === 0) return;
+    if ((!suppress || event.detail === 0) && !disabledRegion(element)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     suppress = false;

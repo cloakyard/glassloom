@@ -128,6 +128,7 @@ export async function checkContactConsumer(page,src) {
 
   const layout = await page.addStyleTag({url:new URL("layout.css",new URL(src,page.url())).href});
   try {
+    await checkPanelInput(page,src);
     await checkIndicators(page);
     await checkReducedControls(page,src);
     await checkStepperRepeat(page,src);
@@ -516,6 +517,83 @@ async function checkReducedControls(page,src) {
   }
 }
 
+// Use trusted mouse input. A rejected pointerdown can still produce a
+// browser click, including after the panel becomes available again.
+async function checkPanelInput(page,src) {
+  const panel = await page.evaluateHandle(async src=>{
+    const {mountStepper,mountSwitch,mountTabDock,mountSplitPanes} = await import(src);
+    const host = document.body.appendChild(document.createElement("div"));
+    host.style.cssText = "position:fixed;top:4px;left:4px;width:300px;z-index:2147483647";
+    const root = host.attachShadow({mode:"open"});
+    root.innerHTML = '<span><input type="checkbox"></span><div style="height:60px"><div></div><div></div></div>'+
+      '<input hidden type="number" value="0"><span><button>−</button><button>+</button></span>'+
+      '<nav><div data-gl-section="tabs"><button role="tab" id="a" aria-controls="one">A</button>'+
+      '<button role="tab" id="b" aria-controls="two">B</button></div></nav>'+
+      '<section id="one"></section><section id="two"></section><input id="editor">';
+    const [wrap,panes,field,buttons,nav,,,editor] = root.children;
+    const checkbox = wrap.firstChild, [minus,plus] = buttons.children;
+    minus.type = plus.type = "button";
+    await Promise.all(["layout","editor"].map(name=>new Promise((resolve,reject)=>{
+      const link = root.appendChild(document.createElement("link"));
+      link.rel = "stylesheet";
+      link.onload = resolve;
+      link.onerror = reject;
+      link.href = new URL(name+".css",new URL(src,location.href));
+    })));
+    const commits = [];
+    const toggle = mountSwitch(checkbox);
+    const split = mountSplitPanes(panes,{initial:100,onResize:x=>commits.push(x)});
+    const stepper = mountStepper(field,{decrement:minus,increment:plus,repeatDelay:60000});
+    const dock = mountTabDock(nav,{adaptive:{container:host},onChange:key=>{ commits.push(key); editor.focus(); }});
+    return {host,checkbox,plus,editor,divider:split.divider,tab:root.getElementById("b"),
+      read:()=>[checkbox.checked,field.valueAsNumber,split.value,dock.value,commits.slice()],
+      destroy(){for(const control of [dock,stepper,toggle,split]) control.destroy(); host.remove();}};
+  },src);
+  async function press(name,dx=0) {
+    const [x,y] = await panel.evaluate((p,key)=>{
+      const b=p[key].getBoundingClientRect();
+      return [b.left+b.width/2,b.top+b.height/2];
+    },name);
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    if (dx) await page.mouse.move(x+dx,y);
+  }
+  try {
+    await panel.evaluate(p=>p.host.setAttribute("aria-disabled","true"));
+    for (const key of ["checkbox","tab","divider","plus"]) {
+      await press(key,key==="divider" ? 34 : 0);
+      if (key==="plus") await panel.evaluate(p=>p.host.removeAttribute("aria-disabled"));
+      await page.mouse.up();
+    }
+    await press("checkbox",22);
+    await panel.evaluate(p=>{
+      p.host.setAttribute("aria-disabled","TRUE");
+      p.host.removeAttribute("aria-disabled");
+    });
+    await page.mouse.up();
+    assert.deepEqual(await panel.evaluate(p=>p.read()),[false,0,100,"a",[]]);
+    await panel.evaluate(p=>p.plus.addEventListener("focus",()=>p.editor.focus(),{once:true}));
+    await press("plus");
+    await page.mouse.up();
+    assert(await panel.evaluate(p=>p.editor.matches(":focus") && p.read()[1]===0));
+    await press("plus");
+    await panel.evaluate(p=>p.editor.focus());
+    assert(await panel.evaluate(p=>!p.plus.hasAttribute("data-gl-stepping")));
+    await page.mouse.up();
+    await press("checkbox",22);
+    await page.mouse.up();
+    await press("divider",34);
+    await page.mouse.up();
+    await press("tab");
+    await page.mouse.up();
+    assert.deepEqual(await panel.evaluate(p=>p.read()),[true,1,134,"b",[134,"b"]]);
+    assert(await panel.evaluate(p=>p.editor.matches(":focus")),"Dock overrode the host's new focus");
+  } finally {
+    await panel.evaluate(p=>p.destroy());
+    await panel.dispose();
+  }
+}
+
 // The browser clock must not cause duplicate changes on release or burst
 // edits after a delayed frame. Advance only the stepper's timeout queue.
 async function checkStepperRepeat(page,src) {
@@ -579,7 +657,8 @@ async function checkStepperRepeat(page,src) {
       tick(5000);
       send(minus,"up");
       assert(changes.at(-1)===40 && !pending.size,"Leaving the control did not stop repeat");
-      for (const action of ["cancel","reset","change","remount","field","fieldRepeat","limit","disable","destroy"]) {
+      for (const action of ["cancel","reset","change","remount","field","fieldRepeat","limit","disable",
+          "removeHalf","inertHalf","hideHalf","destroy"]) {
         send(plus,"down");
         if (action==="cancel") send(plus,"cancel");
         if (action==="reset") form.reset();
@@ -591,6 +670,10 @@ async function checkStepperRepeat(page,src) {
         }
         if (action==="limit") field.max="90";
         if (action==="disable") { plus.disabled=true; plus.disabled=false; }
+        if (action==="removeHalf") { plus.remove(); group.append(plus); }
+        if (action==="inertHalf") { plus.inert=true; plus.inert=false; }
+        if (action==="hideHalf") { plus.hidden=true; plus.hidden=false; }
+        if (action.endsWith("Half")) tick(502);
         if (action==="destroy") control.destroy();
         send(plus,"up");
         tick(1000);
