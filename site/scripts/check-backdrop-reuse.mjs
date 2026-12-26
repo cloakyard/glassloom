@@ -39,9 +39,10 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
     // message with this run so a failed draw can be traced to its pass.
     const driverWarnings = new Set();
     let rendererWarning;
+    const validation = message => ["warning","error"].includes(message.type()) &&
+      /INVALID_(?:VALUE|ENUM|OPERATION|FRAMEBUFFER)|WebGL:.*error/i.test(message.text());
     page.on("console", message => {
-      if (["warning","error"].includes(message.type()) && /INVALID_(?:VALUE|ENUM|OPERATION|FRAMEBUFFER)|WebGL:.*error/i.test(message.text()))
-        driverWarnings.add(message.text());
+      if (validation(message)) driverWarnings.add(message.text());
       if (message.type() === "warning" && message.text().startsWith("Glassloom switched to an opaque surface"))
         rendererWarning = message.text();
     });
@@ -194,6 +195,29 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             frame++;
             return pixels;
           }
+          // Model a canvas transfer leaving one side of the blit bound to
+          // the snapshot. Exercise real GL bindings and pixels, without
+          // mocking getError or relying on the driver's intermittent fault.
+          async function disturbUpload(source, binding, expected) {
+            const frames = [...live].filter(([,type]) => type === "Framebuffer");
+            if (frames.length !== 1) throw Error("Expected a single snapshot framebuffer");
+            const upload = owner.texSubImage2D;
+            let disturbed = 0;
+            owner.texSubImage2D = function(...args) {
+              upload.apply(this,args);
+              if (args.at(-1) === source) {
+                this.bindFramebuffer(this[binding],frames[0][0]);
+                disturbed++;
+              }
+            };
+            let pixels;
+            try { pixels = await sample(); }
+            finally { owner.texSubImage2D = upload; }
+            if (disturbed !== 1 || !live.has(frames[0][0]))
+              throw Error("Expected one transfer and no snapshot replacement on "+binding);
+            if (pixels.length !== expected.length || pixels.some((v,i) => v !== expected[i]))
+              throw Error("Incorrect pixels after restoring "+binding);
+          }
           // Prime the reference at full depth. The keyed surface starts
           // at Clear and grows one level at a time on the same artwork.
           if (!cached) { strength = 1; await sample(); }
@@ -210,6 +234,11 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           work = null;
           first.style.left = "249px"; await draw();
           key++; await draw();
+          if (cached && gl) {
+            key--;
+            await disturbUpload(art,"DRAW_FRAMEBUFFER",reference[frame-2]);
+            key++;
+          }
           dark = true; await draw();
           art.style.width = "419px"; await draw();
           pair = true; await draw();
@@ -298,6 +327,11 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             ink.fillStyle = color;
             ink.fillRect(0,0,foreground.width,foreground.height);
             await draw();
+            if (cached && gl && color === "lime") {
+              ink.fillStyle = "red";
+              ink.fillRect(0,0,foreground.width,foreground.height);
+              await disturbUpload(foreground,"READ_FRAMEBUFFER",reference[frame-2]);
+            }
           }
           // Each control has its own artwork, even with the same revision.
           // The upper lens must still refract the lower artwork as it moves.
@@ -703,6 +737,10 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
       report[backend] = {...result,shaderRequests};
       if (cycles === 100) console.log(backend, result.rotations, "rotations,", result.resumes, "panel,", result.tabRestores, "tab and", result.pageRestores, "page restores passed");
     } catch (error) {
+      // Chromium can dispatch the validation warning after the rejected
+      // evaluation. Give the console a turn before destroying the page.
+      if (backend === "WebGL 2" && !driverWarnings.size)
+        await page.waitForEvent("console",{predicate:validation,timeout:250}).catch(() => {});
       for (const warning of driverWarnings) console.error(warning);
       if (rendererWarning) console.error(rendererWarning);
       // A stalled driver must not prevent collecting the other backend's

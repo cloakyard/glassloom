@@ -245,18 +245,26 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
         entry.storageWidth = canvas ? image.width : undefined;
         entry.storageHeight = canvas ? image.height : undefined;
       }
+      // The next batch may read the canvas back into the snapshot. Restore
+      // both bindings after the browser's image transfer, before drawing ink.
+      gl.bindFramebuffer(gl.FRAMEBUFFER, frame ?? null);
       entry.content = content;
     } finally {
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     }
   }
   function bindSnapshot(binding = gl.READ_FRAMEBUFFER) {
+    // Set the pair explicitly in both directions. In particular, switch
+    // one side away from the snapshot even when the destination is the
+    // default framebuffer. A stale binding makes a blit feed back on itself.
     if (!snapshotFrame) {
       snapshotFrame = gl.createFramebuffer();
       if (!snapshotFrame) throw new Error("Cannot allocate backdrop framebuffer");
-      gl.bindFramebuffer(binding, snapshotFrame);
-      gl.framebufferTexture2D(binding, gl.COLOR_ATTACHMENT0, tex, snapshot, 0);
-    } else gl.bindFramebuffer(binding, snapshotFrame);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, snapshotFrame);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tex, snapshot, 0);
+    } else gl.bindFramebuffer(gl.FRAMEBUFFER, snapshotFrame);
+    const other = binding === gl.READ_FRAMEBUFFER ? gl.DRAW_FRAMEBUFFER : gl.READ_FRAMEBUFFER;
+    gl.bindFramebuffer(other, frame ?? null);
   }
   function resize(w, h) {
     if (!w || !h || Math.max(w, h) > limit) throw new RangeError("Unsupported backdrop dimensions");
@@ -271,16 +279,16 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     snapshotFrame = retained = snapshot = undefined;
     capacityLevels = 0;
   }
-  function bindTarget(direct) {
+  function prepareTarget(direct) {
     if (direct) {
       if (frame) releaseTarget();
-      return gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return;
     }
     // Only joined contours need the original derivative direction.
+    if (target) return;
     if (!frame) frame = gl.createFramebuffer();
     if (!frame) throw new Error("Cannot allocate glass framebuffer");
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
-    if (target) return;
     target = texture(1);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tex, target, 0);
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
@@ -450,7 +458,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     const direct = !fullOverlay && batches.every(batch =>
       (retained?.reuse && batch !== last) || batch.layers.every(layer => layer.values[15] <= 1));
     const coldTarget = !target;
-    bindTarget(direct);
+    prepareTarget(direct);
     if (depth + 1 > capacityLevels) growSnapshot(depth + 1, direct);
     const snapshotSource = direct || retained;
     if (!retained?.reuse || retained.patches) {
@@ -475,6 +483,9 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
       if (verifyRecovery) check("backdrop upload");
       filteredDepth = 0;
     }
+    // Bind after canvas transfers. When the snapshot is selected for
+    // reading below, its framebuffer must never also be the draw target.
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame ?? null);
     if (overlay) {
       // Clear outside the new lenses, including on a move or reversal.
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -578,6 +589,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     }
     gl.disable(gl.SCISSOR_TEST);
     if (!direct) {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
       if (overlay) gl.clear(gl.COLOR_BUFFER_BIT);
       present(overlay ? writeBounds(last.layers, retained.restore) : {x:0, y:0, width, height});
