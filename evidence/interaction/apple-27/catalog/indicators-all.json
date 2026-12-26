@@ -1,0 +1,302 @@
+[
+  {
+    "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "input": "XCTest simulated touch and typing",
+    "appearance": "light",
+    "attachment": "testIndicatorUpdates Quarter complete.png",
+    "percent": 25,
+    "scale": 3,
+    "ProgressView": {
+      "left": 57.0,
+      "width": 72.0,
+      "height": 4.0,
+      "trackWidth": 288.0,
+      "fillSRGB": "#0087FC",
+      "trackSRGB": "#DADADF",
+      "backgroundSRGB": "#F2F2F7"
+    },
+    "Gauge": {
+      "left": 57.0,
+      "width": 72.0,
+      "height": 4.0,
+      "trackWidth": 288.0,
+      "fillSRGB": "#0087FC",
+      "trackSRGB": "#DADADF",
+      "backgroundSRGB": "#F2F2F7"
+    }
+  },
+  {
+    "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "input": "XCTest simulated touch and typing",
+    "appearance": "light",
+    "attachment": "testIndicatorUpdates Three quarters complete.png",
+    "percent": 75,
+    "scale": 3,
+    "ProgressView": {
+      "left": 57.0,
+      "width": 216.0,
+      "height": 4.0,
+      "trackWidth": 288.0,
+      "fillSRGB": "#0087FC",
+      "trackSRGB": "#DADADF",
+      "backgroundSRGB": "#F2F2F7"
+    },
+    "Gauge": {
+      "left": 57.0,
+      "width": 216.0,
+      "height": 4.0,
+      "trackWidth": 288.0,
+      "fillSRGB": "#0087FC",
+      "trackSRGB": "#DADADF",
+      "backgroundSRGB": "#F2F2F7"
+    }
+  },
+  {
+    "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "input": "XCTest simulated touch and typing",
+    "appearance": "dark",
+    "attachment": "testIndicatorUpdates Quarter complete.png",
+    "percent": 25,
+    "scale": 3,
+    "ProgressView": {
+      "left": 57.0,
+      "width": 72.0,
+      "height": 4.0,
+      "trackWidth": 288.0,
+      "fillSRGB": "#0090FC",
+      "trackSRGB": "#3D3D41",
+      "backgroundSRGB": "#1C1C1E"
+    },
+    "Gauge": {
+      "left": 57.0,
+      "width": 72.0,
+      "height": 4.0,
+      "trackWidth": 288.0,
+      "fillSRGB": "#0090FC",
+      "trackSRGB": "#3D3D41",
+      "backgroundSRGB": "#1C1C1E"
+    }
+  },
+  {
+    "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "input": "XCTest simulated touch and typing",
+    "appearance": "dark",
+    "attachment": "testIndicatorUpdates Three quarters complete.png",
+    "percent": 75,
+    "scale": 3,
+    "ProgressView": {
+      "left": 57.0,
+      "width": 216.0,
+      "height": 4.0,
+      "trackWidth": 288.0,
+      "fillSRGB": "#0090FC",
+      "trackSRGB": "#3D3D41",
+      "backgroundSRGB": "#1C1C1E"
+    },
+    "Gauge": {
+      "left": 57.0,
+      "width": 216.0,
+      "height": 4.0,
+      "trackWidth": 288.0,
+      "fillSRGB": "#0090FC",
+      "trackSRGB": "#3D3D41",
+      "backgroundSRGB": "#1C1C1E"
+    }
+  },
+  {
+    "device": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "input": "XCTest simulated touch and typing",
+    "appearance": "light",
+    "attachment": "testIndicatorUpdates Quarter complete.png",
+    "percent": 25,
+    "scale": 2,
+    "ProgressView": {
+      "left": 266.0,
+      "width": 72.0,
+      "height": 4.0,
+      "trackWidth": 288.0,
+      "fillSRGB": "#0087FC",
+      "trackSRGB": "#DADADF",
+      "backgroundSRGB": "#F2F2F7"
+    },
+    "Gauge": {
+      "left": 266.0,
+      "width": 72.0,
+      "height": 4.0,
+      "trackWidth": 288.0,
+      "fillSRGB": "#0087FC",
+      "trackSRGB": "#DADADF",
+      "backgroundSRGB": "#F2F2F7"
+    }
+  },
+  {
+    "device": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "input": "XCTest simulated touch and typing",
+    "appearance": "light",
+    "attachment": "testIndicatorUpdates Three quarters complete.png",
+    "percent": 75,
+    "scale": 2,
+    "ProgressView": {
+      "left": 266.0,
+      "width": 216.0,
+      "height": 4.0,
+      "trackWidth": 288.0,
+      "fillSRGB": "#0087FC",
+      "trackSRGB": "#DADADF",
+      "backgroundSRGB": "#F2F2F7"
+    },
+    "Gauge": {
+      "left": 266.0,
+      "width": 216.0,
+      "height": 4.0,
+      "trackWidth": 288.0,
+      "fillSRGB": "#0087FC",
+      "trackSRGB": "#DADADF",
+      "backgroundSRGB": "#F2F2F7"
+    }
+  },
+  {
+    "device": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "input": "XCTest simulated touch and typing",
+    "appearance": "dark",
+    "attachment": "testIndicatorUpdates Quarter complete.png",
+    "percent": 25,
+    "scale": 2,
+    "ProgressView": {
+      "left": 266.0,
+      "width": 72.0,
+      "height": 4.0,
+      "trackWidth": 288.0,
+      "fillSRGB": "#0090FC",
+      "trackSRGB": "#3D3D41",
+      "backgroundSRGB": "#1C1C1E"
+    },
+    "Gauge": {
+      "left": 266.0,
+      "width": 72.0,
+      "height": 4.0,
+      "trackWidth": 288.0,
+      "fillSRGB": "#0090FC",
+      "trackSRGB": "#3D3D41",
+      "backgroundSRGB": "#1C1C1E"
+    }
+  },
+  {
+    "device": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "input": "XCTest simulated touch and typing",
+    "appearance": "dark",
+    "attachment": "testIndicatorUpdates Three quarters complete.png",
+    "percent": 75,
+    "scale": 2,
+    "ProgressView": {
+      "left": 266.0,
+      "width": 216.0,
+      "height": 4.0,
+      "trackWidth": 288.0,
+      "fillSRGB": "#0090FC",
+      "trackSRGB": "#3D3D41",
+      "backgroundSRGB": "#1C1C1E"
+    },
+    "Gauge": {
+      "left": 266.0,
+      "width": 216.0,
+      "height": 4.0,
+      "trackWidth": 288.0,
+      "fillSRGB": "#0090FC",
+      "trackSRGB": "#3D3D41",
+      "backgroundSRGB": "#1C1C1E"
+    }
+  },
+  {
+    "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "input": "Programmatic page launch, no touch or keyboard",
+    "appearance": "light",
+    "attachment": "light-writing.png",
+    "percent": 65,
+    "scale": 3,
+    "ProgressView": {
+      "left": 16.0,
+      "width": 240.0,
+      "height": 4.0,
+      "trackWidth": 370.0,
+      "fillSRGB": "#0087FC",
+      "trackSRGB": "#E4E4E5",
+      "backgroundSRGB": "#FFFFFF"
+    }
+  },
+  {
+    "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+    "platform": "iOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "input": "Programmatic page launch, no touch or keyboard",
+    "appearance": "dark",
+    "attachment": "dark-writing.png",
+    "percent": 65,
+    "scale": 3,
+    "ProgressView": {
+      "left": 16.0,
+      "width": 240.0,
+      "height": 4.0,
+      "trackWidth": 370.0,
+      "fillSRGB": "#0090FC",
+      "trackSRGB": "#2B2B2E",
+      "backgroundSRGB": "#000000"
+    }
+  },
+  {
+    "device": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "input": "Programmatic page launch, no touch or keyboard",
+    "appearance": "light",
+    "attachment": "light-writing.png",
+    "percent": 65,
+    "scale": 2,
+    "ProgressView": {
+      "left": 16.0,
+      "width": 512.0,
+      "height": 4.0,
+      "trackWidth": 788.0,
+      "fillSRGB": "#0087FC",
+      "trackSRGB": "#E4E4E5",
+      "backgroundSRGB": "#FFFFFF"
+    }
+  },
+  {
+    "device": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+    "platform": "iPadOS",
+    "os": "Version 27.3 (Build 24C64)",
+    "input": "Programmatic page launch, no touch or keyboard",
+    "appearance": "dark",
+    "attachment": "dark-writing.png",
+    "percent": 65,
+    "scale": 2,
+    "ProgressView": {
+      "left": 16.0,
+      "width": 512.0,
+      "height": 4.0,
+      "trackWidth": 788.0,
+      "fillSRGB": "#0090FC",
+      "trackSRGB": "#2B2B2E",
+      "backgroundSRGB": "#000000"
+    }
+  }
+]
