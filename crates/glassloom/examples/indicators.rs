@@ -1,7 +1,7 @@
 //! Use Left and Right to adjust the value, Home to reset and End to finish.
 //! T fills over two seconds, D counts down, and S steps without easing.
 //! W starts waiting, R shows reduced motion, and a new value resumes progress.
-//! In --study, B, G, P and N show blue, green, purple and neutral at 73%.
+//! Use --compact for the paired 4 pt tracks. In --study, B, G, P and N show blue, green, purple and neutral at 73%.
 #[path = "indicators/scene.rs"]
 mod scene;
 use glassloom::gpui::{
@@ -13,6 +13,7 @@ use scene::Mode;
 
 struct Example {
     study: bool,
+    compact: bool,
     #[cfg(gpui_accesskit)]
     motion_study: bool,
     mode: Mode,
@@ -147,7 +148,9 @@ impl Render for Example {
         if self.motion_study {
             println!("system motion reduced={}", cx.reduce_motion());
         }
-        let content = if self.study {
+        let content = if self.compact {
+            scene::compact(self.value, window)
+        } else if self.study {
             scene::scene(self.value, self.tint, self.mode)
         } else {
             self.dashboard(window, cx)
@@ -234,6 +237,7 @@ fn main() {
                         Mode::Known
                     },
                     study: std::env::args().any(|arg| arg == "--study"),
+                    compact: std::env::args().any(|arg| arg == "--compact"),
                     material: 1,
                     value: 50,
                     tint: 0xffb333,

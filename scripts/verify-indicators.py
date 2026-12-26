@@ -1,9 +1,11 @@
 """Compare settled SwiftUI and GPUI indicator pictures and external value readings."""
 import argparse
+from io import BytesIO
 import json
 from pathlib import Path
 
 import numpy as np
+from PIL import Image, ImageCms
 from fixture import read_rgb
 
 ARCHIVE = Path(__file__).resolve().parents[1]/"evidence/interaction/indicators"
@@ -91,6 +93,54 @@ def compare(native, rendered, scale, mac):
     return results
 
 
+def compact_frames(root):
+    """Compare both rendered bars with the settled iOS and iPadOS 27.3 readings."""
+    levels = [0, 25, 75, 100, 0]
+    report = dict(levels=levels)
+    # See scripts/compare-catalog --measure-indicators. The three RGB
+    # triplets correspond to the GroupBox, empty track and filled track.
+    colors = {"light": [[242, 242, 247], [218, 218, 223], [0, 135, 252]],
+              "dark": [[28, 28, 30], [61, 61, 65], [0, 144, 252]]}
+    for theme, (backdrop, track, tint) in colors.items():
+        folder = root/theme/"gpui"
+        data = json.loads((folder/"input.json").read_text())
+        assert data["levels"] == levels and data["scale"] == 2, data
+        assert not any(data[k] for k in ("increaseContrast", "reduceTransparency", "reduceMotion"))
+        samples = []
+        for i, level in enumerate(levels):
+            nodes = json.loads((folder/f"ax-{i}.json").read_text())
+            check_values(nodes, "gpui", level)
+            # ScreenCaptureKit tags samples with the Mac display profile.
+            with Image.open(folder/f"frame-{i}.png") as image:
+                profile = ImageCms.ImageCmsProfile(BytesIO(image.info["icc_profile"]))
+                frame = np.asarray(ImageCms.profileToProfile(
+                    image.convert("RGB"), profile, ImageCms.createProfile("sRGB")), dtype=np.int16)
+            assert frame.shape == (682, 720, 3)
+            for label, y in [("Download", 70), ("Capacity", 190)]:
+                region = frame[2*y-16:2*y+16]
+                assert np.abs(region[0, 120]-backdrop).max() <= 2
+                blue = region[:, :, 2]-region[:, :, 0] > 150
+                for mask, width in [(blue, round(2*288*level/100)),
+                                    (np.max(np.abs(region-backdrop), axis=2)>12, 576)]:
+                    rows, cols = np.nonzero(mask)
+                    if not width:
+                        assert not len(rows), (theme, i, label, "residual fill")
+                    else:
+                        assert (cols.min(), cols.max(), rows.min(), rows.max()) == (
+                            72, 72+width-1, 12, 19), (theme, i, label, width)
+                        assert mask[16, 72:72+width].all(), (theme, i, label, "gap in bar")
+                def patch(x, expected):
+                    color = np.median(region[14:18, x-6:x+6], axis=(0,1))
+                    assert np.abs(color-expected).max() <= 2, (theme, i, label, color)
+                    return color.tolist()
+                samples.append(dict(control=label, role=nodes[label]["role"], level=level,
+                                    fillWidthPt=np.count_nonzero(blue[16])/2,
+                                    fill=patch(120, tint) if level else None,
+                                    track=patch(600, track) if level < 100 else None))
+        report[theme] = dict(os=data["os"], scale=data["scale"], samples=samples)
+    return report
+
+
 def verify(root, linux=None):
     report = {"levels": LEVELS, "roseFrames": [9, 10]}
     for theme in ([linux] if linux else ["light", "dark"]):
@@ -118,10 +168,12 @@ def verify(root, linux=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    parser.add_argument("--linux", choices=("light", "dark"))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--linux", choices=("light", "dark"))
+    mode.add_argument("--compact", action="store_true")
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
-    report = verify(args.root, args.linux)
+    report = compact_frames(args.root) if args.compact else verify(args.root, args.linux)
     path = args.root/"results.json"
     if args.check_recorded:
         assert json.loads(path.read_text()) == report, path

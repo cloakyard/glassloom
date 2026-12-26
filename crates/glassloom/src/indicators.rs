@@ -86,12 +86,18 @@ impl GlassProgressView {
         }
         self
     }
+    /// Use the 4 pt linear track measured on iOS and iPadOS 27.3.
+    /// The leading fill extends in proportion to the entire available width.
+    pub fn compact_linear(mut self) -> Self {
+        self.0.style = Style::Compact;
+        self
+    }
     pub fn circular(mut self) -> Self {
-        self.0.circular = true;
+        self.0.style = Style::Circular;
         self
     }
     pub fn tint(mut self, color: impl Into<Hsla>) -> Self {
-        self.0.tint = color.into();
+        self.0.tint = Some(color.into());
         self
     }
 }
@@ -111,12 +117,18 @@ impl GlassGauge {
     ) -> Self {
         Self(Indicator::new(id.into(), label.into(), range, value, true))
     }
+    /// Use the 4 pt linear track measured on iOS and iPadOS 27.3.
+    /// The leading fill extends in proportion to the entire available width.
+    pub fn compact_linear(mut self) -> Self {
+        self.0.style = Style::Compact;
+        self
+    }
     pub fn circular(mut self) -> Self {
-        self.0.circular = true;
+        self.0.style = Style::Circular;
         self
     }
     pub fn tint(mut self, color: impl Into<Hsla>) -> Self {
-        self.0.tint = color.into();
+        self.0.tint = Some(color.into());
         self
     }
 }
@@ -132,14 +144,21 @@ impl RenderOnce for GlassGauge {
     }
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum Style {
+    Linear,
+    Compact,
+    Circular,
+}
+
 struct Indicator {
     id: ElementId,
     label: SharedString,
     scale: GlassValueRange,
     value: f64,
     gauge: bool,
-    circular: bool,
-    tint: Hsla,
+    style: Style,
+    tint: Option<Hsla>,
     activity: Activity,
     duration: Duration,
     reduced: bool,
@@ -160,8 +179,8 @@ impl Indicator {
             scale,
             value: scale.snap(value),
             gauge,
-            circular: false,
-            tint: rgb(0x0088ff).into(),
+            style: Style::Linear,
+            tint: None,
             activity: Activity::Known,
             duration: Duration::from_millis(500),
             reduced: false,
@@ -169,9 +188,10 @@ impl Indicator {
     }
 
     fn element(mut self, cx: &App) -> impl IntoElement {
+        let circular = self.style == Style::Circular;
         let mut wake = Wake::Done;
         if let Activity::Timed(timer) = self.activity {
-            if self.circular {
+            if circular {
                 self.activity = Activity::Waiting {
                     reduced: timer.reduced,
                 };
@@ -186,13 +206,18 @@ impl Indicator {
             scale,
             value,
             gauge,
-            circular,
+            style,
             tint,
             activity,
             duration,
             reduced,
         } = self;
         let fraction = scale.fraction(value);
+        let bar_style = match (style, gauge) {
+            (Style::Compact, _) => Bar::Compact,
+            (_, true) => Bar::Gauge,
+            _ => Bar::Progress,
+        };
         // AT-SPI clients cache interfaces by node ID. A waiting bar lacks
         // Value, so give it a distinct identity while keeping the caller's ID.
         #[cfg(gpui_accesskit)]
@@ -205,7 +230,7 @@ impl Indicator {
         let control = if circular {
             control.flex_none().size(px(if gauge { 58. } else { 32. }))
         } else {
-            control.w_full().h(px(if gauge { 16. } else { 20. }))
+            control.w_full().h(px(bar_style.layout_height()))
         };
         #[cfg(gpui_accesskit)]
         let control = control
@@ -271,7 +296,14 @@ impl Indicator {
                     let tint = if inactive && !circular {
                         Hsla::from(rgb(0xaaaaaa))
                     } else {
-                        tint
+                        tint.unwrap_or_else(|| {
+                            rgb(match (style, dark) {
+                                (Style::Compact, false) => 0x0087fc,
+                                (Style::Compact, true) => 0x008ffc,
+                                _ => 0x0088ff,
+                            })
+                            .into()
+                        })
                     };
                     if let Activity::Waiting { reduced } = activity {
                         let ink = if inactive && circular {
@@ -306,7 +338,7 @@ impl Indicator {
                         ring(w, bounds, fraction, thickness, color);
                     } else {
                         let width = f32::from(bounds.size.width);
-                        let mut fill = filled_width(width, fraction, gauge);
+                        let mut fill = bar_style.filled_width(width, fraction);
                         // Only retain motion while displaying a numeric bar. A
                         // timer or waiting symbol must never become its origin.
                         if !gauge
@@ -318,7 +350,7 @@ impl Indicator {
                         {
                             fill = BarMotion::paint(w, _cx, width, fill, duration);
                         }
-                        bar(w, bounds, px(fill), tint, ink, dark, gauge);
+                        bar(w, bounds, px(fill), tint, ink, dark, bar_style);
                     }
                     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                     {
@@ -336,13 +368,31 @@ impl Indicator {
     }
 }
 
-// SwiftUI's linear progress style keeps a small leading cap even at zero.
-// A capacity gauge has an empty track at its minimum.
-fn filled_width(width: f32, fraction: f32, gauge: bool) -> f32 {
-    if gauge {
-        (width * fraction).round().min(width)
-    } else {
-        (width * fraction - 1.).max(4.).min(width)
+#[derive(Clone, Copy, PartialEq)]
+enum Bar {
+    Progress,
+    Gauge,
+    Compact,
+}
+
+impl Bar {
+    fn layout_height(self) -> f32 {
+        match self {
+            Self::Progress => 20.,
+            Self::Gauge => 16.,
+            Self::Compact => 4.,
+        }
+    }
+
+    fn filled_width(self, width: f32, fraction: f32) -> f32 {
+        let edge = width * fraction;
+        match self {
+            // Desktop progress retains a cap at zero. The compact SwiftUI
+            // track and accessory capacity gauge share a proportional fill.
+            Self::Progress => (edge - 1.).max(4.).min(width),
+            Self::Gauge => edge.round().min(width),
+            Self::Compact => edge,
+        }
     }
 }
 
@@ -438,9 +488,14 @@ fn bar(
     tint: Hsla,
     ink: Hsla,
     dark: bool,
-    gauge: bool,
+    style: Bar,
 ) {
-    let height = px(if gauge { 16. } else { 8. }).min(bounds.size.height);
+    let thickness = if style == Bar::Progress {
+        8.
+    } else {
+        style.layout_height()
+    };
+    let height = px(thickness).min(bounds.size.height);
     let width = bounds.size.width;
     if width <= px(0.) || height <= px(0.) {
         return;
@@ -449,14 +504,16 @@ fn bar(
         point(bounds.origin.x, bounds.center().y - height / 2.),
         size(width, height),
     );
-    let radius = px(if gauge { 2. } else { 4. })
+    let radius = px(if style == Bar::Gauge { 2. } else { 4. })
         .min(width / 2.)
         .min(height / 2.);
-    let tone = match (dark, gauge) {
-        (false, false) => 0.065,
-        (true, false) => 0.08,
-        (false, true) => 0.075,
-        (true, true) => 0.11,
+    let tone = match (dark, style) {
+        (false, Bar::Progress) => 0.065,
+        (true, Bar::Progress) => 0.08,
+        (false, Bar::Gauge) => 0.075,
+        (true, Bar::Gauge) => 0.11,
+        (false, Bar::Compact) => 0.10,
+        (true, Bar::Compact) => 0.145,
     };
     w.paint_quad(fill(track, ink.opacity(tone)).corner_radii(radius));
     let border = |w: &mut Window, color: Hsla| {
@@ -470,7 +527,7 @@ fn bar(
                 .corner_radii(radius),
         )
     };
-    if !gauge {
+    if style == Bar::Progress {
         border(w, ink.opacity(if dark { 0.045 } else { 0.06 }));
     }
     if filled > px(0.) {
@@ -480,7 +537,7 @@ fn bar(
             w.paint_quad(fill(face, tint).corner_radii(radius));
         });
     }
-    if gauge {
+    if style == Bar::Gauge {
         border(w, Hsla::from(rgb(0)).opacity(0.13));
     }
 }
@@ -661,6 +718,26 @@ mod access {
 mod tests {
     use super::*;
     #[test]
+    fn compact_capacity_and_progress_share_the_full_track() {
+        let progress = GlassProgressView::new("download", "Download", 0.25)
+            .circular()
+            .compact_linear();
+        let gauge = GlassGauge::new("battery", "Battery", 20.0..=100., 80.).compact_linear();
+        assert!(progress.0.style == Style::Compact && gauge.0.style == Style::Compact);
+        assert!(!progress.0.gauge && gauge.0.gauge);
+        assert_eq!(Bar::Compact.layout_height(), 4.);
+        for (indicator, span) in [(progress.0, 72.), (gauge.0, 216.)] {
+            let fraction = indicator.scale.fraction(indicator.value);
+            assert_eq!(Bar::Compact.filled_width(288., fraction), span);
+        }
+        for width in [0., 1.5, 288.5] {
+            assert_eq!(Bar::Compact.filled_width(width, 0.), 0.);
+            assert_eq!(Bar::Compact.filled_width(width, 1.), width);
+            assert_eq!(Bar::Compact.filled_width(width, 0.5), width / 2.);
+        }
+    }
+
+    #[test]
     fn numeric_bar_follows_the_recorded_edge_without_restarting_on_repaint() {
         let mut bar = BarMotion::settled(240., 4., Duration::from_millis(500));
         let start = Instant::now();
@@ -745,17 +822,17 @@ mod tests {
             assert_eq!(GlassProgressView::new("p", "Download", value).0.value, 0.);
         }
         assert_eq!(GlassProgressView::new("p", "Download", 1.3).0.value, 1.);
-        assert_eq!(filled_width(240., 0., false), 4.);
-        assert_eq!(filled_width(2., 0., false), 2.);
-        assert_eq!(filled_width(240., 1., false), 239.);
+        assert_eq!(Bar::Progress.filled_width(240., 0.), 4.);
+        assert_eq!(Bar::Progress.filled_width(2., 0.), 2.);
+        assert_eq!(Bar::Progress.filled_width(240., 1.), 239.);
     }
     #[test]
     fn capacity_preserves_units_and_can_return_to_empty() {
         let gauge = GlassGauge::new("g", "Temperature", -40.0..=60., -15.).0;
         assert_eq!(gauge.value, -15.);
         assert_eq!(gauge.scale.fraction(gauge.value), 0.25);
-        assert_eq!(filled_width(240., 0., true), 0.);
-        assert_eq!(filled_width(240., 1., true), 240.);
+        assert_eq!(Bar::Gauge.filled_width(240., 0.), 0.);
+        assert_eq!(Bar::Gauge.filled_width(240., 1.), 240.);
     }
     #[test]
     #[should_panic(expected = "finite increasing range")]

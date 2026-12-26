@@ -20,7 +20,7 @@ import ScreenCaptureKit
                 return
             }
             var levels = [Int32]()
-            var steps = [0, 1, 25, 50, 73, 99, 100, 37, 0, 73, 25, 0]
+            var steps = mode == "compact" ? [0, 25, 75, 100, 0] : [0, 1, 25, 50, 73, 99, 100, 37, 0, 73, 25, 0]
             // Compare hue independently of the end caps. Keep the original
             // sequence intact for the standalone accessibility study.
             let tints: [Int32] = ProcessInfo.processInfo.environment["GLASS_CONTROL_TRACKING"] == "1"

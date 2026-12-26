@@ -286,6 +286,9 @@ impl Render for Specimen {
             let tint =
                 self.control_tone
                     .unwrap_or(if self.alternate { 0xf04f7a } else { 0xffb333 });
+            if std::env::var("GLASS_INDICATOR_ACTIVITY").as_deref() == Ok("compact") {
+                return indicators::compact(self.selection, window);
+            }
             return indicators::scene(self.selection, tint, self.progress);
         }
         if self.control == Control::Stepper {
