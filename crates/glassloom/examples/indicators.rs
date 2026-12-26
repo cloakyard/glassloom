@@ -149,7 +149,7 @@ impl Render for Example {
             println!("system motion reduced={}", cx.reduce_motion());
         }
         let content = if self.compact {
-            scene::compact(self.value, window)
+            scene::compact(self.value, window, false)
         } else if self.study {
             scene::scene(self.value, self.tint, self.mode)
         } else {

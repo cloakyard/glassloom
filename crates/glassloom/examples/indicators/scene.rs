@@ -84,7 +84,11 @@ pub fn scene(percent: usize, color: u32, mode: Mode) -> glassloom::gpui::Div {
 }
 
 /// Same 288 pt track and GroupBox backdrop as the iPhone and iPad value study.
-pub fn compact(percent: usize, window: &glassloom::gpui::Window) -> glassloom::gpui::Div {
+pub fn compact(
+    percent: usize,
+    window: &glassloom::gpui::Window,
+    plain: bool,
+) -> glassloom::gpui::Div {
     use glassloom::gpui::WindowAppearance;
     let dark = matches!(
         window.appearance(),
@@ -103,7 +107,12 @@ pub fn compact(percent: usize, window: &glassloom::gpui::Window) -> glassloom::g
     div()
         .size_full()
         .relative()
-        .bg(rgb(if dark { 0x1c1c1e } else { 0xf2f2f7 }))
+        .bg(rgb(match (plain, dark) {
+            (true, true) => 0,
+            (true, false) => 0xffffff,
+            (false, true) => 0x1c1c1e,
+            (false, false) => 0xf2f2f7,
+        }))
         .child(
             row(68.)
                 .child(GlassProgressView::new("download", "Download", fraction).compact_linear()),

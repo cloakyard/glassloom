@@ -299,7 +299,7 @@ impl Indicator {
                         tint.unwrap_or_else(|| {
                             rgb(match (style, dark) {
                                 (Style::Compact, false) => 0x0087fc,
-                                (Style::Compact, true) => 0x008ffc,
+                                (Style::Compact, true) => 0x0090fc,
                                 _ => 0x0088ff,
                             })
                             .into()
@@ -507,15 +507,17 @@ fn bar(
     let radius = px(if style == Bar::Gauge { 2. } else { 4. })
         .min(width / 2.)
         .min(height / 2.);
-    let tone = match (dark, style) {
-        (false, Bar::Progress) => 0.065,
-        (true, Bar::Progress) => 0.08,
-        (false, Bar::Gauge) => 0.075,
-        (true, Bar::Gauge) => 0.11,
-        (false, Bar::Compact) => 0.10,
-        (true, Bar::Compact) => 0.145,
+    // The same compact track has to work over the GroupBox and the
+    // plain page. Composite one neutral tint per appearance, as on Web.
+    let background = match (dark, style) {
+        (false, Bar::Progress) => ink.opacity(0.065),
+        (true, Bar::Progress) => ink.opacity(0.08),
+        (false, Bar::Gauge) => ink.opacity(0.075),
+        (true, Bar::Gauge) => ink.opacity(0.11),
+        (false, Bar::Compact) => Hsla::from(rgb(0x8e8e93)).opacity(0.24),
+        (true, Bar::Compact) => Hsla::from(rgb(0x787880)).opacity(0.36),
     };
-    w.paint_quad(fill(track, ink.opacity(tone)).corner_radii(radius));
+    w.paint_quad(fill(track, background).corner_radii(radius));
     let border = |w: &mut Window, color: Hsla| {
         // The Linux backend snaps any nonzero stroke to at least one
         // device pixel. Preserve the coverage of a half-point keyline.

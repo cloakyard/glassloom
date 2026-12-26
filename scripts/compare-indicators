@@ -25,8 +25,9 @@ export GLASS_INDICATORS_AX_CLIENT="$run/ax"
 # The compact reference comes from the mobile XCTest catalog.
 if [ "${GLASS_INDICATOR_ACTIVITY:-}" = compact ]; then
     for theme in light dark; do
-        mkdir -p "$run/$theme/gpui"
-        "$probe" --capture-indicators "$run/$theme/gpui" "$theme"
+        mkdir -p "$run/$theme/gpui" "$run/$theme/plain"
+        GLASS_INDICATOR_PLAIN=0 "$probe" --capture-indicators "$run/$theme/gpui" "$theme"
+        GLASS_INDICATOR_PLAIN=1 "$probe" --capture-indicators "$run/$theme/plain" "$theme"
     done
     exec "${PYTHON:-python3}" scripts/verify-indicators.py --compact "$run"
 fi

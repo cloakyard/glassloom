@@ -99,10 +99,14 @@ def compact_frames(root):
     report = dict(levels=levels)
     # See scripts/compare-catalog --measure-indicators. The three RGB
     # triplets correspond to the GroupBox, empty track and filled track.
-    colors = {"light": [[242, 242, 247], [218, 218, 223], [0, 135, 252]],
-              "dark": [[28, 28, 30], [61, 61, 65], [0, 144, 252]]}
-    for theme, (backdrop, track, tint) in colors.items():
-        folder = root/theme/"gpui"
+    colors = {
+        ("light", "gpui"): ([242, 242, 247], [218, 218, 223], [0, 135, 252]),
+        ("dark", "gpui"): ([28, 28, 30], [61, 61, 65], [0, 144, 252]),
+        ("light", "plain"): ([255, 255, 255], [228, 228, 229], [0, 135, 252]),
+        ("dark", "plain"): ([0, 0, 0], [43, 43, 46], [0, 144, 252]),
+    }
+    for (theme, surface), (backdrop, track, tint) in colors.items():
+        folder = root/theme/surface
         data = json.loads((folder/"input.json").read_text())
         assert data["levels"] == levels and data["scale"] == 2, data
         assert not any(data[k] for k in ("increaseContrast", "reduceTransparency", "reduceMotion"))
@@ -137,7 +141,8 @@ def compact_frames(root):
                                     fillWidthPt=np.count_nonzero(blue[16])/2,
                                     fill=patch(120, tint) if level else None,
                                     track=patch(600, track) if level < 100 else None))
-        report[theme] = dict(os=data["os"], scale=data["scale"], samples=samples)
+        surface = "grouped" if surface == "gpui" else surface
+        report.setdefault(theme, {})[surface] = dict(os=data["os"], scale=data["scale"], samples=samples)
     return report
 
 

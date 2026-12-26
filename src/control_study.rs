@@ -287,7 +287,8 @@ impl Render for Specimen {
                 self.control_tone
                     .unwrap_or(if self.alternate { 0xf04f7a } else { 0xffb333 });
             if std::env::var("GLASS_INDICATOR_ACTIVITY").as_deref() == Ok("compact") {
-                return indicators::compact(self.selection, window);
+                let plain = std::env::var("GLASS_INDICATOR_PLAIN").as_deref() == Ok("1");
+                return indicators::compact(self.selection, window, plain);
             }
             return indicators::scene(self.selection, tint, self.progress);
         }
