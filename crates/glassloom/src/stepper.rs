@@ -5,7 +5,7 @@ use crate::{
 };
 use gpui::{
     App, Bounds, Context, Corners, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton,
-    MouseMoveEvent, MouseUpEvent, PathBuilder, Pixels, Point, SharedString, Window,
+    MouseMoveEvent, MouseUpEvent, PathBuilder, Pixels, Point, SharedString, TouchPhase, Window,
     WindowAppearance, canvas, div, fill, point, prelude::*, px, rgb, rgba, size,
 };
 use std::{
@@ -54,11 +54,12 @@ impl Half {
     }
 }
 
-// A mouse press owns the repeat clock until release. Leaving either half
-// pauses it, while re-entering or crossing the seam retargets the next tick.
+// The contact owns the clock. Crossing between arrows changes the
+// direction, not the deadline. Mouse repeat keeps its fixed interval.
 struct Hold {
     over: Option<Half>,
     next: Instant,
+    touch_steps: Option<usize>,
 }
 
 impl Hold {
@@ -66,12 +67,32 @@ impl Hold {
         Self {
             over: Some(half),
             next: now + INITIAL_DELAY,
+            touch_steps: None,
+        }
+    }
+
+    fn touch(half: Half, down: Instant) -> Self {
+        Self {
+            over: Some(half),
+            next: down + Self::interval(Some(0)),
+            touch_steps: Some(0),
+        }
+    }
+
+    // Rounded median intervals from the SwiftUI 27.3 binding setter.
+    // Match ports/web/stepper.mjs across all three repeat speeds.
+    fn interval(steps: Option<usize>) -> Duration {
+        match steps {
+            None => INTERVAL,
+            Some(0..=4) => Duration::from_millis(502),
+            Some(5..=19) => Duration::from_millis(102),
+            Some(_) => Duration::from_millis(52),
         }
     }
 
     fn retarget(&mut self, over: Option<Half>, now: Instant) {
         if self.over.is_none() && over.is_some() && self.next <= now {
-            self.next = now + INTERVAL;
+            self.next = now + Self::interval(self.touch_steps);
         }
         self.over = over;
     }
@@ -81,9 +102,12 @@ impl Hold {
         if now < self.next {
             return None;
         }
-        self.next += INTERVAL;
+        if let Some(count) = &mut self.touch_steps {
+            *count += 1;
+        }
+        self.next += Self::interval(self.touch_steps);
         if self.next <= now {
-            self.next = now + INTERVAL;
+            self.next = now + Self::interval(self.touch_steps);
         }
         Some(half)
     }
@@ -94,16 +118,66 @@ struct State {
     bounds: Bounds<Pixels>,
     value: f64,
     hold: Option<Hold>,
+    pending_touch: Option<Instant>,
+    touch_bounds: Option<Bounds<Pixels>>,
     repeat: Option<gpui::Task<()>>,
     adjust: Option<(GlassValueRange, Adjust)>,
 }
 
 impl State {
     fn stop(&mut self, cx: &mut Context<Self>) {
+        self.pending_touch = None;
         self.repeat = None;
         if self.hold.take().is_some() {
             cx.notify();
         }
+    }
+
+    fn repeating_touch(&self) -> bool {
+        self.hold
+            .as_ref()
+            .is_some_and(|hold| hold.touch_steps.is_some())
+    }
+
+    // A stationary hold and a slide that crosses the seam before the
+    // long-press deadline share the same edit once GPUI grants ownership.
+    fn direct(
+        &mut self,
+        phase: TouchPhase,
+        at: Point<Pixels>,
+        w: &Window,
+        cx: &mut Context<Self>,
+    ) -> Option<(f64, Adjust)> {
+        let (scale, adjust) = self.adjust.clone()?;
+        let bounds = self.touch_bounds?;
+        let over = Half::at(bounds, at).filter(|_| at.x < bounds.right() && at.y < bounds.bottom());
+        let Some(half) = over else {
+            self.stop(cx);
+            return None;
+        };
+        let action = half.target(scale, self.value);
+        match phase {
+            TouchPhase::Started => {
+                let down = self.pending_touch.take()?;
+                let mut contact = Hold::touch(half, down);
+                contact.over = action.map(|_| half);
+                self.hold = Some(contact);
+                if action.is_some() {
+                    self.schedule(w, cx);
+                }
+                cx.notify();
+            }
+            TouchPhase::Moved => self.retarget(action.map(|_| half), w, cx),
+            TouchPhase::Ended => {
+                let tap = self.hold.as_ref().is_some_and(|h| h.touch_steps == Some(0));
+                self.stop(cx);
+                if tap {
+                    return action.map(|n| (n, adjust));
+                }
+            }
+            TouchPhase::Cancelled => self.stop(cx),
+        }
+        None
     }
 
     fn retarget(&mut self, over: Option<Half>, w: &Window, cx: &mut Context<Self>) {
@@ -160,6 +234,56 @@ impl State {
     }
 }
 
+fn direct_repeat(state: &gpui::Entity<State>, hit: gpui::Hitbox, w: &mut Window) {
+    let state = state.clone();
+    let handle = move |phase: TouchPhase,
+                       at: Point<Pixels>,
+                       drag: Option<&gpui::TouchDragEvent>,
+                       w: &mut Window,
+                       cx: &mut App| {
+        let s = state.read(cx);
+        if matches!(phase, TouchPhase::Started) {
+            // Leave early swipes to the surrounding scroll view. Only an
+            // actual crossing within the control can start a drag edit.
+            if s.hold.is_some()
+                || s.pending_touch.is_none()
+                || s.pending_touch != w.touch_preview_started_at(state.entity_id())
+                || !hit.is_hovered_at(at, w)
+                || w.default_prevented()
+            {
+                return;
+            }
+            if let Some(e) = drag {
+                let origin = Half::at(hit.bounds, e.start_position);
+                if origin == Half::at(hit.bounds, at)
+                    || !w.claim_touch_drag_along(e, gpui::Axis::Vertical)
+                {
+                    return;
+                }
+            }
+        } else if !s.repeating_touch() {
+            return;
+        }
+        let edit = state.update(cx, |s, cx| s.direct(phase, at, w, cx));
+        if let Some((value, adjust)) = edit {
+            adjust(Input::Pointer(value), w, cx);
+        }
+        w.prevent_default();
+        cx.stop_propagation();
+    };
+    let held = handle.clone();
+    w.on_mouse_event(move |e: &gpui::LongPressEvent, phase, w, cx| {
+        if phase.bubble() {
+            held(e.phase, e.position, None, w, cx);
+        }
+    });
+    w.on_mouse_event(move |e: &gpui::TouchDragEvent, phase, w, cx| {
+        if phase.bubble() {
+            handle(e.phase, e.position, Some(e), w, cx);
+        }
+    });
+}
+
 /// A controlled, two-part numeric stepper. Store the new value and notify the
 /// host view on change. The native-style resting appearance is the default.
 /// Call [`Self::strength`] to put live glass behind the arrows.
@@ -173,6 +297,7 @@ pub struct GlassStepper {
     focus: Option<FocusHandle>,
     strength: Option<f32>,
     touch_size: Option<gpui::Size<Pixels>>,
+    touch_repeat: bool,
     opaque: bool,
     change: Rc<dyn Fn(f64, &mut Window, &mut App)>,
 }
@@ -205,13 +330,23 @@ impl GlassStepper {
             focus: None,
             strength: None,
             touch_size: None,
+            touch_repeat: false,
             opaque: false,
             change: Rc::new(on_change),
         }
     }
+    /// Enable accelerating direct-touch holds. A short tap still commits
+    /// once at lift. Crossing between arrows changes repeat direction.
+    /// Leaving the target cancels further edits. Mouse timing is unchanged.
+    pub fn touch_repeat(mut self, enabled: bool) -> Self {
+        self.touch_repeat = enabled;
+        self
+    }
+
     /// Reserve a touch area split into equal upper and lower halves around
     /// the native face. A 44 × 88 area gives each action 44 × 44.
-    /// Crossing the seam cancels the tap. Holding never starts mouse repeat.
+    /// By default crossing the seam cancels the tap. Opt into accelerated
+    /// holds with [`Self::touch_repeat`] before setting this target.
     pub fn in_touch_target(mut self, size: gpui::Size<Pixels>) -> impl IntoElement {
         let scale = self.scale;
         let value = scale.snap(self.value);
@@ -273,6 +408,8 @@ impl RenderOnce for GlassStepper {
                 bounds: Default::default(),
                 value,
                 hold: None,
+                pending_touch: None,
+                touch_bounds: None,
                 repeat: None,
                 adjust: None,
             }
@@ -290,7 +427,7 @@ impl RenderOnce for GlassStepper {
             let next = state.update(cx, |s, cx| {
                 // Keyboard and accessibility take ownership even if the
                 // requested value is already displayed. Only the original
-                // mouse press and its timer may leave that hold armed.
+                // press and its timer may leave that hold armed.
                 if matches!(input, Input::Key(_) | Input::Set(_)) {
                     s.stop(cx);
                 }
@@ -304,6 +441,13 @@ impl RenderOnce for GlassStepper {
             }
         });
         let held = state.update(cx, |s, cx| {
+            if (s.repeating_touch() || s.pending_touch.is_some())
+                && (!self.touch_repeat
+                    || s.value != value
+                    || s.adjust.as_ref().is_some_and(|a| a.0 != scale))
+            {
+                s.stop(cx);
+            }
             s.value = value;
             s.adjust = Some((scale, adjust.clone()));
             if disabled {
@@ -349,10 +493,27 @@ impl RenderOnce for GlassStepper {
                     // Keep the preview, cancellation and release on one display
                     // link. A layer hint switches Metal into a separate AppKit
                     // transaction in the middle of a direct-contact sequence.
+                    let down = paint_state.clone();
+                    if self.touch_repeat {
+                        if paint_state.read(cx).touch_bounds != Some(hit.bounds) {
+                            paint_state.update(cx, |s, cx| {
+                                if s.repeating_touch() || s.pending_touch.is_some() {
+                                    s.stop(cx);
+                                }
+                                s.touch_bounds = Some(hit.bounds);
+                            });
+                        }
+                        direct_repeat(&paint_state, hit.clone(), w);
+                    }
                     crate::touch::on_stationary_contact(w, hit, move |at, w, cx| {
                         let half = if at.y < mid { Half::Up } else { Half::Down };
                         if half.available(scale, value) {
                             w.preview_touch(owner, usize::from(half == Half::Down), cx);
+                            if self.touch_repeat {
+                                down.update(cx, |s, _| {
+                                    s.pending_touch = w.touch_preview_started_at(owner)
+                                });
+                            }
                         }
                     });
                 }
@@ -369,8 +530,7 @@ impl RenderOnce for GlassStepper {
                 } else {
                     Hsla::from(rgb(if dark { 0xffffff } else { 0 }))
                 };
-                // A stationary touch and a mouse hold share the highlight
-                // and seam. Only the latter owns repeat and changes the value.
+                // Waiting touches and captured holds share one highlight.
                 let highlighted =
                     held.or_else(|| preview.filter(|h| !disabled && h.available(scale, value)));
                 let half_height = bounds.size.height / 2.;
@@ -444,7 +604,10 @@ impl RenderOnce for GlassStepper {
                     // first pressed repaint cannot leave auto-repeat armed.
                     let tracking = paint_state.clone();
                     w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
-                        if !phase.capture() || tracking.read(cx).hold.is_none() {
+                        if !phase.capture()
+                            || tracking.read(cx).hold.is_none()
+                            || tracking.read(cx).repeating_touch()
+                        {
                             return;
                         }
                         tracking.update(cx, |s, cx| {
@@ -614,6 +777,51 @@ mod tests {
         assert_eq!(press.tick(at(1870)), Some(Half::Down));
         assert_eq!(press.tick(at(1871)), None);
         assert_eq!(press.tick(at(1970)), Some(Half::Down));
+    }
+
+    #[test]
+    fn touch_holds_cross_the_seam_without_restarting_acceleration() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let mut hold = Hold::touch(Half::Up, start);
+        for (step, ms) in [(1, 502), (2, 1004), (3, 1506), (4, 2008), (5, 2510)] {
+            assert_eq!(hold.tick(at(ms - 1)), None);
+            assert_eq!(hold.tick(at(ms)), Some(Half::Up));
+            assert_eq!(hold.touch_steps, Some(step));
+        }
+        hold.retarget(Some(Half::Down), at(2560));
+        for n in 1..=15 {
+            let ms = 2510 + 102 * n;
+            assert_eq!(hold.tick(at(ms - 1)), None);
+            assert_eq!(hold.tick(at(ms)), Some(Half::Down));
+        }
+        hold.retarget(Some(Half::Up), at(4050));
+        for n in 1..=23 {
+            let ms = 4040 + 52 * n;
+            assert_eq!(hold.tick(at(ms - 1)), None);
+            assert_eq!(hold.tick(at(ms)), Some(Half::Up));
+        }
+        assert_eq!(hold.tick(at(5250)), None);
+        assert_eq!(hold.touch_steps, Some(43));
+        assert_eq!(hold.tick(at(7000)), Some(Half::Up));
+        assert_eq!(hold.tick(at(7001)), None);
+        assert_eq!(hold.tick(at(7052)), Some(Half::Up));
+    }
+
+    #[test]
+    fn a_paused_touch_preserves_the_first_deadline_and_skips_stalled_ticks() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let mut hold = Hold::touch(Half::Down, start);
+        hold.retarget(None, at(100));
+        hold.retarget(Some(Half::Up), at(265));
+        assert_eq!(hold.tick(at(501)), None);
+        assert_eq!(hold.tick(at(502)), Some(Half::Up));
+        hold.retarget(None, at(580));
+        assert_eq!(hold.tick(at(1500)), None);
+        hold.retarget(Some(Half::Down), at(1600));
+        assert_eq!(hold.tick(at(2101)), None);
+        assert_eq!(hold.tick(at(2102)), Some(Half::Down));
     }
 
     #[test]

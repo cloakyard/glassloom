@@ -58,6 +58,46 @@ RANGES = [
     (("cancel", 255, 77), 80),
 ]
 
+# Use the same ranges app and its three independent AX peers. Saturate
+# near a limit so a loaded host cannot produce an extra scheduled edit.
+STEPPER = [
+    (("initial",), 50),
+    (("down", 350, 70), 50),
+    (("up", 350, 70), 55, "stepper 55"),
+    (("ax-set", "Glass strength", 95), 95, "slider 95"),
+    (("down", 350, 70), 95),
+    (("hold",), 100, "stepper 100"),
+    (("still",), 100),
+    (("up", 350, 70), 100),
+    (("ax-set", "Glass strength", 5), 5, "slider 5"),
+    (("down", 350, 84), 5),
+    (("hold",), 0, "stepper 0"),
+    # A reverse tick can land either side of the intermediate AX snapshot.
+    (("move", 350, 70), (0, 5)),
+    (("move", 350, 71), 5, "stepper 5"),
+    (("cancel", 350, 70), 5),
+    (("still",), 5),
+    (("down", 350, 84), 5),
+    (("hold",), 0, "stepper 0"),
+    (("move", 350, 100), 0),
+    (("move", 350, 70), 0),
+    (("still",), 0),
+    (("up", 350, 70), 0),
+    (("down", 350, 70), 0),
+    (("hold",), 5, "stepper 5"),
+    (("ax-set", "Fine adjustment", 30), 30, "stepper 30"),
+    (("still",), 30),
+    (("up", 350, 70), 30),
+    (("down", 350, 70), 30),
+    (("down", 350, 84, 2), 30),
+    (("still",), 30),
+    (("up", 350, 84, 2), 30),
+    (("up", 350, 70), 30),
+    (("down", 350, 70), 30),
+    (("move", 350, 84), 30),
+    (("up", 350, 84), 25, "stepper 25"),
+]
+
 SWITCH = [
     (("initial",), 0),
     (("down", 168, 100), 0),
@@ -146,8 +186,8 @@ def parse_log(name, steps, lines):
     return frames
 
 
-def verify(name, frames):
-    steps = STUDIES[name]
+def verify(name, frames, steps=None):
+    steps = steps or STUDIES[name]
     if len(frames) != len(steps):
         raise ValueError((name, "expected frames", len(steps), "got", len(frames)))
     roles = {"ranges": {"Glass strength": "AXSlider", "Fine adjustment": "AXIncrementor",
@@ -157,6 +197,17 @@ def verify(name, frames):
              "menu": {"Layers": "AXMenuButton"}, "calendar": {}, "rows": {}, "touch_targets": {}, "touch_edit": {}}[name]
     for index, (frame, step) in enumerate(zip(frames, steps)):
         action, value, *callbacks = step
+        if steps is STEPPER:
+            # A callback must be reflected in all three AX values on that
+            # same frame. Exactly one repeat must arrive across the two moves.
+            if isinstance(value, tuple):
+                if frame["callbacks"]:
+                    callbacks = [f"stepper {value[1]}"]
+                    value = value[1]
+                else:
+                    value = value[0]
+            elif index and isinstance(steps[index-1][1], tuple) and frames[index-1]["callbacks"]:
+                callbacks = []
         if frame["action"] != list(action) or frame["callbacks"] != callbacks:
             raise ValueError((name, index, action, callbacks, frame))
         nodes = frame["accessibility"]
@@ -210,26 +261,29 @@ def verify(name, frames):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-recorded", action="store_true", help="grade saved observations without a Mac")
+    parser.add_argument("--stepper", action="store_true", help="exercise the opt-in direct stepper clock in ranges")
     args = parser.parse_args()
+    plans = {"ranges": STEPPER} if args.stepper else STUDIES
+    filename = "stepper.json" if args.stepper else "touch.json"
     os.chdir(ROOT)
     if args.check_recorded:
-        archive = ROOT / "evidence/interaction/touch/macos/touch.json"
+        archive = ROOT / "evidence/interaction/touch/macos" / filename
         recording = json.loads(archive.read_text())
-        for name in STUDIES:
-            verify(name, recording["studies"][name])
+        for name, steps in plans.items():
+            verify(name, recording["studies"][name], steps)
         return
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "touch.json").unlink(missing_ok=True)
+    (OUT / filename).unlink(missing_ok=True)
     subprocess.run(["scripts/prepare"], check=True)
     studies = {}
     with tempfile.TemporaryDirectory() as scratch:
         obj = str(Path(scratch) / "DirectTouch.o")
         subprocess.run(["xcrun", "clang", "-fobjc-arc", "-fmodules", "-c",
                         "reference/interaction/DirectTouch.m", "-o", obj], check=True)
-        for name, steps in STUDIES.items():
+        for name, steps in plans.items():
             subprocess.run(["cargo", "rustc", "--locked", "-p", "glassloom", "--example",
                             name, "--", "-C", f"link-arg={obj}"], check=True)
-            path = OUT / f"{name}.log"
+            path = OUT / ("stepper.log" if args.stepper else f"{name}.log")
             actions = [step[0] for step in steps[1:]]
             sequence = json.dumps(actions)
             # Allow the extra travel time in the fast scrolling study.
@@ -241,12 +295,12 @@ def main():
                 subprocess.run([f"target/debug/examples/{name}", "--study"], stdout=log, timeout=timeout,
                                env=dict(os.environ, GLASSLOOM_APPKIT_REPLAY=sequence, GLASS_TRACE_TOUCH_SCROLL="1"), check=True)
             studies[name] = parse_log(name, steps, path.read_text().splitlines())
-            verify(name, studies[name])
+            verify(name, studies[name], steps)
     result = dict(source="Simulated direct contacts sent to GPUIView", macOS=platform.mac_ver()[0],
                   arch=platform.machine(), revision=subprocess.check_output(
                       ["git", "rev-parse", "HEAD"], text=True).strip(),
                   run=os.getenv("GITHUB_RUN_ID"), studies=studies)
-    (OUT / "touch.json").write_text(json.dumps(result, indent=2) + "\n")
+    (OUT / filename).write_text(json.dumps(result, indent=2) + "\n")
 
 
 if __name__ == "__main__":

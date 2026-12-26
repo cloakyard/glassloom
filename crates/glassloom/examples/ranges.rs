@@ -68,6 +68,7 @@ impl Render for Example {
             change("stepper"),
         )
         .strength(strength)
+        .touch_repeat(true)
         .disabled(self.disable_stepper);
         let gauge = GlassGauge::new("gauge", "Current strength", self.range, self.value)
             .tint(rgb(0xffb65e));
