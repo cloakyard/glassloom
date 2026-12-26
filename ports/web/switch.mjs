@@ -1,4 +1,4 @@
-import {bindContact,controlFocus,sameBox} from "./contact.mjs";
+import {bindContact,controlFocus,sameBox,scrollAxes} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {createSpring} from "./spring.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
@@ -100,8 +100,11 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
     const slack = drag.touch ? excess/(2+4*Math.abs(excess)) : 0;
     motion.move(drag.position+slack,time);
   }
+  // Once a held thumb owns a vertical stroke, release still toggles.
+  // A swipe that started earlier cannot acquire the switch on its way up.
+  const retainPan = ({axis,afterHold}) => axis==="y" && drag?.heldThumb && afterHold;
   const cancel = bindContact(field,{
-    signal,coalesced:true,
+    signal,coalesced:true,retainPan,
     begin(e) {
       if (field.matches(":disabled") || motion.contrast) return false;
       const direction = win.getComputedStyle(field).direction==="rtl" ? -1 : 1;
@@ -109,12 +112,17 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
       if (span<=0) return false;
       if (e.pointerType==="touch") e.preventDefault();
       focusSource(e.pointerType);
+      const box = e.pointerType==="touch" && thumb.getBoundingClientRect();
+      const heldThumb = box && e.clientX>=box.left && e.clientX<=box.right && scrollAxes(field)?.y;
       const position = motion.press();
-      drag = {checked:field.checked,box:field.getBoundingClientRect(),position,from:position,direction,
+      drag = {heldThumb,checked:field.checked,box:field.getBoundingClientRect(),position,from:position,direction,
         factor:direction/span,touch:e.pointerType==="touch"};
     },
-    move({dx,axis,x},e,history) {
-      if (axis==="y" || motion.contrast || field.checked!==drag.checked || field.matches(":disabled") ||
+    move(contact,e,history) {
+      const {dx,axis,x} = contact;
+      const yieldPan = axis==="y" && (!drag.heldThumb || contact.afterHold===false ||
+        (e.type==="pointerup" && !retainPan(contact)));
+      if (yieldPan || motion.contrast || field.checked!==drag.checked || field.matches(":disabled") ||
           (win.getComputedStyle(field).direction==="rtl")!==(drag.direction<0) ||
           !sameBox(drag.box,field.getBoundingClientRect())) return cancel();
       if (axis!=="x") return;

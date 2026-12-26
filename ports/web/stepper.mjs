@@ -1,21 +1,4 @@
-import {bindContact,sameBox,watchGesture} from "./contact.mjs";
-
-// Snapshot the scrollable axes at contact down. Include distributed
-// controls and shadow hosts, but stop at a fixed panel over a long page.
-function scrollAxes(group) {
-  const doc = group.ownerDocument, win = doc.defaultView;
-  let x = false, y = false;
-  for (let el=group;el;el=el.assignedSlot ?? el.parentElement ?? el.getRootNode().host) {
-    const css = win.getComputedStyle(el), root = el===doc.scrollingElement;
-    // A visible root propagates the body's overflow to the viewport.
-    const overflow = root && css.overflowY==="visible" && doc.body ? win.getComputedStyle(doc.body) : css;
-    const canPan = mode=>mode==="auto" || mode==="scroll" || (root && mode==="visible");
-    x ||= canPan(overflow.overflowX) && el.clientWidth>0 && el.scrollWidth>el.clientWidth;
-    y ||= canPan(overflow.overflowY) && el.clientHeight>0 && el.scrollHeight>el.clientHeight;
-    if (root || css.position==="fixed" || (x && y)) break;
-  }
-  return x || y ? {x,y} : null;
-}
+import {bindContact,sameBox,scrollAxes,scrollHoldMs,watchGesture} from "./contact.mjs";
 
 // One number field owns the value, form reset, bounds and decimal lattice.
 // A mouse advances on press. A direct tap defaults to release in the
@@ -125,6 +108,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     },Math.max(0,Math.ceil(hold.next-win.performance.now())));
   }
   const cancel = bindContact(group,{
+    retainPan:touchRepeat && (()=>hold?.tracking),
     signal,
     begin(event,session) {
       const i = buttons.findIndex(b=>b.contains(event.target));
@@ -149,18 +133,19 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
       // Only the first deadline shifts in a scroll view. Subsequent ticks
       // and crossings retain the same contact clock as a standalone hold.
       hold = {boxes:buttons.map(b=>b.getBoundingClientRect()),over:i,mouse,value:field.value,
-        checkField,repeatingTouch,ticks:0,axes,armedAt:now+(axes ? 150 : 0)};
-      hold.next = hold.armedAt+(repeatingTouch ? interval(hold) : repeatDelay);
+        checkField,repeatingTouch,ticks:0,axes};
+      hold.next = now+(axes ? scrollHoldMs : 0)+(repeatingTouch ? interval(hold) : repeatDelay);
       buttons[i].setAttribute("data-gl-stepping","");
       if ((repeatingTouch || (mouse && step(i))) && !session.aborted && !signal.aborted) schedule();
       if (session.aborted || signal.aborted) clear();
     },
-    move({axis},event) {
+    move({axis,afterHold},event) {
       if (!available()) return cancel();
       if (hold.exited) return;
       if (hold.repeatingTouch && axis) {
         const pan = hold.axes?.[axis];
-        if (pan && win.performance.now()<hold.armedAt) return cancel();
+        if (pan && afterHold===undefined && event.type!=="pointerup") return;
+        if (pan && !afterHold) return cancel();
         hold.tracking = axis==="x" || pan;
       }
       const i = hold.boxes.findIndex(b=>event.clientX>=b.left && event.clientX<b.right &&
@@ -187,12 +172,6 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     },
     cancel:clear,
   });
-  // Pointer capture alone cannot keep a browser from starting a pan.
-  // Intercept only a cancelable, single-finger move on this stepper.
-  // The browser keeps early pans, multi-touch zoom and pointercancel.
-  if (touchRepeat) group.addEventListener("touchmove",event=>{
-    if (hold?.tracking && event.touches.length===1 && event.cancelable) event.preventDefault();
-  },{signal,passive:false});
   group.addEventListener("focusout",event=>{
     if (hold || !group.contains(event.relatedTarget)) cancel();
   },{signal});

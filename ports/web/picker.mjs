@@ -1,4 +1,4 @@
-import {bindContact,disabledRegion,sameBox,watchChoices} from "./contact.mjs";
+import {bindContact,disabledRegion,sameBox,scrollAxes,watchChoices} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
 
@@ -171,6 +171,7 @@ export function mountPicker(group, onChange, optics = {}) {
   }
   const cancelContact = bindContact(group, {
     signal: controller.signal, coalesced: segmented,
+    retainPan:segmented && (({axis,afterHold}) => axis==="y" && drag?.heldSegment && afterHold),
     begin(e,lifetime) {
       // A disabled option must leave keyboard focus on the current choice.
       e.preventDefault();
@@ -180,6 +181,7 @@ export function mountPicker(group, onChange, optics = {}) {
       // after touch. Preserve actual focus for keyboard handoff.
       if (segmented) group.toggleAttribute("data-gl-direct",e.pointerType!=="mouse");
       drag = {origin, over: origin, touch: e.pointerType === "touch",
+        heldSegment:segmented && origin===selected && e.pointerType==="touch" && scrollAxes(group)?.y,
         choices:watchChoices(group,cancelContact),
         box:group.getBoundingClientRect(), direction:win.getComputedStyle(group).direction==="rtl" ? -1 : 1};
       lifetime.addEventListener("abort",drag.choices.disconnect,{once:true});

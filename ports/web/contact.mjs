@@ -241,9 +241,35 @@ export function watchContact(element,event,options,interrupt) {
   return checkRemoval;
 }
 
+// Snapshot the scrollable axes at contact down. Include distributed
+// controls and shadow hosts, but stop at a fixed panel over a long page.
+export function scrollAxes(group) {
+  const doc = group.ownerDocument, win = doc.defaultView;
+  let x = false, y = false;
+  for (let el=group;el;el=el.assignedSlot ?? el.parentElement ?? el.getRootNode().host) {
+    const css = win.getComputedStyle(el), root = el===doc.scrollingElement;
+    // A visible root propagates the body's overflow to the viewport.
+    const overflow = root && css.overflowY==="visible" && doc.body ? win.getComputedStyle(doc.body) : css;
+    const canPan = mode=>mode==="auto" || mode==="scroll" || (root && mode==="visible");
+    x ||= canPan(overflow.overflowX) && el.clientWidth>0 && el.scrollWidth>el.clientWidth;
+    y ||= canPan(overflow.overflowY) && el.clientHeight>0 && el.scrollHeight>el.clientHeight;
+    if (root || css.position==="fixed" || (x && y)) break;
+  }
+  return x || y ? {x,y} : null;
+}
+
+// A slow start and a fast swipe can have the same dwell. The native
+// speed sweep separates them around 10 pt of travel and 150 ms of age.
+// Keep this decision separate from the 6 px axis lock used for edits.
+export const scrollHoldMs = 150;
+function measurePan(start,point) {
+  if (Math.max(Math.abs(point.clientX-start.x),Math.abs(point.clientY-start.y)) >= 10)
+    start.afterHold = point.timeStamp-start.downAt >= scrollHoldMs;
+}
+
 // A second finger revokes ownership until both contacts lift. Native button
 // activation owns taps. Grids can use implicit capture on the original cell.
-export function bindContact(element, {signal, begin, move, end, cancel, capture = true, coalesced = false}) {
+export function bindContact(element, {signal, begin, move, end, cancel, capture = true, coalesced = false, retainPan}) {
   const doc = element.ownerDocument;
   let contact, starting, suppress = false;
   function finish(event) {
@@ -289,7 +315,8 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     // already returned. Keep earlier samples for physics only. Hit testing,
     // layout reads and binding changes belong to the dispatched event.
     let history;
-    if (coalesced && event.type==="pointermove") {
+    const pendingPan = retainPan && start.touch && start.afterHold===undefined;
+    if ((coalesced || pendingPan) && event.type==="pointermove") {
       const points = event.getCoalescedEvents?.();
       if (points?.length) {
         let first = 0;
@@ -303,6 +330,13 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
           last.timeStamp===event.timeStamp);
         if (first<end) history = first===0 && end===points.length ? points : points.slice(first,end);
       }
+    }
+    if (pendingPan) {
+      if (history) for (const point of history) {
+        measurePan(start,point);
+        if (start.afterHold!==undefined) break;
+      }
+      if (start.afterHold===undefined) measurePan(start,event);
     }
     measure(start,event);
     move(start,event,history);
@@ -350,7 +384,8 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
           return;
         }
       }
-      contact = {id, x:event.clientX, y:event.clientY, dx:0, dy:0, axis:null, listeners, checkRemoval};
+      contact = {id, x:event.clientX, y:event.clientY, dx:0, dy:0, axis:null, listeners, checkRemoval,
+        touch:event.pointerType==="touch", downAt:event.timeStamp};
     } finally {
       starting = undefined;
       if (!contact) listeners.abort();
@@ -361,6 +396,14 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
       else update(contact,e);
     },options);
   },{signal});
+  // Capture keeps events on the control but does not stop a browser
+  // pan. Cancel only single-finger moves belonging to a retained grip.
+  // Leave early pans, a second contact and noncancelable moves alone.
+  if (retainPan) element.addEventListener("touchmove",event=>{
+    if (!contact?.touch || !contact.axis || !event.cancelable || event.touches.length!==1) return;
+    contact.checkRemoval();
+    if (contact && retainPan(contact)) event.preventDefault();
+  },{signal,passive:false});
   element.addEventListener("click",event => {
     if ((!suppress || event.detail === 0) && !disabledRegion(element)) return;
     event.preventDefault();

@@ -130,6 +130,7 @@ export async function checkContactConsumer(page,src) {
   try {
     await checkPanelInput(page,src);
     await checkSlottedControls(page,src);
+    await checkScrollHandoff(page,src);
     await checkIndicators(page);
     await checkReducedControls(page,src);
     await checkStepperRepeat(page,src);
@@ -518,6 +519,91 @@ async function checkReducedControls(page,src) {
   }
 }
 
+// The first decisive sample can precede delivery by an entire hold.
+// Check both pan ownership and the binding after capture ends.
+async function checkScrollHandoff(page,src) {
+  await page.evaluate(async src=>{
+    const {mountSwitch,mountPicker,mountTouchSlider} = await import(src);
+    const host = document.body.appendChild(document.createElement("div"));
+    host.style.cssText = "position:fixed;top:0;left:0;width:280px;z-index:2147483647";
+    const root = host.attachShadow({mode:"open"});
+    root.innerHTML = '<section style="height:190px;overflow:auto"><slot></slot><div style="height:400px"></div></section>';
+    const panel = root.firstChild;
+    host.innerHTML = '<span><input type="checkbox"></span>'+
+      '<div class="gl-segmented"><button role="radio">A</button><button role="radio">B</button></div>'+
+      '<input type="range" value="50" style="width:200px">';
+    const [box,group,range] = host.children, field = box.firstChild;
+    const toggle = mountSwitch(field,{spring:{duration:0}});
+    const changes = [];
+    field.onchange = () => changes.push(field.checked);
+    const picker = mountPicker(group,i=>changes.push(i));
+    picker.update(0);
+    const slider = mountTouchSlider(range);
+    range.oninput = () => changes.push(range.value);
+    function press(target,fraction=.5,pointerType="touch") {
+      const b = target.getBoundingClientRect();
+      function point(type,dy,ms) {
+        const event = new PointerEvent("pointer"+type,{bubbles:true,cancelable:true,composed:true,
+          isPrimary:true,pointerType,pointerId:17,clientX:b.left+b.width*fraction,clientY:b.top+b.height/2+dy});
+        Object.defineProperty(event,"timeStamp",{value:1000+ms});
+        return event;
+      }
+      target.dispatchEvent(point("down",0,0));
+      return {
+        move(ms,early) {
+          const event = point("move",-148,ms);
+          if (early) Object.defineProperty(event,"getCoalescedEvents",{value:()=>[
+            point("move",-7,120),point("move",-10,early),point("move",-24,210),
+          ]});
+          target.dispatchEvent(event);
+        },
+        pan(count=1,cancelable=true) {
+          const e = new Event("touchmove",{bubbles:true,cancelable,composed:true});
+          Object.defineProperty(e,"touches",{value:Array(count)});
+          return !target.dispatchEvent(e);
+        },
+        end(type="up") { target.dispatchEvent(point(type,-148,1600)); },
+      };
+    }
+    try {
+      for (const [target,fraction] of [[field,.25],[group.firstChild,.5],[range,.5],[range,.75]]) {
+        for (const early of [149,150]) {
+          const grip = press(target,fraction);
+          grip.move(720,early);
+          const keep = (target===range && fraction===.5) || early===150;
+          if (grip.pan()!==keep || grip.pan(2) || grip.pan(1,false))
+            throw Error("Wrong scroll handoff for "+target.tagName+" at "+early);
+          if (keep) {
+            panel.setAttribute("inert","");
+            panel.removeAttribute("inert");
+            if (grip.pan()) throw Error("Interrupted contact kept the scroll view");
+          }
+          grip.end();
+        }
+      }
+      for (const grip of [()=>press(group.lastChild),()=>press(field,.25,"pen")]) {
+        const contact = grip();
+        contact.move(720);
+        if (contact.pan()) throw Error("Unselected or indirect touch captured a pan");
+        contact.end("cancel");
+      }
+      if (changes.length || field.checked || range.value!=="50") throw Error("Pan or interruption edited a value");
+      for (const start of [.25,.75]) {
+        const contact = press(field,start);
+        contact.move(720);
+        if (!contact.pan()) throw Error("A fresh switch hold failed after a pan");
+        contact.end();
+        if (contact.pan()) throw Error("Completed switch captured the next pan");
+        field.dispatchEvent(new MouseEvent("click",{detail:1,bubbles:true,cancelable:true}));
+      }
+      if (field.checked || changes.join()!=="true,false") throw Error("Held switch committed incorrectly "+changes);
+    } finally {
+      for (const control of [toggle,picker,slider]) control.destroy();
+      host.remove();
+    }
+  },src);
+}
+
 // The control stays in light DOM. A panel wrapped around the slot can
 // interrupt the edit without moving or disabling the control itself.
 async function checkSlottedControls(page,src) {
@@ -697,8 +783,10 @@ async function checkStepperRepeat(page,src) {
     }
     function send(el,type,y=0,pointerType="touch") {
       const b = el.getBoundingClientRect();
-      el.dispatchEvent(new PointerEvent("pointer"+type,{bubbles:true,cancelable:true,composed:true,
-        pointerType,pointerId:5,isPrimary:true,clientX:b.left+b.width/2,clientY:b.top+b.height/2+y}));
+      const event = new PointerEvent("pointer"+type,{bubbles:true,cancelable:true,composed:true,
+        pointerType,pointerId:5,isPrimary:true,clientX:b.left+b.width/2,clientY:b.top+b.height/2+y});
+      Object.defineProperty(event,"timeStamp",{value:now});
+      el.dispatchEvent(event);
     }
     function prevented(count=1,cancelable=true) {
       const move = new Event("touchmove",{bubbles:true,cancelable});

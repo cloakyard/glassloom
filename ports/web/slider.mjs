@@ -1,4 +1,4 @@
-import {bindContact, disabledRegion, sameBox, watchGesture} from "./contact.mjs";
+import {bindContact, disabledRegion, sameBox, scrollAxes, watchGesture} from "./contact.mjs";
 import {createSpring,dragSpeed} from "./spring.mjs";
 import {editorDefaults} from "./editor-space.mjs";
 
@@ -429,8 +429,12 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     cancelContact();
     restore();
   }
+  // The thumb keeps an orthogonal drag immediately. A bare track
+  // shares the same scroll delay as a switch or selected segment.
+  const retainPan = ({axis,afterHold}) => axis===(vertical ? "x" : "y") &&
+    (track?.grip || (afterHold && track?.scrollable));
   const cancelContact = bindContact(field, {
-    signal,coalesced:!!onSample || touchThreshold!==0,
+    signal,coalesced:!!onSample || touchThreshold!==0,retainPan,
     begin(event,contact) {
       // On hybrid devices native pen dragging can stop at the down point.
       // Keep filtering compatibility events from a displaced finger until
@@ -471,6 +475,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
           return false;
         }
       }
+      if (finger && !candidate.grip) candidate.scrollable = scrollAxes(field)?.[vertical ? "x" : "y"];
       owner++;
       track = candidate;
       track.form?.addEventListener("reset",formReset);
@@ -547,7 +552,14 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       // tension from there, even when the last move was past the stop.
       if (finger && axis && track===active) onOverrun?.(active.overrun);
     },
-    end({axis},event) {
+    end(contact,event) {
+      const {axis} = contact;
+      // A held grip that never sought still gets its normal lift spring.
+      // An explicit down preview must instead roll back on a cross drag.
+      if (finger && retainPan(contact) && !track.edited && ownsTrack()) {
+        releaseTrack(event.timeStamp);
+        return false;
+      }
       // Returning the thumb to its starting value discards the whole
       // preview, including edits to any associated text or error message.
       if ((finger && axis && axis !== (vertical ? "y" : "x")) || !ownsTrack() ||
