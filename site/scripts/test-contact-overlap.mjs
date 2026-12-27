@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+
+// A new primary pointer can arrive before the previous one has lifted.
+// The switch uses the native mouse click. The stepper advances on down.
+export async function checkContactOverlap(page,src) {
+  const fixture = await page.evaluateHandle(async src=>{
+    const {mountSwitch,mountStepper} = await import(src);
+    const host = document.body.appendChild(document.createElement("div"));
+    host.style.cssText = "position:fixed;top:12px;left:12px;width:380px;z-index:99999";
+    host.innerHTML = '<span><input type="checkbox" role="switch"></span><input type="number" value="5">'+
+      '<span><button type="button">−</button><button type="button">+</button></span>';
+    const [field,number] = host.querySelectorAll("input");
+    const [minus,plus] = host.querySelectorAll("button");
+    const toggle = mountSwitch(field,{spring:{duration:0}});
+    const step = mountStepper(number,{decrement:minus,increment:plus,repeatDelay:10000});
+    const edits = [];
+    host.onchange = e=>edits.push(e.target===field ? field.checked : number.valueAsNumber);
+    return {controls:[field,plus],edits,destroy() { toggle.destroy(); step.destroy(); host.remove(); }};
+  },src);
+  try {
+    // Deliver actual mouse and touch events on the same element. Chromium
+    // sends a compatibility click even after a cancelled touch pointerdown.
+    if (page.context().browser().browserType().name()==="chromium") {
+      const session = await page.context().newCDPSession(page);
+      try {
+        for (const i of [0,1]) {
+          const point = await fixture.evaluate(({controls},i)=>{
+            const b = controls[i].getBoundingClientRect();
+            return {x:b.left+b.width/2,y:b.top+b.height/2};
+          },i);
+          await page.mouse.move(point.x,point.y);
+          await session.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
+          await page.mouse.click(point.x,point.y);
+          await session.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+          assert.deepEqual(await fixture.evaluate(f=>f.edits.splice(0)),[i ? 6 : true]);
+        }
+      } finally { await session.detach(); }
+    }
+    await fixture.evaluate(({controls,edits})=>{
+      for (const el of controls) for (const source of ["touch","pen"]) for (const late of [true,false]) {
+        const b = el.getBoundingClientRect();
+        const send = (pointerType,type)=>el.dispatchEvent(new PointerEvent(type,{
+          pointerType,pointerId:pointerType==="mouse" ? 1 : 8,isPrimary:true,bubbles:true,cancelable:true,
+          clientX:b.left+b.width/2,clientY:b.top+b.height/2,
+        }));
+        const lift = pointerType=>{
+          send(pointerType,"pointerup");
+          // Compatibility clicks need not carry a pointer ID.
+          el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1}));
+        };
+        send(source,"pointerdown");
+        if (!late) send(source,"lostpointercapture");
+        send("mouse","pointerdown");
+        if (!late) lift(source);
+        lift("mouse");
+        if (late) lift(source);
+        if (edits.splice(0).length!==1) throw Error("Overlapping "+source+" activation");
+        // No old guard may suppress the next reuse or assistive activation.
+        send(source,"pointerdown");
+        lift(source);
+        el.click();
+        if (edits.splice(0).length!==2) throw Error("Lost follow-up "+source+" activation");
+      }
+    });
+  } finally {
+    await fixture.evaluate(f=>f.destroy());
+    await fixture.dispose();
+  }
+}

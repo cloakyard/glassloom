@@ -304,7 +304,22 @@ function contactSamples(event) {
 // activation owns taps. Grids can use implicit capture on the original cell.
 export function bindContact(element, {signal, begin, move, end, cancel, capture = true, coalesced = false, retainPan}) {
   const doc = element.ownerDocument;
-  let contact, starting, suppress = false;
+  let contact, starting, interrupted, suppress = false;
+  // A mouse can take over while the revoked touch is still down, or
+  // vice versa. Keep only one primary ID per type, even if a browser
+  // loses the release or reuses the ID on its next press.
+  function revoke(type,id) {
+    (interrupted ??= new Map()).set(type,id);
+    suppress = true;
+  }
+  element.addEventListener("pointerup",event => {
+    // WebKit reports a touch click as a mouse click. Resolve ownership
+    // on the preceding pointerup while the original ID is still known.
+    if (event.isPrimary && interrupted?.get(event.pointerType)===event.pointerId) {
+      interrupted.delete(event.pointerType);
+      suppress = true;
+    }
+  },{signal,capture:true});
   function finish(event,stamp) {
     if (!contact) return starting?.abort();
     const start = contact;
@@ -326,7 +341,7 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     start.listeners.abort();
     if (capture && element.hasPointerCapture(start.id)) element.releasePointerCapture(start.id);
     if (!event || !element.isConnected) {
-      suppress = true;
+      revoke(start.pointerType,start.id);
       cancel(stamp);
       return;
     }
@@ -378,9 +393,11 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
   }
   element.addEventListener("pointerdown",event => {
     if (!event.isPrimary || event.button !== 0 || contact || starting || auxiliaryPen(event)) return;
+    const {pointerType:type,pointerId:id} = event;
+    interrupted?.delete(type);
     if (disabledRegion(element)) {
       // A disabled panel can reopen before the compatibility click.
-      suppress = true;
+      revoke(type,id);
       event.preventDefault();
       return;
     }
@@ -390,7 +407,6 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     const listeners = starting = new AbortController();
     const options = {signal:listeners.signal, capture:true};
     const interrupt = stamp => finish(undefined,stamp);
-    const id = event.pointerId;
     try {
       const checkRemoval = watchContact(element,event,options,interrupt);
       doc.addEventListener("pointerup",e => {
@@ -407,7 +423,7 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
       if (begin(event,listeners.signal,scroll) === false || signal.aborted) return;
       checkRemoval();
       if (listeners.signal.aborted || !element.isConnected) {
-        suppress = true;
+        revoke(type,id);
         cancel();
         return;
       }
@@ -415,13 +431,13 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
       if (capture && event.isTrusted) {
         try { element.setPointerCapture(id); }
         catch (error) {
-          suppress = true;
+          revoke(type,id);
           cancel();
           if (error.name !== "NotFoundError") throw error;
           return;
         }
       }
-      contact = {id, x:event.clientX, y:event.clientY, dx:0, dy:0, axis:null, listeners, checkRemoval,
+      contact = {id, pointerType:type, x:event.clientX, y:event.clientY, dx:0, dy:0, axis:null, listeners, checkRemoval,
         touch,scroll,downAt:event.timeStamp};
     } finally {
       starting = undefined;

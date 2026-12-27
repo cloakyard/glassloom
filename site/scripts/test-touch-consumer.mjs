@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {checkContactOverlap} from "./test-contact-overlap.mjs";
 
 // Native ranges can seek through Touch Events despite a rejected
 // pointerdown. Use the browsers' tap and mouse paths, including release.
@@ -69,6 +70,7 @@ async function checkRangeOwnership(page,src) {
 // Keep the binding unchanged through a drag, including a reversal. Read
 // actual ink from the optical layers before and after the thumb lands.
 export async function checkSwitchAndPicker(page,src) {
+  await checkContactOverlap(page,src);
   await checkRangeOwnership(page,src);
   const result = await page.evaluate(async src => {
     const {mountSwitch,mountPicker,mountTouchSlider,lensParameters} = await import(src);
