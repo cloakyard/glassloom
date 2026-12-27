@@ -1,5 +1,6 @@
-"""Compare standard Metal wheel input and redraws after the last position reaches the display."""
+"""Compare standard or ordered Metal wheel input and redraws during pauses."""
 from functools import partial
+from statistics import median
 
 from frame_study import capture_case, check_pacing, grade, misses_latency, p95, timestamp, warmup_metrics
 from paired_frames import paired_cases, run_study, verify_runs
@@ -13,8 +14,8 @@ def sequence():
     return paired_cases([(w, mode, hz) for w, mode in WINDOWS for hz in (120, 60)])
 
 
-def capture_run(path, binary, width, mode, hz):
-    capture_case(path, binary, width, 24, mode, hz, wheel=True, layer="0")
+def capture_run(path, binary, width, mode, hz, *, ordered=False):
+    capture_case(path, binary, width, 24, mode, hz, wheel=True, layer="ordered" if ordered else "0")
 
 
 def resume_summary(trace, queued, starts, first, submitted, missing):
@@ -52,12 +53,21 @@ def resume_summary(trace, queued, starts, first, submitted, missing):
     return summaries
 
 
-def measure(trace, width, mode, hz, *, resumes=False):
+def measure(trace, width, mode, hz, *, resumes=False, ordered=False):
     """Count every submission, but time only the first presentation of each distinct update."""
     assert (width, mode) in WINDOWS and hz in (60, 120)
-    assert "layer" not in trace and "metal_link" not in trace, "Unexpected layer hint or display driver"
+    assert "metal_link" not in trace, "Unexpected display driver"
     result = grade(trace, width, 24, mode, hz, wheel=True, record_failed_delivery=True)
     check_pacing(trace, "standard")
+    if ordered:
+        # The ordered path accepts every wake on the existing display queue.
+        # It must not switch to AppKit layer callbacks or recreate the link.
+        layer = trace.get("layer")
+        expected = dict(requests=144, callbacks=0, created=0, dropped=0, live_start=1, live_end=1)
+        assert layer == expected and all(type(v) is int for v in layer.values()), "Expected ordered input"
+        result["layer"] = layer
+    else:
+        assert "layer" not in trace, "Unexpected input hint"
     starts = {i: t for i, t, _ in trace["updates"]}
     wheels = trace["wheel_queued"]
     assert [i for i, _ in wheels] == list(starts), "Missing or reordered wheel events"
@@ -141,8 +151,8 @@ def measure(trace, width, mode, hz, *, resumes=False):
                 post_gpu_p95_ms=visible_p95(lambda i, r: r["presented"]-r["gpu_end"]))
 
 
-def verify(root, *, resumes=False):
-    report = verify_runs(root, sequence, partial(measure, resumes=resumes))
+def verify(root, *, resumes=False, ordered=False):
+    report = verify_runs(root, sequence, partial(measure, resumes=resumes, ordered=ordered))
     sizes = {}
     for row in report["runs"]:
         key, size = (row["width"], row["mode"]), row["pixels_per_draw"]
@@ -152,7 +162,9 @@ def verify(root, *, resumes=False):
 
 def main():
     report = run_study(__doc__, sequence, capture_run, verify, experiments=[
-        ("--resumes", partial(verify, resumes=True), "grade diagnostic probes with five planned idle gaps")
+        ("--resumes", capture_run, partial(verify, resumes=True), "five planned idle gaps with standard input"),
+        ("--ordered-resumes", partial(capture_run, ordered=True), partial(verify, resumes=True, ordered=True),
+         "five planned idle gaps with the ordered input hint")
     ])
     for hz in (120, 60):
         for build in ("before", "after"):
@@ -162,6 +174,15 @@ def main():
                   f"{sum(r['post_display_repeats'] for r in tails)} post-display repeats in {len(tails)} "
                   f"timed endpoints · {sum(r['post_display_gpu_ms'] for r in tails):.1f} ms GPU · "
                   f"{sum(r['within_budget'] for r in rows)}/{len(rows)} within budget")
+            if "resumes" in rows[0]:
+                holds = [r["resumes"][-1] for r in rows]
+                first = sum(h["first_visible_step"] == h["held_step"] + 1 for h in holds)
+                times = [h["first_visible_ms"] for h in holds if h["first_visible_ms"] is not None]
+                latency = f"{median(times):.2f} ms" if times else "unavailable"
+                print(f"  {holds[0]['requested_ms']} ms hold · {first}/{len(holds)} first steps shown · "
+                      f"median first change {latency} across {len(times)} timed returns · "
+                      f"{sum(h['held_repeats'] for h in holds)} repeats · "
+                      f"{sum(h['held_repeat_gpu_ms'] for h in holds):.2f} ms GPU")
 
 
 if __name__ == "__main__":

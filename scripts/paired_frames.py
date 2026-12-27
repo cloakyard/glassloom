@@ -75,10 +75,11 @@ def run_study(description, sequence, capture_run, verify, *, experiments=()):
     action.add_argument("--check-recorded", action="store_true")
     if experiments:
         modes = parser.add_mutually_exclusive_group()
-        for flag, grader, help_text in experiments:
-            modes.add_argument(flag, dest="grader", action="store_const", const=grader, help=help_text)
-    parser.set_defaults(grader=verify)
+        for flag, capture, grader, help_text in experiments:
+            modes.add_argument(flag, dest="study", action="store_const", const=(capture, grader), help=help_text)
+    parser.set_defaults(study=(capture_run, verify))
     args = parser.parse_args()
+    capture_run, verify = args.study
     if args.capture:
         probes = dict(zip(("before", "after"), (p.resolve(strict=True) for p in args.capture), strict=True))
         hashes = probe_hashes(probes)
@@ -91,7 +92,7 @@ def run_study(description, sequence, capture_run, verify, *, experiments=()):
             receipts.append(receipt(args.root / name, hashes[build]))
         assert hashes == probe_hashes(probes), "Probe changed during capture"
         (args.root / "captures.json").write_text(json.dumps(receipts, indent=2) + "\n")
-    report = args.grader(args.root)
+    report = verify(args.root)
     dest = args.root / "results.json"
     if args.check_recorded:
         assert json.loads(dest.read_text()) == report

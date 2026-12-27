@@ -144,7 +144,8 @@ impl Pacing {
         let frame = Presentation::default();
         if matches!(self.tracking, Tracking::OrderedDraw) {
             self.scene = Some(frame.clone());
-            self.idle_refresh = None;
+            // Match the standard idle opportunity (50 ms quiet + 850 ms).
+            self.idle_refresh = Some(Instant::now() + Duration::from_millis(900));
         }
         self.tracking = Tracking::Submitted {
             frame: frame.clone(),
@@ -277,6 +278,38 @@ mod tests {
         p.set_enabled(true);
         p.receipt().unwrap().presented(4.);
         assert!(!p.repeat_at(true, late));
+    }
+
+    #[test]
+    fn ordered_input_gets_one_late_refresh_only_for_the_same_idle_scene() {
+        let mut p = Pacing::default();
+        assert!(p.request_ordered());
+        assert!(!p.advanced_tick());
+        p.invalidate();
+        let start = Instant::now();
+        p.receipt().unwrap().presented(1.);
+        let due = p.idle_refresh.unwrap();
+        assert!(due >= start + Duration::from_millis(900));
+        assert!(due <= Instant::now() + Duration::from_millis(900));
+        assert!(!p.advanced_tick());
+        for _ in 0..3 {
+            assert!(!p.repeat_at(true, || due - Duration::from_millis(1)));
+        }
+        assert!(!p.repeat_at(false, || due));
+        assert!(p.repeat_at(true, || due));
+        p.receipt().unwrap().presented(0.);
+        assert!(!p.repeat_at(true, || due + Duration::from_millis(50)));
+
+        assert!(p.request_ordered());
+        assert!(!p.advanced_tick());
+        p.invalidate();
+        p.receipt().unwrap().presented(2.);
+        let next = p.idle_refresh.unwrap();
+        assert!(!p.advanced_tick());
+        assert!(p.request_ordered());
+        assert!(!p.repeat_at(true, || next));
+        p.invalidate();
+        assert!(p.idle_refresh.is_none());
     }
 
     #[test]

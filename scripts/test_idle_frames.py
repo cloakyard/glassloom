@@ -36,6 +36,25 @@ def resumes(trace):
 
 
 class IdleFrames(unittest.TestCase):
+    def test_ordered_resumes_require_all_wakes_without_layer_callbacks(self):
+        with patch("idle_frames.capture_case") as capture:
+            capture_run("trace", "probe", 1920, "independent", 120, ordered=True)
+            capture.assert_called_once_with("trace", "probe", 1920, 24, "independent", 120,
+                                            wheel=True, layer="ordered")
+        trace = paused()
+        with self.assertRaisesRegex(AssertionError, "ordered input"):
+            measure(trace, 1920, "independent", 120, resumes=True, ordered=True)
+        trace["layer"] = ordered()["layer"]
+        with self.assertRaisesRegex(AssertionError, "input hint"):
+            resumes(trace)
+        row = measure(trace, 1920, "independent", 120, resumes=True, ordered=True)
+        self.assertEqual(row["resumes"][-1]["first_visible_step"], 121)
+        for field, wrong in (("requests", 143), ("callbacks", 1), ("created", 1),
+                             ("dropped", 1), ("live_start", 2), ("live_end", True)):
+            with self.subTest(field=field), self.assertRaisesRegex(AssertionError, "ordered input"):
+                sample = dict(trace, layer={**trace["layer"], field: wrong})
+                measure(sample, 1920, "independent", 120, resumes=True, ordered=True)
+
     def test_resumes_exclude_idle_gaps_and_count_held_draws_before_enqueue(self):
         trace = paused({24: 123, 120: 1590})
         rows = trace["drawables"]

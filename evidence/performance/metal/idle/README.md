@@ -4,7 +4,9 @@ A focused GPUI window can repeat its last scene for one second after input. This
 
 The revised [shared Metal scheduler](../../../../patches/glass_pacing.rs) retains the usual boost during continuous input. After 50 ms without input, or at startup, it asks Metal to confirm a repeat of the current scene. Once one reaches the screen, the renderer skips continuous redraws and allows one more refresh 850 ms after the first idle attempt, while the original boost is still active. No timer extends that interval. A pointer move that changes nothing preserves the receipt. A dirty draw, explicit presentation, resize or replacement layer still takes precedence. A late callback for another image cannot retire this one.
 
-This change applies to standard Metal windows. The opt-in confirmed policy still checks each draw. A successful ordered input draw keeps its separate confirmation guard. On a two-drawable window an app requesting an ordered redraw in the same handler as a smooth slider now shares one queued wake. The last request still selects the guard. The [unit tests](../../../../patches/glass_pacing.rs) cover both request orders. These wheel studies use neither input hint.
+This change applies to standard Metal windows. The opt-in confirmed policy still checks each draw. A successful ordered input draw keeps its separate confirmation guard. On a two-drawable window an app requesting an ordered redraw in the same handler as a smooth slider now shares one queued wake. The last request still selects the guard. The [unit tests](../../../../patches/glass_pacing.rs) cover both request orders. The original wheel studies below use neither input hint.
+
+The [ordered input follow-up](ordered/README.md) tested the same five pauses with an explicit input hint. One refresh 900 ms after the ordered draw restored all 24 missing positions after 1.5 seconds. Total measured GPU time rose 2.5%.
 
 ## After the last change
 
