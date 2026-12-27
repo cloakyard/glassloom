@@ -3,13 +3,15 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
+import runpy
 import struct
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "evidence/macos/inspection"
-ARCHIVES = [BASE / name / "replays.json" for name in ("controls", "contacts", "selection", "momentum")]
+ARCHIVES = [BASE / name / "replays.json" for name in ("controls", "contacts", "selection", "momentum", "handoff")]
 CONTACTS = {"native/command": {"lost-burst"},
             "native/strength": {"restart-inside", "restart-outside", "touch-far", "touch-reverse",
                                 "touch-cancel", "touch-retry"},
@@ -19,6 +21,9 @@ SELECTION = {"native/check": {"click", "key-toggle", "touch-tap", "lost-burst", 
 GLIDES = {"fast-right", "fast-left", "slow-right", "slow-left"}
 TIMELINE = {"native/timeline": GLIDES | {"precise", "stepped", "reduced", "rail", "cancel", "return",
                                         "regrip", "keyboard", "escape", "correction", "deactivate", "resize"}}
+HANDOFF = {"native/timeline": {"pickup", "pickup-return", "glide-regrip", "glide-keyboard",
+                               "glide-correction", "glide-escape", "glide-disable", "glide-resize",
+                               "glide-deactivate", "glide-reduced"}}
 REGRESSIONS = {"native/views": ("release", 1), "native/range": ("cancel", 2)}
 # Preserve the scope of this study even when the live catalog grows.
 SCENARIOS = {"native/scroll": 3, "native/range": 8, "native/command": 6,
@@ -246,6 +251,83 @@ def verify_timeline(name, frames):
             and steps["final"]["regions"] == regions, f"{name} stages or resting cap")
 
 
+def verify_handoff(name, frames, timeline_glide):
+    """Check the archived predictions independently of the recorded pass flags."""
+    steps = {p["stage"]: p for p in frames}
+    pickup = name.startswith("pickup")
+    if name == "pickup-return":
+        require(list(steps) == ["initial", "press", "drag", "move", "reverse", "lift", "final"]
+                and frames[0]["image"] == frames[-1]["image"], "pickup did not return")
+    else:
+        # The benchmark brackets the analytic spring sample using the event
+        # clock and checks each takeover against that published fraction.
+        timeline_glide(name, frames)
+
+    def contact(phase, x, ms, finger=1):
+        return dict(kind="contact", args=dict(id=finger, phase=phase, x=x, y=100, timestampMs=ms))
+
+    offset = 4 if pickup else 0
+    inputs = {
+        "initial": dict(kind="initial"), "press": contact("down", 180 + offset, 1000),
+        "drag": contact("move", 213 + offset, 1500), "move": contact("move", 223 + offset, 1533),
+        "reverse": contact("move", 184, 1566), "lift": contact("up", 223 + offset, 1533),
+        "glide": dict(kind="wait-ms", args=100), "handoff": dict(kind="wait-ms", args=16),
+        "drag-again": contact("move", 180, 1790, 2), "abort": contact("cancel", 180, 1800, 2),
+        "key": dict(kind="arrow-right"), "correct": dict(kind="set-percent", args=25),
+        "escape": dict(kind="escape"), "disable": dict(kind="disable"), "reduce": dict(kind="reduce-motion"),
+        "deactivate": dict(kind="deactivate"), "reactivate": dict(kind="reactivate"),
+        "resize": dict(kind="resize", args=180), "final": dict(kind="wait-ms", args=500),
+    }
+    if name == "pickup-return":
+        inputs["lift"] = contact("up", 184, 1566)
+    elif name == "glide-regrip":
+        inputs["regrip"] = contact("down", math.floor(54.5 + steps["glide"]["value"] * 252), 1700, 2)
+    actions = {"press": ["begin"], "drag": ["drag-started", "drag-moved"], "move": ["drag-moved"],
+               "reverse": ["drag-moved"], "lift": ["drag-ended"], "regrip": ["begin"],
+               "drag-again": ["drag-started", "drag-moved"], "abort": ["drag-cancelled"]}
+    drag = 23 if pickup else 33
+    fixed = {"initial": (0, 0, []), "press": (0, 0, []), "drag": (drag, 1, [True]),
+             "move": (drag + 10, 2, [True]), "lift": (drag + 10, 2, [True])}
+    if name == "pickup-return":
+        fixed.update(reverse=(0, 3, [True]), lift=(0, 3, [True, False]), final=(0, 3, [True, False]))
+    elif name == "pickup":
+        fixed["final"] = (53, 4, [True, False])
+    for p in frames:
+        stage = p["stage"]
+        predicted = p["expected"]
+        value, rail = p["value"], p["railPt"]
+        center = 180 + rail * (value - .5)
+        require(p["input"] == inputs[stage] and p.get("actions", []) == actions.get(stage, [])
+                and p["changes"] == predicted["changes"] and abs(p["capCenterPt"] - center) <= .75
+                and p["differentFromInitial"] == (p["image"] != frames[0]["image"]),
+                f"{name} {stage} contact or cap")
+        if stage in fixed:
+            distance, changes, edits = fixed[stage]
+            require(rail == 252 and abs(center - 180 - distance) < .001
+                    and p["changes"] == changes and p["edits"] == edits, f"{name} {stage} pickup")
+        if stage == "glide":
+            def bound(ms, tolerance):
+                t = ms / 1000
+                omega = math.tau / .35
+                distance = 20 + ((.25 * 10 / .033 - omega * 20) * t - 20) * math.exp(-omega * t)
+                return steps["lift"]["value"] + (distance + tolerance) / 252
+
+            bounds = [bound(p["glideMs"], -.001), bound(min(450, p["atMs"] - steps["move"]["atMs"]), .001)]
+            require(len(predicted["valueRange"]) == len(predicted["capCenterRangePt"]) == 2
+                    and all(abs(x - v) < 1e-12 and abs(c - (54 + 252 * v)) < 1e-9
+                            for x, c, v in zip(predicted["valueRange"], predicted["capCenterRangePt"], bounds)),
+                    f"{name} glide interval")
+        else:
+            require(abs(predicted["value"] - value) < 1e-12 and abs(predicted["capCenterPt"] - center) < 1e-9,
+                    f"{name} {stage} prediction")
+    final = frames[-1]
+    x = math.floor(180.5 + final["railPt"] * (final["value"] - .5))
+    regions = {"originCap": {"bounds": [177, 94, 183, 96], "changed": x != 180}}
+    if x != 180:
+        regions["settledCap"] = {"bounds": [x - 3, 94, x + 3, 96], "changed": True}
+    require(not final["lenses"] and final["regions"] == regions, f"{name} resting cap")
+
+
 def verify(path):
     doc = json.loads(path.read_bytes())
     require((doc["schema"], doc["phase"], doc["backend"]) == (1, "replay", "macos"), "wrong archive")
@@ -262,9 +344,16 @@ def verify(path):
     if "before" not in doc:
         # This is a new fixture with no recorded original failure.
         require(not settings["reducedMotion"], "timeline needs moving controls")
-        used = verify_batch(doc["after"], False, TIMELINE)
-        for name, report in doc["after"]["scenes"]["native/timeline"]["scenarios"].items():
-            verify_timeline(name, report["checkpoints"])
+        reports = doc["after"]["scenes"]["native/timeline"]["scenarios"]
+        if "pickup" in reports:
+            used = verify_batch(doc["after"], False, HANDOFF)
+            benchmark = runpy.run_path(str(ROOT / "scripts/measure-inspect-suite.py"))
+            for name, report in reports.items():
+                verify_handoff(name, report["checkpoints"], benchmark["timeline_glide"])
+        else:
+            used = verify_batch(doc["after"], False, TIMELINE)
+            for name, report in reports.items():
+                verify_timeline(name, report["checkpoints"])
         originals = 0
     else:
         if "native/check" in doc["before"]["scenes"]:
