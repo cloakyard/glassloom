@@ -189,6 +189,44 @@ class TabletRepeatTests(unittest.TestCase):
 
 
 class TabletDragTests(unittest.TestCase):
+    def test_timed_take_preserves_crop_indices_and_uses_app_receipts(self):
+        drag = runpy.run_path(str(Path(__file__).with_name("check-tablet-drag.py")))
+        source = drag["NATIVE"] / "timed/one"
+        with (source / "lens.csv").open() as f:
+            crops = list(csv.DictReader(f))
+        # The second gesture starts partway through the strip. Neither idle
+        # crop belongs to it, and no sampled frame needs to coincide with lift.
+        rows, start, turn, lift, contacts = drag["native_take"](source, 2, True)
+        trace = json.loads((source / "replay.json").read_text())[1]
+        self.assertEqual((start, lift), (contacts[1][0], contacts[-1][0]))
+        self.assertNotEqual(lift, contacts[-1][3])  # UITouch has a separate clock.
+        self.assertEqual(turn, next(b[0] for a, b in zip(contacts, contacts[1:]) if b[1] < a[1]))
+        for (crop, row), (frame, time, _, _) in zip(rows, trace["frames"], strict=True):
+            self.assertEqual(int(crops[crop]["frame"]), frame)
+            self.assertAlmostEqual(row["ms"], time-lift, delta=.00501)
+        self.assertEqual(drag["milliseconds"](-1.125), -1.13)
+
+    def test_timed_trace_rejects_mismatched_clock_or_native_crop(self):
+        drag = runpy.run_path(str(Path(__file__).with_name("check-tablet-drag.py")))
+        source = drag["NATIVE"] / "timed/one"
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            shutil.copy(source / "lens.csv", target)
+            for field in ("receipt", "frame", "time", "contour"):
+                replay = json.loads((source / "replay.json").read_text())
+                take = replay[0]
+                if field == "receipt":
+                    take["contacts"][1][0] = 0
+                elif field == "frame":
+                    take["frames"][0][0] += 1
+                elif field == "time":
+                    take["frames"][1][1] = take["frames"][0][1]
+                else:
+                    take["frames"][-1][3] += 1
+                (target / "replay.json").write_text(json.dumps(replay))
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    drag["native_take"](target, 1, True)
+
     def test_mutated_turns_cannot_pass(self):
         drag = runpy.run_path(str(Path(__file__).with_name("check-tablet-drag.py")))
         folder = drag["WEB"]

@@ -30,7 +30,10 @@ h2{font-size:17px;margin:0;letter-spacing:-.02em}
 .line{height:14px;margin:8px 0 9px;background:#f2f5f9;border-radius:4px;position:relative;overflow:hidden}
 .line div{position:absolute;height:100%;border-radius:3px;background:var(--c)}
 .line i{position:absolute;top:0;bottom:0;left:50%;border-left:2px solid white}
+#values.tracking .line::after{content:"";position:absolute;inset:0 auto 0 var(--touch-x);border-left:2px dashed #694099;background:white;box-shadow:0 0 0 1px white}
 .row{border-top:1px solid #dee6f0;margin-top:15px;padding-top:6px;color:#5e7087;font-size:12px}
+#touch{font-size:13px;color:#694099;margin-top:10px}
+#touch::before{content:"";display:inline-block;vertical-align:middle;width:20px;margin-right:6px;border-top:2px dashed}
 .control{margin:19px 24px 0;padding:18px 0;border-top:1px solid #e4eaf0}
 .control button{min-width:44px}.control button:not(#play){font-size:23px;padding:0}
 #play{background:#1b375d;color:white;min-width:95px}
@@ -61,7 +64,7 @@ details{margin-top:8px}
 @media(prefers-contrast:more){button,select,.panel{border:1px solid currentColor}.sub,small,footer,.note{color:#213351}}
 </style>
 <main>
-<header><div><div class=tag>Glassloom &nbsp; / &nbsp; 0.3 &nbsp; · &nbsp; iPad</div><h1>Reversing a Search drag</h1></div>
+<header><div><div class=tag>Glassloom &nbsp; / &nbsp; 0.3 &nbsp; · &nbsp; iPad<span id=study></span></div><h1>Reversing a Search drag</h1></div>
 <div class=metrics><small id=summary></small><strong id=mean></strong></div></header>
 <section class=panel aria-label="Search drag comparison">
 <nav aria-label="Trace settings">
@@ -77,6 +80,7 @@ details{margin-top:8px}
 </div><div>
 <div class=top><div id=position></div><small id=frame></small></div>
 <div id=values></div><div class=row><span>Rail x 220</span><span>Horizontal span</span><span>580 pt</span></div>
+<div id=touch hidden></div>
 <figure id=source hidden><figcaption>SwiftUI capture · x 230–820 pt</figcaption>
 <canvas id=native width=590 height=60 aria-label="SwiftUI tab bar in selected frame" role=img></canvas></figure>
 </div></div>
@@ -87,9 +91,9 @@ details{margin-top:8px}
 <table><caption id=caption></caption>
 <thead><tr><th>Phase</th><th>Samples</th><th>Previous</th><th>Current</th></tr></thead><tbody id=phases></tbody></table>
 <p id=schedule></p>
-<p>XCTest held Listen for 300 ms, swept to Places and reversed onto Saved in one continuous touch. Slower and faster drags lasted 1180 and 740 ms. Each ran on two disposable iPad A16 simulators in portrait at 820 × 1180 pt, light appearance and 2× scale. The Web replay used the corresponding tab positions.</p>
-<p>Zero is the last frame with the detached Search button. Listen and Places jump to the leftmost and rightmost measured SwiftUI centers during the turns. The chart compares the visible SwiftUI contour to WebGPU draw geometry. The more opaque Web layer supplies the horizontal span, with ties going to the raised lens. Span height is illustrative. The headline mean includes all paired samples in this recording, including the initial press and settling.</p>
-<p>These offline traces estimate horizontal motion. They cannot establish physical touch latency or frame delivery. Source measurements are in <code>search-apple/drag</code> and its <code>repeat</code> folder. Previous build <code id=before></code>. Current build <code id=after></code>.</p>
+<p>XCTest held Listen for 300 ms, swept to Places and reversed onto Saved in one continuous touch. <span id=path>Slower and faster drags lasted 1180 and 740 ms. The Web replay used the corresponding tab positions.</span> Each ran on two disposable iPad A16 simulators in portrait at 820 × 1180 pt, light appearance and 2× scale.</p>
+<p><span id=zero>Zero is the last frame with the detached Search button.</span> Listen and Places jump to the leftmost and rightmost measured SwiftUI centers during the turns. The chart compares the visible SwiftUI contour to WebGPU draw geometry. The more opaque Web layer supplies the horizontal span, with ties going to the raised lens. Span height is illustrative. The headline mean includes all paired samples in this recording, including the initial press and settling.</p>
+<p>These offline traces estimate horizontal motion. They cannot establish physical touch latency or frame delivery. Source measurements are in <span id=files><code>search-apple/drag</code> and its <code>repeat</code> folder</span>. Previous build <code id=before></code>. Current build <code id=after></code>.</p>
 </details>
 </main>
 <script>
@@ -101,6 +105,15 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const colors=['#152c4d','#ac5414','#00766e'],names=['SwiftUI','Previous','Current'];
 const frames=()=>records[take.selectedIndex].frames;
 const fmt=n=>n==null?'—':n.toFixed(2);
+const timed=!!records[0].contacts,dwell=records[0].dwell;
+if(timed){
+ $('study').textContent=dwell?' · Pauses':' · Touch';
+ $('label').textContent='Time from app receipt of lift (ms)';
+ $('path').textContent='Web replayed each contact at the time and position recorded by the app. The purple steps on the center chart and ticks on the spans show the latest contact position.'+(dwell?' The slower sweep uses the shorter pause at Places. The faster sweep uses the longer one.':'');
+ $('zero').textContent='Zero marks the lift receipt. Frame times use the simulator clock recorded in the video. Lift jumps to the first sampled frame at or after zero.';
+ $('files').textContent='search-apple/drag/timed under '+(dwell?'dwell-one and dwell-two':'one and two');
+ $('touch').hidden=false;
+}
 let metric=2,index=0,stops=[],plot,axis,timer=0,initial=true,image;
 $('before').textContent=packages[0];$('after').textContent=packages[1];
 records.forEach((_,i)=>take.add(new Option((i<2?'Original':'Repeat')+' · '+(i%2?'Faster':'Slower'),i)));
@@ -118,9 +131,11 @@ function draw(){
  $('summary').textContent='Mean absolute '+label+' error · '+paired.length+' samples';
  $('mean').innerHTML='<b style="color:'+colors[1]+'">'+fmt(err(2))+'</b> → <b style="color:'+colors[2]+'">'+fmt(err(4))+'</b> <span>pt</span>';
  $('heading').textContent='Lens '+label+' (pt)';
- const {start,reverse}=records[take.selectedIndex];
+ const {start,reverse,contacts}=records[take.selectedIndex];
  $('caption').textContent='Mean absolute '+label+' error (pt) · '+take.selectedOptions[0].text;
- $('schedule').textContent='Relative to inferred lift, the scheduled sweep toward Places starts at '+start+' ms and reverses at '+reverse+' ms. The buttons show the observed turn times. After lift includes the full settling motion.';
+ $('schedule').textContent=timed
+   ? contacts.length+' contacts over '+fmt(-contacts[0][0])+' ms. The first motion toward Places arrived at '+fmt(start)+' ms and the first return at '+fmt(reverse)+' ms relative to lift. After lift includes the full settling motion.'
+   : 'Relative to inferred lift, the scheduled sweep toward Places starts at '+start+' ms and reverses at '+reverse+' ms. The buttons show the observed turn times. After lift includes the full settling motion.';
  $('phases').innerHTML=[['Press and hold',-Infinity,start],['Outward',start,reverse],['Reverse',reverse,0],['After lift',0,Infinity]].map(([name,a,b])=>{
    const samples=paired.filter(r=>r[0]>a&&r[0]<=b);
    return '<tr><th scope=row>'+name+'</th><td>'+samples.length+'</td><td>'+fmt(err(2,samples))+'</td><td>'+fmt(err(4,samples))+'</td></tr>';
@@ -139,9 +154,15 @@ function draw(){
  const step=w<400?400:200;
  for(let n=Math.ceil(rows[0][0]/step)*step;n<=rows.at(-1)[0];n+=step)svg+=txt(x(n),h-6,n);
  for(let i=0;i<3;i++){
-   const a=x(rows[stops[i]][0]);
+   const a=x(i===2?0:rows[stops[i]][0]);
    svg+=line(a,top,a,bottom,'#8c9db3','stroke-dasharray="3 4"');
    if(w>=420||i===2)svg+=txt(a,top-7,phaseNames[i]);
+ }
+ if(timed&&metric===2){
+   // Hold the last delivered position until another sample arrives.
+   let d='M'+left+','+y(contacts[0][1]);
+   for(const [time,value] of contacts.slice(1))d+='H'+x(time)+'V'+y(value);
+   svg+='<path d="'+d+'" fill="none" stroke="#694099" stroke-width="2" stroke-dasharray="3 3"/>';
  }
  for(const i of [1,0,2]){
    let d='',start=true;
@@ -162,7 +183,13 @@ function show(i){
  $('prev').disabled=!i;$('next').disabled=i===rows.length-1;
  jumps.forEach((button,j)=>button.setAttribute('aria-pressed',i===stops[j]));
  $('position').textContent=(r[0]>0?'+':'')+r[0].toFixed(1)+' ms';
- seek.setAttribute('aria-valuetext',$('position').textContent+', SwiftUI '+fmt(r[metric])+' points, current '+fmt(r[metric+4])+' points');
+ if(timed){
+   const contact=records[take.selectedIndex].contacts.findLast(p=>p[0]<=r[0]);
+   $('values').classList.toggle('tracking',r[0]<=0);
+   $('values').style.setProperty('--touch-x',(contact[1]-220)/3.6+'%');
+   $('touch').textContent=r[0]>0?'Contact ended at lift':'Contact x '+contact[1]+' pt · '+(r[0]-contact[0]).toFixed(1)+' ms ago';
+ }
+ seek.setAttribute('aria-valuetext',$('position').textContent+', SwiftUI '+fmt(r[metric])+' points, current '+fmt(r[metric+4])+' points'+(timed?', '+$('touch').textContent:''));
  $('frame').textContent=r[1]==null?'Web only':'Frame '+r[1];
  const x=plot(r[0]);
  $('cursor').innerHTML='<line x1="'+x+'" x2="'+x+'" y1="20" y2="'+(chart.clientHeight-25)+'" stroke="#6d82a0"/>'+[1,0,2].map(j=>r[j*2+metric]==null?'':'<circle cx="'+x+'" cy="'+axis(r[j*2+metric])+'" r="'+(j?4:6)+'" fill="'+colors[j]+'" stroke="white"/>').join('');
@@ -170,20 +197,20 @@ function show(i){
    const center=r[j*2+2],width=r[j*2+3],gap=j&&r[metric]!=null&&r[j*2+metric]!=null?r[j*2+metric]-r[metric]:null;
    return '<div style="--c:'+colors[j]+'"><div class=cells><b><i></i>'+name+'</b><span>'+fmt(center)+'</span><span>'+fmt(width)+'</span><span>'+(gap>0?'+':'')+fmt(gap)+'</span></div><div class=line>'+(width?'<div style="left:'+(center-width/2-220)/3.6+'%;width:'+width/3.6+'%"><i></i></div>':'')+'</div></div>';
  }).join('');
- const phase=i<stops[0]?'Toward Listen':i===stops[0]?'Listen turn':i<stops[1]?'Toward Places':i===stops[1]?'Places turn':i<stops[2]?'Back to Saved':i===stops[2]?'Inferred lift':i===stops[3]?'Settled on Saved':'Settling on Saved';
+ const phase=i<stops[0]?'Toward Listen':i===stops[0]?'Listen turn':i<stops[1]?'Toward Places':i===stops[1]?'Places turn':i<stops[2]?'Back to Saved':i===stops[2]?(timed?'Lift received':'Inferred lift'):i===stops[3]?'Settled on Saved':'Settling on Saved';
  $('note').textContent=phase+'  ·  Sample '+(i+1)+' of '+rows.length+(r[metric]==null?'  ·  No paired SwiftUI contour':reduce.matches?'  ·  Manual stepping':'  ·  ¼ speed');
  if(image?.naturalWidth)$('native').getContext('2d').drawImage(image,0,i*60,590,60,0,0,590,60);
 }
 function stop(){clearTimeout(timer);timer=0;initial=false;$('play').textContent='Play'}
 function change(){
  stop();initial=true;
- const rows=frames(),lift=rows.findIndex(r=>r[0]===0);
+ const rows=frames(),lift=rows.findIndex(r=>r[0]>=0);
  const extreme=(start,sign)=>rows.reduce((best,r,i)=>i>=start&&i<lift&&r[2]!=null&&(best<0||sign*r[2]>sign*rows[best][2])?i:best,-1);
  const listen=extreme(0,-1),places=extreme(listen,1);
  stops=[listen,places,lift,rows.length-1];index=places;
  jumps.forEach((button,i)=>{
    const t=rows[stops[i]][0];
-   button.innerHTML=phaseNames[i]+'<small>'+(t>0?'+':'')+t+' ms</small>';
+   button.innerHTML=phaseNames[i]+'<small>'+(t>0?'+':'')+(timed?t.toFixed(1):t)+' ms</small>';
  });
  $('source').hidden=true;image=null;
  const strip=records[take.selectedIndex].strip;
