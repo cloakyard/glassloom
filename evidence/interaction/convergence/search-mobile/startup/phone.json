@@ -1,0 +1,158 @@
+{
+  "model": "iPhone-17",
+  "runtime": "27.3",
+  "package": "glassloom-f187e78f1b108bb0",
+  "sourceHTML": "8cc83cf94a244f6e29883e0c6d1f41db7b9a44d81ee8a9b24061c04458c9d42c",
+  "probeSHA256": "8e9a06b2aa2ea7840ed3c88f52b4ca9ae89255f853721b71de280bab805fae40",
+  "diagnosticSHA256": {
+    "explore.html": "43864530e37b6d2c923b0a2845ba7d14e71bc5229c8cb8aac3942be73ceba363",
+    "explore.mjs": "a735930da89212dcb154742c116a7bd7715b2205d5a37c59e9e1b6f67920fdde"
+  },
+  "units": "ms from navigation start",
+  "fresh": {
+    "loadEventEnd": 154,
+    "shaderRequest": [
+      429,
+      437
+    ],
+    "firstLive": 2391,
+    "marks": [
+      {
+        "t": 41,
+        "reason": "probe",
+        "renderer": null,
+        "live": 0,
+        "hidden": true
+      },
+      {
+        "t": 152,
+        "reason": "ready",
+        "renderer": null,
+        "live": 0,
+        "hidden": true,
+        "focus": "tabs"
+      },
+      {
+        "t": 154,
+        "reason": "load",
+        "renderer": null,
+        "live": 0,
+        "hidden": true,
+        "focus": "tabs"
+      },
+      {
+        "t": 357,
+        "reason": "attribute",
+        "renderer": "Checking WebGPU…",
+        "live": 0,
+        "hidden": true,
+        "focus": "tabs"
+      },
+      {
+        "t": 456,
+        "reason": "attribute",
+        "renderer": "Checking WebGL 2…",
+        "live": 0,
+        "hidden": true,
+        "focus": "tabs"
+      },
+      {
+        "t": 2391,
+        "reason": "attribute",
+        "renderer": "WebGL 2",
+        "live": 7,
+        "hidden": false,
+        "focus": "tabs"
+      },
+      {
+        "t": 2418,
+        "reason": "raf1",
+        "renderer": "WebGL 2",
+        "live": 7,
+        "hidden": false,
+        "focus": "tabs"
+      },
+      {
+        "t": 2420,
+        "reason": "raf2",
+        "renderer": "WebGL 2",
+        "live": 7,
+        "hidden": false,
+        "focus": "tabs"
+      }
+    ]
+  },
+  "relaunch": {
+    "loadEventEnd": 148,
+    "shaderRequest": [
+      201,
+      209
+    ],
+    "firstLive": 358,
+    "marks": [
+      {
+        "t": 39,
+        "reason": "probe",
+        "renderer": null,
+        "live": 0,
+        "hidden": true
+      },
+      {
+        "t": 146,
+        "reason": "ready",
+        "renderer": null,
+        "live": 0,
+        "hidden": true,
+        "focus": "tabs"
+      },
+      {
+        "t": 148,
+        "reason": "load",
+        "renderer": null,
+        "live": 0,
+        "hidden": true,
+        "focus": "tabs"
+      },
+      {
+        "t": 167,
+        "reason": "attribute",
+        "renderer": "Checking WebGPU…",
+        "live": 0,
+        "hidden": true,
+        "focus": "tabs"
+      },
+      {
+        "t": 210,
+        "reason": "attribute",
+        "renderer": "Checking WebGL 2…",
+        "live": 0,
+        "hidden": true,
+        "focus": "tabs"
+      },
+      {
+        "t": 358,
+        "reason": "attribute",
+        "renderer": "WebGL 2",
+        "live": 7,
+        "hidden": false,
+        "focus": "tabs"
+      },
+      {
+        "t": 381,
+        "reason": "raf1",
+        "renderer": "WebGL 2",
+        "live": 7,
+        "hidden": false,
+        "focus": "tabs"
+      },
+      {
+        "t": 382,
+        "reason": "raf2",
+        "renderer": "WebGL 2",
+        "live": 7,
+        "hidden": false,
+        "focus": "tabs"
+      }
+    ]
+  }
+}
