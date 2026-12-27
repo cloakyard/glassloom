@@ -1,7 +1,7 @@
 // Observe the shipped page without dispatching input or changing its markup.
 // DOM samples include layout and recorder overhead. They are not presentation timestamps.
 (() => {
-  const log = {agent:navigator.userAgent, scale:devicePixelRatio,
+  const log = {agent:navigator.userAgent, scale:devicePixelRatio, readArtwork,
     reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,
     contrast:matchMedia("(prefers-contrast: more)").matches,
     reducedTransparency:matchMedia("(prefers-reduced-transparency: reduce)").matches,
@@ -90,9 +90,12 @@
       if (width<16 || height<16) return;
       const x = Math.round((rect.x+rect.width/2)*width/innerWidth)-8;
       const y = Math.round((rect.y+rect.height/2)*height/innerHeight)-8;
-      const sx = artWidth/width, sy = artHeight/height;
-      ctx.drawImage(art,x*sx,y*sy,16*sx,16*sy,0,0,16,16);
-      const base = ctx.getImageData(0,0,16,16).data;
+      let base;
+      if (readArtwork) {
+        const sx = artWidth/width, sy = artHeight/height;
+        ctx.drawImage(art,x*sx,y*sy,16*sx,16*sy,0,0,16,16);
+        base = ctx.getImageData(0,0,16,16).data;
+      }
       stage = get("renderer").textContent;
       const gl = get("renderer").textContent==="WebGL 2" && canvas.getContext("webgl2");
       if (!gl) {
@@ -105,10 +108,10 @@
         const i = 4*(16*row+col), j = gl ? 4*(16*(15-row)+col) : i;
         if (data[j+3]<128) continue;
         visible++;
-        if (Math.max(Math.abs(base[i]-data[j]),Math.abs(base[i+1]-data[j+1]),
+        if (base && Math.max(Math.abs(base[i]-data[j]),Math.abs(base[i+1]-data[j+1]),
                      Math.abs(base[i+2]-data[j+2]))>3) changed++;
       }
-      log.pixels.push({time:performance.now(),width,height,visible,changed});
+      log.pixels.push({time:performance.now(),...extent,visible,changed:base ? changed : undefined});
     } catch (e) {
       log.graphics.push({time:performance.now(),message:"Canvas comparison failed",stage,...extent,detail:e.message});
     }

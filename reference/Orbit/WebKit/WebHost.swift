@@ -106,6 +106,8 @@ private struct ControlChart: View {
 
 private struct WebPlayer: UIViewRepresentable {
     final class Recorder: NSObject, WKScriptMessageHandler {
+        let readArtwork = !ProcessInfo.processInfo.arguments.contains("-skipArtworkReadback")
+
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
             if let phase = (message.body as? [String: String])?["menu"],
                phase == "portrait" || phase == "landscape" {
@@ -116,7 +118,7 @@ private struct WebPlayer: UIViewRepresentable {
             }
             guard let trace = message.body as? String else { return }
             do {
-                let url = URL.documentsDirectory.appendingPathComponent("contact.json")
+                let url = URL.documentsDirectory.appendingPathComponent(readArtwork ? "contact.json" : "panel.json")
                 try trace.write(to: url, atomically: true, encoding: .utf8)
             } catch { fatalError("Could not save WebKit trace: \(error)") }
         }
@@ -126,8 +128,10 @@ private struct WebPlayer: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         let url = Bundle.main.url(forResource: "observe", withExtension: "js")!
         let script = try! String(contentsOf: url, encoding: .utf8)
-        config.userContentController.add(Recorder(), name: "contact")
-        config.userContentController.addUserScript(WKUserScript(source: script,
+        let recorder = Recorder()
+        config.userContentController.add(recorder, name: "contact")
+        let source = "{ const readArtwork = \(recorder.readArtwork); \(script)\n}"
+        config.userContentController.addUserScript(WKUserScript(source: source,
             injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         let web = WKWebView(frame: .zero, configuration: config)
         let page = Bundle.main.url(forResource: "Orbit", withExtension: "html")!

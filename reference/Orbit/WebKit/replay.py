@@ -8,6 +8,7 @@ import tempfile
 
 
 STILLS = ("BeforePull", "AfterPull", "SwiftUIRegular", "SwiftUIMenu", "OrbitFrosted", "OrbitClear",
+          "PanelFrosted", "PanelClear",
           "SwiftUISeek", "SwiftUIFavorite", "SwiftUIQueue", "SwiftUILightSaved",
           "SwiftUILightQueue", "SwiftUILightMenu", "SwiftUILightClear", "SwiftUIDarkClear",
           "PickerForward", "PickerReturn", "PickerTapped", "RepeatEnabled", "RepeatForward", "RepeatReturn",
@@ -64,9 +65,10 @@ def verify_motion(frames, require_glass):
         assert any(live(f) and f.get("tabLive") for f in crossing), "No live glass between tabs"
 
 
-def verify_renderer(trace):
+def verify_renderer(trace, *, read_artwork=True):
     # The HTML controls work on the solid fallback too. A completed
     # gesture alone cannot verify the lens, even on a WebGPU-capable host.
+    assert trace.get("readArtwork", True) is read_artwork, "Unexpected artwork readback mode"
     if trace["reducedTransparency"] or trace["contrast"]:
         print("Accessibility requested solid controls. Live glass unverified.")
         return False
@@ -85,16 +87,20 @@ def verify_renderer(trace):
     # buffer or the unchanged photo. Require coverage and optical changes.
     samples = trace.get("pixels", [])
     print("First presentation samples", samples)
-    if not any(s["visible"] >= 192 and s["changed"] >= 32 for s in samples):
-        raise AssertionError("No rendered panel over the backdrop")
+    if read_artwork:
+        if not any(s["visible"] >= 192 and s.get("changed", 0) >= 32 for s in samples):
+            raise AssertionError("No rendered panel over the backdrop")
+    else:
+        assert all("changed" not in s for s in samples), "Control run read the artwork"
+        assert any(s["visible"] >= 192 for s in samples), "No visible panel without artwork readback"
     return True
 
 
-def verify(trace):
+def verify(trace, *, read_artwork=True):
     frames = trace["frames"]
     # A cold graphics failure can prevent even the first menu gesture.
     # Show its events before an incomplete drag obscures the cause.
-    require_glass = verify_renderer(trace)
+    require_glass = verify_renderer(trace, read_artwork=read_artwork)
     assert any(e.get("source") == "touch" and e["type"] == "pointermove" for e in trace["events"])
     for phase in ("portrait", "landscape"):
         assert any(f.get("stable") and (f["viewport"][0] > f["viewport"][1]) == (phase == "landscape")
@@ -113,6 +119,28 @@ def verify(trace):
         verify_motion(frames, require_glass)
     else:
         print("Reduce Motion enabled, skipped lift and travel checks")
+
+
+def verify_pair(out):
+    # Always diagnose both launches. A successful control cannot rescue
+    # the optical comparison, even if it renders every gesture correctly.
+    failures = []
+    settings = None
+    for name in ("contact.json", "panel.json"):
+        print("Checking", name, flush=True)
+        try:
+            trace = json.loads((out / name).read_bytes())
+            assert "readArtwork" in trace, "Missing artwork readback mode"
+            current = tuple(trace[key] for key in ("agent", "scale", "reducedMotion",
+                                                   "reducedTransparency", "contrast"))
+            if settings is None:
+                settings = current
+            assert current == settings, "WebKit or accessibility settings changed between launches"
+            verify(trace, read_artwork=name == "contact.json")
+        except (OSError, AssertionError, KeyError, ValueError, IndexError) as error:
+            failures.append(f"{name}: {error!r}")
+    if failures:
+        raise AssertionError("; ".join(failures))
 
 
 def export_stills(result_bundle, out):
@@ -162,8 +190,10 @@ def replay(out, family, runtime, kind):
             # Keep the last recorded interaction even on an XCTest timeout.
             try:
                 data = sim("get_app_container", device, "org.cloakyard.glass.orbitweb", "data")
-                trace = (Path(data) / "Documents/contact.json").read_bytes()
-                (out / "contact.json").write_bytes(trace)
+                for name in ("contact.json", "panel.json"):
+                    path = Path(data) / "Documents" / name
+                    if path.is_file():
+                        (out / name).write_bytes(path.read_bytes())
             except (OSError, subprocess.SubprocessError) as error:
                 print(f"{family} trace unavailable: {error!r}", file=sys.stderr)
             try:
@@ -173,14 +203,13 @@ def replay(out, family, runtime, kind):
         if result.returncode:
             # A failed native control should not hide the independent WebKit
             # renderer diagnosis in the same simulator session.
-            if (out / "contact.json").is_file():
-                try:
-                    verify(json.loads((out / "contact.json").read_bytes()))
-                except (AssertionError, KeyError, ValueError, IndexError) as error:
-                    print(f"{family} WebKit verification failed: {error!r}", file=sys.stderr)
+            try:
+                verify_pair(out)
+            except AssertionError as error:
+                print(f"{family} WebKit verification failed: {error!r}", file=sys.stderr)
             result.check_returncode()
         assert process.returncode == 0 and movie.stat().st_size > 0
-        verify(json.loads((out / "contact.json").read_bytes()))
+        verify_pair(out)
         missing = [name for name in STILLS if not (out / f"{name}.png").is_file()]
         assert not missing, f"Missing stills {missing}"
     finally:
