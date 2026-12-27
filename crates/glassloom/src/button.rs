@@ -115,7 +115,7 @@ impl Tracking {
 
 struct ButtonState {
     feedback: Option<Box<crate::toolbar_highlight::Feedback>>,
-    touch_lift: Option<Box<pressure::Lift>>,
+    touch_lift: Option<Box<touch_lift::Contact>>,
     focus: FocusHandle,
     tracking: Tracking,
     target: HitTarget,

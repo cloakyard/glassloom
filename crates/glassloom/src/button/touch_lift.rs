@@ -1,8 +1,37 @@
 //! Paint motion for a direct contact on a standalone glass label.
 use super::{ButtonState, GlassButton, GlassButtonStyle, Tracking, pressure::Lift};
 use crate::{pair_motion::reduced_motion, touch};
-use gpui::{App, Bounds, Entity, Hitbox, MouseDownEvent, Pixels, Point, Window, size};
+use gpui::{
+    App, Bounds, Entity, Hitbox, MouseDownEvent, Pixels, Point, Subscription, Window, size,
+};
 use std::time::Instant;
+
+pub(super) struct Contact {
+    lift: Lift,
+    preview: Option<(Instant, Subscription)>,
+}
+
+impl Contact {
+    fn press(previous: Option<&Self>, start: Instant, subscription: Subscription) -> Self {
+        Self {
+            lift: Lift::press(previous.map(|p| &p.lift), start),
+            preview: Some((start, subscription)),
+        }
+    }
+
+    fn release(&mut self, now: Instant, tapped: bool) {
+        if self.preview.take().is_some() {
+            self.lift.release(now, tapped);
+        }
+    }
+
+    fn cancel_preview(&mut self, start: Instant, now: Instant) {
+        // A notification from the previous contact must not cancel a re-grip.
+        if matches!(&self.preview, Some((down, _)) if *down == start) {
+            self.release(now, false);
+        }
+    }
+}
 
 impl GlassButton {
     pub(super) fn lifts_on_touch(&self) -> bool {
@@ -49,14 +78,31 @@ pub(super) fn observe(
             if let Some(start) = w.touch_preview_started_at(owner)
                 && !reduced_motion(cx)
             {
+                // A pan or second finger clears the preview without sending
+                // this button a mouse event. GPUI notifies the owner after
+                // dispatch. Start the return then, before another contact
+                // can catch a plate still growing toward the next paint.
+                let subscription = w.observe(&down, cx, move |button, w, cx| {
+                    if w.touch_preview(owner).is_none() {
+                        button.update(cx, |s, _| {
+                            if let Some(contact) = &mut s.touch_lift {
+                                contact.cancel_preview(start, Instant::now());
+                            }
+                        });
+                    }
+                });
                 down.update(cx, |s, _| {
-                    s.touch_lift = Some(Box::new(Lift::press(s.touch_lift.as_deref(), start)));
+                    s.touch_lift = Some(Box::new(Contact::press(
+                        s.touch_lift.as_deref(),
+                        start,
+                        subscription,
+                    )));
                 });
             }
         }
     });
     // Observe the resolved tap before a padded target can consume it.
-    // Only the preview winner has a lift. Leave all event routing intact.
+    // Drop its subscription before the queued preview notification fires.
     let tap = state.clone();
     window.on_mouse_event(move |event: &MouseDownEvent, phase, w, cx| {
         if phase.capture()
@@ -102,7 +148,7 @@ pub(super) fn frame(
 }
 
 fn advance(
-    slot: &mut Option<Box<Lift>>,
+    slot: &mut Option<Box<Contact>>,
     now: Instant,
     held: bool,
     enabled: bool,
@@ -110,9 +156,14 @@ fn advance(
 ) -> (f32, bool) {
     if enabled
         && !reduced
-        && let Some(lift) = slot
+        && let Some(contact) = slot
     {
-        let frame = lift.frame(now, held);
+        if !held {
+            // A forced paint may see the cleared preview before its observer.
+            // Lift::frame also starts a return in that case.
+            contact.preview = None;
+        }
+        let frame = contact.lift.frame(now, held);
         if held || frame.1 {
             return frame;
         }
@@ -223,6 +274,35 @@ mod tests {
     }
 
     #[test]
+    fn cancellation_and_regrip_can_both_arrive_before_the_next_frame() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let mut first = Contact::press(None, start, Subscription::new(|| {}));
+        first.cancel_preview(start, at(150));
+        assert!(first.preview.is_none());
+
+        // There was no frame between the cancellation and the next down.
+        let mut next = Contact::press(Some(&first), at(166), Subscription::new(|| {}));
+        let mut expected = Lift::press(None, start);
+        expected.release(at(150), false);
+        assert_continuous_turn(&next.lift, at(166), expected.sample(at(166)));
+        next.cancel_preview(start, at(167));
+        assert!(next.preview.is_some());
+        assert!((next.lift.sample(at(600)).value - 1.).abs() < 1e-5);
+    }
+
+    #[test]
+    fn captured_tap_keeps_its_rebound_after_the_preview_notification() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let mut contact = Contact::press(None, start, Subscription::new(|| {}));
+        contact.release(at(600), true);
+        assert!(contact.preview.is_none());
+        contact.cancel_preview(start, at(601));
+        assert!(contact.lift.sample(at(810)).value < 0.);
+    }
+
+    #[test]
     fn releasing_a_rising_plate_preserves_speed_without_a_minimum_pulse() {
         let t = Instant::now();
         let mut lift = Lift::press(None, t);
@@ -283,7 +363,7 @@ mod tests {
     fn reduced_motion_and_disabling_retire_an_active_lift() {
         let t = Instant::now();
         for (enabled, reduced) in [(false, false), (true, true)] {
-            let mut lift = Some(Box::new(Lift::press(None, t)));
+            let mut lift = Some(Box::new(Contact::press(None, t, Subscription::new(|| {}))));
             let now = t + Duration::from_millis(100);
             assert!(advance(&mut lift, now, true, true, false).0 > 0.);
             assert_eq!(advance(&mut lift, now, true, enabled, reduced), (0., false));
