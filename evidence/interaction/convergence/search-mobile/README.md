@@ -1,6 +1,6 @@
 # Search in the packaged Web example
 
-These captures used `glassloom-43a206b04b903471` with the updated light appearance of Coastline. The example changed its tint without changing the library identifier. Both reports include the SHA-256 of `explore.html` (starting with `dbd8de0da9b5`) and `explore.mjs`. This simulator run covers touch and software keyboard input. Hardware Tab navigation, high contrast and split views need separate checks.
+These captures used `glassloom-f187e78f1b108bb0` from the ZIP with SHA-256 starting `c590a292fd51`. The reports include the exact hashes of `explore.html` and `explore.mjs`. They cover the [neutral light appearance](../search-web/README.md#search-material-on-a-matched-background), portrait touch and software keyboards. Hardware Tab navigation, high contrast and split views need separate checks on devices.
 
 The [XCTest](../../../../reference/search-web/SearchWebTests.swift) opens `explore.html` in a full-screen WKWebView on a disposable simulator. It uses the WebKit accessibility tree to tap Search and then Find places, waits for the software keyboard, dismisses its first-use introduction if present, types `77` and checks for the empty result. The iPhone test taps Close. The iPad test taps the background, verifies that Search retains the query with the keyboard closed, reopens the field and taps the background again before using Back to tabs. Both paths must restore the Search button and dismiss the field and keyboard.
 
@@ -8,7 +8,7 @@ A separate `testSubmit` launches a fresh copy of the app on North Pier, types `L
 
 ## iPhone 17, iOS 27.3
 
-The [full editing screen](phone-typed.webp), [control crops](phone.webp) and [accessibility frames](phone.json) cover a 402 × 874 pt viewport at 3×. The five rows show the initial dock, selection, focus, typing and return in order. This run showed refraction in the first capture. An [earlier cold start](phone-cold.webp) on `glassloom-92316ea0eb41334b` showed an opaque dock until the next capture. The fixed 800 ms wait before recording each state does not guarantee shader readiness.
+The [full editing screen](phone-typed.webp), [control crops](phone.webp) and [accessibility frames](phone.json) cover a 402 × 874 pt viewport at 3×. The five rows show the initial dock, selection, focus, typing and return in order. This run showed refraction in the first capture. An [earlier cold start](phone-cold.webp) on `glassloom-92316ea0eb41334b` showed an opaque dock until the next capture. The [startup trace](startup/README.md) recorded 2,391 ms before WebGL 2 became live on a fresh simulator and 358 ms on relaunch. An 800 ms pause can capture the fallback.
 
 | Element | Web bounds in pt | SwiftUI bounds in pt |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ The [viewport readings](phone-viewport.json) came from diagnostic copies of the 
 
 The [control crops](pad.webp) and [accessibility frames](pad.json) show the initial tabs, Search selection, focus, typing, outside tap and return in order at 820 × 1180 pt and 2×. The central Search button now sits inside the tab group with a 49 × 44 pt hit area centered at (531.5, 54). The trailing Search control has a 44 × 44 pt hit area centered at (788, 54). SwiftUI reports 49 × 36 pt and 36 × 36 pt respectively when selected. Both [WebKit](pad-typed.webp) and SwiftUI place the focused field at (530, 32) with a 280 × 44 pt frame and no adjacent Close button.
 
-The first and last rows are translucent in this run. The [earlier iPad capture](pad-cold.webp) with `explore.html` hash starting `caacd0432b04` showed an opaque dock on first appearance. The measured bounds and software keyboard submission were identical across the two runs. A consistently translucent first frame remains unverified.
+The first row shows the opaque fallback. The following five rows show live glass. An [earlier iPad capture](pad-cold.webp) with `explore.html` hash starting `caacd0432b04` also showed an opaque dock on first appearance. The measured bounds and software keyboard submission were identical across the two runs. A consistently translucent first frame remains unverified.
 
 An [earlier outside tap](pad-before.webp) on build `glassloom-5a7072eb57612281` collapsed the field but left the keyboard open. After the explicit blur, the [same tap](pad-outside.webp) restored the tabs and dismissed the keyboard. The query survived. Tapping the field again brought back the keyboard. A second outside tap followed by the central Back to tabs control restored the original state. The SwiftUI fixture used the previous destination tab for its final tap.
 
