@@ -62,6 +62,20 @@ fn run(name: &str, hz: u64, mut events: &[(u64, Event)]) {
 
 fn main() {
     use Event::*;
+    // A recorded sequence starts with a down at time zero, then alternates
+    // up and down. The same event clock drives both requested display rates.
+    for line in std::io::stdin().lines() {
+        let line = line.unwrap();
+        let mut fields = line.split_whitespace();
+        let name = fields.next().unwrap();
+        let events: Vec<_> = fields
+            .enumerate()
+            .map(|(i, us)| (us.parse().unwrap(), if i % 2 == 0 { Up } else { Down }))
+            .collect();
+        for hz in [60, 120] {
+            run(name, hz, &events);
+        }
+    }
     for hz in [60, 120] {
         run("hold", hz, &[(1_000_000, Up)]);
         run(

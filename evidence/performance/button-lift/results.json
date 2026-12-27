@@ -83,5 +83,76 @@
         38
       ]
     }
+  },
+  "recorded": {
+    "sequences": 288,
+    "matchedScheduledTicks": 104256,
+    "matchedEventStates": 1152,
+    "controllerRequestsByHz": {
+      "60": {
+        "retaps/initial": [
+          290,
+          290,
+          718
+        ],
+        "retaps": [
+          293,
+          293,
+          693
+        ],
+        "retaps/validation": [
+          290,
+          290,
+          716
+        ],
+        "retaps/brief": [
+          289,
+          289,
+          710
+        ],
+        "dwell": [
+          836,
+          810,
+          1406
+        ],
+        "transitions": [
+          724,
+          724,
+          1200
+        ]
+      },
+      "120": {
+        "retaps/initial": [
+          571,
+          571,
+          1426
+        ],
+        "retaps": [
+          575,
+          575,
+          1383
+        ],
+        "retaps/validation": [
+          567,
+          567,
+          1431
+        ],
+        "retaps/brief": [
+          567,
+          567,
+          1416
+        ],
+        "dwell": [
+          1626,
+          1568,
+          2804
+        ],
+        "transitions": [
+          1420,
+          1420,
+          2387
+        ]
+      }
+    }
   }
 }
