@@ -10,7 +10,7 @@ if [[ ${1:-} == --folio ]]; then
     example=folio
     displays="x11 wayland"
     export GLASS_FOLIO=1
-elif [[ ${1:-} == --library-settings || ${1:-} == --library-settings-return ]]; then
+elif [[ ${1:-} == --library-settings || ${1:-} == --library-settings-return || ${1:-} == --library-settings-fast-close ]]; then
     example=library
     verifier=${1#--}
     shift
@@ -19,6 +19,7 @@ elif [[ ${1:-} == --library-settings || ${1:-} == --library-settings-return ]]; 
     [[ $appearance == light || $appearance == dark ]] || { echo "Expected light or dark" >&2; exit 2; }
     export GLASS_LIBRARY=1 GLASS_LIBRARY_SETTINGS=1
     if [[ $verifier == library-settings-return ]]; then export GLASS_LIBRARY_SETTINGS=return; fi
+    if [[ $verifier == library-settings-fast-close ]]; then export GLASS_LIBRARY_SETTINGS=fast-close; fi
 elif [[ ${1:-} == --preferences-focus || ${1:-} == --preferences-availability ]]; then
     verifier=${1#--}
     shift

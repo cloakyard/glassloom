@@ -70,7 +70,7 @@ def ax_windows():
 
 def text(node):
     interface = node.get_text_iface()
-    return node.get_name() or (interface.get_text(0, -1) if interface else "")
+    return node.get_name() or (Atspi.Text.get_text(interface, 0, -1) if interface else "")
 
 
 def button(root, name):
@@ -138,6 +138,11 @@ def replay_settings(original, root):
         focus = next((n.get_role_name() for n in entries if n.get_state_set().contains(Atspi.StateType.FOCUSED)), "")
         states.append(dict(state=state, title=name, window=wid, windows=len(windows()) + len(windows(title)),
                            labels=[text(n) for n in entries], focusedRole=focus, scale=scale))
+        if os.environ.get("GLASS_LIBRARY_SETTINGS") == "fast-close":
+            entry, = [n for n in entries if n.get_role_name() == "entry"]
+            states[-1]["entry"] = Atspi.Text.get_text(entry.get_text_iface(), 0, -1)
+            with Image.open(out / (state + ".png")) as image:
+                states[-1]["size"] = [n / scale for n in image.size]
         (out/"observations.json").write_text(json.dumps(dict(backend=backend, appearance=os.environ["GLASS_APPEARANCE"],
                                                              states=states), indent=2) + "\n")
 
@@ -147,6 +152,45 @@ def replay_settings(original, root):
         other = eventually(lambda: next((w for w in ax_windows() if w != root), None), "No accessible second library")
         libraries.append(other)
         return second, other
+
+    if os.environ.get("GLASS_LIBRARY_SETTINGS") == "fast-close":
+        # X11 can expose accessible controls before the initial Lake frame.
+        # Wait for that presentation before sending input. Do not retry any
+        # post-input frame until it matches the state we hope to see.
+        capture_window("initial", windows()[original])
+        key("ctrl+f")
+        key("p")
+        eventually(lambda: any(text(n) == "1 place" for n in nodes(root)), "Filter did not settle")
+        press(root, "Next")
+        record("selected", original, root, "Place Library")
+        resize(original, 580)
+        record("compact", original, root, "Place Library")
+        for index, profile in enumerate(("atlas", "shore")):
+            if index == 0:
+                key("ctrl+comma")
+            else:
+                press(root, "Open Settings")
+            wid, panel = opened()
+            record(("opened", "reopened")[index], wid, panel, title)
+            # One invocation and no sleeps between the last letter and close.
+            # The compositor can still split delivery across dispatch turns.
+            if backend == "x11":
+                command("xdotool", "key", "--delay", "0", "ctrl+a", *profile, "ctrl+w")
+            else:
+                command("wtype", "-M", "ctrl", "-k", "a", "-m", "ctrl", profile,
+                        "-M", "ctrl", "-k", "w", "-m", "ctrl")
+            eventually(lambda: not windows(title), "Settings did not close")
+            record(("returned", "restored")[index], original, root, "Place Library")
+            key("z")
+            record(("guard", "second-guard")[index], original, root, "Place Library")
+            if index == 0:
+                resize(original, 680)
+                record("expanded", original, root, "Place Library")
+        key("ctrl+f")
+        key("ctrl+a")
+        key("k")
+        record("refocused", original, root, "Place Library")
+        return
 
     if os.environ.get("GLASS_LIBRARY_SETTINGS") == "return":
         key("ctrl+f")
@@ -238,7 +282,7 @@ if os.environ.get("GLASS_LIBRARY_TOOLBAR_MOTION") == "1":
            rect(button(root, "Previous")), out, os.environ["GLASS_APPEARANCE"])
     sys.exit(0)
 
-if os.environ.get("GLASS_LIBRARY_SETTINGS") in ("1", "return"):
+if os.environ.get("GLASS_LIBRARY_SETTINGS") in ("1", "return", "fast-close"):
     replay_settings(original, root)
     sys.exit(0)
 

@@ -76,3 +76,37 @@ class SettingsReplayTest(unittest.TestCase):
                     (folder / "observations.json").write_text(json.dumps(report))
                     with self.assertRaises(AssertionError):
                         study["grade"](folder, "light", "gpui", True)
+
+
+fast = run_path(str(Path(__file__).with_name("verify-library-settings-fast-close.py")))
+archive = study["ARCHIVE"].parent / "library-settings-return/fast-close/light"
+
+
+class FastCloseTest(unittest.TestCase):
+    def test_recorded_pixels_and_accessible_text(self):
+        recorded = json.loads((archive / "results.json").read_text())
+        self.assertEqual(fast["grade"](archive / "x11-1", "x11", 1, "light"), recorded["x11-1"])
+
+    def test_stale_frames_and_wrong_input_target(self):
+        source = archive / "x11-1"
+        for state, field, replacement in (
+                ("guard", "entry", "pz"), ("restored", "focusedRole", "entry"),
+                ("reopened", "entry", "Home"), ("returned", "window", "another"),
+                ("expanded", "size", [580, 400]), ("refocused", "scale", 2),
+                ("guard", "png", "compact"), ("reopened", "png", "opened"),
+                ("expanded", "png", "selected"), ("refocused", "png", "restored")):
+            with self.subTest(state=state, field=field), TemporaryDirectory() as tmp:
+                folder = Path(tmp)
+                data = json.loads((source / "observations.json").read_text())
+                for row in data["states"]:
+                    name = row["state"]
+                    image = name
+                    if name == state:
+                        if field == "png":
+                            image = replacement
+                        else:
+                            row[field] = replacement
+                    (folder / (name + ".png")).write_bytes((source / (image + ".png")).read_bytes())
+                (folder / "observations.json").write_text(json.dumps(data))
+                with self.assertRaises(ValueError):
+                    fast["grade"](folder, "x11", 1, "light")

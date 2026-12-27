@@ -151,6 +151,7 @@ elif [ "${1:-}" = --library ]; then
             { [ "$orca_backend" = wayland ] && [ "$fixed_keymap" != 1 ]; }; }; then
             echo '--delivery runs its own clients with a fixed keyboard and Ctrl-comma' >&2; exit 2
         fi
+    elif [ "${1:-}" = --settings-fast-close ]; then library_settings=fast-close; shift
     elif [ "${1:-}" = --settings-return ]; then library_settings=return; shift; fi
 elif [ "${1:-}" = --search ]; then
     example=search
@@ -609,7 +610,8 @@ if [ "$example" = library ]; then
         if [ "$library_toolbar_motion" = 1 ]; then study=toolbar-motion; fi
         if [ "$library_settings" = 1 ]; then study=settings; fi
         if [ "$library_settings" = return ]; then study=settings-return; fi
-        if [ "$(uname -s)" = Darwin ]; then
+        if [ "$library_settings" = fast-close ]; then study=settings-fast-close; fi
+        if [ "$(uname -s)" = Darwin ] && [ "$study" != settings-fast-close ]; then
             xcrun swiftc reference/interaction/LibraryActionReadback.swift -o "$out/read-actions"
             for window in x11-1 x11-2 wayland-1 wayland-2; do "$out/read-actions" "$out/$window"; done
         fi
