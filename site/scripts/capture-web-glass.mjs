@@ -152,7 +152,9 @@ async function checkSampling({webgl, regions}) {
       let first = null;
       try {
         proto[key] = function(...args) {
-          if (first === null) {
+          // Direct draws upload the source once. Subsequent tile copies
+          // hold only intermediate layer writes, not the initial snapshot.
+          if (!direct && first === null) {
             first = webgl ? args[6] * args[7] : args[2].width * args[2].height;
             if (full) args = webgl ? [args[0], 0, 0, 0, 0, 0, width, height]
               : [{texture: args[0].texture}, {texture: args[1].texture}, {width, height}];
@@ -246,28 +248,36 @@ async function checkBatches({webgl, batches}) {
   const counters = {};
   function compare(label, lenses, expected) {
     const proto = webgl ? WebGL2RenderingContext.prototype : GPUCommandEncoder.prototype;
-    // Each ordinary WebGL frame has one presentation blit and one
-    // reverse blit per lower write needed by a later batch.
-    const methods = webgl ? ["blitFramebuffer", "generateMipmap"] : ["copyTextureToTexture", "beginRenderPass"];
+    // Direct WebGL frames present the whole canvas once, then flip
+    // preceding writes into the snapshot in tiles no larger than 128 px.
+    const methods = webgl ? ["copyTexSubImage2D", "generateMipmap", "drawArrays", "scissor", "blitFramebuffer"]
+      : ["copyTextureToTexture", "beginRenderPass"];
     const original = methods.map(key => proto[key]);
     const counts = counters[label] = [0, 0];
+    let tile;
     try {
       methods.forEach((key, i) => {
         proto[key] = function(...args) {
-          if (key === "blitFramebuffer") {
-            const [x,y,right,bottom,u,v,endX,endY] = args;
-            if (!counts[i] && (x || y || right !== w || bottom !== h || u || v !== h || endX !== w || endY)) {
-              throw Error(label + " missing direct presentation");
+          if (key === "blitFramebuffer") throw Error(label + " unexpected framebuffer blit");
+          if (key === "drawArrays") {
+            if (!this.isEnabled(this.SCISSOR_TEST)) counts[0]++;
+          } else if (key === "scissor") {
+            if (tile && tile.join() !== args.join()) throw Error(label + " misaligned snapshot update");
+            tile = undefined;
+          } else {
+            if (key === "copyTexSubImage2D") {
+              const [,level,u,v,x,y,width,height] = args;
+              if (tile || level || u || v !== 128-height || width > 128 || height > 128 || !counts[0])
+                throw Error(label + " unexpected tile or missing presentation");
+              tile = [x,h-y-height,width,height];
             }
-            if (counts[i] && (x !== u || h-y !== v || right !== endX || h-bottom !== endY || endY <= v)) {
-              throw Error(label + " misaligned snapshot update");
-            }
+            counts[i]++;
           }
-          counts[i]++;
           return original[i].apply(this, args);
         };
       });
       submit(source.canvas, lenses);
+      if (tile) throw Error(label + " unused tile");
     } finally {
       methods.forEach((key, i) => proto[key] = original[i]);
     }
@@ -305,7 +315,7 @@ async function checkBatches({webgl, batches}) {
   compare("partialRow", [...regular, panel], [4, webgl ? 2 : 9]);
   compare("fullRow", [...regular, {...panel, width:730}], [5, webgl ? 2 : 9]);
   compare("lateReader", [...regular, panel,
-    {...panel, x:245.25, width:530, clip:{x:272, y:54, width:472, height:60}}], [6, webgl ? 3 : 14]);
+    {...panel, x:245.25, width:530, clip:{x:272, y:54, width:472, height:60}}], webgl ? [8, 3] : [6, 14]);
   // Each lens reads prior ink. Only the middle one needs filtered pixels.
   const stack = strengths => strengths.map((strength, i) => ({
     ...row(strength)[0], x: 33.5 + 8 * i, y: 42.25 + 4 * i,
