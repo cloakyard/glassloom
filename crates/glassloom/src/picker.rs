@@ -2,8 +2,8 @@
 use crate::GlassSurface;
 use gpui::{
     App, Bounds, Context, ElementId, FocusHandle, HitboxBehavior, Hsla, KeyDownEvent, MouseButton,
-    MouseMoveEvent, Pixels, SharedString, Window, WindowAppearance, canvas, div, prelude::*, px,
-    rgb, rgba,
+    MouseDownEvent, MouseMoveEvent, Pixels, SharedString, Window, WindowAppearance, canvas, div,
+    prelude::*, px, rgb, rgba,
 };
 use std::rc::Rc;
 
@@ -513,8 +513,17 @@ impl RenderOnce for GlassSegmentedPicker {
                 if let Some((target, options, select)) = drag {
                     track_contact(w, hitbox.clone(), width, target, options, select);
                 }
-                // A lost button can arrive before the first pressed frame.
+                // A new press or a lost button may precede the first pressed frame.
                 if !disabled {
+                    let previous = tracking_state.clone();
+                    w.on_mouse_event(move |event: &MouseDownEvent, phase, _, cx| {
+                        if phase.capture()
+                            && event.button == MouseButton::Left
+                            && previous.read(cx).interaction.origin.is_some()
+                        {
+                            previous.update(cx, |s, cx| s.set(Interaction::default(), cx));
+                        }
+                    });
                     w.on_mouse_event(move |event: &MouseMoveEvent, phase, w, cx| {
                         if !phase.capture() {
                             return;
@@ -873,7 +882,11 @@ mod tests {
             ..Default::default()
         };
         let left = Some(MouseButton::Left);
-        for (button, active) in [(None, true), (Some(MouseButton::Right), true), (left, false)] {
+        for (button, active) in [
+            (None, true),
+            (Some(MouseButton::Right), true),
+            (left, false),
+        ] {
             let cancelled = near.mouse_move(button, active, || unreachable!()).unwrap();
             assert_eq!(cancelled.origin, None);
             assert_eq!(cancelled.pressed, None);

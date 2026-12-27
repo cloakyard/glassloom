@@ -111,6 +111,50 @@ impl Tracking {
             _ => Self::Idle,
         }
     }
+
+    fn mouse_move(
+        self,
+        button: Option<MouseButton>,
+        inside: impl FnOnce() -> bool,
+    ) -> Option<Self> {
+        if self == Self::Idle {
+            return None;
+        }
+        let held = button == Some(MouseButton::Left);
+        let next = self.moved(held, held && inside());
+        (next != self).then_some(next)
+    }
+
+    // A second down or a lost button can arrive before the first pressed
+    // paint. Retire only the mouse owner, leaving direct previews to GPUI.
+    pub(super) fn observe_mouse<T: 'static>(
+        window: &mut Window,
+        state: gpui::Entity<T>,
+        current: impl Fn(&T) -> Self + Copy + 'static,
+        track: impl Fn(&mut T, Self, &mut Context<T>) + Copy + 'static,
+        inside: impl Fn(&T, &MouseMoveEvent, &Window) -> bool + 'static,
+    ) {
+        let previous = state.clone();
+        window.on_mouse_event(move |event: &MouseDownEvent, phase, _, cx| {
+            if phase.capture()
+                && event.button == MouseButton::Left
+                && current(previous.read(cx)) != Self::Idle
+            {
+                previous.update(cx, |s, cx| track(s, Self::Idle, cx));
+            }
+        });
+        window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, cx| {
+            if !phase.capture() {
+                return;
+            }
+            let s = state.read(cx);
+            if let Some(next) =
+                current(s).mouse_move(event.pressed_button, || inside(s, event, window))
+            {
+                state.update(cx, |s, cx| track(s, next, cx));
+            }
+        });
+    }
 }
 
 /// The preview owns the activation even for a tap in the extra padding.
@@ -1385,36 +1429,18 @@ impl RenderOnce for GlassButton {
                             }
                         });
                     }
-                    // A second down or a lost button can arrive before the
-                    // first pressed paint. Consult the live owner at dispatch.
                     if !disabled || tracking != Tracking::Idle {
-                        let previous = state.clone();
-                        window.on_mouse_event(move |event: &MouseDownEvent, phase, _, cx| {
-                            if phase.capture()
-                                && event.button == MouseButton::Left
-                                && previous.read(cx).tracking != Tracking::Idle
-                            {
-                                previous.update(cx, |s, cx| s.track(Tracking::Idle, cx));
-                            }
-                        });
-                        window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, cx| {
-                            if !phase.capture() {
-                                return;
-                            }
-                            let s = state.read(cx);
-                            if s.tracking == Tracking::Idle {
-                                return;
-                            }
-                            let inside = !disabled
-                                && hitbox.is_hovered(window)
-                                && s.target.tracks(event.position);
-                            let next = s
-                                .tracking
-                                .moved(event.pressed_button == Some(MouseButton::Left), inside);
-                            if next != s.tracking {
-                                state.update(cx, |s, cx| s.track(next, cx));
-                            }
-                        });
+                        Tracking::observe_mouse(
+                            window,
+                            state,
+                            |s| s.tracking,
+                            ButtonState::track,
+                            move |s, event, window| {
+                                !disabled
+                                    && hitbox.is_hovered(window)
+                                    && s.target.tracks(event.position)
+                            },
+                        );
                     }
                     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                     {
@@ -1662,6 +1688,25 @@ impl RenderOnce for GlassButton {
 mod tests {
     use super::{GlassButtonSize::*, HitTarget};
     use gpui::{Bounds, point, px, size};
+
+    #[test]
+    fn lost_mouse_capture_stays_cancelled_for_actions_and_toggles() {
+        use super::{CheckState::*, MouseButton, Tracking};
+        let left = Some(MouseButton::Left);
+        for toggle in [None, Some(Off), Some(On), Some(Mixed)] {
+            let press = Tracking::down(toggle);
+            assert_eq!(press.mouse_move(left, || true), None);
+            let outside = press.mouse_move(left, || false).unwrap();
+            assert_eq!(outside.mouse_move(left, || true), Some(press));
+            for button in [None, Some(MouseButton::Right)] {
+                for from in [press, outside] {
+                    let cancelled = from.mouse_move(button, || unreachable!()).unwrap();
+                    assert_eq!(cancelled, Tracking::Idle);
+                    assert_eq!(cancelled.mouse_move(left, || unreachable!()), None);
+                }
+            }
+        }
+    }
 
     #[test]
     fn temporary_disable_suspends_only_an_existing_pointer_press() {

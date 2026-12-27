@@ -1,9 +1,9 @@
 //! The desktop checkbox style of a SwiftUI Toggle.
 use crate::button::{DirectAction, PressAction, Tracking};
 use gpui::{
-    App, Bounds, Context, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton, MouseMoveEvent,
-    MouseUpEvent, PathBuilder, Pixels, SharedString, Window, WindowAppearance, canvas, div, fill,
-    point, prelude::*, px, rgb, rgba, size,
+    App, Bounds, Context, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton, MouseUpEvent,
+    PathBuilder, Pixels, SharedString, Window, WindowAppearance, canvas, div, fill, point,
+    prelude::*, px, rgb, rgba, size,
 };
 use std::{cell::Cell, rc::Rc};
 
@@ -344,20 +344,14 @@ impl RenderOnce for GlassCheckbox {
                 }
                 mark(bounds, value, mark_color, w, _cx);
                 let visible = row.intersect(&w.content_mask().bounds);
-                if input != Tracking::Idle {
-                    let tracking = tracking.clone();
-                    w.on_mouse_event(move |e: &MouseMoveEvent, phase, _, cx| {
-                        if phase.capture() {
-                            let current = tracking.read(cx).tracking;
-                            let next = current.moved(
-                                e.pressed_button == Some(MouseButton::Left),
-                                visible.contains(&e.position),
-                            );
-                            if next != current {
-                                tracking.update(cx, |s, cx| s.track(next, cx));
-                            }
-                        }
-                    });
+                if !disabled {
+                    Tracking::observe_mouse(
+                        w,
+                        tracking,
+                        |s| s.tracking,
+                        State::track,
+                        move |_, event, _| visible.contains(&event.position),
+                    );
                 }
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                 {
