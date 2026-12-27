@@ -39,6 +39,35 @@ final class TouchApplication: UIApplication {
         let elapsed: TimeInterval
         let bindings: Bindings
     }
+    // Only the standard portrait controls study enables these slider readings.
+    // Like the contact clock, seconds are relative to the down event timestamp.
+    fileprivate weak var sliderStudy: InteractionModel?
+    private struct SliderReading: Encodable {
+        let seconds: TimeInterval
+        let value: Double
+        let editing: Bool
+    }
+    private var sliderFrames = [SliderReading]()
+    private var sliderLink: CADisplayLink?
+    private var sliderUntil = TimeInterval.infinity
+
+    private func sliderReading(_ model: InteractionModel, since origin: TimeInterval) -> SliderReading {
+        SliderReading(seconds: ProcessInfo.processInfo.systemUptime - origin,
+                      value: model.value, editing: model.sliderEditing)
+    }
+
+    // Observe the binding at callback time. This does not measure presentation
+    // or require invalidating the view or adding any visible marker.
+    @objc private func observeSlider(_ link: CADisplayLink) {
+        guard link === sliderLink, let sliderStudy else { return link.invalidate() }
+        let sample = sliderReading(sliderStudy, since: down)
+        sliderFrames.append(sample)
+        if sample.seconds >= sliderUntil {
+            link.invalidate()
+            sliderLink = nil
+        }
+    }
+
     private struct Contact: Encodable {
         let origin: TimeInterval?
         let tapCount: Int?
@@ -47,6 +76,8 @@ final class TouchApplication: UIApplication {
         let phase: String
         let bindings: Bindings?
         let delivered: TimeInterval?
+        var beforeDispatch: SliderReading?
+        var sliderFrames: [SliderReading]?
         var steps: [Step]?
         var pressMotion: [Reading]?
         var afterRelease: Reading?
@@ -106,8 +137,18 @@ final class TouchApplication: UIApplication {
             stepOrigin = touch.timestamp
             steps.removeAll(keepingCapacity: true)
         }
+        let before: SliderReading?
+        if let sliderStudy, let touch = event.allTouches?.first,
+           touch.phase == .began || sliderLink != nil {
+            before = sliderReading(sliderStudy, since: touch.phase == .began ? touch.timestamp : down)
+        } else {
+            before = nil
+        }
         super.sendEvent(event)
         guard let touch = event.allTouches?.first, let window = touch.window else { return }
+        let model = (window.windowScene?.delegate as? InteractionScene)?.studyModel
+        let bindings = model.map { read($0) }
+        let observed = ProcessInfo.processInfo.systemUptime
         let color: UIColor, phase: String
         switch touch.phase {
         case .began:
@@ -116,6 +157,15 @@ final class TouchApplication: UIApplication {
             probe.removeFromSuperlayer()
             down = touch.timestamp
             samples.removeAll(keepingCapacity: true)
+            sliderLink?.invalidate()
+            sliderLink = nil
+            if sliderStudy != nil && abs(touch.location(in: window).y - window.bounds.midY - 80) <= 22 {
+                sliderFrames.removeAll(keepingCapacity: true)
+                sliderUntil = .infinity
+                let link = CADisplayLink(target: self, selector: #selector(observeSlider(_:)))
+                sliderLink = link
+                link.add(to: .main, forMode: .common)
+            }
         case .moved:
             if contactProbe { probe.removeFromSuperlayer() }
             color = .green
@@ -132,9 +182,10 @@ final class TouchApplication: UIApplication {
         // super.sendEvent has delivered this event to the controls. A binding
         // read here belongs only to the last sample of the packet. Earlier
         // positions have no independently observed value or presentation time.
-        let model = (window.windowScene?.delegate as? InteractionScene)?.studyModel
-        let bindings = model.map { read($0) }
-        let delivered = ProcessInfo.processInfo.systemUptime - down
+        let delivered = observed - down
+        if sliderLink != nil && (phase == "up" || phase == "cancel") {
+            sliderUntil = delivered + 0.1
+        }
         for (index, point) in contacts.enumerated() {
             let position = point.location(in: window)
             let last = index == contacts.count - 1
@@ -142,7 +193,8 @@ final class TouchApplication: UIApplication {
                                    tapCount: (handoff || sliderRetaps) && phase == "down" ? touch.tapCount : nil,
                                    seconds: point.timestamp - down, x: position.x, y: position.y,
                                    phase: phase, bindings: last ? bindings : nil,
-                                   delivered: last ? delivered : nil))
+                                   delivered: last ? delivered : nil,
+                                   beforeDispatch: last && sliderLink != nil ? before : nil))
         }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -203,6 +255,9 @@ final class TouchApplication: UIApplication {
                 // A new tap can interrupt the first release. Preserve its
                 // stamped readings without extending into the next press.
                 if trackRelease && (self.contactProbe || self.down == start) { result[last].releaseMotion = motion }
+                if slider && self.sliderStudy != nil && self.down == start {
+                    result[last].sliderFrames = self.sliderFrames
+                }
                 if (self.stepper || self.handoff) && self.down == start { result[last].steps = self.steps }
                 self.save(result, to: file)
             }
@@ -485,6 +540,9 @@ final class InteractionScene: UIResponder, UIWindowSceneDelegate {
             let model = InteractionModel()
             if sliderRetaps { model.value = 0.5 }
             if scheme != nil { studyModel = model }
+            if scheme != nil && !sliderRetaps {
+                (UIApplication.shared as? TouchApplication)?.sliderStudy = model
+            }
             window.rootViewController = UIHostingController(rootView: InteractionControls(
                 model: model, studyScheme: scheme))
         }
