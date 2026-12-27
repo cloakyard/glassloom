@@ -163,8 +163,9 @@ def catalog_results(files):
         for name, plan in data["plan"].items():
             if tests.get(name) != (plan["page"], plan["targets"]):
                 raise ValueError(f"Test plan for {name} has changed since {path}")
-            for mode in ("light", "dark"):
-                report = data["modes"].get(mode, {})
+            for mode, report in data["modes"].items():
+                if mode not in ("light", "dark"):
+                    raise ValueError(f"Unknown appearance in {path}")
                 info = report.get("conditions", {}).get(name, {})
                 status = report.get("tests", {}).get(name, "Missing")
                 if status == "Passed" and (info.get("page") != plan["page"]
@@ -176,6 +177,13 @@ def catalog_results(files):
                     if mode in device:
                         raise ValueError(f"Duplicate result for {component} on {platform} in {mode}")
                     device[mode] = result
+    # Independent light and dark receipts may be supplied in either order.
+    # Fill absent slots only after rejecting any overlapping attempts.
+    for platforms in records.values():
+        for modes in platforms.values():
+            case = next(iter(modes.values()))
+            for mode in ("light", "dark"):
+                modes.setdefault(mode, dict(case, status="Missing", os=None))
     return records
 
 

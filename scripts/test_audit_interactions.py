@@ -59,6 +59,16 @@ class InteractionAuditTests(unittest.TestCase):
                 return audit.passed_catalog(audit.catalog_results(paths)["TextField"])
             self.assertFalse(passed(files[:1]))
             self.assertTrue(passed(files))
+            separate = []
+            for mode in ("dark", "light"):
+                receipt = Path(temp) / f"tablet-{mode}.json"
+                receipt.write_text(json.dumps(dict(report, modes={mode: report["modes"][mode]})))
+                separate.append(receipt)
+            self.assertFalse(passed(files[:1] + separate[:1]))
+            self.assertTrue(passed(files[:1] + separate))
+            self.assertTrue(passed(files[:1] + separate[::-1]))
+            with self.assertRaisesRegex(ValueError, "Duplicate"):
+                passed(files + separate)
             with self.assertRaisesRegex(ValueError, "Duplicate"):
                 passed(files + files)
             for key, value in (("appearance", "light"), ("os", "26.0"), ("page", "search")):

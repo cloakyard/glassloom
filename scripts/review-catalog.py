@@ -63,6 +63,8 @@ def add_screenshots(path, runs, records, output, *, group="states"):
     for mode, files in json.loads(manifest.read_text()).items():
         if mode not in ("light", "dark"):
             raise ValueError(f"Unknown appearance in {manifest}")
+        if files and mode not in report["modes"]:
+            raise ValueError(f"Missing {mode} launch receipt for {manifest}")
         for name in files:
             test, _, title = name.removesuffix(".png").partition(" ")
             if not title or not name.endswith(".png") or Path(name).name != name or test not in report["plan"]:

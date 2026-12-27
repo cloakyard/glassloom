@@ -59,6 +59,11 @@ class ReviewCatalogTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.read()
 
+    def test_reject_an_attachment_from_a_different_appearance_run(self):
+        self.manifest.write_text(json.dumps({"dark": [self.name]}))
+        with self.assertRaisesRegex(ValueError, "Missing dark launch receipt"):
+            self.read()
+
     def test_recheck_keeps_both_captures_with_the_same_title(self):
         self.path.write_text(json.dumps(self.report))
         run = dict(model="iPhone 17", platform="iOS")
