@@ -1,0 +1,211 @@
+{
+  "revision": "fa1f02b1bcb8f85218f0480c718e455bfd397894",
+  "xcode": [
+    "Xcode 27.3",
+    "Build version 27C47"
+  ],
+  "xctest": "Test Case '-[TouchTests.TouchTests testSlidersDark]' passed (27.909 seconds).",
+  "testTargets": "Slider targets (284.0, 514.5, 252.0, 31.0) (284.0, 634.5, 252.0, 31.0)",
+  "deviceType": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+  "conditions": {
+    "backdrop": "dark",
+    "device": "iPad15,7",
+    "fixture": "sliders",
+    "height": 1180,
+    "increaseContrast": false,
+    "markerY": 819,
+    "maximumFramesPerSecond": 60,
+    "os": "Version 27.3 (Build 24C64)",
+    "platform": "iPadOS",
+    "reduceMotion": false,
+    "reduceTransparency": false,
+    "releaseProbe": false,
+    "scale": 2,
+    "tabDirectionProbe": false,
+    "tabPositionProbe": false,
+    "tabPressProbe": false,
+    "tabReleaseProbe": false,
+    "tabSweepProbe": false,
+    "width": 820
+  },
+  "movieSHA256": "1d0366d292224130b39225b87f75351fdb876e8c1c0f853b3be5343114b7fa4f",
+  "timelineSHA256": "1c5a523aefadee94e8b5b6432018410e3ab934c4efafb975a11692971535e3f4",
+  "stationaryGripOptics": "Visible slider rail, backdrop and rim at 2 \u00d7. Still frames only.",
+  "gestures": {
+    "hold": {
+      "settledLabel": "Values 500 0",
+      "samples": 2,
+      "dispatches": 2,
+      "durationSec": 0.6999999999970896,
+      "stripTopPx": {
+        "rest": 0,
+        "lifted": 412,
+        "released": 824
+      }
+    },
+    "beyond": {
+      "settledLabel": "Values 1000 0",
+      "samples": 97,
+      "dispatches": 92,
+      "durationSec": 2.516666666670062,
+      "movie": {
+        "file": "gesture-2.json",
+        "input": {
+          "samples": 97,
+          "duration": 2.516666666670062,
+          "travelPt": 154.0,
+          "firstMove": 0.5166666666700621,
+          "halfTravel": 1.2458333333324845
+        },
+        "down": 11.261667,
+        "movementBegan": 11.791667,
+        "up": 13.798333,
+        "frames": {
+          "held": 11.708333,
+          "mid": 12.576667,
+          "dragged": 13.693333,
+          "up": 13.798333,
+          "released": 14.193333
+        }
+      },
+      "lastMoveToLiftSec": 0.46666666666715173,
+      "stripTopPx": {
+        "held": 1236,
+        "mid": 1380,
+        "dragged": 1524,
+        "up": 1668,
+        "released": 1812
+      },
+      "releasedCap": {
+        "whitePx": [
+          490,
+          564
+        ],
+        "centerPt": 107.5,
+        "widthPt": 37.0,
+        "offsetFrom216PtModel": -0.5
+      }
+    },
+    "return": {
+      "settledLabel": "Values 256 0",
+      "samples": 25,
+      "dispatches": 13,
+      "durationSec": 1.249706624999817,
+      "movie": {
+        "file": "gesture-3.json",
+        "input": {
+          "samples": 25,
+          "duration": 1.249706624999817,
+          "travelPt": 173.0,
+          "firstMove": 0.5,
+          "halfTravel": 0.6354166302035082
+        },
+        "down": 15.725,
+        "movementBegan": 16.241667,
+        "up": 16.983333,
+        "frames": {
+          "held": 16.156667,
+          "mid": 16.373333,
+          "dragged": 16.875,
+          "up": 16.983333,
+          "released": 17.323333
+        }
+      },
+      "lastMoveToLiftSec": 0.44970662500418257,
+      "stripTopPx": {
+        "held": 1956,
+        "mid": 2100,
+        "dragged": 2244,
+        "up": 2388,
+        "released": 2532
+      },
+      "releasedCap": {
+        "whitePx": [
+          173,
+          245
+        ],
+        "centerPt": -51.5,
+        "widthPt": 36.0,
+        "offsetFrom216PtModel": 1.204
+      }
+    },
+    "rail-tap": {
+      "settledLabel": "Values 256 0",
+      "samples": 2,
+      "dispatches": 2,
+      "durationSec": 0.06666666666569654
+    },
+    "rail-hold": {
+      "settledLabel": "Values 256 0",
+      "samples": 2,
+      "dispatches": 2,
+      "durationSec": 0.8000000000029104
+    },
+    "steps": {
+      "settledLabel": "Values 256 4",
+      "samples": 221,
+      "dispatches": 221,
+      "durationSec": 4.616666666661331,
+      "movie": {
+        "file": "gesture-6.json",
+        "input": {
+          "samples": 221,
+          "duration": 4.616666666661331,
+          "travelPt": 274.0,
+          "firstMove": 0.5166666666627862,
+          "halfTravel": 2.2722222083296706
+        },
+        "down": 21.566667,
+        "movementBegan": 22.06,
+        "up": 25.185,
+        "frames": {},
+        "excluded": "Discontinuous movie clock"
+      },
+      "lastMoveToLiftSec": 0.46666666666715173
+    },
+    "steps-return": {
+      "settledLabel": "Values 256 0",
+      "samples": 34,
+      "dispatches": 28,
+      "durationSec": 1.4500000000043656,
+      "movie": {
+        "file": "gesture-7.json",
+        "input": {
+          "samples": 34,
+          "duration": 1.4500000000043656,
+          "travelPt": 274.0,
+          "firstMove": 0.5166666666700621,
+          "halfTravel": 0.7373015873045439
+        },
+        "down": 27.17,
+        "movementBegan": 27.7,
+        "up": 28.635,
+        "frames": {
+          "held": 27.615,
+          "mid": 27.921667,
+          "dragged": 28.533333,
+          "up": 28.635,
+          "released": 29.033333
+        }
+      },
+      "lastMoveToLiftSec": 0.4500000000043656,
+      "stripTopPx": {
+        "held": 2676,
+        "mid": 2820,
+        "dragged": 2964,
+        "up": 3108,
+        "released": 3252
+      },
+      "releasedCap": {
+        "whitePx": [
+          60,
+          133
+        ],
+        "centerPt": -107.75,
+        "widthPt": 36.5,
+        "offsetFrom216PtModel": 0.25
+      }
+    }
+  },
+  "stripsSHA256": "3bd035151ff843665d6038efe6b434537fa0c44ab1a117c309e47df1010de825"
+}
