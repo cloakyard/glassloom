@@ -66,6 +66,7 @@ on:
       - 'scripts/layer_metrics.py'
       - 'scripts/scroll_metrics.py'
       - 'reference/groups/**'
+      - 'evidence/interaction/apple-27/catalog/scroll-timing/i*.json'
       - 'evidence/interaction/content/**'
       - 'evidence/interaction/field/*/swiftui/**'
       - 'evidence/linux/calibration/**/*.calibration'
@@ -162,6 +163,7 @@ jobs:
             evidence/macos/contrast/increased/dark
             evidence/macos/contrast/metal
             evidence/web/glass
+            evidence/interaction/apple-27/catalog/scroll-timing
             evidence/interaction/content/text
             evidence/interaction/content/photo
             evidence/interaction/content/layers
