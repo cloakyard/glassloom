@@ -76,7 +76,14 @@ impl Frame {
         let previous = match self.stage {
             "preview" => Some("hold"),
             "retry-preview" => Some("regrip"),
-            "return" if matches!(scenario, "drag-reverse" | "touch-reverse") => Some("preview"),
+            "return"
+                if matches!(
+                    scenario,
+                    "drag-reverse" | "touch-reverse" | "touch-short-return"
+                ) =>
+            {
+                Some("preview")
+            }
             "final" if scenario == "step-right" => Some("focus"),
             _ => None,
         };
@@ -93,6 +100,8 @@ impl Frame {
                 "step-right"
                     | "drag-on"
                     | "touch-on"
+                    | "touch-short"
+                    | "touch-short-left"
                     | "touch-far"
                     | "touch-retry"
                     | "restart-inside"
@@ -353,7 +362,7 @@ impl Frame {
         }
     }
 
-    fn geometry(&mut self, slider: bool, lenses: &[[f32; 6]]) {
+    fn geometry(&mut self, slider: bool, lenses: &[[f32; 6]], scenario: &str) {
         if self.settings["reducedTransparency"] == true {
             self.check("opaque", json!(0), json!(lenses.len()));
             return;
@@ -381,13 +390,19 @@ impl Frame {
             (true, "mid") => 245.,
             (true, "stretch" | "preview") => 310.,
             (true, "retry-preview" | "second-hold") => 115.,
+            (false, "hold") if scenario == "touch-short-left" => 189.,
+            (false, "preview") if scenario == "touch-short-left" => 171.,
             (false, "hold" | "return" | "regrip") => 171.,
             (false, "preview" | "retry-preview") => 189.,
             _ => return,
         };
         // The switch is still settling at 160 ms. Check which end it
         // reached without fitting exact intermediate widths to wall time.
-        let tolerance = if slider { 1. } else { 5. };
+        let tolerance = if slider || scenario.starts_with("touch-short") {
+            1.
+        } else {
+            5.
+        };
         self.check(
             "thumbCenter",
             json!(true),
@@ -400,6 +415,7 @@ impl Frame {
 
 fn capture(
     scene: &str,
+    scenario: &str,
     contacts: &gpui::InspectContacts,
     started: Instant,
     action: &scenes::Action,
@@ -441,7 +457,7 @@ fn capture(
         failures,
     };
     if matches!(scene, "native/strength" | "native/soundings") {
-        frame.geometry(scene == "native/strength", &lenses);
+        frame.geometry(scene == "native/strength", &lenses, scenario);
     } else if scene == "native/timeline" {
         if matches!(stage, "initial" | "final") || w.reduced_transparency() {
             frame.check("restingThumb", json!(0), json!(lenses.len()));
@@ -517,7 +533,7 @@ fn main() {
             }
             let mut frame = handle
                 .update(cx, |_, w, cx| {
-                    capture(&scene, &contacts, started, &action, w, cx)
+                    capture(&scene, &scenario, &contacts, started, &action, w, cx)
                 })
                 .unwrap();
             if scene == "native/timeline" {

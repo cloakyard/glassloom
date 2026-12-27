@@ -57,7 +57,8 @@ CATALOG = {
     "native/soundings": dict(name="Soundings", source=f"{NATIVE}/scenes.rs",
                              implementation="crates/glassloom/src/switch.rs",
                              scenarios=["drag-on", "drag-reverse", "deactivate", "touch-on",
-                                        "touch-reverse", "touch-cancel", "touch-retry"]),
+                                        "touch-reverse", "touch-cancel", "touch-retry",
+                                        "touch-short", "touch-short-return", "touch-short-left"]),
 }
 
 

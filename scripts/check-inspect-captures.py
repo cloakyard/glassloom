@@ -12,6 +12,8 @@ import struct
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "evidence/macos/inspection"
 ARCHIVES = [BASE / name / "replays.json" for name in ("controls", "contacts", "selection", "momentum", "handoff")]
+ARCHIVES.append(BASE / "handoff/switch/replays.json")
+SWITCH = {"native/soundings": {"touch-short", "touch-short-return", "touch-short-left"}}
 CONTACTS = {"native/command": {"lost-burst"},
             "native/strength": {"restart-inside", "restart-outside", "touch-far", "touch-reverse",
                                 "touch-cancel", "touch-retry"},
@@ -328,6 +330,76 @@ def verify_handoff(name, frames, timeline_glide):
     require(not final["lenses"] and final["regions"] == regions, f"{name} resting cap")
 
 
+def verify_switch(before, after):
+    """Both suites replay the same short strokes on the same two switch states."""
+    scene = "native/soundings"
+    require(before["input"] != after["input"] and before["build"] != after["build"],
+            "switch study needs distinct revisions")
+    require(before["scenes"][scene]["scenarios"].keys() == SWITCH[scene], "missing original strokes")
+    traces = after["scenes"][scene]["scenarios"]
+    resting = {False: traces["touch-short"]["checkpoints"][0]["image"],
+               True: traces["touch-short-left"]["checkpoints"][0]["image"]}
+    require(resting[False] != resting[True], "identical off and on states")
+    for name in SWITCH[scene]:
+        on = name == "touch-short-left"
+        reverse = name == "touch-short-return"
+        down, near = (192, 182) if on else (168, 178)
+        origin, target = (189, 171) if on else (171, 189)
+
+        def contact(phase, x):
+            return dict(kind="contact", args=dict(id=1, phase=phase, x=x, y=100))
+
+        wait = dict(kind="wait-ms", args=500)
+        inputs = {"initial": dict(kind="initial"), "press": contact("down", down), "hold": wait,
+                  "drag": contact("move", near), "preview": wait}
+        if reverse:
+            inputs["reverse"] = contact("move", down)
+            inputs["return"] = wait
+        inputs.update(release=contact("up", down if reverse else near), final=dict(kind="wait-ms", args=520))
+        actions = {"press": ["begin"], "drag": ["drag-started", "drag-moved"],
+                   "reverse": ["drag-moved"], "release": ["drag-ended"]}
+        failures = {"preview.thumbCenter": (True, False), "preview.travel": (True, False)}
+        if reverse:
+            failures["return.travel"] = (True, False)
+        else:
+            for stage in ("release", "final"):
+                failures[stage + ".value"] = (not on, on)
+                failures[stage + ".changes"] = (1, 0)
+            failures["final.finalPixelsChanged"] = (True, False)
+        old = before["scenes"][scene]["scenarios"][name]
+        new = traces[name]
+        require(len(old["failures"]) == len(failures)
+                and {f["check"]: (f["expected"], f["actual"]) for f in old["failures"]} == failures,
+                f"{name} original failure details")
+        for fixed, report in ((False, old), (True, new)):
+            steps = {p["stage"]: p for p in report["checkpoints"]}
+            require(list(steps) == list(inputs) and not steps["initial"]["lenses"]
+                    and not steps["final"]["lenses"], f"{name} stages or resting lenses")
+            press, = steps["press"]["lenses"]
+            require(press["x"] <= down <= press["x"] + press["width"]
+                    and press["y"] <= 100 <= press["y"] + press["height"], f"{name} thumb grip")
+            for stage, p in steps.items():
+                commit = fixed and not reverse and stage in ("release", "final")
+                require(p["input"] == inputs[stage] and p.get("actions", []) == actions.get(stage, [])
+                        and p["simulatedActive"] is True and p["value"] is (on != commit)
+                        and p["changes"] == int(commit)
+                        and p["differentFromInitial"] == (p["image"] != steps["initial"]["image"]),
+                        f"{name} {stage} gesture or callback")
+                if stage in ("hold", "preview", "return"):
+                    lens, = p["lenses"]
+                    center = target if fixed and stage == "preview" else origin
+                    require(p["expectedCenter"] == (target if stage == "preview" else origin)
+                            and p["centerTolerance"] == 1 and abs(lens["x"] + lens["width"] / 2 - center) <= 1,
+                            f"{name} {stage} lens")
+            require((steps["preview"]["image"] != steps["hold"]["image"]) == fixed
+                    and (not reverse or (steps["return"]["image"] != steps["preview"]["image"]) == fixed)
+                    and steps["initial"]["image"] == resting[on]
+                    and steps["final"]["image"] == resting[on != (fixed and not reverse)],
+                    f"{name} preview and release pixels")
+        require(old["checkpoints"][2]["image"] == new["checkpoints"][2]["image"],
+                f"{name} different starting grip")
+
+
 def verify(path):
     doc = json.loads(path.read_bytes())
     require((doc["schema"], doc["phase"], doc["backend"]) == (1, "replay", "macos"), "wrong archive")
@@ -355,6 +427,11 @@ def verify(path):
             for name, report in reports.items():
                 verify_timeline(name, report["checkpoints"])
         originals = 0
+    elif set(doc["before"]["scenes"]) == {"native/soundings"}:
+        # All three originals share the same suite fingerprints.
+        used = verify_batch(doc["before"], True, None) | verify_batch(doc["after"], False, SWITCH)
+        verify_switch(doc["before"], doc["after"])
+        originals = doc["before"]["totals"]["scenarios"]
     else:
         if "native/check" in doc["before"]["scenes"]:
             cases, compare = SELECTION, verify_selection

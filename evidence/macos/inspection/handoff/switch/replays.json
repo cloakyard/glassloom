@@ -1,0 +1,294 @@
+{
+  "schema": 1,
+  "phase": "replay",
+  "backend": "macos",
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  },
+  "before": {
+    "input": "7eb3735321c2117620287d2b69e25f41fa357c18949f7c6e0d0bb2a21d8c6777",
+    "build": "a9055cbf6850d09f617511276f0b0c5dcfd6e538caf6604dd5ba53ca39996376",
+    "totals": {
+      "scenes": 1,
+      "scenarios": 3,
+      "frames": 23,
+      "checks": 174,
+      "failures": 17,
+      "callbacks": 0,
+      "contacts": 10,
+      "actions": 13,
+      "uniqueImages": 5
+    },
+    "scenes": {
+      "native/soundings": {
+        "source": "reference/inspection/scenes.rs",
+        "implementation": "crates/glassloom/src/switch.rs",
+        "scenarios": {
+          "touch-short": {
+            "status": "failed",
+            "checked": 53,
+            "failures": [
+              {
+                "check": "preview.thumbCenter",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "check": "preview.travel",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "check": "release.value",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "check": "release.changes",
+                "expected": 1,
+                "actual": 0
+              },
+              {
+                "check": "final.value",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "check": "final.changes",
+                "expected": 1,
+                "actual": 0
+              },
+              {
+                "check": "final.finalPixelsChanged",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "timings": {
+              "replayMs": 1715.76,
+              "firstFrameMs": 95.629125,
+              "encodeMs": 35.264875
+            },
+            "checkpoints": [
+              {"input":{"kind":"initial"},"value":false,"changes":0,"checked":7,"stage":"initial","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":2.578459,"gpuDrawMs":0.08404166146647185,"differentFromInitial":false,"atMs":95.629125,"image":"images/rest-off.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"down","x":168,"y":100}},"value":false,"changes":0,"actions":["begin"],"checked":7,"stage":"press","simulatedActive":true,"lenses":[{"x":155.0,"y":90.0,"width":32.000003814697266,"height":20.000001907348633,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.6894580000000001,"gpuDrawMs":0.13137499627191573,"differentFromInitial":false,"atMs":100.600916,"image":"images/rest-off.png"},
+              {"input":{"kind":"wait-ms","args":500},"value":false,"changes":0,"checked":8,"stage":"hold","simulatedActive":true,"lenses":[{"x":145.0,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":4,"drawAndReadbackMs":3.311833,"gpuDrawMs":0.13525001122616231,"expectedCenter":171.0,"centerTolerance":1.0,"differentFromInitial":true,"atMs":613.337625,"image":"images/held-off.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"move","x":178,"y":100}},"value":false,"changes":0,"actions":["drag-started","drag-moved"],"checked":7,"stage":"drag","simulatedActive":true,"lenses":[{"x":145.0,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":4,"drawAndReadbackMs":2.2257919999999998,"gpuDrawMs":0.16712499200366437,"differentFromInitial":true,"atMs":621.279375,"image":"images/held-off.png"},
+              {"input":{"kind":"wait-ms","args":500},"value":false,"changes":0,"checked":9,"stage":"preview","simulatedActive":true,"lenses":[{"x":145.0,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":4,"drawAndReadbackMs":1.288083,"gpuDrawMs":0.14979166735429317,"expectedCenter":189.0,"centerTolerance":1.0,"differentFromInitial":true,"atMs":1126.519166,"image":"images/held-off.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"up","x":178,"y":100}},"value":false,"changes":0,"actions":["drag-ended"],"checked":7,"stage":"release","simulatedActive":true,"lenses":[{"x":145.0,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.1258329999999999,"gpuDrawMs":0.15037499542813748,"differentFromInitial":true,"atMs":1130.5345,"image":"images/held-off.png"},
+              {"input":{"kind":"wait-ms","args":520},"value":false,"changes":0,"checked":8,"stage":"final","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":1.890917,"gpuDrawMs":0.059666665038093925,"differentFromInitial":false,"atMs":1659.630916,"image":"images/rest-off.png"}
+            ]
+          },
+          "touch-short-return": {
+            "status": "failed",
+            "checked": 68,
+            "failures": [
+              {
+                "check": "preview.thumbCenter",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "check": "preview.travel",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "check": "return.travel",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "timings": {
+              "replayMs": 2267.52,
+              "firstFrameMs": 93.857917,
+              "encodeMs": 48.709042000000004
+            },
+            "checkpoints": [
+              {"input":{"kind":"initial"},"value":false,"changes":0,"checked":7,"stage":"initial","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":2.771458,"gpuDrawMs":0.07912499131634831,"differentFromInitial":false,"atMs":93.857917,"image":"images/rest-off.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"down","x":168,"y":100}},"value":false,"changes":0,"actions":["begin"],"checked":7,"stage":"press","simulatedActive":true,"lenses":[{"x":155.0,"y":90.0,"width":32.00000762939453,"height":20.000003814697266,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.800083,"gpuDrawMs":0.13766666234005243,"differentFromInitial":false,"atMs":98.481792,"image":"images/rest-off.png"},
+              {"input":{"kind":"wait-ms","args":500},"value":false,"changes":0,"checked":8,"stage":"hold","simulatedActive":true,"lenses":[{"x":145.0,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":4,"drawAndReadbackMs":3.331209,"gpuDrawMs":0.17820832727011293,"expectedCenter":171.0,"centerTolerance":1.0,"differentFromInitial":true,"atMs":609.799708,"image":"images/held-off.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"move","x":178,"y":100}},"value":false,"changes":0,"actions":["drag-started","drag-moved"],"checked":7,"stage":"drag","simulatedActive":true,"lenses":[{"x":145.0,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":4,"drawAndReadbackMs":3.354833,"gpuDrawMs":0.3849583299597725,"differentFromInitial":true,"atMs":618.485875,"image":"images/held-off.png"},
+              {"input":{"kind":"wait-ms","args":500},"value":false,"changes":0,"checked":9,"stage":"preview","simulatedActive":true,"lenses":[{"x":145.0,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":4,"drawAndReadbackMs":2.225042,"gpuDrawMs":0.15474999963771552,"expectedCenter":189.0,"centerTolerance":1.0,"differentFromInitial":true,"atMs":1128.069542,"image":"images/held-off.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"move","x":168,"y":100}},"value":false,"changes":0,"actions":["drag-moved"],"checked":7,"stage":"reverse","simulatedActive":true,"lenses":[{"x":145.0,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":4,"drawAndReadbackMs":1.6745,"gpuDrawMs":0.1510833390057087,"differentFromInitial":true,"atMs":1134.723,"image":"images/held-off.png"},
+              {"input":{"kind":"wait-ms","args":500},"value":false,"changes":0,"checked":8,"stage":"return","simulatedActive":true,"lenses":[{"x":145.0,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":4,"drawAndReadbackMs":5.4234160000000005,"gpuDrawMs":0.2907499874709174,"expectedCenter":171.0,"centerTolerance":1.0,"differentFromInitial":true,"atMs":1652.6527500000002,"image":"images/held-off.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"up","x":168,"y":100}},"value":false,"changes":0,"actions":["drag-ended"],"checked":7,"stage":"release","simulatedActive":true,"lenses":[{"x":145.0,"y":84.0,"width":51.99999237060547,"height":31.9999942779541,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.832625,"gpuDrawMs":0.08141667058225721,"differentFromInitial":true,"atMs":1660.882125,"image":"images/before-short-return-release.png"},
+              {"input":{"kind":"wait-ms","args":520},"value":false,"changes":0,"checked":8,"stage":"final","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":2.5705419999999997,"gpuDrawMs":0.04033332515973598,"differentFromInitial":false,"atMs":2191.513875,"image":"images/rest-off.png"}
+            ]
+          },
+          "touch-short-left": {
+            "status": "failed",
+            "checked": 53,
+            "failures": [
+              {
+                "check": "preview.thumbCenter",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "check": "preview.travel",
+                "expected": true,
+                "actual": false
+              },
+              {
+                "check": "release.value",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "check": "release.changes",
+                "expected": 1,
+                "actual": 0
+              },
+              {
+                "check": "final.value",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "check": "final.changes",
+                "expected": 1,
+                "actual": 0
+              },
+              {
+                "check": "final.finalPixelsChanged",
+                "expected": true,
+                "actual": false
+              }
+            ],
+            "timings": {
+              "replayMs": 1735.76,
+              "firstFrameMs": 89.137083,
+              "encodeMs": 41.434458
+            },
+            "checkpoints": [
+              {"input":{"kind":"initial"},"value":true,"changes":0,"checked":7,"stage":"initial","simulatedActive":true,"lenses":[],"quads":4,"drawAndReadbackMs":2.464125,"gpuDrawMs":0.06308333831839263,"differentFromInitial":false,"atMs":89.137083,"image":"images/rest-on.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"down","x":192,"y":100}},"value":true,"changes":0,"actions":["begin"],"checked":7,"stage":"press","simulatedActive":true,"lenses":[{"x":173.0,"y":90.0,"width":32.000003814697266,"height":20.000001907348633,"strength":0.0,"flags":0}],"quads":6,"drawAndReadbackMs":1.356875,"gpuDrawMs":0.1017500035231933,"differentFromInitial":false,"atMs":93.32116599999999,"image":"images/rest-on.png"},
+              {"input":{"kind":"wait-ms","args":500},"value":true,"changes":0,"checked":8,"stage":"hold","simulatedActive":true,"lenses":[{"x":163.0,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":2.616041,"gpuDrawMs":0.16258333926089108,"expectedCenter":189.0,"centerTolerance":1.0,"differentFromInitial":true,"atMs":602.9575,"image":"images/held-on.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"move","x":182,"y":100}},"value":true,"changes":0,"actions":["drag-started","drag-moved"],"checked":7,"stage":"drag","simulatedActive":true,"lenses":[{"x":163.0,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.673542,"gpuDrawMs":0.1554583286633715,"differentFromInitial":true,"atMs":608.960875,"image":"images/held-on.png"},
+              {"input":{"kind":"wait-ms","args":500},"value":true,"changes":0,"checked":9,"stage":"preview","simulatedActive":true,"lenses":[{"x":163.0,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":5.272333,"gpuDrawMs":0.258625004789792,"expectedCenter":171.0,"centerTolerance":1.0,"differentFromInitial":true,"atMs":1125.815958,"image":"images/held-on.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"up","x":182,"y":100}},"value":true,"changes":0,"actions":["drag-ended"],"checked":7,"stage":"release","simulatedActive":true,"lenses":[{"x":163.0,"y":84.0,"width":51.99998474121094,"height":31.99999237060547,"strength":0.0,"flags":0}],"quads":6,"drawAndReadbackMs":2.2069170000000002,"gpuDrawMs":0.162874988745898,"differentFromInitial":true,"atMs":1133.89,"image":"images/held-on.png"},
+              {"input":{"kind":"wait-ms","args":520},"value":true,"changes":0,"checked":8,"stage":"final","simulatedActive":true,"lenses":[],"quads":4,"drawAndReadbackMs":4.83425,"gpuDrawMs":0.05941666313447058,"differentFromInitial":false,"atMs":1671.0239580000002,"image":"images/rest-on.png"}
+            ]
+          }
+        }
+      }
+    }
+  },
+  "after": {
+    "input": "f3491f06f9e11ab7263d6d43af676fb214370ccb1a39681ba5d85b62a0c26ced",
+    "build": "41244339cc5d1d5546025bc773729d609fa8303f8af89897d6b79bdd37d816d6",
+    "totals": {
+      "scenes": 1,
+      "scenarios": 3,
+      "frames": 23,
+      "checks": 174,
+      "failures": 0,
+      "callbacks": 2,
+      "contacts": 10,
+      "actions": 13,
+      "uniqueImages": 15
+    },
+    "scenes": {
+      "native/soundings": {
+        "source": "reference/inspection/scenes.rs",
+        "implementation": "crates/glassloom/src/switch.rs",
+        "scenarios": {
+          "touch-short": {
+            "status": "passed",
+            "checked": 53,
+            "failures": [],
+            "timings": {
+              "replayMs": 1724.84,
+              "firstFrameMs": 100.818833,
+              "encodeMs": 38.832958
+            },
+            "checkpoints": [
+              {"input":{"kind":"initial"},"value":false,"changes":0,"checked":7,"stage":"initial","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":2.5365409999999997,"gpuDrawMs":0.07937499321997166,"differentFromInitial":false,"atMs":100.818833,"image":"images/rest-off.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"down","x":168,"y":100}},"value":false,"changes":0,"actions":["begin"],"checked":7,"stage":"press","simulatedActive":true,"lenses":[{"x":155.0,"y":90.0,"width":32.000003814697266,"height":20.000001907348633,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.4095410000000002,"gpuDrawMs":0.1360000023851171,"differentFromInitial":false,"atMs":105.22525,"image":"images/rest-off.png"},
+              {"input":{"kind":"wait-ms","args":500},"value":false,"changes":0,"checked":8,"stage":"hold","simulatedActive":true,"lenses":[{"x":145.0,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":4,"drawAndReadbackMs":4.778250000000001,"gpuDrawMs":0.21229166304692626,"expectedCenter":171.0,"centerTolerance":1.0,"differentFromInitial":true,"atMs":620.279958,"image":"images/held-off.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"move","x":178,"y":100}},"value":false,"changes":0,"actions":["drag-started","drag-moved"],"checked":7,"stage":"drag","simulatedActive":true,"lenses":[{"x":145.00161743164062,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.6888750000000001,"gpuDrawMs":0.15675000031478703,"differentFromInitial":true,"atMs":626.309542,"image":"images/after-short-drag.png"},
+              {"input":{"kind":"wait-ms","args":500},"value":false,"changes":0,"checked":9,"stage":"preview","simulatedActive":true,"lenses":[{"x":163.09994506835938,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.279375,"gpuDrawMs":0.3041666641365737,"expectedCenter":189.0,"centerTolerance":1.0,"differentFromInitial":true,"atMs":1131.491375,"image":"images/after-short-preview.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"up","x":178,"y":100}},"value":true,"changes":1,"actions":["drag-ended"],"checked":7,"stage":"release","simulatedActive":true,"lenses":[{"x":163.09190368652344,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.16425,"gpuDrawMs":0.14362500223796815,"differentFromInitial":true,"atMs":1135.4412499999999,"image":"images/after-short-release.png"},
+              {"input":{"kind":"wait-ms","args":520},"value":true,"changes":1,"checked":8,"stage":"final","simulatedActive":true,"lenses":[],"quads":4,"drawAndReadbackMs":1.693916,"gpuDrawMs":0.060208330978639424,"differentFromInitial":true,"atMs":1663.7845,"image":"images/rest-on.png"}
+            ]
+          },
+          "touch-short-return": {
+            "status": "passed",
+            "checked": 68,
+            "failures": [],
+            "timings": {
+              "replayMs": 2257.74,
+              "firstFrameMs": 91.433167,
+              "encodeMs": 51.890499999999996
+            },
+            "checkpoints": [
+              {"input":{"kind":"initial"},"value":false,"changes":0,"checked":7,"stage":"initial","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":2.4697080000000002,"gpuDrawMs":0.07916665344964713,"differentFromInitial":false,"atMs":91.433167,"image":"images/rest-off.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"down","x":168,"y":100}},"value":false,"changes":0,"actions":["begin"],"checked":7,"stage":"press","simulatedActive":true,"lenses":[{"x":155.0,"y":90.0,"width":32.000003814697266,"height":20.000001907348633,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.584166,"gpuDrawMs":0.1327499921899289,"differentFromInitial":false,"atMs":96.07725,"image":"images/rest-off.png"},
+              {"input":{"kind":"wait-ms","args":500},"value":false,"changes":0,"checked":8,"stage":"hold","simulatedActive":true,"lenses":[{"x":145.0,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":4,"drawAndReadbackMs":5.250583,"gpuDrawMs":0.2099999983329326,"expectedCenter":171.0,"centerTolerance":1.0,"differentFromInitial":true,"atMs":608.066917,"image":"images/held-off.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"move","x":178,"y":100}},"value":false,"changes":0,"actions":["drag-started","drag-moved"],"checked":7,"stage":"drag","simulatedActive":true,"lenses":[{"x":145.00314331054688,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":2.3019999999999996,"gpuDrawMs":0.16199999663513154,"differentFromInitial":true,"atMs":615.9389170000001,"image":"images/after-short-return-drag.png"},
+              {"input":{"kind":"wait-ms","args":500},"value":false,"changes":0,"checked":9,"stage":"preview","simulatedActive":true,"lenses":[{"x":163.0962677001953,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":2.1943330000000003,"gpuDrawMs":0.10299999848939478,"expectedCenter":189.0,"centerTolerance":1.0,"differentFromInitial":true,"atMs":1125.024167,"image":"images/after-short-return-preview.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"move","x":168,"y":100}},"value":false,"changes":0,"actions":["drag-moved"],"checked":7,"stage":"reverse","simulatedActive":true,"lenses":[{"x":163.08013916015625,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.7975,"gpuDrawMs":0.09124999633058906,"differentFromInitial":true,"atMs":1132.289917,"image":"images/after-short-return-reverse.png"},
+              {"input":{"kind":"wait-ms","args":500},"value":false,"changes":0,"checked":8,"stage":"return","simulatedActive":true,"lenses":[{"x":144.9023895263672,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":4,"drawAndReadbackMs":2.8310000000000004,"gpuDrawMs":0.17641666636336595,"expectedCenter":171.0,"centerTolerance":1.0,"differentFromInitial":true,"atMs":1643.220125,"image":"images/after-short-return-return.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"up","x":168,"y":100}},"value":false,"changes":0,"actions":["drag-ended"],"checked":7,"stage":"release","simulatedActive":true,"lenses":[{"x":144.9205780029297,"y":84.0,"width":51.99999237060547,"height":31.999996185302734,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":2.481833,"gpuDrawMs":0.16162500833161175,"differentFromInitial":true,"atMs":1651.92425,"image":"images/after-short-return-release.png"},
+              {"input":{"kind":"wait-ms","args":520},"value":false,"changes":0,"checked":8,"stage":"final","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":2.355083,"gpuDrawMs":0.057375000324100256,"differentFromInitial":false,"atMs":2180.938709,"image":"images/rest-off.png"}
+            ]
+          },
+          "touch-short-left": {
+            "status": "passed",
+            "checked": 53,
+            "failures": [],
+            "timings": {
+              "replayMs": 1731.33,
+              "firstFrameMs": 91.25741699999999,
+              "encodeMs": 41.690333
+            },
+            "checkpoints": [
+              {"input":{"kind":"initial"},"value":true,"changes":0,"checked":7,"stage":"initial","simulatedActive":true,"lenses":[],"quads":4,"drawAndReadbackMs":2.719833,"gpuDrawMs":0.08345833339262754,"differentFromInitial":false,"atMs":91.25741699999999,"image":"images/rest-on.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"down","x":192,"y":100}},"value":true,"changes":0,"actions":["begin"],"checked":7,"stage":"press","simulatedActive":true,"lenses":[{"x":173.0,"y":90.0,"width":32.000003814697266,"height":20.000003814697266,"strength":0.0,"flags":0}],"quads":6,"drawAndReadbackMs":1.568625,"gpuDrawMs":0.13912499707657844,"differentFromInitial":false,"atMs":95.689792,"image":"images/rest-on.png"},
+              {"input":{"kind":"wait-ms","args":500},"value":true,"changes":0,"checked":8,"stage":"hold","simulatedActive":true,"lenses":[{"x":163.0,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":2.173459,"gpuDrawMs":0.11287500092294067,"expectedCenter":189.0,"centerTolerance":1.0,"differentFromInitial":true,"atMs":603.05125,"image":"images/held-on.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"move","x":182,"y":100}},"value":true,"changes":0,"actions":["drag-started","drag-moved"],"checked":7,"stage":"drag","simulatedActive":true,"lenses":[{"x":162.9984130859375,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":1.775041,"gpuDrawMs":0.13208333984948695,"differentFromInitial":true,"atMs":609.011917,"image":"images/after-short-left-drag.png"},
+              {"input":{"kind":"wait-ms","args":500},"value":true,"changes":0,"checked":9,"stage":"preview","simulatedActive":true,"lenses":[{"x":144.90052795410156,"y":84.0,"width":52.0,"height":32.0,"strength":0.0,"flags":0}],"quads":4,"drawAndReadbackMs":4.418834,"gpuDrawMs":0.2167083293898031,"expectedCenter":171.0,"centerTolerance":1.0,"differentFromInitial":true,"atMs":1121.105708,"image":"images/after-short-left-preview.png"},
+              {"input":{"kind":"contact","args":{"id":1,"phase":"up","x":182,"y":100}},"value":false,"changes":1,"actions":["drag-ended"],"checked":7,"stage":"release","simulatedActive":true,"lenses":[{"x":144.9208221435547,"y":84.0,"width":51.99998474121094,"height":31.99999237060547,"strength":0.0,"flags":0}],"quads":5,"drawAndReadbackMs":2.4845829999999998,"gpuDrawMs":0.16024999786168337,"differentFromInitial":true,"atMs":1129.4482079999998,"image":"images/after-short-left-release.png"},
+              {"input":{"kind":"wait-ms","args":520},"value":false,"changes":1,"checked":8,"stage":"final","simulatedActive":true,"lenses":[],"quads":3,"drawAndReadbackMs":3.0756249999999996,"gpuDrawMs":0.05666667129844427,"differentFromInitial":true,"atMs":1658.991333,"image":"images/rest-off.png"}
+            ]
+          }
+        }
+      }
+    }
+  },
+  "images": {
+    "images/after-short-drag.png": {"sha256":"b051ce86be319c0502cfa8a2b3c38da50eae875ea0ca3dde05fa71edf8a64874","width":720,"height":400},
+    "images/after-short-left-drag.png": {"sha256":"0fd6982e62702af14ce6107adfe2cadfb3ae28237c1af876625ffe5b31f40721","width":720,"height":400},
+    "images/after-short-left-preview.png": {"sha256":"e7670661d5808cf1044bcaf301a710eea5ea908ef43394a3aeb49602cfb865e4","width":720,"height":400},
+    "images/after-short-left-release.png": {"sha256":"c2b4ac1e7bc724ca136181000ca7e6114b116e1e8eab06090a7a174124559939","width":720,"height":400},
+    "images/after-short-preview.png": {"sha256":"9a45566a35bac6567e0650693692211cfff8387a60468390650da848d6bdf854","width":720,"height":400},
+    "images/after-short-release.png": {"sha256":"a8cccef82940ffc1ac6cab893a493d528e2a25028161f3839f6fdcdfe9eb21b7","width":720,"height":400},
+    "images/after-short-return-drag.png": {"sha256":"66d0883d2995f0372e241b6fbbe86d6c48fac5710c1cc7f26cfb3391908a8ab7","width":720,"height":400},
+    "images/after-short-return-preview.png": {"sha256":"6ac47184578cbdf38c4dcc7e9b5801c267f8143914ad0ab87e4552406285abf6","width":720,"height":400},
+    "images/after-short-return-release.png": {"sha256":"a0a2ed72fce9712b72ce55013c0fc267940486ebf87390c3adea2e067aeea123","width":720,"height":400},
+    "images/after-short-return-return.png": {"sha256":"01fff0b1a512cbf2cafedea946a9049786a30f6c9383515b8243bd89ec5b010a","width":720,"height":400},
+    "images/after-short-return-reverse.png": {"sha256":"1ca3fc53c796da7430636ad9692cded85cbbf37f36196f0a7ec2ccd17e16ff96","width":720,"height":400},
+    "images/before-short-return-release.png": {"sha256":"8e02dc4c44cfb0adfa8112a48dd420e8f80be9048af49f5e9fd1da3a6a04d138","width":720,"height":400},
+    "images/held-off.png": {"sha256":"e290386372b65baa7674ff9ebc450e1f35a72041590b50cc32725d50b0453436","width":720,"height":400},
+    "images/held-on.png": {"sha256":"4a14f2be096ed15789576d3fc380d0f3db41518477123160b307e21253263822","width":720,"height":400},
+    "images/rest-off.png": {"sha256":"6656983f8aae83346e70c267efcb117cf9e4809c7fdc23a351c47a3cf796fe7a","width":720,"height":400},
+    "images/rest-on.png": {"sha256":"5c816b0a3e0ccb4acdb41f8510211068542ad0429a08ddfdf73ae64a58dc33b6","width":720,"height":400}
+  }
+}

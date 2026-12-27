@@ -1,0 +1,634 @@
+{
+  "summary": {
+    "pickerDrags": {
+      "contacts": 16,
+      "deliveredMoves": 1903,
+      "quietMs": [
+        499.876,
+        500.914
+      ],
+      "followUpMs": [
+        104.179,
+        118.0
+      ],
+      "maxXPt": [
+        84.0,
+        84.0
+      ]
+    },
+    "pickerHold": {
+      "contacts": 4,
+      "deliveredMoves": 0,
+      "quietMs": [
+        549.485,
+        550.0
+      ],
+      "followUpMs": [
+        104.719,
+        111.027
+      ],
+      "maxXPt": [
+        0.0,
+        0.0
+      ]
+    },
+    "switchDrags": {
+      "contacts": 8,
+      "deliveredMoves": 205,
+      "quietMs": [
+        483.578,
+        500.079
+      ],
+      "followUpMs": [
+        103.772,
+        108.842
+      ],
+      "maxXPt": [
+        12.0,
+        22.0
+      ]
+    },
+    "switchShort": {
+      "contacts": 4,
+      "deliveredMoves": 32,
+      "quietMs": [
+        499.053,
+        500.0
+      ],
+      "followUpMs": [
+        105.38,
+        109.891
+      ],
+      "maxXPt": [
+        -2.0,
+        -2.0
+      ]
+    },
+    "switchTap": {
+      "contacts": 4,
+      "deliveredMoves": 0,
+      "quietMs": [
+        66.348,
+        66.667
+      ],
+      "followUpMs": [
+        102.482,
+        107.897
+      ],
+      "maxXPt": [
+        -29.5,
+        -29.333
+      ]
+    }
+  },
+  "runs": {
+    "iOS light": [
+      {
+        "name": "picker-forward",
+        "down": 0,
+        "up": 0,
+        "after": 2,
+        "xPt": [
+          -84.0,
+          84.0
+        ],
+        "maxXPt": 84.0,
+        "samples": 130,
+        "moves": 126,
+        "quietMs": 500.0,
+        "followUpMs": 115.261
+      },
+      {
+        "name": "picker-return",
+        "down": 2,
+        "up": 2,
+        "after": 0,
+        "xPt": [
+          84.0,
+          -84.0
+        ],
+        "maxXPt": 84.0,
+        "samples": 130,
+        "moves": 126,
+        "quietMs": 500.0,
+        "followUpMs": 107.295
+      },
+      {
+        "name": "picker-repeat-forward",
+        "down": 0,
+        "up": 0,
+        "after": 2,
+        "xPt": [
+          -84.0,
+          84.0
+        ],
+        "maxXPt": 84.0,
+        "samples": 130,
+        "moves": 97,
+        "quietMs": 500.0,
+        "followUpMs": 108.393
+      },
+      {
+        "name": "picker-repeat-return",
+        "down": 2,
+        "up": 2,
+        "after": 0,
+        "xPt": [
+          84.0,
+          -84.0
+        ],
+        "maxXPt": 84.0,
+        "samples": 130,
+        "moves": 126,
+        "quietMs": 499.881,
+        "followUpMs": 106.311
+      },
+      {
+        "name": "picker-hold",
+        "down": 0,
+        "up": 0,
+        "after": 1,
+        "xPt": [
+          0.0,
+          0.0
+        ],
+        "maxXPt": 0.0,
+        "samples": 2,
+        "moves": 0,
+        "quietMs": 550.0,
+        "followUpMs": 111.027
+      },
+      {
+        "name": "switch-on",
+        "down": false,
+        "up": false,
+        "after": true,
+        "xPt": [
+          -12.0,
+          22.0
+        ],
+        "maxXPt": 22.0,
+        "samples": 31,
+        "moves": 23,
+        "quietMs": 483.578,
+        "followUpMs": 106.017
+      },
+      {
+        "name": "switch-off",
+        "down": true,
+        "up": true,
+        "after": false,
+        "xPt": [
+          12.333,
+          -21.667
+        ],
+        "maxXPt": 12.333,
+        "samples": 30,
+        "moves": 26,
+        "quietMs": 500.0,
+        "followUpMs": 108.842
+      },
+      {
+        "name": "switch-short",
+        "down": false,
+        "up": false,
+        "after": true,
+        "xPt": [
+          -12.0,
+          -2.0
+        ],
+        "maxXPt": -2.0,
+        "samples": 12,
+        "moves": 8,
+        "quietMs": 499.79,
+        "followUpMs": 105.835
+      },
+      {
+        "name": "switch-tap",
+        "down": true,
+        "up": true,
+        "after": false,
+        "xPt": [
+          -29.333,
+          -29.333
+        ],
+        "maxXPt": -29.333,
+        "samples": 2,
+        "moves": 0,
+        "quietMs": 66.667,
+        "followUpMs": 106.674
+      }
+    ],
+    "iOS dark": [
+      {
+        "name": "picker-forward",
+        "down": 0,
+        "up": 0,
+        "after": 2,
+        "xPt": [
+          -84.0,
+          84.0
+        ],
+        "maxXPt": 84.0,
+        "samples": 133,
+        "moves": 118,
+        "quietMs": 500.0,
+        "followUpMs": 111.409
+      },
+      {
+        "name": "picker-return",
+        "down": 2,
+        "up": 2,
+        "after": 0,
+        "xPt": [
+          84.0,
+          -84.0
+        ],
+        "maxXPt": 84.0,
+        "samples": 133,
+        "moves": 99,
+        "quietMs": 500.62,
+        "followUpMs": 107.525
+      },
+      {
+        "name": "picker-repeat-forward",
+        "down": 0,
+        "up": 0,
+        "after": 2,
+        "xPt": [
+          -84.0,
+          84.0
+        ],
+        "maxXPt": 84.0,
+        "samples": 130,
+        "moves": 126,
+        "quietMs": 500.0,
+        "followUpMs": 108.167
+      },
+      {
+        "name": "picker-repeat-return",
+        "down": 2,
+        "up": 2,
+        "after": 0,
+        "xPt": [
+          84.0,
+          -84.0
+        ],
+        "maxXPt": 84.0,
+        "samples": 133,
+        "moves": 101,
+        "quietMs": 500.267,
+        "followUpMs": 104.179
+      },
+      {
+        "name": "picker-hold",
+        "down": 0,
+        "up": 0,
+        "after": 1,
+        "xPt": [
+          0.0,
+          0.0
+        ],
+        "maxXPt": 0.0,
+        "samples": 2,
+        "moves": 0,
+        "quietMs": 550.0,
+        "followUpMs": 104.719
+      },
+      {
+        "name": "switch-on",
+        "down": false,
+        "up": false,
+        "after": true,
+        "xPt": [
+          -12.0,
+          22.0
+        ],
+        "maxXPt": 22.0,
+        "samples": 30,
+        "moves": 26,
+        "quietMs": 500.0,
+        "followUpMs": 106.554
+      },
+      {
+        "name": "switch-off",
+        "down": true,
+        "up": true,
+        "after": false,
+        "xPt": [
+          12.333,
+          -21.667
+        ],
+        "maxXPt": 12.333,
+        "samples": 30,
+        "moves": 26,
+        "quietMs": 500.0,
+        "followUpMs": 107.437
+      },
+      {
+        "name": "switch-short",
+        "down": false,
+        "up": false,
+        "after": true,
+        "xPt": [
+          -12.0,
+          -2.0
+        ],
+        "maxXPt": -2.0,
+        "samples": 12,
+        "moves": 8,
+        "quietMs": 500.0,
+        "followUpMs": 109.891
+      },
+      {
+        "name": "switch-tap",
+        "down": true,
+        "up": true,
+        "after": false,
+        "xPt": [
+          -29.333,
+          -29.333
+        ],
+        "maxXPt": -29.333,
+        "samples": 2,
+        "moves": 0,
+        "quietMs": 66.348,
+        "followUpMs": 107.897
+      }
+    ],
+    "iPadOS light": [
+      {
+        "name": "picker-forward",
+        "down": 0,
+        "up": 0,
+        "after": 2,
+        "xPt": [
+          -84.0,
+          84.0
+        ],
+        "maxXPt": 84.0,
+        "samples": 130,
+        "moves": 126,
+        "quietMs": 500.0,
+        "followUpMs": 113.052
+      },
+      {
+        "name": "picker-return",
+        "down": 2,
+        "up": 2,
+        "after": 0,
+        "xPt": [
+          84.0,
+          -84.0
+        ],
+        "maxXPt": 84.0,
+        "samples": 130,
+        "moves": 126,
+        "quietMs": 500.0,
+        "followUpMs": 113.079
+      },
+      {
+        "name": "picker-repeat-forward",
+        "down": 0,
+        "up": 0,
+        "after": 2,
+        "xPt": [
+          -84.0,
+          84.0
+        ],
+        "maxXPt": 84.0,
+        "samples": 130,
+        "moves": 126,
+        "quietMs": 499.876,
+        "followUpMs": 113.511
+      },
+      {
+        "name": "picker-repeat-return",
+        "down": 2,
+        "up": 2,
+        "after": 0,
+        "xPt": [
+          84.0,
+          -84.0
+        ],
+        "maxXPt": 84.0,
+        "samples": 130,
+        "moves": 125,
+        "quietMs": 500.0,
+        "followUpMs": 112.837
+      },
+      {
+        "name": "picker-hold",
+        "down": 0,
+        "up": 0,
+        "after": 1,
+        "xPt": [
+          0.0,
+          0.0
+        ],
+        "maxXPt": 0.0,
+        "samples": 2,
+        "moves": 0,
+        "quietMs": 549.593,
+        "followUpMs": 110.979
+      },
+      {
+        "name": "switch-on",
+        "down": false,
+        "up": false,
+        "after": true,
+        "xPt": [
+          -12.0,
+          22.0
+        ],
+        "maxXPt": 22.0,
+        "samples": 30,
+        "moves": 26,
+        "quietMs": 500.079,
+        "followUpMs": 104.458
+      },
+      {
+        "name": "switch-off",
+        "down": true,
+        "up": true,
+        "after": false,
+        "xPt": [
+          12.0,
+          -22.0
+        ],
+        "maxXPt": 12.0,
+        "samples": 30,
+        "moves": 26,
+        "quietMs": 500.0,
+        "followUpMs": 108.396
+      },
+      {
+        "name": "switch-short",
+        "down": false,
+        "up": false,
+        "after": true,
+        "xPt": [
+          -12.0,
+          -2.0
+        ],
+        "maxXPt": -2.0,
+        "samples": 12,
+        "moves": 8,
+        "quietMs": 500.0,
+        "followUpMs": 105.38
+      },
+      {
+        "name": "switch-tap",
+        "down": true,
+        "up": true,
+        "after": false,
+        "xPt": [
+          -29.5,
+          -29.5
+        ],
+        "maxXPt": -29.5,
+        "samples": 2,
+        "moves": 0,
+        "quietMs": 66.667,
+        "followUpMs": 102.482
+      }
+    ],
+    "iPadOS dark": [
+      {
+        "name": "picker-forward",
+        "down": 0,
+        "up": 0,
+        "after": 2,
+        "xPt": [
+          -84.0,
+          84.0
+        ],
+        "maxXPt": 84.0,
+        "samples": 130,
+        "moves": 103,
+        "quietMs": 500.546,
+        "followUpMs": 112.902
+      },
+      {
+        "name": "picker-return",
+        "down": 2,
+        "up": 2,
+        "after": 0,
+        "xPt": [
+          84.0,
+          -84.0
+        ],
+        "maxXPt": 84.0,
+        "samples": 130,
+        "moves": 126,
+        "quietMs": 500.0,
+        "followUpMs": 117.429
+      },
+      {
+        "name": "picker-repeat-forward",
+        "down": 0,
+        "up": 0,
+        "after": 2,
+        "xPt": [
+          -84.0,
+          84.0
+        ],
+        "maxXPt": 84.0,
+        "samples": 130,
+        "moves": 126,
+        "quietMs": 500.914,
+        "followUpMs": 112.153
+      },
+      {
+        "name": "picker-repeat-return",
+        "down": 2,
+        "up": 2,
+        "after": 0,
+        "xPt": [
+          84.0,
+          -84.0
+        ],
+        "maxXPt": 84.0,
+        "samples": 130,
+        "moves": 126,
+        "quietMs": 500.0,
+        "followUpMs": 118.0
+      },
+      {
+        "name": "picker-hold",
+        "down": 0,
+        "up": 0,
+        "after": 1,
+        "xPt": [
+          0.0,
+          0.0
+        ],
+        "maxXPt": 0.0,
+        "samples": 2,
+        "moves": 0,
+        "quietMs": 549.485,
+        "followUpMs": 106.008
+      },
+      {
+        "name": "switch-on",
+        "down": false,
+        "up": false,
+        "after": true,
+        "xPt": [
+          -12.0,
+          22.0
+        ],
+        "maxXPt": 22.0,
+        "samples": 30,
+        "moves": 26,
+        "quietMs": 500.0,
+        "followUpMs": 104.286
+      },
+      {
+        "name": "switch-off",
+        "down": true,
+        "up": true,
+        "after": false,
+        "xPt": [
+          12.0,
+          -22.0
+        ],
+        "maxXPt": 12.0,
+        "samples": 30,
+        "moves": 26,
+        "quietMs": 499.328,
+        "followUpMs": 103.772
+      },
+      {
+        "name": "switch-short",
+        "down": false,
+        "up": false,
+        "after": true,
+        "xPt": [
+          -12.0,
+          -2.0
+        ],
+        "maxXPt": -2.0,
+        "samples": 12,
+        "moves": 8,
+        "quietMs": 499.053,
+        "followUpMs": 106.035
+      },
+      {
+        "name": "switch-tap",
+        "down": true,
+        "up": true,
+        "after": false,
+        "xPt": [
+          -29.5,
+          -29.5
+        ],
+        "maxXPt": -29.5,
+        "samples": 2,
+        "moves": 0,
+        "quietMs": 66.667,
+        "followUpMs": 102.662
+      }
+    ]
+  }
+}

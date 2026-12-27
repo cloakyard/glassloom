@@ -160,7 +160,7 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
         "native/range" => Control::Range(0),
         "native/strength" => Control::Strength(50.),
         "native/timeline" => Control::Timeline(0.5),
-        "native/soundings" => Control::Soundings(false),
+        "native/soundings" => Control::Soundings(scenario == "touch-short-left"),
         _ => panic!("unknown native scene {scene}"),
     };
     let timeline = timeline::Timeline::new(scenario);
@@ -272,7 +272,7 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
         stage,
         input,
         expected: Control::Soundings(checked),
-        changes: usize::from(checked),
+        changes: usize::from(checked != (scenario == "touch-short-left")),
     };
     let picker = |stage, input, selected, changes| Action {
         stage,
@@ -674,6 +674,35 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             } else {
                 steps.push(slider("final", WaitMs(260), value, changes));
             }
+            steps
+        }
+        ("native/soundings", "touch-short" | "touch-short-return" | "touch-short-left") => {
+            // Cross the 8 pt drag threshold while the finger remains on
+            // its starting side of the track. The host changes only on up.
+            let on = scenario == "touch-short-left";
+            let (down, near) = if on { (192, 182) } else { (168, 178) };
+            let mut steps = vec![
+                switch("initial", Initial, on),
+                switch("press", sample(1, Down, down, 100, &["begin"]), on),
+                switch("hold", WaitMs(500), on),
+                switch("drag", sample(1, Move, near, 100, claim), on),
+                switch("preview", WaitMs(500), on),
+            ];
+            let (end, value) = if scenario == "touch-short-return" {
+                steps.extend([
+                    switch("reverse", sample(1, Move, down, 100, &["drag-moved"]), on),
+                    switch("return", WaitMs(500), on),
+                ]);
+                (down, on)
+            } else {
+                (near, !on)
+            };
+            steps.push(switch(
+                "release",
+                sample(1, Up, end, 100, &["drag-ended"]),
+                value,
+            ));
+            steps.push(switch("final", WaitMs(520), value));
             steps
         }
         ("native/soundings", "touch-on" | "touch-reverse" | "touch-cancel" | "touch-retry") => {

@@ -669,10 +669,17 @@ struct State {
     focus: FocusHandle,
     checked: crate::touch::Selection<bool>,
     pending: crate::touch::PendingPress,
+    grip_offset: std::cell::Cell<Pixels>,
     input: SwitchInput,
     finishing_disabled_drag: bool,
     #[cfg(all(target_os = "linux", gpui_accesskit))]
     preparing_at: Option<Instant>,
+}
+
+// Compare the gripped thumb center, including the last sample on lift.
+// Keep the original offset through lens expansion and direction changes.
+fn touch_right(x: Pixels, center: Pixels, grip_offset: Pixels) -> bool {
+    x - grip_offset >= center
 }
 
 impl State {
@@ -820,6 +827,7 @@ impl RenderOnce for GlassSwitch {
                 focus,
                 checked: crate::touch::Selection::new(checked),
                 pending: Default::default(),
+                grip_offset: Default::default(),
                 input: SwitchInput::new(checked, now, motion),
                 finishing_disabled_drag: false,
                 #[cfg(all(target_os = "linux", gpui_accesskit))]
@@ -980,8 +988,8 @@ impl RenderOnce for GlassSwitch {
                             w,
                             target.clone(),
                             |s| &s.pending,
-                            _hitbox.clone(),
-                            cap,
+                            (_hitbox.clone(), cap),
+                            |s, offset| s.grip_offset.set(offset),
                             move |w, cx| {
                                 if target.read(cx).input.gesture == Gesture::Idle {
                                     hold(&target, Gesture::TouchHold, w, cx);
@@ -1006,7 +1014,11 @@ impl RenderOnce for GlassSwitch {
                                 let gesture = if grip.started_on_track(target.entity_id(), w) {
                                     Gesture::TouchHold
                                 } else {
-                                    Gesture::TouchDrag(at >= center.x)
+                                    Gesture::TouchDrag(touch_right(
+                                        at,
+                                        center.x,
+                                        target.read(cx).grip_offset.get(),
+                                    ))
                                 };
                                 begin(target, gesture, w, cx);
                             }
@@ -1015,13 +1027,21 @@ impl RenderOnce for GlassSwitch {
                                 // rail retains its original intent through lift.
                                 if matches!(target.read(cx).input.gesture, Gesture::TouchDrag(_)) {
                                     target.update(cx, |s, cx| {
-                                        s.track(Gesture::TouchDrag(x >= center.x), cx)
+                                        s.track(
+                                            Gesture::TouchDrag(touch_right(
+                                                x,
+                                                center.x,
+                                                s.grip_offset.get(),
+                                            )),
+                                            cx,
+                                        )
                                     });
                                 }
                             }
                             Drag::End(x) => {
-                                let value =
-                                    target.update(cx, |s, cx| s.finish(x >= center.x, w, cx));
+                                let value = target.update(cx, |s, cx| {
+                                    s.finish(touch_right(x, center.x, s.grip_offset.get()), w, cx)
+                                });
                                 if let Some(value) = value {
                                     change(value, w, cx);
                                 }
@@ -1190,6 +1210,22 @@ mod tests {
             // An ordinary mouse still targets the last committed setting.
             assert_eq!(tap.release(state.committed, true), Some(initial));
         }
+    }
+
+    #[test]
+    fn short_thumb_drags_move_from_the_original_grip_in_both_directions() {
+        let center = px(180.);
+        for (start, thumb, end, on) in [(168., 171., 178., false), (192., 189., 182., true)] {
+            let offset = px(start - thumb);
+            let side = |x| touch_right(px(x), center, offset);
+            assert_eq!(side(start), on);
+            assert_eq!(side(end), !on);
+            let preview = Gesture::TouchDrag(side(end));
+            assert_eq!(preview.release(on, side(end)), Some(!on));
+            assert_eq!(preview.release(on, side(start)), None);
+        }
+        assert!(!touch_right(px(178.), center, px(0.)));
+        assert!(touch_right(center, center, px(0.)));
     }
 
     #[test]

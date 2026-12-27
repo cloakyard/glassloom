@@ -164,8 +164,8 @@ impl ScrollGrip {
         w: &mut Window,
         state: Entity<T>,
         pending: fn(&T) -> &PendingPress,
-        hit: Hitbox,
-        thumb: gpui::Bounds<Pixels>,
+        (hit, thumb): (Hitbox, gpui::Bounds<Pixels>),
+        remember_grip: fn(&T, Pixels),
         take: impl Fn(&mut Window, &mut App) + 'static,
     ) {
         w.on_mouse_event(move |event: &TouchDragEvent, phase, w, cx| {
@@ -179,7 +179,16 @@ impl ScrollGrip {
                 if phase.capture() {
                     press.cancel();
                 } else if contains(&hit, at, w) {
-                    preview_press(w, owner, self.down_part(thumb.contains(&at)), cx);
+                    // Measure against the painted thumb before the pending
+                    // press can lift or retarget it. Rail hits use absolute x.
+                    let on_thumb = thumb.contains(&at);
+                    let offset = if on_thumb {
+                        at.x - thumb.center().x
+                    } else {
+                        Pixels::default()
+                    };
+                    remember_grip(state.read(cx), offset);
+                    preview_press(w, owner, self.down_part(on_thumb), cx);
                     pending(state.read(cx)).offer(event, owner, w);
                 }
             } else if phase.bubble()

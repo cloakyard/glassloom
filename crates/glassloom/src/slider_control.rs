@@ -800,8 +800,8 @@ impl RenderOnce for GlassSlider {
                             w,
                             tracking.clone(),
                             |s| &s.pending,
-                            _hitbox.clone(),
-                            cap,
+                            (_hitbox.clone(), cap),
+                            |_, _| {}, // Continuous pickup keeps the binding and contact origins.
                             |_, _| {},
                         );
                         touch::on_drag_timed(

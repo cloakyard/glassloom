@@ -245,6 +245,27 @@ class Inspection(unittest.TestCase):
                     self.assertGreaterEqual(len(contacts), 2)
                     self.assertEqual(contacts[0]["actions"], ["begin"])
                     self.assertTrue(all("actions" in f for f in contacts))
+                if name == "native/soundings" and scenario.startswith("touch-short"):
+                    on = scenario == "touch-short-left"
+                    reverse = scenario == "touch-short-return"
+                    down, near = (192, 182) if on else (168, 178)
+                    self.assertEqual([p["input"]["args"]["x"] for p in contacts],
+                                     [down, near, down, down] if reverse else [down, near, near])
+                    self.assertEqual(contacts[1]["actions"], ["drag-started", "drag-moved"])
+                    self.assertEqual(contacts[-1]["actions"], ["drag-ended"])
+                    for p in frames[:-2]:
+                        self.assertEqual((p["value"], p["changes"]), (on, 0))
+                        if p["stage"] in ("hold", "preview", "return"):
+                            self.assertEqual(p["input"], {"kind": "wait-ms", "args": 500})
+                            if not (settings["reducedMotion"] or settings["reducedTransparency"]):
+                                lens, = p["lenses"]
+                                right = on != (p["stage"] == "preview")
+                                self.assertAlmostEqual(lens["x"] + lens["width"] / 2,
+                                                       189 if right else 171, delta=1)
+                    for p in frames[-2:]:
+                        self.assertEqual((p["value"], p["changes"]),
+                                         (on if reverse else not on, int(not reverse)))
+                    self.assertEqual(frames[-1]["differentFromInitial"], not reverse)
                 if name == "native/views":
                     self.assertIn("panel", frames[-1]["regions"])
                 if name in ("native/views", "native/tabs"):
