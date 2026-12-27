@@ -40,14 +40,14 @@ impl Half {
             }
         })
     }
-    fn key(self) -> &'static str {
-        match self {
+    fn input(self) -> Input {
+        Input::Key(match self {
             Self::Up => "up",
             Self::Down => "down",
-        }
+        })
     }
     fn target(self, scale: GlassValueRange, value: f64) -> Option<f64> {
-        Input::Key(self.key()).resolve(scale, value, &mut None)
+        self.input().resolve(scale, value, &mut None)
     }
     fn available(self, scale: GlassValueRange, value: f64) -> bool {
         self.target(scale, value).is_some()
@@ -386,18 +386,11 @@ impl GlassStepper {
     /// By default crossing the seam cancels the tap. Opt into accelerated
     /// holds with [`Self::touch_repeat`] before setting this target.
     pub fn in_touch_target(mut self, size: gpui::Size<Pixels>) -> impl IntoElement {
-        let scale = self.scale;
-        let value = scale.snap(self.value);
-        let change = self.change.clone();
-        let disabled = self.disabled;
-        let size = gpui::size(size.width.max(px(20.)), size.height.max(face_height()));
-        self.touch_size = Some(size);
-        crate::touch::tap_regions(self, size, gpui::Axis::Vertical, 2, move |index, w, cx| {
-            let half = if index == 0 { Half::Up } else { Half::Down };
-            if !disabled && let Some(next) = half.target(scale, value) {
-                change(next, w, cx);
-            }
-        })
+        self.touch_size = Some(gpui::size(
+            size.width.max(px(20.)),
+            size.height.max(face_height()),
+        ));
+        self
     }
 
     /// Use positive increments from the lower bound. The last step can be shorter.
@@ -463,7 +456,7 @@ impl RenderOnce for GlassStepper {
                 return;
             }
             let next = state.update(cx, |s, cx| {
-                // Keyboard and accessibility take ownership even if the
+                // Discrete actions take ownership even if the
                 // requested value is already displayed. Only the original
                 // press and its timer may leave that hold armed.
                 if matches!(input, Input::Key(_) | Input::Set(_)) {
@@ -545,7 +538,9 @@ impl RenderOnce for GlassStepper {
                     }
                     crate::touch::on_stationary_contact(w, hit, move |at, w, cx| {
                         let half = if at.y < mid { Half::Up } else { Half::Down };
-                        if half.available(scale, value) {
+                        // A prior tap can have left an endpoint before paint.
+                        // Arm repeat from the same value the next tick uses.
+                        if half.available(scale, down.read(cx).value) {
                             w.preview_touch(owner, usize::from(half == Half::Down), cx);
                             if self.touch_repeat {
                                 down.update(cx, |s, _| {
@@ -743,7 +738,8 @@ impl RenderOnce for GlassStepper {
                     },
                 )
             });
-        control.when(!disabled, |el| {
+        let tap = self.touch_size.map(|area| (area, adjust.clone()));
+        let control = control.when(!disabled, |el| {
             let up = state.clone();
             let release = move |_: &MouseUpEvent, _: &mut Window, cx: &mut App| {
                 up.update(cx, |s, cx| s.stop(cx))
@@ -791,13 +787,52 @@ impl RenderOnce for GlassStepper {
                     cx.stop_propagation();
                     w.prevent_default();
                 })
-        })
+        });
+        if let Some((area, adjust)) = tap {
+            // Send the direction through the same live binding as keyboard
+            // increments. A captured number would replay on every queued tap.
+            crate::touch::tap_regions(
+                control,
+                area,
+                gpui::Axis::Vertical,
+                2,
+                move |index, w, cx| {
+                    let half = if index == 0 { Half::Up } else { Half::Down };
+                    adjust(half.input(), w, cx);
+                },
+            )
+            .into_any_element()
+        } else {
+            control.into_any_element()
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn successive_steps_use_the_last_request_and_rearm_the_opposite_half() {
+        let scale = GlassValueRange::new(0.0..=7.).step(3.);
+        for (mut value, forward, reverse, expected) in [
+            (0., Half::Up, Half::Down, [3., 6., 7., 6.]),
+            (7., Half::Down, Half::Up, [6., 3., 0., 3.]),
+        ] {
+            assert!(!reverse.available(scale, value));
+            let mut changes = Vec::new();
+            for half in [forward, forward, forward, forward, reverse] {
+                if let Some(next) = half.input().resolve(scale, value, &mut None) {
+                    value = next;
+                    changes.push(value);
+                }
+                if changes.len() == 1 {
+                    assert!(reverse.available(scale, value));
+                }
+            }
+            assert_eq!(changes, expected);
+        }
+    }
 
     #[test]
     fn crossing_and_reentry_share_one_repeat_clock_without_catching_up() {
