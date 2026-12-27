@@ -12,8 +12,8 @@ against each set. The four comparisons share that browser input.
 | [Taps, short holds, varying travel and outside release](current-distance.json) | [4 of 16](earlier-distance.json) | 16 of 16 |
 
 The earlier module was `glassloom-b88dfe3e39f7d4f6`. The updated traces
-came from `glassloom-ff394079d97ab360` in the extracted Web preview with
-SHA-256 `75b93440db0a27f46964da4d4cf2e576491b28ff0f2423c9e387488272eb8f6e`.
+came from `glassloom-ad69a4b4270be43b` in the extracted Web preview with
+SHA-256 `6595ddee83001b686901d3084f6f9f7f8e784b5241b796dc68709ef3724d2928`.
 Chromium 161.0.8219.4 on macOS 27.3.1 dispatched touch events into a
 414 × 760 CSS pixel viewport. The source replay gave the same values,
 change events and scroll decisions. Setup and reset taps are separate.
@@ -42,6 +42,38 @@ parent during a gesture and suppressed picker changes. The
 is excluded. The final runs isolated the observer and verified the
 visible selection in each release frame against the binding.
 
+## How the picker looks during a drag
+
+These captures start on Near, cross the selected Mid segment and end
+on Far. The highlight stays on Mid through both holds. Only the label
+under the finger dims. On release, the highlight moves to Far and the
+text returns to normal. The [iPhone screenshots](labels/iPhone/) come
+from the 450 ms horizontal case. The [Web images](labels/Web/) show
+the scrolling picker at 288 × 44 CSS px, scale 2, on white or black.
+Chromium dispatched a single finger, advanced it 192 px in 16 moves,
+and reported one change after release. The [desktop crops](../../interaction/touch/macos/scroll-picker/)
+show the 240 × 24 pt GPUI track.
+
+| Capture | Near in light | Far in light | Near in dark | Far in dark |
+| --- | ---: | ---: | ---: | ---: |
+| SwiftUI on iPhone | 20.2% | 20.2% | 41.2% | 42.5% |
+| Web | 19.8% | 19.8% | 40.8% | 40.8% |
+| GPUI | 19.9% | 19.9% | 40.9% | 40.9% |
+
+These percentages measure retained label contrast. In a 38 × 16 local
+unit box, take the difference between the 99th and 1st percentiles of
+mean encoded RGB. Divide the pressed difference by the resting difference.
+These values depend on the typeface and background. The script also
+checks the track color, the untouched label and the final highlight.
+
+The [iPad images](labels/iPad/) document a separate visual trial with a
+one-second hold at each end of the same 192 pt path. The first and final
+images are XCTest screenshots. The two intermediate images come from
+simulator video, so they are excluded from the contrast measurements.
+The [light](labels/iPad/Light.json) and [dark](labels/iPad/Dark.json)
+timestamps describe the frame choice. These two extra contacts are
+outside the 128 release comparisons.
+
 ## Limits
 
 A match requires identical bindings and change sequence and the same
@@ -68,5 +100,5 @@ node site/scripts/test-touch-scroll.mjs --distance "$unpacked/glassloom-web" > t
 python3 scripts/review-scroll-origins.py target/origins/iPhone target/origins/iPad \
   --distance target/distance/iPhone target/distance/iPad --output target/starts.html
 scripts/compare-touch-appkit --scroll-origins --check-recorded
-python3 scripts/measure-picker-ink.py
+python3 scripts/measure-picker-ink.py --compare
 ```
