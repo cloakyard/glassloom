@@ -159,8 +159,10 @@ async function checkMenuSlides(page,src) {
           lift.pause();
           lift.currentTime = .7*lift.effect.getTiming().duration;
           const held = opener.getBoundingClientRect();
-          if (Math.abs(held.width-136)>1 || Math.abs(held.height-58)>1 || opener.offsetWidth!==119)
-            throw Error("Incorrect menu press footprint");
+          // Median peak at the 119 pt trigger across 16 SwiftUI holds
+          // in menu/{lift.json,dark/samples.json} on iPhone and iPad.
+          if (Math.abs(held.width-133.5)>1 || Math.abs(held.height-58)>1 || opener.offsetWidth!==119)
+            throw Error("Incorrect menu press footprint "+held.width+" × "+held.height);
         }
         if (path==="move") bar.style.translate = "4px";
         if (path!=="cancel") {
