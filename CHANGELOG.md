@@ -8,7 +8,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
-- [Native macOS inspection](docs/agent-inspection.md#inspect-native-controls-on-macos) for coding agents. Five keyboard and pointer replays report value changes, lens bounds, frame timings and PNGs. The hidden Metal window leaves the foreground app in focus.
+- [Native macOS inspection](docs/agent-inspection.md#inspect-native-controls-on-macos) for coding agents. 36 scenarios across seven scenes report callbacks, lens bounds, changed regions and PNGs. Replay keys, pointer input, wheel scrolling and simulated contacts, including interrupted drags. The hidden Metal window leaves the foreground app in focus.
 - [Headless Web inspection](docs/agent-inspection.md) in the development checkout. Agents can replay 20 interactions across eight scenes, inspect state and PNGs, and follow edits with a persistent watcher. The player samples slider, switch and button motion at 60 or 120 Hz on a virtual clock. WebGPU inspection supports an opt-in hardware adapter. [Scroll and tab replays](docs/agent-inspection.md#inspect-scrolling-and-grouped-tabs) check rendered pixels, input routing and the browser accessibility tree.
 - The installer can create [eight standalone Rust apps](docs/integration.md#choose-a-desktop-starter) for macOS, Windows and Linux. Pass `--starter` to start with touch targets, forms, adaptive toolbars, scrolling glass or animated indicators.
 - [Pull sheets and color separation](docs/integration.md#calibrate-a-shared-glass-profile) on desktop and Web. Use `GlassSurface::pull_sheet` or the Web material role `"pull-sheet"` for a moving sheet. [Keep a 0.2 copy of saved profiles](docs/integration.md#share-profiles-between-02-and-03) when testing the four new settings.
@@ -36,6 +36,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- A picker or tab drag that loses the mouse button now stays cancelled through release, even when several events arrive before the next paint. The mouse can still select a tab along its border. Gaps between tabs stay inactive.
 - Web glass follows nested scroll panes and padding or border changes inside the registered viewport. This fixes an empty lens left at the old control position.
 - The Web toolbar updates open overflow menus when a command is renamed. A key or pointer held on the previous label cannot activate its replacement.
 

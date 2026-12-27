@@ -19,7 +19,11 @@ For the must-have search and selection workflow, run `scripts/compare-linux --li
 
 ## Inspect the macOS controls
 
-Use the [native guide](../../../docs/agent-inspection.md#inspect-native-controls-on-macos) on a Mac with Metal and WindowServer. Run `python3 scripts/inspect-macos.py list` and choose a registered scenario. For example, run `python3 scripts/inspect-macos.py run native/soundings --scenario deactivate --capture frames`. Check the JSON, lens bounds, callback counts and PNGs for each stage. Use `watch` for edits and accept only the newest passing generation. Activation and input are simulated. Keep real focus, accessibility, optical comparisons and presentation timing separate. Run `python3 -m unittest scripts.test_inspect_macos` for regression checks. Stop watchers before using `cargo clean --target-dir target/inspect-rust` to recover build space.
+Use the [native guide](../../../docs/agent-inspection.md#inspect-native-controls-on-macos) in a logged-in Mac session with Metal and WindowServer. Run `python3 scripts/inspect-macos.py list --json` to choose among 36 scenarios across seven scenes. Start with `python3 scripts/inspect-macos.py run native/scroll --scenario touch-scroll --capture frames`. Compare `actions`, `value`, `changes`, `regions` and `lenses` in `observations.checkpoints` with each PNG. Use `lost-button` on `native/range`, `native/tabs` and `native/views` to check cancellation. Try `native/command` with `touch-interrupt`, `native/strength` with `drag-return` and `native/soundings` with `deactivate`.
+
+Run `python3 scripts/inspect-macos.py watch native/views --scenario touch-reverse --capture frames --jsonl` during edits. Accept only the newest passing replay. Each generation verifies the cached executable against Cargo's output and starts a fresh process when inputs are current. Check `diagnostics` after a build failure. Run `python3 -m unittest scripts.test_inspect_macos` for regression checks. Stop watchers before using `cargo clean --target-dir target/inspect-rust` to recover space.
+
+GPUI recognizes synthetic contacts and paints the full scene into a private Metal texture. Activation and input are simulated. Record the OS, input and settings. Verify system focus, VoiceOver, presentation, physical input and SwiftUI fidelity separately.
 
 ## Inspect the Web examples
 

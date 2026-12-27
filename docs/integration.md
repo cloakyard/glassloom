@@ -28,7 +28,7 @@ iOS and iPadOS provide [native SwiftUI references](../reference/catalog/README.m
 | Field Notes, adaptive tabs or automatic label contrast | [Build the development Web package](#get-the-development-web-package) |
 | A React 19 sidebar and precision inspector | [Get the same Web package](#get-the-development-web-package), then [create the tone editor](#try-the-react-editor-on-dev) |
 | An existing Rust app | [Install the 0.3 library](#integrate-03-into-a-rust-app) and check its dependency path |
-| State and PNGs for a coding agent | [Inspect the Web examples](#inspect-a-web-control-without-opening-a-window) or [replay the native slider and switch on Mac](#inspect-a-native-control-on-mac) |
+| State and PNGs for a coding agent | [Inspect the Web examples](#inspect-a-web-control-without-opening-a-window) or [replay native controls on Mac](#inspect-a-native-control-on-mac) |
 | A SwiftUI comparison on Mac | [Compare tab motion](#compare-tab-motion-on-mac) or [check the packaged desktop app](#check-the-development-packages-on-mac) |
 
 ### Run the development slider
@@ -153,10 +153,14 @@ Use a full 0.3 checkout with the [macOS setup](#macos-setup), Python 3.11 or new
 ```sh
 python3 scripts/inspect-macos.py list
 python3 scripts/inspect-macos.py run native/strength --scenario drag-return --capture frames
+python3 scripts/inspect-macos.py run native/views --scenario touch-reverse --capture frames
+python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --capture frames
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-Open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The inspector renders into a private texture with simulated activation. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
+Open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
+
+The [seven scenes](../docs/agent-inspection.md#inspect-native-controls-on-macos) render into a private texture with simulated activation. Direct contacts exercise GPUI’s recognizer with synthetic samples. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
 
 ### Inspect a Web control without opening a window
 
