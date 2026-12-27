@@ -87,9 +87,22 @@ export function trackForeground(schedule) {
     else el.setAttribute(backing, face);
   }
 
+  function ownsInk(style, saved) {
+    return style.color === saved.ink && style.getPropertyPriority("color") === saved.priority;
+  }
+  // React or the host can change inline styles while a sample is pending
+  // or while keyed glass stays still. Restore the latest host declaration.
+  function applyInk(style, saved, color) {
+    if (!ownsInk(style, saved)) {
+      saved.color = style.color;
+      saved.priority = style.getPropertyPriority("color");
+    } else if (saved.ink === color) return;
+    style.setProperty("color", color, saved.priority);
+    saved.ink = color;
+  }
   function restore(el) {
     const saved = managed.get(el);
-    if (saved && el.style.color === saved.ink) el.style.setProperty("color", saved.color, saved.priority);
+    if (saved && ownsInk(el.style, saved)) el.style.setProperty("color", saved.color, saved.priority);
     if (saved && saved.face !== saved.original && el.getAttribute(backing) === saved.face) {
       setBacking(el, saved.original);
     }
@@ -147,7 +160,11 @@ export function trackForeground(schedule) {
       for (const [el, pixels] of labels) {
         const prior = changes && previous.labels.get(el);
         if (pixels === prior && (!changes.length ||
-          !pixels.some(([x,y]) => changes.some(rect => contains(rect,x,y))))) continue;
+          !pixels.some(([x,y]) => changes.some(rect => contains(rect,x,y))))) {
+          const saved = managed.get(el);
+          if (saved) applyInk(el.style, saved, saved.ink);
+          continue;
+        }
         sampled.push(el);
       }
       // One transfer per surface at a time. Coalesce motion, including a
@@ -196,11 +213,9 @@ export function trackForeground(schedule) {
           const choice = ink(data, indices[i], bgra, saved?.ink);
           if (!choice) { restore(el); continue; }
           const {color, face} = choice;
-          const state = saved ?? {color:el.style.color, priority:el.style.getPropertyPriority("color"),
-            original:el.getAttribute(backing), face:null};
+          const state = saved ?? {original:el.getAttribute(backing), face:null};
           if (face !== state.face) setBacking(el, face ?? state.original);
-          if (color !== state.ink) el.style.setProperty("color", color, state.priority);
-          state.ink = color;
+          applyInk(el.style, state, color);
           state.face = face;
           managed.set(el, state);
         }

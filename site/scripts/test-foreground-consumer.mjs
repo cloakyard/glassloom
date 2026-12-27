@@ -47,6 +47,7 @@ export async function checkForeground(page, src, backend) {
     };
     const tick = () => new Promise(requestAnimationFrame);
     let surface, state, key = 0, enabled = false, strength = 0, opaque = false, labels = [north,south];
+    const adaptive = () => enabled && labels;
     const restored = () => north.style.color === "tomato" && north.style.getPropertyPriority("color") === "important" &&
       south.style.color === "";
     async function wait(test, phase) {
@@ -71,7 +72,7 @@ export async function checkForeground(page, src, backend) {
       surface = mountSurface({art,canvas,pixelRatio:1.5,overlay:true,shader:loadShader,scrollSource:host,
         appearance:() => "light",opaque:() => opaque,
         layers:[moving("below"),shapeLayer(panel,() => ({strength})),moving("above")],
-        adaptiveForeground:() => enabled && labels,
+        adaptiveForeground:adaptive,
         backdropKey:() => key,paintBackdrop(el) {
           const ctx = el.getContext("2d");
           ctx.fillStyle = key === 2 ? "red" : key ? "white" : "black";
@@ -248,6 +249,51 @@ export async function checkForeground(page, src, backend) {
         resume?.();
         await tick(); await tick();
         if (stale || north.style.color !== "black" || live.size !== 1) throw Error("Late read escaped timeout");
+
+        // A framework can edit the inline caption while the pixels stay
+        // keyed. Reuse the ink and remember the new color and priority.
+        const cached = copies;
+        north.style.setProperty("color","white","");
+        surface.invalidate(); await tick();
+        if (north.style.color !== "black" || north.style.getPropertyPriority("color") || copies !== cached) {
+          throw Error("Host edit lost contrast, kept the old priority or resampled unchanged glass");
+        }
+        surface.setLayout({adaptiveForeground:false});
+        if (north.style.color !== "white" || north.style.getPropertyPriority("color") || live.size) {
+          throw Error("Opt-out lost the host's latest color");
+        }
+        surface.setLayout({adaptiveForeground:adaptive});
+        await wait(() => north.style.color === "black", "reactivated label");
+
+        // A host edit during a transfer belongs to the new host state,
+        // even if the next adaptive color differs from the previous one.
+        let observed = polls;
+        block = true;
+        resume = null;
+        key = 0;
+        surface.invalidate();
+        await wait(() => gl ? polls > observed : resume, "host edit during read");
+        north.style.setProperty("color","navy","important");
+        block = false;
+        resume?.();
+        await wait(() => north.style.color === "white" && south.style.color === "black", "edited caption");
+        if (north.style.getPropertyPriority("color") !== "important") throw Error("Lost new caption priority");
+
+        // Opting out cancels even a read that already has a staging buffer.
+        observed = polls;
+        block = true;
+        resume = null;
+        key = 1;
+        surface.invalidate();
+        await wait(() => gl ? polls > observed : resume, "opt-out during read");
+        surface.setLayout({adaptiveForeground:false});
+        block = false;
+        resume?.();
+        await tick(); await tick();
+        if (north.style.color !== "navy" || north.style.getPropertyPriority("color") !== "important" ||
+            south.style.color || live.size) throw Error("Late transfer escaped opt-out or restored stale CSS");
+        north.style.setProperty("color","tomato","important");
+        surface.setLayout({adaptiveForeground:adaptive});
       } finally {
         changes.disconnect();
         reader[read] = originalRead;
