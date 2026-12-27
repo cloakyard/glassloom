@@ -8,7 +8,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Added
 
-- [Native macOS inspection](docs/agent-inspection.md#inspect-native-controls-on-macos) for coding agents. 69 scenarios across nine scenes report callbacks, lens bounds, changed regions and PNGs. The new `suite` command runs up to four scenarios in parallel from one verified build. Replay keys, pointer input, wheel scrolling and simulated contacts, including interrupted drags. The hidden Metal window leaves the foreground app in focus.
+- [Native macOS inspection](docs/agent-inspection.md#inspect-native-controls-on-macos) for coding agents. 86 scenarios across nine scenes report callbacks, lens bounds, changed regions and PNGs. The new `suite` command runs up to four scenarios in parallel from one verified build. Replay keys, pointer input, wheel scrolling and simulated contacts, including interrupted drags. The hidden Metal window leaves the foreground app in focus.
+- [Relative thumb pickup](docs/integration.md#add-a-glass-slider) for continuous desktop sliders. Use `.touch_pickup(true)` to preserve where the finger grabbed the thumb, take up small movements and ease through the original value on reversal. Combine it with momentum or use it alone.
 - [Touch momentum for continuous sliders](docs/integration.md#add-a-glass-slider) with `.touch_momentum(true)`. A slow release settles back at lift. A quick release carries the value forward. The [timeline fixture](docs/agent-inspection.md#inspect-native-controls-on-macos) checks the binding, editing callbacks and thumb pixels during interrupted and completed gestures.
 - [Headless Web inspection](docs/agent-inspection.md) in the development checkout. Agents can replay 20 interactions across eight scenes, inspect state and PNGs, and follow edits with a persistent watcher. The player samples slider, switch and button motion at 60 or 120 Hz on a virtual clock. WebGPU inspection supports an opt-in hardware adapter. [Scroll and tab replays](docs/agent-inspection.md#inspect-scrolling-and-grouped-tabs) check rendered pixels, input routing and the browser accessibility tree.
 - The installer can create [eight standalone Rust apps](docs/integration.md#choose-a-desktop-starter) for macOS, Windows and Linux. Pass `--starter` to start with touch targets, forms, adaptive toolbars, scrolling glass or animated indicators.
@@ -36,6 +37,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - The Web sidebar can disable tools while search is open. Precision fields support arrow keys and optional deferred commits on blur.
 
 ### Fixed
+
+- [Short switch drags](docs/integration.md#add-a-glass-switch) now use the original grip to decide which side the thumb reaches. Dragging back before lift restores the original setting without a callback.
+- Touch hits on the right or bottom edge of a slider or switch thumb now belong to the rail, consistent with the other edges shared by adjacent hit targets.
 
 - A second press can take over a slider after a lost release. Buttons and checkboxes now cancel their action if the mouse button is lost before the next paint. A press elsewhere clears any earlier checkbox or picker press.
 - A picker or tab drag that loses the mouse button now stays cancelled through release, even when several events arrive before the next paint. The mouse can still select a tab along its border. Gaps between tabs stay inactive.

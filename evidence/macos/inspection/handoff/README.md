@@ -4,6 +4,8 @@
 
 The [XCTest study](../../../../reference/interaction/TouchTests.swift) grips the [252 pt slider](../../../../reference/interaction/Controls.swift), holds for half a second, drags 66 pt and lifts immediately. Each appearance includes a right and left stroke at requested speeds of 120 and 320 pt/s. Those speeds are XCTest settings.
 
+Compare the [full slider replay from touch-down](scrubbing.md), [Metal interruptions during travel](metal.md), [thumb and rail hits](edge/README.md), [picker and switch readings](controls.md) [short switch drags before and after the fix](switch/README.md) and [eight to ten point switch movements](boundary/README.md). The [spring benchmark](../../../performance/springs/slider/README.md) isolates the cost of evaluating the response.
+
 ## When the last point appeared
 
 All four XCTest runs passed. Across 16 strokes, the fixture logged 385 delivered events, 17 additional coalesced positions and 226 display-link callbacks around lift. The binding differed between successive dispatches 268 times. No move or up event showed a different value immediately after UIKit returned than immediately before dispatch.

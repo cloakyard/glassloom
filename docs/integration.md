@@ -160,7 +160,7 @@ python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --cap
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 69 scenarios. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+The suite builds once for all 86 scenarios. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 
@@ -3350,9 +3350,11 @@ GlassSwitch::new("soundings", "Soundings", self.selected, move |on, _, cx| {
 })
 ```
 
-Click or press Space while focused to toggle. During a drag, crossing the midpoint changes the preview. The callback runs on release if the value changed. Dragging back to the original side cancels the change. Releasing past the far end can still commit. Allow room around the 54 × 24 pt track for the lifted thumb, which extends outside the hit area.
+Click or press Space while focused to toggle. During a mouse drag, crossing the midpoint changes the preview. The callback runs on release if the value changed. Dragging back to the original side cancels the change. Releasing past the far end can still commit. Allow room around the 54 × 24 pt track for the lifted thumb, which extends outside the hit area.
 
-The switch processes each midpoint crossing when the input arrives, including multiple turns between paints. Only release can commit the drag. The pointer’s position at release decides which side wins, even if the last movement event pointed the other way. Escape leaves a held mouse drag active. Removing the switch cancels it, even when you put it back with the same ID before release.
+The switch processes each midpoint crossing when the input arrives, including multiple turns between paints. Only release can commit the drag. The mouse position at release decides which side wins, even if the last movement event pointed the other way. Escape leaves a held mouse drag active. Removing the switch cancels it, even when you put it back with the same ID before release.
+
+**Direct touch in 0.3.** A drag on the thumb keeps the original distance between the finger and the thumb center. The thumb center decides the preview and the value at lift. In the [short switch replay](../evidence/macos/inspection/handoff/switch/README.md), the finger starts 12 pt left of center and moves 10 pt right. It stops 2 pt short of the midpoint, but the thumb crosses it and the switch turns on. A thumb drag that reaches the midpoint exactly previews the opposite setting from either side. The preview leaves your value unchanged until lift. The [simulator study](../evidence/macos/inspection/handoff/boundary/README.md) records the outcomes of 8, 9 and 10 pt inward movements.
 
 On macOS, Windows and Linux, tap the switch to toggle it or drag horizontally to preview a side. Reversing the drag back to its starting side leaves the value alone. Escape, a second contact or an interrupted touch cancels the preview. Space or an accessibility activation during a touch drag toggles the committed setting once. Lifting the finger afterward has no effect. A vertical swipe goes to the scrolling parent. X11 selects enabled direct-touch devices individually and retains pointer input when a subscription fails. Trackpads keep their existing gesture handling.
 
@@ -3925,11 +3927,15 @@ In the development build, the filled rail reacts on contact, even at the current
 
 On macOS 27 the track extends to both edges. Thumb centers and ticks use the width between two 10 pt insets. For an automated pointer target, pass the control bounds and the normalized fraction from `GlassValueRange::fraction` to `GlassSlider::thumb_center`. The returned x coordinate follows the host geometry and excludes any transient tracking lag. Run `scripts/compare-slider-motion --geometry` on a 2× Mac to compare the [settled controls](../evidence/interaction/apple-27/slider-geometry/README.md) at three widths.
 
+**Thumb pickup in 0.3.** For a continuous desktop slider, omit `.step(5.)` and add `.touch_pickup(true)`. The value starts at the original thumb position even when the finger lands off center. Small movements take up the grip before the value changes. On a compact rail, a 33 pt drag from an interior grip usually moves the thumb 23 pt. A reversal eases back through the starting value. A grip near an endpoint still reaches the end. The [recorded strokes](../evidence/macos/inspection/handoff/scrubbing.md) show how pickup affects a sequence of edits.
+
+Pickup and momentum are independent and both default to off. Add `.touch_pickup(true).touch_momentum(true)` for both. Keep pickup alone for a precise stop at lift. Rail presses, mouse drags and stepped ranges keep direct tracking. The separate `.smooth_tracking(true)` option affects how changes are drawn.
+
 **Touch momentum in 0.3.** For a continuous control, omit `.step(5.)` and add `.touch_momentum(true)` to the builder above. Keep the value from the callback at full precision and round only its displayed label. A drag that starts on the thumb can continue after lift. A slow release briefly moves forward and returns to the lift value. A quick release can carry up to 48 pt farther, within the range. Stepped controls, drags that start on the rail, mouse input and Reduce Motion retain precise release. The default is precise release.
 
 Use `.on_editing_change(...)` to group the drag and its release into one undo entry. The edit ends when the release settles or another interaction takes over. Escape during the glide restores the pre-drag value. A new grip or an arrow key starts from the current value. Resizing or disabling the control, losing activation or rendering a corrected value stops the glide. The host’s correction wins.
 
-The desktop ports use sample times from the patched GPUI renderer. Refresh an existing development checkout with `./scripts/prepare` on macOS, `./scripts/prepare-linux` on Linux or the [Windows setup](#windows-setup) on Windows. For a vendored app, refresh the library and renderer together. Run the [16 timeline cases](agent-inspection.md#inspect-native-controls-on-macos) on a Mac or replay the [iOS and iPadOS release measurements](../evidence/macos/inspection/momentum/README.md#rust-release-comparison) with Python and Rust. Physical touch and live Windows and Linux delivery still need verification.
+The desktop ports use sample times from the patched GPUI renderer. Refresh an existing development checkout with `./scripts/prepare` on macOS, `./scripts/prepare-linux` on Linux or the [Windows setup](#windows-setup) on Windows. For a vendored app, refresh the library and renderer together. Run the [28 timeline cases](agent-inspection.md#inspect-a-slider-after-lift) on a Mac or replay the [iOS and iPadOS release measurements](../evidence/macos/inspection/momentum/README.md#rust-release-comparison) with Python and Rust. Physical touch and live Windows and Linux delivery still need verification.
 
 If you round a continuous value before storing it, holding the pointer still will not keep sending the same fractional edit. A new press can request that value again.
 

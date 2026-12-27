@@ -4,6 +4,12 @@ The [comparison](../../../../scripts/compare-slider-scrubbing.py) replays SwiftU
 
 Both models start at 25% and carry their own settled value into each subsequent drag. Only viewport dimensions, delivered touch times, horizontal positions and probe times enter the calculation. SwiftUI bindings are used for scoring. The centered 252 pt rail has a 20 pt Mac thumb. Each model tests the press against its own predicted thumb, including the left edge and excluding the right. A bare rail press uses absolute tracking without momentum. On a grip, both models enable momentum. Direct tracking maps the finger to the rail, while relative tracking preserves the grip offset and allows movement during pickup. Recognition begins beyond 8 pt of horizontal travel.
 
+## How the grip works
+
+The desktop control chooses a layout when it claims the drag. A compact window normally takes up 10 pt before moving the value. In a window at least 700 pt wide and over 560 pt tall, the default is 12 pt. A first crossing between 10 and 21 pt can set the wide pickup distance to the observed travel. One more outward move of at most 10 pt within 25 ms can extend it. A repeated sample at the same time cannot extend pickup, and a lift cannot extend it either. Both layouts limit pickup near an endpoint so the user can reach the end.
+
+After travel reaches twice the pickup distance, the mapping eases back through the starting value on reversal. Shorter adjustments can change the value without launching a glide. These are Glassloom model choices drawn from the recordings. The traces do not establish SwiftUI’s internal thresholds.
+
 ## Results
 
 The first four sets informed the implementation. They include the [original and repeat](../../../interaction/apple-27/sliders/README.md), [release study and later validation](../momentum/README.md). The [new dispatch recording](README.md) is reported separately. The table shows mean absolute errors in rail points at lift and the first observations at least 100 and 600 ms later.

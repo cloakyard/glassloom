@@ -46,7 +46,7 @@ python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --ca
 python3 scripts/inspect-macos.py watch native/views --scenario lost-button --capture failure --jsonl
 ```
 
-**Nine scenes cover 69 scenarios.** The first scenario in each row is the default for `run` and `watch`. The [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
+**Nine scenes cover 86 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. The [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
 
 | Scene | Scenarios | What to inspect |
 | --- | --- | --- |
@@ -57,8 +57,10 @@ python3 scripts/inspect-macos.py watch native/views --scenario lost-button --cap
 | `native/tabs` | `click-mid`, `edge-click`, `lost-button`, `drag-far` | Desktop tab edges accept clicks. Losing the held mouse button cancels selection. Compare the bar with the visible page. |
 | `native/views` | `drag-far`, `click-mid`, `lost-button`, `key-burst`, `edge-click`, `gap-click`, `touch-far`, `touch-reverse`, `touch-cancel`, `cancel-retry` | The grouped tab lens can cross to Notes while Today stays visible. Check all three faces after release. The tab edge accepts a click and the gap ignores it. |
 | `native/strength` | `step-right`, `drag-return`, `restart-outside`, `restart-inside`, `touch-far`, `touch-reverse`, `touch-cancel`, `touch-retry` | The stepped slider publishes each new stop. Check the thumb and material preview as the value changes. A second press either takes over immediately or ends the edit outside the slider. |
-| `native/timeline` | `fast-right`, `fast-left`, `slow-right`, `slow-left`, `precise`, `stepped`, `reduced`, `cancel`, `regrip`, `keyboard`, `correction`, `deactivate`, `return`, `escape`, `rail`, `resize` | Check release distance, editing callbacks and final thumb pixels on a continuous slider. A correction or resize can arrive while the next frame is queued. |
-| `native/soundings` | `drag-on`, `drag-reverse`, `deactivate`, `touch-on`, `touch-reverse`, `touch-cancel`, `touch-retry` | The switch previews a new position while its binding stays off. A successful lift commits once. Reversal, cancellation and loss of activation restore the original value and pixels. |
+| `native/timeline` | `fast-right`, `fast-left`, `slow-right`, `slow-left`, `precise`, `stepped`, `reduced`, `cancel`, `regrip`, `keyboard`, `correction`, `deactivate`, `return`, `escape`, `rail`, `resize` | Check release distance, editing callbacks and final thumb pixels. Interrupt the release before its first frame. |
+| `native/timeline` | `pickup`, `pickup-return`, `pickup-inside`, `pickup-edge` | Grip off center, reverse and compare a thumb grip with a rail press one point away. |
+| `native/timeline` | `glide-regrip`, `glide-keyboard`, `glide-correction`, `glide-escape`, `glide-disable`, `glide-resize`, `glide-deactivate`, `glide-reduced` | Interrupt after a frame advances the value. Check the new owner and the last published position. |
+| `native/soundings` | `drag-on`, `drag-reverse`, `deactivate`, `touch-on`, `touch-reverse`, `touch-cancel`, `touch-retry`, `touch-short`, `touch-short-return`, `touch-short-left`, `touch-short-tie`, `touch-short-tie-left` | The switch previews a new position while its binding keeps the initial value. A successful lift commits once. Reversal, cancellation and loss of activation restore the original value and pixels. |
 
 ### Inspect a slider after lift
 
@@ -76,9 +78,28 @@ The hidden host advances one batch of GPUI frame callbacks at a time. At `glide`
 
 The third command runs without a window. It tests the production Rust spring against [16 SwiftUI simulator strokes](../evidence/macos/inspection/momentum/README.md) from the measured lift values. Those strokes and the synthetic Metal scenarios have different input paths. Neither measures physical touch latency or display cadence.
 
+### Inspect the grip and an interrupted release
+
+```sh
+python3 scripts/inspect-macos.py run native/soundings --scenario touch-short --capture frames
+python3 scripts/inspect-macos.py run native/timeline --scenario glide-regrip --capture frames
+python3 scripts/inspect-macos.py suite native/timeline --capture frames
+```
+
+- For the [short switch drag](../evidence/macos/inspection/handoff/switch/README.md), look for `drag-started`, then a lens moving from x = 171 to 189 pt. The finger moves from 168 to 178 pt. `changes` stays zero until release. In `touch-short-return` it stays zero throughout. In `touch-short-tie` and `touch-short-tie-left`, exactly 9 pt of finger travel brings the gripped center to the midpoint. Both toggle on lift. See the [SwiftUI simulator observations](../evidence/macos/inspection/handoff/boundary/README.md).
+- Compare `pickup-inside` and `pickup-edge`. The centered resting thumb covers x = 170 up to, but excluding, 190 pt. Both contacts move to 222 and then 232 pt. Only the contact starting at 189 pt takes up the grip and glides. Ownership comes from the initial press, even if the lens grows over the finger.
+- In the [eight interruptions](../evidence/macos/inspection/handoff/metal.md), inspect the `glide` checkpoint first. Use the observed `value` to predict the next position. In the centered fixture, compare `capCenterPt` to `180 + (value - 0.5) * railPt`. The host correction sets 25% and Escape restores 50%. Six other outcomes depend on the time of the sample. Check the pixels against that run’s binding before comparing final images across machines.
+
+To check the [full path from touch-down](../evidence/macos/inspection/handoff/scrubbing.md) without a Mac window, use Python and Rust. These commands verify the newer 16 strokes. Running the second command without `--traces` exercises 64 earlier strokes, including one known early timing miss.
+
+```sh
+python3 scripts/summary-slider-handoff.py --check evidence/macos/inspection/handoff/traces.json
+python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/inspection/handoff/traces.json
+```
+
 ### Run a native suite
 
-Use a scene name to run all its scenarios. Omit the name to run all 69. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
+Use a scene name to run all its scenarios. Omit the name to run all 86. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/strength --jobs 3 --capture frames
