@@ -2,8 +2,8 @@
 use glassloom::{
     GlassSegmentedPicker, GlassSlider, GlassSwitch,
     gpui::{
-        App, Application, Bounds, Context, Render, Window, WindowBounds, WindowOptions, div,
-        prelude::*, px, rgb, size,
+        App, Application, Bounds, Context, Render, Window, WindowAppearance, WindowBounds,
+        WindowOptions, div, prelude::*, px, rgb, size,
     },
 };
 
@@ -11,10 +11,11 @@ struct Host {
     alerts: bool,
     selected: usize,
     level: f64,
+    origins: bool,
 }
 
 impl Render for Host {
-    fn render(&mut self, _w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.weak_entity();
         let switch = GlassSwitch::new("alerts", "Alerts", self.alerts, move |value, _, cx| {
             let _ = view.update(cx, |s, cx| {
@@ -53,15 +54,32 @@ impl Render for Host {
             },
         )
         .on_editing_change(|value, _, _| println!("edit {value}"));
-        let row = |top| div().absolute().top(px(top)).left(px(40.)).w(px(272.));
+        // The origin sweep needs room for a 148 pt exit without clipping
+        // any AX peer, and 96 pt on either side of the switch.
+        let offset = if self.origins { 100. } else { 0. };
+        let row = |top: f32| {
+            div()
+                .absolute()
+                .top(px(top + offset))
+                .left(px(40.))
+                .w(px(272.))
+        };
+        let dark = matches!(
+            window.appearance(),
+            WindowAppearance::Dark | WindowAppearance::VibrantDark
+        );
         div().id("study").size_full().overflow_y_scroll().child(
             div()
                 .relative()
                 .flex_none()
                 .h(px(620.))
                 .w_full()
-                .bg(rgb(0xf2f2f7))
-                .child(row(100.).child(switch))
+                .bg(rgb(if dark { 0x1c1c1e } else { 0xf2f2f7 }))
+                .child(
+                    row(100.)
+                        .when(self.origins, |row| row.left(px(133.)).w(px(54.)))
+                        .child(switch),
+                )
                 .child(row(160.).child(picker))
                 .child(row(230.).child(slider)),
         )
@@ -70,7 +88,9 @@ impl Render for Host {
 
 pub(super) fn run() {
     Application::new().run(|cx: &mut App| {
-        let bounds = Bounds::centered(None, size(px(380.), px(320.)), cx);
+        let origins = std::env::args().any(|arg| arg == "--scroll-origins");
+        let height = if origins { 420. } else { 320. };
+        let bounds = Bounds::centered(None, size(px(380.), px(height)), cx);
         cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -82,6 +102,7 @@ pub(super) fn run() {
                     alerts: false,
                     selected: 1,
                     level: 50.,
+                    origins,
                 })
             },
         )

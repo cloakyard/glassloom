@@ -324,12 +324,15 @@ def main():
     mode.add_argument("--stepper", action="store_true", help="exercise the opt-in direct stepper clock in ranges")
     mode.add_argument("--scroll-stepper", action="store_true", help="check handoff between a repeating stepper and a scrolling host")
     mode.add_argument("--scroll-controls", action="store_true", help="replay switch, picker and slider exits inside a scroll view")
+    mode.add_argument("--scroll-origins", action="store_true", help="start on switch rails and unselected segments inside a scroll view")
     args = parser.parse_args()
     plans = {"ranges": SCROLL_STEPPER} if args.scroll_stepper else {"ranges": STEPPER} if args.stepper else STUDIES
     stem = "scroll-stepper" if args.scroll_stepper else "stepper" if args.stepper else "touch"
-    if args.scroll_controls:
-        stem = "scroll-controls"
-        plans = {"scroll-" + name: steps for name, steps in scroll_controls.plans().items()}
+    scroll = args.scroll_controls or args.scroll_origins
+    if scroll:
+        stem = "scroll-origins" if args.scroll_origins else "scroll-controls"
+        scenarios = scroll_controls.origin_plans() if args.scroll_origins else scroll_controls.plans()
+        plans = {"scroll-" + name: steps for name, steps in scenarios.items()}
     filename = stem + ".json"
     os.chdir(ROOT)
     if args.check_recorded:
@@ -348,12 +351,12 @@ def main():
                         "reference/interaction/DirectTouch.m", "-o", obj], check=True)
         built = set()
         for name, steps in plans.items():
-            example = "ranges" if args.scroll_controls else name
+            example = "ranges" if scroll else name
             if example not in built:
                 subprocess.run(["cargo", "rustc", "--locked", "-p", "glassloom", "--example",
                                 example, "--", "-C", f"link-arg={obj}"], check=True)
                 built.add(example)
-            path = OUT / ((name if plans is STUDIES or args.scroll_controls else stem) + ".log")
+            path = OUT / ((name if plans is STUDIES or scroll else stem) + ".log")
             actions = [step[0] for step in steps[1:]]
             sequence = json.dumps(actions)
             # Allow the extra travel time in the fast scrolling study.
@@ -363,8 +366,10 @@ def main():
             timeout = max(35, 20 + delay)
             with path.open("w") as log:
                 command = [TARGET / "debug/examples" / example, "--study"]
-                if args.scroll_controls:
+                if scroll:
                     command.append("--scroll-controls")
+                if args.scroll_origins:
+                    command.append("--scroll-origins")
                 if args.scroll_stepper:
                     command.append("--scroll-stepper")
                 subprocess.run(command, stdout=log, timeout=timeout,
