@@ -1,0 +1,30 @@
+{
+  "before": "90ad65732",
+  "after": "1f56969b6",
+  "limits": "18480 boundary cases matched",
+  "switch": {
+    "inputs": 146,
+    "frames": 8815,
+    "digest": "27705078e073b7058a7d740ffe1b985ff132ac2ee9adedb9ab20b2513280dab0"
+  },
+  "toolbar": {
+    "inputs": 54,
+    "frames": 2674,
+    "digest": "3f1829ffc6fa9df1b9938c40304fce027e78e7d59f77829bcb00c1dc8c433c53"
+  },
+  "slider": {
+    "inputs": 3730,
+    "frames": 37369,
+    "digest": "ec7015c43de5debb63d0ec16f252872f5a68a4eb4027bad6febf06ce1efb64a6"
+  },
+  "touch_60": {
+    "inputs": 3008,
+    "frames": 6280,
+    "digest": "03b1f711c41754b2c6584b6958f0d055c9942018e74602786a961e558987ba25"
+  },
+  "touch_120": {
+    "inputs": 3008,
+    "frames": 12536,
+    "digest": "fc992e97777c36b9f7728793ebc9f6e66a861e3644ebc8b8eb4b6f2ca7d98790"
+  }
+}
