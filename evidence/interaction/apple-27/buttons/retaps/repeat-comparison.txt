@@ -1,0 +1,26 @@
+glassloom-58d06ed987883d41
+chromium 161.0.8219.4 first n=121 MAE=0.218 p95=2.467  second n=45 MAE=2.225 p95=10.676  third n=37 MAE=7.162 p95=15.797  settle n=785 MAE=0.762 p95=3.322  combined n=988 MAE=1.001 p95=4.406  retap n=82 MAE=4.453 p95=14.187
+chromium combined phone n=514 MAE=1.020 p95=5.067 tablet n=474 MAE=0.981 p95=4.010
+chromium growth >1 pt {"1-tap":{"total":12,"native":0,"web":2,"matched":10},"2-tap":{"total":12,"native":2,"web":1,"matched":11},"3-tap":{"total":12,"native":12,"web":12,"matched":12}}
+chromium queued samples matched 988
+firefox 162.0.1 first n=121 MAE=0.217 p95=2.467  second n=45 MAE=2.226 p95=10.683  third n=37 MAE=7.159 p95=15.783  settle n=785 MAE=0.762 p95=3.333  combined n=988 MAE=1.001 p95=4.400  retap n=82 MAE=4.452 p95=14.183
+firefox combined phone n=514 MAE=1.021 p95=5.050 tablet n=474 MAE=0.981 p95=4.017
+firefox growth >1 pt {"1-tap":{"total":12,"native":0,"web":2,"matched":10},"2-tap":{"total":12,"native":2,"web":1,"matched":11},"3-tap":{"total":12,"native":12,"web":12,"matched":12}}
+firefox queued samples matched 988
+webkit 27.2 first n=121 MAE=0.218 p95=2.467  second n=45 MAE=2.225 p95=10.676  third n=37 MAE=7.162 p95=15.797  settle n=785 MAE=0.762 p95=3.322  combined n=988 MAE=1.001 p95=4.406  retap n=82 MAE=4.453 p95=14.187
+webkit combined phone n=514 MAE=1.020 p95=5.067 tablet n=474 MAE=0.981 p95=4.010
+webkit growth >1 pt {"1-tap":{"total":12,"native":0,"web":2,"matched":10},"2-tap":{"total":12,"native":2,"web":1,"matched":11},"3-tap":{"total":12,"native":12,"web":12,"matched":12}}
+webkit queued samples matched 988
+glassloom-324e001594a64c72
+chromium 161.0.8219.4 first n=121 MAE=0.218 p95=2.467  second n=45 MAE=2.225 p95=10.676  third n=37 MAE=4.925 p95=12.978  settle n=785 MAE=0.629 p95=2.608  combined n=988 MAE=0.812 p95=3.211  retap n=82 MAE=3.443 p95=12.368
+chromium combined phone n=514 MAE=0.847 p95=3.773 tablet n=474 MAE=0.775 p95=2.966
+chromium growth >1 pt {"1-tap":{"total":12,"native":0,"web":2,"matched":10},"2-tap":{"total":12,"native":2,"web":1,"matched":11},"3-tap":{"total":12,"native":12,"web":12,"matched":12}}
+chromium queued samples matched 988
+firefox 162.0.1 first n=121 MAE=0.217 p95=2.467  second n=45 MAE=2.226 p95=10.683  third n=37 MAE=4.921 p95=12.967  settle n=785 MAE=0.629 p95=2.617  combined n=988 MAE=0.812 p95=3.217  retap n=82 MAE=3.442 p95=12.350
+firefox combined phone n=514 MAE=0.846 p95=3.767 tablet n=474 MAE=0.774 p95=2.967
+firefox growth >1 pt {"1-tap":{"total":12,"native":0,"web":2,"matched":10},"2-tap":{"total":12,"native":2,"web":1,"matched":11},"3-tap":{"total":12,"native":12,"web":12,"matched":12}}
+firefox queued samples matched 988
+webkit 27.2 first n=121 MAE=0.218 p95=2.467  second n=45 MAE=2.225 p95=10.676  third n=37 MAE=4.925 p95=12.978  settle n=785 MAE=0.629 p95=2.608  combined n=988 MAE=0.812 p95=3.211  retap n=82 MAE=3.443 p95=12.368
+webkit combined phone n=514 MAE=0.847 p95=3.773 tablet n=474 MAE=0.775 p95=2.966
+webkit growth >1 pt {"1-tap":{"total":12,"native":0,"web":2,"matched":10},"2-tap":{"total":12,"native":2,"web":1,"matched":11},"3-tap":{"total":12,"native":12,"web":12,"matched":12}}
+webkit queued samples matched 988

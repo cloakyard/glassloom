@@ -1,5 +1,95 @@
 # Glass button press, drag and lift
 
+## Rapid re-grips
+
+On [fresh simulator recordings](retaps/validation/) the mean absolute width
+error during second and third presses fell from **3.015 to 1.791 pt**. The
+95th percentile fell from **12.670 to 7.998 pt**. Third presses account for
+the gain. Second presses still miss some early growth. All 72 SwiftUI taps
+activated once.
+
+We used the initial and repeat sets to compare responses, then fixed the
+parameters before scoring the fresh recordings. Each set covers three label
+widths, both appearances and an iPhone 17 and iPad A16 on iOS and iPadOS
+27.3 (24C64). XCTest delivered single, double and triple taps in portrait
+with standard motion. WebKit 27.2 replayed those timestamps using the
+mounted Web button. The linked reports also include Chromium 161 and Firefox
+162. Errors are absolute differences in points at the recorded frame times.
+
+| Input | Frames | Earlier MAE → revised | Earlier p95 → revised |
+| --- | ---: | ---: | ---: |
+| [Initial](retaps/initial-comparison.txt), second and third | 79 | 3.066 → 2.084 | 13.733 → 10.013 |
+| [Repeat](retaps/repeat-comparison.txt), second and third | 82 | 4.453 → 3.443 | 14.187 → 12.368 |
+| [Fresh](retaps/validation-comparison.txt), second and third | 82 | 3.015 → 1.791 | 12.670 → 7.998 |
+| Fresh, second only | 46 | 1.673 → 1.673 | 9.703 → 9.703 |
+| Fresh, third only | 36 | 4.730 → 1.942 | 13.133 → 7.682 |
+| Fresh, final return | 826 | 0.764 → 0.595 | 3.333 → 2.435 |
+| Fresh, all phases | 1,030 | 0.866 → 0.633 | 4.308 → 2.531 |
+
+Fresh phone error across all phases fell from 0.795 to 0.580 pt and
+tablet error from 0.939 to 0.687 pt. WebKit and SwiftUI agreed about
+growth above 1 pt on 30 of 36 sequences in both builds. Four singles
+grew too much and two doubles grew too little. Look at the long iPhone
+label in light mode for a large miss on the second press. No stamped
+frame fell inside the 1.092–2.096 ms interruptions. The study leaves
+longer gaps, physical touch, tint and refraction open.
+
+### How the face catches up
+
+On a new grip the [Rust](../../../../crates/glassloom/src/button/pressure.rs)
+and [Web](../../../../ports/web/spring.mjs) models keep position and velocity.
+A slowly moving, slightly raised face now takes up part of the remaining
+distance sooner. Given normalized lift `h` and velocity `v` per second, the
+fraction is `min(1, 2√max(0, h − 0.020 |v|))`. Discounting 20 ms of travel
+keeps a fast reversal free to compress. Multiply the fraction by the
+critically damped response `1 − (1 + u) exp(−u)`, with `u` equal to elapsed
+milliseconds divided by 12.5. Apply this only to the gap left by the
+ordinary rise. The added displacement and speed both start at zero.
+
+This fitted response uses no tap count, size or device thresholds. From rest
+it contributes zero. The two sets of holds and the 94 eligible drags retained
+their earlier scores. Rust and Web predicted the same width gain within
+0.000001 pt at 7,787 stamped readings. That comparison covers the motion
+model. The Web label scales with its face and the Rust label stays fixed.
+The [Web interruption checks](../../../web/contact-interruptions/) and
+[AppKit replay](../../touch/macos/button-returns/) exercise input routing separately.
+
+### Repeat and inspect the frames
+
+The built-in repeat check grades second and third presses separately.
+Passing an explicit archive reports its errors without the repeat thresholds.
+For all groups the replay also queues contacts until the next recorded frame
+and checks width, pressure and pending frames against ordinary delivery.
+
+```sh
+records="$PWD/evidence/interaction/apple-27/buttons"
+node site/scripts/replay-button-input.mjs --retaps
+for revision in fb4308fa 9188f74a; do
+  work=$(mktemp -d)
+  git archive "$revision" ports/web LICENSE shaders/glass.wgsl crates/glassloom/src/calibration.rs | tar -x -C "$work"
+  mkdir -p "$work/site/scripts"
+  git show 9188f74a:site/scripts/replay-button-input.mjs > "$work/site/scripts/replay-button-input.mjs"
+  ln -s "$PWD/site/node_modules" "$work/site/node_modules"
+  replay="$work/site/scripts/replay-button-input.mjs"
+  for group in retaps/initial retaps retaps/validation; do
+    node "$replay" --retaps "$records/$group"
+  done
+done
+```
+
+To make the offline viewer, follow the [capture instructions](retaps/validation/)
+first. Use the same `phone`, `tablet` and `out` variables. Each of the twelve
+triple sequences includes a resting crop and the first presentation of each
+clock marker. The extractor rechecks every width. The viewer draws the
+analytical model at those stamps, before browser layout rounding.
+
+```sh
+python3 scripts/extract-button-retaps.py --phone "$phone" --tablet "$tablet" \
+  --measurements "$out" --output "$out/frames"
+git show fb4308fa:ports/web/spring.mjs > "$out/earlier.mjs"
+node scripts/review-button-retaps.mjs "$out/frames" "$out/earlier.mjs" "$out/retaps.html"
+```
+
 ## Return during a rising press
 
 The previous spring carried the face too far after some intermediate presses. On a [new set of 72 holds](transitions), accounting for speed at lift reduced mean absolute width error from **2.263 to 1.553 pt**. The 95th percentile fell from **8.208 to 5.354 pt**. These results compare WebKit 27.2 with SwiftUI at all 2,305 common video stamps, including the unchanged press phase.
@@ -41,7 +131,7 @@ for revision in 5dcf9497 728c99b9; do
   git archive 5dcf9497 ports/web LICENSE shaders/glass.wgsl crates/glassloom/src/calibration.rs | tar -x -C "$work"
   git show "$revision:ports/web/spring.mjs" > "$work/ports/web/spring.mjs"
   mkdir -p "$work/site/scripts"
-  cp site/scripts/replay-button-input.mjs "$work/site/scripts/"
+  git show fb4308fa:site/scripts/replay-button-input.mjs > "$work/site/scripts/replay-button-input.mjs"
   ln -s "$PWD/site/node_modules" "$work/site/node_modules"
   replay="$work/site/scripts/replay-button-input.mjs"
   node "$replay" --dwell "$records/transitions"
@@ -113,7 +203,7 @@ for revision in f2eb34dc d56173b2; do
   work=$(mktemp -d)
   git archive "$revision" ports/web LICENSE shaders/glass.wgsl crates/glassloom/src/calibration.rs | tar -x -C "$work"
   mkdir -p "$work/site/scripts"
-  cp site/scripts/replay-button-input.mjs "$work/site/scripts/"
+  git show fb4308fa:site/scripts/replay-button-input.mjs > "$work/site/scripts/replay-button-input.mjs"
   ln -s "$PWD/site/node_modules" "$work/site/node_modules"
   replay="$work/site/scripts/replay-button-input.mjs"
   node "$replay" "$records"
