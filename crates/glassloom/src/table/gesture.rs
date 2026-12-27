@@ -22,7 +22,19 @@ pub(super) struct TouchResize {
     at: Pixels,
 }
 
+impl Interaction {
+    fn pressed_separator(&self, index: usize) -> bool {
+        self.pending_resize
+            .as_ref()
+            .is_some_and(|g| g.index == index)
+    }
+}
+
 impl TouchResize {
+    pub(super) fn valid(&self, data: &GlassTableData, slots: &[Slot]) -> bool {
+        self.data.same_snapshot(data) && self.slots.as_slice() == slots
+    }
+
     pub(super) fn preview(&self) -> Rc<Vec<Slot>> {
         Rc::new(Slot::resized(
             &self.slots,
@@ -97,7 +109,7 @@ impl Drag {
                     && g.slots.len() == slots.len()
                     && g.slots.iter().zip(slots).all(|(a, b)| a.index == b.index)
             }
-            Self::TouchColumn(g) => g.data.same_snapshot(data) && g.slots.as_slice() == slots,
+            Self::TouchColumn(g) => g.valid(data, slots),
             Self::Scroll(_) => true,
             // Another view can replace the cached projection between frames.
             // Rc equality keeps the fast path for an unchanged allocation and
@@ -379,28 +391,42 @@ impl View {
                 w.insert_hitbox(area, gpui::HitboxBehavior::Normal)
             },
             move |_, hit, w, _| {
+                // The extended grip overlaps sortable headers. Remember the
+                // original divider without taking the tap away from the header.
+                let targets = [hit];
+                let down = view.clone();
+                touch::drag_offer(w, &targets, move |at, _, cx| {
+                    if at.is_some() || down.live.read(cx).pressed_separator(index) {
+                        down.live.update(cx, |live, _| {
+                            live.pending_resize = at.map(|p| TouchResize {
+                                data: down.data.clone(),
+                                slots: down.slots.clone(),
+                                index,
+                                origin: p.x,
+                                at: p.x,
+                            });
+                        });
+                    }
+                });
                 touch::on_drag(
                     w,
                     gpui::Axis::Horizontal,
-                    [hit],
+                    targets,
                     view.live.clone(),
                     move |live| match &live.drag {
-                        None => Capture::Available,
+                        None if live.pressed_separator(index) => Capture::Available,
                         Some(Drag::TouchColumn(g)) if g.index == index => Capture::Tracking,
                         _ => Capture::Blocked,
                     },
                     move |target, event, w, cx| {
                         match event {
-                            Motion::Start { origin, at } => {
+                            Motion::Start { at, .. } => {
                                 view.focus(w, cx);
                                 target.update(cx, |live, _| {
-                                    live.drag = Some(Drag::TouchColumn(TouchResize {
-                                        data: view.data.clone(),
-                                        slots: view.slots.clone(),
-                                        index,
-                                        origin,
-                                        at,
-                                    }));
+                                    if let Some(mut grab) = live.pending_resize.take() {
+                                        grab.at = at;
+                                        live.drag = Some(Drag::TouchColumn(grab));
+                                    }
                                 });
                             }
                             Motion::Move(at) => target.update(cx, |live, _| {
@@ -526,6 +552,7 @@ impl View {
                     tracking.live.update(cx, |live, cx| {
                         live.bounds = bounds;
                         live.taps.cancel();
+                        live.pending_resize = None;
                         if live.drag.is_some() {
                             live.interrupt_drag();
                             // Rows and column previews already painted this frame.
@@ -577,6 +604,11 @@ impl View {
                 });
                 let pointer = tracking.clone();
                 w.on_mouse_event(move |_: &gpui::MouseDownEvent, phase, w, cx| {
+                    if phase.capture() && pointer.live.read(cx).pending_resize.is_some() {
+                        pointer
+                            .live
+                            .update(cx, |live, _| live.pending_resize = None);
+                    }
                     if phase.capture()
                         && !w.is_touch_tap()
                         && pointer
@@ -634,6 +666,39 @@ mod tests {
 
     fn table() -> Bounds<Pixels> {
         Bounds::new(point(px(20.), px(64.)), size(px(560.), px(264.)))
+    }
+
+    #[test]
+    fn divider_uses_the_same_snapshot_before_and_after_claiming_motion() {
+        let table = || {
+            GlassTableData::new(
+                [
+                    GlassTableColumn::new("t", "Title", px(160.)),
+                    GlassTableColumn::new("n", "Count", px(100.)),
+                ],
+                [GlassTableRow::new(1)],
+            )
+        };
+        let data = table();
+        let state = GlassTableState::default();
+        let slots = Rc::new(data.fit(&state, px(260.)));
+        let grip = TouchResize {
+            data: data.clone(),
+            slots: slots.clone(),
+            index: 0,
+            origin: px(170.),
+            at: px(200.),
+        };
+        let changed = grip.preview();
+        let ids = data.visible_rows(&state);
+        let replacement = table();
+        assert!(grip.valid(&data, &slots));
+        assert!(!grip.valid(&replacement, &slots));
+        assert!(!grip.valid(&data, &changed));
+        let drag = Drag::TouchColumn(grip);
+        assert!(drag.valid(&data, &ids, &slots, false));
+        assert!(!drag.valid(&replacement, &ids, &slots, false));
+        assert!(!drag.valid(&data, &ids, &changed, false));
     }
 
     #[test]

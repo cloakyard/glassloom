@@ -279,6 +279,7 @@ struct Interaction {
     taps: Taps,
     focus: FocusHandle,
     reader: GlassScrollReader,
+    pending_resize: Option<gesture::TouchResize>,
     drag: Option<Drag>,
     headers: std::collections::HashMap<SharedString, FocusHandle>,
     editor: Option<Rc<TableEditor>>,
@@ -291,6 +292,7 @@ impl Interaction {
     // The scroll preview belongs to the drag. Only an explicit cancellation
     // can also ask the host to undo a column resize.
     fn interrupt_drag(&mut self) -> Option<Resize> {
+        self.pending_resize = None;
         match self.drag.take() {
             Some(Drag::Column(grab)) => return Some(grab),
             Some(Drag::Row(grab)) => self.reader.set_vertical_offset(grab.origin),
@@ -398,6 +400,9 @@ impl View {
 
     fn key(&self, e: &KeyDownEvent, w: &mut Window, cx: &mut App) {
         self.taps.cancel();
+        if self.live.read(cx).pending_resize.is_some() {
+            self.live.update(cx, |live, _| live.pending_resize = None);
+        }
         let key = e.keystroke.key.as_str();
         let mods = e.keystroke.modifiers;
         if matches!(self.live.read(cx).drag, Some(Drag::Header(_))) {
@@ -509,6 +514,7 @@ impl RenderOnce for GlassTable {
                 .unwrap_or_else(|| cx.focus_handle())
                 .tab_stop(true);
             cx.on_blur(&focus, w, |live: &mut Interaction, w, _| {
+                live.pending_resize = None;
                 if live.drag.is_some() {
                     live.interrupt_drag();
                     w.refresh();
@@ -520,6 +526,7 @@ impl RenderOnce for GlassTable {
                 layout,
                 taps: Taps::default(),
                 reader: GlassScrollReader::new(),
+                pending_resize: None,
                 drag: None,
                 focus,
                 headers: Default::default(),
@@ -579,6 +586,13 @@ impl RenderOnce for GlassTable {
             }
             if live.state != self.state || live.layout != layout || !w.is_window_active() {
                 live.taps.cancel();
+            }
+            if live
+                .pending_resize
+                .as_ref()
+                .is_some_and(|grip| !w.is_window_active() || !grip.valid(&self.data, &slots))
+            {
+                live.pending_resize = None;
             }
             if live.layout != layout {
                 live.interrupt_drag();

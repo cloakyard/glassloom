@@ -246,14 +246,26 @@ pub(crate) fn watch_drag<T: 'static, V: 'static, const N: usize>(
     start: impl Fn(gpui::Point<Pixels>, &Window, &App) -> V + 'static,
 ) {
     let state = state.clone();
+    drag_offer(w, targets, move |at, w, cx| {
+        let down = at.map(|at| start(at, w, cx));
+        state.update(cx, |s, _| *pending(s) = down);
+    });
+}
+
+/// A table has several grips sharing one pending edit. A miss cancels
+/// only a prior offer on that same grip.
+pub(crate) fn drag_offer<const N: usize>(
+    w: &mut Window,
+    targets: &[Hitbox; N],
+    offer: impl Fn(Option<gpui::Point<Pixels>>, &Window, &mut App) + 'static,
+) {
     let targets = targets.clone();
     w.on_mouse_event(move |event: &TouchDragEvent, phase, w, cx| {
         let at = event.start_position;
         if phase.capture() && matches!(event.phase, TouchPhase::Started) && event.position == at {
             // Any new contact supersedes one that became a tap or a pan.
-            let down = (w.is_window_active() && targets.iter().any(|hit| contains(hit, at, w)))
-                .then(|| start(at, w, cx));
-            state.update(cx, |s, _| *pending(s) = down);
+            let hit = w.is_window_active() && targets.iter().any(|hit| contains(hit, at, w));
+            offer(hit.then_some(at), w, cx);
         }
     });
 }
