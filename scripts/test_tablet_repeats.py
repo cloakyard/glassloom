@@ -188,5 +188,50 @@ class TabletRepeatTests(unittest.TestCase):
             check["check_regression"](self.scores, self.scores | {"crossing width": worse})
 
 
+class TabletDragTests(unittest.TestCase):
+    def test_mutated_turns_cannot_pass(self):
+        drag = runpy.run_path(str(Path(__file__).with_name("check-tablet-drag.py")))
+        folder = drag["WEB"]
+        original = json.loads((folder / "webgpu.json").read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            shutil.copy(folder / "webgl.json", target)
+            for field in ("columns", "clock", "draw", "turn", "rest", "summary", "fallback"):
+                data = deepcopy(original)
+                run = data["browsers"][0]["runs"][1]
+                if field == "columns":
+                    data["columns"].reverse()
+                elif field == "clock":
+                    run["samples"][1][0] += 1
+                elif field == "draw":
+                    run["samples"][1][-1] = 0
+                elif field == "turn":
+                    run["repeat"] = True
+                elif field == "rest":
+                    run["rest"][0] = 304.5
+                elif field == "summary":
+                    run["reverse"]["width"]["mae"] = 0
+                elif field == "fallback":
+                    run["adapter"]["isFallbackAdapter"] = True
+                (target / "webgpu.json").write_text(json.dumps(data))
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    drag["audit"](target, None)
+
+    def test_opaque_drag_reaches_the_same_destination(self):
+        folder = root.parent / "drag"
+        reports = json.loads((folder / "opaque.json").read_text())
+        gpu = json.loads((folder / "webgpu.json").read_text())
+        self.assertEqual(reports["package"], gpu["package"])
+        self.assertEqual(reports["columns"], ["ms", "center", "width", "opacity"])
+        self.assertCountEqual([b["engine"] for b in reports["browsers"]], ["chromium", "webkit", "firefox"])
+        for browser in reports["browsers"]:
+            for run, other in zip(browser["runs"], gpu["browsers"][0]["runs"], strict=True):
+                for key in ("repeat", "take", "lift", "rest"):
+                    self.assertEqual(run[key], other[key])
+                self.assertTrue(all(w > 0 and 0 < a <= 1 for _, _, w, a in run["samples"]))
+                self.assertEqual([r[0] for r in run["samples"]], [r[0] for r in other["samples"]])
+                self.assertEqual(run["samples"][-1][1:], [385.5, 81, 1])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -57,6 +57,7 @@ on:
       - 'site/scripts/test-dock-startup.mjs'
       - 'site/scripts/test-slider-endpoints.mjs'
       - 'site/scripts/test-menu-handoff.mjs'
+      - 'site/scripts/replay-menu-input.mjs'
       - 'site/scripts/test-menu-interruptions.mjs'
       - 'site/scripts/test-tab-search.mjs'
       - 'site/scripts/test-search-pressure.mjs'
@@ -71,6 +72,13 @@ on:
       - 'evidence/interaction/convergence/menu/*.png'
       - 'evidence/interaction/convergence/menu/return.json'
       - 'evidence/interaction/convergence/menu/settled.json'
+      - 'evidence/interaction/convergence/menu/lift.json'
+      - 'evidence/interaction/convergence/search-web/tablet/hold/release/**'
+      - 'evidence/interaction/convergence/search-web/tablet/drag/**'
+      - 'scripts/check-search-hold-release.py'
+      - 'scripts/check-search-drag.py'
+      - 'scripts/check-tablet-drag.py'
+      - 'scripts/tablet-drag.html'
       - 'evidence/interaction/convergence/menu/study/*/light/gesture-17.json'
       - 'evidence/interaction/convergence/menu/study/*/light/gesture-18.json'
       - 'evidence/interaction/convergence/search-web/tablet/repeats/**'
@@ -210,6 +218,8 @@ jobs:
             evidence/interaction/convergence/search-web/cadence
             evidence/interaction/convergence/search-web/tablet/repeats
             evidence/interaction/convergence/search-web/tablet/landing
+            evidence/interaction/convergence/search-web/tablet/hold/release
+            evidence/interaction/convergence/search-web/tablet/drag
             evidence/interaction/apple-27/catalog/scroll-timing
             evidence/interaction/apple-27/catalog/0.3/limits
             evidence/interaction/content/text
@@ -247,6 +257,9 @@ jobs:
           /usr/bin/python3 scripts/check-search-close.py
           /usr/bin/python3 scripts/check-search-back.py
           /usr/bin/python3 scripts/check-search-back-pressure.py
+          /usr/bin/python3 scripts/check-search-hold-release.py
+          /usr/bin/python3 scripts/check-search-drag.py
+          /usr/bin/python3 scripts/check-tablet-drag.py --viewer "$RUNNER_TEMP/tablet-drag.html"
           /usr/bin/python3 scripts/check-tablet-repeats.py --compare transit --check
           /usr/bin/python3 -m unittest scripts.test_tablet_repeats
           captures=evidence/interaction/convergence/search-mobile/close
@@ -306,6 +319,7 @@ jobs:
           node site/scripts/test-search-modality.mjs
           node site/scripts/test-search-tablet.mjs
           node site/scripts/test-search-tablet.mjs --landing
+          node site/scripts/test-search-tablet.mjs --drag
           node site/scripts/test-search-hold.mjs
           node site/scripts/test-tab-landing.mjs
           node site/scripts/test-coast-startup.mjs

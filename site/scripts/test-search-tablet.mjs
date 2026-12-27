@@ -14,24 +14,35 @@ import {disableGlassAPIs} from "./opaque-rendering.mjs";
 // Independent simulator recordings have their own timestamps and gaps.
 // Only the measurement commands accept these extra, uncalibrated traces.
 const reference=process.argv[2]==="--reference" ? process.argv[3] : null;
-const landing=!!reference || process.argv[2]==="--landing";
+const drag=process.argv[2]==="--drag";
+const landing=drag || !!reference || process.argv[2]==="--landing";
 const round=n=>Number(n.toFixed(2));
-const src=reference ?? new URL("../../evidence/interaction/convergence/search-apple/back/pad/lens.csv",import.meta.url);
-const [header,...rows]=(await readFile(src,"utf8")).trim().split(/\r?\n/);
-assert.equal(header,"take,frame,ms,left,right,center,width");
-const flights=[1,2].map(take=>{
-  const samples=rows.map(line=>line.split(",")).filter(r=>Number(r[0])===take);
-  const origin=Number(samples[1][2]);
-  const points=samples.slice(2).filter(r=>landing || (r[5] && Number(r[2])<=66.7))
-    .map(r=>({time:round(Number(r[2])-origin),x:r[5] ? Number(r[5]) : null,width:r[6] ? Number(r[6]) : null}));
-  assert.deepEqual(samples[0].slice(5),["531.5","49"]);
-  if (reference) {
-    assert(origin<0 && points.at(-1).time+origin>=649.9);
-    assert(points.every((p,i)=>p.time>(points[i-1]?.time ?? 0)));
-  } else assert.equal(points.length,landing ? 49 : take===1 ? 11 : 10);
-  assert(points.some(point=>point.time===-origin));
-  return {take,lift:-origin,points,landing};
-});
+const apple=new URL("../../evidence/interaction/convergence/search-apple/",import.meta.url);
+async function trajectories(folder) {
+  const csv=await readFile(reference ?? new URL("lens.csv",folder),"utf8");
+  const gestures=drag && JSON.parse(await readFile(new URL("gestures.json",folder)));
+  const [header,...rows]=csv.trim().split(/\r?\n/);
+  assert.equal(header,"take,frame,ms,left,right,center,width");
+  return [1,2].map(take=>{
+    const samples=rows.map(line=>line.split(",")).filter(r=>Number(r[0])===take);
+    // The final detached Search frame is more repeatable than the first
+    // ink change for these multi-leg turns. Anchor both legs to that lift.
+    const moves=drag && gestures.takes.find(t=>t.take===take).ms;
+    const origin=drag ? -moves.at(-1) : Number(samples[1][2]);
+    const poses=drag ? samples.filter(r=>Number(r[2])>origin) : samples.slice(2);
+    const points=poses.filter(r=>landing || (r[5] && Number(r[2])<=66.7))
+      .map(r=>({time:round(Number(r[2])-origin),x:r[5] ? Number(r[5]) : null,width:r[6] ? Number(r[6]) : null}));
+    assert.deepEqual(samples[0].slice(5),["531.5","49"]);
+    if (reference || drag) {
+      assert(origin<0 && points.at(-1).time+origin>=649.9);
+      assert(points.every((p,i)=>p.time>(points[i-1]?.time ?? 0)));
+    } else assert.equal(points.length,landing ? 49 : take===1 ? 11 : 10);
+    assert(points.some(point=>point.time===-origin));
+    return {take,lift:-origin,points,landing,moves,repeat:folder.pathname.endsWith("/repeat/")};
+  });
+}
+const flights=drag ? [...await trajectories(new URL("drag/",apple)),...await trajectories(new URL("drag/repeat/",apple))]
+  : await trajectories(new URL("back/pad/",apple));
 
 // Optional hardware check. Rebuild each 28-float glass uniform from
 // prefix writes. Follow it to the pass that actually draws the tab bevel.
@@ -201,7 +212,7 @@ function observeLenses({webgl,landing}) {
 // Playwright delivers both trusted events to the packaged example.
 // Seek the browser's real Web Animation and step its pressure callbacks
 // together. Each replay uses a disposable page and a fresh clock.
-function install({lift,points,landing}) {
+function install({lift,points,landing,moves}) {
   const marker=document.querySelector(".gl-selection");
   const face=marker.querySelector(".gl-selection-face");
   const frames=new Map(), readings=[];
@@ -211,6 +222,7 @@ function install({lift,points,landing}) {
   Object.defineProperty(document.timeline,"currentTime",{get:()=>now});
   window.requestAnimationFrame=f=>{frames.set(++id,f);return id;};
   window.cancelAnimationFrame=n=>frames.delete(n);
+  const end=Math.max(1200,lift+750);
   function step(time) {
     now=origin+time;
     const animation=marker.getAnimations()[0];
@@ -219,10 +231,13 @@ function install({lift,points,landing}) {
       // moving marker, even though we explicitly set the time.
       animation.playbackRate=0;
       animation.play();
-      animation.currentTime=time;
+      // The second glide begins at release, even when its first
+      // visible frame comes later. A stationary tap has only one glide.
+      const start=moves && time>lift ? lift : 0;
+      animation.currentTime=time-start;
       // A stopped timeline has no natural end event. Deliver the finish
       // at the first recorded tick past the browser's declared duration.
-      if (landing && time>=animation.effect.getTiming().duration)
+      if (landing && time-start>=animation.effect.getTiming().duration)
         animation.dispatchEvent(new Event("finish"));
     }
     window.takeSubmissions?.();
@@ -239,6 +254,51 @@ function install({lift,points,landing}) {
     readings.push({time,x:left+width/2,y:top+height/2,width,height,opacity,
       animation:!!animation,callbacks,plate:window.currentPlate?.(),submissions:window.takeSubmissions?.()});
   }
+  if (moves) {
+    // Replay the XCTest waypoints over the equivalent Coastline slots.
+    // Event times are prescribed. Actual touch dispatch and cancellation
+    // are covered independently in test-search-hold.mjs.
+    const [a,b,c,d]=moves;
+    const [first,middle,last]=["guide","route","saved"].map(id=>document.getElementById(id));
+    const center=tab=>{const r=tab.getBoundingClientRect();return r.x+r.width/2;};
+    const x=center(first),y=center(middle),z=center(last);
+    if (x!==304.5 || y!==385.5 || z!==466.5) throw Error("Wrong tablet slot centers");
+    const dock=marker.parentElement;
+    const current=()=>dock.querySelector("[aria-selected=true]").id;
+    const initial=current();
+    const commits=[];
+    dock.addEventListener("click",e=>commits.push(e.target.closest("[role=tab]")?.id));
+    function contact(type,time,pos) {
+      now=origin+time;
+      const e=new PointerEvent(type,{bubbles:true,cancelable:true,pointerType:"touch",pointerId:1,isPrimary:true,
+        button:type==="pointermove"?-1:0,buttons:+(type!=="pointerup"),clientX:pos,clientY:54});
+      Object.defineProperty(e,"timeStamp",{value:now});
+      first.dispatchEvent(e);
+    }
+    window.report=()=>{
+      contact("pointerdown",0,x);
+      step(0);
+      // Deliver finger samples even across a missing video frame. End
+      // each sweep at its exact waypoint. The contact sampling rate is
+      // a replay choice, independent of frame times in the recording.
+      const contacts=[];
+      for(const [from,to,p,q] of [[a,b,x,z],[c,d,z,y]]) {
+        const count=Math.ceil((to-from)*.12);
+        for(let i=1;i<=count;i++) contacts.push([from+(to-from)*i/count,p+(q-p)*i/count]);
+      }
+      for(const {time} of points) {
+        while (contacts.length && contacts[0][0]<=time) contact("pointermove",...contacts.shift());
+        step(time);
+        if (time<=lift && (current()!==initial || commits.length)) throw Error("Committed before lift");
+        if (time===lift) contact("pointerup",time,y);
+      }
+      step(end);step(end+17);step(end+34);
+      return {events:commits,readings,stage:document.querySelector(".bar").dataset.glTabSearch,
+        selected:current(),
+        active:dock.matches("[data-gl-pressed],[data-gl-tracking],[data-gl-accessory-grip]")};
+    };
+    return;
+  }
   const events=[];
   for(const name of ["pointerdown","pointerup"]) window.addEventListener(name,event=>{
     events.push([event.pointerType,event.isTrusted,event.target.closest("button")?.id]);
@@ -254,9 +314,9 @@ function install({lift,points,landing}) {
   window.report=()=>{
     for(const p of points) if(p.time>lift) step(p.time);
     if (landing) {
-      step(1200);
-      step(1217);
-      step(1234);
+      step(end);
+      step(end+17);
+      step(end+34);
     }
     return {events,readings,stage:document.querySelector(".bar").dataset.glTabSearch};
   };
@@ -276,10 +336,14 @@ async function replay(browser,engine,flight,folder) {
     await page.waitForFunction(()=>document.querySelector(".bar").style.getPropertyValue("--gl-search-fold")==="1");
     const box=await page.locator("#guide").boundingBox();
     await page.evaluate(install,flight);
-    await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
-    const {events,stage,readings}=await page.evaluate(()=>window.report());
+    if (!drag) await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+    const {events,stage,readings,selected,active}=await page.evaluate(()=>window.report());
     assert.deepEqual(await page.pageErrors(),[]);
-    assert.deepEqual(events,[["touch",true,"guide"],["touch",true,"guide"]]);
+    if (drag) {
+      assert.equal(selected,"route");
+      assert.equal(active,false);
+      assert.deepEqual(events,["route"]);
+    } else assert.deepEqual(events,[["touch",true,"guide"],["touch",true,"guide"]]);
     assert.equal(stage,"tabs");
     if (webgl) {
       const renderer=await page.evaluate(()=>{
@@ -370,11 +434,12 @@ function submitted({take,points,lift},{box,readings,adapter}) {
 
 function landingTrace(flight,frames) {
   const {take,points,lift}=flight, {adapter,readings}=frames;
-  assert.deepEqual(readings.map(p=>p.time),[0,...points.map(p=>p.time),1200,1217,1234]);
+  const end=Math.max(1200,lift+750);
+  assert.deepEqual(readings.map(p=>p.time),[0,...points.map(p=>p.time),end,end+17,end+34]);
   // Preserve the independent first-leg checks for both rendering modes.
   const early=points.filter(p=>p.time<=round(lift+66.7));
   const launch={...flight,points:early}, start={...frames,readings:readings.slice(0,early.length+1)};
-  if (!reference) {
+  if (!reference && !drag) {
     if (hardware) submitted(launch,start);
     else compare(launch,start,measureOnly);
   }
@@ -402,7 +467,7 @@ function landingTrace(flight,frames) {
   }
   const last=readings.at(-1),rest=hardware ? last.plate : last;
   assert(!lens && !last.animation && !last.submissions?.length && !last.callbacks.length,"Still animating");
-  assert(rest?.opacity===1 && Math.abs(rest.x-304.5)<.1 && Math.abs(rest.width-81)<.1,"Wrong resting selection");
+  assert(rest?.opacity===1 && Math.abs(rest.x-(drag ? 385.5 : 304.5))<.1 && Math.abs(rest.width-81)<.1,"Wrong resting selection");
   assert(maxDelta<.01,"Stale lens during landing, max delta "+maxDelta);
   function score(data) {
     const stats=key=>({mae:round(data.reduce((sum,p)=>sum+p[key],0)/data.length),
@@ -410,8 +475,31 @@ function landingTrace(flight,frames) {
     return {count:data.length,center:stats("x"),width:stats("width")};
   }
   const late=errors.filter(p=>p.ms>66.7);
-  if (!reference) assert.equal(late.length,35);
+  if (!reference && !drag) assert.equal(late.length,35);
   const result={take,lift,adapter,full:score(errors),landing:score(late),rest:[round(rest.x),round(rest.width)],samples};
+  if (drag) {
+    result.repeat=flight.repeat;
+    const [a,,c]=flight.moves;
+    const phase=(from,to)=>score(errors.filter(p=>lift+p.ms>from && lift+p.ms<=to));
+    result.outward=phase(a,c);
+    result.reverse=phase(c,lift);
+    assert(result.outward.count>=10 && result.reverse.count>=10 && late.length>=40,
+      "Incomplete native drag trace");
+    if (!measureOnly) {
+      // Keep the two speeds separate. The opaque face follows the grip
+      // without the additional expansion provided by the glass layer.
+      const check=(phase,x,w,peakX,peakW)=>{
+        const {center,width}=result[phase];
+        assert(center.mae<x && width.mae<w && center.max<peakX && width.max<peakW,
+          "Tablet "+phase+" drift "+JSON.stringify(result[phase]));
+      };
+      check("outward",take===1 ? 7.5 : 8.5,hardware ? 7 : 20,take===1 ? 15 : 31,hardware ? 15 : 32);
+      check("reverse",6.5,hardware ? 8.5 : 22,22,hardware ? 16 : 31);
+      check("landing",4,3.5,7,14);
+    }
+    console.log("out & back",result.outward,result.reverse);
+    return result;
+  }
   if (reference) {
     const first=errors.filter(p=>p.ms<=66.7);
     assert(first.length>=4 && late.length>=15,"Too few measurable native poses");
@@ -441,7 +529,7 @@ const backend=webgl ? "WebGL 2" : "WebGPU";
 const measureOnly=option==="--measure-only" || option==="--measure-hardware" || option==="--measure-webgl";
 if (reference && !measureOnly) throw new Error("--reference lens.csv requires a measurement command");
 if (option && ((!hardware && !measureOnly && option!=="--trajectory") || !output || (measureOnly && !supplied)))
-  throw new Error("Use optional --landing followed by --trajectory, --hardware or --webgl with an output path. For --measure-only, --measure-hardware or --measure-webgl also set GLASSLOOM_WEB_PACKAGE.");
+  throw new Error("Use optional --landing or --drag followed by --trajectory, --hardware or --webgl with an output path. For --measure-only, --measure-hardware or --measure-webgl also set GLASSLOOM_WEB_PACKAGE.");
 if (measureOnly) console.log("Measurement only. Calibrated error limits disabled.");
 const scratch=supplied ? null : await mkdtemp(join(tmpdir(),"glassloom-tablet-"));
 try {

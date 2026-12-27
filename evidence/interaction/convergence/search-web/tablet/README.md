@@ -1,5 +1,7 @@
 # Returning from Search on a tablet
 
+Use [five stationary holds](hold/release/README.md) to inspect the trailing edge as it contracts. Compare [four continuous turns](drag/README.md) to see what changes when the finger starts moving, reverses and lifts.
+
 The [full landing replay](#full-landing-and-recovery) now covers the stretch, squeeze and return to rest. The first set of measurements below covers the earlier work to get the selection moving from Search to the first tab while the finger is down. The [earlier build](before.json) kept the marker hidden at the destination through release in all six replays. The [first-leg candidate](candidate.json) starts at x 531.5 with width 49 and keeps the marker visible throughout. That build reached the first tab later and stretched less than the [SwiftUI lens](../../search-apple/back/README.md#the-moving-selection-lens).
 
 The [test](../../../../../site/scripts/test-search-tablet.mjs) uses the packaged Coastline page. Playwright taps Search and then Guide at (304.5, 54), the same slot as Listen on an iPad A16 simulator running iPadOS 27.3. Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2 ran on macOS 27.3.1 arm64 with touch enabled at 820 × 1180 CSS px and 2×. Firefox uses its desktop viewport mode.

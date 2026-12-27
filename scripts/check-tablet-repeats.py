@@ -110,7 +110,7 @@ def first_width(track, center):
     raise ValueError(f"Missing center crossing at x {center}")
 
 
-def visible_shapes(samples):
+def visible_shapes(samples, *, destination=(304.5, 81)):
     """Check the recorded handoff before choosing the stronger of the two layers."""
     track, layers = [], []
     for ms, x, w, alpha, px, pw, pa, draw in samples:
@@ -130,8 +130,8 @@ def visible_shapes(samples):
         layers.append(lens)
     if [layer for layer, _ in groupby(layers)] != [False, True, False]:
         raise ValueError("Expected the plate, raised lens and plate in order")
-    if track[0] != (531.5, 49) or track[-1] != (304.5, 81):
-        raise ValueError("Missing Search or Guide endpoint")
+    if track[0] != (531.5, 49) or track[-1] != destination:
+        raise ValueError("Missing Search or destination endpoint")
     return track
 
 
