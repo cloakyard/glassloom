@@ -1,0 +1,13 @@
+row tap rendered=true quiet=true lift=["Open"] events=["Open", "Open"] scrolled=false pass=true
+row left rendered=true quiet=true lift=["Archive"] events=["Archive", "Open"] scrolled=false pass=true
+row right rendered=true quiet=true lift=["Pin"] events=["Pin", "Open"] scrolled=false pass=true
+row rtl rendered=true quiet=true lift=["Pin"] events=["Pin", "Open"] scrolled=false pass=true
+row manual rendered=true quiet=true lift=[] events=["Archive", "Open"] scrolled=false pass=true
+row reveal rendered=true quiet=true lift=[] events=["Archive", "Open"] scrolled=false pass=true
+row retreat rendered=true quiet=true lift=[] events=["Open"] scrolled=false pass=true
+row finish rendered=true quiet=true lift=["Archive"] events=["Archive", "Open"] scrolled=false pass=true
+row edge rendered=true quiet=true lift=["Archive"] events=["Archive", "Open"] scrolled=false pass=true
+Popover outside rendered=true open=false retry=true pass=true
+Popover inside rendered=true open=true retry=true pass=true
+Sheet outside rendered=true open=false retry=true pass=true
+Sheet inside rendered=true open=true retry=true pass=true

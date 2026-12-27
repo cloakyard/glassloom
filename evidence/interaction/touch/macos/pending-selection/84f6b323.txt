@@ -1,0 +1,39 @@
+row tap rendered=true quiet=true lift=["Open"] events=["Open", "Open"] scrolled=false pass=true
+row insert rendered=true quiet=true lift=["Open"] events=["Open", "Open"] scrolled=false pass=false
+row removed rendered=true quiet=true lift=["Open"] events=["Open", "Open"] scrolled=false pass=false
+row shift rendered=true quiet=true lift=["Open"] events=["Open", "Open"] scrolled=false pass=false
+row left rendered=true quiet=true lift=[] events=["Open"] scrolled=false pass=false
+row right rendered=true quiet=true lift=[] events=["Open"] scrolled=false pass=false
+row rtl rendered=true quiet=true lift=[] events=["Open"] scrolled=false pass=false
+row manual rendered=true quiet=true lift=[] events=["Open", "Open"] scrolled=false pass=false
+row reveal rendered=true quiet=true lift=[] events=["Open", "Open"] scrolled=false pass=false
+row retreat rendered=true quiet=true lift=[] events=["Open"] scrolled=false pass=true
+row cancel rendered=true quiet=true lift=[] events=["Open"] scrolled=false pass=true
+row vertical rendered=true quiet=true lift=[] events=[] scrolled=true pass=true
+row mirror rendered=true quiet=true lift=[] events=["Open"] scrolled=false pass=true
+row action rendered=true quiet=true lift=[] events=["Open"] scrolled=false pass=true
+row moved rendered=true quiet=true lift=[] events=["Open"] scrolled=false pass=true
+row changed rendered=true quiet=true lift=[] events=["Open"] scrolled=false pass=true
+row finish rendered=true quiet=true lift=[] events=["Open"] scrolled=false pass=false
+row escape rendered=true quiet=true lift=[] events=["Open"] scrolled=false pass=true
+row edge rendered=true quiet=true lift=["Archive"] events=["Archive", "Open"] scrolled=false pass=true
+row swap rendered=true quiet=true lift=["Remove"] events=["Remove", "Open", "Open"] scrolled=false pass=false
+row restore rendered=true quiet=true lift=["Archive"] events=["Archive", "Open", "Open"] scrolled=false pass=false
+Popover outside rendered=true open=false retry=true pass=true
+Popover cancel rendered=true open=true retry=true pass=true
+Popover insert rendered=true open=false retry=true pass=false
+Popover reopen rendered=true open=false retry=true pass=false
+Popover immediate rendered=true open=false retry=true pass=false
+Popover inside rendered=true open=true retry=true pass=true
+Popover moved rendered=true open=false retry=true pass=false
+Popover boundary rendered=true open=false retry=true pass=false
+Sheet outside rendered=true open=false retry=true pass=true
+Sheet cancel rendered=true open=true retry=true pass=true
+Sheet insert rendered=true open=false retry=true pass=false
+Sheet reopen rendered=true open=false retry=true pass=false
+Sheet immediate rendered=true open=false retry=true pass=false
+Sheet inside rendered=true open=true retry=true pass=true
+Sheet moved rendered=true open=false retry=true pass=false
+Sheet boundary rendered=true open=false retry=true pass=false
+Sheet locked rendered=true open=false retry=true pass=false
+Sheet unlock rendered=true open=false retry=true pass=false

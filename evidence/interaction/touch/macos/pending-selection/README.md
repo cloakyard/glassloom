@@ -191,12 +191,46 @@ To repeat this run, set `example=pending_targets` and `revision=ff279055`
 or `revision=fa1130a9` in the script below. Replace the commands from
 `result=0` through `exit "$result"` with `"$probe" --toolbar`.
 
+## Swipe rows, sheets and popovers
+
+The [layer probe](pending_layers.rs) checks direct contacts in a 390 × 420 pt
+window. Every case checks two host renders between down and lift. No row
+callback may fire while held (`quiet`). The log separates callbacks through
+lift from the final list after fresh taps.
+
+| Direct contact | [Earlier](84f6b323.txt) | [Recheck](3570754b.txt) |
+| --- | --- | --- |
+| Swipe row, including exposed commands | 10/21 | 21/21 |
+| Popover | 3/8 | 8/8 |
+| Sheet | 3/10 | 10/10 |
+
+- The 320 × 72 pt row sits in a vertical `GlassScrollView`. A left drag
+  from x = 332 to 55 pt archives on lift. A right drag pins. Reversing
+  layout mirrors these commands. In `finish` only the lift reaches the
+  full-swipe threshold. A short reveal or opting out of full swipe requires
+  a separate command tap. The vertical pan must move content by over 30 pt.
+- A new, moved or restored row cannot inherit an earlier press. Escape,
+  touch cancellation and retreat must prevent a commit. The command cases
+  use a GPUI Right key-down to expose Archive. Replacing it with Remove
+  during the press previously ran Remove on lift. Even a brief replacement
+  now requires a fresh tap. A changed callback with identical command
+  metadata is outside this check.
+- Only a tap starting and ending outside the same presentation may dismiss
+  it. The 230 × 144 pt popover and reduced-motion sheet both test insertion,
+  reopening across renders or immediately before lift, cancellation, moving
+  the content and crossing 6 pt into it at lift. The sheet also tests changes
+  in dismissal permission. A fresh outside tap must still dismiss.
+
+The [mouse checks](layers-mouse.txt) passed all 13 ordinary cases on both
+revisions. They replace only the tested input with GPUI mouse events.
+Setup and retries still use the AppKit direct-contact bridge.
+
 ## Reproduce
 
 Run from a prepared checkout with an active macOS desktop. Each probe uses
 the repository's AppKit direct-contact fixture in a temporary copy of the
 Rust package. Keep its window frontmost. Use the matching example and
-revision below. Both invocations exit 1 on each earlier revision.
+revision below. The earlier runs exit 1 when a regression is reproduced.
 
 | Example | Earlier revision | Recheck |
 | --- | --- | --- |
@@ -207,6 +241,7 @@ revision below. Both invocations exit 1 on each earlier revision.
 | `pending_actions` | `cdd96e24` | `32540ed2` |
 | `pending_drags` | `b540f97c` | `6a781857` |
 | `pending_targets` | `a5384af3` | `82f62314` |
+| `pending_layers` | `84f6b323` | `3570754b` |
 
 ```sh
 (
@@ -234,6 +269,12 @@ revision below. Both invocations exit 1 on each earlier revision.
     "$probe" --calendar || result=1
   elif [ "$example" = pending_targets ]; then
     "$probe" --menu || result=1
+  elif [ "$example" = pending_layers ]; then
+    "$probe" --popover || result=1
+    "$probe" --sheet || result=1
+    for mode in --row --popover --sheet; do
+      "$probe" "$mode" --mouse || result=1
+    done
   else
     "$probe" --expanded || result=1
   fi
@@ -245,5 +286,5 @@ Recorded on arm64 macOS 27.3.1 (26C91), Xcode 27.3 (27C47), Rust 1.101.0.
 Synthetic direct contacts enter the foreground AppKit GPUIView. The expanded
 targets are 80 × 44 pt per switch or segment. The switch uses its local
 reduced-motion option. These probes check event ordering in a standalone window.
-Physical touchscreen, keyboard and pointer inputs, animation fidelity, scroll
-arbitration, other platforms and SwiftUI parity are outside these tests.
+Physical touchscreen, keyboard and pointer inputs, animation fidelity, other
+scroll hosts, other platforms and SwiftUI parity are outside these tests.
