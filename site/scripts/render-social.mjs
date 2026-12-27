@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { icons } from "./brand.mjs";
 
 const site = new URL("../", import.meta.url);
 const read = (file, encoding) => readFile(new URL(file, site), encoding);
@@ -16,7 +17,7 @@ const values = {
   SUBTITLE: escape(config.headline[1]),
   DESCRIPTION: config.description.map(escape).join("<br />"),
   ART_ALT: escape(config.artAlt),
-  LOGO: await image("public/brand/glassloom-36.png", "png"),
+  LOGO: await image(`public/brand/${icons[36]}`, "png"),
   ARTWORK: await image("src/assets/glass-study.webp", "webp"),
   SHOWCASE_CSS: await read("src/styles/showcase.css", "utf8"),
 };

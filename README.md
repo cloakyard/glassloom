@@ -183,7 +183,9 @@ Open [Glass calibration](http://localhost:4321/showcase/calibration/) on the loc
 
 ## Design and assets
 
-The [circular logo](artwork/contour-circle.png) and [rounded rectangular logo](artwork/contour.png) share one [contour map](site/DESIGN.md#product-mark-and-link-previews). The [film sources](artwork/film/README.md) include the animated album artwork, player choreography, comparison inputs, music credits and rebuild instructions.
+The [editable Icon Composer project](artwork/Glassloom.icon) bends red, green and blue strands through a glass lens. Download the [light circle](artwork/Glassloom-circle.png), [dark circle](artwork/Glassloom-circle-dark.png) or [rounded square](artwork/Glassloom-square.png). The [artwork guide](site/DESIGN.md#product-mark-and-link-previews) explains how to generate the web icons and link preview from the Icon Composer exports.
+
+The [film sources](artwork/film/README.md) include the animated album artwork, player choreography, comparison inputs, music credits and rebuild instructions.
 
 ## Project structure
 

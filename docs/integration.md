@@ -88,6 +88,8 @@ Tab to the slider and use Right to reach 55%. Check both ends of the range with 
 
 [Glass Studio](../crates/glassloom/examples/glass_studio.rs) puts a lens, two photographs and an inspector in one window. Run the commands from the root of the 0.3 checkout. The photos are embedded. Edits last until you reset the view or quit.
 
+For a packaged app, use the [editable Icon Composer project](../artwork/Glassloom.icon) as the Xcode app icon named `Glassloom`. On Linux, set `Icon` in the desktop entry to the installed absolute path of [Glassloom-square.png](../artwork/Glassloom-square.png) and `StartupWMClass` to `com.cloakyard.glassloom.studio`. See [how to regenerate the icons](../site/DESIGN.md#product-mark-and-link-previews) after an edit.
+
 On a [Mac with Metal](#macos-setup), run
 
 ```sh

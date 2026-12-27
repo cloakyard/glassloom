@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {mkdtemp,rm} from "node:fs/promises";
+import {mkdtemp,readFile,rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {pathToFileURL} from "node:url";
@@ -629,6 +629,15 @@ try {
   const editorOnly = process.argv.includes("--editor");
   if (editorOnly) await buildOfflineEditor(join(temp,"editor.html"));
   const names = editorOnly ? ["editor"] : await buildOffline(directory);
+  if (!editorOnly) {
+    const marks = await Promise.all(["glassloom-72.png","glassloom-dark-72.png"]
+      .map(file => readFile("public/brand/" + file, "base64")));
+    for (const name of names.filter(name => name !== "editor")) {
+      const html = await readFile(join(directory, name + ".html"), "utf8");
+      for (const mark of marks)
+        assert(html.includes("data:image/png;base64," + mark), `Missing offline mark in ${name}`);
+    }
+  }
   if (editorOnly) {
     await buildOfflineEditor(join(temp,"editor-check.html"),{deviceCheck:true});
     names.push("editor-check");

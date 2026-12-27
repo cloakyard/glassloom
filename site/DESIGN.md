@@ -4,9 +4,9 @@ Use only [SwiftUI Liquid Glass, iOS 27 and iPadOS 27](design/contract.md) as des
 
 ## Product mark and link previews
 
-The [circle](../artwork/contour-circle.png) and [rounded rectangle](../artwork/contour.png) share one [source map](../artwork/contour-map.png), adapted from the [hero artwork](src/assets/glass-study.webp) with OpenAI image generation. Keep a band of teal map around the glass tile. Cutting through its highlights makes the side rims look uneven at small sizes.
+The [Icon Composer project](../artwork/Glassloom.icon) bends red, green and blue strands through a circular glass lens. Its 1024 px exports provide [light](../artwork/Glassloom-circle.png) and [dark](../artwork/Glassloom-circle-dark.png) circles for headers and tabs, a [rounded square](../artwork/Glassloom-square.png) for downloads and an [opaque tile](../artwork/Glassloom-tile.png) for the home screen. Keep the tile square so the OS can apply its own mask.
 
-Run these commands with the pinned site dependencies installed. The [exporter](scripts/render-brand.mjs) renders both 512 px shapes, tab icons at 16, 32 and 64 px and a 36 px header mark at 1×, 2× and 3×. The 180 px home-screen icon leaves the mask to the OS. The [native icon](../artwork/Glassloom.icon) has a separate Mac exporter.
+Open `artwork/Glassloom.icon` in Icon Composer to edit the individual strands, glass or rim. Save the project, then run `python3 scripts/export-brand.py` on macOS with Xcode 27 and Pillow installed. The [exporter](../scripts/export-brand.py) refreshes all four PNGs and checks six macOS appearances. With the PNGs in place, any platform with the pinned site dependencies can [resize the marks](scripts/render-brand.mjs) and regenerate the link preview.
 
 ```sh
 npm --prefix site exec -- playwright install chromium
@@ -14,9 +14,11 @@ npm --prefix site run render:social
 npm --prefix site run build
 ```
 
-Check the 16 and 32 px tab icons and the 36 px header at 100% zoom on light and dark backgrounds at 1× and 2×. The gold trail should cross the glass without gaps. If the source changes, realign the crop and the three small-size trail segments in the exporter. The [showcase tests](scripts/test-showcase.mjs) check the selected image sizes and sample the trail through the centre.
+Check the 16, 32 and 64 px tab icons and the 36 px header at 100% zoom in both appearances. The [showcase tests](scripts/test-showcase.mjs) check the selected resolution, the background and all three strands at small sizes. The header provides 1×, 2× and 3× PNGs. The docs header and offline demos use the light and dark 72 px versions. The two 512 px downloads use WebP.
 
-The [1200 × 630 social card](public/og.png) pairs the mark with the same contour-map still as the landing page. Edit [the card copy](design/social.json) to change its text. The [card template](design/social.html) uses local assets. The site embeds the image URL and description in every page’s HTML, with a revision derived from the PNG. The build checks the dimensions, file size, published bytes and Open Graph and Twitter Card tags for each route.
+Run `SITE_URL=http://127.0.0.1:4357 npm --prefix site run test:showcase -- --brand-only` against the [local preview](#verify-a-visual-change) for a focused Chromium, WebKit and Firefox check.
+
+The [1200 × 630 social card](public/og.png) pairs the mark with the [contour-map still](src/assets/glass-study.webp) from the landing page. Edit [the card copy](design/social.json) to change its text. The [card template](design/social.html) uses local assets. The site derives each icon and preview URL from its PNG so browsers can refresh a cached image. The build checks dimensions, published bytes, icon links and Open Graph and Twitter Card tags for every route.
 
 ## Public surfaces
 

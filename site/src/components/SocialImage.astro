@@ -2,6 +2,7 @@
 import social from "../../design/social.json";
 
 const image = new URL("/og.png?v=" + import.meta.env.GLASSLOOM_CARD_REVISION, Astro.site).href;
+const { light, dark } = import.meta.env.GLASSLOOM_MARKS;
 ---
 <meta property="og:image" content={image} />
 <meta property="og:image:type" content="image/png" />
@@ -10,6 +11,9 @@ const image = new URL("/og.png?v=" + import.meta.env.GLASSLOOM_CARD_REVISION, As
 <meta property="og:image:alt" content={social.imageAlt} />
 <meta name="twitter:image" content={image} />
 <meta name="twitter:image:alt" content={social.imageAlt} />
-<link rel="icon" type="image/png" sizes="16x16" href="/brand/glassloom-16.png" />
-<link rel="icon" type="image/png" sizes="32x32" href="/brand/glassloom-32.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon.png" />
+{[64, 32, 16].map(size => <>
+  {!(size === 64 && Astro.props.hasFavicon) &&
+    <link rel="icon" type="image/png" sizes={`${size}x${size}`} href={light[size]} />}
+  <link rel="icon" type="image/png" sizes={`${size}x${size}`} href={dark[size]} media="(prefers-color-scheme: dark)" />
+</>)}
+<link rel="apple-touch-icon" sizes="180x180" href={light[180]} />

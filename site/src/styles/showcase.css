@@ -87,6 +87,7 @@
   text-decoration: none;
 }
 .site-brand { gap: 10px; font-size: 1.25rem; font-weight: 650; letter-spacing: -.035em; }
+.site-brand picture img, .site-width.brand picture img { display: block; }
 .site-nav {
   gap: 0;
   padding: 4px;

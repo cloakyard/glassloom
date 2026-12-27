@@ -85,7 +85,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 - Web tool search and toolbar title menus reject unavailable commands even when the app changes them during focus return. An app update takes precedence over a pending title selection.
 - Web surfaces can restore glass offline after a device or context loss once the page has loaded the verified shader. Surfaces using the same package share one download.
 - Web sliders ignore presses if focusing the control moves the track, redirects focus or changes the value, direction, limits or step. Arrow keys resume from the saved value after a move.
-- The Web logo keeps the glass rim inside the map so its sides stay smooth in browser tabs and the site header.
+- Glass Studio and the website share an RGB lens made in Icon Composer. The site includes a captioned comparison of the same drag on macOS and Ubuntu ARM64.
 - Metal preserves partially covered pixels on the bottom and right edges of glass surfaces at fractional scales.
 - Linux can apply dark mode and high contrast on the first draw while the desktop is still reporting its motion preference.
 - With Increase Contrast on, Clear capsules preserve more of the backdrop color. Clear and Regular highlights follow the curve into the rounded ends on wide horizontal capsules.

@@ -385,6 +385,7 @@ export function readingLinks(html) {
     // Keep the dedicated site routes above. Other Markdown links are relative
     // to docs/ in the checkout, a directory that does not exist on the site.
     .replaceAll('href="integration.md#', 'href="/guide/#')
+    .replaceAll('href="../artwork/Glassloom.icon"', 'href="https://github.com/cloakyard/glassloom/tree/dev/artwork/Glassloom.icon"')
     .replaceAll('href="../', 'href="https://github.com/cloakyard/glassloom/blob/dev/')
     .replaceAll('href="research.md#', 'href="https://github.com/cloakyard/glassloom/blob/dev/docs/research.md#');
 }

@@ -9,14 +9,35 @@ const pages = ["/", "/showcase/", "/showcase/calibration/", "/showcase/web/", "/
 async function checkPreviewFilm(page) {
   const film = page.locator("#orbit");
   await page.goto(origin);
-  assert.equal(await page.evaluate(() => performance.getEntriesByType("resource")
-    .some(item => item.name.endsWith("/glassloom-0.2-preview.mp4"))), false, "Loading the page fetched the film");
+  assert.deepEqual(await page.evaluate(() => performance.getEntriesByType("resource")
+    .filter(item => /glassloom-(0\.2-preview|0\.3-studio)\.mp4$/.test(item.name))
+    .map(item => item.name)), [], "Loading the page fetched a film");
   // The comparison is several screens down. Native lazy loading alone can
   // fetch the entire 21-frame atlas and reference on the first paint.
   if (await page.evaluate(() => matchMedia("(scripting: enabled)").matches)) {
     assert.deepEqual(await page.evaluate(() => performance.getEntriesByType("resource")
       .filter(item => /\/(gpui-strength|swiftui-clear)\./.test(item.name)).map(item => item.name)), []);
   }
+  const studio = page.locator("#glass-studio");
+  const recording = studio.locator("video");
+  const disclosure = studio.locator("summary");
+  await disclosure.focus();
+  await disclosure.press("Enter");
+  await recording.waitFor({state: "visible"});
+  assert.equal(await recording.evaluate(v => v.paused && v.controls && v.preload === "none"), true);
+  await recording.evaluate(v => {
+    v.textTracks[0].mode = "hidden";
+    v.muted = true;
+    return v.play();
+  });
+  await page.waitForFunction(() => {
+    const v = document.querySelector("#glass-studio video");
+    return v.currentTime > .1 && v.textTracks[0].cues?.length === 5;
+  });
+  assert.deepEqual(await recording.evaluate(v => [v.videoWidth, v.videoHeight, Math.round(v.duration * 10)]),
+    [1920, 816, 148]);
+  await disclosure.click();
+  await page.waitForFunction(() => document.querySelector("#glass-studio video").paused);
   // A visitor can jump to a scene before the browser has the movie metadata.
   const clearButton = page.locator(".stills").getByRole("button", {name: "Clear", exact: true});
   await clearButton.click();
@@ -192,16 +213,17 @@ async function checkTimings(page) {
 }
 
 async function checkSmallMarks(page) {
+  await page.waitForFunction(() =>
+    document.querySelector(".site-mark").currentSrc.includes("glassloom-dark-") ===
+      matchMedia("(prefers-color-scheme: dark)").matches);
   await page.locator(".site-mark").evaluate(async mark => {
     await mark.decode();
     if (mark.width !== 36 || mark.height !== 36) throw Error("Header mark resized");
-    // Decode the selected files at their physical size. A 512 px source can
-    // look fine enlarged but lose the gold trail when scaled down in a tab.
-    for (const size of [16, 32, 36 * devicePixelRatio]) {
+    const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    for (const size of [16, 32, 64, 36 * devicePixelRatio]) {
       const image = new Image();
-      image.src = size < 36
-        ? document.querySelector(`link[rel="icon"][sizes="${size}x${size}"]`).href
-        : mark.currentSrc;
+      image.src = size === 36 * devicePixelRatio ? mark.currentSrc
+        : document.querySelector(`link[rel="icon"][sizes="${size}x${size}"]${dark ? "[media]" : ":not([media])"}`).href;
       await image.decode();
       if (image.width !== size || image.height !== size) throw Error("Wrong resolution " + image.src);
       const canvas = document.createElement("canvas");
@@ -209,12 +231,22 @@ async function checkSmallMarks(page) {
       const ctx = canvas.getContext("2d");
       ctx.drawImage(image, 0, 0);
       const pixels = ctx.getImageData(0, 0, size, size).data;
-      for (let x = Math.floor(size / 3); x < size * 2 / 3; x++) {
-        let gold = false;
-        for (let i = x * 4; i < pixels.length; i += size * 4) {
-          if (pixels[i] > pixels[i + 1] && pixels[i + 1] > pixels[i + 2] + 25) gold = true;
-        }
-        if (!gold) throw Error(`Missing gold trail at column ${x} of ${image.src}`);
+      if (pixels[3] !== 0) throw Error("Circular mask lost on " + image.src);
+      const sample = (x, y) => {
+        const i = (Math.floor(y * size) * size + Math.floor(x * size)) * 4;
+        return pixels.slice(i, i + 3);
+      };
+      const field = sample(.5, .1);
+      if (dark ? Math.max(...field) > 100 : Math.min(...field) < 190)
+        throw Error("Wrong field color in " + image.src);
+      // Follow the rising strands through the lens. The top strand is
+      // deliberately pale where the glass catches the light.
+      for (const [x, rows] of [[.4, [.43, .54, .66]], [.5, [.35, .49, .60]]]) {
+        rows.forEach((y, channel) => {
+          const rgb = sample(x, y);
+          const other = Math.max(rgb[(channel + 1) % 3], rgb[(channel + 2) % 3]);
+          if (rgb[channel] < other + 20) throw Error(`Lost RGB strand ${channel} in ${image.src}`);
+        });
       }
     }
   });
@@ -4001,6 +4033,27 @@ const routes = previewOnly ? ["/", "/showcase/"] : pages;
 for (const engine of [chromium, webkit, firefox]) {
   const browser = await engine.launch({ timeout: 25000 });
   try {
+    if (process.argv.includes("--brand-only")) {
+      for (const deviceScaleFactor of [1, 2, 3]) {
+        const page = await browser.newPage({ baseURL: origin, deviceScaleFactor });
+        assert.equal(await page.evaluate(() => devicePixelRatio), deviceScaleFactor);
+        for (const colorScheme of ["light", "dark"]) {
+          await page.emulateMedia({ colorScheme });
+          await page.goto("/");
+          await checkSmallMarks(page);
+          if (deviceScaleFactor !== 2) continue;
+          const mark = await page.locator(".site-mark").evaluate(img => img.currentSrc);
+          await page.goto("/docs/");
+          const docs = await page.locator(".site-title img:visible").evaluate(img => img.currentSrc);
+          const png = async url => (await page.request.get(url)).body();
+          const [homeMark, docsMark] = await Promise.all([png(mark), png(docs)]);
+          assert(homeMark.equals(docsMark), "The docs header must display the same 72 px mark as the landing page");
+        }
+        await page.close();
+      }
+      console.log(engine.name() + " passed the tab and header mark checks at 1×, 2× and 3×.");
+      continue;
+    }
     const page = await browser.newPage({ baseURL: origin, reducedMotion: "reduce" });
     page.setDefaultTimeout(10000);
     const errors = [];

@@ -9,6 +9,7 @@ import {join} from "node:path";
 import {build} from "esbuild";
 import {parse,render} from "ultrahtml";
 import {querySelector,querySelectorAll} from "ultrahtml/selector";
+import {darkIcons,icons} from "./brand.mjs";
 
 const demos = {interaction:672, calibration:1060, shapes:750, almanac:730, web:1060, quill:730, search:1060, notebook:860, studio:790, table:980, palette:1050,
   library:1060, folders:980, splits:920, toolbar:980, "scroll-bars":800, dispatch:750, daybreak:750, atlas:750, waypoints:1040};
@@ -19,7 +20,7 @@ function asset(path) {
   return join("dist",path);
 }
 
-async function bundle(name,width,base,logo,license) {
+async function bundle(name,width,base,logo,darkLogo,license) {
   const page = parse(await read(`dist/showcase/${name}/index.html`));
   const main = querySelector(page,"main");
   const title = querySelector(page,"title").children[0].value;
@@ -81,7 +82,10 @@ ${css.join("\n")}
 </style>
 </head>
 <body class="site-page">
-<div class="site-width brand"><img src="data:image/png;base64,${logo}" alt="" width="36" height="36">Glassloom</div>
+<div class="site-width brand"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="data:image/png;base64,${darkLogo}">
+  <img src="data:image/png;base64,${logo}" alt="" width="36" height="36">
+</picture>Glassloom</div>
 ${await render(main)}
 <script>${js}</script>
 </body>
@@ -130,7 +134,8 @@ export async function buildOfflineEditor(destination,{deviceCheck = false} = {})
 
 export async function buildOffline(directory) {
   const assets = await Promise.all([
-    read("src/styles/showcase.css"), readFile("public/brand/glassloom-72.png", "base64"), read("../LICENSE"),
+    read("src/styles/showcase.css"), readFile(`public/brand/${icons[72]}`, "base64"),
+    readFile(`public/brand/${darkIcons[72]}`, "base64"), read("../LICENSE"),
   ]);
   await mkdir(directory);
   for (const [name,width] of Object.entries(demos)) {
