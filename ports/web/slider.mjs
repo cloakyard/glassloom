@@ -53,7 +53,7 @@ function settledValue(active,glide,value,released) {
 // Finger and pen previews use its own range/step sanitization, including decimal steps.
 export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewOnPress = false,
   thumbOnly = false, mouse = false, touchThreshold = 0, touchGripRadius = gripRadius,
-  touchMomentum = false, onBegin, onEnd, onCancel, onOverrun, onSample, onLift} = {}) {
+  touchMomentum = false, onBegin, onEnd, onCancel, onReturn = onCancel, onOverrun, onSample, onLift} = {}) {
   if (field.tagName !== "INPUT" || field.type !== "range") throw new TypeError("Expected a range input");
   if (!Number.isFinite(inset) || inset < 0) throw new RangeError("Invalid thumb inset");
   if (![gripRadius,touchGripRadius].every(n=>Number.isFinite(n) && n>=0) ||
@@ -589,11 +589,17 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
         releaseTrack(event.timeStamp);
         return false;
       }
-      // Returning the thumb to its starting value discards the whole
-      // preview, including edits to any associated text or error message.
-      if ((finger && axis && axis !== (vertical ? "y" : "x")) || !ownsTrack() ||
-          (track.edited && field.value === start)) {
+      if ((finger && axis && axis !== (vertical ? "y" : "x")) || !ownsTrack()) {
         restore();
+        return false;
+      }
+      // Returning to the original value still rolls back associated edits.
+      // It is a real lift, so let a raised thumb follow its release curve.
+      if (track.edited && field.value === start) {
+        if (releaseTrack(event.timeStamp)) {
+          preview = field.value;
+          onReturn?.();
+        }
         return false;
       }
       if (!track.kinetic || !coast(event.timeStamp)) commit(event.timeStamp);

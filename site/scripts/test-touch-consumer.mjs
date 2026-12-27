@@ -768,6 +768,58 @@ export async function checkMediaSlider(page,src) {
     if (landing.rail.style.getPropertyValue("--gl-pull-left") || field.valueAsNumber>=25)
       throw Error("Release kept tension from an earlier contact");
     landing.destroy();
+    // Catch the same visible shape during recoil, including a mirrored
+    // elastic stop. Reading only pressure misses jumps in width and centre.
+    withClock(()=>{
+      let cancellations = 0;
+      const slider = mountMediaSlider(field,{width:37,height:24,onCancel:()=>cancellations++});
+      const face = () => {
+        const rect = slider.thumb.getBoundingClientRect();
+        return {width:rect.width,x:rect.x+rect.width/2-field.getBoundingClientRect().left};
+      };
+      for (const dir of ["ltr","rtl"]) {
+        field.dir = dir;
+        const at = x=>dir==="rtl" ? 252-x : x;
+        commits.length = cancellations = 0;
+        slider.setValue(15);
+        send("pointerdown",126,time);
+        advance(300);
+        send("pointermove",at(322),time);
+        advance(8);
+        send("pointerup",at(322),time);
+        advance(30);
+        const before = face();
+        send("pointerdown",at(233),time);
+        advance(0);
+        const caught = face();
+        if (at(before.x)<238 || before.width<57 || Math.abs(before.width-caught.width)>.03 ||
+            Math.abs(before.x-caught.x)>.03) throw Error("Re-grip jumped on a returning thumb");
+        advance(800);
+        close(25);
+        if (Math.abs(at(face().x)-233.5)>.03 || slider.rail.style.getPropertyValue("--gl-pull-left") ||
+            frames.size || commits.length!==1) throw Error("Re-grip retained the old end tension");
+        send("pointercancel",at(233),time);
+        if (slider.thumb.style.transform || cancellations!==1) throw Error("Hard cancel kept the lens");
+        // A real lift at the starting value rolls the edit back but
+        // follows the same release as lifting a pixel to either side.
+        slider.setValue(15);
+        send("pointerdown",126,time);
+        advance(300);
+        send("pointermove",at(226),time);
+        advance(8);
+        send("pointermove",126,time);
+        advance(8);
+        send("pointerup",126,time);
+        advance(30);
+        close(15);
+        if (face().width<54 || commits.length!==1 || cancellations!==2)
+          throw Error("Returning to the grip skipped the release or changed the value");
+        advance(800);
+        if (slider.thumb.style.transform || frames.size) throw Error("Returned grip did not settle");
+      }
+      slider.destroy();
+    });
+    field.dir = "ltr";
     const direct = mountMediaSlider(field,{width:37,touch:{dragThreshold:0}});
     direct.setValue(10);
     send("pointerdown",68);

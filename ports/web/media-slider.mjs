@@ -14,7 +14,8 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
   let height = restHeight;
   let size = pointer, frame = 0, held = false;
   let at = 0, sampledAt, last = 0, speed = 0, span = 0;
-  let pull = 0, offset = 0, compression = 0;
+  let pull = 0, offset = 0, compression = 0, returning;
+  const residualSpeed = now => Math.max(-520,Math.min(520,speed))*Math.exp(-Math.max(0,now-last)/65);
   function schedule() {
     if (!frame && !signal.aborted) frame = win.requestAnimationFrame(draw);
   }
@@ -30,7 +31,16 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     const live = el.dataset.lift!==undefined;
     // The 252 pt SwiftUI rail moved about 5 pt at the held end and
     // 2 pt at the far end. Unwind with the same spring as the lens.
-    const next = still ? 0 : pull*Math.min(1,lift);
+    let next = still ? 0 : pull*Math.min(1,lift);
+    // A second finger can catch a returning end cap. Let the old rail
+    // relax independently instead of snapping home or lifting it again.
+    if (returning) {
+      const age = now-returning.start;
+      const value = !still && lift && age<returning.end
+        ? rebound.sample(returning.offset,0,0,age).value : 0;
+      if (Math.abs(value)>.001) next = value;
+      else returning = undefined;
+    }
     if (next !== offset) {
       offset = next;
       compression = offset ? touch.endCompression*Math.abs(offset)/touch.endTravel : 0;
@@ -46,7 +56,7 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     }
     // Position stays locked to the pointer. Only the silhouette carries
     // momentum, relaxing when the finger stops, even before it lifts.
-    const velocity = still ? 0 : Math.min(1,Math.abs(speed)/520)*Math.exp(-Math.max(0,now-last)/65);
+    const velocity = still || !speed ? 0 : Math.abs(residualSpeed(now))/520;
     const stretch = velocity>.01 ? size.stretch*velocity : 0;
     if (lift) el.dataset.lift = String(Math.min(1,lift));
     else if (live) delete el.dataset.lift;
@@ -66,12 +76,13 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     // Clear both optical layers once. The solid tail only transforms
     // the CSS cap and never redraws the surface or stretches the rail.
     if (live || lift) invalidate();
-    if (moving || (lift && stretch)) schedule();
+    if (moving || returning || (lift && stretch)) schedule();
   }
   function reset() {
     win.cancelAnimationFrame(frame);
     spring.reset();
     speed = pull = 0;
+    returning = undefined;
     sampledAt = undefined;
     // Clearing a cancelled cap is synchronous. It must not date a
     // subsequent queued re-grip at the time we processed the cancellation.
@@ -93,21 +104,32 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
       const limit = Math.min(touch.endTravel,span/4,width/2);
       const next = limit ? limit*Math.tanh(distance/(6*limit)) : 0;
       if (next===pull) return;
+      returning = undefined;
       pull = next;
       schedule();
     },
     press(type,started) {
       held = true;
-      speed = pull = 0;
+      const now = clock.input(started);
+      // Age the old shape at input time. A skipped display interval may
+      // have exhausted the release even though the last paint was raised.
+      const caught = type==="touch" && size===touch && el.hasAttribute("data-lift")
+        ? Math.max(0,Math.min(1,spring.sample(now).lift)) : 0;
+      speed = caught && speed ? residualSpeed(now) : 0;
+      last = now;
+      if (!caught) returning = undefined;
+      else if (pull) returning = {start:now,offset:pull*caught,end:rebound.firstZero(1,0)};
+      pull = 0;
       sampledAt = undefined;
       height = el.offsetHeight || restHeight;
       size = type === "touch" ? touch : pointer;
       el.dataset.contact = type;
-      spring.press(clock.input(started));
+      spring.press(now);
       schedule();
     },
     move(fraction,time,length) {
       span = length;
+      if (returning && fraction>0 && fraction<1) returning = undefined;
       if (!held || reduced.matches || native.matches || instant || !velocityWindow || !size.stretch) return;
       if (sampledAt!=null) {
         // A coalesced position is evaluated directly. The same position
@@ -276,6 +298,10 @@ export function mountMediaSlider(field,options = {}) {
     else rail.style.removeProperty("--gl-end-fill");
     if (thumb.hasAttribute("data-lift")) invalidate();
   }
+  function rollback() {
+    onCancel?.();
+    refresh();
+  }
   const slider = mountTouchSlider(field,{
     inset:width/2,gripRadius,mouse:true,previewOnPress:true,thumbOnly:touch.thumbOnly,
     touchThreshold:touch.dragThreshold,
@@ -301,10 +327,10 @@ export function mountMediaSlider(field,options = {}) {
       else motion.release(released);
     },
     onEnd,
+    onReturn:rollback,
     onCancel() {
       motion.reset();
-      onCancel?.();
-      refresh();
+      rollback();
     },
   });
   const motion = thumbMotion(config);

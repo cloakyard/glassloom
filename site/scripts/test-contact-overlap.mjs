@@ -71,6 +71,38 @@ export async function checkContactOverlap(page,src) {
         if (edits.splice(0).length!==2) throw Error("Lost follow-up "+source+" activation");
       }
     });
+    // Escape releases capture. Lifting on the wrapping label can itself
+    // forward a click, while lifting outside can leave no click to consume.
+    // In both cases the next deliberate press of either label must work.
+    const points = await fixture.evaluate(({controls:[field]})=>{
+      const wrapper = field.parentElement;
+      const label = document.createElement("label");
+      label.innerHTML = "<span>Repeat</span>";
+      wrapper.replaceWith(label);
+      label.append(wrapper);
+      field.id = "overlap-repeat";
+      const external = document.createElement("label");
+      external.htmlFor = field.id;
+      external.textContent = "Audio";
+      label.after(external);
+      return [field,label.firstChild,external].map(el=>{
+        const b = el.getBoundingClientRect();
+        return [b.left+b.width/2,b.top+b.height/2];
+      });
+    });
+    const changes = () => fixture.evaluate(f=>f.edits.splice(0));
+    let value = await fixture.evaluate(f=>f.controls[0].checked);
+    for (const [release,press] of [[points[1],points[2]], [[6,6],points[1]], [[6,6],points[2]]]) {
+      await page.mouse.move(...points[0]);
+      await page.mouse.down();
+      await page.keyboard.press("Escape");
+      await page.mouse.move(...release);
+      await page.mouse.up();
+      assert.deepEqual(await changes(),[],"Cancelled switch activated on label release");
+      await page.mouse.click(...press);
+      value = !value;
+      assert.deepEqual(await changes(),[value],"Fresh label press was suppressed after Escape");
+    }
   } finally {
     await fixture.evaluate(f=>f.destroy());
     await fixture.dispose();

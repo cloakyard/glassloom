@@ -350,13 +350,43 @@ export function anyContactPoint(event,test) {
 // activation owns taps. Grids can use implicit capture on the original cell.
 export function bindContact(element, {signal, begin, move, end, cancel, capture = true, coalesced = false, retainPan}) {
   const doc = element.ownerDocument;
-  let contact, starting, interrupted, suppress = false;
+  let contact, starting, interrupted, labelGuard, suppress = false;
+  // A cancelled release can land on the wrapping label. WebKit then
+  // forwards a detail-zero click indistinguishable from keyboard input.
+  // Guard the original label click, and let a fresh label press disarm
+  // the old guard even when the previous release landed off the field.
+  function guardLabels() {
+    if (labelGuard || signal.aborted || !element.labels?.length) return;
+    labelGuard = new AbortController();
+    const options = {capture:true,signal:labelGuard.signal};
+    function label(event) {
+      if (element.contains(event.target) || event.currentTarget.control!==element) return;
+      if (event.type==="click") return guardClick(event);
+      if (event.isPrimary && event.button===0 && !auxiliaryPen(event)) fresh(event);
+    }
+    for (const el of element.labels) {
+      el.addEventListener("pointerdown",label,options);
+      el.addEventListener("click",label,options);
+    }
+  }
+  function clearLabels() {
+    if (suppress || interrupted?.size) return;
+    labelGuard?.abort();
+    labelGuard = undefined;
+  }
+  function fresh(event) {
+    const {pointerType:type,pointerId:id} = event;
+    if (interrupted?.get(type)?.id===id) interrupted.delete(type);
+    suppress = false;
+    clearLabels();
+  }
   // A mouse can take over while the revoked touch is still down, or
   // vice versa. Keep only one primary ID per type, even if a browser
   // loses the release or reuses the ID on its next press.
   function revoke(type,id) {
     suppress = {type,id};
     (interrupted ??= new Map()).set(type,suppress);
+    guardLabels();
   }
   element.addEventListener("pointerup",event => {
     // WebKit reports a touch click as a mouse click. Resolve ownership
@@ -390,6 +420,7 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
       return;
     }
     suppress = end(start,event) === false || !!start.axis;
+    if (suppress) guardLabels();
   }
   function measure(start,point) {
     start.dx = point.clientX-start.x;
@@ -442,14 +473,13 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
   element.addEventListener("pointerdown",event => {
     if (!event.isPrimary || event.button !== 0 || contact || starting || auxiliaryPen(event)) return;
     const {pointerType:type,pointerId:id} = event;
-    if (interrupted?.get(type)?.id===id) interrupted.delete(type);
+    fresh(event);
     if (disabledRegion(element)) {
       // A disabled panel can reopen before the compatibility click.
       revoke(type,id);
       event.preventDefault();
       return;
     }
-    suppress = false;
     // Focusing a control or starting a preview can synchronously suspend
     // the page, remount the view or hand the edit to another control.
     const listeners = starting = new AbortController();
@@ -505,19 +535,21 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     contact.checkRemoval();
     if (contact && retainPan(contact)) event.preventDefault();
   },{signal,passive:false});
-  element.addEventListener("click",event => {
+  function guardClick(event) {
     // A delayed click can arrive after the replacement has already
     // lifted. Consume its own ID without clearing the other handoff.
     const old = interrupted?.get(event.pointerType);
     const blocked = old && old.id===event.pointerId ? old : suppress;
     if ((!blocked || event.detail === 0) && !disabledRegion(element)) return;
     event.preventDefault();
-    event.stopImmediatePropagation();
+    if (event.currentTarget===element) event.stopImmediatePropagation();
     if (event.detail && blocked) {
       if (blocked.type) interrupted.delete(blocked.type);
       if (blocked===suppress) suppress = false;
+      clearLabels();
     }
-  },{signal,capture:true});
-  signal.addEventListener("abort",() => finish(),{once:true});
+  }
+  element.addEventListener("click",guardClick,{signal,capture:true});
+  signal.addEventListener("abort",() => { labelGuard?.abort(); finish(); },{once:true});
   return stamp => finish(undefined,contact?.touch && Number.isFinite(stamp) ? stamp : undefined);
 }
