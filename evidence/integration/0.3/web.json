@@ -2,8 +2,8 @@
   "os": "macOS 27.3.1 (26C91)",
   "platform": "arm64",
   "input": "Headless Playwright touch emulation, keyboard and scripted browser checks. No physical device or external deployment.",
-  "module": "glassloom-10a04894113a42d3",
-  "sparseLocalDev": "437b0ace09ca7c238b1eb253679d82b3e08ea407",
+  "module": "glassloom-8bb383e51bd21017",
+  "sparseLocalDev": "fbc786f87a0e459fa4c4b3d72e9c4fc2633bd8b1",
   "node": "v26.15.1",
   "npm": "12.2.3",
   "python": "3.15.3",
@@ -12,13 +12,15 @@
     "firefox": "162.0.1",
     "webkit": "27.2"
   },
-  "archive": "Glassloom-Web-dev-c48ab58dec00.zip",
-  "sha256": "c48ab58dec0057db40d362d28af4f09850b70d5aab848d66cc5d05ab87700d6e",
-  "bytes": 380848,
+  "archive": "Glassloom-Web-dev-595e458dc916.zip",
+  "sha256": "595e458dc916d8e5eaf28cc9c085399489f493973b0020cd4ed26ce0a8a01fec",
+  "bytes": 381147,
   "checksums": 80,
   "generatedFiles": 79,
   "matchesSparseAndFresh": true,
   "repeatedZipByteIdentical": true,
+  "identicalConsumerReports": true,
+  "consumerReportSha256": "32498bb8ef68689c3231fe5d886441a02ef7a352ea7eeb57709ab0c39913d06e",
   "standaloneAndExtracted": [
     "Chromium (including WebGPU/WebGL 2 via SwiftShader)",
     "Firefox",
@@ -41,5 +43,5 @@
     "webkit offline editor and device check passed opaque",
     "WebKit 27.2 offline file opened, Edit/Preview and command search passed with no external requests/errors"
   ],
-  "limitations": "Local source and archive. npm 12 skipped optional install scripts, Vite warned about use client while bundling. No remote clone, GitHub build, physical display or phone tested."
+  "limitations": "Local source and archive. Fresh installs used the npm cache. npm 12 skipped optional install scripts and Vite warned about use client while bundling. No remote clone, GitHub build, physical display or phone tested."
 }
