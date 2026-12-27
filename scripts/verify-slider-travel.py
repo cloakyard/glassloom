@@ -1,4 +1,4 @@
-"""Compare smooth tracking to direct edits with and without a layer request."""
+"""Compare smooth tracking to direct edits with and without an extra host frame request."""
 import argparse
 import json
 from pathlib import Path
@@ -31,10 +31,17 @@ def intermediate(run, mode, *, legacy=False):
     return dict(frames_in_motion=frames)
 
 
-def verify(root, *, legacy=False):
-    report = tracking["matrix"](root, MODES, lambda run, mode: intermediate(run, mode, legacy=legacy))
+def verify(root, *, recorded=None):
+    # Smoothing on two drawables predates the capture of the Metal layer's
+    # actual drawable count. Require both checks on every new study.
+    legacy = recorded is not None and "double_buffer_tracking" not in recorded
+    depth = recorded is None or "drawable_limits" in recorded
+    report = tracking["matrix"](root, MODES, lambda run, mode: intermediate(run, mode, legacy=legacy),
+                                ordered_double=depth)
     if not legacy:
         report["double_buffer_tracking"] = "smooth"
+    if depth:
+        report["drawable_limits"] = {mode: tracking["drawable_limit"](mode) for mode in MODES}
     for mode, summary in report["summary"].items():
         frames = [f for run in report["runs"].values() for f in run[mode]["frames_in_motion"].values()]
         summary["intermediate"] = sum(f["intermediate"] for f in frames)
@@ -48,13 +55,13 @@ def pack(source, dest, report):
         for theme in ("light", "dark"):
             for mode in ("swiftui", *MODES):
                 path = Path(order)/theme/mode
-                run, _ = tracking["checked"](source/path, theme, mode)
+                run, _ = tracking["checked"](source/path, theme, mode, ordered_double="drawable_limits" in report)
                 folder = dest/path
                 folder.mkdir(parents=True, exist_ok=True)
                 for name in ("timeline.json", "settled.png"):
                     shutil.copyfile(source/path/name, folder/name)
                 Image.fromarray(run.rows).save(folder/"sections.png")
-    assert verify(dest, legacy="double_buffer_tracking" not in report) == report
+    assert verify(dest, recorded=report) == report
     (dest/"results.json").write_text(json.dumps(report, indent=2)+"\n")
 
 
@@ -97,10 +104,11 @@ if __name__ == "__main__":
     parser.add_argument("--video", action="store_true")
     parser.add_argument("--pack", type=Path, help="Write a regradable archive of the measured rows and final stills")
     args = parser.parse_args()
-    report = verify(args.directory, legacy=tracking["legacy_tracking"](args.directory, args.check_recorded))
     path = args.directory/"results.json"
+    recorded = json.loads(path.read_text()) if args.check_recorded else None
+    report = verify(args.directory, recorded=recorded)
     if args.check_recorded:
-        assert json.loads(path.read_text()) == report
+        assert recorded == report
     else:
         path.write_text(json.dumps(report, indent=2)+"\n")
     if args.pack:

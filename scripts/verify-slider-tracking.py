@@ -52,10 +52,15 @@ def historical(folder, theme, mode):
     return dict(changes=info["changes"], final_offset_pt=center, final_width_pt=width)
 
 
+def drawable_limit(mode):
+    return 2 if mode in ("double", "both", "smooth-double") else 3
+
+
 def check_request_policy(info, mode, ordered_double):
-    if ordered_double:
-        limit = 2 if mode in ("double", "both") else 3
-        assert info.get("drawable_limit") == limit, ("Wrong Metal drawable count", mode)
+    if ordered_double or "drawable_limit" in info:
+        limit = info.get("drawable_limit")
+        assert type(limit) is int and limit == drawable_limit(mode), ("Wrong Metal drawable count", mode)
+    # Only host requests in layer/both increment the refusal counter.
     expected = 45 if mode == "both" and not ordered_double else 0
     assert info["declined"] == expected, ("Unexpected request policy", mode, info["declined"])
 

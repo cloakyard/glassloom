@@ -50,9 +50,11 @@ class TrackingTests(unittest.TestCase):
 
     def test_ordered_double_requires_the_real_depth_and_every_accepted_hint(self):
         check = runpy.run_path(str(scripts/"verify-slider-tracking.py"))["check_request_policy"]
-        for mode, limit in [("both", 2), ("double", 2), ("normal", 3), ("layer", 3)]:
+        for mode, limit in [("both", 2), ("double", 2), ("normal", 3), ("layer", 3),
+                            ("smooth", 3), ("smooth-double", 2)]:
             check(dict(drawable_limit=limit, declined=0), mode, True)
             for invalid in [dict(declined=0), dict(drawable_limit=5-limit, declined=0),
+                            dict(drawable_limit=float(limit), declined=0),
                             dict(drawable_limit=limit, declined=1), dict(drawable_limit=limit, declined=45)]:
                 with self.subTest(mode=mode, info=invalid), self.assertRaises(AssertionError):
                     check(invalid, mode, True)
@@ -69,6 +71,35 @@ class TrackingTests(unittest.TestCase):
 
 
 class TravelTests(unittest.TestCase):
+    def test_fresh_and_repacked_travel_require_the_measured_depth_at_every_launch(self):
+        travel = runpy.run_path(str(scripts/"verify-slider-travel.py"))
+        verify = travel["verify"]
+        source = evidence.parent/"apple-27/slider-pacing/continuous"
+        recorded = json.loads((source/"results.json").read_text())
+        self.assertEqual(verify(source, recorded=recorded), recorded)
+        with self.assertRaisesRegex(AssertionError, "drawable count"):
+            verify(source)
+        # Add synthetic depth fields only to a private copy of the old fixture.
+        limits = {"normal": 3, "layer": 3, "smooth": 3, "smooth-double": 2}
+        with tempfile.TemporaryDirectory() as tmp:
+            trial, packed = Path(tmp)/"trial", Path(tmp)/"packed"
+            shutil.copytree(source, trial)
+            for mode, limit in limits.items():
+                for path in trial.glob(f"*/*/{mode}/timeline.json"):
+                    info = json.loads(path.read_text())
+                    path.write_text(json.dumps(dict(info, drawable_limit=limit)))
+            report = verify(trial)
+            self.assertEqual(report, dict(recorded, drawable_limits=limits))
+            travel["pack"](trial, packed, report)
+            self.assertEqual(verify(packed, recorded=report), report)
+            path = packed/"reverse/dark/smooth-double/timeline.json"
+            info = json.loads(path.read_text())
+            del info["drawable_limit"]
+            for bad in (info, dict(info, drawable_limit=3)):
+                path.write_text(json.dumps(bad))
+                with self.assertRaisesRegex(AssertionError, "drawable count"):
+                    verify(packed, recorded=report)
+
     def test_missing_lift_is_unobserved_even_with_the_right_final_value_and_still(self):
         folder = evidence.parent/"apple-27/slider-return/interrupted/first/light/normal"
         tracking = runpy.run_path(str(scripts/"verify-slider-tracking.py"))

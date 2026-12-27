@@ -324,6 +324,7 @@ details p{margin-bottom:10px;max-width:100ch}
 <p>Each strip uses the original horizontal row 4 pt above the track, across a 200 pt crop. The first and last pixels that differ from the left background by more than 15 RGB levels in any channel mark the edges. Their midpoint gives the position. The span gives the width. Edge rounding and changes in shading affect these estimates.</p>
 <p>Travel is signed and measured from the last frame before the first drag command. For a reversal the origin is the start of the outward drag. The graph holds each reading until the next captured frame. Lines between levels indicate a new observation. No motion is inferred between frames. The scrubber advances in milliseconds and playback runs at one-eighth speed.</p>
 <p>Each SwiftUI trace belongs to the same pass and appearance as the GPUI trace beside it. The command intervals can differ between runs. Shared reference compares both builds with one SwiftUI recording made between them. The full runs each have their own SwiftUI reference. The normal Metal window uses three drawables. Double buffering limits it to two. Choose Reduced under Pass for the stepped GPUI control override.</p>
+<p>Direct tracking leaves scheduling to the control by default. The host request option also asks for a frame in the app’s value change callback. The window can combine those requests.</p>
 <p>The first timing value belongs to the selected gesture. The median pools that gesture across the available passes and appearances for this tracking mode. For stepped travel it includes all eight drags per pass. A missing crossing contributes no timing estimate. The count shows measured timings out of all attempts.</p>
 <p>The slider’s value can update before the thumb moves on screen. This review measures visible motion and does not measure physical input latency, touchscreen behavior, display scanout or accessibility output. A single pass can be affected by capture timing and system load.</p>
 </details></footer>
@@ -334,7 +335,7 @@ const {os,studies}=JSON.parse($("trace").textContent);
 const chart=$("chart"), cursor=$("cursor");
 const displays={regrip:"Re-grip · 3 buffers","regrip-double":"Re-grip · 2 buffers",stepped:"Stepped",continuous:"Continuous",light:"Light",dark:"Dark",first:"First",reverse:"Second",reduced:"Reduced",
   prior:"Original",candidate:"Candidate",both:"Both full runs",shared:"Shared reference",smooth:"Smooth · default","smooth-double":"Smooth · double",
-  layer:"Direct · early redraw",normal:"Direct · default","smooth-reduced":"Reduced motion",
+  layer:"Direct · host request",normal:"Direct · default","smooth-reduced":"Reduced motion",
   lift:"Press",slow:"Slow drag",fast:"Fast drag",back:"Reversal",release:"Release",relift:"Second press",drop:"Release in motion"};
 for(let i=0;i<6;i++)displays["catch-"+i]="Catch "+(i+1)+(i%2?" · left":" · right");
 for(let i=0;i<8;i++)displays["drag-"+i]="Drag "+(i+1)+(i%2?" · right":" · left");
