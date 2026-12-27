@@ -42,6 +42,18 @@ The [third series](smooth/results.json) used the same optimized application as t
 
 All five observed 104/104 crossings. Three-drawable smoothing produced the lowest center error and an intermediate fraction of 80.6% against 81.2% in SwiftUI. The two-drawable smooth slider had the closest average width and the highest delay. Faster arrival can also put the thumb ahead of SwiftUI. These results support keeping three drawables as the default and offering [smoothing](../../../../docs/integration.md#add-a-glass-slider) separately.
 
+## Where the thumb leads or lags
+
+The [direction check](direction.json) uses the same 20 positions per moving leg per recording as the center score. Each window is sampled at equal fractions of the time from the first to the last command in that leg. The sign follows the direction of the commands, so positive means farther along than SwiftUI and negative means behind. Opposite signs can cancel in a signed mean. The table includes mean absolute error separately. All units are points. Each cell covers 80 paired samples from the third series.
+
+| Gesture | Direct, 3 signed | Smooth, 3 signed | Smooth, 2 signed | Direct, 3 absolute | Smooth, 3 absolute |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fast drag | +2.09 | −0.90 | −4.32 | 3.68 | 3.45 |
+| Outward | +1.18 | −3.80 | −5.12 | 4.19 | 4.81 |
+| Back | +2.70 | −1.50 | −3.16 | 4.84 | 3.42 |
+
+With three drawables, smoothing helped most on the return. The outward leg got worse. Two-drawable smoothing trailed the native center on average in every leg. A single timing adjustment across all paths could hide that difference. Repeat the outward stroke and reversal at controlled refresh rates before changing the shared response.
+
 ## Scope and reproduction
 
 On December 27, 2026, macOS 27.3.1 (26C91), Xcode 27.3 (27C47), the fixture sent local scripted mouse events to focused 2× windows with standard contrast, transparency and motion. Each series reversed launch order across light and dark and again on the second pass. The two Rust revisions ran in sequence. Load and event timing can vary across launches.
@@ -53,6 +65,7 @@ study=evidence/interaction/apple-27/ordered-depth
 python3 scripts/verify-slider-tracking.py "$study/slider" --check-recorded
 python3 scripts/verify-slider-tracking.py "$study/automatic" --check-recorded
 python3 scripts/verify-slider-travel.py "$study/smooth" --check-recorded
+python3 "$study/direction.py" | diff -u "$study/direction.json" -
 ```
 
 For a new comparison, build the first probe from `14e1978e0` and the second from `e5f9460d3` in separate checkouts. Keep the foreground window unobstructed. Use the current graders for both. Run the travel command only with the second probe.
