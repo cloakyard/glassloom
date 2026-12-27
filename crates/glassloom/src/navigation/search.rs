@@ -156,6 +156,8 @@ pub struct GlassTabSearch {
     last: Option<Instant>,
     fold: Axis,
     edit: Axis,
+    keyboard_center: Option<f32>,
+    released_at: f32,
 }
 
 impl GlassTabSearch {
@@ -196,6 +198,7 @@ impl GlassTabSearch {
         let (fold, pull) = self
             .fold
             .sample(stage != GlassTabSearchStage::Tabs, now, snap);
+        let was_editing = self.edit.target == 1.;
         let (editing, _) = self
             .edit
             .sample(stage == GlassTabSearchStage::Editing, now, snap);
@@ -211,6 +214,8 @@ impl GlassTabSearch {
             Bounds::new(viewport.origin + point(px(x), px(y)), size(px(w), px(h)))
         };
         if wide {
+            self.keyboard_center = None;
+            self.released_at = 0.;
             let y = 32_f32.min(height - 44.);
             let x = (width - 300.) / 2.;
             let side = 49. - 5. * f.min(1.);
@@ -242,12 +247,29 @@ impl GlassTabSearch {
 
         let side = 62. - 14. * f;
         let edge = 21. + 7. * f;
-        let y = if self.keyboard_top.is_some() && bottom <= viewport.bottom() {
-            height - 8. - side
-        } else {
-            height - 52. - side / 2.
+        // The keyboard can disappear in one host update or retreat over
+        // several frames. Return from the last visible editor center on
+        // the same spring as Close, independent of the keyboard clock.
+        let resting = f32::from(viewport.size.height) - 52.;
+        let docked = self.keyboard_top.is_some() && bottom <= viewport.bottom();
+        let keyboard = height - 8. - side / 2.;
+        if stage == GlassTabSearchStage::Editing {
+            self.keyboard_center = docked.then_some(keyboard);
+            self.released_at = 0.;
+        } else if snap || e == 0. {
+            self.keyboard_center = None;
+            self.released_at = 0.;
+        } else if was_editing {
+            self.released_at = e;
         }
-        .max(0.);
+        let center = match self.keyboard_center {
+            Some(origin) if self.released_at > 0. => {
+                resting + (origin - resting) * (e / self.released_at).min(1.)
+            }
+            _ if docked => keyboard,
+            _ => resting,
+        };
+        let y = (center - side / 2.).clamp(0., height - side);
         let span = width - 112.;
         let tuck = 46_f32.min(0.12 * width) * pull.clamp(0., 2. * f);
         let left = ((width - 83.) * (1. - f) + 88. * f - 80. * e).max(0.);
@@ -259,7 +281,12 @@ impl GlassTabSearch {
             active,
             fold: f,
             editing: e,
-            rail: rect(edge, y, (span * (1. - f) + 48. * f).max(44.), side),
+            rail: rect(
+                edge,
+                y,
+                (span * (1. - f) + 48. * f).min(left - edge - 8.).max(44.),
+                side,
+            ),
             rail_opacity: (3. - 2. * f - e).clamp(0., 1.),
             tabs: rect(21., (y + side / 2. - 31.).max(0.), span, 62.),
             tabs_opacity: (1. - 2. * f).max(0.),
@@ -268,8 +295,13 @@ impl GlassTabSearch {
             input_opacity: (2. * f - 0.55).clamp(0., 1.),
             back: rect(edge, y, side, side),
             back_opacity: (3. * f.min(1.) - 2. - e).max(0.),
-            close: Some(rect(width - 8. - side, y, side, side)),
-            close_opacity: e,
+            close: Some(rect(
+                width - 76. + 20. * f.min(1.),
+                y + side / 2. - 24.,
+                48.,
+                48.,
+            )),
+            close_opacity: (2. * e).min(1.),
         })
     }
 }
@@ -286,6 +318,7 @@ struct Axis {
     from: GlassSpringSample,
     pull: GlassSpringSample,
     launch: bool,
+    returning: bool,
 }
 
 impl Default for Axis {
@@ -296,6 +329,7 @@ impl Default for Axis {
             from: REST,
             pull: REST,
             launch: false,
+            returning: false,
         }
     }
 }
@@ -313,6 +347,7 @@ impl Axis {
         let (state, pull) = self.at(now);
         if self.target != target {
             self.launch = open && self.start.is_none();
+            self.returning = !open && self.start.is_none();
             self.target = target;
             self.from = state;
             if self.launch {
@@ -336,7 +371,14 @@ impl Axis {
                 time *= u.powi(3) * (4. - 3. * u);
                 scale = u.powi(3) * (16. - 15. * u);
             }
-            let spring = GlassSpring::new(Self::PERIOD, 0.09).unwrap();
+            // The settled Close passes halfway at about 93 ms. Preserve
+            // the ordinary period on a mid-flight reversal.
+            let period = if self.returning {
+                Duration::from_millis(360)
+            } else {
+                Self::PERIOD
+            };
+            let spring = GlassSpring::new(period, 0.09).unwrap();
             let wave =
                 |v: GlassSpringSample, target| spring.at_seconds(v.value, target, v.velocity, time);
             let mut state = wave(self.from, self.target);
@@ -502,6 +544,85 @@ mod tests {
             .sample(Tabs, rect(0., 0., 820., 1180.), t, true)
             .unwrap();
         assert_eq!(wide.pressed_field_plate(scale), wide.field_plate);
+    }
+
+    #[test]
+    fn close_keeps_the_editors_center_and_clips_the_returning_tabs() {
+        // iPhone 17, two SwiftUI releases. Sample a sparse and dense clock
+        // with both an immediate and a progressively retreating keyboard.
+        let start = Instant::now();
+        let at = |us| start + Duration::from_micros(us);
+        let pane = rect(30., 60., 402., 874.);
+        for direction in [
+            GlassLayoutDirection::LeftToRight,
+            GlassLayoutDirection::RightToLeft,
+        ] {
+            let mut dock = GlassTabSearch {
+                direction,
+                keyboard_top: Some(px(606.)),
+                ..Default::default()
+            };
+            let field = dock.sample(Editing, pane, start, false).unwrap();
+            dock.keyboard_top = None;
+            let first = dock.sample(Tabs, pane, start, false).unwrap();
+            assert_eq!(first.field, field.field);
+            assert_eq!(first.close, field.close);
+            assert_eq!(first.hit_test(first.rail.center()), Some(Target::Search));
+            let mut dense = dock.clone();
+            for ms in 1..=400 {
+                let f = dense.sample(Tabs, pane, at(ms * 1000), false).unwrap();
+                let gap = if direction.is_rtl() {
+                    f.rail.left() - f.field.right()
+                } else {
+                    f.field.left() - f.rail.right()
+                };
+                if f.tabs_opacity > 0. {
+                    assert!(gap >= px(7.99));
+                } else {
+                    assert_ne!(f.hit_test(f.rail.center()), Some(Target::Tabs));
+                }
+                if ms == 93 {
+                    assert_eq!(dock.clone().sample(Tabs, pane, at(93000), false), Some(f));
+                }
+            }
+            let mut overlay = dock.clone();
+            for (us, keyboard, x, y) in [
+                (48_300, 621., 365.71, 580.14),
+                (93_300, 751., 359.78, 671.37),
+                (108_300, 757., 358.08, 697.49),
+                (126_700, 787., 356.28, 725.23),
+                (185_000, 851., 352.51, 783.41),
+            ] {
+                overlay.keyboard_top = Some(px(keyboard) + pane.top());
+                let f = dock.sample(Tabs, pane, at(us), false).unwrap();
+                assert_eq!(overlay.sample(Tabs, pane, at(us), false), Some(f));
+                let close = f.close.unwrap();
+                let x = if direction.is_rtl() { 402. - x } else { x };
+                assert!((close.center().x - pane.left() - px(x)).abs() < px(0.02));
+                assert!((close.center().y - pane.top() - px(y)).abs() < px(0.02));
+                assert_eq!(close.size, size(px(48.), px(48.)));
+            }
+            let rest = dock.sample(Tabs, pane, at(190_000), true).unwrap();
+            assert_eq!(rest.field.center().y, pane.top() + px(822.));
+            assert!(!rest.active);
+            assert_eq!(dense.sample(Tabs, pane, at(2_000_000), false), Some(rest));
+        }
+    }
+
+    #[test]
+    fn a_return_reversed_while_moving_keeps_position_and_velocity() {
+        let t = Instant::now();
+        let mut axis = Axis::default();
+        axis.sample(true, t, true);
+        axis.sample(false, t, false);
+        for us in [10_000, 48_300, 108_300, 185_000] {
+            let now = t + Duration::from_micros(us);
+            let mut copy = axis.clone();
+            let before = copy.at(now);
+            assert!(before.0.velocity < 0.);
+            copy.sample(true, now, false);
+            assert_eq!(copy.at(now), before);
+        }
     }
 
     #[test]
