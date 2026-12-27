@@ -34,12 +34,17 @@ export function mountLibrary(root, onSelection = () => {}) {
     touch.cancel();
     if (anchor) dismiss(false);
     const query = search.value.toLowerCase();
-    matches = rows.filter(row => !removed.has(row) && name(row).toLowerCase().includes(query));
-    const selected = visible();
+    // Read current host labels even on a key step. Decide visibility once
+    // per option instead of searching the entire result for every row.
+    matches = [];
     for (const row of rows) {
-      row.hidden = !matches.includes(row);
-      row.setAttribute("aria-selected", String(row === selected));
+      const shown = !removed.has(row) && name(row).toLowerCase().includes(query);
+      if (shown) matches.push(row);
+      if (row.hidden !== !shown) row.hidden = !shown;
+      const value = String(shown && row === selection);
+      if (row.getAttribute("aria-selected") !== value) row.setAttribute("aria-selected", value);
     }
+    const selected = visible();
     if (selected) list.setAttribute("aria-activedescendant", selected.id);
     else list.removeAttribute("aria-activedescendant");
     const index = matches.indexOf(selected);

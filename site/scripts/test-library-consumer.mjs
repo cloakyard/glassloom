@@ -47,6 +47,27 @@ export async function checkLibraryReturn(page, src) {
       assert.equal(await host.locator("[data-summary]").textContent(),"Atlas · Previews on · Medium · 50%");
     };
     await search.fill("p");
+    // Reselecting a filtered option must leave every option untouched.
+    // A host can rename that option before the next step, without input.
+    assert.deepEqual(await list.evaluate(list=>{
+      const pine = list.querySelector("#pine");
+      const home = () => list.dispatchEvent(new KeyboardEvent("keydown",{key:"Home",bubbles:true}));
+      const state = () => [list.getAttribute("aria-activedescendant"),pine.hidden,pine.getAttribute("aria-selected")];
+      const observer = new MutationObserver(()=>{});
+      observer.observe(list,{attributes:true,subtree:true});
+      home();
+      const writes = () => observer.takeRecords().filter(r=>r.target!==list).map(r=>r.target.id+" "+r.attributeName);
+      const first = writes();
+      home();
+      const repeated = writes();
+      observer.disconnect();
+      pine.setAttribute("aria-label","Cedar");
+      home();
+      const renamed = state();
+      pine.setAttribute("aria-label","Pine");
+      list.parentNode.querySelector('[type="search"]').dispatchEvent(new Event("input"));
+      return {first,repeated,renamed,restored:state()};
+    }),{first:["pine aria-selected"],repeated:[],renamed:[null,true,"false"],restored:["pine",false,"true"]});
     await list.press("Home");
     await search.press("Control+,");
     await profile.fill("Atlas");

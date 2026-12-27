@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 
 // Exercise the installed stylesheet and modules without the showcase.
 export async function checkCollectionConsumer(page, src) {
+  await checkTreeSelection(page,src);
   await checkRowSlide(page,src);
   const report = await page.evaluate(async src => {
     const {mountLazyCollection, mountLazyPicker} = await import(src);
@@ -122,6 +123,57 @@ export async function checkCollectionConsumer(page, src) {
     clean: [0, -1, null, false],
   });
   await checkPickerContact(page,src);
+}
+
+// A collapsed selection has a visible cursor but no selected treeitem.
+// Selecting that ancestor and moving into its children must keep one tab
+// stop and avoid rewriting the rest of the mounted tree.
+async function checkTreeSelection(page,src) {
+  const report = await page.evaluate(async src => {
+    const {mountTree} = await import(src);
+    const root = document.body.appendChild(document.createElement("div"));
+    root.style.cssText = "position:fixed;left:0;top:0;width:260px;height:130px";
+    const children = Array.from({length:64}, (_,i)=>({id:"row"+i,name:"Track "+i}));
+    const sections = [{id:"tracks",name:"Tracks",items:[{id:"mix",name:"Mix",badge:2,children}]}];
+    const changes = [];
+    let prefix = "Folder";
+    const tree = mountTree(root,{sections,selection:"row10",
+      branchLabel: ({name,count}) => prefix+" "+name+" "+count,
+      onChange: state => changes.push(state.selection)});
+    const observer = new MutationObserver(()=>{});
+    const key = key => document.activeElement.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true}));
+    function state() {
+      const ids = selector => Array.from(root.querySelectorAll(selector),node=>node.dataset.key);
+      return [tree.value.selection,document.activeElement.dataset.key,ids('[tabindex="0"]'),ids('[aria-selected="true"]')];
+    }
+    try {
+      root.focus();
+      const collapsed = state();
+      prefix = "Album";
+      key("Enter");
+      const selected = state();
+      const label = document.activeElement.getAttribute("aria-label");
+      key("ArrowRight");
+      observer.observe(root,{subtree:true,attributes:true,childList:true,characterData:true});
+      key("ArrowDown");
+      const writes = observer.takeRecords().map(record=>record.target.dataset.key+" "+record.attributeName).sort();
+      const first = state();
+      key("End");
+      const tail = state();
+      tree.update(sections,{filter:"Track 12"});
+      const filtered = state();
+      root.querySelector('[data-key="row12"]').click();
+      const clicked = state();
+      return {collapsed,selected,label,writes,first,tail,filtered,clicked,changes};
+    } finally { observer.disconnect(); tree.destroy(); root.remove(); }
+  },src);
+  assert.deepEqual(report,{
+    collapsed:["row10","mix",["mix"],[]], selected:["mix","mix",["mix"],["mix"]],
+    label:"Album Mix 64 2", writes:["mix aria-selected","mix tabindex","row0 aria-selected","row0 tabindex"],
+    first:["row0","row0",["row0"],["row0"]], tail:["row63","row63",["row63"],["row63"]],
+    filtered:["row63","mix",["mix"],[]], clicked:["row12","row12",["row12"],["row12"]],
+    changes:["mix","mix","row0","row63","row12"],
+  });
 }
 
 // Switch inputs on a live hybrid display. Observe real layout and item

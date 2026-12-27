@@ -423,8 +423,18 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
     node.append(arrow, element("span", "gl-name gl-text"), element("span", "gl-badge"));
     return node;
   }
+  function patchLabel(node, row) {
+    const {id, name, badge, branch} = row;
+    const value = badge == null || badge === 0 ? "" : String(badge);
+    const label = branch && branchLabel
+      ? branchLabel({id, name, expanded: row.expanded, count: row.children.filter(child => child.matches).length})
+      : name;
+    const accessible = value ? label + " " + value : label;
+    if (node.getAttribute("aria-label") !== accessible) node.setAttribute("aria-label", accessible);
+    return value;
+  }
   function patchRow(node, row) {
-    const {id, name, badge, level, position, size, branch, shown} = row;
+    const {id, name, level, position, size, branch, shown} = row;
     row.node = node;
     node.dataset.key = id;
     node.tabIndex = row === cursor ? 0 : -1;
@@ -437,12 +447,7 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
     if (branch) node.setAttribute("aria-expanded", String(row.expanded));
     else node.removeAttribute("aria-expanded");
     const [, title, count] = node.children;
-    const value = badge == null || badge === 0 ? "" : String(badge);
-    const label = branch && branchLabel
-      ? branchLabel({id, name, expanded: row.expanded, count: row.children.filter(child => child.matches).length})
-      : name;
-    const accessible = value ? label + " " + value : label;
-    if (node.getAttribute("aria-label") !== accessible) node.setAttribute("aria-label", accessible);
+    const value = patchLabel(node, row);
     if (title.textContent !== name) title.textContent = name;
     if (count.textContent !== value) count.textContent = value;
     count.hidden = !value;
@@ -536,7 +541,23 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
   function choose(row) {
     if (!row) return;
     selected = row.id;
-    render();
+    touch?.cancel();
+    menu?.close();
+    const focused = root.contains(root.getRootNode().activeElement);
+    // Selection leaves row order, visibility and disclosure intact. The
+    // cursor can be an unselected ancestor of a hidden selection.
+    if (cursor !== row) {
+      cursor.node.tabIndex = -1;
+      if (cursor.node.getAttribute("aria-selected") === "true") cursor.node.setAttribute("aria-selected", "false");
+      cursor = row;
+      cursor.node.tabIndex = 0;
+    }
+    if (row.node.getAttribute("aria-selected") !== "true") row.node.setAttribute("aria-selected", "true");
+    // Host labels can depend on live state outside the tree.
+    if (branchLabel) for (const item of rows.values()) {
+      if (item.branch) patchLabel(item.node, item);
+    }
+    if (focused) focusCursor();
     reveal();
     onChange(value());
   }
