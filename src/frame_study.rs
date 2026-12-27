@@ -110,7 +110,16 @@ impl Study {
 
     fn schedule(&self, w: &Window, cx: &Context<Self>) {
         let view = cx.weak_entity();
+        // Check reentry on the first warm-up tick, outside timing.
+        let check_reentry =
+            self.frame == 1 && self.layer_request && gpui::GLASS_REUSE_LINK.get().is_none();
         w.on_next_frame(move |w, cx| {
+            if check_reentry {
+                assert!(
+                    !glassloom::request_glass_frame(w),
+                    "nested input wake accepted"
+                );
+            }
             view.update(cx, |v, cx| v.advance(w, cx)).unwrap();
         });
     }

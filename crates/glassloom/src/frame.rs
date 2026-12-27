@@ -65,7 +65,8 @@ pub fn window_backdrop(window: &Window) -> Option<gpui::Hsla> {
 /// Returns true when the window accepted or coalesced the hint. On an
 /// active, visible three-drawable Metal window it wakes the normal display
 /// queue. This does not guarantee a presentation or a particular latency.
-/// Other platforms, live resize, [two drawables](GlassBuffering::Double)
+/// An active frame callback, live resize, other platforms,
+/// [two drawables](GlassBuffering::Double)
 /// and [confirmed redraws](GlassFramePacing::Confirmed) return false.
 pub fn request_glass_frame(window: &Window) -> bool {
     request_frame(window, false)
@@ -164,7 +165,7 @@ pub enum GlassFramePacing {
     /// Stop repeating an unchanged scene once Metal reports that it was shown.
     /// New scenes and explicit display requests always draw. Without a positive
     /// presentation timestamp GPUI keeps its ordinary one-second fallback.
-    /// This disables the optional [request_glass_frame] layer hint.
+    /// This disables the optional [request_glass_frame] input hint.
     Confirmed,
 }
 

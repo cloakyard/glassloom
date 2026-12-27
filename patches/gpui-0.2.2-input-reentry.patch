@@ -1,0 +1,12 @@
+--- a/src/platform/mac/window.rs
++++ b/src/platform/mac/window.rs
+@@ -1570,4 +1570,9 @@
+     fn request_ordered_frame(&self) -> bool {
+         let mut state = self.0.lock();
++        // The current draw will already see changes made by its callbacks.
++        // A second wake would attach its receipt to a later, unrelated scene.
++        if state.request_frame_callback.is_none() {
++            return false;
++        }
+         let MacWindowState { display_link, renderer, .. } = &mut *state;
+         let Some(link) = display_link else { return false };

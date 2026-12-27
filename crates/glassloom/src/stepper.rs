@@ -527,9 +527,8 @@ impl RenderOnce for GlassStepper {
                 if !disabled {
                     let mid = bounds.center().y;
                     let owner = paint_state.entity_id();
-                    // Keep the preview, cancellation and release on one display
-                    // link. A layer hint switches Metal into a separate AppKit
-                    // transaction in the middle of a direct-contact sequence.
+                    // Keep the preview, cancellation and release on the regular
+                    // display tick while the contact can still become a scroll.
                     let down = paint_state.clone();
                     if paint_state.read(cx).touch_bounds != Some(hit.bounds) {
                         paint_state.update(cx, |s, cx| {
