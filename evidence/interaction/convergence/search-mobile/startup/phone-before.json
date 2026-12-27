@@ -1,0 +1,498 @@
+{
+  "model": "iPhone-17",
+  "runtime": "27.3",
+  "package": "glassloom-f187e78f1b108bb0",
+  "sourceHTML": "98288b6ad02bd7fafb6de87dcd4b80cfa733588fafac3ac14d8b44e6f39a277c",
+  "probeSHA256": "a316ff23805c0d9c641b5eab64bce5b4dae10a46d0509dd07e0b508900a55b9f",
+  "diagnosticSHA256": {
+    "explore.html": "df6494d549ed890382b106455db86abe7b05cf6c78e4d8e4a1515af024e805fc",
+    "explore.mjs": "a735930da89212dcb154742c116a7bd7715b2205d5a37c59e9e1b6f67920fdde"
+  },
+  "units": "ms from navigation start",
+  "fresh": {
+    "loadEventEnd": 888,
+    "shaderRequest": [
+      1132,
+      1142
+    ],
+    "firstLive": 2976,
+    "marks": [
+      {
+        "t": 766,
+        "reason": "probe",
+        "renderer": null,
+        "live": 0,
+        "hidden": true
+      },
+      {
+        "t": 885,
+        "reason": "ready",
+        "renderer": null,
+        "live": 0,
+        "hidden": true,
+        "focus": "tabs"
+      },
+      {
+        "t": 888,
+        "reason": "load",
+        "renderer": null,
+        "live": 0,
+        "hidden": true,
+        "focus": "tabs"
+      },
+      {
+        "t": 1086,
+        "reason": "attribute",
+        "renderer": "Checking WebGPU…",
+        "live": 0,
+        "hidden": true,
+        "focus": "tabs"
+      },
+      {
+        "t": 1179,
+        "reason": "attribute",
+        "renderer": "Checking WebGL 2…",
+        "live": 0,
+        "hidden": true,
+        "focus": "tabs"
+      },
+      {
+        "t": 2976,
+        "reason": "attribute",
+        "renderer": "WebGL 2",
+        "live": 7,
+        "hidden": false,
+        "focus": "tabs"
+      },
+      {
+        "t": 3007,
+        "reason": "raf1",
+        "renderer": "WebGL 2",
+        "live": 7,
+        "hidden": false,
+        "focus": "tabs"
+      },
+      {
+        "t": 3015,
+        "reason": "raf2",
+        "renderer": "WebGL 2",
+        "live": 7,
+        "hidden": false,
+        "focus": "tabs"
+      }
+    ],
+    "webglCalls": [
+      {
+        "name": "context",
+        "start": 1086,
+        "end": 1091,
+        "busy": 5,
+        "count": 1
+      },
+      {
+        "name": "getParameter",
+        "start": 1144,
+        "end": 1144,
+        "busy": 0,
+        "count": 4
+      },
+      {
+        "name": "parallel",
+        "start": 1144,
+        "end": 1144,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "compileShader",
+        "start": 1145,
+        "end": 1145,
+        "busy": 0,
+        "count": 2
+      },
+      {
+        "name": "linkProgram",
+        "start": 1145,
+        "end": 1145,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "compileShader",
+        "start": 1145,
+        "end": 1145,
+        "busy": 0,
+        "count": 2
+      },
+      {
+        "name": "linkProgram",
+        "start": 1145,
+        "end": 1145,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "linkPoll",
+        "start": 1145,
+        "end": 2549,
+        "busy": 8,
+        "count": 84
+      },
+      {
+        "name": "linkStatus",
+        "start": 2549,
+        "end": 2549,
+        "busy": 0,
+        "count": 2
+      },
+      {
+        "name": "getUniformLocation",
+        "start": 2549,
+        "end": 2549,
+        "busy": 0,
+        "count": 2
+      },
+      {
+        "name": "getActiveUniformBlockParameter",
+        "start": 2549,
+        "end": 2549,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "getError",
+        "start": 2549,
+        "end": 2549,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "compileShader",
+        "start": 2569,
+        "end": 2569,
+        "busy": 0,
+        "count": 2
+      },
+      {
+        "name": "linkProgram",
+        "start": 2569,
+        "end": 2569,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "linkStatus",
+        "start": 2569,
+        "end": 2846,
+        "busy": 277,
+        "count": 1
+      },
+      {
+        "name": "getUniformLocation",
+        "start": 2846,
+        "end": 2846,
+        "busy": 0,
+        "count": 2
+      },
+      {
+        "name": "texSubImage2D",
+        "start": 2847,
+        "end": 2871,
+        "busy": 24,
+        "count": 1
+      },
+      {
+        "name": "drawArrays",
+        "start": 2871,
+        "end": 2871,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "generateMipmap",
+        "start": 2871,
+        "end": 2871,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "drawArrays",
+        "start": 2871,
+        "end": 2875,
+        "busy": 0,
+        "count": 16
+      },
+      {
+        "name": "generateMipmap",
+        "start": 2875,
+        "end": 2875,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "drawArrays",
+        "start": 2875,
+        "end": 2875,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "getError",
+        "start": 2875,
+        "end": 2976,
+        "busy": 101,
+        "count": 1
+      },
+      {
+        "name": "fenceSync",
+        "start": 2976,
+        "end": 2976,
+        "busy": 0,
+        "count": 1
+      }
+    ]
+  },
+  "relaunch": {
+    "loadEventEnd": 59,
+    "shaderRequest": [
+      134,
+      135
+    ],
+    "firstLive": 236,
+    "marks": [
+      {
+        "t": 20,
+        "reason": "probe",
+        "renderer": null,
+        "live": 0,
+        "hidden": true
+      },
+      {
+        "t": 58,
+        "reason": "ready",
+        "renderer": null,
+        "live": 0,
+        "hidden": true,
+        "focus": "tabs"
+      },
+      {
+        "t": 59,
+        "reason": "load",
+        "renderer": null,
+        "live": 0,
+        "hidden": true,
+        "focus": "tabs"
+      },
+      {
+        "t": 125,
+        "reason": "attribute",
+        "renderer": "Checking WebGPU…",
+        "live": 0,
+        "hidden": true,
+        "focus": "tabs"
+      },
+      {
+        "t": 168,
+        "reason": "attribute",
+        "renderer": "Checking WebGL 2…",
+        "live": 0,
+        "hidden": true,
+        "focus": "tabs"
+      },
+      {
+        "t": 236,
+        "reason": "attribute",
+        "renderer": "WebGL 2",
+        "live": 7,
+        "hidden": false,
+        "focus": "tabs"
+      },
+      {
+        "t": 255,
+        "reason": "raf1",
+        "renderer": "WebGL 2",
+        "live": 7,
+        "hidden": false,
+        "focus": "tabs"
+      },
+      {
+        "t": 269,
+        "reason": "raf2",
+        "renderer": "WebGL 2",
+        "live": 7,
+        "hidden": false,
+        "focus": "tabs"
+      }
+    ],
+    "webglCalls": [
+      {
+        "name": "context",
+        "start": 125,
+        "end": 130,
+        "busy": 5,
+        "count": 1
+      },
+      {
+        "name": "getParameter",
+        "start": 136,
+        "end": 136,
+        "busy": 0,
+        "count": 4
+      },
+      {
+        "name": "parallel",
+        "start": 136,
+        "end": 136,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "compileShader",
+        "start": 137,
+        "end": 137,
+        "busy": 0,
+        "count": 2
+      },
+      {
+        "name": "linkProgram",
+        "start": 137,
+        "end": 137,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "compileShader",
+        "start": 137,
+        "end": 137,
+        "busy": 0,
+        "count": 2
+      },
+      {
+        "name": "linkProgram",
+        "start": 137,
+        "end": 137,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "linkPoll",
+        "start": 137,
+        "end": 187,
+        "busy": 0,
+        "count": 5
+      },
+      {
+        "name": "linkStatus",
+        "start": 187,
+        "end": 187,
+        "busy": 0,
+        "count": 2
+      },
+      {
+        "name": "getUniformLocation",
+        "start": 187,
+        "end": 187,
+        "busy": 0,
+        "count": 2
+      },
+      {
+        "name": "getActiveUniformBlockParameter",
+        "start": 187,
+        "end": 187,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "getError",
+        "start": 187,
+        "end": 187,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "compileShader",
+        "start": 207,
+        "end": 207,
+        "busy": 0,
+        "count": 2
+      },
+      {
+        "name": "linkProgram",
+        "start": 207,
+        "end": 207,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "linkStatus",
+        "start": 207,
+        "end": 208,
+        "busy": 1,
+        "count": 1
+      },
+      {
+        "name": "getUniformLocation",
+        "start": 208,
+        "end": 208,
+        "busy": 0,
+        "count": 2
+      },
+      {
+        "name": "texSubImage2D",
+        "start": 208,
+        "end": 228,
+        "busy": 20,
+        "count": 1
+      },
+      {
+        "name": "drawArrays",
+        "start": 228,
+        "end": 228,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "generateMipmap",
+        "start": 228,
+        "end": 228,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "drawArrays",
+        "start": 228,
+        "end": 231,
+        "busy": 0,
+        "count": 16
+      },
+      {
+        "name": "generateMipmap",
+        "start": 231,
+        "end": 231,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "drawArrays",
+        "start": 231,
+        "end": 231,
+        "busy": 0,
+        "count": 1
+      },
+      {
+        "name": "getError",
+        "start": 231,
+        "end": 236,
+        "busy": 5,
+        "count": 1
+      },
+      {
+        "name": "fenceSync",
+        "start": 236,
+        "end": 236,
+        "busy": 0,
+        "count": 1
+      }
+    ]
+  }
+}

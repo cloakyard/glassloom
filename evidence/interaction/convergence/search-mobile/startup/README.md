@@ -22,3 +22,11 @@ python3 scripts/measure-webkit-startup path/to/extracted-web target/startup-phon
 ```
 
 The probe injects measurement code into a temporary package copy and reuses the two XCTest launches. It saves `startup.json`, `server.log` and the capture directory. The original package stays unchanged.
+
+## WebGL 2 startup calls
+
+A second probe records the existing WebGL calls on Coastline’s glass canvas. It adds no status queries, readbacks or fences. Each group of consecutive calls with the same name has start and end timestamps, a call count and the summed time spent in the calls (`busy`). A poll interval includes the time between polls. A long interval on its own does not imply a blocked JavaScript thread.
+
+On the [iPad](pad-before.json) and [iPhone](phone-before.json), the original build submitted two links, waited for completion, then linked the foreground program during the first draw. Its `LINK_STATUS` query took **257 ms on iPad and 277 ms on iPhone**. The same query took 1 ms on both relaunches. Measuring only the “Checking WebGL 2” label misses some of this work because that label also waits for a frame.
+
+Use the same probe command above with `--model iPad-A16` or `--model iPhone-17`. The original single-pair trace predates the WebGL call instrumentation.

@@ -18,6 +18,40 @@ PROBE = r"""(() => {
  const canvas=coast.querySelectorAll('canvas')[1];
  const start=performance.timeOrigin, rows=[];
  let previous='',pending=false,n=0;
+ // Only observe existing calls on this diagnostic canvas. Never force a
+ // sync, request an extension or make an extra status query for timing.
+ const calls=[];
+ function watch(target,name,label,after){
+   const original=target[name];
+   target[name]=function(...args){
+     if(pending)return original.apply(this,args);
+     const before=performance.now();
+     const result=original.apply(this,args);
+     const end=performance.now();
+     const key=label?label(args,result):name;
+     if(key){
+       const last=calls.at(-1);
+       if(last?.name===key){
+         last.end=end;
+         last.busy+=end-before;
+         last.count++;
+       }else calls.push({name:key,start:before,end,busy:end-before,count:1});
+     }
+     after?.(args,result);
+     return result;
+   };
+ }
+ const seen=new WeakSet();
+ watch(canvas,'getContext',([type])=>type==='webgl2'?'context':null,([type],gl)=>{
+   if(type!=='webgl2'||!gl||seen.has(gl))return;
+   seen.add(gl);
+   watch(gl,'getExtension',([key],value)=>key==='KHR_parallel_shader_compile'?
+     (value?'parallel':'noParallel'):null);
+   watch(gl,'getProgramParameter',([,key])=>key===gl.LINK_STATUS?'linkStatus':'linkPoll');
+   for(const name of ['getParameter','compileShader','linkProgram','clientWaitSync',
+     'getUniformLocation','getActiveUniformBlockParameter','texSubImage2D',
+     'generateMipmap','drawArrays','getError','fenceSync'])watch(gl,name);
+ });
  function note(reason,force=false) {
    const renderer=coast.dataset.renderer??null,live=bar.querySelectorAll('[data-gl-live]').length;
    const key=[renderer,canvas.hidden,live].join(':');
@@ -32,7 +66,7 @@ PROBE = r"""(() => {
  function send(){
    const nav=performance.getEntriesByType('navigation')[0];
    const resource=performance.getEntriesByType('resource').find(r=>r.name.endsWith('.wgsl'));
-   const payload={start,serial:++n,nav:[nav.responseStart,nav.responseEnd,nav.domInteractive,nav.loadEventEnd],shader:resource?[resource.startTime,resource.responseEnd]:null,rows};
+   const payload={start,serial:++n,nav:[nav.responseStart,nav.responseEnd,nav.domInteractive,nav.loadEventEnd],shader:resource?[resource.startTime,resource.responseEnd]:null,rows,calls};
    fetch('/app.mjs?trace='+encodeURIComponent(JSON.stringify(payload)),{cache:'no-store'}).catch(()=>{});
  }
  note('probe',true);
@@ -59,6 +93,24 @@ def inject(source, copy):
     html.write_bytes(body.replace(anchor, b"<script>\n" + PROBE.encode() + b"\n</script>\n" + anchor))
 
 
+def webgl_calls(item, live):
+    """Reject incomplete startup captures without requiring a specific link strategy."""
+    calls = item["calls"]
+    if live["renderer"] == "WebGL 2":
+        required = {"context", "linkProgram", "linkStatus", "drawArrays"}
+        if required.difference(call["name"] for call in calls):
+            raise ValueError("Missing WebGL startup calls")
+    previous = 0
+    for call in calls:
+        begin, end = call["start"], call["end"]
+        # The live marker is rounded to a tenth of a millisecond.
+        if not (previous <= begin <= end <= live["t"] + .05 and call["count"] >= 1
+                and 0 <= call["busy"] <= end - begin + 1e-6):
+            raise ValueError(f"Invalid WebGL startup interval for {call['name']}")
+        previous = end
+    return calls
+
+
 def summarize(text, frames, source):
     # Keep the most complete snapshot even when HTTP requests arrive out of order.
     launches = {}
@@ -82,7 +134,7 @@ def summarize(text, frames, source):
         live = next(row for row in marks if not row["hidden"] and row["live"]
                     and row["renderer"] in ("WebGPU", "WebGL 2"))
         reports.append(dict(loadEventEnd=item["nav"][-1], shaderRequest=item["shader"],
-                            firstLive=live["t"], marks=marks))
+                            firstLive=live["t"], marks=marks, webglCalls=webgl_calls(item, live)))
     return dict(model=frames["model"], runtime=frames["runtime"], package=frames["package"],
                 sourceHTML=sha((source / "explore.html").read_bytes()),
                 probeSHA256=sha(PROBE.encode()), diagnosticSHA256=frames["sha256"],
