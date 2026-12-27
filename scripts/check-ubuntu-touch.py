@@ -105,6 +105,8 @@ def session_records(directory, require_all, binary):
         if (metadata.setdefault("adapter", adapter) != adapter
                 or metadata.setdefault("graphics", graphics) != graphics):
             raise ValueError(f"{name} adapter changed during the session")
+        if graphics != "Vulkan" or not adapter.lower().startswith("llvmpipe"):
+            raise ValueError(f"{name} expected Mesa llvmpipe through Vulkan")
         records[name] = item
     if records.keys() != expected.keys():
         raise ValueError(f"missing session captures {sorted(expected.keys() - records.keys())}")
@@ -115,12 +117,33 @@ def session_records(directory, require_all, binary):
     return studies, records, metadata
 
 
-def check(directory, require_all=False, session=False, binary=None):
+def ubuntu_edit_reference(reference):
+    # Zero-based fixture_touch/edit.rs "partial" samples, then the "break"
+    # and "through" samples in edit/geometry.rs. The three measured offsets
+    # affect selection strings only. Keep the original events and IME marks.
+    differences = []
+    for kind, steps, debian, ubuntu in (
+        ("partial", [156, 160, 167], "title 0 55", "title 0 57"),
+        ("partial", [158], "title 0 25", "title 0 24"),
+        ("break", [*range(242, 252), 254, 255], "route 48 48", "route 54 54"),
+        ("through", [253], "route 0 48", "route 0 54"),
+    ):
+        for step in steps:
+            sample = reference["samples"][step]
+            compare(sample[1], debian, f"Debian edit reference samples[{step}][1]")
+            sample[1] = ubuntu
+        differences.append(dict(kind=kind, steps=steps, debian=debian, ubuntu=ubuntu))
+    return dict(changedSamples=sum(len(d["steps"]) for d in differences), selections=differences)
+
+
+def check(directory, require_all=False, session=False, binary=None, ubuntu_fonts=False):
     studies, records, metadata = STUDIES, {}, None
     if session:
         studies, records, metadata = session_records(directory, require_all, binary)
     elif binary is not None:
         raise ValueError("--binary requires --session")
+    if ubuntu_fonts and (not session or "edit" not in studies):
+        raise ValueError("--ubuntu-fonts requires --session with the edit study")
     scales = {}
     results = {}
     for study in studies:
@@ -141,9 +164,10 @@ def check(directory, require_all=False, session=False, binary=None):
             reports[backend] = report
 
         # As in compare-touch-x11, use logical coordinates from the 1×
-        # Wayland replay. Only the negotiated output scale may differ.
+        # Wayland replay. Compare the clients directly even in the font study.
         reference = read(REFERENCES / study / "linux/wayland-touch.json")["scales"]["1"]
         reference.pop("scale")
+        font_differences = ubuntu_edit_reference(reference) if ubuntu_fonts and study == "edit" else None
         report = reports["wayland"]
         compare(report, reference, files["wayland"].name)
         compare(reports["xwayland"], report, files["xwayland"].name)
@@ -161,6 +185,8 @@ def check(directory, require_all=False, session=False, binary=None):
         else:
             results[study] = {key: len(value) if isinstance(value, list) else value
                               for key, value in report.items() if key != "fields"}
+            if font_differences:
+                results[study]["ubuntuFonts"] = font_differences
     summary = dict(status="passed", scales=scales, studies=results, reports=2 * len(results))
     if metadata is not None:
         summary["session"] = dict(metadata, binaryChecked=binary is not None)
@@ -175,9 +201,11 @@ def main():
     parser.add_argument("--session", action="store_true",
                         help="require session.json, the requested pairs, their hashes and matching adapter logs")
     parser.add_argument("--binary", type=Path, help="also verify the original fixture executable with --session")
+    parser.add_argument("--ubuntu-fonts", action="store_true",
+                        help="require the measured Ubuntu clip and soft-wrap offsets at 17 edit steps with --session")
     args = parser.parse_args()
     try:
-        print(json.dumps(check(args.directory, args.require_all, args.session, args.binary), indent=2))
+        print(json.dumps(check(args.directory, args.require_all, args.session, args.binary, args.ubuntu_fonts), indent=2))
     except (OSError, ValueError, KeyError) as error:
         raise SystemExit(f"Touch replay failed — {error}") from error
 
