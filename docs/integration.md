@@ -111,7 +111,7 @@ To use XWayland with window decorations in this GNOME guest, replace the last co
 2. Turn on **Show grid**, choose **Lens options → Clear** and move across the surf. Toggle **Refraction** to isolate the effect on nearby lines. Try **Regular** and **Frosted** at the same position.
 3. Change the shape and size, zoom the photo, edit the caption and choose **Next photo**. **Reset** opens a confirmation sheet. Cancel to keep your settings or confirm to start again.
 
-To compare the two windows, choose **Next photo** once from a fresh launch. Leave **River delta** at 100% zoom, select **Circle**, raise **Lens size** to 6 and choose **Lens options → Clear**. Keep **Refraction** on and the grid off. Pick up the lens over a river bend, drag it across the ridge and release. The [automated replays](agent-inspection.md#inspect-glass-studio) use the default capsule to check geometry separately.
+To compare the two windows, choose **Next photo** once from a fresh launch. Leave **River delta** at 100% zoom, select **Circle**, raise **Lens size** to 6 and choose **Lens options → Clear**. Keep **Refraction** on and the grid off. Pick up the lens over a river bend, drag it across the ridge and release. The [automated replays](agent-inspection.md#inspect-glass-studio) cover this clear circle, a rounded tile and the default capsule.
 
 For comparable feedback, include the platform, photo, shape, strength and whether the problem appeared on press, during movement or after release. In UTM, capture the visible VM window from macOS for color comparisons. The UTM 5.0.9 screenshot export brightened the entire desktop in this setup.
 
@@ -195,7 +195,7 @@ python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --cap
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 91 scenarios. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+The suite builds once for all 93 scenarios. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 
@@ -210,6 +210,7 @@ node site/scripts/inspect.mjs list --json
 node site/scripts/inspect.mjs run audio/volume --scenario touch-cancel --capture frames
 node site/scripts/inspect.mjs run player/position --scenario regrip --hz 120 --capture frames
 node site/scripts/inspect.mjs run scroll/soundings --scenario wheel-overlap --capture frames
+node site/scripts/inspect.mjs run scroll/soundings --scenario touch-resize --capture frames
 node site/scripts/inspect.mjs run editor/views --scenario drag-cancel --capture frames
 node site/scripts/inspect.mjs run editor/title-size --scenario invalid-cancel --viewport 390x520 --capture frames
 ```

@@ -25,7 +25,7 @@ On a Linux host missing browser libraries, use Playwright's `install --with-deps
 | `material/strength` | Same three scenarios | Vertical fader, Regular and Frosted labels and reversal beyond the upper limit |
 | `editor/title-size` | `step-undo`, `invalid-cancel` | Linked numeric field, range, heading size, focus, validation and undo availability |
 | `editor/views` | `key-return`, `drag-switch`, `drag-reverse`, `drag-cancel` | Grouped tab tracking, visible panel, keyboard focus, accessible selection, release and rollback |
-| `scroll/soundings` | `wheel-overlap`, `touch-scroll`, `hold-scroll` | Nested scrolling, fixed overlay, hit order, fresh pixels, cancellation and recovery tap |
+| `scroll/soundings` | `wheel-overlap`, `touch-scroll`, `hold-scroll`, `touch-resize` | Nested scrolling, fixed overlay, hit order, fresh pixels, cancellation and recovery tap |
 | `player/position` | `stretch-return`, `regrip` | Moving glass thumb, elastic rail, value feedback, return without a change, second grip during recoil |
 | `player/repeat` | `drag-on`, `drag-cancel` | Switch travel, commit on release, rollback on cancellation |
 | `player/play` | `press-exit` | Press, leave the button, return and cancel without activation |
@@ -48,11 +48,11 @@ python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --ca
 python3 scripts/inspect-macos.py watch native/views --scenario lost-button --capture failure --jsonl
 ```
 
-**Ten scenes cover 91 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Nine [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
+**Ten scenes cover 93 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Nine [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
 
 | Scene | Scenarios | What to inspect |
 | --- | --- | --- |
-| `native/studio` | `drag-reverse`, `off-center`, `corner-clamp`, `lost-button`, `over-controls` | Check focus transfer, lens size and center, release before the next paint and unchanged inspector values. |
+| `native/studio` | `drag-reverse`, `off-center`, `corner-clamp`, `lost-button`, `over-controls`, `river-circle`, `river-tile` | Check grip, focus transfer, lens position, lifted size, corners and refraction after release. |
 | `native/scroll` | `wheel-return`, `touch-scroll`, `touch-cancel` | The backdrop moves under fixed glass. Wheel reversal restores the image. A pan cancels the button press and a fresh tap works at its new position. |
 | `native/range` | `drag-far`, `escape-burst`, `lost-button`, `key-commit`, `touch-far`, `touch-reverse`, `touch-cancel`, `cancel-retry`, `restart-outside` | The segmented picker previews Near, Mid and Far. Check each segment separately and count commits after cancellation or retry. |
 | `native/check` | `click`, `key-toggle`, `touch-tap`, `lost-burst`, `restart-outside` | Check the checkbox mark and count value changes after a click, Space, a tap and an interrupted press. |
@@ -72,9 +72,13 @@ python3 scripts/inspect-macos.py suite native/studio --capture frames
 python3 scripts/inspect-macos.py watch native/studio --scenario off-center --capture failure --jsonl
 ```
 
-The [replay](../reference/inspection/studio.rs) opens [Glass Studio](integration.md#try-glass-studio) with the default capsule over Black sand. In `drag-reverse`, focus starts on Reset at the `focus` checkpoint. On press, `rootFocused` and `held` become true. With transparency enabled, compare `paintedSize` at `initial`, `hold` and `final`. Expect 245 × 105, 261 × 121 and 245 × 105 pt respectively. The spring can still be expanded at release.
+The [default replay](../reference/inspection/studio.rs) opens [Glass Studio](integration.md#try-glass-studio) with the default capsule over Black sand. In `drag-reverse`, focus starts on Reset at the `focus` checkpoint. On press, `rootFocused` and `held` become true. With transparency enabled, compare `paintedSize` at `initial`, `hold` and `final`. Expect 245 × 105, 261 × 121 and 245 × 105 pt respectively. The spring can still be expanded at release.
 
 In `off-center`, release, press again and move twice between paints. At `regrip` the center should be (370, 405) for a pointer at (315, 395). Compare `value` with `paintedCenter` when available. `changes` counts center changes between samples. `regions.left.coverage` and `regions.right.coverage` measure the fraction of each 16 × 16 pt patch that changed from the initial image. At least a quarter of each patch must change by more than four levels in one RGB channel. The `inspector` values must stay fixed even as the lens passes over the controls.
+
+Run `python3 scripts/inspect-macos.py run native/studio --scenario river-circle --capture frames` for the clear lens in the film. Repeat with `river-tile` to change only the silhouette. Both start with the lens parked over the controls to expose the original photo. The first press centers the lens over the river. Check the 200 → 216 → 200 pt footprint before pickup, during the hold and after the release spring settles. At rest the four corner samples stay clear for the circle and change for the rounded tile.
+
+After the second release, the replay clicks **Refraction** twice. With transparency enabled, `flat` should differ from `settled` at the ridge and river. `final` should restore the full face. [Compare the same frames in the visible Mac app](../evidence/macos/inspection/studio/README.md) or [repeat the circle on Linux](../evidence/linux/glass-studio/README.md).
 
 For X11 and Wayland, follow the [Linux replay steps](../evidence/interaction/ubuntu-arm/README.md#repeatable-lens-checks) to capture a fresh run or check its saved PNGs.
 
@@ -115,7 +119,7 @@ python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/insp
 
 ### Run a native suite
 
-Use a scene name to run all its scenarios. Omit the name to run all 91. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
+Use a scene name to run all its scenarios. Omit the name to run all 93. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/strength --jobs 3 --capture frames
@@ -187,7 +191,9 @@ node site/scripts/inspect.mjs run editor/views --scenario drag-reverse --capture
 node site/scripts/inspect.mjs run editor/views --scenario drag-cancel --viewport 820x1180 --appearance dark --reduced-motion --capture frames
 ```
 
-**Scroll and overlap.** The [fixture](../site/scripts/inspect/fixtures/scroll.mjs) mounts two large glass buttons. Scroll the lower one under its fixed twin. The top button must receive the click. After the reset, the moving button must respond again. The two touch scenarios request an 80 or 720 ms hold before a 148 px upward stroke. Check the delivered `input.firstMoveMs`, `input.firstMoveWidth`, browser cancellation, final action count and reset position. Short viewports limit the travel and initial separation.
+**Scroll and overlap.** The [fixture](../site/scripts/inspect/fixtures/scroll.mjs) mounts two large glass buttons. Scroll the lower one under its fixed twin. The top button must receive the click. After the reset, the moving button must respond again. `touch-scroll` and `hold-scroll` request an 80 or 720 ms hold before a 148 px upward stroke. Check the delivered `input.firstMoveMs`, `input.firstMoveWidth`, browser cancellation, final action count and reset position. Short viewports limit the travel and initial separation.
+
+Run `node site/scripts/inspect.mjs run scroll/soundings --scenario touch-resize --capture frames` to shrink both axes during a pan. The browser cancels the pointer stream while the finger stays down. Inspect the new scroll offset and both canvas sizes, compare against fresh repaints, then look for a single action after the reverse scroll and recovery tap. The [resize study](../evidence/web/inspection/contacts/resize.md) separates hardware and software runs.
 
 Compare `scrollY` with `paintedY`, then `moving.y` with `moving.glassY`. A correct hit box can coexist with a stale glass layer. With `--capture frames` the inspector compares the scrolled PNG with a repaint forced by a new artwork revision. `matchesFresh` reports exact pixel equality. `repaint` gives the changed pixel count, total and largest channel difference. The `scrolled-no-shadow` and `fresh-no-shadow` captures remove only the CSS button shadows. Their pixels must match exactly. The full composite allows a one-level channel difference from shadow rounding. Any such difference is still reported. Geometry, hit targets and actions must also pass. Other capture modes skip pixel comparison. See the [before and after images](../evidence/web/inspection/contacts/README.md#nested-scrolling).
 
