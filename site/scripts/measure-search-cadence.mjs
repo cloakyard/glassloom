@@ -65,7 +65,7 @@ function summarize(report) {
   for (const device of report.devices) {
     const {cycles}=device;
     device.summary={};
-    for (const name of ["selected","editing","tabs"]) {
+    for (const name of report.back ? ["selected","tabs"] : ["selected","editing","tabs"]) {
       const phases=cycles.map(c=>c[name]);
       device.summary[name]={updates:intervals(phases,"updates"),submits:intervals(phases,"submits"),
         idleSubmits:phases.reduce((n,p)=>n+p.idle,0)};
@@ -85,7 +85,13 @@ async function measure() {
   const root = fileURLToPath(new URL("../../",import.meta.url));
   const bundle = await build(await sources(root));
   const browser = await launch("hardware");
-  const report = {module:bundle.version,build:bundle.id,chromium:browser.version(),devices:[]};
+  // Back has its own spring and never opens the keyboard. Keep the
+  // original Close run and its saved timing files reproducible.
+  const back = process.argv.includes("--back");
+  const steps = [["selected","[data-gl-search-field] button"]];
+  if (back) steps.push(["tabs","[data-gl-search-back]"]);
+  else steps.push(["editing","#coast-query"],["tabs","[data-gl-search-close]"]);
+  const report = {...(back && {back}),module:bundle.version,build:bundle.id,chromium:browser.version(),devices:[]};
   try {
     for (const [width,height,scale] of [[402,874,3],[820,1180,2]]) {
       const viewport = {width,height};
@@ -99,8 +105,8 @@ async function measure() {
         const cycles = [];
         for (let i=0;i<4;i++) {
           const phases = {};
-          for (const [stage,selector] of [["selected","[data-gl-search-field] button"],["editing","#coast-query"],["tabs","[data-gl-search-close]"]]) {
-            if (width>=700 && stage==="tabs") await page.keyboard.press("Escape");
+          for (const [stage,selector] of steps) {
+            if (!back && width>=700 && stage==="tabs") await page.keyboard.press("Escape");
             else await page.locator(selector).tap();
             phases[stage] = await read.evaluate((finish,stage)=>finish(stage),stage);
             assert.equal(await page.locator("#coast").getAttribute("data-renderer"),"WebGPU");

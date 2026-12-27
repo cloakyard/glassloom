@@ -17,7 +17,15 @@ const samples=(await readFile(csv,"utf8")).trim().split("\n").slice(1)
 assert.equal(samples.length,34);
 const times=[...new Set(samples.map(row=>row[2]))].sort((a,b)=>a-b);
 
-function trace({rtl,times}) {
+// Back is selected without editing. A long hold merges the two inner
+// rims for several frames. Missing edges are unknown, not zero.
+const backCSV=new URL("../back/phone/trace.csv",csv);
+const backRows=(await readFile(backCSV,"utf8")).trim().split("\n").slice(1)
+  .map(line=>line.split(",").map(n=>n==="" ? null : Number(n))).filter(row=>row[2]>=0);
+assert.deepEqual([1,2,3].map(t=>backRows.filter(r=>r[0]===t).length),[27,27,29]);
+const backTimes=[...new Set(backRows.map(row=>row[2]))].sort((a,b)=>a-b);
+
+function trace({rtl,times,backTimes}) {
   document.documentElement.dir=rtl ? "rtl" : "ltr";
   const bar=document.querySelector("[data-gl-tab-search]");
   const field=bar.querySelector("[data-gl-search-field]");
@@ -80,14 +88,35 @@ function trace({rtl,times}) {
   tick(1000/120);
   const at60=edges();
   const selected=settle();
-  touch("click",bar.querySelector("[data-gl-search-back]"));
+  const rail=bar.querySelector("[data-gl-tab-rail]");
+  const back=bar.querySelector("[data-gl-search-back]");
+  function dismiss(hold) {
+    touch("pointerdown",back);
+    tick(hold);
+    const radius=back.firstElementChild.getBoundingClientRect().height/2;
+    touch("pointerup",back);
+    touch("click",back);
+    let last=0;
+    const path=backTimes.map(ms=>{
+      tick(ms-last);
+      last=ms;
+      const r=rail.getBoundingClientRect(), f=field.getBoundingClientRect();
+      const pair=box=>rtl ? [innerWidth-box.right,innerWidth-box.left] : [box.left,box.right];
+      return [...pair(r),...pair(f),r.height/2];
+    });
+    return {radius,path};
+  }
+  const tap=dismiss(100);
+  const tapped=settle();
+  touch("click");
+  settle();
+  const press=dismiss(300);
   const returned=settle();
 
   // A host may remove an overlay keyboard in a single geometry event.
   // Keep the dock above it, then follow the actual control, in CSS px.
   const keyboard=navigator.virtualKeyboard;
   const close=bar.querySelector("[data-gl-search-close]");
-  const rail=bar.querySelector("[data-gl-tab-rail]");
   const tabs=rail.querySelector(".gl-destinations");
   function keys(top) {
     keyboard.boundingRect=new DOMRect(0,top,innerWidth,innerHeight-top);
@@ -122,7 +151,7 @@ function trace({rtl,times}) {
     return read();
   });
   const end=settle(), idle=frames.size;
-  return {cancelled,held,released,first,input,hits,at120,at60,selected,returned,raised,path,end,idle};
+  return {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle};
 }
 
 function compare(path) {
@@ -131,6 +160,18 @@ function compare(path) {
     const deltas=samples.map(row=>Math.abs(path[times.indexOf(row[2])][key]-row[index]));
     const mean=deltas.reduce((a,b)=>a+b,0)/deltas.length;
     result[key]={mean:+mean.toFixed(2),max:+Math.max(...deltas).toFixed(2)};
+  }
+  return result;
+}
+
+function backError({path},held) {
+  const result={};
+  const rows=backRows.filter(row=>(row[0]===3)===held);
+  for (const [i,key] of ["leadingLeft","leadingRight","searchLeft","searchRight","upperExtent"].entries()) {
+    const delta=rows.filter(row=>row[i+3]!==null)
+      .map(row=>Math.abs(path[backTimes.indexOf(row[2])][i]-row[i+3]));
+    const mean=delta.reduce((a,b)=>a+b,0)/delta.length;
+    result[key]={count:delta.length,mean:+mean.toFixed(2),max:+Math.max(...delta).toFixed(2)};
   }
   return result;
 }
@@ -153,16 +194,24 @@ async function test(engine,folder,baseline=false) {
     };
     for (const rtl of [false,true]) {
       await load();
-      const {cancelled,held,released,first,input,hits,at120,at60,selected,returned,raised,path,end,idle}=await page.evaluate(trace,{rtl,times});
+      const {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle}=await page.evaluate(trace,{rtl,times,backTimes});
       const name=engine.name()+(rtl ? " RTL" : " LTR");
       const error=compare(path);
       const overlapping=samples.filter(row=>{
         const p=path[times.indexOf(row[2])];
         return p.visible && (!p.clipped || p.gap<7.9);
       }).length;
-      report[rtl?"rtl":"ltr"]={error,releaseY:+path[0].y.toFixed(2),overlapping};
+      const back={tap:backError(tap,false),press:backError(press,true)};
+      report[rtl?"rtl":"ltr"]={error,releaseY:+path[0].y.toFixed(2),overlapping,back};
       if (baseline) continue;
       const rest=["tabs",false,"",false,319,381,791,853];
+      assert.deepEqual(tapped,rest,name+" back tap");
+      for (const [input,stats] of [[tap,back.tap],[press,back.press]]) {
+        assert(Math.abs(input.path[0][4]-input.radius)<.1,name+" lost Back lift");
+        assert(stats.searchLeft.mean<3 && stats.searchLeft.max<12,name+" Search return "+JSON.stringify(stats));
+        assert(stats.leadingRight.mean<4 && stats.searchRight.max<1,name+" Back rail "+JSON.stringify(stats));
+      }
+      assert(Math.abs(press.radius-32)<1,name+" held Back radius");
       assert.deepEqual(end,rest,name+" close");
       assert.equal(idle,0,name+" pending frames");
       assert(Math.abs(raised.radius-32)<1 && Math.abs(raised.y-514)<.1,name+" pickup "+JSON.stringify(raised));
@@ -208,7 +257,7 @@ async function test(engine,folder,baseline=false) {
     assert.equal((await bar.locator("[data-gl-search-field]").boundingBox()).y,791);
     assert.equal(await input.inputValue(),"77");
     assert.deepEqual(await page.pageErrors(),[]);
-    console.log(engine.name(),browser.version(),baseline ? "baseline" : "touch handoff, Close, RTL and reduced motion passed",report.ltr.error);
+    console.log(engine.name(),browser.version(),baseline ? "baseline" : "touch handoff, Back, Close, RTL and reduced motion passed",report.ltr.error);
     return report;
   } finally { await browser.close(); }
 }
@@ -229,7 +278,7 @@ try {
   const after=await run(folder);
   if (process.argv[2]==="--compare") {
     const before=await run(resolve(process.argv[3]),true);
-    await writeFile(process.argv[4],JSON.stringify({samples:samples.length,before,after},null,2)+"\n");
+    await writeFile(process.argv[4],JSON.stringify({samples:samples.length,backSamples:backRows.length,before,after},null,2)+"\n");
   }
 } finally {
   if (scratch) await rm(scratch,{recursive:true,force:true});

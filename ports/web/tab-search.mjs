@@ -13,6 +13,11 @@ export function searchTransition(spring) {
   // A settled Close reaches half travel in about 93 ms on the two
   // SwiftUI recordings. Explicit timings apply in both directions.
   const returning = spring?.duration===undefined ? createSpring({duration:360,bounce}) : opening;
+  // Compact Back has no keyboard to dismiss. Its field reaches the
+  // midpoint in 61–63 ms in the iPhone taps. Use the ordinary motion
+  // for a reversal, a wide toolbar or a developer-supplied duration.
+  const compactBack = spring?.duration===undefined
+    ? createSpring({duration:260,bounce:spring?.bounce ?? .18}) : opening;
   let wave = opening;
   // On the compact bar, pressure launches the leading edge immediately.
   // The trailing edge tucks inward, then relaxes on a slower clock.
@@ -47,13 +52,13 @@ export function searchTransition(spring) {
     moving = false;
     return {value:target,velocity:0,pull:0,rate:0,moving};
   }
-  function to(next,time,reduce = false) {
+  function to(next,time,reduce = false,back = false) {
     const state = sample(time,reduce);
     if (next === target) return state;
     start = time;
     from = state.value;
     impulse = !!next && !state.moving;
-    wave = !next && !state.moving ? returning : opening;
+    wave = next || state.moving ? opening : back ? compactBack : returning;
     speed = impulse ? wave.omega*1.1 : state.velocity;
     pull = state.pull;
     rate = state.rate;
@@ -87,10 +92,10 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   const events = new AbortController(), {signal} = events;
   const original = [bar,input,open,back,close].map(el=>[el,el.inert]);
   const expanded = open.getAttribute("aria-expanded");
-  const vars = ["--gl-search-fold","--gl-search-edit","--gl-search-shift","--gl-search-pull","--gl-search-grip"];
+  const vars = ["--gl-search-fold","--gl-search-edit","--gl-search-shift","--gl-search-pull","--gl-search-grip","--gl-search-back-lift"];
   const styles = vars.map(name=>[name,root.style.getPropertyValue(name),root.style.getPropertyPriority(name)]);
   let resizing = 0, wide = false, frame = 0, value = 0, focus = 0, pull = 0, grip = 0, stage = "tabs", composing = false, shift = 0;
-  let releaseShift = 0, releaseFrom = 0;
+  let releaseShift = 0, releaseFrom = 0, backLift = 0;
   const live = () => !signal.aborted;
   const idle = () => live() && value===0;
   const row = () => live() && (wide ? focus===0 : value===0);
@@ -132,9 +137,16 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     // The compact field replaces the pressed face. Inherit its actual
     // expansion until the field takes the label, without a layout read.
     const carry = next>0 && next<.5 ? (trigger.scale-1)*(1-2*next)**2 : 0;
+    // The raised Back face hands its lift to the opening rail. Taper
+    // to zero before the destinations can accept any input.
+    const lift = stage==="tabs" && !wide ? Math.max(0,previous.scale-1)*Math.max(0,2*next-1) : 0;
     // Register the next geometry update before the surface's paint.
     if (a.moving || b.moving || buttons.some(button=>button.layer.needsFrame())) queue();
-    if (next===value && editing===focus && tuck===pull && carry===grip) return;
+    if (next===value && editing===focus && tuck===pull && carry===grip && lift===backLift) return;
+    if (lift!==backLift) {
+      backLift = lift;
+      root.style.setProperty(vars[5],String(lift));
+    }
     if (carry!==grip) {
       grip = carry;
       root.style.setProperty(vars[4],String(grip));
@@ -219,8 +231,8 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     composing = false;
     semantics();
     const now = clock.input(stamp);
-    const a = fold.to(+(stage!=="tabs"),now,reduced.matches);
     const b = edit.to(+(stage==="editing"),now,reduced.matches);
+    const a = fold.to(+(stage!=="tabs"),now,reduced.matches,!wide && !wasEditing && !b.moving);
     if (next==="editing") releaseFrom = 0;
     if (wasEditing && !wide && shift) {
       releaseFrom = Math.max(0,Math.min(1,a.value,b.value));

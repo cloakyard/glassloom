@@ -86,6 +86,21 @@ impl GlassTabSearchFrame {
         self.field_plate.dilate(px(31. * carry))
     }
 
+    /// Transfer the compact Back face to the opening rail. Pass the
+    /// live Back button scale, or 1 at rest. Never expand hit targets.
+    pub fn pressed_rail_plate(&self, back_scale: f32) -> Bounds<Pixels> {
+        if self.wide
+            || self.stage != GlassTabSearchStage::Tabs
+            || self.fold <= 0.5
+            || !back_scale.is_finite()
+        {
+            return self.rail;
+        }
+        self.rail.dilate(px(24.
+            * (back_scale.clamp(1., 2.) - 1.)
+            * (2. * self.fold - 1.)))
+    }
+
     /// Route an activation using the displayed frames. Hidden controls and
     /// the clipped part of a retreating row never receive pointer events.
     pub fn hit_test(&self, at: Point<Pixels>) -> Option<GlassTabSearchTarget> {
@@ -195,13 +210,14 @@ impl GlassTabSearch {
         }
         let now = self.last.map_or(now, |last| last.max(now));
         let snap = self.last.replace(now).is_none() || reduce_motion;
-        let (fold, pull) = self
-            .fold
-            .sample(stage != GlassTabSearchStage::Tabs, now, snap);
         let was_editing = self.edit.target == 1.;
         let (editing, _) = self
             .edit
             .sample(stage == GlassTabSearchStage::Editing, now, snap);
+        let back = !wide && !was_editing && self.edit.start.is_none();
+        let (fold, pull) = self
+            .fold
+            .aim(stage != GlassTabSearchStage::Tabs, now, snap, back);
         let f = fold.clamp(0., 1.02);
         let e = editing.clamp(0., f.min(1.));
         let active = self.fold.start.is_some() || self.edit.start.is_some();
@@ -319,6 +335,7 @@ struct Axis {
     pull: GlassSpringSample,
     launch: bool,
     returning: bool,
+    back: bool,
 }
 
 impl Default for Axis {
@@ -330,6 +347,7 @@ impl Default for Axis {
             pull: REST,
             launch: false,
             returning: false,
+            back: false,
         }
     }
 }
@@ -338,6 +356,10 @@ impl Axis {
     const PERIOD: Duration = Duration::from_millis(400);
 
     fn sample(&mut self, open: bool, now: Instant, snap: bool) -> (f32, f32) {
+        self.aim(open, now, snap, false)
+    }
+
+    fn aim(&mut self, open: bool, now: Instant, snap: bool, back: bool) -> (f32, f32) {
         let target = f64::from(open);
         if snap {
             self.start = None;
@@ -348,6 +370,7 @@ impl Axis {
         if self.target != target {
             self.launch = open && self.start.is_none();
             self.returning = !open && self.start.is_none();
+            self.back = back && self.returning;
             self.target = target;
             self.from = state;
             if self.launch {
@@ -373,12 +396,15 @@ impl Axis {
             }
             // The settled Close passes halfway at about 93 ms. Preserve
             // the ordinary period on a mid-flight reversal.
-            let period = if self.returning {
-                Duration::from_millis(360)
+            // Without a keyboard, compact Back reaches halfway in 61–63 ms.
+            let (period, bounce) = if self.back {
+                (Duration::from_millis(260), 0.18)
+            } else if self.returning {
+                (Duration::from_millis(360), 0.09)
             } else {
-                Self::PERIOD
+                (Self::PERIOD, 0.09)
             };
-            let spring = GlassSpring::new(period, 0.09).unwrap();
+            let spring = GlassSpring::new(period, bounce).unwrap();
             let wave =
                 |v: GlassSpringSample, target| spring.at_seconds(v.value, target, v.velocity, time);
             let mut state = wave(self.from, self.target);
@@ -544,6 +570,47 @@ mod tests {
             .sample(Tabs, rect(0., 0., 820., 1180.), t, true)
             .unwrap();
         assert_eq!(wide.pressed_field_plate(scale), wide.field_plate);
+    }
+
+    #[test]
+    fn compact_back_carries_lift_and_returns_before_keyboard_close() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let mut dock = GlassTabSearch::default();
+        let selected = dock.sample(Selected, phone(), start, false).unwrap();
+        let first = dock.sample(Tabs, phone(), start, false).unwrap();
+        assert_eq!(first.rail, selected.back);
+        assert_eq!(
+            first.pressed_rail_plate(64. / 48.),
+            rect(20., 790., 64., 64.)
+        );
+        assert_eq!(first.pressed_rail_plate(f32::NAN), first.rail);
+        assert_eq!(first.hit_test(point(px(23.), px(822.))), None);
+        assert_eq!(selected.pressed_rail_plate(1.3), selected.rail);
+
+        // Two SwiftUI taps cross x 203.5 at 61–63 ms. Skip the first
+        // callbacks and compare with a 1 ms clock at the same instant.
+        let mut dense = dock.clone();
+        for ms in 1..63 {
+            dense.sample(Tabs, phone(), at(ms), false).unwrap();
+        }
+        let mid = dock.sample(Tabs, phone(), at(63), false).unwrap();
+        assert_eq!(dense.sample(Tabs, phone(), at(63), false), Some(mid));
+        assert!((mid.field.left() - px(203.5)).abs() < px(6.));
+        let reverse = dock.sample(Selected, phone(), at(63), false).unwrap();
+        assert_eq!(mid.field, reverse.field);
+        let later = dense.sample(Tabs, phone(), at(90), false).unwrap();
+        assert_eq!(later.pressed_rail_plate(1.3), later.rail);
+        let reduced = dock.sample(Tabs, phone(), at(64), true).unwrap();
+        assert_eq!(reduced.fold, 0.);
+        assert_eq!(reduced.pressed_rail_plate(1.3), reduced.rail);
+        for (stage, bounds) in [(Editing, phone()), (Selected, rect(0., 0., 820., 1180.))] {
+            let mut other = GlassTabSearch::default();
+            other.sample(stage, bounds, start, false).unwrap();
+            other.sample(Tabs, bounds, start, false).unwrap();
+            let frame = other.sample(Tabs, bounds, at(63), false).unwrap();
+            assert!(frame.fold > 0.65);
+        }
     }
 
     #[test]

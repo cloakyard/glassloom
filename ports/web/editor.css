@@ -494,8 +494,7 @@
   height: var(--side);
 }
 [data-gl-tab-rail] {
-  inset-inline-start: var(--edge);
-  width: max(44px,min(var(--span) * (1 - var(--fold)) + 48px * var(--fold),
+  --rail-width: max(44px,min(var(--span) * (1 - var(--fold)) + 48px * var(--fold),
     var(--field-start) - var(--edge) - 8px));
 }
 [data-gl-tab-rail] > .gl-destinations[data-gl-dock] {
@@ -508,6 +507,11 @@
 [data-gl-search-travel]:not([data-gl-search-wide]) [data-gl-tab-rail],
 [data-gl-tab-rail]:has(> [inert]) { overflow: clip; }
 [data-gl-tab-search]:not([data-gl-search-wide]) [data-gl-tab-rail] {
+  --lift: calc(24px * var(--gl-search-back-lift,0));
+  inset-block: calc(-1 * var(--lift));
+  height: calc(var(--side) + 2 * var(--lift));
+  inset-inline-start: calc(var(--edge) - var(--lift));
+  width: calc(var(--rail-width) + 2 * var(--lift));
   opacity: clamp(0,3 - 2 * var(--fold) - var(--edit),1);
 }
 [data-gl-tab-search]:not([data-gl-search-wide]) [data-gl-tab-rail] > .gl-destinations {

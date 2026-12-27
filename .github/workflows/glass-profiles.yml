@@ -50,18 +50,23 @@ on:
       - 'site/scripts/inspect/**'
       - 'site/scripts/test-inspection.mjs'
       - 'site/scripts/test-control-cadence.mjs'
+      - 'site/scripts/test-foreground-history.mjs'
       - 'site/scripts/test-dock-startup.mjs'
       - 'site/scripts/test-slider-endpoints.mjs'
       - 'site/scripts/test-menu-handoff.mjs'
+      - 'site/scripts/test-menu-interruptions.mjs'
       - 'site/scripts/test-tab-search.mjs'
       - 'site/scripts/test-search-pressure.mjs'
       - 'site/scripts/test-coast-startup.mjs'
       - 'scripts/check-webkit-close.py'
       - 'evidence/interaction/convergence/search-mobile/close/**'
       - 'evidence/interaction/convergence/menu/*.png'
+      - 'reference/search-tabs/**'
+      - 'scripts/capture-search-tabs'
       - 'scripts/check-search-tabs.py'
       - 'scripts/check-search-repeats.py'
       - 'scripts/check-search-close.py'
+      - 'scripts/check-search-back.py'
       - 'evidence/interaction/convergence/search-apple/**'
       - 'scripts/check-catalog-slider.py'
       - 'evidence/interaction/apple-27/catalog/0.3/limits/**'
@@ -206,11 +211,14 @@ jobs:
         run: node site/scripts/test-inspection.mjs
       - name: Verify shared control motion at 60 and 120 Hz
         run: node site/scripts/test-control-cadence.mjs
-      - name: Verify tab layouts, three openings and SwiftUI and WebKit Close recordings
+      - name: Verify foreground history and readback cancellation
+        run: node site/scripts/test-foreground-history.mjs
+      - name: Verify tab layouts, openings, Back and Close recordings
         run: |
           /usr/bin/python3 scripts/check-search-tabs.py
           /usr/bin/python3 scripts/check-search-repeats.py
           /usr/bin/python3 scripts/check-search-close.py
+          /usr/bin/python3 scripts/check-search-back.py
           captures=evidence/interaction/convergence/search-mobile/close
           /usr/bin/python3 scripts/check-webkit-close.py "$captures" --json | diff -u "$captures/timing.json" -
       - name: Check stepped slider endpoints on SwiftUI captures and the packaged Web control
@@ -260,6 +268,7 @@ jobs:
           GLASSLOOM_WEB_PACKAGE: ${{ runner.temp }}/unpacked/glassloom-web
         run: |
           node site/scripts/test-menu-handoff.mjs "$GLASSLOOM_WEB_PACKAGE"
+          node site/scripts/test-menu-interruptions.mjs "$GLASSLOOM_WEB_PACKAGE"
           node site/scripts/test-dock-startup.mjs
           node site/scripts/test-tab-search.mjs
           node site/scripts/test-search-pressure.mjs
