@@ -1,0 +1,33 @@
+name: SearchWeb
+options:
+  deploymentTarget:
+    iOS: "27.0"
+settings:
+  SWIFT_VERSION: "5.0"
+  TARGETED_DEVICE_FAMILY: "1,2"
+  CODE_SIGNING_ALLOWED: NO
+  GENERATE_INFOPLIST_FILE: YES
+targets:
+  SearchWeb:
+    type: application
+    platform: iOS
+    sources: [SearchWeb.swift]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: org.cloakyard.glass.searchweb
+      INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  SearchWebTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [SearchWebTests.swift]
+    dependencies:
+      - target: SearchWeb
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: org.cloakyard.glass.searchwebtests
+schemes:
+  SearchWeb:
+    build:
+      targets:
+        SearchWeb: all
+    test:
+      targets: [SearchWebTests]

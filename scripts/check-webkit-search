@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Check the distributed tab search with XCTest in a disposable WKWebView host."""
+import argparse
+import functools
+import hashlib
+import http.server
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import threading
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-3"
+
+
+def command(*args):
+    return subprocess.check_output(args, text=True).strip()
+
+
+def compare_native(report):
+    """Check the shared bounds, excluding WebKit's keyboard accessory offset."""
+    phone = report["model"] == "iPhone-17"
+    reference = ROOT / "evidence/interaction/convergence/search-apple"
+    native = json.loads((reference / ("phone.json" if phone else "pad.json")).read_bytes())
+    frames = report["frames"]
+
+    def check(name, actual, expected):
+        if len(actual) != len(expected) or any(abs(a - b) > 1 for a, b in zip(actual, expected)):
+            raise ValueError(f"{name} differs from SwiftUI by over a point: {actual} vs {expected}")
+
+    if phone:
+        for state in ("start", "returned"):
+            check(state, frames[state]["search"], native[state]["Search"]["rect"])
+        check("selection", frames["selected"]["field"], native["selected"]["Find places"]["rect"])
+    else:
+        # Web keeps a larger hit region around the trailing icon.
+        def center(rect):
+            x, y, w, h = rect
+            return (x + w / 2, y + h / 2)
+
+        for state in ("selected", "outside"):
+            check(state, center(frames[state]["field"]), center(native["selected"]["Search"]["rect"]))
+    def focused_bounds(rect):
+        return rect[:1] + rect[2:] if phone else rect
+
+    controls = {"field": "Find places"}
+    if phone:
+        controls["close"] = "Close"
+    for state in ("editing", "typed"):
+        for key, label in controls.items():
+            check(f"{state} {key}", focused_bounds(frames[state][key]),
+                  focused_bounds(native["focused"][label]["rect"]))
+
+
+def contact_sheet(out, report):
+    """Stack unscaled, lossless rows of the actual tabs or field as positioned by WebKit."""
+    phone = report["model"] == "iPhone-17"
+    width, height, scale = (402, 874, 3) if phone else (820, 1180, 2)
+    frames = report["frames"]
+    sheet = Image.new("RGB", (width * scale, len(frames) * 96 * scale))
+    for i, (name, elements) in enumerate(frames.items()):
+        with Image.open(out / (name + ".png")) as image:
+            if image.size != (width * scale, height * scale):
+                raise ValueError(f"Unexpected screenshot size {image.size}")
+            top = 22
+            if phone:
+                top = round(elements["field"][1]) - 28 if "keyboard" in elements else 770
+            crop = image.crop((0, top * scale, image.width, (top + 96) * scale))
+            sheet.paste(crop, (0, i * 96 * scale))
+            if name in ("typed", "outside"):
+                image.save(out / (name + ".webp"), lossless=True)
+    sheet.save(out / "controls.webp", lossless=True)
+
+
+def replay(package, kind, source, port, out):
+    steps = ["start", "selected", "editing", "typed", "returned"]
+    if kind == "iPad-A16":
+        steps.insert(-1, "outside")
+    host = source / "SearchWeb.swift"
+    host.write_text(host.read_text().replace(":PORT/", f":{port}/"))
+    subprocess.run(["xcodegen", "generate"], cwd=source, check=True)
+    device = command("xcrun", "simctl", "create", "Glassloom Web Search",
+                     "com.apple.CoreSimulator.SimDeviceType." + kind, RUNTIME)
+    try:
+        print("Checking", kind, device, flush=True)
+        command("xcrun", "simctl", "bootstatus", device, "-b")
+        with (out / "run.log").open("w") as log:
+            run = subprocess.run(["xcodebuild", "test", "-scheme", "SearchWeb", "-jobs", "2",
+                                  "-destination", f"id={device}", "-derivedDataPath", "build",
+                                  "-parallel-testing-enabled", "NO", "-resultBundlePath", "run.xcresult"],
+                                 cwd=source, stdout=log, stderr=subprocess.STDOUT)
+        artifacts = source / "artifacts"
+        if (source / "run.xcresult").is_dir():
+            command("xcrun", "xcresulttool", "export", "attachments", "--path", source / "run.xcresult",
+                    "--output-path", artifacts)
+            for test in json.loads((artifacts / "manifest.json").read_bytes()):
+                for item in test["attachments"]:
+                    name = item["suggestedHumanReadableName"].split("_")[0]
+                    if name in steps and item["exportedFileName"].endswith(".png"):
+                        shutil.copyfile(artifacts / item["exportedFileName"], out / (name + ".png"))
+        if run.returncode:
+            raise SystemExit(f"XCTest failed, see {out / 'run.log'}")
+        lines = (out / "run.log").read_text().splitlines()
+        line, = [line for line in lines if line.startswith("Search verified ")]
+        submission, = [line for line in lines if line.startswith("Submit verified ")]
+        frames = json.loads(line.removeprefix("Search verified "))
+        if sorted(frames) != sorted(steps) or not all((out / (key + ".png")).is_file() for key in steps):
+            raise ValueError("Incomplete frame set")
+        version, = [p.name for p in package.glob("glassloom-*") if p.is_dir()]
+        digests = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(package.glob("explore.*"))}
+        report = dict(model=kind, runtime="27.3", package=version, sha256=digests,
+                      submitted=submission.removeprefix("Submit verified "),
+                      frames={key: frames[key] for key in steps})
+        (out / "frames.json").write_text(json.dumps(report, indent=2) + "\n")
+        contact_sheet(out, report)
+        compare_native(report)
+        print("Verified", kind, version, len(frames), "screens")
+    finally:
+        subprocess.run(["xcrun", "simctl", "shutdown", device], check=False)
+        command("xcrun", "simctl", "delete", device)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("package", type=Path, help="extracted Web ZIP or ports/web/build.mjs output directory")
+    parser.add_argument("model", choices=("iPhone-17", "iPad-A16"))
+    parser.add_argument("output", type=Path, help="new output folder")
+    args = parser.parse_args()
+    package = args.package.resolve()
+    if not (package / "explore.html").is_file():
+        parser.error("Expected explore.html")
+    if (package / "SHA256SUMS").exists():
+        subprocess.run(["shasum", "-a", "256", "-c", "SHA256SUMS"], cwd=package,
+                       check=True, stdout=subprocess.DEVNULL)
+    out = args.output.resolve()
+    out.mkdir(parents=True, exist_ok=False)
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=package)
+    with tempfile.TemporaryDirectory(prefix="build-", dir=out) as tmp, \
+            http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        source = Path(tmp) / "app"
+        shutil.copytree(ROOT / "reference/search-web", source)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            replay(package, args.model, source, server.server_port, out)
+        finally:
+            server.shutdown()
+
+
+if __name__ == "__main__":
+    main()
