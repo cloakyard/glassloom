@@ -3,6 +3,7 @@
 import argparse
 import base64
 import json
+import math
 from pathlib import Path
 import runpy
 
@@ -111,13 +112,61 @@ def review(report, crops=None, landing=False):
     return report
 
 
+def attach_heights(data, path):
+    """Cross-check a manually marked subset against the paired release clocks."""
+    available = {}
+    for device, study in data.items():
+        for row in study['clocks']:
+            row.pop('vertical', None)
+            if row['phase'] == 'release' and 'native' in row:
+                index = 15 + tuple(landings).index(row['sweep'])
+                filename = f"{device}/{row['theme']}/{index}-release-{row['packet']}.webp"
+                available[filename] = (study, row)
+    marked = json.loads(path.read_text())
+    if not marked:
+        raise ValueError('Missing height observations')
+    for sample in marked:
+        filename = sample['file']
+        if filename not in available:
+            raise ValueError(f'Unknown or repeated release crop {filename}')
+        study, row = available.pop(filename)
+        origin, _, width, height = study['crop']
+        scale = study['conditions']['scale']
+        top, bottom = sample['top'], sample['bottom']
+        if (row['frame'] != sample['frame'] or row['sweep'] != sample['sweep']
+                or round(1000*row['elapsed'], 2) != sample['ms'] or scale != sample['scale']
+                or not 0 <= top < bottom <= height*scale or not 0 <= sample['x'] < width*scale
+                or round((bottom-top)/scale, 2) != sample['height']):
+            raise ValueError(f'Invalid native height or frame for {filename}')
+        crop = path.parent/'height'/filename
+        with Image.open(crop) as image:
+            if image.size != (width*scale, height*scale):
+                raise ValueError(f'Wrong height crop size for {filename}')
+            image.load()
+        if 'image' in row and base64.b64decode(row['image']) != crop.read_bytes():
+            raise ValueError(f'Different native recording for {filename}')
+        vertical = dict(native=[top/scale, bottom/scale], note=sample['note'])
+        for key in ('before', 'after'):
+            x, y, w, h = sample[key]
+            center, span = row[key]
+            if (not all(map(math.isfinite, (x, y, w, h))) or not 0 <= y < y+h <= height
+                    or abs(x+w/2+origin-center) > .001 or abs(w-span) > .001):
+                raise ValueError(f'Web bounds do not match {key} for {filename}')
+            vertical[key] = [y, y+h]
+        row['vertical'] = vertical
+    print(len(marked), 'manual height checks')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('receipts', type=Path)
     parser.add_argument('--crops', type=Path)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--landings', action='store_true', help='Show sweeps and holds recorded with --landings --crops')
+    parser.add_argument('--heights', type=Path, help='Check and display a marked subset of release heights')
     args = parser.parse_args()
+    if args.heights and not args.landings:
+        parser.error('Use --heights with --landings')
     if bool(args.crops) != bool(args.output):
         parser.error('Provide both --crops and --output, or neither to check measurements')
     data = {}
@@ -135,6 +184,8 @@ def main():
         raise ValueError("Different delivery modes across devices")
     if ("releaseGuard" in data["iPad"]) != ("releaseGuard" in data["iPhone"]):
         raise ValueError("Different release guards across devices")
+    if args.heights:
+        attach_heights(data, args.heights)
     if args.output:
         template = (HERE / 'tab-turns.html').read_text()
         payload = dict(devices=data, paths=landings if args.landings else trips, landing=args.landings)

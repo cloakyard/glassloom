@@ -2,6 +2,7 @@
 from copy import deepcopy
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
+import json
 from pathlib import Path
 import runpy
 import unittest
@@ -14,6 +15,28 @@ reader = runpy.run_path(str(Path(__file__).with_name("measure-tab-drag.py")))
 
 
 class TabDragTests(unittest.TestCase):
+    def test_height_subset_checks_frames_and_bounds_against_matched_clocks(self):
+        root = Path(__file__).resolve().parents[1]
+        source = root/'evidence/interaction/apple-27/tabs/settling'
+        attach = runpy.run_path(str(root/'scripts/review-tab-turns.py'))['attach_heights']
+        data = {d: json.loads((source/f'{d}-landings.json').read_text()) for d in ('iPad', 'iPhone')}
+        path = source/'height.json'
+        with redirect_stdout(StringIO()):
+            attach(data, path)
+        marked = [r for report in data.values() for r in report['clocks'] if 'vertical' in r]
+        self.assertEqual(len(marked), 14)
+        row = marked[0]
+        row['image'] = "AAAA"
+        with self.assertRaisesRegex(ValueError, "Different native recording"):
+            attach(data, path)
+        del row['image']
+        row['after'][1] += 2
+        with self.assertRaisesRegex(ValueError, "Web bounds do not match"):
+            attach(data, path)
+        row['frame'] += 1
+        with self.assertRaisesRegex(ValueError, "Invalid native height or frame"):
+            attach(data, path)
+
     def test_release_guard_keeps_raw_pairs_and_does_not_reject_the_recovery(self):
         for sign in (-1, 1):
             clocks = []

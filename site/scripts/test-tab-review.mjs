@@ -72,6 +72,25 @@ for (const engine of [chromium,firefox,webkit]) {
               }
             }
           }
+          const seen = new Set();
+          for (const entry of heights) {
+            el("heights").click();
+            const s = samples[index];
+            if (el("heightNote").hidden || !el("heightNote").textContent.includes(s.vertical.note))
+              throw Error("Lost the height observation");
+            seen.add([device,mode,s.frame].join("/"));
+            for (const key of ["native","after","before"]) {
+              el("guides").value=key;
+              el("guides").dispatchEvent(new Event("change"));
+              const bounds=el("rims").getBoundingClientRect(), strip=el("native").getBoundingClientRect();
+              const [top,bottom]=entry.vertical[key];
+              const scale=strip.height/devices[device].crop[3];
+              if (bounds.height<=0 || Math.abs(bounds.top-strip.top-scale*top)>.1 ||
+                  Math.abs(bounds.bottom-strip.top-scale*bottom)>.1)
+                throw Error("Misaligned height observation for "+key);
+            }
+          }
+          if (seen.size!==heights.length) throw Error("Repeated height observation");
           if (!el("screen").hidden) {
             el("inspect").click();
             if (el("rims").hidden || el("guides").value!=="native") throw Error("Missing SwiftUI fit guides");
@@ -83,7 +102,7 @@ for (const engine of [chromium,firefox,webkit]) {
             el("include").click();
             if (+el("aggregate").children[2].textContent!==count) throw Error("Fit count did not reset");
           }
-          return {gestures,totals};
+          return {gestures,totals,heights:seen.size};
         });
         assert(checks.gestures>0);
         assert.deepEqual(await page.pageErrors(),[]);

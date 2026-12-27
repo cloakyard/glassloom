@@ -32,6 +32,10 @@ article,aside,figure{min-width:0;background:#fff;border-radius:23px;padding:clam
 #rims i{position:absolute;top:0;bottom:0;width:2px;transform:translateX(-50%);background:currentColor;box-shadow:0 0 0 1px #fffd}
 #rims i:nth-child(2){left:50%;background:transparent;box-shadow:none;border-left:2px dashed;filter:drop-shadow(0 0 1px white)}
 #rims i:last-child{left:100%}
+#rims.marked:before,#rims.marked:after{content:"";position:absolute;left:30%;width:40%;height:2px;transform:translateY(-50%);background:currentColor;box-shadow:0 0 0 1px #fffd}
+#rims.marked:after{top:100%}
+#heights{margin-top:14px;background:#e5efff;color:#124885}
+#heightNote{margin-top:8px}
 .guide{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;margin-top:12px}
 .guide select{width:auto;min-height:44px;font-size:14px}
 #metric button{padding:0 clamp(10px,2.6vw,15px);min-height:42px}
@@ -110,6 +114,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
  <div class="pick" id="platform" role="group" aria-label="Device"><button>iPad</button><button>iPhone</button></div>
 </header>
 <button id="inspect" hidden></button>
+<button id="heights" hidden></button>
 <div class="tools">
  <select id="path" aria-label="Gesture with initial, pressed and final tab"></select>
  <div id="delivery" hidden class="pick" role="group" aria-label="Web input delivery">
@@ -135,6 +140,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
    <select id="guides"><option value="">Off</option><option value="native">SwiftUI fit</option>
     <option value="after">Web now</option><option value="before">Previous Web</option></select>
   </label>
+  <p id="heightNote" hidden></p>
   <p id="source"></p>
   <p id="warning" hidden></p>
   <p id="delay" hidden>Web press and lift wait up to 80 ms. The SwiftUI recording stays unchanged. The comparison skips frames lost during the wait or missing a lens.</p>
@@ -251,6 +257,26 @@ function breakdown() {
     $("routes").append(row);
   }
 }
+function inspect(s) {
+  device = s.family;
+  mode = s.theme;
+  $("path").value = s.sweep;
+  $("guides").value = "native";
+  if (delayed) $("delivery").firstElementChild.click();
+  refresh(false,s.frame);
+}
+const heights = Object.entries(devices).flatMap(([family,d])=>d.clocks.filter(s=>s.vertical).map(s=>({family,...s})));
+if (heights.length) {
+  let next = 0;
+  const button = $("heights");
+  button.hidden = false;
+  button.textContent = "Check "+heights.length+" lens heights";
+  button.onclick = ()=>{
+    inspect(heights[next]);
+    button.textContent = "Next height · "+(next+1)+" / "+heights.length;
+    next = (next+1)%heights.length;
+  };
+}
 if (flags.length) {
   let next = 0;
   $("inspect").hidden = false;
@@ -258,12 +284,7 @@ if (flags.length) {
   $("inspect").onclick = ()=>{
     const s = flags[next++ % flags.length];
     if (flags.length>1) $("inspect").textContent = "Inspect next measurement · "+((next-1)%flags.length+1)+" / "+flags.length;
-    device = s.family;
-    mode = s.theme;
-    $("path").value = s.sweep;
-    $("guides").value = "native";
-    if (delayed) $("delivery").firstElementChild.click();
-    refresh(false,s.frame);
+    inspect(s);
   };
 }
 function stop() {
@@ -358,6 +379,11 @@ function showGuides() {
   rims.className = key;
   rims.style.left = marker.style.left;
   rims.style.width = marker.style.width;
+  const vertical = samples[index].vertical;
+  rims.classList.toggle("marked",!!vertical);
+  const height = devices[device].crop[3];
+  rims.style.top = vertical ? 100*vertical[key][0]/height+"%" : "";
+  rims.style.bottom = vertical ? 100*(1-vertical[key][1]/height)+"%" : "";
 }
 $("guides").onchange = showGuides;
 function display(n) {
@@ -391,6 +417,15 @@ function display(n) {
     $("values").append(line);
   });
   showGuides();
+  $("heightNote").hidden = !sample.vertical;
+  if (sample.vertical) {
+    const values = keys.map((key,i)=>{
+      const [top,bottom] = sample.vertical[key];
+      return names[i]+" "+(bottom-top).toFixed(1);
+    });
+    $("heightNote").textContent = "Height in points · "+values.join(" · ")+
+      ". SwiftUI height is estimated by hand. "+sample.vertical.note;
+  }
   $("scrub").value = index;
   $("prev").disabled = !index;
   $("next").disabled = index===samples.length-1;
@@ -480,6 +515,7 @@ $("play").onclick = ()=>{
 };
 refresh();
 if (location.hash==="#inspect" && flags.length) $("inspect").click();
+if (location.hash==="#heights" && heights.length) $("heights").click();
 new ResizeObserver(drawTrace).observe(trace);
 </script>
 </html>

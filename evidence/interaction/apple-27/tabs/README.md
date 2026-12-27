@@ -1,5 +1,7 @@
 # Touch tab motion on 27.3
 
+The [settling study](settling/README.md) compares both edges of the glass after a hold, a sweep and a change of direction. It includes fresh iOS and iPadOS 27.3 recordings and mixed touch and mouse checks.
+
 The [unequal tab study](shoulders/README.md) follows the rim as the selection changes width at release. The [queued selection probe](../../touch/macos/pending-selection/README.md) covers repeated taps and drags across GPUI renders for switches and pickers.
 
 The [moving release study](release/README.md) compares the Web and Rust responses to a fast lift, a pause and a change of direction. It also records a width constraint at the outside edge and two incorrect optical fits.
