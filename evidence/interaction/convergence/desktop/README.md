@@ -14,6 +14,12 @@ Hold Notes, move over Weather, reverse over Route and lift. Watch the lens stret
 
 In an application, call `.tab_motion(GlassTabMotion::Touch)` on [`GlassTabView`](../../../../crates/glassloom/src/navigation.rs). Both the flat control and the sectioned dock support this setting. Use `Pointer` for direct tracking and compact feedback on every device or `Automatic` for the default behavior. The physical input still owns the press, cancellation and hit test. The profile is fixed when the gesture begins. Reduce Motion and an explicit zero duration take priority. A custom `tab_lens` overrides the automatic optical sizing.
 
+## Two presses before the host paints
+
+Rapid input used to lose a return to the starting tab when a mouse delivered both clicks before the host applied the first selection. An acknowledgment of the first click could also interrupt a new drag. The Rust tab model now keeps the pending selection until the next host sync. The same rule applies to touch, pointer and automatic response.
+
+[Regression tests](../../../../crates/glassloom/src/navigation/lens.rs) cover all four pairs of mouse and touch input across the three profiles. They check the sequence away → away → home, an acknowledgment arriving during the next drag and cancellation with an earlier request still pending. All three scenarios reproduced failures before the correction. The 409 unit and 75 integration tests passed on macOS 27.3.1 with `cargo test --locked -p glassloom --lib --tests`. These tests exercise the selection model. They leave physical mixed-device timing and host presentation open.
+
 ## Native comparison
 
 The [SwiftUI turn recording](../../apple-27/tabs/turns/README.md) used XCTest on iPhone 17 and iPad A16 simulators, iOS and iPadOS 27.3 (24C64), in both appearances. A Mac running macOS 27.3.1 replayed the delivered coordinates and input times as mouse events in the Rust model. Both columns below measure mean absolute error in points against the same matched native touch frames. The automatic mouse response targets a different input device.

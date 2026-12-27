@@ -24,27 +24,29 @@ The same test checks touch and keyboard behavior at 402 × 874 and 820 × 1180. 
 
 ## Search material on a matched background
 
-In Coastline’s light appearance the tablet bar used to look paler than the SwiftUI bar. The detached phone buttons had the opposite problem. The example now uses the same translucent wash on the tab plate, expanding field and circular caps. The selected tab has a deeper blue fill, and the foreground uses darker ink.
+Coastline’s light appearance now uses one neutral wash on the tab plate, expanding field and separate caps. A translucent black selection lets the backdrop influence its hue. Across **35 patches on four backgrounds**, mean absolute channel error fell from 15.45 to 5.16 levels out of 255. The largest difference fell from 54 to 29.
 
-The [paired probe](../../../../site/scripts/measure-search-glass.mjs) replaces just the landscape painter in an in-memory copy of the packaged example. The measured background must equal the reference RGB (25, 89, 128) on every row. It compares the median of each color channel in 14 fixed 6 × 6 pt patches away from text, symbols, shadows and the rim. The phone editing crop aligns the field to its native row because desktop Chromium has no software keyboard.
+The first attempt used a blue wash and selection. It came closest on the original blue fixture. On sand the selected tab lost 73 red levels compared with SwiftUI. We switched to the neutral treatment after seeing this result. All five comparisons improved from the original baseline. The final colors still need an independent test on unseen backgrounds.
 
-| Sample | SwiftUI RGB | [Previous Web RGB](wash-before.json) | [Updated Web RGB](wash.json) |
-| --- | --- | --- | --- |
-| Phone tab plate | 121, 182, 218 | 147, 193, 223 | 122, 183, 216 |
-| Phone Search circle | 121, 181, 218 | 89, 161, 205 | 114, 180, 215 |
-| Phone editing field | 121, 181, 218 | 146, 193, 223 | 122, 183, 216 |
-| Tablet selected tab | 81, 154, 198 | 135, 176, 203 | 82, 153, 200 |
-| Tablet selected Search | 82, 154, 199 | 135, 176, 203 | 82, 153, 200 |
+| Background and device | Original | Blue tint | Neutral wash |
+| --- | ---: | ---: | ---: |
+| Blue, iPhone | 17.43 | 2.00 | 4.67 |
+| Blue, iPad | 18.24 | 1.67 | 6.24 |
+| Gray, iPhone | 13.95 | 6.43 | 2.71 |
+| Sand, iPhone | 9.38 | 12.14 | 5.10 |
+| Plum, iPhone | 18.24 | 10.14 | 7.10 |
 
-Mean absolute error over the 42 channel medians fell from 17.83 to 1.83 levels out of 255. The largest difference fell from 54 to 7. Two consecutive updated runs produced identical reports. The baseline is the host at `af9d244fb`. The module identifier stayed the same because the styles belong to the example. Each report includes the HTML digest.
+Each value is the mean of 21 absolute differences, with equal weight for each red, green and blue channel in seven 6 × 6 pt patches. Compare the original blue fixture [before](wash-before.json), [with blue tint](wash-tinted.json) and [with the neutral wash](wash.json). The three [other SwiftUI fixtures](../search-apple/backgrounds/README.md) have matching [original](other-before.json), [tinted](other-tinted.json) and [neutral](other.json) reports. Each records the HTML digest. The glass module stays fixed across these comparisons.
 
-The comparison used the [iOS and iPadOS 27.3 simulator rows](../search-apple/README.md) and synthetic touch in Chromium 161.0.8219.4 on macOS 27.3.1, M2 Max, hardware WebGPU. These are calibration samples from one light-mode background. They leave other backdrops, text contrast, bevels, dark appearance, moving pixels and physical displays unverified.
+The [paired probe](../../../../site/scripts/measure-search-glass.mjs) replaces the landscape painter in memory. It checks that browser and simulator background pixels agree on every row before measuring each channel’s median away from text, shadows and rims. For the focused phone field it aligns the bar to its native row because desktop Chromium has no software keyboard.
+
+The [native rows](../search-apple/README.md) used portrait XCTest taps on iOS and iPadOS 27.3 simulators. The Web test used synthetic touch in Chromium 161.0.8219.4 on macOS 27.3.1, M2 Max, hardware WebGPU at matching 3× and 2× scale. These settled patches leave text contrast, bevels, moving pixels, photos, dark appearance and physical displays open.
 
 ## Glass submission cadence
 
 On a Mac with Apple M2 Max, the tablet Search control moved across the toolbar in 33 sampled steps, but its refracted layer drew only 17 times. A translation leaves the size unchanged. The browser therefore sent no resize signal. When the animation ran before an already scheduled surface paint, that paint consumed the latest request. A moving layer can now request a geometry check for the next display tick. The first press also schedules a paint alongside the first movement.
 
-The [previous](queue-before.json) and [current](queue.json) WebGPU traces cover three measured repetitions per viewport after one warmup. The table counts style updates and GPU queue submissions during the one second after each click. Intervals exclude gaps between gestures. Each idle window starts after the measured second and lasts at least 250 ms.
+The [original](queue-before.json) and [first corrected](queue.json) WebGPU traces cover three measured repetitions per viewport after one warmup. The table counts style updates and GPU queue submissions during the one second after each click. Intervals exclude gaps between gestures. Each idle window starts after the measured second and lasts at least 250 ms.
 
 | Viewport and action | Previous submits / updates | Current submits / updates | Median submit gap before → after | p95 gap before → after |
 | --- | ---: | ---: | ---: | ---: |
@@ -58,6 +60,22 @@ The [previous](queue-before.json) and [current](queue.json) WebGPU traces cover 
 The revised app submitted 414 times for 414 position updates and zero times across 18 idle windows. The first tablet submission after selecting Search moved from 33.4–33.6 ms to 16.6–17.0 ms. Some short intervals varied between runs. The extra renders during travel increase active GPU work. The [controlled clock regression](../../../../site/scripts/test-inspection.mjs) checks WebGPU submissions and WebGL 2 drawing at eight successive steps per rate, followed by rest, at simulated 60 and 120 Hz.
 
 Both measurements used headless Chromium 161.0.8219.4 with synthetic taps, macOS 27.3.1 and an Apple Metal 3 adapter confirmed on the active canvas. The [probe](../../../../site/scripts/measure-search-cadence.mjs) observes spring coordinates and timestamps calls to the WebGPU queue. It does not measure GPU completion, pixels presented to the display, physical touch latency or SwiftUI performance. The measurements were taken during other development tests and need repetition on isolated phone and tablet hardware.
+
+### Press and release before a click
+
+A later change to the shared button scheduled its release paint before the browser delivered the Search click. A plain scripted click skipped this step. The queue kept running at display cadence but the shader received the previous position. The [regression test](../../../../site/scripts/test-inspection.mjs) now sends the pointer press and release before the click and compares the position at the first draw with the position at the end of each tick.
+
+Before the fix all eight 60 Hz WebGPU steps used a stale position and one extra draw ran after settling. The bar now queues its transition between button feedback and the surface paint. All eight steps were current at 60 and 120 Hz on WebGPU and WebGL 2, followed by zero draws at rest.
+
+The live [before](pressure-first.json) and [after](pressure-synced.json) runs used the hardware and viewport settings above. The phone dismisses with Close. On the updated tablet layout, Escape returns to the tabs.
+
+| Touch phase | Style updates | Queue calls before → after | Time between last style update and last queue call before → after |
+| --- | ---: | ---: | ---: |
+| Phone selection | 99 | 102 → 99 | 15.7–16.9 → 0.3–0.5 ms |
+| Phone Close | 75 | 78 → 75 | 15.7–16.5 → 0.7 ms |
+| Tablet selection | 99 | 102 → 99 | 15.9–17.1 → 0.5–0.8 ms |
+
+The other three phases had as many calls as updates in both runs. Total queue calls fell from 426 to 417 for 417 updates. Median submission intervals were 16.6–16.7 ms, with p95 of 17.4–18.6 ms across the six phases. No interval exceeded 25 ms in the updated sample. All 18 idle windows remained quiet. Mutation observers run at the end of a callback, so the small positive differences above are approximate. Only the controlled test inspects the actual position at submission.
 
 ## Reproduce
 
@@ -76,6 +94,9 @@ On a machine with hardware WebGPU, capture real browser timestamps or recalculat
 
 ```sh
 node site/scripts/measure-search-glass.mjs > target/wash.json
+node site/scripts/measure-search-glass.mjs --backgrounds > target/other.json
+# For the two earlier host styles, repeat either command with
+# --baseline or --blue-tint in a clone with the corresponding history.
 node site/scripts/measure-search-cadence.mjs > target/queue.json
 node site/scripts/measure-search-cadence.mjs --summarize target/queue.json
 node --test --test-name-pattern 'moving tablet search' site/scripts/test-inspection.mjs

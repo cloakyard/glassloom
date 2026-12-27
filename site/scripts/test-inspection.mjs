@@ -327,19 +327,32 @@ test("a moving tablet search lens submits every step and stops at rest",async t 
         const [api,method] = renderer==="webgpu"
           ? [GPUQueue.prototype,"submit"] : [WebGL2RenderingContext.prototype,"drawArrays"];
         const draw=api[method];
-        api[method]=function(...args) { count++; return draw.apply(this,args); };
+        const bar=document.querySelector(".bar");
+        const position=()=>bar.style.getPropertyValue("--gl-search-fold");
+        let submitted;
+        api[method]=function(...args) {
+          if (++count===1) submitted=position();
+          return draw.apply(this,args);
+        };
         // Each callback sees the same timestamp. New callbacks cannot
         // run until the next frame, as in the browser's native loop.
         window.requestAnimationFrame=fn=>{frames.set(++id,fn);return id;};
         window.cancelAnimationFrame=n=>frames.delete(n);
-        document.querySelector("[data-gl-search-field] button").click();
+        // A real tap queues the button's release before click starts
+        // the transition. A script-only click misses this ordering.
+        const button=document.querySelector("[data-gl-search-field] button");
+        for (const type of ["pointerdown","pointerup"]) button.dispatchEvent(new PointerEvent(type,{
+          pointerId:1,pointerType:"touch",isPrimary:true,bubbles:true,button:0,buttons:type==="pointerdown"?1:0}));
+        button.click();
         const start=performance.now();
         function tick(ms) {
           count=0;
-          const queued=[...frames.values()];
-          frames.clear();
-          for (const fn of queued) fn(start+ms);
-          return count;
+          for (const id of [...frames.keys()]) {
+            const fn=frames.get(id);
+            frames.delete(id);
+            fn?.(start+ms);
+          }
+          return count && submitted!==position() ? -1 : count;
         }
         const submits=Array.from({length:8},(_,i)=>tick((i+1)*1000/hz));
         tick(1500);

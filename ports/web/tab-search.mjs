@@ -92,9 +92,17 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   // for return while its visible selection moves to the end slot.
   const tabs = tabDockLayers(dock,{...lens,enabled:()=>row() && (lens.enabled?.() ?? true)},
     ()=>wide ? {button:back,progress:value} : null);
-  const trigger = mountGlassButton(open,{invalidate});
-  const cancel = mountGlassButton(close,{invalidate});
-  const previous = mountGlassButton(back,{invalidate});
+  // Pointer release can schedule a paint before the following click
+  // launches Search. Keep the transition between the button step and
+  // its surface paint, including when a held cap starts to settle.
+  function queue() {
+    if (!frame && live()) frame = win.requestAnimationFrame(advance);
+  }
+  const feedback = {invalidate(){ queue(); invalidate(); }};
+  const trigger = mountGlassButton(open,feedback);
+  const cancel = mountGlassButton(close,feedback);
+  const previous = mountGlassButton(back,feedback);
+  const buttons = [trigger,cancel,previous];
   // During travel the rail clips a fixed-size tab row. Drawing its
   // shrinking outline separately keeps hit testing and glyphs unscaled.
   const when = (layer,test) => ({...layer,enabled:()=>test() && (layer.enabled?.() ?? true)});
@@ -112,7 +120,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     const editing = Math.min(1,next,Math.max(0,b.value));
     const tuck = Math.max(0,Math.min(next*2,a.pull));
     // Register the next geometry update before the surface's paint.
-    if ((a.moving || b.moving) && !frame) frame = win.requestAnimationFrame(advance);
+    if (a.moving || b.moving || buttons.some(button=>button.layer.needsFrame())) queue();
     if (next===value && editing===focus && tuck===pull) return;
     pull = tuck;
     root.style.setProperty(vars[3],String(pull));
@@ -287,7 +295,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       delete root.dataset.glSearchWide;
       delete root.dataset.glSearchTravel;
       delete root.dataset.glSearchTouch;
-      for (const button of [trigger,cancel,previous]) button.destroy();
+      for (const button of buttons) button.destroy();
       for (const layer of layers) layer.destroy?.();
       invalidate();
     }};
