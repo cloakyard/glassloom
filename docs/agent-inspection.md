@@ -1,6 +1,6 @@
 # Inspecting Glassloom from a coding agent
 
-**Available in the 0.3 development checkout.** The [local inspector](../site/scripts/inspect.mjs) builds a disposable copy of the Web examples, runs a named interaction in headless Chromium and returns JSON plus optional PNGs. Use it from an agent's shell, a terminal or CI. It works without a display or a listening server. No inspection code is added to the distributed Web package.
+**Available in the 0.3 development checkout.** The [local inspector](../site/scripts/inspect.mjs) runs a named interaction and returns JSON plus optional PNGs. Choose [Web](#first-replay) for display-free Chromium or [macOS](#inspect-native-controls-on-macos) for real GPUI scenes drawn into a private Metal texture. Both run without a listening server.
 
 ## First replay
 
@@ -34,6 +34,40 @@ The first scenario in each row is the default. Keyboard and mouse use browser in
 - `--renderer webgpu` requests WebGPU. Use `webgl` for WebGL 2 or `opaque` to disable both APIs. A different observed mode cannot pass.
 - The default `--adapter software` requests SwiftShader. Use `--adapter hardware` with WebGPU for local GPU acceleration. The runner follows the device configured on the glass canvas. A fallback or unidentifiable device cannot pass. Check `adapter` for vendor, architecture and fallback status.
 - `--appearance dark`, `--reduced-motion`, `--viewport 1024x768` and `--scale 1` change the environment. Defaults are light, normal motion, 390 × 520 CSS pixels for ranges and the player or 390 × 844 for the editor and scrolling scenes, and 2× scale. Scale accepts 1, 2 or 3.
+
+## Inspect native controls on macOS
+
+Use a trusted 0.3 checkout in a logged-in Mac session with Metal, Xcode, stable Rust, Git, Python 3.11 or later, curl and tar. The inspector never needs Screen Recording or Accessibility permission. The Node entry point uses the site's [Node version](../site/.node-version). You can also run the Python command directly without Node or Playwright. If you started with the [sparse Rust checkout](integration.md#run-the-development-slider), run `git sparse-checkout add reference/inspection site/scripts` first.
+
+```sh
+node site/scripts/inspect.mjs list --backend macos --json
+node site/scripts/inspect.mjs run native/strength --backend macos --scenario drag-return --capture frames
+node site/scripts/inspect.mjs watch native/soundings --backend macos --scenario drag-reverse --jsonl
+python3 scripts/inspect-macos.py run native/soundings --scenario deactivate --capture frames
+python3 -m unittest scripts.test_inspect_macos
+```
+
+| Scene | Scenario | What a pass checks |
+| --- | --- | --- |
+| `native/strength` | `step-right` | Move logical focus to the slider, show focus feedback, send Right and change 50 to 55 once. The preview uses strength 0.55. |
+| `native/strength` | `drag-return` | Hold the thumb, drag past the right end to 100, return to 50 and release. The settled pixels match the initial frame. |
+| `native/soundings` | `drag-on` | Move the lens right before the host commits. Release changes the binding exactly once. |
+| `native/soundings` | `drag-reverse` | Move right and back before release. The host sees no change and the starting image returns. |
+| `native/soundings` | `deactivate` | Lose simulated activation during the rightward preview. Release while inactive, reactivate and confirm the original value and pixels. |
+
+The first scenario for each scene is the default. The [registered scenes](../reference/inspection/scenes.rs) use the original slider example and a small host that counts changes from the public switch. The [runner](../scripts/inspect-macos.py) stages the locked workspace and patched GPUI under `target/inspect-macos/`. The first build fetches the checksum-verified GPUI archive unless `GLASS_GPUI_ARCHIVE` points to a local copy. Only the staged copy gets the [hidden window](../reference/inspection/window.patch) and [Metal readback](../reference/inspection/metal.patch) methods. The normal library, installed apps and shared `.deps` tree stay untouched.
+
+The Mac still needs WindowServer. AppKit keeps the window hidden and non-key. The driver sends synthetic mouse and keyboard events to GPUI and simulates activation for control painting and cancellation. Each checkpoint redraws the full scene, including text and any glass, into a private texture. Waits use elapsed time. This samples states without continuously playing every frame. It cannot validate system focus, native event delivery, VoiceOver, display cadence or physical touch.
+
+Read `observations.checkpoints` in order. `value`, `changes` and the input describe the host. `lenses` contains the painted bounds in points, strength and flags. A resting white thumb can have no lens. PNG dimensions are in device pixels. The host sets a 360 × 200 pt viewport and inherits the Mac's scale, appearance, contrast, transparency and motion preferences. The runner reports these settings and rejects Web overrides. `gpuDrawMs` excludes the readback blit and is zero if unavailable. `drawAndReadbackMs` includes synchronous waiting. Neither measures input-to-display latency.
+
+`--capture always` saves the final frame. `frames` saves every checkpoint, `failure` saves frames on a failed assertion and `never` saves none. Pixel checks still read the private texture in all modes. Use `watch` for saves to the Rust controls, the slider example, the renderer patches or the replay sources. Each generation builds incrementally and launches a fresh process. Check the newest JSON line. A changed source fingerprint discards superseded observations and images. A build failure reports a local diagnostics path. Changes to the CLI itself require a restart.
+
+See [the native captures and simulator references](../evidence/macos/inspection/README.md) and [the timing measurements](../evidence/performance/macos-inspection/README.md). Stop watchers before reclaiming the isolated Rust build cache.
+
+```sh
+cargo clean --target-dir target/inspect-rust
+```
 
 ## Inspect motion
 
@@ -75,14 +109,14 @@ For a batch report, run `node site/scripts/check-inspection-contacts.mjs` for th
 
 ## Reading a result
 
-1. Read each line as JSON. Match `schema` 1, `session`, `generation`, `scene` and `scenario`. Use the newest generation. `input` fingerprints source files including uncommitted edits. `build` fingerprints the entire package. The `module` name alone misses host changes.
-2. Open the repository-relative paths in `artifacts`. Each image includes a stage, SHA-256 and pixel dimensions. Compare the image with `observations.checkpoints` and the expected and actual values in `failures`. Layout coordinates are CSS pixels. A browser accessibility check does not establish screen reader behavior.
+1. Read each line as JSON. Match `schema` 1, `session`, `generation`, `scene` and `scenario`. Use the newest generation. `input` fingerprints source files including uncommitted edits. `build` fingerprints the Web package or the actual macOS executable. The Web `module` name alone misses host changes.
+2. Open the repository-relative paths in `artifacts`. Each image includes a stage, SHA-256 and pixel dimensions. Compare the image with `observations.checkpoints` and the expected and actual values in `failures`. Layout coordinates use CSS pixels on Web and logical points on macOS. A browser accessibility check does not establish screen reader behavior.
 3. Open the host at `source` and check `implementation` for shared behavior. These are registered source hints. Edit the checkout through normal development tools. Leave the fixtures and baselines intact when fixing application code.
 4. A `preview` is provisional. Only `phase: replay` with `status: passed` confirms a fresh context. Inspect a false `matchesPreview` for a discrepancy between live and clean pixels. The inspector checks state and image consistency during capture. It cannot certify visual quality or SwiftUI parity on its own.
 
-A single run exits 0 on a pass, 1 on a failed or unobservable replay, and 2 for invalid usage or startup failure. A watcher keeps running after errors. Treat `failed`, `stale`, `blocked`, `timeout` and `unsupported` as unsuccessful. On a package failure, run `node ports/web/build.mjs` with a new scratch output directory to see compiler diagnostics locally. The agent report omits raw page and build errors.
+A single run exits 0 on a pass, 1 on a failed or unobservable replay, and 2 for invalid usage or startup failure. A watcher keeps running after errors. Treat `failed`, `stale`, `blocked`, `timeout` and `unsupported` as unsuccessful. For a Mac build failure, open the local `diagnostics` path. For a Web package failure, run `node ports/web/build.mjs` with a new scratch output directory to see compiler diagnostics locally. The agent report omits raw page and build errors.
 
-The watcher monitors the [packager inputs](../site/scripts/inspect/package.mjs), including the shader, calibration catalog, example files and both local fixtures. It coalesces saves, cancels superseded runs and limits a generation to 15 seconds. Only an inline stylesheet edit on a previously passing Volume keyboard run with default capture qualifies for a live preview. Other changes get a clean replay directly. Restart the command after editing the inspector itself.
+The Web watcher monitors the [packager inputs](../site/scripts/inspect/package.mjs), including the shader, calibration catalog, example files and both local fixtures. It coalesces saves, cancels superseded runs and limits a generation to 15 seconds. Only an inline stylesheet edit on a previously passing Volume keyboard run with default capture qualifies for a live preview. Other changes get a clean replay directly. Restart the command after editing the inspector itself.
 
 ## A regression found during development
 
@@ -92,7 +126,7 @@ Compare [the original editor](../evidence/web/inspection/before-keyboard.png) at
 
 ## Data and scope
 
-Use a trusted checkout and synthetic fixtures only. The build executes repository code. The inspector has no arbitrary URL, desktop attachment or script argument. Its fresh contexts block service workers and restrict requests to the local package. Protected inputs, marked private elements, open shadow trees and selected files block capture. This is a guard for the registered examples. It cannot sanitize arbitrary apps or private content in a canvas. Session images stay under `target/inspect/` with at most eight generations per watcher. Remove finished session directories when no longer needed.
+Use a trusted checkout and synthetic fixtures only. The build executes repository code. The inspector has no arbitrary URL, desktop attachment or script argument. On Web, fresh contexts block service workers and restrict requests to the local package. Protected inputs, marked private elements, open shadow trees and selected files block capture. This is a guard for the registered examples. It cannot sanitize arbitrary apps or private content in a canvas. Session images stay under `target/inspect/` with at most eight generations per watcher. Remove finished session directories when no longer needed.
 
 ## Measuring the watcher
 
@@ -118,7 +152,7 @@ On this fixture, hardware reduced clean replay p95 by 64% relative to the softwa
 
 ## Architecture for broader inspection
 
-The remaining sections describe future work. Public registration for other apps, a clock beyond the player fixture, native runners, a request protocol and MCP access are still planned.
+Public registration for other apps, a virtual clock beyond the Web player fixture, Linux and Windows runners, a request protocol and MCP access are still planned.
 
 Expose the same operations to command-line agents, editor integrations and eventually MCP clients. Use versioned JSON lines for requests and replies, including a request ID and deadline. Keep large artifacts in the session directory and return relative paths, dimensions and content hashes. A single run should exit unsuccessfully if a required check fails or cannot be observed.
 
@@ -151,11 +185,11 @@ For motion, replay timestamped press, hold, drag past an edge, reversal, release
 | Rust without a display | Sample state and physics at exact times. | The pinned GPUI test window discards its scene. A model pass cannot certify text, glass pixels or hit routing in a real window. |
 | Web without a display | Reuse the [packaged consumer test](../site/scripts/test-web-consumer.mjs) for real browser layout, input, accessibility snapshots and screenshots. Record WebGPU or fallback and adapter. | Extend the Chromium hardware run to other engines and GPUs. |
 | Linux | Start with an isolated display using [compare-linux](../scripts/compare-linux), pointer input and AT-SPI. | Probe the Linux pin's headless renderer separately. Require a patterned backdrop, glass on/off difference and agreement with the isolated window before trusting offscreen captures. |
-| macOS | Use [Metal replay](../scripts/metal-replay.py) for isolated material fixtures. Capture an app-owned AppKit window for full GPUI, keyboard focus and accessibility. | Exercise key-window transitions and measure actual Metal presentation with [FrameTrace](../reference/FrameTrace.m). |
+| macOS | Use [hidden GPUI scenes](#inspect-native-controls-on-macos) for controls and [Metal replay](../scripts/metal-replay.py) for isolated materials. | Exercise key-window transitions and measure actual Metal presentation with [FrameTrace](../reference/FrameTrace.m). |
 | Windows | Begin with [software-rendered fixtures](../scripts/verify-windows.py). Use a dedicated desktop or VM for the focused application window and UI Automation. | Check hardware D3D11, real input routing and presentation. |
 | iPhone and iPad | Replay the matching SwiftUI scene with [compare-touch](../scripts/compare-touch) on iOS 27 and iPadOS 27 simulators. | These are design references. Track missing gesture phases explicitly. They do not validate an iOS Glassloom runtime. |
 
-Each runner advertises available actions, clock, capture, accessibility and timing capabilities before a scenario starts. A request for display-free execution must never silently take focus on the developer's desktop.
+Future runners should advertise available actions, clock, capture, accessibility and timing capabilities before a scenario starts. A request for display-free execution must never silently take focus on the developer's desktop.
 
 ## Boundaries
 
@@ -182,7 +216,7 @@ This measures local feedback latency. It excludes browser startup, file watching
 
 1. **Web proof in two consumers.** The checkout now includes scene discovery, single and watched replays, registered source hints, structured failures and frame captures. Regression tests cover a 24 px input, duplicate IDs, stale observations, superseded edits, blocked content and failed build recovery. Initial targets on the pilot machine are p95 below 250 ms for style-only edits and one second for reloads over at least 30 warm runs per path. Retain slow samples.
 2. **Shared motion and composition.** The moving slider, switch and button share a fixture. The nested scrolling scene checks hit order and repaints, and Field Notes checks grouped tabs in the accessibility tree. Next compare virtual samples with real input on physical devices, cover interruption during resize and check spoken feedback.
-3. **Native observation.** Implement the same failure cases on macOS and isolated Linux, then Windows. Measure incremental rebuild, first valid frame and screenshot separately before setting native budgets. Prototype true offscreen GPUI rendering in parallel with the windowed checks. Permit a thin local MCP adapter once the command contract is stable.
+3. **Native observation.** The macOS prototype now renders complete GPUI scenes offscreen and tests failed builds, superseded edits and recovery. Compare against a presented window, cover live resize and extend the same tests to isolated Linux and Windows. Measure incremental rebuilds, first valid frames and screenshot encoding separately before setting budgets. Permit a thin local MCP adapter once the command contract is stable.
 4. **Scale across controls.** Extend [the interaction audit](../scripts/audit_interactions.py) with per-scene capabilities and last successful replay by backend, input and state. Begin with the [must-have workflows](roadmap.md#component-priorities-for-10). Track missing scenes, actions and actual executions separately. The existing 122 directed targets across 134 components describe simulator test plans. They give no automatic inspection or parity credit.
 
 For performance work, use the inspector to identify extra redraws, copies and damage regions. Replay the same input in a quiet release build with capture off. Compare glass on/off and matched SwiftUI runs using input-to-presentation p50/p95, missed frames, GPU duration and idle work. Record hardware and sample counts. Require a repeatable improvement without visual, interaction or accessibility regressions. Keep baseline approval and [release checks](roadmap.md#release-milestones) independent of agent feedback.

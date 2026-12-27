@@ -85,6 +85,8 @@ The renderer samples content in the app’s own window. Capture tools save fixtu
 
 ### Run 0.3 from this checkout
 
+[Inspect an interaction from your terminal](docs/agent-inspection.md) with JSON state and PNGs. Use headless Chromium for Web examples or a hidden Metal window for the native slider and switch on macOS.
+
 For a desktop app, check the [macOS](docs/integration.md#macos-03), [Windows](docs/integration.md#windows-03) or [Linux](docs/integration.md#linux-03) setup. Run from the repository root. Use `python` in Git Bash on Windows.
 
 ```sh

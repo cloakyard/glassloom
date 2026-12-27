@@ -28,6 +28,7 @@ iOS and iPadOS provide [native SwiftUI references](../reference/catalog/README.m
 | Field Notes, adaptive tabs or automatic label contrast | [Build the development Web package](#get-the-development-web-package) |
 | A React 19 sidebar and precision inspector | [Get the same Web package](#get-the-development-web-package), then [create the tone editor](#try-the-react-editor-on-dev) |
 | An existing Rust app | [Install the 0.3 library](#integrate-03-into-a-rust-app) and check its dependency path |
+| State and PNGs for a coding agent | [Inspect the Web examples](#inspect-a-web-control-without-opening-a-window) or [replay the native slider and switch on Mac](#inspect-a-native-control-on-mac) |
 | A SwiftUI comparison on Mac | [Compare tab motion](#compare-tab-motion-on-mac) or [check the packaged desktop app](#check-the-development-packages-on-mac) |
 
 ### Run the development slider
@@ -144,6 +145,18 @@ Both paths give you `editor.html`, `create-react.mjs` and a versioned `glassloom
 - **React** — Skip the Python server and [create a Vite app](#try-the-react-editor-on-dev) from the same folder.
 
 For a temporarily unavailable editor panel, set `inert` on its container. The development package also checks `aria-disabled="true"` on ancestors of switches, steppers, tab docks and split handles. Turning the panel back on during a press leaves the old gesture canceled. A held stepper stops repeating when it loses focus. If a tab selection callback moves focus into an editor, the dock leaves it there. See the [contact tests](../site/scripts/test-contact-consumer.mjs) and [pane tests](../site/scripts/test-pane-consumer.mjs).
+
+### Inspect a native control on Mac
+
+Use a full 0.3 checkout with the [macOS setup](#macos-setup), Python 3.11 or newer and a logged-in Metal session. The [inspection guide](../docs/agent-inspection.md) covers sparse checkouts and the Node entry point. The Python command works without a browser.
+
+```sh
+python3 scripts/inspect-macos.py list
+python3 scripts/inspect-macos.py run native/strength --scenario drag-return --capture frames
+python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
+```
+
+Open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The inspector renders into a private texture with simulated activation. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
 
 ### Inspect a Web control without opening a window
 
