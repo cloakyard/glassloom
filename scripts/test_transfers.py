@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 
 from blit_study import measure, sequence, verify
-from transfer_report import MARGINS, MIXED, summary
+from transfer_report import ALIGNED, MARGINS, MIXED, summary
 
 
 class Transfers(unittest.TestCase):
@@ -49,6 +49,21 @@ class Transfers(unittest.TestCase):
         self.margins["top-left"] = original
         self.rows[4]["copied_pixels"]["planned"] -= 1
         with self.assertRaisesRegex(AssertionError, "aligned"):
+            summary(self.rows, self.margins)
+
+    def test_aligned_matrix_checks_new_cases_without_weakening_earlier_recordings(self):
+        for name in ALIGNED:
+            self.margins[name] = self.margins["top-left"].copy()
+        for name in ("phase-832x640", "pitch-255", "clear-base"):
+            self.margins[name]["copied_pixels"] = 7000
+        with self.assertRaisesRegex(AssertionError, "aligned"):
+            summary(self.rows, self.margins)
+        for row in self.rows:
+            row["copied_pixels"]["planned"] = 64
+        report = summary(self.rows, self.margins)
+        self.assertEqual(report["margin_checks"], len(MARGINS | MIXED | ALIGNED))
+        del self.margins["aligned-3-1"]
+        with self.assertRaisesRegex(AssertionError, "margin matrix"):
             summary(self.rows, self.margins)
 
     def test_substituted_case_or_submedian_change_is_detectable(self):

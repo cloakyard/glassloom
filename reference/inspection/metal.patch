@@ -143,7 +143,7 @@
              viewport_size,
              |color_attachment| {
                  color_attachment.set_load_action(metal::MTLLoadAction::Clear);
-@@ -654,7 +755,7 @@
+@@ -654,6 +755,6 @@
                              }
                              continue;
                          }
@@ -151,7 +151,6 @@
 +                        let source = target;
                          let viewport = [source.width() as u32, source.height() as u32];
                          for window in run.chunks(glass_region::WINDOW) {
-                             for pass in glass_region::plan(viewport, window.iter().map(glass_lens)) {
 @@ -669,7 +770,7 @@
                                  }
                                  command_encoder = new_command_encoder(

@@ -1,0 +1,14 @@
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -674,5 +674,10 @@
+                         let viewport = [source.width() as u32, source.height() as u32];
+                         for window in run.chunks(glass_region::WINDOW) {
+-                            for pass in glass_region::plan(viewport, window.iter().map(glass_lens)) {
++                            let profiles = window.iter().map(|q| {
++                                let circular = q.glass_flags == 0 && q.glass_spacing >= 0.
++                                    && q.glass_diameters[1] == 0. && q.glass_diameters[2] == 0.;
++                                (glass_lens(q), circular)
++                            });
++                            for pass in glass_region::plan_tagged(viewport, profiles) {
+                                 command_encoder.end_encoding();
+                                 let (backdrop, origin) =

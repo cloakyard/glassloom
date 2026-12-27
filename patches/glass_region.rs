@@ -79,35 +79,42 @@ impl Lens {
             (left + width) as f32,
             (top + height) as f32,
         ];
-        // The mip grid needs the whole unaligned axis, but the blit only
-        // needs source pixels that can reach a tap. At the coarsest level
-        // allow one texel for bilinear filtering and two per finer level
-        // for downsampling. Finer pitches sum to at most the coarsest
-        // pitch minus one base pixel. Keep the existing three-block floor.
+        // Leave the texture, normalized coordinates and paint dependencies
+        // unchanged. Only shrink the source transfer inside that texture.
         if !self.transposed_button() {
             for i in 0..2 {
                 let extent = viewport[i];
                 let texels = extent / block;
-                if texels < 16 || extent % block == 0 {
+                if texels < 16 {
                     continue;
                 }
-                let pitch = extent as f32 / texels as f32;
-                let reach = pad + (3. * pitch - 2.).max(3. * block as f32);
+                let aligned = extent % block == 0;
+                let (reach, grid) = if aligned {
+                    // A texel at the coarsest level covers exactly one block
+                    // of source pixels. Each bilinear tap reads floor(u - .5)
+                    // and its neighbor in texel units. Round out after adding
+                    // half a block plus one base pixel for coordinate error.
+                    (pad + 0.5 * block as f32 + 1., block)
+                } else {
+                    // On an odd mip grid allow a texel for filtering plus two
+                    // per finer level for downsampling. Keep the existing floor.
+                    let pitch = extent as f32 / texels as f32;
+                    (pad + (3. * pitch - 2.).max(3. * block as f32), ALIGN)
+                };
                 let lo = self.bounds[i] - reach;
                 let hi = self.bounds[i] + self.bounds[i + 2] + reach;
-                // Preserve scheduling. Only inward capsules have a tighter
-                // read dependency on this axis. General rays can still use
-                // a bounded transfer with the wider optical padding.
-                if inward.is_some() {
+                // Only unaligned inward capsules have tighter read dependencies.
+                if !aligned && inward.is_some() {
                     read[i] = lo;
                     read[i + 2] = hi;
                 }
                 if lo.is_finite() && hi.is_finite() && self.bounds[i + 2] > 0. {
-                    let start = lo as u32 / ALIGN * ALIGN;
-                    let end = (hi.ceil() as u32).saturating_add(ALIGN - 1) / ALIGN * ALIGN;
-                    if start < end.min(extent) {
+                    let start = (lo as u32 / grid * grid).max(copy[i]);
+                    let end = ((hi.ceil() as u32).saturating_add(grid - 1) / grid * grid)
+                        .min(copy[i] + copy[i + 2]);
+                    if start < end {
                         blit[i] = start;
-                        blit[i + 2] = end.min(extent) - start;
+                        blit[i + 2] = end - start;
                     }
                 }
             }
@@ -120,6 +127,52 @@ impl Lens {
             mip_levels: last_mip + 1,
         }
     }
+}
+
+// Only the Metal circular-corner shader has this scheduling proof.
+// Continuous corners, sheet rays and special flags must opt out before
+// reducing the renderer's attributes to the portable Lens description.
+fn radial_read(lens: Lens, viewport: [u32; 2], footprint: &mut Footprint) -> bool {
+    let [x, y, width, height] = lens.bounds;
+    let radius = 0.5 * width;
+    if !(lens.inward_padding().is_some()
+        && !lens.shadow
+        && footprint.mip_levels == sampling::MAX_MIP + 1
+        && width == height
+        && radius >= 4.
+        && lens.bend.is_finite()
+        && lens.bend >= radius
+        && lens.frost.is_finite()
+        && lens.frost >= 0.
+        && lens.scale > 0.
+        && lens.scale <= 0.55 * radius
+        && x >= 0.
+        && x + width <= viewport[0] as f32
+        && y >= 0.
+        && y + height <= viewport[1] as f32)
+    {
+        return false;
+    }
+
+    // In glass_fragment at Regular strength the edge ray bends by a
+    // full radius. At normalized depth t in [0,1] the radial distance
+    // after refraction is r * (sqrt(t*(2-t)) - .55*t). Its maximum is
+    // r * (sqrt(1+.55^2)-.55) < .60*r. Deeper pixels stay within .45*r.
+    // A circle has no shoulder shift. Detail reads the center ray and
+    // dispersion reweights the same 3x3 frost taps. Include the entire
+    // bilinear footprint on the aligned grid, plus a pixel for rounding.
+    let block = ALIGN as f32;
+    let reach = 0.60 * radius + lens.frost + 0.5 * block + 1.;
+    for i in 0..2 {
+        if viewport[i] % ALIGN == 0 && viewport[i] >= 16 * ALIGN {
+            let center = lens.bounds[i] + radius;
+            let start = ((center - reach) / block).floor() * block;
+            let end = ((center + reach) / block).ceil() * block;
+            footprint.read[i] = footprint.read[i].max(start);
+            footprint.read[i + 2] = footprint.read[i + 2].min(end);
+        }
+    }
+    true
 }
 
 fn intersects(a: [f32; 4], b: [f32; 4]) -> bool {
@@ -169,10 +222,21 @@ impl Pass {
 /// A later write must not change an earlier read, even when the earlier
 /// lens could not fit this pass. A pass never copies more than separate draws.
 pub fn plan(viewport: [u32; 2], lenses: impl Iterator<Item = Lens>) -> impl Iterator<Item = Pass> {
+    plan_tagged(viewport, lenses.map(|lens| (lens, false)))
+}
+
+/// The boolean identifies an ordinary Metal profile with circular corners.
+/// Verify the optical and geometric constraints separately for each lens.
+pub fn plan_tagged(
+    viewport: [u32; 2],
+    lenses: impl Iterator<Item = (Lens, bool)>,
+) -> impl Iterator<Item = Pass> {
     let mut inputs = [Footprint::default(); WINDOW];
     let mut len = 0;
-    for lens in lenses {
+    let mut circles = true;
+    for (lens, circular) in lenses {
         inputs[len] = lens.footprint(viewport);
+        circles &= circular && radial_read(lens, viewport, &mut inputs[len]);
         len += 1;
     }
     let mut blocked = [0_u32; WINDOW];
@@ -187,7 +251,8 @@ pub fn plan(viewport: [u32; 2], lenses: impl Iterator<Item = Lens>) -> impl Iter
         }
     }
     let mut pending = ((1_u64 << len) - 1) as u32;
-    std::iter::from_fn(move || {
+    let independent = circles && blocked[..len].iter().all(|&mask| mask == 0);
+    let mut passes = std::iter::from_fn(move || {
         if pending == 0 {
             return None;
         }
@@ -214,6 +279,31 @@ pub fn plan(viewport: [u32; 2], lenses: impl Iterator<Item = Lens>) -> impl Iter
         let [_, _, w, h] = pass.copy;
         pass.mip_levels = pass.mip_levels.min(w.max(h).max(1).ilog2() + 1);
         pending &= !pass.mask;
+        Some(pass)
+    })
+    .peekable();
+
+    // A single lens on the next row may be too expensive to add to a
+    // wide strip. Two complete strips can still touch. Join them only
+    // when all reads are independent and neither allocated area nor
+    // transferred area increases. Every eligible circle uses the same LOD.
+    std::iter::from_fn(move || {
+        let mut pass = passes.next()?;
+        if independent {
+            while let Some(next) = passes.peek() {
+                let copy = union(pass.copy, next.copy);
+                let blit = union(pass.blit, next.blit);
+                if area(copy) > area(pass.copy) + area(next.copy)
+                    || area(blit) > area(pass.blit) + area(next.blit)
+                {
+                    break;
+                }
+                pass.copy = copy;
+                pass.blit = blit;
+                pass.mask |= next.mask;
+                passes.next();
+            }
+        }
         Some(pass)
     })
 }
@@ -447,6 +537,99 @@ mod tests {
     }
 
     #[test]
+    fn radial_reads_only_relax_the_aligned_axis_of_ordinary_regular_circles() {
+        let viewport = [1920, 1080];
+        let a = circle(520., 324.);
+        let b = circle(632., 324.);
+        let passes = |a, b, circular| {
+            plan_tagged(viewport, [(a, circular), (b, circular)].into_iter()).count()
+        };
+        assert_eq!(passes(a, b, true), 1);
+        assert_eq!(passes(a, b, false), 2); // continuous corner or sheet
+        assert_eq!(passes(a, circle(520., 436.), true), 2); // odd mip height
+        for other in [
+            Lens { flags: 2, ..a },
+            Lens {
+                strength: 0.499,
+                ..a
+            },
+            Lens {
+                inactive: true,
+                ..a
+            },
+            Lens {
+                contrast: true,
+                ..a
+            },
+            Lens { single: false, ..a },
+            Lens { shadow: true, ..a },
+            Lens { bend: 47., ..a },
+            Lens { radius: 47., ..a },
+            Lens {
+                bounds: [520., 324., 96., 95.],
+                ..a
+            },
+        ] {
+            assert_eq!(passes(other, b, true), 2);
+            assert_eq!(passes(b, other, true), 2);
+        }
+        // A later independent circle must not overtake a blocked neighbor.
+        let barrier = circle(570., 324.);
+        let masks: Vec<_> = plan_tagged(viewport, [a, barrier, b].into_iter().map(|l| (l, true)))
+            .map(|pass| pass.mask)
+            .collect();
+        assert_eq!(masks, [1, 2, 4]);
+    }
+
+    #[test]
+    fn independent_circle_rows_share_only_touching_strips() {
+        let viewport = [3840, 2160];
+        let grid = |step| {
+            (0..16)
+                .map(move |i| circle(1528. + (i % 8) as f32 * 112., 864. + (i / 8) as f32 * step))
+        };
+        let strips = |step| plan_tagged(viewport, grid(step).map(|lens| (lens, true)));
+        let mut joined = strips(168.);
+        let pass = joined.next().unwrap();
+        assert_eq!(pass.mask, 0xffff);
+        assert!(joined.next().is_none());
+        assert_eq!(
+            strips(256.).map(|p| p.mask).collect::<Vec<_>>(),
+            [0xff, 0xff00]
+        );
+        assert!(plan(viewport, grid(168.)).count() > 1);
+    }
+
+    #[test]
+    fn aligned_radial_reads_cover_every_tap_including_fractional_phases() {
+        let viewport = [1920, 1088];
+        for radius in [4., 13.5, 24., 48., 80., 104.] {
+            for phase in 0..64 {
+                let x = 320. + phase as f32 / 4.;
+                let lens = Lens {
+                    bounds: [x, x, 2. * radius, 2. * radius],
+                    radius,
+                    bend: radius,
+                    ..circle(x, x)
+                };
+                let mut input = lens.footprint(viewport);
+                radial_read(lens, viewport, &mut input);
+                let [lo, _, hi, _] = input.read;
+                for depth in 0..=256 {
+                    let d = depth as f32 / 256.;
+                    let distance = radius * (1. - (d * (2. - d)).sqrt());
+                    let ray = radius * (1. - 0.55 * d) - distance;
+                    for side in [-1., 1.] {
+                        let at = x + radius + side * (ray + lens.frost);
+                        let first = (at / 16. - 0.5).floor() * 16.;
+                        assert!(lo <= first && first + 32. <= hi);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
     fn frame_study_keeps_neighbors_in_order_and_shares_across_rows() {
         for viewport in [[1920, 1080], [1918, 1078], [3840, 2160], [3838, 2158]] {
             let grid = (0..24).map(|i| {
@@ -461,7 +644,7 @@ mod tests {
                 assert_eq!(pass.indices().collect::<Vec<_>>(), [col, col + 8, col + 16]);
                 assert_eq!(union(pass.copy, pass.blit), pass.copy);
                 match viewport[0] {
-                    3840 => assert_eq!(pass.blit, pass.copy),
+                    3840 => assert!(area(pass.blit) < area(pass.copy)),
                     1920 => {
                         assert_eq!(pass.copy[3], 1080);
                         assert_eq!([pass.blit[1], pass.blit[3]], [256, 576]);
@@ -495,7 +678,7 @@ mod tests {
                         assert!(width > 0 && left + width <= extent);
                         let block = 1 << lens.sampled_mip();
                         let texels = extent / block;
-                        if flags == 3 || texels < 16 || extent % block == 0 {
+                        if flags == 3 || texels < 16 {
                             assert_eq!(f.copy, f.blit);
                             continue;
                         }
@@ -504,6 +687,23 @@ mod tests {
                         } else {
                             91. + (1.5 * frost).max(8.)
                         };
+                        if extent % block == 0 {
+                            // Enumerate each possible bilinear neighbor at every
+                            // sampled level, independently of the blit formula.
+                            for mip in 0..=lens.sampled_mip() {
+                                let step = 1 << mip;
+                                for coordinate in [x - rays, x + 96. + rays] {
+                                    let first = (coordinate / step as f32 - 0.5).floor() as i32;
+                                    for index in [first, first + 1] {
+                                        let index =
+                                            index.clamp(0, (extent / step) as i32 - 1) as u32;
+                                        assert!(left <= index * step);
+                                        assert!(left + width >= (index + 1) * step);
+                                    }
+                                }
+                            }
+                            continue;
+                        }
                         let reach = rays + 3. * extent as f32 / texels as f32 - 2.;
                         assert!(left == 0 || left as f32 <= x - reach);
                         assert!(left + width == extent || (left + width) as f32 >= x + 96. + reach);

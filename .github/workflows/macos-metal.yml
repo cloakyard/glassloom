@@ -15,6 +15,7 @@ on:
       - 'patches/mac_touch.rs'
       - 'scripts/renderer-patches.py'
       - 'scripts/metal-replay.py'
+      - 'scripts/metal_circles.py'
       - 'scripts/metal_margins.py'
       - 'scripts/metal_upload.py'
       - 'scripts/metal-window.py'

@@ -7,6 +7,7 @@ from pathlib import Path
 from statistics import median
 
 MODES = ("untrimmed", "planned")
+ALIGNED = {f"aligned-{power}-{side}" for power in range(5) for side in (-1, 1)}
 MIXED = {"mixed-shallow-first", "mixed-deep-first"}
 MARGINS = {f"{name}-{scale}x" for name in ("capsule", "reflection", "shadow", "shared")
            for scale in (1, 1.5, 2, 3)} | {
@@ -17,9 +18,10 @@ MARGINS = {f"{name}-{scale}x" for name in ("capsule", "reflection", "shadow", "s
 
 
 def summary(rows, margins):
-    controls = {"phase-832x640", "pitch-255", "clear-base", "transposed"}
-    # The first recording predates the two opposite-order mixed-depth checks.
-    assert margins.keys() in (MARGINS, MARGINS | MIXED), "Incomplete margin matrix"
+    # Older recordings predate mixed-depth checks or aligned transfers.
+    aligned = margins.keys() == MARGINS | MIXED | ALIGNED
+    controls = {"transposed"} if aligned else {"phase-832x640", "pitch-255", "clear-base", "transposed"}
+    assert aligned or margins.keys() in (MARGINS, MARGINS | MIXED), "Incomplete margin matrix"
     for name, item in margins.items():
         assert item["passes"] == (3 if name == "layers" else 1), name
         shared = name.startswith("shared-") or name in MIXED
@@ -39,7 +41,7 @@ def summary(rows, margins):
         assert r["max_rgb_error"] == 0
         old, new = (r["copied_pixels"][m] for m in MODES)
         assert 0 < new <= old <= width*height*r["passes"]
-        assert (old == new) == (width == 3840), "Check the aligned 4K control"
+        assert (old == new) == (width == 3840 and not aligned), "Check the aligned 4K transfer"
         if width in (1918, 3838):
             assert old == width*height*r["passes"]
         pairs = r["gpu_ms"]

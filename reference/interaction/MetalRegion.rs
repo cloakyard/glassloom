@@ -27,7 +27,11 @@ pub unsafe extern "C" fn plan_passes(
     let lenses = unsafe { std::slice::from_raw_parts(input, count) };
     let mut records = unsafe { std::slice::from_raw_parts_mut(output, count) }.iter_mut();
     for (window, chunk) in lenses.chunks(glass_region::WINDOW).enumerate() {
-        for pass in glass_region::plan([w, h], chunk.iter().map(glass_region::Lens::from)) {
+        let lenses = chunk.iter().map(|p| {
+            let circular = p[19] == 0. && p[14] >= 0. && p[17] == 0. && p[18] == 0.;
+            (glass_region::Lens::from(p), circular)
+        });
+        for pass in glass_region::plan_tagged([w, h], lenses) {
             let [x, y, width, height] = pass.copy;
             let [left, top, cols, rows] = pass.blit;
             for i in pass.indices() {

@@ -56,10 +56,10 @@ def check_blit_margins(metal, output):
     # One odd axis at a time. The other uses a nonzero snapshot origin.
     for size in [(831, 640), (832, 639), (832, 640)]:
         check(f"phase-{size[0]}x{size[1]}", [lens(415.5, 319.25, 2, **capsule)],
-              size=size, trim=size != (832, 640))
+              size=size)
     # Either side of the 16-texel minimum at LOD 4, with nonintegral pitch.
     for h in (255, 271):
-        check(f"pitch-{h}", [lens(415.5, 12.25, 2, **capsule)], size=(832, h), trim=h == 271)
+        check(f"pitch-{h}", [lens(415.5, 12.25, 2, **capsule)], size=(832, h))
     check("top-left", [lens(8.25, 10.5, 2, **capsule)])
     check("bottom-right", [lens(817.75, 628.5, 3, button=True, dark=True)])
     check("shallow", [lens(383.5, 305.25, 2, .06, switch=True, dispersion=.2)])
@@ -68,9 +68,15 @@ def check_blit_margins(metal, output):
     check("layers", [lens(340.25, 315.5, 3, 0., **capsule),
                      lens(416.75, 319.25, 3, **capsule),
                      lens(466.5, 338.75, 3, button=True, contrast=True)], passes=3)
-    # The base level needs no mip alignment. Transposed button probes
-    # deliberately retain the entire texture regardless of depth.
-    check("clear-base", [lens(415.5, 319.25, 2, 0., **capsule)], trim=False)
+    # Exercise every aligned mip grid, including fractional movement
+    # past a block boundary. Keep transposed probes as a full-copy control.
+    check("clear-base", [lens(415.5, 319.25, 2, 0., **capsule)])
+    for power, strength in enumerate((0., .03125, .0625, .125, .5)):
+        for side in (-1, 1):
+            lenses = [lens(415.5 + side * .25, 319.75, 2, strength, **capsule)]
+            schedule, = metal.schedule(832, 640, lenses, "planned", False)
+            assert schedule[-1] == power + 1
+            check(f"aligned-{power}-{side}", lenses, size=(832, 640))
     check("transposed", [lens(415.5, 319.25, 2, button=True, vertical=True)], trim=False)
     (output / "margins.json").write_text(json.dumps(report, indent=2) + "\n")
 
@@ -114,8 +120,7 @@ def measure_transfers(metal, output):
                             np.testing.assert_array_equal(pixels, reference)
                     if step >= 0:
                         timings.append(pair)
-            assert (counts["planned"] == counts["untrimmed"]) == (width == 3840)
-            assert counts["planned"] <= counts["untrimmed"]
+            assert counts["planned"] < counts["untrimmed"]
             rows.append(dict(width=width, height=height, layout=layout, passes=passes,
                              copied_pixels=counts, max_rgb_error=0, gpu_ms=timings))
             print(width, layout, counts, "matched", len(timings), "pairs", flush=True)

@@ -20,6 +20,7 @@ from toolbar_layers import capture as split_layers, pair, panel_at, replay_layer
 from layer_travel import check_travel
 from metal_upload import check_uploads
 from metal_margins import check_blit_margins, measure_transfers
+from metal_circles import check_circles
 from toolbar_motion import replay, shadow_delta, verify_toolbar
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,12 +69,18 @@ class Metal:
             for i, lens in enumerate(lenses):
                 for _, count, *region in self.schedule(w, h, [lens], mode, False):
                     yield i, count, *region
-        elif mode in ("planned", "untrimmed"):
+        elif mode in ("planned", "untrimmed", "sequential"):
             rows = ((ctypes.c_uint32 * 11) * len(lenses))()
             self.planner.plan_passes(w, h, b"".join(lenses), len(lenses), rows)
-            if mode == "untrimmed":
+            if mode != "planned":
                 for row in rows:
                     row[6:10] = row[2:6]
+            if mode == "sequential":
+                # Keep exactly the same texture coordinates and mip grids,
+                # but take a fresh full snapshot for *each* original draw.
+                rows = sorted(rows, key=lambda row: row[0])
+                for row in rows:
+                    row[1] = 1
             yield from rows
         else:
             assert mode in ("full", "cropped")
@@ -302,6 +309,7 @@ def main():
             if args.uploads_only:
                 return
         check_blit_margins(metal, args.output)
+        check_circles(metal, args.output)
         if args.transfers_only:
             measure_transfers(metal, args.output)
             return
