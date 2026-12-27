@@ -39,7 +39,7 @@ enum Tracking {
 #[derive(Default)]
 pub(crate) struct Pacing {
     current: Option<Presentation>,
-    // Only for a successful three-drawable input submission. The same
+    // Only for a successful ordered input submission. The same
     // receipt stays valid for any retries of this unchanged scene.
     last_input: Option<Presentation>,
     tracking: Tracking,
@@ -78,7 +78,7 @@ impl Pacing {
 
     pub(crate) fn should_repeat(&mut self) -> bool {
         // An explicit callback can schedule input without dirtying this
-        // scene. Keep both free slots available for those changes.
+        // scene. Reserve the following ticks for those changes.
         // Dirty draws and explicit presentation never pass through here.
         if matches!(self.tracking, Tracking::Ordered | Tracking::OrderedDraw) {
             return false;
@@ -95,8 +95,8 @@ impl Pacing {
     }
 
     pub(crate) fn receipt(&mut self) -> Option<Presentation> {
-        // A callback belongs only to this successful input draw. Bound
-        // the wait by the number of other slots in the drawable queue.
+        // A callback belongs only to this successful input draw. The
+        // ordered path has a two-tick guard at either drawable limit.
         let ticks = match self.tracking {
             Tracking::Drawing => 1,
             Tracking::OrderedDraw => {
@@ -116,7 +116,7 @@ impl Pacing {
         Some(frame)
     }
 
-    /// Three drawables. Merge input only until the asynchronous wake.
+    /// Merge input only until the asynchronous wake at either depth.
     /// The normal display callback consumes the latest dirty scene.
     pub(crate) fn request_ordered(&mut self) -> bool {
         if self.enabled() || matches!(self.tracking, Tracking::Ordered) {
@@ -144,8 +144,8 @@ impl Pacing {
 
     /// Hold animation-only ticks while a fresh input frame is in flight.
     /// Dirty changes and required presentation bypass this in Window.
-    /// A missing callback costs at most one tick with two drawables or
-    /// two with three. Further input on three drawables wakes immediately.
+    /// A missing callback costs at most one tick for smooth tracking or
+    /// two for ordered input. Further ordered input wakes immediately.
     pub(crate) fn advanced_tick(&mut self) -> bool {
         match std::mem::take(&mut self.tracking) {
             Tracking::Requested => {

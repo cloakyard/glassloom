@@ -63,14 +63,13 @@ pub fn window_backdrop(window: &Window) -> Option<gpui::Hsla> {
 /// in an input handler. Never call from render, layout or paint. This is a
 /// best-effort hint, not an animation timer or a synchronous presentation.
 /// Returns true when the window accepted or coalesced the hint. On an
-/// active, visible three-drawable Metal window it wakes the normal display
+/// active, visible Metal window with two or three drawables it wakes the normal display
 /// queue. Once Metal confirms the input scene was displayed, GPUI can
 /// skip redundant presentations until the scene changes. A missing or
 /// skipped presentation still allows retries after the short input guard.
 /// This does not guarantee a presentation or a particular latency.
-/// An active frame callback, live resize, other platforms,
-/// [two drawables](GlassBuffering::Double)
-/// and [confirmed redraws](GlassFramePacing::Confirmed) return false.
+/// An active frame callback, live resize, other platforms and
+/// [confirmed redraws](GlassFramePacing::Confirmed) return false.
 pub fn request_glass_frame(window: &Window) -> bool {
     request_frame(window, false)
 }
@@ -103,10 +102,16 @@ fn request_frame(window: &Window, tracking: bool) -> bool {
         let mut two_drawables = false;
         let requested =
             unsafe { gpg_can_request_glass_frame(view.ns_view.as_ptr(), &mut two_drawables) };
-        if tracking && two_drawables {
-            window.request_tracking_frame();
+        if !requested {
+            return false;
         }
-        requested && window.request_ordered_frame()
+        if tracking && two_drawables {
+            // Smooth slider tracking reserves a slot for the interpolated
+            // frame. Never queue a second, ordered wake for the same motion.
+            window.request_tracking_frame();
+            return false;
+        }
+        window.request_ordered_frame()
     }
     #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
     {
@@ -119,7 +124,9 @@ fn request_frame(window: &Window, tracking: bool) -> bool {
 /// GPUI uses three unless the app explicitly changes it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GlassBuffering {
-    /// Shorter queue. A busy GPU can make the app wait for a free drawable.
+    /// Shorter queue. Accepts [request_glass_frame] on the usual input path.
+    /// A busy GPU can make the app wait for a free drawable. Measure input
+    /// latency and spacing at the intended window size before opting in.
     Double,
     /// Restore the pinned GPUI renderer’s default queue.
     Triple,

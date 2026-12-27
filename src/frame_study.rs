@@ -254,7 +254,7 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         Err(std::env::VarError::NotPresent) | Ok("0") => false,
         Ok("ordered") => {
             assert!(wheel && pacing == GlassFramePacing::Standard);
-            assert_eq!(buffering, Some(GlassBuffering::Triple));
+            assert!(buffering.is_some());
             gpui::GLASS_LINK_TRACE.set(probe_frame_link).unwrap();
             true
         }

@@ -40,7 +40,7 @@ bool gpg_can_request_glass_frame(void *host, bool *two_drawables) {
         view.inLiveResize || ![view.layer isKindOfClass:CAMetalLayer.class]) return false;
     NSUInteger limit = ((CAMetalLayer *)view.layer).maximumDrawableCount;
     *two_drawables = limit == 2;
-    return limit == 3;
+    return limit == 2 || limit == 3;
 }
 
 // This affects only the host window's existing swap queue. Leave VSync,
