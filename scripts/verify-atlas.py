@@ -104,7 +104,7 @@ def check_bar(frame, scale, step, names, selected, enabled, *, solid=False):
         [82, 188, 298, 405] if "Mini" in enabled else [108, 269, 435, 595])
     index = names.index(selected)
     if solid:
-        # The Web tour uses the non-adaptive, solid selection style.
+        # The Web tour and original desktop recordings use a solid fill.
         _, x = np.where(mask(bar, [17, 93, 175]))
         assert x.size > 1350*scale**2, (step, x.size)
         center = float(np.median(x))/scale
@@ -168,7 +168,7 @@ def check_chart(frame, scale, step, page, enabled):
     return dict(placement=placement, primaryLeftRightBottomPt=measured)
 
 
-def replay(folder, host, scale):
+def replay(folder, host, scale, *, solid=False):
     print(host, scale, flush=True)
     rows, conditions = read_rows(folder, host, STEPS)
     selections = check_edits(folder)
@@ -190,7 +190,7 @@ def replay(folder, host, scale):
             focus[step] = check_tree(row, selections[step], names, TABS[page], enabled)
         frame = rgb(folder/(step+".png"))[32 if host == "mac" else 0:]
         assert frame.shape == (512*scale, 704*scale, 3), (step, frame.shape)
-        centers[step] = check_bar(frame, scale, step, names, TABS[page], enabled)
+        centers[step] = check_bar(frame, scale, step, names, TABS[page], enabled, solid=solid)
         if page:
             charts[step] = check_chart(frame, scale, step, page, enabled)
         frames[step] = frame
@@ -258,11 +258,14 @@ def first_lines(field):
     return boxes
 
 
-def verify(folder, host):
+def verify(folder, host, *, archived=False):
+    # The December 14 captures predate adaptive selection. Choose their
+    # style by provenance, never by retrying a failed lettering check.
+    solid = archived and folder == ARCHIVE / host
     if host == "linux":
-        return {f"{name}/{scale}": replay(folder/name/str(scale), name, scale)
+        return {f"{name}/{scale}": replay(folder/name/str(scale), name, scale, solid=solid)
                 for name in ("x11", "wayland") for scale in (1, 2)}
-    result = replay(folder, host, 1)
+    result = replay(folder, host, 1, solid=solid)
     if host == "mac":
         swiftui = compare_swiftui(folder, result["selectionUTF16"], expected, (56, 152))
         title = swiftui["title"]
@@ -318,4 +321,6 @@ if __name__ == "__main__":
         from pathlib import Path
         print(json.dumps(web(Path(sys.argv[2]), int(sys.argv[3]))))
     else:
-        run(ARCHIVE, verify)
+        # Only a no-argument comparison with saved receipts grades the
+        # old fill. Explicit inputs and new receipts stay adaptive.
+        run(ARCHIVE, partial(verify, archived=len(sys.argv) == 1))
