@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-ad69a4b4270be43b",
+  "version": "glassloom-58d06ed987883d41",
   "chromium": "161.0.8219.4",
   "platform": "darwin",
   "os": "27.3.1",
@@ -44,10 +44,10 @@
       "hit": true,
       "action": "pan-y pinch-zoom",
       "hitZone": "OffRail",
-      "moveMs": 85,
-      "panMs": 111.8,
+      "moveMs": 87,
+      "panMs": 113.1,
       "ended": "pointerup",
-      "endMs": 730,
+      "endMs": 728,
       "dx": -31.5,
       "dy": 0,
       "after": [
@@ -136,10 +136,10 @@
       "hit": true,
       "action": "pan-y pinch-zoom",
       "hitZone": "OffRail",
-      "moveMs": 464,
-      "panMs": 489.5,
+      "moveMs": 461,
+      "panMs": 485.5,
       "ended": "pointerup",
-      "endMs": 1161,
+      "endMs": 1146,
       "dx": -44.100006103515625,
       "dy": 0,
       "after": [
@@ -182,7 +182,7 @@
         "action": "pan-y pinch-zoom",
         "hitZone": "OnThumb",
         "ended": "pointerup",
-        "endMs": 71,
+        "endMs": 70,
         "dx": 0,
         "dy": 0,
         "after": [
@@ -228,10 +228,10 @@
       "hit": true,
       "action": "pan-y pinch-zoom",
       "hitZone": "OffRail",
-      "moveMs": 460,
-      "panMs": 487.9,
+      "moveMs": 464,
+      "panMs": 492.1,
       "ended": "pointerup",
-      "endMs": 1312,
+      "endMs": 1313,
       "dx": -96,
       "dy": 0,
       "after": [
@@ -321,7 +321,7 @@
       "action": "pan-y pinch-zoom",
       "hitZone": "OffRail",
       "ended": "pointerup",
-      "endMs": 9,
+      "endMs": 12,
       "dx": 0,
       "dy": 0,
       "after": [
@@ -364,7 +364,7 @@
         "action": "pan-y pinch-zoom",
         "hitZone": "OnThumb",
         "ended": "pointerup",
-        "endMs": 72,
+        "endMs": 74,
         "dx": 0,
         "dy": 0,
         "after": [
@@ -404,8 +404,8 @@
       "hit": true,
       "action": "pan-y pinch-zoom",
       "hitZone": "Near",
-      "moveMs": 100,
-      "panMs": 126.9,
+      "moveMs": 101,
+      "panMs": 128.2,
       "ended": "pointerup",
       "endMs": 1279,
       "dx": 192,
@@ -444,7 +444,7 @@
         "action": "pan-y pinch-zoom",
         "hitZone": "Mid",
         "ended": "pointerup",
-        "endMs": 69,
+        "endMs": 70,
         "dx": 0,
         "dy": 0,
         "after": [
@@ -484,10 +484,10 @@
       "hit": true,
       "action": "pan-y pinch-zoom",
       "hitZone": "Near",
-      "moveMs": 97,
-      "panMs": 120.2,
+      "moveMs": 94,
+      "panMs": 117.2,
       "ended": "pointerup",
-      "endMs": 736,
+      "endMs": 731,
       "dx": 20,
       "dy": 0,
       "after": [
@@ -524,7 +524,7 @@
         "action": "pan-y pinch-zoom",
         "hitZone": "Mid",
         "ended": "pointerup",
-        "endMs": 67,
+        "endMs": 71,
         "dx": 0,
         "dy": 0,
         "after": [
@@ -564,10 +564,10 @@
       "hit": true,
       "action": "pan-y pinch-zoom",
       "hitZone": "Near",
-      "moveMs": 468,
-      "panMs": 491.8,
+      "moveMs": 462,
+      "panMs": 484.7,
       "ended": "pointerup",
-      "endMs": 1099,
+      "endMs": 1098,
       "dx": 20,
       "dy": 0,
       "after": [
@@ -645,7 +645,7 @@
       "action": "pan-y pinch-zoom",
       "hitZone": "Near",
       "ended": "pointerup",
-      "endMs": 14,
+      "endMs": 16,
       "dx": 0,
       "dy": 0,
       "after": [
@@ -682,7 +682,7 @@
         "action": "pan-y pinch-zoom",
         "hitZone": "Mid",
         "ended": "pointerup",
-        "endMs": 75,
+        "endMs": 73,
         "dx": 0,
         "dy": 0,
         "after": [
@@ -730,7 +730,7 @@
         "action": "pan-y pinch-zoom",
         "hitZone": "OffThumb",
         "ended": "pointerup",
-        "endMs": 76,
+        "endMs": 78,
         "dx": 0,
         "dy": 0,
         "after": [
@@ -772,103 +772,11 @@
       "hit": true,
       "action": "pan-y pinch-zoom",
       "hitZone": "OnRail",
-      "moveMs": 92,
-      "panMs": 119.7,
+      "moveMs": 90,
+      "panMs": 123.8,
       "ended": "pointerup",
-      "endMs": 731,
+      "endMs": 746,
       "dx": 31.5,
-      "dy": 0,
-      "after": [
-        0,
-        1,
-        50
-      ],
-      "scroll": 0,
-      "scale": 1
-    },
-    {
-      "zone": "OnRail",
-      "from": 0.25,
-      "setup": {
-        "phase": "tap",
-        "holdMs": 60,
-        "earlyActions": 0,
-        "name": "Toggle",
-        "before": [
-          0,
-          1,
-          50
-        ],
-        "changes": [
-          [
-            "Toggle",
-            1
-          ]
-        ],
-        "clicks": [
-          [
-            "INPUT",
-            0,
-            false
-          ]
-        ],
-        "inputs": [],
-        "edits": [],
-        "peak": 0,
-        "trusted": true,
-        "prevented": false,
-        "multi": false,
-        "hit": true,
-        "action": "pan-y pinch-zoom",
-        "hitZone": "OffThumb",
-        "ended": "pointerup",
-        "endMs": 69,
-        "dx": 0,
-        "dy": 0,
-        "after": [
-          1,
-          1,
-          50
-        ],
-        "scroll": 0,
-        "scale": 1
-      },
-      "phase": "edge",
-      "holdMs": 450,
-      "earlyActions": 0,
-      "name": "Toggle",
-      "before": [
-        1,
-        1,
-        50
-      ],
-      "changes": [
-        [
-          "Toggle",
-          0
-        ]
-      ],
-      "clicks": [
-        [
-          "INPUT",
-          0,
-          false
-        ]
-      ],
-      "inputs": [],
-      "edits": [],
-      "peak": 0,
-      "trusted": true,
-      "prevented": false,
-      "multi": false,
-      "hit": true,
-      "action": "pan-y pinch-zoom",
-      "hitZone": "OnRail",
-      "moveMs": 463,
-      "panMs": 488.7,
-      "ended": "pointerup",
-      "endMs": 1146,
-      "dx": 44.100006103515625,
       "dy": 0,
       "after": [
         0,
@@ -925,6 +833,98 @@
         "scroll": 0,
         "scale": 1
       },
+      "phase": "edge",
+      "holdMs": 450,
+      "earlyActions": 0,
+      "name": "Toggle",
+      "before": [
+        1,
+        1,
+        50
+      ],
+      "changes": [
+        [
+          "Toggle",
+          0
+        ]
+      ],
+      "clicks": [
+        [
+          "INPUT",
+          0,
+          false
+        ]
+      ],
+      "inputs": [],
+      "edits": [],
+      "peak": 0,
+      "trusted": true,
+      "prevented": false,
+      "multi": false,
+      "hit": true,
+      "action": "pan-y pinch-zoom",
+      "hitZone": "OnRail",
+      "moveMs": 461,
+      "panMs": 486.7,
+      "ended": "pointerup",
+      "endMs": 1147,
+      "dx": 44.100006103515625,
+      "dy": 0,
+      "after": [
+        0,
+        1,
+        50
+      ],
+      "scroll": 0,
+      "scale": 1
+    },
+    {
+      "zone": "OnRail",
+      "from": 0.25,
+      "setup": {
+        "phase": "tap",
+        "holdMs": 60,
+        "earlyActions": 0,
+        "name": "Toggle",
+        "before": [
+          0,
+          1,
+          50
+        ],
+        "changes": [
+          [
+            "Toggle",
+            1
+          ]
+        ],
+        "clicks": [
+          [
+            "INPUT",
+            0,
+            false
+          ]
+        ],
+        "inputs": [],
+        "edits": [],
+        "peak": 0,
+        "trusted": true,
+        "prevented": false,
+        "multi": false,
+        "hit": true,
+        "action": "pan-y pinch-zoom",
+        "hitZone": "OffThumb",
+        "ended": "pointerup",
+        "endMs": 71,
+        "dx": 0,
+        "dy": 0,
+        "after": [
+          1,
+          1,
+          50
+        ],
+        "scroll": 0,
+        "scale": 1
+      },
       "phase": "beyond",
       "holdMs": 450,
       "earlyActions": 0,
@@ -956,10 +956,10 @@
       "hit": true,
       "action": "pan-y pinch-zoom",
       "hitZone": "OnRail",
-      "moveMs": 465,
-      "panMs": 492.6,
+      "moveMs": 463,
+      "panMs": 491.3,
       "ended": "pointerup",
-      "endMs": 1316,
+      "endMs": 1329,
       "dx": 96,
       "dy": 0,
       "after": [
@@ -1006,7 +1006,7 @@
         "action": "pan-y pinch-zoom",
         "hitZone": "OffThumb",
         "ended": "pointerup",
-        "endMs": 74,
+        "endMs": 72,
         "dx": 0,
         "dy": 0,
         "after": [
@@ -1049,7 +1049,7 @@
       "action": "pan-y pinch-zoom",
       "hitZone": "OnRail",
       "ended": "pointerup",
-      "endMs": 12,
+      "endMs": 13,
       "dx": 0,
       "dy": 0,
       "after": [
@@ -1088,10 +1088,10 @@
       "hit": true,
       "action": "pan-y pinch-zoom",
       "hitZone": "Far",
-      "moveMs": 92,
-      "panMs": 119,
+      "moveMs": 93,
+      "panMs": 118.4,
       "ended": "pointerup",
-      "endMs": 1264,
+      "endMs": 1281,
       "dx": -192,
       "dy": 0,
       "after": [
@@ -1128,7 +1128,7 @@
         "action": "pan-y pinch-zoom",
         "hitZone": "Mid",
         "ended": "pointerup",
-        "endMs": 69,
+        "endMs": 70,
         "dx": 0,
         "dy": 0,
         "after": [
@@ -1168,90 +1168,10 @@
       "hit": true,
       "action": "pan-y pinch-zoom",
       "hitZone": "Far",
-      "moveMs": 98,
-      "panMs": 120.7,
+      "moveMs": 96,
+      "panMs": 119.4,
       "ended": "pointerup",
-      "endMs": 734,
-      "dx": -20,
-      "dy": 0,
-      "after": [
-        0,
-        2,
-        50
-      ],
-      "scroll": 0,
-      "scale": 1,
-      "reset": {
-        "phase": "tap",
-        "holdMs": 60,
-        "earlyActions": 0,
-        "name": "Picker",
-        "before": [
-          0,
-          2,
-          50
-        ],
-        "changes": [
-          [
-            "Picker",
-            1
-          ]
-        ],
-        "clicks": [],
-        "inputs": [],
-        "edits": [],
-        "peak": 0,
-        "trusted": true,
-        "prevented": false,
-        "multi": false,
-        "hit": true,
-        "action": "pan-y pinch-zoom",
-        "hitZone": "Mid",
-        "ended": "pointerup",
-        "endMs": 82,
-        "dx": 0,
-        "dy": 0,
-        "after": [
-          0,
-          1,
-          50
-        ],
-        "scroll": 0,
-        "scale": 1
-      }
-    },
-    {
-      "zone": "Far",
-      "from": 0.8333333333333334,
-      "phase": "within",
-      "holdMs": 450,
-      "earlyActions": 0,
-      "name": "Picker",
-      "before": [
-        0,
-        1,
-        50
-      ],
-      "changes": [
-        [
-          "Picker",
-          2
-        ]
-      ],
-      "clicks": [],
-      "inputs": [],
-      "edits": [],
-      "peak": 0,
-      "trusted": true,
-      "prevented": false,
-      "multi": false,
-      "hit": true,
-      "action": "pan-y pinch-zoom",
-      "hitZone": "Far",
-      "moveMs": 461,
-      "panMs": 484.4,
-      "ended": "pointerup",
-      "endMs": 1094,
+      "endMs": 732,
       "dx": -20,
       "dy": 0,
       "after": [
@@ -1303,8 +1223,8 @@
     {
       "zone": "Far",
       "from": 0.8333333333333334,
-      "phase": "tap",
-      "holdMs": 0,
+      "phase": "within",
+      "holdMs": 450,
       "earlyActions": 0,
       "name": "Picker",
       "before": [
@@ -1328,9 +1248,11 @@
       "hit": true,
       "action": "pan-y pinch-zoom",
       "hitZone": "Far",
+      "moveMs": 461,
+      "panMs": 484.2,
       "ended": "pointerup",
-      "endMs": 15,
-      "dx": 0,
+      "endMs": 1097,
+      "dx": -20,
       "dy": 0,
       "after": [
         0,
@@ -1367,6 +1289,84 @@
         "hitZone": "Mid",
         "ended": "pointerup",
         "endMs": 74,
+        "dx": 0,
+        "dy": 0,
+        "after": [
+          0,
+          1,
+          50
+        ],
+        "scroll": 0,
+        "scale": 1
+      }
+    },
+    {
+      "zone": "Far",
+      "from": 0.8333333333333334,
+      "phase": "tap",
+      "holdMs": 0,
+      "earlyActions": 0,
+      "name": "Picker",
+      "before": [
+        0,
+        1,
+        50
+      ],
+      "changes": [
+        [
+          "Picker",
+          2
+        ]
+      ],
+      "clicks": [],
+      "inputs": [],
+      "edits": [],
+      "peak": 0,
+      "trusted": true,
+      "prevented": false,
+      "multi": false,
+      "hit": true,
+      "action": "pan-y pinch-zoom",
+      "hitZone": "Far",
+      "ended": "pointerup",
+      "endMs": 13,
+      "dx": 0,
+      "dy": 0,
+      "after": [
+        0,
+        2,
+        50
+      ],
+      "scroll": 0,
+      "scale": 1,
+      "reset": {
+        "phase": "tap",
+        "holdMs": 60,
+        "earlyActions": 0,
+        "name": "Picker",
+        "before": [
+          0,
+          2,
+          50
+        ],
+        "changes": [
+          [
+            "Picker",
+            1
+          ]
+        ],
+        "clicks": [],
+        "inputs": [],
+        "edits": [],
+        "peak": 0,
+        "trusted": true,
+        "prevented": false,
+        "multi": false,
+        "hit": true,
+        "action": "pan-y pinch-zoom",
+        "hitZone": "Mid",
+        "ended": "pointerup",
+        "endMs": 72,
         "dx": 0,
         "dy": 0,
         "after": [

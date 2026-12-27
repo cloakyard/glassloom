@@ -2,7 +2,14 @@
 // Compare the same press and release times with and without input delay.
 // Use the mounted controls so both optical and binding clocks participate.
 export async function checkContactMotion(page,src) {
-  await page.evaluate(async src=>{
+  const records = await sampleContactMotion(page,src);
+  const failures = records.filter(row=>!row.matched);
+  if (failures.length) throw Error("Delayed touch motion "+JSON.stringify(failures));
+  return records;
+}
+
+export async function sampleContactMotion(page,src) {
+  return page.evaluate(async src=>{
     const {mountGlassButton,mountSwitch,mountPicker,mountMediaSlider} = await import(src);
     const host = document.body.appendChild(document.createElement("div"));
     host.style.cssText = "position:fixed;z-index:2147483647;left:0;top:0;width:270px";
@@ -81,18 +88,19 @@ export async function checkContactMotion(page,src) {
       Object.defineProperty(performance,"now",{configurable:true,value:()=>now});
       window.requestAnimationFrame = fn=>{ frames.set(++id,fn); return id; };
       window.cancelAnimationFrame = i=>frames.delete(i);
-      const failures = [];
+      const records = [];
       for (const name of ["switch","picker","button","slider"]) {
         for (const [up,at] of [[null,94],[32,82],[204,250],[204,1100]]) {
           const a = replay(name,false,up,at), b = replay(name,true,up,at);
           const expected = up==null ? "" : name==="switch" ? "true" : name==="picker" ? "1" : "";
-          if ((up==null && a.values[0]===0 && !matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active), (prefers-contrast: more)").matches) ||
-              a.changes.join()!==expected || b.changes.join()!==expected || a.pending!==b.pending ||
-              a.values.some((v,i)=>!(Math.abs(v-b.values[i])<.001)) || (at===1100 && b.pending))
-            failures.push({name,up,at,a,b});
+          const reduced = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active), (prefers-contrast: more)").matches;
+          const matched = (up!=null || reduced || a.values[0]!==0) &&
+            a.changes.join()===expected && b.changes.join()===expected && a.pending===b.pending &&
+            a.values.every((v,i)=>Math.abs(v-b.values[i])<.001) && (at!==1100 || !b.pending);
+          records.push({name,up,at,onTime:a,queued:b,matched});
         }
       }
-      if (failures.length) throw Error("Delayed touch motion "+JSON.stringify(failures));
+      return records;
     } finally {
       if (clock) Object.defineProperty(performance,"now",clock);
       else delete performance.now;

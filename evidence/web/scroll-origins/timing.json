@@ -1,0 +1,2354 @@
+{
+  "input": "Synthetic touch and manual paint clock",
+  "engines": {
+    "chromium": {
+      "version": "161.0.8219.4",
+      "earlier": {
+        "module": "glassloom-b88dfe3e39f7d4f6",
+        "matched": 1,
+        "records": [
+          {
+            "name": "switch",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.7788660309544618,
+                0,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "switch",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.6976178827038326,
+                0.4052359590800618,
+                14.712369320796181
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0,
+                0
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "switch",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.6453154434576365,
+                0.36294425966098465,
+                12.882852772928565
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0,
+                0
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "switch",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1,
+                100
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                0,
+                0
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "picker",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.7788660309544618,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "picker",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.6976178827038326,
+                0.5514950650076524
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "picker",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.6453154434576365,
+                0.89880153797144
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "picker",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                0
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "button",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.42746120672172805,
+                1.0132432969723837
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "button",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.3470634016866637,
+                1.0001350210951498
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "button",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.7666012507669793,
+                1.1751969197958945
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "button",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "slider",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.8364628733713149,
+                53.72925567626953
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "slider",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.7459655136615174,
+                51.9193115234375
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "slider",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.8600838155865229,
+                54.20166778564453
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "slider",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "matched": true
+          }
+        ]
+      },
+      "current": {
+        "module": "glassloom-58d06ed987883d41",
+        "matched": 16,
+        "records": [
+          {
+            "name": "switch",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.7788660309544618,
+                0,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.7788660309544618,
+                0,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "switch",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.6976178827038326,
+                0.4052359590800618,
+                14.712369320796181
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.6976178827038326,
+                0.4052359590800618,
+                14.712369320796181
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "switch",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.6453154434576365,
+                0.36294425966098465,
+                12.882852772928565
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.6453154434576365,
+                0.36294425966098465,
+                12.882852772928565
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "switch",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1,
+                100
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                1,
+                100
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 0
+            },
+            "matched": true
+          },
+          {
+            "name": "picker",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.7788660309544618,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.7788660309544618,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "picker",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.6976178827038326,
+                0.5514950650076524
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.6976178827038326,
+                0.5514950650076524
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "picker",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.6453154434576365,
+                0.89880153797144
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.6453154434576365,
+                0.89880153797144
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "picker",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 0
+            },
+            "matched": true
+          },
+          {
+            "name": "button",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.42746120672172805,
+                1.0132432969723837
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.42746120672172805,
+                1.0132432969723837
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "button",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.3470634016866637,
+                1.0001350210951498
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.3470634016866637,
+                1.0001350210951498
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "button",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.7666012507669793,
+                1.1751969197958945
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.7666012507669793,
+                1.1751969197958945
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "button",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "matched": true
+          },
+          {
+            "name": "slider",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.8364628733713149,
+                53.72925567626953
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.8364628733713149,
+                53.72925567626953
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "slider",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.7459655136615174,
+                51.9193115234375
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.7459655136615174,
+                51.9193115234375
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "slider",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.8600838155865229,
+                54.20166778564453
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.8600838155865229,
+                54.20166778564453
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "slider",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "matched": true
+          }
+        ]
+      }
+    },
+    "firefox": {
+      "version": "162.0.1",
+      "earlier": {
+        "module": "glassloom-b88dfe3e39f7d4f6",
+        "matched": 1,
+        "records": [
+          {
+            "name": "switch",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.7788660309544618,
+                0,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "switch",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.6976178827038326,
+                0.4052359590800618,
+                14.712369320796181
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0,
+                0
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "switch",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.6453154434576366,
+                0.36294425966098465,
+                12.882852772928565
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0,
+                0
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "switch",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1,
+                100
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                0,
+                0
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "picker",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.7788660309544618,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "picker",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.6976178827038326,
+                0.5514950650076524
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "picker",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.6453154434576366,
+                0.89880153797144
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "picker",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                0
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "button",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.42746120672172805,
+                1.0132432969723837
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "button",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.3470634016866637,
+                1.0001350210951498
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "button",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.7666012507669793,
+                1.1751969197958945
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "button",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "slider",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.8364628733713149,
+                53.73333740234375
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "slider",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.7459655136615174,
+                51.916656494140625
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "slider",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.8600838155865229,
+                54.20001220703125
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "slider",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "matched": true
+          }
+        ]
+      },
+      "current": {
+        "module": "glassloom-58d06ed987883d41",
+        "matched": 16,
+        "records": [
+          {
+            "name": "switch",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.7788660309544618,
+                0,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.7788660309544618,
+                0,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "switch",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.6976178827038326,
+                0.4052359590800618,
+                14.712369320796181
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.6976178827038326,
+                0.4052359590800618,
+                14.712369320796181
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "switch",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.6453154434576366,
+                0.36294425966098465,
+                12.882852772928565
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.6453154434576366,
+                0.36294425966098465,
+                12.882852772928565
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "switch",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1,
+                100
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                1,
+                100
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 0
+            },
+            "matched": true
+          },
+          {
+            "name": "picker",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.7788660309544618,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.7788660309544618,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "picker",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.6976178827038326,
+                0.5514950650076524
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.6976178827038326,
+                0.5514950650076524
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "picker",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.6453154434576366,
+                0.89880153797144
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.6453154434576366,
+                0.89880153797144
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "picker",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 0
+            },
+            "matched": true
+          },
+          {
+            "name": "button",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.42746120672172805,
+                1.0132432969723837
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.42746120672172805,
+                1.0132432969723837
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "button",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.3470634016866637,
+                1.0001350210951498
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.3470634016866637,
+                1.0001350210951498
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "button",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.7666012507669793,
+                1.1751969197958945
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.7666012507669793,
+                1.1751969197958945
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "button",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "matched": true
+          },
+          {
+            "name": "slider",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.8364628733713149,
+                53.73333740234375
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.8364628733713149,
+                53.73333740234375
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "slider",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.7459655136615174,
+                51.916656494140625
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.7459655136615174,
+                51.916656494140625
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "slider",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.8600838155865229,
+                54.20001220703125
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.8600838155865229,
+                54.20001220703125
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "slider",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "matched": true
+          }
+        ]
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "earlier": {
+        "module": "glassloom-b88dfe3e39f7d4f6",
+        "matched": 1,
+        "records": [
+          {
+            "name": "switch",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.7788660309544618,
+                0,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "switch",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.6976178827038326,
+                0.4052359590800618,
+                14.712369320796181
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0,
+                0
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "switch",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.6453154434576365,
+                0.36294425966098465,
+                12.882852772928565
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0,
+                0
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "switch",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1,
+                100
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                0,
+                0
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "picker",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.7788660309544618,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "picker",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.6976178827038326,
+                0.5514950650076524
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "picker",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.6453154434576365,
+                0.89880153797144
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                0
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "picker",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                0
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "button",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.42746120672172805,
+                1.0132432969723837
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "button",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.3470634016866637,
+                1.0001350210951498
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "button",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.7666012507669793,
+                1.1751969197958945
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "button",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "slider",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.8364628733713149,
+                53.72925567626953
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "slider",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.7459655136615174,
+                51.9193115234375
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "slider",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.8600838155865229,
+                54.201683044433594
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": false
+          },
+          {
+            "name": "slider",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "matched": true
+          }
+        ]
+      },
+      "current": {
+        "module": "glassloom-58d06ed987883d41",
+        "matched": 16,
+        "records": [
+          {
+            "name": "switch",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.7788660309544618,
+                0,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.7788660309544618,
+                0,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "switch",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.6976178827038326,
+                0.4052359590800618,
+                14.712369320796181
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.6976178827038326,
+                0.4052359590800618,
+                14.712369320796181
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "switch",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.6453154434576365,
+                0.36294425966098465,
+                12.882852772928565
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.6453154434576365,
+                0.36294425966098465,
+                12.882852772928565
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "switch",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1,
+                100
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                1,
+                100
+              ],
+              "changes": [
+                true
+              ],
+              "pending": 0
+            },
+            "matched": true
+          },
+          {
+            "name": "picker",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.7788660309544618,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.7788660309544618,
+                0
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "picker",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.6976178827038326,
+                0.5514950650076524
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.6976178827038326,
+                0.5514950650076524
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "picker",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.6453154434576365,
+                0.89880153797144
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.6453154434576365,
+                0.89880153797144
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "picker",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [
+                1
+              ],
+              "pending": 0
+            },
+            "matched": true
+          },
+          {
+            "name": "button",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.42746120672172805,
+                1.0132432969723837
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.42746120672172805,
+                1.0132432969723837
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "button",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.3470634016866637,
+                1.0001350210951498
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.3470634016866637,
+                1.0001350210951498
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "button",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.7666012507669793,
+                1.1751969197958945
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.7666012507669793,
+                1.1751969197958945
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "button",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                1
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "matched": true
+          },
+          {
+            "name": "slider",
+            "up": null,
+            "at": 94,
+            "onTime": {
+              "values": [
+                0.8364628733713149,
+                53.72925567626953
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.8364628733713149,
+                53.72925567626953
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "slider",
+            "up": 32,
+            "at": 82,
+            "onTime": {
+              "values": [
+                0.7459655136615174,
+                51.9193115234375
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.7459655136615174,
+                51.9193115234375
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "slider",
+            "up": 204,
+            "at": 250,
+            "onTime": {
+              "values": [
+                0.8600838155865229,
+                54.201683044433594
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "queued": {
+              "values": [
+                0.8600838155865229,
+                54.201683044433594
+              ],
+              "changes": [],
+              "pending": 1
+            },
+            "matched": true
+          },
+          {
+            "name": "slider",
+            "up": 204,
+            "at": 1100,
+            "onTime": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "queued": {
+              "values": [
+                0,
+                37
+              ],
+              "changes": [],
+              "pending": 0
+            },
+            "matched": true
+          }
+        ]
+      }
+    }
+  }
+}
