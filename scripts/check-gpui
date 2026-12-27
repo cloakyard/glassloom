@@ -25,7 +25,8 @@ SHARED = (
     "glyph-definition", "glass-button-tones", "wayland-hidden-cursor",
     "appearance-startup", "system-motion", "system-contrast", "parallel-preferences",
     "live-preferences",
-    "wayland-touch", "wayland-keyboard", "wayland-anchor", "x11-touch", "xim", "xim-position",
+    "wayland-touch", "wayland-keyboard", "wayland-anchor", "x11-touch", "touch-sample",
+    "xim", "xim-position",
 )
 
 
@@ -55,6 +56,8 @@ def apply_layers(tree):
         print(f"Checking {patch.name}", flush=True)
         data = patch.read_bytes().replace(b"/crates/gpui_wgpu/", b"/crates/gpui_renderer_wgpu/")
         data = data.replace(b"/crates/gpui_linux/", b"/crates/gpui_platform_linux/")
+        data = data.replace(b"/crates/gpui_ios/", b"/crates/gpui_platform_ios/")
+        data = data.replace(b"/crates/gpui_web/", b"/crates/gpui_platform_web/")
         data = data.replace(b"use gpui_wgpu::", b"use gpui_renderer_wgpu::")
         args = ["git", "apply", "--whitespace=error"]
         if layer == "wayland-hidden-cursor":
