@@ -64,7 +64,10 @@ pub fn window_backdrop(window: &Window) -> Option<gpui::Hsla> {
 /// best-effort hint, not an animation timer or a synchronous presentation.
 /// Returns true when the window accepted or coalesced the hint. On an
 /// active, visible three-drawable Metal window it wakes the normal display
-/// queue. This does not guarantee a presentation or a particular latency.
+/// queue. Once Metal confirms the input scene was displayed, GPUI can
+/// skip redundant presentations until the scene changes. A missing or
+/// skipped presentation still allows retries after the short input guard.
+/// This does not guarantee a presentation or a particular latency.
 /// An active frame callback, live resize, other platforms,
 /// [two drawables](GlassBuffering::Double)
 /// and [confirmed redraws](GlassFramePacing::Confirmed) return false.

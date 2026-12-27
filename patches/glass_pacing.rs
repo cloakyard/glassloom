@@ -39,6 +39,9 @@ enum Tracking {
 #[derive(Default)]
 pub(crate) struct Pacing {
     current: Option<Presentation>,
+    // Only for a successful three-drawable input submission. The same
+    // receipt stays valid for any retries of this unchanged scene.
+    last_input: Option<Presentation>,
     tracking: Tracking,
     defer_repeats: u8,
 }
@@ -56,6 +59,7 @@ impl Pacing {
     }
 
     pub(crate) fn invalidate(&mut self) {
+        self.last_input = None;
         self.defer_repeats = 0;
         // A dirty redraw supersedes any receipt from the previous scene.
         if matches!(self.tracking, Tracking::Submitted { .. }) {
@@ -83,7 +87,11 @@ impl Pacing {
             self.defer_repeats -= 1;
             return false;
         }
-        !self.current.as_ref().is_some_and(Presentation::confirmed)
+        !self
+            .current
+            .as_ref()
+            .or(self.last_input.as_ref())
+            .is_some_and(Presentation::confirmed)
     }
 
     pub(crate) fn receipt(&mut self) -> Option<Presentation> {
@@ -95,9 +103,12 @@ impl Pacing {
                 self.defer_repeats = 2;
                 2
             }
-            _ => return self.current.clone(),
+            _ => return self.current.clone().or_else(|| self.last_input.clone()),
         };
         let frame = Presentation::default();
+        if matches!(self.tracking, Tracking::OrderedDraw) {
+            self.last_input = Some(frame.clone());
+        }
         self.tracking = Tracking::Submitted {
             frame: frame.clone(),
             ticks,
@@ -125,6 +136,7 @@ impl Pacing {
         {
             return false;
         }
+        self.last_input = None;
         self.defer_repeats = 0;
         self.tracking = Tracking::Requested;
         true
@@ -161,6 +173,7 @@ impl Pacing {
     }
 
     pub(crate) fn cancel_tracking(&mut self) {
+        self.last_input = None;
         self.defer_repeats = 0;
         self.tracking = Tracking::Idle;
     }
@@ -189,6 +202,8 @@ mod tests {
         assert!(!pacing.advanced_tick());
         assert!(!pacing.should_repeat());
         assert!(!pacing.should_repeat());
+        assert!(!pacing.should_repeat());
+        pacing.invalidate();
         assert!(pacing.should_repeat());
     }
 
@@ -212,6 +227,62 @@ mod tests {
     }
 
     #[test]
+    fn retries_can_confirm_only_the_unchanged_input_scene() {
+        for time in [
+            None,
+            Some(0.),
+            Some(-1.),
+            Some(f64::NAN),
+            Some(f64::INFINITY),
+        ] {
+            let mut p = Pacing::default();
+            assert!(p.request_ordered());
+            assert!(!p.advanced_tick());
+            p.invalidate();
+            let first = p.receipt().unwrap();
+            if let Some(time) = time {
+                first.presented(time);
+            }
+            for _ in 0..2 {
+                assert!(p.advanced_tick());
+            }
+            for _ in 0..2 {
+                assert!(!p.should_repeat());
+            }
+            assert!(p.should_repeat());
+            let retry = p.receipt().unwrap();
+            retry.presented(1.);
+            first.presented(0.);
+            for _ in 0..120 {
+                assert!(!p.advanced_tick());
+                assert!(!p.should_repeat());
+            }
+            p.invalidate();
+            first.presented(2.);
+            assert!(p.should_repeat());
+            assert!(p.receipt().is_none());
+        }
+    }
+
+    #[test]
+    fn changing_drawable_count_does_not_inherit_a_confirmed_input() {
+        let mut p = Pacing::default();
+        assert!(p.request_ordered());
+        p.advanced_tick();
+        p.invalidate();
+        let old = p.receipt().unwrap();
+        old.presented(1.);
+        assert!(p.request_tracking());
+        assert!(!p.advanced_tick());
+        let tracked = p.receipt().unwrap();
+        assert!(p.advanced_tick());
+        assert!(p.should_repeat());
+        tracked.presented(2.);
+        assert!(p.should_repeat());
+        assert!(p.receipt().is_none());
+    }
+
+    #[test]
     fn ordered_animation_resumes_on_confirmation_or_after_two_ticks() {
         for delay in 0..=2 {
             let mut p = Pacing::default();
@@ -230,7 +301,7 @@ mod tests {
             assert!(!p.advanced_tick());
             assert!(!p.should_repeat());
             assert!(!p.should_repeat());
-            assert!(p.should_repeat());
+            assert_eq!(p.should_repeat(), delay == 2);
         }
     }
 
