@@ -13,6 +13,7 @@ import {checkBackdropReuse} from "./check-backdrop-reuse.mjs";
 import {checkSurfaceBudget} from "./check-surface-scale.mjs";
 import {checkStartupLoss,checkWebGLLoss} from "./test-gpu-fallbacks.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
+import {displayFader, gradeFader} from "./web-fader-display.mjs";
 import {measureFrames} from "./measure-frames.mjs";
 
 function track(engine) {
@@ -101,7 +102,7 @@ async function order(page,src,backend) {
     }
     const cases = [];
     try {
-      for (const ratio of [undefined,1,1.5,2,undefined]) {
+      for (const ratio of [undefined,1,1.25,1.5,2,undefined]) {
         const initial = await draw(ratio,[a,b],"RBB");
         const reversed = await draw(ratio,[b,a],"RRB");
         clip = {x:16,y:16,width:48,height:64};
@@ -139,10 +140,10 @@ async function memory(session) {
 }
 
 const [folder,name,phase,output,mode,extra] = process.argv.slice(2);
-const engine = {chromium,webkit}[name];
+const engine = {chromium,chrome:chromium,webkit}[name];
 const local = mode==="--build";
-assert(folder && engine && ["validation","timing"].includes(phase) && output && (!mode || local) && !extra,
-  "Usage: node site/scripts/test-apple-gpu.mjs glassloom-web chromium|webkit validation|timing result.json [--build]");
+assert(folder && engine && (["validation","timing"].includes(phase) || (phase==="display" && process.env.GLASSLOOM_DISPLAY)) && output && (!mode || local) && !extra,
+  "Usage: node site/scripts/test-apple-gpu.mjs glassloom-web chromium|chrome|webkit validation|timing|display result.json [--build]");
 const modules = (await readdir(folder)).filter(name => /^glassloom-[0-9a-f]{16}$/.test(name));
 assert.equal(modules.length,1);
 const [version] = modules;
@@ -176,7 +177,7 @@ const report = {version,...(local ? {input:"local-build"} : {}),checksumListSha2
   macOS:host(["sw_vers","-productVersion"]),build:host(["sw_vers","-buildVersion"]),
   processor:host(["sysctl","-n","machdep.cpu.brand_string"]),observed:[]};
 assert.match(report.processor,/^Apple M\d/);
-const browser = await engine.launch({headless:false,
+const browser = await engine.launch({headless:false,...(name==="chrome" ? {channel:"chrome"} : {}),
   args:engine===chromium && phase==="validation" ? ["--enable-precise-memory-info"] : []});
 try {
   server.listen(0,"127.0.0.1");
@@ -245,6 +246,17 @@ try {
       await page.evaluate(installMeter,backend==="WebGL 2");
     } : undefined);
     if (session) assert.equal(report.memory.length,14);
+  } else if (phase==="display") {
+    report.samples = [];
+    for (const backend of [...hardware,"Solid"]) {
+      const page = await runner("display",backend).newPage({viewport:{width:720,height:480},
+        deviceScaleFactor:2,colorScheme:"light"});
+      await page.bringToFront();
+      const data = await displayFader(page,url,backend,process.env.GLASSLOOM_DISPLAY);
+      report.samples.push(data);
+      console.log(backend,gradeFader(data));
+      await page.close();
+    }
   } else {
     report.study = {frames:60,scale:2,overlay:true};
     report.scenes = [];

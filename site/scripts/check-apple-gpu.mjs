@@ -2,13 +2,16 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {join} from "node:path";
+import {gradeFader} from "./web-fader-display.mjs";
 import {fileURLToPath} from "node:url";
 
 const folder = process.argv[2] ?? fileURLToPath(new URL("../../evidence/web/hardware/",import.meta.url));
 const validationOnly = process.argv[3]==="--validation-only";
+const display = process.argv[3]==="--display";
+assert(process.argv.length<=4 && (!process.argv[3] || display || validationOnly));
 const gpu = ["WebGPU","WebGL 2"];
 let identity;
-for (const engine of ["chromium","webkit"]) {
+for (const engine of [display ? "chrome" : "chromium","webkit"]) {
   async function load(phase) {
     const d = JSON.parse(await readFile(join(folder,engine+"-"+phase+".json"),"utf8"));
     assert.equal(d.engine,engine);
@@ -19,11 +22,11 @@ for (const engine of ["chromium","webkit"]) {
     assert.equal(d.input,undefined,"A local build cannot replace a ZIP check");
     identity ??= build;
     assert.deepEqual(build,identity);
-    if (engine==="chromium") {
+    if (engine!=="webkit") {
       assert.deepEqual([d.webgpu,d.webgl],["enabled","enabled"]);
       assert(d.device.deviceString.includes("ANGLE Metal Renderer: "+d.processor));
     }
-    const expected = phase==="timing" ? {timing:[...gpu,"Solid"]}
+    const expected = phase!=="validation" ? {[phase]:[...gpu,"Solid"]}
       : {order:gpu,opaque:["Solid"],loss:gpu,budget:gpu,recovery:gpu};
     assert.deepEqual(d.observed.map(x=>[x.stage,x.backend]),
       Object.entries(expected).flatMap(([stage,backends])=>backends.map(b=>[stage,b])));
@@ -34,6 +37,7 @@ for (const engine of ["chromium","webkit"]) {
       if (row.devices) {
         assert.equal(row.adapter.vendor,"apple");
         assert.equal(row.adapter.isFallbackAdapter,false);
+        assert.match(row.adapter.architecture,engine==="webkit" ? /^apple$/ : /^metal-/);
       }
       if (row.contexts) assert.match(row.renderer,engine==="webkit" ? /^Apple GPU$/ : /ANGLE Metal Renderer: Apple M\d/);
     }
@@ -46,7 +50,11 @@ for (const engine of ["chromium","webkit"]) {
   assert.deepEqual(v.webglLoss,{automaticRestores:1,manualRestores:2,volume:"53%"});
   for (const backend of gpu) {
     const order = v.orderTests[backend];
-    assert.deepEqual(order.cases.map(c=>c.ratio),["auto",1,1.5,2,"auto"]);
+    const ratios = order.cases.map(c=>c.ratio);
+    // The two 2026 archives predate the additional 1.25× pass.
+    const legacy = ["glassloom-d5206039bab890fe","glassloom-399bcba0e46238ad"].includes(v.version);
+    assert.deepEqual(ratios,legacy && !display && ratios.length===5
+      ? ["auto",1,1.5,2,"auto"] : ["auto",1,1.25,1.5,2,"auto"]);
     for (const c of order.cases) {
       const scale = c.ratio==="auto" ? order.devicePixelRatio : c.ratio;
       assert.deepEqual([c.width,c.height],[168*scale,96*scale]);
@@ -56,7 +64,7 @@ for (const engine of ["chromium","webkit"]) {
     const r = v.recovery[backend];
     assert.deepEqual([r.frames,r.errors,r.shaderRequests],[150,[],1]);
     assert.deepEqual([r.rotations,r.resumes,r.tabRestores,r.pageRestores],[100,100,100,100]);
-    if (engine==="chromium") {
+    if (engine!=="webkit") {
       const samples = v.memory.filter(s=>s.backend===backend);
       assert.deepEqual(samples.map(s=>s.phase),["active","rotated","panel-restored","suspended","tab-restored","page-restored","destroyed"]);
       assert.deepEqual(samples.flatMap(s=>s.firstFrameMs ? [s.firstFrameMs.samples] : []),[200,100,100,100]);
@@ -73,6 +81,12 @@ for (const engine of ["chromium","webkit"]) {
   if (validationOnly) {
     console.log(v.version,engine,v.engineVersion,"verified 1,000 restores without timing");
     continue;
+  }
+  if (display) {
+    const d = await load("display");
+    assert.equal(d.engineVersion,v.engineVersion);
+    assert.deepEqual(d.samples.map(s=>s.backend),[...gpu,"Solid"]);
+    for (const sample of d.samples) console.log(engine,sample.backend,gradeFader(sample));
   }
   const t = await load("timing");
   assert.equal(t.engineVersion,v.engineVersion);
