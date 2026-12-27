@@ -78,3 +78,18 @@ node site/scripts/test-lift-settling.mjs --check-recorded "$study/first.json"
 node site/scripts/test-lift-settling.mjs --check-recorded "$study/repeat.json"
 node site/scripts/test-lift-settling.mjs --time > target/lift-timing.json
 ```
+
+## Packaged build
+
+The [consumer check](../../../web/consumer.json) recorded `glassloom-87512a4c227d8a88` in Chromium, Firefox and WebKit. Only the module version changed in that report. Two independent builds of `Glassloom-Web-dev-5741f947bbee.zip` matched byte for byte. The archive’s SHA-256 was `5741f947bbee7300859b6cfce9fabb87ed80d321cb1f56942cf538e941658697`. All 80 checksums passed after extraction.
+
+The extracted modules and assets matched the source build. Both [slider return recordings](../../../interaction/apple-27/slider-returns-0.3/web/README.md) and the 60 and 120 Hz re-grip replays passed in all three engines. The generated React 19 starter built with TypeScript 7.1.2 and Vite 8.4.6. Chromium exercised WebGPU, WebGL 2 and solid fallback. Firefox and WebKit exercised solid fallback in the React glass test. These are headless desktop checks. Physical touch and mobile GPU recovery still need testing.
+
+After [building the preview](../../../../docs/integration.md#run-the-web-preview), set `GLASSLOOM_WEB_PACKAGE` to the absolute path of the extracted glassloom-web directory. From the checkout run the following.
+
+```sh
+node site/scripts/replay-slider-returns.mjs
+node site/scripts/replay-slider-returns.mjs --repeat
+node site/scripts/replay-slider-returns.mjs --retaps
+node site/scripts/test-react-consumer.mjs
+```
