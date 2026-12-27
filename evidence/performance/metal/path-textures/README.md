@@ -54,3 +54,17 @@ The runner reverses just the allocation patch in a temporary copy of
 sets of methods into separate executables with `rustc`. The probe
 checks device identity, dimensions, sample counts, allocation counts
 and equal resource sizes whenever both versions hold the textures.
+
+## Live window checks
+
+The same Mac ran the release probe with `--capture-paths` and
+`--capture-shapes` in both light and dark appearances. The [window
+comparison](windows.json) records the SHA-256 of the decoded RGBA8 pixels
+of each full AppKit window before and after the renderer changes. Each
+capture used the fixture's own pointer events and 2× backing scale.
+
+All eight path frames and 35 of the 36 shape frames matched exactly.
+In light `shift-3`, two pixels at (894, 382) and (894, 433) changed
+from green 216 to 217. Red, blue and alpha matched. The stored hashes
+can identify identical reruns. These captures did not measure the cost
+of the first path on screen.
