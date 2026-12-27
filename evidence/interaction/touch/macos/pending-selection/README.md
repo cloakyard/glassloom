@@ -69,6 +69,32 @@ to 20 and a host correction sets 40. Each line records the complete observer
 and value callback sequences, whether the host redrew before lift and
 whether the final inputs were delivered before another redraw.
 
+## Between contact down and the first movement
+
+The [pending contact probe](pending_origin.rs) puts two host renders
+between down and the first movement or lift. The [earlier build](2e5498bd-origin.txt)
+passed 24 of 52 cases. The [recheck](6aa5cd44.txt) passed all 52.
+An interrupted contact used to start an edit on a restored or replacement
+control. For example, correcting the slider from 50 to 40 during a hold
+was followed by a change back to 50 on lift.
+
+The switch starts Off, the picker starts on Near and the slider starts at
+50. Each case ends in either a stationary lift or a drag. The probe records
+callbacks through that lift and checks the resulting state of a fresh tap
+sent before the next host render. It checks render counts at both ends.
+
+| Host change before the first movement | Expected effect |
+| --- | --- |
+| Redraw with the same value | Keep the contact |
+| Accept the previous tap while the next contact is down (`ack`) | Keep the second contact |
+| Disable then enable, or remove then mount with the same ID | Discard the old contact |
+| Set the switch On, picker to Mid or slider to 40 from outside the control | Keep the host value |
+| Narrow the slider track from 240 to 200 pt, then restore it | Discard the old contact |
+
+Both target sizes are exercised for the switch and picker. The slider
+uses its normal target. A case can pass before the fix if the requested
+value already matches the host value. The probe checks observable effects.
+
 ## Reproduce
 
 Run from a prepared checkout with an active macOS desktop. Each probe uses
@@ -81,6 +107,7 @@ revision below. Both invocations exit 1 on each earlier revision.
 | `pending_selection` | `ae3e900c` | `a11ef208` |
 | `repeated_inputs` | `c6dce65d` | `36668b7e` |
 | `slider_edits` | `3655ed30` | `2e5498bd` |
+| `pending_origin` | `2e5498bd` | `6aa5cd44` |
 
 ```sh
 (
