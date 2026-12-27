@@ -1,5 +1,7 @@
 # Touch tab motion on 27.3
 
+The [paused sweep study](span/README.md) checks how the rim contracts after the finger stops. It compares independent edge readings with automatic fits on the same SwiftUI recordings and follows the Rust model through changes in label width.
+
 The [trajectory study](trajectory/README.md) compares the center and both edges across 14 release gestures. The landing player can now switch between complete GPUI and Web traces on the same SwiftUI frames.
 
 The [clearance study](clearance/README.md) tests a common touch rim across unequal tabs and separate horizontal and vertical returns on fresh simulator recordings. The review keeps the same movie frame selected when switching axes.
