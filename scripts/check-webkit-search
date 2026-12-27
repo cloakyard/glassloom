@@ -6,6 +6,7 @@ import hashlib
 import http.server
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -21,8 +22,27 @@ def command(*args):
     return subprocess.check_output(args, text=True).strip()
 
 
+def measure_accessory(lines, frames):
+    """Find WebKit's toolbar container, including its top and bottom padding."""
+    state = None
+    for index, line in enumerate(lines):
+        if line.startswith("Search scene "):
+            state = line.split()[2]
+        if state not in ("editing", "typed") or not line.lstrip().startswith("Toolbar,"):
+            continue
+        parent = re.match(r"\s*Other, [^,]+, \{\{([\d.]+), ([\d.]+)\}, \{([\d.]+), ([\d.]+)\}\}", lines[index - 1])
+        if not parent:
+            continue
+        box = list(map(float, parent.groups()))
+        x, y, width, height = box
+        frame = frames[state]
+        tx, ty, tw, th = frame["toolbar"]
+        if x <= tx and x + width >= tx + tw and y <= ty and ty + th <= y + height <= frame["keyboard"][1]:
+            frame["accessory"] = box
+
+
 def compare_native(report):
-    """Check the shared bounds, excluding WebKit's keyboard accessory offset."""
+    """Compare bounds in points, accounting for WebKit's measured keyboard accessory."""
     phone = report["model"] == "iPhone-17"
     reference = ROOT / "evidence/interaction/convergence/search-apple"
     native = json.loads((reference / ("phone.json" if phone else "pad.json")).read_bytes())
@@ -44,16 +64,30 @@ def compare_native(report):
 
         for state in ("selected", "outside"):
             check(state, center(frames[state]["field"]), center(native["selected"]["Search"]["rect"]))
-    def focused_bounds(rect):
-        return rect[:1] + rect[2:] if phone else rect
+        for state in ("start", "returned", "selected", "outside"):
+            key = "search" if state in ("start", "returned") else "back"
+            hit = frames[state][key]
+            target = native["start" if key == "search" else "selected"]["Search tab"]["rect"]
+            check(f"{state} search center", center(hit), center(target))
+            check(f"{state} search width", [hit[2]], [target[2]])
+            if hit[3] < 44:
+                raise ValueError("The central Search hit area is shorter than 44 pt")
 
     controls = {"field": "Find places"}
     if phone:
         controls["close"] = "Close"
     for state in ("editing", "typed"):
+        frame = frames[state]
+        if not phone and "close" in frame:
+            raise ValueError("The tablet field should have no adjacent Close button")
         for key, label in controls.items():
-            check(f"{state} {key}", focused_bounds(frames[state][key]),
-                  focused_bounds(native["focused"][label]["rect"]))
+            target = native["focused"][label]["rect"].copy()
+            if phone:
+                if "accessory" not in frame:
+                    raise ValueError(f"Missing WebKit input accessory bounds in {state}")
+                key_offset = frame["keyboard"][1] - native["focused"]["keyboard"]["rect"][1]
+                target[1] += key_offset - frame["accessory"][3]
+            check(f"{state} {key}", frame[key], target)
 
 
 def contact_sheet(out, report):
@@ -108,6 +142,8 @@ def replay(package, kind, source, port, out):
         line, = [line for line in lines if line.startswith("Search verified ")]
         submission, = [line for line in lines if line.startswith("Submit verified ")]
         frames = json.loads(line.removeprefix("Search verified "))
+        if kind == "iPhone-17":
+            measure_accessory(lines, frames)
         if sorted(frames) != sorted(steps) or not all((out / (key + ".png")).is_file() for key in steps):
             raise ValueError("Incomplete frame set")
         version, = [p.name for p in package.glob("glassloom-*") if p.is_dir()]

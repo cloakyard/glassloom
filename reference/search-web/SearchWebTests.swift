@@ -9,12 +9,14 @@ final class SearchWebTests: XCTestCase {
         app.launch()
         let web = app.webViews.firstMatch
         let search = web.buttons["Search"].firstMatch
+        let back = web.buttons["Back to tabs"].firstMatch
         let close = web.buttons["Close"].firstMatch
         let field = web.descendants(matching: .any).matching(NSPredicate(
             format: "label == %@ AND elementType IN %@", "Find places",
             [XCUIElement.ElementType.searchField.rawValue, XCUIElement.ElementType.textField.rawValue]
         )).firstMatch
         let keyboard = app.keyboards.firstMatch
+        let toolbar = app.toolbars["Toolbar"].firstMatch
         let keyboardTip = app.buttons["Continue"].firstMatch
         let empty = web.staticTexts["No places found"].firstMatch
         var frames = [String: [String: [CGFloat]]]()
@@ -24,7 +26,8 @@ final class SearchWebTests: XCTestCase {
             print("Search scene", name, app.debugDescription)
             var rects = [String: [CGFloat]]()
             for (key, element) in [("window", app), ("web", web), ("search", search),
-                                   ("field", field), ("close", close), ("keyboard", keyboard), ("empty", empty)]
+                                   ("back", back), ("field", field), ("close", close),
+                                   ("keyboard", keyboard), ("toolbar", toolbar), ("empty", empty)]
                 where element.exists {
                 let rect = element.frame
                 rects[key] = [rect.minX, rect.minY, rect.width, rect.height]
@@ -60,10 +63,14 @@ final class SearchWebTests: XCTestCase {
             XCTAssertTrue(keyboardTip.waitForNonExistence(timeout: 4))
         }
         capture("editing")
-        XCTAssertTrue(close.isHittable)
         XCTAssertGreaterThan(field.frame.width, selected.width)
         XCTAssertLessThanOrEqual(field.frame.maxY, keyboard.frame.minY + 1)
-        XCTAssertLessThanOrEqual(close.frame.maxY, keyboard.frame.minY + 1)
+        if tablet {
+            XCTAssertFalse(close.exists)
+        } else {
+            XCTAssertTrue(close.isHittable)
+            XCTAssertLessThanOrEqual(close.frame.maxY, keyboard.frame.minY + 1)
+        }
         field.typeText("77")
         XCTAssertEqual(field.value as? String, "77")
         capture("typed")
@@ -71,7 +78,8 @@ final class SearchWebTests: XCTestCase {
         XCTAssertTrue(app.frame.contains(empty.frame))
         XCTAssertLessThan(empty.frame.maxY, keyboard.frame.minY)
         if tablet {
-            web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            let outside = web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            outside.tap()
             capture("outside")
             XCTAssertFalse(keyboard.exists)
             XCTAssertFalse(close.exists)
@@ -80,9 +88,14 @@ final class SearchWebTests: XCTestCase {
             XCTAssertEqual(field.frame.width, selected.width, accuracy: 1)
             field.tap()
             XCTAssertTrue(keyboard.waitForExistence(timeout: 8))
-            XCTAssertTrue(close.waitForExistence(timeout: 4))
+            XCTAssertFalse(close.exists)
+            outside.tap()
+            XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
+            XCTAssertTrue(back.isHittable)
+            back.tap()
+        } else {
+            close.tap()
         }
-        close.tap()
         capture("returned")
         XCTAssertTrue(search.isHittable)
         XCTAssertFalse(close.exists)
