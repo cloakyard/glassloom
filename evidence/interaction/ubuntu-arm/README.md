@@ -82,3 +82,24 @@ python3 -B -m unittest scripts.test_ubuntu_touch scripts.test_ubuntu_vulkan scri
 ```
 
 Earlier comparisons cover [switch settling](../switch/settle/linux/light/settle.json), [slider presentation](../slider/presentation/summary.json), [text fields](../fields/linux/light/results.json) and the [document editor](../quill/linux/results.json). Physical input, a real IME service, Orca speech, hardware Vulkan, fractional desktop scaling and end-to-end presentation remain open.
+
+## Glass Studio
+
+The [review app](../../../docs/integration.md#try-glass-studio) ran on macOS Metal and on the GNOME ARM64 guest with XWayland and software Vulkan. The same source at `f272aa72d` served both builds. The Ubuntu executable had SHA-256 `58dafbe16035e5510e745ad15a61982481893ff5f3d9eee9b89c77862031961e`. The following input replays ran separately from the live windows.
+
+**Linux.** A full-window layer prevented accidental input to the controls but also blocked the original hover callback. With the pointer held, the lens stayed at (313, 259) through all three moves and jumped on release. Tracking movement during the window's capture phase fixed this. The [measurements](studio-linux.txt) use Xvfb with Openbox and headless Sway at 1×, both with the CPU Vulkan build.
+
+To repeat the check in a fresh 980 × 640 client area, press at (314, 260). Wait for the expansion from 245 × 105 to 261 × 121. Move to each point below, keeping the button down and pausing 200 ms per sample. Release only after the third frame.
+
+| Pointer | X11 lens center | Wayland lens center |
+| --- | --- | --- |
+| (258, 270) | (257.5, 268.5) | (257.5, 268.5) |
+| (200, 300) | (199, 299) | (199, 299) |
+| (140, 372) | (139, 371) | (139, 371) |
+| Released | (139, 371) | (139, 371) |
+
+Next click the photo at (420, 122). Drag over the strength slider (765, 262), picker (752, 168) and switch (900, 372). Release, then click the photo at (180, 345). The control region from (633, 60) to (945, 448), exclusive at the far edges, matched its initial pixels on both backends. To estimate lens centers, use the per-channel median of the initial, photo, returned, released-over-inspector and held-over-picker frames as a background. Count pixels differing by more than five levels in any channel. Take the midpoint of the outer columns with at least nine such pixels and outer rows with at least twelve.
+
+**Mac.** A [hidden GPUI replay](studio-mac.txt) checked 18 steps with synthetic mouse input and a redraw between steps. It preserved a grip 55 pt left and 10 pt above center, clamped the lens at the bottom right and stopped tracking after a move with no button pressed. These checks cover position and input routing. Physical dragging, frame timing and SwiftUI optical comparisons remain open.
+
+**Color capture.** During the first guest run the X11 client returned RGB (0, 122, 255) on the slider. UTM's screenshot export showed (0, 184, 255). A color-managed macOS capture of the visible VM window preserved the expected blue. Use the host capture or a client readback for color work on this setup.

@@ -25,6 +25,7 @@ iOS and iPadOS provide [native SwiftUI references](../reference/catalog/README.m
 | I want to try | Start here |
 | --- | --- |
 | A native Rust window on macOS, Windows or Linux | [Run the desktop starter](#run-the-development-slider) |
+| A movable glass lens and working controls on Mac or Linux | [Try Glass Studio](#try-glass-studio) |
 | Field Notes, adaptive tabs or automatic label contrast | [Build the development Web package](#get-the-development-web-package) |
 | A React 19 sidebar and precision inspector | [Get the same Web package](#get-the-development-web-package), then [create the tone editor](#try-the-react-editor-on-dev) |
 | An existing Rust app | [Install the 0.3 library](#integrate-03-into-a-rust-app) and check its dependency path |
@@ -82,6 +83,33 @@ cargo run
 ```
 
 Tab to the slider and use Right to reach 55%. Check both ends of the range with a drag. The installer includes the Linux runtime and sets up `gpui_linux`. A software Vulkan adapter can check functionality. Use a hardware adapter for timing.
+
+### Try Glass Studio
+
+[Glass Studio](../crates/glassloom/examples/glass_studio.rs) puts a lens, two photographs and an inspector in one window. Run the commands from the root of the 0.3 checkout. The photos are embedded. Edits last until you reset the view or quit.
+
+On a [Mac with Metal](#macos-setup), run
+
+```sh
+./scripts/prepare
+cargo run --locked -p glassloom --example glass_studio
+```
+
+On [Linux](#linux-build-packages), build the example and start it with Mesa software Vulkan. This also works in the [Ubuntu ARM64 guest in UTM](#ubuntu-arm64-in-utm).
+
+```sh
+./scripts/prepare-linux
+cargo build --locked --manifest-path ports/linux/Cargo.toml --target-dir target/ubuntu --example glass_studio
+./scripts/ubuntu-software-vulkan target/ubuntu/debug/examples/glass_studio
+```
+
+To use XWayland with window decorations in this GNOME guest, replace the last command with `./scripts/ubuntu-software-vulkan env -u WAYLAND_DISPLAY target/ubuntu/debug/examples/glass_studio`. Keep the software launcher on both paths in UTM.
+
+1. Grab anywhere on the lens, including near its rim. Pressing on the exposed photo brings the lens to the pointer. Keep holding and drag it across the inspector. The grip fades and the controls underneath keep their values.
+2. Turn on **Show grid**, choose **Lens options → Clear** and move across the surf. Toggle **Refraction** to isolate the effect on nearby lines. Try **Regular** and **Frosted** at the same position.
+3. Change the shape and size, zoom the photo, edit the caption and choose **Next photo**. **Reset** opens a confirmation sheet. Cancel to keep your settings or confirm to start again.
+
+For comparable feedback, include the platform, photo, shape, strength and whether the problem appeared on press, during movement or after release. In UTM, capture the visible VM window from macOS for color comparisons. The UTM 5.0.9 screenshot export brightened the entire desktop in this setup.
 
 ### Choose a desktop starter
 

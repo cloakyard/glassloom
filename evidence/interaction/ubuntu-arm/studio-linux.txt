@@ -1,0 +1,34 @@
+studio-v3/wayland
+rest center 313.0 259.0 bounds 191 207 435 311 22823
+held center 313.0 259.0 bounds 183 199 443 319 27742
+landed center 313.0 259.0 bounds 191 207 435 311 22823
+moving1 center 257.5 268.5 bounds 128 209 387 328 27511
+moving2 center 199.0 299.0 bounds 69 239 329 359 28111
+moving3 center 139.0 371.0 bounds 9 311 269 431 28449
+dragged center 139.0 371.0 bounds 17 319 261 423 23376
+photo center 419.0 121.0 bounds 297 69 541 173 23267
+cross-strength center 765.0 262.0 bounds 635 202 895 322 27972
+cross-shape center 751.0 167.0 bounds 621 107 881 227 28322
+cross-switch center 849.0 371.0 bounds 719 311 979 431 28269
+inspector center 849.0 371.0 bounds 727 319 971 423 23131
+returned center 180.0 344.0 bounds 58 292 302 396 23256
+returned panel diff 0
+controls panel diff 118131
+reset panel diff 0
+studio-v3/x11
+rest center 313.0 259.0 bounds 191 207 435 311 22814
+held center 313.0 259.0 bounds 183 199 443 319 27735
+landed center 313.0 259.0 bounds 191 207 435 311 22814
+moving1 center 257.5 268.5 bounds 128 209 387 328 27504
+moving2 center 199.0 299.0 bounds 69 239 329 359 28107
+moving3 center 139.0 371.0 bounds 9 311 269 431 28449
+dragged center 139.0 371.0 bounds 17 319 261 423 23376
+photo center 419.0 121.0 bounds 297 69 541 173 23266
+cross-strength center 765.0 262.0 bounds 635 202 895 322 27994
+cross-shape center 752.0 168.0 bounds 622 108 882 228 28309
+cross-switch center 849.0 372.0 bounds 719 312 979 432 28219
+inspector center 849.0 372.0 bounds 727 320 971 424 23125
+returned center 179.0 344.0 bounds 57 292 301 396 23246
+returned panel diff 0
+controls panel diff 118131
+reset panel diff 0
