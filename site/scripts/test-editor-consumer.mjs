@@ -1,3 +1,4 @@
+import {checkTabClock} from "./test-tab-clock.mjs";
 import {checkLayouts} from "./test-editor-layouts-consumer.mjs";
 import assert from "node:assert/strict";
 
@@ -1187,11 +1188,14 @@ async function checkEditorOptions(page,src) {
       const dock = mountTabDock(bar,{selection:"a",onChange:key => changes.push(key),
         adaptive:{container:host,spring:{velocityWindow,followDuration:0}}});
       const box = first.getBoundingClientRect();
+      // This replay inspects the first 40 ms of landing. Anchor lift to
+      // this dispatch, independent of how long the suite has been open.
+      const origin = Math.max(0,performance.now()-dwell-duration-wait);
       function point(type,dx,time) {
         const event = new PointerEvent(type,{bubbles:true,pointerId:29,isPrimary:true,
           pointerType:"touch",buttons:type === "pointerup" ? 0 : 1,
           clientX:box.left+box.width/2+dx,clientY:box.top+18});
-        Object.defineProperty(event,"timeStamp",{value:time});
+        Object.defineProperty(event,"timeStamp",{value:origin+time});
         return event;
       }
       first.dispatchEvent(point("pointerdown",0,0));
@@ -1976,6 +1980,7 @@ export async function checkPressMotion(page,src) {
 export async function checkDestinations(page, src) {
   await checkEditorOptions(page,src);
   await checkPressMotion(page,src);
+  await checkTabClock(page,src);
   await page.emulateMedia({reducedMotion:"reduce"});
   for (const labels of [["Photo","Batch"],["Page","Grid"],["Edit","Preview"]]) {
     await page.evaluate(async ({src,labels}) => {

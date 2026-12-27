@@ -4,9 +4,11 @@ import assert from "node:assert/strict";
 import {readdir} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {chromium,firefox,webkit} from "playwright";
+import {checkTabClock,sampleTabClock} from "./test-tab-clock.mjs";
 import {checkContactMotion,sampleContactMotion} from "./test-contact-motion.mjs";
 
-const packages = process.argv.slice(2);
+const tabs = process.argv[2]==="--tabs";
+const packages = process.argv.slice(tabs ? 3 : 2);
 assert.equal(packages.length,2,"Pass the earlier and current glassloom-web folders");
 const report = {input:"Synthetic touch and manual paint clock",engines:{}};
 for (const engine of [chromium,firefox,webkit]) {
@@ -27,9 +29,10 @@ for (const engine of [chromium,firefox,webkit]) {
         return route.fulfill({path:join(root,pathname)});
       });
       await page.goto("http://localhost/");
-      const replay = i ? checkContactMotion : sampleContactMotion;
+      const replay = tabs ? (i ? checkTabClock : sampleTabClock)
+        : (i ? checkContactMotion : sampleContactMotion);
       const records = await replay(page,"/index.mjs");
-      assert.equal(records.length,37);
+      assert.equal(records.length,tabs ? 24 : 37);
       assert.deepEqual(await page.pageErrors(),[]);
       runs[i ? "current" : "earlier"] = {module:version,matched:records.filter(r=>r.matched).length,records};
       await page.close();

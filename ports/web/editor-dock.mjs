@@ -1,7 +1,8 @@
 import {bindContact} from "./contact.mjs";
-import {createLift,createSpring,dragSpeed} from "./spring.mjs";
+import {createLift,createSpring,dragSpeed,motionClock} from "./spring.mjs";
 import {editorBreakpoints, editorDefaults, spaciousDock, tabGlideLift, watchEditorSpace} from "./editor-space.mjs";
 
+const stretchMs = 12;
 const translate = (x,y) => "translate("+x+"px,"+y+"px)";
 const contains = (box,x,y) => x >= box.left && x < box.right && y >= box.top && y < box.bottom;
 
@@ -73,7 +74,7 @@ export function dockOptions(options) {
 // The inner face can lift and stretch without moving the contact bounds
 // or scaling the selection's translation. The GPU reads this
 // same face. A stationary finger needs no frames after the lift settles.
-function lensFeedback(face,win,spring,invalidate,advance,span) {
+function lensFeedback(face,win,spring,invalidate,advance,span,clock) {
   let frame = 0, held = false, value = 0, grip;
   let direct = false, plateLift = 0, heldSince, coast;
   let travel = 0, turnFrom = 0, lastMove = 0, pull = 0, deformation = 0, sweep = 0, strain = 0;
@@ -106,8 +107,8 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     if (dt>=320) return 0;
     const slow = Math.exp(-dt/65);
     if (!smoothing) return travel*slow;
-    const fast = Math.exp(-dt/12);
-    return turnFrom*fast+travel*(slow-fast)*(65/53);
+    const fast = Math.exp(-dt/stretchMs);
+    return turnFrom*fast+travel*(slow-fast)*(65/(65-stretchMs));
   }
   function updateOutline(now,pressure) {
     outline = compression = slip = spread = 0;
@@ -171,6 +172,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
   }
   function draw(now) {
     frame = 0;
+    now = clock.frame(now);
     const following = held && advance(now);
     if (recoil) {
       const p = force(now);
@@ -262,7 +264,9 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       heldSince = started;
       pull = 0;
       grip = box;
-      response.press(started);
+      // Only the travelling face waits for the switch. The underlying
+      // plate responds immediately, including on a tap between paints.
+      response.press(impulse?.speed ? Math.max(started,impulse.start) : started);
       direct = face.hasAttribute("data-gl-direct");
       // A quick tap can finish its pressure pulse mid-glide. Carry the
       // extra zoom on its own spring so neither the grip's padding nor
@@ -292,10 +296,9 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
       lastMove = at;
       schedule();
     },
-    release(cancelled,dragged,touch,edge) {
+    release(cancelled,dragged,touch,edge,now) {
       if (!held) return;
       held = false;
-      const now = win.performance.now();
       relaxOutline(now);
       resist(0,now);
       const curve = touch && (dragged || now-heldSince>=spring.pressPeriod)
@@ -311,6 +314,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span) {
     },
     reset() {
       win.cancelAnimationFrame(frame);
+      clock.reset();
       response.reset();
       magnifier = impulse = coast = undefined;
       spring.plate.reset();
@@ -383,7 +387,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   const face = doc.createElement("span");
   face.className = "gl-selection-face";
   marker.append(face);
-  const lens = lensFeedback(face,win,spring,invalidate,advance,() => motion?.span?.() ?? last?.width);
+  const clock = motionClock(win);
+  const lens = lensFeedback(face,win,spring,invalidate,advance,() => motion?.span?.() ?? last?.width,clock);
   marker.setAttribute("aria-hidden","true");
   marker.hidden = true;
   const original = root.hidden;
@@ -423,8 +428,20 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const response = source==="touch" ?
         (spaciousDock(root) ? spring.tabletSwitch : spring.phoneSwitch) : spring.response;
       motion = glide(marker,from,x,y,width,box.width,speed,response,spring.reversalImpulse);
+      // Pressure starts at contact. The selected mass follows on the
+      // same short response as directional stretch on either bar.
+      const launch = source==="touch" ? started+Math.min(stretchMs,spring.pressPeriod/12) : landing?.started;
       if (motion && source==="touch")
-        lens.switchAt(started,x-from+(box.width-width)/2,(width+box.width)/2,spaciousDock(root),box.width-width);
+        lens.switchAt(launch,x-from+(box.width-width)/2,(width+box.width)/2,spaciousDock(root),box.width-width);
+      // The compositor starts at delivery. Give the travelling indicator
+      // the same elapsed touch time as the plate and pressure springs.
+      if (motion && launch!=null) {
+        motion.started = launch;
+        motion.queuedUntil = win.performance.now();
+        const elapsed = motion.queuedUntil-launch;
+        if (elapsed<0) motion.animation.effect.updateTiming({fill:"backwards"});
+        if (elapsed) motion.animation.currentTime = Math.min(elapsed,motion.animation.effect.getTiming().duration);
+      }
     }
     if (motion) {
       // Name this particular animation. A subsequent keyboard switch can
@@ -463,6 +480,15 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     motion.animation.cancel();
     motion = null;
   }
+  function catchGlide(now) {
+    // A down and the move that takes over its glide can both be queued
+    // before the first paint. Sample that handoff at the move, without
+    // rewinding past a frame the user has already seen.
+    if (motion?.started!=null && now<motion.queuedUntil && motion.animation.currentTime>now-motion.started) {
+      if (now<motion.started) motion.animation.effect.updateTiming({fill:"backwards"});
+      motion.animation.currentTime = now-motion.started;
+    }
+  }
   function settle() {
     if (!motion) return;
     stop();
@@ -496,7 +522,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     drag.highlight = tab;
     tab?.setAttribute("data-gl-highlight","");
   }
-  function release(cancelled = false) {
+  function release(cancelled = false,stamp) {
     if (drag) highlight(null);
     // A moving finger at a stop has no space left to coast. Transfer
     // more of its motion into the rim within one spring time constant.
@@ -506,14 +532,16 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const room = drag.speed>0 ? drag.right-drag.grip.width-left : left-drag.left;
       edge = Math.max(0,1-Math.max(0,room)*spring.follow.omega/Math.abs(drag.speed));
     }
-    lens.release(cancelled,landing?.direct,drag?.touch,edge);
+    const now = clock.input(drag?.touch ? stamp : undefined);
+    if (landing && drag?.touch) landing.started = now;
+    lens.release(cancelled,landing?.direct,drag?.touch,edge,now);
     drag = null;
     root.removeAttribute("data-gl-tracking");
     root.removeAttribute("data-gl-pressed");
   }
-  function reset() {
+  function reset(stamp) {
     if (drag?.direct && root.hasAttribute("data-gl-tracking")) landing = {speed:0,direct:true};
-    release(true);
+    release(true,stamp);
     try { position(); } finally { landing = undefined; }
   }
   // Sample from the last input, never the last paint. A batch of older
@@ -573,8 +601,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     placeGrip(false,now);
     return !!(drag.trail || drag.resize);
   }
-  function placeGrip(moved,frameTime) {
-    const now = frameTime ?? win.performance.now();
+  function placeGrip(moved,frameTime,stamp) {
+    // Avoid settling the trail at delivery before the next queued move
+    // has had a chance to inherit its position, velocity and width.
+    const now = frameTime ?? stamp ?? win.performance.now();
     const {grip,slots} = drag;
     let offset = drag.offset;
     if (drag.trail) {
@@ -681,7 +711,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       flushChanges();
       const tab = e.target.closest('button[role="tab"]');
       if (!tabs.includes(tab) || !usable(tab) || joined) return false;
-      const started = win.performance.now();
+      const started = clock.input(e.pointerType==="touch" ? e.timeStamp : undefined);
       const glideLift = motion && tabGlideLift.get(motion.animation);
       const items = tabs.filter(usable).map(node => ({node,box:node.getBoundingClientRect()}));
       const start = items.find(item => item.node === tab);
@@ -730,7 +760,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const check = time == null || time !== drag.checked || e.type === "pointerup";
       if ((!preview && axis !== "x") || !usable(start.node) ||
           (check && (drag.rtl !== root.matches(":dir(rtl)") || !matches(root,area)))) {
-        cancel();
+        cancel(e.timeStamp);
         return;
       }
       drag.checked = time;
@@ -740,6 +770,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       if (!root.hasAttribute("data-gl-tracking")) {
         // Catch a returning lens where the finger met it. A press outside
         // the moving lens still follows the tab under the pointer.
+        if (drag.touch) catchGlide(clock.input(history?.[0]?.timeStamp ?? e.timeStamp));
         const visible = motion && marker.getBoundingClientRect();
         drag.grip ??= !drag.follow && visible && contains(visible,x,y) ? visible : start.box;
         drag.spacious = spaciousDock(root);
@@ -748,7 +779,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
           drag.catching = true;
           drag.trail = {value:visible.left-start.box.left+(visible.width-start.box.width)/2,
             velocity:motion.speed()};
-          drag.time = e.timeStamp;
+          drag.time = history?.[0]?.timeStamp ?? e.timeStamp;
         }
         if ((drag.direct && drag.spacious) || items.some(item=>Math.abs(item.box.width-drag.grip.width)>.01)) {
           // Sort measured centres once, in physical order even in RTL.
@@ -778,7 +809,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       } else {
         // A final movement on pointerup can release edge resistance.
         // A stationary up must leave the existing decay alone.
-        placeGrip(drag.moved);
+        placeGrip(drag.moved,undefined,drag.touch ? clock.input(e.timeStamp) : undefined);
       }
     },
     end({axis},event) {
@@ -794,7 +825,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         (tap ? contains(target.box,event.clientX,event.clientY) && matches(root,drag.area)
              : axis === "x" && matches(drag.start.node,drag.start.box));
       landing = {speed:commit ? drag.speed : 0,direct:direct && axis==="x"};
-      release(!commit);
+      release(!commit,event.timeStamp);
       try {
         if (commit) {
           // Keep keyboard focus without painting a ring on touch release.

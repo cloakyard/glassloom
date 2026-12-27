@@ -103,7 +103,9 @@ async function replay({targets,results,conditions,inspect,drag}) {
       const glide = dock.indicator.getAnimations()[0];
       if (glide && glide!==animation) {
         glide.pause();
-        launch = now;
+        // The dock may already have advanced past input delivery lag.
+        // Keep the compositor offset when taking over its frame clock.
+        launch = now-(glide.currentTime ?? 0);
       }
       animation = glide;
       if (glide) {
