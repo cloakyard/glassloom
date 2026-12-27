@@ -9,10 +9,10 @@
 +pub static GLASS_LINK_TRACE: std::sync::OnceLock<unsafe extern "C" fn(u8)> =
 +    std::sync::OnceLock::new();
 +
-+/// Restore the previous layer callback path for the paired measurement.
++/// Only the single-window probe may retain the link during a transaction.
 +#[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
 +#[doc(hidden)]
-+pub static GLASS_RECREATE_LINK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++pub static GLASS_REUSE_LINK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
 
 --- a/src/platform/mac/display_link.rs
 +++ b/src/platform/mac/display_link.rs
@@ -32,33 +32,35 @@
          self.stop().log_err();
 --- a/src/platform/mac/window.rs
 +++ b/src/platform/mac/window.rs
-@@ -2306,3 +2306,21 @@
+@@ -2306,3 +2306,23 @@
          }
 -        lock.stop_display_link();
-+        // Both paths run on the main thread. The callback is already
-+        // checked out, so a nested tick cannot draw during this transaction.
-+        // Avoid replacing the CVDisplayLink on every ordinary layer hint.
-+        // Live resize, screen and visibility changes retain their own paths.
++        // Keeping the display link running during transaction presentation
++        // can lose entire sequences. Restrict reuse to the explicit probe.
 +        #[cfg(feature = "glass-presentation-trace")]
 +        if let Some(trace) = crate::GLASS_LINK_TRACE.get() {
 +            unsafe { trace(2) };
 +        }
 +        #[cfg(feature = "glass-presentation-trace")]
-+        let recreate = crate::GLASS_RECREATE_LINK.get().copied().unwrap_or(false);
++        let reuse = crate::GLASS_REUSE_LINK.get() == Some(&true)
++            && !cfg!(feature = "macos-blade")
++            && {
++                let resizing: BOOL = unsafe { msg_send![this, inLiveResize] };
++                resizing != YES
++            };
 +        #[cfg(not(feature = "glass-presentation-trace"))]
-+        let recreate = false;
-+        let resizing: BOOL = unsafe { msg_send![this, inLiveResize] };
-+        if recreate || resizing == YES || cfg!(feature = "macos-blade") {
++        let reuse = false;
++        if !reuse {
 +            lock.stop_display_link();
 +        } else {
 +            #[cfg(not(feature = "macos-blade"))]
 +            lock.renderer.pacing.cancel_tracking();
 +        }
          drop(lock);
-@@ -2314,3 +2332,5 @@
+@@ -2314,3 +2334,5 @@
          lock.renderer.set_presents_with_transaction(false);
 -        lock.start_display_link();
-+        if lock.display_link.is_none() {
++        if !reuse || lock.display_link.is_none() {
 +            lock.start_display_link();
 +        }
      }
