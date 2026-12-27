@@ -16,4 +16,7 @@ dirs = {pathlib.Path(m["out_dir"]) for m in map(json.loads, sys.stdin)
 [build] = [d for d in dirs if (d / "stitched_shaders.metal").exists()]
 print(build)
 ')
-exec "$python" scripts/metal-replay.py "$build" "${1:-target/metal-motion}"
+if [[ $# == 0 ]]; then
+    set -- target/metal-motion
+fi
+exec "$python" scripts/metal-replay.py "$build" "$@"

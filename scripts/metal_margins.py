@@ -47,6 +47,12 @@ def check_blit_margins(metal, output):
         check(f"shared-{scale}x", [lens(cx, 319.25, scale, dark=dark, **capsule)
                                    for cx in (245.5, 585.25)])
 
+    # The 1x lens can crop both axes at LOD 3. The 2x lens forces
+    # a full-size texture at LOD 4. Either may start the shared pass.
+    mixed = [lens(245.5, 319.25, 1, **capsule), lens(585.25, 319.25, 2, **capsule)]
+    check("mixed-shallow-first", mixed, size=(824, 632))
+    check("mixed-deep-first", mixed[::-1], size=(824, 632))
+
     # One odd axis at a time. The other uses a nonzero snapshot origin.
     for size in [(831, 640), (832, 639), (832, 640)]:
         check(f"phase-{size[0]}x{size[1]}", [lens(415.5, 319.25, 2, **capsule)],

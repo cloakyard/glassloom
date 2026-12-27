@@ -1,21 +1,35 @@
 """Recompute paired offscreen GPU medians and check the recorded Metal pixel comparisons."""
 import argparse
+from hashlib import sha256
 import json
 import math
 from pathlib import Path
 from statistics import median
 
 MODES = ("untrimmed", "planned")
+MIXED = {"mixed-shallow-first", "mixed-deep-first"}
+MARGINS = {f"{name}-{scale}x" for name in ("capsule", "reflection", "shadow", "shared")
+           for scale in (1, 1.5, 2, 3)} | {
+    "phase-831x640", "phase-832x639", "phase-832x640", "pitch-255", "pitch-271",
+    "top-left", "bottom-right", "shallow", "clear-fractional", "contrast", "layers",
+    "clear-base", "transposed",
+}
 
 
 def summary(rows, margins):
     controls = {"phase-832x640", "pitch-255", "clear-base", "transposed"}
-    assert len(margins) == 29 and controls <= margins.keys(), "Missing stale-margin controls"
+    # The first recording predates the two opposite-order mixed-depth checks.
+    assert margins.keys() in (MARGINS, MARGINS | MIXED), "Incomplete margin matrix"
     for name, item in margins.items():
+        assert item["passes"] == (3 if name == "layers" else 1), name
+        shared = name.startswith("shared-") or name in MIXED
+        assert item["lenses"] == (2 if shared else item["passes"]), name
         w, h = item["size"]
         old, new = item["untrimmed_pixels"], item["copied_pixels"]
         assert 0 < new <= old <= w*h*item["passes"] and (old == new) == (name in controls), name
         assert item["max_error"] == 0 and item["visible_pixels"] > 500, name
+    if MIXED <= margins.keys():
+        assert margins["mixed-shallow-first"] == margins["mixed-deep-first"]
     cases = [(w, mode) for w in (1920, 1918, 3840, 3838) for mode in ("independent", "shared")]
     assert [(r["width"], r["layout"]) for r in rows] == cases, "Incomplete transfer matrix"
     results = []
@@ -37,7 +51,11 @@ def summary(rows, margins):
         results.append(dict(width=width, height=height, layout=r["layout"], copied_pixels=r["copied_pixels"],
                             median_gpu_ms_by_first_draw=medians,
                             faster_pairs=sum(p["planned"] < p["untrimmed"] for p in pairs)))
-    return dict(margin_checks=len(margins), measured_pairs=sum(len(r["gpu_ms"]) for r in rows), runs=results)
+    # Bind every recorded margin and timing to the report, including samples
+    # that would not change the paired medians.
+    digest = sha256(json.dumps([rows, margins], sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    return dict(margin_checks=len(margins), measured_pairs=sum(len(r["gpu_ms"]) for r in rows),
+                samples_sha256=digest, runs=results)
 
 
 def verify(root):

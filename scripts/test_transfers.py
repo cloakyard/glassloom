@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 
 from blit_study import measure, sequence, verify
-from transfer_report import summary
+from transfer_report import MARGINS, MIXED, summary
 
 
 class Transfers(unittest.TestCase):
@@ -19,10 +19,12 @@ class Transfers(unittest.TestCase):
                 self.rows.append(dict(width=width, height=height, layout=layout, passes=passes,
                                       copied_pixels=dict(planned=old if width == 3840 else 64, untrimmed=old),
                                       max_rgb_error=0, gpu_ms=samples))
-        self.margins = {str(i): dict(size=[310, 510], passes=1, untrimmed_pixels=123000,
-                                     copied_pixels=8096, visible_pixels=3000, max_error=0) for i in range(25)}
+        self.margins = {name: dict(size=[310, 510], passes=1, untrimmed_pixels=123000,
+                                   lenses=2 if name.startswith("shared-") or name in MIXED else 1,
+                                   copied_pixels=8096, visible_pixels=3000, max_error=0) for name in MARGINS | MIXED}
+        self.margins["layers"].update(passes=3, lenses=3)
         for name in ("phase-832x640", "pitch-255", "clear-base", "transposed"):
-            self.margins[name] = dict(self.margins["0"], copied_pixels=123000)
+            self.margins[name]["copied_pixels"] = 123000
 
     def test_clock_order_and_offset(self):
         r = summary(self.rows, self.margins)
@@ -38,14 +40,23 @@ class Transfers(unittest.TestCase):
             samples[-1] = old
 
     def test_unexpected_pixel_difference_and_changed_control(self):
-        original = self.margins["0"]
-        for change in (dict(copied_pixels=123000), dict(max_error=1), dict(visible_pixels=0)):
-            self.margins["0"] = dict(original, **change)
+        original = self.margins["top-left"]
+        for change in (dict(copied_pixels=123000), dict(max_error=1), dict(visible_pixels=0),
+                       dict(passes=2), dict(lenses=3)):
+            self.margins["top-left"] = dict(original, **change)
             with self.subTest(change=change), self.assertRaises(AssertionError):
                 summary(self.rows, self.margins)
-        self.margins["0"] = original
+        self.margins["top-left"] = original
         self.rows[4]["copied_pixels"]["planned"] -= 1
         with self.assertRaisesRegex(AssertionError, "aligned"):
+            summary(self.rows, self.margins)
+
+    def test_substituted_case_or_submedian_change_is_detectable(self):
+        digest = summary(self.rows, self.margins)["samples_sha256"]
+        self.margins["top-left"]["copied_pixels"] += 1
+        self.assertNotEqual(digest, summary(self.rows, self.margins)["samples_sha256"])
+        self.margins["alternate"] = self.margins.pop("shared-1x")
+        with self.assertRaisesRegex(AssertionError, "margin matrix"):
             summary(self.rows, self.margins)
 
     def test_live_orders_and_aligned_control(self):

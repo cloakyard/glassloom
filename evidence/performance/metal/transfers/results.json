@@ -1,6 +1,7 @@
 {
   "margin_checks": 29,
   "measured_pairs": 192,
+  "samples_sha256": "9601903f7bedf6ab3675209c0d9d1e0ff7d9e0a15a560ecab8438cbc8c02862d",
   "runs": [
     {
       "width": 1920,
