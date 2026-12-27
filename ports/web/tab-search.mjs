@@ -99,7 +99,8 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     ...tabs.map(layer=>when(layer,row)),
     when(editorLayer(rail,lens.finish),()=>live() && !wide && value>0 && value<1),
     when(trigger.layer,idle),
-    when(editorLayer(field,lens.finish),()=>live() && value>0),
+    {...when(editorLayer(field,lens.finish),()=>live() && value>0),
+      needsFrame:()=>!!frame},
     when(previous.layer,()=>live() && value>=1 && focus<1),
     when(cancel.layer,()=>live() && focus>0),
   ];
@@ -163,6 +164,9 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     semantics();
     const now = clock.input(stamp);
     draw(fold.to(+(stage!=="tabs"),now,reduced.matches),edit.to(+(stage==="editing"),now,reduced.matches));
+    // The first sample is still the rest position. Prime the surface
+    // now so it sees the first displacement on the same display tick.
+    if (frame) invalidate();
     if (next==="editing") {
       if (owner!==input) input.focus({preventScroll:true});
     } else if (restore && (root.contains(owner) || owner===doc.body || next==="selected"))

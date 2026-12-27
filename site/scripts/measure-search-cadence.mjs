@@ -1,0 +1,114 @@
+// Observe the live, packaged dock on its own clock. This is a browser
+// update and queue trace. GPU completion and scanout require other probes.
+import assert from "node:assert/strict";
+import {fileURLToPath} from "node:url";
+import {readFile} from "node:fs/promises";
+import {launch,openScene} from "./inspect/browser.mjs";
+import {verifyAdapter} from "./inspect/adapter.mjs";
+import {build,sources} from "./inspect/package.mjs";
+
+function observe() {
+  const bar = document.querySelector(".bar");
+  let active, idle;
+  const submit = GPUQueue.prototype.submit;
+  GPUQueue.prototype.submit = function(...args) {
+    const value = submit.apply(this,args);
+    if (active) active.submits.push(performance.now());
+    if (idle) idle.count++;
+    return value;
+  };
+  // Style mutations are batched until the end of the callback. Ignore
+  // layout-only changes and avoid forcing style or geometry reads.
+  const coordinates = ()=>["fold","edit","pull"].map(key=>+bar.style.getPropertyValue("--gl-search-"+key));
+  let previous = coordinates();
+  new MutationObserver(()=>{
+    const next = coordinates();
+    if (active && next.some((value,i)=>value!==previous[i])) active.updates.push(performance.now());
+    previous = next;
+  }).observe(bar,{attributes:true,attributeFilter:["style"]});
+  bar.addEventListener("click",()=>{
+    active = {at:performance.now(),updates:[],submits:[]};
+  },true);
+  return async stage=>{
+    if (!active) throw Error("Missing click");
+    const until = async ms=>{
+      const deadline = performance.now()+ms;
+      while (performance.now()<deadline) await new Promise(requestAnimationFrame);
+    };
+    await until(1000);
+    const run = active;
+    active = null;
+    if (bar.dataset.glTabSearch!==stage || !run.updates.length || !run.submits.length ||
+        !coordinates().every((v,i)=>v===[Number(stage!=="tabs"),Number(stage==="editing"),0][i]))
+      throw Error("Incomplete "+stage+" transition");
+    idle = {count:0};
+    await until(250);
+    const count = idle.count;
+    idle = null;
+    const relative = values=>values.map(t=>Math.round((t-run.at)*10)/10);
+    return {updates:relative(run.updates),submits:relative(run.submits),idle:count};
+  };
+}
+
+// Never include the intentional gap between two separate gestures.
+function intervals(phases,key) {
+  const times=phases.map(p=>p[key]);
+  const gaps=times.flatMap(t=>t.slice(1).map((n,i)=>Math.round((n-t[i])*10)/10)).sort((a,b)=>a-b);
+  assert(gaps.length>0);
+  const percentile=p=>gaps[Math.ceil(p*gaps.length)-1];
+  return {events:times.reduce((total,t)=>total+t.length,0),p50:percentile(.5),p95:percentile(.95),
+    max:percentile(1),over25:gaps.filter(n=>n>25).length};
+}
+function summarize(report) {
+  for (const device of report.devices) {
+    const {cycles}=device;
+    device.summary={};
+    for (const name of ["selected","editing","tabs"]) {
+      const phases=cycles.map(c=>c[name]);
+      device.summary[name]={updates:intervals(phases,"updates"),submits:intervals(phases,"submits"),
+        idleSubmits:phases.reduce((n,p)=>n+p.idle,0)};
+    }
+    console.error(device.viewport.width,JSON.stringify(device.summary));
+  }
+  // Keep each phase's raw samples on one line.
+  console.log(JSON.stringify(report,null,2).replace(/\[\s+[\d.,\s]+\]/g,values=>values.replace(/\s/g,"")));
+}
+if (process.argv[2]==="--summarize") {
+  summarize(JSON.parse(await readFile(process.argv[3],"utf8")));
+} else {
+  summarize(await measure());
+}
+
+async function measure() {
+  const root = fileURLToPath(new URL("../../",import.meta.url));
+  const bundle = await build(await sources(root));
+  const browser = await launch("hardware");
+  const report = {module:bundle.version,build:bundle.id,chromium:browser.version(),devices:[]};
+  try {
+    for (const [width,height,scale] of [[402,874,3],[820,1180,2]]) {
+      const viewport = {width,height};
+      const host = await openScene(browser,{scene:"coast/search",scenario:"submit",viewport,scale,
+        appearance:"light",adapter:"hardware",renderer:"webgpu"},bundle,bundle.id);
+      const {page} = host;
+      try {
+        await page.waitForSelector('#coast[data-renderer="WebGPU"]');
+        const adapter = await verifyAdapter(page,"hardware");
+        const read = await page.evaluateHandle(observe);
+        const cycles = [];
+        for (let i=0;i<4;i++) {
+          const phases = {};
+          for (const [stage,selector] of [["selected","[data-gl-search-field] button"],["editing","#coast-query"],["tabs","[data-gl-search-close]"]]) {
+            await page.locator(selector).tap();
+            phases[stage] = await read.evaluate((finish,stage)=>finish(stage),stage);
+            assert.equal(await page.locator("#coast").getAttribute("data-renderer"),"WebGPU");
+          }
+          if (i>0) cycles.push(phases);
+        }
+        assert.deepEqual(adapter,await verifyAdapter(page,"hardware"));
+        assert.equal(host.errors+host.blocked,0);
+        report.devices.push({viewport,scale,adapter,cycles});
+      } finally { await host.context.close(); }
+    }
+  } finally { await browser.close(); }
+  return report;
+}

@@ -22,6 +22,25 @@ The native measurements follow thresholded image outlines. DOM bounds omit refra
 
 The same test checks touch and keyboard behavior at 402 × 874 and 820 × 1180. On the tablet, tapping non-focusable art must release the input before the browser handles the tap. A tap on another field must let that field take focus. From the restored tab row, ArrowLeft in right-to-left layout selects the next tab and dismisses Search. The controlled 60 and 120 Hz clocks also interrupt the launch at 16.7 ms, during the easing interval.
 
+## Glass submission cadence
+
+On a Mac with Apple M2 Max, the tablet Search control moved across the toolbar in 33 sampled steps, but its refracted layer drew only 17 times. A translation leaves the size unchanged. The browser therefore sent no resize signal. When the animation ran before an already scheduled surface paint, that paint consumed the latest request. A moving layer can now request a geometry check for the next display tick. The first press also schedules a paint alongside the first movement.
+
+The [previous](queue-before.json) and [current](queue.json) WebGPU traces cover three measured repetitions per viewport after one warmup. The table counts style updates and GPU queue submissions during the one second after each click. Intervals exclude gaps between gestures. Each idle window starts after the measured second and lasts at least 250 ms.
+
+| Viewport and action | Previous submits / updates | Current submits / updates | Median submit gap before → after | p95 gap before → after |
+| --- | ---: | ---: | ---: | ---: |
+| 402 × 874 at 3×, select | 95 / 98 | 99 / 99 | 16.6 → 16.6 ms | 18.2 → 17.5 ms |
+| Phone, edit | 30 / 33 | 33 / 33 | 16.6 → 16.7 ms | 17.1 → 17.3 ms |
+| Phone, close | 75 / 75 | 75 / 75 | 16.7 → 16.7 ms | 18.2 → 17.2 ms |
+| 820 × 1180 at 2×, select | 51 / 99 | 99 / 99 | 33.3 → 16.7 ms | 33.6 → 17.0 ms |
+| Tablet, edit | 30 / 33 | 33 / 33 | 16.6 → 16.6 ms | 16.9 → 17.0 ms |
+| Tablet, close | 75 / 75 | 75 / 75 | 16.7 → 16.7 ms | 17.0 → 17.2 ms |
+
+The revised app submitted 414 times for 414 position updates and zero times across 18 idle windows. The first tablet submission after selecting Search moved from 33.4–33.6 ms to 16.6–17.0 ms. Some short intervals varied between runs. The extra renders during travel increase active GPU work. The [controlled clock regression](../../../../site/scripts/test-inspection.mjs) checks WebGPU submissions and WebGL 2 drawing at eight successive steps per rate, followed by rest, at simulated 60 and 120 Hz.
+
+Both measurements used headless Chromium 161.0.8219.4 with synthetic taps, macOS 27.3.1 and an Apple Metal 3 adapter confirmed on the active canvas. The [probe](../../../../site/scripts/measure-search-cadence.mjs) observes spring coordinates and timestamps calls to the WebGPU queue. It does not measure GPU completion, pixels presented to the display, physical touch latency or SwiftUI performance. The measurements were taken during other development tests and need repetition on isolated phone and tablet hardware.
+
 ## Reproduce
 
 From the repository root, install the test dependencies once and run the public package test.
@@ -34,3 +53,11 @@ node site/scripts/test-tab-search.mjs --trajectory target/search-trajectory.json
 ```
 
 The test builds a temporary Web package by default. Set `GLASSLOOM_WEB_PACKAGE` to an existing unpacked package directory to reuse that build. Omit `--trajectory` to print the measurements without writing a report.
+
+On a machine with hardware WebGPU, capture real browser timestamps or recalculate summaries from a saved trace. The timing probe launches its own browser without a server.
+
+```sh
+node site/scripts/measure-search-cadence.mjs > target/queue.json
+node site/scripts/measure-search-cadence.mjs --summarize target/queue.json
+node --test --test-name-pattern 'moving tablet search' site/scripts/test-inspection.mjs
+```

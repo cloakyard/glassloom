@@ -311,6 +311,47 @@ test("the editor cannot pass with broken selection or an occluded destination",a
   }
 });
 
+test("a moving tablet search lens submits every step and stops at rest",async t => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  for (const renderer of ["webgpu","webgl"]) for (const hz of [60,120]) {
+    const config = {...options,scene:"coast/search",scenario:"back",renderer,viewport:{width:820,height:600},scale:1};
+    const host = await openScene(browser,config,bundle,bundle.id);
+    try {
+      const backend = renderer==="webgpu" ? "WebGPU" : "WebGL 2";
+      await host.page.waitForSelector('#coast[data-renderer="'+backend+'"]');
+      const trace = await host.page.evaluate(async ({hz,renderer})=>{
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        const frames=new Map();
+        let id=0, count=0;
+        const [api,method] = renderer==="webgpu"
+          ? [GPUQueue.prototype,"submit"] : [WebGL2RenderingContext.prototype,"drawArrays"];
+        const draw=api[method];
+        api[method]=function(...args) { count++; return draw.apply(this,args); };
+        // Each callback sees the same timestamp. New callbacks cannot
+        // run until the next frame, as in the browser's native loop.
+        window.requestAnimationFrame=fn=>{frames.set(++id,fn);return id;};
+        window.cancelAnimationFrame=n=>frames.delete(n);
+        document.querySelector("[data-gl-search-field] button").click();
+        const start=performance.now();
+        function tick(ms) {
+          count=0;
+          const queued=[...frames.values()];
+          frames.clear();
+          for (const fn of queued) fn(start+ms);
+          return count;
+        }
+        const submits=Array.from({length:8},(_,i)=>tick((i+1)*1000/hz));
+        tick(1500);
+        // GL uses several draw calls to render one frame.
+        const drawn=submits.map(n=>renderer==="webgpu" ? n===1 : n>0);
+        return {drawn,idle:tick(2000),remaining:frames.size};
+      },{hz,renderer});
+      assert.deepEqual(trace,{drawn:Array(8).fill(true),idle:0,remaining:0},renderer+" "+hz+" Hz");
+    } finally { await host.context.close(); }
+  }
+});
+
 test("a lost Search submission cannot pass without restoring the previous tab",async t => {
   const browser = await launch();
   t.after(() => browser.close());
