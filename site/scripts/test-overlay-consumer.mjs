@@ -423,7 +423,8 @@ export async function checkOverlay(page, src, backend) {
         const timer = setTimeout(() => fail(Error("No "+backend+" frame")),10000);
         resolve = data => { clearTimeout(timer); ok(data); };
         reject = fail;
-        if (geometryOnly === "layout") surface.invalidateLayout();
+        if (typeof geometryOnly === "function") geometryOnly();
+        else if (geometryOnly === "layout") surface.invalidateLayout();
         else if (geometryOnly) scroll();
         else surface.invalidate();
       })};
@@ -897,6 +898,33 @@ export async function checkOverlay(page, src, backend) {
         } finally {
           proto.getError = getError;
         }
+      }
+      // Wait for real DOM notifications. A manual invalidation would
+      // conceal a lens left behind when an inner pane scrolls or when
+      // padding changes without changing the observed content size.
+      const pane = host.appendChild(document.createElement("div"));
+      pane.style.cssText = "position:fixed;inset:0;width:280px;height:140px;box-sizing:border-box;overflow:auto";
+      pane.innerHTML = '<div style="height:400px;padding:52px 20px"><div style="box-sizing:content-box;width:80px;height:44px"></div></div>';
+      const target = pane.firstChild.firstChild;
+      const layers = [{target:pane,material:() => ({radius:18,strength:.3})},
+        {target,material:() => ({radius:22,strength:.5})}];
+      reference.surface.setLayout({layers});
+      candidate.surface.setLayout({layers,scrollSource:host});
+      // Drain the initial observations before changing the projection.
+      for (let i=0;i<4;i++) await new Promise(requestAnimationFrame);
+      let previous = await reference.draw();
+      for (const change of [
+        () => { pane.scrollTop = 30; },
+        () => { target.style.paddingRight = "40px"; },
+        () => { target.style.borderTop = "8px solid transparent"; },
+        () => { pane.scrollTop = 0; },
+        () => { pane.style.paddingLeft = "30px"; },
+      ]) {
+        const actual = await candidate.draw(change);
+        const expected = await reference.draw();
+        if (expected.every((v,i) => v === previous[i])) throw Error("No visible geometry change");
+        if (!expected.every((v,i) => v === actual[i])) throw Error(backend+" missed a pane update");
+        previous = expected;
       }
       candidate.surface.setBackdrop(null);
       if (candidate.art.width !== 1 || candidate.art.height !== 1) throw Error("Retained revoked art");

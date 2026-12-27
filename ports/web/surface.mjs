@@ -585,9 +585,17 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     schedule();
     return true;
   }
-  const observer = new ResizeObserver(scheduleGeometry);
-  observer.observe(art);
-  for (const anchor of layers) observer.observe(anchor.target);
+  // A padding change can grow the glass edge without resizing the
+  // content, or move child lenses inside a fixed border box. One observer
+  // can only watch one box per target. Both coalesce into the same frame.
+  const content = new ResizeObserver(scheduleGeometry);
+  const borders = new ResizeObserver(scheduleGeometry);
+  function observe(target) {
+    content.observe(target);
+    borders.observe(target,{box:"border-box"});
+  }
+  observe(art);
+  for (const anchor of layers) observe(anchor.target);
   const events = new AbortController();
   const options = {signal: events.signal};
   // Canvas 2D can lose its backing store independently of the GPU. Do
@@ -638,7 +646,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   }
   followDisplay();
   win.addEventListener("resize", scheduleGeometry, options);
-  scrollSource?.addEventListener("scroll", scheduleGeometry, {passive:true});
+  // Element scroll events do not bubble. Capture inside the registered
+  // viewport so nested panes can move lenses without moving the viewport.
+  const scrollOptions = {passive:true,capture:true};
+  scrollSource?.addEventListener("scroll", scheduleGeometry, scrollOptions);
   // A panel replacement or budget change doesn't change the canvas context.
   // Keep the renderer, its pending setup, and any valid keyed artwork alive.
   function setLayout(next) {
@@ -676,18 +687,21 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     followDisplay();
     maxBackdropPixels = budget;
     if (scroll !== scrollSource) {
-      scrollSource?.removeEventListener("scroll",scheduleGeometry);
+      scrollSource?.removeEventListener("scroll",scheduleGeometry,scrollOptions);
       scrollSource = scroll;
-      scrollSource?.addEventListener("scroll",scheduleGeometry,{passive:true});
+      scrollSource?.addEventListener("scroll",scheduleGeometry,scrollOptions);
     }
     if (stack !== layers) {
       const old = layers;
       layers = stack;
       const targets = new Set(stack.map(layer => layer.target));
       for (const {target} of old) {
-        if (target !== art && !targets.has(target)) observer.unobserve(target);
+        if (target !== art && !targets.has(target)) {
+          content.unobserve(target);
+          borders.unobserve(target);
+        }
       }
-      for (const target of targets) observer.observe(target);
+      for (const target of targets) observe(target);
       foreground?.clear();
       // Don't leave a stale lens over a detached tool. The next paint
       // decides whether to reuse or release the current frame textures.
@@ -738,8 +752,9 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       if (events.signal.aborted) return;
       paintBackdrop = backdropKey = undefined;
       events.abort();
-      scrollSource?.removeEventListener("scroll",scheduleGeometry);
-      observer.disconnect();
+      scrollSource?.removeEventListener("scroll",scheduleGeometry,scrollOptions);
+      content.disconnect();
+      borders.disconnect();
       unsubscribe?.();
       paused = true;
       renderer?.destroy();
