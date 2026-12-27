@@ -63,11 +63,19 @@ When the probe held each position for four callbacks, all 288 choices matched by
 
 ### Search preview recheck
 
-The [new sweep](search-cadence.json) used the extracted ZIP `483caf580053` on the M2 Max, with Chromium 161.0.8219.4 and WebKit 27.2. The full settled contrast report matched [the earlier report](contrast.json) except for the module identifier. All 240 static cases and 112 edge stops passed. No fully covered glyph pixel fell below 4.5∶1.
+The [Search sweep](search-cadence.json) used the extracted ZIP `483caf580053` on the M2 Max, with Chromium 161.0.8219.4 and WebKit 27.2. The full settled contrast report matched [the earlier report](contrast.json) except for the module identifier. All 240 static cases and 112 edge stops passed. No fully covered glyph pixel fell below 4.5∶1.
 
 When the boundary moved on every callback, **120 of 288** choices differed from the settled choices. Chromium WebGL 2 in dark appearance accounted for 32 of 36 observations in that condition. When the probe held each position for four callbacks, 96 choices differed on the first, 48 on the second and zero on the third and fourth. No extra reads followed recovery. Simulator and consumer tests ran concurrently. The sweep shows that lag persists and depends on scheduling. It cannot isolate a performance change between builds.
 
 The pixel test measures settled frames. It excludes antialiased edges, transitions between reads, touch and pointer input, oversized labels, accessibility overrides, other scales and physical screen output. It establishes neither a contrast guarantee for arbitrary content nor visual parity with native controls.
+
+### Close preview recheck
+
+On the M2 Max, the [extracted preview](close-cadence.json) `15a23751e799` reproduced the settled report except for the module identifier. With label adaptation enabled, 240 static cases and 112 edge stops passed across Chromium 161 and WebKit 27.2 in both appearances. The minimum ratios were 4.9225∶1 and 5.1727∶1 respectively. The panel-level option missed 80 static cases. Use individual label bounds for text on varied backgrounds.
+
+**A moving background still exposes readback lag.** With a new position every callback, 132 of 288 observations differed from the settled choice, compared with 120 previously. Chromium WebGPU accounted for 65 of the differences, up from 33. Chromium WebGL 2 went from 45 to 25. Both WebKit counts stayed the same. When each position lasted four callbacks the differences were 96, 51, 0 and 0. No reads followed recovery. Other tests ran concurrently and these counts vary with scheduling.
+
+For the separate case of a moving label over a fixed scene, the [two extracted previews](close-label.json) reproduced every color choice from the isolated experiment below. That experiment changes the order in which an active layer and a WebGL 2 readback can run. It does not cover a host repainting the background on every callback.
 
 ### Moving a label over fixed glass
 
