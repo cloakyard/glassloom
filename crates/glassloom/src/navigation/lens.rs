@@ -450,6 +450,13 @@ impl Motion {
             .position(|b| b.contains(&p) && p.x < b.right() && p.y < b.bottom())
     }
 
+    // The half-open layout bounds identify one tab. Check that same hitbox
+    // for clipping and occlusion, including overlays added during a drag.
+    fn mouse_target(&self, at: Position, hits: &[Hitbox], window: &Window) -> Option<usize> {
+        self.target(at)
+            .filter(|&i| hits[i].is_hovered_at(at, window))
+    }
+
     fn start(&mut self, now: Instant) {
         self.leg = self.last.map(|frame| (now, frame));
     }
@@ -580,8 +587,8 @@ impl Motion {
         } else {
             self.cancel(now);
         }
-        // Same-tab mouse clicks still follow GPUI's native click path.
-        next.filter(|&i| grip.touch || i != grip.index)
+        // A same-origin click and a cross-tab drag both need a live grip.
+        next
     }
 
     fn finish_action(&mut self, at: Option<Position>, now: Instant) -> Option<(usize, bool)> {
@@ -1328,10 +1335,8 @@ impl BarLens {
                     if !phase.bubble() || e.button != MouseButton::Left || w.is_touch_tap() {
                         return;
                     }
-                    if let Some(index) = targets
-                        .borrow()
-                        .iter()
-                        .position(|hit| hit.is_hovered_at(e.position, w))
+                    if let Some(index) =
+                        down.read(cx).mouse_target(e.position, &targets.borrow(), w)
                     {
                         down.update(cx, |s, cx| {
                             s.begin(index, e.position, false, Instant::now());
@@ -1378,12 +1383,18 @@ impl BarLens {
                 );
                 let mouse = state.clone();
                 let done = release.clone();
+                let targets = hits.clone();
                 w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
                     if phase.capture()
                         && e.button == MouseButton::Left
+                        && !w.is_touch_tap()
                         && mouse.read(cx).grip.is_some_and(|g| !g.touch)
                     {
-                        done(&mouse, Some(e.position), w, cx);
+                        let at = mouse
+                            .read(cx)
+                            .mouse_target(e.position, &targets.borrow(), w)
+                            .map(|_| e.position);
+                        done(&mouse, at, w, cx);
                     }
                 });
                 w.on_mouse_event(move |e: &TouchDragEvent, phase, w, cx| {
@@ -1654,6 +1665,40 @@ mod tests {
             ],
             ..Motion::default()
         }
+    }
+
+    #[test]
+    fn canceled_mouse_grip_ignores_late_release_until_a_fresh_press() {
+        let mut s = two_tabs();
+        let map = s.boxes[1].center();
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        s.sample(start, GlassTabLens::default());
+        s.begin(1, map, false, start);
+        // MouseMove without the left button, or window deactivation.
+        s.cancel(at(20));
+        assert_eq!(s.finish_action(Some(map), at(30)), None);
+        s.begin(1, map, false, at(40));
+        assert_eq!(s.finish_action(Some(map), at(50)), Some((1, true)));
+        assert_eq!(s.finish_action(Some(map), at(60)), None);
+    }
+
+    #[test]
+    fn mouse_release_focuses_live_tabs_and_only_selects_a_changed_destination() {
+        let mut s = two_tabs();
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let current = s.boxes[0].center();
+        let other = s.boxes[1].center();
+        let gap = point(s.boxes[0].right(), current.y);
+        s.sample(start, GlassTabLens::default());
+        s.begin(0, current, false, start);
+        assert_eq!(s.finish_action(Some(current), at(10)), Some((0, false)));
+        s.begin(1, other, false, at(20));
+        assert_eq!(s.finish_action(Some(gap), at(30)), None);
+        s.begin(0, current, false, at(40));
+        s.track(other, at(50));
+        assert_eq!(s.finish_action(Some(other), at(60)), Some((1, true)));
     }
 
     #[test]

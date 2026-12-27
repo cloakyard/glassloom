@@ -343,7 +343,10 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
                     .when(!chosen && !lens.moving, |d| {
                         d.hover(|h| h.bg(rgba(0x7482942b)))
                     })
-                    .on_click(move |_, w, cx| {
+                    .on_click(move |event, w, cx| {
+                        if lens_owns_click(event, w.is_touch_tap()) {
+                            return;
+                        }
                         focus(&stop, w, cx);
                         if !chosen {
                             press(key.clone(), w, cx);

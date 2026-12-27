@@ -126,6 +126,12 @@ impl<K> GlassTab<K> {
 
 type Select<K> = Rc<dyn Fn(K, &mut Window, &mut App)>;
 
+// A GPUI click may still arrive after the lens canceled a mouse drag.
+// Keep keyboard, accessibility and promoted taps on the normal click path.
+fn lens_owns_click(event: &gpui::ClickEvent, touch_tap: bool) -> bool {
+    matches!(event, gpui::ClickEvent::Mouse(_)) && !touch_tap
+}
+
 /// Centered desktop tabs. The first occurrence of each key wins. An absent
 /// selection leaves the body empty in the standard view. Adding sections or a
 /// bottom accessory opts into the glass tab bar and its visible-key fallback.
@@ -230,6 +236,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
                 lens::BarLens::new(&self.id, &keys, current, self.lens, self.elasticity, w, _cx)
             });
         let moving = lens.as_ref().is_some_and(|lens| lens.moving);
+        let has_lens = lens.is_some();
         let fill = rgb(if night { 0x393939 } else { 0xdedede });
         let mut bar = bar.relative();
         bar = if let Some(lens) = &lens {
@@ -269,7 +276,12 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
                 })
                 .when(!selected, |d| {
                     d.when(!moving, |d| d.hover(|h| h.bg(rgba(0x80808018))))
-                        .on_click(move |_, w, cx| select(pointer_key.clone(), w, cx))
+                        .on_click(move |event, w, cx| {
+                            // With no visible selection the flat bar has no lens.
+                            if !has_lens || !lens_owns_click(event, w.is_touch_tap()) {
+                                select(pointer_key.clone(), w, cx);
+                            }
+                        })
                 });
             #[cfg(gpui_accesskit)]
             let item = item
@@ -338,6 +350,15 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_physical_mouse_clicks_belong_to_the_tab_lens() {
+        let mouse = gpui::ClickEvent::Mouse(Default::default());
+        let keyboard = gpui::ClickEvent::Keyboard(Default::default());
+        assert!(lens_owns_click(&mouse, false));
+        assert!(!lens_owns_click(&mouse, true));
+        assert!(!lens_owns_click(&keyboard, false));
+    }
 
     #[test]
     fn repeated_routes_and_replacement_do_not_need_clone_or_default() {
