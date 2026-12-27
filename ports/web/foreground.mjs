@@ -10,7 +10,7 @@ let linear;
 
 const backing = "data-gl-contrast-backing";
 
-function ink(data, sample, bgra, previous, packed) {
+function ink(data, sample, bgra, packed) {
   linear ??= Float64Array.from({length:256}, (_, byte) => {
     const v = byte / 255;
     return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
@@ -38,8 +38,8 @@ function ink(data, sample, bgra, previous, packed) {
   // narrow overlap around middle gray so a noisy pixel cannot flash text.
   const black = (low + .05) / .05, white = 1.05 / (high + .05);
   const dark = black === white ? total / count + .05 > Math.sqrt(.0525) : black > white;
-  const color = previous && Math.min(black, white) >= 4.5 ? previous : dark ? "black" : "white";
-  return {color, face: Math.max(black, white) < 4.5 ? (dark ? "light" : "dark") : null};
+  return {color:dark ? "black" : "white", either:Math.min(black, white) >= 4.5,
+    face:Math.max(black, white) < 4.5 ? (dark ? "light" : "dark") : null};
 }
 
 function contains(rect, x, y) {
@@ -103,9 +103,28 @@ function changedGlass(before, after) {
   return changes;
 }
 
+function samePoints(a,b) {
+  if (a === b) return true;
+  if (a.width || b.width) return a.width === b.width && a.height === b.height && a.x === b.x && a.y === b.y;
+  return a.every(([x,y],i) => x === b[i][0] && y === b[i][1]);
+}
+
+// Only a host that gives recurring artwork an immutable identity may
+// opt in. Retain decisions and sample coordinates, never artwork, DOM
+// nodes or GPU resources. A different glass stack starts a fresh history.
+function historyFor(prior, painting, layers, width, height, count) {
+  const key = painting?.key;
+  if (count > 64 || layers.length > 64 || painting?.edges ||
+      !(typeof key === "boolean" || Number.isFinite(key) || (typeof key === "string" && key.length <= 256)) ||
+      layers.some(layer=>layer.image)) return;
+  if (prior && prior.width === width && prior.height === height && prior.dark === painting.dark &&
+      prior.layers.length === layers.length && layers.every((layer,i)=>sameLayer(prior.layers[i],layer))) return prior;
+  return {layers, width, height, dark:painting.dark, entries:[]};
+}
+
 export function trackForeground(schedule) {
   const managed = new Map();
-  let previous, pending, storage, timer;
+  let previous, pending, storage, timer, history;
 
   function setBacking(el, face) {
     if (face === null) el.removeAttribute(backing);
@@ -125,6 +144,16 @@ export function trackForeground(schedule) {
     style.setProperty("color", color, saved.priority);
     saved.ink = color;
   }
+  function applyChoice(el, choice) {
+    if (!choice) { restore(el); return; }
+    const saved = managed.get(el);
+    const state = saved ?? {original:el.getAttribute(backing), face:null};
+    const {color, face, either} = choice;
+    if (face !== state.face) setBacking(el, face ?? state.original);
+    applyInk(el.style, state, either && saved?.ink ? saved.ink : color);
+    state.face = face;
+    managed.set(el, state);
+  }
   function restore(el) {
     const saved = managed.get(el);
     if (saved && ownsInk(el.style, saved)) el.style.setProperty("color", saved.color, saved.priority);
@@ -135,7 +164,7 @@ export function trackForeground(schedule) {
   }
   function clear() {
     const request = pending;
-    pending = previous = undefined;
+    pending = previous = history = undefined;
     clearTimeout(timer);
     request?.cancel?.();
     storage?.release();
@@ -157,7 +186,7 @@ export function trackForeground(schedule) {
     }
     return storage;
   }
-  function inspect(targets, area, painting, boxes, timeout) {
+  function inspect(targets, area, painting, boxes, timeout, remember) {
     if (!targets) { clear(); return; }
     return (batches, width, height, current) => {
       const layers = batches.flatMap(batch => batch.layers);
@@ -168,7 +197,7 @@ export function trackForeground(schedule) {
         if (labels.has(el)) continue;
         const box = boxes?.get(el) ?? el.getBoundingClientRect();
         if (current && !current()) return;
-        if (!box.width || !box.height) continue;
+        if (!el.isConnected || !box.width || !box.height) continue;
         const pixels = samplePoints(box, area, width, height, layers, previous?.labels.get(el),
           el.classList.contains("gl-legible"));
         if (pixels) labels.set(el, pixels);
@@ -192,6 +221,20 @@ export function trackForeground(schedule) {
           continue;
         }
         sampled.push(el);
+      }
+      if (remember) history = historyFor(history, painting, layers, width, height, labels.size);
+      const entries = history?.entries;
+      const points = entries && sampled.length === labels.size ? [...labels.values()] : undefined;
+      if (points) {
+        const hit = entries.find(item=>Object.is(item.key,painting.key) && item.points.length===points.length &&
+          points.every((pixels,i)=>samePoints(pixels,item.points[i])));
+        if (hit) {
+          // A slower transfer must never overwrite a more recent hit.
+          if (pending) { pending.obsolete = true; pending.dirty = false; }
+          previous = {painting,labels,layers};
+          sampled.forEach((el,i)=>applyChoice(el,hit.choices[i]));
+          return;
+        }
       }
       // One transfer per surface at a time. Coalesce motion, including a
       // final invalidation that arrives before the previous read completes.
@@ -237,28 +280,38 @@ export function trackForeground(schedule) {
       // spend time in the driver. Expiration stops fence polling and
       // restores host styles without scheduling a retry loop.
       function submitted() {
-        if (timeout && pending === request) timer = setTimeout(() => { if (pending === request) clear(); }, timeout);
+        if (timeout && pending === request) timer = setTimeout(() => {
+          if (pending !== request) return;
+          request.cancel?.();
+          request.finish();
+        }, timeout);
       }
       const request = {copies, size, submitted, reserve: (owner, allocate) => reserve(owner, size, allocate), finish(data, bgra = false, packed = false) {
         if (pending !== request) return;
         pending = undefined;
         clearTimeout(timer);
-        if (!data) { clear(); return; }
+        // A timeout or device error retires the staging area too. Do
+        // not restore host styles over a newer, already applied hit.
+        if (!data) {
+          if (!request.obsolete) { clear(); return; }
+          storage?.release();
+          storage = undefined;
+        }
         if (request.dirty) schedule();
+        if (request.obsolete) return;
+        const choices = points && !request.dirty && entries === history?.entries ? [] : undefined;
         for (let i = 0; i < sampled.length; i++) {
           const el = sampled[i];
           if (!labels.has(el)) continue; // Retired during the transfer.
           if (!el.isConnected) { labels.delete(el); restore(el); continue; }
           if (request.stale && request.stale.has(el)) { labels.set(el, null); continue; }
-          const saved = managed.get(el);
-          const choice = ink(data, indices[i], bgra, saved?.ink, packed);
-          if (!choice) { restore(el); continue; }
-          const {color, face} = choice;
-          const state = saved ?? {original:el.getAttribute(backing), face:null};
-          if (face !== state.face) setBacking(el, face ?? state.original);
-          applyInk(el.style, state, color);
-          state.face = face;
-          managed.set(el, state);
+          const choice = ink(data, indices[i], bgra, packed);
+          applyChoice(el,choice);
+          choices?.push(choice);
+        }
+        if (choices && choices.length === points.length) {
+          if (entries.length === 16) entries.shift();
+          entries.push({key:painting.key, points, choices});
         }
       }};
       pending = request;

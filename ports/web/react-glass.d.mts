@@ -42,6 +42,8 @@ export function useEditorGlass(options: {
   adaptiveForeground?: boolean | readonly RefObject<HTMLElement | null>[];
   /** Deadline for the next label read in milliseconds. Default 2000. Zero disables the deadline. */
   foregroundTimeoutMs?: number;
+  /** Reuse contrast on recurring immutable backdrop keys. Off by default. */
+  foregroundHistory?: boolean;
   pixelRatio?: number;
   /** Maximum backdrop pixels, independent of the CSS size. Defaults to 4096 × 4096. */
   maxBackdropPixels?: number;

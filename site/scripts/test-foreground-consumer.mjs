@@ -364,6 +364,55 @@ export async function checkForeground(page, src, backend) {
         changes.disconnect();
         reader[read] = originalRead;
       }
+      // Revisit known photos before the latest GPU read is ready.
+      // Reuse requires the same pixels, glass and authorization.
+      surface.setLayout({foregroundHistory:true});
+      key = 0;
+      await check("white","black","first photo for contrast history");
+      key = 1;
+      await check("black","white","second photo for contrast history");
+      const completed = copies;
+      key = 0;
+      surface.invalidate(); await tick();
+      if (north.style.color !== "white" || south.style.color !== "black" || copies !== completed)
+        throw Error("Expected an immediate contrast history hit");
+      let unblock, blocked = false;
+      reader[read] = function(...args) {
+        blocked = true;
+        if (gl) return this.TIMEOUT_EXPIRED;
+        return Promise.all([originalRead.apply(this,args),new Promise(done=>unblock=done)]);
+      };
+      try {
+        key = 2;
+        surface.invalidate();
+        await wait(()=>blocked,"pending transfer over a new key");
+        const queued = copies;
+        key = 1;
+        surface.invalidate(); await tick();
+        if (copies !== queued || north.style.color !== "black" || south.style.color !== "white")
+          throw Error("An in-flight read blocked a known photo");
+      } finally {
+        reader[read] = originalRead;
+        unblock?.();
+      }
+      await tick(); await tick();
+      if (north.style.color !== "black" || south.style.color !== "white") throw Error("Late color overrode history");
+      // Moving a label even on a previously sampled photo is a miss.
+      const beforeHistoryMove = copies;
+      key = 0;
+      north.style.top = "75px";
+      await check("black","black","same photo at new coordinates");
+      if (copies === beforeHistoryMove) throw Error("Old label bounds reused");
+      north.style.top = "8px";
+      key = 1;
+      strength = .1;
+      const beforeMaterial = copies;
+      await check("black","white","different material");
+      if (copies === beforeMaterial) throw Error("Old glass material reused");
+      strength = 0;
+      surface.setLayout({foregroundHistory:false});
+      if (!restored() || live.size) throw Error("History opt-out retained label styles or storage");
+      await check("black","white","new read after history opt-out");
       // A layer used as its own label should share one measurement. The
       // independently positioned children above still moved across the art.
       labels = true;

@@ -27,7 +27,7 @@ function editorLayers(view) {
 
 export function useEditorGlass({art,canvas,layers,scrollSource,backdrop,
   strength,opaque = false,suspended = false,pixelRatio,maxBackdropPixels,startupTimeoutMs,
-  appearance,increaseContrast = false,adaptiveForeground = false,foregroundTimeoutMs,onState}) {
+  appearance,increaseContrast = false,adaptiveForeground = false,foregroundTimeoutMs,foregroundHistory = false,onState}) {
   const active = useRef(null), authorized = useRef(null);
   const [revoked] = useState(() => new WeakSet());
   const controls = useMemo(() => ({
@@ -71,11 +71,11 @@ export function useEditorGlass({art,canvas,layers,scrollSource,backdrop,
       : adaptiveForeground;
     if (!view) {
       view = {art:art.current,canvas:canvas.current,targets,scroll,strength,opaque,onState,source,
-        pixelRatio,maxBackdropPixels,startupTimeoutMs,appearance,increaseContrast,labels,foregroundTimeoutMs};
+        pixelRatio,maxBackdropPixels,startupTimeoutMs,appearance,increaseContrast,labels,foregroundTimeoutMs,foregroundHistory};
       view.surface = mountSurface({
         art:view.art,canvas:view.canvas,scrollSource:scroll,shader:loadShader,overlay:true,preferStandalone:true,
         pixelRatio,maxBackdropPixels,startupTimeoutMs,appearance:() => view.appearance,
-        adaptiveForeground:labels,foregroundTimeoutMs,
+        adaptiveForeground:labels,foregroundTimeoutMs,foregroundHistory,
         increaseContrast:() => view.increaseContrast,
         layers:editorLayers(view),
         paintBackdrop:source?.paintBackdrop,backdropKey:source?.backdropKey,
@@ -97,7 +97,7 @@ export function useEditorGlass({art,canvas,layers,scrollSource,backdrop,
     if (view.targets !== targets || view.scroll !== scroll ||
         view.pixelRatio !== pixelRatio || view.maxBackdropPixels !== maxBackdropPixels ||
         view.startupTimeoutMs !== startupTimeoutMs || view.labels !== labels ||
-        view.foregroundTimeoutMs !== foregroundTimeoutMs) {
+        view.foregroundTimeoutMs !== foregroundTimeoutMs || view.foregroundHistory !== foregroundHistory) {
       const replace = view.targets !== targets;
       view.targets = targets;
       view.scroll = scroll;
@@ -106,9 +106,10 @@ export function useEditorGlass({art,canvas,layers,scrollSource,backdrop,
       view.startupTimeoutMs = startupTimeoutMs;
       view.labels = labels;
       view.foregroundTimeoutMs = foregroundTimeoutMs;
+      view.foregroundHistory = foregroundHistory;
       view.surface.setLayout({layers:replace ? editorLayers(view) : undefined,
         scrollSource:scroll,pixelRatio,maxBackdropPixels,startupTimeoutMs,
-        adaptiveForeground:labels,foregroundTimeoutMs});
+        adaptiveForeground:labels,foregroundTimeoutMs,foregroundHistory});
     }
     if (view.source !== source) {
       view.source = source;

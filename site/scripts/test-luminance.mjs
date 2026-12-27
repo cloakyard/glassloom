@@ -153,8 +153,16 @@ async function mount({fields,backend,theme}) {
   };
   // Observe the DOM at frame callbacks without slowing down reads with
   // screenshots. This does not measure the compositor or presentation time.
-  window.cadence = async (period,positions) => {
+  window.cadence = async (period,positions,mode) => {
+    // Repeat the same positions with and without a history of measurements.
+    // For the warm replay, visit each key once and allow its read to finish.
+    const cached = mode==="warm" || mode==="cold";
+    surface.setLayout({foregroundHistory:cached});
+    if (mode==="warm") {
+      for (const x of new Set(positions)) if (x!==-40) await window.move(x);
+    }
     await window.move(-40);
+    const initialReads = reads;
     const log = [];
     for (const x of positions) {
       offset = x;
@@ -174,8 +182,10 @@ async function mount({fields,backend,theme}) {
     const idle = reads;
     for (let i=0;i<8;i++) await tick();
     const extra = reads-idle;
+    const transfers = reads-initialReads;
+    if (cached) surface.setLayout({foregroundHistory:false});
     await window.move(0);
-    return {log,delay,extra};
+    return {log,delay,extra,transfers};
   };
   window.teardown = ()=>{surface.destroy();return original();};
   return {adapter,width:art.width,height:art.height,reads,original:original()};
@@ -256,8 +266,9 @@ try {
     if (process.argv.includes("--cadence")) {
       const positions = [-16,-8,0,8,16,40,16,8,0,-8,-16,-40,-16,-8,0,8,16,40];
       const records = [];
-      for (const period of [1,4]) {
-        const result = await page.evaluate(([p,xs])=>window.cadence(p,xs),[period,positions]);
+      const modes=process.argv.includes("--history") ? ["off","cold","warm","off"] : ["off"];
+      for (const mode of modes) for (const period of [1,4]) {
+        const result = await page.evaluate(([p,xs,m])=>window.cadence(p,xs,m),[period,positions,mode]);
         const mismatches = Array(period).fill(0);
         for (const [i,{x,values}] of result.log.entries()) {
           const expected = trace.find(p=>p.x===x).values;
@@ -265,7 +276,12 @@ try {
             if (ink!==expected[col][0] || face!==expected[col][1]) mismatches[i%period]++;
           }
         }
-        records.push({period,labelsPerCallback:positions.length*2,mismatches,
+        if (mode==="warm") {
+          assert.equal(result.transfers,0,stem+" reread a measured state");
+          assert(mismatches.every(n=>!n),stem+" incorrect cached label");
+          assert.equal(result.delay,0);
+        }
+        records.push({...(modes.length>1 && {mode,transfers:result.transfers}),period,labelsPerCallback:positions.length*2,mismatches,
           callbacksToFinalInk:result.delay,extraReads:result.extra});
       }
       console.log(stem,JSON.stringify(records));

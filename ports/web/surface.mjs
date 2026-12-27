@@ -176,7 +176,7 @@ function validateResolution(pixelRatio, maxBackdropPixels) {
 export function mountSurface({art, canvas, target, shader, paintBackdrop, backdropKey, material,
   layers = [{target, material}], scrollSource, profiles, active, appearance, increaseContrast = false, adaptiveForeground, pixelRatio,
   maxBackdropPixels = defaultPixelBudget, startupTimeoutMs = defaultStartupTimeout,
-  foregroundTimeoutMs = defaultForegroundTimeout,
+  foregroundTimeoutMs = defaultForegroundTimeout, foregroundHistory = false,
   opaque = () => false, webgpu = true, webgl = true, overlay = false, preferStandalone = false, diagnostic, onState = () => {}}) {
   const doc = art.ownerDocument, win = doc.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
@@ -547,7 +547,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         } else if (visible) {
           const targets = labels === true ? boxes.keys() : labels;
           if (targets) foreground ??= trackForeground(schedule);
-          const inspect = foreground?.inspect(targets, backdrop.frame, painting, boxes, foregroundTimeoutMs);
+          const inspect = foreground?.inspect(targets, backdrop.frame, painting, boxes, foregroundTimeoutMs, foregroundHistory === true);
           visible = renderer.draw(art, stack, painting, inspect, reuseOutput, () => current === revision) !== false;
           if (current !== revision) {
             // A lazy label list may have started a read after revocation.
@@ -680,6 +680,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     const budget = "maxBackdropPixels" in next ? next.maxBackdropPixels ?? defaultPixelBudget : maxBackdropPixels;
     const timeout = "startupTimeoutMs" in next ? next.startupTimeoutMs ?? defaultStartupTimeout : startupTimeoutMs;
     const readTimeout = "foregroundTimeoutMs" in next ? next.foregroundTimeoutMs ?? defaultForegroundTimeout : foregroundTimeoutMs;
+    const remember = "foregroundHistory" in next ? next.foregroundHistory === true : foregroundHistory;
     const labels = "adaptiveForeground" in next ? next.adaptiveForeground : adaptiveForeground;
     const scroll = "scrollSource" in next ? next.scrollSource : scrollSource;
     const stack = next.layers ?? layers;
@@ -697,9 +698,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     startupTimeoutMs = timeout;
     foregroundTimeoutMs = readTimeout;
     if (stack === layers && scroll === scrollSource && ratio === pixelRatio && budget === maxBackdropPixels &&
-        labels === adaptiveForeground) return;
+        labels === adaptiveForeground && remember === foregroundHistory) return;
     revision++;
-    if (labels !== adaptiveForeground || (stack !== layers && labels === true)) {
+    if (labels !== adaptiveForeground || remember !== foregroundHistory || (stack !== layers && labels === true)) {
+      foregroundHistory = remember;
       foreground?.clear();
       if (!labels) foreground = undefined;
       adaptiveForeground = labels;

@@ -38,6 +38,7 @@ const surface = mountSurface({
   }))],
   shader: loadShader, preferStandalone: true,
   adaptiveForeground: fader && (() => adaptive && labels),
+  foregroundHistory: fader,
   backdropKey: () => reverse,
   paintBackdrop(canvas, dark) {
     if (reverse) dark = !dark;
