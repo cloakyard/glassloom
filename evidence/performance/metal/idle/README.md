@@ -60,3 +60,25 @@ python3 scripts/idle_frames.py "$d" --check-recorded
 python3 scripts/idle_frames.py "$d/resumes" --resumes --check-recorded
 python3 evidence/performance/metal/cadence/review.py
 ```
+
+## Button comparison with SwiftUI
+
+Each schedule moved the same photo under a fixed glass button, four times in each appearance. A trial went 48 steps forward and 48 back. The [first pass](buttons/forward/results.json) ran SwiftUI, standard GPUI and GPUI with the ordered hint. The [second](buttons/reverse/results.json) exchanged the two GPUI schedules. SwiftUI ran first in both. The same Mac and release probe were used throughout.
+
+| Schedule | Window steps, first / second | Window p95, ms | Metal steps, first / second | Metal p95, ms | Submissions |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SwiftUI | 757 / 752 | 23.76 / 23.69 | — | — | — |
+| Standard GPUI | 768 / 768 | 33.22 / 33.03 | 768 / 768 | 40.17 / 40.18 | 1,889 / 1,868 |
+| With input hint | 767 / 768 | 20.91 / 20.79 | 768 / 768 | 28.14 / 28.32 | 768 / 768 |
+
+All 48 trials returned to their starting position. The [first](buttons/forward/order.json) and [second](buttons/reverse/order.json) audits found no ordering reversal, mixed Metal timestamps or missing callbacks. With the hint, the window recording measured p95 times 12.0% and 12.2% below SwiftUI. Standard GPUI was slower. Metal confirmed the one hinted position absent from the recording. SwiftUI has no comparable Metal clock in this test. It measures scrolling underneath a button, separate from press, hold or release latency.
+
+Use `./scripts/compare-button --presentation "$after"` and repeat with `--reverse` before the executable path. Recheck these results offline with the Python dependencies in the [integration guide](../../../../docs/integration.md#compare-a-change-against-swiftui).
+
+```sh
+for order in forward reverse; do
+    buttons=evidence/performance/metal/idle/buttons/$order
+    python3 scripts/verify-button-presentation.py "$buttons" --check-recorded
+    python3 scripts/button_order.py "$buttons" --queue-only --check-recorded
+done
+```

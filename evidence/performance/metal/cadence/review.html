@@ -32,6 +32,9 @@ p{margin-top:7px}
 .row{border-top:1px solid var(--line);padding:11px 0}
 .row:last-child{padding-bottom:3px}
 small{display:block;margin-top:2px}
+.latency{height:9px;border-radius:5px;background:var(--track);margin:0 0 6px}
+.latency i{display:block;height:100%;background:var(--edge);border-radius:inherit}
+.latency .hint{background:var(--blue)}
 .punch{color:var(--blue);font-size:17px}
 .warn{color:var(--hot)}
 .good{color:var(--green)}
@@ -99,11 +102,17 @@ td:first-child,th:first-child{text-align:left}
 <p>Time runs from the first event after each pause to the first visible change. The first trial stopped early. The final policy allows one late refresh. Compare missed positions across all 24 steps after each pause.</p>
 <div id="bursts"></div>
 </section>
-<footer><p>24 controls · Synthetic wheel input · Light appearance at 2×. The 4K window extends beyond the built-in panel. Metal presentation timestamps estimate what reached the display. Physical touch, scanout and SwiftUI comparison remain unverified.</p></footer>
+<section>
+<h2>Scrolling under a button · SwiftUI comparison</h2>
+<p id="schedule"></p>
+<div id="button"></div>
+<p>The bars show p95 from input to the first matching position in a window recording. Each trial moved the photo 48 steps out and back. Light and dark appearances are combined. The recording can miss positions that Metal reports as displayed.</p>
+</section>
+<footer><p>Frame study · 24 controls · Synthetic wheel input · Light appearance at 2×. The 4K window extends beyond the built-in panel. Metal presentation timestamps estimate what reached the display. Physical touch and scanout remain unverified.</p></footer>
 <noscript>Enable JavaScript to inspect the local traces.</noscript>
 </main>
 <script>
-const {groups,env}=TRACE_DATA;
+const {groups,env,buttons}=TRACE_DATA;
 const el=id=>document.getElementById(id);
 const ms=(n,digits=1)=>n==null?"Unknown":n.toFixed(digits)+" ms";
 const names={default:"Default",pause:"Pause",spacing:"Spacing",phase:"Phase",before:"Before",after:"After"};
@@ -156,6 +165,19 @@ function pauses(resumes){
  el("bursts").innerHTML='<table><thead><tr><th>Pause</th><th>Before</th><th>First trial</th><th>Final</th></tr></thead><tbody>'+
  resumes.before.map((r,i)=>`<tr><th scope="row">${r.requested_ms} ms</th>${cell(r)}${cell(resumes.early[i])}${cell(resumes.after[i])}</tr>`).join("")+"</tbody></table>";
 }
+function button(order){
+ const rows=buttons[order];
+ const end=Math.ceil(Math.max(...Object.values(rows).map(r=>r.p95_ms))/10)*10;
+ const labels={swiftui:"SwiftUI",gpui:"Standard GPUI",layer:"Glassloom with input hint"};
+ el("schedule").textContent="Separate fixture. Only launch order applies here. SwiftUI ran first, then "+
+   (order==="forward"?"standard GPUI and the input hint.":"the input hint and standard GPUI.");
+ el("button").innerHTML=Object.entries(labels).map(([key,label])=>{
+  const r=rows[key];
+  return `<div class="row"><div class="head"><b>${label}</b><b>${ms(r.p95_ms,2)} p95</b></div>
+    <div class="latency" aria-hidden="true"><i class="${key==="layer"?"hint":""}" style="width:${100*r.p95_ms/end}%"></i></div>
+    <small>${ms(r.median_ms,2)} median · ${r.positions}/768 positions recorded</small></div>`;
+ }).join("");
+}
 function show(){
  const rate=+el("rate").value;
  const key=[el("width").value,rate,el("order").value].join("-");
@@ -167,6 +189,7 @@ function show(){
  el("units").textContent=`Delay runs from the first startup draw to the start of the trial. First change is timed from the first enqueue. Blocks show positions 1–24. Strips show gaps between visible positions 25–144, rounded to 120 Hz ticks against a ${ms(1000/rate,2)} target. The 95th percentiles use raw timing for absolute gap error and enqueue to display.`;
  idle(group.idle);
  pauses(group.resumes);
+ button(el("order").value);
  el("status").textContent=`Updated ${el("width").value} pixels, ${rate} Hz, ${el("order").value} order.`;
 }
 document.querySelector("form").addEventListener("change",show);

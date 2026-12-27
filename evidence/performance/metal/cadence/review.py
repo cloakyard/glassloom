@@ -63,6 +63,26 @@ def collect(folder, report, cases, study, groups):
         group.setdefault(study, {})[trial] = data
 
 
+def button_timings(folder, os):
+    """Use the window clock shared by all three schedules."""
+    buttons = {}
+    for order in ("forward", "reverse"):
+        root = folder / order
+        audit = json.loads((root / "order.json").read_text())
+        report = json.loads((root / "results.json").read_text())
+        assert audit["os"] == os and audit["queue_only"]
+        assert audit["reversed"] == report["reversed"] == (order == "reverse")
+        buttons[order] = {}
+        for schedule in ("swiftui", "gpui", "layer"):
+            row = report["summary"][schedule]
+            check = audit["summary"][schedule]
+            assert row["requested"] == check["requested"] == 768
+            assert row["correct_returns"] == check["correct_returns"] == 8
+            assert all(check["stream"][k] == v for k, v in row["stream"].items())
+            buttons[order][schedule] = row["stream"]
+    return buttons
+
+
 def build(idle=HERE.parent / "idle"):
     cadence = ordered_depth.verify(HERE, cadence=True)
     groups = {}
@@ -84,7 +104,9 @@ def build(idle=HERE.parent / "idle"):
                             key = f'{row["width"]}-{row["target_hz"]}-{row["order"]}'
                             groups[key][study]["early"] = row["resumes"]
     assert len(groups) == 8 and all("early" in g["resumes"] for g in groups.values())
-    payload = json.dumps(dict(groups=groups, env=cadence["conditions"]), allow_nan=False, separators=(",", ":"))
+    buttons = button_timings(idle / "buttons", cadence["conditions"]["os"])
+    payload = json.dumps(dict(groups=groups, env=cadence["conditions"], buttons=buttons),
+                         allow_nan=False, separators=(",", ":"))
     output = ROOT / "target/metal-pauses.html"
     output.parent.mkdir(exist_ok=True)
     output.write_text((HERE / "review.html").read_text().replace("TRACE_DATA", payload.replace("<", r"\u003c")))

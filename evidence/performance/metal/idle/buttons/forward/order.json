@@ -1,0 +1,772 @@
+{
+  "os": "Version 27.3.1 (Build 26C91)",
+  "input": "local wheel",
+  "reversed": false,
+  "queue_only": true,
+  "timing": "First appearance per step, including tied timestamps. Window samples and Metal presentations measure different stages. Window positions cannot identify drawables.",
+  "order": "Strict adjacent drops only. Mixed-step ties block a passing verdict. Next at or beyond measures time from the stale sample to the next observed catch-up.",
+  "summary": {
+    "swiftui": {
+      "trials": 8,
+      "requested": 768,
+      "evaluated": 768,
+      "correct_returns": 8,
+      "stream": {
+        "positions": 757,
+        "median_ms": 18.035,
+        "p95_ms": 23.759,
+        "reversals": 0,
+        "worst_steps": 0,
+        "max_gap_ms": null
+      },
+      "verdict": "ordered"
+    },
+    "gpui": {
+      "trials": 8,
+      "requested": 768,
+      "evaluated": 768,
+      "correct_returns": 8,
+      "stream": {
+        "positions": 768,
+        "median_ms": 26.145,
+        "p95_ms": 33.221,
+        "reversals": 0,
+        "worst_steps": 0,
+        "max_gap_ms": null
+      },
+      "encoded": {
+        "positions": 768,
+        "median_ms": 6.542,
+        "p95_ms": 10.035
+      },
+      "metal": {
+        "positions": 768,
+        "median_ms": 35.699,
+        "p95_ms": 40.171,
+        "reversals": 0,
+        "worst_steps": 0,
+        "max_gap_ms": null,
+        "ambiguous_stamps": 0,
+        "tied_stamps": 0,
+        "missing_callback_clock": 0
+      },
+      "submitted": 1889,
+      "presented": 1889,
+      "skipped": 0,
+      "pending": 0,
+      "failed_buffers": 0,
+      "transactions": 0,
+      "transaction_skips": 0,
+      "stream_only": 0,
+      "metal_only": 0,
+      "verdict": "ordered"
+    },
+    "layer": {
+      "trials": 8,
+      "requested": 768,
+      "evaluated": 768,
+      "correct_returns": 8,
+      "stream": {
+        "positions": 767,
+        "median_ms": 15.0,
+        "p95_ms": 20.907,
+        "reversals": 0,
+        "worst_steps": 0,
+        "max_gap_ms": null
+      },
+      "encoded": {
+        "positions": 768,
+        "median_ms": 1.648,
+        "p95_ms": 2.575
+      },
+      "metal": {
+        "positions": 768,
+        "median_ms": 24.297,
+        "p95_ms": 28.139,
+        "reversals": 0,
+        "worst_steps": 0,
+        "max_gap_ms": null,
+        "ambiguous_stamps": 0,
+        "tied_stamps": 0,
+        "missing_callback_clock": 0
+      },
+      "submitted": 768,
+      "presented": 768,
+      "skipped": 0,
+      "pending": 0,
+      "failed_buffers": 0,
+      "transactions": 0,
+      "transaction_skips": 0,
+      "stream_only": 0,
+      "metal_only": 1,
+      "accepted_hints": 768,
+      "verdict": "ordered"
+    }
+  },
+  "runs": {
+    "light/swiftui/brick-1": {
+      "stream": {
+        "positions": 92,
+        "median_ms": 17.078,
+        "p95_ms": 23.59
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0
+      },
+      "issues": [],
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "light/swiftui/brick-2": {
+      "stream": {
+        "positions": 95,
+        "median_ms": 18.04,
+        "p95_ms": 23.422
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0
+      },
+      "issues": [],
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "light/swiftui/brick-3": {
+      "stream": {
+        "positions": 95,
+        "median_ms": 19.679,
+        "p95_ms": 23.799
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0
+      },
+      "issues": [],
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "light/swiftui/brick-4": {
+      "stream": {
+        "positions": 96,
+        "median_ms": 19.44,
+        "p95_ms": 23.431
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0
+      },
+      "issues": [],
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "light/gpui/brick-1": {
+      "stream": {
+        "positions": 96,
+        "median_ms": 25.439,
+        "p95_ms": 32.272
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0,
+        "encoded": 0,
+        "metal": 0
+      },
+      "issues": [],
+      "metal": {
+        "tied_stamps": 0,
+        "ambiguous": [],
+        "reversals": [],
+        "missing_callback_clock": 0,
+        "last_step": 96,
+        "positions": 96,
+        "median_ms": 34.738,
+        "p95_ms": 40.277,
+        "presented": 240,
+        "pending": 0,
+        "skipped": 0,
+        "failed_buffers": 0,
+        "transactions": 0
+      },
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "light/gpui/brick-2": {
+      "stream": {
+        "positions": 96,
+        "median_ms": 25.336,
+        "p95_ms": 32.214
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0,
+        "encoded": 0,
+        "metal": 0
+      },
+      "issues": [],
+      "metal": {
+        "tied_stamps": 0,
+        "ambiguous": [],
+        "reversals": [],
+        "missing_callback_clock": 0,
+        "last_step": 96,
+        "positions": 96,
+        "median_ms": 34.491,
+        "p95_ms": 39.805,
+        "presented": 234,
+        "pending": 0,
+        "skipped": 0,
+        "failed_buffers": 0,
+        "transactions": 0
+      },
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "light/gpui/brick-3": {
+      "stream": {
+        "positions": 96,
+        "median_ms": 26.357,
+        "p95_ms": 33.874
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0,
+        "encoded": 0,
+        "metal": 0
+      },
+      "issues": [],
+      "metal": {
+        "tied_stamps": 0,
+        "ambiguous": [],
+        "reversals": [],
+        "missing_callback_clock": 0,
+        "last_step": 96,
+        "positions": 96,
+        "median_ms": 35.9,
+        "p95_ms": 40.124,
+        "presented": 239,
+        "pending": 0,
+        "skipped": 0,
+        "failed_buffers": 0,
+        "transactions": 0
+      },
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "light/gpui/brick-4": {
+      "stream": {
+        "positions": 96,
+        "median_ms": 25.778,
+        "p95_ms": 32.826
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0,
+        "encoded": 0,
+        "metal": 0
+      },
+      "issues": [],
+      "metal": {
+        "tied_stamps": 0,
+        "ambiguous": [],
+        "reversals": [],
+        "missing_callback_clock": 0,
+        "last_step": 96,
+        "positions": 96,
+        "median_ms": 36.22,
+        "p95_ms": 40.144,
+        "presented": 238,
+        "pending": 0,
+        "skipped": 0,
+        "failed_buffers": 0,
+        "transactions": 0
+      },
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "light/layer/brick-1": {
+      "stream": {
+        "positions": 96,
+        "median_ms": 14.457,
+        "p95_ms": 20.7
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0,
+        "encoded": 0,
+        "metal": 0
+      },
+      "issues": [],
+      "accepted_hints": 96,
+      "metal": {
+        "tied_stamps": 0,
+        "ambiguous": [],
+        "reversals": [],
+        "missing_callback_clock": 0,
+        "last_step": 96,
+        "positions": 96,
+        "median_ms": 23.643,
+        "p95_ms": 27.583,
+        "presented": 96,
+        "pending": 0,
+        "skipped": 0,
+        "failed_buffers": 0,
+        "transactions": 0
+      },
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "light/layer/brick-2": {
+      "stream": {
+        "positions": 96,
+        "median_ms": 13.905,
+        "p95_ms": 20.929
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0,
+        "encoded": 0,
+        "metal": 0
+      },
+      "issues": [],
+      "accepted_hints": 96,
+      "metal": {
+        "tied_stamps": 0,
+        "ambiguous": [],
+        "reversals": [],
+        "missing_callback_clock": 0,
+        "last_step": 96,
+        "positions": 96,
+        "median_ms": 23.137,
+        "p95_ms": 27.535,
+        "presented": 96,
+        "pending": 0,
+        "skipped": 0,
+        "failed_buffers": 0,
+        "transactions": 0
+      },
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "light/layer/brick-3": {
+      "stream": {
+        "positions": 96,
+        "median_ms": 16.0,
+        "p95_ms": 20.211
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0,
+        "encoded": 0,
+        "metal": 0
+      },
+      "issues": [],
+      "accepted_hints": 96,
+      "metal": {
+        "tied_stamps": 0,
+        "ambiguous": [],
+        "reversals": [],
+        "missing_callback_clock": 0,
+        "last_step": 96,
+        "positions": 96,
+        "median_ms": 24.55,
+        "p95_ms": 28.342,
+        "presented": 96,
+        "pending": 0,
+        "skipped": 0,
+        "failed_buffers": 0,
+        "transactions": 0
+      },
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "light/layer/brick-4": {
+      "stream": {
+        "positions": 96,
+        "median_ms": 16.155,
+        "p95_ms": 20.796
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0,
+        "encoded": 0,
+        "metal": 0
+      },
+      "issues": [],
+      "accepted_hints": 96,
+      "metal": {
+        "tied_stamps": 0,
+        "ambiguous": [],
+        "reversals": [],
+        "missing_callback_clock": 0,
+        "last_step": 96,
+        "positions": 96,
+        "median_ms": 25.035,
+        "p95_ms": 28.498,
+        "presented": 96,
+        "pending": 0,
+        "skipped": 0,
+        "failed_buffers": 0,
+        "transactions": 0
+      },
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "dark/swiftui/brick-1": {
+      "stream": {
+        "positions": 95,
+        "median_ms": 17.611,
+        "p95_ms": 23.042
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0
+      },
+      "issues": [],
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "dark/swiftui/brick-2": {
+      "stream": {
+        "positions": 93,
+        "median_ms": 17.11,
+        "p95_ms": 24.499
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0
+      },
+      "issues": [],
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "dark/swiftui/brick-3": {
+      "stream": {
+        "positions": 96,
+        "median_ms": 18.05,
+        "p95_ms": 23.439
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0
+      },
+      "issues": [],
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "dark/swiftui/brick-4": {
+      "stream": {
+        "positions": 95,
+        "median_ms": 17.325,
+        "p95_ms": 23.708
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0
+      },
+      "issues": [],
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "dark/gpui/brick-1": {
+      "stream": {
+        "positions": 96,
+        "median_ms": 26.956,
+        "p95_ms": 33.327
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0,
+        "encoded": 0,
+        "metal": 0
+      },
+      "issues": [],
+      "metal": {
+        "tied_stamps": 0,
+        "ambiguous": [],
+        "reversals": [],
+        "missing_callback_clock": 0,
+        "last_step": 96,
+        "positions": 96,
+        "median_ms": 36.759,
+        "p95_ms": 40.249,
+        "presented": 240,
+        "pending": 0,
+        "skipped": 0,
+        "failed_buffers": 0,
+        "transactions": 0
+      },
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "dark/gpui/brick-2": {
+      "stream": {
+        "positions": 96,
+        "median_ms": 26.472,
+        "p95_ms": 33.128
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0,
+        "encoded": 0,
+        "metal": 0
+      },
+      "issues": [],
+      "metal": {
+        "tied_stamps": 0,
+        "ambiguous": [],
+        "reversals": [],
+        "missing_callback_clock": 0,
+        "last_step": 96,
+        "positions": 96,
+        "median_ms": 36.457,
+        "p95_ms": 40.158,
+        "presented": 232,
+        "pending": 0,
+        "skipped": 0,
+        "failed_buffers": 0,
+        "transactions": 0
+      },
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "dark/gpui/brick-3": {
+      "stream": {
+        "positions": 96,
+        "median_ms": 26.659,
+        "p95_ms": 33.372
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0,
+        "encoded": 0,
+        "metal": 0
+      },
+      "issues": [],
+      "metal": {
+        "tied_stamps": 0,
+        "ambiguous": [],
+        "reversals": [],
+        "missing_callback_clock": 0,
+        "last_step": 96,
+        "positions": 96,
+        "median_ms": 35.375,
+        "p95_ms": 40.128,
+        "presented": 232,
+        "pending": 0,
+        "skipped": 0,
+        "failed_buffers": 0,
+        "transactions": 0
+      },
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "dark/gpui/brick-4": {
+      "stream": {
+        "positions": 96,
+        "median_ms": 26.33,
+        "p95_ms": 32.607
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0,
+        "encoded": 0,
+        "metal": 0
+      },
+      "issues": [],
+      "metal": {
+        "tied_stamps": 0,
+        "ambiguous": [],
+        "reversals": [],
+        "missing_callback_clock": 0,
+        "last_step": 96,
+        "positions": 96,
+        "median_ms": 35.617,
+        "p95_ms": 39.999,
+        "presented": 234,
+        "pending": 0,
+        "skipped": 0,
+        "failed_buffers": 0,
+        "transactions": 0
+      },
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "dark/layer/brick-1": {
+      "stream": {
+        "positions": 96,
+        "median_ms": 14.155,
+        "p95_ms": 21.58
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0,
+        "encoded": 0,
+        "metal": 0
+      },
+      "issues": [],
+      "accepted_hints": 96,
+      "metal": {
+        "tied_stamps": 0,
+        "ambiguous": [],
+        "reversals": [],
+        "missing_callback_clock": 0,
+        "last_step": 96,
+        "positions": 96,
+        "median_ms": 23.435,
+        "p95_ms": 27.947,
+        "presented": 96,
+        "pending": 0,
+        "skipped": 0,
+        "failed_buffers": 0,
+        "transactions": 0
+      },
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "dark/layer/brick-2": {
+      "stream": {
+        "positions": 96,
+        "median_ms": 16.301,
+        "p95_ms": 20.82
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0,
+        "encoded": 0,
+        "metal": 0
+      },
+      "issues": [],
+      "accepted_hints": 96,
+      "metal": {
+        "tied_stamps": 0,
+        "ambiguous": [],
+        "reversals": [],
+        "missing_callback_clock": 0,
+        "last_step": 96,
+        "positions": 96,
+        "median_ms": 24.465,
+        "p95_ms": 28.018,
+        "presented": 96,
+        "pending": 0,
+        "skipped": 0,
+        "failed_buffers": 0,
+        "transactions": 0
+      },
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "dark/layer/brick-3": {
+      "stream": {
+        "positions": 95,
+        "median_ms": 14.72,
+        "p95_ms": 21.277
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0,
+        "encoded": 0,
+        "metal": 0
+      },
+      "issues": [],
+      "accepted_hints": 96,
+      "metal": {
+        "tied_stamps": 0,
+        "ambiguous": [],
+        "reversals": [],
+        "missing_callback_clock": 0,
+        "last_step": 96,
+        "positions": 96,
+        "median_ms": 24.817,
+        "p95_ms": 28.208,
+        "presented": 96,
+        "pending": 0,
+        "skipped": 0,
+        "failed_buffers": 0,
+        "transactions": 0
+      },
+      "returned": true,
+      "verdict": "ordered"
+    },
+    "dark/layer/brick-4": {
+      "stream": {
+        "positions": 96,
+        "median_ms": 14.668,
+        "p95_ms": 19.357
+      },
+      "stream_reversals": [],
+      "final": {
+        "view": 0,
+        "stream": 0,
+        "still": 0,
+        "encoded": 0,
+        "metal": 0
+      },
+      "issues": [],
+      "accepted_hints": 96,
+      "metal": {
+        "tied_stamps": 0,
+        "ambiguous": [],
+        "reversals": [],
+        "missing_callback_clock": 0,
+        "last_step": 96,
+        "positions": 96,
+        "median_ms": 24.19,
+        "p95_ms": 28.249,
+        "presented": 96,
+        "pending": 0,
+        "skipped": 0,
+        "failed_buffers": 0,
+        "transactions": 0
+      },
+      "returned": true,
+      "verdict": "ordered"
+    }
+  }
+}

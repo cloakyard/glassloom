@@ -424,9 +424,11 @@ ordered_controls=evidence/interaction/apple-27/ordered-input
 "$python" evidence/performance/metal/cadence/review.py
 "$python" evidence/performance/metal/startup/review.py
 for order in forward reverse; do
-    buttons=evidence/performance/metal/startup/buttons/$order
-    "$python" scripts/verify-button-presentation.py "$buttons" --check-recorded
-    "$python" scripts/button_order.py "$buttons" --queue-only --check-recorded
+    for study in startup idle; do
+        buttons=evidence/performance/metal/$study/buttons/$order
+        "$python" scripts/verify-button-presentation.py "$buttons" --check-recorded
+        "$python" scripts/button_order.py "$buttons" --queue-only --check-recorded
+    done
 done
 "$python" evidence/performance/metal/path-scenes/review.py
 "$python" evidence/performance/metal/path-upload/check.py
