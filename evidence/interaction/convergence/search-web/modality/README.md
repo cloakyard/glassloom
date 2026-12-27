@@ -16,6 +16,20 @@ In the samples, `gap` is the rounded difference between browser event timestamps
 
 Playwright supplied touch input and keyboard events at 402 × 874 and 820 × 1180 CSS px with glass rendering disabled. The test separately injects delayed touch and mouse click events after dismissal, and a mouse click during a hold. It checks prevented keyup, disabled Search, repeated keydown, Escape during a Back press, typing a space in the field and returning to the Route tab with Lake Cove preserved. Physical touch, hardware keyboards, assistive input and the frequency of delayed clicks on mobile devices remain unverified.
 
+## Keyboard interruption during a tablet hold
+
+On the 820 × 1180 layout, the test starts on Route with “Lake Cove” in the field. It opens Search, holds Guide for 60 ms while Back to tabs has focus, presses a key and then lifts the contact. On `glassloom-fddb01f7b9b04c35`, pressing Space returned to Route but lifting the contact selected Guide in all three browsers. In Chromium, a compatibility mouse event also moved focus after Escape or Tab.
+
+On `glassloom-ba4d20d544de8c85`, all 24 interruptions passed across the same three browsers with ordinary and reduced motion. Each trial checks the keyboard decision both before and after lifting the contact and again once the grip clears. The original 18 rapid Space trials also passed on this build.
+
+| Key | Result after release |
+| --- | --- |
+| Space or Enter | Route remains selected, focus returns to Search and the moving marker targets Route. |
+| Escape | Search remains selected with focus on Back to tabs. |
+| Tab | Find places retains focus and the original query. |
+
+Chromium’s DevTools Protocol supplied trusted touch events, including the browser’s own compatibility handling. Firefox and WebKit received scripted touch pointer events. All three used Playwright keyboard input. These checks establish focus, selection and the marker’s target. A physical tablet replay and the visible trajectory during interruption remain open.
+
 Run from the repository root after installing the site’s Playwright browsers. Omit the environment variable for a temporary build from source.
 
 ```sh

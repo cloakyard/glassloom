@@ -6,11 +6,13 @@ The [XCTest](../../../../reference/search-web/SearchWebTests.swift) opens `explo
 
 A separate `testSubmit` launches a fresh copy of the app on North Pier, types `Lake` and taps the software keyboard’s Search key. It checks that the list filters to Lake Cove, the keyboard and field disappear, and the destination reads Lake Cove in Lake district. This guards against the same Return key reopening Search when focus returns to the dock. Each report records the destination under `submitted`, separately from the eleven captured states.
 
-## Touch and keyboard recheck on `glassloom-fddb01f7b9b04c35`
+## Touch and keyboard recheck on `glassloom-ba4d20d544de8c85`
 
-Both XCTest methods passed in portrait WKWebView on each simulator, iPhone 17 and iPad A16 running 27.3. All 49 rectangles across 11 settled states matched the [phone](back/phone.json) and [tablet](back/pad.json) baselines. Both software keyboards submitted **Lake Cove**. The phone’s first still showed the opaque fallback. Its five control crops matched the [earlier recording](close/phone.webp) except for two blinking insertion carets. The [six tablet crops](close/pad.webp) matched byte for byte, including the translucent first frame and a fine outline on the selected Guide label. Its weight still needs a matched SwiftUI comparison.
+Both XCTest methods passed in portrait WKWebView on each simulator, iPhone 17 and iPad A16 running 27.3. All 49 rectangles across 11 settled states matched the [phone](back/phone.json) and [tablet](back/pad.json) baselines. Both software keyboards submitted **Lake Cove**.
 
-These are simulator taps and software keyboard checks. The [rapid switch to Space](../search-web/modality/README.md) ran separately in desktop browsers. Physical input, first-frame rendering time and motion between screenshots remain unverified by this replay.
+Both first stills showed live glass. The preceding `glassloom-fddb01f7b9b04c35` run showed an opaque phone dock on cold launch. Outside the blinking insertion carets, the five phone crops matched the [earlier phone capture](handoff/phone.webp) and the six tablet crops matched the [earlier tablet capture](close/pad.webp) pixel for pixel. The selected Guide label retains its fine outline. Its weight still needs a matched SwiftUI comparison.
+
+The [rapid switch to Space and interrupted tablet holds](../search-web/modality/README.md) ran separately in desktop browsers. Physical input, first-frame rendering time and motion between screenshots remain unverified by this simulator replay.
 
 ## Settled recheck after Back
 

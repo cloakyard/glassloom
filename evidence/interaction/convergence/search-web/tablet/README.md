@@ -4,6 +4,10 @@ The selection now moves from Search to the first tab while the finger is down. T
 
 The [test](../../../../../site/scripts/test-search-tablet.mjs) uses the packaged Coastline page. Playwright taps Search and then Guide at (304.5, 54), the same slot as Listen on an iPad A16 simulator running iPadOS 27.3. Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2 ran on macOS 27.3.1 arm64 with touch enabled at 820 × 1180 CSS px and 2×. Firefox uses its desktop viewport mode.
 
+## Opaque fallback
+
+Glass rendering is disabled for this comparison to isolate the transformed CSS face.
+
 | First leg | Tap 1 | Tap 2 |
 | --- | ---: | ---: |
 | Inferred down to release | 66.7 ms | 63.3 ms |
@@ -20,7 +24,24 @@ The [two XCTest taps](../../search-apple/back/pad/lens.csv) show no touch timest
 
 The table uses one CSS px per point and the largest errors across engines. Halfway times use linear interpolation. The first changed frame obscures an edge, so the test checks launch against the preceding resting bounds and averages only the following 11 or 10 measurable samples through 66.7 ms after release. The JSON records time since down in ms, center x, width and marker opacity. A hidden marker has layout coordinates but no comparable trajectory, so its errors are null.
 
-Glass rendering is disabled to isolate the transformed CSS face. SwiftUI measurements use visible optical borders. Shader overhang, the later squeeze and recovery, long presses, interrupted travel and real-device latency remain unverified by this replay.
+## Raised lens on WebGPU and WebGL 2
+
+The raised lens stretches beyond the fallback face. On Apple Metal 3 hardware in Chromium 161, it reaches a width of about 96.5 px at 50 ms after release. It then narrows while the SwiftUI lens continues stretching. At 66.7 ms the width gap is 15.6–16 pt, compared with 24.6–25.6 pt in the opaque fallback.
+
+The [first moving build](hardware-before.json) painted before it updated pressure. The WebGPU pass skipped the raised lens on both first positive pressure samples. Its rectangle differed from the end of the same frame by as much as 17.9 px, at very low opacity. In the [revised build](hardware.json), pressure updates before paint. All 21 active samples submitted a raised lens matching the final face within 0.01 px in center x, center y, width and height.
+
+| Submitted geometry | Tap 1 | Tap 2 |
+| --- | ---: | ---: |
+| First positive sample with a bevel, before → after | 31.7 → 18.4 ms | 23.3 → 8.3 ms |
+| Largest same-frame difference, before → after | 7.04 → 0 px | 17.90 → 0 px |
+| Center passes x 418 | 49.27 ms | 49.29 ms |
+| Center / width 66.7 ms after release | 312.48 / 90.02 | 313.77 / 91.40 |
+
+In WebGL 2 through ANGLE Metal on an Apple M2 Max, the [earlier](webgl-before.json) and [revised](webgl.json) draws matched their WebGPU counterparts in all reported positions, dimensions, opacities and callback sequences. The strict test caught the same stale first tap on the earlier module. Both renderers use Metal here. Matching draw parameters cannot establish that different drivers rasterize the same image.
+
+The hardware probes check the live canvas and wait for GPU work to finish after the replay. Each rebuilds uniform blocks from partial writes and follows each bound block to a tab bevel draw. WebGPU submits once per sampled tick. WebGL 2 has multiple draw calls per tick, so its probe tracks the active glass program and the bound range at each draw, excluding artwork and copies.
+
+The report lists callback names for diagnosis. The test checks geometry independently of those names or their order. A null lens records a plate without a separate bevel. Opacity is the shader input. The SwiftUI scan measures visible optical borders, so the GPU rectangles cannot establish pixel parity. Later compression, long presses, interrupted travel and device latency remain unverified by this replay.
 
 ## Reproduce
 
@@ -32,4 +53,13 @@ GLASSLOOM_WEB_PACKAGE=/path/to/glassloom-web node site/scripts/test-search-table
 GLASSLOOM_WEB_PACKAGE=/path/to/earlier/glassloom-web node site/scripts/test-search-tablet.mjs --measure-only before.json
 ```
 
-The earlier module was `glassloom-ce8d5e4c4f8d543e`. The candidate was `glassloom-fddb01f7b9b04c35`. The strict test rejects the earlier build at the visibility check.
+The opaque baseline was `glassloom-ce8d5e4c4f8d543e`. The candidate for both comparisons was `glassloom-ba4d20d544de8c85`. The strict opaque test rejects the earlier build at the visibility check.
+
+The optional hardware commands require Chromium with hardware rendering for the selected API. The WebGL 2 probe disables WebGPU and requires an identifiable renderer. Use `glassloom-fddb01f7b9b04c35` for the first moving build. The strict hardware test rejects that build for stale geometry.
+
+```sh
+GLASSLOOM_WEB_PACKAGE=/path/to/glassloom-web node site/scripts/test-search-tablet.mjs --hardware hardware.json
+GLASSLOOM_WEB_PACKAGE=/path/to/first-moving/glassloom-web node site/scripts/test-search-tablet.mjs --measure-hardware hardware-before.json
+GLASSLOOM_WEB_PACKAGE=/path/to/glassloom-web node site/scripts/test-search-tablet.mjs --webgl webgl.json
+GLASSLOOM_WEB_PACKAGE=/path/to/first-moving/glassloom-web node site/scripts/test-search-tablet.mjs --measure-webgl webgl-before.json
+```

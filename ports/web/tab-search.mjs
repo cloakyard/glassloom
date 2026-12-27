@@ -112,8 +112,19 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   // for return while its visible selection moves to the end slot.
   const tabs = tabDockLayers(dock,{...lens,enabled:()=>row() && (lens.enabled?.() ?? true)},
     ()=>wide ? {button:back,progress:value} : null);
-  tabAccessory.set(dock.indicator,()=>wide && stage==="selected" && value===1 ? back : null);
-  signal.addEventListener("abort",()=>tabAccessory.delete(dock.indicator),{once:true});
+  const slot = tabAccessory.get(dock.indicator);
+  if (slot) {
+    slot.current = ()=>wide && stage==="selected" && value===1 ? back : null;
+    signal.addEventListener("abort",()=>{
+      delete slot.current;
+      slot.cancel();
+    },{once:true});
+    // The tab list already interrupts holds on its own keyboard input.
+    // Back, Close and the editor are siblings outside that list.
+    root.addEventListener("keydown",e=>{
+      if (!bar.contains(e.target)) slot.cancel(e.timeStamp);
+    },{signal});
+  }
   // Pointer release can schedule a paint before the following click
   // launches Search. Keep the transition between the button step and
   // its surface paint, including when a held cap starts to settle.
@@ -244,6 +255,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     const owner = root.getRootNode().activeElement;
     const wasEditing = stage==="editing";
     stage = next;
+    slot?.cancel(stamp);
     composing = false;
     semantics();
     const now = clock.input(stamp);

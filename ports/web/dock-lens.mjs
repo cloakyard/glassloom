@@ -458,6 +458,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       dispersion:(options.dispersion ?? .75)*lift};
   });
   return [{...layer,[usesArtwork]:true,
+    needsFrame:()=>enabled() && dock.pressurePending,
     paintBounds(box) {
       return outset || inset || shift ? {x:box.x-outset+shift,y:box.y+inset,width:box.width+2*outset,height:box.height-2*inset} : box;
     },

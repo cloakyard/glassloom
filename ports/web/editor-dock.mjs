@@ -255,16 +255,17 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     // snapshot or the second press would apply the same offset twice.
     const offset = slip+lean ? "translateX("+(slip+lean)+"px) " : "";
     face.style.transform = !animate && !held ? "" : offset+"scale("+(1+2*x/width)+","+(1+2*y/grip.height)+")";
-    // Queue the surface before the next sample. Otherwise two consecutive
-    // samples can be coalesced into the same pending paint.
-    invalidate?.();
+    // The layer follows this pending sample even when invalidate() joins
+    // an existing paint. Always update the pressure before that paint.
     if (animate || following || recoil || plate.moving || impulse || coast) schedule();
     else turnFrom = travel = 0;
+    invalidate?.();
   }
   function schedule() {
     if (!frame) frame = win.requestAnimationFrame(draw);
   }
   return {
+    get pending() { return !!frame; },
     get value() { return value; },
     get verticalLift() { return verticalLift; },
     get releaseStrain() { return releaseStrain; },
@@ -505,6 +506,13 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   root.classList.add("gl-destinations");
   root.prepend(marker);
   let joined = false, drag, last, motion, frame = 0, landing;
+  const slot = {cancel(stamp) {
+    if (drag) cancel(stamp);
+    // Keydown may already have sent the marker back to Search. If
+    // keyup leaves Search, redirect that flight to the real selection.
+    else if (accessoryGrip && !slot.current?.()) position();
+  }};
+  tabAccessory.set(marker,slot);
   const usable = tab => root.contains(tab) && availableTab(tab);
   const selected = () => tabs.find(tab => usable(tab) && tab.getAttribute("aria-selected") === "true");
   const matches = (node,box) => {
@@ -565,7 +573,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     if (signal.aborted) return;
     // Cancellation returns the moving rim to the accessory. A committed
     // tab click has already restored the real selection at this point.
-    const accessory = accessoryGrip && !drag && tabAccessory.get(marker)?.();
+    const accessory = accessoryGrip && !drag && slot.current?.();
     const box = root.hidden ? null : (accessory || selected())?.getBoundingClientRect();
     if (box?.width && box.height) place(box,measureDock());
     else if (!marker.hidden) {
@@ -880,8 +888,13 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         // Stop a moving selection at contact, before the horizontal gesture
         // threshold. Otherwise a slow grab catches it several frames late.
         const visible = motion && marker.getBoundingClientRect();
-        const accessory = !reduced.matches && !visible && spring.duration && tabAccessory.get(marker)?.();
-        if (accessory) {
+        const accessory = slot.current?.();
+        // After a cancelled hold, a compatibility mousedown must not move
+        // focus back from the Search field or its keyboard controls.
+        if (accessory && drag.touch) e.preventDefault();
+        if (visible && contains(visible,e.clientX,e.clientY)) drag.grip = visible;
+        if (!reduced.matches) lens.press(drag.grip ?? start.box,started,glideLift);
+        if (accessory && !reduced.matches && !visible && spring.duration) {
           const origin = accessory.getBoundingClientRect();
           if (origin.width && origin.height) {
             accessoryGrip = true;
@@ -889,8 +902,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
             place(origin,drag.area,origin.left,"catch");
           }
         }
-        if (visible && contains(visible,e.clientX,e.clientY)) {
-          drag.grip = visible;
+        if (drag.grip) {
           place(visible,drag.area,visible.left,"catch");
         } else if (accessoryGrip || tab !== selected()) {
           place(start.box,drag.area,start.box.left,drag.touch ? "touch" : undefined,started);
@@ -902,7 +914,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // mouse click on another tab still belongs to the browser.
       if (drag.direct || tab === selected()) {
         root.toggleAttribute("data-gl-pressed",true);
-        if (!reduced.matches) lens.press(drag.grip ?? start.box,started,glideLift);
+        if (!drag.direct && !reduced.matches) lens.press(start.box,started,glideLift);
       }
     },
     move({axis,dx,dy,x,y},e,history) {
@@ -1097,7 +1109,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   });
   // The initial layout callback runs before the dock is returned to its host.
   position();
-  return {sync,marker,get lift() { return lens.value; },get deformation() { return lens.deformation; },
+  return {sync,marker,get pending() { return lens.pending; },get lift() { return lens.value; },get deformation() { return lens.deformation; },
     get verticalLift() { return lens.verticalLift; },
     get releaseStrain() { return lens.releaseStrain; },
     get edgeRate() { return lens.edgeRate; },
@@ -1107,6 +1119,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     get compression() { return lens.compression; },
     get tension() { return lens.tension; },get flex() { return lens.flex; },destroy() {
     root.removeAttribute("data-gl-accessory-grip");
+    tabAccessory.delete(marker);
     events.abort();
     sizes.disconnect();
     changes.disconnect();

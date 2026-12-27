@@ -40,6 +40,68 @@ function observe() {
   }));
 }
 
+// A tab press starts inside the dock while keyboard focus is on its
+// sibling Back button. A later lift must respect the keyboard decision.
+async function interruptTablet(page,engine,search,check) {
+  const cdp = engine===chromium ? await page.context().newCDPSession(page) : null;
+  const guide = page.locator("#guide");
+  const dock = page.locator(".gl-destinations");
+  for (const reduced of [false,true]) {
+    await page.emulateMedia({reducedMotion:reduced?"reduce":"no-preference"});
+    for (const key of ["Space","Enter","Escape","Tab"]) {
+      await search.tap();
+      await page.waitForFunction(()=>document.querySelector(".bar").style.getPropertyValue("--gl-search-fold")==="1");
+      await check(["tabs"],"selected");
+      const box = await guide.boundingBox();
+      const point = {x:box.x+box.width/2,y:box.y+box.height/2};
+      const touch = down=>cdp ? cdp.send("Input.dispatchTouchEvent",{
+        type:down?"touchStart":"touchEnd",touchPoints:down?[point]:[],
+      }) : guide.evaluate((el,{down,x,y})=>{
+        el.dispatchEvent(new PointerEvent(down?"pointerdown":"pointerup",{bubbles:true,cancelable:true,
+          pointerType:"touch",pointerId:17,isPrimary:true,clientX:x,clientY:y,button:0,buttons:+down}));
+      },{down,...point});
+      await page.evaluate(()=>{
+        window.contacts = [];
+        for (const type of ["pointerdown","pointerup"]) window.addEventListener(type,e=>{
+          window.contacts.push([type,e.pointerType,e.isTrusted]);
+          if (type==="pointerdown") window.heldTab = e.target.closest('[role=tab]')?.id;
+        },{once:true,capture:true});
+      });
+      await touch(true);
+      await page.waitForTimeout(60);
+      assert(await dock.evaluate(el=>el.hasAttribute("data-gl-pressed")),"Missing tablet press");
+      if (!reduced) assert(await dock.evaluate(el=>el.hasAttribute("data-gl-accessory-grip")),"Missing Search grip");
+      await page.keyboard.press(key);
+      const stage = key==="Escape"?"selected":key==="Tab"?"editing":"tabs";
+      const focus = stage==="editing"?"Find places":undefined;
+      await check(key==="Escape"?[]:["selected"],stage,focus);
+      assert.equal(await dock.evaluate(el=>el.hasAttribute("data-gl-pressed")),false,key+" did not cancel the hold");
+      // The composited marker can still be moving. Its underlying target
+      // must already point at Route when Back has left Search.
+      if (stage==="tabs") assert(await dock.evaluate(el=>{
+        const marker = el.querySelector(".gl-selection");
+        const x = new DOMMatrixReadOnly(marker.style.transform).m41;
+        const left = el.getBoundingClientRect().left + el.clientLeft;
+        return Math.abs(left+x-el.querySelector("#route").getBoundingClientRect().left)<.1;
+      }),key+" left the marker heading toward Search");
+      await touch(false);
+      // The Chromium path also delivers the browser's compatibility
+      // mouse events. A cancelled contact must never take focus back.
+      await check([],stage,focus);
+      assert.equal(await page.evaluate(()=>window.heldTab),"guide");
+      assert.deepEqual(await page.evaluate(()=>window.contacts),
+        [["pointerdown","touch",!!cdp],["pointerup","touch",!!cdp]]);
+      await page.waitForFunction(()=>!document.querySelector(
+        ".gl-destinations:is([data-gl-pressed],[data-gl-accessory-grip],[data-gl-tracking])"));
+      await check([],stage,focus);
+      if (stage!=="tabs") {
+        await page.keyboard.press("Escape");
+        await check([stage]);
+      }
+    }
+  }
+}
+
 async function exercise(engine,browser,folder,width) {
   const phone = width===402;
   const page = await browser.newPage({viewport:{width,height:phone?874:1180},hasTouch:true,
@@ -135,6 +197,7 @@ async function exercise(engine,browser,folder,width) {
     await check(["tabs"],"selected");
     await press("Enter");
     await check(["selected"]);
+    if (!phone) await interruptTablet(page,engine,search,check);
     assert.deepEqual(await page.pageErrors(),[]);
     return {width,samples};
   } finally { await page.close(); }

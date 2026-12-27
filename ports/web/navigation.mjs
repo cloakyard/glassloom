@@ -179,6 +179,7 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
     update(changes,true);
   },adaptive);
   return {indicator:editor?.marker, get value() { return tabs.value; }, get selection() { return selection; },
+    get pressurePending() { return editor?.pending ?? false; },
     get lift() { return editor?.lift ?? 0; },
     get verticalLift() { return editor?.verticalLift ?? 0; },
     get releaseStrain() { return editor?.releaseStrain ?? 0; },

@@ -28,9 +28,54 @@ const flights=[1,2].map(take=>{
 
 // Optional hardware check. Rebuild each 28-float glass uniform from
 // prefix writes. Follow it to the pass that actually draws the tab bevel.
-function observeLenses() {
+function observeLenses(webgl) {
+  const draws=[], submissions=[];
+  function record(u) {
+    if (u && (u[19]&16)) draws.push({x:u[0]/u[5],y:u[1]/u[5],
+      width:2*u[2]/u[5],height:2*u[3]/u[5],opacity:1-u[17]});
+  }
+  if (webgl) {
+    Object.defineProperty(navigator,"gpu",{value:undefined});
+    const gl=WebGL2RenderingContext.prototype, programs=new WeakSet(), slots=new Map();
+    let active=false,range,painted=false;
+    const {getUniformBlockIndex,useProgram,bufferSubData,bindBufferRange,drawArrays}=gl;
+    gl.getUniformBlockIndex=function(program,name) {
+      if (name==="GlassParameters") programs.add(program);
+      return getUniformBlockIndex.apply(this,arguments);
+    };
+    gl.useProgram=function(program) {
+      active=programs.has(program);
+      return useProgram.apply(this,arguments);
+    };
+    // Coastline has one glass context and one aligned material buffer.
+    // Copy and artwork programs can draw without changing its binding.
+    gl.bufferSubData=function(target,offset,data,start=0,count=data.length) {
+      if (target===this.UNIFORM_BUFFER && data instanceof Float32Array && data.length===28) {
+        const block=slots.get(offset) ?? new Float32Array(28);
+        block.set(data.subarray(start,start+count));
+        slots.set(offset,block);
+      }
+      return bufferSubData.apply(this,arguments);
+    };
+    gl.bindBufferRange=function(target,index,buffer,offset) {
+      if (target===this.UNIFORM_BUFFER && index===0) range=offset;
+      return bindBufferRange.apply(this,arguments);
+    };
+    gl.drawArrays=function(...args) {
+      if (active) {
+        painted=true;
+        record(slots.get(range));
+      }
+      return drawArrays.apply(this,args);
+    };
+    window.takeSubmissions=()=>{
+      if (!painted) return [];
+      painted=false;
+      return [draws.splice(0)];
+    };
+    return;
+  }
   const groups=new WeakMap(),passes=new WeakMap(),blocks=new WeakMap();
-  let draws=[], submissions=[];
   const bind=GPUDevice.prototype.createBindGroup;
   GPUDevice.prototype.createBindGroup=function(descriptor) {
     const group=bind.call(this,descriptor);
@@ -53,15 +98,13 @@ function observeLenses() {
   };
   const draw=GPURenderPassEncoder.prototype.draw;
   GPURenderPassEncoder.prototype.draw=function(...args) {
-    const u=blocks.get(passes.get(this));
-    if (u && (u[19]&16)) draws.push({x:u[0]/u[5],width:2*u[2]/u[5],opacity:1-u[17]});
+    record(blocks.get(passes.get(this)));
     return draw.apply(this,args);
   };
   const submit=GPUQueue.prototype.submit;
   GPUQueue.prototype.submit=function(...args) {
     submit.apply(this,args);
-    submissions.push(draws);
-    draws=[];
+    submissions.push(draws.splice(0));
   };
   window.takeSubmissions=()=>submissions.splice(0);
 }
@@ -83,21 +126,25 @@ function install({lift,points}) {
     now=origin+time;
     const animation=marker.getAnimations()[0];
     if (animation) {
-      animation.playbackRate=0; animation.play();
+      // Keep playState running so the dock continues following the
+      // moving marker, even though we explicitly set the time.
+      animation.playbackRate=0;
+      animation.play();
       animation.currentTime=time;
     }
     window.takeSubmissions?.();
-    const names=[];
+    const callbacks=[];
     for(const key of [...frames.keys()]) {
       const paint=frames.get(key);
       frames.delete(key);
       paint?.(now);
-      names.push([paint?.name,face.getBoundingClientRect().width,marker.getAnimations()[0]?.currentTime]);
+      if (paint && window.takeSubmissions) callbacks.push(paint.name);
     }
-    const {left,width}=face.getBoundingClientRect();
+    const {left,top,width,height}=face.getBoundingClientRect();
     const visible=face.checkVisibility({opacityProperty:true,visibilityProperty:true});
     const opacity=visible ? Number(getComputedStyle(marker).opacity) : 0;
-    readings.push({time,x:left+width/2,width,opacity,animation:!!animation,names,submissions:window.takeSubmissions?.()});
+    readings.push({time,x:left+width/2,y:top+height/2,width,height,opacity,
+      animation:!!animation,callbacks,submissions:window.takeSubmissions?.()});
   }
   const events=[];
   for(const name of ["pointerdown","pointerup"]) window.addEventListener(name,event=>{
@@ -122,11 +169,11 @@ async function replay(browser,engine,flight,folder) {
     hasTouch:true,isMobile:engine!==firefox});
   try {
     page.setDefaultTimeout(10000);
-    if (hardware) await installAdapterProbe(page,"hardware");
-    await page.addInitScript(hardware ? observeLenses : disableGlassAPIs);
+    if (hardware && !webgl) await installAdapterProbe(page,"hardware");
+    await page.addInitScript(hardware ? observeLenses : disableGlassAPIs,webgl);
     await page.route("http://localhost/**",route=>route.fulfill({path:join(folder,new URL(route.request().url()).pathname)}));
     await page.goto("http://localhost/explore.html");
-    if (hardware) await page.waitForSelector('#coast[data-renderer="WebGPU"]');
+    if (hardware) await page.waitForSelector('#coast[data-renderer="'+backend+'"]');
     await page.getByRole("button",{name:"Search",exact:true}).tap();
     await page.waitForFunction(()=>document.querySelector(".bar").style.getPropertyValue("--gl-search-fold")==="1");
     const box=await page.locator("#guide").boundingBox();
@@ -136,10 +183,21 @@ async function replay(browser,engine,flight,folder) {
     assert.deepEqual(await page.pageErrors(),[]);
     assert.deepEqual(events,[["touch",true,"guide"],["touch",true,"guide"]]);
     assert.equal(stage,"tabs");
+    if (webgl) {
+      const renderer=await page.evaluate(()=>{
+        const gl=document.querySelector("#coast canvas+canvas").getContext("webgl2");
+        gl.finish();
+        if (gl.isContextLost() || gl.getError()!==gl.NO_ERROR) throw new Error("WebGL draw failed");
+        const ext=gl.getExtension("WEBGL_debug_renderer_info");
+        return ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+      });
+      assert(renderer && !/swiftshader|llvmpipe|lavapipe|warp|software/i.test(renderer),"Unconfirmed WebGL hardware");
+      return {box,readings,adapter:{renderer}};
+    }
     if (hardware) {
       await page.evaluate(()=>document.querySelector("#coast canvas+canvas").getContext("webgpu")
         .getConfiguration().device.queue.onSubmittedWorkDone());
-      console.log(await verifyAdapter(page,"hardware"),JSON.stringify(readings));
+      return {box,readings,adapter:await verifyAdapter(page,"hardware")};
     }
     return {box,readings};
   } finally { await page.close(); }
@@ -181,13 +239,46 @@ function compare({take,points,lift},{box,readings},measureOnly) {
   return result;
 }
 
+// While the marker is still flat its selection is baked into the plate.
+// Keep these samples, but assign no invented rectangle to a missing draw.
+function submitted({take,points,lift},{box,readings,adapter}) {
+  assert.equal(box.x+box.width/2,304.5);
+  assert.deepEqual(readings.map(p=>p.time),[0,...points.map(p=>p.time)]);
+  const lenses=[];
+  let maxDelta=0;
+  const samples=readings.map(({time,x,y,width,height,submissions,callbacks})=>{
+    assert.equal(submissions.length,1,webgl ? "Missing WebGL glass draws" : "Expected one WebGPU submission per tick");
+    assert(submissions[0].length<=1,"Multiple tab lenses in one submission");
+    const [lens]=submissions[0];
+    if (lens) {
+      lenses.push({time,...lens});
+      maxDelta=Math.max(maxDelta,Math.abs(lens.x-x),Math.abs(lens.y-y),
+        Math.abs(lens.width-width),Math.abs(lens.height-height));
+    }
+    return {time,callbacks:callbacks.join(" "),face:[x,y,width,height].map(round),
+      lens:lens ? [lens.x,lens.y,lens.width,lens.height,lens.opacity].map(round) : null};
+  });
+  assert(lenses.length>=points.length-1 && lenses[0].x>418 && lenses.at(-1).x<330,
+    "Missing lens travel from Search to the first destination");
+  assert(lenses.some(p=>p.opacity>=.99 && p.width>=90),"No raised tab bevel");
+  if (!measureOnly) {
+    assert(maxDelta<.01,"Stale "+backend+" tab geometry, max difference "+round(maxDelta));
+    assert(points.every(p=>lenses.some(lens=>lens.time===p.time && lens.opacity>0)),
+      "Missing tab bevel on an active pressure frame");
+  }
+  return {take,lift,adapter,maxDelta:round(maxDelta),nativeHalfway:halfway(points),webHalfway:halfway(lenses),
+    widest:round(Math.max(...lenses.map(p=>p.width))),samples};
+}
+
 const [, ,option,output]=process.argv;
 const supplied=process.env.GLASSLOOM_WEB_PACKAGE;
-const hardware=option==="--hardware";
-const measureOnly=option==="--measure-only";
-if (!hardware && option && ((!measureOnly && option!=="--trajectory") || !output || (measureOnly && !supplied)))
-  throw new Error("Use --trajectory report.json or set GLASSLOOM_WEB_PACKAGE and use --measure-only baseline.json");
-if (measureOnly) console.log("Measuring historical package only. Flight assertions disabled.");
+const webgl=option==="--webgl" || option==="--measure-webgl";
+const hardware=webgl || option==="--hardware" || option==="--measure-hardware";
+const backend=webgl ? "WebGL 2" : "WebGPU";
+const measureOnly=option==="--measure-only" || option==="--measure-hardware" || option==="--measure-webgl";
+if (option && ((!hardware && !measureOnly && option!=="--trajectory") || !output || (measureOnly && !supplied)))
+  throw new Error("Use --trajectory, --hardware or --webgl with an output path. For --measure-only, --measure-hardware or --measure-webgl also set GLASSLOOM_WEB_PACKAGE.");
+if (measureOnly) console.log("Measuring historical package only. Regression assertions disabled.");
 const scratch=supplied ? null : await mkdtemp(join(tmpdir(),"glassloom-tablet-"));
 try {
   const folder=supplied ? resolve(supplied) : join(scratch,"web");
@@ -195,21 +286,25 @@ try {
   const versions=(await readdir(folder)).filter(n=>/^glassloom-[a-f0-9]{16}$/.test(n));
   assert.equal(versions.length,1);
   console.log(versions[0]);
-  const report={package:versions[0],columns:["fromDownMs","center","width","opacity"],browsers:[]};
+  const columns=hardware ? {time:"fromDownMs",face:["centerX","centerY","width","height"],lens:["centerX","centerY","width","height","opacity"]}
+    : ["fromDownMs","center","width","opacity"];
+  const report={package:versions[0],columns,browsers:[]};
   for(const engine of hardware ? [chromium] : [chromium,firefox,webkit]) {
     const browser=hardware ? await launch("hardware") : await engine.launch();
     try {
       const runs=[];
       for(const flight of flights) {
-        const result=compare(flight,await replay(browser,engine,flight,folder),measureOnly || hardware);
+        const frames=await replay(browser,engine,flight,folder);
+        const result=hardware ? submitted(flight,frames) : compare(flight,frames,measureOnly);
         runs.push(result);
-        console.log(engine.name(),flight.take,result.webHalfway,result.center,result.width);
+        console.log(engine.name(),flight.take,result.webHalfway,
+          ...(hardware ? [result.adapter,result.widest,result.maxDelta] : [result.center,result.width]));
       }
       report.browsers.push({engine:engine.name(),version:browser.version(),runs});
     } finally { await browser.close(); }
   }
   if (output) await writeFile(output,JSON.stringify(report,null,2)
-    .replace(/\[\s+([\d.]+),\s+([\d.]+),\s+([\d.]+),\s+([\d.]+)\s+\]/g,"[$1,$2,$3,$4]")+"\n");
+    .replace(/\[[\d.,\s]+\]/g,numbers=>numbers.replace(/\s/g,""))+"\n");
 } finally {
   if (scratch) await rm(scratch,{recursive:true,force:true});
 }
