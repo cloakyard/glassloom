@@ -1,0 +1,104 @@
+{
+  "backend": "wayland",
+  "binary": "e05d83f2718dfdfdb1ce9d6e6d82acb095833a264d2f6ad9eb99b0dcea13c870",
+  "bounds": {
+    "park": [
+      386,
+      307,
+      200,
+      200
+    ],
+    "start": [
+      148,
+      113,
+      200,
+      200
+    ],
+    "hold": [
+      140,
+      105,
+      216,
+      216
+    ],
+    "bank": [
+      371,
+      29,
+      216,
+      216
+    ],
+    "channel": [
+      242,
+      213,
+      216,
+      216
+    ],
+    "west": [
+      25,
+      138,
+      216,
+      216
+    ],
+    "east": [
+      263,
+      127,
+      216,
+      216
+    ],
+    "land": [
+      271,
+      135,
+      200,
+      200
+    ],
+    "regrip": [
+      263,
+      127,
+      216,
+      216
+    ],
+    "south": [
+      378,
+      299,
+      216,
+      216
+    ],
+    "return": [
+      57,
+      205,
+      216,
+      216
+    ],
+    "home": [
+      140,
+      105,
+      216,
+      216
+    ],
+    "released": [
+      148,
+      113,
+      200,
+      200
+    ]
+  },
+  "png_sha256": {
+    "park": "317934b124f59cd6f693a969b3a1863bed97d62db99675c0c65ddafdb7fcaaae",
+    "start": "c5f510f599023a667b96ac3de8fe2c29b4f20e1710ea062b8918936dd1f51f04",
+    "hold": "511adee64a4fef10bb15b7913e3a1ff3c0899ce05d7139261285fb2b5c0bccc6",
+    "bank": "d3b299154f443d0913c5091d8ff8d5326cce526b528167fd9cf33fafe2d6978b",
+    "channel": "19c3a4fefee31e7477d3e60b0074680a14e55b4d025c76bcfeb763ee16fbec52",
+    "west": "01a8ca93b7aa370946801c3680a3b8162c0649f0eb8c1e6bb2dbc3cb6e738599",
+    "east": "82c885028df4e61c01c0d779798a9aef5423d3f689dc90026b09ce08b4a4dfa3",
+    "land": "ac93442dee54bb807cc3188e37d27a1c70a32c53266202d8585f7644472957c3",
+    "regrip": "82c885028df4e61c01c0d779798a9aef5423d3f689dc90026b09ce08b4a4dfa3",
+    "south": "819600229a2616af85645c5783f9eeac67d573d772631f98fd0160d1cac8aacd",
+    "return": "08f67e3deb7e2fc8ffadea11a629d1ccdfb076a463a1bbd1a5d6bfd1e7674598",
+    "home": "511adee64a4fef10bb15b7913e3a1ff3c0899ce05d7139261285fb2b5c0bccc6",
+    "released": "c5f510f599023a667b96ac3de8fe2c29b4f20e1710ea062b8918936dd1f51f04",
+    "off": "85bfb6d6d67e4bcd6009684ce3a4956a484940096d400f7004b31417fcc38e70",
+    "on": "3b8ee386e216993890828c658c8195d2db7a8fc6ba499ac5dac16a06cee1962a"
+  },
+  "scenario": "river",
+  "photo_mae": 1.556,
+  "refraction_changed": 0.4427
+}
