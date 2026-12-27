@@ -1,0 +1,18 @@
+#!/bin/sh
+# Keep both Vulkan enumeration and the GPUI window on the CPU in an Ubuntu VM.
+# Restrict the driver only for the supplied process and its children.
+set -eu
+if [ "$#" -eq 0 ]; then
+    echo "usage: $0 command [arguments ...]" >&2
+    exit 2
+fi
+arch=$(uname -m)
+for manifest in /usr/share/vulkan/icd.d/lvp_icd.json "/usr/share/vulkan/icd.d/lvp_icd.$arch.json"; do
+    if [ -r "$manifest" ]; then
+        export GLASSLOOM_SOFTWARE_VULKAN=1
+        export VK_DRIVER_FILES="$manifest" VK_ICD_FILENAMES="$manifest"
+        exec "$@"
+    fi
+done
+echo "Mesa lavapipe not found. Install mesa-vulkan-drivers in Ubuntu." >&2
+exit 1

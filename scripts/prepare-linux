@@ -58,7 +58,8 @@ apply_patches() {
         "$PWD/patches/zed-linux-recovery-readback.patch" \
         "$PWD/patches/zed-linux-glass-images.patch" \
         "$PWD/patches/zed-linux-glass-batches.patch" \
-        "$PWD/patches/zed-linux-glass-thumb.patch"
+        "$PWD/patches/zed-linux-glass-thumb.patch" \
+        "$PWD/patches/zed-linux-software-vulkan.patch"
     install_file patches/touch_route.rs "$tree/crates/gpui/src/window/touch_route.rs"
     cmp -s patches/glass.rs "$tree/crates/gpui/src/glass.rs" || cp patches/glass.rs "$tree/crates/gpui/src/glass.rs"
 }
