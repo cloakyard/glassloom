@@ -57,6 +57,28 @@ python3 scripts/check-webkit-close.py evidence/interaction/convergence/search-mo
 
 Read `closeHalfMs` alongside `keyboardHalfMs`. Compare `closeXPt` and `closeProgress` at `sampleMs`. The vertical fraction uses each host’s own keyboard height. A missing bracket produces `null`. These [saved timings](../evidence/interaction/convergence/search-mobile/close/timing.json) describe the recorded builds. To evaluate a local edit, capture a [new simulator pair](../evidence/interaction/convergence/search-mobile/README.md#reproduce-the-movie-comparison) or run `node site/scripts/test-search-pressure.mjs` to exercise the overlay keyboard in the current browser build.
 
+### Diagnose a delayed Search lens
+
+Run these checks from the checkout with the site dependencies installed. The first three use the packaged page with solid rendering. Set `GLASSLOOM_WEB_PACKAGE` to an extracted `glassloom-web` folder to inspect a particular build. Otherwise each command builds a temporary copy.
+
+```sh
+node site/scripts/test-search-pressure.mjs
+node site/scripts/test-search-modality.mjs
+node site/scripts/test-search-tablet.mjs
+```
+
+On a GPU host, inspect the values sent to the shader as well. The first two commands use the same tablet inputs and controlled clock. The queue trace uses the current checkout and runs on the browser’s own clock.
+
+```sh
+mkdir -p target/search
+node site/scripts/test-search-tablet.mjs --hardware target/search/gpu.json
+node site/scripts/test-search-tablet.mjs --webgl target/search/gl.json
+node site/scripts/measure-search-cadence.mjs --frames --back > target/search/back.json
+node site/scripts/measure-search-cadence.mjs --summarize target/search/back.json
+```
+
+Compare the [submitted lens](../evidence/interaction/convergence/search-web/tablet/README.md) with its final rectangle on the same tick before tuning a spring. Stale pressure can leave an apparently smooth animation a frame behind. For a [queue pause](../evidence/interaction/convergence/search-web/README.md#checking-pauses-against-browser-frames), inspect the `gaps` for that phase. Check whether animation callbacks continued and whether the dock changed before the next submission. Omit `--back` to measure editing and Close. These traces end at the queue. Display timing needs a separate capture.
+
 ## Inspect native controls on macOS
 
 Run from a trusted 0.3 checkout in a logged-in Mac session with WindowServer, Metal, Xcode, stable Rust, Git, Python 3.11 or newer, curl and tar. The Python runner needs no browser, Screen Recording or Accessibility permission. For a [sparse Rust checkout](integration.md#run-the-development-slider), run `git sparse-checkout add reference/inspection crates/glassloom/examples` to include the scenes, Glass Studio and both embedded photographs. Add `site/scripts` and use the site's [Node version](../site/.node-version) for the Node entry point and regression suite.

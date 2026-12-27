@@ -50,6 +50,8 @@ on:
       - 'site/scripts/inspect/**'
       - 'site/scripts/test-inspection.mjs'
       - 'site/scripts/test-control-cadence.mjs'
+      - 'site/scripts/measure-search-cadence.mjs'
+      - 'evidence/interaction/convergence/search-web/cadence/**'
       - 'site/scripts/test-foreground-history.mjs'
       - 'site/scripts/test-dock-startup.mjs'
       - 'site/scripts/test-slider-endpoints.mjs'
@@ -190,6 +192,7 @@ jobs:
             evidence/interaction/convergence/menu
             evidence/interaction/convergence/search-apple
             evidence/interaction/convergence/search-mobile/close
+            evidence/interaction/convergence/search-web/cadence
             evidence/interaction/apple-27/catalog/scroll-timing
             evidence/interaction/apple-27/catalog/0.3/limits
             evidence/interaction/content/text
@@ -213,6 +216,11 @@ jobs:
         run: node site/scripts/test-inspection.mjs
       - name: Verify shared control motion at 60 and 120 Hz
         run: node site/scripts/test-control-cadence.mjs
+      - name: Recompute Search timing from the saved queue and browser callbacks
+        run: |
+          for report in evidence/interaction/convergence/search-web/cadence/*.json; do
+            node site/scripts/measure-search-cadence.mjs --summarize "$report" | diff -u "$report" -
+          done
       - name: Verify foreground history and readback cancellation
         run: node site/scripts/test-foreground-history.mjs
       - name: Verify tab layouts, openings, Back and Close recordings

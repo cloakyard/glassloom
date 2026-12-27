@@ -28,9 +28,27 @@ The [pressure test](../../../../site/scripts/test-search-pressure.mjs) uses synt
 
 The [same ten inputs](../../../../crates/glassloom/tests/tab-search.json) interrupt selection, editing and return at phone and tablet widths. The [Rust replay](../../../../crates/glassloom/tests/tab_search.rs) and three browser engines check progress within 0.00001 and field edges within 0.05 logical pixels in both directions. The browser also checks focus, single change delivery, missing or stale animation frames, disabled controls and equal progress at shared 60 and 120 Hz timestamps. At 2,560 px wide, the trailing edge previously traveled 5.31 px offscreen. It now stays at least 4 px inside. The optional desktop Close stays 8 px from the field during direct expansion.
 
-One mixed-input case remains open in Chromium 161.0.8219.4. After a touch tap and Escape, immediately holding Space for 180 ms delivered key events but no click in three of three trials. A bare HTML button also lost the click after a tap in Chromium. WebKit and Firefox activated the bare button. Short Space presses and Enter worked in Chromium. The test exercises ordinary keyboard activation before touch. Glassloom leaves click delivery to the browser to avoid duplicate activations. Repeat with physical input.
+In the [mixed-input replay](modality/README.md), the packaged dock now activates exactly once after a touch, Escape and a held Space. Chromium sometimes clears the active button without delivering its click. Recovery waits for native activation first. The test also covers a keyboard interruption during a held tablet tab, including the destination of the interrupted flight.
 
 The native samples use thresholded outlines. DOM bounds omit refraction, shadows and ink. Neither test measures presentation latency. Tablet motion, keyboard travel, reversals against SwiftUI, dark appearance and physical touch still need separate checks.
+
+## Navigation pressure
+
+Back and Close have 48 pt resting faces on the recorded iPhone 17 running iOS 27.3. SwiftUI raises the rim earlier than on a standalone button. Search, Back and Close now use one direct-touch spring with a 260 ms period and 0.38 bounce. The longer side still gains 16 pt at rest under pressure. Tint has its own timing. Mouse, keyboard, pen and explicitly customized springs retain their original responses.
+
+The [comparison](navigation-pressure.json) uses 58 samples from three [Back](../search-apple/back/phone/trace.csv) and two [Close](../search-apple/close/close.csv) contacts. The measured mean absolute radius difference across samples fell from about 3.21 to 0.40 CSS px. Peak error fell from 7.01 to 2.29 px. Each browser produced the same rounded errors in both reading directions.
+
+| Contact and inferred duration | Samples | Earlier mean error | New mean error |
+| --- | ---: | ---: | ---: |
+| Back, 100 ms | 8 | 3.27 | 0.63 |
+| Back, 95 ms | 8 | 3.03 | 0.64 |
+| Back, 330 ms | 21 | 2.09 | 0.11 |
+| Close, 140 ms | 10 | 4.47 | 0.66 |
+| Close, 145 ms | 11 | 4.29 | 0.38 |
+
+The [browser replay](../../../../site/scripts/test-search-pressure.mjs) starts at the last frame within 0.2 pt of resting radius and includes the inferred release. It uses the upper rim extent for Back and rim radius for Close. One CSS px represents one point. This is calibration on the same contacts used to select the response. A controlled browser clock and opaque DOM geometry cannot measure touch latency or optical borders on a device. New contacts and a separate Search press recording are still needed.
+
+The [Rust controller](../../../../crates/glassloom/src/navigation/pressure.rs) and browser test also follow a 160 ms press, re-grip at 380 ms during compression and cancellation at 525 ms. Both check the return to a 24 pt radius with no tint by 850 ms. The [tablet lens](tablet/README.md) has a separate test for the submitted glass geometry.
 
 ## Back before editing
 
@@ -158,6 +176,18 @@ Three measured select-and-return cycles after warmup on each viewport used real 
 The [revised landing](back-cadence.json) exposed the rebound and stopped before the next crossing. Compact Back submitted 66 times for 66 updates, up from 39 for 39. Its p95 gap was 17.6 ms, maximum 18.0 ms. The extra work draws the visible rebound. All four phases together submitted 331 times for 331 updates and stayed quiet across 12 idle windows. The tablet Back p95 was 18.7 ms.
 
 The [ordinary Close recheck](close-recheck.json) used the same build and method. It recorded 401 submissions for 400 updates, including one extra submission in the wide return, and zero submissions across 18 idle windows. The longest gap was 18.4 ms. Neither trace measures GPU completion or display presentation. Hardware presentation at 60 and 120 Hz and a matched SwiftUI trace remain open.
+
+### Navigation pressure and the submission queue
+
+A [Back run](navigation-back.json) and [Close run](navigation-close.json) with `glassloom-fddb01f7b9b04c35` recorded 330 submissions for 330 updates and 399 for 399 respectively. No submissions occurred in the 30 idle windows. The longest gap was 19.4 ms. These tests use the Back button or dismiss editing. The [tablet return](tablet/README.md) instead presses a tab and compares the actual submitted lens with that frame’s geometry.
+
+### Checking pauses against browser frames
+
+On `glassloom-ba4d20d544de8c85`, [Back](cadence/back.json) recorded 326 submissions for 326 updates. [Close](cadence/close.json) recorded 399 for 399. All 30 idle windows were quiet. In the first measured compact selection, updates paused for 98.9 ms (47.4 to 146.3 ms after activation). Queue submissions paused for 99.3 ms (47.9 to 147.2 ms). This was the only gap over 25 ms. The original observation cannot distinguish late browser callbacks from work inside the page.
+
+A second pass added an independent animation callback during each active one-second sample. [Back](cadence/back-frames.json) recorded 330 updates and [Close](cadence/close-frames.json) recorded 399. There were 729 submissions in total and none across 30 idle windows of 250 ms. The longest interval between submissions was 18.8 ms. The longest interval between browser callbacks was also 18.8 ms. The original pause did not recur. Other development work was running during these measurements. Neither pass establishes the cause of the pause or measures a physical display.
+
+Use `--frames` to include the callback timestamps. Each phase’s `gaps` lists submission intervals over 25 ms, the cycle number starting at one, and any callbacks and updates strictly inside that interval. A callback very near an endpoint may be part of the same frame. Adding the callback can affect timing. The callback loop stops before the idle check.
 
 Run `node site/scripts/measure-search-cadence.mjs --back > target/back-cadence.json`. Omit `--back` to measure editing and Close. Use `--summarize target/back-cadence.json` to recompute the interval statistics from the saved samples.
 

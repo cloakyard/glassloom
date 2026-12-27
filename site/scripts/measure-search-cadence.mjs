@@ -7,7 +7,7 @@ import {launch,openScene} from "./inspect/browser.mjs";
 import {verifyAdapter} from "./inspect/adapter.mjs";
 import {build,sources} from "./inspect/package.mjs";
 
-function observe() {
+function observe(traceFrames) {
   const bar = document.querySelector(".bar");
   let active, idle;
   const submit = GPUQueue.prototype.submit;
@@ -29,6 +29,18 @@ function observe() {
   }).observe(bar,{attributes:true,attributeFilter:["style"]});
   const start = ()=>{
     active = {at:performance.now(),updates:[],submits:[]};
+    // An independent witness distinguishes a late browser callback from
+    // a pause between paints while the browser kept offering frames.
+    if (traceFrames) {
+      const run=active;
+      run.frames=[];
+      function sample() {
+        if (active!==run) return;
+        run.frames.push(performance.now());
+        run.next=requestAnimationFrame(sample);
+      }
+      run.next=requestAnimationFrame(sample);
+    }
   };
   bar.addEventListener("click",start,true);
   bar.addEventListener("keydown",e=>{if (e.key==="Escape") start();},true);
@@ -41,6 +53,7 @@ function observe() {
     await until(1000);
     const run = active;
     active = null;
+    if (traceFrames) cancelAnimationFrame(run.next);
     if (bar.dataset.glTabSearch!==stage || !run.updates.length || !run.submits.length ||
         !coordinates().every((v,i)=>v===[Number(stage!=="tabs"),Number(stage==="editing"),0,0][i]))
       throw Error("Incomplete "+stage+" transition");
@@ -49,7 +62,8 @@ function observe() {
     const count = idle.count;
     idle = null;
     const relative = values=>values.map(t=>Math.round((t-run.at)*10)/10);
-    return {updates:relative(run.updates),submits:relative(run.submits),idle:count};
+    return {updates:relative(run.updates),submits:relative(run.submits),idle:count,
+      ...(traceFrames && {frames:relative(run.frames)})};
   };
 }
 
@@ -70,6 +84,21 @@ function summarize(report) {
       const phases=cycles.map(c=>c[name]);
       device.summary[name]={updates:intervals(phases,"updates"),submits:intervals(phases,"submits"),
         idleSubmits:phases.reduce((n,p)=>n+p.idle,0)};
+      if (report.traceFrames) {
+        const gaps=[];
+        for (const [cycle,{frames,updates,submits}] of phases.entries()) {
+          assert(frames.length>1 && frames.every((ms,i)=>Number.isFinite(ms) && (!i || ms>=frames[i-1])));
+          for (let i=1;i<submits.length;i++) {
+            const start=submits[i-1],end=submits[i];
+            if (end-start<=25) continue;
+            // Report the raw interval. Callbacks at either end may belong
+            // to the same rendering opportunity as that submission.
+            const inside=times=>times.filter(ms=>ms>start && ms<end);
+            gaps.push({cycle:cycle+1,start,end,frames:inside(frames),updates:inside(updates)});
+          }
+        }
+        Object.assign(device.summary[name],{frames:intervals(phases,"frames"),gaps});
+      }
     }
     console.error(device.viewport.width,JSON.stringify(device.summary));
   }
@@ -89,10 +118,12 @@ async function measure() {
   // Back has its own spring and never opens the keyboard. Keep the
   // original Close run and its saved timing files reproducible.
   const back = process.argv.includes("--back");
+  const traceFrames = process.argv.includes("--frames");
   const steps = [["selected","[data-gl-search-field] button"]];
   if (back) steps.push(["tabs","[data-gl-search-back]"]);
   else steps.push(["editing","#coast-query"],["tabs","[data-gl-search-close]"]);
-  const report = {...(back && {back}),module:bundle.version,build:bundle.id,chromium:browser.version(),devices:[]};
+  const report = {...(back && {back}),...(traceFrames && {traceFrames}),module:bundle.version,
+    build:bundle.id,chromium:browser.version(),devices:[]};
   try {
     for (const [width,height,scale] of [[402,874,3],[820,1180,2]]) {
       const viewport = {width,height};
@@ -102,7 +133,7 @@ async function measure() {
       try {
         await page.waitForSelector('#coast[data-renderer="WebGPU"]');
         const adapter = await verifyAdapter(page,"hardware");
-        const read = await page.evaluateHandle(observe);
+        const read = await page.evaluateHandle(observe,traceFrames);
         const cycles = [];
         for (let i=0;i<4;i++) {
           const phases = {};
