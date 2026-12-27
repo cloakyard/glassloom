@@ -89,7 +89,6 @@ impl GlassSliderThumbFrame {
 impl GlassSliderThumb {
     const LIFT: f32 = 0.125;
     const BRAKE: f32 = 0.040;
-    pub(crate) const GROWTH: f32 = 7.;
     const SETTLED: f32 = 0.380;
 
     pub fn press(&mut self, x: Pixels) {
@@ -332,7 +331,7 @@ impl GlassSliderThumb {
         let duration = if held {
             Self::LIFT
         } else {
-            Self::LIFT * (1. + from.strain.max(0.) / Self::GROWTH)
+            Self::LIFT * (1. + from.strain.max(0.) / GlassCalibration::SLIDER_GROWTH)
         };
         if t >= duration {
             let moving = self.distance > 0. && age < Self::SETTLED;

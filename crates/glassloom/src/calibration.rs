@@ -739,6 +739,9 @@ impl GlassCalibration {
         Some(result)
     }
 
+    // Shared by the stationary geometry and the slider's release timing.
+    pub(crate) const SLIDER_GROWTH: f32 = 7.;
+
     // Only the drawn lens grows or stretches. Hit bounds, value mapping and
     // motion reduction remain independent of the calibration.
     pub(crate) fn slider_size(&self, lift: f32, strain: f32, mac26: bool) -> (f32, f32) {
@@ -749,7 +752,7 @@ impl GlassCalibration {
         let (dx, dy) = if mac26 {
             (6., 4.)
         } else {
-            (crate::GlassSliderThumb::GROWTH, 6.)
+            (Self::SLIDER_GROWTH, 6.)
         };
         (20. + dx * growth + strain, 16. + dy * growth - 0.4 * strain)
     }
