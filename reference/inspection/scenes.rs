@@ -378,7 +378,9 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             | "touch-slide-cancel"
             | "touch-slide-interrupt"
             | "touch-slide-hold-exit"
-            | "touch-slide-hold-return",
+            | "touch-slide-hold-return"
+            | "touch-slide-left"
+            | "touch-slide-right",
         ) => {
             let held_exit = scenario.starts_with("touch-slide-hold-");
             let mut steps = vec![
@@ -387,9 +389,14 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                 command("hold", WaitMs(if held_exit { 540 } else { 200 }), 0),
             ];
             if scenario.starts_with("touch-slide") {
-                // After a long hold, skip straight to 36 pt beyond the
-                // resting face. No intermediate sample can claim the drag.
-                let first = if held_exit { 262 } else { 198 };
+                // A sparse first move can go straight beyond the resting
+                // face, either 36 pt after a long hold or 64 pt after 200 ms.
+                let first = match scenario {
+                    "touch-slide-left" => 70,
+                    "touch-slide-right" => 290,
+                    _ if held_exit => 262,
+                    _ => 198,
+                };
                 steps.extend([
                     command("slide", sample(1, Move, first, 82, claim), 0),
                     command("travel", WaitMs(220), 0),

@@ -31,7 +31,7 @@ class Inspection(unittest.TestCase):
         held = ["hold", "slide", "travel"]
         end = ["release"]
         held_exit = scenario.startswith("touch-slide-hold-")
-        first = 262 if held_exit else 198
+        first = {"touch-slide-left": 70, "touch-slide-right": 290}.get(scenario, 262 if held_exit else 198)
         self.assertEqual(stages["hold"]["input"], {"kind": "wait-ms", "args": 540 if held_exit else 200})
         samples = [(1, "down", 180, ["begin"]), (1, "move", first, ["drag-started", "drag-moved"])]
         if scenario.endswith("-return"):
@@ -47,8 +47,7 @@ class Inspection(unittest.TestCase):
             samples.extend([(1, "cancel", 198, ["drag-cancelled"]), (1, "up", 198, [])])
             end = ["cancel", "late-up"]
         else:
-            x = {"touch-slide": 198, "touch-slide-return": 162, "touch-slide-exit": 302,
-                 "touch-slide-hold-exit": 262, "touch-slide-hold-return": 162}[scenario]
+            x = 162 if scenario.endswith("-return") else 302 if scenario == "touch-slide-exit" else first
             samples.append((1, "up", x, ["drag-moved", "drag-ended"] if x == 302 else ["drag-ended"]))
         self.assertEqual([f["stage"] for f in frames], ["initial", "press", *held, *end, "rebound", "final"])
         self.assertEqual([(f["input"]["args"], f["actions"]) for f in frames if f["input"]["kind"] == "contact"],
@@ -117,6 +116,19 @@ class Inspection(unittest.TestCase):
         scroll = cases["touch-hold-scroll"]
         self.assertIn("touch-hold-scroll", mac.CATALOG["native/scroll"]["scenarios"])
         self.check_held_scroll(scroll)
+
+    def test_first_move_can_reach_both_side_limits(self):
+        folder = mac.ROOT / "evidence/macos/inspection/command"
+        report = json.loads((folder / "sides.json").read_bytes())
+        cases = report["cases"]
+        self.assertEqual(set(cases), {"touch-slide-left", "touch-slide-right"})
+        self.assertEqual(sum(c["checked"] for steps in cases.values() for c in steps), 168)
+        raised = hashlib.sha256((folder / "travel.png").read_bytes()).hexdigest()
+        for name, frames in cases.items():
+            self.assertIn(name, mac.CATALOG["native/command"]["scenarios"])
+            self.check_command_slide(name, report["settings"], frames)
+            self.assertEqual(next(f["sha256"] for f in frames if f["stage"] == "travel"), raised)
+            self.assertEqual(frames[0]["sha256"], frames[-1]["sha256"])
 
     def check_held_scroll(self, frames):
         stages = {f["stage"]: f for f in frames}
