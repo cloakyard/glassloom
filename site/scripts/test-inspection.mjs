@@ -8,6 +8,7 @@ import {test} from "node:test";
 import {fileURLToPath} from "node:url";
 import {catalog,launch,openScene,inspectScene} from "./inspect/browser.mjs";
 import {build,sha256,sources,stylePatch} from "./inspect/package.mjs";
+import {compareRepaint} from "./inspect/repaint.mjs";
 import {runSession} from "./inspect/session.mjs";
 
 const root = fileURLToPath(new URL("../../",import.meta.url));
@@ -142,6 +143,64 @@ test("player detects lost feedback, blocked grips and invisible glass",async t =
     const {failures} = await inspectScene(host,config,async () => {});
     assert(failures.some(c=>c.name==="held.opacity"));
   } finally { await host.context.close(); }
+});
+
+test("repaint comparison reports even a one-level change in one pixel",async () => {
+  const {default:sharp} = await import("sharp");
+  const png = value => sharp(Buffer.from([1,2,3,4,5,value]),{raw:{width:2,height:1,channels:3}}).png().toBuffer();
+  const before = await png(6);
+  assert.deepEqual(await compareRepaint(before,before),{changedPixels:0,maxChannelDelta:0});
+  assert.deepEqual(await compareRepaint(before,await png(7)),{changedPixels:1,maxChannelDelta:1});
+});
+
+test("a stale nested scroll and a wrong repaint cannot pass from DOM geometry alone",async t => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  const path = "site/scripts/inspect/fixtures/scroll.mjs";
+  const config = {...options,scene:"scroll/soundings",scenario:"wheel-overlap",capture:"frames"};
+  // First bypass scroll notifications entirely. Then keep the layout correct
+  // but change the artwork on forced redraw, invisible to all DOM checks.
+  for (const [from,to,expected] of [
+    ['scrollSource:document.querySelector("main")','scrollSource:null',
+      ["scrolled.backdrop","scrolled.moving.glassY","fresh.pixels"]],
+    ['ctx.fillStyle = base;', 'ctx.fillStyle = generation ? "#583831" : base;',["fresh.pixels"]],
+  ]) {
+    const files = new Map(input.files);
+    const code = files.get(path).toString();
+    assert(code.includes(from));
+    files.set(path,Buffer.from(code.replace(from,to)));
+    const broken = await build({files});
+    assert.equal(broken.version,bundle.version);
+    assert.notEqual(broken.id,bundle.id);
+    assert.equal(stylePatch(bundle,broken),undefined);
+    const host = await openScene(browser,config,broken,broken.id);
+    try {
+      const result = await inspectScene(host,config,async()=>{});
+      for (const name of expected) assert(result.failures.some(c=>c.name===name),name);
+      assert.equal(result.observations.matchesFresh,false);
+    } finally { await host.context.close(); }
+  }
+});
+
+test("the editor cannot pass with broken selection or an occluded destination",async t => {
+  const browser = await launch();
+  t.after(() => browser.close());
+  const config = {...options,scene:"editor/views",scenario:"key-return",renderer:"opaque",capture:"never"};
+  for (const [reason,mutate] of [
+    ["preview.ax",()=>document.querySelector("#preview").addEventListener("focus",event=>{
+      event.target.setAttribute("aria-label","Wrong destination");
+    })],
+    ["initial.hit",()=>document.querySelector("#preview").style.pointerEvents="none"],
+    ["preview.selected",()=>document.querySelector("#edit").addEventListener("keydown",e=>e.stopPropagation())],
+  ]) {
+    const host = await openScene(browser,config,bundle,bundle.id);
+    try {
+      await host.page.evaluate(mutate);
+      const result = await inspectScene(host,config,async()=>{});
+      assert(result.failures.some(c=>c.name===reason),reason);
+      assert.equal(result.images.size,0);
+    } finally { await host.context.close(); }
+  }
 });
 
 test("a changed value, stale document or protected surface cannot yield a passing capture",async t => {

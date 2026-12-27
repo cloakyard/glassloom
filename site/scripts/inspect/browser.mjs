@@ -2,10 +2,27 @@ import {isDeepStrictEqual} from "node:util";
 import {installAdapterProbe,verifyAdapter} from "./adapter.mjs";
 import {disableGlassAPIs} from "../opaque-rendering.mjs";
 import {editorScenes, readyEditor, replayEditor} from "./editor-scene.mjs";
+import {views,replayViews} from "./views-scene.mjs";
+import {scrollScenes,replayScroll} from "./scroll-scene.mjs";
 import {playerScenes,replayPlayer} from "./player-scene.mjs";
 import {scenes, replay} from "./scenes.mjs";
 
-export const catalog = {...scenes,...editorScenes,...playerScenes};
+// Bind each route to one registered replay and its own host script. Keep
+// executable functions separate from the JSON catalog returned by the CLI.
+const drivers = new Map();
+for (const [collection,play,script,touch] of [
+  [scenes,replay,"app.mjs",false],
+  [editorScenes,replayEditor,"editor.mjs",false],
+  [{"editor/views":views},replayViews,"editor.mjs",true],
+  [playerScenes,replayPlayer,"player.mjs",true],
+  [scrollScenes,replayScroll,"scroll.mjs",true],
+]) {
+  for (const [name,definition] of Object.entries(collection)) {
+    if (drivers.has(name)) throw new Error("Duplicate inspection scene");
+    drivers.set(name,{definition,play,script,touch});
+  }
+}
+export const catalog = Object.fromEntries([...drivers].map(([name,{definition}])=>[name,definition]));
 export {launch} from "./adapter.mjs";
 const mime = {html:"text/html",css:"text/css",mjs:"text/javascript",wgsl:"text/plain"};
 const origin = "http://127.0.0.1";
@@ -25,9 +42,10 @@ export class InspectionError extends Error {
 // over an immutable build. Identify the response inside the loaded document.
 export async function openScene(browser, options, pendingBundle, token) {
   const {scene,scenario,renderer,viewport,scale,appearance,reducedMotion} = options;
-  const {path} = catalog[scene];
+  const {definition:{path},script,touch} = drivers.get(scene);
   const context = await browser.newContext({viewport,deviceScaleFactor:scale,colorScheme:appearance,
-    hasTouch:scenario === "touch-cancel" || Object.hasOwn(playerScenes,scene),reducedMotion:reducedMotion ? "reduce" : "no-preference",
+    hasTouch:scenario === "touch-cancel" || touch,
+    reducedMotion:reducedMotion ? "reduce" : "no-preference",
     serviceWorkers:"block",acceptDownloads:false,locale:"en-US",timezoneId:"UTC"});
   try {
     context.setDefaultTimeout(8000);
@@ -44,9 +62,7 @@ export async function openScene(browser, options, pendingBundle, token) {
       const url = new URL(route.request().url());
       const name = url.pathname.slice(1);
       const type = mime[name.split(".").pop()];
-      const allowed = url.href === documentURL || name === "app.mjs" || name === "editor.mjs" ||
-        (Object.hasOwn(playerScenes,scene) && name === "player.mjs") ||
-        name.startsWith(bundle.version+"/");
+      const allowed = url.href === documentURL || name === script || name.startsWith(bundle.version+"/");
       const bytes = bundle.files.get(name);
       if (url.origin !== origin || !allowed || !bytes || !type || route.request().method() !== "GET") {
         host.blocked++;
@@ -128,7 +144,7 @@ async function receipt(host, editor) {
 export async function inspectScene(host, options, current, {preview = false} = {}) {
   const {page} = host;
   const {scene,scenario,capture,renderer} = options;
-  const editor = Object.hasOwn(editorScenes,scene);
+  const editor = catalog[scene].path==="/editor.html";
   const images = new Map();
   let stable = async () => {};
   const photograph = async name => {
@@ -139,12 +155,13 @@ export async function inspectScene(host, options, current, {preview = false} = {
     const after = await receipt(host,editor);
     if (!isDeepStrictEqual(before,after)) throw new InspectionError("stale","changed-during-capture");
     images.set(name,bytes);
+    return bytes;
   };
   const checkpoint = async (name,expected,read) => {
     stable = async () => {
       if (!isDeepStrictEqual(expected,await read())) throw new InspectionError("stale","observation-changed");
     };
-    if (capture === "frames") await photograph(name);
+    if (capture === "frames") return photograph(name);
   };
   // Check before renderer readiness too. Protected content can itself
   // obscure the canvas and stop the application from finishing startup.
@@ -161,7 +178,7 @@ export async function inspectScene(host, options, current, {preview = false} = {
   };
   const adapter = await verify();
   await current();
-  const play = editor ? replayEditor : Object.hasOwn(playerScenes,scene) ? replayPlayer : replay;
+  const {play} = drivers.get(scene);
   const {checks,observations} = await play(page,catalog[scene],scenario,checkpoint,options);
   // A preview only runs the range adapter, which already waits two
   // animation frames for the new geometry. Recheck after settling on replay.

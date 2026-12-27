@@ -12,7 +12,7 @@ import {promisify} from "node:util";
 const run = promisify(execFile);
 const fixtures = "site/scripts/inspect/fixtures";
 const inputs = {
-  [fixtures]: /^player\.(?:html|mjs)$/,
+  [fixtures]: /^(player|scroll)\.(?:html|mjs)$/,
   ".": /^LICENSE$/,
   shaders: /^glass\.wgsl$/,
   "crates/glassloom/src": /^calibration\.rs$/,
@@ -72,7 +72,7 @@ export async function build(source, signal) {
     const bundle = await snapshot(join(cwd,"web"),{".":/\./,[version]:/.*/});
     // Only the inspector augments its in-memory routes. Keep the fixture
     // out of the standalone package and include its bytes in the build ID.
-    for (const name of ["player.html","player.mjs"]) {
+    for (const name of ["player.html","player.mjs","scroll.html","scroll.mjs"]) {
       const text = source.files.get(fixtures+"/"+name).toString();
       bundle.files.set(name,Buffer.from(text.replaceAll("./glassloom/","./"+version+"/")));
     }
