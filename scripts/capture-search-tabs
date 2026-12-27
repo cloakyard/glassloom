@@ -1,15 +1,33 @@
 #!/bin/bash
 # Run only on a disposable device, with the system keyboard and portrait layout.
 set -eu
+usage() { echo "Usage: $0 iPhone-17|iPad-A16 NEW_OUTPUT_FOLDER [RRGGBB]" >&2; exit 2; }
+[[ $# == 2 || $# == 3 ]] || usage
 case "${1:-}" in
   iPhone-17|iPad-A16) ;;
-  *) echo "Usage: $0 iPhone-17|iPad-A16 NEW_OUTPUT_FOLDER" >&2; exit 2 ;;
+  *) usage ;;
 esac
+if [[ $# == 3 ]]; then [[ $3 =~ ^[[:xdigit:]]{6}$ ]] || usage; fi
 root=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$(dirname "$2")"
 mkdir "$2"
 cd "$2"
 cp "$root"/reference/search-tabs/{SearchTabs.swift,SearchTabsTests.swift,project.yml} .
+if [[ $# == 3 ]]; then
+    # Change only this disposable copy. Preserve the reference's taps and timings.
+    python3 - "$3" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path("SearchTabs.swift")
+source = path.read_text()
+old = "Color(red: 0.1, green: 0.35, blue: 0.5)"
+if source.count(old) != 1:
+    raise SystemExit("Reference background changed")
+r, g, b = bytes.fromhex(sys.argv[1])
+path.write_text(source.replace(old, f"Color(red: {r}/255.0, green: {g}/255.0, blue: {b}/255.0)"))
+PY
+fi
 xcodegen generate
 device=$(xcrun simctl create "Glassloom Search Tabs" "com.apple.CoreSimulator.SimDeviceType.$1" com.apple.CoreSimulator.SimRuntime.iOS-27-3)
 rec=
@@ -23,11 +41,17 @@ trap 'exit 1' HUP INT TERM
 xcrun simctl boot "$device"
 xcodebuild -quiet build-for-testing -scheme SearchTabs -destination "id=$device" -derivedDataPath build
 xcrun simctl bootstatus "$device" -b >boot.log
-xcrun simctl io "$device" recordVideo --codec=h264 movie.mov >movie.log 2>&1 &
-rec=$!
+if [[ $# == 3 ]]; then
+    xcrun simctl ui "$device" appearance light
+else
+    xcrun simctl io "$device" recordVideo --codec=h264 movie.mov >movie.log 2>&1 &
+    rec=$!
+fi
 xcodebuild test-without-building -scheme SearchTabs -destination "id=$device" -derivedDataPath build \
   -parallel-testing-enabled NO -resultBundlePath run.xcresult >run.log 2>&1 || { tail -40 run.log; exit 1; }
-kill -INT "$rec"
-wait "$rec"
-rec=
+if [ -n "$rec" ]; then
+    kill -INT "$rec"
+    wait "$rec"
+    rec=
+fi
 xcrun xcresulttool export attachments --path run.xcresult --output-path attachments
