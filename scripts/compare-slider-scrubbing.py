@@ -17,6 +17,7 @@ ARCHIVE = ROOT / "evidence/interaction/apple-27/sliders"
 DEFAULTS = {"original": ARCHIVE, "repeat": ARCHIVE / "repeat",
             "study": STUDY / "traces.json", "validation": STUDY / "validation.json"}
 RELEASE = runpy.run_path(str(MODEL.with_name("compare-slider-momentum.py")))
+HANDOFF = runpy.run_path(str(MODEL.with_name("summary-slider-handoff.py")))
 PROBES = RELEASE["PROBES"]
 RAIL = 252
 
@@ -28,25 +29,42 @@ def finite(value):
 def inputs(doc):
     # Reuse the release checks, but never forward the lift-anchored request.
     RELEASE["check_coverage"](doc)
+    # Legacy recordings have no pre-dispatch or display-link observations.
+    # A partial handoff export must not be mistaken for a legacy recording.
+    if (any(k in doc for k in ("beforeColumns", "coalescedColumns", "frameColumns"))
+            or any(k in stroke for run in doc["runs"] for stroke in run["strokes"]
+                   for k in ("beforeDispatch", "coalesced", "frames"))):
+        if HANDOFF["verify"](doc) != doc.get("summary"):
+            raise ValueError("handoff summary mismatch")
     for run in doc["runs"]:
         c = run["conditions"]
         if (not all(finite(c[k]) and c[k] > 0 for k in ("width", "height", "scale"))
-                or c["width"] < RAIL):
-            raise ValueError("invalid viewport or display scale")
+                or not c["height"] > c["width"] >= RAIL
+                or (c["platform"], c["device"]) != HANDOFF["DEVICES"][run["family"]]
+                or not c["os"].startswith("Version 27.3 ")
+                or any(c[k] is not False for k in ("reduceMotion", "reduceTransparency", "increaseContrast"))):
+            raise ValueError("unexpected simulator conditions for the portrait slider study")
         if [s["name"] for s in run["strokes"]] != list(RELEASE["STROKES"]):
             raise ValueError("expected four consecutive gestures 9–12 in order")
         previous = .25
         for stroke in run["strokes"]:
             points = stroke["contacts"]
             dx = 66 if stroke["name"].endswith("forward") else -66
+            # Controls.swift places the slider 80 pt below the center of
+            # the full viewport. Allow the simulator to round the touch.
+            center_y = c["height"] / 2 + 80
             if (len(points) < 3 or any(len(p) != 6 or not all(map(finite, p[:5]))
                                        or p[1] < p[0] or not 0 <= p[2] <= c["width"]
-                                       or not 0 <= p[3] <= c["height"] or p[3] != points[0][3]
+                                       or abs(p[3] - center_y) > 1 or p[3] != points[0][3]
                                        for p in points)
                     or abs(points[-1][2] - points[0][2] - dx) > 1
                     or any((b[2] - a[2]) * dx < 0 for a, b in zip(points, points[1:]))
                     or points[-1][2] != points[-2][2]):
                 raise ValueError(f'{stroke["name"]} requires a horizontal drag with stationary lift')
+            for index, _, x, y in stroke.get("coalesced", []):
+                if (not finite(x) or not finite(y) or y != points[0][3]
+                        or (x - points[index-1][2]) * dx < 0 or (points[index][2] - x) * dx < 0):
+                    raise ValueError(f'invalid coalesced travel in {stroke["name"]}')
             if (points[0][4] != previous or points[0][5]
                     or any(not all(map(finite, stroke[probe][:2])) for probe in PROBES)
                     or stroke["after100"][0] >= stroke["after600"][0]):

@@ -35,3 +35,5 @@ python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/insp
 ```
 
 Each recording must meet the [release probe limits](../momentum/README.md#rust-release-comparison). Each settled relative value must also be less than 0.5 pt from the recorded value. Pass another four-run study export or archive directory to `--traces` to check it separately.
+
+The input checks require the two portrait simulator profiles above with standard motion, transparency and contrast. Every drag must follow the slider row, 80 pt below the viewport center, with 1 pt allowed for coordinate rounding. For [dispatch recordings](README.md), the checker also verifies packet membership, display-link coverage and summary counts. The four earlier recordings lack these extra readings. Run `python3 -m unittest scripts.test_slider_scrubbing` to exercise the input checks without Rust or a simulator.
