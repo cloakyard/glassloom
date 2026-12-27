@@ -36,11 +36,22 @@ impl Lift {
         2. * height.max(0.).sqrt()
     }
 
+    fn return_frequency(from: GlassSpringSample) -> f64 {
+        let base = std::f64::consts::TAU / 0.380;
+        let gain = Self::gain(from.value);
+        let speed = from.velocity.max(0.);
+        // A brief touch can end with speed but very little lift. Compare
+        // the two without dividing by a near-zero height. This fitted
+        // brake adds at most one base frequency, with zero slope at onset.
+        let excess = (speed - 4. * base * from.value.max(0.)).max(0.);
+        let z = 40. * (gain * excess);
+        let brake = -(-z.powi(2)).exp_m1();
+        base + gain * speed + base * brake
+    }
+
     fn return_curve(from: GlassSpringSample) -> GlassSpring {
-        // Arrest a rising plate sooner without discarding its velocity.
-        // Use the same gain as a re-grip, frozen at the lift timestamp.
-        // A settled or already falling plate keeps the 380 ms period.
-        let omega = std::f64::consts::TAU / 0.380 + Self::gain(from.value) * from.velocity.max(0.);
+        // Freeze the return at lift and preserve its incoming velocity.
+        let omega = Self::return_frequency(from);
         GlassSpring::new(Duration::from_secs_f64(std::f64::consts::TAU / omega), 0.48).unwrap()
     }
 
@@ -113,6 +124,53 @@ impl Lift {
             (1., false)
         } else {
             (p.value as f32, true)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn weak_releases_stay_small_even_between_paints() {
+        // iPadOS 27.3, tablet-light dwell 13 and tablet-dark transition 8.
+        // The first stayed flat. The second grew after the finger lifted.
+        let start = Instant::now();
+        for (us, visible) in [(85_370, false), (88_306, true)] {
+            let up = start + Duration::from_micros(us);
+            let mut plate = Lift::press(None, start);
+            let incoming = plate.sample(up);
+            plate.release(up, true);
+            assert_eq!(plate.sample(up), incoming);
+            let peak = (0..=4000)
+                .map(|i| 16. * plate.sample(up + Duration::from_micros(i * 100)).value)
+                .fold(0., f64::max);
+            assert_eq!(peak > 1., visible);
+        }
+    }
+
+    #[test]
+    fn extra_braking_is_bounded_and_keeps_settled_or_reversing_returns() {
+        let base = std::f64::consts::TAU / 0.380;
+        for value in [-0.3, 0., f64::MIN_POSITIVE, 1e-12, 0.02, 0.7, 1.] {
+            for velocity in [-24., 0., 1e-12, 1., 2., 24.] {
+                let from = GlassSpringSample { value, velocity };
+                let original = base + Lift::gain(value) * velocity.max(0.);
+                let omega = Lift::return_frequency(from);
+                assert!((original..=original + base).contains(&omega));
+                if value <= 0. || velocity <= 4. * base * value {
+                    assert_eq!(omega, original);
+                }
+                let curve = Lift::return_curve(from);
+                let mut speed = velocity.hypot(omega * value);
+                for ms in 1..=400 {
+                    let point = curve.sample(value, 0., velocity, Duration::from_millis(ms));
+                    let next = point.velocity.hypot(omega * point.value);
+                    assert!(next <= speed + 1e-9);
+                    speed = next;
+                }
+            }
         }
     }
 }
