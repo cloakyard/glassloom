@@ -1,0 +1,160 @@
+"""Run with python3 -m unittest scripts.test_tablet_repeats."""
+from contextlib import redirect_stdout
+from copy import deepcopy
+import csv
+import io
+import json
+from pathlib import Path
+import runpy
+import shutil
+import tempfile
+import unittest
+
+import numpy as np
+
+
+check = runpy.run_path(str(Path(__file__).with_name("check-tablet-repeats.py")))
+root = check["DEFAULT"]
+
+
+class TabletLandingTests(unittest.TestCase):
+    def check_report(self, path, mode, takes):
+        report = json.loads(path.read_text())
+        opaque = mode == "opaque"
+        columns = ["ms", "center", "width", "opacity"] if opaque else check["COLUMNS"]
+        self.assertEqual(report.get("columns"), columns)
+        engines = ["chromium", "firefox", "webkit"] if opaque else ["chromium"]
+        self.assertEqual([b["engine"] for b in report["browsers"]], engines)
+        for browser in report["browsers"]:
+            for run, take in zip(browser["runs"], takes, strict=True):
+                samples = run["samples"]
+                if opaque:
+                    self.assertNotIn("adapter", run)
+                    self.assertTrue(all(w > 0 and 0 < a <= 1 for _, _, w, a in samples))
+                    web = [(x, w) for _, x, w, _ in samples]
+                    self.assertEqual((web[0], web[-1]), ((531.5, 49), (304.5, 81)))
+                else:
+                    if mode == "hardware":
+                        self.assertIs(run["adapter"]["isFallbackAdapter"], False)
+                    else:
+                        self.assertTrue(run["adapter"]["renderer"])
+                    web = check["visible_shapes"](samples)
+                check["compare_tap"](path, run, take, web, early_score=False)
+        return report["package"]
+
+    def test_all_landing_reports_cover_the_original_two_taps(self):
+        # The original landing study uses a different SwiftUI movie from
+        # the repeats. A phone Search edge report can have the same build
+        # and browsers as a tablet fallback, so check the actual columns
+        # and reconstruct each score from the iPad poses.
+        with (check["back"].DEFAULT / "pad/lens.csv").open() as file:
+            rows = list(csv.DictReader(file))
+        takes = [[row for row in rows if int(row["take"]) == t][1:] for t in (1, 2)]
+        folder = root.parent / "landing"
+        modes = ("opaque", "hardware", "webgl")
+        prefixes = {p.stem.removesuffix(mode) for mode in modes for p in folder.glob(f"*{mode}.json")}
+        self.assertTrue({"before-", "", "revised-"} <= prefixes)
+        for prefix in sorted(prefixes):
+            packages = set()
+            for mode in modes:
+                path = folder / f"{prefix}{mode}.json"
+                with self.subTest(path=path.name):
+                    packages.add(self.check_report(path, mode, takes))
+            self.assertEqual(len(packages), 1)
+
+
+class TabletRepeatTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with redirect_stdout(io.StringIO()):
+            cls.recordings = {root / name: check["native"](root / name, None)
+                              for name in ("one", "two", "clock")}
+            cls.scores = check["summarize"](cls.recordings, "candidate")
+
+    def test_four_taps_exclude_the_instrumented_recording_and_all_holds(self):
+        widths = self.scores["crossing width"]
+        self.assertEqual(widths.shape, (4, 8))
+        self.assertAlmostEqual(widths.mean(), 5.61, places=2)
+        self.assertAlmostEqual(widths.max(), 11.22, places=2)
+        self.assertEqual(len(self.scores["early center"]), 39)
+        self.assertEqual(len(self.scores["landing center"]), 152)
+
+    def test_extra_package_needs_all_three_recordings_and_one_build(self):
+        with tempfile.TemporaryDirectory() as directory, redirect_stdout(io.StringIO()):
+            path = Path(directory)
+            for folder in self.recordings:
+                shutil.copyfile(folder / "candidate.json", path / f"{folder.name}.json")
+            result = check["summarize"](self.recordings, path)
+            check["check_regression"](self.scores, result)
+            shutil.copyfile(root / "clock/baseline.json", path / "clock.json")
+            with self.assertRaisesRegex(ValueError, "Inconsistent replay packages"):
+                check["summarize"](self.recordings, path)
+            (path / "clock.json").unlink()
+            with self.assertRaises(FileNotFoundError):
+                check["summarize"](self.recordings, path)
+
+    def test_first_crossing_uses_last_repeated_pose_and_never_extrapolates(self):
+        track = [(380, 70), (380, 72), (360, 80), (380, 82), (360, 88)]
+        self.assertEqual(check["first_width"](track, 370), 76)
+        with self.assertRaisesRegex(ValueError, "Missing center crossing"):
+            check["first_width"](track, 350)
+
+    def test_tap_and_hold_order(self):
+        for durations in ([0, 60, 300], [60, 60, 60], [60, 300, 60], [300, 60, 60]):
+            with self.subTest(durations=durations), self.assertRaisesRegex(ValueError, "two taps"):
+                check["check_contacts"](durations)
+
+    def test_wrong_trace_missing_tap_and_altered_scores(self):
+        original = json.loads((root / "one/candidate.json").read_text())
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "recording.json"
+            for case in ("columns", "missing tap", "time", "full", "early", "landing"):
+                report = deepcopy(original)
+                runs = report["browsers"][0]["runs"]
+                if case == "columns":
+                    report["columns"] = ["ms", "center", "width", "opacity"]
+                elif case == "missing tap":
+                    runs.pop()
+                elif case == "time":
+                    runs[0]["samples"][1][0] += 1
+                else:
+                    runs[0][case]["width"]["mae"] += 1
+                path.write_text(json.dumps(report))
+                with self.subTest(case=case), self.assertRaises(ValueError):
+                    check["replay"](path, self.recordings[root / "one"])
+
+    def test_missing_geometry_and_unsubmitted_movement(self):
+        report = json.loads((root / "one/candidate.json").read_text())
+        original = report["browsers"][0]["runs"][0]["samples"]
+        for index, change in ((0, {4: None}), (1, {1: float("nan")}), (1, {7: 0}),
+                              (1, {3: 0, 6: 0}), (-1, {4: 300, 7: 1})):
+            samples = deepcopy(original)
+            for column, value in change.items():
+                samples[index][column] = value
+            with self.subTest(index=index, change=change), self.assertRaises(ValueError):
+                check["visible_shapes"](samples)
+
+    def test_plate_only_and_interrupted_handoffs_cannot_stand_in_for_a_clean_tap(self):
+        start = [-60, None, None, None, 531.5, 49, 1, 1]
+        lens = [0, 350, 82, 1, 350, 81, 1, 1]
+        end = [650, None, None, None, 304.5, 81, 1, 1]
+        self.assertEqual(check["visible_shapes"]([start, lens, end])[1], (350, 82))
+        for samples in ([start, end], [start, lens, end, lens, end]):
+            with self.assertRaisesRegex(ValueError, "raised lens"):
+                check["visible_shapes"](samples)
+
+    def test_travel_and_landing_regressions_are_independent(self):
+        for name, values in self.scores.items():
+            worse = values.copy()
+            worse.flat[values.argmax()] += .1
+            with self.subTest(metric=name), self.assertRaisesRegex(ValueError, name):
+                check["check_regression"](self.scores, self.scores | {name: worse})
+        widths = self.scores["crossing width"]
+        worse = np.zeros_like(widths)
+        worse[0] = widths[0] + .5
+        with self.assertRaisesRegex(ValueError, "single tap"):
+            check["check_regression"](self.scores, self.scores | {"crossing width": worse})
+
+
+if __name__ == "__main__":
+    unittest.main()

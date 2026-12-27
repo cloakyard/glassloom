@@ -4,7 +4,9 @@ import argparse
 import csv
 import importlib.util
 import io
+from itertools import groupby
 import json
+import math
 from pathlib import Path
 import subprocess
 
@@ -15,6 +17,17 @@ spec = importlib.util.spec_from_file_location("back", Path(__file__).with_name("
 back = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(back)
 DEFAULT = back.DEFAULT.parents[1] / "search-web" / "tablet" / "repeats"
+# The shortest clean trajectory starts at x 458. Stop before the overshoot.
+CENTERS = range(450, 309, -20)
+COLUMNS = ["ms", "lensX", "lensWidth", "lensAlpha", "plateX", "plateWidth", "plateAlpha", "draw"]
+
+
+def check_contacts(durations):
+    # The fixture sends two short taps and a 300 ms hold. Allow for the
+    # difference between an observed frame boundary and the actual contact.
+    first, second, hold = durations
+    if not (0 < first < 150 and 0 < second < 150 and 200 <= hold <= 400):
+        raise ValueError(f"Expected two taps then the 300 ms hold, got {durations} ms")
 
 
 def native(folder, source):
@@ -43,7 +56,9 @@ def native(folder, source):
     with (folder / "lens.csv").open() as file:
         rows = list(csv.DictReader(file))
     # Skip the idle pose, which may still show the preceding tap's frozen clock.
-    return [[r for r in rows if int(r["take"]) == take][1:] for take in (1, 2, 3)]
+    tracks = [[r for r in rows if int(r["take"]) == take][1:] for take in (1, 2, 3)]
+    check_contacts([-float(track[0]["ms"]) for track in tracks])
+    return tracks
 
 
 def timing(folder, source, takes):
@@ -66,16 +81,19 @@ def timing(folder, source, takes):
     writer = csv.writer(text, lineterminator="\n")
     writer.writerow(["take", "frame", "contactMs", "callbackMs", "targetMs", "releaseMs"])
     start = 0
+    durations = []
     for rows in takes:
         values = stamps[start:start+len(rows)]
         start += len(rows)
         release = values[-1, 3]
+        durations.append(int(release))
         if (np.any(np.diff(values[:, 1]) < 0) or np.any(np.diff(values[:, 3]) > 0)
                 or set(values[:, 3]) != {4095, release} or not 0 < release < 1000):
             raise ValueError("Missing, inconsistent or unordered app clock")
         for row, record in zip(rows, values, strict=True):
             writer.writerow([row["take"], row["frame"], *(None if x == 4095 else x for x in record)])
         print(f"Take {rows[0]['take']} app receipt span {release} ms, image span {-float(rows[0]['ms'])} ms")
+    check_contacts(durations)
     report = folder / "timing.csv"
     if source:
         report.write_text(text.getvalue())
@@ -89,52 +107,145 @@ def first_width(track, center):
     for (x0, w0), (x1, w1) in zip(track, track[1:]):
         if x0 > center >= x1:
             return w0 + (w1-w0)*(x0-center)/(x0-x1)
-    raise ValueError("Missing center crossing")
+    raise ValueError(f"Missing center crossing at x {center}")
+
+
+def visible_shapes(samples):
+    """Check the recorded handoff before choosing the stronger of the two layers."""
+    track, layers = [], []
+    for ms, x, w, alpha, px, pw, pa, draw in samples:
+        for shape in ((x, w, alpha), (px, pw, pa)):
+            if shape == (None, None, None):
+                continue
+            if (not all(type(v) in (float, int) and math.isfinite(v) for v in shape)
+                    or shape[1] <= 0 or not 0 <= shape[2] <= 1):
+                raise ValueError(f"Invalid selection geometry at {ms} ms")
+        if not (alpha or pa):
+            raise ValueError(f"Missing visible selection at {ms} ms")
+        lens = alpha is not None and (pa is None or alpha >= pa)
+        current = (x, w) if lens else (px, pw)
+        if draw not in (0, 1) or (not draw and (not track or current != track[-1])):
+            raise ValueError(f"Invalid draw count for moving selection at {ms} ms")
+        track.append(current)
+        layers.append(lens)
+    if [layer for layer, _ in groupby(layers)] != [False, True, False]:
+        raise ValueError("Expected the plate, raised lens and plate in order")
+    if track[0] != (531.5, 49) or track[-1] != (304.5, 81):
+        raise ValueError("Missing Search or Guide endpoint")
+    return track
+
+
+def compare_tap(path, run, rows, web, *, early_score=True):
+    if (run["take"] != int(rows[0]["take"]) or run["lift"] != -float(rows[0]["ms"])
+            or run["rest"] != [304.5, 81]):
+        raise ValueError("Unexpected tap, timing or resting selection")
+    errors = {"early": [], "landing": []}
+    apple = []
+    for i, (sample, native, (x, w)) in enumerate(zip(run["samples"], rows, web, strict=True)):
+        ms = sample[0]
+        if ms != float(native["ms"]):
+            raise ValueError("Mismatched sample times")
+        if i == 0:
+            continue
+        if not native["center"]:
+            if apple and apple[-1][0] > CENTERS[-1]:
+                raise ValueError("Gap in the SwiftUI trajectory before the last crossing")
+            continue
+        apple.append((float(native["center"]), float(native["width"])))
+        key = "early" if ms <= 66.7 else "landing"
+        errors[key].append([x-apple[-1][0], w-apple[-1][1]])
+    if len(errors["early"]) < 4 or len(errors["landing"]) < 15:
+        raise ValueError("Too few measurable native poses")
+    phases = {"full": errors["early"] + errors["landing"], "landing": errors["landing"]}
+    if early_score:
+        phases["early"] = errors["early"]
+    for phase, pairs in phases.items():
+        score = run[phase]
+        if len(pairs) != score["count"]:
+            raise ValueError("Incorrect number of matched frames")
+        # JSON geometry and output metrics are both rounded to 0.01 pt.
+        for key, delta in zip(("center", "width"), np.abs(pairs).T):
+            if not np.allclose([score[key]["mae"], score[key]["max"]],
+                               [delta.mean(), delta.max()], atol=0.011, rtol=0):
+                raise ValueError(f"Incorrect {phase} {key} errors in {path}")
+    widths = [[first_width(t, center) for t in (apple, web)] for center in CENTERS]
+    return errors, widths
 
 
 def replay(path, takes):
     report = json.loads(path.read_text())
-    runs = report["browsers"][0]["runs"]
-    groups = {"early": [], "landing": [], "width410": [], "width350": []}
-    for number, (run, rows) in enumerate(zip(runs, takes[:2], strict=True), 1):
-        if (number != run["take"] or run["adapter"]["isFallbackAdapter"]
-                or run["lift"] != -float(rows[0]["ms"]) or run["rest"] != [304.5, 81]):
-            raise ValueError("Unexpected tap, timing, adapter or resting selection")
-        errors = {"early": [], "landing": []}
-        apple, web = [], []
-        for i, (sample, native) in enumerate(zip(run["samples"], rows, strict=True)):
-            ms, x, w, alpha, plate_x, plate_w, plate_alpha, _ = sample
-            if ms != float(native["ms"]):
-                raise ValueError("Mismatched sample times")
-            if x is None or (plate_x is not None and plate_alpha > alpha):
-                x, w = plate_x, plate_w
-            web.append((x, w))
-            if i == 0 or not native["center"]:
-                continue
-            apple.append((float(native["center"]), float(native["width"])))
-            key = "early" if ms <= 66.7 else "landing"
-            errors[key].append([x-apple[-1][0], w-apple[-1][1]])
-        for center in (410, 350):
-            groups[f"width{center}"].append([first_width(t, center) for t in (apple, web)])
+    browser, = report["browsers"]
+    if report.get("columns") != COLUMNS or browser["engine"] != "chromium":
+        raise ValueError("Expected Chromium WebGPU lens and plate samples")
+    groups = {"early": [], "landing": [], "crossings": []}
+    for run, rows in zip(browser["runs"], takes[:2], strict=True):
+        if run["adapter"].get("isFallbackAdapter") is not False:
+            raise ValueError("Expected a hardware WebGPU adapter")
+        errors, widths = compare_tap(path, run, rows, visible_shapes(run["samples"]))
+        groups["crossings"].append(widths)
         for phase, pairs in errors.items():
-            score = run[phase]
-            if len(pairs) != score["count"]:
-                raise ValueError("Incorrect number of matched frames")
-            # JSON geometry and output metrics are both rounded to 0.01 pt.
-            for key, delta in zip(("center", "width"), np.abs(pairs).T):
-                if not np.allclose([score[key]["mae"], score[key]["max"]],
-                                   [delta.mean(), delta.max()], atol=0.011):
-                    raise ValueError(f"Incorrect {phase} {key} errors in {path}")
             groups[phase].extend(pairs)
     return report["package"], groups
+
+
+def summarize(recordings, label):
+    pooled = {}
+    versions = set()
+    for folder, takes in recordings.items():
+        path = label / f"{folder.name}.json" if isinstance(label, Path) else folder / f"{label}.json"
+        version, groups = replay(path, takes)
+        versions.add(version)
+        if folder.name != "clock":
+            for key, pairs in groups.items():
+                pooled.setdefault(key, []).extend(pairs)
+    if len(versions) != 1:
+        raise ValueError("Inconsistent replay packages")
+    print(label, versions.pop(), "four clean taps only")
+    metrics = {}
+    for key in ("early", "landing"):
+        data = np.abs(pooled[key])
+        metrics[key + " center"] = data[:, 0]
+        if key == "landing":
+            metrics["landing width"] = data[:, 1]
+        x, w = data.mean(axis=0)
+        xmax, wmax = data.max(axis=0)
+        print(f"{key} {len(data)} samples. Center MAE {x:.2f} pt, width MAE {w:.2f} pt. "
+              f"Peak center {xmax:.2f} pt, width {wmax:.2f} pt")
+    native, web = np.moveaxis(np.array(pooled["crossings"]), -1, 0)
+    delta = np.abs(web-native)
+    print(f"{delta.size} crossings. Width MAE {delta.mean():.2f} pt, peak {delta.max():.2f} pt")
+    for center, a, b in zip(CENTERS, native.T, web.T, strict=True):
+        print(f"Width at x {center}, SwiftUI {a.min():.1f}–{a.max():.1f} pt, "
+              f"Web {b.min():.1f}–{b.max():.1f} pt, MAE {np.abs(b-a).mean():.2f} pt")
+    metrics["crossing width"] = delta
+    return metrics
+
+
+def check_regression(candidate, revised):
+    # Early widths at a fixed time mix changes in speed with changes in
+    # stretch. During travel check width by position and center by time.
+    for name, before in candidate.items():
+        after = revised[name]
+        if after.mean() > before.mean() + .011 or after.max() > before.max() + .011:
+            raise ValueError(f"Regression in {name} mean or peak")
+        if name == "crossing width" and np.any(after.mean(axis=1) > before.mean(axis=1) + .011):
+            raise ValueError("Regression in a single tap's crossing width")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", type=Path, default=DEFAULT)
-    parser.add_argument("--capture", nargs=3, type=Path, metavar=("ONE", "TWO", "CLOCK"),
-                        help="two clean back folders and one back-timed folder, writing new directories")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--capture", nargs=3, type=Path, metavar=("ONE", "TWO", "CLOCK"),
+                      help="two clean back folders and one back-timed folder, writing new directories")
+    mode.add_argument("--compare", action="append", type=Path, metavar="LABEL_OR_DIRECTORY",
+                      help="also score LABEL.json beside each recording or one.json, two.json and clock.json "
+                           "in DIRECTORY (repeatable)")
+    parser.add_argument("--check", action="store_true",
+                        help="reject regressions against candidate.json for every --compare replay")
     args = parser.parse_args()
+    if args.check and not args.compare:
+        parser.error("--check requires --compare")
     recordings = {}
     for name, source in zip(("one", "two", "clock"), args.capture or [None]*3):
         folder = args.directory / name
@@ -144,24 +255,12 @@ def main():
         recordings[folder] = takes
     if args.capture:
         return
-    for label in ("baseline", "candidate"):
-        pooled = {}
-        versions = set()
-        for folder, takes in recordings.items():
-            version, groups = replay(folder / f"{label}.json", takes)
-            versions.add(version)
-            if folder.name != "clock":
-                for key, pairs in groups.items():
-                    pooled.setdefault(key, []).extend(pairs)
-        if len(versions) != 1:
-            raise ValueError("Inconsistent replay packages")
-        print(label, versions.pop(), "four clean taps only")
-        for key in ("early", "landing"):
-            x, w = np.abs(pooled[key]).mean(axis=0)
-            print(f"{key} {len(pooled[key])} samples. Center MAE {x:.2f} pt, width MAE {w:.2f} pt")
-        for center in (410, 350):
-            a, b = np.array(pooled[f"width{center}"]).T
-            print(f"Width at x {center}, SwiftUI {a.min():.1f}–{a.max():.1f} pt, Web {b.min():.1f}–{b.max():.1f} pt")
+    summarize(recordings, "baseline")
+    candidate = summarize(recordings, "candidate")
+    for label in args.compare or []:
+        revised = summarize(recordings, label if label.is_dir() else str(label))
+        if args.check:
+            check_regression(candidate, revised)
 
 
 if __name__ == "__main__":
