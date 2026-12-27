@@ -1,0 +1,114 @@
+"""End-to-end tests for the hidden Metal inspector and recovery after edits."""
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+SPEC = importlib.util.spec_from_file_location("mac", Path(__file__).with_name("inspect-macos.py"))
+mac = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(mac)
+CLI = ["node", mac.ROOT / "site/scripts/inspect.mjs", "--backend", "macos"]
+
+
+class Inspection(unittest.TestCase):
+    def test_discovery_and_rejections(self):
+        result = json.loads(subprocess.check_output([*CLI, "list", "--json"]))
+        self.assertEqual(result["scenes"], mac.CATALOG)
+        for args in [["run", "../slider"], ["run", "native/strength", "--scenario", "arbitrary"],
+                     ["run", "native/soundings", "--renderer", "webgpu"],
+                     ["list", "--capture", "frames"]]:
+            process = subprocess.run([*CLI, *args], capture_output=True)
+            self.assertEqual(process.returncode, 2)
+            self.assertFalse(process.stdout)
+
+    @unittest.skipUnless(sys.platform == "darwin", "requires a macOS Metal session")
+    def test_scenes(self):
+        for name, scene in mac.CATALOG.items():
+            for scenario in scene["scenarios"]:
+                with self.subTest(scene=name, scenario=scenario):
+                    record = json.loads(subprocess.check_output(
+                        [*CLI, "run", name, "--scenario", scenario, "--capture", "frames"]))
+                    self.assertEqual(record["status"], "passed")
+                    settings = record["settings"]
+                    self.assertEqual(settings["nativeWindow"], "hidden")
+                    self.assertEqual(settings["activation"], "simulated")
+                    frames = record["observations"]["checkpoints"]
+                    self.assertEqual(record["checked"], sum(f["checked"] for f in frames))
+                    self.assertEqual([a["stage"] for a in record["artifacts"]], [f["stage"] for f in frames])
+                    self.assertGreaterEqual(len(frames), 3)
+                    for item in record["artifacts"]:
+                        path = mac.ROOT / item["path"]
+                        self.assertTrue(path.is_relative_to(mac.ROOT / "target/inspect" / record["session"]))
+                        self.assertEqual(path.stat().st_mode & 0o077, 0)
+                        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), item["sha256"])
+                        self.assertEqual(item["width"], settings["scale"] * 360)
+                        self.assertEqual(item["height"], settings["scale"] * 200)
+                    if scenario == "deactivate":
+                        self.assertEqual([f["stage"] for f in frames if not f["simulatedActive"]],
+                                         ["deactivate", "release"])
+
+    @unittest.skipUnless(sys.platform == "darwin", "requires a macOS Metal session")
+    def test_watch_recovers(self):
+        # Only edit a synthetic copy. Share the serialized build cache as an
+        # ordinary second CLI session would. Never change a user's source.
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            mac.sync(root, mac.sources()[1])
+            example = root / mac.CATALOG["native/strength"]["source"]
+            original = example.read_text()
+            fault = original.replace(".step(5.)", ".step(10.)")
+            self.assertNotEqual(fault, original)
+            self.addCleanup(os.umask, os.umask(0o077))
+            reports = []
+            real_build = mac.build
+
+            def build(log):
+                binary = real_build(log)
+                if len(reports) == 2:
+                    # A save during a successful build invalidates its result.
+                    example.write_text(fault)
+                return binary
+
+            class Finished(Exception):
+                pass
+
+            def emit(**record):
+                reports.append(record)
+                if len(reports) == 1:
+                    example.write_text(original + "\ncompile_error!(\"fixture error\");\n")
+                elif len(reports) == 2:
+                    example.write_text(original + "\n// superseded\n")
+                elif len(reports) == 3:
+                    self.assertEqual(record["status"], "stale")
+                elif len(reports) == 4:
+                    example.write_text(original)
+                elif len(reports) == 5:
+                    raise Finished()
+
+            with patch.object(mac, "ROOT", root), patch.object(mac, "build", build), \
+                    patch.object(mac, "emit", emit), patch.object(sys, "argv", [
+                        "inspect", "watch", "native/strength", "--capture", "failure"]):
+                with self.assertRaises(Finished):
+                    mac.main()
+            first, broken, stale, changed, recovered = reports
+            self.assertEqual([r["status"] for r in reports], ["passed", "failed", "stale", "failed", "passed"])
+            self.assertEqual(broken["reason"], "cargo-build")
+            self.assertTrue((root / broken["diagnostics"]).is_file())
+            self.assertNotIn("observations", stale)
+            self.assertFalse(stale["artifacts"])
+            self.assertIn({"check": "final.value", "expected": 55, "actual": 60}, changed["failures"])
+            self.assertEqual(len(changed["artifacts"]), 3)
+            self.assertEqual(first["input"], recovered["input"])
+            self.assertNotEqual(changed["input"], recovered["input"])
+            self.assertEqual(recovered["generation"], 5)
+            self.assertFalse(recovered["artifacts"])
+
+
+if __name__ == "__main__":
+    unittest.main()

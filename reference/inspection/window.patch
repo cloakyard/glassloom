@@ -82,12 +82,24 @@
          self.0.lock().renderer.repeat_last_frame(scene, true);
 --- a/src/window.rs
 +++ b/src/window.rs
-@@ -2202,8 +2202,74 @@
-     #[cfg(target_os = "macos")]
-     pub fn confirmed_redraws(&self) -> bool {
+@@ -1023,9 +1023,10 @@
+ 
+         let display_id = platform_window.display().map(|display| display.id());
+         let sprite_atlas = platform_window.sprite_atlas();
+-        let mouse_position = platform_window.mouse_position();
+-        let modifiers = platform_window.modifiers();
+-        let capslock = platform_window.capslock();
++        // Inspection starts with no physical pointer or held keys.
++        let mouse_position = point(px(-1.), px(-1.));
++        let modifiers = Modifiers::default();
++        let capslock = Capslock::default();
+         let content_size = platform_window.content_size();
+         let scale_factor = platform_window.scale_factor();
+         let appearance = platform_window.appearance();
+@@ -2204,6 +2205,72 @@
          self.platform_window.confirmed_redraws()
-+    }
-+
+     }
+ 
 +    /// Send activation only to GPUI and its observers. Never order the NSWindow.
 +    #[cfg(all(target_os = "macos", glass_quads, not(feature = "macos-blade")))]
 +    pub fn inspect_activation(&mut self, active: bool, cx: &mut App) {
@@ -146,8 +158,8 @@
 +                ]
 +            })
 +            .collect()
-     }
- 
++    }
++
 +    /// Whether the scene uses increased contrast.
 +    #[cfg(all(target_os = "macos", glass_quads, not(feature = "macos-blade")))]
 +    pub fn inspect_contrast(&self) -> bool {
@@ -157,3 +169,14 @@
      #[profiling::function]
      fn present(&self) {
          self.platform_window.draw(&self.rendered_frame.scene);
+@@ -4128,8 +4195,8 @@
+     }
+ 
+     fn reset_cursor_style(&self, cx: &mut App) {
+-        // Set the cursor only if we're the active window.
+-        if self.is_window_hovered() {
++        // Simulated activation must never set the desktop cursor.
++        if self.platform_window.is_active() {
+             let style = self
+                 .rendered_frame
+                 .cursor_style(self)

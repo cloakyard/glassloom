@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Replay registered Glassloom controls through a private build of GPUI on macOS."""
 import argparse
-import fcntl
 import hashlib
 import json
 import os
@@ -38,21 +37,35 @@ def elapsed(start):
     return round(1000 * (time.monotonic() - start), 2)
 
 
-def sources():
+def paths():
     # Include uncommitted edits and deletions. The generated .deps tree is
     # deliberately not an input. Prepare the locked renderer independently.
-    files = {}
     for name in ["Cargo.toml", "Cargo.lock", "crates/glassloom/Cargo.toml",
                  "crates/glassloom/build.rs", "crates/glassloom/src", "crates/glassloom/examples/slider.rs",
                  "scripts/prepare", "scripts/renderer-patches.py", "patches", "ports/windows/renderer", NATIVE]:
         item = ROOT / name
         for path in item.rglob("*") if item.is_dir() else [item]:
             if path.is_file() and not path.name.startswith("."):
-                files[path.relative_to(ROOT).as_posix()] = path.read_bytes()
-    digest = hashlib.sha256()
-    for path, data in sorted(files.items()):
-        digest.update(path.encode() + b"\0" + hashlib.sha256(data).digest())
-    return digest.hexdigest(), files
+                yield path
+
+
+def sources():
+    files = {p.relative_to(ROOT).as_posix(): p.read_bytes() for p in paths()}
+    return fingerprint(files), files
+
+
+def revision():
+    # Watch metadata while idle. Replay and publication still hash every byte.
+    try:
+        return sorted((p, p.stat().st_ctime_ns) for p in paths())
+    except OSError:
+        return None
+
+
+def write_changed(dest, data):
+    if not dest.is_file() or dest.read_bytes() != data:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
 
 
 def sync(directory, files):
@@ -61,10 +74,7 @@ def sync(directory, files):
         if path.is_file() and path.relative_to(directory).as_posix() not in files:
             path.unlink()
     for name, data in files.items():
-        dest = directory / name
-        if not dest.is_file() or dest.read_bytes() != data:
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(data)
+        write_changed(directory / name, data)
 
 
 def run(args, directory, log, timeout, **env):
@@ -72,30 +82,67 @@ def run(args, directory, log, timeout, **env):
                    stdout=log, stderr=subprocess.STDOUT, check=True, timeout=timeout)
 
 
+def fingerprint(files):
+    digest = hashlib.sha256()
+    for path, data in sorted(files.items()):
+        digest.update(path.encode() + b"\0" + hashlib.sha256(data).digest())
+    return digest.hexdigest()
+
+
+def tree(path):
+    return {p.relative_to(path).as_posix(): p.read_bytes() for p in path.rglob("*") if p.is_file()}
+
+
 def prepare(files, log):
-    # Run the repository patch stack and the two inspection patches in separate
-    # trees. No inspection methods or AppKit policy changes reach a normal build.
-    with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
-        stage = Path(tmp)
-        sync(stage, files)
-        run(["sh", "scripts/prepare"], stage, log, 120, GLASS_DEPS_DIR=str(CACHE / "base"),
-            GLASS_PYTHON=sys.executable)
-        gpui = stage / ".deps/gpui"
-        shutil.copytree(CACHE / "base/gpui", gpui)
-        run([sys.executable, "scripts/renderer-patches.py", "--pristine", gpui,
-             f"{NATIVE}/window.patch", f"{NATIVE}/metal.patch"], stage, log, 30)
-        workspace = {name: data for name, data in files.items()
-                     if name.startswith(("Cargo.", "crates/"))}
-        workspace["src/main.rs"] = b"fn main() {}\n"
-        for path in gpui.rglob("*"):
-            if path.is_file():
-                workspace[path.relative_to(stage).as_posix()] = path.read_bytes()
-        for name in ("main.rs", "scenes.rs"):
-            workspace[f"crates/glassloom/examples/inspection/{name}"] = files[f"{NATIVE}/{name}"]
-        sync(CACHE / "workspace", workspace)
+    # Keep Rust sources in a stable tree for incremental builds. A changed
+    # patch stack always starts from the pinned archive, even after a deletion.
+    workspace = CACHE / "workspace"
+    inputs = {k: v for k, v in files.items() if k.startswith(("scripts/", "patches/", "ports/"))
+              or k.endswith(".patch")}
+    key = fingerprint(inputs)
+    renderer = workspace / ".deps/gpui"
+    stamp = CACHE / "renderer"
+    cached = stamp.read_text().split() if stamp.exists() else []
+    if not cached or cached[0] != key or cached[1:] != [fingerprint(tree(renderer))]:
+        with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
+            stage = Path(tmp)
+            sync(stage, inputs)
+            run(["sh", "scripts/prepare"], stage, log, 120, GLASS_DEPS_DIR=str(stage / ".deps"),
+                GLASS_PYTHON=sys.executable)
+            gpui = stage / ".deps/gpui"
+            run([sys.executable, "scripts/renderer-patches.py", "--pristine", gpui,
+                 f"{NATIVE}/window.patch", f"{NATIVE}/metal.patch"], stage, log, 30)
+            patched = tree(gpui)
+            sync(renderer, patched)
+            stamp.write_text(f"{key} {fingerprint(patched)}\n")
+    sync(workspace / "crates", {
+        **{k.removeprefix("crates/"): v for k, v in files.items() if k.startswith("crates/")},
+        **{f"glassloom/examples/inspection/{name}": files[f"{NATIVE}/{name}"]
+           for name in ("main.rs", "scenes.rs")},
+    })
+    for name in ("Cargo.toml", "Cargo.lock"):
+        write_changed(workspace / name, files[name])
+    write_changed(workspace / "src/main.rs", b"fn main() {}\n")
+
+
+def build(log):
+    # Ask Cargo which binary it built. Never guess a path that might point
+    # to a different target, a previous generation or a stale example.
+    output = subprocess.run(["cargo", "build", "--locked", "--quiet", "-p", "glassloom",
+                             "--example", "inspection", "--target-dir", CARGO,
+                             "--message-format=json-render-diagnostics",
+                             "--config", "profile.dev.package.png.opt-level=2",
+                             "--config", "profile.dev.package.fdeflate.opt-level=2"],
+                            cwd=CACHE / "workspace", stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                            stderr=log, check=True, timeout=900)
+    binary, = [Path(m["executable"]) for m in map(json.loads, output.stdout.splitlines())
+               if m.get("executable") and m["target"]["name"] == "inspection"]
+    return binary
 
 
 def replay(args, directory, generation):
+    import fcntl
+
     start = time.monotonic()
     scene = CATALOG[args.scene]
     output = directory / str(generation)
@@ -110,17 +157,24 @@ def replay(args, directory, generation):
             # Serialize staging and execution so a second agent cannot replace
             # sources, an executable or a diagnostic while it is being read.
             step = "build-lock"
-            fcntl.flock(lock, fcntl.LOCK_EX)
+            wait = time.monotonic()
+            while True:
+                try:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if time.monotonic() - wait > 120:
+                        raise subprocess.TimeoutExpired(step, 120)
+                    time.sleep(.05)
+            result["lockMs"] = elapsed(wait)
             step = "prepare"
             before = time.monotonic()
             prepare(files, log)
             result["prepareMs"] = elapsed(before)
             step = "cargo-build"
             before = time.monotonic()
-            run(["cargo", "build", "--locked", "--quiet", "-p", "glassloom", "--example", "inspection",
-                 "--target-dir", CARGO], CACHE / "workspace", log, 900)
+            binary = build(log)
             result["buildMs"] = elapsed(before)
-            binary = CARGO / "debug/examples/inspection"
             with binary.open("rb") as exe:
                 result["build"] = hashlib.file_digest(exe, "sha256").hexdigest()
             step = "metal-replay"
@@ -150,7 +204,11 @@ def replay(args, directory, generation):
         result.update(status="timeout", reason=step)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError, struct.error):
         result.update(status="failed", reason=step)
-    if result.get("input") != sources()[0]:
+    try:
+        current = sources()[0]
+    except OSError:
+        current = None
+    if "input" in result and result["input"] != current:
         shutil.rmtree(output / "replay", ignore_errors=True)
         result = {k: v for k, v in result.items() if k not in ("observations", "checked", "failures")}
         result.update(status="stale", reason="sources-changed", artifacts=[])
@@ -190,18 +248,20 @@ def main():
     os.umask(0o077)
     CACHE.mkdir(parents=True, exist_ok=True)
     base = ROOT / "target/inspect"
-    base.mkdir(exist_ok=True)
+    base.mkdir(parents=True, exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix="session-", dir=base))
     generation = 0
     while True:
         generation += 1
         if generation > 8:
             shutil.rmtree(directory / str(generation - 8))
+        before = revision()
         result = replay(args, directory, generation)
         if args.command == "run":
             return 0 if result["status"] == "passed" else 1
-        while result.get("input") == sources()[0]:
-            time.sleep(.3)
+        if result["status"] != "stale":
+            while before == revision():
+                time.sleep(.15)
         time.sleep(.08)
 
 
