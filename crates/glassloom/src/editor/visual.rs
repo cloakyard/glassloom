@@ -17,6 +17,14 @@ struct Cell {
     rtl: bool,
 }
 
+// At a bidi boundary the right edge of one cell and the left edge of
+// its neighbour share an x coordinate but can name different bytes.
+#[derive(Clone, Copy)]
+pub(super) struct Column {
+    pub(super) x: Pixels,
+    right_edge: bool,
+}
+
 impl Cell {
     fn caret(&self, right: bool) -> (usize, bool) {
         let trailing = right != self.rtl;
@@ -108,12 +116,25 @@ impl TextLine {
     }
 
     pub(super) fn edge(&self, byte: usize, end: bool) -> Pixels {
-        edge(
+        self.column(byte, end, px(0.)).x
+    }
+
+    pub(super) fn column(&self, byte: usize, end: bool, origin: Pixels) -> Column {
+        let mut column = column(
             &self.cells,
             byte,
             (end && byte > 0) || byte + self.prefix == self.shaped.len(),
         )
-        .unwrap_or_else(|| self.shaped.x_for_index(byte + self.prefix))
+        .unwrap_or_else(|| Column {
+            x: self.shaped.x_for_index(byte + self.prefix),
+            right_edge: false,
+        });
+        column.x += origin;
+        column
+    }
+
+    pub(super) fn hit_column(&self, column: Column, origin: Pixels) -> Option<usize> {
+        hit_column(&self.cells, column, origin)
     }
 
     pub(super) fn nearer_trailing(&self, byte: usize, x: Pixels) -> bool {
@@ -321,13 +342,35 @@ fn adjacent(cells: &[Cell], x: Pixels, right: bool) -> Option<(usize, bool)> {
 }
 
 fn hit(cells: &[Cell], x: Pixels) -> Option<usize> {
-    let i = cells.partition_point(|c| c.span.end <= x);
+    hit_column(
+        cells,
+        Column {
+            x,
+            right_edge: false,
+        },
+        px(0.),
+    )
+}
+
+fn hit_column(cells: &[Cell], column: Column, origin: Pixels) -> Option<usize> {
+    // Compare in window coordinates. Subtracting the row origin first can
+    // round a fractional advance onto the wrong side of the boundary.
+    let i = cells.partition_point(|c| {
+        let edge = origin + c.span.end;
+        edge < column.x || (edge == column.x && !column.right_edge)
+    });
     let c = cells.get(i).or_else(|| cells.last())?;
+    let x = column.x - origin;
     let right = x - c.span.start > c.span.end - x;
     Some(c.caret(right).0)
 }
 
+#[cfg(test)]
 fn edge(cells: &[Cell], byte: usize, trailing: bool) -> Option<Pixels> {
+    column(cells, byte, trailing).map(|c| c.x)
+}
+
+fn column(cells: &[Cell], byte: usize, trailing: bool) -> Option<Column> {
     // At a direction boundary the two sides can be far apart. A handle
     // belongs to the selected grapheme, even at the end of a reversed run.
     let probe = if trailing {
@@ -336,10 +379,10 @@ fn edge(cells: &[Cell], byte: usize, trailing: bool) -> Option<Pixels> {
         byte
     };
     let c = cells.iter().find(|c| c.bytes.contains(&probe))?;
-    Some(if trailing == c.rtl {
-        c.span.start
-    } else {
-        c.span.end
+    let right_edge = trailing != c.rtl;
+    Some(Column {
+        x: if right_edge { c.span.end } else { c.span.start },
+        right_edge,
     })
 }
 
@@ -426,6 +469,30 @@ mod tests {
             assert_eq!(edge(&line, 5, false), Some(px(30.)));
             for (x, byte) in [(11., 5), (19., 3), (21., 3), (29., 1)] {
                 assert_eq!(hit(&line, px(x)), Some(byte));
+            }
+        }
+    }
+
+    #[test]
+    fn vertical_travel_preserves_both_sides_of_a_fractional_bidi_boundary() {
+        let (line, _) = cells(
+            "AאבC",
+            px(40.),
+            [(0, 0.), (1, 20.), (3, 10.), (5, 30.03)]
+                .into_iter()
+                .map(|(i, x)| (i, px(x))),
+            None,
+        );
+        let origin = px(31.);
+        let (short, _) = cells("א", px(8.), [(0, px(0.))].into_iter(), None);
+        for (byte, trailing) in [(1, false), (5, false), (1, true), (5, true)] {
+            let mut goal = column(&line, byte, trailing).unwrap();
+            goal.x += origin;
+            assert_eq!(hit_column(&short, goal, origin), Some(0));
+            assert_eq!(hit_column(&line, goal, origin), Some(byte));
+            if !trailing {
+                assert!(goal.x - origin < px(30.03));
+                assert_eq!(hit(&line, goal.x - origin), Some(1));
             }
         }
     }

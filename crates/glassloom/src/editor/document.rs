@@ -1,6 +1,7 @@
 //! One layout for painting, pointer selection, vertical travel and IME coordinates.
 //! Rows have absolute UTF-8 offsets. A soft break has two visual positions for
 //! one offset, a hard break owns a byte between the rows.
+use super::visual::Column;
 use super::*;
 use gpui::{TextRun, Window};
 mod wrap;
@@ -75,7 +76,7 @@ pub(crate) struct Document(Rc<RefCell<View>>);
 pub(super) struct Bookmark {
     offset: Pixels,
     upstream: Option<usize>,
-    preferred: Option<(usize, Pixels)>,
+    preferred: Option<(usize, Column)>,
 }
 
 struct Row {
@@ -118,7 +119,7 @@ struct View {
     head: usize,
     // End and Home must be able to land on either side of a soft break.
     upstream: Option<usize>,
-    preferred: Option<(usize, Pixels)>,
+    preferred: Option<(usize, Column)>,
     candidate: Option<(Bounds<Pixels>, f32)>,
     reveal: bool,
 }
@@ -517,18 +518,19 @@ impl Document {
             "home" => (v.rows[n].range.start, None),
             "end" => (v.rows[n].range.end, None),
             _ => {
-                let x = v
+                let column = v
                     .preferred
                     .filter(|(head, _)| *head == editor.head)
                     .map_or_else(
                         || {
                             let row = &v.rows[current];
-                            v.origin(current).x
-                                + row
-                                    .line
-                                    .edge(row.local(editor.head), editor.trailing_edge().is_some())
+                            row.line.column(
+                                row.local(editor.head),
+                                editor.trailing_edge().is_some(),
+                                v.origin(current).x,
+                            )
                         },
-                        |(_, x)| x,
+                        |(_, column)| column,
                     );
                 let index = if n == current {
                     if matches!(key, "up" | "pageup") {
@@ -537,15 +539,20 @@ impl Document {
                         editor.text.len()
                     }
                 } else {
-                    v.rows[n].hit(&editor.text, x - v.origin(n).x)
+                    let row = &v.rows[n];
+                    let origin = v.origin(n).x;
+                    row.line.hit_column(column, origin).map_or_else(
+                        || row.hit(&editor.text, column.x - origin),
+                        |byte| row.range.start + byte,
+                    )
                 };
-                (index, Some((index, x)))
+                (index, Some((index, column)))
             }
         };
-        editor.caret_end = goal.and_then(|(_, x)| {
+        editor.caret_end = goal.and_then(|(_, column)| {
             let row = &v.rows[n];
             row.line
-                .nearer_trailing(row.local(to), x - v.origin(n).x)
+                .nearer_trailing(row.local(to), column.x - v.origin(n).x)
                 .then_some(to)
         });
         v.upstream = (to == v.rows[n].range.end).then_some(to);
