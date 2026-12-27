@@ -49,4 +49,14 @@ if __name__ == "__main__":
         parser.error("Run with assertions enabled")
     args = parser.parse_args()
     check(args.directory, args.original)
+    if args.directory.resolve() == HERE:
+        report = json.loads((HERE / "regression.json").read_text())
+        windows = json.loads((HERE.parent / "path-upload/windows.json").read_text())
+        product = json.loads((HERE.parent / "startup/product/results.json").read_text())
+        assert report["windowChecks"] == windows and report["probes"] == product["probes"]
+        shaders = report["shaderSha256"]
+        assert shaders["before"] != shaders["after"]
+        assert len(report["replaySha256"]) == 36
+        for digest in (*shaders.values(), *report["replaySha256"].values()):
+            assert len(bytes.fromhex(digest)) == 32
     print("Verified 18 Metal image pairs, each with four attachment configurations")

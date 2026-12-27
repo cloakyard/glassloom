@@ -49,3 +49,11 @@ for build in before after; do
 done
 python3 "$study/check.py" target/path-pixels
 ```
+
+## Full-window and motion checks
+
+The [combined 0.3 comparison](regression.json) covers the same binaries as the [input trial](../startup/product/results.json), including the startup redraw change. In light and dark on the same Mac, the earlier and revised builds produced identical RGBA8 pixels for all 44 windows. Pointer results and SwiftUI comparison scores matched the [previous measurements](../path-upload/windows.json). The revised run enabled Metal API Validation. These checks preserve the existing optical differences from SwiftUI.
+
+The 36 PNG and WebP outputs from the Metal replay also matched byte for byte. The replay uses each revision's stitched shaders. It checks other glass drawing paths separately from the gradient and buffer tests above.
+
+For each revision run `./scripts/compare-paths "$probe"` and `./scripts/compare-shapes "$probe"` with the corresponding release probe. Save each printed directory and pass them to `python3 evidence/performance/metal/path-upload/windows.py --paths "$pathsBefore" "$pathsAfter" --shapes "$shapesBefore" "$shapesAfter"`. In each prepared tree run `python3 scripts/metal-replay.py "$outDir" "$destination"` using the GPUI output directory containing that build's `scene.h` and `stitched_shaders.metal`. Compare the PNG and WebP SHA-256 values at matching relative paths.
