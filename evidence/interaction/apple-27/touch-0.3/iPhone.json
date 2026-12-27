@@ -1,0 +1,724 @@
+{
+  "source": "be50a4695dbda75b253d33011a2c0b3439e8d2cb",
+  "sampler": "8e5777eb6",
+  "input": "XCTest simulated touch",
+  "run": "touch-comparison.k0vRnH",
+  "originalExit": 1,
+  "regrade": {
+    "verify-interaction.py": "Passed",
+    "verify-touch-switch.py": "Passed"
+  },
+  "modes": {
+    "standard": {
+      "conditions": {
+        "backdrop": "uniform",
+        "device": "iPhone18,3",
+        "fixture": "controls",
+        "height": 874,
+        "increaseContrast": false,
+        "markerY": 666,
+        "maximumFramesPerSecond": 60,
+        "os": "Version 27.3 (Build 24C64)",
+        "platform": "iOS",
+        "reduceMotion": false,
+        "reduceTransparency": false,
+        "releaseProbe": false,
+        "scale": 3,
+        "tabDirectionProbe": false,
+        "tabPositionProbe": false,
+        "tabPressProbe": false,
+        "tabReleaseProbe": false,
+        "tabSweepProbe": false,
+        "width": 402
+      },
+      "testNativeGestures": "Passed",
+      "checkedLabels": [
+        "Actions 1, selection 0, value 25",
+        "Actions 2, selection 0, value 25",
+        "Actions 2, selection 2, value 25"
+      ],
+      "sliderAssertedPercentRange": [
+        70,
+        79
+      ],
+      "switchAsserted": [
+        false,
+        true,
+        false
+      ],
+      "animationTimeouts": 0,
+      "logSHA256": "f7bc24150a240fd0410e85a8084c5e3890818e1dd71ff80fb1fa7300564bcc2a",
+      "timelineSHA256": "3125a78df632e118e5ba0f5a9a7cd57f5b029b9e7dd013489c40fa6f62aadbfc",
+      "recording": {
+        "frameCount": 1312,
+        "clockResets": [
+          {
+            "frame": 166,
+            "fromS": 15.85,
+            "toS": 10.238333
+          }
+        ],
+        "firstFrame": 166,
+        "exclusiveStop": 1312,
+        "movieSHA256": "c92207aedf2d55a0520f60ceab3f403013c9002189c36adf18eff4c7c5293727"
+      },
+      "drags": {
+        "button": {
+          "inputSHA256": "e63d810d8f88743f9224c11dbe7c61e2b4aeadc668aa27ded26d000f7525ca84",
+          "samples": 10,
+          "dxPt": 18,
+          "dyPt": 0,
+          "firstMoveMs": 666.667,
+          "holdAfterTravelMs": 500.723,
+          "durationMs": 1250.0,
+          "endPhase": "up",
+          "markerFrames": [
+            220,
+            243,
+            273
+          ],
+          "frames": {
+            "rest": 218,
+            "held": 241,
+            "mid": 245,
+            "dragged": 266,
+            "releasing": 279,
+            "released": 331
+          },
+          "movieSeconds": {
+            "down": 14.255,
+            "movementBegan": 14.908333,
+            "up": 15.495
+          }
+        },
+        "excursion": {
+          "inputSHA256": "cee19d19578b3a9a16e61551d0696426331b9ecb8e07abdf6c7c095aefea64ca",
+          "samples": 41,
+          "dxPt": 100,
+          "dyPt": -45,
+          "firstMoveMs": 666.667,
+          "holdAfterTravelMs": 500.087,
+          "durationMs": 1766.667,
+          "endPhase": "up",
+          "markerFrames": [
+            358,
+            374,
+            436
+          ],
+          "frames": {
+            "rest": 356,
+            "held": 372,
+            "mid": 391,
+            "dragged": 431,
+            "releasing": 443,
+            "released": 494
+          },
+          "movieSeconds": {
+            "down": 16.611667,
+            "movementBegan": 17.291667,
+            "up": 18.39
+          }
+        },
+        "selection": {
+          "inputSHA256": "8efd97ae2962b7f236783d59590d06fdc061d88196445657388d6a0e3acae1af",
+          "samples": 58,
+          "dxPt": 168,
+          "dyPt": 0.0,
+          "firstMoveMs": 665.851,
+          "holdAfterTravelMs": 516.667,
+          "durationMs": 2100.0,
+          "endPhase": "up",
+          "markerFrames": [
+            525,
+            570,
+            657
+          ],
+          "frames": {
+            "rest": 522,
+            "held": 564,
+            "mid": 596,
+            "dragged": 648,
+            "releasing": 661,
+            "released": 687
+          },
+          "movieSeconds": {
+            "down": 19.415,
+            "movementBegan": 20.078333,
+            "up": 21.5
+          }
+        },
+        "slider": {
+          "inputSHA256": "d7791fe3da3b6cef9b20ff0180a499a1604e2a60eef185e74bfec1ddb91f9898",
+          "samples": 49,
+          "dxPt": 126,
+          "dyPt": 0.0,
+          "firstMoveMs": 650.0,
+          "holdAfterTravelMs": 500.0,
+          "durationMs": 1850.0,
+          "endPhase": "up",
+          "markerFrames": [
+            739,
+            779,
+            876
+          ],
+          "frames": {
+            "rest": 737,
+            "held": 773,
+            "mid": 816,
+            "dragged": 870,
+            "releasing": 881,
+            "released": 908
+          },
+          "movieSeconds": {
+            "down": 23.03,
+            "movementBegan": 23.69,
+            "up": 24.878333
+          }
+        },
+        "switch-on": {
+          "inputSHA256": "6ea6ff530bccb9ea9a90bce8fa2c4bbef4b59f1fb4824c27322262493d558a25",
+          "samples": 16,
+          "dxPt": 42.333,
+          "dyPt": 0,
+          "firstMoveMs": 666.667,
+          "holdAfterTravelMs": 533.333,
+          "durationMs": 1416.667,
+          "endPhase": "up",
+          "markerFrames": [
+            959,
+            1000,
+            1047
+          ],
+          "frames": {
+            "rest": 957,
+            "held": 994,
+            "mid": 1006,
+            "dragged": 1039,
+            "releasing": 1051,
+            "released": 1077
+          },
+          "movieSeconds": {
+            "down": 27.416667,
+            "movementBegan": 28.091667,
+            "up": 28.848333
+          }
+        },
+        "switch-off": {
+          "inputSHA256": "8e28b79cd9d723fa52590984e4f34392b60f5ec3c51d69e148f1f8426b0ec3cd",
+          "samples": 16,
+          "dxPt": -42.333,
+          "dyPt": 0,
+          "firstMoveMs": 666.667,
+          "holdAfterTravelMs": 533.333,
+          "durationMs": 1416.667,
+          "endPhase": "up",
+          "markerFrames": [
+            1126,
+            1167,
+            1214
+          ],
+          "frames": {
+            "rest": 1123,
+            "held": 1161,
+            "mid": 1173,
+            "dragged": 1206,
+            "releasing": 1218,
+            "released": 1244
+          },
+          "movieSeconds": {
+            "down": 30.265,
+            "movementBegan": 30.941667,
+            "up": 31.695
+          }
+        }
+      },
+      "controls": {
+        "button": {
+          "rest": {
+            "width": 118.0,
+            "centerX": 160.0,
+            "fillRGB": [
+              127,
+              208,
+              229
+            ]
+          },
+          "held": {
+            "width": 134.0,
+            "centerX": 160.0,
+            "fillRGB": [
+              138,
+              228,
+              250
+            ]
+          },
+          "mid": {
+            "width": 134.0,
+            "centerX": 160.0,
+            "fillRGB": [
+              138,
+              228,
+              250
+            ]
+          },
+          "dragged": {
+            "width": 133.67,
+            "centerX": 160.17,
+            "fillRGB": [
+              141,
+              226,
+              246
+            ]
+          },
+          "released": {
+            "width": 118.0,
+            "centerX": 160.0,
+            "fillRGB": [
+              126,
+              224,
+              247
+            ]
+          }
+        },
+        "selection": {
+          "rest": {
+            "width": 75.33,
+            "centerX": 76.0
+          },
+          "held": {
+            "width": 102.67,
+            "centerX": 76.0
+          },
+          "mid": {
+            "width": 105.33,
+            "centerX": 145.33
+          },
+          "dragged": {
+            "width": 100.33,
+            "centerX": 245.17
+          },
+          "released": {
+            "width": 75.33,
+            "centerX": 244.0
+          }
+        },
+        "slider": {
+          "rest": {
+            "width": 35.0,
+            "centerX": 106.5
+          },
+          "held": {
+            "width": 57.0,
+            "centerX": 106.83
+          },
+          "mid": {
+            "width": 58.67,
+            "centerX": 153.0
+          },
+          "dragged": {
+            "width": 56.33,
+            "centerX": 205.83
+          },
+          "released": {
+            "width": 35.33,
+            "centerX": 214.67
+          }
+        }
+      },
+      "switch": {
+        "switch-on": {
+          "rest": {
+            "white_width_pt": 37.0,
+            "center_pt": -9.83
+          },
+          "held": {
+            "rim_span_pt": 59.33,
+            "center_pt": -10.0
+          },
+          "released": {
+            "white_width_pt": 36.67,
+            "center_pt": 12.0
+          }
+        },
+        "switch-off": {
+          "rest": {
+            "white_width_pt": 37.0,
+            "center_pt": 12.17
+          },
+          "held": {
+            "rim_span_pt": 59.33,
+            "center_pt": 12.33
+          },
+          "released": {
+            "white_width_pt": 36.33,
+            "center_pt": -9.5
+          }
+        }
+      }
+    },
+    "reduced": {
+      "conditions": {
+        "backdrop": "uniform",
+        "device": "iPhone18,3",
+        "fixture": "controls",
+        "height": 874,
+        "increaseContrast": false,
+        "markerY": 666,
+        "maximumFramesPerSecond": 60,
+        "os": "Version 27.3 (Build 24C64)",
+        "platform": "iOS",
+        "reduceMotion": true,
+        "reduceTransparency": false,
+        "releaseProbe": false,
+        "scale": 3,
+        "tabDirectionProbe": false,
+        "tabPositionProbe": false,
+        "tabPressProbe": false,
+        "tabReleaseProbe": false,
+        "tabSweepProbe": false,
+        "width": 402
+      },
+      "testNativeGestures": "Passed",
+      "checkedLabels": [
+        "Actions 1, selection 0, value 25",
+        "Actions 2, selection 0, value 25",
+        "Actions 2, selection 2, value 25"
+      ],
+      "sliderAssertedPercentRange": [
+        70,
+        79
+      ],
+      "switchAsserted": [
+        false,
+        true,
+        false
+      ],
+      "animationTimeouts": 0,
+      "logSHA256": "91d837f17f17e4987d8a13704a20f78beb6706903393387536d654e4bc2781e5",
+      "timelineSHA256": "e23e8b22f1df74df7d462df926d9e478d9ed8a28ef7b7a5a7d160b8eb5240e44",
+      "recording": {
+        "frameCount": 744,
+        "clockResets": [],
+        "firstFrame": 0,
+        "exclusiveStop": 744,
+        "movieSHA256": "af76bbebd929e976608c5037bd62c5c20d91b92f57e9792678374978da4f4b30"
+      },
+      "drags": {
+        "button": {
+          "inputSHA256": "1ab5e7cb31f36c251e7d23d38655683a9ae44dfebb7f311a6ba7cf6b37ad5aef",
+          "samples": 10,
+          "dxPt": 18,
+          "dyPt": 0,
+          "firstMoveMs": 666.667,
+          "holdAfterTravelMs": 500.0,
+          "durationMs": 1250.0,
+          "endPhase": "up",
+          "markerFrames": [
+            177,
+            189,
+            202
+          ],
+          "frames": {
+            "rest": 177,
+            "held": 189,
+            "mid": 191,
+            "dragged": 202,
+            "releasing": 206,
+            "released": 232
+          },
+          "movieSeconds": {
+            "down": 10.0,
+            "movementBegan": 10.633333,
+            "up": 11.22
+          }
+        },
+        "excursion": {
+          "inputSHA256": "024f6653c23699b18d11e1bff6f52d5a50ac91c5552f9b9ce13c5772e9ea1b39",
+          "samples": 41,
+          "dxPt": 100,
+          "dyPt": -45,
+          "firstMoveMs": 666.667,
+          "holdAfterTravelMs": 500.0,
+          "durationMs": 1766.667,
+          "endPhase": "up",
+          "markerFrames": [
+            255,
+            267,
+            321
+          ],
+          "frames": {
+            "rest": 254,
+            "held": 267,
+            "mid": 284,
+            "dragged": 320,
+            "releasing": 325,
+            "released": 351
+          },
+          "movieSeconds": {
+            "down": 12.315,
+            "movementBegan": 13.0,
+            "up": 14.088333
+          }
+        },
+        "selection": {
+          "inputSHA256": "b31faf19650dd6f0c7a6cb6379e3dfaaf6720345cb8bb55602f6e18ee0f99a86",
+          "samples": 58,
+          "dxPt": 168,
+          "dyPt": 0.0,
+          "firstMoveMs": 666.667,
+          "holdAfterTravelMs": 516.667,
+          "durationMs": 2100.0,
+          "endPhase": "up",
+          "markerFrames": [
+            372,
+            373,
+            429
+          ],
+          "frames": {
+            "rest": 371,
+            "held": 373,
+            "mid": 387,
+            "dragged": 429,
+            "releasing": 435,
+            "released": 445
+          },
+          "movieSeconds": {
+            "down": 15.08,
+            "movementBegan": 15.765,
+            "up": 17.186667
+          }
+        },
+        "slider": {
+          "inputSHA256": "de72b1364f98ae086d25cdc11dbeeecb913a1b9ae0caaad0bb5d5d7e9cf269fd",
+          "samples": 48,
+          "dxPt": 126,
+          "dyPt": 0.0,
+          "firstMoveMs": 650.0,
+          "holdAfterTravelMs": 500.0,
+          "durationMs": 1850.0,
+          "endPhase": "up",
+          "markerFrames": [
+            445,
+            446,
+            487
+          ],
+          "frames": {
+            "rest": 445,
+            "held": 446,
+            "mid": 463,
+            "dragged": 487,
+            "releasing": 489,
+            "released": 496
+          },
+          "movieSeconds": {
+            "down": 17.716667,
+            "movementBegan": 18.383333,
+            "up": 19.581667
+          }
+        },
+        "switch-on": {
+          "inputSHA256": "1831643f2f236ae4db5d87e51d1476f1403bd6d7adaaa0dfa8ef92195204a5a5",
+          "samples": 16,
+          "dxPt": 42.333,
+          "dyPt": 0,
+          "firstMoveMs": 666.667,
+          "holdAfterTravelMs": 533.333,
+          "durationMs": 1416.667,
+          "endPhase": "up",
+          "markerFrames": [
+            497,
+            536,
+            581
+          ],
+          "frames": {
+            "rest": 497,
+            "held": 532,
+            "mid": 542,
+            "dragged": 574,
+            "releasing": 584,
+            "released": 611
+          },
+          "movieSeconds": {
+            "down": 21.28,
+            "movementBegan": 21.948333,
+            "up": 22.698333
+          }
+        },
+        "switch-off": {
+          "inputSHA256": "4caa1ab5214e8854b6a92a3e3a24c6d31c42131217ebb9a7cd8c6291888b6da4",
+          "samples": 21,
+          "dxPt": -42.333,
+          "dyPt": 0,
+          "firstMoveMs": 650.0,
+          "holdAfterTravelMs": 516.667,
+          "durationMs": 1416.667,
+          "endPhase": "up",
+          "markerFrames": [
+            604,
+            644,
+            690
+          ],
+          "frames": {
+            "rest": 597,
+            "held": 638,
+            "mid": 651,
+            "dragged": 683,
+            "releasing": 694,
+            "released": 720
+          },
+          "movieSeconds": {
+            "down": 23.081667,
+            "movementBegan": 23.748333,
+            "up": 24.515
+          }
+        }
+      },
+      "controls": {
+        "button": {
+          "rest": {
+            "width": 118.0,
+            "centerX": 160.0,
+            "fillRGB": [
+              126,
+              209,
+              229
+            ]
+          },
+          "held": {
+            "width": 118.0,
+            "centerX": 160.0,
+            "fillRGB": [
+              137,
+              226,
+              249
+            ]
+          },
+          "mid": {
+            "width": 118.0,
+            "centerX": 160.0,
+            "fillRGB": [
+              137,
+              226,
+              249
+            ]
+          },
+          "dragged": {
+            "width": 118.0,
+            "centerX": 160.0,
+            "fillRGB": [
+              138,
+              228,
+              250
+            ]
+          },
+          "released": {
+            "width": 118.0,
+            "centerX": 160.0,
+            "fillRGB": [
+              126,
+              225,
+              245
+            ]
+          }
+        },
+        "selection": {
+          "rest": {
+            "width": 75.33,
+            "centerX": 76.0
+          },
+          "held": {
+            "width": 75.33,
+            "centerX": 76.0
+          },
+          "mid": {
+            "width": null,
+            "centerX": null,
+            "observation": "No traveling rim scored"
+          },
+          "dragged": {
+            "width": null,
+            "centerX": null,
+            "observation": "No traveling rim scored"
+          },
+          "released": {
+            "width": 75.33,
+            "centerX": 244.0
+          }
+        },
+        "slider": {
+          "rest": {
+            "width": 35.67,
+            "centerX": 106.17,
+            "whiteWidthPt": 37.009
+          },
+          "held": {
+            "width": 35.67,
+            "centerX": 106.17,
+            "whiteWidthPt": 37.009
+          },
+          "mid": {
+            "width": 36.0,
+            "centerX": 150.33,
+            "whiteWidthPt": 36.902
+          },
+          "dragged": {
+            "width": 35.0,
+            "centerX": 205.5,
+            "whiteWidthPt": 37.043
+          },
+          "released": {
+            "width": 35.0,
+            "centerX": 205.5,
+            "whiteWidthPt": 37.045
+          }
+        }
+      },
+      "switch": {
+        "switch-on": {
+          "rest": {
+            "white_width_pt": 37.0,
+            "center_pt": -9.83
+          },
+          "held": {
+            "white_width_pt": 37.0,
+            "center_pt": -9.83
+          },
+          "mid": {
+            "white_width_pt": 36.67,
+            "center_pt": -4.0
+          },
+          "dragged": {
+            "white_width_pt": 37.0,
+            "center_pt": 12.17
+          },
+          "released": {
+            "white_width_pt": 37.0,
+            "center_pt": 12.17
+          }
+        },
+        "switch-off": {
+          "rest": {
+            "white_width_pt": 37.0,
+            "center_pt": 12.17
+          },
+          "held": {
+            "white_width_pt": 37.0,
+            "center_pt": 12.17
+          },
+          "mid": {
+            "white_width_pt": 36.67,
+            "center_pt": 5.33
+          },
+          "dragged": {
+            "white_width_pt": 37.0,
+            "center_pt": -9.83
+          },
+          "released": {
+            "white_width_pt": 37.0,
+            "center_pt": -9.83
+          }
+        }
+      }
+    }
+  }
+}
