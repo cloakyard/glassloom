@@ -63,6 +63,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- On wide Web and React docks, a [quick touch switch](docs/integration.md#tune-web-tab-motion) keeps stretching after release and compresses before settling. A small finger movement no longer cancels the rebound. Changing direction, disabling the tab or navigating by keyboard clears the old motion.
+- Cancelling a held [Rust tab](evidence/interaction/convergence/desktop/README.md#stationary-cancellation) stops the lens at rest on its first return. After a one-second hold, the standard bar requests 9 more frames at 60 Hz, down from 41.
+
 - On tablets the [selection lens](evidence/interaction/convergence/search-web/tablet/README.md) now lifts from Search and uses the current pressure when painting. A keyboard action during a hold keeps control after the finger lifts.
 - Search recovers a [missed Space activation](evidence/interaction/convergence/search-web/modality/README.md) after touch in Chromium. A delayed click from the same contact cannot reopen the field.
 

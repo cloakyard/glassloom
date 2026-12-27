@@ -59,23 +59,30 @@ Read `closeHalfMs` alongside `keyboardHalfMs`. Compare `closeXPt` and `closeProg
 
 ### Diagnose a delayed Search lens
 
-Run these checks from the checkout with the site dependencies installed. The first three use the packaged page with solid rendering. Set `GLASSLOOM_WEB_PACKAGE` to an extracted `glassloom-web` folder to inspect a particular build. Otherwise each command builds a temporary copy.
+Run these checks from the checkout with the site dependencies installed. These checks use the packaged controls with solid rendering. Set `GLASSLOOM_WEB_PACKAGE` to an extracted `glassloom-web` folder to inspect a particular build. Otherwise each command builds a temporary copy.
 
 ```sh
 node site/scripts/test-search-pressure.mjs
 node site/scripts/test-search-modality.mjs
 node site/scripts/test-search-tablet.mjs
+node site/scripts/test-search-tablet.mjs --landing
+node site/scripts/test-tab-landing.mjs
 ```
+
+Use `--landing` for the full [Search return](../evidence/interaction/convergence/search-web/tablet/README.md#full-landing-and-recovery). Compare the first 66.7 ms after lift separately. The [ordinary tab test](../evidence/interaction/convergence/desktop/ordinary/README.md#web-replay) also exercises jitter, catching the lens, a direction change and disabling the selected tab. Add `--compare "$OLD_PACKAGE" target/taps.json` to that test for the worst sample on each route. Read the capture, gesture and stamp alongside the mean error.
 
 On a GPU host, inspect the values sent to the shader as well. The first two commands use the same tablet inputs and controlled clock. The queue trace uses the current checkout and runs on the browser’s own clock.
 
 ```sh
 mkdir -p target/search
-node site/scripts/test-search-tablet.mjs --hardware target/search/gpu.json
-node site/scripts/test-search-tablet.mjs --webgl target/search/gl.json
+node site/scripts/test-search-tablet.mjs --landing --hardware target/search/gpu.json
+node site/scripts/test-search-tablet.mjs --landing --webgl target/search/gl.json
+node site/scripts/measure-search-cadence.mjs --frames --tab-return > target/search/landing.json
 node site/scripts/measure-search-cadence.mjs --frames --back > target/search/back.json
 node site/scripts/measure-search-cadence.mjs --summarize target/search/back.json
 ```
+
+Use `--tab-return` to press Guide directly from Search on the tablet. In the `tabs` phase, `up` records the observed release time since pointer down. The `rim` array follows visible transform changes as the lens settles. Compare `afterLiftMs` and `idleSubmits` in the [queue report](../evidence/interaction/convergence/search-web/README.md#cost-of-the-tablet-return). The bar can finish folding before the rim stops.
 
 Compare the [submitted lens](../evidence/interaction/convergence/search-web/tablet/README.md) with its final rectangle on the same tick before tuning a spring. Stale pressure can leave an apparently smooth animation a frame behind. For a [queue pause](../evidence/interaction/convergence/search-web/README.md#checking-pauses-against-browser-frames), inspect the `gaps` for that phase. Check whether animation callbacks continued and whether the dock changed before the next submission. Omit `--back` to measure editing and Close. These traces end at the queue. Display timing needs a separate capture.
 
