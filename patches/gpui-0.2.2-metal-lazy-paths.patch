@@ -1,0 +1,125 @@
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -381,6 +381,14 @@
+
+     pub fn update_drawable_size(&mut self, size: Size<DevicePixels>) {
+         self.pacing.invalidate();
++        // Keep both targets across same-size backing changes. Release stale
++        // storage now, even if the next scene never draws a path.
++        if self.path_intermediate_texture.as_ref().is_some_and(|texture| {
++            texture.width() != size.width.0 as u64 || texture.height() != size.height.0 as u64
++        }) {
++            self.path_intermediate_texture = None;
++            self.path_intermediate_msaa_texture = None;
++        }
+         let size = NSSize {
+             width: size.width.0 as f64,
+             height: size.height.0 as f64,
+@@ -391,20 +399,16 @@
+                 setDrawableSize: size
+             ];
+         }
+-        let device_pixels_size = Size {
+-            width: DevicePixels(size.width as i32),
+-            height: DevicePixels(size.height as i32),
+-        };
+-        self.update_path_intermediate_textures(device_pixels_size);
+-    }
+-
+-    fn update_path_intermediate_textures(&mut self, size: Size<DevicePixels>) {
+-        // We are uncertain when this happens, but sometimes size can be 0 here. Most likely before
+-        // the layout pass on window creation. Zero-sized texture creation causes SIGABRT.
+-        // https://github.com/zed-industries/zed/issues/36229
++    }
++
++    fn prepare_path_intermediate_textures(&mut self, scene: &Scene, size: Size<DevicePixels>) {
++        // A full-size resolve target and its 4x MSAA attachment are only
++        // needed once a path survives clipping. Retain them between frames.
++        if scene.paths.is_empty() || self.path_intermediate_texture.is_some() {
++            return;
++        }
++        // A view can still be zero-sized before its first layout.
+         if size.width.0 <= 0 || size.height.0 <= 0 {
+-            self.path_intermediate_texture = None;
+-            self.path_intermediate_msaa_texture = None;
+             return;
+         }
+
+@@ -470,6 +474,7 @@
+             unsafe { trace(start.elapsed().as_secs_f64() * 1000., self.pacing.enabled()) };
+         }
+
++        self.prepare_path_intermediate_textures(scene, viewport_size);
+         loop {
+             let mut instance_buffer = self.instance_buffer_pool.lock().acquire(&self.device);
+
+@@ -1705,3 +1710,69 @@
+     pub bounds: Bounds<ScaledPixels>,
+     pub content_mask: ContentMask<ScaledPixels>,
+ }
++
++#[test]
++fn path_textures_follow_visible_paths_and_drawable_size() {
++    if metal::Device::system_default().is_none() {
++        return;
++    }
++    let mut renderer = MetalRenderer::new(Default::default());
++    let mut scene = Scene::default();
++    let first = size(DevicePixels(64), DevicePixels(48));
++    let next = size(DevicePixels(64), DevicePixels(40));
++    renderer.update_drawable_size(first);
++    renderer.prepare_path_intermediate_textures(&scene, first);
++    assert!(renderer.path_intermediate_texture.is_none());
++    assert!(renderer.path_intermediate_msaa_texture.is_none());
++
++    scene.paths.push(Path::new(Default::default()).scale(1.0));
++    renderer.prepare_path_intermediate_textures(&scene, first);
++    let color = renderer.path_intermediate_texture.clone().unwrap();
++    let msaa = renderer.path_intermediate_msaa_texture.clone().unwrap();
++    assert_eq!((color.width(), color.height()), (64, 48));
++    assert_eq!(msaa.sample_count(), PATH_SAMPLE_COUNT as u64);
++    renderer.update_drawable_size(first);
++    renderer.prepare_path_intermediate_textures(&scene, first);
++    assert_eq!(
++        renderer
++            .path_intermediate_texture
++            .as_ref()
++            .unwrap()
++            .as_ptr(),
++        color.as_ptr()
++    );
++    assert_eq!(
++        renderer
++            .path_intermediate_msaa_texture
++            .as_ref()
++            .unwrap()
++            .as_ptr(),
++        msaa.as_ptr()
++    );
++
++    renderer.update_drawable_size(next);
++    assert!(renderer.path_intermediate_texture.is_none());
++    assert!(renderer.path_intermediate_msaa_texture.is_none());
++    renderer.prepare_path_intermediate_textures(&scene, next);
++    assert_eq!(
++        renderer
++            .path_intermediate_texture
++            .as_ref()
++            .unwrap()
++            .height(),
++        40
++    );
++    assert_eq!(
++        renderer
++            .path_intermediate_msaa_texture
++            .as_ref()
++            .unwrap()
++            .height(),
++        40
++    );
++
++    renderer.update_drawable_size(Size::default());
++    renderer.prepare_path_intermediate_textures(&scene, Size::default());
++    assert!(renderer.path_intermediate_texture.is_none());
++    assert!(renderer.path_intermediate_msaa_texture.is_none());
++}
