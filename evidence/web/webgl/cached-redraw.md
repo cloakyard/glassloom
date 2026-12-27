@@ -85,3 +85,18 @@ eliminates the specific full-screen blit seen on cached frames 5 and 7.
 Inter-layer copies, partial overlays and offscreen presentation still use
 blits. The precise operation at frame 62 and physical GPU behavior remain
 open. Both the production error check and opaque fallback remain active.
+
+## Reference frame 62 recurred
+
+The [extracted preview](overlap-62.json) of `glassloom-bb95361519b2b609`
+hit the same warning on WebGL 2 reference frame 62. The ordinary source
+run passed. In the first package run, Chromium 161.0.8219.4 with SwiftShader
+switched to an opaque surface. The unchanged package passed a full rerun.
+With tracing enabled the isolated comparison matched all 150 frames and
+completed 12 cycles each of rotation, resume, tab restore and page restore.
+
+Frame 62 has overlapping foreground layers and precedes the deliberate
+binding disturbances. The direct opaque path uses a triangle for presentation
+but still blits the earlier layer into the snapshot. That copy is a candidate
+for investigation. The untraced end-of-pass error cannot identify the
+operation or establish a driver cause. This remains open.

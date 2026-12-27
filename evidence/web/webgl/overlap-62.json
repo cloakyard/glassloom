@@ -1,0 +1,154 @@
+{
+  "os": "macOS 27.3.1",
+  "renderer": "SwiftShader",
+  "sha256": "34833491ee54ccf07ebc4ddb6373fbc7959a78c323cf7cf0bc19ec91c4102524",
+  "module": "glassloom-bb95361519b2b609",
+  "initialSource": "passed",
+  "extractedFailure": [
+    "GL_INVALID_OPERATION: glBlitFramebuffer: Blit feedback loop: the read and draw framebuffers are the same.",
+    "Glassloom switched to an opaque surface webgl-draw UnsupportedPass: WebGL glass pass failed (0x502)",
+    "page.evaluate: Error: WebGL 2 reference frame 62 (webgl-draw) This page is secure, but the browser did not expose WebGPU. Drawing the WebGL 2 surface failed."
+  ],
+  "extractedRetry": [
+    "chromium",
+    "firefox",
+    "webkit"
+  ],
+  "isolatedTrace": {
+    "version": "glassloom-bb95361519b2b609",
+    "chromium": "161.0.8219.4",
+    "trace": true,
+    "checks": {
+      "WebGL 2": {
+        "frames": 150,
+        "errors": [],
+        "resumes": 12,
+        "tabRestores": 12,
+        "pageRestores": 12,
+        "rotations": 12,
+        "growth": {
+          "paints": 1,
+          "uploads": 1,
+          "levels": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "baseline": {
+          "paints": 8,
+          "uploads": 8,
+          "filters": 6
+        },
+        "reused": {
+          "paints": 0,
+          "uploads": 0,
+          "filters": 0
+        },
+        "drag": {
+          "baseline": {
+            "paints": 8,
+            "uploads": 8,
+            "filters": 8
+          },
+          "reused": {
+            "paints": 0,
+            "uploads": 0,
+            "filters": 0
+          }
+        },
+        "deeper": {
+          "baseline": {
+            "paints": 1,
+            "uploads": 1,
+            "filters": 1
+          },
+          "reused": {
+            "paints": 0,
+            "uploads": 0,
+            "filters": 1
+          }
+        },
+        "overlap": {
+          "baseline": {
+            "paints": 8,
+            "uploads": 8,
+            "draws": 16,
+            "presentations": 8
+          },
+          "reused": {
+            "paints": 0,
+            "uploads": 0,
+            "draws": 8,
+            "presentations": 8
+          }
+        },
+        "artwork": {
+          "baseline": {
+            "uploads": 24,
+            "paints": 8,
+            "draws": 32,
+            "filters": 8,
+            "presentations": 8
+          },
+          "reused": {
+            "uploads": 0,
+            "paints": 0,
+            "draws": 16,
+            "filters": 0,
+            "presentations": 8
+          }
+        },
+        "edges": {
+          "baseline": {
+            "paints": 8,
+            "uploads": 8
+          },
+          "reused": {
+            "paints": 0,
+            "uploads": 0
+          }
+        },
+        "sharedUploads": {
+          "live": 2,
+          "keyed": 2
+        },
+        "stream": {
+          "independent": {
+            "paints": 8,
+            "uploads": 24,
+            "definitions": 2
+          },
+          "shared": {
+            "paints": 0,
+            "uploads": 16,
+            "definitions": 2
+          }
+        },
+        "bare": {
+          "textures": 1,
+          "levels": [
+            1
+          ]
+        },
+        "resize": {
+          "baseline": {
+            "paints": 8,
+            "uploads": 24,
+            "writes": 0
+          },
+          "reused": {
+            "paints": 8,
+            "uploads": 8,
+            "writes": 0
+          }
+        },
+        "restoredPixels": 0,
+        "fullRestorePixels": 493608,
+        "shaderRequests": 1
+      }
+    }
+  }
+}
