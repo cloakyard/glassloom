@@ -1,13 +1,11 @@
 import {isDeepStrictEqual} from "node:util";
-import {chromium} from "playwright";
+import {installAdapterProbe,verifyAdapter} from "./adapter.mjs";
 import {disableGlassAPIs} from "../opaque-rendering.mjs";
 import {editorScenes, readyEditor, replayEditor} from "./editor-scene.mjs";
 import {scenes, replay} from "./scenes.mjs";
 
 export const catalog = {...scenes,...editorScenes};
-export const launch = () => chromium.launch({headless:true, args:[
-  "--enable-unsafe-webgpu","--use-angle=swiftshader","--enable-features=Vulkan","--use-vulkan=swiftshader"
-]});
+export {launch} from "./adapter.mjs";
 const mime = {html:"text/html",css:"text/css",mjs:"text/javascript",wgsl:"text/plain"};
 const origin = "http://127.0.0.1";
 const settle = page => page.evaluate(async () => {
@@ -62,6 +60,7 @@ export async function openScene(browser, options, pendingBundle, token) {
     });
     if (renderer === "opaque") await page.addInitScript(disableGlassAPIs);
     if (renderer === "webgl") await page.addInitScript(() => Object.defineProperty(navigator,"gpu",{value:undefined}));
+    await installAdapterProbe(page,options.adapter);
     await page.goto(documentURL);
     return host;
   } catch (error) {
@@ -154,6 +153,11 @@ export async function inspectScene(host, options, current, {preview = false} = {
   const initial = await receipt(host,editor);
   if (backend !== requested || initial.lens !== (requested !== "Solid"))
     throw new InspectionError("unsupported","renderer-mismatch");
+  const verify = async () => {
+    try { return await verifyAdapter(page,options.adapter); }
+    catch { throw new InspectionError("unsupported","hardware-adapter-unconfirmed"); }
+  };
+  const adapter = await verify();
   await current();
   const play = editor ? replayEditor : replay;
   const {checks,observations} = await play(page,catalog[scene],scenario,checkpoint);
@@ -168,5 +172,7 @@ export async function inspectScene(host, options, current, {preview = false} = {
       (capture === "frames" && !images.has("final"))) await photograph("final");
   await receipt(host,editor);
   await stable();
-  return {backend,observations,failures,checked:checks.length,images};
+  if (adapter && !isDeepStrictEqual(adapter,await verify()))
+    throw new InspectionError("stale","adapter-changed");
+  return {backend,adapter,observations,failures,checked:checks.length,images};
 }

@@ -33,9 +33,10 @@ export async function runSession(root, options, emit, signal) {
   await mkdir(base,{recursive:true});
   const directory = await mkdtemp(join(base,"session-"));
   const session = basename(directory);
-  const browser = await launch();
-  const settings = {...options,browser:"Chromium "+browser.version(),os:platform()+" "+release(),
-    adapterRequest:options.renderer === "opaque" ? null : "SwiftShader"};
+  const adapter = options.adapter ?? "software";
+  const browser = await launch(adapter);
+  const settings = {...options,adapter,browser:"Chromium "+browser.version(),os:platform()+" "+release(),
+    adapterRequest:options.renderer === "opaque" ? null : adapter === "hardware" ? "hardware" : "SwiftShader"};
   let host, stop, watchError, generation = 0, revision = 0;
   let wake = Promise.withResolvers();
   let active;

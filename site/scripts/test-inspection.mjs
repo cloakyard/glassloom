@@ -22,8 +22,20 @@ test("the CLI advertises only registered scenarios and rejects unsupported targe
   assert.equal(list.status,0);
   assert.deepEqual(JSON.parse(list.stdout).scenes,catalog);
   for (const args of [["run","toString"],["run","audio/volume","--scenario","eval"],
-    ["run","audio/volume","--backend","macos"],["watch","audio/volume","--viewport","9999x9999"]])
+    ["run","audio/volume","--backend","macos"],
+    ["run","audio/volume","--adapter","hardware","--renderer","opaque"],
+    ["run","audio/volume","--adapter","unknown"],["watch","audio/volume","--viewport","9999x9999"]])
     assert.equal(cli(...args).status,2);
+});
+
+test("a software canvas cannot satisfy the hardware WebGPU check",async t => {
+  const browser = await launch("software");
+  t.after(() => browser.close());
+  const config = {...options,adapter:"hardware"};
+  const host = await openScene(browser,config,bundle,bundle.id);
+  await assert.rejects(inspectScene(host,config,async () => {}),{
+    status:"unsupported",message:"hardware-adapter-unconfirmed"
+  });
 });
 
 test("mixed HTML or module changes cannot take the live stylesheet path",() => {
