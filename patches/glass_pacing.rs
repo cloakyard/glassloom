@@ -39,10 +39,9 @@ enum Tracking {
 #[derive(Default)]
 pub(crate) struct Pacing {
     current: Option<Presentation>,
-    startup: Option<Presentation>,
-    // Only for a successful ordered input submission. The same
-    // receipt stays valid for any retries of this unchanged scene.
-    last_input: Option<Presentation>,
+    // The first speculative idle draw and an ordered input draw both
+    // need confirmation for just the current, unchanged scene.
+    scene: Option<Presentation>,
     tracking: Tracking,
     defer_repeats: u8,
 }
@@ -60,8 +59,7 @@ impl Pacing {
     }
 
     pub(crate) fn invalidate(&mut self) {
-        self.startup = None;
-        self.last_input = None;
+        self.scene = None;
         self.defer_repeats = 0;
         // A dirty redraw supersedes any receipt from the previous scene.
         if matches!(self.tracking, Tracking::Submitted { .. }) {
@@ -78,21 +76,14 @@ impl Pacing {
         }
     }
 
-    /// On launch GPUI keeps the window warm for one second even without
-    /// input. Stop retrying that scene once a repeat reaches the display.
-    /// A skipped drawable or missing timestamp must leave retries enabled.
-    pub(crate) fn repeat_allowed(&mut self, before_input: bool) -> bool {
-        if !before_input {
-            self.startup = None;
-        }
+    /// Keep retrying idle scenes until a repeat reaches the display.
+    /// Input without a visual change does not invalidate that proof.
+    pub(crate) fn repeat_allowed(&mut self, idle: bool) -> bool {
         if !self.should_repeat() {
             return false;
         }
-        if before_input && self.current.is_none() && self.last_input.is_none() {
-            return !self
-                .startup
-                .get_or_insert_with(Presentation::default)
-                .confirmed();
+        if idle && !self.enabled() {
+            self.scene.get_or_insert_with(Presentation::default);
         }
         true
     }
@@ -111,7 +102,7 @@ impl Pacing {
         !self
             .current
             .as_ref()
-            .or(self.last_input.as_ref())
+            .or(self.scene.as_ref())
             .is_some_and(Presentation::confirmed)
     }
 
@@ -125,17 +116,12 @@ impl Pacing {
                 2
             }
             _ => {
-                return self
-                    .current
-                    .as_ref()
-                    .or(self.last_input.as_ref())
-                    .or(self.startup.as_ref())
-                    .cloned();
+                return self.current.as_ref().or(self.scene.as_ref()).cloned();
             }
         };
         let frame = Presentation::default();
         if matches!(self.tracking, Tracking::OrderedDraw) {
-            self.last_input = Some(frame.clone());
+            self.scene = Some(frame.clone());
         }
         self.tracking = Tracking::Submitted {
             frame: frame.clone(),
@@ -164,8 +150,7 @@ impl Pacing {
         {
             return false;
         }
-        self.startup = None;
-        self.last_input = None;
+        self.scene = None;
         self.defer_repeats = 0;
         self.tracking = Tracking::Requested;
         true
@@ -202,8 +187,7 @@ impl Pacing {
     }
 
     pub(crate) fn cancel_tracking(&mut self) {
-        self.startup = None;
-        self.last_input = None;
+        self.scene = None;
         self.defer_repeats = 0;
         self.tracking = Tracking::Idle;
     }
@@ -228,9 +212,44 @@ mod tests {
         assert!(p.repeat_allowed(true));
         p.receipt().unwrap().presented(2.);
         assert!(!p.repeat_allowed(true));
-        // A mouse move can end startup without invalidating the scene.
+        // Moving the pointer on unchanged content keeps the receipt.
+        assert!(!p.repeat_allowed(false));
+        p.invalidate(); // A hover change must render normally.
         assert!(p.repeat_allowed(false));
         assert!(p.receipt().is_none());
+    }
+
+    #[test]
+    fn idle_after_animation_needs_its_own_confirmation() {
+        let mut p = Pacing::default();
+        assert!(p.request_ordered());
+        assert!(!p.advanced_tick());
+        p.invalidate();
+        let input = p.receipt().unwrap();
+
+        // While animating, each changed scene is eligible for a repeat.
+        for _ in 0..12 {
+            p.invalidate();
+            assert!(p.receipt().is_none());
+            assert!(p.repeat_allowed(false));
+            assert!(p.receipt().is_none());
+        }
+
+        assert!(p.repeat_allowed(true));
+        let settled = p.receipt().unwrap();
+        input.presented(1.);
+        settled.presented(0.);
+        assert!(p.repeat_allowed(false));
+        assert!(p.repeat_allowed(true));
+        p.receipt().unwrap().presented(2.);
+        for _ in 0..120 {
+            assert!(!p.repeat_allowed(true));
+            assert!(!p.repeat_allowed(false));
+        }
+        p.invalidate();
+        assert!(p.repeat_allowed(true));
+        settled.presented(3.);
+        assert!(p.repeat_allowed(true));
     }
 
     #[test]

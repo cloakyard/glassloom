@@ -169,7 +169,10 @@ impl GlassBuffering {
 /// This does not change the drawable count or disable display synchronization.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum GlassFramePacing {
-    /// Keep GPUI's normal refresh behavior for one second after input.
+    /// Keep GPUI's refresh boost during active input. At startup or after
+    /// 50 ms without input, stop speculative redraws once Metal shows a
+    /// repeat. An ordered input hint can confirm the scene sooner.
+    /// Without confirmation GPUI can retry for the full second.
     #[default]
     Standard,
     /// Stop repeating an unchanged scene once Metal reports that it was shown.
@@ -182,7 +185,7 @@ pub enum GlassFramePacing {
 impl GlassFramePacing {
     /// Apply outside render, layout and paint, for example after opening the
     /// window. Returns false on unsupported backends. Use [Self::Standard]
-    /// to restore GPUI's normal scheduling.
+    /// to restore the default scheduling.
     #[must_use]
     pub fn apply(self, window: &Window) -> bool {
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
