@@ -126,7 +126,8 @@ pub use material::{GlassMaterialForeground, GlassMaterialSurface, GlassMaterialT
 mod navigation;
 pub use menu::{GlassMenu, GlassMenuItems, GlassMenuSurface};
 pub use navigation::{
-    GlassNavigationColumn, GlassNavigationLink, GlassNavigationSplitView, GlassNavigationStack,
+    GlassNavigationColumn, GlassNavigationLink, GlassNavigationPressure,
+    GlassNavigationPressureFrame, GlassNavigationSplitView, GlassNavigationStack,
     GlassNavigationVisibility, GlassTab, GlassTabAccessoryPlacement, GlassTabBarLayout,
     GlassTabBarMetrics, GlassTabDrag, GlassTabDragFrame, GlassTabElasticity, GlassTabLens,
     GlassTabMotion, GlassTabSearch, GlassTabSearchFrame, GlassTabSearchStage, GlassTabSearchTarget,

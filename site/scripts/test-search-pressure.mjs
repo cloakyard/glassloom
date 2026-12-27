@@ -139,6 +139,28 @@ function trace({rtl,times,backTimes,loads}) {
     });
   }
   const pressure={back:pressCurve(back,loads.back)};
+  // Match the Rust navigation controller through the signed rebound.
+  // Synthetic pointerup deliberately delivers no activation here.
+  const samples=[];
+  let elapsed=0;
+  function measure(ms) {
+    tick(ms-elapsed);
+    elapsed=ms;
+    const plate=back.firstElementChild;
+    samples.push([ms,plate.getBoundingClientRect().height/2,
+      Number(plate.style.getPropertyValue("--gl-touch-pressure"))]);
+  }
+  touch("pointerdown",back);
+  for (const ms of [83,100,160]) measure(ms);
+  touch("pointerup",back);
+  for (const ms of [260,337,380]) measure(ms);
+  touch("pointerdown",back);
+  for (const ms of [414,501]) measure(ms);
+  tick(525-elapsed);
+  elapsed=525;
+  touch("pointercancel",back);
+  for (const ms of [643,850]) measure(ms);
+  settle();
   const tap=dismiss(100);
   const tapped=settle();
   touch("click");
@@ -185,7 +207,7 @@ function trace({rtl,times,backTimes,loads}) {
     return read();
   });
   const end=settle(), idle=frames.size;
-  return {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle,pressure};
+  return {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle,pressure,regrip:samples};
 }
 
 function pressureError(pressure) {
@@ -271,7 +293,7 @@ async function test(engine,folder,baseline=false) {
     };
     for (const rtl of [false,true]) {
       await load();
-      const {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle,pressure}=await page.evaluate(trace,{rtl,times,backTimes,loads});
+      const {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle,pressure,regrip}=await page.evaluate(trace,{rtl,times,backTimes,loads});
       const name=engine.name()+(rtl ? " RTL" : " LTR");
       const error=compare(path);
       const overlapping=samples.filter(row=>{
@@ -282,6 +304,14 @@ async function test(engine,folder,baseline=false) {
       const loading=pressureError(pressure);
       report[rtl?"rtl":"ltr"]={error,releaseY:+path[0].y.toFixed(2),overlapping,back,loading};
       if (baseline) continue;
+      const expected=[[83,30.183963],[100,31.232559],[160,32.661582],[260,26.853697,.356375],
+        [337,23.196712,0],[380,22.722588,0],[414,24.873815,0],[501,32.097498,.513542],
+        [643,25.923747,.24685],[850,24,0]];
+      for (const [i,[ms,radius,tint]] of expected.entries()) {
+        const [at,r,t]=regrip[i];
+        assert(at===ms && Math.abs(r-radius)<.02 && (tint===undefined || Math.abs(tint-t)<.00001),
+          name+" regrip "+JSON.stringify(regrip[i]));
+      }
       for (const contact of [...loading.back,...loading.close]) {
         assert(contact.mean<.8 && contact.max<2.7,name+" pressure "+JSON.stringify(contact));
       }

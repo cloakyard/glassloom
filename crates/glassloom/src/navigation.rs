@@ -10,12 +10,14 @@ mod dock;
 mod elasticity;
 mod lens;
 mod metrics;
+mod pressure;
 mod search;
 pub use columns::{GlassNavigationColumn, GlassNavigationSplitView, GlassNavigationVisibility};
 pub use dock::{GlassTabAccessoryPlacement, GlassTabSection};
 pub use elasticity::GlassTabElasticity;
 pub use lens::{GlassTabDrag, GlassTabDragFrame, GlassTabLens, GlassTabMotion};
 pub use metrics::{GlassTabBarLayout, GlassTabBarMetrics};
+pub use pressure::{GlassNavigationPressure, GlassNavigationPressureFrame};
 pub use search::{GlassTabSearch, GlassTabSearchFrame, GlassTabSearchStage, GlassTabSearchTarget};
 
 /// A typed path above an implicit root. Repeated destinations are valid.
