@@ -1,0 +1,64 @@
+--- a/src/gpui.rs
++++ b/src/gpui.rs
+@@ -39,2 +39,13 @@
+ pub static GLASS_QUEUE_LAYER: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++
++/// One-window probe only. Count CVDisplayLink creation, drop and layer callbacks.
++#[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++#[doc(hidden)]
++pub static GLASS_LINK_TRACE: std::sync::OnceLock<unsafe extern "C" fn(u8)> =
++    std::sync::OnceLock::new();
++
++/// Restore the previous layer callback path for the paired measurement.
++#[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++#[doc(hidden)]
++pub static GLASS_RECREATE_LINK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+
+--- a/src/platform/mac/display_link.rs
++++ b/src/platform/mac/display_link.rs
+@@ -60,2 +60,6 @@
+
++            #[cfg(feature = "glass-presentation-trace")]
++            if let Some(trace) = crate::GLASS_LINK_TRACE.get() {
++                trace(0);
++            }
+             Ok(Self {
+@@ -97,2 +101,6 @@
+     fn drop(&mut self) {
++        #[cfg(feature = "glass-presentation-trace")]
++        if let Some(trace) = crate::GLASS_LINK_TRACE.get() {
++            unsafe { trace(1) };
++        }
+         self.stop().log_err();
+--- a/src/platform/mac/window.rs
++++ b/src/platform/mac/window.rs
+@@ -2306,3 +2306,21 @@
+         }
+-        lock.stop_display_link();
++        // Both paths run on the main thread. The callback is already
++        // checked out, so a nested tick cannot draw during this transaction.
++        // Avoid replacing the CVDisplayLink on every ordinary layer hint.
++        // Live resize, screen and visibility changes retain their own paths.
++        #[cfg(feature = "glass-presentation-trace")]
++        if let Some(trace) = crate::GLASS_LINK_TRACE.get() {
++            unsafe { trace(2) };
++        }
++        #[cfg(feature = "glass-presentation-trace")]
++        let recreate = crate::GLASS_RECREATE_LINK.get().copied().unwrap_or(false);
++        #[cfg(not(feature = "glass-presentation-trace"))]
++        let recreate = false;
++        let resizing: BOOL = unsafe { msg_send![this, inLiveResize] };
++        if recreate || resizing == YES || cfg!(feature = "macos-blade") {
++            lock.stop_display_link();
++        } else {
++            #[cfg(not(feature = "macos-blade"))]
++            lock.renderer.pacing.cancel_tracking();
++        }
+         drop(lock);
+@@ -2314,3 +2332,5 @@
+         lock.renderer.set_presents_with_transaction(false);
+-        lock.start_display_link();
++        if lock.display_link.is_none() {
++            lock.start_display_link();
++        }
+     }

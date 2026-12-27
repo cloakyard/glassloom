@@ -8,6 +8,22 @@ static NSMutableArray *buffers;
 static NSMutableArray *wheels;
 static CFTimeInterval epoch;
 
+// Only the single-window layer experiment registers this hook. Count
+// actual CV link lifetimes, independently of a request being accepted.
+typedef struct {
+    uint32_t created, dropped, callbacks, requests;
+} LinkCounts;
+static LinkCounts links, atFirstWheel;
+
+void probe_frame_link(uint8_t event) {
+    switch (event) {
+        case 0: ++links.created; break;
+        case 1: ++links.dropped; break;
+        case 2: ++links.callbacks; break;
+        case 3: ++links.requests; break;
+    }
+}
+
 // The measurement hooks run synchronously on the encoding thread for the same drawable.
 static _Thread_local uint32_t lensCount, copyCount;
 static _Thread_local uint64_t copyPixels;
@@ -31,6 +47,7 @@ static double now_ms(void) {
 
 void probe_frame_wheel_queued(uint32_t frame) {
     if (!wheels) {
+        atFirstWheel = links;
         epoch = CACurrentMediaTime();
         wheels = [NSMutableArray array];
     }
@@ -92,6 +109,16 @@ bool probe_frame_finish(void *host, const char *path) {
         if (wheels) {
             NSMutableDictionary *input = [trace mutableCopy];
             input[@"wheel_queued"] = wheels;
+            if (links.created || links.requests) {
+                input[@"layer"] = @{
+                    @"requests": @(links.requests - atFirstWheel.requests),
+                    @"callbacks": @(links.callbacks - atFirstWheel.callbacks),
+                    @"created": @(links.created - atFirstWheel.created),
+                    @"dropped": @(links.dropped - atFirstWheel.dropped),
+                    @"live_start": @(atFirstWheel.created - atFirstWheel.dropped),
+                    @"live_end": @(links.created - links.dropped)
+                };
+            }
             trace = input;
         }
         NSData *data = [NSJSONSerialization dataWithJSONObject:trace options:NSJSONWritingSortedKeys error:nil];

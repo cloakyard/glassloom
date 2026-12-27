@@ -13,6 +13,7 @@ use std::{
 };
 
 unsafe extern "C" {
+    fn probe_frame_link(event: u8);
     fn probe_frame_wheel_queued(frame: u32);
     fn probe_frame_start(frame: u32, active: bool);
     fn probe_frame_wait(milliseconds: f64, confirmed: bool);
@@ -39,6 +40,7 @@ enum Wheel {
 struct Study {
     frame: u32,
     wheel: Wheel,
+    layer_request: bool,
     hz: u32,
     deadline: Option<Instant>,
     count: usize,
@@ -142,6 +144,9 @@ impl Render for Study {
                 }
                 this.wheel = Wheel::Ready;
                 this.update_scene(w, cx);
+                if this.layer_request && glassloom::request_glass_frame(w) {
+                    unsafe { probe_frame_link(3) };
+                }
             }));
         }
         let diameter = px(48.);
@@ -229,6 +234,17 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
     };
     let renderer = mode == "renderer";
     let wheel = std::env::var("GLASS_FRAME_WHEEL").as_deref() == Ok("1");
+    let layer_request = match std::env::var("GLASS_FRAME_LAYER").as_deref() {
+        Err(std::env::VarError::NotPresent) | Ok("0") => false,
+        Ok(mode @ ("1" | "recreate")) => {
+            assert!(wheel && pacing == GlassFramePacing::Standard);
+            assert_eq!(buffering, Some(GlassBuffering::Triple));
+            gpui::GLASS_RECREATE_LINK.set(mode == "recreate").unwrap();
+            gpui::GLASS_LINK_TRACE.set(probe_frame_link).unwrap();
+            true
+        }
+        _ => panic!("GLASS_FRAME_LAYER must be 0, 1 or recreate"),
+    };
     let shared = mode == "shared";
     let opaque = mode == "opaque";
     gpui::GLASS_DRAWABLE_WAIT_TRACE
@@ -267,6 +283,7 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
                     cx.new(|_| Study {
                         frame: 0,
                         wheel: if wheel { Wheel::Ready } else { Wheel::Off },
+                        layer_request,
                         hz,
                         deadline: None,
                         count,
