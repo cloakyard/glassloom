@@ -285,6 +285,21 @@ export function heldVertical({axis,afterHold,scroll}) {
   return axis==="y" && afterHold && scroll?.y;
 }
 
+// Use the dispatched move alone when a browser can't supply the packet.
+// A partial sample or another pointer must not choose the gesture axis
+// or inject non-finite coordinates into the control's motion.
+function contactSamples(event) {
+  let points;
+  try { points = event.getCoalescedEvents?.(); }
+  catch { return; }
+  if (!Array.isArray(points) || !points.length) return;
+  const valid = p => Number.isFinite(p?.clientX) && Number.isFinite(p.clientY) &&
+    Number.isFinite(p.timeStamp) && (p.pointerId==null || p.pointerId===event.pointerId) &&
+    (p.pointerType==null || p.pointerType===event.pointerType);
+  for (const point of points) if (!valid(point)) return points.filter(valid);
+  return points;
+}
+
 // A second finger revokes ownership until both contacts lift. Native button
 // activation owns taps. Grids can use implicit capture on the original cell.
 export function bindContact(element, {signal, begin, move, end, cancel, capture = true, coalesced = false, retainPan}) {
@@ -329,13 +344,13 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     // in this task. Revoke the preview before it can publish stale input.
     start.checkRemoval();
     if (contact !== start) return;
-    // The first excursion decides pan intent, even if the finger has
-    // already returned. Keep earlier samples for physics only. Hit testing,
-    // layout reads and binding changes belong to the dispatched event.
+    // Lock the axis on the same excursion whether moves arrive separately
+    // or in one packet. A vertical start must not become a full row swipe.
+    // Only controls using the path need history after the axis is known.
     let history;
     const pendingPan = retainPan && start.touch && start.afterHold===undefined;
-    if ((coalesced || pendingPan) && event.type==="pointermove") {
-      const points = event.getCoalescedEvents?.();
+    if (event.type==="pointermove" && (!start.axis || coalesced || pendingPan || event.pointerType==="pen")) {
+      const points = contactSamples(event);
       if (points?.length) {
         let first = 0;
         if (event.pointerType==="pen" && points.some(auxiliaryPen)) return finish();
@@ -343,10 +358,12 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
           measure(start,points[first]);
           if (!start.axis) first++;
         }
-        const last = points.at(-1);
-        const end = points.length - Number(last.clientX===event.clientX && last.clientY===event.clientY &&
-          last.timeStamp===event.timeStamp);
-        if (first<end) history = first===0 && end===points.length ? points : points.slice(first,end);
+        if (coalesced || pendingPan) {
+          const last = points.at(-1);
+          const end = points.length - Number(last.clientX===event.clientX && last.clientY===event.clientY &&
+            last.timeStamp===event.timeStamp);
+          if (first<end) history = first===0 && end===points.length ? points : points.slice(first,end);
+        }
       }
     }
     if (pendingPan) {
