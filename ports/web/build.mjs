@@ -32,6 +32,7 @@ export {createGlassMorph, createSpring} from "./spring.mjs";
 export {menuTiming, menuCurves} from "./menu-motion.mjs";
 export {mountIconRail} from "./icon-rail.mjs";
 export {mountSearch} from "./search.mjs";
+export {mountTabSearch} from "./tab-search.mjs";
 export {mountLibrarySettings} from "./library-settings.mjs";
 export {tabDockLayers} from "./dock-lens.mjs";
 export {mountTabs, mountTabDock, mountNavigationStack, mountSplitView, mountInspector} from "./navigation.mjs";
@@ -71,7 +72,7 @@ for (const name of ["react.mjs","react.d.mts","react-glass.mjs","react-glass.d.m
   files.set(name, await read(name));
 }
 for (const css of ["editor.css","documents.css","commands.css","presentation.css","share.css"]) files.set(css, await read(css));
-for (const name of ["editor", "editor-dock", "dock-lens", "editor-space", "spring", "menu-motion", "icon-rail", "parameters", "profiles", "glass", "webgl", "glass-glsl", "surface", "foreground", "material", "link", "picker", "selection-motion", "stepper", "button", "switch", "calendar", "preferences", "library", "search", "library-settings", "navigation", "navigation-columns", "panes", "collections", "table", "table-input", "row-input", "table-model", "adaptive", "toolbar", "controls", "documents", "launch-view", "text-document", "text-editor", "editing-viewport", "windows", "commands", "extra", "contact", "slider", "media-slider", "swipe", "presentation", "share", "drawing", "animation", "async-image", "refresh", "canvas", "popover"]) {
+for (const name of ["editor", "editor-dock", "dock-lens", "editor-space", "spring", "menu-motion", "icon-rail", "parameters", "profiles", "glass", "webgl", "glass-glsl", "surface", "foreground", "material", "link", "picker", "selection-motion", "stepper", "button", "switch", "calendar", "preferences", "library", "search", "tab-search", "library-settings", "navigation", "navigation-columns", "panes", "collections", "table", "table-input", "row-input", "table-model", "adaptive", "toolbar", "controls", "documents", "launch-view", "text-document", "text-editor", "editing-viewport", "windows", "commands", "extra", "contact", "slider", "media-slider", "swipe", "presentation", "share", "drawing", "animation", "async-image", "refresh", "canvas", "popover"]) {
   files.set(name + ".mjs", await read(name + ".mjs"));
 }
 const hash = createHash("sha256");
@@ -87,6 +88,9 @@ await mkdir(output);
 await mkdir(join(output, version));
 for (const [name, contents] of files) await writeFile(join(output, version, name), contents);
 await writeFile(join(output, "app.mjs"), app);
+await writeFile(join(output,"explore.html"),await consumer("explore.html"));
+const explore = (await consumer("explore.mjs")).replaceAll('from "../','from "./'+version+'/');
+await writeFile(join(output,"explore.mjs"),explore);
 for (const file of ["editor.html","editor.mjs","react-editor.tsx","react-editor.css","create-react.mjs"]) {
   await writeFile(join(output,file), await consumer(file));
 }

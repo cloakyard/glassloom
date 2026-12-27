@@ -1,0 +1,257 @@
+import {mountGlassButton} from "./button.mjs";
+import {disabledRegion} from "./contact.mjs";
+import {tabDockLayers} from "./dock-lens.mjs";
+import {availableArea} from "./editing-viewport.mjs";
+import {createSpring,motionClock} from "./spring.mjs";
+import {editorLayer} from "./surface.mjs";
+
+// One reversible coordinate drives the departing tab rail, search outline,
+// caption and return control. Never integrate from the last display frame.
+export function searchTransition(spring) {
+  const {duration=400,bounce=.09} = spring ?? {};
+  const wave = createSpring({duration,bounce});
+  // On the compact bar, pressure launches the leading edge immediately.
+  // The trailing edge tucks inward, then relaxes on a slower clock.
+  const peak = duration/4;
+  let pull = 0, rate = 0, impulse = false;
+  let start = 0, from = 0, speed = 0, target = 0, moving = false;
+  function sample(time, reduce = false) {
+    if (moving && !reduce) {
+      let elapsed = Math.max(0,time-start);
+      // Let the pressed cap release into the opening motion. Blend only
+      // the first tenth of a fresh launch. Carry the derivative through
+      // an interruption so a reversal cannot introduce a velocity jump.
+      let scale = 1;
+      if (impulse && elapsed < duration/10) {
+        const t = elapsed/(duration/10);
+        elapsed *= t*t*(3-2*t);
+        scale = t*t*(9-8*t);
+      }
+      const state = wave.sample(from,target,speed,elapsed);
+      const tail = wave.sample(pull,0,rate,elapsed);
+      if (impulse && elapsed < 5*peak) {
+        const phase = elapsed/peak, envelope = Math.exp(2*(1-phase));
+        tail.value += phase*phase*envelope;
+        tail.velocity += 2000*phase*(1-phase)*envelope/peak;
+      }
+      state.velocity *= scale;
+      tail.velocity *= scale;
+      if (Math.abs(state.value-target) > .0005 || Math.abs(state.velocity) > .005 ||
+          Math.abs(tail.value) > .001 || Math.abs(tail.velocity) > .01)
+        return {...state,pull:tail.value,rate:tail.velocity,moving:true};
+    }
+    moving = false;
+    return {value:target,velocity:0,pull:0,rate:0,moving};
+  }
+  function to(next,time,reduce = false) {
+    const state = sample(time,reduce);
+    if (next === target) return state;
+    start = time;
+    from = state.value;
+    impulse = !!next && !state.moving;
+    speed = impulse ? wave.omega*1.12 : state.velocity;
+    pull = state.pull;
+    rate = state.rate;
+    target = next;
+    moving = !!wave.omega && !reduce;
+    return sample(time,reduce);
+  }
+  return {sample,to};
+}
+
+// A search tab can be selected before the insertion point is active.
+// Keep one real input across both presentations. The keyboard can move
+// the whole bar without restarting the spring or changing the selection.
+export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
+  activation="select",layout="automatic",spring={},...lens} = {}) {
+  const rail = root.querySelector(":scope > [data-gl-tab-rail]");
+  const bar = dock.indicator?.parentElement;
+  const field = root.querySelector(":scope > [data-gl-search-field]");
+  const input = field?.querySelector("input");
+  const open = field?.querySelector("button");
+  const back = root.querySelector(":scope > button[data-gl-search-back]");
+  const close = root.querySelector(":scope > button[data-gl-search-close]");
+  if (!["automatic","compact"].includes(layout) || !bar || bar.parentElement !== rail || !input || !["select","focus"].includes(activation) ||
+      ![open,back,close].every(el=>el?.matches("button[type=button]:not(.gl-button)") &&
+        el.childElementCount===1 && el.firstElementChild.tagName==="SPAN") ||
+      root.hasAttribute("data-gl-tab-search"))
+    throw new TypeError("Expected an adaptive dock, a search field, three button faces and select or focus activation");
+  const win = root.ownerDocument.defaultView, doc = root.ownerDocument;
+  const fold = searchTransition(spring), edit = searchTransition(spring), clock = motionClock(win);
+  const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
+  const events = new AbortController(), {signal} = events;
+  const original = [bar,input,open,back,close].map(el=>[el,el.inert]);
+  const expanded = open.getAttribute("aria-expanded");
+  const vars = ["--gl-search-fold","--gl-search-edit","--gl-search-shift","--gl-search-pull"];
+  const styles = vars.map(name=>[name,root.style.getPropertyValue(name),root.style.getPropertyPriority(name)]);
+  let resizing = 0, wide = false, frame = 0, value = 0, focus = 0, pull = 0, stage = "tabs", composing = false, shift = 0;
+  const live = () => !signal.aborted;
+  const idle = () => live() && value===0;
+  const row = () => live() && (wide ? focus===0 : value===0);
+  const tabs = tabDockLayers(dock,{...lens,enabled:()=>row() && (lens.enabled?.() ?? true)});
+  const trigger = mountGlassButton(open,{invalidate});
+  const cancel = mountGlassButton(close,{invalidate});
+  const previous = mountGlassButton(back,{invalidate});
+  // During travel the rail clips a fixed-size tab row. Drawing its
+  // shrinking outline separately keeps hit testing and glyphs unscaled.
+  const when = (layer,test) => ({...layer,enabled:()=>test() && (layer.enabled?.() ?? true)});
+  const layers = [
+    ...tabs.map(layer=>when(layer,row)),
+    when(editorLayer(rail,lens.finish),()=>live() && !wide && value>0 && value<1),
+    when(trigger.layer,idle),
+    when(editorLayer(field,lens.finish),()=>live() && value>0),
+    when(previous.layer,()=>live() && value>=1 && focus<1),
+    when(cancel.layer,()=>live() && focus>0),
+  ];
+  function draw(a,b) {
+    const next = Math.min(1.02,Math.max(0,a.value));
+    const editing = Math.min(1,next,Math.max(0,b.value));
+    const tuck = Math.max(0,Math.min(next*2,a.pull));
+    // Register the next geometry update before the surface's paint.
+    if ((a.moving || b.moving) && !frame) frame = win.requestAnimationFrame(advance);
+    if (next===value && editing===focus && tuck===pull) return;
+    pull = tuck;
+    root.style.setProperty(vars[3],String(pull));
+    root.toggleAttribute("data-gl-search-travel",next>0);
+    value = next;
+    focus = editing;
+    root.style.setProperty(vars[0],String(value));
+    root.style.setProperty(vars[1],String(focus));
+    invalidate();
+  }
+  function advance(time) {
+    frame = 0;
+    const now = clock.frame(time);
+    draw(fold.sample(now,reduced.matches),edit.sample(now,reduced.matches));
+  }
+  function semantics() {
+    open.inert = stage!=="tabs";
+    bar.inert = stage==="editing" || (stage==="selected" && !wide);
+    input.inert = stage==="tabs";
+    back.inert = stage!=="selected";
+    close.inert = stage!=="editing";
+    open.setAttribute("aria-expanded",String(stage!=="tabs"));
+    root.dataset.glTabSearch = stage;
+  }
+  // Account for an overlay keyboard OR a reduced visual viewport once.
+  // Use the unshifted bar to avoid feedback on successive resize events.
+  function fit() {
+    if (!live()) return;
+    let next = 0;
+    if (stage==="editing" && (win.visualViewport?.scale ?? 1)===1) {
+      const area = availableArea(win);
+      const rect = root.getBoundingClientRect();
+      // The compact field sits seven pixels inside the resting rail.
+      const inset = wide ? 0 : 7;
+      next = Math.max(0,Math.min(rect.top+shift-area.top,rect.bottom+shift-inset-area.bottom+8));
+    }
+    if (Math.abs(next-shift)<.1) return;
+    shift = next;
+    root.style.setProperty(vars[2],-shift+"px");
+    invalidate();
+  }
+  function change(next, stamp, restore = true) {
+    if (!live() || (next!=="tabs" && (disabledRegion(root) || input.disabled || open.disabled))) return;
+    if (stage===next) {
+      if (next==="editing" && root.getRootNode().activeElement!==input) input.focus({preventScroll:true});
+      return;
+    }
+    const owner = root.getRootNode().activeElement;
+    const wasEditing = stage==="editing";
+    stage = next;
+    composing = false;
+    semantics();
+    const now = clock.input(stamp);
+    draw(fold.to(+(stage!=="tabs"),now,reduced.matches),edit.to(+(stage==="editing"),now,reduced.matches));
+    if (next==="editing") {
+      if (owner!==input) input.focus({preventScroll:true});
+    } else if (restore && (root.contains(owner) || owner===doc.body || next==="selected"))
+      (next==="tabs" ? open : back).focus({preventScroll:true});
+    if (next==="editing" || wasEditing) fit();
+    if (live() && stage===next) onChange(stage);
+  }
+  semantics();
+  win.visualViewport?.addEventListener("resize",fit,{signal});
+  for (const target of [win,win.visualViewport]) {
+    target?.addEventListener("scroll",fit,{signal,passive:true});
+  }
+  win.navigator.virtualKeyboard?.addEventListener("geometrychange",fit,{signal});
+  function resize() {
+    const next = layout==="automatic" && root.clientWidth>=700;
+    if (next!==wide) {
+      wide = next;
+      root.toggleAttribute("data-gl-search-wide",wide);
+      semantics();
+      invalidate();
+    }
+    fit();
+  }
+  resize();
+  // The two rows also have different heights. Never write that height
+  // during the observer delivery which detected a changed width.
+  win.addEventListener("resize",resize,{signal});
+  const size = new win.ResizeObserver(()=>{
+    if (!resizing && live()) resizing = win.requestAnimationFrame(()=>{
+      resizing = 0;
+      if (live()) resize();
+    });
+  });
+  size.observe(root);
+  const select = stamp=>change(activation==="select" ? "selected" : "editing",stamp);
+  open.addEventListener("click",e=>select(e.timeStamp),{signal});
+  back.addEventListener("click",e=>change("tabs",e.timeStamp),{signal});
+  input.addEventListener("focus",e=>change("editing",e.timeStamp),{signal});
+  // On a tablet, tapping outside the field returns to the Search
+  // destination. Do not steal focus from the control being tapped.
+  doc.addEventListener("pointerdown",e=>{
+    if (wide && stage==="editing" && e.isPrimary && e.button===0 && !e.composedPath().includes(root)) {
+      // iPad WebKit keeps the keyboard on a tap on non-focusable art.
+      if (root.getRootNode().activeElement===input) input.blur();
+      if (stage==="editing") change("selected",e.timeStamp,false);
+    }
+  },{signal,capture:true});
+  bar.addEventListener("click",e=>{
+    if (wide && stage==="selected" && e.target.closest('[role="tab"][aria-selected=true]'))
+      change("tabs",e.timeStamp,false);
+  },{signal});
+  bar.addEventListener("keydown",e=>{
+    if (wide && stage==="selected" && e.defaultPrevented &&
+        ["ArrowLeft","ArrowRight","Home","End"].includes(e.key) &&
+        e.target.matches('[role="tab"]')) change("tabs",e.timeStamp,false);
+  },{signal});
+  const dismiss = stamp=>change("tabs",stamp);
+  close.addEventListener("click",e=>dismiss(e.timeStamp),{signal});
+  input.addEventListener("compositionstart",()=>{composing=true;},{signal});
+  input.addEventListener("compositionend",()=>{composing=false;},{signal});
+  root.addEventListener("keydown",e=>{
+    if (stage==="tabs" || e.defaultPrevented || composing || e.isComposing || e.keyCode===229 ||
+        e.key!=="Escape" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!e.repeat) dismiss(e.timeStamp);
+  },{signal});
+  reduced.addEventListener("change",()=>{
+    if (!reduced.matches) return;
+    win.cancelAnimationFrame(frame);
+    advance(win.performance.now());
+  },{signal});
+  return {layers,select:()=>select(),focus:()=>change("editing"),close:()=>change("tabs"),
+    get stage(){return stage;},get progress(){return value;},get editing(){return focus;},
+    destroy(){
+      if (!live()) return;
+      events.abort();
+      size.disconnect();
+      win.cancelAnimationFrame(resizing);
+      win.cancelAnimationFrame(frame);
+      for (const [el,inert] of original) el.inert = inert;
+      if (expanded===null) open.removeAttribute("aria-expanded");
+      else open.setAttribute("aria-expanded",expanded);
+      for (const args of styles) root.style.setProperty(...args);
+      delete root.dataset.glTabSearch;
+      delete root.dataset.glSearchWide;
+      delete root.dataset.glSearchTravel;
+      for (const button of [trigger,cancel,previous]) button.destroy();
+      for (const layer of layers) layer.destroy?.();
+      invalidate();
+    }};
+}

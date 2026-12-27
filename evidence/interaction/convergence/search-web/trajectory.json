@@ -1,0 +1,110 @@
+{
+  "package": "glassloom-d0a6379240eaef5c",
+  "samples": 38,
+  "fromMs": 0,
+  "toMs": 513.3,
+  "browsers": [
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "edges": {
+        "leadingLeft": {
+          "count": 38,
+          "mae": 0.2404,
+          "max": 0.5294,
+          "atMs": 25,
+          "signedAtMax": 0.5294
+        },
+        "leadingRight": {
+          "count": 38,
+          "mae": 3.1465,
+          "max": 29.7675,
+          "atMs": 25,
+          "signedAtMax": -29.7675
+        },
+        "searchLeft": {
+          "count": 38,
+          "mae": 2.826,
+          "max": 21.375,
+          "atMs": 25,
+          "signedAtMax": -21.375
+        },
+        "searchRight": {
+          "count": 38,
+          "mae": 1.9471,
+          "max": 7,
+          "atMs": 0,
+          "signedAtMax": -7
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "edges": {
+        "leadingLeft": {
+          "count": 38,
+          "mae": 0.2345,
+          "max": 0.5367,
+          "atMs": 25,
+          "signedAtMax": 0.5367
+        },
+        "leadingRight": {
+          "count": 38,
+          "mae": 3.1443,
+          "max": 29.7633,
+          "atMs": 25,
+          "signedAtMax": -29.7633
+        },
+        "searchLeft": {
+          "count": 38,
+          "mae": 2.827,
+          "max": 21.3667,
+          "atMs": 25,
+          "signedAtMax": -21.3667
+        },
+        "searchRight": {
+          "count": 38,
+          "mae": 1.947,
+          "max": 7,
+          "atMs": 0,
+          "signedAtMax": -7
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "edges": {
+        "leadingLeft": {
+          "count": 38,
+          "mae": 0.2404,
+          "max": 0.5294,
+          "atMs": 25,
+          "signedAtMax": 0.5294
+        },
+        "leadingRight": {
+          "count": 38,
+          "mae": 3.1465,
+          "max": 29.7675,
+          "atMs": 25,
+          "signedAtMax": -29.7675
+        },
+        "searchLeft": {
+          "count": 38,
+          "mae": 2.826,
+          "max": 21.375,
+          "atMs": 25,
+          "signedAtMax": -21.375
+        },
+        "searchRight": {
+          "count": 38,
+          "mae": 1.9471,
+          "max": 7,
+          "atMs": 0,
+          "signedAtMax": -7
+        }
+      }
+    }
+  ]
+}

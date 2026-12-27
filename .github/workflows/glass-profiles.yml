@@ -49,6 +49,10 @@ on:
       - 'site/scripts/inspect/**'
       - 'site/scripts/test-inspection.mjs'
       - 'site/scripts/test-slider-endpoints.mjs'
+      - 'site/scripts/test-menu-handoff.mjs'
+      - 'site/scripts/test-tab-search.mjs'
+      - 'evidence/interaction/convergence/menu/*.png'
+      - 'evidence/interaction/convergence/search-apple/expansion.csv'
       - 'scripts/check-catalog-slider.py'
       - 'evidence/interaction/apple-27/catalog/0.3/limits/**'
       - 'site/scripts/react-*.tsx'
@@ -166,6 +170,8 @@ jobs:
             evidence/macos/contrast/increased/dark
             evidence/macos/contrast/metal
             evidence/web/glass
+            evidence/interaction/convergence/menu
+            evidence/interaction/convergence/search-apple
             evidence/interaction/apple-27/catalog/scroll-timing
             evidence/interaction/apple-27/catalog/0.3/limits
             evidence/interaction/content/text
@@ -229,6 +235,12 @@ jobs:
             node site/scripts/test-web-consumer.mjs --write
             git diff --exit-code -- evidence/web/consumer.json
           fi
+      - name: Compare menu interruption and tab search with the phone and tablet fixtures
+        env:
+          GLASSLOOM_WEB_PACKAGE: ${{ runner.temp }}/unpacked/glassloom-web
+        run: |
+          node site/scripts/test-menu-handoff.mjs "$GLASSLOOM_WEB_PACKAGE"
+          node site/scripts/test-tab-search.mjs
       - name: Typecheck and run the React editor from the extracted ZIP
         env:
           GLASSLOOM_WEB_PACKAGE: ${{ runner.temp }}/unpacked/glassloom-web

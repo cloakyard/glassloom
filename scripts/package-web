@@ -47,6 +47,10 @@ Pass adaptiveForeground to mountSurface with label elements or to
 useEditorGlass with label refs. For mixed photos, add the gl-legible
 class to the text and load layout.css for a contrasting backing.
 
+Open http://127.0.0.1:8080/explore.html to try Coastline. Drag between
+tabs, choose Search, then tap the field. Type lake and select Lake Cove.
+Try Places, then resize the window to see the tablet layout.
+
 Open http://127.0.0.1:8080/editor.html to try Field Notes. Narrow the
 window until Edit and Preview appear. Drag between them and press Escape
 to cancel. Enable Tab lens to try refraction with WebGPU or WebGL 2.

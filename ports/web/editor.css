@@ -462,3 +462,150 @@
   .gl-destinations [aria-selected=true] { outline: 2px solid Highlight; outline-offset: -1px; }
   .gl-destinations [aria-selected=true]:focus-visible { outline-offset: -5px; }
 }
+
+/* Search beside an adaptive tab dock. The compact row has two steps.
+   Collapse the tabs to a return button, then give the field keyboard
+   space. Logical insets mirror both trajectories without a layout read. */
+[data-gl-tab-search] {
+  --fold: var(--gl-search-fold,0);
+  --edit: var(--gl-search-edit,0);
+  --rest: 62px;
+  --outer: 21px;
+  --inset: 28px;
+  --side: calc(var(--rest) + (48px - var(--rest)) * var(--fold));
+  --edge: calc(var(--outer) + (var(--inset) - var(--outer)) * var(--fold));
+  --span: calc(100% - 2 * var(--outer) - var(--rest) - 8px);
+  --tuck: calc(min(46px,12%) * var(--gl-search-pull,0));
+  display: block;
+  position: relative;
+  container-type: inline-size;
+  translate: 0 var(--gl-search-shift,0px);
+  height: var(--rest);
+  color: var(--gl-editor-text,light-dark(#111319,#f7f8fc));
+  font: 400 17px/1.15 var(--gl-font,system-ui,sans-serif);
+}
+[data-gl-tab-search] > :is([data-gl-tab-rail],[data-gl-search-field],button) {
+  position: absolute;
+  inset-block: 0;
+  margin-block: auto;
+  border-radius: 999px;
+  height: var(--side);
+}
+[data-gl-tab-rail] {
+  inset-inline-start: var(--edge);
+  width: calc(var(--span) * (1 - var(--fold)) + 48px * var(--fold));
+}
+[data-gl-tab-rail] > .gl-destinations[data-gl-dock] {
+  width: calc(100cqi - 2 * var(--outer) - var(--rest) - 8px);
+  --gl-tab-height: calc(var(--rest) - 8px);
+  --gl-dock-radius: calc(var(--rest) / 2);
+}
+[data-gl-tab-rail]:has(> [inert]) { overflow: clip; }
+[data-gl-tab-search]:not([data-gl-search-wide]) [data-gl-tab-rail] {
+  opacity: clamp(0,3 - 2 * var(--fold) - var(--edit),1);
+}
+[data-gl-tab-rail] > .gl-destinations[inert] {
+  opacity: clamp(0,1 - 2 * var(--fold),1);
+}
+[data-gl-search-field] {
+  inset-inline-start: calc((100% - var(--outer) - var(--rest)) * (1 - var(--fold)) +
+    (var(--inset) + 60px) * var(--fold) - (var(--inset) + 52px) * var(--edit));
+  inset-inline-end: calc(var(--edge) + (64px - var(--inset)) * var(--edit) + var(--tuck));
+}
+[data-gl-tab-search] button.gl-button { width: var(--side); }
+[data-gl-tab-search] button.gl-button > span { width: 100%; height: 100%; padding: 0; }
+[data-gl-tab-search] button.gl-button svg { width: 24px; height: 24px; }
+[data-gl-search-field] .gl-button {
+  position: absolute;
+  inset-inline-start: 0;
+  height: 100%;
+}
+[data-gl-search-field] input {
+  appearance: none;
+  box-sizing: border-box;
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  padding-inline: 40px 14px;
+  border-radius: inherit;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  opacity: clamp(0,2 * var(--fold) - .55,1);
+}
+[data-gl-search-field] input::placeholder { color: currentColor; opacity: .72; }
+[data-gl-search-field] input[inert] { pointer-events: none; }
+[data-gl-tab-search] > [data-gl-search-back] {
+  inset-inline-start: var(--edge);
+  opacity: clamp(0,3 * var(--fold) - 2 - var(--edit),1);
+  transform: scale(max(.01,1 - var(--edit)));
+}
+[data-gl-tab-search] > [data-gl-search-close] {
+  inset-inline-end: 8px;
+  opacity: var(--edit);
+  transform: scale(max(.01,var(--edit)));
+}
+[data-gl-tab-search] [inert] { pointer-events: none; }
+[data-gl-tab-search] :is(input,button):focus-visible {
+  outline: 3px solid var(--gl-editor-focus,light-dark(#003879,#c7f4ff));
+  outline-offset: -4px;
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  [data-gl-tab-search] [data-gl-search-field], [data-gl-tab-search] .gl-button > span {
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+  }
+}
+/* Keep fallback ink opaque, including the frames between a solid and
+   GPU presentation. Never scale the native text input or caret. */
+[data-gl-tab-search][data-gl-search-travel] :is([data-gl-tab-rail],[data-gl-search-field]) {
+  background-color: var(--gl-editor-face,light-dark(#f7f8fa,#20242c));
+  box-shadow: inset 0 0 0 1px #83859544,0 4px 16px #11203216;
+}
+[data-gl-tab-search][data-gl-search-travel] :is([data-gl-tab-rail],[data-gl-search-field])[data-gl-live] {
+  background-color: var(--gl-editor-live-face,light-dark(#ffffff60,#15191770));
+}
+[data-gl-tab-search][data-gl-search-travel] [data-gl-search-field] button.gl-button > span {
+  background: none; box-shadow: none;
+}
+[data-gl-tab-search][data-gl-search-travel] [data-gl-search-field] svg {
+  scale: calc(1 - .27 * var(--fold));
+}
+[data-gl-tab-search] > button.gl-button { display: grid; align-items: stretch; }
+[data-gl-tab-search] > button.gl-button > span { display: flex; }
+[data-gl-tab-search] > button[inert] { pointer-events: none; }
+[data-gl-tab-search][data-gl-search-wide] {
+  --rest: 44px;
+  --outer: calc(50% - 150px);
+  --side: 44px;
+  --edge: calc(var(--outer) * (1 - var(--fold)) + 10px * var(--fold));
+  --span: 248px;
+  --tuck: 0px;
+}
+[data-gl-search-wide] [data-gl-tab-rail] {
+  inset-inline-start: calc(50% - 150px);
+  width: 248px;
+  opacity: clamp(0,1 - 2 * var(--edit),1);
+}
+[data-gl-search-wide] [data-gl-tab-rail] > .gl-destinations[data-gl-dock] {
+  width: 248px;
+  --gl-tab-height: 44px;
+  --gl-dock-padding: 0px;
+}
+[data-gl-search-wide] > [data-gl-search-field] {
+  inset-inline-start: auto;
+  width: calc(44px + 236px * var(--edit));
+  inset-inline-end: var(--edge);
+}
+[data-gl-search-wide] [data-gl-search-field] input {
+  padding-inline-end: calc(14px * var(--edit));
+  opacity: var(--edit);
+}
+[data-gl-search-wide] > [data-gl-search-back] { inset-inline-start: calc(50% + 106px); }
+[data-gl-search-wide] [data-gl-tab-rail] > .gl-destinations[inert] { opacity: 1; }
+[data-gl-search-wide][data-gl-search-travel] [data-gl-tab-rail] {
+  background-color: transparent;
+  box-shadow: none;
+}
+[data-gl-search-wide] > [data-gl-search-close] { inset-inline-end: calc(62px + 236px * var(--edit)); }
