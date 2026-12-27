@@ -500,8 +500,8 @@ async function checkReducedControls(page,src) {
       async start() {
         send(value,"down",.5);
         send(value,"move",1.3);
-        for (let n=0;n<60 && width(slider.thumb)<50;n++) await frame();
-        assert(width(slider.thumb)>50 && value.valueAsNumber===100,"Missing initial raised slider");
+        for (let n=0;n<60 && width(slider.thumb)<=50;n++) await frame();
+        assert(width(slider.thumb)>50 && value.valueAsNumber===100,`Missing initial raised slider (width ${width(slider.thumb)}, value ${value.valueAsNumber})`);
       },
       async reduced() {
         await frame(); await frame();
@@ -529,7 +529,7 @@ async function checkReducedControls(page,src) {
       },
       async restore() {
         send(value,"down",.4);
-        for (let n=0;n<60 && width(slider.thumb)<50;n++) await frame();
+        for (let n=0;n<60 && width(slider.thumb)<=50;n++) await frame();
         assert(width(slider.thumb)>50,"Standard lift did not return");
         send(value,"cancel",.4);
         await frame();
