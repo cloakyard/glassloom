@@ -17,7 +17,28 @@ The [scanner](scan-lift.py) uses the brightness rule below in a 200 × 130 pt cr
 
 The test started a slide at 45, 93, 158 and 198 ms with synthetic touch and pen input. Across 48 trials, the largest dimension change at the handoff fell from 16.67 to under 0.02 CSS px. All 48 buttons were still settling at 20 ms and reached resting width by 40 ms. All 48 Reduce Motion trials skipped both animations. The 84 command comparisons, 360 submenu interruptions, 54 reversals and 102 re-grips also passed.
 
-The red marker and native rim share a movie clock. The Web comparison uses paused animation times and the transformed button rectangle. This leaves native input latency, composited edges during overlap, a timed hold under load and physical touch or Pencil unverified.
+The red marker and native rim share a movie clock. The Web comparison uses paused animation times and the transformed button rectangle. The [timer replay](#releasing-during-the-reveal) below checks a delayed hold separately. Native input latency, composited edges during overlap and physical touch or Pencil remain open.
+
+### Releasing during the reveal
+
+**Lifting a finger while the button was still fading could shrink it by 16.07 CSS px at once.** The previous handoff kept the size continuous when the menu opened, but ending the contact cancelled both the press and the remaining lift. The [menu](../../../../ports/web/menu-motion.mjs) now finishes the 40 ms contraction itself. It still checks the button’s resting bounds at release. If the host moves the button during that overlap, the menu closes without a command.
+
+The [replay](../../../../site/scripts/test-menu-handoff.mjs) starts a slide after a 175 ms press and releases 0, 8.5, 17 or 33.5 ms into the reveal. The largest size jump dropped from 16.07 to zero across 96 releases. In every case the trigger kept its opacity and the menu stayed open without activating a row. Moving the parent by 3 px invalidated all 12 separate releases. The 84 SwiftUI command comparisons and 360 submenu interruption checks passed.
+
+The same response now lifts the button by up to 13% over the first 150 ms of a 200 ms hold. The ramp has equal acceleration and deceleration phases. The [recorded results](holds.json) compare `glassloom-92b4eda1a504fc45` with `glassloom-6638ab758aa5e19f`. Only the menu module changed. The table gives WebKit mean absolute errors in points against 177 SwiftUI outlines on the iPhone 17 and iPad A16 simulators running 27.3. We used all four sets for calibration.
+
+| Trigger | Poses | Width before → after | Height before → after |
+| --- | ---: | ---: | ---: |
+| iPhone, light | 44 | 1.369 → 1.221 | 0.526 → 0.478 |
+| iPhone, dark | 42 | 1.153 → 1.151 | 0.438 → 0.420 |
+| iPad, light | 43 | 1.244 → 1.114 | 0.401 → 0.395 |
+| iPad, dark | 48 | 1.946 → 1.829 | 1.169 → 1.153 |
+
+The smallest changes are below one display pixel. The dark iPad height still misses the earlier 0.86 pt result. Gesture 8 already shows lift on the first red frame and contributes 15 poses averaging 2.46 pt of height error.
+
+With `--timed`, synthetic touch and pen presses waited for the actual menu timer on macOS 27.3.1 in Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2. The 24 ordinary holds opened in 201.0–203.9 ms. A 110 ms task across the deadline delayed the other 24 openings to 236.0–239.1 ms, 1–2 ms after the task cleared. In all eight delayed WebKit cases the old trigger measured only 119.00–119.36 px at the handoff. A finished press now passes its known endpoint into the fade. All 48 triggers measured 134.47 px at opening and kept that width on immediate release.
+
+In the saved runs, `blocked` gives the start and end of the long task and `elapsed` measures the first observed open state, in milliseconds from the press. `lifted` and `jump` report the button width and change at release in CSS pixels. These are DOM measurements. The first visible frame and the overlap of the two glass edges still need a display capture.
 
 ## Dark mode holds and turns
 
@@ -140,8 +161,8 @@ With the site dependencies and Playwright browsers installed, run from the repos
 ```sh
 node ports/web/build.mjs target/menu-replay
 python3 scripts/check-menu-dark.py
-node site/scripts/test-menu-handoff.mjs target/menu-replay
-node site/scripts/test-menu-handoff.mjs target/menu-replay --dark
+node site/scripts/test-menu-handoff.mjs target/menu-replay --timed
+node site/scripts/test-menu-handoff.mjs target/menu-replay --dark --timed
 node site/scripts/test-menu-interruptions.mjs target/menu-replay
 for engine in chromium firefox webkit
 do
@@ -163,7 +184,7 @@ node site/scripts/test-menu-interruptions.mjs "$work/before" --baseline
 node site/scripts/test-menu-interruptions.mjs "$work/after"
 ```
 
-For the first fast return timing change, use `13742e947` in place of `9b09c6ebb`. For the return shape and settled comparison, use `1763637f9`. For the held trigger and slide, use `8d6cb71b9`. Run `test-menu-handoff.mjs` on both outputs with the same baseline flag on the first. The packaged test reads the retained samples directly. With the original light recordings, FFmpeg and NumPy installed, regenerate those samples from the repository root.
+For the first fast return timing change, use `13742e947` in place of `9b09c6ebb`. For the return shape and settled comparison, use `1763637f9`. For the held trigger and slide, use `8d6cb71b9`. For early releases and timed holds, use `4f1962e72`. Run `test-menu-handoff.mjs` on both outputs with the same baseline flag on the first. The packaged test reads the retained samples directly. With the original light recordings, FFmpeg and NumPy installed, regenerate those samples from the repository root.
 
 ```sh
 python3 evidence/interaction/convergence/menu/scan-lift.py \
