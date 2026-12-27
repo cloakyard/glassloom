@@ -21,13 +21,10 @@
  
              match command_buffer {
                  Ok(command_buffer) => {
-@@ -598,16 +601,129 @@
-                         "increased instance buffer size to {}",
-                         instance_buffer_pool.buffer_size
-                     );
-+                }
-+            }
-+        }
+@@ -601,13 +604,111 @@
+                 }
+             }
+         }
 +    }
 +
 +    /// Render the full scene without acquiring or presenting a layer drawable.
@@ -120,26 +117,11 @@
 +            0.0
 +        };
 +
-+        let mut rgba = Vec::with_capacity((row_bytes * height) as usize);
-+        let base = readback.contents().cast::<u8>();
-+        assert!(!base.is_null(), "Metal inspection buffer is inaccessible");
-+        for y in 0..height {
-+            // The completed blit initialized only the pixel bytes of each row.
-+            // Keep the shared buffer alive and skip any unwritten alignment padding.
-+            let row = unsafe {
-+                std::slice::from_raw_parts(base.add((y * pitch) as usize), row_bytes as usize)
-+            };
-+            rgba.extend_from_slice(row);
-+        }
-+        for pixel in rgba.chunks_exact_mut(4) {
-+            pixel.swap(0, 2);
-+            let alpha = u16::from(pixel[3]);
-+            if (1..255).contains(&alpha) {
-+                for value in &mut pixel[..3] {
-+                    *value = ((u16::from(*value) * 255 + alpha / 2) / alpha).min(255) as u8;
-                 }
-             }
-         }
++        // The completed blit initialized each row's pixels. Keep the shared
++        // buffer alive while vImage reads them, skipping the alignment padding.
++        let rgba = unsafe {
++            inspect_rgba8(readback.contents(), width as usize, height as usize, pitch as usize)
++        };
 +        (rgba, self.device.name().to_owned(), gpu_ms)
      }
  
@@ -152,7 +134,7 @@
          viewport_size: Size<DevicePixels>,
      ) -> Result<metal::CommandBuffer> {
          let command_queue = self.command_queue.clone();
-@@ -617,7 +733,7 @@
+@@ -617,7 +718,7 @@
  
          let mut command_encoder = new_command_encoder(
              command_buffer,
@@ -161,7 +143,7 @@
              viewport_size,
              |color_attachment| {
                  color_attachment.set_load_action(metal::MTLLoadAction::Clear);
-@@ -654,7 +770,7 @@
+@@ -654,7 +755,7 @@
                              }
                              continue;
                          }
@@ -170,7 +152,7 @@
                          let viewport = [source.width() as u32, source.height() as u32];
                          for window in run.chunks(glass_region::WINDOW) {
                              for pass in glass_region::plan(viewport, window.iter().map(glass_lens)) {
-@@ -669,7 +785,7 @@
+@@ -669,7 +770,7 @@
                                  }
                                  command_encoder = new_command_encoder(
                                      command_buffer,
@@ -179,7 +161,7 @@
                                      viewport_size,
                                      |attachment| {
                                          attachment.set_load_action(metal::MTLLoadAction::Load);
-@@ -710,7 +826,7 @@
+@@ -710,7 +811,7 @@
  
                      command_encoder = new_command_encoder(
                          command_buffer,
@@ -188,7 +170,51 @@
                          viewport_size,
                          |color_attachment| {
                              color_attachment.set_load_action(metal::MTLLoadAction::Load);
-@@ -1478,7 +1594,7 @@
+@@ -1473,12 +1574,51 @@
+             *instance_offset = next_offset;
+         }
+         true
++    }
++}
++
++/// Convert premultiplied BGRA from Metal to tightly packed, straight RGBA.
++/// The caller must keep every row's width * 4 pixel bytes readable throughout.
++unsafe fn inspect_rgba8(data: *mut c_void, width: usize, height: usize, pitch: usize) -> Vec<u8> {
++    #[repr(C)]
++    struct Buffer {
++        data: *mut c_void,
++        height: usize,
++        width: usize,
++        row_bytes: usize,
++    }
++
++    #[link(name = "Accelerate", kind = "framework")]
++    unsafe extern "C" {
++        fn vImagePermuteChannels_ARGB8888(
++            src: *const Buffer,
++            dst: *const Buffer,
++            map: *const u8,
++            flags: u32,
++        ) -> isize;
++        fn vImageUnpremultiplyData_RGBA8888(src: *const Buffer, dst: *const Buffer, flags: u32)
++        -> isize;
++    }
++
++    assert!(!data.is_null(), "Metal inspection buffer is inaccessible");
++    let row_bytes = width.checked_mul(4).unwrap();
++    assert!(pitch >= row_bytes);
++    let mut rgba = vec![0u8; row_bytes.checked_mul(height).unwrap()];
++    let src = Buffer { data, height, width, row_bytes: pitch };
++    let dst = Buffer { data: rgba.as_mut_ptr().cast(), height, width, row_bytes };
++    // Permute directly into the packed destination. vImage supports in-place
++    // unpremultiplication with matching strides and clears RGB at alpha zero.
++    unsafe {
++        let map = [2, 1, 0, 3];
++        assert_eq!(vImagePermuteChannels_ARGB8888(&src, &dst, map.as_ptr(), 0), 0);
++        assert_eq!(vImageUnpremultiplyData_RGBA8888(&dst, &dst, 0), 0);
+     }
++    rgba
+ }
  
  fn new_command_encoder<'a>(
      command_buffer: &'a metal::CommandBufferRef,
@@ -197,7 +223,7 @@
      viewport_size: Size<DevicePixels>,
      configure_color_attachment: impl Fn(&RenderPassColorAttachmentDescriptorRef),
  ) -> &'a metal::RenderCommandEncoderRef {
-@@ -1487,6 +1603,6 @@
+@@ -1487,6 +1627,6 @@
          .color_attachments()
          .object_at(0)
          .unwrap();
