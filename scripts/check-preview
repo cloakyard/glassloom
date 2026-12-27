@@ -397,6 +397,12 @@ for runtime in macOS iPhone iPad; do
         "$python" scripts/spring_bench.py "evidence/performance/springs/launch-order/$session/$runtime" --check-recorded
     done
 done
+for study in circles travel; do
+    series="evidence/performance/metal/$study"
+    "$python" "$series/check.py" "$series" --check-recorded
+    "$python" scripts/transfer_report.py "$series/offscreen" --check-recorded
+done
+"$python" scripts/metal-window.py evidence/performance/metal/circles/offscreen
 "$python" scripts/transfer_report.py evidence/performance/metal/transfers --check-recorded
 "$python" scripts/transfer_report.py evidence/performance/metal/transfers/repeat --check-recorded
 "$python" scripts/blit_report.py evidence/performance/metal/transfers/live \

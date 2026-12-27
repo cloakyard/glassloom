@@ -1,0 +1,10 @@
+--- a/src/frame_study.rs
++++ b/src/frame_study.rs
+@@ -170,4 +170,6 @@
+         let rows = self.count / cols;
+         let pitch = diameter + gap;
+-        let x0 = (viewport.width - (pitch * cols as f32 - gap)) * 0.5;
++        // Move every face and label one device pixel per input on a 2x display.
++        // The photograph continues to identify the scene as it moves left.
++        let x0 = (viewport.width - (pitch * cols as f32 - gap)) * 0.5 + px(self.frame as f32 * 0.5);
+         let y0 = (viewport.height - (px(84.) * (rows - 1) as f32 + diameter)) * 0.5;
