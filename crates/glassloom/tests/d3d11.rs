@@ -547,6 +547,7 @@ fn compare_draws(
     let full: Vec<_> = (0..draws.len())
         .map(|i| Pass {
             copy: [0, 0, w, h],
+            blit: [0, 0, w, h],
             mask: 1 << i,
             mip_levels: 5,
         })
