@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check the distributed tab search with XCTest in a disposable WKWebView host."""
 import argparse
+from contextlib import contextmanager, nullcontext
 import functools
 import hashlib
 import http.server
@@ -8,6 +9,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import tempfile
 import threading
@@ -110,7 +112,28 @@ def contact_sheet(out, report):
     sheet.save(out / "controls.webp", lossless=True)
 
 
-def replay(package, kind, source, port, out):
+@contextmanager
+def record_video(device, out):
+    """Ask simctl to finalize the movie before shutting down the disposable device."""
+    movie = out / "movie.mov"
+    with (out / "movie.log").open("w") as log:
+        process = subprocess.Popen(["xcrun", "simctl", "io", device, "recordVideo", "--codec=h264", movie],
+                                   stdout=log, stderr=subprocess.STDOUT)
+        try:
+            yield
+        finally:
+            process.send_signal(signal.SIGINT)
+            try:
+                process.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+                raise
+    if process.returncode or not movie.is_file() or not movie.stat().st_size:
+        raise SystemExit(f"Video capture failed, see {out / 'movie.log'}")
+
+
+def replay(package, kind, source, port, out, video):
     steps = ["start", "selected", "editing", "typed", "returned"]
     if kind == "iPad-A16":
         steps.insert(-1, "outside")
@@ -122,7 +145,8 @@ def replay(package, kind, source, port, out):
     try:
         print("Checking", kind, device, flush=True)
         command("xcrun", "simctl", "bootstatus", device, "-b")
-        with (out / "run.log").open("w") as log:
+        recording = record_video(device, out) if video else nullcontext()
+        with (out / "run.log").open("w") as log, recording:
             run = subprocess.run(["xcodebuild", "test", "-scheme", "SearchWeb", "-jobs", "2",
                                   "-destination", f"id={device}", "-derivedDataPath", "build",
                                   "-parallel-testing-enabled", "NO", "-resultBundlePath", "run.xcresult"],
@@ -165,6 +189,7 @@ def main():
     parser.add_argument("package", type=Path, help="extracted Web ZIP or ports/web/build.mjs output directory")
     parser.add_argument("model", choices=("iPhone-17", "iPad-A16"))
     parser.add_argument("output", type=Path, help="new output folder")
+    parser.add_argument("--record-video", action="store_true", help="save the disposable simulator screen to movie.mov")
     args = parser.parse_args()
     package = args.package.resolve()
     if not (package / "explore.html").is_file():
@@ -181,7 +206,7 @@ def main():
         shutil.copytree(ROOT / "reference/search-web", source)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            replay(package, args.model, source, server.server_port, out)
+            replay(package, args.model, source, server.server_port, out, args.record_video)
         finally:
             server.shutdown()
 

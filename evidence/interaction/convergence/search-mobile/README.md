@@ -6,6 +6,47 @@ The [XCTest](../../../../reference/search-web/SearchWebTests.swift) opens `explo
 
 A separate `testSubmit` launches a fresh copy of the app on North Pier, types `Lake` and taps the software keyboard’s Search key. It checks that the list filters to Lake Cove, the keyboard and field disappear, and the destination reads Lake Cove in Lake district. This guards against the same Return key reopening Search when focus returns to the dock. Each report records the destination under `submitted`, separately from the eleven captured states.
 
+## Return from editing
+
+The December 28 recording compares the prior preview (`glassloom-9073601a6dee7105`) and the current build (`glassloom-c7d326642df4b8ab`). Both ran in a WKWebView on disposable iPhone 17 simulators at 3×, light portrait, iOS 27.3, Xcode 27.3 (27C47), macOS 27.3.1 on M2 Max. The [phone](close/phone.webp) and [iPad A16](close/pad.webp) repeated the [five](close/phone.json) and [six](close/pad.json) settled states from the previous build. All 11 accessibility snapshots matched and both software keyboards submitted **Lake** to open Lake Cove. The tablet used iPadOS 27.3 at 2×. The phone’s first still used opaque controls. The tablet’s first still showed the translucent toolbar.
+
+After typing **77**, XCTest tapped Close. On the left, Route and its map crossed the outgoing query. On the right the labels stay within the returning tab row. The field keeps an 8 px gap once the labels appear. Parts of the trailing tab still emerge at the edge of the row. The fading Close face briefly meets the magnifier. The [sample times](close/times.json) differ between takes.
+
+![Previous WebKit release on the left and updated release on the right](close/comparison.png)
+
+| Measured event | [Before](close/before/trace.csv) | [After](close/after/trace.csv) | [SwiftUI](../search-apple/close/README.md) |
+| --- | ---: | ---: | ---: |
+| Close x at 108.3 ms | 366.83 pt | 358.83 pt | 356.83–357.50 pt |
+| Fraction of vertical return at 108.3 ms | 72.5% | 75.7% | 61.9% |
+| Close halfway down | 72.0 ms | 63.7 ms | 91–95 ms |
+| Keyboard halfway down | 69.1 ms | 65.3 ms | 72–86 ms |
+
+**Horizontal travel improved. Vertical timing moved farther from SwiftUI.** WebKit pans the page with the keyboard. The [controlled overlay test](../search-web/README.md#closing-above-an-overlay-keyboard) covers the offset supplied by Glassloom separately. Close had a visible radius around 24 pt at release in both short WebKit taps, compared with 33 pt on SwiftUI. A separate exploratory 200 ms press reached about 32 pt on an intermediate Web build. Hold duration, release timing and hardware input need paired measurements.
+
+Zero is the last frame before the accessory crosses y = 479 pt. We normalize the WebKit mark from y = 446 to 822 and the accessory from y = 478 to 874. SwiftUI starts at y = 514 and 546 respectively. The table uses linear interpolation between adjacent timestamps. The two movies contribute 35 and 43 samples. Missing mark coordinates mean the × could no longer be isolated. The upper rim is measured only before departure. The grayscale crops mask the keyboard and follow the bar. These are two simulator taps under variable host load.
+
+### Before the modules load
+
+The first two rows show the first visible app frame and the last frame before the app finishes attaching its controls. The next two show the opaque dock. The final two show the first recorded refraction and the following sample. The same buttons now draw a read-only row while the modules load. The [delayed module test](../../../../site/scripts/test-coast-startup.mjs) pauses the app, checks text, hit testing and focus in both layouts and appearances, and verifies the Search button stays in place on activation. All 12 combinations passed on Chromium 161, Firefox 162 and WebKit 27.2 with emulated touch and glass disabled.
+
+![Loading sequence before on the left and with the static dock on the right](launch/startup.png)
+
+Across the two app launches in each movie, the old unstyled controls matched 12 of 967 frames before and 0 of 935 after. The [startup scan](../../../../scripts/check-webkit-startup.py) takes a 402 × 80 grayscale crop at y = 782, then matches the first 155 × 75 pixels to the old raw controls with mean absolute error under 10 out of 255. The [first recorded refraction](launch/startup.csv) occurred 1,765 ms after the first visible app frame before and 2,063 ms after the change. Large frame gaps and variable startup load limit this comparison. GPU readiness requires separate instrumentation.
+
+### Reproduce the movie comparison
+
+The [Close verifier](../../../../scripts/check-webkit-close.py) recomputes both traces and the contact sheet from the saved samples with Python, NumPy and Pillow. For new simulator recordings, use extracted package directories and fresh output paths on a Mac with FFmpeg, XcodeGen and the 27.3 simulator installed.
+
+```sh
+python3 scripts/check-webkit-close.py evidence/interaction/convergence/search-mobile/close
+python3 scripts/check-webkit-search --record-video "$OLD_PACKAGE" iPhone-17 target/phone-old
+python3 scripts/check-webkit-search --record-video "$NEW_PACKAGE" iPhone-17 target/phone-new
+python3 scripts/check-webkit-close.py target/close-check --capture target/phone-old target/phone-new
+python3 scripts/check-webkit-search "$NEW_PACKAGE" iPad-A16 target/pad-new
+```
+
+The startup verifier compares the exact frames and presentation timestamps from the original local recordings. For a new take, locate the first visible app, opaque and refracted frames again and retain their neighboring frames. Use the original movies to recheck the recorded sheet with `python3 scripts/check-webkit-startup.py evidence/interaction/convergence/search-mobile/launch "$OLD_RUN" "$NEW_RUN"`.
+
 ## Search handoff replay
 
 After the press and release changes, the extracted ZIP `483caf580053` (`glassloom-9073601a6dee7105`) passed the same two XCTest paths on each simulator. The 11 accessibility snapshots matched the previous positions and both software keyboards submitted Lake to open Lake Cove. The tests used the same host, runtimes and light portrait appearance as the original captures.

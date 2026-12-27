@@ -55,6 +55,9 @@ on:
       - 'site/scripts/test-menu-handoff.mjs'
       - 'site/scripts/test-tab-search.mjs'
       - 'site/scripts/test-search-pressure.mjs'
+      - 'site/scripts/test-coast-startup.mjs'
+      - 'scripts/check-webkit-close.py'
+      - 'evidence/interaction/convergence/search-mobile/close/**'
       - 'evidence/interaction/convergence/menu/*.png'
       - 'scripts/check-search-tabs.py'
       - 'scripts/check-search-repeats.py'
@@ -179,6 +182,7 @@ jobs:
             evidence/web/glass
             evidence/interaction/convergence/menu
             evidence/interaction/convergence/search-apple
+            evidence/interaction/convergence/search-mobile/close
             evidence/interaction/apple-27/catalog/scroll-timing
             evidence/interaction/apple-27/catalog/0.3/limits
             evidence/interaction/content/text
@@ -202,11 +206,12 @@ jobs:
         run: node site/scripts/test-inspection.mjs
       - name: Verify shared control motion at 60 and 120 Hz
         run: node site/scripts/test-control-cadence.mjs
-      - name: Verify the SwiftUI tab layouts, three openings and both Close recordings
+      - name: Verify tab layouts, three openings and SwiftUI and WebKit Close recordings
         run: |
           /usr/bin/python3 scripts/check-search-tabs.py
           /usr/bin/python3 scripts/check-search-repeats.py
           /usr/bin/python3 scripts/check-search-close.py
+          /usr/bin/python3 scripts/check-webkit-close.py evidence/interaction/convergence/search-mobile/close
       - name: Check stepped slider endpoints on SwiftUI captures and the packaged Web control
         run: |
           /usr/bin/python3 scripts/check-catalog-slider.py
@@ -257,6 +262,7 @@ jobs:
           node site/scripts/test-dock-startup.mjs
           node site/scripts/test-tab-search.mjs
           node site/scripts/test-search-pressure.mjs
+          node site/scripts/test-coast-startup.mjs
       - name: Typecheck and run the React editor from the extracted ZIP
         env:
           GLASSLOOM_WEB_PACKAGE: ${{ runner.temp }}/unpacked/glassloom-web

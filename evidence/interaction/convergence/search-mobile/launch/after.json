@@ -1,0 +1,9 @@
+{
+  "model": "iPhone-17",
+  "runtime": "27.3",
+  "package": "glassloom-c7d326642df4b8ab",
+  "sha256": {
+    "explore.html": "84dfa50d72c933507754a326e46269f84e3abec20ce351cca0e9d3f4fc0695c6",
+    "explore.mjs": "c9dbeabb6bd39247f3f695dc11b94777bf9629ae80a03d5fcfb5c5cc22cbc0bc"
+  }
+}
