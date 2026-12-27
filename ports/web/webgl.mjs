@@ -1,6 +1,6 @@
 // WebGL 2 uses the generated GLSL for the same material as WebGPU. Keep all
 // intermediate rows top-first, including local artwork and layer snapshots.
-import {getWebGLContext, overlayCopies, planSnapshot, prepareArtwork, prepareLayers, resizeCanvas, sameForeground, sameMaterial, writeBounds} from "./glass.mjs";
+import {getWebGLContext, materialPrefix, overlayCopies, planSnapshot, prepareArtwork, prepareLayers, resizeCanvas, sameForeground, writeBounds} from "./glass.mjs";
 import {glassFragment, sourceHash} from "./glass-glsl.mjs";
 
 export const vertex = `#version 300 es
@@ -607,8 +607,9 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
         if (store && !direct && !overlay) damage.push(rect);
         gl.scissor(rect.x, direct ? height - rect.y - rect.height : rect.y, rect.width, rect.height);
         if (!foregroundOnly) {
-          if (!sameMaterial(materials[slot], values)) {
-            gl.bufferSubData(block, slot * stride, values);
+          const length = materialPrefix(materials[slot], values);
+          if (length) {
+            gl.bufferSubData(block, slot * stride, values, 0, length);
             materials[slot] = values;
           }
           if (bound !== slot) {

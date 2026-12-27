@@ -1,5 +1,5 @@
 // Driven by scripts/verify-web-glass.py with the native fixture geometry.
-import { chromium } from "playwright";
+import { chromium, firefox, webkit } from "playwright";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -10,8 +10,12 @@ const profile = process.argv.indexOf("--calibration");
 const calibration = profile < 0 ? null : await readFile(process.argv[profile + 1], "utf8");
 const batches = process.argv.includes("--batches");
 const regions = process.argv.includes("--regions");
-const inputs = motion || batches || regions ? [] : JSON.parse(await readFile(join(dir, "inputs.json")));
-const browser = await chromium.launch({args: webgl ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : [
+const materials = process.argv.includes("--materials");
+const engine = process.argv.find(arg => arg.startsWith("--engine="))?.slice(9) ?? "chromium";
+if (!["chromium","firefox","webkit"].includes(engine) || (!materials && engine !== "chromium"))
+  throw Error("Use --materials with --engine=chromium, firefox or webkit");
+const inputs = motion || batches || regions || materials ? [] : JSON.parse(await readFile(join(dir, "inputs.json")));
+const browser = await ({chromium,firefox,webkit})[engine].launch({args: engine !== "chromium" ? [] : webgl ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : [
   "--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader",
 ]});
 try {
@@ -28,7 +32,7 @@ try {
       : {contentType: "text/html", body: "<canvas></canvas>"});
   });
   await page.goto("http://localhost/");
-  const adapter = await page.evaluate(async ({code, webgl, calibration}) => {
+  const adapter = await page.evaluate(async ({code, webgl, calibration, materials}) => {
     if (calibration !== null) {
       const {GlassProfiles} = await import("/profiles.mjs");
       window.profiles = GlassProfiles.parse(calibration);
@@ -44,13 +48,21 @@ try {
       return {api: "WebGL 2", renderer: gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)};
     }
     const {createGlassRenderer} = await import("/glass.mjs");
+    if (materials) {
+      const configure = GPUCanvasContext.prototype.configure;
+      GPUCanvasContext.prototype.configure = function(settings) {
+        window.outputDevice = settings.device;
+        return configure.call(this, settings);
+      };
+    }
     window.glass = await createGlassRenderer(canvas, code, e => window.failure = e.message);
     if (!glass) throw new Error("No WebGPU adapter for the optical comparison");
     const {vendor, architecture, isFallbackAdapter} = glass.adapter;
     return {vendor, architecture, isFallbackAdapter};
-  }, {code: shader, webgl, calibration});
+  }, {code: shader, webgl, calibration, materials});
   console.log(browser.version(), adapter);
-  await writeFile(join(dir, "browser.json"), JSON.stringify({chromium: browser.version(), adapter}, null, 2) + "\n");
+  const info = {[engine]: browser.version(), adapter};
+  await writeFile(join(dir, "browser.json"), JSON.stringify(info, null, 2) + "\n");
   // These SwiftUI charts use active individual capsules. Require the fast
   // path to match every pixel, even if both pass the regional error limits.
   const compare = inputs.length > 0;
@@ -95,7 +107,10 @@ try {
     await page.evaluate(() => fastGlass.destroy());
     console.log(inputs.length, "standalone",webgl ? "WebGL 2" : "WebGPU","frames matched the full pipeline");
   }
-  if (!motion && !calibration) {
+  if (materials) {
+    const report = await page.evaluate(checkMaterials, webgl);
+    await writeFile(join(dir, "materials.json"), JSON.stringify({...info, ...report}, null, 2) + "\n");
+  } else if (!motion && !calibration) {
     if (!regions) console.log("Web glass batches", await page.evaluate(checkBatches, {webgl, batches}));
     const samples = await page.evaluate(checkSampling, {webgl, regions});
     console.log("First snapshot pixels", samples);
@@ -371,6 +386,7 @@ async function checkBatches({webgl, batches}) {
   }
   // Keep the same controls while the background and foreground canvases
   // change in place. Only material changes can cause new uniform uploads.
+  glass.releaseFrames();
   const live = row(0.5);
   const proto = webgl ? WebGL2RenderingContext.prototype : GPUQueue.prototype;
   const key = webgl ? "bufferSubData" : "writeBuffer";
@@ -379,7 +395,7 @@ async function checkBatches({webgl, batches}) {
     let bytes = 0;
     try {
       proto[key] = function(...args) {
-        bytes += args[2].byteLength;
+        bytes += (args[4] ?? args[2].length) * args[2].BYTES_PER_ELEMENT;
         return write.apply(this, args);
       };
       submit(source.canvas, live);
@@ -400,11 +416,108 @@ async function checkBatches({webgl, batches}) {
   const ink = (76 * w + 80) * 4;
   if (redraw(0)[ink] >= changed[ink]) throw Error("Glass lost the live foreground");
   live[2].x += 0.5;
-  redraw(112);
+  redraw(4);
   live[0].strength = 1;
-  redraw(112);
+  redraw(36);
   live.reverse();
-  redraw(4 * 112);
+  redraw(2 * 36 + 2 * 4);
   compare("reordered", live);
   return counters;
+}
+
+// Compare the complete output after each submission to the same sequence
+// using full writes for every changed slot. Count the actual API arguments.
+async function checkMaterials(webgl) {
+  const proto = webgl ? WebGL2RenderingContext.prototype : GPUQueue.prototype;
+  const method = webgl ? "bufferSubData" : "writeBuffer", write = proto[method];
+  const reference = [], frames = [];
+  const source = document.createElement("canvas"), output = document.createElement("canvas");
+  const art = source.getContext("2d"), ctx = output.getContext("2d",{willReadFrequently:true});
+  async function read() {
+    const {width,height} = source;
+    if (webgl) {
+      ctx.drawImage(canvas,0,0);
+      return ctx.getImageData(0,0,width,height).data;
+    }
+    // A synchronous 2D canvas read can return the prior frame in WebKit.
+    // Read the texture in the submission's queue before presentation.
+    const device = window.outputDevice;
+    const buffer = device.createBuffer({size:width*height*4, usage:GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ});
+    try {
+      const encoder = device.createCommandEncoder();
+      encoder.copyTextureToBuffer({texture:canvas.getContext("webgpu").getCurrentTexture()},
+        {buffer,bytesPerRow:width*4}, {width,height});
+      device.queue.submit([encoder.finish()]);
+      await buffer.mapAsync(GPUMapMode.READ);
+      return new Uint8Array(buffer.getMappedRange()).slice();
+    } finally {
+      buffer.destroy();
+    }
+  }
+  for (const full of [true, false]) {
+    glass.releaseFrames();
+    function resize(width) {
+      source.width = output.width = width;
+      source.height = output.height = 127;
+      for (let x = 0; x < width; x += 7) {
+        art.fillStyle = "hsl(" + x * 11 + " 89% 50%)";
+        art.fillRect(x, 0, 7, source.height);
+      }
+    }
+    resize(768); // Whole 256-byte rows for the texture readback.
+    const lenses = ["slider","switch","button","surface"].map((role,i) =>
+      ({role, x:26.5 + 179*i, y:44, width:78, height:38, radius:19}));
+    const total = writes => writes.reduce((a,b) => a+b,0);
+    async function draw(name, expected) {
+      const writes = [];
+      try {
+        proto[method] = function(buffer, offset, data, start=0, count=data.length) {
+          if (start || data.byteLength !== 112) throw Error("Unexpected material layout");
+          writes.push(full ? data.byteLength : count * data.BYTES_PER_ELEMENT);
+          return full ? write.call(this,buffer,offset,data) : write.apply(this,arguments);
+        };
+        glass.draw(source,lenses);
+      } finally {
+        proto[method] = write;
+      }
+      const pixels = await read();
+      if (full) {
+        if (name === "horizontal" && !pixels.some((v,i) => v !== reference.at(-1).pixels[i]))
+          throw Error("Moving all four controls left the canvas unchanged");
+        reference.push({name,pixels,writes});
+        return;
+      }
+      const ref = reference.shift();
+      if (ref.name !== name || ref.writes.length !== writes.length || writes.join() !== expected.join())
+        throw Error(name + " expected " + expected + " bytes, saw " + writes);
+      if (pixels.length !== ref.pixels.length || pixels.some((v,i) => v !== ref.pixels[i]))
+        throw Error(name + " changed pixels");
+      frames.push({name, writes, fullBytes:total(ref.writes), bytes:total(writes)});
+    }
+    const all = [112,112,112,112];
+    await draw("initial",all);
+    await draw("unchanged",[]);
+    for (const lens of lenses) lens.x += .5;
+    await draw("horizontal",[4,4,4,4]);
+    for (const lens of lenses) { lens.y -= .25; lens.x += .5; }
+    await draw("diagonal",[8,8,8,8]);
+    lenses[0].width += 3;
+    lenses[1].height += 2;
+    await draw("stretch",[12,16]);
+    lenses[2].pressed = true;
+    await draw("press",[52]);
+    lenses[2].saturation = .6;
+    await draw("finish",[100]);
+    lenses[0].bend = 0;
+    await draw("signed-zero",[28]);
+    lenses[3].group = {members:2, shadow:1};
+    await draw("join",[112]);
+    lenses.reverse();
+    await draw("reverse",[112,100,100,112]);
+    resize(832);
+    await draw("resize",[]);
+    glass.releaseFrames();
+    await draw("resume",all);
+  }
+  return {maxRGBAError:0, frames};
 }

@@ -107,12 +107,18 @@ struct Box { center: vec2f, halfSize: vec2f }
 
 // lensParameters creates a fresh packed array. Keep only this immutable
 // snapshot, never a reference to a caller's mutable lens or foreground.
+// Position and size lead the uniform block. Leave the unchanged suffix in
+// this slot's buffer and pass an element count to either API without slicing.
+// A new or reallocated buffer always needs the entire block.
+export function materialPrefix(previous, values) {
+  if (!previous) return values.length;
+  let n = values.length;
+  while (n && Object.is(previous[n - 1], values[n - 1])) n--;
+  return n;
+}
+
 export function sameMaterial(previous, values) {
-  if (!previous) return false;
-  for (let i = 0; i < values.length; i++) {
-    if (!Object.is(previous[i], values[i])) return false;
-  }
-  return true;
+  return materialPrefix(previous, values) === 0;
 }
 
 function startPass(encoder, target, load) {
@@ -693,8 +699,9 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       }
       const slot = slots[index];
       slot.glass ??= bind(glass, backdropView, sampler, {buffer: slot.uniform});
-      if (!sameMaterial(slot.values, values)) {
-        device.queue.writeBuffer(slot.uniform, 0, values);
+      const count = materialPrefix(slot.values, values);
+      if (count) {
+        device.queue.writeBuffer(slot.uniform, 0, values, 0, count);
         slot.values = values;
       }
       const shared = image && !artwork && liveImages.get(image);
