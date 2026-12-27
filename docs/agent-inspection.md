@@ -48,10 +48,11 @@ python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --ca
 python3 scripts/inspect-macos.py watch native/views --scenario lost-button --capture failure --jsonl
 ```
 
-**Ten scenes cover 93 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Nine [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
+**Eleven scenes cover 96 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Nine [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
 
 | Scene | Scenarios | What to inspect |
 | --- | --- | --- |
+| `native/library` | `settings-return`, `settings-reopen`, `settings-fast-close` | [Follow the filter, selection and profile](#inspect-place-library) across two windows. |
 | `native/studio` | `drag-reverse`, `off-center`, `corner-clamp`, `lost-button`, `over-controls`, `river-circle`, `river-tile` | Check grip, focus transfer, lens position, lifted size, corners and refraction after release. |
 | `native/scroll` | `wheel-return`, `touch-scroll`, `touch-cancel` | The backdrop moves under fixed glass. Wheel reversal restores the image. A pan cancels the button press and a fresh tap works at its new position. |
 | `native/range` | `drag-far`, `escape-burst`, `lost-button`, `key-commit`, `touch-far`, `touch-reverse`, `touch-cancel`, `cancel-retry`, `restart-outside` | The segmented picker previews Near, Mid and Far. Check each segment separately and count commits after cancellation or retry. |
@@ -64,6 +65,17 @@ python3 scripts/inspect-macos.py watch native/views --scenario lost-button --cap
 | `native/timeline` | `pickup`, `pickup-return`, `pickup-inside`, `pickup-edge` | Grip off center, reverse and compare a thumb grip with a rail press one point away. |
 | `native/timeline` | `glide-regrip`, `glide-keyboard`, `glide-correction`, `glide-escape`, `glide-disable`, `glide-resize`, `glide-deactivate`, `glide-reduced` | Interrupt after a frame advances the value. Check the new owner and the last published position. |
 | `native/soundings` | `drag-on`, `drag-reverse`, `deactivate`, `touch-on`, `touch-reverse`, `touch-cancel`, `touch-retry`, `touch-short`, `touch-short-return`, `touch-short-left`, `touch-short-tie`, `touch-short-tie-left` | The switch previews a new position while its binding keeps the initial value. A successful lift commits once. Reversal, cancellation and loss of activation restore the original value and pixels. |
+
+### Inspect Place Library
+
+```sh
+python3 scripts/inspect-macos.py suite native/library --capture frames --jobs 3
+python3 scripts/inspect-macos.py watch native/library --scenario settings-fast-close --capture failure --jsonl
+```
+
+The inspector opens the example’s own [Library](../crates/glassloom/examples/library/scene.rs) and [Settings](../crates/glassloom/examples/library/settings.rs) with both windows hidden. Use `window` and `viewport` on each checkpoint to identify the image and its dimensions in points. The top-level viewport is the Library’s. The Settings PNG preserves transparent pixels where AppKit normally paints the panel background.
+
+Compare `value.profile` at `edited` and `returned`. Both should read `atlas` even when the edit and Command-W share a single update. At `guard`, typing Z must leave the query at `p`. Command-F returns focus to search, then I replaces the query. In `settings-reopen`, check that Pine stays selected, previews stay off and the label stays Large after the second dismissal. [Review the recorded states and images](../evidence/macos/inspection/library/README.md) or repeat the visible SwiftUI comparison to test system focus.
 
 ### Inspect Glass Studio
 
@@ -119,7 +131,7 @@ python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/insp
 
 ### Run a native suite
 
-Use a scene name to run all its scenarios. Omit the name to run all 93. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
+Use a scene name to run all its scenarios. Omit the name to run all 96. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/strength --jobs 3 --capture frames

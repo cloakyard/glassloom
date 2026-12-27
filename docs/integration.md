@@ -190,16 +190,19 @@ python3 scripts/inspect-macos.py suite --jobs 4 --capture failure
 python3 scripts/inspect-macos.py run native/strength --scenario drag-return --capture frames
 python3 scripts/inspect-macos.py suite native/timeline --capture frames
 python3 scripts/inspect-macos.py suite native/studio --capture frames
+python3 scripts/inspect-macos.py suite native/library --capture frames
 python3 scripts/inspect-macos.py run native/views --scenario touch-reverse --capture frames
 python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --capture frames
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 93 scenarios. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+The suite builds once for all 96 scenarios. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 
-The [ten scenes](../docs/agent-inspection.md#inspect-native-controls-on-macos) render into a private texture with simulated activation. Direct contacts exercise GPUI’s recognizer with synthetic samples. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
+In [Place Library](agent-inspection.md#inspect-place-library), compare the profile at `edited` and `returned`. The new text should survive even when the panel closes in the same update. Use each checkpoint’s `viewport` to size the image for the active window.
+
+The [eleven scenes](../docs/agent-inspection.md#inspect-native-controls-on-macos) render into a private texture with simulated activation. Direct contacts exercise GPUI’s recognizer with synthetic samples. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
 
 ### Inspect a Web control without opening a window
 

@@ -20,6 +20,10 @@ Both editors exercise Escape, disabling and reenabling the slider during a drag,
 
 In Chromium the React editor ran with software WebGPU, WebGL 2 and solid controls. While search was open, the test destroyed the WebGPU device or requested WebGL context loss and restoration. After recovery and a resize, the original search input retained `color` and backward selection 1–4. Escape returned focus to the original Exposure input with `1.`, backward selection 0–2 and Undo disabled. Firefox and WebKit exercised the same focus path with solid controls.
 
+## Extracted package
+
+On December 27, 2026 the standalone checks reproduced the [consumer report](consumer.json) with module `glassloom-82a5cb5a78027f1e`. The development ZIP had SHA-256 `99d3394625dcd39f42fc609c3576061fea4f50cd6f7ba9bd673df894e0a3ea0a`. After extraction the standalone and React tests passed a second time in all three engines. The standalone test verifies the extracted manifest and compares the application bytes with a fresh build.
+
 ## Repeat
 
 With the site's locked dependencies and Playwright browsers installed, run from the repository root.

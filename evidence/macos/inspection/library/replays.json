@@ -1,0 +1,572 @@
+{
+  "revision": "6e775ec39",
+  "input": "0a9ca8a37ad6e59506e54d603dadbc478219d73038e9012e0f35d081371f2379",
+  "build": "ad13d07a03ef904fce6a6d9dc6e6ac356e2b382dfccac450becb16c47506994c",
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 680,
+      "height": 400
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  },
+  "suite": {
+    "scenarios": 96,
+    "frames": 717,
+    "checks": 6813
+  },
+  "cases": {
+    "settings-return": [
+      {
+        "stage": "initial",
+        "window": "library",
+        "input": "initial",
+        "windows": 1,
+        "focused": "search",
+        "value": {
+          "query": "",
+          "rows": [
+            "Lake",
+            "Lagoon",
+            "Larch",
+            "Pine"
+          ],
+          "selected": "Lake",
+          "profile": "Home",
+          "previews": true,
+          "label": "Medium"
+        },
+        "checked": 11,
+        "pngSha256": "511e821f57520d866a4cf867f853b79b9823e53ebfe47af62c831a9bdb5d2a72"
+      },
+      {
+        "stage": "filter",
+        "window": "library",
+        "input": "p",
+        "windows": 1,
+        "focused": "search",
+        "value": {
+          "query": "p",
+          "rows": [
+            "Pine"
+          ],
+          "selected": null,
+          "profile": "Home",
+          "previews": true,
+          "label": "Medium"
+        },
+        "checked": 12,
+        "pngSha256": "457ec9870478d9ac3171fc69242e32cdc23444b7f9f47d08637f23b3cbaafb35"
+      },
+      {
+        "stage": "opened",
+        "window": "settings",
+        "input": "cmd-,",
+        "windows": 2,
+        "focused": "profile",
+        "value": {
+          "profile": "Home"
+        },
+        "checked": 7,
+        "pngSha256": "0fe5703bdc9fd9a7bb293401cb1dd538a519c9d90117e19bf6a36ad50a10f574"
+      },
+      {
+        "stage": "edited",
+        "window": "settings",
+        "input": "cmd-a atlas",
+        "windows": 2,
+        "focused": "profile",
+        "value": {
+          "profile": "atlas"
+        },
+        "checked": 8,
+        "pngSha256": "35f34857d198d249e0e12adf63eb92ee93b4823481751667d4aed2e2b4f38080"
+      },
+      {
+        "stage": "returned",
+        "window": "library",
+        "input": "cmd-w",
+        "windows": 1,
+        "focused": "window",
+        "value": {
+          "query": "p",
+          "rows": [
+            "Pine"
+          ],
+          "selected": null,
+          "profile": "atlas",
+          "previews": true,
+          "label": "Medium"
+        },
+        "checked": 13,
+        "pngSha256": "85a479c77f1e2e9ae7fd5d1fef6c5890de3b9139a5db00b5217e6cc476e93948"
+      },
+      {
+        "stage": "guard",
+        "window": "library",
+        "input": "z",
+        "windows": 1,
+        "focused": "window",
+        "value": {
+          "query": "p",
+          "rows": [
+            "Pine"
+          ],
+          "selected": null,
+          "profile": "atlas",
+          "previews": true,
+          "label": "Medium"
+        },
+        "checked": 13,
+        "pngSha256": "85a479c77f1e2e9ae7fd5d1fef6c5890de3b9139a5db00b5217e6cc476e93948"
+      },
+      {
+        "stage": "find",
+        "window": "library",
+        "input": "cmd-f",
+        "windows": 1,
+        "focused": "search",
+        "value": {
+          "query": "p",
+          "rows": [
+            "Pine"
+          ],
+          "selected": null,
+          "profile": "atlas",
+          "previews": true,
+          "label": "Medium"
+        },
+        "checked": 12,
+        "pngSha256": "071b0f5f65a890b85d339da98905638633aab456c403f8848a0c52c00bdf9daf"
+      },
+      {
+        "stage": "final",
+        "window": "library",
+        "input": "i",
+        "windows": 1,
+        "focused": "search",
+        "value": {
+          "query": "i",
+          "rows": [
+            "Pine"
+          ],
+          "selected": null,
+          "profile": "atlas",
+          "previews": true,
+          "label": "Medium"
+        },
+        "checked": 13,
+        "pngSha256": "6da87c5fec9804e5ddcfff41fdb692462caa69324d129d414c1fd9db823a4f62"
+      }
+    ],
+    "settings-reopen": [
+      {
+        "stage": "initial",
+        "window": "library",
+        "input": "initial",
+        "windows": 1,
+        "focused": "search",
+        "value": {
+          "query": "",
+          "rows": [
+            "Lake",
+            "Lagoon",
+            "Larch",
+            "Pine"
+          ],
+          "selected": "Lake",
+          "profile": "Home",
+          "previews": true,
+          "label": "Medium"
+        },
+        "checked": 11,
+        "pngSha256": "511e821f57520d866a4cf867f853b79b9823e53ebfe47af62c831a9bdb5d2a72"
+      },
+      {
+        "stage": "filter",
+        "window": "library",
+        "input": "p",
+        "windows": 1,
+        "focused": "search",
+        "value": {
+          "query": "p",
+          "rows": [
+            "Pine"
+          ],
+          "selected": null,
+          "profile": "Home",
+          "previews": true,
+          "label": "Medium"
+        },
+        "checked": 12,
+        "pngSha256": "457ec9870478d9ac3171fc69242e32cdc23444b7f9f47d08637f23b3cbaafb35"
+      },
+      {
+        "stage": "select",
+        "window": "library",
+        "input": "click Pine",
+        "windows": 1,
+        "focused": "list",
+        "value": {
+          "query": "p",
+          "rows": [
+            "Pine"
+          ],
+          "selected": "Pine",
+          "profile": "Home",
+          "previews": true,
+          "label": "Medium"
+        },
+        "checked": 12,
+        "pngSha256": "9e6dfea55811d651dcec5b3bec90fc0e17caeea6e76a82064a547318329745dd"
+      },
+      {
+        "stage": "opened",
+        "window": "settings",
+        "input": "cmd-,",
+        "windows": 2,
+        "focused": "profile",
+        "value": {
+          "profile": "Home"
+        },
+        "checked": 7,
+        "pngSha256": "0fe5703bdc9fd9a7bb293401cb1dd538a519c9d90117e19bf6a36ad50a10f574"
+      },
+      {
+        "stage": "edited",
+        "window": "settings",
+        "input": "cmd-a atlas",
+        "windows": 2,
+        "focused": "profile",
+        "value": {
+          "profile": "atlas"
+        },
+        "checked": 8,
+        "pngSha256": "35f34857d198d249e0e12adf63eb92ee93b4823481751667d4aed2e2b4f38080"
+      },
+      {
+        "stage": "toggle",
+        "window": "settings",
+        "input": "click Show previews",
+        "windows": 2,
+        "focused": "profile",
+        "value": {
+          "profile": "atlas"
+        },
+        "checked": 7,
+        "pngSha256": "529dccc593c6d202c48e1cef8a4e59c52f95fc1dcf8284d990fdb3191f9b2e43"
+      },
+      {
+        "stage": "large",
+        "window": "settings",
+        "input": "click Large",
+        "windows": 2,
+        "focused": "profile",
+        "value": {
+          "profile": "atlas"
+        },
+        "checked": 7,
+        "pngSha256": "d2457a6bbe8b19a49d3fa55152d310941ccc9d388f2b2b2b7fa9621322487269"
+      },
+      {
+        "stage": "returned",
+        "window": "library",
+        "input": "cmd-w",
+        "windows": 1,
+        "focused": "window",
+        "value": {
+          "query": "p",
+          "rows": [
+            "Pine"
+          ],
+          "selected": "Pine",
+          "profile": "atlas",
+          "previews": false,
+          "label": "Large"
+        },
+        "checked": 13,
+        "pngSha256": "0ea4fd43dd17f4736108ef41f011aad4ed1f5ea1f621f5b42502b607d48f34fb"
+      },
+      {
+        "stage": "guard",
+        "window": "library",
+        "input": "z",
+        "windows": 1,
+        "focused": "window",
+        "value": {
+          "query": "p",
+          "rows": [
+            "Pine"
+          ],
+          "selected": "Pine",
+          "profile": "atlas",
+          "previews": false,
+          "label": "Large"
+        },
+        "checked": 13,
+        "pngSha256": "0ea4fd43dd17f4736108ef41f011aad4ed1f5ea1f621f5b42502b607d48f34fb"
+      },
+      {
+        "stage": "reopened",
+        "window": "settings",
+        "input": "click Open Settings",
+        "windows": 2,
+        "focused": "profile",
+        "value": {
+          "profile": "atlas"
+        },
+        "checked": 8,
+        "pngSha256": "04aedd48ff50bf3cf9bb29b1a401608a67b67c1d8fcd9b1ccef63d672e037f4e"
+      },
+      {
+        "stage": "restored",
+        "window": "library",
+        "input": "cmd-w",
+        "windows": 1,
+        "focused": "window",
+        "value": {
+          "query": "p",
+          "rows": [
+            "Pine"
+          ],
+          "selected": "Pine",
+          "profile": "atlas",
+          "previews": false,
+          "label": "Large"
+        },
+        "checked": 12,
+        "pngSha256": "0ea4fd43dd17f4736108ef41f011aad4ed1f5ea1f621f5b42502b607d48f34fb"
+      },
+      {
+        "stage": "protected",
+        "window": "library",
+        "input": "z",
+        "windows": 1,
+        "focused": "window",
+        "value": {
+          "query": "p",
+          "rows": [
+            "Pine"
+          ],
+          "selected": "Pine",
+          "profile": "atlas",
+          "previews": false,
+          "label": "Large"
+        },
+        "checked": 13,
+        "pngSha256": "0ea4fd43dd17f4736108ef41f011aad4ed1f5ea1f621f5b42502b607d48f34fb"
+      },
+      {
+        "stage": "find",
+        "window": "library",
+        "input": "cmd-f",
+        "windows": 1,
+        "focused": "search",
+        "value": {
+          "query": "p",
+          "rows": [
+            "Pine"
+          ],
+          "selected": "Pine",
+          "profile": "atlas",
+          "previews": false,
+          "label": "Large"
+        },
+        "checked": 12,
+        "pngSha256": "7d864260a8d599c37c60e871a3f47b46e0d38ec92fe911dd94a366fe338409ee"
+      },
+      {
+        "stage": "final",
+        "window": "library",
+        "input": "i",
+        "windows": 1,
+        "focused": "search",
+        "value": {
+          "query": "i",
+          "rows": [
+            "Pine"
+          ],
+          "selected": "Pine",
+          "profile": "atlas",
+          "previews": false,
+          "label": "Large"
+        },
+        "checked": 13,
+        "pngSha256": "c1bdcb0a594052204c1fb3c5e00e255d332dc887a009da58281b444fd8b3a937"
+      }
+    ],
+    "settings-fast-close": [
+      {
+        "stage": "initial",
+        "window": "library",
+        "input": "initial",
+        "windows": 1,
+        "focused": "search",
+        "value": {
+          "query": "",
+          "rows": [
+            "Lake",
+            "Lagoon",
+            "Larch",
+            "Pine"
+          ],
+          "selected": "Lake",
+          "profile": "Home",
+          "previews": true,
+          "label": "Medium"
+        },
+        "checked": 11,
+        "pngSha256": "511e821f57520d866a4cf867f853b79b9823e53ebfe47af62c831a9bdb5d2a72"
+      },
+      {
+        "stage": "filter",
+        "window": "library",
+        "input": "p",
+        "windows": 1,
+        "focused": "search",
+        "value": {
+          "query": "p",
+          "rows": [
+            "Pine"
+          ],
+          "selected": null,
+          "profile": "Home",
+          "previews": true,
+          "label": "Medium"
+        },
+        "checked": 12,
+        "pngSha256": "457ec9870478d9ac3171fc69242e32cdc23444b7f9f47d08637f23b3cbaafb35"
+      },
+      {
+        "stage": "select",
+        "window": "library",
+        "input": "click Pine",
+        "windows": 1,
+        "focused": "list",
+        "value": {
+          "query": "p",
+          "rows": [
+            "Pine"
+          ],
+          "selected": "Pine",
+          "profile": "Home",
+          "previews": true,
+          "label": "Medium"
+        },
+        "checked": 12,
+        "pngSha256": "9e6dfea55811d651dcec5b3bec90fc0e17caeea6e76a82064a547318329745dd"
+      },
+      {
+        "stage": "opened",
+        "window": "settings",
+        "input": "cmd-,",
+        "windows": 2,
+        "focused": "profile",
+        "value": {
+          "profile": "Home"
+        },
+        "checked": 7,
+        "pngSha256": "0fe5703bdc9fd9a7bb293401cb1dd538a519c9d90117e19bf6a36ad50a10f574"
+      },
+      {
+        "stage": "edited",
+        "window": "settings",
+        "input": "cmd-a atlas",
+        "windows": 2,
+        "focused": "profile",
+        "value": {
+          "profile": "atlas"
+        },
+        "checked": 8,
+        "pngSha256": "35f34857d198d249e0e12adf63eb92ee93b4823481751667d4aed2e2b4f38080"
+      },
+      {
+        "stage": "returned",
+        "window": "library",
+        "input": "cmd-w",
+        "windows": 1,
+        "focused": "window",
+        "value": {
+          "query": "p",
+          "rows": [
+            "Pine"
+          ],
+          "selected": "Pine",
+          "profile": "atlas",
+          "previews": true,
+          "label": "Medium"
+        },
+        "checked": 13,
+        "pngSha256": "96c903f6e5ee60683fcce6c2111e78fc6763ccc535982463cfada7af5a789525"
+      },
+      {
+        "stage": "guard",
+        "window": "library",
+        "input": "z",
+        "windows": 1,
+        "focused": "window",
+        "value": {
+          "query": "p",
+          "rows": [
+            "Pine"
+          ],
+          "selected": "Pine",
+          "profile": "atlas",
+          "previews": true,
+          "label": "Medium"
+        },
+        "checked": 13,
+        "pngSha256": "96c903f6e5ee60683fcce6c2111e78fc6763ccc535982463cfada7af5a789525"
+      },
+      {
+        "stage": "find",
+        "window": "library",
+        "input": "cmd-f",
+        "windows": 1,
+        "focused": "search",
+        "value": {
+          "query": "p",
+          "rows": [
+            "Pine"
+          ],
+          "selected": "Pine",
+          "profile": "atlas",
+          "previews": true,
+          "label": "Medium"
+        },
+        "checked": 12,
+        "pngSha256": "a03e15a9e3c7a44ea4b08407e3e1e867b1c3eb6cc223cf6d7b5a09a1367fbbcd"
+      },
+      {
+        "stage": "final",
+        "window": "library",
+        "input": "i",
+        "windows": 1,
+        "focused": "search",
+        "value": {
+          "query": "i",
+          "rows": [
+            "Pine"
+          ],
+          "selected": "Pine",
+          "profile": "atlas",
+          "previews": true,
+          "label": "Medium"
+        },
+        "checked": 13,
+        "pngSha256": "7d932d4b8738e3b6b2df55596b8e47c6fa4c7c4f4cc761ff9ea9c0cad854b97c"
+      }
+    ]
+  }
+}

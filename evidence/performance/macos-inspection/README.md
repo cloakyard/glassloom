@@ -111,6 +111,19 @@ The driver recomputed the SHA-256 digest of each PNG. In both pairs (runs 1–2 
 
 For the same workload, use the 79-case revision above, warm the build once and run the suite command below. The driver alternates worker order and reads the catalog from the checkout. These two pairs measure inspection throughput for that catalog. They cannot establish tail latency, on-screen smoothness or a speed advantage over SwiftUI.
 
+## Including both Library windows
+
+The [96-scenario run](library-suite.json) used an M2 Max, macOS 27.3.1, Metal, 2× light appearance, standard contrast, motion and transparency on December 27, 2026 at `6e775ec39`. The runner saved 717 PNGs and passed 6,813 checks in each of four runs. The three [Library cases](../../macos/inspection/library/README.md) cover 31 of those frames. The driver checked every PNG hash and dimension and compared control state in both orders.
+
+| Worker order | One worker | Four workers | Matching initial PNGs | Matching fixed final PNGs | Matching intermediate PNGs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 then 4 | 107.00 s | 30.66 s | 96/96 | 90/90 | 212/525 |
+| 4 then 1 | 125.26 s | 31.03 s | 96/96 | 90/90 | 209/525 |
+
+Four workers took **30.85 s** on average versus **116.13 s** for a single worker, a 3.76× speedup. These wall times include command startup, the warm build, hidden-window replays and PNG encoding. Simulator and browser checks ran concurrently, so absolute times cannot be compared directly to earlier catalogs.
+
+Motion continued between inputs. The six interrupted glides finished at positions determined by their own sampled values. All six final PNGs differed in each pair and passed their time-dependent checks. The comparison excludes those six from the fixed final count. This experiment measures agent turnaround. It does not measure display latency or compare application performance with SwiftUI.
+
 ## Reproduce
 
 Use the [native inspector setup](../../../docs/agent-inspection.md#inspect-native-controls-on-macos) and run one command at a time. The edit driver removes its temporary workspace and Rust build when it exits.
