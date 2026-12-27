@@ -189,6 +189,18 @@ python3 scripts/review-tab-turns.py "$study" --landings --heights "$study/height
 node site/scripts/test-tab-heights.mjs target/clearance.html
 ```
 
+The [trajectory study](../evidence/interaction/apple-27/tabs/trajectory/README.md) pairs every release clock in the landing player. To compare the Rust center, width and both edges, include its two traces when exporting the recorded crops.
+
+```sh
+study=evidence/interaction/apple-27/tabs/trajectory
+python3 scripts/review-tab-turns.py "$study" --landings --crops "$captures" \
+  --gpui "$study/gpui/a5384af3.txt" "$study/gpui/fe8249e6.txt" \
+  --heights "$study/height.json" --output target/trajectory.html
+node site/scripts/test-tab-review.mjs target/trajectory.html
+```
+
+Use the crop directory from the matching recording for `$captures`. **Rust** shows the release phase only. Switching from **Web** during a hold jumps to the nearest available release sample. The native fit and the set of excluded jumps are shared. Partial traces remain available in the marked height review.
+
 Compare only lenses visible in both builds. A missing frame contributes no error measurement. Reserve `--held-out` for independent recordings that did not inform the change.
 
 ### Check the development packages on Mac
@@ -1506,7 +1518,7 @@ Call `.tab_elasticity(GlassTabElasticity { plate_travel: px(0.), ..Default::defa
 
 On touch, the lens widens in either direction. Its velocity retains the direction of travel through a reversal. `GlassTabElasticity::sweep` sets the maximum fractional width change (default 0.10, range 0–0.25). Zero keeps only the small shoulder movement. Use `..Default::default()` in existing struct literals or supply `sweep` explicitly.
 
-Lift during a flick and the rim stays raised while the backing settles. At an end tab the remaining motion can briefly widen the rim. With automatic sizing the sides can settle while the top and bottom stay raised. Holding a different selection in a shorter slot gives it a longer descent. A second touch catches both axes at their current depth. A pause lets the stored speed decay, and a layout change discards the old pulse.
+Lift during a flick and the rim stays raised while the backing settles. At an end tab the remaining motion can briefly widen the rim. With automatic sizing the sides can settle while the top and bottom stay raised. The raised rim can also shift toward the physical end of the bar within its extra padding. Setting `edge_travel` to zero disables that shift. Holding a different selection in a shorter slot gives it a longer descent. A second touch catches both axes at their current depth. A pause lets the stored speed decay, and a layout change discards the old pulse.
 
 ### Size split views
 
