@@ -1199,20 +1199,37 @@ final class CatalogTests: XCTestCase {
         capture("Lower limit")
     }
 
-    private func launchCommandPage(_ page: String, test: String = #function) -> XCUIApplication {
-        let app = launch(page, test: test)
-        // Connect the simulated keyboard before focusing an editor or
-        // measuring a shortcut. A first key can be consumed on attachment.
-        app.typeKey(.rightArrow, modifierFlags: [])
-        return app
+    // The first measured shortcut is never retried.
+    private func prepareKeyboard(_ target: XCUIElement) {
+        target.typeKey(.rightArrow, modifierFlags: [])
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        // On a new iPad the hardware-keyboard prompt can cover the first tap.
+        // Do not configure a keyboard or dismiss other system dialogs.
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let prompt = system.staticTexts["English (United States) Keyboard Detected"]
+        if prompt.waitForExistence(timeout: 2) {
+            print("Catalog declining the iPad keyboard setup prompt")
+            tap(system.buttons["Not Now"])
+            XCTAssertTrue(prompt.waitForNonExistence(timeout: 4))
+        }
+    }
+
+    private func focusCommandEditor(_ editor: XCUIElement, in app: XCUIApplication) {
+        // On iPad, focusing before keyboard attachment can open the animated
+        // multilingual keyboard introduction. On iPhone, attaching before
+        // the opening tap can leave the field unfocused.
+        let tablet = UIDevice.current.userInterfaceIdiom == .pad
+        if tablet { prepareKeyboard(app) }
+        tap(editor)
+        require(app.staticTexts["Editing"])
+        if !tablet { prepareKeyboard(editor) }
     }
 
     func testEditingCommands() {
-        let app = launchCommandPage("editingCommands")
+        let app = launch("editingCommands")
         let field = app.textFields.firstMatch
         require(app.staticTexts["Unfocused"])
-        tap(field)
-        require(app.staticTexts["Editing"])
+        focusCommandEditor(field, in: app)
         field.typeKey(.rightArrow, modifierFlags: .command)
         field.typeText("X")
         require(app.staticTexts["Name ShoreX"])
@@ -1228,11 +1245,10 @@ final class CatalogTests: XCTestCase {
     }
 
     func testTextCommands() {
-        let app = launchCommandPage("textCommands")
+        let app = launch("textCommands")
         let editor = app.textViews.firstMatch
         require(app.staticTexts["Plain"])
-        tap(editor)
-        require(app.staticTexts["Editing"])
+        focusCommandEditor(editor, in: app)
         editor.typeText("Shore")
         require(app.staticTexts["Content Shore"])
         editor.typeKey(.rightArrow, modifierFlags: .command)
@@ -1253,13 +1269,19 @@ final class CatalogTests: XCTestCase {
 
     func testCommandPanels() {
         let initial = ProcessInfo.processInfo.environment["CATALOG_FIRST_SHORTCUT"] == "1"
-        let app = initial ? launch("panelCommands") : launchCommandPage("panelCommands")
+        let app = launch("panelCommands")
         if initial { print("Catalog first shortcut without preparatory key") }
         let tablet = UIDevice.current.userInterfaceIdiom == .pad
         let pin = app.buttons["Pin stop"]
         let close = app.buttons["Close options"]
         if !tablet { tap(app.buttons["Open detail"]) }
-        tap(app.buttons["Reset layout"])
+        let reset = app.buttons["Reset layout"]
+        // Wait for the detail destination before attaching the keyboard.
+        // On iPad this pane is already visible. Reset and pin also separate
+        // attachment from the first measured shortcut.
+        require(reset)
+        if !initial { prepareKeyboard(app) }
+        tap(reset)
         let routes = app.staticTexts["Routes"]
         let show = app.buttons["Show Sidebar"].firstMatch
         if tablet {

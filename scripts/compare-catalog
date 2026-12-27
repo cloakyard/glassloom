@@ -7,6 +7,7 @@ A nonblank page is a smoke check, never an interaction or parity result.
 """
 import argparse
 from collections import Counter
+from contextlib import ExitStack, contextmanager
 import json
 import math
 import os
@@ -560,7 +561,24 @@ def origins_sequence(rows, light=None, *, distance=False):
     return True
 
 
-def interactions(device, family, folder, tests, *, first_shortcut=False, speed=False, appearance=None):
+def automation_warnings(log):
+    """Keep XCTest interruptions separate from assertions and frame times."""
+    warnings = {}
+    case = None
+    for line in log.splitlines():
+        if line.startswith("Test Case "):
+            start = re.search(r"\b(test\w+)\]' started\.", line)
+            case = start[1] if start else None
+        elif case and "App animations complete notification not received" in line:
+            record = warnings.setdefault(case, {})
+            record["animationTimeouts"] = record.get("animationTimeouts", 0) + 1
+        elif case and "Catalog declining the iPad keyboard setup prompt" in line:
+            warnings.setdefault(case, {})["keyboardPrompt"] = True
+    return warnings
+
+
+def interactions(device, family, folder, tests, *, fresh_device, first_shortcut=False,
+                 speed=False, appearance=None, us_english=False):
     plan = next((case for case in SUPPLEMENTS if tests == list(case)), TESTS)
     if speed and plan is not SWEEP:
         raise ValueError("Run the speed contrast with the timing case alone")
@@ -575,6 +593,8 @@ def interactions(device, family, folder, tests, *, first_shortcut=False, speed=F
     environment = os.environ.copy()
     key = "TEST_RUNNER_CATALOG_FIRST_SHORTCUT"
     environment.pop(key, None)
+    if us_english:
+        report["simulatorLocale"] = "en_US"
     if speed:
         report["sourcePatch"] = "speed.patch"
         report["plan"]["testScrollTiming"]["targets"] = dict(SWEEP["testScrollTiming"][1],
@@ -589,11 +609,13 @@ def interactions(device, family, folder, tests, *, first_shortcut=False, speed=F
     for mode in ((appearance,) if appearance else order):
         if speed:
             environment["TEST_RUNNER_CATALOG_SPEED_CONTRAST"] = "1" if mode == "light" else "0"
-        # Avoid restoring an inspector or a previous document in the next
-        # appearance. Only uninstall on this runner's disposable device.
-        if (mode == "dark" and "light" in report["modes"]
-                and {"testCommandPanels", "testDocumentScene"}.intersection(expected)):
-            sim("uninstall", device, BUNDLE)
+        if mode == "dark" and "light" in report["modes"]:
+            if "testDocumentScene" in expected:
+                # Uninstalling the app leaves DocumentManager's recent files
+                # on the device. A subsequent creation can fail at import.
+                device = fresh_device()
+            elif "testCommandPanels" in expected:
+                sim("uninstall", device, BUNDLE)
         sim("ui", device, "appearance", mode)
         bundle = folder/f"{mode}.xcresult"
         command = ["xcodebuild", "test-without-building", "-scheme", "Catalog", "-destination", f"id={device}",
@@ -622,11 +644,10 @@ def interactions(device, family, folder, tests, *, first_shortcut=False, speed=F
             re.search(r"\b27\.\d+", receipt["os"]) and
             (receipt["page"], receipt["appearance"], receipt["platform"]) == (plan[test][0], mode, platform)
             for test, receipt in receipts.items())
+        log = (folder/f"{mode}-tests.log").read_text()
         if first_shortcut:
-            log = (folder/f"{mode}-tests.log").read_text()
             observed = observed and first_sidebar_key(log)
         if tracking:
-            log = (folder/f"{mode}-tests.log").read_text()
             rows = [json.loads(line) for line in re.findall(r"^ScrollTracking (\{.*\})$", log, re.MULTILINE)]
             light = report["modes"].get("light", {}).get("tracking")
             if speed:
@@ -644,7 +665,8 @@ def interactions(device, family, folder, tests, *, first_shortcut=False, speed=F
         print(mode, cases, "matching page conditions", observed, flush=True)
         pages = {receipt["page"]: receipt for receipt in receipts.values()}
         report["modes"][mode] = dict(tests=cases, pages=pages, conditions=receipts,
-                                     status=status, matchingConditions=observed)
+                                     status=status, matchingConditions=observed,
+                                     automationWarnings=automation_warnings(log))
         if tracking:
             report["modes"][mode]["tracking"] = rows
         (folder/"interactions.json").write_text(json.dumps(report, indent=2)+"\n")
@@ -865,7 +887,29 @@ def measure_indicators(folder):
     return rows
 
 
-def run(family, items, selected, testing, test, screenshots=False, first_shortcut=False, speed=False, appearance=None):
+@contextmanager
+def catalog_device(kind, version, *, us_english=False):
+    device = sim("create", "Glassloom catalog", kind, version)
+    try:
+        sim("bootstatus", device, "-b")
+        if us_english:
+            # Only this freshly created simulator is changed. Restart before
+            # the first app launch so SpringBoard also sees the test locale.
+            sim("spawn", device, "defaults", "write", "-g", "AppleLanguages", "-array", "en-US")
+            sim("spawn", device, "defaults", "write", "-g", "AppleLocale", "en_US")
+            sim("shutdown", device)
+            sim("bootstatus", device, "-b")
+            if (sim("spawn", device, "defaults", "read", "-g", "AppleLocale") != "en_US"
+                    or "en-US" not in sim("spawn", device, "defaults", "read", "-g", "AppleLanguages")):
+                raise RuntimeError("Unable to verify the disposable simulator locale")
+        yield device
+    finally:
+        subprocess.run(["xcrun", "simctl", "shutdown", device], stderr=subprocess.DEVNULL)
+        sim("delete", device)
+
+
+def run(family, items, selected, testing, test, screenshots=False, first_shortcut=False,
+        speed=False, appearance=None, us_english=False):
     from PIL import Image, ImageDraw
 
     kind, version = device_type(family), runtime()
@@ -873,17 +917,21 @@ def run(family, items, selected, testing, test, screenshots=False, first_shortcu
     folder = Path(tempfile.mkdtemp(prefix=f"catalog-{family}-", dir=ROOT/"target"))
     print(folder, flush=True)
     app = build(folder, testing, speed=speed)
-    device = sim("create", "Glassloom catalog", kind, version)
     pages = [selected] if selected else list(dict.fromkeys(item["page"] for item in items.values() if item["page"]))
     report = dict(device=kind, runtime=version, input="Programmatic page launch, no touch or keyboard",
                   scope="Nonblank page captures only. Check adaptive visibility, menu contents, motion, "
                         "AsyncImage loading beyond its placeholder and input separately.",
                   inventory=items, pages=pages, captures={}, failures={})
-    try:
-        sim("bootstatus", device, "-b")
+    with ExitStack() as devices:
+        def fresh_device():
+            devices.close()
+            return devices.enter_context(catalog_device(kind, version, us_english=us_english))
+
+        device = fresh_device()
         if testing:
-            status = interactions(device, family, folder, test, first_shortcut=first_shortcut,
-                                  speed=speed, appearance=appearance)
+            status = interactions(device, family, folder, test, fresh_device=fresh_device,
+                                  first_shortcut=first_shortcut, speed=speed, appearance=appearance,
+                                  us_english=us_english)
             if screenshots:
                 export_screenshots(folder)
             return status
@@ -910,9 +958,6 @@ def run(family, items, selected, testing, test, screenshots=False, first_shortcu
                         sheet.paste(image, (x+(200-image.width)//2, y+20))
                 (folder/"results.json").write_text(json.dumps(report, indent=2)+"\n")
             sheet.save(folder/f"{mode}.jpg", quality=92)
-    finally:
-        subprocess.run(["xcrun", "simctl", "shutdown", device], stderr=subprocess.DEVNULL)
-        sim("delete", device)
     print(f"{len(report['captures'])} page captures, {len(report['failures'])} failures · {folder}")
     return int(bool(report["failures"]))
 
@@ -938,7 +983,11 @@ if __name__ == "__main__":
     parser.add_argument("--test", action="append", choices=TEST_PAGES, help="run just this case (repeatable)")
     parser.add_argument("--appearance", choices=("light", "dark"),
                         help="isolate a directed --interactions --test case on a fresh simulator")
+    parser.add_argument("--us-english", action="store_true",
+                        help="compare keyboard behavior on a new US English simulator")
     args = parser.parse_args()
+    if args.us_english and (not args.interactions or args.check):
+        parser.error("--us-english requires --interactions")
     if args.appearance and (not args.interactions or not args.test or args.check):
         parser.error("--appearance requires a directed --interactions --test run")
     if args.first_shortcut:
@@ -969,4 +1018,4 @@ if __name__ == "__main__":
         if not args.family:
             parser.error("Choose iPhone, iPad or --check")
         raise SystemExit(run(args.family, entries, args.page, args.interactions, args.test,
-                             args.screenshots, args.first_shortcut, args.scroll_speed, args.appearance))
+                             args.screenshots, args.first_shortcut, args.scroll_speed, args.appearance, args.us_english))

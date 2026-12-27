@@ -102,6 +102,15 @@ if (entries.some(e=>e.catalogTests)) {
   if (entries.some(e=>e.rechecks)) filter.add(new Option("Cases run again","rechecked"));
 }
 for (const name of new Set(entries.map(e=>e.review))) group.add(new Option(name,name));
+function showResult(box, label, result) {
+  const {status,os,simulatorLocale,automationWarnings}=result;
+  add(box,"span",[label,status,os?.replace(/^Version /,""),simulatorLocale].filter(Boolean).join(" · "))
+    .className=status==="Passed"?"pass":"warn";
+  if (automationWarnings?.animationTimeouts)
+    add(box,"span","XCTest animation timeouts · "+automationWarnings.animationTimeouts).className="warn";
+  if (automationWarnings?.keyboardPrompt)
+    add(box,"span","Keyboard setup prompt dismissed").className="warn";
+}
 function display(entry) {
   get("detail").hidden = !entry;
   if (!entry) return;
@@ -144,14 +153,11 @@ function display(entry) {
       if (!modes) { add(box,"span","No results supplied"); continue; }
       add(box,"span",modes.light.test+" · "+modes.light.page);
       for (const mode of ["light","dark"]) {
-        const {status,os}=modes[mode];
-        add(box,"span",[mode==="light" ? "Light" : "Dark",status,os?.replace(/^Version /,"")].filter(Boolean).join(" · "))
-          .className=status==="Passed"?"pass":"warn";
+        showResult(box,mode==="light" ? "Light" : "Dark",modes[mode]);
         for (const [attempt,devices] of Object.entries(entry.rechecks || {})) {
           const repeat=devices[platform]?.[mode];
           if (repeat && repeat.status!=="Missing") {
-            add(box,"span",[attempt,mode,repeat.status,repeat.os?.replace(/^Version /,"")].filter(Boolean).join(" · "))
-              .className=repeat.status==="Passed"?"pass":"warn";
+            showResult(box,attempt+" · "+mode,repeat);
           }
         }
       }

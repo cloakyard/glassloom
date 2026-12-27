@@ -14,8 +14,8 @@ expect English system labels. Run the commands from the repository root.
 
 `--check` compares the page assignments with [the inventory](../../docs/swiftui-components.json)
 and the interaction plan with the XCTest methods. It runs offline. Each live
-invocation creates its own simulator, runs in light and dark appearances, then
-removes that simulator. Keep the printed `target/catalog-*` directory with its
+invocation creates disposable simulators and removes them on exit. The
+default run checks both light and dark appearances. Keep the printed `target/catalog-*` directory with its
 original sources and results.
 
 The catalog reads the foreground scene's key window one second after the
@@ -50,6 +50,24 @@ Keep the first run and the isolated result separately. A successful
 retry shows that the action can work in isolation. It cannot clear an
 order-dependent failure in the full suite. Without `--appearance`, the
 runner still requires both appearances.
+
+To compare keyboard interruptions, repeat the same test selection with
+`--us-english`. This option sets the language and region only on a newly
+created simulator, restarts it and checks the settings before launch.
+Omit it to use the host defaults. Keep the resulting `en_US` receipts
+separate. For example, on an iPad run both commands.
+
+```sh
+./scripts/compare-catalog iPad --interactions --screenshots \
+  --test testCommandPanels --test testEditingCommands --test testTextCommands
+./scripts/compare-catalog iPad --interactions --screenshots --us-english \
+  --test testCommandPanels --test testEditingCommands --test testTextCommands
+```
+
+The optional `automationWarnings` recorded for each appearance identify
+XCTest animation timeouts and keyboard setup prompts by test. Check these
+even when all assertions passed. A timeout while waiting for system
+animations cannot measure a control’s frame latency.
 
 ## Inspect native interactions
 
@@ -90,10 +108,10 @@ The test uses the document browser on a fresh simulator for each family.
 The [command scenes](CommandPage.swift) use the standard commands on the
 catalog's `WindowGroup`. Run these four cases together to check focus,
 selection, panel visibility and toolbar customization without changing the
-clipboard. For a run that includes the panel or document scene case, the runner
-saves the light results and
-reinstalls the catalog app on its disposable simulator before dark mode.
-This prevents the previous inspector layout or document from carrying into the next run.
+clipboard. After a panel run the runner reinstalls the catalog for dark
+mode to clear the inspector layout. If the suite includes the document scene,
+it starts a new disposable simulator for dark mode. An app reinstall alone
+can leave the previous document in the system browser.
 
 ```sh
 for family in iPhone iPad
@@ -127,6 +145,23 @@ The exporter preserves the Xcode bundles and writes files such as
 outside that index. Open either bundle in Xcode to inspect other attachments
 and diagnose failures.
 
+To compare the first attempt with a later run, set `phone` and `tablet`
+to the page folders. Use `phoneTests` and `tabletTests` for the original
+XCTest folders and `phoneRetry` and `tabletRetry` for the repeats.
+
+```sh
+python3 scripts/review-catalog.py --catalog "$phone" --catalog "$tablet" \
+  --interactions "$phoneTests/interactions.json" --interactions "$tabletTests/interactions.json" \
+  --recheck "$phoneRetry/interactions.json" "$tabletRetry/interactions.json" \
+  --output target/catalog-review.html
+```
+
+Open the HTML file locally. Select **Incomplete or failed XCTest** to
+find gaps in the first run. **Cases run again** shows entries with a
+repeat. The state picker labels the later images separately. Add another
+`--recheck` for each subsequent group of receipts. The viewer links to
+the original PNGs, so keep the folders beside the report.
+
 ### Measure the linear indicators
 
 Run `testIndicatorUpdates` or the full interaction suite with `--screenshots`.
@@ -148,6 +183,10 @@ rounding. Its gauge is circular and falls outside this check. Color samples
 use channel medians from 6 × 2 pt patches to limit the effect of dithering.
 
 ## Read the 27.3 results
+
+The [0.3 rerun](../../evidence/interaction/apple-27/catalog/0.3/README.md)
+includes first-attempt failures and the focused reruns that followed.
+The counts below refer to the earlier combined baseline.
 
 The [iPhone 17](../../evidence/interaction/apple-27/catalog/iPhone.json) and
 [iPad A16](../../evidence/interaction/apple-27/catalog/iPad.json) receipts
@@ -323,8 +362,13 @@ Focus animations and other field styles remain open.
 ### Keyboard and window behavior
 
 XCTest sends keys to the active simulator app. The simulator sometimes
-ignored the first shortcut during calibration. The editor and panel cases send
-an unmodified right arrow before focusing an editor or opening a panel.
+ignored the first shortcut during calibration. The current panel test waits
+for the detail pane, sends an unmodified right arrow, resets the layout
+and pins a stop before the shortcut. The editor tests send the same arrow
+after the opening tap on iPhone. On iPad they attach the keyboard before
+focusing. If the English (United States) Keyboard Detected prompt
+appears, the test chooses Not Now. A separate multilingual introduction
+can still delay XCTest while the editor is focused.
 The tests check each shortcut on its first attempt after that setup.
 
 Command-Z and Shift-Command-Z changed the field binding in both

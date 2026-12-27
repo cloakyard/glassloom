@@ -172,6 +172,10 @@ def catalog_results(files):
                         or info.get("appearance") != mode or not re.match(r"^(?:Version )?27\.", info.get("os", ""))):
                     status = "Unmatched conditions"
                 result = dict(test=name, page=plan["page"], status=status, os=info.get("os"))
+                if warnings := report.get("automationWarnings", {}).get(name):
+                    result["automationWarnings"] = warnings
+                if locale := data.get("simulatorLocale"):
+                    result["simulatorLocale"] = locale
                 for component in plan["targets"]:
                     device = records.setdefault(component, {}).setdefault(platform, {})
                     if mode in device:
@@ -183,7 +187,7 @@ def catalog_results(files):
         for modes in platforms.values():
             case = next(iter(modes.values()))
             for mode in ("light", "dark"):
-                modes.setdefault(mode, dict(case, status="Missing", os=None))
+                modes.setdefault(mode, dict(test=case["test"], page=case["page"], status="Missing", os=None))
     return records
 
 
