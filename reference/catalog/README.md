@@ -424,9 +424,10 @@ slider starts at 50%. Six delays start on the thumb, six on the bare track
 before lift. All tests use simulated touch in portrait on 27.3 (24C64).
 
 Each row pairs XCTest's requested `holdMs` with observed `UITouch` timestamps.
-Only this timing fixture adds a window observer. It cannot win recognition,
-block another recognizer or delay touch delivery. The observer records the
-initial point, travel and timestamps without writing a control value.
+This timing fixture and the starting-point comparisons below use a window
+observer. It cannot win recognition, block another recognizer or delay
+touch delivery. It records the initial point, travel and timestamps
+without writing a control value.
 `contact.at1Ms`, `at10Ms` and `at17Ms` give elapsed time to the first delivered
 move reaching each distance. A single event can cross several distances.
 `contact.origin` is in seconds on the device's uptime clock.
@@ -463,6 +464,82 @@ the page still at 100 ms. At 600 pt/s the six scrolling contacts reached
 10 pt in 117–133 ms. The other six reached 10 pt at 150 ms.
 This is consistent with competition between elapsed time and distance
 traveled. It does not establish a precise timer or a fixed minimum distance.
+
+#### Where does the contact start?
+
+These two supplemental cases use the same three controls and scroll view.
+Each case records 16 contacts per device and appearance, with a screenshot
+after each release. The standard catalog still counts each control once.
+
+```sh
+for family in iPhone iPad; do
+  ./scripts/compare-catalog "$family" --scroll-origins --screenshots
+  ./scripts/compare-catalog "$family" --scroll-distance --screenshots
+done
+```
+
+The switch starts off for a contact on its exposed right side at 75% of
+the width. XCTest taps it on before a contact on the exposed left at 25%.
+The picker starts on Mid, with Near and Far centered at 1/6 and 5/6 of
+the width. Drags travel at a requested 300 pt/s and pause for 550 ms at
+the endpoint. A tap uses the XCTest tap gesture. Its `holdMs` of zero
+means no requested pause. Read the delivered duration in `contact.endMs`.
+
+The `events` array lists SwiftUI changes observed during the measured
+contact through the settled readback. `setup` and `resetEvents` list
+changes from separate taps. The tests check that the switch is off, the
+picker is on Mid, the slider is at 50% and the page is back at the top
+before the next trial. Changes in the visible counters include all three
+groups. A release frame cannot establish when the glass began moving.
+
+The [iPhone](../../evidence/interaction/apple-27/catalog/scroll-origins/iPhone.json)
+and [iPad](../../evidence/interaction/apple-27/catalog/scroll-origins/iPad.json)
+recordings use simulated portrait touch on 27.3 (24C64). Both appearances
+gave the following results in the first 16 contacts.
+
+| Start and motion | Switch | Segmented picker |
+| --- | --- | --- |
+| Exposed side or unselected segment, 80 ms then 148 pt up | Page moved, value stayed put | Page moved, Mid stayed selected |
+| Same start, 720 ms then 148 pt up | Page held, value flipped | Page held, Mid stayed selected |
+| Same start, 450 ms then across | Flipped even when released over the original thumb | Selected the opposite outer segment |
+| Thumb or Mid, 450 ms then 96 pt sideways and 148 pt up | Flipped toward the other side | Selected Near to the left and Far to the right |
+
+Across the four runs, 40 of 64 contacts changed a binding once. The 16
+early vertical drags moved the page 138 pt on iPhone and 131–135.5 pt
+on iPad. Each reached 10 pt of travel about 133 ms after touch down.
+The eight held vertical drags over an unselected segment left both the
+page and the selection unchanged.
+
+The second 16 contacts on [iPhone](../../evidence/interaction/apple-27/catalog/scroll-origins/iPhone-distance.json)
+and [iPad](../../evidence/interaction/apple-27/catalog/scroll-origins/iPad-distance.json)
+compare shorter holds, travel and taps. The switch flipped once in each
+direction for an 80 ms crossing and a tap. After 450 ms it also flipped
+when released 5% inside the opposite edge or after traveling 96 pt,
+roughly 50 pt beyond that edge. Crossing between the two outer segments
+at 80 ms selected the opposite segment. A tap or a 20 pt slide toward
+Mid at either 80 or 450 ms selected the segment where contact began.
+All 64 of these contacts changed a binding once and left the page still.
+The 16 taps lasted about 66–67 ms. Across both cases, XCTest used
+32 setup taps and 96 recovery gestures outside the 128 measured contacts.
+
+With `--screenshots`, both cases write `selection.json`. Each entry in the
+[release samples](../../evidence/interaction/apple-27/catalog/scroll-origins/selection)
+lists median RGB values from 2 pt squares, left to right. The script adjusts
+the sample height by measured scroll and checks the switch at 25% and 75%
+of its width. It samples each segment at 72% of its own width to avoid
+the text. The brightest sample must match the binding. The test only
+checks selection position on this fixture. Repeat the check with
+`./scripts/compare-catalog --extract-screenshots "$run"` using a retained
+Xcode result directory.
+
+The [iPhone calibration](../../evidence/interaction/apple-27/catalog/scroll-origins/calibration.json)
+failed in light and dark when a tap on Near left Mid selected. Publishing
+the touch timestamp on the enclosing view at lift interfered with picker
+selection. A first-contact tap also failed after an extra 650 ms of
+settling. Delaying publication restored the tap. The final fixture stores
+timestamps in an independent child view so it can report them immediately.
+Both cases were rerun with that change. Use the calibration only to diagnose
+the observer.
 
 ### First shortcut on a fresh launch
 

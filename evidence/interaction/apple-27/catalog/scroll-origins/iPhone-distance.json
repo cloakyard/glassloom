@@ -1,0 +1,1627 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testScrollDistance": {
+      "page": "tracking",
+      "targets": {
+        "Toggle": "compare tap, fast crossing, opposite edge and outside release from a bare rail",
+        "Picker": "compare tap, fast crossing and short drags within an unselected segment",
+        "ScrollView": "verify stable position after horizontal contacts"
+      }
+    }
+  },
+  "modes": {
+    "light": {
+      "tests": {
+        "testScrollDistance": "Passed"
+      },
+      "pages": {
+        "tracking": {
+          "appearance": "light",
+          "reduceMotion": false,
+          "page": "tracking",
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "width": 402,
+          "platform": "iOS",
+          "presented": false,
+          "scale": 3,
+          "increaseContrast": false,
+          "height": 874,
+          "windowSample": 1
+        }
+      },
+      "conditions": {
+        "testScrollDistance": {
+          "appearance": "light",
+          "reduceMotion": false,
+          "page": "tracking",
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "width": 402,
+          "platform": "iOS",
+          "presented": false,
+          "scale": 3,
+          "increaseContrast": false,
+          "height": 874,
+          "windowSample": 1
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "tracking": [
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "OffRail left 80 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 99.4298333353072,
+            "at10Ms": 133.33333333503106,
+            "at17Ms": 166.66666666787933,
+            "dxPt": -30.333333333333314,
+            "endMs": 750,
+            "origin": 20835.887042125,
+            "travelPt": 0,
+            "x": 216.33333333333331,
+            "y": 371
+          },
+          "control": "Toggle",
+          "events": [
+            "On"
+          ],
+          "finalCounts": "Changes 1, edits 0/0",
+          "frame": [
+            170.66666666666666,
+            357,
+            61,
+            28
+          ],
+          "from": [
+            216.41666666666666,
+            371
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 0, edits 0/0",
+          "phase": "left",
+          "reset": [
+            "Tap switch"
+          ],
+          "resetCounts": "Changes 2, edits 0/0",
+          "resetEvents": [
+            "Off"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            185.91666666666666,
+            371
+          ],
+          "zone": "OffRail"
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "OffRail edge 450 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 466.66666666715173,
+            "at10Ms": 500,
+            "at17Ms": 516.6666666700621,
+            "dxPt": -42.66666666666666,
+            "endMs": 1150.0000000014552,
+            "origin": 20840.225659916665,
+            "travelPt": 0,
+            "x": 216.33333333333331,
+            "y": 371
+          },
+          "control": "Toggle",
+          "events": [
+            "On"
+          ],
+          "finalCounts": "Changes 3, edits 0/0",
+          "frame": [
+            170.66666666666666,
+            357,
+            61,
+            28
+          ],
+          "from": [
+            216.41666666666666,
+            371
+          ],
+          "holdMs": 450,
+          "initialCounts": "Changes 2, edits 0/0",
+          "phase": "edge",
+          "reset": [
+            "Tap switch"
+          ],
+          "resetCounts": "Changes 4, edits 0/0",
+          "resetEvents": [
+            "Off"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            173.71666666666667,
+            371
+          ],
+          "zone": "OffRail"
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "OffRail beyond 450 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 465.71870833213325,
+            "at10Ms": 500,
+            "at17Ms": 516.6666666664241,
+            "dxPt": -95.99999999999999,
+            "endMs": 1333.3333333321207,
+            "origin": 20844.917069791667,
+            "travelPt": 0,
+            "x": 216.33333333333331,
+            "y": 371
+          },
+          "control": "Toggle",
+          "events": [
+            "On"
+          ],
+          "finalCounts": "Changes 5, edits 0/0",
+          "frame": [
+            170.66666666666666,
+            357,
+            61,
+            28
+          ],
+          "from": [
+            216.41666666666666,
+            371
+          ],
+          "holdMs": 450,
+          "initialCounts": "Changes 4, edits 0/0",
+          "phase": "beyond",
+          "reset": [
+            "Tap switch"
+          ],
+          "resetCounts": "Changes 6, edits 0/0",
+          "resetEvents": [
+            "Off"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            120.41666666666666,
+            371
+          ],
+          "zone": "OffRail"
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "OffRail tap 0 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "dxPt": 0,
+            "endMs": 66.66666666569654,
+            "origin": 20849.790880708333,
+            "travelPt": 0,
+            "x": 216.33333333333331,
+            "y": 371
+          },
+          "control": "Toggle",
+          "events": [
+            "On"
+          ],
+          "finalCounts": "Changes 7, edits 0/0",
+          "frame": [
+            170.66666666666666,
+            357,
+            61,
+            28
+          ],
+          "from": [
+            216.41666666666666,
+            371
+          ],
+          "holdMs": 0,
+          "initialCounts": "Changes 6, edits 0/0",
+          "phase": "tap",
+          "reset": [
+            "Tap switch"
+          ],
+          "resetCounts": "Changes 8, edits 0/0",
+          "resetEvents": [
+            "Off"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            216.41666666666666,
+            371
+          ],
+          "zone": "OffRail"
+        },
+        {
+          "after": "Alerts 0, range 2, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "Near right 80 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 99.99999999854481,
+            "at10Ms": 133.33333333139308,
+            "at17Ms": 166.66666666424135,
+            "dxPt": 192,
+            "endMs": 1299.9999999992724,
+            "origin": 20853.634274291668,
+            "travelPt": 0,
+            "x": 105,
+            "y": 440.66666666666663
+          },
+          "control": "Picker",
+          "events": [
+            "Far"
+          ],
+          "finalCounts": "Changes 9, edits 0/0",
+          "frame": [
+            57,
+            425,
+            288,
+            31
+          ],
+          "from": [
+            105,
+            440.5
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 8, edits 0/0",
+          "phase": "right",
+          "reset": [
+            "Tap Mid"
+          ],
+          "resetCounts": "Changes 10, edits 0/0",
+          "resetEvents": [
+            "Mid"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            297,
+            440.5
+          ],
+          "zone": "Near"
+        },
+        {
+          "after": "Alerts 0, range 0, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "Near within 80 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 99.99999999854481,
+            "at10Ms": 116.66666666496894,
+            "at17Ms": 150.0000000014552,
+            "dxPt": 20,
+            "endMs": 700.0000000007276,
+            "origin": 20859.04783675,
+            "travelPt": 0,
+            "x": 105,
+            "y": 440.66666666666663
+          },
+          "control": "Picker",
+          "events": [
+            "Near"
+          ],
+          "finalCounts": "Changes 11, edits 0/0",
+          "frame": [
+            57,
+            425,
+            288,
+            31
+          ],
+          "from": [
+            105,
+            440.5
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 10, edits 0/0",
+          "phase": "within",
+          "reset": [
+            "Tap Mid"
+          ],
+          "resetCounts": "Changes 12, edits 0/0",
+          "resetEvents": [
+            "Mid"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            125,
+            440.5
+          ],
+          "zone": "Near"
+        },
+        {
+          "after": "Alerts 0, range 0, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "Near within 450 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 466.66666666351375,
+            "at10Ms": 483.3333333299379,
+            "at17Ms": 516.6666666664241,
+            "dxPt": 20,
+            "endMs": 1099.9999999985448,
+            "origin": 20863.899350583335,
+            "travelPt": 0,
+            "x": 105,
+            "y": 440.66666666666663
+          },
+          "control": "Picker",
+          "events": [
+            "Near"
+          ],
+          "finalCounts": "Changes 13, edits 0/0",
+          "frame": [
+            57,
+            425,
+            288,
+            31
+          ],
+          "from": [
+            105,
+            440.5
+          ],
+          "holdMs": 450,
+          "initialCounts": "Changes 12, edits 0/0",
+          "phase": "within",
+          "reset": [
+            "Tap Mid"
+          ],
+          "resetCounts": "Changes 14, edits 0/0",
+          "resetEvents": [
+            "Mid"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            125,
+            440.5
+          ],
+          "zone": "Near"
+        },
+        {
+          "after": "Alerts 0, range 0, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "Near tap 0 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "dxPt": 0,
+            "endMs": 66.66666666933452,
+            "origin": 20869.0947015,
+            "travelPt": 0,
+            "x": 105,
+            "y": 440.66666666666663
+          },
+          "control": "Picker",
+          "events": [
+            "Near"
+          ],
+          "finalCounts": "Changes 15, edits 0/0",
+          "frame": [
+            57,
+            425,
+            288,
+            31
+          ],
+          "from": [
+            105,
+            440.5
+          ],
+          "holdMs": 0,
+          "initialCounts": "Changes 14, edits 0/0",
+          "phase": "tap",
+          "reset": [
+            "Tap Mid"
+          ],
+          "resetCounts": "Changes 16, edits 0/0",
+          "resetEvents": [
+            "Mid"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            105,
+            440.5
+          ],
+          "zone": "Near"
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "OnRail right 80 ms",
+          "before": "Alerts 1, range 1, level 50",
+          "contact": {
+            "at1Ms": 99.99999999854481,
+            "at10Ms": 133.33333333503106,
+            "at17Ms": 150.0000000014552,
+            "dxPt": 30.333333333333314,
+            "endMs": 749.7524166683434,
+            "origin": 20874.924477208333,
+            "travelPt": 0,
+            "x": 186,
+            "y": 371
+          },
+          "control": "Toggle",
+          "events": [
+            "Off"
+          ],
+          "finalCounts": "Changes 18, edits 0/0",
+          "frame": [
+            170.66666666666666,
+            357,
+            61,
+            28
+          ],
+          "from": [
+            185.91666666666666,
+            371
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 17, edits 0/0",
+          "phase": "right",
+          "reset": [],
+          "resetCounts": "Changes 18, edits 0/0",
+          "resetEvents": [],
+          "scrollPt": 0,
+          "setup": [
+            "On"
+          ],
+          "to": [
+            216.41666666666666,
+            371
+          ],
+          "zone": "OnRail"
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "OnRail edge 450 ms",
+          "before": "Alerts 1, range 1, level 50",
+          "contact": {
+            "at1Ms": 466.66666666715173,
+            "at10Ms": 500,
+            "at17Ms": 516.3859583335579,
+            "dxPt": 42.66666666666666,
+            "endMs": 1149.9999999978172,
+            "origin": 20879.22469025,
+            "travelPt": 0,
+            "x": 186,
+            "y": 371
+          },
+          "control": "Toggle",
+          "events": [
+            "Off"
+          ],
+          "finalCounts": "Changes 20, edits 0/0",
+          "frame": [
+            170.66666666666666,
+            357,
+            61,
+            28
+          ],
+          "from": [
+            185.91666666666666,
+            371
+          ],
+          "holdMs": 450,
+          "initialCounts": "Changes 19, edits 0/0",
+          "phase": "edge",
+          "reset": [],
+          "resetCounts": "Changes 20, edits 0/0",
+          "resetEvents": [],
+          "scrollPt": 0,
+          "setup": [
+            "On"
+          ],
+          "to": [
+            228.61666666666665,
+            371
+          ],
+          "zone": "OnRail"
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "OnRail beyond 450 ms",
+          "before": "Alerts 1, range 1, level 50",
+          "contact": {
+            "at1Ms": 466.66666666715173,
+            "at10Ms": 500,
+            "at17Ms": 516.6666666664241,
+            "dxPt": 96,
+            "endMs": 1333.3333333321207,
+            "origin": 20883.90559925,
+            "travelPt": 0,
+            "x": 186,
+            "y": 371
+          },
+          "control": "Toggle",
+          "events": [
+            "Off"
+          ],
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            170.66666666666666,
+            357,
+            61,
+            28
+          ],
+          "from": [
+            185.91666666666666,
+            371
+          ],
+          "holdMs": 450,
+          "initialCounts": "Changes 21, edits 0/0",
+          "phase": "beyond",
+          "reset": [],
+          "resetCounts": "Changes 22, edits 0/0",
+          "resetEvents": [],
+          "scrollPt": 0,
+          "setup": [
+            "On"
+          ],
+          "to": [
+            281.91666666666663,
+            371
+          ],
+          "zone": "OnRail"
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "OnRail tap 0 ms",
+          "before": "Alerts 1, range 1, level 50",
+          "contact": {
+            "dxPt": 0,
+            "endMs": 66.66666666569654,
+            "origin": 20888.763764,
+            "travelPt": 0,
+            "x": 186,
+            "y": 371
+          },
+          "control": "Toggle",
+          "events": [
+            "Off"
+          ],
+          "finalCounts": "Changes 24, edits 0/0",
+          "frame": [
+            170.66666666666666,
+            357,
+            61,
+            28
+          ],
+          "from": [
+            185.91666666666666,
+            371
+          ],
+          "holdMs": 0,
+          "initialCounts": "Changes 23, edits 0/0",
+          "phase": "tap",
+          "reset": [],
+          "resetCounts": "Changes 24, edits 0/0",
+          "resetEvents": [],
+          "scrollPt": 0,
+          "setup": [
+            "On"
+          ],
+          "to": [
+            185.91666666666666,
+            371
+          ],
+          "zone": "OnRail"
+        },
+        {
+          "after": "Alerts 0, range 0, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "Far left 80 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 100.00000000218279,
+            "at10Ms": 133.33333333503106,
+            "at17Ms": 166.66666666787933,
+            "dxPt": -192,
+            "endMs": 1283.3333333328483,
+            "origin": 20890.979097166666,
+            "travelPt": 0,
+            "x": 297,
+            "y": 440.66666666666663
+          },
+          "control": "Picker",
+          "events": [
+            "Near"
+          ],
+          "finalCounts": "Changes 25, edits 0/0",
+          "frame": [
+            57,
+            425,
+            288,
+            31
+          ],
+          "from": [
+            297,
+            440.5
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 24, edits 0/0",
+          "phase": "left",
+          "reset": [
+            "Tap Mid"
+          ],
+          "resetCounts": "Changes 26, edits 0/0",
+          "resetEvents": [
+            "Mid"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            104.99999999999997,
+            440.5
+          ],
+          "zone": "Far"
+        },
+        {
+          "after": "Alerts 0, range 2, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "Far within 80 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 100.00000000218279,
+            "at10Ms": 116.66666666860692,
+            "at17Ms": 150.0000000014552,
+            "dxPt": -20,
+            "endMs": 699.3532500018773,
+            "origin": 20896.392162875,
+            "travelPt": 0,
+            "x": 297,
+            "y": 440.66666666666663
+          },
+          "control": "Picker",
+          "events": [
+            "Far"
+          ],
+          "finalCounts": "Changes 27, edits 0/0",
+          "frame": [
+            57,
+            425,
+            288,
+            31
+          ],
+          "from": [
+            297,
+            440.5
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 26, edits 0/0",
+          "phase": "within",
+          "reset": [
+            "Tap Mid"
+          ],
+          "resetCounts": "Changes 28, edits 0/0",
+          "resetEvents": [
+            "Mid"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            277,
+            440.5
+          ],
+          "zone": "Far"
+        },
+        {
+          "after": "Alerts 0, range 2, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "Far within 450 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 466.66666666715173,
+            "at10Ms": 483.33333333357587,
+            "at17Ms": 516.6666666664241,
+            "dxPt": -20,
+            "endMs": 1100.0000000021828,
+            "origin": 20901.256951333333,
+            "travelPt": 0,
+            "x": 297,
+            "y": 440.66666666666663
+          },
+          "control": "Picker",
+          "events": [
+            "Far"
+          ],
+          "finalCounts": "Changes 29, edits 0/0",
+          "frame": [
+            57,
+            425,
+            288,
+            31
+          ],
+          "from": [
+            297,
+            440.5
+          ],
+          "holdMs": 450,
+          "initialCounts": "Changes 28, edits 0/0",
+          "phase": "within",
+          "reset": [
+            "Tap Mid"
+          ],
+          "resetCounts": "Changes 30, edits 0/0",
+          "resetEvents": [
+            "Mid"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            277,
+            440.5
+          ],
+          "zone": "Far"
+        },
+        {
+          "after": "Alerts 0, range 2, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "Far tap 0 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "dxPt": 0,
+            "endMs": 66.66666666569654,
+            "origin": 20906.582249291667,
+            "travelPt": 0,
+            "x": 297,
+            "y": 440.66666666666663
+          },
+          "control": "Picker",
+          "events": [
+            "Far"
+          ],
+          "finalCounts": "Changes 31, edits 0/0",
+          "frame": [
+            57,
+            425,
+            288,
+            31
+          ],
+          "from": [
+            297,
+            440.5
+          ],
+          "holdMs": 0,
+          "initialCounts": "Changes 30, edits 0/0",
+          "phase": "tap",
+          "reset": [
+            "Tap Mid"
+          ],
+          "resetCounts": "Changes 32, edits 0/0",
+          "resetEvents": [
+            "Mid"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            297,
+            440.5
+          ],
+          "zone": "Far"
+        }
+      ]
+    },
+    "dark": {
+      "tests": {
+        "testScrollDistance": "Passed"
+      },
+      "pages": {
+        "tracking": {
+          "presented": false,
+          "platform": "iOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "width": 402,
+          "scale": 3,
+          "windowSample": 1,
+          "appearance": "dark",
+          "height": 874,
+          "page": "tracking"
+        }
+      },
+      "conditions": {
+        "testScrollDistance": {
+          "presented": false,
+          "platform": "iOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "width": 402,
+          "scale": 3,
+          "windowSample": 1,
+          "appearance": "dark",
+          "height": 874,
+          "page": "tracking"
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "tracking": [
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "OffRail left 80 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 99.99999999854481,
+            "at10Ms": 133.33333333139308,
+            "at17Ms": 149.9999999978172,
+            "dxPt": -30.333333333333314,
+            "endMs": 750,
+            "origin": 20918.489750166667,
+            "travelPt": 0,
+            "x": 216.33333333333331,
+            "y": 371
+          },
+          "control": "Toggle",
+          "events": [
+            "On"
+          ],
+          "finalCounts": "Changes 1, edits 0/0",
+          "frame": [
+            170.66666666666666,
+            357,
+            61,
+            28
+          ],
+          "from": [
+            216.41666666666666,
+            371
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 0, edits 0/0",
+          "phase": "left",
+          "reset": [
+            "Tap switch"
+          ],
+          "resetCounts": "Changes 2, edits 0/0",
+          "resetEvents": [
+            "Off"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            185.91666666666666,
+            371
+          ],
+          "zone": "OffRail"
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "OffRail edge 450 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 466.66666666715173,
+            "at10Ms": 500,
+            "at17Ms": 516.6666666664241,
+            "dxPt": -42.66666666666666,
+            "endMs": 1150.0000000014552,
+            "origin": 20922.823134666665,
+            "travelPt": 0,
+            "x": 216.33333333333331,
+            "y": 371
+          },
+          "control": "Toggle",
+          "events": [
+            "On"
+          ],
+          "finalCounts": "Changes 3, edits 0/0",
+          "frame": [
+            170.66666666666666,
+            357,
+            61,
+            28
+          ],
+          "from": [
+            216.41666666666666,
+            371
+          ],
+          "holdMs": 450,
+          "initialCounts": "Changes 2, edits 0/0",
+          "phase": "edge",
+          "reset": [
+            "Tap switch"
+          ],
+          "resetCounts": "Changes 4, edits 0/0",
+          "resetEvents": [
+            "Off"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            173.71666666666667,
+            371
+          ],
+          "zone": "OffRail"
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "OffRail beyond 450 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 466.66666666715173,
+            "at10Ms": 499.8882500003674,
+            "at17Ms": 533.3333333364862,
+            "dxPt": -95.99999999999999,
+            "endMs": 1333.3333333357587,
+            "origin": 20927.64359158333,
+            "travelPt": 0,
+            "x": 216.33333333333331,
+            "y": 371
+          },
+          "control": "Toggle",
+          "events": [
+            "On"
+          ],
+          "finalCounts": "Changes 5, edits 0/0",
+          "frame": [
+            170.66666666666666,
+            357,
+            61,
+            28
+          ],
+          "from": [
+            216.41666666666666,
+            371
+          ],
+          "holdMs": 450,
+          "initialCounts": "Changes 4, edits 0/0",
+          "phase": "beyond",
+          "reset": [
+            "Tap switch"
+          ],
+          "resetCounts": "Changes 6, edits 0/0",
+          "resetEvents": [
+            "Off"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            120.41666666666666,
+            371
+          ],
+          "zone": "OffRail"
+        },
+        {
+          "after": "Alerts 1, range 1, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "OffRail tap 0 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "dxPt": 0,
+            "endMs": 66.66666666569654,
+            "origin": 20932.499835375,
+            "travelPt": 0,
+            "x": 216.33333333333331,
+            "y": 371
+          },
+          "control": "Toggle",
+          "events": [
+            "On"
+          ],
+          "finalCounts": "Changes 7, edits 0/0",
+          "frame": [
+            170.66666666666666,
+            357,
+            61,
+            28
+          ],
+          "from": [
+            216.41666666666666,
+            371
+          ],
+          "holdMs": 0,
+          "initialCounts": "Changes 6, edits 0/0",
+          "phase": "tap",
+          "reset": [
+            "Tap switch"
+          ],
+          "resetCounts": "Changes 8, edits 0/0",
+          "resetEvents": [
+            "Off"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            216.41666666666666,
+            371
+          ],
+          "zone": "OffRail"
+        },
+        {
+          "after": "Alerts 0, range 2, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "Near right 80 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 100.00000000218279,
+            "at10Ms": 133.33333333503106,
+            "at17Ms": 166.66666666787933,
+            "dxPt": 192,
+            "endMs": 1300.0000000029104,
+            "origin": 20936.331833916665,
+            "travelPt": 0,
+            "x": 105,
+            "y": 440.66666666666663
+          },
+          "control": "Picker",
+          "events": [
+            "Far"
+          ],
+          "finalCounts": "Changes 9, edits 0/0",
+          "frame": [
+            57,
+            425,
+            288,
+            31
+          ],
+          "from": [
+            105,
+            440.5
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 8, edits 0/0",
+          "phase": "right",
+          "reset": [
+            "Tap Mid"
+          ],
+          "resetCounts": "Changes 10, edits 0/0",
+          "resetEvents": [
+            "Mid"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            297,
+            440.5
+          ],
+          "zone": "Near"
+        },
+        {
+          "after": "Alerts 0, range 0, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "Near within 80 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 99.99999999854481,
+            "at10Ms": 116.66666666496894,
+            "at17Ms": 149.9999999978172,
+            "dxPt": 20,
+            "endMs": 700.0000000007276,
+            "origin": 20941.771593875,
+            "travelPt": 0,
+            "x": 105,
+            "y": 440.66666666666663
+          },
+          "control": "Picker",
+          "events": [
+            "Near"
+          ],
+          "finalCounts": "Changes 11, edits 0/0",
+          "frame": [
+            57,
+            425,
+            288,
+            31
+          ],
+          "from": [
+            105,
+            440.5
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 10, edits 0/0",
+          "phase": "within",
+          "reset": [
+            "Tap Mid"
+          ],
+          "resetCounts": "Changes 12, edits 0/0",
+          "resetEvents": [
+            "Mid"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            125,
+            440.5
+          ],
+          "zone": "Near"
+        },
+        {
+          "after": "Alerts 0, range 0, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "Near within 450 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 466.66666666715173,
+            "at10Ms": 482.5272500020219,
+            "at17Ms": 516.6666666664241,
+            "dxPt": 20,
+            "endMs": 1100.0000000021828,
+            "origin": 20946.667591125,
+            "travelPt": 0,
+            "x": 105,
+            "y": 440.66666666666663
+          },
+          "control": "Picker",
+          "events": [
+            "Near"
+          ],
+          "finalCounts": "Changes 13, edits 0/0",
+          "frame": [
+            57,
+            425,
+            288,
+            31
+          ],
+          "from": [
+            105,
+            440.5
+          ],
+          "holdMs": 450,
+          "initialCounts": "Changes 12, edits 0/0",
+          "phase": "within",
+          "reset": [
+            "Tap Mid"
+          ],
+          "resetCounts": "Changes 14, edits 0/0",
+          "resetEvents": [
+            "Mid"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            125,
+            440.5
+          ],
+          "zone": "Near"
+        },
+        {
+          "after": "Alerts 0, range 0, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "Near tap 0 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "dxPt": 0,
+            "endMs": 66.66666666933452,
+            "origin": 20951.89065725,
+            "travelPt": 0,
+            "x": 105,
+            "y": 440.66666666666663
+          },
+          "control": "Picker",
+          "events": [
+            "Near"
+          ],
+          "finalCounts": "Changes 15, edits 0/0",
+          "frame": [
+            57,
+            425,
+            288,
+            31
+          ],
+          "from": [
+            105,
+            440.5
+          ],
+          "holdMs": 0,
+          "initialCounts": "Changes 14, edits 0/0",
+          "phase": "tap",
+          "reset": [
+            "Tap Mid"
+          ],
+          "resetCounts": "Changes 16, edits 0/0",
+          "resetEvents": [
+            "Mid"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            105,
+            440.5
+          ],
+          "zone": "Near"
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "OnRail right 80 ms",
+          "before": "Alerts 1, range 1, level 50",
+          "contact": {
+            "at1Ms": 99.99999999854481,
+            "at10Ms": 133.33333333503106,
+            "at17Ms": 150.0000000014552,
+            "dxPt": 30.333333333333314,
+            "endMs": 750,
+            "origin": 20957.723837916667,
+            "travelPt": 0,
+            "x": 186,
+            "y": 371
+          },
+          "control": "Toggle",
+          "events": [
+            "Off"
+          ],
+          "finalCounts": "Changes 18, edits 0/0",
+          "frame": [
+            170.66666666666666,
+            357,
+            61,
+            28
+          ],
+          "from": [
+            185.91666666666666,
+            371
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 17, edits 0/0",
+          "phase": "right",
+          "reset": [],
+          "resetCounts": "Changes 18, edits 0/0",
+          "resetEvents": [],
+          "scrollPt": 0,
+          "setup": [
+            "On"
+          ],
+          "to": [
+            216.41666666666666,
+            371
+          ],
+          "zone": "OnRail"
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "OnRail edge 450 ms",
+          "before": "Alerts 1, range 1, level 50",
+          "contact": {
+            "at1Ms": 482.76425000221934,
+            "at10Ms": 500,
+            "at17Ms": 533.3333333364862,
+            "dxPt": 42.66666666666666,
+            "endMs": 1149.146625000867,
+            "origin": 20961.99741345833,
+            "travelPt": 0,
+            "x": 186,
+            "y": 371
+          },
+          "control": "Toggle",
+          "events": [
+            "Off"
+          ],
+          "finalCounts": "Changes 20, edits 0/0",
+          "frame": [
+            170.66666666666666,
+            357,
+            61,
+            28
+          ],
+          "from": [
+            185.91666666666666,
+            371
+          ],
+          "holdMs": 450,
+          "initialCounts": "Changes 19, edits 0/0",
+          "phase": "edge",
+          "reset": [],
+          "resetCounts": "Changes 20, edits 0/0",
+          "resetEvents": [],
+          "scrollPt": 0,
+          "setup": [
+            "On"
+          ],
+          "to": [
+            228.61666666666665,
+            371
+          ],
+          "zone": "OnRail"
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "OnRail beyond 450 ms",
+          "before": "Alerts 1, range 1, level 50",
+          "contact": {
+            "at1Ms": 466.66666666351375,
+            "at10Ms": 500,
+            "at17Ms": 516.6666666664241,
+            "dxPt": 96,
+            "endMs": 1333.3333333321207,
+            "origin": 20966.657313583335,
+            "travelPt": 0,
+            "x": 186,
+            "y": 371
+          },
+          "control": "Toggle",
+          "events": [
+            "Off"
+          ],
+          "finalCounts": "Changes 22, edits 0/0",
+          "frame": [
+            170.66666666666666,
+            357,
+            61,
+            28
+          ],
+          "from": [
+            185.91666666666666,
+            371
+          ],
+          "holdMs": 450,
+          "initialCounts": "Changes 21, edits 0/0",
+          "phase": "beyond",
+          "reset": [],
+          "resetCounts": "Changes 22, edits 0/0",
+          "resetEvents": [],
+          "scrollPt": 0,
+          "setup": [
+            "On"
+          ],
+          "to": [
+            281.91666666666663,
+            371
+          ],
+          "zone": "OnRail"
+        },
+        {
+          "after": "Alerts 0, range 1, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "OnRail tap 0 ms",
+          "before": "Alerts 1, range 1, level 50",
+          "contact": {
+            "dxPt": 0,
+            "endMs": 66.66666666569654,
+            "origin": 20971.48719,
+            "travelPt": 0,
+            "x": 186,
+            "y": 371
+          },
+          "control": "Toggle",
+          "events": [
+            "Off"
+          ],
+          "finalCounts": "Changes 24, edits 0/0",
+          "frame": [
+            170.66666666666666,
+            357,
+            61,
+            28
+          ],
+          "from": [
+            185.91666666666666,
+            371
+          ],
+          "holdMs": 0,
+          "initialCounts": "Changes 23, edits 0/0",
+          "phase": "tap",
+          "reset": [],
+          "resetCounts": "Changes 24, edits 0/0",
+          "resetEvents": [],
+          "scrollPt": 0,
+          "setup": [
+            "On"
+          ],
+          "to": [
+            185.91666666666666,
+            371
+          ],
+          "zone": "OnRail"
+        },
+        {
+          "after": "Alerts 0, range 0, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "Far left 80 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 99.99999999854481,
+            "at10Ms": 133.33333333139308,
+            "at17Ms": 166.66666666424135,
+            "dxPt": -192,
+            "endMs": 1283.3333333328483,
+            "origin": 20973.675117083334,
+            "travelPt": 0,
+            "x": 297,
+            "y": 440.66666666666663
+          },
+          "control": "Picker",
+          "events": [
+            "Near"
+          ],
+          "finalCounts": "Changes 25, edits 0/0",
+          "frame": [
+            57,
+            425,
+            288,
+            31
+          ],
+          "from": [
+            297,
+            440.5
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 24, edits 0/0",
+          "phase": "left",
+          "reset": [
+            "Tap Mid"
+          ],
+          "resetCounts": "Changes 26, edits 0/0",
+          "resetEvents": [
+            "Mid"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            104.99999999999997,
+            440.5
+          ],
+          "zone": "Far"
+        },
+        {
+          "after": "Alerts 0, range 2, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "Far within 80 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 99.99999999854481,
+            "at10Ms": 116.66666666496894,
+            "at17Ms": 150.0000000014552,
+            "dxPt": -20,
+            "endMs": 699.9949999990349,
+            "origin": 20979.1085905,
+            "travelPt": 0,
+            "x": 297,
+            "y": 440.66666666666663
+          },
+          "control": "Picker",
+          "events": [
+            "Far"
+          ],
+          "finalCounts": "Changes 27, edits 0/0",
+          "frame": [
+            57,
+            425,
+            288,
+            31
+          ],
+          "from": [
+            297,
+            440.5
+          ],
+          "holdMs": 80,
+          "initialCounts": "Changes 26, edits 0/0",
+          "phase": "within",
+          "reset": [
+            "Tap Mid"
+          ],
+          "resetCounts": "Changes 28, edits 0/0",
+          "resetEvents": [
+            "Mid"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            277,
+            440.5
+          ],
+          "zone": "Far"
+        },
+        {
+          "after": "Alerts 0, range 2, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "Far within 450 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "at1Ms": 466.66666666715173,
+            "at10Ms": 500,
+            "at17Ms": 516.6666666664241,
+            "dxPt": -20,
+            "endMs": 1100.0000000021828,
+            "origin": 20983.943960916666,
+            "travelPt": 0,
+            "x": 297,
+            "y": 440.66666666666663
+          },
+          "control": "Picker",
+          "events": [
+            "Far"
+          ],
+          "finalCounts": "Changes 29, edits 0/0",
+          "frame": [
+            57,
+            425,
+            288,
+            31
+          ],
+          "from": [
+            297,
+            440.5
+          ],
+          "holdMs": 450,
+          "initialCounts": "Changes 28, edits 0/0",
+          "phase": "within",
+          "reset": [
+            "Tap Mid"
+          ],
+          "resetCounts": "Changes 30, edits 0/0",
+          "resetEvents": [
+            "Mid"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            277,
+            440.5
+          ],
+          "zone": "Far"
+        },
+        {
+          "after": "Alerts 0, range 2, level 50",
+          "afterReset": "Alerts 0, range 1, level 50",
+          "attachment": "Far tap 0 ms",
+          "before": "Alerts 0, range 1, level 50",
+          "contact": {
+            "dxPt": 0,
+            "endMs": 66.66666666569654,
+            "origin": 20989.120223791666,
+            "travelPt": 0,
+            "x": 297,
+            "y": 440.66666666666663
+          },
+          "control": "Picker",
+          "events": [
+            "Far"
+          ],
+          "finalCounts": "Changes 31, edits 0/0",
+          "frame": [
+            57,
+            425,
+            288,
+            31
+          ],
+          "from": [
+            297,
+            440.5
+          ],
+          "holdMs": 0,
+          "initialCounts": "Changes 30, edits 0/0",
+          "phase": "tap",
+          "reset": [
+            "Tap Mid"
+          ],
+          "resetCounts": "Changes 32, edits 0/0",
+          "resetEvents": [
+            "Mid"
+          ],
+          "scrollPt": 0,
+          "setup": [],
+          "to": [
+            297,
+            440.5
+          ],
+          "zone": "Far"
+        }
+      ]
+    }
+  },
+  "sourceRevision": "7345bb02"
+}

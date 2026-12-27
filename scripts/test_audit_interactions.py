@@ -200,6 +200,63 @@ class InteractionAuditTests(unittest.TestCase):
         sample = pilot["observation"]
         self.assertGreater(sample["scrollPt"], sample["contact"]["travelPt"])
 
+    def test_scroll_origins_record_real_selection_and_independent_reset_events(self):
+        tool = runpy.run_path(str(audit.ROOT / "scripts/compare-catalog"))
+        check = tool["origins_sequence"]
+        directory = audit.ROOT / "evidence/interaction/apple-27/catalog/scroll-origins"
+        for family, platform in (("iPhone", "iOS"), ("iPad", "iPadOS")):
+            for suffix, case in (("", "testScrollOrigins"), ("-distance", "testScrollDistance")):
+                report = json.loads((directory / f"{family}{suffix}.json").read_text())
+                colors = json.loads((directory / "selection" / f"{family}{suffix}.json").read_text())
+                light = report["modes"]["light"]["tracking"]
+                for mode in ("light", "dark"):
+                    run = report["modes"][mode]
+                    self.assertEqual(run["tests"], {case: "Passed"})
+                    self.assertTrue(run["matchingConditions"])
+                    self.assertEqual(run["status"], 0)
+                    info = run["conditions"][case]
+                    self.assertEqual((info["platform"], info["appearance"], info["page"]), (platform, mode, "tracking"))
+                    rows = run["tracking"]
+                    self.assertTrue(check(rows, light, distance=bool(suffix)))
+                    self.assertEqual(set(colors[mode]), {f"{case} {r['attachment']}.png" for r in rows})
+                    for row in rows:
+                        zone, phase = row["zone"], row["phase"]
+                        scrolled = phase == "up" and row["holdMs"] == 80
+                        self.assertEqual(row["scrollPt"] > 100, scrolled)
+                        if not scrolled:
+                            self.assertAlmostEqual(row["scrollPt"], 0, delta=1)
+                        if row["control"] == "Toggle":
+                            on = zone.startswith("On")
+                            self.assertEqual(row["events"], [] if scrolled else ["Off" if on else "On"])
+                            ended_on = on if scrolled else not on
+                            self.assertEqual(row["resetEvents"], ["Off"] if ended_on else [])
+                            self.assertEqual(row["after"], f"Alerts {int(ended_on)}, range 1, level 50")
+                            selected = int(ended_on)
+                        else:
+                            target = {"left": "Near", "diagonalLeft": "Near", "right": "Far", "diagonalRight": "Far"}
+                            self.assertEqual(row["events"], [] if phase == "up" else [target.get(phase, zone)])
+                            self.assertEqual(row["resetEvents"], [] if phase == "up" else ["Mid"])
+                            selected = ("Near", "Mid", "Far").index((row["events"] or ["Mid"])[0])
+                            self.assertEqual(row["after"], f"Alerts 0, range {selected}, level 50")
+                        self.assertEqual(row["before"] != row["after"], bool(row["events"]))
+                        rgb = colors[mode][f"{case} {row['attachment']}.png"]
+                        self.assertEqual(len(rgb), 3 if row["control"] == "Picker" else 2)
+                        self.assertGreater(sum(rgb[selected]), max(sum(c) for i, c in enumerate(rgb) if i != selected))
+                for change in (dict(contact=dict(light[0]["contact"], dxPt=float("nan"))),
+                               dict(to=[0, 0]), dict(setup=["On"]), dict(resetCounts="Changes 99, edits 0/0")):
+                    self.assertFalse(check([dict(light[0], **change), *light[1:]], distance=bool(suffix)))
+
+        # Keep the failed positive control separate from the corrected measurements.
+        pilot = json.loads((directory / "calibration.json").read_text())
+        for run in pilot["modes"].values():
+            self.assertEqual(run["tests"], {"testScrollDistance": "Failed"})
+            self.assertEqual(run["failedContact"], "Near tap")
+            self.assertFalse(check(run["tracking"], distance=True))
+        first_taps = pilot["firstContactDiagnostics"]
+        self.assertEqual([p["observation"]["events"] for p in first_taps], [[], ["Near"], ["Near"]])
+        for probe in first_taps:
+            self.assertEqual(probe["firstRead"], probe["observation"]["after"])
+
     def test_first_shortcut_reports_remain_separate_from_prepared_panel_runs(self):
         directory = audit.ROOT / "evidence/interaction/apple-27/catalog/first-shortcut"
         check = runpy.run_path(str(audit.ROOT / "scripts/compare-catalog"))["first_sidebar_key"]
