@@ -4757,7 +4757,17 @@ To measure presentation separately, build release probes from `9abdc983e` and `5
 ```sh
 python3 scripts/blit_study.py target/my-live-transfers --capture "$BEFORE_PROBE" "$AFTER_PROBE"
 python3 scripts/blit_study.py target/my-live-transfers --check-recorded
+python3 scripts/blit_report.py target/my-live-transfers --offscreen target/my-transfers
 ```
+
+To regrade the [saved display study](research.md#copying-only-the-pixels-a-lens-can-read) without launching a window, run the following from the checkout root. It verifies the captures and launch order, then compares each transfer size with both offscreen runs.
+
+```sh
+d=evidence/performance/metal/transfers
+python3 scripts/blit_report.py "$d/live" --offscreen "$d" --offscreen "$d/repeat" --check-recorded
+```
+
+Check the direction in each order before describing a speedup. Report GPU p95 and update-to-screen p95 separately. Check the number of presented updates, idle submissions and missing callbacks even when a timing improves.
 
 To check the frame queue on its own, run `python3 evidence/performance/animation-requests/measure.py` after `./scripts/prepare` and `cargo fetch --locked`. The replay uses a temporary Cargo project, the locked version of SmallVec and the queue methods from the prepared development source.
 

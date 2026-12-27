@@ -247,7 +247,16 @@ A [fresh build](../evidence/performance/metal/transfers/repeat/results.json) rep
 
 The [first 29 margin checks](../evidence/performance/metal/transfers/margins.json) primed the cached texture with saturated magenta to expose any outdated samples. All matched a fully refreshed texture. Four controls kept the old transfer size. The [expanded replay](../evidence/performance/metal/transfers/repeat/margins.json) reproduced those checks and added two lenses sharing one pass at different blur levels. Both draw orders copied 125,440 of 520,768 pixels and matched exactly. These tests cover reflection, overlap, shadows, clipped edges, fractional blur and 1× through 3× scales. The full Metal motion replay also reproduced all 36 PNG and WebP files from the earlier M2 Max run byte for byte.
 
-These durations cover GPU command execution. The foreground study lost focus and timed out before a valid set of pairs could be collected. The effect on time to screen remains open.
+The offscreen durations cover GPU command execution. In a new [64-run foreground study](../evidence/performance/metal/transfers/live/README.md), the trimmed copies lowered GPU p95 in both launch orders for 10 of 16 workloads. Update-to-screen p95 improved in both orders for three, got worse for one and changed direction with launch order for 12. The table reports the midpoint of the two per-run p95 values for each build.
+
+| 3838 × 2158 drawable | Requested | GPU p95 before → after | Update to screen p95 before → after |
+| --- | ---: | ---: | ---: |
+| Independent | 60 Hz | 4.79 → 2.79 ms | 32.45 → 34.20 ms |
+| Independent | 120 Hz | 5.20 → 3.16 ms | 38.87 → 40.33 ms |
+| Shared | 60 Hz | 2.96 → 1.79 ms | 32.32 → 29.11 ms |
+| Shared | 120 Hz | 3.11 → 2.32 ms | 40.52 → 37.21 ms |
+
+All 7,680 updates reached the display. No idle submissions or missing callbacks were recorded. At 60 Hz the estimated missed refresh slots rose from 133 to 165. At 120 Hz both builds recorded zero. **All 64 runs exceeded the p95 latency budget.** The new copy path's p95 ranged from 28.62 to 40.09 ms at 60 Hz and from 37.01 to 40.57 ms at 120 Hz. For the revised copy path, the median wait between GPU completion and presentation reached 22.78 ms at 60 Hz and 29.25 ms at 120 Hz across the 16 run medians per rate. Compare submission timing and queue depth on a quiet machine. These two revisions isolate the copy change and predate the direct Metal instance uploads.
 
 #### Allocation and interaction checks
 

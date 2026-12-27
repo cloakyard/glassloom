@@ -79,6 +79,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
+- Metal restricts backdrop copies to the pixels a glass surface can sample. In [64 display runs on an M2 Max](evidence/performance/metal/transfers/live/README.md), GPU p95 improved in both launch orders for 10 of 16 workloads. Time from GPU completion to presentation still exceeded the frame budget at both refresh rates. The study isolates the copy change and excludes physical input latency.
 - Metal [copies selected controls directly](evidence/performance/metal/uploads/README.md) into the instance buffer. WebGPU and WebGL 2 [reuse unchanged material data](evidence/web/material-writes.json) when moving glass. Desktop progress indicators reuse stationary geometry.
 - On phone layouts the Web tab lens briefly contracts on both axes and rebounds less for a neighboring tab. [Tune the squeeze](ports/web/README.md#magnify-labels-under-a-moving-tab) with `switchCompression` or read `dock.compression` in a custom painter. [Replay a SwiftUI capture on Mac](docs/integration.md#compare-tab-motion-on-mac) to compare the bar and lens separately.
 - [Desktop progress bars](docs/integration.md#show-progress-and-capacity) ease between known values and follow frequent updates. Set `.animation_duration(...)` to tune the transition. Reduce Motion and accessibility readings remain immediate.
