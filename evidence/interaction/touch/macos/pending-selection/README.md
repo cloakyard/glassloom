@@ -47,6 +47,28 @@ a cancelled second contact, disabled controls, and rejected requests with
 and without a host notification. Expanded targets are 44 × 88 pt for the
 stepper, 44 × 44 pt for the checkbox and 120 × 44 pt for the glass toggle.
 
+## Slider edit observers
+
+The [slider probe](slider_edits.rs) checks who receives the end of each
+edit. The [earlier build](3655ed30.txt) passed 2 of 22 cases. The
+[recheck](2e5498bd.txt) passed all 22. Both runs used eleven cases each
+with direct touch and GPUI mouse events. Observer 1 starts the edit, except
+in `attach`, where no observer is present at first. The host then redraws
+with the same observer, a new observer (2), or none.
+
+- Swapping or removing the observer during a drag leaves the original one
+  responsible for its end. Attaching one during a drag gives it no events.
+- A correction, a resized track, disabling or removing the slider ends the
+  edit before lift. Removal keeps the last published value or correction.
+- A fresh drag immediately after lift belongs to the new observer, even
+  before a redraw. A cancellation restores the original direct-touch
+  value if still owned. Mouse interruption keeps the last pointer value.
+
+The step is 10. The first motion goes from 50 to 80. A regular lift goes
+to 20 and a host correction sets 40. Each line records the complete observer
+and value callback sequences, whether the host redrew before lift and
+whether the final inputs were delivered before another redraw.
+
 ## Reproduce
 
 Run from a prepared checkout with an active macOS desktop. Each probe uses
@@ -58,6 +80,7 @@ revision below. Both invocations exit 1 on each earlier revision.
 | --- | --- | --- |
 | `pending_selection` | `ae3e900c` | `a11ef208` |
 | `repeated_inputs` | `c6dce65d` | `36668b7e` |
+| `slider_edits` | `3655ed30` | `2e5498bd` |
 
 ```sh
 (
@@ -79,7 +102,11 @@ revision below. Both invocations exit 1 on each earlier revision.
   probe="$CARGO_TARGET_DIR/debug/examples/$example"
   result=0
   "$probe" || result=1
-  "$probe" --expanded || result=1
+  if [ "$example" = slider_edits ]; then
+    "$probe" --mouse || result=1
+  else
+    "$probe" --expanded || result=1
+  fi
   exit "$result"
 )
 ```
@@ -89,5 +116,5 @@ Synthetic direct contacts enter the foreground AppKit GPUIView. The expanded
 targets are 80 × 44 pt per switch or segment. The switch uses its local
 reduced-motion option. These probes check event ordering in a standalone window.
 Physical touchscreen input, animation fidelity, scroll arbitration, keyboard
-and pointer interactions, other platforms and SwiftUI parity are outside
+and physical pointer interactions, other platforms and SwiftUI parity are outside
 these tests.

@@ -1,0 +1,24 @@
+input=AppKit-touch
+control started=true rendered=true grouped=true owner_closed_before_lift=false edits=[(1, true), (1, false)] changes=[80.0, 20.0] final=20 pass=true
+swap started=true rendered=true grouped=true owner_closed_before_lift=false edits=[(1, true), (1, false)] changes=[80.0, 20.0] final=20 pass=true
+detach started=true rendered=true grouped=true owner_closed_before_lift=false edits=[(1, true), (1, false)] changes=[80.0, 20.0] final=20 pass=true
+attach started=true rendered=true grouped=true owner_closed_before_lift=false edits=[] changes=[80.0, 20.0] final=20 pass=true
+correct started=true rendered=true grouped=true owner_closed_before_lift=true edits=[(1, true), (1, false)] changes=[80.0] final=40 pass=true
+disable started=true rendered=true grouped=true owner_closed_before_lift=true edits=[(1, true), (1, false)] changes=[80.0] final=80 pass=true
+resize started=true rendered=true grouped=true owner_closed_before_lift=true edits=[(1, true), (1, false)] changes=[80.0, 50.0] final=50 pass=true
+cancel started=true rendered=true grouped=true owner_closed_before_lift=false edits=[(1, true), (1, false)] changes=[80.0, 50.0] final=50 pass=true
+remove started=true rendered=true grouped=true owner_closed_before_lift=true edits=[(1, true), (1, false)] changes=[80.0] final=80 pass=true
+remove_corrected started=true rendered=true grouped=true owner_closed_before_lift=true edits=[(1, true), (1, false)] changes=[80.0] final=40 pass=true
+regrip started=true rendered=true grouped=true owner_closed_before_lift=false edits=[(1, true), (1, false), (2, true), (2, false)] changes=[80.0, 20.0, 80.0, 20.0] final=20 pass=true
+input=GPUI-mouse
+control started=true rendered=true grouped=true owner_closed_before_lift=false edits=[(1, true), (1, false)] changes=[80.0, 20.0] final=20 pass=true
+swap started=true rendered=true grouped=true owner_closed_before_lift=false edits=[(1, true), (1, false)] changes=[80.0, 20.0] final=20 pass=true
+detach started=true rendered=true grouped=true owner_closed_before_lift=false edits=[(1, true), (1, false)] changes=[80.0, 20.0] final=20 pass=true
+attach started=true rendered=true grouped=true owner_closed_before_lift=false edits=[] changes=[80.0, 20.0] final=20 pass=true
+correct started=true rendered=true grouped=true owner_closed_before_lift=true edits=[(1, true), (1, false)] changes=[80.0] final=40 pass=true
+disable started=true rendered=true grouped=true owner_closed_before_lift=true edits=[(1, true), (1, false)] changes=[80.0] final=80 pass=true
+resize started=true rendered=true grouped=true owner_closed_before_lift=true edits=[(1, true), (1, false)] changes=[80.0] final=80 pass=true
+cancel started=true rendered=true grouped=true owner_closed_before_lift=false edits=[(1, true), (1, false)] changes=[80.0] final=80 pass=true
+remove started=true rendered=true grouped=true owner_closed_before_lift=true edits=[(1, true), (1, false)] changes=[80.0] final=80 pass=true
+remove_corrected started=true rendered=true grouped=true owner_closed_before_lift=true edits=[(1, true), (1, false)] changes=[80.0] final=40 pass=true
+regrip started=true rendered=true grouped=true owner_closed_before_lift=false edits=[(1, true), (1, false), (2, true), (2, false)] changes=[80.0, 20.0, 80.0] final=80 pass=true
