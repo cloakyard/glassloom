@@ -39,7 +39,7 @@ The first scenario in each row is the default. Keyboard and mouse use browser in
 
 ## Inspect native controls on macOS
 
-Run from a trusted 0.3 checkout in a logged-in Mac session with WindowServer, Metal, Xcode, stable Rust, Git, Python 3.11 or newer, curl and tar. The Python runner needs no browser, Screen Recording or Accessibility permission. For a [sparse Rust checkout](integration.md#run-the-development-slider), add `reference/inspection` with `git sparse-checkout add reference/inspection`. Add `site/scripts` and use the site's [Node version](../site/.node-version) for the Node entry point and regression suite.
+Run from a trusted 0.3 checkout in a logged-in Mac session with WindowServer, Metal, Xcode, stable Rust, Git, Python 3.11 or newer, curl and tar. The Python runner needs no browser, Screen Recording or Accessibility permission. For a [sparse Rust checkout](integration.md#run-the-development-slider), run `git sparse-checkout add reference/inspection crates/glassloom/examples` to include the scenes, Glass Studio and both embedded photographs. Add `site/scripts` and use the site's [Node version](../site/.node-version) for the Node entry point and regression suite.
 
 ```sh
 python3 scripts/inspect-macos.py list --json
@@ -48,10 +48,11 @@ python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --ca
 python3 scripts/inspect-macos.py watch native/views --scenario lost-button --capture failure --jsonl
 ```
 
-**Nine scenes cover 86 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. The [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
+**Ten scenes cover 91 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Nine [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
 
 | Scene | Scenarios | What to inspect |
 | --- | --- | --- |
+| `native/studio` | `drag-reverse`, `off-center`, `corner-clamp`, `lost-button`, `over-controls` | Check focus transfer, lens size and center, release before the next paint and unchanged inspector values. |
 | `native/scroll` | `wheel-return`, `touch-scroll`, `touch-cancel` | The backdrop moves under fixed glass. Wheel reversal restores the image. A pan cancels the button press and a fresh tap works at its new position. |
 | `native/range` | `drag-far`, `escape-burst`, `lost-button`, `key-commit`, `touch-far`, `touch-reverse`, `touch-cancel`, `cancel-retry`, `restart-outside` | The segmented picker previews Near, Mid and Far. Check each segment separately and count commits after cancellation or retry. |
 | `native/check` | `click`, `key-toggle`, `touch-tap`, `lost-burst`, `restart-outside` | Check the checkbox mark and count value changes after a click, Space, a tap and an interrupted press. |
@@ -63,6 +64,19 @@ python3 scripts/inspect-macos.py watch native/views --scenario lost-button --cap
 | `native/timeline` | `pickup`, `pickup-return`, `pickup-inside`, `pickup-edge` | Grip off center, reverse and compare a thumb grip with a rail press one point away. |
 | `native/timeline` | `glide-regrip`, `glide-keyboard`, `glide-correction`, `glide-escape`, `glide-disable`, `glide-resize`, `glide-deactivate`, `glide-reduced` | Interrupt after a frame advances the value. Check the new owner and the last published position. |
 | `native/soundings` | `drag-on`, `drag-reverse`, `deactivate`, `touch-on`, `touch-reverse`, `touch-cancel`, `touch-retry`, `touch-short`, `touch-short-return`, `touch-short-left`, `touch-short-tie`, `touch-short-tie-left` | The switch previews a new position while its binding keeps the initial value. A successful lift commits once. Reversal, cancellation and loss of activation restore the original value and pixels. |
+
+### Inspect Glass Studio
+
+```sh
+python3 scripts/inspect-macos.py suite native/studio --capture frames
+python3 scripts/inspect-macos.py watch native/studio --scenario off-center --capture failure --jsonl
+```
+
+The [replay](../reference/inspection/studio.rs) opens [Glass Studio](integration.md#try-glass-studio) with the default capsule over Black sand. In `drag-reverse`, focus starts on Reset at the `focus` checkpoint. On press, `rootFocused` and `held` become true. With transparency enabled, compare `paintedSize` at `initial`, `hold` and `final`. Expect 245 × 105, 261 × 121 and 245 × 105 pt respectively. The spring can still be expanded at release.
+
+In `off-center`, release, press again and move twice between paints. At `regrip` the center should be (370, 405) for a pointer at (315, 395). Compare `value` with `paintedCenter` when available. `changes` counts center changes between samples. `regions.left.coverage` and `regions.right.coverage` measure the fraction of each 16 × 16 pt patch that changed from the initial image. At least a quarter of each patch must change by more than four levels in one RGB channel. The `inspector` values must stay fixed even as the lens passes over the controls.
+
+For X11 and Wayland, follow the [Linux replay steps](../evidence/interaction/ubuntu-arm/README.md#repeatable-lens-checks) to capture a fresh run or check its saved PNGs.
 
 ### Inspect a slider after lift
 
@@ -101,7 +115,7 @@ python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/insp
 
 ### Run a native suite
 
-Use a scene name to run all its scenarios. Omit the name to run all 86. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
+Use a scene name to run all its scenarios. Omit the name to run all 91. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/strength --jobs 3 --capture frames
@@ -110,7 +124,7 @@ python3 scripts/inspect-macos.py suite --capture failure
 
 The runner builds once and pins the verified executable for the suite. Each scenario starts in a fresh GPUI process. `--jobs` accepts 1 through 4 and defaults to 4. Use `--jobs 1` for sequential replay. For a single scenario use `run` with `--scenario`.
 
-Read the top-level `phase` and `status` first. Require `suite` and `passed`. The report counts successful scenarios in `passed` and individual checks in `checked`. Each entry in `results` has its own scene, scenario and status, in catalog order. Inspect its checkpoints, failures, artifacts or diagnostics just as for a single replay. If every scenario passes but their settings differ, the suite fails with `reason` set to `settings-changed`. Restore consistent settings and rerun the suite.
+Read the top-level `phase` and `status` first. Require `suite` and `passed`. The report counts successful scenarios in `passed` and individual checks in `checked`. Each entry in `results` has its own scene, scenario and status, in catalog order. Inspect its checkpoints, failures, artifacts or diagnostics just as for a single replay. If display or accessibility settings differ, or the viewport changes within a host, the suite fails with `reason` set to `settings-changed`. Restore consistent settings and rerun the suite.
 
 ### Read a native replay
 
@@ -128,7 +142,7 @@ AppKit keeps the window hidden and non-key. The driver simulates activation, key
 
 The [runner](../scripts/inspect-macos.py) prepares a private workspace under `target/inspect-macos/`. The first build fetches the checksum-verified GPUI archive unless `GLASS_GPUI_ARCHIVE` points to a local copy. Only the staged GPUI gets the [hidden window](../reference/inspection/window.patch), contact and readback hooks. Each request runs Cargo incrementally. The runner reuses `target/inspect-rust/inspection-replay` only when its bytes match Cargo's output. The `build` hash identifies that executable.
 
-`watch` follows changes to controls, the slider example, renderer patches and replay sources. Read the newest generation and require `phase` to equal `replay` and `status` to equal `passed`. The runner checks the `input` fingerprint after compilation and again before publishing. A mismatch skips the replay or discards the superseded observations and captures, including the whole `results` array for a suite. Discard any report with `status` set to `stale` and `reason` set to `sources-changed`. Repeat `run` or `suite` after the edit settles. A watcher retries automatically. Open `diagnostics` for a build failure. Restart after editing the CLI itself. A watch session retains up to eight generations under `target/inspect/`.
+`watch` follows changes to controls, the slider example, Glass Studio, both JPEGs in `crates/glassloom/examples/fieldwork/`, renderer patches and replay sources. Read the newest generation and require `phase` to equal `replay` and `status` to equal `passed`. The runner checks the `input` fingerprint after compilation and again before publishing. A mismatch skips the replay or discards the superseded observations and captures, including the whole `results` array for a suite. Discard any report with `status` set to `stale` and `reason` set to `sources-changed`. Repeat `run` or `suite` after the edit settles. A watcher retries automatically. Open `diagnostics` for a build failure. Restart after editing the CLI itself. A watch session retains up to eight generations under `target/inspect/`.
 
 Stop the watcher with Ctrl+C. Use the Node entry point for the same scenarios, run the regression suite and reclaim the isolated Rust build and executable cache when finished.
 
@@ -290,7 +304,7 @@ This measures local feedback latency. It excludes browser startup, file watching
 
 1. **Web proof in two consumers.** The checkout now includes scene discovery, single and watched replays, registered source hints, structured failures and frame captures. Regression tests cover a 24 px input, duplicate IDs, stale observations, superseded edits, blocked content and failed build recovery. Initial targets on the pilot machine are p95 below 250 ms for style-only edits and one second for reloads over at least 30 warm runs per path. Retain slow samples.
 2. **Shared motion and composition.** The moving slider, switch and button share a fixture. The nested scrolling scene checks hit order and repaints, and Field Notes checks grouped tabs in the accessibility tree. Next compare virtual samples with real input on physical devices, cover interruption during resize and check spoken feedback.
-3. **Native observation.** The [macOS inspector](#inspect-native-controls-on-macos) renders nine complete GPUI scenes offscreen and exercises contact recognition, cancellation, failed builds, superseded edits and recovery. Compare against a presented window, cover live resize and extend the same tests to isolated Linux and Windows. Measure incremental rebuilds, first valid frames and screenshot encoding separately before setting budgets. Permit a thin local MCP adapter once the command contract is stable.
+3. **Native observation.** The [macOS inspector](#inspect-native-controls-on-macos) renders ten GPUI scenes offscreen and exercises contact recognition, cancellation, failed builds, superseded edits and recovery. Compare against a presented window, cover live resize and extend the same tests to isolated Linux and Windows. Measure incremental rebuilds, first valid frames and screenshot encoding separately before setting budgets. Permit a thin local MCP adapter once the command contract is stable.
 4. **Scale across controls.** Extend [the interaction audit](../scripts/audit_interactions.py) with per-scene capabilities and last successful replay by backend, input and state. Begin with the [must-have workflows](roadmap.md#component-priorities-for-10). Track missing scenes, actions and actual executions separately. The existing 122 directed targets across 134 components describe simulator test plans. They give no automatic inspection or parity credit.
 
 For performance work, use the inspector to identify extra redraws, copies and damage regions. Replay the same input in a quiet release build with capture off. Compare glass on/off and matched SwiftUI runs using input-to-presentation p50/p95, missed frames, GPU duration and idle work. Record hardware and sample counts. Require a repeatable improvement without visual, interaction or accessibility regressions. Keep baseline approval and [release checks](roadmap.md#release-milestones) independent of agent feedback.

@@ -103,3 +103,30 @@ Next click the photo at (420, 122). Drag over the strength slider (765, 262), pi
 **Mac.** A [hidden GPUI replay](studio-mac.txt) checked 18 steps with synthetic mouse input and a redraw between steps. It preserved a grip 55 pt left and 10 pt above center, clamped the lens at the bottom right and stopped tracking after a move with no button pressed. These checks cover position and input routing. Physical dragging, frame timing and SwiftUI optical comparisons remain open.
 
 **Color capture.** During the first guest run the X11 client returned RGB (0, 122, 255) on the slider. UTM's screenshot export showed (0, 184, 255). A color-managed macOS capture of the visible VM window preserved the expected blue. Use the host capture or a client readback for color work on this setup.
+
+### Repeatable lens checks
+
+The [replay results](studio-replays.json) cover the default capsule over Black sand in a 980 × 640 window. The input fix landed in `b0cb3a03f` and the Mac replay in `83aeb11c3`.
+
+**Mac.** On macOS 27.3.1, the [hidden Metal replay](../../../docs/agent-inspection.md#inspect-glass-studio) sent mouse events directly to GPUI with simulated activation at 2×. Only the drag across controls passed before the fix. The baseline used the same hidden window origin to avoid rounding the client height. All five cases now pass **422 checks across 36 frames**. Picking up the lens moves focus off Reset. Releasing and grabbing again before paint preserves the offset. The photo receives presses outside the capsule's curved edge, and losing the mouse button stops tracking even before the first paint. During drag reversal the painted lens grew from 245 × 105 pt to 261 × 121 pt at the 500 ms hold and returned to 245 × 105 pt after release.
+
+Run from the development checkout on a Mac with transparency enabled.
+
+```sh
+python3 scripts/inspect-macos.py suite native/studio --capture frames
+```
+
+**Linux.** The [pointer replay](../../../ports/linux/glass_studio.py) used private Xvfb with Openbox and headless Sway, both at 1× with CPU Vulkan. On both displays the old lens stayed at (253, 176) when the pointer pressed the exposed photo at (366, 132). Both now reach (366, 132) and pass **16 positions each**. Image comparisons allow 2 px of center error. The inspector matched its original pixels after the drag and the switch still responded to two fresh clicks.
+
+Use the [Linux test packages](../../../ports/linux/Dockerfile) as a regular user. The replay launches the app with the [software Vulkan restrictions](../../../docs/integration.md#ubuntu-arm64-in-utm). The last command rechecks saved PNGs and hashes offline with Pillow and NumPy.
+
+```sh
+./scripts/prepare-linux
+cargo build --locked --manifest-path ports/linux/Cargo.toml --target-dir target/ubuntu \
+  --example glass_studio --example fixture_pointer --example fixture_keyboard
+out=$(mktemp -d)
+python3 ports/linux/glass_studio.py "$out" --examples target/ubuntu/debug/examples
+python3 ports/linux/glass_studio.py "$out" --verify
+```
+
+**Desktop recordings.** A separate [River delta comparison](../../../docs/integration.md#try-glass-studio) used two scripted mouse drags per 980 × 640 window with 100% zoom and a clear circle at size 6. The recordings used AppKit on macOS 27.3.1 and GNOME XWayland with Mesa CPU Vulkan on the 1280 × 800 Ubuntu ARM64 guest in UTM 5.0.9. Neither slider showed a focus ring in any recorded frame. Physical input, frame pacing, hardware Vulkan and optical fidelity against SwiftUI remain unverified.

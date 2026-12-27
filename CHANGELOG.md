@@ -10,7 +10,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 - [Ubuntu ARM64 support for testing in UTM](docs/integration.md#ubuntu-arm64-in-utm). Run the 0.3 Linux port with Mesa CPU Vulkan for a single command. Compare scripted gestures across Wayland and XWayland and check switch and slider behavior with AT-SPI.
 
-- [Native macOS inspection](docs/agent-inspection.md#inspect-native-controls-on-macos) for coding agents. 86 scenarios across nine scenes report callbacks, lens bounds, changed regions and PNGs. The new `suite` command runs up to four scenarios in parallel from one verified build. Replay keys, pointer input, wheel scrolling and simulated contacts, including interrupted drags. The hidden Metal window leaves the foreground app in focus.
+- [Native macOS inspection](docs/agent-inspection.md#inspect-native-controls-on-macos) for coding agents. 91 scenarios across ten scenes report callbacks, lens bounds, changed regions and PNGs. The new `suite` command runs up to four scenarios in parallel from one verified build. Replay keys, pointer input, wheel scrolling and simulated contacts, including interrupted drags. The hidden Metal window leaves the foreground app in focus.
 - [Relative thumb pickup](docs/integration.md#add-a-glass-slider) for continuous desktop sliders. Use `.touch_pickup(true)` to preserve where the finger grabbed the thumb, take up small movements and ease through the original value on reversal. Combine it with momentum or use it alone.
 - [Touch momentum for continuous sliders](docs/integration.md#add-a-glass-slider) with `.touch_momentum(true)`. A slow release settles back at lift. A quick release carries the value forward. The [timeline fixture](docs/agent-inspection.md#inspect-native-controls-on-macos) checks the binding, editing callbacks and thumb pixels during interrupted and completed gestures.
 - [Headless Web inspection](docs/agent-inspection.md) in the development checkout. Agents can replay 20 interactions across eight scenes, inspect state and PNGs, and follow edits with a persistent watcher. The player samples slider, switch and button motion at 60 or 120 Hz on a virtual clock. WebGPU inspection supports an opt-in hardware adapter. [Scroll and tab replays](docs/agent-inspection.md#inspect-scrolling-and-grouped-tabs) check rendered pixels, input routing and the browser accessibility tree.
@@ -40,6 +40,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Fixed
 
+- [Glass Studio](docs/integration.md#try-glass-studio) clears the previous control’s focus ring when you pick up the lens. A quick second grip keeps the pointer offset. Transparent corners let you press the photo, and a lost mouse button ends the drag even before the next frame.
 - Sliders and switches now share a fading shadow under their resting thumbs on desktop. The white thumb stays visible on a white Settings panel at standard contrast.
 - Moving up or down across a short line preserves the selected side of a mixed-direction text boundary, including at fractional glyph positions.
 

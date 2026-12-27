@@ -105,9 +105,11 @@ cargo build --locked --manifest-path ports/linux/Cargo.toml --target-dir target/
 
 To use XWayland with window decorations in this GNOME guest, replace the last command with `./scripts/ubuntu-software-vulkan env -u WAYLAND_DISPLAY target/ubuntu/debug/examples/glass_studio`. Keep the software launcher on both paths in UTM.
 
-1. Grab anywhere on the lens, including near its rim. Pressing on the exposed photo brings the lens to the pointer. Keep holding and drag it across the inspector. The grip fades and the controls underneath keep their values.
+1. Grab anywhere on the lens, including near its rim. Pressing on the exposed photo brings the lens to the pointer. Keep holding and drag it across the inspector. Picking up the lens clears focus from the previous control. The grip fades and the controls underneath keep their values.
 2. Turn on **Show grid**, choose **Lens options → Clear** and move across the surf. Toggle **Refraction** to isolate the effect on nearby lines. Try **Regular** and **Frosted** at the same position.
 3. Change the shape and size, zoom the photo, edit the caption and choose **Next photo**. **Reset** opens a confirmation sheet. Cancel to keep your settings or confirm to start again.
+
+To compare the two windows, choose **Next photo** once from a fresh launch. Leave **River delta** at 100% zoom, select **Circle**, raise **Lens size** to 6 and choose **Lens options → Clear**. Keep **Refraction** on and the grid off. Pick up the lens over a river bend, drag it across the ridge and release. The [automated replays](agent-inspection.md#inspect-glass-studio) use the default capsule to check geometry separately.
 
 For comparable feedback, include the platform, photo, shape, strength and whether the problem appeared on press, during movement or after release. In UTM, capture the visible VM window from macOS for color comparisons. The UTM 5.0.9 screenshot export brightened the entire desktop in this setup.
 
@@ -185,16 +187,17 @@ python3 scripts/inspect-macos.py list
 python3 scripts/inspect-macos.py suite --jobs 4 --capture failure
 python3 scripts/inspect-macos.py run native/strength --scenario drag-return --capture frames
 python3 scripts/inspect-macos.py suite native/timeline --capture frames
+python3 scripts/inspect-macos.py suite native/studio --capture frames
 python3 scripts/inspect-macos.py run native/views --scenario touch-reverse --capture frames
 python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --capture frames
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 86 scenarios. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+The suite builds once for all 91 scenarios. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 
-The [nine scenes](../docs/agent-inspection.md#inspect-native-controls-on-macos) render into a private texture with simulated activation. Direct contacts exercise GPUI’s recognizer with synthetic samples. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
+The [ten scenes](../docs/agent-inspection.md#inspect-native-controls-on-macos) render into a private texture with simulated activation. Direct contacts exercise GPUI’s recognizer with synthetic samples. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
 
 ### Inspect a Web control without opening a window
 
