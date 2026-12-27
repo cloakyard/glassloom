@@ -1,4 +1,5 @@
 """End-to-end tests for the hidden Metal inspector and recovery after edits."""
+import argparse
 import hashlib
 import importlib.util
 import json
@@ -14,6 +15,12 @@ SPEC = importlib.util.spec_from_file_location("mac", Path(__file__).with_name("i
 mac = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(mac)
 CLI = ["node", mac.ROOT / "site/scripts/inspect.mjs", "--backend", "macos"]
+
+
+def fixture_report(images, failures=()):
+    return dict(settings={"scale": 1, "viewport": {"width": 1, "height": 1}},
+                images=images, failures=list(failures), firstFrameMs=1, encodeMs=1, checked=2,
+                observations={"checkpoints": [{"stage": s, "checked": 1} for s in ("initial", "final")]})
 
 
 class Inspection(unittest.TestCase):
@@ -69,60 +76,169 @@ class Inspection(unittest.TestCase):
             self.assertEqual(cached.stat().st_mode & 0o777, 0o700)
             self.assertEqual(binary.read_bytes(), changed)
 
+    @unittest.skipUnless(os.name == "posix", "requires the native build lock")
+    def test_suite_shares_one_build_and_drops_superseded_captures(self):
+        import fcntl
+        import threading
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            product = root / "product"
+            product.write_bytes(b"one build")
+            args = argparse.Namespace(command="suite", scene="native/scroll", capture="frames", jobs=2)
+            barrier = threading.Barrier(2, timeout=5)
+            names = mac.CATALOG[args.scene]["scenarios"]
+
+            def simulate(command, cwd, log, timeout):
+                binary, scene, name, capture = command
+                self.assertEqual((scene, capture), (args.scene, args.capture))
+                if name in names[:2]:
+                    barrier.wait()
+                    if name == names[0]:
+                        # A new save can rebuild while a suite uses the pinned file.
+                        with (root / "lock").open("a") as lock:
+                            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                            new = root / "new"
+                            new.write_bytes(b"next build")
+                            new.replace(root / "inspection-replay")
+                    barrier.wait()
+                self.assertEqual(binary.read_bytes(), b"one build")
+                import base64
+                png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
+                images = ["initial", "final"]
+                (cwd / "report.json").write_text(json.dumps(fixture_report(images)))
+                for stage in images:
+                    (cwd / (stage + ".png")).write_bytes(png)
+
+            with patch.multiple(mac, ROOT=root, CARGO=root, CACHE=root), \
+                    patch.object(mac, "emit"), patch.object(mac, "prepare"), \
+                    patch.object(mac, "sources", return_value=("v1", {})), \
+                    patch.object(mac, "build", return_value=product) as build, \
+                    patch.object(mac, "run", side_effect=simulate), \
+                    patch.object(mac, "current_input", side_effect=["v1", "v1", "v1", "v2"]):
+                report = mac.replay(args, root, 1)
+                build.assert_called_once()
+                self.assertEqual(report["status"], "passed")
+                self.assertEqual(report["jobs"], 2)
+                self.assertEqual(report["checked"], 2 * len(names))
+                self.assertEqual(report["build"], hashlib.sha256(product.read_bytes()).hexdigest())
+                self.assertEqual([c["scenario"] for c in report["results"]], names)
+                for case in report["results"]:
+                    self.assertEqual(len(case["artifacts"]), 2)
+                    for item in case["artifacts"]:
+                        path = root / item["path"]
+                        self.assertEqual(path.parent.parent.name, case["scenario"])
+                        self.assertEqual(item["sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
+                stale = mac.replay(args, root, 2)
+                self.assertEqual(stale["status"], "stale")
+                for field in ("results", "checked", "passed"):
+                    self.assertNotIn(field, stale)
+                self.assertFalse((root / "2/cases").exists())
+                self.assertTrue((root / "1/cases").exists())
+
+    def test_suite_reports_independent_failures(self):
+        names = mac.CATALOG["native/scroll"]["scenarios"]
+
+        def simulate(command, cwd, log, timeout):
+            name = command[2]
+            if name == names[0]:
+                log.write(b"timeout")
+                raise subprocess.TimeoutExpired(command, timeout)
+            data = fixture_report([], ["lost press"] if name == names[1] else [])
+            (cwd / "report.json").write_text(json.dumps(data))
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(mac, "ROOT", Path(tmp)), \
+                patch.object(mac, "run", side_effect=simulate):
+            args = argparse.Namespace(scene="native/scroll", jobs=4, capture="never")
+            report = mac.run_suite(Path(tmp) / "binary", args, Path(tmp))
+            self.assertEqual(report["status"], "failed")
+            self.assertEqual(report["passed"], 1)
+            self.assertEqual([r["status"] for r in report["results"]], ["timeout", "failed", "passed"])
+            self.assertEqual((Path(tmp) / report["results"][0]["diagnostics"]).read_bytes(), b"timeout")
+            self.assertEqual(report["results"][1]["failures"], ["lost press"])
+
+    def test_suite_rejects_incomplete_reports_and_mixed_settings(self):
+        first, second, third = mac.CATALOG["native/scroll"]["scenarios"]
+
+        def simulate(command, cwd, log, timeout):
+            data = fixture_report([])
+            if command[2] == second:
+                data.update(change)
+            (cwd / "report.json").write_text(json.dumps(data))
+
+        for change in ({"checked": None}, {"checked": 0}, {"settings": None},
+                       {"failures": {}}, {"images": ["../x"]}, {"settings": {"scale": 3}}):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as tmp, \
+                    patch.object(mac, "run", side_effect=simulate):
+                args = argparse.Namespace(scene="native/scroll", jobs=2, capture="never")
+                result = mac.run_suite(Path(tmp) / "binary", args, Path(tmp))
+                self.assertEqual(result["status"], "failed")
+                self.assertEqual([c["scenario"] for c in result["results"]], [first, second, third])
+                if isinstance(change.get("settings"), dict):
+                    self.assertEqual(result["reason"], "settings-changed")
+                else:
+                    self.assertEqual(result["passed"], 2)
+                    self.assertEqual(result["results"][1]["reason"], "report")
+
     def test_discovery_and_rejections(self):
         result = json.loads(subprocess.check_output([*CLI, "list", "--json"]))
         self.assertEqual(result["scenes"], mac.CATALOG)
         for args in [["run", "../slider"], ["run", "native/strength", "--scenario", "arbitrary"],
                      ["run", "native/soundings", "--renderer", "webgpu"],
-                     ["list", "--capture", "frames"]]:
+                     ["list", "--capture", "frames"], ["run", "native/strength", "--jobs", "2"],
+                     ["suite", "--jobs", "0"], ["suite", "--jobs", "5"],
+                     ["suite", "--scenario", "drag-on"], ["suite", "unknown"]]:
             process = subprocess.run([*CLI, *args], capture_output=True)
             self.assertEqual(process.returncode, 2)
             self.assertFalse(process.stdout)
 
     @unittest.skipUnless(sys.platform == "darwin", "requires a macOS Metal session")
     def test_scenes(self):
-        for name, scene in mac.CATALOG.items():
-            for scenario in scene["scenarios"]:
-                with self.subTest(scene=name, scenario=scenario):
-                    record = json.loads(subprocess.check_output(
-                        [*CLI, "run", name, "--scenario", scenario, "--capture", "frames"]))
-                    self.assertEqual(record["status"], "passed")
-                    settings = record["settings"]
-                    self.assertEqual(settings["nativeWindow"], "hidden")
-                    self.assertEqual(settings["activation"], "simulated")
-                    frames = record["observations"]["checkpoints"]
-                    self.assertEqual(record["checked"], sum(f["checked"] for f in frames))
-                    self.assertEqual([a["stage"] for a in record["artifacts"]], [f["stage"] for f in frames])
-                    self.assertGreaterEqual(len(frames), 3)
-                    self.assertEqual((frames[0]["stage"], frames[-1]["stage"]), ("initial", "final"))
-                    if scenario.startswith("touch-"):
-                        contacts = [f for f in frames if f["input"]["kind"] == "contact"]
-                        self.assertGreaterEqual(len(contacts), 2)
-                        self.assertEqual(contacts[0]["actions"], ["begin"])
-                        self.assertTrue(all("actions" in f for f in contacts))
-                    if name == "native/views":
-                        self.assertIn("panel", frames[-1]["regions"])
-                    if name in ("native/views", "native/tabs"):
-                        self.assertEqual(frames[-2]["stage"], "landing")
-                        self.assertEqual(frames[-2]["changes"], frames[-1]["changes"])
-                        self.assertEqual(frames[-2]["value"], frames[-1]["value"])
-                    if name == "native/tabs":
-                        self.assertIn("firstShadow", frames[-1]["regions"])
-                    if scenario == "lost-button":
-                        self.assertEqual(frames[-1]["changes"], 0)
-                    if scenario == "cancel-retry":
-                        self.assertEqual(frames[-1]["changes"], 1)
-                    for item in record["artifacts"]:
-                        path = mac.ROOT / item["path"]
-                        self.assertTrue(path.is_relative_to(mac.ROOT / "target/inspect" / record["session"]))
-                        self.assertEqual(path.stat().st_mode & 0o077, 0)
-                        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), item["sha256"])
-                        self.assertEqual(item["width"], settings["scale"] * 360)
-                        self.assertEqual(item["height"], settings["scale"] * 200)
-                    if scenario == "deactivate":
-                        self.assertEqual([f["stage"] for f in frames if not f["simulatedActive"]],
-                                         ["deactivate", "release"])
-
+        report = json.loads(subprocess.check_output([*CLI, "suite", "--capture", "frames"]))
+        pairs = [(name, case) for name, scene in mac.CATALOG.items() for case in scene["scenarios"]]
+        self.assertEqual(report["phase"], "suite")
+        self.assertEqual(report["status"], "passed")
+        self.assertEqual(report["passed"], len(pairs))
+        self.assertEqual(report["checked"], sum(case["checked"] for case in report["results"]))
+        self.assertEqual([(case["scene"], case["scenario"]) for case in report["results"]], pairs)
+        for (name, scenario), record in zip(pairs, report["results"]):
+            with self.subTest(scene=name, scenario=scenario):
+                self.assertEqual(record["status"], "passed")
+                settings = record["settings"]
+                self.assertEqual(settings["nativeWindow"], "hidden")
+                self.assertEqual(settings["activation"], "simulated")
+                frames = record["observations"]["checkpoints"]
+                self.assertEqual(record["checked"], sum(f["checked"] for f in frames))
+                self.assertEqual([a["stage"] for a in record["artifacts"]], [f["stage"] for f in frames])
+                self.assertGreaterEqual(len(frames), 3)
+                self.assertEqual((frames[0]["stage"], frames[-1]["stage"]), ("initial", "final"))
+                if scenario.startswith("touch-"):
+                    contacts = [f for f in frames if f["input"]["kind"] == "contact"]
+                    self.assertGreaterEqual(len(contacts), 2)
+                    self.assertEqual(contacts[0]["actions"], ["begin"])
+                    self.assertTrue(all("actions" in f for f in contacts))
+                if name == "native/views":
+                    self.assertIn("panel", frames[-1]["regions"])
+                if name in ("native/views", "native/tabs"):
+                    self.assertEqual(frames[-2]["stage"], "landing")
+                    self.assertEqual(frames[-2]["changes"], frames[-1]["changes"])
+                    self.assertEqual(frames[-2]["value"], frames[-1]["value"])
+                if name == "native/tabs":
+                    self.assertIn("firstShadow", frames[-1]["regions"])
+                if scenario == "lost-button":
+                    self.assertEqual(frames[-1]["changes"], 0)
+                if scenario == "cancel-retry":
+                    self.assertEqual(frames[-1]["changes"], 1)
+                for item in record["artifacts"]:
+                    path = mac.ROOT / item["path"]
+                    self.assertTrue(path.is_relative_to(mac.ROOT / "target/inspect" / report["session"]))
+                    self.assertEqual(path.stat().st_mode & 0o077, 0)
+                    self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), item["sha256"])
+                    self.assertEqual(item["width"], settings["scale"] * 360)
+                    self.assertEqual(item["height"], settings["scale"] * 200)
+                if scenario == "deactivate":
+                    self.assertEqual([f["stage"] for f in frames if not f["simulatedActive"]],
+                                     ["deactivate", "release"])
     @unittest.skipUnless(sys.platform == "darwin", "requires a macOS Metal session")
     def test_watch_recovers(self):
         # Only edit a synthetic copy. Share the serialized build cache as an

@@ -29,7 +29,7 @@ CATALOG = {
                                     "touch-far", "touch-reverse", "touch-cancel", "cancel-retry"]),
     "native/command": dict(name="Soundings button", source=f"{NATIVE}/scenes.rs",
                            implementation="crates/glassloom/src/button.rs",
-                           scenarios=["press-return", "press-exit", "key-press",
+                           scenarios=["press-return", "press-exit", "key-press", "lost-burst",
                                       "touch-tap", "touch-scroll", "touch-interrupt"]),
     "native/tabs": dict(name="Desktop tabs", source=f"{NATIVE}/scenes.rs",
                         implementation="crates/glassloom/src/navigation.rs",
@@ -40,10 +40,12 @@ CATALOG = {
                                     "touch-far", "touch-reverse", "touch-cancel", "cancel-retry"]),
     "native/strength": dict(name="Glass strength", source="crates/glassloom/examples/slider.rs",
                             implementation="crates/glassloom/src/slider_control.rs",
-                            scenarios=["step-right", "drag-return"]),
+                            scenarios=["step-right", "drag-return", "restart-outside", "restart-inside",
+                                       "touch-far", "touch-reverse", "touch-cancel", "touch-retry"]),
     "native/soundings": dict(name="Soundings", source=f"{NATIVE}/scenes.rs",
                              implementation="crates/glassloom/src/switch.rs",
-                             scenarios=["drag-on", "drag-reverse", "deactivate"]),
+                             scenarios=["drag-on", "drag-reverse", "deactivate", "touch-on",
+                                        "touch-reverse", "touch-cancel", "touch-retry"]),
 }
 
 
@@ -214,22 +216,131 @@ def current_input():
         return None
 
 
+def case_info(scene, scenario):
+    entry = CATALOG[scene]
+    return dict(scene=scene, scenario=scenario, source=entry["source"],
+                implementation=entry["implementation"], artifacts=[])
+
+
+def validate_report(data, capture):
+    # A crashed or incomplete worker must not turn into a zero-check pass.
+    settings, failures = data["settings"], data["failures"]
+    frames = data["observations"]["checkpoints"]
+    if (not isinstance(settings, dict) or not isinstance(failures, list)
+            or not isinstance(frames, list) or len(frames) < 2
+            or type(data["checked"]) is not int
+            or any(type(f["checked"]) is not int or f["checked"] <= 0 for f in frames)
+            or sum(f["checked"] for f in frames) != data["checked"]):
+        raise ValueError("invalid checkpoint report")
+    stages = [f["stage"] for f in frames]
+    if (stages[0] != "initial" or stages[-1] != "final" or len(set(stages)) != len(stages)
+            or not all(re.fullmatch(r"[a-z][a-z0-9-]*", name) for name in stages)):
+        raise ValueError("invalid stages")
+    expected = ["final"] if capture == "always" else []
+    if capture == "frames" or (capture == "failure" and failures):
+        expected = stages
+    if data["images"] != expected:
+        raise ValueError("incomplete capture")
+
+
+def run_case(binary, case, capture, watch, output, log):
+    step = "metal-replay"
+    try:
+        before = time.monotonic()
+        with tempfile.TemporaryDirectory(dir=output) as tmp:
+            scratch = Path(tmp)
+            run([binary, case["scene"], case["scenario"], capture], scratch, log, 20)
+            case["replayMs"] = elapsed(before)
+            step = "report"
+            data = json.loads((scratch / "report.json").read_bytes())
+            validate_report(data, capture)
+            data["settings"].update(backend="macos", os="macOS " + platform.mac_ver()[0],
+                                    capture=capture, watch=watch)
+            for stage in data.pop("images"):
+                path = scratch / (stage + ".png")
+                image = path.read_bytes()
+                width, height = struct.unpack(">II", image[16:24])
+                settings = data["settings"]
+                if (not image.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+                        or not image.endswith(b"\x00\x00\x00\x00IEND\xaeB\x60\x82")
+                        or [width, height] != [settings["viewport"][d] * settings["scale"]
+                                               for d in ("width", "height")]):
+                    raise ValueError("invalid capture")
+                dest = output / "replay" / path.name
+                dest.parent.mkdir(exist_ok=True)
+                path.rename(dest)
+                case["artifacts"].append(dict(stage=stage, path=str(dest.relative_to(ROOT)),
+                                              sha256=hashlib.sha256(image).hexdigest(),
+                                              width=width, height=height))
+            for key in ("settings", "firstFrameMs", "encodeMs", "observations", "checked", "failures"):
+                case[key] = data[key]
+            case["status"] = "failed" if case["failures"] else "passed"
+    except subprocess.TimeoutExpired:
+        case.update(status="timeout", reason=step)
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError, struct.error):
+        shutil.rmtree(output / "replay", ignore_errors=True)
+        case.update(status="failed", reason=step, artifacts=[])
+
+
+def diagnostics(record, path):
+    if record["status"] in ("failed", "timeout") and path.is_file() and path.stat().st_size:
+        record["diagnostics"] = str(path.relative_to(ROOT))
+    else:
+        path.unlink(missing_ok=True)
+
+
+def run_suite(binary, args, output):
+    from concurrent.futures import ThreadPoolExecutor
+
+    # One GPUI process per scenario. Keep the order stable even if a later
+    # process finishes first. Each has its own diagnostics and PNG namespace.
+    cases = [case_info(name, scenario) for name, entry in CATALOG.items()
+             if args.scene is None or args.scene == name for scenario in entry["scenarios"]]
+
+    def worker(case):
+        folder = output / "cases" / case["scene"] / case["scenario"]
+        try:
+            folder.mkdir(parents=True)
+            path = folder / "diagnostics.log"
+            with path.open("wb") as log:
+                run_case(binary, case, args.capture, False, folder, log)
+            diagnostics(case, path)
+        except OSError:
+            case.update(status="failed", reason="case-output")
+
+    jobs = min(args.jobs, len(cases))
+    start = time.monotonic()
+    pool = ThreadPoolExecutor(max_workers=jobs)
+    try:
+        list(pool.map(worker, cases))
+    finally:
+        pool.shutdown(wait=True, cancel_futures=True)
+    passed = sum(case["status"] == "passed" for case in cases)
+    summary = dict(results=cases, jobs=jobs, replayMs=elapsed(start), passed=passed,
+                   checked=sum(case.get("checked", 0) for case in cases),
+                   status="passed" if passed == len(cases) else "failed")
+    # A display or accessibility setting may change while the suite runs.
+    if passed == len(cases) and any(c["settings"] != cases[0]["settings"] for c in cases):
+        summary.update(status="failed", reason="settings-changed")
+    return summary
+
+
 def replay(args, directory, generation):
     import fcntl
 
     start = time.monotonic()
-    scene = CATALOG[args.scene]
+    suite = args.command == "suite"
     output = directory / str(generation)
     output.mkdir()
-    result = dict(session=directory.name, generation=generation, phase="replay", backend="macos",
-                  scene=args.scene, scenario=args.scenario, source=scene["source"],
-                  implementation=scene["implementation"], artifacts=[])
+    result = dict(session=directory.name, generation=generation, backend="macos",
+                  phase="suite" if suite else "replay")
+    if not suite:
+        result.update(case_info(args.scene, args.scenario))
     step = "source-read"
     try:
         result["input"], files = sources()
         with (output / "diagnostics.log").open("wb") as log, (CACHE / "lock").open("a") as lock:
-            # Serialize staging and execution so a second agent cannot replace
-            # sources, an executable or a diagnostic while it is being read.
+            # Only one writer may update the workspace and executable cache.
             step = "build-lock"
             wait = time.monotonic()
             while True:
@@ -254,66 +365,60 @@ def replay(args, directory, generation):
             else:
                 step = "stage-executable"
                 binary, result["build"] = stable_binary(binary)
-                step = "metal-replay"
-                before = time.monotonic()
-                with tempfile.TemporaryDirectory(dir=output) as tmp:
-                    scratch = Path(tmp)
-                    run([binary, args.scene, args.scenario, args.capture], scratch, log, 20)
-                    result["replayMs"] = elapsed(before)
-                    step = "report"
-                    data = json.loads((scratch / "report.json").read_bytes())
-                    data["settings"].update(backend="macos", os="macOS " + platform.mac_ver()[0],
-                                            capture=args.capture, watch=args.command == "watch")
-                    for stage in data.pop("images"):
-                        if not re.fullmatch(r"[a-z][a-z0-9-]*", stage):
-                            raise ValueError("invalid stage")
-                        path = scratch / (stage + ".png")
-                        image = path.read_bytes()
-                        width, height = struct.unpack(">II", image[16:24])
-                        dest = output / "replay" / path.name
-                        dest.parent.mkdir(exist_ok=True)
-                        path.rename(dest)
-                        result["artifacts"].append(dict(stage=stage, path=str(dest.relative_to(ROOT)),
-                                                        sha256=hashlib.sha256(image).hexdigest(),
-                                                        width=width, height=height))
-                    result.update(data, status="failed" if data["failures"] else "passed")
+                if suite:
+                    # Pin the verified file while holding the lock. A concurrent
+                    # build may atomically replace the cache without affecting us.
+                    with tempfile.TemporaryDirectory(dir=CARGO) as tmp:
+                        snapshot = Path(tmp) / "inspection"
+                        os.link(binary, snapshot)
+                        fcntl.flock(lock, fcntl.LOCK_UN)
+                        step = "suite"
+                        result.update(run_suite(snapshot, args, output))
+                else:
+                    run_case(binary, result, args.capture, args.command == "watch", output, log)
     except subprocess.TimeoutExpired:
         result.update(status="timeout", reason=step)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError, struct.error):
         result.update(status="failed", reason=step)
     if "input" in result and result["input"] != current_input():
-        shutil.rmtree(output / "replay", ignore_errors=True)
-        result = {k: v for k, v in result.items() if k not in ("observations", "checked", "failures")}
+        shutil.rmtree(output / ("cases" if suite else "replay"), ignore_errors=True)
+        for key in ("observations", "checked", "failures", "results", "passed"):
+            result.pop(key, None)
         result.update(status="stale", reason="sources-changed", artifacts=[])
-    if result["status"] in ("failed", "timeout") and (output / "diagnostics.log").exists():
-        result["diagnostics"] = str((output / "diagnostics.log").relative_to(ROOT))
-    else:
-        (output / "diagnostics.log").unlink(missing_ok=True)
+    diagnostics(result, output / "diagnostics.log")
     emit(**result, elapsedMs=elapsed(start))
     return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("command", choices=("list", "run", "watch"))
+    parser.add_argument("command", choices=("list", "run", "watch", "suite"))
     parser.add_argument("scene", nargs="?", choices=CATALOG)
     parser.add_argument("--backend", choices=["macos"])
     parser.add_argument("--scenario")
+    parser.add_argument("--jobs", type=int, choices=range(1, 5))
     parser.add_argument("--capture", choices=["always", "frames", "failure", "never"])
     parser.add_argument("--json", "--jsonl", action="store_true")
     args = parser.parse_args()
+    if args.jobs is not None and args.command != "suite":
+        parser.error("--jobs requires suite")
     if args.command == "list":
         if args.scene or args.scenario is not None or args.capture:
             parser.error("list takes no replay options")
         emit(backend="macos", scenes=CATALOG)
         return 0
-    if not args.scene:
-        parser.error("a scene is required")
-    scenarios = CATALOG[args.scene]["scenarios"]
-    if args.scenario is None:
-        args.scenario = scenarios[0]
-    if args.scenario not in scenarios:
-        parser.error("unknown scenario")
+    if args.command == "suite":
+        if args.scenario is not None:
+            parser.error("use run for a single scenario")
+        args.jobs = args.jobs or 4
+    else:
+        if not args.scene:
+            parser.error("a scene is required")
+        scenarios = CATALOG[args.scene]["scenarios"]
+        if args.scenario is None:
+            args.scenario = scenarios[0]
+        if args.scenario not in scenarios:
+            parser.error("unknown scenario")
     args.capture = args.capture or "always"
     if sys.platform != "darwin":
         emit(backend="macos", status="unsupported", reason="macos-required")
@@ -330,7 +435,7 @@ def main():
             shutil.rmtree(directory / str(generation - 8))
         before = revision()
         result = replay(args, directory, generation)
-        if args.command == "run":
+        if args.command != "watch":
             return 0 if result["status"] == "passed" else 1
         wait_for_save(before, result["status"] == "stale")
 
@@ -340,4 +445,4 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except KeyboardInterrupt:
-        sys.exit(0)
+        sys.exit(0 if "watch" in sys.argv[1:] else 130)
