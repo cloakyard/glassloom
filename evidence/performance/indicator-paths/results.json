@@ -1,0 +1,103 @@
+{
+  "revisions": [
+    "639c8b618",
+    "cd8f07af0"
+  ],
+  "ticks": 120,
+  "scope": "GPUI 0.2.2 on arm64 macOS, no window, GPU or timing measurement.",
+  "inputs": "32 pt spinner and 58 pt half gauge from the indicators scene. Known progress steps through 0, 25, 73 and 100 percent. Motion cases move 0.25 pt per tick or continuously change the value. Occlusion clips the gauge completely for 30 ticks and partly for 30.",
+  "comparison": "Logical path Debug representations, ink, and ordered quad properties. A recording host stands in for element state and paint. Numeric bars omit optional interpolation. Accessibility is outside this replay.",
+  "allocations": "alloc and realloc calls during draw, including the state slot. Excludes the window state map, paint log storage and rendering. Retained bytes are requested storage freed on dropping the final state.",
+  "columns": [
+    "buildsBefore",
+    "buildsAfter",
+    "allocationsBefore",
+    "allocationsAfter",
+    "matchedPaints",
+    "culledPaints",
+    "stateBytesAtEnd"
+  ],
+  "cases": {
+    "spinner": [
+      960,
+      16,
+      34560,
+      1530,
+      960,
+      0,
+      13664
+    ],
+    "gauge": [
+      120,
+      2,
+      2520,
+      163,
+      480,
+      0,
+      9424
+    ],
+    "progress": [
+      60,
+      4,
+      1230,
+      143,
+      330,
+      0,
+      0
+    ],
+    "spinner_scroll": [
+      960,
+      960,
+      34560,
+      34561,
+      960,
+      0,
+      32
+    ],
+    "gauge_scroll": [
+      120,
+      120,
+      2520,
+      2521,
+      480,
+      0,
+      40
+    ],
+    "changing": [
+      119,
+      119,
+      2359,
+      2360,
+      475,
+      0,
+      40
+    ],
+    "occlusion": [
+      120,
+      4,
+      2520,
+      176,
+      360,
+      120,
+      9424
+    ],
+    "hidden_bar": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      360,
+      0
+    ],
+    "hidden_ring": [
+      120,
+      0,
+      2520,
+      0,
+      0,
+      480,
+      0
+    ]
+  }
+}
