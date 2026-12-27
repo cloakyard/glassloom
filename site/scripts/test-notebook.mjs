@@ -37,13 +37,18 @@ async function replay(page, live) {
   const clicks = {notebook:"Notebook",enabled:"Notebook",file:"File",view:"View",unavailable:"View",
     configure:"View",edit:"Edit",history:"Edit"};
   const press = {down:"ArrowDown",home:"Home",end:"End",enter:"Enter",escape:"Escape",tab:"Tab"};
+  // The recorded desktop steps use Ctrl. Field Notes also declares three
+  // distinct Apple shortcuts in the View menu.
+  if (process.platform === "darwin") Object.assign(press, {
+    "ctrl-shift-s":"Control+Meta+s", "ctrl-shift-i":"Control+Meta+i", "ctrl-shift-t":"Meta+Alt+t",
+  });
   const result = {live, states:steps.length, preview:{}, focus:{}};
   for (const [i,[step,key]] of steps.entries()) {
     if (step in clicks) await trigger(clicks[step]).click();
     else if (step === "removed") await page.locator("#change").click();
     else if (step === "done") await page.locator("#finish").click();
     else if (step === "title") await page.locator("#title").click();
-    else if (key) await page.keyboard.press(press[key] ?? key.replace("ctrl-","Control+").replace("shift-","Shift+"));
+    else if (key) await page.keyboard.press(press[key] ?? key.replace("ctrl-","ControlOrMeta+").replace("shift-","Shift+"));
     const controls = linux[i].controls;
     const actual = await page.evaluate(observe);
     const has = name => controls.some(c => c.name === name);
@@ -84,7 +89,7 @@ async function replay(page, live) {
     if (enabled.includes(label)) {
       await trigger(owner).click();
       await page.getByRole("menuitem",{name:label,exact:true}).click();
-    } else await page.keyboard.press("Control+Shift+k");
+    } else await page.keyboard.press("ControlOrMeta+Shift+k");
   }
   assert.equal(await page.locator("#archive").innerText(),"Archive · 3");
   assert.equal(await page.locator("#location").inputValue(),"North");
