@@ -201,44 +201,11 @@ pub(crate) fn preview_press(w: &mut Window, owner: gpui::EntityId, part: usize, 
     }
 }
 
-/// The stationary offer only paints feedback. A winning drag can read its
-/// timestamp during the handoff. A pan clears it before scrolling.
-pub(crate) fn on_press(
-    w: &mut Window,
-    owner: gpui::EntityId,
-    hit: Hitbox,
-    part: impl Fn(gpui::Point<Pixels>) -> Option<usize> + 'static,
-) {
-    on_stationary_contact(w, hit, move |at, w, cx| {
-        if let Some(index) = part(at) {
-            preview_press(w, owner, index, cx);
-        }
-    });
-}
-
 fn contains(hit: &Hitbox, at: gpui::Point<Pixels>, w: &Window) -> bool {
     hit.bounds.contains(&at)
         && at.x < hit.bounds.right()
         && at.y < hit.bounds.bottom()
         && hit.is_hovered_at(at, w)
-}
-
-/// Offer the initial contact once, before movement establishes an axis.
-pub(crate) fn on_stationary_contact(
-    w: &mut Window,
-    hit: Hitbox,
-    offer: impl Fn(gpui::Point<Pixels>, &mut Window, &mut App) + 'static,
-) {
-    w.on_mouse_event(move |event: &TouchDragEvent, phase, w, cx| {
-        let at = event.start_position;
-        if phase.bubble()
-            && matches!(event.phase, TouchPhase::Started)
-            && event.position == at
-            && contains(&hit, at, w)
-        {
-            offer(at, w, cx);
-        }
-    });
 }
 
 pub(crate) fn target(

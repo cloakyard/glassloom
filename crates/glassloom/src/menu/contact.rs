@@ -27,7 +27,31 @@ pub(super) struct Contact {
     motion: Motion,
 }
 
+impl Contact {
+    fn retain_row(&mut self, current: Option<&Row>) {
+        // Losing a command cannot be undone by a later redraw. The panel
+        // still owns scrolling, even after this row becomes unavailable.
+        if self.row.as_ref() != current {
+            self.row = None;
+        }
+    }
+}
+
 impl State {
+    pub(super) fn revalidate_command(&mut self, items: &[Item]) {
+        let Some(mut touch) = self.contact.take() else {
+            return;
+        };
+        if touch.motion == Motion::Pending
+            && touch.row.is_some()
+            && let Some(depth) = touch.depth
+        {
+            let current = self.row_at(depth, touch.start, items);
+            touch.retain_row(current.as_ref());
+        }
+        self.contact = Some(touch);
+    }
+
     pub(super) fn row_height(&self) -> Pixels {
         px(if self.touch_rows { 44. } else { 24. })
     }
@@ -198,4 +222,44 @@ pub(super) fn listen(state: Entity<State>, items: Rc<Vec<Item>>, w: &mut Window)
         }
         cx.stop_propagation();
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn restored_command_needs_its_own_press() {
+        let row = |label: &'static str| Row {
+            index: 1,
+            label: label.into(),
+            hint: None,
+            branch: false,
+            bounds: Bounds::default(),
+        };
+        let original = row("Contours");
+        for other in [
+            None,
+            Some(row("Soundings")),
+            Some(Row {
+                branch: true,
+                ..row("Contours")
+            }),
+        ] {
+            let mut contact = Contact {
+                start: Default::default(),
+                depth: Some(0),
+                row: Some(row("Contours")),
+                offset: px(0.),
+                motion: Motion::Pending,
+            };
+            contact.retain_row(Some(&original));
+            assert!(contact.row.is_some());
+            contact.retain_row(other.as_ref());
+            contact.retain_row(Some(&original));
+            assert!(contact.row.is_none());
+            assert_eq!(contact.depth, Some(0));
+            assert!(contact.motion == Motion::Pending);
+        }
+    }
 }

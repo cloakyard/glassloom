@@ -5,7 +5,11 @@ mod model;
 mod motion;
 mod panel;
 mod surface;
-use crate::{GlassCommandMenu, GlassLayoutDirection, button::PressAction};
+use crate::{
+    GlassCommandMenu, GlassLayoutDirection,
+    button::PressAction,
+    touch::{self, PendingPress},
+};
 #[cfg(gpui_accesskit)]
 use gpui::Anchor;
 #[cfg(not(gpui_accesskit))]
@@ -43,6 +47,7 @@ struct State {
     capture: Option<(FocusHandle, gpui::Subscription)>,
     tracking: Tracking,
     touch_rows: bool,
+    trigger_press: PendingPress,
     contact: Option<contact::Contact>,
     typeahead: model::Typeahead,
     aim: Option<aim::Aim>,
@@ -81,6 +86,7 @@ impl State {
             capture: None,
             tracking: Tracking::default(),
             touch_rows: false,
+            trigger_press: PendingPress::default(),
             contact: None,
             typeahead: Default::default(),
             aim: None,
@@ -146,6 +152,7 @@ impl State {
     }
 
     fn set(&mut self, tracking: Tracking, cx: &mut Context<Self>) {
+        self.trigger_press.cancel();
         if self.contact.take().is_some() {
             cx.notify();
         }
@@ -544,10 +551,20 @@ fn record_trigger(
     cx: &mut App,
 ) {
     if let Some(target) = target {
-        crate::touch::on_press(window, state.entity_id(), target, |_| Some(0));
+        let owner = state.entity_id();
+        PendingPress::observe(
+            window,
+            target,
+            state,
+            |s| &s.trigger_press,
+            move |_, w, cx| {
+                touch::preview_press(w, owner, 0, cx);
+            },
+        );
     }
     if state.read(cx).trigger != bounds {
         state.update(cx, |s, cx| {
+            s.trigger_press.cancel();
             s.trigger = bounds;
             if s.tracking.open {
                 cx.notify();
@@ -615,6 +632,8 @@ impl RenderOnce for GlassMenu {
         });
         if disabled || !state.read(cx).tracking.valid(&items) {
             dismiss(&state, cx);
+        } else if state.read(cx).contact.is_some() {
+            state.update(cx, |s, _| s.revalidate_command(&items));
         }
         let focus = state.read(cx).focus.clone();
         let input = state.read(cx).input().clone();
@@ -628,8 +647,10 @@ impl RenderOnce for GlassMenu {
         // focus from an editor before the recognizer awards the tap.
         let ring = focused && !window.last_input_was_touch();
         let preview = !disabled && !tracking.open && position.is_none();
-        let pressed =
-            tracking.open || (preview && window.touch_preview(state.entity_id()).is_some());
+        let pressed = tracking.open
+            || (preview
+                && state.read(cx).trigger_press.part().is_some()
+                && window.touch_preview(state.entity_id()).is_some());
         let hit = move |bounds, w: &mut Window, _: &mut App| {
             preview.then(|| crate::touch::target(bounds, None, w))
         };
@@ -906,7 +927,9 @@ impl RenderOnce for GlassMenu {
             })
             .when(position.is_none(), |el| {
                 el.on_mouse_down(MouseButton::Left, move |_, w, cx| {
-                    open(&down, true, w, cx);
+                    if down.read(cx).trigger_press.accepts(w.is_touch_tap(), None) {
+                        open(&down, true, w, cx);
+                    }
                     w.prevent_default();
                     cx.stop_propagation();
                 })
