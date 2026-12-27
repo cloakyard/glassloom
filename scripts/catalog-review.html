@@ -198,6 +198,8 @@ function showImages(devices,page,test,state,source) {
         add(fig,"p","Missing capture · "+item.error).className="missing";
         continue;
       }
+      if (item.lowContrast)
+        add(fig,"p","Possibly blank · inspect this capture before comparing.").className="missing";
       const link=add(fig,"a");
       link.href=item.src;
       link.target="_blank";

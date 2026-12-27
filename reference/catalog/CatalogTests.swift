@@ -364,11 +364,15 @@ final class CatalogTests: XCTestCase {
 
     @discardableResult private func capture(_ name: String) -> XCUIScreenshot {
         let image = XCUIScreen.main.screenshot()
+        attach(image, name)
+        return image
+    }
+
+    private func attach(_ image: XCUIScreenshot, _ name: String) {
         let shot = XCTAttachment(screenshot: image)
         shot.name = name
         shot.lifetime = .keepAlways
         add(shot)
-        return image
     }
 
     // Sample the same 2 pt square of the fixed backdrop between the two
@@ -1138,21 +1142,57 @@ final class CatalogTests: XCTestCase {
         }
     }
 
+    // The accessibility tree can precede the document presentation by
+    // several frames. Only wait for pixels on these untimed stills. Never
+    // replay input or add a delay to gesture measurements.
+    private func captureDocument(_ name: String) throws {
+        let context = try XCTUnwrap(CGContext(data: nil, width: 128, height: 160,
+                                              bitsPerComponent: 8, bytesPerRow: 128,
+                                              space: CGColorSpaceCreateDeviceGray(),
+                                              bitmapInfo: CGImageAlphaInfo.none.rawValue))
+        context.interpolationQuality = .high
+        let deadline = ProcessInfo.processInfo.systemUptime + 5
+        var previous: [UInt8]?
+        var skipped = 0
+        repeat {
+            let image = XCUIScreen.main.screenshot()
+            let pixels = try XCTUnwrap(image.image.cgImage)
+            let bounds = CGRect(x: 0, y: 0, width: pixels.width, height: pixels.height)
+            let body = try XCTUnwrap(pixels.cropping(to: bounds.insetBy(dx: 0, dy: bounds.height * 0.1)))
+            context.draw(body, in: CGRect(x: 0, y: 0, width: 128, height: 160))
+            let data = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
+            let values = Array(UnsafeBufferPointer(start: data, count: 128 * 160))
+            if Int(values.max() ?? 0) - Int(values.min() ?? 0) >= 20 {
+                if let previous, zip(values, previous).allSatisfy({ abs(Int($0) - Int($1)) <= 6 }) {
+                    print("Document capture \(name) skipped \(skipped) frames")
+                    attach(image, name)
+                    return
+                }
+                previous = values
+            } else {
+                previous = nil
+            }
+            skipped += 1
+            Thread.sleep(forTimeInterval: 0.08)
+        } while ProcessInfo.processInfo.systemUptime < deadline
+        XCTFail("Document view did not settle for \(name)")
+    }
+
     func testDocumentScene() throws {
         let app = launch("documentGroup")
         XCTAssertTrue(app.staticTexts["Route notes"].firstMatch.waitForExistence(timeout: 20))
-        capture("Document browser")
+        try captureDocument("Document browser")
         let candidates = app.buttons.matching(NSPredicate(format: "label == 'Create route'"))
         // Ignore the narrow duplicate outside the active browser.
         let action = try XCTUnwrap(candidates.allElementsBoundByIndex.first { $0.frame.width > app.frame.width / 2 })
         let point = CGVector(dx: action.frame.midX, dy: action.frame.midY)
         app.coordinate(withNormalizedOffset: .zero).withOffset(point).tap()
         XCTAssertTrue(app.staticTexts["Route Lagoon"].waitForExistence(timeout: 20))
-        capture("Initial document")
+        try captureDocument("Initial document")
         tap(app.buttons["Change route"])
         require(app.staticTexts["Route Pine"])
         XCTAssertFalse(app.staticTexts["Route Lagoon"].exists)
-        capture("Changed document")
+        try captureDocument("Changed document")
     }
 
     func testDocumentPreparation() throws {
@@ -1163,13 +1203,13 @@ final class CatalogTests: XCTestCase {
         let candidates = app.buttons.matching(NSPredicate(format: "label == 'New trip'"))
         let action = try XCTUnwrap(candidates.allElementsBoundByIndex.first { $0.frame.width > app.frame.width / 2 })
         require(app.staticTexts["Attempts 0"])
-        capture("Document launch")
+        try captureDocument("Document launch")
         let point = CGVector(dx: action.frame.midX, dy: action.frame.midY)
         app.coordinate(withNormalizedOffset: .zero).withOffset(point).tap()
         require(app.staticTexts["Attempts 1"])
         XCTAssertFalse(app.staticTexts["Unexpected document"].exists)
         XCTAssertTrue(action.isHittable)
-        capture("Cancelled preparation")
+        try captureDocument("Cancelled preparation")
     }
 
     func testShortcuts() {

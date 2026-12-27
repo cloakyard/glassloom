@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 import runpy
-import struct
+from PIL import Image
 import tempfile
 import unittest
 
@@ -21,7 +21,7 @@ class ReviewCatalogTests(unittest.TestCase):
         self.name = "testPanels Expanded sheet.png"
         self.image = self.root / "light" / self.name
         self.image.parent.mkdir()
-        self.image.write_bytes(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + struct.pack(">II", 1206, 2622))
+        Image.new("RGB", (1206, 2622)).save(self.image)
         self.manifest.write_text(json.dumps({"light": [self.name], "dark": []}))
         page, targets = runpy.run_path(str(audit.ROOT / "scripts/compare-catalog"))["TESTS"]["testPanels"]
         info = dict(platform="iOS", page=page, os="Version 27.3", appearance="light",
@@ -46,6 +46,18 @@ class ReviewCatalogTests(unittest.TestCase):
         self.assertEqual(self.read(), {})
         self.manifest.unlink()
         self.assertEqual(self.read(), {})
+
+    def test_empty_screen_warns_but_keeps_the_original_available(self):
+        state = self.read()["Expanded sheet"]["light"]
+        self.assertTrue(state["lowContrast"])
+        self.assertIn("src", state)
+        image = Image.new("RGB", (1206, 2622))
+        image.paste("white", (0, 0, 1206, 90))
+        image.save(self.image)
+        self.assertTrue(self.read()["Expanded sheet"]["light"]["lowContrast"])
+        image.paste("white", (100, 700, 640, 900))
+        image.save(self.image)
+        self.assertFalse(self.read()["Expanded sheet"]["light"]["lowContrast"])
 
     def test_missing_or_mismatched_pixels_are_unavailable(self):
         self.image.write_bytes(b"truncated")

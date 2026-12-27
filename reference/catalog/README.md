@@ -162,6 +162,35 @@ repeat. The state picker labels the later images separately. Add another
 `--recheck` for each subsequent group of receipts. The viewer links to
 the original PNGs, so keep the folders beside the report.
 
+### Check repeated interaction captures
+
+A document browser can announce its title before it draws the window.
+The document tests now wait for two consecutive nonblank frames to
+settle before saving each still. They compare grayscale previews of the
+middle 80% of the screen, sampled at 128 × 160. Each preview needs a
+brightness range of at least 20/255. Every sample must change by at most
+6/255. A five-second timeout fails the test. Only untimed document stills
+use this wait.
+
+Compare state images from the same simulator model, locale and system
+settings. Supply the first XCTest folder followed by one or more reruns
+with `--screenshots` exports.
+
+```sh
+python3 scripts/catalog_states.py iPhone "$phoneTests" "$phoneRetry"
+python3 scripts/catalog_states.py iPad "$tabletTests" "$tabletRetry"
+```
+
+The tool checks the matching case, launch receipt, appearance, screen
+size and PNG for each named state on iOS or iPadOS 27.3. Each row lists
+mean absolute channel error, changed pixel count, count with a channel
+difference of at least eight, peak difference and the enclosing bounds
+in points at that threshold. It excludes the same status and bottom strips
+as the page comparison. States missing from the first run are listed
+separately. The tool flags a body spanning fewer than 20 levels in every
+channel for inspection and leaves that pair unscored. The viewer keeps
+the original image available with a warning.
+
 ### Measure the linear indicators
 
 Run `testIndicatorUpdates` or the full interaction suite with `--screenshots`.

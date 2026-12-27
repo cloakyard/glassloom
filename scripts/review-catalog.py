@@ -5,9 +5,11 @@ import json
 import os
 from pathlib import Path
 import re
-import struct
 from urllib.parse import quote
 
+from PIL import Image
+
+import catalog_states
 import audit_interactions as audit
 import components
 
@@ -81,14 +83,19 @@ def add_screenshots(path, runs, records, output, *, group="states"):
             if image.resolve() != image or not image.is_file():
                 state[mode] = dict(error="Original PNG unavailable")
                 continue
-            with image.open("rb") as stream:
-                header = stream.read(24)
             size = tuple(info[k] * info["scale"] for k in ("width", "height"))
-            if (len(header) != 24 or not header.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
-                    or struct.unpack(">II", header[16:]) != size):
-                state[mode] = dict(error="PNG does not match the recorded screen size")
+            try:
+                with Image.open(image) as screenshot:
+                    if screenshot.format != "PNG" or screenshot.size != size:
+                        raise ValueError("Mismatched PNG")
+                    scale = info["scale"]
+                    top = 52 if run["platform"] == "iOS" else 28
+                    body = screenshot.crop((0, top * scale, size[0], size[1] - 28 * scale))
+                    weak = catalog_states.flat(body.convert("RGB"))
+            except (OSError, ValueError):
+                state[mode] = dict(error="Invalid PNG or incorrect screen size")
                 continue
-            state[mode] = dict(src=quote(os.path.relpath(image, output.parent)),
+            state[mode] = dict(src=quote(os.path.relpath(image, output.parent)), lowContrast=weak,
                                os=result["os"].removeprefix("Version "), scale=info["scale"],
                                width=info["width"], height=info["height"])
 
