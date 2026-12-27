@@ -1,5 +1,9 @@
 # Hidden GPUI controls and SwiftUI touch references
 
+The [expanded native study](controls/README.md) covers seven scenes and documents two failed interactions before their fixes. The [SwiftUI tab study](tab-turns.md) follows selection through lift on iPhone and iPad.
+
+## Initial slider and switch captures
+
 On December 27, 2026, the [0.3 inspector](../../../docs/agent-inspection.md#inspect-native-controls-on-macos) at `153623e47` ran five scenarios on an Apple M2 Max, macOS 27.3.1 and Metal. All **272 checks across 36 frames** passed. These [receipts](replays.json) retain the original settings, source and binary hashes, callback counts, draw times, geometry and image hashes. Identical PNGs share a repository path.
 
 | Input | What the host observed | Frames |
