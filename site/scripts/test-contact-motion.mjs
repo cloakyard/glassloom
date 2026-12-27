@@ -22,7 +22,7 @@ export async function sampleContactMotion(page,src) {
       frames.clear();
       for (const fn of batch) fn(now);
     }
-    function replay(name,delay,up,at) {
+    function replay(name,delay,up,at,ending) {
       const start = now+1200;
       now = start;
       const changes = [];
@@ -61,19 +61,28 @@ export async function sampleContactMotion(page,src) {
           control = mountMediaSlider(field);
           read = ()=>[+(control.thumb.dataset.lift || 0),control.thumb.getBoundingClientRect().width];
       }
-      function send(type,time,offset=0) {
+      function send(type,time,offset=0,dy=0,primary=true) {
         now = start+(delay ? at : time);
         const b = field.getBoundingClientRect();
-        const event = new PointerEvent("pointer"+type,{bubbles:true,cancelable:true,pointerId:9,
-          isPrimary:true,pointerType:"touch",clientX:b.left+b.width*fraction+offset,clientY:b.top+b.height/2});
+        const event = new PointerEvent(type==="lostpointercapture" ? type : "pointer"+type,
+          {bubbles:true,cancelable:true,pointerId:primary ? 9 : 10,isPrimary:primary,pointerType:"touch",
+          clientX:b.left+b.width*fraction+offset,clientY:b.top+b.height/2+dy});
         Object.defineProperty(event,"timeStamp",{value:start+time});
         field.dispatchEvent(event);
       }
       try {
         send("down",0);
         if (up!=null) {
-          if (name==="picker") send("move",up/2,132);
-          send("up",up,name==="picker" ? 132 : 0);
+          if (ending==="pan") send("move",up,0,32);
+          else {
+            if (name==="picker") send("move",up/2,132);
+            if (ending && name==="switch") send("move",up/2,24);
+            if (ending==="second") send("down",up,0,0,false);
+            else if (ending==="regrip") {
+              send("cancel",up);
+              send("down",up+2);
+            } else send(ending ?? "up",up,name==="picker" ? 132 : 0);
+          }
         }
         now = start+at;
         paint();
@@ -90,14 +99,19 @@ export async function sampleContactMotion(page,src) {
       window.cancelAnimationFrame = i=>frames.delete(i);
       const records = [];
       for (const name of ["switch","picker","button","slider"]) {
-        for (const [up,at] of [[null,94],[32,82],[204,250],[204,1100]]) {
-          const a = replay(name,false,up,at), b = replay(name,true,up,at);
-          const expected = up==null ? "" : name==="switch" ? "true" : name==="picker" ? "1" : "";
+        // Test interruption at the original event time, with no intervening
+        // paint. Include a reused pointer ID and a different finger.
+        const cases = [[null,94],[32,82],[204,250],[204,1100],[32,190,"cancel"],
+          [128,164,"lostpointercapture"],[104,149,"second"],[32,190,"regrip"],[32,190,"down"]];
+        if (name==="switch") cases.push([104,149,"pan"]);
+        for (const [up,at,ending] of cases) {
+          const a = replay(name,false,up,at,ending), b = replay(name,true,up,at,ending);
+          const expected = up==null || ending ? "" : name==="switch" ? "true" : name==="picker" ? "1" : "";
           const reduced = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active), (prefers-contrast: more)").matches;
           const matched = (up!=null || reduced || a.values[0]!==0) &&
             a.changes.join()===expected && b.changes.join()===expected && a.pending===b.pending &&
             a.values.every((v,i)=>Math.abs(v-b.values[i])<.001) && (at!==1100 || !b.pending);
-          records.push({name,up,at,onTime:a,queued:b,matched});
+          records.push({name,up,at,ending,onTime:a,queued:b,matched});
         }
       }
       return records;

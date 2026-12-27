@@ -60,6 +60,9 @@ export function motionClock(win) {
   const frame = time => last = Math.max(last,time);
   return {
     frame,
+    // A discarded gesture has no position or velocity left to inherit.
+    // A fresh press can already be waiting in that same event queue.
+    reset() { last = 0; },
     input(stamp) {
       const now = win.performance.now();
       return frame(Number.isFinite(stamp) && stamp>=0 ? Math.min(now,stamp) : now);

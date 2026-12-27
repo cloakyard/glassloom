@@ -73,8 +73,15 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     spring.reset();
     speed = pull = 0;
     sampledAt = undefined;
-    if (held) spring.press(win.performance.now());
-    draw(win.performance.now());
+    // Clearing a cancelled cap is synchronous. It must not date a
+    // subsequent queued re-grip at the time we processed the cancellation.
+    if (!held) {
+      clock.reset();
+      return draw(0);
+    }
+    const now = win.performance.now();
+    spring.press(now);
+    draw(now);
   }
   reduced.addEventListener("change",reset,{signal});
   native.addEventListener("change",reset,{signal});

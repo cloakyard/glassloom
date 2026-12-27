@@ -216,7 +216,10 @@ export function watchChoices(group,interrupt) {
 export function watchContact(element,event,options,interrupt) {
   const doc = element.ownerDocument, win = doc.defaultView;
   const pen = event.pointerType === "pen", id = event.pointerId;
-  const checkRemoval = watchGesture(element,options.signal,interrupt);
+  // Keep an interrupted finger on the same input clock as an ordinary
+  // lift. Lifecycle events and mutations have no contact timestamp.
+  const stop = e => interrupt(event.pointerType==="touch" ? e.timeStamp : undefined);
+  const checkRemoval = watchGesture(element,options.signal,() => interrupt());
   // With multiple mouse buttons down, releasing the primary button
   // sends pointermove. The final pointerup may belong to another button.
   const mouse = event.pointerType === "mouse";
@@ -232,19 +235,19 @@ export function watchContact(element,event,options,interrupt) {
   // Capture loss can target an ancestor after a remount or occur inside
   // the focus handler that starts an edit. Observe it before either case.
   for (const type of ["pointercancel","lostpointercapture"]) win.addEventListener(type,e => {
-    if (e.pointerId === id) interrupt();
+    if (e.pointerId === id) stop(e);
   },options);
   win.addEventListener("pointerdown",e => {
     // Pointer IDs can be reused after an up that never reached this
     // document. The new down must start from the committed value.
-    if (e.pointerId === id) return interrupt();
+    if (e.pointerId === id) return stop(e);
     // A resting finger over this pen stroke must not steal the preview.
     // Leave unrelated controls, page scrolling and pinch zoom alone.
     if (pen && e.pointerType === "touch" && e.composedPath().includes(element)) {
       ignorePalm(element,e);
       return;
     }
-    interrupt();
+    stop(e);
   },options);
   return checkRemoval;
 }
@@ -287,7 +290,7 @@ export function heldVertical({axis,afterHold,scroll}) {
 export function bindContact(element, {signal, begin, move, end, cancel, capture = true, coalesced = false, retainPan}) {
   const doc = element.ownerDocument;
   let contact, starting, suppress = false;
-  function finish(event) {
+  function finish(event,stamp) {
     if (!contact) return starting?.abort();
     const start = contact;
     if (event && element.isConnected) {
@@ -309,7 +312,7 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     if (capture && element.hasPointerCapture(start.id)) element.releasePointerCapture(start.id);
     if (!event || !element.isConnected) {
       suppress = true;
-      cancel();
+      cancel(stamp);
       return;
     }
     suppress = end(start,event) === false || !!start.axis;
@@ -369,7 +372,7 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     // the page, remount the view or hand the edit to another control.
     const listeners = starting = new AbortController();
     const options = {signal:listeners.signal, capture:true};
-    const interrupt = () => finish();
+    const interrupt = stamp => finish(undefined,stamp);
     const id = event.pointerId;
     try {
       const checkRemoval = watchContact(element,event,options,interrupt);
@@ -428,5 +431,5 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     suppress = false;
   },{signal,capture:true});
   signal.addEventListener("abort",() => finish(),{once:true});
-  return () => finish();
+  return stamp => finish(undefined,contact?.touch && Number.isFinite(stamp) ? stamp : undefined);
 }

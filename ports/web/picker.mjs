@@ -222,8 +222,8 @@ export function mountPicker(group, onChange, optics = {}) {
       else select(over);
       return false;
     },
-    cancel() {
-      release(true);
+    cancel(stamp) {
+      release(true,stamp);
       paint();
     },
   });

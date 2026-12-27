@@ -93,7 +93,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     factor = direct ? touchScale ?? 1+16/Math.max(44,face.offsetWidth,face.offsetHeight) : pointerScale;
     tracking = new AbortController();
     const opts = {capture:true,signal:tracking.signal};
-    if (event) watchContact(button,event,opts,finish);
+    if (event) watchContact(button,event,opts,stamp=>finish(true,stamp));
     else watchGesture(button,tracking.signal,finish);
     pressure(true,false,event?.pointerType==="touch" ? event.timeStamp : undefined);
     return opts;

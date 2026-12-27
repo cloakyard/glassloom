@@ -29,7 +29,7 @@ for (const engine of [chromium,firefox,webkit]) {
       await page.goto("http://localhost/");
       const replay = i ? checkContactMotion : sampleContactMotion;
       const records = await replay(page,"/index.mjs");
-      assert.equal(records.length,16);
+      assert.equal(records.length,37);
       assert.deepEqual(await page.pageErrors(),[]);
       runs[i ? "current" : "earlier"] = {module:version,matched:records.filter(r=>r.matched).length,records};
       await page.close();

@@ -119,7 +119,8 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
       const {dx,axis,x} = contact;
       const yieldPan = axis==="y" && (!contact.scroll?.y || contact.afterHold===false ||
         (e.type==="pointerup" && !heldVertical(contact)));
-      if (yieldPan || motion.contrast || field.checked!==drag.checked || field.matches(":disabled") ||
+      if (yieldPan) return cancel(e.timeStamp);
+      if (motion.contrast || field.checked!==drag.checked || field.matches(":disabled") ||
           (win.getComputedStyle(field).direction==="rtl")!==(drag.direction<0) ||
           !sameBox(drag.box,field.getBoundingClientRect())) return cancel();
       if (axis!=="x") return;
@@ -143,7 +144,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
         motion.activate(stamp,()=>field.click());
       return false;
     },
-    cancel() { release(true); },
+    cancel(stamp) { release(true,stamp); },
   });
   function refresh() {
     cancel();
