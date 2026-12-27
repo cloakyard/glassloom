@@ -144,6 +144,7 @@ struct Frame {
     custom_lens: bool,
     lean: f32,
     coast: Pixels,
+    spread: Pixels,
     width_lift: f32,
     lift: f32,
     stretch: f32,
@@ -194,6 +195,9 @@ impl Frame {
         // release can coast a little farther as that padding recedes.
         // Neither component moves the slot or its hit target.
         let shift = (px(TOUCH_SIDE) * self.lean).max(-x).min(x);
+        // Only the exposed shoulder can spread. Keep the lean and the
+        // grip center independent of this extra width.
+        x += (self.spread * 0.5).min(x);
         Bounds::new(
             self.rect.origin - point(x - shift - self.coast, y),
             size(
@@ -1025,6 +1029,13 @@ impl Motion {
             let (pulse, rate) = self.recoil.and_then(|r| r.sample(now)).unwrap_or_default();
             let pulse = pulse.min((1. - drag).max(0.));
             next.strain = self.elasticity.sweep * (drag + pulse);
+            // The sweep and the edge pulse take priority. The widening
+            // shoulder can only use the remaining horizontal allowance.
+            if next.spread > px(0.) {
+                next.spread = next
+                    .spread
+                    .min(next.rect.size.width * (self.elasticity.sweep - next.strain).max(0.));
+            }
             // At partial compression a taller slot has room to widen
             // without spending the whole pulse on vertical squeeze.
             let squeeze = self.recoil.map_or(1., |r| {
@@ -1035,6 +1046,9 @@ impl Motion {
                 }
             });
             next.flatten = self.elasticity.sweep * (1.6 * drag + (1. + rate) * pulse * squeeze);
+        } else {
+            // A new grip at rest must not revive an invisible shoulder.
+            next.spread = px(0.);
         }
         self.last = Some(next);
         next
@@ -1097,6 +1111,7 @@ impl Motion {
             custom_lens: self.custom_lens,
             lean: 0.,
             coast: px(0.),
+            spread: px(0.),
             width_lift: lift,
             lift,
             stretch,
@@ -1135,6 +1150,27 @@ impl Motion {
             } else {
                 progress(1., 0.)
             };
+            // A drag can leave a wider label while its shoulders are
+            // still opening. Carry that part of the sweep through lift
+            // or a second press without retargeting the width spring.
+            if !self.elasticity.duration.is_zero() && self.elasticity.sweep > 0. {
+                if from.spread > px(0.) && !pointer && !self.custom_lens && !period.is_zero() {
+                    next.spread = from.spread * (1. - progress(1., 0.));
+                }
+                if let Some(grip) = approach
+                    && drag
+                    && stretch != 0.
+                    && t < period
+                    && grip.origin.size.width > from.rect.size.width
+                {
+                    let growth = grip.origin.size.width - from.rect.size.width;
+                    let remaining = 1. - t.as_secs_f32() / period.as_secs_f32();
+                    let gain = growth * (stretch * stretch) * remaining * travel;
+                    next.spread = next
+                        .spread
+                        .max(gain.min(grip.origin.size.width * self.elasticity.sweep));
+                }
+            }
             let mix = |a: Pixels, b: Pixels| a + (b - a) * travel;
             if let Some(grip) = approach
                 && from.rect.size.width != to.size.width
@@ -1206,6 +1242,7 @@ impl Motion {
                     custom_lens: self.custom_lens,
                     lean: 0.,
                     coast: px(0.),
+                    spread: px(0.),
                     width_lift: lift,
                     lift,
                     stretch: if drag { stretch } else { 0. },
@@ -1983,6 +2020,95 @@ mod tests {
                 assert_eq!(s.sample(now + Duration::from_secs(1), style).rect, to);
             }
         }
+    }
+
+    #[test]
+    fn a_widening_switch_shares_the_sweep_and_can_be_caught_at_lift() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let style = GlassTabLens::default();
+        for first in [0, 2] {
+            let mut state = Motion {
+                current: first,
+                keys: vec!["a".into(), "b".into(), "c".into()],
+                boxes: [(0., 66.), (66., 130.), (196., 66.)]
+                    .map(|(x, width)| Bounds::new(point(px(x), px(0.)), size(px(width), px(36.))))
+                    .to_vec(),
+                ..Motion::default()
+            };
+            let middle = state.boxes[1].center();
+            let last = state.boxes[2 - first].center();
+            state.sample(start, style);
+            state.begin(1, middle, true, start);
+            assert_eq!(state.sample(at(72), style).spread, px(0.));
+            for (index, (ms, dx)) in STROKE.into_iter().enumerate() {
+                let sign = if first == 0 { 1. } else { -1. };
+                let p = middle + point(px(sign * dx), px(0.));
+                state.track(p, at(ms));
+                if index == 5 {
+                    let moving = state.sample(at(ms), style);
+                    assert!(moving.spread > px(0.));
+                    let budget = state.elasticity.sweep * f32::from(moving.rect.size.width);
+                    let used = moving.rect.size.width * moving.strain + moving.spread;
+                    assert!(f32::from(used) <= budget + 0.001);
+                    let plain = Frame {
+                        spread: px(0.),
+                        ..moving
+                    }
+                    .optical_bounds(style);
+                    let wide = moving.optical_bounds(style);
+                    assert!(wide.size.width > plain.size.width);
+                    assert!((wide.center().x - plain.center().x).abs() < px(0.001));
+                    assert_eq!(wide.center().y, plain.center().y);
+                    assert_eq!(state.target(last), Some(2 - first));
+                }
+            }
+            let up = at(260);
+            state.track(last, up);
+            let before = state.sample(up, style);
+            assert!(before.spread > px(0.));
+            assert_eq!(state.finish_action(Some(last), up), Some((2 - first, true)));
+            state.sync(state.keys.clone(), 2 - first, up);
+            let released = state.sample(up, style);
+            assert_eq!(released.optical_bounds(style), before.optical_bounds(style));
+            let caught = state.sample(at(268), style);
+            assert!(caught.spread > px(0.));
+            state.begin(2 - first, caught.rect.center(), true, at(268));
+            let again = state.sample(at(268), style);
+            assert_eq!(again.optical_bounds(style), caught.optical_bounds(style));
+            assert_eq!(state.sample(at(1100), style).spread, px(0.));
+        }
+    }
+
+    #[test]
+    fn shoulder_spread_requires_a_live_touch_and_available_sweep() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let spread = |touch: bool, custom: bool, moving: bool, resizing: bool, sweep: f32| {
+            let mut s = two_tabs();
+            s.custom_lens = custom;
+            s.elasticity.sweep = sweep;
+            if !resizing {
+                s.elasticity.duration = Duration::ZERO;
+            }
+            let mut style = GlassTabLens::default();
+            if !moving {
+                style.duration = Duration::ZERO;
+            }
+            s.sample(start, style);
+            let p = s.boxes[1].center();
+            s.begin(1, p, touch, start);
+            for (ms, dx) in STROKE.into_iter().take(5) {
+                s.track(p - point(px(dx), px(0.)), at(ms));
+            }
+            s.sample(at(160), style).spread
+        };
+        assert!(spread(true, false, true, true, 0.10) > px(0.));
+        assert_eq!(spread(false, false, true, true, 0.10), px(0.));
+        assert_eq!(spread(true, true, true, true, 0.10), px(0.));
+        assert_eq!(spread(true, false, false, true, 0.10), px(0.));
+        assert_eq!(spread(true, false, true, false, 0.10), px(0.));
+        assert_eq!(spread(true, false, true, true, 0.), px(0.));
     }
 
     #[test]
@@ -3552,6 +3678,7 @@ mod tests {
                 custom_lens: false,
                 lean: 0.,
                 coast: px(0.),
+                spread: px(0.),
                 width_lift: 0.,
                 lift: 0.,
                 stretch: 0.,
