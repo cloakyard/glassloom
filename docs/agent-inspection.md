@@ -2,6 +2,8 @@
 
 **Available in the 0.3 development checkout.** The [local inspector](../site/scripts/inspect.mjs) runs a named interaction and returns JSON plus optional PNGs. Choose [Web](#first-replay) for display-free Chromium or [macOS](#inspect-native-controls-on-macos) for real GPUI scenes drawn into a private Metal texture. Both run without a listening server.
 
+For a live Ubuntu ARM64 desktop, use the [Wayland and XWayland checks](integration.md#check-wayland-and-xwayland-on-ubuntu-arm64). They open windows on the guest display. You can [verify the saved Ubuntu reports](../evidence/interaction/ubuntu-arm/README.md) without a guest or display.
+
 ## First replay
 
 Start in the root of a full `dev` checkout with the [site Node version](../site/.node-version). In a sparse checkout include `crates/glassloom/src`, `ports/web`, `shaders` and `site/scripts`. Keep the top-level license and the site's package and lock files. Install the locked tools once.

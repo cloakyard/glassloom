@@ -1,6 +1,10 @@
 // Public routes for the evidence and examples linked from repository Markdown.
 export function readingLinks(html) {
   return html
+    .replaceAll('href="../evidence/interaction/ubuntu-arm/README.md#desktop-replays"', 'href="/source/ubuntu-arm-session.txt"')
+    .replaceAll('href="../evidence/interaction/ubuntu-arm/README.md#resting-thumbs-on-white"', 'href="/source/ubuntu-arm.txt"')
+    .replaceAll('href="../evidence/interaction/ubuntu-arm/README.md"', 'href="/source/ubuntu-arm.txt"')
+    .replaceAll('href="../evidence/macos/inspection/cadence/README.md"', 'href="/source/slider-cadence.txt"')
     .replaceAll('src="../site/public/media/', 'src="/media/')
     .replaceAll('href="../evidence/interaction/ranges/windows/touch/touch.json"', 'href="/source/windows-touch.txt"')
     .replaceAll('href="../evidence/interaction/ranges/windows/touch/ranges.json"', 'href="/source/windows-touch-controls.txt"')

@@ -71,6 +71,8 @@ The starter forwards `windows-glass` to the library. With D3D11 enabled, compare
 
 #### Linux 0.3
 
+**Ubuntu ARM64 in UTM 5.0.9** — Start with [software Vulkan](#ubuntu-arm64-in-utm) before opening a window. The default graphics path failed in this guest.
+
 [Install headers and check Vulkan](#linux-setup). Run in a terminal inside your X11 or Wayland session.
 
 ```sh
@@ -390,7 +392,7 @@ Once the host is correct, [get the 0.2 source](#get-the-source) or [return to 0.
 
 #### Linux setup
 
-Use a terminal in an X11 or Wayland desktop session. Install the [Linux build packages](#linux-build-packages), including the development headers and Vulkan tools. Then check the session and driver.
+Use a terminal in an X11 or Wayland desktop session. Install the [Linux build packages](#linux-build-packages), including the development headers and Vulkan tools. For Ubuntu ARM64 in UTM, use the [wrapped driver check](#ubuntu-arm64-in-utm). On a regular Linux desktop, check the session and driver directly.
 
 ```sh
 rustc -Vv
@@ -908,12 +910,52 @@ sudo apt-get install -y build-essential clang cmake libclang-dev pkg-config git 
   libssl-dev libasound2-dev libudev-dev libfontconfig-dev libfreetype-dev libzstd-dev \
   libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-dev libx11-xcb-dev \
   libxcb1-dev libxcb-xkb-dev libxcb-xinput-dev libvulkan-dev mesa-vulkan-drivers vulkan-tools
+```
+
+On [Ubuntu ARM64 in UTM](#ubuntu-arm64-in-utm), continue with the launcher below. On a regular Linux desktop, check the driver directly.
+
+```sh
 vulkaninfo --summary
 ```
 
 For other distributions, match the development packages in the [Debian build environment](https://github.com/cloakyard/glassloom/blob/main/ports/linux/Dockerfile). If the app builds but no window opens, check `echo "$WAYLAND_DISPLAY $DISPLAY"` from the launching shell. If both values are empty, start it from a graphical session. If Vulkan lists no device, check the installed driver before changing the app.
 
 Next, [check the session for the 0.2 starter](#linux-setup) or [build the standalone slider](#start-a-standalone-app).
+
+### Ubuntu ARM64 in UTM
+
+**Use CPU Vulkan for this guest.** On Ubuntu 26.10 ARM64 in UTM 5.0.9, the default Venus Vulkan run aborted during teardown. A menu replay with virgl OpenGL crashed UTM. Prepare the current 0.3 port and use the [launcher](../scripts/ubuntu-software-vulkan) for each app, including test programs. Older binaries lack the [adapter restriction](../patches/zed-linux-software-vulkan.patch).
+
+After installing the [build packages](#linux-build-packages), open a terminal on the guest desktop in the [development checkout](#run-the-development-slider). Look for a CPU device such as `llvmpipe` in the first command.
+
+```sh
+./scripts/ubuntu-software-vulkan vulkaninfo --summary
+./scripts/prepare-linux
+./scripts/ubuntu-software-vulkan cargo run --locked --manifest-path ports/linux/Cargo.toml \
+  --target-dir target/ubuntu --example slider
+```
+
+Press Tab, then Right. **Glass strength** should reach 55%. For an installed starter, regenerate it from this checkout into a new directory and launch it from here with `./scripts/ubuntu-software-vulkan cargo run --manifest-path ../glassloom-slider/Cargo.toml`.
+
+The launcher points `VK_DRIVER_FILES` and `VK_ICD_FILENAMES` at Mesa lavapipe for the command and its children. It also sets `GLASSLOOM_SOFTWARE_VULKAN=1` so patched GPUI accepts only CPU Vulkan adapters, including during recovery. Setting only the Vulkan loader variables leaves OpenGL available. Use this path to check behavior. Measure performance on physical hardware.
+
+#### Check Wayland and XWayland on Ubuntu ARM64
+
+Close the slider and stay in the same checkout. Use a GNOME Wayland desktop with both `WAYLAND_DISPLAY` and `DISPLAY` set. The tests open and focus windows. Leave the desktop idle until they finish. For a sparse checkout, first run `git sparse-checkout add evidence/interaction/{splits,nested,menu,navigation,table,targets,rows,edit}/linux` in Bash to fetch the eight reference reports.
+
+```sh
+sudo apt-get install -y xwayland at-spi2-core python3-gi gir1.2-atspi-2.0 libglib2.0-bin dbus-daemon
+cargo build --locked --manifest-path ports/linux/Cargo.toml --target-dir target/ubuntu \
+  --example fixture_touch --example switch --example slider
+bin=target/ubuntu/debug/examples
+./scripts/ubuntu-software-vulkan python3 scripts/run-ubuntu-touch.py "$bin/fixture_touch" target/ubuntu-touch
+python3 scripts/check-ubuntu-touch.py target/ubuntu-touch --session --require-all --ubuntu-fonts --binary "$bin/fixture_touch"
+./scripts/ubuntu-atspi-session ./scripts/ubuntu-software-vulkan \
+  /usr/bin/python3 -B scripts/check-ubuntu-atspi.py "$bin/switch" "$bin/slider" > target/ubuntu-atspi.json
+python3 scripts/verify-ubuntu-atspi.py target/ubuntu-atspi.json
+```
+
+Use a fresh touch output directory for each run. The `--ubuntu-fonts` flag selects the [recorded Ubuntu 26.10 layout](../evidence/interaction/ubuntu-arm/README.md) for clipped text and line wrapping. Both clients must match exactly. Omit the flag for the original Debian font metrics. Expect 16 reports across eight scripted contact sequences on two clients. Check `session.json` for the CPU adapter and `Vulkan`. The private D-Bus session enables accessibility only for this check. AT-SPI checks focus, the Soundings toggle and the slider’s five-point steps on both clients. These tests do not verify physical touch delivery or frame presentation.
 
 ### Start the Linux window
 

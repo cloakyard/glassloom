@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/interaction/ubuntu-arm/README.md", file: "ubuntu-arm", label: "Ubuntu ARM64 controls, editing and software Vulkan in UTM" },
+  { path: "evidence/interaction/ubuntu-arm/session.json", file: "ubuntu-arm-session", label: "Ubuntu Wayland and XWayland replay hashes and adapter selection" },
+  { path: "evidence/interaction/ubuntu-arm/atspi.json", file: "ubuntu-arm-atspi", label: "Ubuntu focus, switch callbacks and slider adjustments through AT-SPI" },
+  { path: "evidence/macos/inspection/cadence/README.md", file: "slider-cadence", label: "SwiftUI release timing across 64 iPhone and iPad simulator strokes" },
   { path: "evidence/interaction/adaptive-toolbar/mac/results.json", file: "adaptive-toolbar-mac", label: "Adaptive toolbar placement and command delivery on Mac" },
   { path: "evidence/interaction/adaptive-toolbar/windows/results.json", file: "adaptive-toolbar-windows", label: "Adaptive toolbar placement and command delivery on Windows" },
   { path: "evidence/interaction/adaptive-toolbar/linux/results.json", file: "adaptive-toolbar-linux", label: "Adaptive toolbar placement and command delivery on Linux" },
