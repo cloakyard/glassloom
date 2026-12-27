@@ -48,12 +48,12 @@ python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --ca
 python3 scripts/inspect-macos.py watch native/views --scenario lost-button --capture failure --jsonl
 ```
 
-**Eleven scenes cover 110 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Nine [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
+**Eleven scenes cover 111 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Nine [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
 
 | Scene | Scenarios | What to inspect |
 | --- | --- | --- |
 | `native/library` | `settings-return`, `settings-reopen`, `settings-fast-close` | [Follow the filter, selection and profile](#inspect-place-library) across two windows. |
-| `native/studio` | `drag-reverse`, `off-center`, `corner-clamp`, `lost-button`, `over-controls`, `river-circle`, `river-tile`, `resize-grip`, `escape`, `deactivate`, `regrip-rim` | Check grip, focus transfer, lens position, lifted size, corners and refraction after release. |
+| `native/studio` | `drag-reverse`, `off-center`, `corner-clamp`, `lost-button`, `over-controls`, `river-circle`, `river-tile`, `resize-grip`, `escape`, `deactivate`, `regrip-rim`, `morph-grip` | Check grip, focus transfer, lens position, lifted size, corners and refraction after release. |
 | `native/scroll` | `wheel-return`, `touch-scroll`, `touch-hold-scroll`, `touch-cancel` | The backdrop moves under fixed glass. Wheel reversal restores the image. A pan cancels the button press and a fresh tap works at its new position. |
 | `native/range` | `drag-far`, `escape-burst`, `lost-button`, `key-commit`, `touch-far`, `touch-reverse`, `touch-cancel`, `cancel-retry`, `restart-outside` | The segmented picker previews Near, Mid and Far. Check each segment separately and count commits after cancellation or retry. |
 | `native/check` | `click`, `key-toggle`, `touch-tap`, `lost-burst`, `restart-outside` | Check the checkbox mark and count value changes after a click, Space, a tap and an interrupted press. |
@@ -120,6 +120,7 @@ Use these four replays to check interruptions. Each one starts in a fresh window
 | `resize-grip` | At `compact` the viewport shrinks from 980 × 640 to 830 × 590 pt while the center stays at (555, 420). A 2 pt move on both axes moves the center to (557, 422). Read `viewport` at each checkpoint when comparing PNGs. The inspector drives GPUI’s bounds observer on a hidden window. |
 | `escape` | Escape restores the position from before pickup. Further motion and mouse-up have no effect until a new press. |
 | `deactivate` | Simulated deactivation and a focus transfer to Reset each end a drag. An old release cannot move the lens after either interruption. |
+| `morph-grip` | Choose Circle and grab the visible capsule before the next paint. Hold the original shape through a drag, release, then verify the [140 pt circle](../evidence/interaction/morph/README.md). |
 | `regrip-rim` | Press the lifted outer rim before the old release paints. The center remains at (500, 420) until the pointer moves. |
 
 For real Linux window resizes and keyboard interruption, [run the X11 and Wayland grip replay](../evidence/linux/glass-studio-grip/README.md#repeat). It uses isolated displays and checks actual window pixels.
@@ -167,7 +168,7 @@ python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/insp
 
 ### Run a native suite
 
-Use a scene name to run all its scenarios. Omit the name to run all 110. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
+Use a scene name to run all its scenarios. Omit the name to run all 111. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/strength --jobs 3 --capture frames

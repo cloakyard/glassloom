@@ -73,7 +73,7 @@ CATALOG = {
                           starterFiles=["main.rs", "fieldwork/coast.jpg", "fieldwork/river.jpg"],
                           scenarios=["drag-reverse", "off-center", "corner-clamp", "lost-button",
                                      "over-controls", "river-circle", "river-tile",
-                                     "resize-grip", "escape", "deactivate", "regrip-rim"]),
+                                     "resize-grip", "escape", "deactivate", "regrip-rim", "morph-grip"]),
 }
 
 

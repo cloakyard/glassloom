@@ -529,6 +529,7 @@ class Inspection(unittest.TestCase):
                     self.assertFalse(frames[-1]["held"])
                     expected = {
                         "resize-grip": ("compact", [555, 420], [490, 320]),
+                        "morph-grip": ("travel", [420, 438], [490, 320]),
                         "regrip-rim": ("stationary", [500, 420], [413, 380]),
                         "escape": ("travel", [475, 405], [395, 417]),
                         "deactivate": ("regrip", [500, 420], [330, 422]),
@@ -550,10 +551,14 @@ class Inspection(unittest.TestCase):
                             inspector.update(photo=1, shape=1 if scenario == "river-circle" else 2,
                                              strength=0, size=6, zoom=100,
                                              refraction=f["stage"] not in ("off", "flat"))
+                        if scenario == "morph-grip" and f["stage"] in ("pickup", "hold", "travel", "release", "final"):
+                            inspector["shape"] = 1
                         self.assertEqual(f["inspector"], inspector)
                         if not settings["reducedTransparency"] and f["stage"] in (
                                 "initial", "hold", "rest", "settled", "flat", "final"):
                             base = (200, 200) if river else (245, 105)
+                            if scenario == "morph-grip" and f["stage"] == "final":
+                                base = (140, 140)
                             dimensions = [n + (16 if f["stage"] == "hold" else 0) for n in base]
                             for actual, expected in zip(f["paintedSize"], dimensions, strict=True):
                                 self.assertAlmostEqual(actual, expected, delta=1)
@@ -578,6 +583,11 @@ class Inspection(unittest.TestCase):
                         self.assertEqual(stages["expand"]["value"], [815, 579.5])
                         self.assertEqual(stages["released-compact"]["value"], [415, 295])
                         self.assertEqual(stages["restored"]["value"], stages["release"]["value"])
+                    elif scenario == "morph-grip":
+                        self.assertEqual(stages["pickup"]["value"], stages["rest"]["value"])
+                        self.assertEqual(stages["hold"]["value"], stages["pickup"]["value"])
+                        self.assertTrue(stages["hold"]["held"])
+                        self.assertFalse(stages["release"]["held"])
                     elif scenario == "regrip-rim":
                         self.assertEqual(stages["hold"]["value"], stages["regrip"]["value"])
                         self.assertTrue(stages["regrip"]["held"])

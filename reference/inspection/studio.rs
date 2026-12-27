@@ -145,6 +145,22 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
             ),
             step("release", Release(200, 305), 255., 315., false),
         ]),
+        "morph-grip" => steps.extend([
+            step("center", Release(490, 320), 490., 320., false),
+            step("rest", WaitMs(600), 490., 320., false),
+            // Select Circle then press the last visible capsule before
+            // the next paint. The contact is 44 pt outside the new circle.
+            step(
+                "pickup",
+                Burst(&[Press(788, 169), Release(788, 169), Press(604, 320)]),
+                490.,
+                320.,
+                true,
+            ),
+            step("hold", WaitMs(500), 490., 320., true),
+            step("travel", Drag(534, 438), 420., 438., true),
+            step("release", Release(604, 320), 490., 320., false),
+        ]),
         "regrip-rim" => steps.extend([
             step("travel", Drag(500, 420), 500., 420., true),
             step("hold", WaitMs(500), 500., 420., true),
@@ -263,7 +279,11 @@ pub(super) fn observe(action: &Action, window: &Window, cx: &App) -> Value {
     let app = host.read(cx);
     let settings = &app.settings;
     let viewport = window.viewport_size();
-    let center = Lens::layout(viewport, settings).frame.center();
+    let lens = match &app.grab {
+        Some(grip) => Lens::with_dimensions(viewport, settings, grip.dimensions),
+        None => Lens::layout(viewport, settings),
+    };
+    let center = lens.frame.center();
     let round = |v| (f64::from(f32::from(v)) * 100.).round() / 100.;
     let Control::Studio(expected, held) = action.expected else {
         unreachable!()
@@ -286,7 +306,13 @@ pub(super) fn observe(action: &Action, window: &Window, cx: &App) -> Value {
 impl crate::Frame {
     pub(crate) fn studio(&mut self, prior: &[Self], scenario: &str) {
         let shape = river_shape(scenario);
-        let resting = if shape.is_some() {
+        let changing = scenario == "morph-grip";
+        let circle = changing
+            && (self.stage == "final"
+                || (self.stage == "release" && self.settings["reducedMotion"] == true));
+        let resting = if circle {
+            [140., 140.]
+        } else if shape.is_some() {
             [200., 200.]
         } else {
             [245., 105.]
@@ -383,11 +409,16 @@ impl crate::Frame {
                 + u64::from(self.state["value"] != previous.state["value"])
         );
         if shape.is_none() {
-            self.check(
-                "inspector",
-                initial.state["inspector"].clone(),
-                self.state["inspector"].clone(),
-            );
+            let mut expected = initial.state["inspector"].clone();
+            if changing
+                && matches!(
+                    self.stage,
+                    "pickup" | "hold" | "travel" | "release" | "final"
+                )
+            {
+                expected["shape"] = json!(1);
+            }
+            self.check("inspector", expected, self.state["inspector"].clone());
         }
         if matches!(self.stage, "focus" | "compact-reference") {
             return;
@@ -415,7 +446,9 @@ impl crate::Frame {
         // Both ends of the glass must cover the expected location. A single
         // changed pixel from a label, hover or focus ring cannot satisfy it.
         let mut probes = vec![("left", x - 96., y), ("right", x + 96., y)];
-        if shape.is_some() {
+        if circle {
+            probes = vec![("left", x - 57., y), ("right", x + 57., y)];
+        } else if shape.is_some() {
             probes = vec![
                 ("left", x - 84., y),
                 ("right", x + 84., y),

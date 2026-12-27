@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Isolate the CPU cost of one glass outline on macOS."""
+from pathlib import Path
+import shutil
+from statistics import median
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "crates/glassloom/src"
+REFERENCE = ROOT / "evidence/interaction/morph/compare.rs"
+
+
+def alternate(source):
+    # Compile the production sampler twice. Change only the evaluation of
+    # the three active coordinates, leaving the rest and retarget paths intact.
+    start = source.index("                let omega =")
+    end = source.index("                if at_rest(", start)
+    return source[:start] + """                let spring = GlassSpring::smooth(GlassSpring::SMOOTH_RESPONSE);
+                for i in 0..3 {
+                    let axis = spring.sample(self.from[i], self.target[i], self.launch[i], now-start);
+                    value[i] = axis.value;
+                    velocity[i] = axis.velocity;
+                }
+""" + source[end:]
+
+
+def run(work):
+    shutil.copy(REFERENCE, work)
+    for name in ("morph.rs", "spring.rs"):
+        shutil.copy(SOURCE / name, work)
+    (work / "alternate.rs").write_text(alternate((work / "morph.rs").read_text()))
+    subprocess.run(["rustc", "--edition", "2024", "-O", "compare.rs"], cwd=work, check=True)
+    return subprocess.check_output([work / "compare"], cwd=work, text=True)
+
+
+if __name__ == "__main__":
+    if sys.platform != "darwin":
+        sys.exit("The thread CPU clock in this replay requires macOS.")
+    with tempfile.TemporaryDirectory(prefix="glassloom-morph-") as directory:
+        report = run(Path(directory))
+    print(report, end="")
+    for active in ("true", "false"):
+        rows = [list(map(float, line.split(",")[1:])) for line in report.splitlines()
+                if line.startswith(active + ",")]
+        assert len(rows) == 14
+        a, b = map(median, zip(*rows))
+        wins = sum(y < x for x, y in rows)
+        print(f"active={active} · scalar {a:.3f} ns · shared {b:.3f} ns · "
+              f"shared faster in {wins}/{len(rows)} pairs", file=sys.stderr)
