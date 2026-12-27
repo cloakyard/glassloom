@@ -22,7 +22,7 @@ NATIVE = "reference/inspection"
 CATALOG = {
     "native/scroll": dict(name="Scroll behind glass", source=f"{NATIVE}/scroll.rs",
                           implementation="patches/touch_scroll.rs",
-                          scenarios=["wheel-return", "touch-scroll", "touch-cancel"]),
+                          scenarios=["wheel-return", "touch-scroll", "touch-cancel", "touch-hold-scroll"]),
     "native/range": dict(name="Range", source=f"{NATIVE}/scenes.rs",
                          implementation="crates/glassloom/src/picker.rs",
                          scenarios=["drag-far", "escape-burst", "lost-button", "key-commit",
@@ -36,7 +36,7 @@ CATALOG = {
                            scenarios=["press-return", "press-exit", "key-press", "lost-burst",
                                       "touch-tap", "touch-scroll", "touch-interrupt", "touch-slide",
                                       "touch-slide-return", "touch-slide-exit", "touch-slide-cancel",
-                                      "touch-slide-interrupt"]),
+                                      "touch-slide-interrupt", "touch-slide-hold-exit", "touch-slide-hold-return"]),
     "native/tabs": dict(name="Desktop tabs", source=f"{NATIVE}/scenes.rs",
                         implementation="crates/glassloom/src/navigation.rs",
                         scenarios=["click-mid", "edge-click", "lost-button", "drag-far"]),

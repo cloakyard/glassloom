@@ -1,0 +1,1027 @@
+{
+  "build": "a4a7f0a197d543314d3a3d3c676768d627e96b19ef65c9f7d9f518cb96b1768a",
+  "input": "c18ea57e70b18a8bd63291c8535c5a1d4d3d924abe4efeb13ac57c602933ede1",
+  "jobs": 4,
+  "passed": 108,
+  "checked": 8156,
+  "cases": {
+    "touch-hold-scroll": [
+      {
+        "input": {
+          "kind": "initial"
+        },
+        "value": 0.0,
+        "changes": 0,
+        "checked": 7,
+        "stage": "initial",
+        "atMs": 199.855792,
+        "widthPt": 92.0,
+        "sha256": "e082112f5300aa73d07b4bdc620cf5ad310d2c603fcd3304f80b5a171a14ce35"
+      },
+      {
+        "input": {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "down",
+            "x": 180,
+            "y": 150
+          }
+        },
+        "value": 0.0,
+        "changes": 0,
+        "actions": [
+          "begin"
+        ],
+        "checked": 11,
+        "stage": "press",
+        "regions": {
+          "backdrop": {
+            "bounds": [
+              12,
+              28,
+              68,
+              68
+            ],
+            "changed": false
+          },
+          "refractedBackdrop": {
+            "bounds": [
+              112,
+              28,
+              248,
+              68
+            ],
+            "changed": false
+          }
+        },
+        "atMs": 203.466875,
+        "widthPt": 92.0,
+        "sha256": "3003675aae37ac54a45d9ca02568259670c7f58d7fe936385f2b9f14eb26778e"
+      },
+      {
+        "input": {
+          "kind": "wait-ms",
+          "args": 540
+        },
+        "value": 0.0,
+        "changes": 0,
+        "checked": 11,
+        "stage": "hold",
+        "regions": {
+          "backdrop": {
+            "bounds": [
+              12,
+              28,
+              68,
+              68
+            ],
+            "changed": false
+          },
+          "refractedBackdrop": {
+            "bounds": [
+              112,
+              28,
+              248,
+              68
+            ],
+            "changed": false
+          }
+        },
+        "atMs": 749.316125,
+        "widthPt": 108.0,
+        "sha256": "75ed651eaa6a888709dbc337f59e49b7e07609b4a2699778dfc243f0e8f0b080"
+      },
+      {
+        "input": {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "move",
+            "x": 180,
+            "y": 126
+          }
+        },
+        "value": 24.0,
+        "changes": 0,
+        "actions": [
+          "drag-started",
+          "scroll-started"
+        ],
+        "checked": 11,
+        "stage": "pan",
+        "regions": {
+          "backdrop": {
+            "bounds": [
+              12,
+              28,
+              68,
+              68
+            ],
+            "changed": true
+          },
+          "refractedBackdrop": {
+            "bounds": [
+              112,
+              28,
+              248,
+              68
+            ],
+            "changed": true
+          }
+        },
+        "atMs": 751.795333,
+        "widthPt": 108.0,
+        "sha256": "e822b0156d3306459a657ea5c2fcea01b6afc7ea6bbef5b9e1eb51282d6dabfa"
+      },
+      {
+        "input": {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "move",
+            "x": 180,
+            "y": 102
+          }
+        },
+        "value": 48.0,
+        "changes": 0,
+        "actions": [
+          "scroll-moved"
+        ],
+        "checked": 12,
+        "stage": "travel",
+        "regions": {
+          "backdrop": {
+            "bounds": [
+              12,
+              28,
+              68,
+              68
+            ],
+            "changed": true
+          },
+          "refractedBackdrop": {
+            "bounds": [
+              112,
+              28,
+              248,
+              68
+            ],
+            "changed": true
+          }
+        },
+        "atMs": 754.187333,
+        "widthPt": 107.98712158203125,
+        "sha256": "4a7359e61711911e7be3cda9587f78b00cab9e884eef3e09d658c4d50a03073e"
+      },
+      {
+        "input": {
+          "kind": "wait-ms",
+          "args": 160
+        },
+        "value": 48.0,
+        "changes": 0,
+        "checked": 10,
+        "stage": "pause",
+        "regions": {
+          "backdrop": {
+            "bounds": [
+              12,
+              28,
+              68,
+              68
+            ],
+            "changed": true
+          },
+          "refractedBackdrop": {
+            "bounds": [
+              112,
+              28,
+              248,
+              68
+            ],
+            "changed": true
+          }
+        },
+        "atMs": 918.883542,
+        "widthPt": 92.0,
+        "sha256": "f0040b187bc13055926e99d296ee0f79eb39390fd000568b2989ce940bffa947"
+      },
+      {
+        "input": {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "up",
+            "x": 180,
+            "y": 102
+          }
+        },
+        "value": 48.0,
+        "changes": 0,
+        "actions": [
+          "scroll-ended"
+        ],
+        "checked": 11,
+        "stage": "release",
+        "regions": {
+          "backdrop": {
+            "bounds": [
+              12,
+              28,
+              68,
+              68
+            ],
+            "changed": true
+          },
+          "refractedBackdrop": {
+            "bounds": [
+              112,
+              28,
+              248,
+              68
+            ],
+            "changed": true
+          }
+        },
+        "atMs": 921.219875,
+        "widthPt": 92.0,
+        "sha256": "f0040b187bc13055926e99d296ee0f79eb39390fd000568b2989ce940bffa947"
+      },
+      {
+        "input": {
+          "kind": "wait-ms",
+          "args": 350
+        },
+        "value": 48.0,
+        "changes": 0,
+        "checked": 10,
+        "stage": "rest",
+        "regions": {
+          "backdrop": {
+            "bounds": [
+              12,
+              28,
+              68,
+              68
+            ],
+            "changed": true
+          },
+          "refractedBackdrop": {
+            "bounds": [
+              112,
+              28,
+              248,
+              68
+            ],
+            "changed": true
+          }
+        },
+        "atMs": 1276.303917,
+        "widthPt": 92.0,
+        "sha256": "f0040b187bc13055926e99d296ee0f79eb39390fd000568b2989ce940bffa947"
+      },
+      {
+        "input": {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "down",
+            "x": 180,
+            "y": 102
+          }
+        },
+        "value": 48.0,
+        "changes": 0,
+        "actions": [
+          "begin"
+        ],
+        "checked": 11,
+        "stage": "retry",
+        "regions": {
+          "backdrop": {
+            "bounds": [
+              12,
+              28,
+              68,
+              68
+            ],
+            "changed": true
+          },
+          "refractedBackdrop": {
+            "bounds": [
+              112,
+              28,
+              248,
+              68
+            ],
+            "changed": true
+          }
+        },
+        "atMs": 1278.987625,
+        "widthPt": 92.0,
+        "sha256": "866f526c6b4968152e010556fe776915f442956561aa587d77b2bb0184184186"
+      },
+      {
+        "input": {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "up",
+            "x": 180,
+            "y": 102
+          }
+        },
+        "value": 48.0,
+        "changes": 1,
+        "actions": [
+          "tap"
+        ],
+        "checked": 11,
+        "stage": "tap",
+        "regions": {
+          "backdrop": {
+            "bounds": [
+              12,
+              28,
+              68,
+              68
+            ],
+            "changed": true
+          },
+          "refractedBackdrop": {
+            "bounds": [
+              112,
+              28,
+              248,
+              68
+            ],
+            "changed": true
+          }
+        },
+        "atMs": 1281.749458,
+        "widthPt": 92.0,
+        "sha256": "f0040b187bc13055926e99d296ee0f79eb39390fd000568b2989ce940bffa947"
+      },
+      {
+        "input": {
+          "kind": "wait-ms",
+          "args": 450
+        },
+        "value": 48.0,
+        "changes": 1,
+        "checked": 10,
+        "stage": "final",
+        "regions": {
+          "backdrop": {
+            "bounds": [
+              12,
+              28,
+              68,
+              68
+            ],
+            "changed": true
+          },
+          "refractedBackdrop": {
+            "bounds": [
+              112,
+              28,
+              248,
+              68
+            ],
+            "changed": true
+          }
+        },
+        "atMs": 1736.840208,
+        "widthPt": 92.0,
+        "sha256": "f0040b187bc13055926e99d296ee0f79eb39390fd000568b2989ce940bffa947"
+      }
+    ],
+    "touch-slide-hold-exit": [
+      {
+        "input": {
+          "kind": "initial"
+        },
+        "value": 0,
+        "changes": 0,
+        "checked": 7,
+        "stage": "initial",
+        "atMs": 181.711334,
+        "widthPt": 92.0,
+        "sha256": "6e88493bac72539b2cf9f19fbc9a788064645510fa939fa2e8363541568671d5"
+      },
+      {
+        "input": {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "down",
+            "x": 180,
+            "y": 82
+          }
+        },
+        "value": 0,
+        "changes": 0,
+        "actions": [
+          "begin"
+        ],
+        "checked": 11,
+        "stage": "press",
+        "regions": {
+          "counter": {
+            "bounds": [
+              120,
+              107,
+              240,
+              140
+            ],
+            "changed": false
+          },
+          "face": {
+            "bounds": [
+              113,
+              51,
+              247,
+              105
+            ],
+            "changed": true
+          }
+        },
+        "atMs": 185.633542,
+        "widthPt": 92.0,
+        "sha256": "93cd25abbc97d7061154a6d7e19804e455d40e563c0b7ce5e2df87469e63b13b"
+      },
+      {
+        "input": {
+          "kind": "wait-ms",
+          "args": 540
+        },
+        "value": 0,
+        "changes": 0,
+        "checked": 12,
+        "stage": "hold",
+        "regions": {
+          "counter": {
+            "bounds": [
+              120,
+              107,
+              240,
+              140
+            ],
+            "changed": false
+          },
+          "face": {
+            "bounds": [
+              113,
+              51,
+              247,
+              105
+            ],
+            "changed": true
+          }
+        },
+        "growthPt": 16.0,
+        "atMs": 731.433,
+        "widthPt": 108.0,
+        "sha256": "4e428495296ebbefe5ea7eeb6d82e3f981fdf1e01a9fde23e169b41279ab7e56"
+      },
+      {
+        "input": {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "move",
+            "x": 262,
+            "y": 82
+          }
+        },
+        "value": 0,
+        "changes": 0,
+        "actions": [
+          "drag-started",
+          "drag-moved"
+        ],
+        "checked": 12,
+        "stage": "slide",
+        "regions": {
+          "counter": {
+            "bounds": [
+              120,
+              107,
+              240,
+              140
+            ],
+            "changed": false
+          },
+          "face": {
+            "bounds": [
+              113,
+              51,
+              247,
+              105
+            ],
+            "changed": true
+          }
+        },
+        "growthPt": 16.0,
+        "atMs": 734.894292,
+        "widthPt": 108.0,
+        "sha256": "4e428495296ebbefe5ea7eeb6d82e3f981fdf1e01a9fde23e169b41279ab7e56"
+      },
+      {
+        "input": {
+          "kind": "wait-ms",
+          "args": 220
+        },
+        "value": 0,
+        "changes": 0,
+        "checked": 11,
+        "stage": "travel",
+        "regions": {
+          "counter": {
+            "bounds": [
+              120,
+              107,
+              240,
+              140
+            ],
+            "changed": false
+          },
+          "face": {
+            "bounds": [
+              113,
+              51,
+              247,
+              105
+            ],
+            "changed": true
+          }
+        },
+        "growthPt": 16.0,
+        "atMs": 960.637667,
+        "widthPt": 108.0,
+        "sha256": "4e428495296ebbefe5ea7eeb6d82e3f981fdf1e01a9fde23e169b41279ab7e56"
+      },
+      {
+        "input": {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "up",
+            "x": 262,
+            "y": 82
+          }
+        },
+        "value": 0,
+        "changes": 0,
+        "actions": [
+          "drag-ended"
+        ],
+        "checked": 10,
+        "stage": "release",
+        "regions": {
+          "counter": {
+            "bounds": [
+              120,
+              107,
+              240,
+              140
+            ],
+            "changed": false
+          }
+        },
+        "atMs": 964.421834,
+        "widthPt": 108.0,
+        "sha256": "d95a6cdc0199dc92996d95ee31af1a01c5ef67f0207f1d2a8a92aeccb20ed8ad"
+      },
+      {
+        "input": {
+          "kind": "wait-ms",
+          "args": 210
+        },
+        "value": 0,
+        "changes": 0,
+        "checked": 11,
+        "stage": "rebound",
+        "regions": {
+          "counter": {
+            "bounds": [
+              120,
+              107,
+              240,
+              140
+            ],
+            "changed": false
+          },
+          "face": {
+            "bounds": [
+              113,
+              51,
+              247,
+              105
+            ],
+            "changed": true
+          }
+        },
+        "growthPt": -2.3489151000976562,
+        "atMs": 1180.615667,
+        "widthPt": 89.65108489990234,
+        "sha256": "40e121410906cf65fc4b2a94ce19bd800e02e2efc9d7dd95bfbc0bd8f09336d2"
+      },
+      {
+        "input": {
+          "kind": "wait-ms",
+          "args": 270
+        },
+        "value": 0,
+        "changes": 0,
+        "checked": 10,
+        "stage": "final",
+        "regions": {
+          "counter": {
+            "bounds": [
+              120,
+              107,
+              240,
+              140
+            ],
+            "changed": false
+          },
+          "face": {
+            "bounds": [
+              113,
+              51,
+              247,
+              105
+            ],
+            "changed": false
+          }
+        },
+        "atMs": 1456.7144999999998,
+        "widthPt": 92.0,
+        "sha256": "6e88493bac72539b2cf9f19fbc9a788064645510fa939fa2e8363541568671d5"
+      }
+    ],
+    "touch-slide-hold-return": [
+      {
+        "input": {
+          "kind": "initial"
+        },
+        "value": 0,
+        "changes": 0,
+        "checked": 7,
+        "stage": "initial",
+        "atMs": 222.260959,
+        "widthPt": 92.0,
+        "sha256": "6e88493bac72539b2cf9f19fbc9a788064645510fa939fa2e8363541568671d5"
+      },
+      {
+        "input": {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "down",
+            "x": 180,
+            "y": 82
+          }
+        },
+        "value": 0,
+        "changes": 0,
+        "actions": [
+          "begin"
+        ],
+        "checked": 11,
+        "stage": "press",
+        "regions": {
+          "counter": {
+            "bounds": [
+              120,
+              107,
+              240,
+              140
+            ],
+            "changed": false
+          },
+          "face": {
+            "bounds": [
+              113,
+              51,
+              247,
+              105
+            ],
+            "changed": true
+          }
+        },
+        "atMs": 226.134834,
+        "widthPt": 92.0,
+        "sha256": "93cd25abbc97d7061154a6d7e19804e455d40e563c0b7ce5e2df87469e63b13b"
+      },
+      {
+        "input": {
+          "kind": "wait-ms",
+          "args": 540
+        },
+        "value": 0,
+        "changes": 0,
+        "checked": 12,
+        "stage": "hold",
+        "regions": {
+          "counter": {
+            "bounds": [
+              120,
+              107,
+              240,
+              140
+            ],
+            "changed": false
+          },
+          "face": {
+            "bounds": [
+              113,
+              51,
+              247,
+              105
+            ],
+            "changed": true
+          }
+        },
+        "growthPt": 16.0,
+        "atMs": 772.1080000000001,
+        "widthPt": 108.0,
+        "sha256": "4e428495296ebbefe5ea7eeb6d82e3f981fdf1e01a9fde23e169b41279ab7e56"
+      },
+      {
+        "input": {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "move",
+            "x": 262,
+            "y": 82
+          }
+        },
+        "value": 0,
+        "changes": 0,
+        "actions": [
+          "drag-started",
+          "drag-moved"
+        ],
+        "checked": 12,
+        "stage": "slide",
+        "regions": {
+          "counter": {
+            "bounds": [
+              120,
+              107,
+              240,
+              140
+            ],
+            "changed": false
+          },
+          "face": {
+            "bounds": [
+              113,
+              51,
+              247,
+              105
+            ],
+            "changed": true
+          }
+        },
+        "growthPt": 16.0,
+        "atMs": 775.8412089999999,
+        "widthPt": 108.0,
+        "sha256": "4e428495296ebbefe5ea7eeb6d82e3f981fdf1e01a9fde23e169b41279ab7e56"
+      },
+      {
+        "input": {
+          "kind": "wait-ms",
+          "args": 220
+        },
+        "value": 0,
+        "changes": 0,
+        "checked": 11,
+        "stage": "travel",
+        "regions": {
+          "counter": {
+            "bounds": [
+              120,
+              107,
+              240,
+              140
+            ],
+            "changed": false
+          },
+          "face": {
+            "bounds": [
+              113,
+              51,
+              247,
+              105
+            ],
+            "changed": true
+          }
+        },
+        "growthPt": 16.0,
+        "atMs": 1001.872334,
+        "widthPt": 108.0,
+        "sha256": "4e428495296ebbefe5ea7eeb6d82e3f981fdf1e01a9fde23e169b41279ab7e56"
+      },
+      {
+        "input": {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "move",
+            "x": 162,
+            "y": 82
+          }
+        },
+        "value": 0,
+        "changes": 0,
+        "actions": [
+          "drag-moved"
+        ],
+        "checked": 12,
+        "stage": "back",
+        "regions": {
+          "counter": {
+            "bounds": [
+              120,
+              107,
+              240,
+              140
+            ],
+            "changed": false
+          },
+          "face": {
+            "bounds": [
+              113,
+              51,
+              247,
+              105
+            ],
+            "changed": true
+          }
+        },
+        "growthPt": 16.0,
+        "atMs": 1005.7379589999999,
+        "widthPt": 108.0,
+        "sha256": "4e428495296ebbefe5ea7eeb6d82e3f981fdf1e01a9fde23e169b41279ab7e56"
+      },
+      {
+        "input": {
+          "kind": "wait-ms",
+          "args": 220
+        },
+        "value": 0,
+        "changes": 0,
+        "checked": 11,
+        "stage": "return",
+        "regions": {
+          "counter": {
+            "bounds": [
+              120,
+              107,
+              240,
+              140
+            ],
+            "changed": false
+          },
+          "face": {
+            "bounds": [
+              113,
+              51,
+              247,
+              105
+            ],
+            "changed": true
+          }
+        },
+        "growthPt": 16.0,
+        "atMs": 1231.793917,
+        "widthPt": 108.0,
+        "sha256": "4e428495296ebbefe5ea7eeb6d82e3f981fdf1e01a9fde23e169b41279ab7e56"
+      },
+      {
+        "input": {
+          "kind": "contact",
+          "args": {
+            "id": 1,
+            "phase": "up",
+            "x": 162,
+            "y": 82
+          }
+        },
+        "value": 1,
+        "changes": 1,
+        "actions": [
+          "drag-ended"
+        ],
+        "checked": 10,
+        "stage": "release",
+        "regions": {
+          "counter": {
+            "bounds": [
+              120,
+              107,
+              240,
+              140
+            ],
+            "changed": true
+          }
+        },
+        "atMs": 1235.789959,
+        "widthPt": 108.0,
+        "sha256": "149b8b9d597bf57da07e02610050b7f14124f857dce8c61f048308cb94d4038f"
+      },
+      {
+        "input": {
+          "kind": "wait-ms",
+          "args": 210
+        },
+        "value": 1,
+        "changes": 1,
+        "checked": 11,
+        "stage": "rebound",
+        "regions": {
+          "counter": {
+            "bounds": [
+              120,
+              107,
+              240,
+              140
+            ],
+            "changed": true
+          },
+          "face": {
+            "bounds": [
+              113,
+              51,
+              247,
+              105
+            ],
+            "changed": true
+          }
+        },
+        "growthPt": -2.3498077392578125,
+        "atMs": 1452.0767919999998,
+        "widthPt": 89.65019226074219,
+        "sha256": "bbb6dcd908b96f0227d7f9aacb59919b8c2cd628f53301c910d9992a599533a0"
+      },
+      {
+        "input": {
+          "kind": "wait-ms",
+          "args": 270
+        },
+        "value": 1,
+        "changes": 1,
+        "checked": 10,
+        "stage": "final",
+        "regions": {
+          "counter": {
+            "bounds": [
+              120,
+              107,
+              240,
+              140
+            ],
+            "changed": true
+          },
+          "face": {
+            "bounds": [
+              113,
+              51,
+              247,
+              105
+            ],
+            "changed": false
+          }
+        },
+        "atMs": 1728.21175,
+        "widthPt": 92.0,
+        "sha256": "48109801a9c750ec756a227fdd022f6fdeed60644a10b467c4b95c338d84678f"
+      }
+    ]
+  },
+  "settings": {
+    "adapter": "Apple M2 Max",
+    "renderer": "metal",
+    "scale": 2.0,
+    "viewport": {
+      "width": 360,
+      "height": 200
+    },
+    "nativeWindow": "hidden",
+    "activation": "simulated",
+    "appearance": "Light",
+    "reducedMotion": false,
+    "reducedTransparency": false,
+    "increasedContrast": false,
+    "backend": "macos",
+    "os": "macOS 27.3.1",
+    "capture": "frames",
+    "watch": false
+  }
+}

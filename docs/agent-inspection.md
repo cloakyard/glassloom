@@ -48,16 +48,16 @@ python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --ca
 python3 scripts/inspect-macos.py watch native/views --scenario lost-button --capture failure --jsonl
 ```
 
-**Eleven scenes cover 105 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Nine [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
+**Eleven scenes cover 108 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Nine [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
 
 | Scene | Scenarios | What to inspect |
 | --- | --- | --- |
 | `native/library` | `settings-return`, `settings-reopen`, `settings-fast-close` | [Follow the filter, selection and profile](#inspect-place-library) across two windows. |
 | `native/studio` | `drag-reverse`, `off-center`, `corner-clamp`, `lost-button`, `over-controls`, `river-circle`, `river-tile`, `resize-grip`, `escape`, `deactivate`, `regrip-rim` | Check grip, focus transfer, lens position, lifted size, corners and refraction after release. |
-| `native/scroll` | `wheel-return`, `touch-scroll`, `touch-cancel` | The backdrop moves under fixed glass. Wheel reversal restores the image. A pan cancels the button press and a fresh tap works at its new position. |
+| `native/scroll` | `wheel-return`, `touch-scroll`, `touch-hold-scroll`, `touch-cancel` | The backdrop moves under fixed glass. Wheel reversal restores the image. A pan cancels the button press and a fresh tap works at its new position. |
 | `native/range` | `drag-far`, `escape-burst`, `lost-button`, `key-commit`, `touch-far`, `touch-reverse`, `touch-cancel`, `cancel-retry`, `restart-outside` | The segmented picker previews Near, Mid and Far. Check each segment separately and count commits after cancellation or retry. |
 | `native/check` | `click`, `key-toggle`, `touch-tap`, `lost-burst`, `restart-outside` | Check the checkbox mark and count value changes after a click, Space, a tap and an interrupted press. |
-| `native/command` | `press-return`, `press-exit`, `key-press`, `lost-burst`, `touch-tap`, `touch-scroll`, `touch-interrupt`, `touch-slide`, `touch-slide-return`, `touch-slide-exit`, `touch-slide-cancel`, `touch-slide-interrupt` | The [five slides](../evidence/macos/inspection/command/README.md) keep the face raised through travel. Lifting inside commits once. Outside lifts, lost presses, cancellation and a second finger must leave the counter unchanged. Check the recovery tap separately. |
+| `native/command` | `press-return`, `press-exit`, `key-press`, `lost-burst`, `touch-tap`, `touch-scroll`, `touch-interrupt`, `touch-slide`, `touch-slide-return`, `touch-slide-exit`, `touch-slide-cancel`, `touch-slide-interrupt`, `touch-slide-hold-exit`, `touch-slide-hold-return` | The [seven slides](../evidence/macos/inspection/command/README.md#first-movement-outside-after-a-hold) keep the face raised through travel, including a first sample outside after a long hold. Lifting inside commits once. Outside lifts, lost presses, cancellation and a second finger must leave the counter unchanged. Check the recovery tap separately. |
 | `native/tabs` | `click-mid`, `edge-click`, `lost-button`, `drag-far` | Desktop tab edges accept clicks. Losing the held mouse button cancels selection. Compare the bar with the visible page. |
 | `native/views` | `drag-far`, `click-mid`, `lost-button`, `key-burst`, `edge-click`, `gap-click`, `touch-far`, `touch-reverse`, `touch-cancel`, `cancel-retry` | The grouped tab lens can cross to Notes while Today stays visible. Check all three faces after release. The tab edge accepts a click and the gap ignores it. |
 | `native/strength` | `step-right`, `drag-return`, `restart-outside`, `restart-inside`, `touch-far`, `touch-reverse`, `touch-cancel`, `touch-retry` | The stepped slider publishes each new stop. Check the thumb and material preview as the value changes. A second press either takes over immediately or ends the edit outside the slider. |
@@ -167,7 +167,7 @@ python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/insp
 
 ### Run a native suite
 
-Use a scene name to run all its scenarios. Omit the name to run all 105. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
+Use a scene name to run all its scenarios. Omit the name to run all 108. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/strength --jobs 3 --capture frames

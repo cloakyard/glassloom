@@ -30,10 +30,16 @@ class Inspection(unittest.TestCase):
         stages = {f["stage"]: f for f in frames}
         held = ["hold", "slide", "travel"]
         end = ["release"]
-        samples = [(1, "down", 180, ["begin"]), (1, "move", 198, ["drag-started", "drag-moved"])]
-        if scenario == "touch-slide-return":
-            held.extend(["outside", "away", "back", "return"])
-            samples.extend([(1, "move", x, ["drag-moved"]) for x in (302, 162)])
+        held_exit = scenario.startswith("touch-slide-hold-")
+        first = 262 if held_exit else 198
+        self.assertEqual(stages["hold"]["input"], {"kind": "wait-ms", "args": 540 if held_exit else 200})
+        samples = [(1, "down", 180, ["begin"]), (1, "move", first, ["drag-started", "drag-moved"])]
+        if scenario.endswith("-return"):
+            if not held_exit:
+                held.extend(["outside", "away"])
+                samples.append((1, "move", 302, ["drag-moved"]))
+            held.extend(["back", "return"])
+            samples.append((1, "move", 162, ["drag-moved"]))
         if scenario == "touch-slide-interrupt":
             samples.extend([(2, "down", 208, ["drag-cancelled"]), (1, "up", 198, []), (2, "up", 208, [])])
             end = ["interrupt", "first-up", "second-up"]
@@ -41,12 +47,13 @@ class Inspection(unittest.TestCase):
             samples.extend([(1, "cancel", 198, ["drag-cancelled"]), (1, "up", 198, [])])
             end = ["cancel", "late-up"]
         else:
-            x = {"touch-slide": 198, "touch-slide-return": 162, "touch-slide-exit": 302}[scenario]
+            x = {"touch-slide": 198, "touch-slide-return": 162, "touch-slide-exit": 302,
+                 "touch-slide-hold-exit": 262, "touch-slide-hold-return": 162}[scenario]
             samples.append((1, "up", x, ["drag-moved", "drag-ended"] if x == 302 else ["drag-ended"]))
         self.assertEqual([f["stage"] for f in frames], ["initial", "press", *held, *end, "rebound", "final"])
         self.assertEqual([(f["input"]["args"], f["actions"]) for f in frames if f["input"]["kind"] == "contact"],
                          [(dict(id=finger, phase=phase, x=x, y=82), actions) for finger, phase, x, actions in samples])
-        commits = scenario in ("touch-slide", "touch-slide-return")
+        commits = scenario in ("touch-slide", "touch-slide-return", "touch-slide-hold-return")
         for f in frames:
             count = int(commits and f["stage"] in ("release", "rebound", "final"))
             self.assertEqual((f["value"], f["changes"]), (count, count))
@@ -95,6 +102,32 @@ class Inspection(unittest.TestCase):
         self.assertEqual(away["sha256"], digests["travel"])
         for key, digest in digests.items():
             self.assertEqual(hashlib.sha256((folder / (key + ".png")).read_bytes()).hexdigest(), digest)
+
+    def test_held_first_move(self):
+        folder = mac.ROOT / "evidence/macos/inspection/command"
+        report = json.loads((folder / "held.json").read_bytes())
+        cases = report["cases"]
+        self.assertEqual(sum(len(case) for case in cases.values()), 29)
+        self.assertEqual(sum(c["checked"] for steps in cases.values() for c in steps), 306)
+        raised = hashlib.sha256((folder / "travel.png").read_bytes()).hexdigest()
+        for name in ("touch-slide-hold-exit", "touch-slide-hold-return"):
+            self.assertIn(name, mac.CATALOG["native/command"]["scenarios"])
+            self.check_command_slide(name, report["settings"], cases[name])
+            self.assertEqual(next(f["sha256"] for f in cases[name] if f["stage"] == "travel"), raised)
+        scroll = cases["touch-hold-scroll"]
+        self.assertIn("touch-hold-scroll", mac.CATALOG["native/scroll"]["scenarios"])
+        self.check_held_scroll(scroll)
+
+    def check_held_scroll(self, frames):
+        stages = {f["stage"]: f for f in frames}
+        contacts = [f for f in frames if f["input"]["kind"] == "contact"]
+        self.assertEqual(stages["hold"]["input"], {"kind": "wait-ms", "args": 540})
+        self.assertEqual([f["actions"] for f in contacts], [
+            ["begin"], ["drag-started", "scroll-started"], ["scroll-moved"],
+            ["scroll-ended"], ["begin"], ["tap"],
+        ])
+        self.assertEqual([f["value"] for f in contacts], [0, 24, 48, 48, 48, 48])
+        self.assertEqual([f["changes"] for f in contacts], [0, 0, 0, 0, 0, 1])
 
     def test_example_watch_inputs(self):
         # Both photographs are compiled into the real app even when the
@@ -388,17 +421,17 @@ class Inspection(unittest.TestCase):
             args = argparse.Namespace(scene="native/scroll", jobs=4, capture="never")
             report = mac.run_suite(Path(tmp) / "binary", args, Path(tmp))
             self.assertEqual(report["status"], "failed")
-            self.assertEqual(report["passed"], 1)
-            self.assertEqual([r["status"] for r in report["results"]], ["timeout", "failed", "passed"])
+            self.assertEqual(report["passed"], len(names) - 2)
+            self.assertEqual([r["status"] for r in report["results"]], ["timeout", "failed"] + ["passed"] * (len(names) - 2))
             self.assertEqual((Path(tmp) / report["results"][0]["diagnostics"]).read_bytes(), b"timeout")
             self.assertEqual(report["results"][1]["failures"], ["lost press"])
 
     def test_suite_rejects_incomplete_reports_and_mixed_settings(self):
-        first, second, third = mac.CATALOG["native/scroll"]["scenarios"]
+        names = mac.CATALOG["native/scroll"]["scenarios"]
 
         def simulate(command, cwd, log, timeout):
             data = fixture_report([])
-            if command[2] == second:
+            if command[2] == names[1]:
                 data.update(change)
             (cwd / "report.json").write_text(json.dumps(data))
 
@@ -410,11 +443,11 @@ class Inspection(unittest.TestCase):
                 args = argparse.Namespace(scene="native/scroll", jobs=2, capture="never")
                 result = mac.run_suite(Path(tmp) / "binary", args, Path(tmp))
                 self.assertEqual(result["status"], "failed")
-                self.assertEqual([c["scenario"] for c in result["results"]], [first, second, third])
+                self.assertEqual([c["scenario"] for c in result["results"]], names)
                 if isinstance(change.get("settings"), dict) and "viewport" in change["settings"]:
                     self.assertEqual(result["reason"], "settings-changed")
                 else:
-                    self.assertEqual(result["passed"], 2)
+                    self.assertEqual(result["passed"], len(names) - 1)
                     self.assertEqual(result["results"][1]["reason"], "report")
 
     def test_discovery_and_rejections(self):
@@ -562,6 +595,8 @@ class Inspection(unittest.TestCase):
                     self.assertGreaterEqual(len(contacts), 2)
                     self.assertEqual(contacts[0]["actions"], ["begin"])
                     self.assertTrue(all("actions" in f for f in contacts))
+                if name == "native/scroll" and scenario == "touch-hold-scroll":
+                    self.check_held_scroll(frames)
                 if name == "native/command":
                     if scenario.startswith("touch-slide"):
                         self.check_command_slide(scenario, settings, frames)

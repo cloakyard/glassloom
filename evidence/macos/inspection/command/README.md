@@ -1,6 +1,6 @@
 # Holding and sliding a standalone glass button
 
-On December 27, 2026 the hidden Mac inspector passed all 12 Soundings button scenarios, with 940 checks across 93 frames. The five new direct-contact scenarios contributed 496 checks and 47 frames. The [receipt](replays.json) contains the input and build fingerprints, contact routes, action counts, measured lens widths, face and counter comparisons, and PNG hashes.
+In the earlier December 27, 2026 run the hidden Mac inspector passed all 12 Soundings button scenarios, with 940 checks across 93 frames. The five new direct-contact scenarios contributed 496 checks and 47 frames. The [receipt](replays.json) contains the input and build fingerprints, contact routes, action counts, measured lens widths, face and counter comparisons, and PNG hashes.
 
 The same inspector with only [button.rs](../../../../crates/glassloom/src/button.rs) and [touch_lift.rs](../../../../crates/glassloom/src/button/touch_lift.rs) restored from `47fd59363` passed the seven existing scenarios but failed all five new ones. Each initial slide started scrolling, even though both samples were inside the button. The [previous button](before.png) returned to 92 pt while the finger was still down. The [updated button](travel.png) stayed 108 pt wide.
 
@@ -28,3 +28,15 @@ python3 scripts/inspect-macos.py suite native/command --jobs 2 --capture frames
 ```
 
 The [contact sequences](../../../../reference/inspection/scenes.rs) exercise GPUI in a hidden 360 × 200 pt window on macOS 27.3.1 (26C91), Apple M2 Max, 2×, light appearance, normal contrast, transparency and motion enabled. The [frame checks](../../../../reference/inspection/main.rs) sample the counter separately from the face. Wait durations exclude event dispatch and image readback. Input and activation are simulated. This evidence covers the standalone button in that configuration. It does not establish physical touch timing, accessibility settings, visible presentation or a frame-by-frame SwiftUI match.
+
+## First movement outside after a hold
+
+The [follow-up run](held.json) on macOS 27.3.1 used the hidden Metal inspector with simulated contacts at 2×, standard motion, standard transparency and light appearance. Three scenarios passed 306 checks in 29 frames as part of a 108-scenario suite. All three wait 540 ms before the first move.
+
+| Input path | Observed result |
+| --- | --- |
+| `native/command` · `touch-slide-hold-exit` | The first move landed 36 pt outside the face. The button stayed 108 pt wide. Release compressed the plate by 2.35 pt and committed no action. |
+| `native/command` · `touch-slide-hold-return` | The same first move kept the plate raised. Returning to (162, 82) and releasing committed exactly once. |
+| `native/scroll` · `touch-hold-scroll` | A scrollable ancestor took the pan. The offset reached 24 pt and then 48 pt. Only the fresh recovery tap activated the button. |
+
+The two standalone travel frames matched the earlier [raised plate](travel.png) byte for byte. The first move in `touch-scroll` after a shorter 200 ms wait still became a pan. Compare these paths with the [recorded iPhone and iPad displacements](../../../interaction/apple-27/buttons/drag/README.md). The 500 ms dwell and 60 pt margin are Glassloom choices for visual feedback. The action still requires release inside. These tests do not establish device event timing or the exact boundaries used by SwiftUI.
