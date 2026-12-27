@@ -36,6 +36,12 @@ struct DragLayout {
     limits: Limits,
 }
 
+impl DragLayout {
+    fn interrupts(self, pending: Option<Self>, grab: Option<Grab>) -> bool {
+        pending.is_some_and(|down| down != self) || grab.is_some_and(|grab| grab.layout != self)
+    }
+}
+
 #[derive(Clone, Copy)]
 struct Grab {
     layout: DragLayout,
@@ -47,6 +53,7 @@ struct Grab {
 
 struct State {
     focus: FocusHandle,
+    pending: Option<DragLayout>,
     preferred: Option<Pixels>,
     span: Pixels,
     bounds: Bounds<Pixels>,
@@ -66,6 +73,7 @@ impl State {
     }
 
     fn begin(&mut self, origin: Pixels, layout: DragLayout, touch: bool) {
+        self.pending = None;
         self.grab = None;
         self.grab = Some(Grab {
             layout,
@@ -88,6 +96,7 @@ impl State {
         )
     }
     fn end(&mut self, cx: &mut Context<Self>) {
+        self.pending = None;
         self.grab = None;
         self.keyboard = true;
         #[cfg(gpui_accesskit)]
@@ -275,6 +284,7 @@ impl RenderOnce for GlassSplitView {
             .detach();
             State {
                 focus,
+                pending: None,
                 preferred: size,
                 span: px(0.),
                 bounds: Bounds::default(),
@@ -292,8 +302,9 @@ impl RenderOnce for GlassSplitView {
         };
         let current = state.read(cx);
         let replaced = controlled && current.preferred != size;
-        if replaced || current.grab.is_some_and(|grab| grab.layout != layout) {
+        if replaced || layout.interrupts(current.pending, current.grab) {
             state.update(cx, |s, cx| {
+                s.pending = None;
                 if replaced {
                     s.preferred = size;
                     #[cfg(gpui_accesskit)]
@@ -350,6 +361,7 @@ impl RenderOnce for GlassSplitView {
                     }
                     action => {
                         s.keyboard = true;
+                        s.pending = None;
                         s.grab = None;
                         cx.notify();
                         let old = s.position(limits);
@@ -400,6 +412,7 @@ impl RenderOnce for GlassSplitView {
                     }
                     tracking.update(cx, |s, cx| {
                         s.bounds = bounds;
+                        s.pending = None;
                         if s.span != span || s.grab.is_some() {
                             s.span = span;
                             s.end(cx);
@@ -523,15 +536,23 @@ impl RenderOnce for GlassSplitView {
                     move |_bounds, (strip, grip), w, _cx| {
                         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                         update_peer(_bounds, w, _cx);
+                        let targets = [strip, grip];
+                        touch::watch_drag(
+                            w,
+                            &targets,
+                            &target,
+                            |s| &mut s.pending,
+                            move |_, _, _| layout,
+                        );
                         touch::on_drag(
                             w,
                             axis,
-                            [strip, grip],
+                            targets,
                             target,
                             |s| match s.grab {
-                                None => Capture::Available,
+                                None if s.pending.is_some() => Capture::Available,
                                 Some(g) if g.touch => Capture::Tracking,
-                                Some(_) => Capture::Blocked,
+                                _ => Capture::Blocked,
                             },
                             move |target, drag, w, cx| match drag {
                                 Drag::Start { origin, .. } => {
@@ -639,10 +660,15 @@ impl RenderOnce for GlassSplitView {
             .on_mouse_up(MouseButton::Left, release.clone())
             .on_mouse_up_out(MouseButton::Left, release)
             .on_key_down(move |event: &KeyDownEvent, w, cx| {
-                if event.keystroke.key == "escape" && keys.read(cx).grab.is_some() {
-                    keys.update(cx, |s, cx| s.end(cx));
-                    w.prevent_default();
-                    cx.stop_propagation();
+                if event.keystroke.key == "escape" {
+                    if keys.read(cx).grab.is_some() {
+                        keys.update(cx, |s, cx| s.end(cx));
+                        w.prevent_default();
+                        cx.stop_propagation();
+                    } else {
+                        // An unclaimed offer does not own the key.
+                        keys.update(cx, |s, _| s.pending = None);
+                    }
                 } else if event.keystroke.modifiers == Default::default()
                     && let Some(action) = key(axis, &event.keystroke.key)
                 {
@@ -710,6 +736,54 @@ impl RenderOnce for GlassSplitView {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn layout_changes_cancel_a_touch_on_either_side_of_the_first_motion() {
+        let down = DragLayout {
+            revision: 0,
+            axis: Axis::Horizontal,
+            reverse: false,
+            limits: Limits {
+                first: px(50.),
+                second: px(50.),
+                maximum: None,
+            },
+        };
+        let grab = Grab {
+            layout: down,
+            origin: px(202.),
+            start: px(168.),
+            preview: Some(px(188.)),
+            touch: true,
+        };
+        for (pending, active) in [(Some(down), None), (None, Some(grab))] {
+            assert!(!down.interrupts(pending, active));
+            for changed in [
+                DragLayout {
+                    revision: 1,
+                    ..down
+                },
+                DragLayout {
+                    axis: Axis::Vertical,
+                    ..down
+                },
+                DragLayout {
+                    reverse: true,
+                    ..down
+                },
+                DragLayout {
+                    limits: Limits {
+                        first: px(60.),
+                        ..down.limits
+                    },
+                    ..down
+                },
+            ] {
+                assert!(changed.interrupts(pending, active));
+                assert!(!changed.interrupts(None, None));
+            }
+        }
+    }
 
     #[test]
     fn divider_consumes_one_point_and_respects_asymmetric_limits() {

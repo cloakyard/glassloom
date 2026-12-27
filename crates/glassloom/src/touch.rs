@@ -268,6 +268,29 @@ pub(crate) enum Drag {
     Cancel,
 }
 
+/// A grip can overlap buttons or scrolling content. Keep the down context
+/// without requesting a highlight or taking the gesture away from them.
+/// The owner can discard it on a host edit before the directional offer.
+pub(crate) fn watch_drag<T: 'static, V: 'static, const N: usize>(
+    w: &mut Window,
+    targets: &[Hitbox; N],
+    state: &Entity<T>,
+    pending: fn(&mut T) -> &mut Option<V>,
+    start: impl Fn(gpui::Point<Pixels>, &Window, &App) -> V + 'static,
+) {
+    let state = state.clone();
+    let targets = targets.clone();
+    w.on_mouse_event(move |event: &TouchDragEvent, phase, w, cx| {
+        let at = event.start_position;
+        if phase.capture() && matches!(event.phase, TouchPhase::Started) && event.position == at {
+            // Any new contact supersedes one that became a tap or a pan.
+            let down = (w.is_window_active() && targets.iter().any(|hit| contains(hit, at, w)))
+                .then(|| start(at, w, cx));
+            state.update(cx, |s, _| *pending(s) = down);
+        }
+    });
+}
+
 pub(crate) fn on_drag<T: 'static, const N: usize>(
     w: &mut Window,
     axis: Axis,

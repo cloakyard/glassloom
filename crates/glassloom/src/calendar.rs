@@ -148,6 +148,7 @@ impl Swipe {
 }
 
 struct State {
+    pending: Option<Swipe>,
     swipe: Option<Swipe>,
     // Preserve the preferred day across Jan 31 → Feb 28 → Mar 31.
     preferred: u8,
@@ -157,6 +158,15 @@ struct State {
 }
 
 impl State {
+    fn contact(&self) -> Option<&Swipe> {
+        self.swipe.as_ref().or(self.pending.as_ref())
+    }
+
+    fn cancel_swipe(&mut self) {
+        self.pending = None;
+        self.swipe = None;
+    }
+
     fn handle(&self, d: GlassDate) -> &FocusHandle {
         &self.handles[d.day() as usize - 1]
     }
@@ -171,7 +181,7 @@ impl State {
 
 fn navigate(state: &Entity<State>, to: GlassDate, paging: bool, w: &mut Window, cx: &mut App) {
     let handle = state.update(cx, |s, cx| {
-        s.swipe = None;
+        s.cancel_swipe();
         s.date = to;
         if !paging {
             s.preferred = to.day();
@@ -194,40 +204,51 @@ fn month_gesture(
     canvas(
         |bounds, w, _| w.insert_hitbox(bounds, HitboxBehavior::Normal),
         move |bounds, hit, w, cx| {
-            if state.read(cx).swipe.as_ref().is_some_and(|swipe| {
+            if state.read(cx).contact().is_some_and(|swipe| {
                 !swipe.still_focused(w, cx)
                     || swipe.bounds != bounds
                     || swipe.rtl != rtl
                     || swipe.first != first
                     || swipe.range != range
             }) {
-                state.update(cx, |s, _| s.swipe = None);
+                state.update(cx, |s, _| s.cancel_swipe());
             }
+            let targets = [hit];
+            let initial = range.clone();
+            touch::watch_drag(
+                w,
+                &targets,
+                &state,
+                |s| &mut s.pending,
+                move |at, w, cx| Swipe {
+                    focus: w.focused(cx).map(|h| h.downgrade()),
+                    origin: at.x,
+                    bounds,
+                    rtl,
+                    first,
+                    range: initial.clone(),
+                },
+            );
             touch::on_drag(
                 w,
                 Axis::Horizontal,
-                [hit],
+                targets,
                 state,
                 |s| {
                     if s.swipe.is_some() {
                         Capture::Tracking
-                    } else {
+                    } else if s.pending.is_some() {
                         Capture::Available
+                    } else {
+                        Capture::Blocked
                     }
                 },
                 move |target, drag, w, cx| match drag {
-                    Drag::Start { origin, .. } => target.update(cx, |s, cx| {
-                        s.swipe = Some(Swipe {
-                            focus: w.focused(cx).map(|h| h.downgrade()),
-                            origin,
-                            bounds,
-                            rtl,
-                            first,
-                            range: range.clone(),
-                        });
+                    Drag::Start { .. } => target.update(cx, |s, cx| {
+                        s.swipe = s.pending.take().filter(|swipe| swipe.still_focused(w, cx));
                     }),
                     Drag::Move(_) => {}
-                    Drag::Cancel => target.update(cx, |s, _| s.swipe = None),
+                    Drag::Cancel => target.update(cx, |s, _| s.cancel_swipe()),
                     Drag::End(at) => {
                         let next = target.update(cx, |s, cx| {
                             let swipe = s.swipe.take()?;
@@ -409,6 +430,7 @@ impl<S> RenderOnce for GlassCalendarPicker<S> {
     fn render(self, w: &mut Window, cx: &mut App) -> impl IntoElement {
         let state = w.use_keyed_state(self.id.clone(), cx, |_, cx| State {
             date: self.seed,
+            pending: None,
             swipe: None,
             seed: self.seed,
             preferred: self.seed.day(),
@@ -430,8 +452,8 @@ impl<S> RenderOnce for GlassCalendarPicker<S> {
             .iter()
             .find(|h| h.is_focused(w))
             .cloned();
-        if (seed_changed || disabled || !self.swipe) && state.read(cx).swipe.is_some() {
-            state.update(cx, |s, _| s.swipe = None);
+        if (seed_changed || disabled || !self.swipe) && state.read(cx).contact().is_some() {
+            state.update(cx, |s, _| s.cancel_swipe());
         }
         if seed_changed || date != state.read(cx).date {
             state.update(cx, |s, _| {
@@ -586,7 +608,7 @@ impl<S> RenderOnce for GlassCalendarPicker<S> {
                         .child(d.day().to_string());
                     cell = cell.child(
                         GlassButton::toggle(
-                            ("day", d.day() as usize),
+                            ("day", d.cell_id()),
                             label,
                             selected,
                             move |_, w, cx| {
@@ -650,10 +672,14 @@ impl<S> RenderOnce for GlassCalendarPicker<S> {
             }
             grid = grid.on_key_down(move |e: &KeyDownEvent, w, cx| {
                 let key = &e.keystroke;
-                if key.key == "escape" && state.read(cx).swipe.is_some() {
-                    state.update(cx, |s, _| s.swipe = None);
-                    w.prevent_default();
-                    cx.stop_propagation();
+                if key.key == "escape" {
+                    // An unclaimed offer does not own the key.
+                    let claimed = state.read(cx).swipe.is_some();
+                    state.update(cx, |s, _| s.cancel_swipe());
+                    if claimed {
+                        w.prevent_default();
+                        cx.stop_propagation();
+                    }
                     return;
                 }
                 let mut mods = key.modifiers;

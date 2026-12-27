@@ -76,6 +76,12 @@ impl GlassDate {
         365 * yr + yr / 4 - yr / 100 + yr / 400 + (153 * mo + 2) / 5 + self.day as i32 - 1
     }
 
+    // A visual cell can show the same day number in another month after a redraw.
+    // Keep button presses bound to the exact date, independent of grid position.
+    pub(super) fn cell_id(self) -> usize {
+        self.ordinal() as usize
+    }
+
     pub fn checked_add_days(self, days: i32) -> Option<Self> {
         let n = self.ordinal().checked_add(days)?;
         if !(Self::MIN.ordinal()..=Self::MAX.ordinal()).contains(&n) {
@@ -195,6 +201,16 @@ impl GlassDateRange {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn same_weekday_and_number_in_a_replacement_month_is_a_different_button() {
+        let jan = GlassDate::new(2024, 1, 17).unwrap();
+        let apr = GlassDate::new(2024, 4, 17).unwrap();
+        assert_eq!(jan.checked_add_days(91), Some(apr));
+        assert_ne!(jan.cell_id(), apr.cell_id());
+        assert_ne!(jan.cell_id(), jan.checked_add_months(12).unwrap().cell_id());
+        assert_eq!(jan.cell_id(), jan.at(17).cell_id());
+    }
+
     #[test]
     fn paging_keeps_the_intended_day_and_passes_over_fully_blocked_months() {
         let date = |m, d| GlassDate::new(2024, m, d).unwrap();
