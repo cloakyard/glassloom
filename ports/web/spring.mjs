@@ -188,8 +188,15 @@ const buttonLoad = {
 // rise. Keep the incoming velocity. A settled face uses the old spring.
 const settledReturn = createSpring({duration:380,bounce:.48});
 function buttonReturn(lift,velocity) {
-  const extra = buttonGain(lift)*Math.max(0,velocity);
-  const omega = settledReturn.omega+extra;
+  const w = settledReturn.omega;
+  // A lightly loaded face can still carry considerable upward speed.
+  // Bound the added stiffness and fade it smoothly into the normal
+  // return as the lift catches up to the velocity.
+  const gain = buttonGain(lift);
+  const excess = Math.max(0,velocity-4*w*Math.max(0,lift));
+  const z = 40*(gain*excess);
+  const extra = gain*Math.max(0,velocity)-w*Math.expm1(-z*z);
+  const omega = w+extra;
   return extra ? createSpring({duration:2000*Math.PI/omega,bounce:.48}) : settledReturn;
 }
 

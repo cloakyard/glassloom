@@ -5,6 +5,7 @@ import {readFileSync} from "node:fs";
 import {buttonLift} from "../ports/web/spring.mjs";
 
 const studies = {"retaps/initial":995,retaps:988,"retaps/validation":1030,dwell:2469,transitions:2305};
+const singles = [];
 for (const [study,count] of Object.entries(studies)) {
   let samples = 0, error = 0, sequences = 0, matches = 0;
   const regrips = [];
@@ -31,6 +32,7 @@ for (const [study,count] of Object.entries(studies)) {
           const delta = Math.abs(width-rest-16*lift);
           error += delta;
           if (regrip) regrips.push(delta);
+          if (study.startsWith("retaps") && taps.length===1) singles.push(delta);
           samples++;
         }
       }
@@ -48,13 +50,17 @@ for (const [study,count] of Object.entries(studies)) {
     }
   }
   assert.equal(samples,count);
+  if (study.startsWith("retaps")) assert(matches>=34);
   if (study==="retaps/validation") {
     // A long final return can hide a large miss during the next contact.
     assert.equal(regrips.length,82);
     assert(regrips.reduce((sum,x)=>sum+x,0)/regrips.length<1.9);
     assert(regrips.sort((a,b)=>a-b)[Math.ceil(.95*regrips.length)-1]<8.2);
-    assert(matches>=30);
   }
   console.error(study,samples,"native stamps, mean width error",(error/samples).toFixed(3),
     "pt, growth above 1 pt matched",matches+" of "+sequences);
 }
+// Score isolated short taps separately so a long return on a multi-tap
+// sequence cannot hide an oversized pulse after a light press.
+assert.equal(singles.length,930);
+assert(singles.reduce((sum,x)=>sum+x,0)/singles.length<.15);

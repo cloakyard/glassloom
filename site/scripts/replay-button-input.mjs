@@ -236,10 +236,11 @@ try {
       if (repeated && recordings===undefined) {
         for (const [phase,count] of Object.entries({first:121,second:45,third:37,settle:785,combined:988}))
           assert.equal(totals[phase].length,count,"Changed "+phase+" coverage in repeat archive");
-        Object.assign(limits,{second:2.3,third:5.05,retap:3.55,combined:.84});
+        Object.assign(limits,{second:2.3,third:5.05,retap:3.55,combined:.8});
         Object.assign(tails,{second:11,third:13.25,retap:12.55});
         const matched = Object.values(visibility).reduce((n,row)=>n+row.matched,0);
-        assert(matched>=33,"Only "+matched+"/36 rapid sequences agreed on growth above 1 pt");
+        assert.equal(visibility["1-tap"].matched,12,"Oversized short tap in repeat archive");
+        assert(matched>=35,"Only "+matched+"/36 rapid sequences agreed on growth above 1 pt");
       }
       const summary = Object.entries(totals).map(([phase,errors])=>report(phase,errors,limits[phase],tails[phase]));
       console.log(engine.name(),browser.version(),summary.join("  "));

@@ -162,10 +162,12 @@ for (const cancelled of [false,true]) {
 
 // The faster return depends on speed at lift, independent of when
 // the last frame was drawn. A long hold keeps the 380 ms return.
-for (const held of [110,150,175,600]) {
+for (const held of [55,80,85,90,110,150,175,600]) {
   const q = (held/150)**6;
   const h = -Math.expm1(-q), v = 6000*q*Math.exp(-q)/held;
-  const omega = 2000*Math.PI/380 + 2*Math.sqrt(h)*v;
+  const w = 2000*Math.PI/380;
+  const excess = 80*Math.sqrt(h)*Math.max(0,v-4*w*h);
+  const omega = w*(2-Math.exp(-excess*excess)) + 2*Math.sqrt(h)*v;
   const landing = createSpring({duration:2000*Math.PI/omega,bounce:.48});
   for (const frame of [0,1000/60,1000/120]) {
     const button = buttonLift();
