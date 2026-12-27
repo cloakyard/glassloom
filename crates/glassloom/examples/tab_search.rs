@@ -171,6 +171,11 @@ fn route_drag(
     now: Instant,
 ) -> Delivery {
     if matches!(phase, TouchPhase::Started) {
+        // A second down must not arm a button under the grip. After
+        // Escape, its matching up would otherwise reach an armed button.
+        if visible && drag.held() {
+            return Delivery::Consume;
+        }
         return if visible
             && touch.is_none_or(|origin| origin == at)
             && drag.press(at, touch.is_some(), now)
@@ -425,6 +430,11 @@ impl Journal {
             move |_, hit, w, _| {
                 let dispatch = move |phase, at, touch, w: &mut Window, cx: &mut App| {
                     let _ = view.update(cx, |s, cx| {
+                        // An ordinary promoted tap belongs to GlassButton.
+                        // While held, intercept its down like any other duplicate.
+                        if w.is_touch_tap() && !s.selection.held() {
+                            return;
+                        }
                         let visible = matches!(phase, TouchPhase::Started | TouchPhase::Ended)
                             && s.stage == frame.stage
                             && w.is_window_active()
@@ -449,7 +459,7 @@ impl Journal {
                 };
                 let down = dispatch.clone();
                 w.on_mouse_event(move |e: &MouseDownEvent, p, w, cx| {
-                    if p.capture() && e.button == MouseButton::Left && !w.is_touch_tap() {
+                    if p.capture() && e.button == MouseButton::Left {
                         down(TouchPhase::Started, e.position, None, w, cx);
                     }
                 });
@@ -873,6 +883,37 @@ mod gesture_tests {
                     route_drag(&mut drag, Ended, last, None, true, t),
                     Delivery::Pass
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn duplicate_down_cannot_arm_a_button_before_escape() {
+        let t = Instant::now();
+        let slots = tab_slots(Bounds::new(Default::default(), size(px(290.), px(62.))));
+        let [a, b, c] = slots.map(|slot| slot.center());
+        for owner in [None, Some(a)] {
+            for other in [None, Some(c)] {
+                let mut drag = GlassTabDrag::default();
+                drag.sample(0, &slots, t, false).unwrap();
+                assert_eq!(
+                    route_drag(&mut drag, Started, a, owner, true, t),
+                    Delivery::Consume
+                );
+                route_drag(&mut drag, Moved, b, owner, false, t);
+                assert_eq!(
+                    route_drag(&mut drag, Started, c, other, true, t),
+                    Delivery::Consume
+                );
+                assert!(drag.held());
+                assert_eq!(drag.touch_origin(), owner);
+                drag.cancel(t); // Escape
+                for source in [other, owner] {
+                    assert_eq!(
+                        route_drag(&mut drag, Ended, c, source, true, t),
+                        Delivery::Pass
+                    );
+                }
             }
         }
     }
