@@ -557,7 +557,7 @@ async function checkScrollHandoff(page,src) {
     const toggle = mountSwitch(field,{spring:{duration:0}});
     const changes = [];
     field.onchange = () => changes.push(field.checked);
-    const picker = mountPicker(group,i=>changes.push(i));
+    const picker = mountPicker(group,i=>changes.push(i),{spring:{duration:0}});
     picker.update(1);
     const slider = mountTouchSlider(range);
     range.oninput = () => changes.push(range.value);
@@ -578,11 +578,11 @@ async function checkScrollHandoff(page,src) {
           });
           target.dispatchEvent(event);
         },
-        across(dx,ms,interrupt) {
-          target.dispatchEvent(point("move",0,ms,dx));
+        across(dx,ms,interrupt,dy=0) {
+          target.dispatchEvent(point("move",dy,ms,dx));
           if (changes.length) throw Error("A press committed before release");
           interrupt?.();
-          target.dispatchEvent(point("up",0,ms+550,dx));
+          target.dispatchEvent(point("up",dy,ms+550,dx));
         },
         pan(count=1,cancelable=true) {
           const e = new Event("touchmove",{bubbles:true,cancelable,composed:true});
@@ -642,6 +642,9 @@ async function checkScrollHandoff(page,src) {
       for (const dir of ["ltr","rtl"]) {
         host.dir = dir;
         const sign = dir==="ltr" ? 1 : -1;
+        const dark = dir==="rtl";
+        group.style.colorScheme = dark ? "dark" : "light";
+        group.style.color = dark ? "white" : "black";
         const bare = sign>0 ? .75 : .25;
         for (const ms of [80,450]) {
           for (const checked of [false,true]) {
@@ -661,13 +664,50 @@ async function checkScrollHandoff(page,src) {
             if (field.checked===checked || changes.join()!==String(!checked))
               throw Error("Wrong rail release "+dir+" "+ms+" "+checked);
           }
+          for (const direction of [-1,1]) {
+            changes.length = 0;
+            const offset = group.offsetWidth/3*direction*sign;
+            const held = press(group.children[1]);
+            held.across(offset,ms,()=>{
+              if (held.pan()!==(ms===450)) throw Error("Wrong diagonal ownership");
+            },-148);
+            if (changes.join()!==(ms===450 ? String(1+direction) : ""))
+              throw Error("Wrong release on diagonal "+dir+" "+ms+" "+changes);
+            changes.length = 0;
+            press(group.children[1]).across(3*offset,ms,undefined,-350);
+            if (changes.length) throw Error("Released past the end of the picker");
+          }
           changes.length = 0;
           for (const [i,d] of [[0,sign],[2,-sign]]) {
-            for (const distance of [20,group.offsetWidth*2/3])
-              press(group.children[i]).across(d*distance,ms);
+            for (const [distance,landing] of [[20,i],[group.offsetWidth*2/3,2-i]]) {
+              changes.length = 0;
+              press(group.children[i]).across(d*distance,ms,()=>{
+                if (group.querySelector("[data-pressed]")!==group.children[landing] ||
+                    group.children[1].getAttribute("aria-checked")!=="true" ||
+                    +group.style.getPropertyValue("--gl-index")!==1 ||
+                    +group.style.getPropertyValue("--gl-lift")!==0)
+                  throw Error("Unselected press missed the label or moved the lens "+[dir,i,landing]);
+                if (matchMedia("(prefers-contrast: no-preference) and (forced-colors: none)").matches &&
+                    CSS.supports("color","light-dark(black,white)")) {
+                  const style = getComputedStyle(group.children[landing]);
+                  const ctx = document.createElement("canvas").getContext("2d");
+                  ctx.fillStyle = style.color;
+                  ctx.fillRect(0,0,1,1);
+                  const alpha = ctx.getImageData(0,0,1,1).data[3]/255 * Number(style.opacity);
+                  if (Math.abs(alpha-(dark ? .41 : .20))>.01)
+                    throw Error("Unexpected unselected label contrast "+[dir,style.color,alpha]);
+                }
+              });
+              if (changes.length!==1 || changes[0]!==landing)
+                throw Error("Wrong unselected drag release "+dir+" "+ms+" "+changes);
+              changes.length = 0;
+              press(group.children[i]).across(d*distance,ms,()=>{
+                group.children[landing].disabled = true;
+                group.children[landing].disabled = false;
+              });
+              if (changes.length) throw Error("Unselected drag committed a revoked option");
+            }
           }
-          if (changes.length || group.children[1].getAttribute("aria-checked")!=="true")
-            throw Error("Unselected option started a slide");
         }
       }
       host.dir = "ltr";

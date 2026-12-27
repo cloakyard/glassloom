@@ -46,6 +46,16 @@
   pointer-events: none; outline: 2px solid var(--gl-focus,currentColor);
 }
 .gl-segmented:not([data-gl-picker-ink]):not(:has(> [data-gl-emphasis])) > button[role=radio][data-pressed][aria-checked=false] { opacity: .4; }
+/* An unselected touch dims only the current label. Sampled sRGB
+   contrast against the stationary strip was 20% in light and 41% in dark. */
+@supports (color: light-dark(black,white)) {
+  @media (prefers-contrast: no-preference) and (forced-colors: none) {
+    .gl-segmented[data-gl-pointing]:not([data-gl-picker-ink]):not(:has(> [data-gl-emphasis])) > button[role=radio][data-pressed][aria-checked=false] {
+      opacity: 1;
+      color: light-dark(color-mix(in srgb,currentColor 20%,transparent),color-mix(in srgb,currentColor 41%,transparent));
+    }
+  }
+}
 .gl-segmented[data-gl-picker-ink]::before,
 .gl-segmented[data-gl-picker-ink] > button[role=radio] { opacity: 0; }
 .gl-segmented[data-gl-picker-ink]::after {

@@ -113,6 +113,7 @@ export function mountPicker(group, onChange, optics = {}) {
   }
   function paint(focus = false) {
     const position = cursor();
+    if (segmented) group.toggleAttribute("data-gl-pointing",!!drag?.pointing);
     choices.forEach((button, i) => {
       button.tabIndex = i === position ? 0 : -1;
       button.setAttribute("aria-checked", String(i === selected));
@@ -172,7 +173,7 @@ export function mountPicker(group, onChange, optics = {}) {
   const cancelContact = bindContact(group, {
     signal: controller.signal, coalesced: segmented,
     retainPan:segmented && heldVertical,
-    begin(e,lifetime) {
+    begin(e,lifetime,scroll) {
       // A disabled option must leave keyboard focus on the current choice.
       e.preventDefault();
       const origin = hit(e);
@@ -181,6 +182,7 @@ export function mountPicker(group, onChange, optics = {}) {
       // after touch. Preserve actual focus for keyboard handoff.
       if (segmented) group.toggleAttribute("data-gl-direct",e.pointerType!=="mouse");
       drag = {origin, over: origin, touch: e.pointerType === "touch",
+        pointing:segmented && origin!==selected && scroll?.y,
         choices:watchChoices(group,cancelContact),
         box:group.getBoundingClientRect(), direction:win.getComputedStyle(group).direction==="rtl" ? -1 : 1};
       lifetime.addEventListener("abort",drag.choices.disconnect,{once:true});
@@ -188,16 +190,23 @@ export function mountPicker(group, onChange, optics = {}) {
       preview = null;
       paint(true);
     },
-    move({axis,dx,x}, e, history) {
+    move(contact, e, history) {
+      const {axis,dx,x} = contact;
       // A direction change can mirror every button without moving the
       // group. A held press must not commit the newly underlying option.
       if (drag.choices.changed() || !available(drag.origin) || !sameBox(drag.box,group.getBoundingClientRect()) ||
           (win.getComputedStyle(group).direction==="rtl")!==(drag.direction<0)) return cancelContact();
-      const i = hit(e);
-      // Grabbing the selected segment moves its face. Starting elsewhere
-      // remains a tap, so a scroll or boundary drift cannot choose a neighbour.
-      const slide = axis === "x" && drag.origin === selected;
-      const over = drag.touch && !slide && (axis || i !== drag.origin) ? -1 : i;
+      // Once the selected face has taken a vertical drag, track the
+      // finger's horizontal position along the original strip. Keep
+      // normal hit testing for disabled options and the two outer ends.
+      const held = segmented && drag.origin===selected && heldVertical(contact);
+      const i = hit(held ? {clientX:e.clientX,clientY:drag.box.top+drag.box.height/2} : e);
+      // In a scrolling strip, a horizontal press can land on another
+      // option. Only a grip on the selected face moves the lens. Otherwise
+      // the label under the finger dims until the binding changes on lift.
+      const slide = held || (axis==="x" && drag.origin===selected);
+      const pointing = axis==="x" && drag.pointing;
+      const over = drag.touch && !slide && !pointing && (axis || i!==drag.origin) ? -1 : i;
       if (segmented && slide) {
         if (history) for (const point of history) follow(point.clientX-x,point.timeStamp);
         follow(dx,e.timeStamp);
