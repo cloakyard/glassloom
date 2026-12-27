@@ -23,6 +23,11 @@ fn configure_editors(window: &mut Window, cx: &mut App) {
         window,
         cx,
     );
+    let (_, _) = GlassSurface::new(GlassMaterial::Regular, px(16.)).with_foreground_over_samples(
+        &[rgb(0x193342), rgb(0x72bab1)],
+        window,
+        cx,
+    );
     macro_rules! editor {
         ($kind:ty) => {{
             let field = cx.new(|cx| {

@@ -406,12 +406,32 @@ impl GlassSurface {
     /// interior of a single glass surface without reading the GPU or window.
     /// Use both returned values together as with [`Self::with_adaptive_foreground`].
     ///
-    /// The estimate assumes a locally uniform background. Check mixed artwork,
-    /// small shapes and text near the rim separately. Invalid or translucent
-    /// colors, groups and solid fallbacks retain the usual foreground policy.
+    /// Assumes a locally uniform background. A partial content backing may
+    /// increase to leave room for variation near its edge. For mixed artwork
+    /// use [`Self::with_foreground_over_samples`]. Invalid or translucent colors,
+    /// groups and solid fallbacks retain the usual foreground policy.
     pub fn with_foreground_over(
         self,
         backdrop: gpui::Rgba,
+        window: &Window,
+        cx: &gpui::App,
+    ) -> (Self, gpui::Rgba) {
+        self.with_foreground_over_samples(&[backdrop], window, cx)
+    }
+
+    /// Choose text and a backing together for mixed artwork. Supply representative
+    /// opaque sRGB colors from under this label, including the darkest and
+    /// brightest details. Keep both returned values together on every render.
+    ///
+    /// If neither black nor white has enough estimated contrast, increase
+    /// the content backing. Mixed or partially backed fields target 5.5:1
+    /// to leave margin for blur and light near the rim. The requested
+    /// opacity is a floor. Empty or invalid sets, groups and solid fallbacks
+    /// retain the usual policy. No framebuffer read is required. Unsampled
+    /// details, blur across edges and the rim can still affect actual contrast.
+    pub fn with_foreground_over_samples(
+        self,
+        samples: &[gpui::Rgba],
         window: &Window,
         cx: &gpui::App,
     ) -> (Self, gpui::Rgba) {
@@ -429,15 +449,18 @@ impl GlassSurface {
         }
         let dark = GlassProfiles::dark(window.appearance());
         let profile = GlassCalibration::for_window(window, cx);
-        let ink = profile.surface_ink(
-            backdrop,
+        let pair = profile.surface_pair(
+            samples,
             surface.backing_color(dark),
             surface.strength,
             dark,
             window.is_window_active(),
             !button::standard_contrast(window),
         );
-        (surface, ink.unwrap_or(fallback))
+        match pair {
+            Some((ink, opacity)) => (surface.content_backing(opacity), ink),
+            None => (surface, fallback),
+        }
     }
 
     fn backing_color(&self, dark: bool) -> gpui::Rgba {

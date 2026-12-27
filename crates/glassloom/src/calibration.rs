@@ -546,10 +546,90 @@ fn button_interior(channels: [f32; 3], y: f32, chroma: f32, dark: bool) -> [f32;
 }
 
 impl GlassCalibration {
+    // First try the requested transparency. On a mixed field, a single
+    // foreground may be unreadable at one end of the range. Only then
+    // raise the backing, leaving room for variation in the optical fit.
+    pub(crate) fn surface_pair(
+        &self,
+        samples: &[Rgba],
+        backing: Rgba,
+        strength: f32,
+        dark: bool,
+        active: bool,
+        contrast: bool,
+    ) -> Option<(Rgba, f32)> {
+        let &first = samples.first()?;
+        // Blurring saturated colors can make the mixture darker than
+        // either end (e.g. red and green in encoded sRGB). Include the
+        // component-wise bounds before applying the material response.
+        let mut ends = [first; 2];
+        for &c in &samples[1..] {
+            solid_host(Some(c))?;
+            ends[0].r = ends[0].r.min(c.r);
+            ends[0].g = ends[0].g.min(c.g);
+            ends[0].b = ends[0].b.min(c.b);
+            ends[1].r = ends[1].r.max(c.r);
+            ends[1].g = ends[1].g.max(c.g);
+            ends[1].b = ends[1].b.max(c.b);
+        }
+        let mixed = ends[0] != ends[1];
+        let extra = if mixed && (!samples.contains(&ends[0]) || !samples.contains(&ends[1])) {
+            &ends[..]
+        } else {
+            &[]
+        };
+        // A backing ends at the outline, so the optical footprint near
+        // its edge includes some unbacked content. Reserve a margin when
+        // inferring a variable field. Ordinary uniform colors stay exact.
+        let target = if mixed || (backing.a > 0. && backing.a < 1.) {
+            5.5
+        } else {
+            4.5
+        };
+        let evaluate = |opacity| {
+            let base = Rgba {
+                a: opacity,
+                ..backing
+            };
+            let mut low = 1_f32;
+            let mut high = 0_f32;
+            for &sample in samples.iter().chain(extra) {
+                let y = self.surface_luminance(sample, base, strength, dark, active, contrast)?;
+                low = low.min(y);
+                high = high.max(y);
+            }
+            let black = (low + 0.05) / 0.05;
+            let white = 1.05 / (high + 0.05);
+            Some((
+                rgb(if black > white { 0 } else { 0xffffff }),
+                black.max(white),
+            ))
+        };
+        let (ink, ratio) = evaluate(backing.a)?;
+        if ratio >= target {
+            return Some((ink, backing.a));
+        }
+        // Keep full backing as the fallback if a custom profile cannot
+        // reach the extra margin. Six divisions resolve opacity to 1/64.
+        let (mut lo, mut hi) = (backing.a, 1.);
+        let mut best = evaluate(hi)?.0;
+        for _ in 0..6 {
+            let mid = (lo + hi) * 0.5;
+            let (ink, ratio) = evaluate(mid)?;
+            if ratio >= target {
+                hi = mid;
+                best = ink;
+            } else {
+                lo = mid;
+            }
+        }
+        Some((best, hi))
+    }
+
     // Interior response of shaders/glass.wgsl on a flat patch: both detail
     // and blur sample the same sRGB value. Omit refraction and the outer rim.
     // Apply the optical fit in encoded space, then choose ink in linear light.
-    pub(crate) fn surface_ink(
+    fn surface_luminance(
         &self,
         backdrop: Rgba,
         backing: Rgba,
@@ -557,7 +637,7 @@ impl GlassCalibration {
         dark: bool,
         active: bool,
         contrast: bool,
-    ) -> Option<Rgba> {
+    ) -> Option<f32> {
         let host = solid_host(Some(backdrop))?;
         let Rgba { r, g, b, .. } = quantize(host.blend(backing));
         let w = 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -626,7 +706,7 @@ impl GlassCalibration {
         let saturation = if contrast { 1. } else { self.value(Saturation) };
         let brightness = self.value(Brightness) / 255.;
         let [r, g, b] = face.map(|v| unit(gray + (v - gray) * saturation + brightness));
-        Some(contrasting_ink(quantize(Rgba { r, g, b, a: 1. }), 1.))
+        Some(luminance(quantize(Rgba { r, g, b, a: 1. })))
     }
 
     pub(crate) fn button_strength(&self, dark: bool) -> f32 {
@@ -1061,9 +1141,10 @@ mod tests {
             (0xcccccc, 1., true, false, true, 0x232323),
             (0x888888, 0.25, false, false, true, 0xc0c0c0),
         ] {
-            let ink = profile
-                .surface_ink(rgb(host), transparent, strength, dark, active, contrast)
+            let (ink, opacity) = profile
+                .surface_pair(&[rgb(host)], transparent, strength, dark, active, contrast)
                 .unwrap();
+            assert_eq!(opacity, 0.);
             let face = luminance(rgb(pixel)) + 0.05;
             let text = luminance(ink) + 0.05;
             assert!(
@@ -1078,17 +1159,19 @@ mod tests {
     fn foreground_respects_backing_and_calibration_and_rejects_unknown_colors() {
         let mut profile = GlassCalibration::default();
         let ink = |profile: &GlassCalibration, host, opacity| {
-            profile.surface_ink(
-                host,
-                Rgba {
-                    a: opacity,
-                    ..rgb(0xf8f8fa)
-                },
-                0.,
-                false,
-                true,
-                false,
-            )
+            profile
+                .surface_pair(
+                    &[host],
+                    Rgba {
+                        a: opacity,
+                        ..rgb(0xf8f8fa)
+                    },
+                    0.,
+                    false,
+                    true,
+                    false,
+                )
+                .map(|(ink, _)| ink)
         };
         assert_eq!(ink(&profile, rgb(0x333333), 0.), Some(rgb(0xffffff)));
         assert_eq!(ink(&profile, rgb(0x333333), 0.8), Some(rgb(0)));
@@ -1106,6 +1189,90 @@ mod tests {
             ),
             None
         );
+    }
+
+    #[test]
+    fn mixed_foreground_keeps_the_requested_minimum_and_protects_both_extremes() {
+        let p = GlassCalibration::default();
+        let samples = [rgb(0), rgb(0x888888), rgb(0xffffff)];
+        for dark in [true, false] {
+            let base = Rgba {
+                a: 0.1,
+                ..rgb(if dark { 0x19191c } else { 0xf8f8fa })
+            };
+            let pair = |fields: &[Rgba], base| p.surface_pair(fields, base, 0., dark, true, false);
+            let (ink, alpha) = pair(&samples, base).unwrap();
+            assert!(alpha > base.a && alpha < 1.);
+            assert_eq!(pair(&[samples[2], samples[0]], base), Some((ink, alpha)));
+            let applied = Rgba { a: alpha, ..base };
+            assert_eq!(pair(&samples, applied), Some((ink, alpha)));
+            for sample in samples {
+                let y = p
+                    .surface_luminance(sample, applied, 0., dark, true, false)
+                    .unwrap();
+                let ratio = if ink.r == 0. {
+                    (y + 0.05) / 0.05
+                } else {
+                    1.05 / (y + 0.05)
+                };
+                assert!(ratio >= 5.);
+            }
+            assert_eq!(pair(&samples[..1], base).unwrap().1, base.a);
+            assert_eq!(pair(&[], base), None);
+            assert_eq!(
+                pair(
+                    &[
+                        samples[0],
+                        Rgba {
+                            a: 0.9,
+                            ..samples[2]
+                        }
+                    ],
+                    base
+                ),
+                None
+            );
+        }
+    }
+
+    #[test]
+    fn colored_edges_and_translucent_backings_leave_contrast_headroom() {
+        let p = GlassCalibration::default();
+        let mut base = Rgba {
+            a: 0.,
+            ..rgb(0x19191c)
+        };
+        let pair = |samples: &[Rgba], base| p.surface_pair(samples, base, 0.75, true, false, false);
+        let saturated = [rgb(0xff0000), rgb(0x00ff00)];
+        let (ink, alpha) = pair(&saturated, base).unwrap();
+        assert_eq!(ink, rgb(0xffffff));
+        assert!(alpha > 0.);
+        let reversed = [saturated[1], saturated[0]];
+        assert_eq!(pair(&saturated, base), pair(&reversed, base));
+        base.a = 0.35;
+        for active in [false, true] {
+            for increased in [false, true] {
+                for strength in [0., 0.25, 0.5, 0.75, 1.] {
+                    let host = rgb(0xffd84d);
+                    let pick = |samples: &[Rgba]| {
+                        p.surface_pair(samples, base, strength, true, active, increased)
+                    };
+                    let result = pick(&[host]).unwrap();
+                    assert_eq!(Some(result), pick(&[host, host]));
+                    assert!(result.1 >= base.a);
+                    assert_eq!(
+                        pick(&[
+                            host,
+                            Rgba {
+                                b: f32::NAN,
+                                ..host
+                            }
+                        ]),
+                        None
+                    );
+                }
+            }
+        }
     }
 
     #[test]
