@@ -55,3 +55,26 @@ python3 "$study/summary.py"
 node --test ports/web/spring.test.mjs
 node "$study/replay.mjs" | diff -u "$study/counts.csv" -
 ```
+
+## Browser CPU time
+
+The revised pressure calculations took less time in **48 of 48 paired rounds**. The table pools the [first](first.json) and [repeat](repeat.json) sessions. Each cell is the median elapsed time of 16 samples in that engine. Each sample replays 1,706,688 layer readings. Time saved is one minus the ratio of the two medians.
+
+| Engine | Previous, ms | Revised, ms | Time saved |
+| --- | ---: | ---: | ---: |
+| Chromium 161.0.8219.4 | 140.3 | 120.5 | 14.1% |
+| Firefox 162.0.1 | 160.0 | 143.0 | 10.6% |
+| WebKit 27.2 | 131.0 | 106.0 | 19.1% |
+
+The [timing script](../../../../site/scripts/test-lift-settling.mjs) loaded the spring modules from `fbc786f87` and `cdc8700ec`. It verified the full sequence of samples in each engine before timing. The timed loop constructed the pressure controllers and replayed the same contacts, accumulating lift values and signed tick counts to check scheduling. It used the engine’s unmodified math functions. Each engine warmed up for two pairs and then measured eight pairs, alternating the order each time. Each sample repeated the two rates together 16 times.
+
+These headless trials ran on the same M2 Max using Playwright 1.66.1. They measure JavaScript work on recorded input. The loop excludes event dispatch, layout, painting, GPU work and physical display latency.
+
+Recheck the recorded sessions using Node. For a fresh measurement install the site dependencies and Playwright browsers, then use a checkout containing both revisions.
+
+```sh
+study=evidence/performance/web-lift/settling
+node site/scripts/test-lift-settling.mjs --check-recorded "$study/first.json"
+node site/scripts/test-lift-settling.mjs --check-recorded "$study/repeat.json"
+node site/scripts/test-lift-settling.mjs --time > target/lift-timing.json
+```

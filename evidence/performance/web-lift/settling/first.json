@@ -1,0 +1,330 @@
+{
+  "manifest": {
+    "config": {
+      "rates": [
+        60,
+        120
+      ],
+      "passes": 16,
+      "warmups": 2,
+      "pairs": 8
+    },
+    "versions": {
+      "before": {
+        "revision": "fbc786f87",
+        "sha256": "77e8add9064a2c9db6ad452d6f4115bcfc8c0156cbad386939a694986e5dac18"
+      },
+      "after": {
+        "revision": "cdc8700ec",
+        "sha256": "3b74a2dd0d4a370c70e3b998a173f59ef33959c7115d2ff765539196090711d5"
+      }
+    },
+    "inputsSha256": "4f69f2889087a63435228a494a74ec37e7a64f0da7984f6d40dce6f2ad5b77e3",
+    "driverSha256": "de77cb55b2990fcab5df4d058bd52824e02c94a490fa4585e1c1320eccc69de1"
+  },
+  "host": {
+    "utc": "2026-12-27T10:13:23.268Z",
+    "node": "v26.15.1",
+    "platform": "darwin",
+    "release": "27.3.0",
+    "arch": "arm64",
+    "cpu": "Apple M2 Max",
+    "playwright": "1.66.1"
+  },
+  "results": {
+    "chromium": {
+      "version": "161.0.8219.4",
+      "coverage": [
+        {
+          "hz": 60,
+          "contacts": 688,
+          "frames": 28033,
+          "values": 37955
+        },
+        {
+          "hz": 120,
+          "contacts": 688,
+          "frames": 49046,
+          "values": 68713
+        }
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "first": "before",
+          "beforeMs": 140.40000000596046,
+          "afterMs": 120.59999999403954,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 2,
+          "first": "after",
+          "beforeMs": 140.19999999552965,
+          "afterMs": 120.40000000596046,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 3,
+          "first": "before",
+          "beforeMs": 140.70000000298023,
+          "afterMs": 120.5,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 4,
+          "first": "after",
+          "beforeMs": 139,
+          "afterMs": 120.19999999552965,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 5,
+          "first": "before",
+          "beforeMs": 140.40000000596046,
+          "afterMs": 120.09999999403954,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 6,
+          "first": "after",
+          "beforeMs": 139.80000000447035,
+          "afterMs": 120.39999999850988,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 7,
+          "first": "before",
+          "beforeMs": 139.29999999701977,
+          "afterMs": 118.30000000447035,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 8,
+          "first": "after",
+          "beforeMs": 141.89999999850988,
+          "afterMs": 120.19999999552965,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        }
+      ],
+      "summary": {
+        "readingsPerPass": 106668,
+        "medianBeforeMs": 140.30000000074506,
+        "medianAfterMs": 120.29999999701977,
+        "medianPairedRatio": 1.166043340972133,
+        "fasterPairs": 8
+      }
+    },
+    "firefox": {
+      "version": "162.0.1",
+      "coverage": [
+        {
+          "hz": 60,
+          "contacts": 688,
+          "frames": 28033,
+          "values": 37955
+        },
+        {
+          "hz": 120,
+          "contacts": 688,
+          "frames": 49046,
+          "values": 68713
+        }
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "first": "before",
+          "beforeMs": 159,
+          "afterMs": 142,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 2,
+          "first": "after",
+          "beforeMs": 161,
+          "afterMs": 141,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 3,
+          "first": "before",
+          "beforeMs": 163,
+          "afterMs": 143,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 4,
+          "first": "after",
+          "beforeMs": 159,
+          "afterMs": 143,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 5,
+          "first": "before",
+          "beforeMs": 162,
+          "afterMs": 144,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 6,
+          "first": "after",
+          "beforeMs": 160,
+          "afterMs": 143,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 7,
+          "first": "before",
+          "beforeMs": 161,
+          "afterMs": 142,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 8,
+          "first": "after",
+          "beforeMs": 160,
+          "afterMs": 144,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        }
+      ],
+      "summary": {
+        "readingsPerPass": 106668,
+        "medianBeforeMs": 160.5,
+        "medianAfterMs": 143,
+        "medianPairedRatio": 1.1223591549295775,
+        "fasterPairs": 8
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "coverage": [
+        {
+          "hz": 60,
+          "contacts": 688,
+          "frames": 28033,
+          "values": 37955
+        },
+        {
+          "hz": 120,
+          "contacts": 688,
+          "frames": 49046,
+          "values": 68713
+        }
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "first": "before",
+          "beforeMs": 132,
+          "afterMs": 106,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 2,
+          "first": "after",
+          "beforeMs": 134,
+          "afterMs": 110,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 3,
+          "first": "before",
+          "beforeMs": 135,
+          "afterMs": 106,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 4,
+          "first": "after",
+          "beforeMs": 132,
+          "afterMs": 106,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 5,
+          "first": "before",
+          "beforeMs": 131,
+          "afterMs": 105,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 6,
+          "first": "after",
+          "beforeMs": 130,
+          "afterMs": 106,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 7,
+          "first": "before",
+          "beforeMs": 131,
+          "afterMs": 106,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        },
+        {
+          "round": 8,
+          "first": "after",
+          "beforeMs": 132,
+          "afterMs": 106,
+          "liftSum": 631254.8479398198,
+          "tickSum": 42925888,
+          "values": 1706688
+        }
+      ],
+      "summary": {
+        "readingsPerPass": 106668,
+        "medianBeforeMs": 132,
+        "medianAfterMs": 106,
+        "medianPairedRatio": 1.2452830188679245,
+        "fasterPairs": 8
+      }
+    }
+  }
+}
