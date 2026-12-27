@@ -394,6 +394,33 @@ def held_spacing(name, frame, scale):
     return [round(edge(y, left+span) - edge(y, left), 3) for y in (39-row, 39+row)]
 
 
+def control_clock(pts, markers):
+    """Find one continuous decoded clock containing the entire six-drag fixture."""
+    if len(markers) != 6:
+        raise ValueError(f"Expected six delivered down/move/up sequences, observed {len(markers)}")
+    if not np.isfinite(pts).all():
+        raise ValueError("Nonfinite presentation timestamp")
+    # A simulator can restart the movie clock after recording SpringBoard.
+    # Never sort timestamps or use a matching instant from another segment.
+    first, last = markers[0][0], markers[-1][2]
+    resets = np.flatnonzero(np.diff(pts) < 0) + 1
+    lo = max((int(i) for i in resets if i <= first), default=0)
+    hi = min((int(i) for i in resets if i > first), default=len(pts))
+    if last >= hi or pts[lo] > pts[first] - .25 or pts[hi-1] < pts[last] + .55:
+        raise ValueError("No continuous movie clock covers all six gestures and clip margins")
+    return lo, pts[lo:hi]
+
+
+def control_clip(ffmpeg, clock, offset, start, duration, filters, quality, output):
+    # Time-based seeking is ambiguous across resets. Decode the same frame
+    # range as the stills and rebase only the exported review clip.
+    first, stop = np.searchsorted(clock, [start, start + duration])
+    trim = f"trim=start_frame={offset+first}:end_frame={offset+stop},setpts=PTS-STARTPTS"
+    subprocess.run([*ffmpeg, "-y", "-vf", f"{trim},{filters}", "-an", "-c:v", "libx264",
+                    "-crf", str(quality), "-pix_fmt", "yuv420p", "-movflags", "+faststart", output], check=True)
+    return clock[first]
+
+
 def sample(movie, output, hold_only=False):
     def probe(*args):
         return json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0",
@@ -460,9 +487,9 @@ def sample(movie, output, hold_only=False):
         if not selected:
             raise ValueError("No aligned slider frames")
         return
-    gestures = [(pts[d], pts[m], pts[u]) for d, m, u in drag_markers(runs)]
-    if len(gestures) != 6:
-        raise ValueError(f"Expected six delivered down/move/up sequences, observed {len(gestures)}")
+    markers = drag_markers(runs)
+    base, clock = control_clock(pts, markers)
+    gestures = [(pts[d], pts[m], pts[u]) for d, m, u in markers]
     timeline = {}
     selected = {}
     for (name, offset), (down, move, up) in zip(
@@ -474,29 +501,25 @@ def sample(movie, output, hold_only=False):
         trace = contacts(json.loads(path.read_text()))
         trace["file"] = path.name
         mid = align_drag(trace, down, move, up)
-        raw = pts[(pts >= down-.12) & (pts <= up+.5)]
+        raw = clock[(clock >= down-.12) & (clock <= up+.5)]
         timeline[name] = {"down": down, "movementBegan": move, "up": up, "frames": {},
                           "input": trace, "presentationSeconds": raw.tolist()}
         for phase, moment in [("rest", down-0.12), ("held", move-0.1), ("mid", mid),
                               ("dragged", up-0.12), ("releasing", up+0.06), ("released", up+0.5)]:
-            index = int(np.argmin(abs(pts-moment)))
+            index = base + int(np.argmin(abs(clock-moment)))
             timeline[name]["frames"][phase] = float(pts[index])
             selected.setdefault(index, []).append((name, phase, offset))
     export_frames(ffmpeg, output, selected, scale)
-    if len(gestures) == 6:
-        start = gestures[4][0] - 0.25
-        duration = gestures[5][2] + 0.55 - start
-        # Preserve native pixels, with enough room for a drag past either end.
-        crop = f"crop={round(120*scale)}:{round(64*scale)}:(iw-ow)/2:(ih-oh)/2+{round(195*scale)}"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(start), "-i", movie,
-                        "-t", str(duration), "-vf", crop, "-an", "-c:v", "libx264", "-crf", "14",
-                        "-pix_fmt", "yuv420p", "-movflags", "+faststart", output/"switch.mp4"], check=True)
+    start = gestures[4][0] - 0.25
+    duration = gestures[5][2] + 0.55 - start
+    # Preserve native pixels, with enough room for a drag past either end.
+    crop = f"crop={round(120*scale)}:{round(64*scale)}:(iw-ow)/2:(ih-oh)/2+{round(195*scale)}"
+    control_clip(ffmpeg, clock, base, start, duration, crop, 14, output/"switch.mp4")
     start = gestures[0][0] - 0.25
     duration = gestures[3][2] + 0.55 - start
     width, height = round(308*scale), round(232*scale)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(start), "-i", movie, "-t", str(duration),
-                    "-vf", f"crop={width}:{height},scale=616:464,setsar=1,fps=60", "-an", "-c:v", "libx264",
-                    "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", output / "gestures.mp4"], check=True)
+    start = control_clip(ffmpeg, clock, base, start, duration,
+                         f"crop={width}:{height},scale=616:464,setsar=1,fps=60", 18, output/"gestures.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(timeline["selection"]["frames"]["mid"]-start),
                     "-i", output / "gestures.mp4", "-frames:v", "1", output / "poster.png"], check=True)
     (output / "timeline.json").write_text(json.dumps({"scale": scale, "movieSeconds": timeline}, indent=2)+"\n")

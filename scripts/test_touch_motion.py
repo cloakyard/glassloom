@@ -4,6 +4,7 @@ from pathlib import Path
 import runpy
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 import numpy as np
 
@@ -19,6 +20,54 @@ def point(seconds, x, phase="move"):
 
 
 class TouchMotionTests(unittest.TestCase):
+    def test_six_drags_use_only_the_marker_segment_for_stills_clips_and_timing(self):
+        # SpringBoard and the fixture both have a frame at 1.4 s. Only
+        # the one after the clock reset belongs to the first held button.
+        lead = [0, 1.4, 3.0]
+        pts = lead + list(np.arange(181) / 10)
+        rgb = np.zeros((len(pts), 3), dtype=np.uint8)
+        for i in range(6):
+            down = len(lead) + 10 + 30*i
+            rgb[down:down+5, 0] = 255
+            rgb[down+5:down+10, 1] = 255
+            rgb[down+10:down+16, 2] = 255
+        probes = [
+            json.dumps({"streams": [dict(width=804, height=1748)]}),
+            json.dumps({"frames": [dict(best_effort_timestamp_time=t) for t in pts]}),
+            rgb.tobytes(),
+        ]
+        sample, export = reader["sample"], Mock()
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder / "conditions.json").write_text(json.dumps(
+                dict(width=402, height=874, scale=2, markerY=666)))
+            drag = [point(0, 0, "down"), point(.5, 1), point(.9, 10), point(1, 10, "up")]
+            for i in range(6):
+                (folder / f"gesture-{i+1}.json").write_text(json.dumps(drag))
+            with patch.dict(sample.__globals__, export_frames=export), \
+                    patch("subprocess.check_output", side_effect=probes), patch("subprocess.run") as run:
+                sample(Path("input.mp4"), folder)
+            frames = export.call_args.args[2]
+            self.assertIn(("button", "held", -80), frames[len(lead) + 14])
+            self.assertGreaterEqual(min(frames), len(lead))
+            timeline = json.loads((folder / "timeline.json").read_text())["movieSeconds"]
+            self.assertEqual(timeline["button"]["presentationSeconds"].count(1.4), 1)
+            for call, start, stop in [(run.call_args_list[0], 128, 176), (run.call_args_list[1], 8, 116)]:
+                cmd = call.args[0]
+                self.assertNotIn("-ss", cmd)
+                self.assertIn(f"trim=start_frame={len(lead)+start}:end_frame={len(lead)+stop},",
+                              cmd[cmd.index("-vf")+1])
+
+    def test_clock_reset_within_or_between_drags_or_in_either_margin_fails(self):
+        markers = [(i, i+5, i+10) for i in range(10, 180, 30)]
+        for reset in (9, 14, 26, 173):
+            pts = np.arange(181) / 10
+            pts[reset:] -= 1
+            with self.subTest(reset=reset), self.assertRaisesRegex(ValueError, "continuous"):
+                reader["control_clock"](pts, markers)
+        with self.assertRaisesRegex(ValueError, "six"):
+            reader["control_clock"](np.arange(181) / 10, markers[:-1])
+
     def test_tab_stamp_distinguishes_press_from_lift_without_guessing_missing_marks(self):
         stamp = runpy.run_path(str(Path(__file__).with_name("compare-tabs")))["marker"]
         for scale in (2, 3):
