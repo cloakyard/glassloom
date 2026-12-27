@@ -158,11 +158,13 @@ struct State {
     last_pointer_value: Option<f64>,
     value: f64,
     editing: EditObserver,
+    pending: crate::touch::PendingPress,
     touch: Option<TouchEdit>,
 }
 
 impl State {
     fn begin_edit(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        self.pending.cancel();
         self.follow = None;
         self.last_pointer_value = None;
         let observer = self.editing.begin(|| {
@@ -181,6 +183,7 @@ impl State {
     }
 
     fn end(&mut self, w: &mut Window, cx: &mut Context<Self>) {
+        self.pending.cancel();
         if self.thumb.is_pressed() {
             self.follow = None;
             self.thumb.release();
@@ -352,6 +355,7 @@ impl RenderOnce for GlassSlider {
                 last_pointer_value: None,
                 value,
                 editing: EditObserver::default(),
+                pending: Default::default(),
                 touch: None,
             }
         });
@@ -365,7 +369,14 @@ impl RenderOnce for GlassSlider {
             .touch_preview_started_at(state.entity_id())
             .filter(|_| !disabled);
         let (thumb, follow) = state.update(cx, |s, cx| {
-            if let Some(at) = preview {
+            // A new range or a different stop supersedes a pointer edit.
+            // Continuous mouse tracking allows a host to round each request.
+            let replaced = s.scale != scale
+                || (s.value != value && (s.touch.is_some() || scale.step_size().is_some()));
+            if disabled || replaced || s.value != value {
+                s.pending.cancel();
+            }
+            if let Some(at) = preview.filter(|_| s.pending.part().is_some()) {
                 s.thumb.preview_touch(true, at);
             } else if s.thumb.previewing_touch() {
                 s.thumb.preview_touch(false, Instant::now());
@@ -376,10 +387,6 @@ impl RenderOnce for GlassSlider {
             if !smooth {
                 s.follow = None;
             }
-            // A new range or a different stop supersedes a pointer edit.
-            // Continuous mouse tracking allows a host to round each request.
-            let replaced = s.scale != scale
-                || (s.value != value && (s.touch.is_some() || scale.step_size().is_some()));
             s.scale = scale;
             s.value = value;
             s.editing.next = self.editing;
@@ -439,7 +446,7 @@ impl RenderOnce for GlassSlider {
                 // Keys and assistive actions take over from the displayed
                 // value, even at an end stop. A late pointer release must
                 // neither remap that value nor restore an old touch preview.
-                if matches!(input, Input::Key(_) | Input::Set(_)) && s.thumb.is_pressed() {
+                if matches!(input, Input::Key(_) | Input::Set(_)) {
                     s.touch = None;
                     s.end(w, cx);
                 }
@@ -550,6 +557,7 @@ impl RenderOnce for GlassSlider {
                 if tracking.read(_cx).bounds != bounds {
                     let held = tracking.update(_cx, |s, _| {
                         s.bounds = bounds;
+                        s.pending.cancel();
                         s.thumb.is_pressed()
                     });
                     if held {
@@ -589,7 +597,8 @@ impl RenderOnce for GlassSlider {
                         // or to the rail after a hold. Neither starts an edit.
                         touch::ScrollGrip::Slider.on_thumb(
                             w,
-                            tracking.entity_id(),
+                            tracking.clone(),
+                            |s| &s.pending,
                             _hitbox.clone(),
                             cap,
                             |_, _| {},
@@ -602,7 +611,7 @@ impl RenderOnce for GlassSlider {
                             |s| {
                                 if s.touch.is_some() {
                                     Capture::Tracking
-                                } else if s.thumb.is_pressed() {
+                                } else if s.thumb.is_pressed() || s.pending.part().is_none() {
                                     Capture::Blocked
                                 } else {
                                     Capture::Available
@@ -745,6 +754,10 @@ impl RenderOnce for GlassSlider {
                 .tab_stop(true)
                 .cursor_pointer()
                 .on_mouse_down(MouseButton::Left, move |e, w, cx| {
+                    if !pressed.read(cx).pending.accepts(w.is_touch_tap(), None) {
+                        w.prevent_default();
+                        return;
+                    }
                     if pressed.read(cx).thumb.is_pressed() {
                         return;
                     }

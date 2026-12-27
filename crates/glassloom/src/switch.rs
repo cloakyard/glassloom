@@ -639,6 +639,7 @@ impl SwitchInput {
 struct State {
     focus: FocusHandle,
     checked: crate::touch::Selection<bool>,
+    pending: crate::touch::PendingPress,
     input: SwitchInput,
     finishing_disabled_drag: bool,
     #[cfg(all(target_os = "linux", gpui_accesskit))]
@@ -647,6 +648,7 @@ struct State {
 
 impl State {
     fn track(&mut self, gesture: Gesture, cx: &mut Context<Self>) {
+        self.pending.cancel();
         let checked = if gesture.touch_tracking() {
             self.checked.for_touch()
         } else {
@@ -788,6 +790,7 @@ impl RenderOnce for GlassSwitch {
             State {
                 focus,
                 checked: crate::touch::Selection::new(checked),
+                pending: Default::default(),
                 input: SwitchInput::new(checked, now, motion),
                 finishing_disabled_drag: false,
                 #[cfg(all(target_os = "linux", gpui_accesskit))]
@@ -810,12 +813,13 @@ impl RenderOnce for GlassSwitch {
         let preparing = false;
         let preview = window
             .touch_preview_started_at(state.entity_id())
-            .filter(|_| !disabled);
+            .filter(|_| !disabled && state.read(cx).pending.part().is_some());
         let (frame, animating) = state.update(cx, |s, _| {
             let previous = s.checked.committed;
             let tracking = preview.is_some() || s.input.gesture.touch_tracking();
             let takeover = s.checked.sync(checked, tracking);
             if takeover || (disabled && !s.finishing_disabled_drag) {
+                s.pending.cancel();
                 s.input.track(Gesture::Idle, previous, now);
             }
             #[cfg(all(target_os = "linux", gpui_accesskit))]
@@ -855,6 +859,9 @@ impl RenderOnce for GlassSwitch {
                 let target = state.clone();
                 let change = release.clone();
                 Rc::new(move |w: &mut Window, cx: &mut App| {
+                    if !target.read(cx).pending.accepts(w.is_touch_tap(), None) {
+                        return;
+                    }
                     let value = target.update(cx, |s, cx| {
                         let value = !s.checked.for_touch();
                         s.checked.request(value);
@@ -875,6 +882,7 @@ impl RenderOnce for GlassSwitch {
                 let Some(target) = target.upgrade() else {
                     return;
                 };
+                target.read(cx).pending.cancel();
                 if target.read(cx).input.gesture != Gesture::Idle {
                     target.update(cx, |s, cx| s.track(Gesture::Idle, cx));
                 }
@@ -939,11 +947,18 @@ impl RenderOnce for GlassSwitch {
                     if !disabled {
                         let target = tracking.clone();
                         let hold = begin.clone();
-                        grip.on_thumb(w, target.entity_id(), _hitbox.clone(), cap, move |w, cx| {
-                            if target.read(cx).input.gesture == Gesture::Idle {
-                                hold(&target, Gesture::TouchHold, w, cx);
-                            }
-                        });
+                        grip.on_thumb(
+                            w,
+                            target.clone(),
+                            |s| &s.pending,
+                            _hitbox.clone(),
+                            cap,
+                            move |w, cx| {
+                                if target.read(cx).input.gesture == Gesture::Idle {
+                                    hold(&target, Gesture::TouchHold, w, cx);
+                                }
+                            },
+                        );
                     }
                     touch::on_drag(
                         w,
@@ -951,7 +966,9 @@ impl RenderOnce for GlassSwitch {
                         [_hitbox],
                         tracking.clone(),
                         move |s| match s.input.gesture {
-                            Gesture::Idle if !disabled => Capture::Available,
+                            Gesture::Idle if !disabled && s.pending.part().is_some() => {
+                                Capture::Available
+                            }
                             gesture if gesture.touch_tracking() => Capture::Tracking,
                             _ => Capture::Blocked,
                         },
@@ -1076,6 +1093,10 @@ impl RenderOnce for GlassSwitch {
             el.track_focus(&focus)
                 .tab_stop(true)
                 .on_mouse_down(MouseButton::Left, move |event, _w, cx| {
+                    if !state.read(cx).pending.accepts(_w.is_touch_tap(), None) {
+                        _w.prevent_default();
+                        return;
+                    }
                     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                     if !crate::focus::pointer_takes_focus() {
                         _w.prevent_default();

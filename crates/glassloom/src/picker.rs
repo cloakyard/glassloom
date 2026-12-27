@@ -102,6 +102,7 @@ struct PickerState {
     focus: FocusHandle,
     interaction: Interaction,
     selected: crate::touch::Selection<usize>,
+    pending: crate::touch::PendingPress,
 }
 
 impl PickerState {
@@ -138,7 +139,11 @@ fn track_contact(
 ) {
     use gpui::{Axis, TouchDragEvent, TouchPhase};
     window.on_mouse_event(move |event: &TouchDragEvent, phase, w, cx| {
-        if !phase.bubble() {
+        if phase.capture() {
+            if matches!(event.phase, TouchPhase::Started) && event.position == event.start_position
+            {
+                state.read(cx).pending.cancel();
+            }
             return;
         }
         let option = |at: gpui::Point<Pixels>, w: &Window| {
@@ -161,9 +166,13 @@ fn track_contact(
                 };
                 if event.position == event.start_position {
                     crate::touch::preview_press(w, state.entity_id(), index, cx);
+                    state.read(cx).pending.offer(event, state.entity_id(), w);
+                    return;
                 }
-                // The first offer can be stationary. Register interest now so
-                // the recognizer offers the first movement before scrolling.
+                if state.read(cx).pending.part() != Some(index) {
+                    return;
+                }
+                state.read(cx).pending.cancel();
                 if !w.claim_touch_drag_along(event, Axis::Horizontal) {
                     if !crate::touch::ScrollGrip::Held(index).claim_vertical(
                         event,
@@ -316,11 +325,13 @@ impl RenderOnce for GlassSegmentedPicker {
                 .unwrap_or_else(|| cx.focus_handle())
                 .tab_stop(true);
             cx.on_blur(&focus, window, |state: &mut PickerState, _, cx| {
+                state.pending.cancel();
                 state.set(Interaction::default(), cx)
             })
             .detach();
             cx.observe_window_activation(window, |state: &mut PickerState, w, cx| {
                 if !w.is_window_active() {
+                    state.pending.cancel();
                     state.set(Interaction::default(), cx);
                 }
             })
@@ -329,6 +340,7 @@ impl RenderOnce for GlassSegmentedPicker {
                 focus,
                 interaction: Interaction::default(),
                 selected: crate::touch::Selection::new(self.selected),
+                pending: Default::default(),
             }
         });
         let count = self.labels.len();
@@ -338,8 +350,18 @@ impl RenderOnce for GlassSegmentedPicker {
         }
         let selected = self.selected;
         let focus = state.read(cx).focus.clone();
+        let preview = window.touch_preview(state.entity_id());
         let interaction = state.update(cx, |s, cx| {
-            let interaction = if s.selected.sync(selected, s.interaction.contact.is_some()) {
+            if s.pending
+                .part()
+                .is_some_and(|i| enabled.get(i) != Some(&true))
+            {
+                s.pending.cancel();
+            }
+            let tracking = s.interaction.contact.is_some()
+                || (preview.is_some() && preview == s.pending.part());
+            let interaction = if s.selected.sync(selected, tracking) {
+                s.pending.cancel();
                 Interaction::default()
             } else {
                 s.interaction.reconcile(&enabled)
@@ -352,9 +374,7 @@ impl RenderOnce for GlassSegmentedPicker {
         if disabled {
             crate::focus::leave_disabled(&focus, window, cx);
         }
-        let pending = window
-            .touch_preview(state.entity_id())
-            .filter(|i| enabled.get(*i) == Some(&true));
+        let pending = preview.filter(|i| state.read(cx).pending.part() == Some(*i));
         let highlighted = interaction.pressed.or(pending);
         let cursor_index = cursor.unwrap_or_default();
         let dark = matches!(
@@ -668,6 +688,14 @@ impl RenderOnce for GlassSegmentedPicker {
                 let action = self.select.clone();
                 item = item
                     .on_mouse_down(MouseButton::Left, move |_, window, cx| {
+                        if !down
+                            .read(cx)
+                            .pending
+                            .accepts(window.is_touch_tap(), Some(index))
+                        {
+                            window.prevent_default();
+                            return;
+                        }
                         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                         if !crate::focus::pointer_takes_focus() {
                             window.prevent_default();
@@ -796,7 +824,13 @@ impl RenderOnce for GlassSegmentedPicker {
                 gpui::Axis::Horizontal,
                 count,
                 move |index, w, cx| {
-                    if enabled[index] && state.update(cx, |s, cx| s.finish(index, true, cx)) {
+                    if enabled[index]
+                        && state
+                            .read(cx)
+                            .pending
+                            .accepts(w.is_touch_tap(), Some(index))
+                        && state.update(cx, |s, cx| s.finish(index, true, cx))
+                    {
                         action(index, w, cx);
                     }
                 },

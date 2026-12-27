@@ -1,7 +1,7 @@
 //! Directional edits share GPUI's competition with taps and scrolling.
 //! The control owns the edit so a redraw can revoke it before a late up.
 use gpui::{Along, App, Axis, Entity, Hitbox, Pixels, TouchDragEvent, TouchPhase, Window};
-use std::time::Duration;
+use std::{cell::Cell, time::Duration};
 
 // Measured at the first decisive movement, not at the eventual lift.
 pub(crate) const SCROLL_HOLD: Duration = Duration::from_millis(150);
@@ -41,6 +41,37 @@ impl<T: Copy + Eq> Selection<T> {
         let changed = self.committed != value;
         self.committed = value;
         changed && !(tracking_touch && pending == Some(value))
+    }
+}
+
+/// GPUI offers a stationary down before offering the axis or synthesizing a
+/// mouse pair. The pair arrives *after* GPUI clears its preview. Remember
+/// the winning part on the original control so an interruption or a new
+/// control at the same coordinates cannot inherit an older contact.
+#[derive(Default)]
+pub(crate) struct PendingPress(Cell<Option<usize>>);
+
+impl PendingPress {
+    pub(crate) fn cancel(&self) {
+        self.0.set(None);
+    }
+
+    pub(crate) fn part(&self) -> Option<usize> {
+        self.0.get()
+    }
+
+    pub(crate) fn offer(&self, event: &TouchDragEvent, owner: gpui::EntityId, w: &mut Window) {
+        self.0.set(w.touch_preview(owner));
+        if self.part().is_some() {
+            // GPUI on Linux needs interest registered on the stationary
+            // offer to dispatch the later, directional offer.
+            w.claim_touch_drag_along(event, Axis::Horizontal);
+        }
+    }
+
+    pub(crate) fn accepts(&self, tap: bool, part: Option<usize>) -> bool {
+        let origin = self.0.take();
+        !tap || origin.is_some_and(|p| part.is_none_or(|i| i == p))
     }
 }
 
@@ -98,23 +129,35 @@ impl ScrollGrip {
             && w.claim_touch_drag_along(event, Axis::Vertical)
     }
 
-    pub(crate) fn on_thumb(
+    pub(crate) fn on_thumb<T: 'static>(
         self,
         w: &mut Window,
-        owner: gpui::EntityId,
+        state: Entity<T>,
+        pending: fn(&T) -> &PendingPress,
         hit: Hitbox,
         thumb: gpui::Bounds<Pixels>,
         take: impl Fn(&mut Window, &mut App) + 'static,
     ) {
-        on_press(w, owner, hit.clone(), move |at| {
-            Some(self.down_part(thumb.contains(&at)))
-        });
         w.on_mouse_event(move |event: &TouchDragEvent, phase, w, cx| {
-            if phase.bubble()
-                && matches!(event.phase, TouchPhase::Started)
+            if !matches!(event.phase, TouchPhase::Started) {
+                return;
+            }
+            let owner = state.entity_id();
+            let at = event.start_position;
+            let press = pending(state.read(cx));
+            if event.position == at {
+                if phase.capture() {
+                    press.cancel();
+                } else if contains(&hit, at, w) {
+                    preview_press(w, owner, self.down_part(thumb.contains(&at)), cx);
+                    pending(state.read(cx)).offer(event, owner, w);
+                }
+            } else if phase.bubble()
+                && press.part().is_some()
                 && hit.is_hovered_at(event.start_position, w)
                 && self.claim_vertical(event, owner, w)
             {
+                press.cancel();
                 take(w, cx);
                 cx.stop_propagation();
             }
@@ -147,6 +190,13 @@ pub(crate) fn on_press(
     });
 }
 
+fn contains(hit: &Hitbox, at: gpui::Point<Pixels>, w: &Window) -> bool {
+    hit.bounds.contains(&at)
+        && at.x < hit.bounds.right()
+        && at.y < hit.bounds.bottom()
+        && hit.is_hovered_at(at, w)
+}
+
 /// Offer the initial contact once, before movement establishes an axis.
 pub(crate) fn on_stationary_contact(
     w: &mut Window,
@@ -158,10 +208,7 @@ pub(crate) fn on_stationary_contact(
         if phase.bubble()
             && matches!(event.phase, TouchPhase::Started)
             && event.position == at
-            && hit.bounds.contains(&at)
-            && at.x < hit.bounds.right()
-            && at.y < hit.bounds.bottom()
-            && hit.is_hovered_at(at, w)
+            && contains(&hit, at, w)
         {
             offer(at, w, cx);
         }
@@ -324,6 +371,30 @@ pub(crate) fn tap_regions(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn interrupted_preview_cannot_turn_into_a_tap_on_a_replacement() {
+        let original = PendingPress(Cell::new(Some(1)));
+        original.cancel();
+        assert!(!original.accepts(true, Some(1)));
+        assert!(!PendingPress::default().accepts(true, None));
+        assert!(original.accepts(false, Some(1))); // A real mouse needs no preview.
+
+        // Re-gripping arms exactly one new pair, on the original part.
+        original.0.set(Some(1));
+        assert!(!original.accepts(true, Some(0)));
+        assert!(!original.accepts(true, Some(1)));
+        original.0.set(Some(1));
+        assert!(original.accepts(true, Some(1)));
+        assert!(!original.accepts(true, Some(1)));
+
+        // The rail and the thumb are both valid origins for the same control.
+        for part in [0, usize::MAX] {
+            let held = PendingPress(Cell::new(Some(part)));
+            assert!(held.accepts(true, None));
+            assert!(held.part().is_none());
+        }
+    }
 
     #[test]
     fn pending_selection_expires_on_acceptance_rejection_and_host_takeover() {
