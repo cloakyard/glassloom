@@ -113,6 +113,8 @@ pub(super) struct Response {
     from: GlassSpringSample,
     target: f64,
     period: Duration,
+    settle: Duration,
+    wave: GlassSpring,
 }
 
 // At lift, some of the remaining travel belongs to the moving follower.
@@ -147,6 +149,8 @@ impl Response {
             },
             target: value,
             period: Duration::ZERO,
+            settle: Duration::ZERO,
+            wave: GlassSpring::smooth(Duration::ZERO),
         }
     }
 
@@ -156,20 +160,15 @@ impl Response {
             value: self.target,
             velocity: 0.,
         };
-        let width = self.axis == Axis::Width;
-        if self.period.is_zero()
-            || self.from == rest
-            || elapsed >= self.period.mul_f64(if width { 1. } else { 1.9 })
-        {
+        if self.from == rest || elapsed >= self.settle {
             return rest;
         }
-        let spring = match self.axis {
-            Axis::Center => GlassSpring::smooth(self.period),
-            _ => GlassSpring::new(self.period, 0.25).unwrap(),
-        };
-        let p = spring.sample(self.from.value, self.target, self.from.velocity, elapsed);
+        let p = self
+            .wave
+            .sample(self.from.value, self.target, self.from.velocity, elapsed);
         // A label fits at the first crossing. Only the backing plate rebounds.
-        if (width && (p.value - self.target) * (self.from.value - self.target) <= 0.)
+        if (self.axis == Axis::Width
+            && (p.value - self.target) * (self.from.value - self.target) <= 0.)
             || (self.axis == Axis::Center
                 && (p.value - self.target).abs() < 0.01
                 && p.velocity.abs() < 0.5)
@@ -189,13 +188,20 @@ impl Response {
             let limit = (from.value - target).abs() * std::f64::consts::TAU / period.as_secs_f64();
             from.velocity = from.velocity.clamp(-limit, limit);
         }
-        *self = Self {
-            axis: self.axis,
-            start: now,
-            from,
-            target,
-            period,
-        };
+        // A drag often changes target on every packet, but the response
+        // and the rounded settling time depend only on axis and period.
+        // Sample the incoming trajectory before changing either clock.
+        if self.period != period {
+            self.period = period;
+            self.settle = period.mul_f64(if self.axis == Axis::Width { 1. } else { 1.9 });
+            self.wave = match self.axis {
+                Axis::Center => GlassSpring::smooth(period),
+                _ => GlassSpring::new(period, 0.25).unwrap(),
+            };
+        }
+        self.start = now;
+        self.from = from;
+        self.target = target;
     }
 
     // Use the velocity at the input timestamp. Both 27.3 touch bars
@@ -296,6 +302,45 @@ impl Response {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn changing_period_keeps_the_incoming_curve_and_the_new_rounded_deadline() {
+        let start = Instant::now();
+        let turn = start + Duration::from_millis(41);
+        let tick = Duration::from_nanos(1);
+        for axis in [Axis::Center, Axis::Width, Axis::Pull] {
+            let mut response = Response::new(axis, 0., start);
+            response.retarget(1., start, Duration::from_millis(215));
+            let previous = response.sample(turn);
+            let period = Duration::from_nanos(155_000_005);
+            response.retarget(1_000., turn, period);
+            assert_eq!(response.sample(turn), previous);
+            let (spring, end) = match axis {
+                Axis::Width => (GlassSpring::new(period, 0.25).unwrap(), period),
+                Axis::Pull => (GlassSpring::new(period, 0.25).unwrap(), period.mul_f64(1.9)),
+                Axis::Center => (GlassSpring::smooth(period), period.mul_f64(1.9)),
+            };
+            assert!(!response.moving(turn + end));
+            // Query an earlier time after checking the deadline. Width
+            // stops at its first crossing, before a full period.
+            for dt in [
+                period / 4,
+                if axis == Axis::Width {
+                    period / 2
+                } else {
+                    end - tick
+                },
+            ] {
+                assert_eq!(
+                    response.sample(turn + dt),
+                    spring.sample(previous.value, 1_000., previous.velocity, dt)
+                );
+            }
+            response.retarget(-1., turn + tick, Duration::ZERO);
+            assert_eq!(response.pixels(turn + tick), px(-1.));
+            assert!(!response.moving(turn + tick));
+        }
+    }
 
     #[test]
     fn turns_observe_the_incoming_center_before_changing_the_target() {
