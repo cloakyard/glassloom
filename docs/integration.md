@@ -1,6 +1,6 @@
 ## Install from crates.io
 
-Add [Glassloom](https://crates.io/crates/glassloom) in the directory containing your app’s `Cargo.toml`.
+For **0.3.0-dev.1**, [build from source](#try-glassloom-03). For the published **0.2** release, add [Glassloom](https://crates.io/crates/glassloom) in the directory containing your app’s `Cargo.toml`.
 
 ```sh
 cargo add glassloom
@@ -8,23 +8,31 @@ cargo add glassloom
 
 For a new dependency, Cargo chooses the latest release compatible with your project and writes the version requirement to `Cargo.toml`. It selects the renderer for macOS, Windows or Linux. Import window and element types from `glassloom::gpui` to keep them compatible with the controls. [Build a standalone app](#start-a-standalone-app) · [Source starter](#try-glassloom-02) · [Platform checks](roadmap.md#cratesio-release)
 
-For the unreleased APIs, [try Glassloom 0.3 from source](#try-glassloom-03).
-
 ## Try Glassloom 0.3
 
-Glassloom 0.3 is in development on the [`dev` branch](https://github.com/cloakyard/glassloom/tree/dev). The published [Cargo package](#start-a-standalone-app) and [Web ZIP](#run-the-packaged-slider) are still on 0.2. Use a separate directory to try the new controls alongside an existing app.
+**0.3.0-dev.1** is a source preview. Build from your working copy of [`dev`](https://github.com/cloakyard/glassloom/tree/dev) and record the commit you tested. Local commits appear in a fresh clone only after publication. APIs can change before the release. The [published crate](#start-a-standalone-app) and [release ZIP](#run-the-packaged-slider) provide 0.2.
+
+| Platform | What to install | First run |
+| --- | --- | --- |
+| [macOS](#macos-03) | Stable Rust, Xcode with the macOS SDK and a Metal GPU | Start a slider with refraction enabled |
+| [Windows](#windows-03) | Stable Rust for MSVC, C++ Build Tools, a Windows SDK and Git Bash | Compare opaque controls with opt-in D3D11 |
+| [Linux](#linux-03) | Stable Rust, development headers, Vulkan and an X11 or Wayland session | Use the pinned Linux GPUI runtime |
+| [Web](#get-the-development-web-package) | Node.js LTS and a local HTTP server | Load the editor with WebGPU, WebGL 2 or opaque controls |
+| [React 19](#try-the-react-editor-on-dev) | The same Web package, Node.js LTS and npm | Build the Vite editor or import its controls |
+
+iOS and iPadOS provide [native SwiftUI references](../reference/catalog/README.md) for comparison. The desktop Rust installer targets macOS, Windows and Linux. The browser module uses app-provided artwork.
 
 | I want to try | Start here |
 | --- | --- |
 | A native Rust window on macOS, Windows or Linux | [Run the desktop starter](#run-the-development-slider) |
 | Field Notes, adaptive tabs or automatic label contrast | [Build the development Web package](#get-the-development-web-package) |
 | A React 19 sidebar and precision inspector | [Get the same Web package](#get-the-development-web-package), then [create the tone editor](#try-the-react-editor-on-dev) |
-| An existing 0.2 app | [Review the changes](#what-changed-for-existing-apps) and [keep compatible profiles](#share-profiles-between-02-and-03) |
+| An existing Rust app | [Install the 0.3 library](#integrate-03-into-a-rust-app) and check its dependency path |
 | A SwiftUI comparison on Mac | [Compare tab motion](#compare-tab-motion-on-mac) or [check the packaged desktop app](#check-the-development-packages-on-mac) |
 
 ### Run the development slider
 
-Install Rust, Git, Python 3.11 or newer, curl and tar. Check the shared setup for [macOS](#macos-setup), [Windows](#windows-setup) or [Linux](#linux-setup), then return here for the `dev` checkout. Use Git Bash on Windows. Start in a directory where both `glassloom-dev` and `glassloom-slider` are new names.
+Install stable Rust, Git, Python 3.11 or newer, curl and tar. If you already have the development source, open a terminal in its root and skip the clone.
 
 ```sh
 git clone --depth 1 --branch dev --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git glassloom-dev
@@ -33,7 +41,11 @@ git sparse-checkout set crates/glassloom licenses patches ports/linux ports/wind
 git rev-parse HEAD
 ```
 
-Save the commit ID with your test results. On Windows, replace `python3` with `python` in the next block.
+Run one of the platform blocks below from that checkout. Each creates a new directory next to it. For a different interface, [choose a starter](#choose-a-desktop-starter) before you run the installer.
+
+#### macOS 0.3
+
+[Check Xcode and the SDK](#macos-setup). Run in Terminal on a Mac with Metal.
 
 ```sh
 python3 scripts/install ../glassloom-slider
@@ -41,17 +53,82 @@ cd ../glassloom-slider
 cargo run
 ```
 
-Focus **Glass strength** and press Right. The readout should change from 50% to 55%. Windows starts opaque. Close the window and run `cargo run --features windows-glass` in the same app to test D3D11.
+Press Tab, then Right. **Glass strength** should change from 50% to 55%. Drag across the range and watch the orange stripe through the glass. Reduce Transparency can make the surface solid.
 
-The installer copies a snapshot into `vendor/glassloom`. Run `cargo tree -p glassloom --depth 0` in the app and check that the path points there. The local manifest can still say 0.2.0 during development. Run `cargo doc --package glassloom --no-deps --open` to browse that snapshot. Pulling changes in the checkout leaves an installed copy untouched.
+#### Windows 0.3
 
-For an existing app, run the [library-only installer](#try-02-in-an-existing-app) from **this dev checkout**, skipping the release clone. Use a fresh vendor directory and update the dependency path. Keep the previous manifest and lockfile so you can switch back.
+[Check the MSVC host and Git Bash](#windows-setup). From Git Bash run the opaque version first. Close it before the second command that starts the app.
+
+```sh
+python scripts/install ../glassloom-slider
+cd ../glassloom-slider
+cargo run
+cargo run --locked --features windows-glass
+```
+
+The starter forwards `windows-glass` to the library. With D3D11 enabled, compare the same orange stripe at 0%, 50% and 100%. Check that the slider responds to keyboard input in both runs.
+
+#### Linux 0.3
+
+[Install headers and check Vulkan](#linux-setup). Run in a terminal inside your X11 or Wayland session.
+
+```sh
+python3 scripts/install ../glassloom-slider
+cd ../glassloom-slider
+cargo run
+```
+
+Tab to the slider and use Right to reach 55%. Check both ends of the range with a drag. The installer includes the Linux runtime and sets up `gpui_linux`. A software Vulkan adapter can check functionality. Use a hardware adapter for timing.
+
+### Choose a desktop starter
+
+From the development checkout, choose a fresh destination per app. In Git Bash on Windows use `python` in place of `python3`.
+
+```sh
+python3 scripts/install --starter adaptive-toolbar ../places
+cd ../places
+cargo run
+```
+
+| `--starter` | Try this in the new app |
+| --- | --- |
+| `slider` (default) | Drag the thumb and compare Clear, Regular and Frosted |
+| `adaptive-toolbar` | Narrow the window and activate a command from More |
+| `field-cards` | Tab between Track title and Artist name and follow the card focus ring |
+| `forms` | Change a preference and check its value in the form |
+| `preferences` | Press N to narrow the layout and R to mirror it |
+| `touch-targets` | Try a compact control near the edge of its larger target |
+| `indicators` | Press W to wait, T to animate progress and R for reduced motion |
+| `scroll-glass` | Scroll horizontally over the upper capsules and vertically over the lower ones |
+
+Edit `src/main.rs` and its adjacent scene files. The installer copies the library into `vendor/glassloom`. Run `cargo tree -p glassloom --depth 0` inside the generated app and look for `glassloom v0.3.0-dev.1` at that path. Save the lockfile after the first build. Run `cargo run --locked` to reopen the app. To check all eight builds without opening windows, run `python3 scripts/check-starters` from the checkout.
+
+### Integrate 0.3 into a Rust app
+
+Run the library installer from the same development checkout. This example assumes an existing sibling app called `my-app`. Use a fresh directory for each platform snapshot. Windows uses `python` in Git Bash.
+
+```sh
+python3 scripts/install --library-only ../my-app/vendor/glassloom
+cd ../my-app
+```
+
+Add the local dependency under `[dependencies]` in `Cargo.toml`, replacing any registry entry.
+
+```toml
+glassloom = { path = "vendor/glassloom" }
+```
+
+- **macOS and Windows** start with `glassloom::gpui::Application::new()`. For Windows glass, add `features = ["windows-glass"]` inside the dependency’s braces.
+- **Linux** also needs `gpui_linux = { path = "vendor/glassloom/zed-linux/crates/gpui_linux" }` under `[dependencies]`. Start with `glassloom::gpui::Application::with_platform(gpui_linux::current_platform(false))`.
+- **Workspaces** keep `vendor` at the root, add it to `workspace.exclude` and [inherit the path dependencies](#use-a-cargo-workspace).
+
+Use the types from `glassloom::gpui` in your views. Run `cargo check` and `cargo tree -p glassloom --depth 0`, then [add a glass slider](#add-a-glass-slider). Reinstall into a new path when you want to pick up changes from the checkout.
 
 ### Get the development Web package
 
 For a download, open a successful [Glass profiles and browser optics run on dev](https://github.com/cloakyard/glassloom/actions/workflows/glass-profiles.yml?branch=dev). Sign in to GitHub and download `Glassloom-Web-dev-<hash>.zip` from **Artifacts**. Extract it and open the `glassloom-web` directory in a terminal.
 
-To build the same package locally with Git and the latest Node.js LTS release, start in a new parent directory. The builder uses Node built-ins and refuses to overwrite an existing output directory.
+To build locally use Git and Node.js LTS. In an existing full development checkout, start at the `node` command. For a fresh clone start in a new parent directory. The builder uses Node built-ins and refuses to overwrite an existing output directory.
 
 ```sh
 git clone --depth 1 --branch dev --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git glassloom-web-src

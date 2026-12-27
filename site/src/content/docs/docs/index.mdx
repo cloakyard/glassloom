@@ -1,28 +1,24 @@
 ---
 title: Glassloom documentation
-description: Choose a platform, install Glassloom from crates.io, and make your first glass surface respond to a slider.
+description: Start Glassloom 0.3 on macOS, Windows, Linux or Web. Try eight Rust apps, embed the library or run the React 19 editor.
 ---
 
 import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-Build a glass slider with the [Cargo setup](/docs/start-a-standalone-app/) or [try the glass in your browser](/showcase/interaction/).
-
-**Choosing a version** · Cargo and the release ZIP provide 0.2. The [0.3 development guide](/docs/try-glassloom-03/) covers the desktop source starter, the Web preview and [changes for existing apps](/docs/try-glassloom-03/#what-changed-for-existing-apps).
-
-For 0.3, start with [the new Rust APIs](/docs/rust-api/#new-in-03-development), [Web tab motion](/docs/run-the-web-preview/#tune-web-tab-motion) or the [SwiftUI comparison on Mac](/docs/try-glassloom-03/#compare-tab-motion-on-mac). [Keep a 0.2 profile copy](/docs/try-glassloom-03/#share-profiles-between-02-and-03) if you use both versions.
+Build **Glassloom 0.3.0-dev.1** from source. The [0.3 development guide](/docs/try-glassloom-03/) covers [eight desktop starters](/docs/try-glassloom-03/#choose-a-desktop-starter), [adding the library to an app](/docs/try-glassloom-03/#integrate-03-into-a-rust-app) and [React 19](/docs/run-the-web-preview/#try-the-react-editor-on-dev).
 
 ## Choose a platform
 
-Desktop apps use [Rust](https://rustup.rs/) and the build tools for your platform. The [source starter](/docs/try-glassloom-02/) also needs Git, Python 3.11 or newer, curl and tar. The Web preview runs without Rust.
+Desktop apps need stable Rust, Git, Python 3.11 or newer, curl and tar. The Web package uses Node.js LTS. The [SwiftUI catalog](https://github.com/cloakyard/glassloom/tree/dev/reference/catalog) uses iOS and iPadOS as design references.
 
 <CardGrid>
-  <LinkCard title="macOS" href="/docs/try-glassloom-02/#macos-setup" description="Check Xcode and run with Metal." />
-  <LinkCard title="Windows" href="/docs/try-glassloom-02/#windows-setup" description="Build with MSVC and enable D3D11 glass." />
-  <LinkCard title="Linux" href="/docs/try-glassloom-02/#linux-setup" description="Check Vulkan and run on X11 or Wayland." />
-  <LinkCard title="Web" href="/docs/run-the-web-preview/" description="Try a live demo or build with Node.js LTS." />
+  <LinkCard title="macOS" href="/docs/try-glassloom-03/#macos-03" description="Check Xcode and drag a slider over a Metal surface." />
+  <LinkCard title="Windows" href="/docs/try-glassloom-03/#windows-03" description="Build with MSVC, then enable D3D11 glass." />
+  <LinkCard title="Linux" href="/docs/try-glassloom-03/#linux-03" description="Check Vulkan and run on X11 or Wayland." />
+  <LinkCard title="Web" href="/docs/try-glassloom-03/#get-the-development-web-package" description="Run Field Notes or build the React 19 editor." />
 </CardGrid>
 
-Already have an app? [Install the crate](/docs/install-into-an-existing-app/), [upgrade to 0.2](/docs/try-glassloom-02/#upgrade-to-02) or [test 0.3 from a local snapshot](/docs/try-glassloom-03/#run-the-development-slider).
+The published **0.2** release has its own [Cargo setup](/docs/start-a-standalone-app/), [source starter](/docs/try-glassloom-02/) and [Web ZIP](/docs/run-the-web-preview/). [Try the glass in your browser](/showcase/interaction/).
 
 ## Build a Rust app
 

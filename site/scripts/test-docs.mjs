@@ -49,14 +49,10 @@ for (const engine of [chromium, webkit, firefox]) {
       await main.getByRole("link", { name: platform, exact: true }).click();
       await staticPage.waitForLoadState("domcontentloaded");
       const url = new URL(staticPage.url());
-      if (platform === "Web") {
-        assert.equal(url.pathname, "/docs/run-the-web-preview/");
-        await main.locator("#build-and-serve-the-slider").waitFor();
-      } else {
-        assert.equal(url.pathname, "/docs/try-glassloom-02/");
-        assert.equal(url.hash, "#" + platform.toLowerCase() + "-setup");
-        await main.locator(url.hash).waitFor();
-      }
+      assert.equal(url.pathname, "/docs/try-glassloom-03/");
+      const anchor = platform === "Web" ? "get-the-development-web-package" : platform.toLowerCase() + "-03";
+      assert.equal(url.hash, "#" + anchor);
+      await main.locator(url.hash).waitFor();
       assert(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), platform);
     }
     // Both source starters must select dev. A default clone gives readers the
@@ -66,6 +62,11 @@ for (const engine of [chromium, webkit, firefox]) {
     await staticPage.waitForURL("**/docs/try-glassloom-03/");
     const clones = await main.locator("pre").filter({ hasText: "git clone" }).allTextContents();
     assert.equal(clones.length, 2);
+    assert.match(await main.innerText(), /0\.3\.0-dev\.1/);
+    await main.locator("#integrate-03-into-a-rust-app").waitFor();
+    for (const name of ["slider", "field-cards", "adaptive-toolbar", "preferences", "forms", "touch-targets", "indicators", "scroll-glass"]) {
+      assert(await main.locator("td code").filter({ hasText: new RegExp(`^${name}$`) }).count(), name);
+    }
     for (const clone of clones) assert.match(clone, /git clone[^\n]*--branch dev\b/);
     assert(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     await main.getByRole("link", { name: "create the tone editor", exact: true }).click();

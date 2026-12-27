@@ -20,7 +20,7 @@
 
 Glassloom is a Rust UI library for GPUI. A glass surface samples the content behind it as you scroll or drag. Lines bend at the rim, the backdrop softens, and the text and controls above it stay sharp.
 
-**0.3 is in development on `dev`.** [Try it from source](docs/integration.md#try-glassloom-03) for adaptive label contrast, field styling, touch menus and adjustable tab motion. The [development Web package](docs/integration.md#get-the-development-web-package) includes Field Notes and a [React 19 starter](ports/web/README.md#try-the-react-editor).
+**0.3.0-dev.1 is the current development build.** [Try it from source](docs/integration.md#try-glassloom-03) for adaptive label contrast, field styling, touch menus and adjustable tab motion. The [development Web package](docs/integration.md#get-the-development-web-package) includes Field Notes and a [React 19 starter](ports/web/README.md#try-the-react-editor).
 
 **0.2 is the published version.** [Install with Cargo](#start-a-desktop-app) or [download the Web preview](docs/integration.md#run-the-packaged-slider). If you share glass profiles between versions, [keep the original file](docs/integration.md#share-profiles-between-02-and-03).
 
@@ -83,7 +83,30 @@ The renderer samples content in the app’s own window. Capture tools save fixtu
 
 ## Getting started
 
+### Run 0.3 from this checkout
+
+For a desktop app, check the [macOS](docs/integration.md#macos-03), [Windows](docs/integration.md#windows-03) or [Linux](docs/integration.md#linux-03) setup. Run from the repository root. Use `python` in Git Bash on Windows.
+
+```sh
+python3 scripts/install --starter adaptive-toolbar ../places
+cd ../places
+cargo run
+```
+
+Narrow the window and look for commands in More. Windows starts opaque. Close the app and run `cargo run --locked --features windows-glass` to try D3D11. [Choose from eight starters](docs/integration.md#choose-a-desktop-starter) or [add the library to your app](docs/integration.md#integrate-03-into-a-rust-app).
+
+For **Web or React 19**, use Node.js LTS in the checkout. The browser build is independent of the desktop app.
+
+```sh
+node ports/web/build.mjs ../glassloom-web
+python3 -m http.server 8080 --bind 127.0.0.1 --directory ../glassloom-web
+```
+
+Open [Field Notes](http://127.0.0.1:8080/editor.html) or [start the React editor](docs/integration.md#try-the-react-editor-on-dev) from the generated folder. [Integrate the browser module](ports/web/README.md#build-a-standalone-app) with your own artwork.
+
 ### Start a desktop app
+
+The commands below install the **published 0.2** crate.
 
 [Glassloom on crates.io](https://crates.io/crates/glassloom) installs the renderer for your desktop. Check the [platform prerequisites](docs/integration.md#start-a-standalone-app) and create a Rust app.
 

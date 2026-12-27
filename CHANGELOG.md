@@ -4,10 +4,11 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ## Unreleased
 
-[Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
+**0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
 ### Added
 
+- The installer can create [eight standalone Rust apps](docs/integration.md#choose-a-desktop-starter) for macOS, Windows and Linux. Pass `--starter` to start with touch targets, forms, adaptive toolbars, scrolling glass or animated indicators.
 - [Pull sheets and color separation](docs/integration.md#calibrate-a-shared-glass-profile) on desktop and Web. Use `GlassSurface::pull_sheet` or the Web material role `"pull-sheet"` for a moving sheet. [Keep a 0.2 copy of saved profiles](docs/integration.md#share-profiles-between-02-and-03) when testing the four new settings.
 - Web sliders can [coast after a finger drag](ports/web/README.md#let-a-slider-coast-after-lift). Opt in with `touch.momentum` on a media timeline or `touchMomentum` on a continuous touch slider. On tablets, `touch.dragThreshold: "delivered"` can start the drag earlier when the browser groups moves. With delivered sampling, [late input recovery](ports/web/README.md#recover-delayed-touch-input) can skip an expired gesture or finish a delayed drag without replaying its animation. Precise seeking stays the default.
 - [Orbit](site/orbit/README.md) brings the film’s player to an offline HTML file. Drag the sleeve, scrub three tracks and compare the same artwork with a native SwiftUI reference.
@@ -78,6 +79,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
+- Metal [copies selected controls directly](evidence/performance/metal/uploads/README.md) into the instance buffer. WebGPU and WebGL 2 [reuse unchanged material data](evidence/web/material-writes.json) when moving glass. Desktop progress indicators reuse stationary geometry.
 - On phone layouts the Web tab lens briefly contracts on both axes and rebounds less for a neighboring tab. [Tune the squeeze](ports/web/README.md#magnify-labels-under-a-moving-tab) with `switchCompression` or read `dock.compression` in a custom painter. [Replay a SwiftUI capture on Mac](docs/integration.md#compare-tab-motion-on-mac) to compare the bar and lens separately.
 - [Desktop progress bars](docs/integration.md#show-progress-and-capacity) ease between known values and follow frequent updates. Set `.animation_duration(...)` to tune the transition. Reduce Motion and accessibility readings remain immediate.
 - Regular glass buttons on macOS 26 share the unselected toggle’s material. [Give either a uniform backdrop](docs/integration.md#add-a-toggle-button) to adapt the reflection, press feedback and lettering together on desktop. Prominent buttons have separate press and rim colors.
