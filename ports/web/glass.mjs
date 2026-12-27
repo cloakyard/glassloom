@@ -941,8 +941,10 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       let buffer;
       if (request) {
         buffer = request.reserve(device, readback).buffer;
-        request.points.forEach(([x,y],i) => encoder.copyTextureToBuffer(
-          {texture:frame, origin:{x,y}}, {buffer, offset:i * 4}, {width:1, height:1}));
+        for (const {x,y,width,height,offset,stride} of request.copies) {
+          encoder.copyTextureToBuffer({texture:frame, origin:{x,y}},
+            {buffer,offset,bytesPerRow:stride}, {width,height});
+        }
       }
       device.queue.submit([encoder.finish()]);
       if (buffer) request.submitted();

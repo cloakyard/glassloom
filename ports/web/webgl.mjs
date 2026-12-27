@@ -404,8 +404,9 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     const pack = gl.PIXEL_PACK_BUFFER;
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
     gl.bindBuffer(pack, buffer);
-    request.points.forEach(([x,y],i) =>
-      gl.readPixels(x, canvas.height-1-y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, i * 4));
+    for (const {x,y,width,height,offset} of request.copies) {
+      gl.readPixels(x, canvas.height-y-height, width, height, gl.RGBA, gl.UNSIGNED_BYTE, offset);
+    }
     gl.bindBuffer(pack, null);
     const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();
@@ -424,7 +425,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
         gl.bindBuffer(pack, null);
       }
       request.cancel();
-      request.finish(ready ? bytes : undefined);
+      request.finish(ready ? bytes : undefined, false, true);
     }
     tick = requestAnimationFrame(poll);
     request.submitted();

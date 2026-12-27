@@ -1,7 +1,8 @@
 import {intersects, sameLayer} from "./glass.mjs";
 
 // Sample the finished glass under the label, before the DOM paints its text.
-// Five interior pixels cost 20 bytes. Ignore transparent parts of an overlay.
+// Ordinary color hints need five pixels. A gl-legible span can also
+// acquire a backing, so inspect its entire text box when it fits.
 const offsets = [[.5,.5],[.2,.3],[.8,.3],[.2,.7],[.8,.7]];
 
 // Only apps using adaptive ink need the sRGB conversion table.
@@ -9,20 +10,28 @@ let linear;
 
 const backing = "data-gl-contrast-backing";
 
-function ink(data, indices, bgra, previous) {
+function ink(data, sample, bgra, previous, packed) {
   linear ??= Float64Array.from({length:256}, (_, byte) => {
     const v = byte / 255;
     return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
   });
   let low = 1, high = 0, total = 0, count = 0;
-  for (const i of indices) {
-    if (data[i+3] !== 255) continue;
-    const y = .2126 * linear[data[i + (bgra ? 2 : 0)]] + .7152 * linear[data[i+1]] +
-      .0722 * linear[data[i + (bgra ? 0 : 2)]];
-    low = Math.min(low, y);
-    high = Math.max(high, y);
-    total += y;
-    count++;
+  // WebGL packs rows contiguously and upside down. Order is irrelevant
+  // for extrema. WebGPU rows include padding that must never be sampled.
+  const stride = packed ? sample.width*4 : sample.stride;
+  const rows = sample.height ?? sample.length;
+  const bytes = sample.width ? sample.width*4 : 4;
+  for (let row = 0; row < rows; row++) {
+    const start = sample.width ? sample.offset + row*stride : sample[row];
+    for (let i = start; i < start+bytes; i+=4) {
+      if (data[i+3] !== 255) continue;
+      const y = .2126 * linear[data[i + (bgra ? 2 : 0)]] + .7152 * linear[data[i+1]] +
+        .0722 * linear[data[i + (bgra ? 0 : 2)]];
+      low = Math.min(low, y);
+      high = Math.max(high, y);
+      total += y;
+      count++;
+    }
   }
   if (!count) return;
   // Maximize the weakest contrast. Keep a legible choice through the
@@ -39,8 +48,24 @@ function contains(rect, x, y) {
 
 // Keep the exact pixel coordinates while a label stays in place. A pending
 // transfer may still reference the old list, so never update it in place.
-function samplePoints(box, area, width, height, layers, prior) {
+function samplePoints(box, area, width, height, layers, prior, legible) {
   const left = box.left - area.left, top = box.top - area.top;
+  if (legible) {
+    const sx = width / area.width, sy = height / area.height;
+    const cx = Math.floor((left + box.width/2)*sx), cy = Math.floor((top + box.height/2)*sy);
+    if (!layers.some(({rect}) => contains(rect,cx,cy))) return;
+    const x = Math.max(0, Math.floor(left*sx)), y = Math.max(0, Math.floor(top*sy));
+    const w = Math.min(width, Math.ceil((left+box.width)*sx))-x;
+    const h = Math.min(height, Math.ceil((top+box.height)*sy))-y;
+    // Bound the cost for oversized labels, including 256-byte WebGPU
+    // alignment. Never turn a panel-sized target into a full-frame read.
+    const stride = Math.ceil(w/64)*256;
+    if (w > 0 && h > 0 && stride*h <= 65536) {
+      if (prior?.x === x && prior.y === y && prior.width === w && prior.height === h) return prior;
+      return {x,y,width:w,height:h,stride};
+    }
+  }
+  if (prior?.width) prior = undefined;
   let pixels = prior, cx, cy;
   for (let i = 0; i < offsets.length; i++) {
     const [u,v] = offsets[i];
@@ -144,7 +169,8 @@ export function trackForeground(schedule) {
         const box = boxes?.get(el) ?? el.getBoundingClientRect();
         if (current && !current()) return;
         if (!box.width || !box.height) continue;
-        const pixels = samplePoints(box, area, width, height, layers, previous?.labels.get(el));
+        const pixels = samplePoints(box, area, width, height, layers, previous?.labels.get(el),
+          el.classList.contains("gl-legible"));
         if (pixels) labels.set(el, pixels);
       }
       if (!labels.size) { clear(); return; }
@@ -159,8 +185,8 @@ export function trackForeground(schedule) {
       const sampled = [];
       for (const [el, pixels] of labels) {
         const prior = changes && previous.labels.get(el);
-        if (pixels === prior && (!changes.length ||
-          !pixels.some(([x,y]) => changes.some(rect => contains(rect,x,y))))) {
+        if (pixels === prior && !changes.some(rect => pixels.width
+          ? intersects(rect,pixels) : pixels.some(([x,y]) => contains(rect,x,y)))) {
           const saved = managed.get(el);
           if (saved) applyInk(el.style, saved, saved.ink);
           continue;
@@ -180,25 +206,40 @@ export function trackForeground(schedule) {
       }
       previous = {painting, labels, layers:painting ? layers : undefined};
       if (!sampled.length) return;
-      // Repeated positions (stacked labels or tiny bounds) cost one copy
-      // per distinct pixel. Preserve each label's five luminance weights.
-      const points = [], positions = new Map();
-      const indices = sampled.map(el => labels.get(el).map(point => {
-        const key = point[1] * width + point[0];
-        if (!positions.has(key)) {
-          positions.set(key, points.length * 4);
-          points.push(point);
+      // One transfer per distinct point or label box. Stacked labels
+      // share the same pixels and never alias another label's padding.
+      const copies = [], positions = new Map();
+      let size = 0;
+      const indices = sampled.map(el => {
+        const pixels = labels.get(el);
+        if (pixels.width) {
+          const {x,y,width:w,height:h,stride} = pixels;
+          const key = [x,y,w,h].join(",");
+          if (!positions.has(key)) {
+            const copy = {...pixels,offset:size};
+            size += stride*h;
+            positions.set(key,copy);
+            copies.push(copy);
+          }
+          return positions.get(key);
         }
-        return positions.get(key);
-      }));
-      const size = points.length * 4;
+        return pixels.map(([x,y]) => {
+          const key = y*width+x;
+          if (!positions.has(key)) {
+            positions.set(key,size);
+            copies.push({x,y,width:1,height:1,offset:size});
+            size += 4;
+          }
+          return positions.get(key);
+        });
+      });
       // Start the deadline after submission. The first draw itself can
       // spend time in the driver. Expiration stops fence polling and
       // restores host styles without scheduling a retry loop.
       function submitted() {
         if (timeout && pending === request) timer = setTimeout(() => { if (pending === request) clear(); }, timeout);
       }
-      const request = {points, size, submitted, reserve: (owner, allocate) => reserve(owner, size, allocate), finish(data, bgra = false) {
+      const request = {copies, size, submitted, reserve: (owner, allocate) => reserve(owner, size, allocate), finish(data, bgra = false, packed = false) {
         if (pending !== request) return;
         pending = undefined;
         clearTimeout(timer);
@@ -210,7 +251,7 @@ export function trackForeground(schedule) {
           if (!el.isConnected) { labels.delete(el); restore(el); continue; }
           if (request.stale && request.stale.has(el)) { labels.set(el, null); continue; }
           const saved = managed.get(el);
-          const choice = ink(data, indices[i], bgra, saved?.ink);
+          const choice = ink(data, indices[i], bgra, saved?.ink, packed);
           if (!choice) { restore(el); continue; }
           const {color, face} = choice;
           const state = saved ?? {original:el.getAttribute(backing), face:null};

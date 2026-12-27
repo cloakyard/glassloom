@@ -79,6 +79,13 @@ export async function checkForeground(page, src, backend) {
           ctx.fillRect(0,0,el.width,el.height/2);
           ctx.fillStyle = key === 2 ? "blue" : key ? "black" : "white";
           ctx.fillRect(0,el.height/2,el.width,el.height/2);
+          if (key === 3) {
+            ctx.fillStyle = "black";
+            ctx.fillRect(0,0,el.width,el.height/2);
+            // Three CSS pixels between the center and right point samples.
+            ctx.fillStyle = "white";
+            ctx.fillRect(Math.round(106*1.5),0,4,el.height/2);
+          }
         },onState:s => state = s});
       await wait(() => state?.backend === backend,"startup");
       // onState reports submission. Finish the disabled reference draw
@@ -184,8 +191,24 @@ export async function checkForeground(page, src, backend) {
       if (allocations !== beforeGrow+2 || live.size !== 1) throw Error("Retained oversized label buffer");
 
       // This label spans white and black. A color alone cannot reach 4.5:1.
-      north.classList.add("gl-legible");
+      north.style.width = "40px";
       north.style.height = "40px";
+      north.style.top = "8px";
+      key = 3;
+      await check("white","white","thin stripe without backing");
+      const initialCopies = copies;
+      north.classList.add("gl-legible");
+      surface.invalidate();
+      await wait(() => north.dataset.glContrastBacking, "thin stripe between samples");
+      if (copies - initialCopies !== 60*60) throw Error("Expected only the changed 60 × 60 text box");
+      const afterStripe = copies;
+      surface.invalidate(); await tick(); await tick();
+      if (copies !== afterStripe) throw Error("Repeated unchanged text-box read");
+      north.classList.remove("gl-legible");
+      surface.invalidate();
+      await wait(() => !north.dataset.glContrastBacking, "return to point sampling");
+      if (copies - afterStripe !== 5) throw Error("Point sampling did not resume");
+      north.classList.add("gl-legible");
       north.style.top = "40px";
       const box = north.getBoundingClientRect();
       key = 0;
