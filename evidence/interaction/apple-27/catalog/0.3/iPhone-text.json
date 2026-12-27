@@ -1,0 +1,95 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testTextCommands": {
+      "page": "textCommands",
+      "targets": {
+        "TextFormattingCommands": "select all and toggle underline twice, checking the attributed text"
+      }
+    }
+  },
+  "modes": {
+    "light": {
+      "tests": {
+        "testTextCommands": "Passed"
+      },
+      "pages": {
+        "textCommands": {
+          "height": 874,
+          "windowSample": 1,
+          "scale": 3,
+          "width": 402,
+          "appearance": "light",
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "page": "textCommands",
+          "presented": false,
+          "platform": "iOS",
+          "reduceMotion": false
+        }
+      },
+      "conditions": {
+        "testTextCommands": {
+          "height": 874,
+          "windowSample": 1,
+          "scale": 3,
+          "width": 402,
+          "appearance": "light",
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "page": "textCommands",
+          "presented": false,
+          "platform": "iOS",
+          "reduceMotion": false
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    },
+    "dark": {
+      "tests": {
+        "testTextCommands": "Passed"
+      },
+      "pages": {
+        "textCommands": {
+          "platform": "iOS",
+          "page": "textCommands",
+          "reduceTransparency": false,
+          "presented": false,
+          "width": 402,
+          "increaseContrast": false,
+          "windowSample": 1,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "height": 874,
+          "appearance": "dark",
+          "scale": 3
+        }
+      },
+      "conditions": {
+        "testTextCommands": {
+          "platform": "iOS",
+          "page": "textCommands",
+          "reduceTransparency": false,
+          "presented": false,
+          "width": 402,
+          "increaseContrast": false,
+          "windowSample": 1,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "height": 874,
+          "appearance": "dark",
+          "scale": 3
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    }
+  },
+  "swift_test_sha256": "bf5bca7a1795af87e8096fda81068259e58178696f9e57d6be0ac1b4098400b9"
+}

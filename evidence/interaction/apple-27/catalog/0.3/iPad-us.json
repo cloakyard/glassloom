@@ -1,0 +1,229 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testTextCommands": {
+      "page": "textCommands",
+      "targets": {
+        "TextFormattingCommands": "select all and toggle underline twice, checking the attributed text"
+      }
+    },
+    "testEditingCommands": {
+      "page": "editingCommands",
+      "targets": {
+        "TextEditingCommands": "focus a field and check undo, redo and focus release"
+      }
+    },
+    "testCommandPanels": {
+      "page": "panelCommands",
+      "targets": {
+        "SidebarCommands": "toggle the tablet sidebar and check compact detail stays in place on phone",
+        "InspectorCommands": "open and close with the shortcut, then repeat with the toolbar"
+      }
+    }
+  },
+  "modes": {
+    "light": {
+      "tests": {
+        "testCommandPanels": "Passed",
+        "testEditingCommands": "Passed",
+        "testTextCommands": "Passed"
+      },
+      "pages": {
+        "textCommands": {
+          "windowSample": 1,
+          "page": "textCommands",
+          "height": 1180,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iPadOS",
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "appearance": "light",
+          "width": 820,
+          "scale": 2
+        },
+        "editingCommands": {
+          "page": "editingCommands",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "platform": "iPadOS",
+          "width": 820,
+          "windowSample": 1,
+          "height": 1180,
+          "appearance": "light",
+          "reduceMotion": false,
+          "scale": 2,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)"
+        },
+        "panelCommands": {
+          "appearance": "light",
+          "os": "Version 27.3 (Build 24C64)",
+          "presented": false,
+          "scale": 2,
+          "width": 820,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "height": 1180,
+          "page": "panelCommands",
+          "increaseContrast": false,
+          "platform": "iPadOS",
+          "windowSample": 1
+        }
+      },
+      "conditions": {
+        "testTextCommands": {
+          "windowSample": 1,
+          "page": "textCommands",
+          "height": 1180,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iPadOS",
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "appearance": "light",
+          "width": 820,
+          "scale": 2
+        },
+        "testEditingCommands": {
+          "page": "editingCommands",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "platform": "iPadOS",
+          "width": 820,
+          "windowSample": 1,
+          "height": 1180,
+          "appearance": "light",
+          "reduceMotion": false,
+          "scale": 2,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)"
+        },
+        "testCommandPanels": {
+          "appearance": "light",
+          "os": "Version 27.3 (Build 24C64)",
+          "presented": false,
+          "scale": 2,
+          "width": 820,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "height": 1180,
+          "page": "panelCommands",
+          "increaseContrast": false,
+          "platform": "iPadOS",
+          "windowSample": 1
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    },
+    "dark": {
+      "tests": {
+        "testCommandPanels": "Passed",
+        "testEditingCommands": "Passed",
+        "testTextCommands": "Passed"
+      },
+      "pages": {
+        "textCommands": {
+          "increaseContrast": false,
+          "presented": false,
+          "platform": "iPadOS",
+          "height": 1180,
+          "reduceTransparency": false,
+          "page": "textCommands",
+          "reduceMotion": false,
+          "width": 820,
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "dark",
+          "scale": 2,
+          "windowSample": 1
+        },
+        "editingCommands": {
+          "platform": "iPadOS",
+          "windowSample": 1,
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "page": "editingCommands",
+          "height": 1180,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "appearance": "dark",
+          "scale": 2,
+          "presented": false,
+          "width": 820
+        },
+        "panelCommands": {
+          "reduceTransparency": false,
+          "width": 820,
+          "scale": 2,
+          "presented": false,
+          "height": 1180,
+          "windowSample": 1,
+          "page": "panelCommands",
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "appearance": "dark",
+          "platform": "iPadOS"
+        }
+      },
+      "conditions": {
+        "testTextCommands": {
+          "increaseContrast": false,
+          "presented": false,
+          "platform": "iPadOS",
+          "height": 1180,
+          "reduceTransparency": false,
+          "page": "textCommands",
+          "reduceMotion": false,
+          "width": 820,
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "dark",
+          "scale": 2,
+          "windowSample": 1
+        },
+        "testEditingCommands": {
+          "platform": "iPadOS",
+          "windowSample": 1,
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "page": "editingCommands",
+          "height": 1180,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "appearance": "dark",
+          "scale": 2,
+          "presented": false,
+          "width": 820
+        },
+        "testCommandPanels": {
+          "reduceTransparency": false,
+          "width": 820,
+          "scale": 2,
+          "presented": false,
+          "height": 1180,
+          "windowSample": 1,
+          "page": "panelCommands",
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "appearance": "dark",
+          "platform": "iPadOS"
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {
+        "testTextCommands": {
+          "animationTimeouts": 8
+        }
+      }
+    }
+  },
+  "simulatorLocale": "en_US",
+  "swift_test_sha256": "0b3dddd3941278f6a8401c81a36e716d4a23d688cf79345757c2e672ec98f3ad"
+}

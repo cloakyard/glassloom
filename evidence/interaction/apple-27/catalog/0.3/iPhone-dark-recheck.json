@@ -1,0 +1,56 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testDocumentScene": {
+      "page": "documentGroup",
+      "targets": {
+        "DocumentGroupLaunchScene": "create a new route from the native document browser",
+        "DocumentGroup": "check the new document and change its bound route"
+      }
+    }
+  },
+  "modes": {
+    "dark": {
+      "tests": {
+        "testDocumentScene": "Passed"
+      },
+      "pages": {
+        "documentGroup": {
+          "page": "documentGroup",
+          "appearance": "dark",
+          "width": 402,
+          "scale": 3,
+          "reduceTransparency": false,
+          "platform": "iOS",
+          "windowSample": 1,
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "height": 874,
+          "presented": false
+        }
+      },
+      "conditions": {
+        "testDocumentScene": {
+          "page": "documentGroup",
+          "appearance": "dark",
+          "width": 402,
+          "scale": 3,
+          "reduceTransparency": false,
+          "platform": "iOS",
+          "windowSample": 1,
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "height": 874,
+          "presented": false
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    }
+  },
+  "swift_test_sha256": "4c00a24c38313cf02338bbdde9dccdae7772d19fc8d317b1e4fcb8899b70c019"
+}

@@ -1,0 +1,161 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testDocumentScene": {
+      "page": "documentGroup",
+      "targets": {
+        "DocumentGroupLaunchScene": "create a new route from the native document browser",
+        "DocumentGroup": "check the new document and change its bound route"
+      }
+    },
+    "testDocumentPreparation": {
+      "page": "creation",
+      "targets": {
+        "DocumentLaunchView": "start a new trip in the browser and verify cancellation leaves it available",
+        "NewDocumentButton": "tap the creation action and cancel in its preparation callback"
+      }
+    }
+  },
+  "modes": {
+    "light": {
+      "tests": {
+        "testDocumentPreparation": "Passed",
+        "testDocumentScene": "Passed"
+      },
+      "pages": {
+        "documentGroup": {
+          "scale": 3,
+          "windowSample": 1,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "height": 874,
+          "appearance": "light",
+          "width": 402,
+          "page": "documentGroup",
+          "platform": "iOS",
+          "reduceTransparency": false,
+          "increaseContrast": false
+        },
+        "creation": {
+          "platform": "iOS",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "presented": false,
+          "windowSample": 1,
+          "page": "creation",
+          "scale": 3,
+          "reduceMotion": false,
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "width": 402,
+          "appearance": "light"
+        }
+      },
+      "conditions": {
+        "testDocumentScene": {
+          "scale": 3,
+          "windowSample": 1,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "height": 874,
+          "appearance": "light",
+          "width": 402,
+          "page": "documentGroup",
+          "platform": "iOS",
+          "reduceTransparency": false,
+          "increaseContrast": false
+        },
+        "testDocumentPreparation": {
+          "platform": "iOS",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "presented": false,
+          "windowSample": 1,
+          "page": "creation",
+          "scale": 3,
+          "reduceMotion": false,
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "width": 402,
+          "appearance": "light"
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    },
+    "dark": {
+      "tests": {
+        "testDocumentPreparation": "Passed",
+        "testDocumentScene": "Passed"
+      },
+      "pages": {
+        "documentGroup": {
+          "windowSample": 1,
+          "reduceMotion": false,
+          "platform": "iOS",
+          "scale": 3,
+          "height": 874,
+          "presented": false,
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "documentGroup",
+          "appearance": "dark",
+          "reduceTransparency": false,
+          "width": 402
+        },
+        "creation": {
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "appearance": "dark",
+          "width": 402,
+          "increaseContrast": false,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "height": 874,
+          "presented": false,
+          "windowSample": 1,
+          "page": "creation",
+          "platform": "iOS"
+        }
+      },
+      "conditions": {
+        "testDocumentScene": {
+          "windowSample": 1,
+          "reduceMotion": false,
+          "platform": "iOS",
+          "scale": 3,
+          "height": 874,
+          "presented": false,
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "documentGroup",
+          "appearance": "dark",
+          "reduceTransparency": false,
+          "width": 402
+        },
+        "testDocumentPreparation": {
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "appearance": "dark",
+          "width": 402,
+          "increaseContrast": false,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "height": 874,
+          "presented": false,
+          "windowSample": 1,
+          "page": "creation",
+          "platform": "iOS"
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    }
+  },
+  "swift_test_sha256": "9434d7f665e74d765e6e3841c62f26607bc82897970ff3880669a6716df0bd6d"
+}

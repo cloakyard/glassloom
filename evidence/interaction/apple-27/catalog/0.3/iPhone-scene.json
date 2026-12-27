@@ -1,0 +1,357 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testDocumentPreparation": {
+      "page": "creation",
+      "targets": {
+        "DocumentLaunchView": "start a new trip in the browser and verify cancellation leaves it available",
+        "NewDocumentButton": "tap the creation action and cancel in its preparation callback"
+      }
+    },
+    "testDocumentScene": {
+      "page": "documentGroup",
+      "targets": {
+        "DocumentGroupLaunchScene": "create a new route from the native document browser",
+        "DocumentGroup": "check the new document and change its bound route"
+      }
+    },
+    "testIndicatorUpdates": {
+      "page": "indicators",
+      "targets": {
+        "ProgressView": "change progress and check the accessible percent",
+        "Gauge": "check the native capacity value at two levels",
+        "LabeledContent": "verify the label retains its changing distance value",
+        "GroupBox": "insert a detail and measure expansion below the heading"
+      }
+    },
+    "testCommandPanels": {
+      "page": "panelCommands",
+      "targets": {
+        "SidebarCommands": "toggle the tablet sidebar and check compact detail stays in place on phone",
+        "InspectorCommands": "open and close with the shortcut, then repeat with the toolbar"
+      }
+    },
+    "testEditingCommands": {
+      "page": "editingCommands",
+      "targets": {
+        "TextEditingCommands": "focus a field and check undo, redo and focus release"
+      }
+    }
+  },
+  "modes": {
+    "light": {
+      "tests": {
+        "testCommandPanels": "Passed",
+        "testDocumentPreparation": "Passed",
+        "testDocumentScene": "Passed",
+        "testEditingCommands": "Passed",
+        "testIndicatorUpdates": "Passed"
+      },
+      "pages": {
+        "creation": {
+          "reduceMotion": false,
+          "platform": "iOS",
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "windowSample": 1,
+          "appearance": "light",
+          "increaseContrast": false,
+          "page": "creation",
+          "scale": 3,
+          "reduceTransparency": false,
+          "width": 402,
+          "presented": false
+        },
+        "documentGroup": {
+          "windowSample": 1,
+          "appearance": "light",
+          "page": "documentGroup",
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "width": 402,
+          "scale": 3,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "height": 874,
+          "presented": false
+        },
+        "indicators": {
+          "appearance": "light",
+          "width": 402,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "presented": false,
+          "height": 874,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "page": "indicators",
+          "windowSample": 1
+        },
+        "panelCommands": {
+          "presented": false,
+          "reduceTransparency": false,
+          "windowSample": 1,
+          "page": "panelCommands",
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "appearance": "light",
+          "platform": "iOS",
+          "width": 402,
+          "height": 874,
+          "scale": 3
+        },
+        "editingCommands": {
+          "reduceTransparency": false,
+          "page": "editingCommands",
+          "height": 874,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "presented": false,
+          "appearance": "light",
+          "platform": "iOS",
+          "windowSample": 1,
+          "width": 402
+        }
+      },
+      "conditions": {
+        "testDocumentPreparation": {
+          "reduceMotion": false,
+          "platform": "iOS",
+          "height": 874,
+          "os": "Version 27.3 (Build 24C64)",
+          "windowSample": 1,
+          "appearance": "light",
+          "increaseContrast": false,
+          "page": "creation",
+          "scale": 3,
+          "reduceTransparency": false,
+          "width": 402,
+          "presented": false
+        },
+        "testDocumentScene": {
+          "windowSample": 1,
+          "appearance": "light",
+          "page": "documentGroup",
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "reduceTransparency": false,
+          "width": 402,
+          "scale": 3,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "height": 874,
+          "presented": false
+        },
+        "testIndicatorUpdates": {
+          "appearance": "light",
+          "width": 402,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "presented": false,
+          "height": 874,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "page": "indicators",
+          "windowSample": 1
+        },
+        "testCommandPanels": {
+          "presented": false,
+          "reduceTransparency": false,
+          "windowSample": 1,
+          "page": "panelCommands",
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "appearance": "light",
+          "platform": "iOS",
+          "width": 402,
+          "height": 874,
+          "scale": 3
+        },
+        "testEditingCommands": {
+          "reduceTransparency": false,
+          "page": "editingCommands",
+          "height": 874,
+          "scale": 3,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "presented": false,
+          "appearance": "light",
+          "platform": "iOS",
+          "windowSample": 1,
+          "width": 402
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    },
+    "dark": {
+      "tests": {
+        "testCommandPanels": "Passed",
+        "testDocumentPreparation": "Passed",
+        "testDocumentScene": "Passed",
+        "testEditingCommands": "Passed",
+        "testIndicatorUpdates": "Passed"
+      },
+      "pages": {
+        "creation": {
+          "platform": "iOS",
+          "reduceTransparency": false,
+          "presented": false,
+          "page": "creation",
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "dark",
+          "reduceMotion": false,
+          "height": 874,
+          "increaseContrast": false,
+          "width": 402,
+          "scale": 3,
+          "windowSample": 1
+        },
+        "documentGroup": {
+          "reduceTransparency": false,
+          "height": 874,
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "width": 402,
+          "presented": false,
+          "scale": 3,
+          "page": "documentGroup",
+          "windowSample": 1,
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iOS",
+          "appearance": "dark"
+        },
+        "indicators": {
+          "platform": "iOS",
+          "width": 402,
+          "os": "Version 27.3 (Build 24C64)",
+          "height": 874,
+          "scale": 3,
+          "presented": false,
+          "appearance": "dark",
+          "reduceMotion": false,
+          "page": "indicators",
+          "reduceTransparency": false,
+          "windowSample": 1,
+          "increaseContrast": false
+        },
+        "panelCommands": {
+          "windowSample": 1,
+          "width": 402,
+          "reduceTransparency": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "presented": false,
+          "page": "panelCommands",
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "platform": "iOS",
+          "scale": 3,
+          "appearance": "dark",
+          "height": 874
+        },
+        "editingCommands": {
+          "width": 402,
+          "windowSample": 1,
+          "scale": 3,
+          "platform": "iOS",
+          "reduceTransparency": false,
+          "presented": false,
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "height": 874,
+          "reduceMotion": false,
+          "page": "editingCommands",
+          "appearance": "dark"
+        }
+      },
+      "conditions": {
+        "testDocumentPreparation": {
+          "platform": "iOS",
+          "reduceTransparency": false,
+          "presented": false,
+          "page": "creation",
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "dark",
+          "reduceMotion": false,
+          "height": 874,
+          "increaseContrast": false,
+          "width": 402,
+          "scale": 3,
+          "windowSample": 1
+        },
+        "testDocumentScene": {
+          "reduceTransparency": false,
+          "height": 874,
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "width": 402,
+          "presented": false,
+          "scale": 3,
+          "page": "documentGroup",
+          "windowSample": 1,
+          "os": "Version 27.3 (Build 24C64)",
+          "platform": "iOS",
+          "appearance": "dark"
+        },
+        "testIndicatorUpdates": {
+          "platform": "iOS",
+          "width": 402,
+          "os": "Version 27.3 (Build 24C64)",
+          "height": 874,
+          "scale": 3,
+          "presented": false,
+          "appearance": "dark",
+          "reduceMotion": false,
+          "page": "indicators",
+          "reduceTransparency": false,
+          "windowSample": 1,
+          "increaseContrast": false
+        },
+        "testCommandPanels": {
+          "windowSample": 1,
+          "width": 402,
+          "reduceTransparency": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "presented": false,
+          "page": "panelCommands",
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "platform": "iOS",
+          "scale": 3,
+          "appearance": "dark",
+          "height": 874
+        },
+        "testEditingCommands": {
+          "width": 402,
+          "windowSample": 1,
+          "scale": 3,
+          "platform": "iOS",
+          "reduceTransparency": false,
+          "presented": false,
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "height": 874,
+          "reduceMotion": false,
+          "page": "editingCommands",
+          "appearance": "dark"
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    }
+  },
+  "swift_test_sha256": "835e912f6ee9840fe0562f33309574cd818a6e3ce8f1e88a31be778e6c460372"
+}

@@ -1,0 +1,161 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testDocumentScene": {
+      "page": "documentGroup",
+      "targets": {
+        "DocumentGroupLaunchScene": "create a new route from the native document browser",
+        "DocumentGroup": "check the new document and change its bound route"
+      }
+    },
+    "testDocumentPreparation": {
+      "page": "creation",
+      "targets": {
+        "DocumentLaunchView": "start a new trip in the browser and verify cancellation leaves it available",
+        "NewDocumentButton": "tap the creation action and cancel in its preparation callback"
+      }
+    }
+  },
+  "modes": {
+    "light": {
+      "tests": {
+        "testDocumentPreparation": "Passed",
+        "testDocumentScene": "Passed"
+      },
+      "pages": {
+        "documentGroup": {
+          "reduceTransparency": false,
+          "page": "documentGroup",
+          "increaseContrast": false,
+          "scale": 2,
+          "appearance": "light",
+          "width": 820,
+          "platform": "iPadOS",
+          "windowSample": 1,
+          "height": 1180,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "presented": false
+        },
+        "creation": {
+          "windowSample": 1,
+          "appearance": "light",
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "width": 820,
+          "reduceTransparency": false,
+          "height": 1180,
+          "page": "creation",
+          "platform": "iPadOS",
+          "presented": false,
+          "scale": 2
+        }
+      },
+      "conditions": {
+        "testDocumentScene": {
+          "reduceTransparency": false,
+          "page": "documentGroup",
+          "increaseContrast": false,
+          "scale": 2,
+          "appearance": "light",
+          "width": 820,
+          "platform": "iPadOS",
+          "windowSample": 1,
+          "height": 1180,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "presented": false
+        },
+        "testDocumentPreparation": {
+          "windowSample": 1,
+          "appearance": "light",
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "width": 820,
+          "reduceTransparency": false,
+          "height": 1180,
+          "page": "creation",
+          "platform": "iPadOS",
+          "presented": false,
+          "scale": 2
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    },
+    "dark": {
+      "tests": {
+        "testDocumentPreparation": "Passed",
+        "testDocumentScene": "Passed"
+      },
+      "pages": {
+        "documentGroup": {
+          "windowSample": 1,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "documentGroup",
+          "appearance": "dark",
+          "increaseContrast": false,
+          "height": 1180,
+          "scale": 2,
+          "platform": "iPadOS",
+          "width": 820,
+          "reduceTransparency": false,
+          "reduceMotion": false
+        },
+        "creation": {
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "height": 1180,
+          "scale": 2,
+          "presented": false,
+          "windowSample": 1,
+          "reduceTransparency": false,
+          "appearance": "dark",
+          "reduceMotion": false,
+          "platform": "iPadOS",
+          "page": "creation",
+          "width": 820
+        }
+      },
+      "conditions": {
+        "testDocumentScene": {
+          "windowSample": 1,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "documentGroup",
+          "appearance": "dark",
+          "increaseContrast": false,
+          "height": 1180,
+          "scale": 2,
+          "platform": "iPadOS",
+          "width": 820,
+          "reduceTransparency": false,
+          "reduceMotion": false
+        },
+        "testDocumentPreparation": {
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "height": 1180,
+          "scale": 2,
+          "presented": false,
+          "windowSample": 1,
+          "reduceTransparency": false,
+          "appearance": "dark",
+          "reduceMotion": false,
+          "platform": "iPadOS",
+          "page": "creation",
+          "width": 820
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    }
+  },
+  "swift_test_sha256": "9434d7f665e74d765e6e3841c62f26607bc82897970ff3880669a6716df0bd6d"
+}

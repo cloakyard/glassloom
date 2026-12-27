@@ -1,0 +1,55 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testTextCommands": {
+      "page": "textCommands",
+      "targets": {
+        "TextFormattingCommands": "select all and toggle underline twice, checking the attributed text"
+      }
+    }
+  },
+  "modes": {
+    "dark": {
+      "tests": {
+        "testTextCommands": "Passed"
+      },
+      "pages": {
+        "textCommands": {
+          "width": 820,
+          "scale": 2,
+          "presented": false,
+          "platform": "iPadOS",
+          "page": "textCommands",
+          "appearance": "dark",
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "height": 1180,
+          "windowSample": 1
+        }
+      },
+      "conditions": {
+        "testTextCommands": {
+          "width": 820,
+          "scale": 2,
+          "presented": false,
+          "platform": "iPadOS",
+          "page": "textCommands",
+          "appearance": "dark",
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceTransparency": false,
+          "height": 1180,
+          "windowSample": 1
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    }
+  },
+  "swift_test_sha256": "0b3dddd3941278f6a8401c81a36e716d4a23d688cf79345757c2e672ec98f3ad"
+}

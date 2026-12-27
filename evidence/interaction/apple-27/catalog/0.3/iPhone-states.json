@@ -1,0 +1,657 @@
+{
+  "device": "iPhone-17",
+  "os": "Version 27.3 (Build 24C64)",
+  "original": "catalog-iPhone-cpkl93w1",
+  "originalStates": 154,
+  "originalLowContrast": [],
+  "simulatorLocale": null,
+  "omittedTopPt": 52,
+  "omittedBottomPt": 28,
+  "attempts": [
+    {
+      "folder": "catalog-iPhone-5dvaxdl9",
+      "states": 3,
+      "lowContrast": [],
+      "compared": [],
+      "withoutBaseline": [
+        [
+          "dark",
+          "testDocumentScene Changed document.png"
+        ],
+        [
+          "dark",
+          "testDocumentScene Document browser.png"
+        ],
+        [
+          "dark",
+          "testDocumentScene Initial document.png"
+        ]
+      ],
+      "unscoredLowContrast": [],
+      "receipt": "iPhone-dark-recheck.json"
+    },
+    {
+      "folder": "catalog-iPhone-7v12344b",
+      "states": 24,
+      "lowContrast": [],
+      "compared": [
+        {
+          "appearance": "dark",
+          "state": "testCommandPanels After sidebar shortcut.png",
+          "pngSHA256": [
+            "f095abe7d81a098f79fffc459b414b4533b38cf00ca9445a55e7e399f44785e6",
+            "70dafd0dfc1ecc918c65e69f35af18ae4a92c2658a6820e763e9a3a44ff02a15"
+          ],
+          "difference": [
+            7.4e-06,
+            24,
+            0,
+            1,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testCommandPanels Inspector via shortcut.png",
+          "pngSHA256": [
+            "54cf46323c10c247a0fba9258129474c9a3846f18e842140c294ee26395ad1fe",
+            "55459e2baa16bd8cc289d4b9e7b0e985f56e745d1183bb4ed00d68ca67e88085"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testCommandPanels Restored after dismissal.png",
+          "pngSHA256": [
+            "cc4f52092207f6985ae5abc654fefc2c8c4091d7f92d68e6a3f718c965bdba3e",
+            "70dafd0dfc1ecc918c65e69f35af18ae4a92c2658a6820e763e9a3a44ff02a15"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testDocumentPreparation Cancelled preparation.png",
+          "pngSHA256": [
+            "b138447984d3a27cd6c0bd75a5fb0727c707e7d6db15a569870f55e41ce5f9af",
+            "e183386d39b67574eb743685350321b2215dfc894856c891d7a6034f381ad2aa"
+          ],
+          "difference": [
+            0.0004088,
+            571,
+            55,
+            11,
+            [
+              293,
+              455,
+              313,
+              459
+            ]
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testDocumentPreparation Document launch.png",
+          "pngSHA256": [
+            "aa8b66347f9f69062b4644e0f88570d474ef31365ea2767e83e278220c20f580",
+            "65dfa26bbc89256341df194081d8a937e0089a2e7c71134703d24568f581af9d"
+          ],
+          "difference": [
+            0.1085238,
+            57155,
+            7448,
+            95,
+            [
+              227,
+              435,
+              380,
+              479
+            ]
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testEditingCommands Redo after ending focus.png",
+          "pngSHA256": [
+            "7414580422afbfdc20890ffb31f35c8025415e9e8762f6cff3a28077ce6db70e",
+            "2206089b12c261b63fa18356dbeceb69e98bc45a2cb1c1c2d338a7ff31f7e994"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testEditingCommands Undo in the active field.png",
+          "pngSHA256": [
+            "982e178be19181072d005e0abd97e5a0e7975f3222de464aa87ea9c165aeb118",
+            "64537299901fbccf2e46d54fa69d6fdce78ad4ea74e26ab0eaf81b2bc56d1d5d"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testIndicatorUpdates Quarter complete.png",
+          "pngSHA256": [
+            "2b29279d3e5ee3d649970fe6e15f94991daaa0bf4c29b13cee99584b7c2a8959",
+            "4633115838e8777e98c7c7bf25b4cb55c1d21d338e951cebcaf685b05b668a25"
+          ],
+          "difference": [
+            9.2e-06,
+            29,
+            0,
+            1,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testIndicatorUpdates Three quarters complete.png",
+          "pngSHA256": [
+            "a07edda90f8777f6f90138c8e29b1625ed4e6999effc7075acc4069f939979bf",
+            "cc73b858f46813e9a6ae7e04adde7ba14d4e88c05c0b587eb3c1d5b05f46aaa0"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDocumentPreparation Cancelled preparation.png",
+          "pngSHA256": [
+            "bc1f340ddd853a404c50d8b6a17dfa073842c04cda43410155043375f70aded0",
+            "6ac12b693d417a955dcedbdaf004bee137d104a52327f0742f2fba6e90815116"
+          ],
+          "difference": [
+            0.0001033,
+            816,
+            0,
+            1,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDocumentPreparation Document launch.png",
+          "pngSHA256": [
+            "0587773702829bb22671b6d7842e5f51a84ae55adebd2f6d24f77fdc2223f38d",
+            "380e6bec80f449c9fafb6435505b56ae15d94a17281e38133a581d5dce4930f2"
+          ],
+          "difference": [
+            0.0256721,
+            21709,
+            2750,
+            77,
+            [
+              227,
+              435,
+              380,
+              479
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDocumentScene Changed document.png",
+          "pngSHA256": [
+            "b021a0b61088f4fdd7dff753747d7e4ae11062f80f20e285d1cd3c2cdab5b636",
+            "0edeb03ae523f8bb092aa3ce5b68d1b079ca9c5bfc6e4ad7f8d7c78411791ff5"
+          ],
+          "difference": [
+            0.0049123,
+            4021,
+            2753,
+            9,
+            [
+              150,
+              483,
+              252,
+              499
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDocumentScene Document browser.png",
+          "pngSHA256": [
+            "d9b649fdb54acad7dd752f7e0e5ec6b11473903e8b0cacd7ec9c3532e388f384",
+            "141652bb4d729373c1df66219058988776b25180e3d6b6aa1b25f6c1a261837f"
+          ],
+          "difference": [
+            1.6391562,
+            289038,
+            57317,
+            246,
+            [
+              7,
+              425,
+              395,
+              846
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDocumentScene Initial document.png",
+          "pngSHA256": [
+            "c5694099817d3dc78a276333e2e6c8be43d071ec329a409ad9b53445e7a10111",
+            "d15eff8a2add573441d8a849beece408aa55cf121882f9cfe20ca52650e9cd25"
+          ],
+          "difference": [
+            1.6439144,
+            2866067,
+            50262,
+            251,
+            [
+              23,
+              304,
+              307,
+              500
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testIndicatorUpdates Quarter complete.png",
+          "pngSHA256": [
+            "56b7f82b2e29e26e8249812b6f143400fd974a4ca195eac9ad330930c2be6f6b",
+            "1b8110f49a32030af80b3f6342b5cd59a6f330a2239662cd8f0d41e8fe94be1d"
+          ],
+          "difference": [
+            9.9e-06,
+            69,
+            0,
+            1,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testIndicatorUpdates Three quarters complete.png",
+          "pngSHA256": [
+            "30c650cc62593d07153c312cf39d75e987d78ce44d42f6895572a8f1dcd0e113",
+            "41e45a1609cb1002fb7e5282f2b2f6597851b608940c0c7f98bf470077613247"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        }
+      ],
+      "withoutBaseline": [
+        [
+          "dark",
+          "testDocumentScene Changed document.png"
+        ],
+        [
+          "dark",
+          "testDocumentScene Document browser.png"
+        ],
+        [
+          "dark",
+          "testDocumentScene Initial document.png"
+        ],
+        [
+          "light",
+          "testCommandPanels After sidebar shortcut.png"
+        ],
+        [
+          "light",
+          "testCommandPanels Inspector via shortcut.png"
+        ],
+        [
+          "light",
+          "testCommandPanels Restored after dismissal.png"
+        ],
+        [
+          "light",
+          "testEditingCommands Redo after ending focus.png"
+        ],
+        [
+          "light",
+          "testEditingCommands Undo in the active field.png"
+        ]
+      ],
+      "unscoredLowContrast": [],
+      "receipt": "iPhone-scene.json"
+    },
+    {
+      "folder": "catalog-iPhone-hzkmk27q",
+      "states": 6,
+      "lowContrast": [],
+      "compared": [
+        {
+          "appearance": "dark",
+          "state": "testCommandPanels After sidebar shortcut.png",
+          "pngSHA256": [
+            "f095abe7d81a098f79fffc459b414b4533b38cf00ca9445a55e7e399f44785e6",
+            "1eee82b84f4ccc18ddc3e424e387f587bcc80a07c848d07fae611491ab0824dd"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testCommandPanels Inspector via shortcut.png",
+          "pngSHA256": [
+            "54cf46323c10c247a0fba9258129474c9a3846f18e842140c294ee26395ad1fe",
+            "19e6252b6b5d8b557d47364560cf554bead9496999b7d63bc1a35ad8d7dfe03f"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testCommandPanels Restored after dismissal.png",
+          "pngSHA256": [
+            "cc4f52092207f6985ae5abc654fefc2c8c4091d7f92d68e6a3f718c965bdba3e",
+            "0dd1afaee6595f23dff9d822b0706d712c6d7d8a9d58fbd74f1ed5422f33372c"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        }
+      ],
+      "withoutBaseline": [
+        [
+          "light",
+          "testCommandPanels After sidebar shortcut.png"
+        ],
+        [
+          "light",
+          "testCommandPanels Inspector via shortcut.png"
+        ],
+        [
+          "light",
+          "testCommandPanels Restored after dismissal.png"
+        ]
+      ],
+      "unscoredLowContrast": [],
+      "receipt": "iPhone-panels.json"
+    },
+    {
+      "folder": "catalog-iPhone-0jsbwayx",
+      "states": 4,
+      "lowContrast": [],
+      "compared": [
+        {
+          "appearance": "dark",
+          "state": "testTextCommands Replaced selection.png",
+          "pngSHA256": [
+            "32a1e5189cc02cb194b6fae170388486d3f895470181684374e002ce15308eea",
+            "0e6f0f66f7784273b44bda6b1b7febbd7057935573bf97c9dded1d3d4f88ea49"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testTextCommands Underlined selection.png",
+          "pngSHA256": [
+            "694a3a465c7ac655a7c503fe62d19883531dab488f0a6a40aed2d7c51c27c40d",
+            "f44c9c6ec634f3230187c2fc3a4b645ec0ff776fd81c8e9b491ef0a824d17634"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testTextCommands Replaced selection.png",
+          "pngSHA256": [
+            "2b371f60398e68538f51e43802daf68583497fe8a0f349bfde8aac0ea681803f",
+            "4a02f95bd7ae778265a3a836ecc8801b4b2c0ed74cd708c103a5952e756af3d1"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testTextCommands Underlined selection.png",
+          "pngSHA256": [
+            "49a773adffd4c08975ee06cb4e1bc5e398c0bd2aa1bd13ba5e3bf7fae2daaa09",
+            "345d416a7efef432ff487c16d8e8a1fa9432a74d773afcad14f614e7f0418fa6"
+          ],
+          "difference": [
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        }
+      ],
+      "withoutBaseline": [],
+      "unscoredLowContrast": [],
+      "receipt": "iPhone-text.json"
+    },
+    {
+      "folder": "catalog-iPhone-4ajwcxcr",
+      "states": 10,
+      "lowContrast": [],
+      "compared": [
+        {
+          "appearance": "dark",
+          "state": "testDocumentPreparation Cancelled preparation.png",
+          "pngSHA256": [
+            "b138447984d3a27cd6c0bd75a5fb0727c707e7d6db15a569870f55e41ce5f9af",
+            "af92cb0f6a1a10bc1d34be34cdbc5cd209e78a3339a0255f55a30cec37a354a9"
+          ],
+          "difference": [
+            0.0003425,
+            203,
+            55,
+            11,
+            [
+              293,
+              455,
+              313,
+              459
+            ]
+          ]
+        },
+        {
+          "appearance": "dark",
+          "state": "testDocumentPreparation Document launch.png",
+          "pngSHA256": [
+            "aa8b66347f9f69062b4644e0f88570d474ef31365ea2767e83e278220c20f580",
+            "d9ea80e4951086484ee743d713060da832799dc100f243ea14596b1d469e4976"
+          ],
+          "difference": [
+            0.0004232,
+            683,
+            55,
+            11,
+            [
+              293,
+              455,
+              313,
+              459
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDocumentPreparation Cancelled preparation.png",
+          "pngSHA256": [
+            "bc1f340ddd853a404c50d8b6a17dfa073842c04cda43410155043375f70aded0",
+            "24c5a931c6034721bcb9b56d51d88a8d58040cbdbeba6c2f3c701940cf8d4dc7"
+          ],
+          "difference": [
+            0.0018694,
+            1911,
+            326,
+            14,
+            [
+              293,
+              455,
+              313,
+              460
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDocumentPreparation Document launch.png",
+          "pngSHA256": [
+            "0587773702829bb22671b6d7842e5f51a84ae55adebd2f6d24f77fdc2223f38d",
+            "cc5428dda1be60206ae0f09be5ae6deadbe6cf6e486c30d44a93c87a60a0ec8c"
+          ],
+          "difference": [
+            0.0054836,
+            13586,
+            373,
+            15,
+            [
+              241,
+              448,
+              366,
+              467
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDocumentScene Changed document.png",
+          "pngSHA256": [
+            "b021a0b61088f4fdd7dff753747d7e4ae11062f80f20e285d1cd3c2cdab5b636",
+            "1c7c11aead521da7f9a52a541566e2c72dc0b2252d81ed037f7337c74dbef7fa"
+          ],
+          "difference": [
+            0.0271612,
+            4112,
+            3787,
+            49,
+            [
+              150,
+              482,
+              252,
+              499
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDocumentScene Document browser.png",
+          "pngSHA256": [
+            "d9b649fdb54acad7dd752f7e0e5ec6b11473903e8b0cacd7ec9c3532e388f384",
+            "812470415f0bbaf692cfa7a7b01e3f07a53f2808d9a252108231169718cb112a"
+          ],
+          "difference": [
+            3.6262605,
+            484072,
+            120869,
+            247,
+            [
+              7,
+              253,
+              395,
+              846
+            ]
+          ]
+        },
+        {
+          "appearance": "light",
+          "state": "testDocumentScene Initial document.png",
+          "pngSHA256": [
+            "c5694099817d3dc78a276333e2e6c8be43d071ec329a409ad9b53445e7a10111",
+            "dd9b6333276384b8875a17c893079b48b270ca21dd173581b5f5cbcab17f2ebe"
+          ],
+          "difference": [
+            1.3354484,
+            2862367,
+            46165,
+            23,
+            [
+              23,
+              304,
+              307,
+              499
+            ]
+          ]
+        }
+      ],
+      "withoutBaseline": [
+        [
+          "dark",
+          "testDocumentScene Changed document.png"
+        ],
+        [
+          "dark",
+          "testDocumentScene Document browser.png"
+        ],
+        [
+          "dark",
+          "testDocumentScene Initial document.png"
+        ]
+      ],
+      "unscoredLowContrast": [],
+      "receipt": "iPhone-painted.json"
+    },
+    {
+      "folder": "catalog-iPhone-9shwe2ut",
+      "states": 0,
+      "lowContrast": [],
+      "compared": [],
+      "withoutBaseline": [],
+      "unscoredLowContrast": [],
+      "receipt": "iPhone-light-recheck.json"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testCommandPanels": {
+      "page": "panelCommands",
+      "targets": {
+        "SidebarCommands": "toggle the tablet sidebar and check compact detail stays in place on phone",
+        "InspectorCommands": "open and close with the shortcut, then repeat with the toolbar"
+      }
+    }
+  },
+  "modes": {
+    "light": {
+      "tests": {
+        "testCommandPanels": "Passed"
+      },
+      "pages": {
+        "panelCommands": {
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "height": 874,
+          "presented": false,
+          "windowSample": 1,
+          "width": 402,
+          "scale": 3,
+          "platform": "iOS",
+          "page": "panelCommands",
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "light"
+        }
+      },
+      "conditions": {
+        "testCommandPanels": {
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "height": 874,
+          "presented": false,
+          "windowSample": 1,
+          "width": 402,
+          "scale": 3,
+          "platform": "iOS",
+          "page": "panelCommands",
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "light"
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    },
+    "dark": {
+      "tests": {
+        "testCommandPanels": "Passed"
+      },
+      "pages": {
+        "panelCommands": {
+          "presented": false,
+          "appearance": "dark",
+          "platform": "iOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "windowSample": 1,
+          "increaseContrast": false,
+          "width": 402,
+          "height": 874,
+          "page": "panelCommands",
+          "scale": 3
+        }
+      },
+      "conditions": {
+        "testCommandPanels": {
+          "presented": false,
+          "appearance": "dark",
+          "platform": "iOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "windowSample": 1,
+          "increaseContrast": false,
+          "width": 402,
+          "height": 874,
+          "page": "panelCommands",
+          "scale": 3
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    }
+  },
+  "swift_test_sha256": "0c64d3f818fddb37ee71ba95e58f2b1e59d735e7b35123c711f8ad703bc1869d"
+}

@@ -1,0 +1,95 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testTextCommands": {
+      "page": "textCommands",
+      "targets": {
+        "TextFormattingCommands": "select all and toggle underline twice, checking the attributed text"
+      }
+    }
+  },
+  "modes": {
+    "light": {
+      "tests": {
+        "testTextCommands": "Failed"
+      },
+      "pages": {
+        "textCommands": {
+          "height": 1180,
+          "scale": 2,
+          "presented": false,
+          "increaseContrast": false,
+          "windowSample": 1,
+          "platform": "iPadOS",
+          "appearance": "light",
+          "reduceMotion": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "textCommands",
+          "reduceTransparency": false,
+          "width": 820
+        }
+      },
+      "conditions": {
+        "testTextCommands": {
+          "height": 1180,
+          "scale": 2,
+          "presented": false,
+          "increaseContrast": false,
+          "windowSample": 1,
+          "platform": "iPadOS",
+          "appearance": "light",
+          "reduceMotion": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "textCommands",
+          "reduceTransparency": false,
+          "width": 820
+        }
+      },
+      "status": 65,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    },
+    "dark": {
+      "tests": {
+        "testTextCommands": "Failed"
+      },
+      "pages": {
+        "textCommands": {
+          "platform": "iPadOS",
+          "reduceTransparency": false,
+          "height": 1180,
+          "page": "textCommands",
+          "presented": false,
+          "scale": 2,
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "windowSample": 1,
+          "reduceMotion": false,
+          "width": 820,
+          "appearance": "dark"
+        }
+      },
+      "conditions": {
+        "testTextCommands": {
+          "platform": "iPadOS",
+          "reduceTransparency": false,
+          "height": 1180,
+          "page": "textCommands",
+          "presented": false,
+          "scale": 2,
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "windowSample": 1,
+          "reduceMotion": false,
+          "width": 820,
+          "appearance": "dark"
+        }
+      },
+      "status": 65,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    }
+  },
+  "swift_test_sha256": "bf5bca7a1795af87e8096fda81068259e58178696f9e57d6be0ac1b4098400b9"
+}
