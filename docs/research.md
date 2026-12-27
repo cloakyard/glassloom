@@ -287,6 +287,16 @@ In the [24-control chart comparison](../evidence/performance/metal/path-scenes/R
 
 At 120 Hz the revised combined run had a median p95 of 29.19 ms from GPU completion to presentation and 48.58 ms from wheel enqueue to presentation. Each uses the first displayed drawable for an update. The display budget remains open. For Web, the [material benchmark](../evidence/performance/web-materials/README.md) covers CPU preparation. For tab movement, the [Rust comparison](../evidence/performance/tab-lens/followers/README.md) replays archived simulator contacts. Neither replay measures input to display.
 
+The [compact vertex layout](../evidence/performance/metal/compact-paths/README.md) uses a 20-byte vertex and one 88-byte style per path. In the next 32 chart windows, 120 Hz CPU encoding fell from 0.219 to 0.110 ms. GPU p95 edged down from 2.686 to 2.678 ms. Enqueue to display rose from 48.60 to 48.73 ms. This isolates geometry on the previous startup policy. The [startup comparison](#reducing-startup-redraws) uses a moving photograph without a chart.
+
+### Reducing startup redraws
+
+In [40 instrumented windows](../evidence/performance/metal/startup/README.md#isolating-startup), the startup comparison kept the same command-buffer presentation path. Confirming a repeated scene before first input cut early photo submissions from 878 to 93 across 16 pairs. At 120 Hz all eight pairs improved on both the enqueue and handler clocks. Two additional diagnostics compared a zero minimum frame duration and disabling synchronization. Neither met the p95 budget. Disabling synchronization also lost 17 of 480 updates.
+
+The [combined build](../evidence/performance/metal/startup/README.md#combined-build) used three synchronized drawables in 32 windows. At 120 Hz the median of eight window p95s from enqueue fell 34.7%, from 44.64 to 29.13 ms. At 60 Hz the median was essentially unchanged at 29.07 ms. Estimated missed slots rose from 66 to 82 at 60 Hz and from two to five at 120 Hz. The 1080p individual forward trial accounts for four of the latter five. Repeat the launch comparison after the one-second keep-alive window and with simultaneous animation. All measured changes arrived after their one-period target.
+
+In [48 fresh button reversals](../evidence/performance/metal/startup/README.md#native-button-comparison), the window stream measured a p95 of 21.09 and 20.92 ms with the input hint, compared with 23.96 and 23.28 ms in SwiftUI. Standard GPUI took 34.26 and 34.08 ms. Metal showed all 1,536 hinted positions. The recording missed three. The two clocks cover different intervals, and only the window stream is available for comparison with SwiftUI.
+
 ### Earlier macOS 27.2.1 measurements
 
 The [32 traces and report](../evidence/performance/metal/results.json) came from an Apple M2 Max with the AGXMetalG14X driver 362.5.1 on macOS 27.2.1 build 26B131. Each window was active in Aqua at 2× with standard contrast and transparency. The Metal drawables measured 1,920 × 1,080 or 3,840 × 2,160 pixels. The 3,456 × 2,234 built-in display clipped the outer edges of the wider window. The central controls remained visible. A physical 4K display still needs a separate run.

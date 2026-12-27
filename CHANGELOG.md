@@ -81,6 +81,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ### Changed
 
+- New Mac windows [stop retrying the initial scene](evidence/performance/metal/startup/README.md) after Metal confirms a repeat. In 16 launch comparisons, photo submissions before the first handled input fell from 878 to 93. Dirty draws, explicit requests and retries for skipped frames remain available.
+- Metal [shares the fill and clip across a path](evidence/performance/metal/compact-paths/README.md). This reduced the vertex and style data in a 68-path chart by 80.6% and roughly halved CPU encoding time versus the first direct uploader.
 - On supported Apple silicon Macs, [multisample path storage](evidence/performance/metal/transient-paths/README.md) now stays in tile memory. The renderer [uploads geometry directly](evidence/performance/metal/path-upload/README.md) for clipped paths, icons and indicators.
 - [WebGPU and WebGL 2 material preparation](evidence/performance/web-materials/README.md) writes lens values directly into each uniform block. All 3,136 blocks in the browser replay matched the previous build in each engine.
 - During tab drags the [Rust selection lens](evidence/performance/tab-lens/followers/README.md) reuses each spring and its settling time until the period changes.

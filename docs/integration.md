@@ -4770,12 +4770,14 @@ Use a new output directory for each capture. To verify the saved results on any 
 
 For path-heavy scenes on Mac, run `./scripts/prepare` before rebuilding 0.3. On supported Apple silicon GPUs the renderer uses tile memory for the 4× multisample attachment. It keeps the resolved texture available for subsequent draws. Other devices keep the private attachment. The [allocation comparison](../evidence/performance/metal/transient-paths/README.md) tests reuse and resizing. The [upload comparison](../evidence/performance/metal/path-upload/README.md) checks clipping, overlaps and buffer growth.
 
-The [chart comparison](../evidence/performance/metal/path-scenes/README.md) adds a clipped vector chart beneath 24 controls and records both the time to encode the path pass and the time to display. Regrade the saved runs on any platform with Python 3. Open `target/path-performance.html` to compare both changes together or isolate either change. Pick a drawable size, requested rate, launch order and layout, then scrub through the 120 updates.
+The [chart comparison](../evidence/performance/metal/path-scenes/README.md) adds a clipped vector chart beneath 24 controls and records both the time to encode the path pass and the time to display. Regrade the saved runs on any platform with Python 3. Open `target/path-performance.html` to compare [compact geometry](../evidence/performance/metal/compact-paths/README.md), direct uploads and tile storage. The compact layout stores the color and clip once per path. Pick a drawable size, requested rate, launch order and layout, then scrub through the 120 updates.
 
 ```sh
 python3 scripts/path_frames.py evidence/performance/metal/path-scenes --check-recorded
 python3 scripts/path_frames.py evidence/performance/metal/path-scenes/targets --check-recorded
 python3 scripts/path_frames.py evidence/performance/metal/path-scenes/uploads --check-recorded
+python3 scripts/compact_frames.py evidence/performance/metal/compact-paths --check-recorded
+python3 evidence/performance/metal/compact-paths/check.py
 python3 evidence/performance/metal/path-scenes/review.py
 ```
 
@@ -4939,6 +4941,20 @@ python3 scripts/buffering.py evidence/performance/buffering --check-recorded
 ```
 
 The replay uses the same Mac display setup as the frame study. It opens 48 fixture windows in sequence using standard pacing. New traces split update-to-encoding time into drawable acquisition and the remaining work before GPU submission. The grader subtracts the wait per delivered frame before computing percentiles. Compare both the p95 update-to-screen time and the rate of distinct presented updates.
+
+### Inspect Metal startup and input latency
+
+Rebuild after `./scripts/prepare` to pick up the new startup behavior. Before first input, Metal stops speculative redraws once it confirms a repeat of the current scene. A skipped drawable can still be retried. Use the normal invalidation and animation APIs for changing content. No new app setting is required. Any input dispatched to the view ends the startup period. The separate confirmed pacing option still affects the rest of the session.
+
+To [inspect the saved trials](../evidence/performance/metal/startup/README.md), run the following commands with Python 3 in a full checkout. Use `python` on Windows.
+
+```sh
+python3 scripts/ordered_depth.py evidence/performance/metal/startup --startup --check-recorded
+python3 scripts/ordered_wheel.py evidence/performance/metal/startup/product --check-recorded
+python3 evidence/performance/metal/startup/review.py
+```
+
+Open `target/frame-delivery.html` locally. Choose **Combined build** to compare the two optimized probe builds. Select **Startup** to isolate the change at either queue depth. Move through the measured wheel events to see the wait before handling input, encoding, GPU execution and presentation for a single update. The two other modes are diagnostic. Disabling synchronization lost 17 updates. The default remains synchronized.
 
 ## Compare a change against SwiftUI
 
