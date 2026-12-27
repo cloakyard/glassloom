@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Glassloom · iPad Search drag</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#162542;font:15px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:auto;padding:clamp(14px,4vw,48px)}
+header,nav,.row,.control,.switch,.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin:0 0 24px}.tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#425674}
+h1{font-size:clamp(27px,4vw,42px);letter-spacing:-.04em;line-height:1.15;margin:7px 0 0}
+.panel{background:white;border:1px solid #dbe2ec;border-radius:22px;box-shadow:0 8px 28px #1a3b7007}
+nav{padding:18px 22px;border-bottom:1px solid #e1e6ef;flex-wrap:wrap}
+button,select{font:inherit;font-size:14px;font-weight:580;border-radius:12px;padding:9px 15px;background:#f0f3f8;border:0;color:inherit;min-height:44px;cursor:pointer}
+button:hover{background:#e2e8f1}button:disabled{opacity:.42;cursor:default}select{max-width:100%;padding-right:28px;}
+.switch{gap:0;background:#eef2f7;border-radius:14px;padding:3px}
+.switch button{background:transparent;color:#53627a;min-height:44px;padding:7px 15px}
+.switch [aria-pressed=true]{background:white;color:#142541;box-shadow:0 1px 5px #18365820}
+.metrics{text-align:right}small,.sub,summary,footer{color:#576882;font-size:13px}
+.metrics strong{display:block;font-size:26px;line-height:1.2;letter-spacing:-.03em}.metrics span{font-size:15px}
+.content{display:grid;grid-template-columns:1.45fr 1fr;gap:30px;padding:25px 25px 0}
+.content>div{min-width:0}
+h2{font-size:17px;margin:0;letter-spacing:-.02em}
+#chart{display:block;width:100%;height:260px;touch-action:pan-y;cursor:crosshair;user-select:none}
+#label{text-align:center}#position{font-size:23px;font-weight:660;letter-spacing:-.02em}
+#values{margin-top:18px}.key,.cells{display:grid;align-items:center;grid-template-columns:1.45fr 1fr 1fr 1fr;text-align:right;font-size:14px;gap:3px}
+.key{font-size:12px;color:#586981}
+.key span:first-child,.cells b{text-align:left}
+.cells{padding-top:11px}
+.cells b{font-weight:620}
+.cells i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--c)}
+.line{height:14px;margin:8px 0 9px;background:#f2f5f9;border-radius:4px;position:relative;overflow:hidden}
+.line div{position:absolute;height:100%;border-radius:3px;background:var(--c)}
+.line i{position:absolute;top:0;bottom:0;left:50%;border-left:2px solid white}
+.row{border-top:1px solid #dee6f0;margin-top:15px;padding-top:6px;color:#5e7087;font-size:12px}
+.control{margin:19px 24px 0;padding:18px 0;border-top:1px solid #e4eaf0}
+.control button{min-width:44px}.control button:not(#play){font-size:23px;padding:0}
+#play{background:#1b375d;color:white;min-width:95px}
+input{flex:1;accent-color:#135eed;min-width:0;cursor:pointer;height:44px}
+.note{padding:13px 24px 17px;background:#f9fafc;border-radius:0 0 22px 22px;min-height:55px;color:#425576;font-size:14px}
+details{margin:20px 6px 0}summary{cursor:pointer;font-weight:620}footer{max-width:91ch;margin:12px 6px}code{overflow-wrap:anywhere}details p{font-size:14px;max-width:91ch;color:#425576}
+:focus-visible{outline:3px solid #3e7ce0;outline-offset:3px}
+@media(max-width:850px){.content{grid-template-columns:1fr;padding:16px 20px 0;gap:14px}#chart{height:212px}#values{margin-top:8px}.metrics strong{font-size:23px}}
+@media(max-width:620px){header{display:block;margin-bottom:16px}.metrics{text-align:left;margin-top:15px}.metrics strong{font-size:20px}.content{padding:16px 14px 0}.control{margin:15px 14px 0;gap:6px}.switch,select{width:100%}.switch button{flex:1;padding:7px 4px}nav{padding:12px}.note{padding:12px 14px}.cells,.switch button{font-size:13px}#position{font-size:20px}.control button{min-width:44px}#play{min-width:80px;padding:6px}.metrics small{font-size:12px}.key{font-size:11px}.tag{font-size:11px}}
+[hidden]{display:none!important}
+.switch button{min-width:44px}.switch button:hover{color:#172d50}
+#jumps{display:flex;gap:6px;margin-top:14px}
+#jumps button{flex:1;padding:5px 6px;font-size:13px}
+#jumps button[aria-pressed=true]{color:#fff;background:#1b375d}
+#jumps small{display:block;font-size:11px;font-weight:450;color:inherit;white-space:nowrap}
+#source{margin:12px 0 0}#native{display:block;width:100%;border-radius:6px}
+figcaption{font-size:12px;color:#536680;margin-bottom:4px}
+table{margin-top:12px;border-collapse:collapse;width:100%;max-width:680px;font-size:13px}
+td,th{padding:7px 4px;text-align:right;border-bottom:1px solid #d8dfeb}
+td:first-child,th:first-child,caption{text-align:left}caption{font-weight:640}
+summary{display:flex;align-items:center;min-height:44px;list-style:none}
+summary::before{content:'＋';margin-right:6px}details[open] summary::before{content:'−'}
+details{margin-top:8px}
+#chart text{fill:#536680;font-size:11px}
+#detail{font-size:12px}
+@media(max-width:620px){nav{gap:8px}.switch{width:auto}select{flex:1;min-width:130px;font-size:13px;padding:8px}#jumps button{font-size:12px}#play{min-width:68px}.content{gap:20px}}
+@media(max-width:365px){#jumps{gap:4px}#jumps button{padding:6px 2px}#jumps small{font-size:10px}th,td{padding:6px 2px;font-size:12px}}
+@media(prefers-contrast:more){button,select,.panel{border:1px solid currentColor}.sub,small,footer,.note{color:#213351}}
+</style>
+<main>
+<header><div><div class=tag>Glassloom &nbsp; / &nbsp; 0.3 &nbsp; · &nbsp; iPad</div><h1>Reversing a Search drag</h1></div>
+<div class=metrics><small id=summary></small><strong id=mean></strong></div></header>
+<section class=panel aria-label="Search drag comparison">
+<nav aria-label="Trace settings">
+<div class=switch><button id=center aria-pressed=true>Center</button><button id=width aria-pressed=false>Width</button></div>
+<select id=take aria-label="Simulator recording and drag speed"></select></nav>
+<div class=content><div>
+<div class=top><h2 id=heading>Lens center</h2><small id=detail></small></div>
+<svg id=chart role=img aria-labelledby=heading></svg>
+<div class=sub id=label>Time from inferred lift (ms)</div>
+<div id=jumps aria-label="Jump to measured phase" role=group>
+<button>Listen</button><button>Places</button><button>Lift</button><button>Settled</button>
+</div>
+</div><div>
+<div class=top><div id=position></div><small id=frame></small></div>
+<div id=values></div><div class=row><span>Rail x 220</span><span>Horizontal span</span><span>580 pt</span></div>
+<figure id=source hidden><figcaption>SwiftUI capture · x 230–820 pt</figcaption>
+<canvas id=native width=590 height=60 aria-label="SwiftUI tab bar in selected frame" role=img></canvas></figure>
+</div></div>
+<div class=control><button id=play>Play</button><button id=prev aria-label="Previous sample">‹</button><input id=seek type=range min=0 step=1 aria-label="Sample"><button id=next aria-label="Next sample">›</button></div>
+<div class=note id=note></div></section>
+<footer>SwiftUI on iPadOS 27.3 Simulator and Chromium WebGPU on macOS 27.3.1. The lens passes over Listen and Places while Explore stays open. Saved appears when the separate Search button disappears. Shading marks unresolved SwiftUI edges.</footer>
+<details><summary>Errors by phase, method and recordings</summary>
+<table><caption id=caption></caption>
+<thead><tr><th>Phase</th><th>Samples</th><th>Previous</th><th>Current</th></tr></thead><tbody id=phases></tbody></table>
+<p id=schedule></p>
+<p>XCTest held Listen for 300 ms, swept to Places and reversed onto Saved in one continuous touch. Slower and faster drags lasted 1180 and 740 ms. Each ran on two disposable iPad A16 simulators in portrait at 820 × 1180 pt, light appearance and 2× scale. The Web replay used the corresponding tab positions.</p>
+<p>Zero is the last frame with the detached Search button. Listen and Places jump to the leftmost and rightmost measured SwiftUI centers during the turns. The chart compares the visible SwiftUI contour to WebGPU draw geometry. The more opaque Web layer supplies the horizontal span, with ties going to the raised lens. Span height is illustrative. The headline mean includes all paired samples in this recording, including the initial press and settling.</p>
+<p>These offline traces estimate horizontal motion. They cannot establish physical touch latency or frame delivery. Source measurements are in <code>search-apple/drag</code> and its <code>repeat</code> folder. Previous build <code id=before></code>. Current build <code id=after></code>.</p>
+</details>
+</main>
+<script>
+// Per frame: ms, source frame, then center and width for SwiftUI and both Web builds.
+const {records,packages}=/*study*/;
+const $=id=>document.getElementById(id),chart=$('chart'),seek=$('seek'),take=$('take');
+const jumps=[...$('jumps').children],phaseNames=jumps.map(b=>b.textContent);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const colors=['#152c4d','#ac5414','#00766e'],names=['SwiftUI','Previous','Current'];
+const frames=()=>records[take.selectedIndex].frames;
+const fmt=n=>n==null?'—':n.toFixed(2);
+let metric=2,index=0,stops=[],plot,axis,timer=0,initial=true,image;
+$('before').textContent=packages[0];$('after').textContent=packages[1];
+records.forEach((_,i)=>take.add(new Option((i<2?'Original':'Repeat')+' · '+(i%2?'Faster':'Slower'),i)));
+function draw(){
+ const rows=frames(),w=chart.clientWidth,h=chart.clientHeight;
+ if(!w)return;
+ const left=34,right=w-16,top=23,bottom=h-26;
+ const low=metric===2?250:40,span=metric===2?300:100;
+ const x=t=>left+(right-left)*(t-rows[0][0])/(rows.at(-1)[0]-rows[0][0]);
+ const y=v=>bottom-(v-low)*(bottom-top)/span;
+ plot=x;axis=y;
+ const paired=rows.filter(r=>r[metric]!=null&&r[metric+2]!=null&&r[metric+4]!=null);
+ const err=(k,data=paired)=>data.reduce((s,r)=>s+Math.abs(r[metric+k]-r[metric]),0)/data.length;
+ const label=metric===2?'center':'width';
+ $('summary').textContent='Mean absolute '+label+' error · '+paired.length+' samples';
+ $('mean').innerHTML='<b style="color:'+colors[1]+'">'+fmt(err(2))+'</b> → <b style="color:'+colors[2]+'">'+fmt(err(4))+'</b> <span>pt</span>';
+ $('heading').textContent='Lens '+label+' (pt)';
+ const [start,reverse]=take.selectedIndex%2?[-440,-180]:[-880,-360];
+ $('caption').textContent='Mean absolute '+label+' error (pt) · '+take.selectedOptions[0].text;
+ $('schedule').textContent='Relative to inferred lift, the scheduled sweep toward Places starts at '+start+' ms and reverses at '+reverse+' ms. The buttons show the observed turn times. After lift includes the full settling motion.';
+ $('phases').innerHTML=[['Press and hold',-Infinity,start],['Outward',start,reverse],['Reverse',reverse,0],['After lift',0,Infinity]].map(([name,a,b])=>{
+   const samples=paired.filter(r=>r[0]>a&&r[0]<=b);
+   return '<tr><th scope=row>'+name+'</th><td>'+samples.length+'</td><td>'+fmt(err(2,samples))+'</td><td>'+fmt(err(4,samples))+'</td></tr>';
+ }).join('');
+ $('detail').textContent=(rows.length-paired.length)+' unpaired';
+ $('center').setAttribute('aria-pressed',metric===2);$('width').setAttribute('aria-pressed',metric===3);
+ let svg='';
+ const line=(a,b,c,d,stroke,attr='')=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+stroke+'" '+attr+'/>';
+ const txt=(x,y,label,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+label+'</text>';
+ rows.forEach((r,i)=>{
+   if(r[metric]!=null)return;
+   const a=(x(r[0])+x((rows[i-1]||r)[0]))/2,b=(x(r[0])+x((rows[i+1]||r)[0]))/2;
+   svg+='<rect fill="#e9edf3" x="'+a+'" y="'+top+'" width="'+(b-a)+'" height="'+(bottom-top)+'"/>';
+ });
+ for(let n=low;n<=low+span;n+=metric===2?50:20)svg+=line(left,y(n),right,y(n),'#e2e8f1')+txt(left-6,y(n)+4,n,'end');
+ const step=w<400?400:200;
+ for(let n=Math.ceil(rows[0][0]/step)*step;n<=rows.at(-1)[0];n+=step)svg+=txt(x(n),h-6,n);
+ for(let i=0;i<3;i++){
+   const a=x(rows[stops[i]][0]);
+   svg+=line(a,top,a,bottom,'#8c9db3','stroke-dasharray="3 4"');
+   if(w>=420||i===2)svg+=txt(a,top-7,phaseNames[i]);
+ }
+ for(const i of [1,0,2]){
+   let d='',start=true;
+   for(const p of rows){
+     const v=p[i*2+metric];
+     if(v==null){start=true;continue}
+     d+=(start?'M':'L')+x(p[0])+','+y(v);
+     start=false;
+   }
+   svg+='<path d="'+d+'" fill="none" stroke="'+colors[i]+'" stroke-width="'+(i===0?3.5:2.3)+'" '+(i===2?'stroke-dasharray="6 4"':'')+'/>';
+ }
+ chart.innerHTML=svg+'<g id="cursor"></g>';
+ show(index);
+}
+function show(i){
+ const rows=frames(),r=rows[i];
+ index=i;seek.max=rows.length-1;seek.value=i;
+ $('prev').disabled=!i;$('next').disabled=i===rows.length-1;
+ jumps.forEach((button,j)=>button.setAttribute('aria-pressed',i===stops[j]));
+ $('position').textContent=(r[0]>0?'+':'')+r[0].toFixed(1)+' ms';
+ seek.setAttribute('aria-valuetext',$('position').textContent+', SwiftUI '+fmt(r[metric])+' points, current '+fmt(r[metric+4])+' points');
+ $('frame').textContent=r[1]==null?'Web only':'Frame '+r[1];
+ const x=plot(r[0]);
+ $('cursor').innerHTML='<line x1="'+x+'" x2="'+x+'" y1="20" y2="'+(chart.clientHeight-25)+'" stroke="#6d82a0"/>'+[1,0,2].map(j=>r[j*2+metric]==null?'':'<circle cx="'+x+'" cy="'+axis(r[j*2+metric])+'" r="'+(j?4:6)+'" fill="'+colors[j]+'" stroke="white"/>').join('');
+ $('values').innerHTML='<div class=key><span>Points</span><span>Center</span><span>Width</span><span>Δ '+(metric===2?'center':'width')+'</span></div>'+names.map((name,j)=>{
+   const center=r[j*2+2],width=r[j*2+3],gap=j&&r[metric]!=null&&r[j*2+metric]!=null?r[j*2+metric]-r[metric]:null;
+   return '<div style="--c:'+colors[j]+'"><div class=cells><b><i></i>'+name+'</b><span>'+fmt(center)+'</span><span>'+fmt(width)+'</span><span>'+(gap>0?'+':'')+fmt(gap)+'</span></div><div class=line>'+(width?'<div style="left:'+(center-width/2-220)/3.6+'%;width:'+width/3.6+'%"><i></i></div>':'')+'</div></div>';
+ }).join('');
+ const phase=i<stops[0]?'Toward Listen':i===stops[0]?'Listen turn':i<stops[1]?'Toward Places':i===stops[1]?'Places turn':i<stops[2]?'Back to Saved':i===stops[2]?'Inferred lift':i===stops[3]?'Settled on Saved':'Settling on Saved';
+ $('note').textContent=phase+'  ·  Sample '+(i+1)+' of '+rows.length+(r[metric]==null?'  ·  No paired SwiftUI contour':reduce.matches?'  ·  Manual stepping':'  ·  ¼ speed');
+ if(image?.naturalWidth)$('native').getContext('2d').drawImage(image,0,i*60,590,60,0,0,590,60);
+}
+function stop(){clearTimeout(timer);timer=0;initial=false;$('play').textContent='Play'}
+function change(){
+ stop();initial=true;
+ const rows=frames(),lift=rows.findIndex(r=>r[0]===0);
+ const extreme=(start,sign)=>rows.reduce((best,r,i)=>i>=start&&i<lift&&r[2]!=null&&(best<0||sign*r[2]>sign*rows[best][2])?i:best,-1);
+ const listen=extreme(0,-1),places=extreme(listen,1);
+ stops=[listen,places,lift,rows.length-1];index=places;
+ jumps.forEach((button,i)=>{
+   const t=rows[stops[i]][0];
+   button.innerHTML=phaseNames[i]+'<small>'+(t>0?'+':'')+t+' ms</small>';
+ });
+ $('source').hidden=true;image=null;
+ const strip=records[take.selectedIndex].strip;
+ if(strip){
+   const pic=image=new Image();
+   pic.onload=()=>{if(pic===image){$('source').hidden=false;show(index)}};
+   pic.src=strip;
+ }
+ draw();
+}
+$('center').onclick=()=>{metric=2;draw()};$('width').onclick=()=>{metric=3;draw()};
+take.onchange=change;
+seek.oninput=()=>{stop();show(+seek.value)};
+$('prev').onclick=()=>{stop();show(index-1)};$('next').onclick=()=>{stop();show(index+1)};
+jumps.forEach((button,i)=>button.onclick=()=>{stop();show(stops[i])});
+$('play').onclick=()=>{
+ if(timer)return stop();
+ if(initial||index===frames().length-1)show(0);
+ initial=false;$('play').textContent='Pause';
+ function step(){
+   const rows=frames();
+   if(index===rows.length-1)return stop();
+   timer=setTimeout(()=>{show(index+1);step()},(rows[index+1][0]-rows[index][0])*4);
+ }
+ step();
+};
+function motion(){stop();$('play').hidden=reduce.matches;show(index)}
+reduce.onchange=motion;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+function grab(e){
+ stop();
+ const px=e.clientX-chart.getBoundingClientRect().left,dist=r=>Math.abs(plot(r[0])-px);
+ show(frames().reduce((best,r,i)=>dist(r)<dist(frames()[best])?i:best,0));
+}
+chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);grab(e)};
+chart.onpointermove=e=>{if(chart.hasPointerCapture(e.pointerId))grab(e)};
+$('play').hidden=reduce.matches;
+change();new ResizeObserver(draw).observe(chart);
+</script></html>
