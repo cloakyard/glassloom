@@ -1,6 +1,6 @@
 # Ubuntu ARM64 on a GNOME desktop
 
-Glassloom 0.3.0-dev.1, December 27, 2026. Ubuntu 26.10, kernel 7.3.0-23-generic aarch64, Mesa 26.2.4, GNOME Wayland with XWayland at 1×, 1280 × 800, system animations on. UTM 5.0.9 ran on an M2 Max with macOS 27.3.1. The pinned Linux ARM64 build container produced the development binaries. The guest ran the window and Vulkan probes. The 396 Rust tests passed in the container with the software flag both on and off.
+Glassloom 0.3.0-dev.1, December 27, 2026. Ubuntu 26.10, kernel 7.3.0-23-generic aarch64, Mesa 26.2.4, GNOME Wayland with XWayland at 1×, 1280 × 800, system animations on. UTM 5.0.9 ran on an M2 Max with macOS 27.3.1. The pinned Linux ARM64 build container produced the development binaries. The guest ran the window and Vulkan probes. The final 397 Rust tests passed in the container with the software flag both on and off.
 
 ## Driver selection and teardown
 
@@ -34,4 +34,21 @@ The normal bus had accessibility disabled. On this image the status object expos
 
 ```sh
 python3 scripts/verify-ubuntu-atspi.py evidence/interaction/ubuntu-arm/atspi.json
+```
+
+## Resting thumbs on white
+
+UTM keyboard and mouse input filtered Place Library to `la` (three matches) and selected Lagoon. Opening Settings, changing the profile to Field, turning previews off, choosing Large and clicking the 75% tick updated the main window. Closing Settings left the filter and Lagoon selection in place. This used the in-memory example settings.
+
+The slider's white resting cap had no visible top or bottom boundary. The same code now paints a soft shadow behind the slider and switch. It fades with the cap after the lens has sampled its backdrop. Increased contrast keeps its existing path.
+
+| [SwiftUI at 2×](../library-settings/light/swiftui/opened.png) | Ubuntu Wayland at 1× |
+| --- | --- |
+| Resting slider, initial profile | [Before](thumb-before.png) · [After](thumb-after.png) |
+| [Switch off, Large selected](../apple-27/settings/light-swiftui.png) | [After editing](settings-new.png) |
+
+The guest crops contain the 440 × 218 window body. The [comparison](../../../scripts/check-ubuntu-thumbs.py) aligns each window on the blue track. It compares mean RGB intensity in sixteen 6 × 1 pt strips outside the center of the resting slider, eight on each side vertically. Mean absolute error fell from **6.422 to 2.880** on a 0–255 scale. This measures one slider at 50% in light mode. The lower edge is still lighter than SwiftUI. The edited screenshot shows the switch and slider together. The SwiftUI slider there is lifted, so it is excluded from this score.
+
+```sh
+python3 scripts/check-ubuntu-thumbs.py
 ```
