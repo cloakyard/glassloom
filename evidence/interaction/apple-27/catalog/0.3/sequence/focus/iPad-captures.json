@@ -1,0 +1,76 @@
+{
+  "swiftTestSHA256": "0f05fd845538ffafc8420bcb729dcba576f822cf8658a9f97a55f1ef339892a9",
+  "earlierFolder": "catalog-iPad-p0wfac1l",
+  "folder": "catalog-iPad-aimao113",
+  "appearances": {
+    "light": {
+      "testFileImporter File picker.png": {
+        "skipped": 1,
+        "framePx": [
+          28.0,
+          92.0,
+          72.0,
+          72.0
+        ],
+        "contrast": [
+          238,
+          238
+        ],
+        "sha256": "40e0b00ab3a8b21ffc9a199bed36a0bfb2d47347e713a93fe8455580cd1235f1",
+        "earlierContrast": 244,
+        "earlierSHA256": "118e6b27b1577a301f9f2bb858fd184381a11a6646f03a032bbe55b6e918ec2b"
+      },
+      "testSharePreview Local preview.png": {
+        "skipped": 1,
+        "framePx": [
+          445.0,
+          1261.0,
+          750.0,
+          193.0
+        ],
+        "contrast": [
+          255,
+          255
+        ],
+        "sha256": "21292b025b6371d30fc0cdcd7a4e2a05c0b1ef66588bd41870aa42be418d398e",
+        "earlierContrast": 255,
+        "earlierSHA256": "48943bf832e6e217310f139070a6e36e543082414a31cd9c1a57867ffc7cbe0d"
+      }
+    },
+    "dark": {
+      "testFileImporter File picker.png": {
+        "skipped": 1,
+        "framePx": [
+          28.0,
+          92.0,
+          72.0,
+          72.0
+        ],
+        "contrast": [
+          227,
+          227
+        ],
+        "sha256": "f48516579acbb03c5fd24b562a045cc98cd0b1b2012e93bbe8a17659c039b62e",
+        "earlierContrast": 86,
+        "earlierSHA256": "c3496d49dd7cbe3544e5a900ad76117f4fae4c572bd594ca714ebaecaa587579"
+      },
+      "testSharePreview Local preview.png": {
+        "skipped": 1,
+        "framePx": [
+          445.0,
+          1261.0,
+          750.0,
+          193.0
+        ],
+        "contrast": [
+          255,
+          255
+        ],
+        "sha256": "4887bedb69c77f2be7478d47e9e168798c4bc82d77a296e38d3258b00eedd13d",
+        "earlierContrast": 0,
+        "earlierSHA256": "822c2c280c11bb235c10b52792d34a62afe7558d8e1aa7c427f6aa0289839c44"
+      }
+    }
+  },
+  "requiredContrast": 128
+}

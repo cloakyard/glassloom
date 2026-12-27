@@ -1,0 +1,159 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testFileImporter": {
+      "page": "formActions",
+      "targets": {
+        "fileImporter": "open and cancel the file picker without choosing a file"
+      }
+    },
+    "testSharePreview": {
+      "page": "sharing",
+      "targets": {
+        "ShareLink": "open the system share sheet and dismiss without choosing a recipient",
+        "SharePreview": "verify the preview title differs from the payload"
+      }
+    }
+  },
+  "modes": {
+    "light": {
+      "tests": {
+        "testFileImporter": "Passed",
+        "testSharePreview": "Passed"
+      },
+      "pages": {
+        "formActions": {
+          "scale": 2,
+          "reduceMotion": false,
+          "width": 820,
+          "platform": "iPadOS",
+          "reduceTransparency": false,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "light",
+          "increaseContrast": false,
+          "windowSample": 1,
+          "height": 1180,
+          "page": "formActions"
+        },
+        "sharing": {
+          "height": 1180,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "scale": 2,
+          "windowSample": 1,
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "page": "sharing",
+          "platform": "iPadOS",
+          "appearance": "light",
+          "width": 820
+        }
+      },
+      "conditions": {
+        "testFileImporter": {
+          "scale": 2,
+          "reduceMotion": false,
+          "width": 820,
+          "platform": "iPadOS",
+          "reduceTransparency": false,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "light",
+          "increaseContrast": false,
+          "windowSample": 1,
+          "height": 1180,
+          "page": "formActions"
+        },
+        "testSharePreview": {
+          "height": 1180,
+          "presented": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "scale": 2,
+          "windowSample": 1,
+          "increaseContrast": false,
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "page": "sharing",
+          "platform": "iPadOS",
+          "appearance": "light",
+          "width": 820
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    },
+    "dark": {
+      "tests": {
+        "testFileImporter": "Passed",
+        "testSharePreview": "Passed"
+      },
+      "pages": {
+        "formActions": {
+          "page": "formActions",
+          "platform": "iPadOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "dark",
+          "increaseContrast": false,
+          "windowSample": 1,
+          "presented": false,
+          "reduceTransparency": false,
+          "width": 820,
+          "height": 1180,
+          "scale": 2,
+          "reduceMotion": false
+        },
+        "sharing": {
+          "width": 820,
+          "height": 1180,
+          "presented": false,
+          "windowSample": 1,
+          "reduceTransparency": false,
+          "scale": 2,
+          "reduceMotion": false,
+          "page": "sharing",
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "platform": "iPadOS",
+          "appearance": "dark"
+        }
+      },
+      "conditions": {
+        "testFileImporter": {
+          "page": "formActions",
+          "platform": "iPadOS",
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "dark",
+          "increaseContrast": false,
+          "windowSample": 1,
+          "presented": false,
+          "reduceTransparency": false,
+          "width": 820,
+          "height": 1180,
+          "scale": 2,
+          "reduceMotion": false
+        },
+        "testSharePreview": {
+          "width": 820,
+          "height": 1180,
+          "presented": false,
+          "windowSample": 1,
+          "reduceTransparency": false,
+          "scale": 2,
+          "reduceMotion": false,
+          "page": "sharing",
+          "os": "Version 27.3 (Build 24C64)",
+          "increaseContrast": false,
+          "platform": "iPadOS",
+          "appearance": "dark"
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    }
+  }
+}

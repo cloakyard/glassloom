@@ -671,13 +671,13 @@ final class CatalogTests: XCTestCase {
         XCTAssertFalse(first.isHittable)
     }
 
-    func testFileImporter() {
+    func testFileImporter() throws {
         let app = launch("formActions")
         tap(app.buttons["Import notes"])
         // First launch starts the system file provider in a fresh simulator.
         let cancel = app.buttons["Cancel"].firstMatch
         XCTAssertTrue(cancel.waitForExistence(timeout: 25))
-        capture("File picker")
+        try captureSettled("File picker", checking: (cancel, app.frame.width))
         cancel.tap()
         require(app.staticTexts["Cancelled 1"])
         XCTAssertTrue(cancel.waitForNonExistence(timeout: 4))
@@ -1114,7 +1114,7 @@ final class CatalogTests: XCTestCase {
         XCTAssertLessThan(interior, 2)
     }
 
-    func testSharePreview() {
+    func testSharePreview() throws {
         let app = launch("sharing")
         tap(app.buttons["Share route"])
         let preview = app.navigationBars["Blue inlet"].firstMatch
@@ -1122,7 +1122,7 @@ final class CatalogTests: XCTestCase {
         require(labeled("Blue inlet", in: app))
         let outside = app.otherElements["PopoverDismissRegion"].firstMatch
         require(outside)
-        capture("Local preview")
+        try captureSettled("Local preview", checking: (preview, app.frame.width))
         outside.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.15)).tap()
         XCTAssertTrue(preview.waitForNonExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Share route"].isHittable)
@@ -1142,15 +1142,25 @@ final class CatalogTests: XCTestCase {
         }
     }
 
-    // The accessibility tree can precede the document presentation by
-    // several frames. Only wait for pixels on these untimed stills. Never
-    // replay input or add a delay to gesture measurements.
-    private func captureDocument(_ name: String) throws {
+    // The accessibility tree can precede presentation by several frames.
+    // Require two stable, nonblank previews for these untimed stills. A
+    // sheet also needs visible ink in its own header or button, since the
+    // presenting view alone can already have substantial contrast.
+    private func captureSettled(_ name: String,
+                                checking landmark: (element: XCUIElement, screenWidth: CGFloat)? = nil) throws {
         let context = try XCTUnwrap(CGContext(data: nil, width: 128, height: 160,
                                               bitsPerComponent: 8, bytesPerRow: 128,
                                               space: CGColorSpaceCreateDeviceGray(),
                                               bitmapInfo: CGImageAlphaInfo.none.rawValue))
         context.interpolationQuality = .high
+        func sample(_ image: CGImage) throws -> [UInt8] {
+            context.draw(image, in: CGRect(x: 0, y: 0, width: 128, height: 160))
+            let data = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
+            return Array(UnsafeBufferPointer(start: data, count: 128 * 160))
+        }
+        func contrast(_ values: [UInt8]) -> Int {
+            Int(values.max() ?? 0) - Int(values.min() ?? 0)
+        }
         let deadline = ProcessInfo.processInfo.systemUptime + 5
         var previous: [UInt8]?
         var skipped = 0
@@ -1159,12 +1169,22 @@ final class CatalogTests: XCTestCase {
             let pixels = try XCTUnwrap(image.image.cgImage)
             let bounds = CGRect(x: 0, y: 0, width: pixels.width, height: pixels.height)
             let body = try XCTUnwrap(pixels.cropping(to: bounds.insetBy(dx: 0, dy: bounds.height * 0.1)))
-            context.draw(body, in: CGRect(x: 0, y: 0, width: 128, height: 160))
-            let data = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
-            let values = Array(UnsafeBufferPointer(start: data, count: 128 * 160))
-            if Int(values.max() ?? 0) - Int(values.min() ?? 0) >= 20 {
+            let values = try sample(body)
+            var visible = contrast(values) >= 20
+            if let landmark {
+                let scale = bounds.width / landmark.screenWidth
+                let frame = landmark.element.frame.applying(CGAffineTransform(scaleX: scale, y: scale))
+                let patch = bounds.contains(frame) && !frame.isEmpty ? pixels.cropping(to: frame) : nil
+                let span = try patch.map { try contrast(sample($0)) } ?? 0
+                print("Presentation \(name) frame \(frame), contrast \(span)")
+                // The presenting form alone reached 86 levels under the picker
+                // close button. Its settled glyph exceeded 220 in both themes.
+                visible = visible && span >= 128
+            }
+            if visible {
                 if let previous, zip(values, previous).allSatisfy({ abs(Int($0) - Int($1)) <= 6 }) {
-                    print("Document capture \(name) skipped \(skipped) frames")
+                    let kind = landmark == nil ? "Document" : "Presentation"
+                    print("\(kind) capture \(name) skipped \(skipped) frames")
                     attach(image, name)
                     return
                 }
@@ -1175,24 +1195,24 @@ final class CatalogTests: XCTestCase {
             skipped += 1
             Thread.sleep(forTimeInterval: 0.08)
         } while ProcessInfo.processInfo.systemUptime < deadline
-        XCTFail("Document view did not settle for \(name)")
+        XCTFail("No stable visible content for \(name)")
     }
 
     func testDocumentScene() throws {
         let app = launch("documentGroup")
         XCTAssertTrue(app.staticTexts["Route notes"].firstMatch.waitForExistence(timeout: 20))
-        try captureDocument("Document browser")
+        try captureSettled("Document browser")
         let candidates = app.buttons.matching(NSPredicate(format: "label == 'Create route'"))
         // Ignore the narrow duplicate outside the active browser.
         let action = try XCTUnwrap(candidates.allElementsBoundByIndex.first { $0.frame.width > app.frame.width / 2 })
         let point = CGVector(dx: action.frame.midX, dy: action.frame.midY)
         app.coordinate(withNormalizedOffset: .zero).withOffset(point).tap()
         XCTAssertTrue(app.staticTexts["Route Lagoon"].waitForExistence(timeout: 20))
-        try captureDocument("Initial document")
+        try captureSettled("Initial document")
         tap(app.buttons["Change route"])
         require(app.staticTexts["Route Pine"])
         XCTAssertFalse(app.staticTexts["Route Lagoon"].exists)
-        try captureDocument("Changed document")
+        try captureSettled("Changed document")
     }
 
     func testDocumentPreparation() throws {
@@ -1203,13 +1223,13 @@ final class CatalogTests: XCTestCase {
         let candidates = app.buttons.matching(NSPredicate(format: "label == 'New trip'"))
         let action = try XCTUnwrap(candidates.allElementsBoundByIndex.first { $0.frame.width > app.frame.width / 2 })
         require(app.staticTexts["Attempts 0"])
-        try captureDocument("Document launch")
+        try captureSettled("Document launch")
         let point = CGVector(dx: action.frame.midX, dy: action.frame.midY)
         app.coordinate(withNormalizedOffset: .zero).withOffset(point).tap()
         require(app.staticTexts["Attempts 1"])
         XCTAssertFalse(app.staticTexts["Unexpected document"].exists)
         XCTAssertTrue(action.isHittable)
-        try captureDocument("Cancelled preparation")
+        try captureSettled("Cancelled preparation")
     }
 
     func testShortcuts() {
