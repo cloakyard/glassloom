@@ -100,3 +100,41 @@ binding disturbances. The direct opaque path uses a triangle for presentation
 but still blits the earlier layer into the snapshot. That copy is a candidate
 for investigation. The untraced end-of-pass error cannot identify the
 operation or establish a driver cause. This remains open.
+
+## Tiled copies for overlapping opaque lenses
+
+The WebGL 2 comparison above reproduced the feedback warning again on
+macOS 27.3.1 (26C91), Chromium 161.0.8219.4 with SwiftShader. The input
+was a scripted overlap and artwork sequence, including a moving upper
+lens. No physical gestures were involved.
+
+| Modules used for fresh and cached rendering | Isolated checks | Observation |
+| --- | --- | --- |
+| Both `glassloom-bb95361519b2b609` | 5 of 6 passed | The third run failed on reference frame 62 without tracing |
+| Both `glassloom-d6ff3f3e540270cb` | 6 of 6 passed | Each matched all 150 frames |
+| Previous reference, revised cache | 3 of 3 passed | All 450 frames matched byte for byte |
+
+Each group included two traced runs. The comparisons used the original
+[backdrop replay](../../../site/scripts/check-backdrop-reuse.mjs) with
+12 cycles each of rotation, panel, tab and page restoration. For the
+mixed check each surface imported its own renderer and used the same
+verified shader. These small runs cannot estimate a failure rate.
+
+The [renderer](../../../ports/web/webgl.mjs) now copies lower writes
+through one reusable 128 × 128 tile. The existing presentation shader
+reverses the rows into the snapshot. Eight fresh overlap frames added
+24 small draws. The cached drag still needed eight lens draws, eight
+presentations and no copies, repaints or uploads. The tile requests
+48 KiB for RGB8 or 64 KiB when the supplied canvas has alpha. With the
+opaque pair, the [memory check](../../../site/scripts/measure-recovery.mjs)
+counted 758,604 texture bytes and 512 buffer bytes when active and after
+each restoration, and zero of both after suspension and destruction.
+These counts exclude driver padding and the browser's display buffers.
+
+The updated replay requires zero framebuffer blits throughout the direct
+scene. It also compares the snapshot against a separate lower-only draw
+at 259 × 131 in both alpha modes. All rows matched, including the three
+remaining columns and rows at the edges of six tiles. Run
+`node site/scripts/test-web-consumer.mjs --webgl-reuse` to repeat the checks.
+The fallback and error reporting stay enabled. The original driver cause,
+other paths that use blits and physical GPUs still need separate validation.

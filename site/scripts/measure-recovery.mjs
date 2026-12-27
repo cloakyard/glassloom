@@ -22,13 +22,13 @@ async function processMemory(session) {
   return totals;
 }
 
-// This replay uses single-sampled RGBA8 or BGRA8 images. Account for
-// every mip, including odd dimensions. No swapchain or driver padding.
+// Single-sampled RGBA8 or BGRA8 images, plus RGB8 for an opaque WebGL
+// copy tile. Count each mip. Exclude the swapchain and driver padding.
 function installMeter(gl) {
-  function textureBytes(width,height,levels) {
+  function textureBytes(width,height,levels,channels = 4) {
     let bytes = 0;
     for (let level = 0; level < levels; level++) {
-      bytes += 4 * Math.max(1,width >> level) * Math.max(1,height >> level);
+      bytes += channels * Math.max(1,width >> level) * Math.max(1,height >> level);
     }
     return bytes;
   }
@@ -55,7 +55,8 @@ function installMeter(gl) {
       };
     }
     watch("bufferData",proto.UNIFORM_BUFFER_BINDING,(_target,size) => size);
-    watch("texStorage2D",proto.TEXTURE_BINDING_2D,(_target,levels,_format,w,h) => textureBytes(w,h,levels));
+    watch("texStorage2D",proto.TEXTURE_BINDING_2D,(_target,levels,format,w,h) =>
+      textureBytes(w,h,levels,format === proto.RGB8 ? 3 : 4));
     watch("texImage2D",proto.TEXTURE_BINDING_2D,(_target,_level,_internal,_format,_type,source) =>
       textureBytes(source.width,source.height,1));
   }

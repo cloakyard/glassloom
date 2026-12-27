@@ -112,7 +112,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
         const gl = backend === "WebGL 2";
         const trace = window.webglCopies;
         if (gl) Object.defineProperty(navigator, "gpu", {value:undefined});
-        let work, opaque = false, resumes = 0, tabRestores = 0, pageRestores = 0, rotations = 0;
+        let work, blits = 0, opaque = false, resumes = 0, tabRestores = 0, pageRestores = 0, rotations = 0;
         // Count explicitly owned resources, excluding the browser's
         // swapchain. Keep the original handles until release to detect
         // missing cleanup even when garbage collection would mask it.
@@ -158,9 +158,18 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           count(WebGL2RenderingContext.prototype, "texImage2D", "definitions");
           count(WebGL2RenderingContext.prototype, "generateMipmap", "filters");
           const proto = WebGL2RenderingContext.prototype, blit = proto.blitFramebuffer;
-          // A direct frame starts with one full-canvas draw. All lens and
-          // artwork draws have a scissor. Track both without polling GL.
-          const clipped = new WeakSet();
+          // Direct frames have a full-canvas presentation, scissored lenses
+          // and artwork, and small copies into the snapshot. Track the work
+          // separately without adding synchronous binding queries.
+          const clipped = new WeakSet(), offscreen = new WeakSet();
+          const bind = proto.bindFramebuffer;
+          proto.bindFramebuffer = function(target,fb) {
+            if (target !== this.READ_FRAMEBUFFER) {
+              if (fb) offscreen.add(this);
+              else offscreen.delete(this);
+            }
+            return bind.call(this,target,fb);
+          };
           for (const op of ["enable","disable"]) {
             const original = proto[op];
             proto[op] = function(cap) {
@@ -174,12 +183,14 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           const draw = proto.drawArrays;
           proto.drawArrays = function(...args) {
             if (work && "draws" in work) {
-              if (clipped.has(this)) work.draws++;
+              if (offscreen.has(this)) work.tileDraws = (work.tileDraws ?? 0) + 1;
+              else if (clipped.has(this)) work.draws++;
               else work.presentations = (work.presentations ?? 0)+1;
             }
             return draw.apply(this,args);
           };
           proto.blitFramebuffer = function (...args) {
+            blits++;
             // The final screen blit flips Y. Only count restores into the working texture.
             if (work && "restoredPixels" in work && args[5] < args[7]) {
               work.restoredPixels += (args[2]-args[0]) * (args[3]-args[1]);
@@ -203,6 +214,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
         const create = owner[allocate];
         owner[allocate] = function(...args) {
           if (allocations) allocations.push(gl ? args[1] : args[0].mipLevelCount);
+          if (gl && work?.storage) work.storage.push(args.slice(1));
           return create.apply(this, args);
         };
         const reference = [];
@@ -794,6 +806,60 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           const {openWebGLRenderer} = await import(new URL("./webgl.mjs",new URL(src,location.href)));
           const changed = await openWebGLRenderer(document.createElement("canvas"), await loadShader() + "\n");
           if (changed.reason !== "webgl-source") throw Error("Accepted a changed shader after WebGL restore");
+
+          // Independently compare the lower canvas to the actual snapshot.
+          // A fresh-vs-cached comparison alone can miss a shared row flip,
+          // stale edge texels or loss of alpha on a host-supplied context.
+          for (const alpha of [false,true]) {
+            const canvas = document.createElement("canvas");
+            const ctx = canvas.getContext("webgl2",{alpha,antialias:false});
+            const {renderer} = await openWebGLRenderer(canvas,loadShader,undefined,false,ctx);
+            const source = document.createElement("canvas"), image = document.createElement("canvas");
+            const w = source.width = image.width = 259, h = source.height = image.height = 131;
+            source.getContext("2d").clearRect(0,0,w,h);
+            const ink = image.getContext("2d");
+            const gradient = ink.createLinearGradient(0,0,w,h);
+            gradient.addColorStop(0,"#ff000040");
+            gradient.addColorStop(1,"#0000ffc0");
+            ink.fillStyle = gradient;
+            ink.fillRect(0,0,w,h);
+            const lower = {x:0,y:0,width:w,height:h,radius:8,foreground:image,foregroundOnly:true};
+            const upper = {x:75,y:43,width:130,height:56,radius:20};
+            const read = () => {
+              const pixels = new Uint8Array(w*h*4);
+              ctx.readPixels(0,0,w,h,ctx.RGBA,ctx.UNSIGNED_BYTE,pixels);
+              return pixels;
+            };
+            renderer.draw(source,[lower]);
+            const expected = read(), single = textures();
+            if (expected[0] === expected.at(-4) || (expected[3] < 255) !== alpha)
+              throw Error("Missing edge or alpha contrast in the tile fixture");
+            work = {draws:0,storage:[]};
+            renderer.draw(source,[lower,upper]);
+            const frames = [...live].filter(([,type]) => type === "Framebuffer");
+            if (frames.length !== 1 || textures() !== single + 1 || work.tileDraws !== 6)
+              throw Error("Expected six bounded copies through one reusable texture");
+            const storage = work.storage.filter(([levels,format,w,h]) =>
+              levels === 1 && format === (alpha ? ctx.RGBA8 : ctx.RGB8) && w === 128 && h === 128);
+            if (storage.length !== 1) throw Error("Unexpected copy tile storage");
+            work = null;
+            ctx.bindFramebuffer(ctx.READ_FRAMEBUFFER,frames[0][0]);
+            const actual = read();
+            ctx.bindFramebuffer(ctx.READ_FRAMEBUFFER,null);
+            if (ctx.getError()) throw Error("Failed to read tiled snapshot");
+            const stride = w * 4;
+            for (let y = 0; y < h; y++) {
+              const row = actual.subarray(y*stride,(y+1)*stride);
+              const start = (h-1-y)*stride;
+              if (row.some((v,i) => v !== expected[start+i]))
+                throw Error("Incorrect snapshot at row "+y+", alpha="+alpha);
+            }
+            renderer.draw(source,[lower]);
+            if (textures() !== single) throw Error("Retained a copy tile without overlap");
+            renderer.destroy();
+            if (live.size) throw Error("Leaked tile fixture resources");
+          }
+          if (blits) throw Error("Unexpected framebuffer blit on a direct WebGL surface");
         }
         if (!reference[0].some((v,i) => v !== reference[4][i])) throw new Error("Clear and Frosted were identical");
         return {frames:reference.length,errors,resumes,tabRestores,pageRestores,rotations,growth:cached.growth,baseline:fresh.sweep,reused:cached.sweep,
@@ -828,6 +894,12 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
       assert.deepEqual(result.deeper.reused, {paints:0,uploads:0,filters:1}, backend + " failed to extend the blur");
       assert.equal(result.overlap.baseline.uploads, 8);
       assert(result.overlap.baseline.draws >= 16);
+      if (!gpu) {
+        assert.equal(result.overlap.baseline.draws,16);
+        assert.equal(result.overlap.baseline.tileDraws,24);
+        assert.equal(result.artwork.baseline.draws,32);
+        assert.equal(result.artwork.baseline.tileDraws,16);
+      }
       const presentations = gpu ? {} : {presentations:8};
       assert.deepEqual(result.overlap.reused, {paints:0,uploads:0,draws:8,...presentations}, backend + " repeated lower layers");
       assert.equal(result.artwork.baseline.uploads, 24);

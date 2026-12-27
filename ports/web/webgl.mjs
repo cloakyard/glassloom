@@ -26,9 +26,10 @@ void main() {
 const backdrop = `#version 300 es
 precision highp float;
 uniform highp sampler2D source;
+uniform highp ivec2 origin;
 out vec4 color;
 void main() {
-  ivec2 p = ivec2(gl_FragCoord.xy);
+  ivec2 p = ivec2(gl_FragCoord.xy) - origin;
   p.y = textureSize(source, 0).y - 1 - p.y;
   color = texelFetch(source, p, 0);
 }`;
@@ -146,11 +147,12 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
   const releaseImage = entry => gl.deleteTexture(entry.handle);
   let capacity = 0, bound = -1;
   let glass, ink, copy, box, uniforms, frame, target, snapshot, artwork;
+  let tile, copyOrigin;
   let glassHeight, inkHeight, lastHeight = 0;
   let snapshotFrame, retained, filteredDepth = 0, capacityLevels = 0;
   // On a reduced-density retry keep inter-layer copies off the system
   // framebuffer. Some mobile drivers reject the flipped read from it even
-  // at 1x. The normal path still uses just the snapshot and the canvas.
+  // at 1x. The normal overlay still uses just the snapshot and the canvas.
   let fullOverlay = overlay && lowMemory;
   let verifyRecovery = lowMemory;
   const damage = [];
@@ -202,8 +204,9 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     retained = undefined;
     damage.length = 0;
     gl.deleteTexture(snapshot);
+    gl.deleteTexture(tile);
     gl.deleteTexture(artwork?.handle);
-    snapshotFrame = snapshot = artwork = undefined;
+    snapshotFrame = snapshot = tile = artwork = undefined;
     capacityLevels = filteredDepth = 0;
   }
   function destroy() {
@@ -225,7 +228,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
       throw new UnsupportedPass(message);
     throw new Error(message);
   }
-  function texture(levels) {
+  function texture(levels, w = width, h = height, format = gl.RGBA8) {
     const handle = gl.createTexture();
     if (!handle) throw new Error("Cannot allocate glass texture");
     gl.bindTexture(tex, handle);
@@ -235,7 +238,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     gl.texParameteri(tex, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     if (levels) {
       gl.texParameteri(tex, gl.TEXTURE_MAX_LEVEL, levels - 1);
-      gl.texStorage2D(tex, levels, gl.RGBA8, width, height);
+      gl.texStorage2D(tex, levels, format, w, h);
     }
     return handle;
   }
@@ -332,9 +335,42 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
   function present({x, y, width:w, height:h}) {
     gl.blitFramebuffer(x, y, x+w, y+h, x, height-y, x+w, height-y-h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
   }
+  // A flipped canvas-to-snapshot blit can trigger Chromium's feedback
+  // check even with separate bindings. Reuse one small texture and the
+  // presentation shader. Never sample the attached snapshot while writing.
+  function copyTiles(updates) {
+    const side = 128;
+    // WebGL cannot copy an RGB default framebuffer into RGBA storage.
+    // A canvas supplied with alpha enabled still needs all four channels.
+    tile ??= texture(1, side, side, gl.getContextAttributes()?.alpha === false ? gl.RGB8 : gl.RGBA8);
+    gl.bindTexture(tex, tile);
+    bindSnapshot(gl.DRAW_FRAMEBUFFER);
+    gl.useProgram(copy);
+    for (const rect of updates) {
+      const right = rect.x + rect.width, bottom = rect.y + rect.height;
+      for (let y = rect.y; y < bottom; y += side) {
+        const h = Math.min(side, bottom - y);
+        for (let x = rect.x; x < right; x += side) {
+          const w = Math.min(side, right - x);
+          // Align a partial tile with its top edge. Only these newly
+          // copied texels can be reached inside the destination scissor.
+          gl.copyTexSubImage2D(tex, 0, 0, side - h, x, height - y - h, w, h);
+          gl.scissor(x, y, w, h);
+          gl.uniform2i(copyOrigin, x, y);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+      }
+    }
+    gl.uniform2i(copyOrigin, 0, 0);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+    gl.bindTexture(tex, snapshot);
+    gl.useProgram(glass);
+  }
   function updateSnapshot(updates, direct) {
     if (!updates.length) return;
-    if (direct) {
+    if (direct && !overlay) {
+      copyTiles(updates);
+    } else if (direct) {
       // Canvas rows run bottom-first. Flip the previous batch's writes
       // back into the snapshot without allocating an intermediate frame.
       // A blit obeys the last draw scissor, which can belong to a sibling.
@@ -470,6 +506,10 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     const last = batches.at(-1);
     const direct = !fullOverlay && batches.every(batch =>
       (retained?.reuse && batch !== last) || batch.layers.every(layer => layer.values[15] <= 1));
+    if (tile && (!direct || batches.length < 2)) {
+      gl.deleteTexture(tile);
+      tile = undefined;
+    }
     const coldTarget = !target;
     prepareTarget(direct);
     if (depth + 1 > capacityLevels) growSnapshot(depth + 1, direct);
@@ -620,7 +660,10 @@ async function initialize(gl, canvas, overlay, signal, standalone, lowMemory) {
     if (warmCopy && extension) await waitForLink(gl, copy, extension, request);
     request?.throwIfAborted();
     checkLink(gl, glass, "glass");
-    if (warmCopy) checkLink(gl, copy, "backdrop");
+    if (warmCopy) {
+      checkLink(gl, copy, "backdrop");
+      copyOrigin = gl.getUniformLocation(copy, "origin");
+    }
     glassHeight = gl.getUniformLocation(glass, "canvasHeight");
     lastHeight = 0;
     const index = gl.getUniformBlockIndex(glass, "GlassParameters");
