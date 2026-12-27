@@ -1,0 +1,42 @@
+---
+import {readFile} from "node:fs/promises";
+import SocialImage from "../../components/SocialImage.astro";
+import "../../../../ports/web/layout.css";
+import "../../../../ports/web/editor.css";
+import "../../../../ports/web/commands.css";
+
+// Keep the hosted example and the distributable HTML on the same markup.
+const template = await readFile("../ports/web/example/explore.html", "utf8");
+const [, style, body] = template.match(/(<style>[\s\S]*?<\/style>)\s*<\/head>\s*<body>([\s\S]*?)<script type="module">/)!;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const title = "Coastline · Glassloom";
+const description = "Drag across the tabs, open Places or expand Search to find a walk along the coast.";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <link rel="canonical" href={canonical} />
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Glassloom" />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <SocialImage />
+    <Fragment set:html={style} />
+  </head>
+  <body>
+    <Fragment set:html={body} />
+    <script>
+      import {mountCoast} from "../../../../ports/web/example/explore.mjs";
+      import shader from "../../../../shaders/glass.wgsl?raw";
+      mountCoast(document.getElementById("coast"), shader);
+    </script>
+  </body>
+</html>

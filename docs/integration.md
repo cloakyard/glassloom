@@ -217,7 +217,7 @@ node ports/web/build.mjs ../glassloom-web
 cd ../glassloom-web
 ```
 
-Both paths give you `editor.html`, `create-react.mjs` and a versioned `glassloom-<hash>` directory. If you only see the slider and GPU check, check that you used the development build. Keep the JS, CSS and shader together when updating.
+Both paths give you `explore.html`, `editor.html`, `create-react.mjs` and a versioned `glassloom-<hash>` directory. If you only see the slider and GPU check, check that you used the development build. Keep the JS, CSS and shader together when updating.
 
 - **Plain Web** — In `glassloom-web`, run `python3 -m http.server 8080 --bind 127.0.0.1` (Windows uses `py -3` in place of `python3`). Open [Field Notes](http://127.0.0.1:8080/editor.html) and [check editing and touch](#try-the-editor-on-dev).
 - **React** — Skip the Python server and [create a Vite app](#try-the-react-editor-on-dev) from the same folder.
@@ -736,6 +736,39 @@ Open **All sections** with the search button, Ctrl+K or ⌘K. Search for **Type*
 Choose **Background** and select a local JPEG, PNG or WebP photo. Compare Liquid Glass with **Solid controls**, then choose **Remove** to return to the landscape. The photo stays on this device. **Save text** downloads only the title and note.
 
 The sidebar and inspector need only `editor.css`. For the tab dock, load `layout.css` first. Keep both beside their matching JS and shader. Follow the [sidebar, inspector and privacy guide](https://github.com/cloakyard/glassloom/blob/dev/ports/web/README.md#bring-the-editor-controls-into-an-app).
+
+### Expand Search from the tab bar
+
+Try [Coastline](../site/src/pages/showcase/explore.astro) or open [explore.html](http://127.0.0.1:8080/explore.html) from the [development Web package](#get-the-development-web-package). Drag from Guide to Route and lift. Choose Search. The tabs fold into the Route symbol. Tap the field to expand it across the available width. Type **lake** and choose Lake Cove to return to Route. Open **Places**, slide to another stop and lift.
+
+At a bar width of 700 CSS pixels or more, Search moves to the trailing edge of the upper toolbar. Tap it again to edit. Tap the artwork to dismiss the keyboard and keep Search selected. Close or Escape brings the tabs back with your query intact. The example leaves the query in your own search input.
+
+Load `layout.css` before `editor.css`. Copy the `.bar` markup from `explore.html`, including the corresponding tab panels elsewhere in the page. Keep the search input mounted. Give each of the three buttons a single `span` for its face and a localized accessible name. Import `mountTabDock`, `mountTabSearch` and `mountSurface` from the same versioned `index.mjs`.
+
+```js
+function attachSearch(app, options, onChange) {
+  let surface
+  const invalidate = () => surface?.invalidate()
+  const dock = mountTabDock(app.querySelector(".tabs"), {
+    adaptive: {container: app, invalidate}
+  })
+  const search = mountTabSearch(app.querySelector(".bar"), dock, {
+    invalidate, onChange, activation: "select"
+  })
+  surface = mountSurface({
+    ...options, layers: [...(options.layers ?? []), ...search.layers]
+  })
+  return () => {
+    surface.destroy()
+    search.destroy()
+    dock.destroy()
+  }
+}
+```
+
+Pass the full app container and the same surface options used for [tab motion](#tune-web-tab-motion). The search layers include the dock and lens. Use `onChange(stage)` to show results for `"selected"` and `"editing"`, and restore the panel for `"tabs"`. Update the results on the input’s own events. Skip submissions during text composition.
+
+For one tap into editing, set `activation: "focus"`. To keep the compact presentation on a wide display, use `layout: "compact"` and place the bar at the bottom of your own layout. The default follows the width of the bar. Use `spring: {duration: 0}` for instant movement. Reduce Motion also settles the transitions immediately.
 
 ### Tune Web tab motion
 
@@ -1782,6 +1815,10 @@ The [two-tab example](../crates/glassloom/examples/navigation/scene.rs) keeps th
 In [0.3 from source](#try-glassloom-03), both desktop tab layouts use `GlassTabLens`. Drag across unequal labels to see the lens resize. Slide a finger past either end and the bar stretches toward it, then compresses on return. The page changes only on release over a tab. A gap or cancellation returns the lens to the host selection.
 
 Leave the lens unset for automatic sizing. A mouse adds 3 points per edge and magnifies the label under the center up to 1.14×. The label returns to its normal size at the tab boundary. A steady touch adds up to 11 points on each side and 10 points above and below, with up to 1.17× magnification. On small tabs each side is limited to one sixth of the width and each vertical inset to one third of the height. Hit targets stay fixed.
+
+Choose the response separately from the input device. `GlassTabMotion::Automatic` follows the device on each press. Set `.tab_motion(GlassTabMotion::Touch)` on `GlassTabView` to give a mouse or trackpad the elastic touch response. Choose `GlassTabMotion::Pointer` for closer tracking on every device. Both the flat row and the sectioned dock keep the original hit targets and cancellation rules. Reduce Motion takes precedence.
+
+From a [desktop checkout](#try-glassloom-03), run `cargo run --locked -p glassloom --example atlas -- --touch-motion` on Mac. Hold Notes, slide across Weather, reverse over Route and release. Repeat with `--pointer-motion` to compare.
 
 Use `.tab_lens(GlassTabLens { magnification: 1.10, ..Default::default() })` to set one size and timing for both input methods. Passing `GlassTabLens::default()` explicitly adds 21% to the width and 37% to the height with a 350 ms spring period. Set `duration` to `Duration::ZERO` for instant placement. The [Web equivalent](../ports/web/README.md#magnify-labels-under-a-moving-tab) uses two layers on one surface.
 

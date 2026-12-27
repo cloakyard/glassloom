@@ -20,11 +20,13 @@
 
 Glassloom is a Rust UI library for GPUI. A glass surface samples the content behind it as you scroll or drag. Lines bend at the rim, the backdrop softens, and the text and controls above it stay sharp.
 
-**0.3.0-dev.1 is the current development build.** [Try it from source](docs/integration.md#try-glassloom-03) for adaptive label contrast, field styling, touch menus, adjustable tab motion and [slider pickup and momentum](docs/integration.md#add-a-glass-slider). The [development Web package](docs/integration.md#get-the-development-web-package) includes Field Notes and a [React 19 starter](ports/web/README.md#try-the-react-editor).
+**0.3.0-dev.1 is the current development build.** [Try it from source](docs/integration.md#try-glassloom-03) for adaptive label contrast, field styling, touch menus, adjustable tab motion and [slider pickup and momentum](docs/integration.md#add-a-glass-slider). The [development Web package](docs/integration.md#get-the-development-web-package) includes [Coastline’s expanding Search](docs/integration.md#expand-search-from-the-tab-bar), Field Notes and a [React 19 starter](ports/web/README.md#try-the-react-editor).
 
 **0.2 is the published version.** [Install with Cargo](#start-a-desktop-app) or [download the Web preview](docs/integration.md#run-the-packaged-slider). If you share glass profiles between versions, [keep the original file](docs/integration.md#share-profiles-between-02-and-03).
 
 [Play Orbit offline](site/orbit/README.md) · [Watch the 44-second film](https://glassloom.cloakyard.com/#film) · [18-second vertical cut](https://github.com/cloakyard/glassloom/raw/refs/heads/dev/artwork/film/vertical.mp4) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Documentation](https://glassloom.cloakyard.com/docs/)
+
+The [top priority for 0.3](docs/roadmap.md#interaction-convergence-for-03) is consistent movement and feedback across touch, pen, mouse and keyboard.
 
 ### How close is it to macOS Liquid Glass?
 
@@ -106,7 +108,7 @@ node ports/web/build.mjs ../glassloom-web
 python3 -m http.server 8080 --bind 127.0.0.1 --directory ../glassloom-web
 ```
 
-Open [Field Notes](http://127.0.0.1:8080/editor.html) or [start the React editor](docs/integration.md#try-the-react-editor-on-dev) from the generated folder. [Integrate the browser module](ports/web/README.md#build-a-standalone-app) with your own artwork.
+Open [Coastline](http://127.0.0.1:8080/explore.html), try [Field Notes](http://127.0.0.1:8080/editor.html) or [start the React editor](docs/integration.md#try-the-react-editor-on-dev) from the generated folder. [Integrate the browser module](ports/web/README.md#build-a-standalone-app) with your own artwork.
 
 ### Start a desktop app
 

@@ -324,6 +324,8 @@ async function checkShell(page, route, width, textSize) {
     assert.equal(await web.locator('a[href="/showcase/search/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/splits/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/atlas/"]').count(), 1);
+    assert.equal(await web.locator('a[href="/showcase/explore/"]').count(), 1);
+    assert.equal(await page.locator("#interaction-convergence-for-03").count(), 1);
     assert.equal(await web.locator('a[href="/showcase/table/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/almanac/"]').count(), 1);
     assert.equal(await web.locator('a[href="/showcase/daybreak/"]').count(), 1);
@@ -720,6 +722,7 @@ async function checkShell(page, route, width, textSize) {
       return;
     }
     if (route === "/showcase/") {
+      assert.equal(await page.locator('main a[href="/showcase/explore/"]').count(), 1);
       assert.equal(await page.locator("main details, main summary").count(), 0);
       assert.equal(await page.locator(".highlight video:visible").count(), 4);
     } else {
@@ -791,6 +794,36 @@ async function checkLibrarySpeech(page) {
   assert(await study.locator("audio").evaluateAll(items => items.every(a => a.paused)));
 }
 
+// Coastline fills its own viewport. Exercise the linked app outside
+// checkShell, which expects the site's persistent navigation and footer.
+async function checkCoastline(page) {
+  const {width,height}=page.viewportSize();
+  try {
+    for (const span of [320,402,700,820]) {
+      await page.setViewportSize({width:span,height:span>=700 ? 1180 : 874});
+      await page.goto(new URL("/showcase/explore/",origin).href);
+      const bar=page.locator("[data-gl-tab-search]");
+      await bar.waitFor();
+      const button=name=>page.getByRole("button",{name,exact:true});
+      await page.getByRole("tab",{name:"Route"}).click();
+      await button("Places").click();
+      await page.getByRole("menuitem",{name:"Sunset Bay"}).click();
+      assert.equal(await page.locator("h1").innerText(),"Sunset Bay");
+      await button("Search").click();
+      const field=page.getByRole("searchbox",{name:"Find places"});
+      assert.equal(await bar.getAttribute("data-gl-tab-search"),"selected");
+      await field.click();
+      await field.fill("lake");
+      assert.equal((await field.boundingBox()).width,span>=700 ? 280 : span-72);
+      await field.press("Enter");
+      assert.equal(await bar.getAttribute("data-gl-tab-search"),"tabs");
+      assert.equal(await page.locator("#route").getAttribute("aria-selected"),"true");
+      assert.equal(await page.locator("h1").innerText(),"Lake Cove");
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    }
+  } finally { await page.setViewportSize({width,height}); }
+}
+
 async function checkComponents(page) {
   await page.goto(new URL("/roadmap/", origin).href);
   await page.getByRole("link", {name: "SwiftUI component parity"}).click();
@@ -846,9 +879,12 @@ async function checkComponents(page) {
   await query.fill("glassstepper");
   assert.equal(await rows.locator("dt a").innerText(), "Stepper");
   await query.fill("glassslider");
-  const trace = await rows.locator(".component-evidence a").nth(1).getAttribute("href");
-  assert.equal(trace, "/source/slider-presentation.txt");
-  const { totals } = await (await page.request.get(new URL(trace, origin).href)).json();
+  const linux = await rows.locator(".component-evidence a").nth(1).getAttribute("href");
+  assert.equal(linux, "/source/ubuntu-arm.txt");
+  assert.match(await (await page.request.get(new URL(linux, origin).href)).text(), /Resting slider/);
+  // The catalog links the latest Ubuntu run. Keep checking the separate
+  // Wayland presentation trace used by the motion study.
+  const { totals } = await (await page.request.get(new URL("/source/slider-presentation.txt", origin).href)).json();
   assert.equal(totals.painted.first_capture.after.miss, 1);
   assert.equal(totals.presented.first_capture.before.hit, totals.presented.drags);
   assert.equal(await count.innerText(), "1 entry");
@@ -4099,6 +4135,7 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.equal(await page.locator("main h1").innerText(), "Page not found");
     assert.equal(await page.locator("main .site-button--primary").getAttribute("href"), "/");
     await checkComponents(page);
+    await checkCoastline(page);
     await checkLibrarySpeech(page);
     await checkDisplayStep(page);
     await checkAdaptiveRedraws(page);

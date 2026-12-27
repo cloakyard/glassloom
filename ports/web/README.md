@@ -89,6 +89,16 @@ Open the local URL printed by Vite. Change Exposure, press Enter and choose Undo
 
 Destroy each controller before removing its nodes. The application owns undo, file access, persistence and upgrades. Cache the entire generated module, styles and shader together. Activate updates after the host saves or discards the current draft. Field Notes saves a text file only on request. Its test worker is absent from the package.
 
+### Expand a search tab
+
+Open [Coastline](http://127.0.0.1:4321/explore.html) in the standalone app. Drag the lens across the tabs, tap Search, then tap the field and type **lake**. Pick the result or dismiss with Escape. On a tablet, tap the background to keep Search selected while releasing the keyboard.
+
+- Copy the [markup](example/explore.html) and follow the [mount and cleanup example](../../docs/integration.md#expand-search-from-the-tab-bar). Import `mountTabSearch` from the packaged `index.mjs` and load `layout.css` before `editor.css`. Only the Places menu needs `commands.css`.
+- Pass a mounted adaptive dock to `mountTabSearch(bar, dock, options)`. Keep the dock directly inside `[data-gl-tab-rail]`. Use the full app as the adaptive container so height checks see the available space. Send `search.layers` to the surface once. These already include the tab lens.
+- `search.select()` follows the activation option. The default `"select"` leaves the keyboard down until the user taps the field. `"focus"` goes directly into editing. Call `search.focus()` from a user gesture for immediate keyboard access. `search.close()` returns to the tabs. Your input owns the query and selection throughout.
+- Listen for `onChange(stage)` or read `search.stage` for `"tabs"`, `"selected"` or `"editing"`. Read `search.progress` and `search.editing` for motion, including a small overshoot in the first value. `layout: "automatic"` switches at 700 CSS pixels of bar width. Use `"compact"` to keep the folding layout.
+- Set `spring.duration` in milliseconds and `spring.bounce` in the range 0 to less than 1. Defaults are 400 and 0.09. Zero duration and Reduce Motion settle immediately. Call `search.destroy()` before destroying the dock. See the [application code](example/explore.mjs) for choosing a result and drawing custom symbols.
+
 ### Magnify labels under a moving tab
 
 For a complete mount and cleanup example, see [Web tab motion](../../docs/integration.md#tune-web-tab-motion). To inspect press and release, [compare the same gesture with SwiftUI on Mac](../../docs/integration.md#compare-tab-motion-on-mac). The comparison shows the measured bar and lens bounds over recorded frames.
