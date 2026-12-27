@@ -82,6 +82,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
   let direct = false, plateLift = 0, heldSince, coast;
   let travel = 0, turnFrom = 0, lastMove = 0, pull = 0, deformation = 0, sweep = 0, strain = 0;
   let smoothing = false, impulse, outline = 0, compression = 0, slip = 0, spread = 0;
+  let rimReturn, rimShift = 0, rimWidth = 0;
   let load = 0, recoil, tension = 0, flex = 0;
   const response = spring.makeLift();
   // The two axes share the same press. Horizontal momentum can shorten
@@ -177,6 +178,39 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     if (impulse?.speed) impulse = outline || compression || slip || spread
       ? {start:now,from:outline,compression,slip,spread,speed:0} : undefined;
   }
+  // In a quick switch the grip reaches the destination before the rim
+  // finishes opening. Let the slot spring unload into the same outline
+  // wave as a held switch. Its negative arc survives the pressure fade.
+  function landRim(now) {
+    rimShift = rimWidth = 0;
+    if (!rimReturn) return;
+    const {start,curve,speed,reach,span,opening} = rimReturn;
+    const elapsed = Math.max(0,now-start);
+    const half = curve.end/2;
+    const time = Math.max(0,elapsed-curve.delay/2);
+    const recovery = Math.max(0,(time-half)/(half*1.5));
+    if (recovery>=1) {
+      rimReturn = undefined;
+      return;
+    }
+    // Slow the returning arc to zero velocity at rest. The first
+    // crossing retains the speed of the freely moving spring.
+    const phase = recovery ? half*(1+recovery*(1.5-.5*recovery**2)) : time;
+    const wave = curve.wave.sample(0,0,speed,phase).value;
+    // The raised lens already has broad shoulders. Feed in the full
+    // compression as it lands, without a speed jump at either crossing.
+    const rise = ease(time/curve.delay);
+    const settled = ease(.5+(time-half)/curve.delay);
+    rimWidth = span*wave*rise*(opening+(1-opening)*settled);
+    // The spreading plate already offsets an outer tab. Hand that
+    // displacement back to the rim as the plate contracts.
+    const carry = 1-.5*Math.max(0,wave)*plateLift;
+    rimShift = reach*ease(elapsed/curve.delay)*(1-ease((3*recovery-1)/2))*carry;
+  }
+  function ease(t) {
+    t = Math.max(0,Math.min(1,t));
+    return t*t*(3-2*t);
+  }
   function draw(now) {
     frame = 0;
     now = clock.frame(now);
@@ -240,8 +274,9 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     deformation = Math.abs(drag)-pull*pressure;
     const pad = Math.max(-1,Math.min(4,spring.lift*lift));
     const width = span() || grip.width;
+    landRim(now);
     const limit = Math.min(8,width/4);
-    const x = Math.min(4,pad+Math.abs(stretch))+Math.max(-limit,Math.min(limit,spread/2));
+    const x = Math.min(4,pad+Math.abs(stretch))+Math.max(-limit,Math.min(limit,spread/2))+rimWidth/2;
     const y = Math.max(-1,Math.min(4,spring.lift*rise.lift))-.35*Math.abs(stretch);
     // The rail stops the marker, not the raised rim. At most the
     // extra horizontal padding can shift toward the moving shoulder.
@@ -250,10 +285,10 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     if (room) slip += Math.max(-room,Math.min(room,deflection()));
     // A new impulse or a reversal can be exactly zero at this instant.
     const turning = smoothing && (travel || turnFrom) && now-lastMove<320;
-    const animate = moving || rise.moving || carried?.moving || stretch || turning;
+    const animate = moving || rise.moving || carried?.moving || stretch || turning || rimReturn;
     // A re-grip inherits the running pulse. Keep it out of the slip
     // snapshot or the second press would apply the same offset twice.
-    const offset = slip+lean ? "translateX("+(slip+lean)+"px) " : "";
+    const offset = slip+lean+rimShift ? "translateX("+(slip+lean+rimShift)+"px) " : "";
     face.style.transform = !animate && !held ? "" : offset+"scale("+(1+2*x/width)+","+(1+2*y/grip.height)+")";
     // The layer follows this pending sample even when invalidate() joins
     // an existing paint. Always update the pressure before that paint.
@@ -265,6 +300,8 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     if (!frame) frame = win.requestAnimationFrame(draw);
   }
   return {
+    get switching() { return !!impulse?.speed; },
+    get returningRim() { return !!rimReturn; },
     get pending() { return !!frame; },
     get value() { return value; },
     get verticalLift() { return verticalLift; },
@@ -297,6 +334,12 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     },
     press(box,started = win.performance.now(),glideLift) {
       if (!spring.lift || !spring.duration) return;
+      if (rimReturn) {
+        slip += rimShift;
+        spread += rimWidth;
+        rimShift = rimWidth = 0;
+        rimReturn = undefined;
+      }
       held = true;
       heldSince = started;
       pull = 0;
@@ -337,6 +380,22 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     release(cancelled,dragged,touch,edge,now,spacious) {
       if (!held) return;
       held = false;
+      let liftAt = now;
+      if (touch && !cancelled && !dragged && impulse?.speed && impulse.tablet &&
+          impulse.excess && spring.releaseDuration===undefined && now-heldSince<spring.pressPeriod) {
+        // Only travel faster than pressure can carry a lens past lift.
+        // A hold, a drag and a cancelled tap keep their own returns.
+        const remaining = 1-(now-heldSince)/spring.pressPeriod;
+        const load = Math.min(1,2*impulse.excess)*ease(remaining*1.5);
+        const {curve,speed,distance,leverage} = impulse;
+        // Across one and two slots, the measured crest changes much less
+        // than the squeeze. Scale growth with the square root of travel
+        // and keep compression proportional to the bounded switch impulse.
+        const slots = 4*leverage;
+        rimReturn = {start:now,curve,speed:speed*load,reach:distance*load/20,
+          span:Math.min(grip.height/2,grip.width/3),opening:.3*Math.sqrt(2/Math.max(1,slots))};
+        liftAt += curve.delay*2.5*Math.min(1,slots)*load;
+      }
       relaxOutline(now);
       resist(0,now);
       let curve = touch && (dragged || now-heldSince>=spring.pressPeriod)
@@ -368,10 +427,10 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
           coast = {energy,edge,load,reach,start:now};
         }
       }
-      response.release(now,cancelled,curve,false);
-      normal.release(now,cancelled,verticalCurve ?? curve,false);
+      response.release(liftAt,cancelled,curve,false);
+      normal.release(liftAt,cancelled,verticalCurve ?? curve,false);
       magnifier?.release(now,cancelled,curve,false);
-      if (direct) spring.plate.release(now,cancelled,spring.plateReturn);
+      if (direct) spring.plate.release(liftAt,cancelled,spring.plateReturn);
       schedule();
     },
     reset() {
@@ -380,7 +439,8 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       response.reset();
       normal.reset();
       verticalLift = releaseStrain = edgeRate = 0;
-      magnifier = impulse = coast = undefined;
+      magnifier = impulse = coast = rimReturn = undefined;
+      rimShift = rimWidth = 0;
       spring.plate.reset();
       direct = false;
       plateLift = 0;
@@ -528,6 +588,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const tracking = source==="catch" || root.hasAttribute("data-gl-tracking");
     if (!marker.hidden && !(tracking && motion) && last?.x === x && last.y === y && last.width === box.width &&
         last.height === box.height && last.left === area.left && last.top === area.top) return;
+    // A finished tap belongs to its original slot. A direction change,
+    // relayout or keyboard selection must not inherit the displaced rim.
+    // No-op measurements above and direct re-grips retain their spring.
+    if (!source && !landing && lens.returningRim) lens.reset();
     const animate = !marker.hidden && spring.duration > 0 && !reduced.matches && !tracking &&
       last.y === y && (last.x !== x || last.width !== box.width) && last.left === area.left && last.top === area.top;
     // Read the actual composited position only when interrupting a spring.
@@ -921,8 +985,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const up = e.type === "pointerup";
       if (up && flushChanges()) return;
       if (!drag) return;
-      // Let a held lens follow the first small horizontal displacements.
-      // The recognizer still owns tap vs drag and vertical scroll intent.
+      // A held lens follows the first small horizontal displacements.
+      // During a touch switch, keep the glide and rebound through finger
+      // jitter until the recognizer commits to a drag or a scroll.
+      if (!axis && drag.touch && lens.switching) return;
       const preview = !axis && drag.direct && !up && !reduced.matches &&
         (Math.abs(dx)>Math.abs(dy) || root.hasAttribute("data-gl-tracking"));
       if (!axis && !preview) return;

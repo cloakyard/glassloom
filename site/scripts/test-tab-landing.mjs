@@ -1,0 +1,259 @@
+// Replay SwiftUI switch contacts independently of Search. Measure the
+// transformed face before clipping. Hardware draws have a separate test.
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {mkdtemp,readFile,readdir,rm,writeFile} from "node:fs/promises";
+import {join,resolve} from "node:path";
+import {tmpdir} from "node:os";
+import {fileURLToPath} from "node:url";
+import {chromium,firefox,webkit} from "playwright";
+
+const source=new URL("../../evidence/interaction/convergence/desktop/ordinary/taps.json",import.meta.url);
+const traces=JSON.parse(await readFile(source,"utf8"));
+assert.equal(traces.length,12);
+assert.equal(traces.flatMap(t=>t.release).filter(f=>f.width!=null && f.center!=null).length,243);
+
+async function replay([{targets,from,to,down,up,release},options]) {
+  const {mountTabDock,tabDockLayers}=await import("/index.mjs");
+  const {mirror,catchAt,skip,spring,cancel,jitter,change}=options??{};
+  const bar=document.querySelector("nav");
+  const section=bar.appendChild(document.createElement("div"));
+  section.dataset.glSection="views";
+  section.role="tablist";
+  const [[left,top,,height]]=targets.map(t=>t.rect);
+  const [right,,width]=targets.at(-1).rect;
+  const edge=mirror ? innerWidth-right-width : left;
+  bar.dir=mirror ? "rtl" : "ltr";
+  bar.style.cssText="position:fixed;box-sizing:border-box;padding-inline:4px;--gl-tab-height:44px;left:"+
+    (edge-4)+"px;top:"+(top+(height-44)/2-4)+"px;width:"+(right+width-left+8)+"px";
+  const tabs=targets.map(({label,rect})=>{
+    const tab=section.appendChild(document.createElement("button"));
+    tab.style.flex="0 0 "+rect[2]+"px";
+    tab.id=tab.textContent=label;
+    tab.setAttribute("role","tab");
+    const panel=document.body.appendChild(document.createElement("section"));
+    panel.id=label+"-panel";
+    tab.setAttribute("aria-controls",panel.id);
+    return tab;
+  });
+  const changes=[];
+  const dock=mountTabDock(bar,{selection:targets[from].label,adaptive:{spring},onChange:key=>changes.push(key)});
+  const marker=dock.indicator,face=marker.firstElementChild;
+  const [plate,lens]=tabDockLayers(dock);
+  const bounds=bar.getBoundingClientRect();
+  const mapX=x=>mirror ? innerWidth-x : x;
+  let now=1000,id=0,animation,start;
+  const frames=new Map();
+  Object.defineProperty(performance,"now",{value:()=>now});
+  Object.defineProperty(document.timeline,"currentTime",{get:()=>now});
+  window.requestAnimationFrame=f=>{frames.set(++id,f);return id;};
+  window.cancelAnimationFrame=n=>frames.delete(n);
+  function tick(time) {
+    now=1000+time;
+    const glide=marker.getAnimations()[0];
+    if (glide) {
+      if (glide!==animation) {
+        glide.pause();
+        start=now-(glide.currentTime??0);
+        animation=glide;
+      }
+      const duration=glide.effect.getTiming().duration;
+      glide.currentTime=Math.min(duration,now-start);
+      if (now-start>=duration) glide.onfinish?.();
+    }
+    for (const key of [...frames.keys()]) {
+      const cb=frames.get(key);
+      frames.delete(key);
+      cb?.(now);
+    }
+    plate.material(bounds,2,matchMedia("(prefers-color-scheme:dark)").matches);
+    const rect=face.getBoundingClientRect();
+    return [mapX(rect.x+rect.width/2),rect.width];
+  }
+  function contact(type,point) {
+    const e=new PointerEvent(type,{bubbles:true,pointerType:"touch",pointerId:1,isPrimary:true,
+      button:type==="pointermove"?-1:0,buttons:+(type==="pointerdown"||type==="pointermove"),clientX:mapX(point.x),clientY:point.y});
+    Object.defineProperty(e,"timeStamp",{value:1000+point.seconds*1000});
+    tabs[to].dispatchEvent(e);
+  }
+  try {
+    for (const [i,tab] of tabs.entries()) {
+      const r=tab.getBoundingClientRect(),[x,,w]=targets[i].rect;
+      if (Math.abs(mapX(r.x+r.width/2)-(x+w/2))>.1 || Math.abs(r.width-w)>.1)
+        throw Error("Bad slot "+tab.id+" "+JSON.stringify(r));
+    }
+    const at=up.delivered*1000;
+    tick(down.delivered*1000);
+    if (document.elementFromPoint(mapX(down.x),down.y)!==tabs[to]) throw Error("Missed target");
+    contact("pointerdown",down);
+    tick(down.delivered*1000);
+    let tracking;
+    if (jitter) {
+      const mid=1000*(down.delivered+up.delivered)/2;
+      tick(mid);
+      contact("pointermove",{x:down.x+jitter,y:down.y,seconds:mid/1000});
+      tracking=bar.hasAttribute("data-gl-tracking");
+    }
+    tick(at);
+    contact(cancel?"pointercancel":"pointerup",up);
+    tick(at);
+    const samples=[];
+    let caught,updated;
+    if (change) {
+      const before=tick(at+340);
+      if (change==="disable") tabs[to].disabled=true;
+      if (change==="key") tabs[to].dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowLeft",bubbles:true}));
+      if (change==="dir") bar.dir="rtl";
+      if (change==="noop") tabs[from].disabled=true;
+      await Promise.resolve(); // Deliver attribute mutations.
+      const after=tick(at+340);
+      updated={before,after,transform:face.style.transform,pending:frames.size};
+    } else if (catchAt) {
+      if (!skip) for (let t=1000/120;t<catchAt;t+=1000/120) tick(at+t);
+      const time=at+catchAt,point={...down,seconds:time/1000};
+      const before=tick(time);
+      contact("pointerdown",point);
+      const after=tick(time);
+      const interrupted=tick(time+48);
+      contact("pointercancel",{...point,seconds:(time+48)/1000});
+      tick(time+48); // Capture the return animation at cancellation.
+      caught={before,after,interrupted};
+    } else {
+      for (const {elapsed} of release) samples.push(tick(at+elapsed*1000));
+    }
+    const rest=tick(at+2000);
+    return {changes,selected:dock.value,rest,idle:frames.size,samples,caught,tracking,updated};
+  } finally { lens.destroy();plate.destroy();dock.destroy(); }
+}
+const round=v=>+v.toFixed(2);
+function compare(pairs) {
+  const stats={count:pairs.length};
+  for (const [i,key] of ["center","width"].entries()) {
+    const deltas=pairs.map(({frame,rect})=>Math.abs(frame[key]-rect[i]));
+    const peak=Math.max(...deltas);
+    const {trace,frame,rect}=pairs[deltas.indexOf(peak)];
+    stats[key]={mean:round(deltas.reduce((a,b)=>a+b,0)/deltas.length),max:round(peak),
+      worst:{capture:trace.capture,theme:trace.theme,gesture:trace.gesture,stamp:frame.stamp,
+        ms:round(frame.elapsed*1000),native:round(frame[key]),web:round(rect[i])}};
+  }
+  return stats;
+}
+function close(a,b,phase) {
+  assert(a.every((v,i)=>Math.abs(v-b[i])<.1),phase+" "+a+" vs "+b);
+}
+async function check(engine,folder,module,baseline) {
+  const browser=await engine.launch();
+  const result={engine:engine.name(),version:browser.version(),groups:{}};
+  const groups={all:[],near:[],far:[],wide:[]};
+  try {
+    const page=await browser.newPage({viewport:{width:820,height:1180},deviceScaleFactor:2,
+      hasTouch:true,isMobile:engine!==firefox});
+    const errors=[];
+    page.on("pageerror",e=>errors.push(e.message));
+    await page.route("http://localhost/**",route=>{
+      const path=new URL(route.request().url()).pathname;
+      if (path==="/") return route.fulfill({contentType:"text/html",body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/layout.css"><link rel="stylesheet" href="/editor.css"><nav></nav>'});
+      return route.fulfill({path:join(folder,module,path)});
+    });
+    async function run(trace,options) {
+      await page.emulateMedia({colorScheme:trace.theme,reducedMotion:options?.reduce?"reduce":"no-preference"});
+      await page.goto("http://localhost/");
+      const r=await page.evaluate(replay,[trace,options]);
+      const change=options?.change;
+      const index=options?.cancel || change==="disable"?trace.from:change==="key"?trace.to-1:trace.to;
+      const {label,rect:[x,,w]}=trace.targets[index];
+      if (change) {
+        assert.equal(r.changes[0],trace.targets[trace.to].label);
+        if (change==="noop") close(r.updated.before,r.updated.after,"unrelated mutation");
+        else {
+          assert.equal(r.updated.transform,"",change+" left a stale rim");
+          assert.equal(r.updated.pending,0,change+" kept scheduling pressure");
+        }
+      } else assert.deepEqual(r.changes,options?.cancel ? [] : [label]);
+      assert.equal(r.selected,label);
+      assert.equal(r.idle,0);
+      if (change==="dir") {
+        const [left]=trace.targets[0].rect;
+        const [right,,lastWidth]=trace.targets.at(-1).rect;
+        close(r.rest,[left+right+lastWidth-x-w/2,w],"reversed slot");
+      } else close(r.rest,[x+w/2,w],"final slot");
+      return r;
+    }
+    for (const trace of traces) {
+      const {samples}=await run(trace);
+      const bucket=trace.to===2?"far":trace.targets[trace.to].rect[2]>100?"wide":"near";
+      for (const [i,frame] of trace.release.entries()) {
+        if (frame.width==null || frame.center==null) continue;
+        const item={trace,frame,rect:samples[i]};
+        groups[bucket].push(item);
+        groups.all.push(item);
+      }
+    }
+    for (const [key,pairs] of Object.entries(groups)) result.groups[key]=compare(pairs);
+    console.log(engine.name(),JSON.stringify(result.groups.all));
+    if (!baseline) {
+      // Cap each route as well as the aggregate so an improvement to
+      // short hops cannot hide a bad two-slot or variable-width landing.
+      for (const [route,center,width,peak] of [
+        ["all",2.3,3.1,16],["near",1.7,2.3,4.5],["far",2.7,3.5,16],["wide",2.7,3.6,8]
+      ]) {
+        const stats=result.groups[route];
+        assert.equal(stats.count,route==="all"?243:81);
+        assert(stats.center.mean<center && stats.width.mean<width,route+" mean error");
+        assert(stats.center.max<peak && stats.width.max<12,route+" peak error");
+      }
+      const trace=traces.find(t=>t.to===2);
+      for (const catchAt of [115,350,480]) {
+        const a=await run(trace,{catchAt});
+        const b=await run(trace,{catchAt,skip:true,mirror:true});
+        close(a.caught.before,a.caught.after,"re-grip at "+catchAt);
+        for (const phase of ["before","after","interrupted"])
+          close(a.caught[phase],b.caught[phase],"mirrored skipped frames "+phase);
+      }
+      const normal=await run(trace),mirror=await run(trace,{mirror:true});
+      const reduced=await run(trace,{reduce:true});
+      const fixed=await run(trace,{spring:{releaseDuration:120}});
+      const cancelled=await run(trace,{cancel:true});
+      for (const change of ["dir","key","disable","noop"]) await run(trace,{change});
+      for (const jitter of [.1,-1,5]) {
+        const tap=await run(trace,{jitter});
+        assert.equal(tap.tracking,false);
+        for (const [i,sample] of normal.samples.entries()) close(tap.samples[i],sample,"tap jitter");
+      }
+      assert.equal((await run(trace,{jitter:7})).tracking,true,"drag did not take over");
+      for (const [i,{elapsed}] of trace.release.entries()) {
+        close(normal.samples[i],mirror.samples[i],"mirrored switch");
+        close(reduced.samples[i],reduced.rest,"reduced motion");
+        if (elapsed>.25) {
+          close(fixed.samples[i],fixed.rest,"custom release");
+          const [x,w]=cancelled.samples[i];
+          assert(Math.abs(x-cancelled.rest[0])<7 && Math.abs(w-cancelled.rest[1])<10,"cancelled switch");
+        }
+      }
+    }
+    assert.deepEqual(errors,[]);
+    return result;
+  } finally {await browser.close();}
+}
+
+if (process.argv.length!==2 && (process.argv[2]!=="--compare" || process.argv.length!==5))
+  throw Error("Use test-tab-landing.mjs [--compare previous-web-folder results.json]");
+const packagePath=process.env.GLASSLOOM_WEB_PACKAGE;
+const scratch=packagePath?null:await mkdtemp(join(tmpdir(),"glassloom-switches-"));
+async function study(folder,baseline) {
+  const versions=(await readdir(folder)).filter(s=>/^glassloom-[a-f0-9]{16}$/.test(s));
+  assert.equal(versions.length,1);
+  const [module]=versions;
+  const results=[];
+  for (const engine of [chromium,webkit,firefox]) results.push(await check(engine,folder,module,baseline));
+  return {module,results};
+}
+try {
+  const folder=packagePath?resolve(packagePath):join(scratch,"web");
+  if (!packagePath) execFileSync(process.execPath,[fileURLToPath(new URL("../../ports/web/build.mjs",import.meta.url)),folder]);
+  const after=await study(folder,false);
+  if (process.argv[2]==="--compare") {
+    const before=await study(resolve(process.argv[3]),true);
+    await writeFile(process.argv[4],JSON.stringify({before,after},null,2)+"\n");
+  }
+} finally {if (scratch) await rm(scratch,{recursive:true,force:true});}

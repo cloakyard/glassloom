@@ -1,0 +1,121 @@
+# Quick SwiftUI tab taps on iPad
+
+**All 12 taps showed a wider rim followed by compression below the
+destination width.** The widest observed frame came 98–145 ms after
+release. The narrowest later frame came 314–398 ms after release. The
+table gives the medians of the four observations per route. Tied extrema
+use their first observed time.
+
+| Route from Map | Center travel | Target width | Peak excess | Peak after up | Later shortfall | Low after up |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Routes | 76.25 pt | 86.5 pt | 28.25 pt | 122 ms | 6.5 pt | 360 ms |
+| Saved | 159.25 pt | 80 pt | 31.88 pt | 100 ms | 11 pt | 345 ms |
+| Destinations | 98 pt | 130 pt | 32.75 pt | 139 ms | 9.5 pt | 353 ms |
+
+Routes and Saved shared a fixture. More than doubling travel coincided
+with about 13% more peak expansion and 69% more compression. The
+Destinations fixture reached the largest median expansion at an
+intermediate distance. Both slot width and travel changed. The results
+cannot isolate distance as the cause or establish a linear scaling rule.
+
+## Inputs and limits
+
+The [native data](taps.json) come from SwiftUI on the iPad A16 simulator,
+iPadOS 27.3 (24C64), 820 × 1180 pt, 2×, light and dark, Reduce Motion
+off. XCTest tapped once for about 67 ms. Each trace contains a down and
+an up at the same coordinates. We used gestures 1 and 5 on Map, Routes,
+Saved and gesture 1 on Map, Destinations, Pins. All start on the 66 pt
+Map slot. The narrowest destinations, Map and Pins, are excluded because
+their compressed rim can fall below the detector's minimum width.
+
+The [scanner](scan.py) pairs the first frame bearing each native release
+stamp with that stamp's fixture clock. It uses the existing
+[marker reader](../../../../../scripts/compare-tabs) and
+[optical rim detector](../../../../../scripts/measure-tab-press.py)
+unchanged. The detector measures both curved edges without a predicted
+lens position. Of 254 release samples, 243 had an identifiable rim.
+Missing stamps and ambiguous rims retain their clock with null bounds.
+These are optical estimates from simulator video. Unseen extrema,
+physical latency and the final return after the 400 ms probe remain open.
+
+The target rectangles are XCTest window coordinates in points. Down and
+up `seconds` and `delivered` retain event and delivery clocks relative
+to touch onset. Each release `elapsed` is in seconds from delivery of
+the up event. Each `center` is a horizontal window position in points.
+
+To repeat from the checkout with the four local movie archives, use
+Python, NumPy, Pillow, FFmpeg and FFprobe. The retained JSON can also
+drive a replay without the source recordings.
+
+```sh
+dir=evidence/interaction/convergence/desktop/ordinary
+python3 "$dir/scan.py" target/touch-comparison.{3CLhmj,7HMljD,6hoFDI,iH9I2H} > target/ordinary-taps.json
+cmp "$dir/taps.json" target/ordinary-taps.json
+```
+
+## Web replay
+
+The same touch response drives ordinary tab changes and [returns from
+Search](../../search-web/tablet/README.md#full-landing-and-recovery).
+A quick tap lets the lens finish widening after release. It then
+compresses and comes back to the target width. Re-gripping during either
+phase carries the visible outline into the new press.
+
+The [before and after report](web.json) compares the transformed CSS
+face with 243 visible SwiftUI rims. Each route contributes 81 readings.
+The table gives mean absolute differences in points for Chromium 161
+on macOS 27.3.1, with 1 CSS pixel per point. WebKit 27.2 and Firefox
+162 gave means within 0.01 pt. The 12 traces informed the response, so
+these measurements describe the fit to the calibration set.
+
+| Route | Center before | Center after | Width before | Width after |
+| --- | ---: | ---: | ---: | ---: |
+| Routes | 1.95 | 1.51 | 11.32 | 2.08 |
+| Saved | 4.90 | 2.54 | 14.36 | 3.32 |
+| Destinations | 3.31 | 2.50 | 13.34 | 3.44 |
+| All | 3.38 | 2.18 | 13.01 | 2.95 |
+
+**The worst center error increased.** At the first sample of the
+dark Saved tap in capture `7HMljD`, 29.2 ms after up, SwiftUI was at
+449.5 pt. Chromium moved from 460.46 to 465.16 px. The largest width
+error fell from 33.53 to 11.18 pt. Each report identifies the capture,
+appearance, gesture, stamp and both positions for every maximum. The
+face is measured before clipping. The shader, presentation latency and
+actual pixels require separate checks.
+
+The [replay](../../../../../site/scripts/test-tab-landing.mjs) drives a
+packaged Web dock at the recorded contact, delivery and frame times.
+It also catches the lens at 115, 350 and 480 ms, skips intervening frames
+in a mirrored run and checks that re-grip changes neither center nor
+width by 0.1 px. The test covers touch jitter through 5 px, takeover at
+7 px, a cancelled tap, direction changes, disabling a tab, switching by
+keyboard, Reduce Motion and a fixed release period. It checks selection,
+final position and pending callbacks after settling.
+
+With the site’s Playwright dependencies installed, run the first command
+from the repository root. To compare the packaged build with
+`glassloom-ba4d20d544de8c85`, set both paths to extracted Web folders.
+
+```sh
+node site/scripts/test-tab-landing.mjs
+GLASSLOOM_WEB_PACKAGE="$NEW_PACKAGE" node site/scripts/test-tab-landing.mjs \
+  --compare "$OLD_PACKAGE" target/tab-landing.json
+```
+
+### Taking over a tap
+
+A 0.1 px horizontal move used to take over a moving tab as a drag and
+erase its rebound. The recognizer now keeps a touch switch moving until
+it can determine the axis. A finger resting on the selected tab retains
+its small-movement preview.
+
+The [WebKit contact replay](../../../../../docs/integration.md#compare-tab-motion-on-mac)
+covered 37 gestures per appearance on each of iPhone 17 and iPad A16
+with normal and queued input. All 148 gestures retained selection and
+callback counts in both delivery modes. The change affected drag geometry
+on four iPad sweeps. The [77 matched samples](drag.json) from the two
+forward sweeps in both appearances gave a mean absolute center error
+of 0.83 pt, down from 0.90 pt. Width error rose from 3.99 to 4.02 pt.
+The scan used gestures 12 and 13, counting from zero, in recording
+`iH9I2H`. Matching requires a distinct packet marker and two readable
+edges. The other delivered movements have no optical score.

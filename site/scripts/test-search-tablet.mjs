@@ -1,6 +1,6 @@
 // The Apple recordings do not expose contact timestamps. Use the first
 // frame with changed ink as touch-down and the last frame with the extra
-// Search button as lift. Compare only the flight to the Listen/Guide slot.
+// Search button as lift. --landing also follows the rebound to rest.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {mkdtemp,readFile,readdir,rm,writeFile} from "node:fs/promises";
@@ -11,6 +11,7 @@ import {chromium,firefox,webkit} from "playwright";
 import {installAdapterProbe,launch,verifyAdapter} from "./inspect/adapter.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 
+const landing=process.argv[2]==="--landing";
 const round=n=>Number(n.toFixed(2));
 const src=new URL("../../evidence/interaction/convergence/search-apple/back/pad/lens.csv",import.meta.url);
 const [header,...rows]=(await readFile(src,"utf8")).trim().split(/\r?\n/);
@@ -18,17 +19,96 @@ assert.equal(header,"take,frame,ms,left,right,center,width");
 const flights=[1,2].map(take=>{
   const samples=rows.map(line=>line.split(",")).filter(r=>Number(r[0])===take);
   const origin=Number(samples[1][2]);
-  const points=samples.slice(2).filter(r=>r[5] && Number(r[2])<=66.7)
-    .map(r=>({time:round(Number(r[2])-origin),x:Number(r[5]),width:Number(r[6])}));
+  const points=samples.slice(2).filter(r=>landing || (r[5] && Number(r[2])<=66.7))
+    .map(r=>({time:round(Number(r[2])-origin),x:r[5] ? Number(r[5]) : null,width:r[6] ? Number(r[6]) : null}));
   assert.deepEqual(samples[0].slice(5),["531.5","49"]);
-  assert.equal(points.length,take===1 ? 11 : 10);
+  assert.equal(points.length,landing ? 49 : take===1 ? 11 : 10);
   assert(points.some(point=>point.time===-origin));
-  return {take,lift:-origin,points};
+  return {take,lift:-origin,points,landing};
 });
 
 // Optional hardware check. Rebuild each 28-float glass uniform from
 // prefix writes. Follow it to the pass that actually draws the tab bevel.
-function observeLenses(webgl) {
+function observeLenses({webgl,landing}) {
+  // An unraised selection is a filled capsule in the plate's canvas.
+  // Follow it from the transformed 2D path through the cached texture
+  // and its draw rectangle. A stationary frame retains the last draw.
+  const views=new WeakMap(),images=new WeakMap(),ink=new WeakMap();
+  let plate,painted=false;
+  function artwork(texture,u) {
+    if (!ink.has(texture)) return;
+    painted=true;
+    const path=ink.get(texture);
+    const width=2*u[2]/u[5];
+    plate=path && {x:u[0]/u[5]+(path.x-.5)*width,width:path.width*width,opacity:path.opacity};
+  }
+  if (landing) {
+    const paths=new WeakMap(),fills=new WeakMap();
+    const ctx=CanvasRenderingContext2D.prototype;
+    const {clearRect,roundRect,fill}=ctx;
+    ctx.clearRect=function(...args) {
+      paths.delete(this);
+      fills.delete(this.canvas);
+      return clearRect.apply(this,args);
+    };
+    ctx.roundRect=function(x,y,w) {
+      // The canvas texture clips the low-opacity wash at the ends of
+      // the plate. The separate raised lens can still extend beyond it.
+      const m=this.getTransform();
+      const left=Math.max(0,(x*m.a+m.e)/this.canvas.width);
+      const right=Math.min(1,((x+w)*m.a+m.e)/this.canvas.width);
+      paths.set(this,{x:(left+right)/2,width:right-left});
+      return roundRect.apply(this,arguments);
+    };
+    ctx.fill=function(...args) {
+      const path=paths.get(this);
+      if (path && path.width>.08 && path.width<.6) fills.set(this.canvas,{...path,opacity:this.globalAlpha});
+      return fill.apply(this,args);
+    };
+    function capture(image,texture) {
+      // 300 x 44 pt at 2x, with up to 10 pt of texture padding per side.
+      if (image instanceof HTMLCanvasElement && image.width>=600 && image.width<=640 && image.height===88)
+        ink.set(texture,fills.get(image) ?? null);
+    }
+    if (webgl) {
+      const gl=WebGL2RenderingContext.prototype;
+      let bound,box;
+      const {bindTexture,uniform4fv,drawArrays}=gl;
+      gl.bindTexture=function(target,texture) {
+        if (target===this.TEXTURE_2D) bound=texture;
+        return bindTexture.apply(this,arguments);
+      };
+      gl.uniform4fv=function(location,values) {
+        box=[...values,0,devicePixelRatio];
+        return uniform4fv.apply(this,arguments);
+      };
+      gl.drawArrays=function(...args) {
+        if (box) artwork(bound,box);
+        box=undefined;
+        return drawArrays.apply(this,args);
+      };
+      for(const method of ["texImage2D","texSubImage2D"]) {
+        const native=gl[method];
+        gl[method]=function(...args) {
+          capture(args.at(-1),bound);
+          return native.apply(this,args);
+        };
+      }
+    } else {
+      const view=GPUTexture.prototype.createView;
+      GPUTexture.prototype.createView=function(...args) {
+        const result=view.apply(this,args);
+        views.set(result,this);
+        return result;
+      };
+      const copy=GPUQueue.prototype.copyExternalImageToTexture;
+      GPUQueue.prototype.copyExternalImageToTexture=function(source,destination) {
+        capture(source.source,destination.texture);
+        return copy.apply(this,arguments);
+      };
+    }
+    window.currentPlate=()=>plate;
+  }
   const draws=[], submissions=[];
   function record(u) {
     if (u && (u[19]&16)) draws.push({x:u[0]/u[5],y:u[1]/u[5],
@@ -37,7 +117,7 @@ function observeLenses(webgl) {
   if (webgl) {
     Object.defineProperty(navigator,"gpu",{value:undefined});
     const gl=WebGL2RenderingContext.prototype, programs=new WeakSet(), slots=new Map();
-    let active=false,range,painted=false;
+    let active=false,range;
     const {getUniformBlockIndex,useProgram,bufferSubData,bindBufferRange,drawArrays}=gl;
     gl.getUniformBlockIndex=function(program,name) {
       if (name==="GlassParameters") programs.add(program);
@@ -79,6 +159,7 @@ function observeLenses(webgl) {
   const bind=GPUDevice.prototype.createBindGroup;
   GPUDevice.prototype.createBindGroup=function(descriptor) {
     const group=bind.call(this,descriptor);
+    if (landing) images.set(group,views.get(descriptor.entries.find(e=>e.binding===0)?.resource));
     groups.set(group,descriptor.entries.find(e=>e.binding===2)?.resource.buffer);
     return group;
   };
@@ -93,12 +174,14 @@ function observeLenses(webgl) {
   };
   const set=GPURenderPassEncoder.prototype.setBindGroup;
   GPURenderPassEncoder.prototype.setBindGroup=function(index,group) {
-    if (!index) passes.set(this,groups.get(group));
+    if (!index) passes.set(this,group);
     return set.apply(this,arguments);
   };
   const draw=GPURenderPassEncoder.prototype.draw;
   GPURenderPassEncoder.prototype.draw=function(...args) {
-    record(blocks.get(passes.get(this)));
+    const group=passes.get(this),block=blocks.get(groups.get(group));
+    if (landing && block) artwork(images.get(group),block);
+    record(block);
     return draw.apply(this,args);
   };
   const submit=GPUQueue.prototype.submit;
@@ -112,7 +195,7 @@ function observeLenses(webgl) {
 // Playwright delivers both trusted events to the packaged example.
 // Seek the browser's real Web Animation and step its pressure callbacks
 // together. Each replay uses a disposable page and a fresh clock.
-function install({lift,points}) {
+function install({lift,points,landing}) {
   const marker=document.querySelector(".gl-selection");
   const face=marker.querySelector(".gl-selection-face");
   const frames=new Map(), readings=[];
@@ -131,6 +214,10 @@ function install({lift,points}) {
       animation.playbackRate=0;
       animation.play();
       animation.currentTime=time;
+      // A stopped timeline has no natural end event. Deliver the finish
+      // at the first recorded tick past the browser's declared duration.
+      if (landing && time>=animation.effect.getTiming().duration)
+        animation.dispatchEvent(new Event("finish"));
     }
     window.takeSubmissions?.();
     const callbacks=[];
@@ -138,13 +225,13 @@ function install({lift,points}) {
       const paint=frames.get(key);
       frames.delete(key);
       paint?.(now);
-      if (paint && window.takeSubmissions) callbacks.push(paint.name);
+      if (paint) callbacks.push(paint.name);
     }
     const {left,top,width,height}=face.getBoundingClientRect();
     const visible=face.checkVisibility({opacityProperty:true,visibilityProperty:true});
     const opacity=visible ? Number(getComputedStyle(marker).opacity) : 0;
     readings.push({time,x:left+width/2,y:top+height/2,width,height,opacity,
-      animation:!!animation,callbacks,submissions:window.takeSubmissions?.()});
+      animation:!!animation,callbacks,plate:window.currentPlate?.(),submissions:window.takeSubmissions?.()});
   }
   const events=[];
   for(const name of ["pointerdown","pointerup"]) window.addEventListener(name,event=>{
@@ -160,6 +247,11 @@ function install({lift,points}) {
   window.addEventListener("pointerdown",()=>marker.getAnimations()[0]?.pause(),{once:true});
   window.report=()=>{
     for(const p of points) if(p.time>lift) step(p.time);
+    if (landing) {
+      step(1200);
+      step(1217);
+      step(1234);
+    }
     return {events,readings,stage:document.querySelector(".bar").dataset.glTabSearch};
   };
 }
@@ -170,7 +262,7 @@ async function replay(browser,engine,flight,folder) {
   try {
     page.setDefaultTimeout(10000);
     if (hardware && !webgl) await installAdapterProbe(page,"hardware");
-    await page.addInitScript(hardware ? observeLenses : disableGlassAPIs,webgl);
+    await page.addInitScript(hardware ? observeLenses : disableGlassAPIs,{webgl,landing});
     await page.route("http://localhost/**",route=>route.fulfill({path:join(folder,new URL(route.request().url()).pathname)}));
     await page.goto("http://localhost/explore.html");
     if (hardware) await page.waitForSelector('#coast[data-renderer="'+backend+'"]');
@@ -270,14 +362,72 @@ function submitted({take,points,lift},{box,readings,adapter}) {
     widest:round(Math.max(...lenses.map(p=>p.width))),samples};
 }
 
-const [, ,option,output]=process.argv;
+function landingTrace(flight,frames) {
+  const {take,points,lift}=flight, {adapter,readings}=frames;
+  assert.deepEqual(readings.map(p=>p.time),[0,...points.map(p=>p.time),1200,1217,1234]);
+  // Preserve the independent first-leg checks for both rendering modes.
+  const early=points.filter(p=>p.time<=round(lift+66.7));
+  const launch={...flight,points:early}, start={...frames,readings:readings.slice(0,early.length+1)};
+  if (hardware) submitted(launch,start);
+  else compare(launch,start,measureOnly);
+  const samples=[],errors=[];
+  let lens=null,maxDelta=0;
+  for (const [i,row] of readings.entries()) {
+    const {time,plate,submissions}=row;
+    const ms=round(time-lift);
+    if (hardware) {
+      assert(submissions.length<=1 && (submissions[0]?.length ?? 0)<=1);
+      if (submissions.length) lens=submissions[0][0] ?? null;
+      if (lens) for(const key of ["x","y","width","height"])
+        maxDelta=Math.max(maxDelta,Math.abs(lens[key]-row[key]));
+    }
+    // During a handoff the raised rim and the plate can coexist. Track
+    // both and score the geometry with the larger opacity parameter.
+    const visible=hardware ? (lens && (!plate || lens.opacity>=plate.opacity) ? lens : plate) : row;
+    assert(visible?.opacity>0 && visible.width>0,"Missing selection at "+ms);
+    if (i>points.length) continue;
+    const pack=p=>p ? [round(p.x),round(p.width),round(p.opacity)] : [null,null,null];
+    samples.push(hardware ? [ms,...pack(lens),...pack(plate),submissions.length] : [ms,...pack(row)]);
+    const native=points[i-1];
+    if (native?.x!=null) errors.push({ms,x:Math.abs(visible.x-native.x),
+      width:Math.abs(visible.width-native.width)});
+  }
+  const last=readings.at(-1),rest=hardware ? last.plate : last;
+  assert(!lens && !last.animation && !last.submissions?.length && !last.callbacks.length,"Still animating");
+  assert(rest?.opacity===1 && Math.abs(rest.x-304.5)<.1 && Math.abs(rest.width-81)<.1,"Wrong resting selection");
+  assert(maxDelta<.01,"Stale lens during landing, max delta "+maxDelta);
+  function score(data) {
+    const stats=key=>({mae:round(data.reduce((sum,p)=>sum+p[key],0)/data.length),
+      max:round(Math.max(...data.map(p=>p[key])))});
+    return {count:data.length,center:stats("x"),width:stats("width")};
+  }
+  const late=errors.filter(p=>p.ms>66.7);
+  assert.equal(late.length,35);
+  const result={take,lift,adapter,full:score(errors),landing:score(late),rest:[round(rest.x),round(rest.width)],samples};
+  if (!measureOnly) {
+    const {center,width}=result.landing;
+    const [xMean,xMax,wMean,wMax]=hardware ? [1.4,6,1.7,10] : [2.4,12,5.5,20];
+    assert(center.mae<xMean && center.max<xMax && width.mae<wMean && width.max<wMax,
+      "Landing drift "+JSON.stringify(result.landing));
+    // The largest expansion, deepest squeeze and recovery must occur
+    // in sequence. Check against the nearest common native samples.
+    const at=ms=>late.find(p=>p.ms===ms);
+    assert(at(118.3).width < (hardware ? 6 : 20),"Missing expansion after arrival");
+    assert(at(353.3).width<3 && at(353.3).x<3,"Missing squeeze");
+    assert(at(501.7).width<3 && at(501.7).x<3,"Missing recovery");
+    assert(late.at(-1).width<1 && late.at(-1).x<1,"Late return to rest");
+  }
+  return result;
+}
+
+const [option,output]=process.argv.slice(landing ? 3 : 2);
 const supplied=process.env.GLASSLOOM_WEB_PACKAGE;
 const webgl=option==="--webgl" || option==="--measure-webgl";
 const hardware=webgl || option==="--hardware" || option==="--measure-hardware";
 const backend=webgl ? "WebGL 2" : "WebGPU";
 const measureOnly=option==="--measure-only" || option==="--measure-hardware" || option==="--measure-webgl";
 if (option && ((!hardware && !measureOnly && option!=="--trajectory") || !output || (measureOnly && !supplied)))
-  throw new Error("Use --trajectory, --hardware or --webgl with an output path. For --measure-only, --measure-hardware or --measure-webgl also set GLASSLOOM_WEB_PACKAGE.");
+  throw new Error("Use optional --landing followed by --trajectory, --hardware or --webgl with an output path. For --measure-only, --measure-hardware or --measure-webgl also set GLASSLOOM_WEB_PACKAGE.");
 if (measureOnly) console.log("Measuring historical package only. Regression assertions disabled.");
 const scratch=supplied ? null : await mkdtemp(join(tmpdir(),"glassloom-tablet-"));
 try {
@@ -288,13 +438,21 @@ try {
   console.log(versions[0]);
   const columns=hardware ? {time:"fromDownMs",face:["centerX","centerY","width","height"],lens:["centerX","centerY","width","height","opacity"]}
     : ["fromDownMs","center","width","opacity"];
-  const report={package:versions[0],columns,browsers:[]};
+  const landingColumns=hardware ? ["ms","lensX","lensWidth","lensAlpha","plateX","plateWidth","plateAlpha","draw"]
+    : ["ms","center","width","opacity"];
+  const report={package:versions[0],columns:landing ? landingColumns : columns,browsers:[]};
   for(const engine of hardware ? [chromium] : [chromium,firefox,webkit]) {
     const browser=hardware ? await launch("hardware") : await engine.launch();
     try {
       const runs=[];
       for(const flight of flights) {
         const frames=await replay(browser,engine,flight,folder);
+        if (landing) {
+          const result=landingTrace(flight,frames);
+          runs.push(result);
+          console.log(engine.name(),result.take,result.landing);
+          continue;
+        }
         const result=hardware ? submitted(flight,frames) : compare(flight,frames,measureOnly);
         runs.push(result);
         console.log(engine.name(),flight.take,result.webHalfway,
@@ -304,7 +462,7 @@ try {
     } finally { await browser.close(); }
   }
   if (output) await writeFile(output,JSON.stringify(report,null,2)
-    .replace(/\[[\d.,\s]+\]/g,numbers=>numbers.replace(/\s/g,""))+"\n");
+    .replace(/\[[\d.,\snul-]+\]/g,numbers=>numbers.replace(/\s/g,""))+"\n");
 } finally {
   if (scratch) await rm(scratch,{recursive:true,force:true});
 }
