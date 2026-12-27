@@ -1,0 +1,706 @@
+{
+  "model": "iPhone-17",
+  "runtime": "27.3",
+  "package": "glassloom-3fd6eacff934d684",
+  "mode": "WebGL 2 \u00b7 Shared glass shader",
+  "viewport": {
+    "width": 402,
+    "height": 874,
+    "scale": 3
+  },
+  "results": {
+    "clear": {
+      "enabled": false,
+      "strength": 0,
+      "artworkRGBA": [
+        103,
+        189,
+        225,
+        255
+      ],
+      "labels": [
+        {
+          "label": "Glass strength",
+          "box": [
+            96.984375,
+            193.5,
+            104.96875,
+            19
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 2141,
+          "medianContrast": 16.02
+        },
+        {
+          "label": "0%",
+          "box": [
+            280.71875,
+            193.5,
+            24.265625,
+            19
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 408,
+          "medianContrast": 16.88
+        },
+        {
+          "label": "Frosted",
+          "box": [
+            204.375,
+            228.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 777,
+          "medianContrast": 16.63
+        },
+        {
+          "label": "Regular",
+          "box": [
+            204.375,
+            316.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 838,
+          "medianContrast": 10.99
+        },
+        {
+          "label": "Clear",
+          "box": [
+            204.375,
+            404.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 547,
+          "medianContrast": 10.99
+        }
+      ]
+    },
+    "enable": {
+      "enabled": true,
+      "strength": 0,
+      "artworkRGBA": [
+        103,
+        189,
+        225,
+        255
+      ],
+      "labels": [
+        {
+          "label": "Glass strength",
+          "box": [
+            96.984375,
+            193.5,
+            104.96875,
+            19
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 2147,
+          "medianContrast": 13.43
+        },
+        {
+          "label": "0%",
+          "box": [
+            280.71875,
+            193.5,
+            24.265625,
+            19
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 411,
+          "medianContrast": 14.65
+        },
+        {
+          "label": "Frosted",
+          "box": [
+            204.375,
+            228.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 778,
+          "medianContrast": 14.25
+        },
+        {
+          "label": "Regular",
+          "box": [
+            204.375,
+            316.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 844,
+          "medianContrast": 6.99
+        },
+        {
+          "label": "Clear",
+          "box": [
+            204.375,
+            404.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 547,
+          "medianContrast": 6.99
+        }
+      ]
+    },
+    "reverse": {
+      "enabled": true,
+      "strength": 0,
+      "artworkRGBA": [
+        24,
+        33,
+        79,
+        254
+      ],
+      "labels": [
+        {
+          "label": "Glass strength",
+          "box": [
+            96.984375,
+            193.5,
+            104.96875,
+            19
+          ],
+          "ink": "white",
+          "backing": null,
+          "cores": 2196,
+          "medianContrast": 7.0
+        },
+        {
+          "label": "0%",
+          "box": [
+            280.71875,
+            193.5,
+            24.265625,
+            19
+          ],
+          "ink": "white",
+          "backing": null,
+          "cores": 427,
+          "medianContrast": 6.08
+        },
+        {
+          "label": "Frosted",
+          "box": [
+            204.375,
+            228.5,
+            49.203125,
+            16
+          ],
+          "ink": "white",
+          "backing": null,
+          "cores": 793,
+          "medianContrast": 6.27
+        },
+        {
+          "label": "Regular",
+          "box": [
+            204.375,
+            316.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": "light",
+          "cores": 834,
+          "medianContrast": 21.0
+        },
+        {
+          "label": "Clear",
+          "box": [
+            204.375,
+            404.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 564,
+          "medianContrast": 5.29
+        }
+      ]
+    },
+    "regular": {
+      "enabled": true,
+      "strength": 50,
+      "artworkRGBA": [
+        24,
+        33,
+        79,
+        254
+      ],
+      "labels": [
+        {
+          "label": "Glass strength",
+          "box": [
+            96.984375,
+            193.5,
+            104.96875,
+            19
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 2192,
+          "medianContrast": 6.13
+        },
+        {
+          "label": "50%",
+          "box": [
+            270.953125,
+            193.5,
+            34.03125,
+            19
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 641,
+          "medianContrast": 6.76
+        },
+        {
+          "label": "Frosted",
+          "box": [
+            204.375,
+            228.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 789,
+          "medianContrast": 6.64
+        },
+        {
+          "label": "Regular",
+          "box": [
+            204.375,
+            316.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 847,
+          "medianContrast": 8.62
+        },
+        {
+          "label": "Clear",
+          "box": [
+            204.375,
+            404.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 550,
+          "medianContrast": 8.63
+        }
+      ]
+    },
+    "frosted": {
+      "enabled": true,
+      "strength": 100,
+      "artworkRGBA": [
+        24,
+        33,
+        79,
+        254
+      ],
+      "labels": [
+        {
+          "label": "Glass strength",
+          "box": [
+            96.984375,
+            193.5,
+            104.96875,
+            19
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 2154,
+          "medianContrast": 11.62
+        },
+        {
+          "label": "100%",
+          "box": [
+            261.1875,
+            193.5,
+            43.796875,
+            19
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 718,
+          "medianContrast": 12.0
+        },
+        {
+          "label": "Frosted",
+          "box": [
+            204.375,
+            228.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 778,
+          "medianContrast": 11.89
+        },
+        {
+          "label": "Regular",
+          "box": [
+            204.375,
+            316.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 839,
+          "medianContrast": 12.71
+        },
+        {
+          "label": "Clear",
+          "box": [
+            204.375,
+            404.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 547,
+          "medianContrast": 13.04
+        }
+      ]
+    },
+    "return": {
+      "enabled": true,
+      "strength": 100,
+      "artworkRGBA": [
+        103,
+        190,
+        226,
+        254
+      ],
+      "labels": [
+        {
+          "label": "Glass strength",
+          "box": [
+            96.984375,
+            193.5,
+            104.96875,
+            19
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 2140,
+          "medianContrast": 16.15
+        },
+        {
+          "label": "100%",
+          "box": [
+            261.1875,
+            193.5,
+            43.796875,
+            19
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 713,
+          "medianContrast": 16.47
+        },
+        {
+          "label": "Frosted",
+          "box": [
+            204.375,
+            228.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 777,
+          "medianContrast": 16.4
+        },
+        {
+          "label": "Regular",
+          "box": [
+            204.375,
+            316.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 836,
+          "medianContrast": 14.15
+        },
+        {
+          "label": "Clear",
+          "box": [
+            204.375,
+            404.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 538,
+          "medianContrast": 13.88
+        }
+      ]
+    },
+    "reset": {
+      "enabled": true,
+      "strength": 0,
+      "artworkRGBA": [
+        103,
+        190,
+        226,
+        254
+      ],
+      "labels": [
+        {
+          "label": "Glass strength",
+          "box": [
+            96.984375,
+            193.5,
+            104.96875,
+            19
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 2147,
+          "medianContrast": 13.43
+        },
+        {
+          "label": "0%",
+          "box": [
+            280.71875,
+            193.5,
+            24.265625,
+            19
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 411,
+          "medianContrast": 14.65
+        },
+        {
+          "label": "Frosted",
+          "box": [
+            204.375,
+            228.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 778,
+          "medianContrast": 14.25
+        },
+        {
+          "label": "Regular",
+          "box": [
+            204.375,
+            316.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 844,
+          "medianContrast": 6.99
+        },
+        {
+          "label": "Clear",
+          "box": [
+            204.375,
+            404.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 547,
+          "medianContrast": 6.99
+        }
+      ]
+    },
+    "dark": {
+      "enabled": true,
+      "strength": 0,
+      "artworkRGBA": [
+        24,
+        33,
+        79,
+        254
+      ],
+      "labels": [
+        {
+          "label": "Glass strength",
+          "box": [
+            96.984375,
+            193.5,
+            104.96875,
+            19
+          ],
+          "ink": "white",
+          "backing": null,
+          "cores": 2196,
+          "medianContrast": 7.0
+        },
+        {
+          "label": "0%",
+          "box": [
+            280.71875,
+            193.5,
+            24.265625,
+            19
+          ],
+          "ink": "white",
+          "backing": null,
+          "cores": 427,
+          "medianContrast": 6.08
+        },
+        {
+          "label": "Frosted",
+          "box": [
+            204.375,
+            228.5,
+            49.203125,
+            16
+          ],
+          "ink": "white",
+          "backing": null,
+          "cores": 793,
+          "medianContrast": 6.27
+        },
+        {
+          "label": "Regular",
+          "box": [
+            204.375,
+            316.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": "light",
+          "cores": 834,
+          "medianContrast": 21.0
+        },
+        {
+          "label": "Clear",
+          "box": [
+            204.375,
+            404.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 564,
+          "medianContrast": 5.29
+        }
+      ]
+    },
+    "disable": {
+      "enabled": false,
+      "strength": 0,
+      "artworkRGBA": [
+        24,
+        33,
+        79,
+        254
+      ],
+      "labels": [
+        {
+          "label": "Glass strength",
+          "box": [
+            96.984375,
+            193.5,
+            104.96875,
+            19
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 2195,
+          "medianContrast": 7.07
+        },
+        {
+          "label": "0%",
+          "box": [
+            280.71875,
+            193.5,
+            24.265625,
+            19
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 424,
+          "medianContrast": 7.7
+        },
+        {
+          "label": "Frosted",
+          "box": [
+            204.375,
+            228.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 789,
+          "medianContrast": 7.53
+        },
+        {
+          "label": "Regular",
+          "box": [
+            204.375,
+            316.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 847,
+          "medianContrast": 9.58
+        },
+        {
+          "label": "Clear",
+          "box": [
+            204.375,
+            404.5,
+            49.203125,
+            16
+          ],
+          "ink": "black",
+          "backing": null,
+          "cores": 551,
+          "medianContrast": 9.58
+        }
+      ]
+    }
+  }
+}

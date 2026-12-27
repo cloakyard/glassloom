@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Replay the distributed glass fader in a disposable iOS or iPadOS WebKit simulator."""
+import argparse
+import functools
+import http.server
+import json
+from pathlib import Path
+import platform
+import plistlib
+import shutil
+import subprocess
+import tempfile
+import threading
+import time
+
+from PIL import Image, ImageStat
+
+SOURCE = Path(__file__).resolve().parents[1] / "reference/luminance-web"
+BUNDLE = "org.cloakyard.glass.luminanceweb"
+STEPS = ("clear", "enable", "reverse", "regular", "frosted", "return", "reset", "dark", "disable")
+
+
+def run(*args):
+    return subprocess.check_output(args, text=True).strip()
+
+
+def sim(*args):
+    return run("xcrun", "simctl", *args)
+
+
+def build(tmp, runtime):
+    app = Path(tmp) / "Web.app"
+    app.mkdir()
+    deployment = runtime.split(".")[0] + ".0"
+    sdk = run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-path")
+    run("xcrun", "--sdk", "iphonesimulator", "swiftc", "-sdk", sdk, "-parse-as-library",
+        "-target", f"{platform.machine()}-apple-ios{deployment}-simulator", SOURCE / "Host.swift", "-o", app / "Web")
+    shutil.copyfile(SOURCE / "step.js", app / "step.js")
+    info = dict(CFBundleExecutable="Web", CFBundleIdentifier=BUNDLE, CFBundleName="Web",
+                CFBundleVersion="1", CFBundleShortVersionString="1.0", CFBundlePackageType="APPL",
+                UIDeviceFamily=[1, 2], MinimumOSVersion=deployment, UILaunchScreen={},
+                UIApplicationSceneManifest={"UIApplicationSupportsMultipleScenes": False})
+    (app / "Info.plist").write_bytes(plistlib.dumps(info))
+    return app
+
+
+def replay(device, app, server, output):
+    sim("bootstatus", device, "-b")
+    sim("ui", device, "appearance", "light")
+    sim("install", device, app)
+    folder = Path(sim("get_app_container", device, BUNDLE, "data")) / "Documents"
+    sim("launch", device, BUNDLE, str(server.server_port), *STEPS)
+    for step in STEPS:
+        result = folder / (step + ".json")
+        for _ in range(300):
+            if result.exists():
+                break
+            if (folder / "error").exists():
+                raise RuntimeError((folder / "error").read_text())
+            time.sleep(.1)
+        else:
+            raise TimeoutError(step)
+        state = json.loads(result.read_text())
+        print(step, state["mode"], state["rgb"], [label["inline"] for label in state["labels"]], flush=True)
+        shutil.copyfile(result, output / result.name)
+        sim("io", device, "screenshot", "--type=png", output / (step + ".png"))
+        (folder / (step + ".ok")).touch()
+
+
+def luminance(rgb):
+    def linear(byte):
+        v = byte / 255
+        return v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4
+    return sum(linear(channel) * weight for channel, weight in zip(rgb, (.2126, .7152, .0722)))
+
+
+def measure(output, model, runtime, version):
+    tablet = model == "iPad-A16"
+    results = {}
+    first = json.loads((output / "clear.json").read_text())
+    viewport = {key: first[key] for key in ("width", "height", "scale")}
+    expected_viewport = (820, 1180, 2) if tablet else (402, 874, 3)
+    if (first["width"], first["height"], first["scale"]) != expected_viewport:
+        raise ValueError(f"Unexpected {model} viewport for {runtime}: {viewport}")
+    for step, value in zip(STEPS, (0, 0, 0, 50, 100, 100, 0, 0, 0), strict=True):
+        state = json.loads((output / (step + ".json")).read_text())
+        enabled = step not in ("clear", "disable")
+        dark = step in ("reverse", "regular", "frosted", "dark", "disable")
+        if state["step"] != step or state["mode"] not in ("WebGPU · Shared glass shader", "WebGL 2 · Shared glass shader") or \
+                state["value"] != value or state["enabled"] != str(enabled).lower() or \
+                (state["rgb"][1] < 100) != dark:
+            raise ValueError(state)
+        if state["mode"] != first["mode"] or any(state[key] != v for key, v in viewport.items()):
+            raise ValueError(f"Backend or viewport changed during {step}")
+        labels = state["labels"]
+        if [item["text"] for item in labels] != ["Glass strength", f"{value}%", "Frosted", "Regular", "Clear"]:
+            raise ValueError(labels)
+        scale = state["scale"]
+        with Image.open(output / (step + ".png")) as screen:
+            if screen.size != (state["width"] * scale, state["height"] * scale) or "srgb" not in screen.info:
+                raise ValueError(f"Unexpected viewport or color space in {step}")
+            measurements = []
+            for index, label in enumerate(labels):
+                # The seam crosses Regular. The phone's 26.2 text box sits
+                # higher and is taller than on 27.3. Pin both observed pairs.
+                mixed = enabled and dark and value == 0
+                white = mixed and index < (4 if tablet or runtime == "26.2" else 3)
+                backing = ("dark" if white else "light") if mixed and index == 3 else None
+                expected = "white" if white else "black"
+                computed = "rgb(255, 255, 255)" if white else "rgb(0, 0, 0)"
+                if label["inline"] != (expected if enabled else "") or label["color"] != computed or \
+                        label["backing"] != backing:
+                    raise ValueError((step, label, expected))
+                x, y, w, h = label["box"]
+                box = tuple(round(coord * scale) for coord in (x, y, x+w, y+h))
+                crop = screen.crop(box).convert("RGB")
+                # Verify the ink in the composited screen, independent of the CSS result.
+                cores = sum(count for count, rgb in crop.getcolors(crop.width * crop.height)
+                            if (min(rgb) >= 243 if white else max(rgb) <= 12))
+                median = luminance(ImageStat.Stat(crop).median)
+                estimate = 1.05 / (median + .05) if white else (median + .05) / .05
+                if cores < 20 or (enabled and estimate < 4.5) or (backing and estimate < 20):
+                    raise ValueError((step, label["text"], expected, cores, estimate))
+                measurements.append(dict(label=label["text"], box=label["box"], ink=expected, backing=backing,
+                                         cores=cores, medianContrast=round(estimate, 2)))
+            results[step] = dict(enabled=enabled, strength=value, artworkRGBA=state["rgb"], labels=measurements)
+    return dict(model=model, runtime=runtime, package=version, mode=first["mode"], viewport=viewport, results=results)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("package", type=Path, help="extracted glassloom-web directory")
+    parser.add_argument("model", choices=["iPhone-17", "iPad-A16"])
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--runtime", default="27.3", help="27.3 reference (default) or 26.2 compatibility")
+    args = parser.parse_args()
+    package = args.package.resolve()
+    if (package / "SHA256SUMS").exists():
+        subprocess.run(["shasum", "-a", "256", "-c", "SHA256SUMS"], cwd=package,
+                       check=True, stdout=subprocess.DEVNULL)
+    version, = [item.name for item in package.glob("glassloom-*") if item.is_dir()]
+    print(version, flush=True)
+    args.output.mkdir(parents=True, exist_ok=False)
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=package)
+    with tempfile.TemporaryDirectory(prefix="build-", dir=args.output) as tmp, \
+            http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        app = build(tmp, args.runtime)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        device = sim("create", "Glassloom Web contrast", "com.apple.CoreSimulator.SimDeviceType." + args.model,
+                     "com.apple.CoreSimulator.SimRuntime.iOS-" + args.runtime.replace(".", "-"))
+        try:
+            print(device, args.model, args.runtime, flush=True)
+            replay(device, app, server, args.output)
+        finally:
+            server.shutdown()
+            subprocess.run(["xcrun", "simctl", "shutdown", device], check=False)
+            sim("delete", device)
+    summary = measure(args.output, args.model, args.runtime, version)
+    (args.output / "measurements.json").write_text(json.dumps(summary, indent=2) + "\n")
+    print("Verified", args.model, version, len(summary["results"]), "screens")
+
+
+if __name__ == "__main__":
+    main()
