@@ -332,7 +332,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
                     .text_size(px(13.))
                     .line_height(m.tab_height - px(4.))
                     .rounded(m.selection_radius)
-                    .border(px(2.))
+                    .border(landing.border())
                     .border_color(if active && chosen && !lens.held {
                         rgb(0xb9e7ff)
                     } else {
@@ -387,7 +387,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
                     ))
                 };
                 row = row.child(
-                    item.child(lens.target()).child(
+                    item.child(lens.target(landing)).child(
                         div()
                             .w_full()
                             .truncate()

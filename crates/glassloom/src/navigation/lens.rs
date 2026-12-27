@@ -71,6 +71,17 @@ impl GlassTabLens {
 type Rect = Bounds<Pixels>;
 type Position = Point<Pixels>;
 
+fn contains(b: Rect, at: Position) -> bool {
+    b.contains(&at) && at.x < b.right() && at.y < b.bottom()
+}
+
+// The mouse owns the button's full layout box, including its border.
+// Check clipping and occlusion at the real pointer position on both ends.
+fn mouse_target(at: Position, hits: &[Hitbox], window: &Window) -> Option<usize> {
+    hits.iter()
+        .position(|hit| contains(hit.bounds, at) && hit.is_hovered_at(at, window))
+}
+
 // The floating lens is shared, but each layout has its own resting
 // selection. Use the same palette on both sides of the handoff.
 #[derive(Clone, Copy)]
@@ -80,6 +91,13 @@ pub(super) enum Landing {
 }
 
 impl Landing {
+    pub fn border(self) -> Pixels {
+        match self {
+            Self::Flat => px(1.),
+            Self::Dock { .. } => px(2.),
+        }
+    }
+
     pub fn resting_radius(self) -> Pixels {
         match self {
             Self::Flat => px(5.),
@@ -445,16 +463,7 @@ impl Motion {
     }
 
     fn target(&self, p: Position) -> Option<usize> {
-        self.boxes
-            .iter()
-            .position(|b| b.contains(&p) && p.x < b.right() && p.y < b.bottom())
-    }
-
-    // The half-open layout bounds identify one tab. Check that same hitbox
-    // for clipping and occlusion, including overlays added during a drag.
-    fn mouse_target(&self, at: Position, hits: &[Hitbox], window: &Window) -> Option<usize> {
-        self.target(at)
-            .filter(|&i| hits[i].is_hovered_at(at, window))
+        self.boxes.iter().position(|b| contains(*b, p))
     }
 
     fn start(&mut self, now: Instant) {
@@ -565,7 +574,7 @@ impl Motion {
         self.start(now);
     }
 
-    fn finish(&mut self, at: Option<Position>, now: Instant) -> Option<usize> {
+    fn finish_action(&mut self, at: Option<Position>, now: Instant) -> Option<(usize, bool)> {
         let grip = self.grip?;
         if let Some(at) = at
             && grip.touch
@@ -579,23 +588,22 @@ impl Motion {
             }
         }
         let next = at.and_then(|p| self.target(p));
-        if next.is_some() {
-            self.release(now);
-            if grip.touch {
-                self.pending_selection = next;
-            }
-        } else {
-            self.cancel(now);
-        }
-        // A same-origin click and a cross-tab drag both need a live grip.
-        next
+        self.finish_target(next, now)
     }
 
-    fn finish_action(&mut self, at: Option<Position>, now: Instant) -> Option<(usize, bool)> {
+    fn finish_target(&mut self, next: Option<usize>, now: Instant) -> Option<(usize, bool)> {
+        let grip = self.grip?;
+        let Some(index) = next else {
+            self.cancel(now);
+            return None;
+        };
         // A second touch can start and finish before the host paints the
         // first change. Focus follows every hit, selection only a new one.
         let previous = self.pending_selection.unwrap_or(self.current);
-        let index = self.finish(at, now)?;
+        self.release(now);
+        if grip.touch {
+            self.pending_selection = Some(index);
+        }
         Some((index, index != previous))
     }
 
@@ -1270,12 +1278,13 @@ impl BarLens {
         .size_full()
     }
 
-    pub fn target(&self) -> impl IntoElement + use<> {
+    pub fn target(&self, landing: Landing) -> impl IntoElement + use<> {
         let hits = self.hits.clone();
         canvas(
             move |bounds, w, _| {
+                // Absolute children are inset by the parent's border.
                 hits.borrow_mut()
-                    .push(w.insert_hitbox(bounds, HitboxBehavior::Normal))
+                    .push(w.insert_hitbox(bounds.dilate(landing.border()), HitboxBehavior::Normal))
             },
             |_, _, _, _| {},
         )
@@ -1308,7 +1317,7 @@ impl BarLens {
                 let now = Instant::now();
                 let frame = state.update(cx, |s, _| {
                     let hits = hits.borrow();
-                    s.layout(hits.iter().map(|h| h.bounds));
+                    s.layout(hits.iter().map(|h| h.bounds.inset(landing.border())));
                     s.sample(now, style)
                 });
                 let s = state.read(cx);
@@ -1335,9 +1344,7 @@ impl BarLens {
                     if !phase.bubble() || e.button != MouseButton::Left || w.is_touch_tap() {
                         return;
                     }
-                    if let Some(index) =
-                        down.read(cx).mouse_target(e.position, &targets.borrow(), w)
-                    {
+                    if let Some(index) = mouse_target(e.position, &targets.borrow(), w) {
                         down.update(cx, |s, cx| {
                             s.begin(index, e.position, false, Instant::now());
                             cx.notify();
@@ -1359,6 +1366,7 @@ impl BarLens {
                         cx.notify();
                     });
                 });
+                let targets = hits.clone();
                 let release = Rc::new(
                     move |s: &Entity<Motion>,
                           at: Option<Position>,
@@ -1366,7 +1374,13 @@ impl BarLens {
                           cx: &mut App| {
                         let at = at.filter(|_| w.is_window_active());
                         let next = s.update(cx, |s, cx| {
-                            let next = s.finish_action(at, Instant::now());
+                            let now = Instant::now();
+                            let next = if s.grip.is_some_and(|g| !g.touch) {
+                                let hit = at.and_then(|p| mouse_target(p, &targets.borrow(), w));
+                                s.finish_target(hit, now)
+                            } else {
+                                s.finish_action(at, now)
+                            };
                             cx.notify();
                             next
                         });
@@ -1383,18 +1397,13 @@ impl BarLens {
                 );
                 let mouse = state.clone();
                 let done = release.clone();
-                let targets = hits.clone();
                 w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
                     if phase.capture()
                         && e.button == MouseButton::Left
                         && !w.is_touch_tap()
                         && mouse.read(cx).grip.is_some_and(|g| !g.touch)
                     {
-                        let at = mouse
-                            .read(cx)
-                            .mouse_target(e.position, &targets.borrow(), w)
-                            .map(|_| e.position);
-                        done(&mouse, at, w, cx);
+                        done(&mouse, Some(e.position), w, cx);
                     }
                 });
                 w.on_mouse_event(move |e: &TouchDragEvent, phase, w, cx| {
@@ -1405,11 +1414,10 @@ impl BarLens {
                         if e.start_position != e.position {
                             return;
                         }
-                        let Some(index) = hits
-                            .borrow()
-                            .iter()
-                            .position(|h| h.is_hovered_at(e.position, w))
-                        else {
+                        let Some(index) = hits.borrow().iter().position(|h| {
+                            h.bounds.inset(landing.border()).contains(&e.position)
+                                && h.is_hovered_at(e.position, w)
+                        }) else {
                             return;
                         };
                         w.prevent_default();
@@ -1538,7 +1546,7 @@ fn draw<K>(
     // Shape each pointer label once. Only direct contact uses two clips
     // where the optical boundary cuts through the lettering.
     for (hit, (_, label)) in boxes.iter().zip(tabs) {
-        let b = hit.bounds;
+        let b = hit.bounds.inset(landing.border());
         if b.size.width <= px(0.) || b.size.height <= px(0.) {
             continue;
         }
@@ -1639,6 +1647,37 @@ fn draw<K>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    impl Motion {
+        fn finish(&mut self, at: Option<Position>, now: Instant) -> Option<usize> {
+            self.finish_action(at, now).map(|(i, _)| i)
+        }
+    }
+
+    #[test]
+    fn mouse_border_belongs_to_the_tab_without_widening_the_lens_or_crossing_the_gap() {
+        for landing in [
+            Landing::Flat,
+            Landing::Dock {
+                radius: px(10.),
+                opaque: false,
+            },
+        ] {
+            let mut s = two_tabs();
+            let face = s.boxes[1];
+            let full = face.dilate(landing.border());
+            let edge = point(full.left(), face.center().y);
+            assert!(contains(full, edge));
+            assert!(!contains(full, point(full.right(), edge.y)));
+            assert!(!contains(full, edge - point(px(0.5), px(0.))));
+            assert_eq!(full.inset(landing.border()), face);
+            assert_eq!(s.target(edge), None);
+            let now = Instant::now();
+            s.begin(1, edge, false, now);
+            assert_eq!(s.grip.unwrap().origin, face);
+            assert_eq!(s.finish_target(Some(1), now), Some((1, true)));
+        }
+    }
 
     // Rounded iOS 27.3 turn study, light iPhone stroke 36. Use only the
     // delivered times and offsets to isolate tracking from the initial tap.

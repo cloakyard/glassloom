@@ -263,7 +263,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
                 .px(px(12.))
                 .h_full()
                 .rounded(landing.resting_radius())
-                .border_1()
+                .border(landing.border())
                 .border_color(rgba(0))
                 .when(selected && !moving, |d| {
                     d.bg(linear_gradient(
@@ -310,7 +310,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
             };
             let item = item
                 .relative()
-                .when_some(lens.as_ref(), |d, lens| d.child(lens.target()));
+                .when_some(lens.as_ref(), |d, lens| d.child(lens.target(landing)));
             bar = bar.child(item.child(div().when(moving, |d| d.opacity(0.)).child(tab.title)));
         }
         if let Some(lens) = lens {
