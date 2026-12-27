@@ -1,5 +1,5 @@
 import {mountTouchSlider} from "./slider.mjs";
-import {openingPopoverFrom} from "./popover.mjs";
+import {commandAvailable,openingPopoverFrom} from "./popover.mjs";
 import {editorBreakpoints, watchEditorSpace} from "./editor-space.mjs";
 import {availableArea, followEditingViewport} from "./editing-viewport.mjs";
 
@@ -120,14 +120,16 @@ export function mountPrecisionField(root, {label,unit,min,max,step,value,resetVa
   let composing = false, preview = value, draft;
   const slider = mountTouchSlider(range,{mouse:true,
     onBegin() {
-      // Focus may have committed the text first. Preserve any remaining
-      // draft separately from its last valid numerical preview.
-      draft = {text:text.value, preview, invalid:text.getAttribute("aria-invalid") === "true"};
+      // Keep the exact spelling and caret separate from the numerical
+      // preview. A drag can interrupt a decimal or even an invalid draft.
+      draft = {text:text.value, preview, invalid:text.getAttribute("aria-invalid") === "true",
+        start:text.selectionStart,end:text.selectionEnd,direction:text.selectionDirection};
     },
     onCancel() {
       if (signal.aborted || !draft) return;
       preview = draft.preview;
       text.value = draft.text;
+      text.setSelectionRange(draft.start,draft.end,draft.direction);
       describe(preview);
       typed();
       if (draft.invalid) feedback(true);
@@ -210,12 +212,21 @@ export function mountPrecisionField(root, {label,unit,min,max,step,value,resetVa
     preview = n;
     onPreview?.(n);
   }
+  // ARIA-disabled panels can still receive keyboard and paste events.
+  // Keep selection and navigation available without accepting a new edit.
+  text.addEventListener("beforeinput",event => {
+    if (!commandAvailable(text)) event.preventDefault();
+  },{signal});
   text.addEventListener("compositionstart",() => composing = true,{signal});
   text.addEventListener("compositionend",() => { composing = false; typed(); },{signal});
   text.addEventListener("input",typed,{signal});
   text.addEventListener("keydown",e => {
     if (e.isComposing || composing || e.keyCode === 229) return;
     if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+    if (!commandAvailable(text)) {
+      if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "Enter") e.preventDefault();
+      return;
+    }
     if (e.key === "ArrowUp" || e.key === "ArrowDown") {
       e.preventDefault();
       e.stopPropagation();
@@ -237,8 +248,10 @@ export function mountPrecisionField(root, {label,unit,min,max,step,value,resetVa
     else commit();
   },{signal});
   text.addEventListener("blur",e => {
-    if (commitOnBlur && e.relatedTarget !== reset && !openingPopoverFrom(text) &&
-        text.value !== String(value)) commit();
+    // Pressing the paired slider continues this edit. Committing here
+    // would revoke its new grip and add history before the first move.
+    if (commitOnBlur && !slider.takingFocus && e.relatedTarget !== reset && !openingPopoverFrom(text) &&
+        text.value !== String(value) && commandAvailable(text)) commit();
   },{signal});
   range.addEventListener("input",() => {
     display(range.valueAsNumber);
@@ -250,7 +263,7 @@ export function mountPrecisionField(root, {label,unit,min,max,step,value,resetVa
   reset.addEventListener("mousedown",e => {
     if (e.button === 0 && text.getRootNode().activeElement === text) reset.focus({preventScroll:true});
   },{signal});
-  reset.addEventListener("click",() => commit(resetValue),{signal});
+  reset.addEventListener("click",() => { if (commandAvailable(reset)) commit(resetValue); },{signal});
   update(value);
   return {text,range,reset,get value() { return value; },update,commit:() => commit(),cancel,
     destroy() { events.abort(); slider.destroy(); group.remove(); }};

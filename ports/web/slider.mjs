@@ -65,7 +65,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   const original = field.style.touchAction, win = field.ownerDocument.defaultView;
   const reduced = glide && win.matchMedia("(prefers-reduced-motion: reduce)");
   const isVertical = mode => /^(vertical|sideways)-/.test(mode);
-  let start, preview, track, finger, vertical;
+  let start, preview, track, finger, vertical, takingFocus = false;
   // Forget the throw for this grip, including a stationary hold. A
   // later preference change must not revive its sampled velocity.
   reduced?.addEventListener("change",()=>{
@@ -500,7 +500,12 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       if (field.getRootNode().activeElement !== field) {
         // Focus can replace the selection or move the thumb before capture.
         const value = field.value;
-        field.focus({preventScroll:true,focusVisible:false});
+        // An editor can pair the range with a text draft. Let its blur
+        // handler distinguish this grip from ordinary keyboard navigation
+        // before onBegin runs, even when relatedTarget is null.
+        takingFocus = true;
+        try { field.focus({preventScroll:true,focusVisible:false}); }
+        finally { takingFocus = false; }
         if (contact.aborted || field.getRootNode().activeElement !== field || !ownsTrack(candidate,value)) {
           preview = field.value;
           return false;
@@ -668,7 +673,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     field.valueAsNumber = value;
     preview = field.value;
   }
-  return {cancel,setValue,destroy() {
+  return {cancel,setValue,get takingFocus() { return takingFocus; },destroy() {
     if (signal.aborted) return;
     owner++;
     reset();

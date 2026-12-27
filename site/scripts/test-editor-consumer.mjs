@@ -2185,10 +2185,80 @@ async function checkNoteComposition(page) {
   }
 }
 
+// Exercise the actual standalone and React examples. A valid decimal
+// in the text field is a draft until the paired slider commits.
+export async function checkDraftReturn(page, draft, initial, undo) {
+  const field = page.getByRole("spinbutton"), range = page.getByRole("slider");
+  const original = page.viewportSize();
+  await page.setViewportSize({width:1080,height:820});
+  await page.locator('[data-gl-editor="wide"]').waitFor();
+  await field.fill(draft);
+  const checkDraft = async action => {
+    assert.deepEqual(await field.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd,el.selectionDirection]),
+      [draft,0,2,"backward"],action);
+    assert.equal(await range.inputValue(),String(Number(draft)));
+    assert(await undo.isDisabled(),action);
+  };
+  // A disabled input or inert inspector can blur synchronously. Neither
+  // that blur nor keyboard commands inside a disabled group may commit.
+  for (const action of ["disabled","inert","aria-disabled"]) {
+    await field.focus();
+    await field.evaluate(el => el.setSelectionRange(0,2,"backward"));
+    if (action==="aria-disabled") {
+      await field.evaluate(el=>el.closest(".gl-precision").setAttribute("aria-disabled","true"));
+      for (const key of ["ArrowUp","Enter","6"]) await page.keyboard.press(key);
+      await field.evaluate(el=>{
+        const group = el.closest(".gl-precision");
+        group.querySelector("button").click();
+        group.removeAttribute("aria-disabled");
+      });
+    } else {
+      await field.evaluate((el,action)=>{
+        const owner = action==="disabled" ? el : el.closest(".gl-precision");
+        owner[action] = true;
+        el.blur();
+        owner[action] = false;
+      },action);
+    }
+    await checkDraft(action);
+  }
+  for (const action of ["escape","disable-grip","resize","commit"]) {
+    await field.focus();
+    await field.evaluate(el => el.setSelectionRange(0,2,"backward"));
+    await range.scrollIntoViewIfNeeded();
+    const box = await range.boundingBox();
+    await page.mouse.move(box.x+box.width*.65,box.y+box.height/2);
+    await page.mouse.down();
+    await page.mouse.move(box.x+box.width*.95,box.y+box.height/2);
+    const preview = await range.inputValue();
+    assert(Number(preview)>Number(draft), "First drag after typing did not preview");
+    assert.equal(await field.inputValue(),preview);
+    assert(await undo.isDisabled(), "Press committed the draft before release");
+    if (action==="escape") await page.keyboard.press("Escape");
+    if (action==="disable-grip") await range.evaluate(el=>{ el.disabled = true; el.disabled = false; });
+    if (action==="resize") {
+      await page.setViewportSize({width:390,height:844});
+      await page.locator('[data-gl-editor="phone"]').waitFor();
+    }
+    await page.mouse.up();
+    if (action==="commit") {
+      assert.equal(await field.inputValue(),preview);
+      await undo.click();
+      assert.equal(await field.inputValue(),initial);
+      assert(await undo.isDisabled(), "A single drag added two history entries");
+    } else {
+      await checkDraft(action);
+      if (action==="escape") assert(await range.evaluate(el=>document.activeElement===el));
+    }
+  }
+  await page.setViewportSize(original);
+}
+
 export async function checkEditorIntegrity(page) {
   await page.emulateMedia({reducedMotion:"reduce"});
   const number = page.getByRole("spinbutton"), reset = page.locator("#type button");
   const undo = page.locator("#undo"), preview = page.locator("#preview"), edit = page.locator("#edit");
+  await checkDraftReturn(page,"45.","36",undo);
   // Natural focus can expose the number but leave its error under the footer.
   // With too little space for both, the active field must stay reachable.
   for (const height of [520,322]) {

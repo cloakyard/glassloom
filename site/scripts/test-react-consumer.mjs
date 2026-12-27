@@ -6,7 +6,7 @@ import {join,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {build,preview} from "vite";
 import {chromium,firefox,webkit} from "playwright";
-import {catalogs} from "./test-editor-consumer.mjs";
+import {catalogs,checkDraftReturn} from "./test-editor-consumer.mjs";
 
 const site = fileURLToPath(new URL("../",import.meta.url));
 const scratch = await mkdtemp(join(site,".react-consumer-"));
@@ -262,6 +262,12 @@ async function verifyHost(page,url,total,development) {
 async function verifyGlass(page,url,backend) {
   await page.addInitScript(backend => {
     if (backend !== "WebGPU") Object.defineProperty(navigator,"gpu",{value:undefined});
+    else {
+      const request = GPUAdapter.prototype.requestDevice;
+      GPUAdapter.prototype.requestDevice = async function(...args) {
+        return window.editorDevice = await request.apply(this,args);
+      };
+    }
     const get = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function(type,...args) {
       if (backend === "solid" && type === "webgl2") return null;
@@ -282,13 +288,46 @@ async function verifyGlass(page,url,backend) {
   const sample = () => page.evaluate(() => document.querySelector("canvas").getContext("2d").getImageData(5,5,1,1).data[0]);
   await page.waitForFunction(() => document.querySelector("canvas").getContext("2d").getImageData(5,5,1,1).data[3] === 255);
   const before = await sample();
+  const undo = page.getByRole("button",{name:"Undo"});
+  await checkDraftReturn(page,"1.","0",undo);
   await field.fill("1.");
   await page.waitForFunction(n => document.querySelector("canvas").getContext("2d").getImageData(5,5,1,1).data[0] > n,before);
+  // The renderer may restart while the search field and the editor
+  // behind it both own nonempty selections. Keep the same input nodes.
+  const selection = el => [document.activeElement===el,el.value,el.selectionStart,el.selectionEnd,el.selectionDirection];
+  const draft = await field.elementHandle();
+  await draft.evaluate(el=>el.setSelectionRange(0,2,"backward"));
+  await field.press("Control+k");
+  const search = page.getByRole("searchbox");
+  await search.fill("color");
+  const query = await search.elementHandle();
+  await query.evaluate(el=>el.setSelectionRange(1,4,"backward"));
+  if (backend==="WebGPU") {
+    await page.evaluate(()=>{
+      const device = window.editorDevice;
+      window.editorDevice = undefined;
+      device.destroy();
+    });
+    await page.waitForFunction(()=>!!window.editorDevice);
+  } else if (backend==="WebGL 2") {
+    await page.evaluate(()=>{
+      const canvas = document.querySelector('canvas[data-api="webgl2"]');
+      window.loss = canvas.getContext("webgl2").getExtension("WEBGL_lose_context");
+      window.loss.loseContext();
+    });
+    await live.waitFor({state:"detached"});
+    await page.evaluate(()=>window.loss.restoreContext());
+  }
   await page.setViewportSize({width:390,height:844});
   await page.waitForSelector('[data-gl-editor="phone"]');
-  assert.equal(await field.inputValue(),"1.");
+  if (backend!=="solid") await live.waitFor();
+  assert.deepEqual(await query.evaluate(selection),[true,"color",1,4,"backward"]);
+  await search.press("Escape");
+  assert.deepEqual(await draft.evaluate(selection),[true,"1.",0,2,"backward"]);
+  assert(await undo.isDisabled());
+  await query.dispose();
+  await draft.dispose();
   await field.press("Enter");
-  const undo = page.getByRole("button",{name:"Undo"});
   await undo.click();
   assert.equal(await field.inputValue(),"0");
   assert(await undo.isDisabled());

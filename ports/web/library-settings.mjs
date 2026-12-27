@@ -97,6 +97,16 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
   }
   function open() {
     if (dialog.open || root.querySelector("dialog[open], [role=menu]:not([hidden])")) return;
+    // A shortcut from Find ends text entry. Give the native modal the
+    // linked list as its return target before it saves the active element.
+    // A key typed immediately after dismissal must not edit the filter.
+    const active = root.getRootNode().activeElement;
+    if (active?.matches('input[type="search"]') && root.contains(active)) {
+      const list = root.querySelector('[role="listbox"]');
+      if (list?.id && active.getAttribute("aria-controls")?.split(/\s+/).includes(list.id)) {
+        list.focus({preventScroll:true});
+      }
+    }
     dialog.showModal();
     profile.focus();
     profile.select();

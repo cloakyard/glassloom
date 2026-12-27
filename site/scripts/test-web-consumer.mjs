@@ -1,6 +1,7 @@
 import {checkDockLens, checkOverlay} from "./test-overlay-consumer.mjs";
 import {checkOverflow, checkRevocation, checkRail, checkInspector, checkDestinations, checkEditorLayouts, checkEditorIntegrity, checkPhoto, checkEditorPackage} from "./test-editor-consumer.mjs";
 import {checkContactConsumer} from "./test-contact-consumer.mjs";
+import {checkLibraryReturn} from "./test-library-consumer.mjs";
 import {checkBackdropReuse, traceSetup} from "./check-backdrop-reuse.mjs";
 import {checkForeground} from "./test-foreground-consumer.mjs";
 import {checkSurfaceScale, checkSurfaceBudget} from "./check-surface-scale.mjs";
@@ -127,6 +128,7 @@ try {
         await tools.route("**/tools.html",route => route.fulfill({contentType:"text/html",
           body:'<!doctype html><link rel="stylesheet" href="./'+version+'/layout.css"><body></body>'}));
         await tools.goto(new URL("tools.html",url).href);
+        await checkLibraryReturn(tools,"/demo/"+version+"/index.mjs");
         await checkTouchMenus(tools,"/demo/"+version+"/index.mjs");
         await checkMediaSlider(tools,"/demo/"+version+"/index.mjs");
         await checkSwitchAndPicker(tools,"/demo/"+version+"/index.mjs");
