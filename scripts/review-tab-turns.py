@@ -21,6 +21,12 @@ def review(report, crops=None):
     scale = report['conditions']['scale']
     if drag["side_summary"](report["clocks"], report["builds"]) != report["phases"]:
         raise ValueError("Changed press or release measurements")
+    if "queue" in report:
+        queue = report["queue"]
+        if queue["maxMs"] != 80 or drag["queue_summary"](report) != queue["phases"]:
+            raise ValueError("Changed delayed delivery measurements")
+        if any("queued" not in s for s in samples):
+            raise ValueError("Expected matching drag packets in both delivery modes")
     combined = samples + [s for s in report["clocks"] if "native" in s]
     for s in sorted(combined, key=lambda s: s["frame"]):
         theme, name, packet = s['theme'], s['sweep'], s['packet']
@@ -80,6 +86,8 @@ def main():
         data[device] = review(record, args.crops and args.crops/device)
         print(device, len(record['samples']), 'matched moves and',
               sum(s['used'] for s in record['phases'].values()), 'matched press and release frames')
+    if ("queue" in data["iPad"]) != ("queue" in data["iPhone"]):
+        raise ValueError("Different delivery modes across devices")
     if args.output:
         template = (HERE / 'tab-turns.html').read_text()
         encoded = json.dumps(dict(devices=data, paths=trips), separators=(',', ':'), allow_nan=False)

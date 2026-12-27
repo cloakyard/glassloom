@@ -139,10 +139,11 @@ async function replay({targets,results,conditions,inspect,drag,queued}) {
       if (queued && readings?.length) now += Math.min(80,readings.at(-1).elapsed*1000);
     }
     return {receive,frame, move() { frame(now); return read().lens; }, sample(readings,start) {
+      const resumed = now;
       frame(now);
       read();
       return readings.map(({elapsed})=>{
-        if (start+elapsed*1000<now) return {elapsed,skipped:true,lens:null,plate:null};
+        if (queued && start+elapsed*1000<resumed) return {elapsed,skipped:true,lens:null,plate:null};
         frame(start+elapsed*1000);
         return {elapsed,...read()};
       });

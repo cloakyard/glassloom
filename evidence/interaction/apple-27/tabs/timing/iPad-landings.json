@@ -1,0 +1,301 @@
+{
+  "role": "calibration",
+  "conditions": {
+    "backdrop": "dark",
+    "device": "iPad15,7",
+    "fixture": "tabs",
+    "height": 1180,
+    "increaseContrast": false,
+    "markerY": 819,
+    "maximumFramesPerSecond": 60,
+    "os": "Version 27.3 (Build 24C64)",
+    "platform": "iPadOS",
+    "reduceMotion": false,
+    "reduceTransparency": false,
+    "releaseProbe": true,
+    "scale": 2,
+    "tabDirectionProbe": true,
+    "tabPositionProbe": true,
+    "tabPressProbe": true,
+    "tabReleaseProbe": true,
+    "tabSweepProbe": true,
+    "tabTurnProbe": true,
+    "width": 820
+  },
+  "builds": {
+    "before": {
+      "version": "glassloom-324e001594a64c72",
+      "engine": "webkit",
+      "browser": "27.2"
+    },
+    "after": {
+      "version": "glassloom-70a0c6b2cd576106",
+      "engine": "webkit",
+      "browser": "27.2"
+    }
+  },
+  "excluded": {
+    "repeated frames": 543,
+    "unmatched frames": 28,
+    "unreadable pairs": 13
+  },
+  "summary": {
+    "all": {
+      "used": 818,
+      "total": 850,
+      "before": {
+        "centerMAE": 2.916,
+        "widthMAE": 5.741,
+        "centerBias": 0.279
+      },
+      "after": {
+        "centerMAE": 2.916,
+        "widthMAE": 5.741,
+        "centerBias": 0.279
+      }
+    },
+    "light": {
+      "used": 403,
+      "total": 421,
+      "before": {
+        "centerMAE": 2.906,
+        "widthMAE": 5.619,
+        "centerBias": 0.29
+      },
+      "after": {
+        "centerMAE": 2.906,
+        "widthMAE": 5.619,
+        "centerBias": 0.29
+      }
+    },
+    "dark": {
+      "used": 415,
+      "total": 429,
+      "before": {
+        "centerMAE": 2.926,
+        "widthMAE": 5.86,
+        "centerBias": 0.268
+      },
+      "after": {
+        "centerMAE": 2.926,
+        "widthMAE": 5.86,
+        "centerBias": 0.268
+      }
+    },
+    "sweep-forward": {
+      "used": 164,
+      "total": 168,
+      "before": {
+        "centerMAE": 2.254,
+        "widthMAE": 4.386,
+        "centerBias": -1.735
+      },
+      "after": {
+        "centerMAE": 2.254,
+        "widthMAE": 4.386,
+        "centerBias": -1.735
+      }
+    },
+    "sweep-back": {
+      "used": 160,
+      "total": 167,
+      "before": {
+        "centerMAE": 1.926,
+        "widthMAE": 4.469,
+        "centerBias": -1.314
+      },
+      "after": {
+        "centerMAE": 1.926,
+        "widthMAE": 4.469,
+        "centerBias": -1.314
+      }
+    },
+    "flick-forward": {
+      "used": 61,
+      "total": 63,
+      "before": {
+        "centerMAE": 3.493,
+        "widthMAE": 7.872,
+        "centerBias": 2.19
+      },
+      "after": {
+        "centerMAE": 3.493,
+        "widthMAE": 7.872,
+        "centerBias": 2.19
+      }
+    },
+    "flick-back": {
+      "used": 56,
+      "total": 58,
+      "before": {
+        "centerMAE": 3.048,
+        "widthMAE": 7.363,
+        "centerBias": 0.229
+      },
+      "after": {
+        "centerMAE": 3.048,
+        "widthMAE": 7.363,
+        "centerBias": 0.229
+      }
+    },
+    "medium-forward": {
+      "used": 81,
+      "total": 84,
+      "before": {
+        "centerMAE": 2.598,
+        "widthMAE": 4.665,
+        "centerBias": -0.729
+      },
+      "after": {
+        "centerMAE": 2.598,
+        "widthMAE": 4.665,
+        "centerBias": -0.729
+      }
+    },
+    "medium-back": {
+      "used": 93,
+      "total": 96,
+      "before": {
+        "centerMAE": 2.498,
+        "widthMAE": 5.59,
+        "centerBias": 0.039
+      },
+      "after": {
+        "centerMAE": 2.498,
+        "widthMAE": 5.59,
+        "centerBias": 0.039
+      }
+    },
+    "repeat-forward": {
+      "used": 64,
+      "total": 66,
+      "before": {
+        "centerMAE": 3.384,
+        "widthMAE": 6.93,
+        "centerBias": 2.122
+      },
+      "after": {
+        "centerMAE": 3.384,
+        "widthMAE": 6.93,
+        "centerBias": 2.122
+      }
+    },
+    "repeat-back": {
+      "used": 53,
+      "total": 56,
+      "before": {
+        "centerMAE": 3.051,
+        "widthMAE": 6.304,
+        "centerBias": 0.789
+      },
+      "after": {
+        "centerMAE": 3.051,
+        "widthMAE": 6.304,
+        "centerBias": 0.789
+      }
+    },
+    "fast-forward": {
+      "used": 44,
+      "total": 46,
+      "before": {
+        "centerMAE": 6.368,
+        "widthMAE": 8.464,
+        "centerBias": 5.787
+      },
+      "after": {
+        "centerMAE": 6.368,
+        "widthMAE": 8.464,
+        "centerBias": 5.787
+      }
+    },
+    "fast-back": {
+      "used": 42,
+      "total": 46,
+      "before": {
+        "centerMAE": 5.3,
+        "widthMAE": 7.659,
+        "centerBias": 4.759
+      },
+      "after": {
+        "centerMAE": 5.3,
+        "widthMAE": 7.659,
+        "centerBias": 4.759
+      }
+    }
+  },
+  "targets": [
+    {
+      "label": "Map",
+      "rect": [
+        279.25,
+        36,
+        66,
+        36
+      ]
+    },
+    {
+      "label": "Destinations",
+      "rect": [
+        345.25,
+        36,
+        130,
+        36
+      ]
+    },
+    {
+      "label": "Pins",
+      "rect": [
+        475.25,
+        36,
+        65.5,
+        36
+      ]
+    }
+  ],
+  "phases": {
+    "held": {
+      "press": {
+        "used": 39,
+        "total": 39,
+        "before": {
+          "centerMAE": 12.369,
+          "widthMAE": 6.701,
+          "centerBias": 4.397
+        },
+        "after": {
+          "centerMAE": 12.369,
+          "widthMAE": 6.701,
+          "centerBias": 4.397
+        }
+      },
+      "release": {
+        "used": 52,
+        "total": 72,
+        "before": {
+          "centerMAE": 0.704,
+          "widthMAE": 7.774,
+          "centerBias": -0.022
+        },
+        "after": {
+          "centerMAE": 0.704,
+          "widthMAE": 7.774,
+          "centerBias": -0.022
+        }
+      }
+    },
+    "sweepRelease": {
+      "used": 148,
+      "total": 180,
+      "before": {
+        "centerMAE": 4.817,
+        "widthMAE": 4.602,
+        "centerBias": -2.339
+      },
+      "after": {
+        "centerMAE": 4.817,
+        "widthMAE": 4.602,
+        "centerBias": -2.339
+      }
+    }
+  }
+}

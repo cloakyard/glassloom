@@ -93,6 +93,32 @@ class TabDragTests(unittest.TestCase):
         self.assertEqual([(s["phase"], s["direction"]) for s in held],
                          [("press", -1), ("release", -1), ("release", -1)])
 
+    def test_queue_requires_same_movie_coordinates_timestamps_and_builds(self):
+        rows = [dict(name=name, drag=[dict(x=45, delivered=.5, lens=[2, 0, 10, 10])],
+                     press=[dict(elapsed=.04, skipped=True, lens=None)],
+                     release=[dict(elapsed=.12, lens=[3, 0, 12, 10])]) for name in reader["TURNS"]]
+        before = {mode: dict(conditions=dict(tabTurnProbe=True, backdrop=mode), targets=[],
+                             gestures=[{}]*29+deepcopy(rows), build="old", queuedMs=80)
+                  for mode in ("dark", "light")}
+        after = deepcopy(before)
+        for replay in after.values():
+            replay["build"] = "new"
+        move = dict(theme="light", sweep="turn-home", direction=1, packet=0, native=[7, 11])
+        report = dict(conditions=before["dark"]["conditions"], targets=[], builds=dict(before="old", after="new"),
+                      samples=[dict(move, x=45, delivered=.5)], clocks=[
+                          dict(move, phase="press", elapsed=.04), dict(move, phase="release", elapsed=.12)])
+        reader["pair_queue"](report, before, after)
+        phases = report["queue"]["phases"]
+        self.assertEqual(phases["press"], dict(used=0, total=1))
+        self.assertEqual(phases["drag"]["before"]["centerMAE"], 0)
+        self.assertEqual(phases["release"]["after"]["widthMAE"], 1)
+        after["light"]["gestures"][29]["press"][0]["elapsed"] += .001
+        with self.assertRaisesRegex(ValueError, "press time"):
+            reader["pair_queue"](report, before, after)
+        after["light"]["build"] = "unrelated"
+        with self.assertRaisesRegex(ValueError, "Web builds"):
+            reader["pair_queue"](report, before, after)
+
     def test_same_coordinates_but_different_packet_times_are_rejected(self):
         sweeps = [dict(name=name, drag=[dict(x=45, delivered=.5)]) for name in reader["SWEEPS"]]
         before = dict(conditions={}, targets=[], gestures=[{}]*15+sweeps)

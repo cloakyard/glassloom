@@ -19,7 +19,7 @@ header,.tools,.pick{flex-wrap:wrap}
 button,select,input{font:inherit;cursor:pointer;accent-color:var(--blue);color:inherit}
 button,select{font-size:14px;font-weight:550;border:0;background:white;min-height:42px;padding:0 15px;border-radius:30px}
 select{border:1px solid #d9dbe1;max-width:100%;min-width:0}
-.pick{gap:3px;background:#e6e8ec;padding:3px;border-radius:32px}
+.pick[hidden]{display:none}.pick{gap:3px;background:#e6e8ec;padding:3px;border-radius:32px}
 .pick button{background:transparent;min-height:36px}
 .pick [aria-pressed=true]{background:#20232b;color:white}
 main{display:grid;gap:16px;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr)}
@@ -73,6 +73,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 </header>
 <div class="tools">
  <select id="path" aria-label="Gesture with initial, pressed and final tab"></select>
+ <div id="delivery" hidden class="pick" role="group" aria-label="Web input delivery">
+  <button aria-pressed="true">Recorded</button><button aria-pressed="false">Delayed</button>
+ </div>
  <div id="appearance" class="pick" role="group" aria-label="Appearance"><button>Light</button><button>Dark</button></div>
 </div>
 <main>
@@ -88,6 +91,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
    <span id="tick"></span>
   </div>
   <p id="source"></p>
+  <p id="delay" hidden>Web press and lift wait up to 80 ms. The SwiftUI recording stays unchanged. The comparison skips frames lost during the wait or missing a lens.</p>
  </article>
  <aside>
   <div><h2>Lens position <small>in points</small></h2>
@@ -108,7 +112,8 @@ const $ = id=>document.getElementById(id);
 const names = ["SwiftUI","Web now","Previous"];
 const keys = ["native","after","before"];
 const phases = {press:"Press",drag:"Drag",release:"Lift"};
-let device = "iPad", mode = "light", samples, index, timer;
+let device = "iPad", mode = "light", samples, index, timer, delayed = false;
+$("delivery").hidden = !devices.iPad.queue;
 const labels = devices.iPad.targets.map(t=>t.label);
 for (const [name,[start,from,to]] of Object.entries(paths)) {
   const kind = name.startsWith("turn") ? "Turn" : "Continue";
@@ -152,7 +157,7 @@ function display(n) {
   $("source").textContent = c.platform+" "+c.os.split(" ")[1]+" Simulator · "+c.scale+"× · Frame "+
     sample.frame+" · WebKit "+record.builds.after.browser;
 }
-function refresh(reset=false) {
+function refresh(reset=false,frame) {
   stop();
   const name = $("path").value, [selected,down,up] = paths[name];
   const f = samples?.length>1 ? index/(samples.length-1) : .4;
@@ -160,6 +165,8 @@ function refresh(reset=false) {
   const matches = s=>s.theme===mode && s.sweep===name;
   const moves = record.samples.filter(matches);
   samples = moves.concat(record.clocks.filter(s=>s.native && matches(s))).sort((a,b)=>a.frame-b.frame);
+  if (delayed) samples = samples.filter(s=>s.queued).map(s=>({...s,...s.queued}));
+  $("delay").hidden = !delayed;
   $("scrub").max = samples.length-1;
   $("selection").textContent = labels[selected]+" stays selected while dragging. "+
     (selected===up ? "Lifting leaves it selected." : "Lifting selects "+labels[up]+".");
@@ -181,10 +188,20 @@ function refresh(reset=false) {
     }
     $("errors").append(button);
   }
-  for (const b of document.querySelectorAll(".pick button"))
+  for (const b of document.querySelectorAll("#appearance button, #platform button"))
     b.setAttribute("aria-pressed",b.textContent===device || b.textContent.toLowerCase()===mode);
-  display(Math.round((samples.length-1)*(reset ? .4 : f)));
+  if (frame!=null) {
+    // Keep the same movie frame or the nearest surviving observation.
+    const distance = i=>Math.abs(samples[i].frame-frame);
+    display(samples.reduce((best,s,i)=>distance(i)<distance(best) ? i : best,0));
+  } else display(Math.round((samples.length-1)*(reset ? .4 : f)));
 }
+$("delivery").onclick = e=>{
+  if (!e.target.matches("button")) return;
+  delayed = e.target===$("delivery").lastElementChild;
+  for (const b of $("delivery").children) b.setAttribute("aria-pressed",b===e.target);
+  refresh(false,samples[index].frame);
+};
 $("platform").onclick = e=>{if (e.target.matches("button")) { device = e.target.textContent; refresh(); }};
 $("appearance").onclick = e=>{if (e.target.matches("button")) { mode = e.target.textContent.toLowerCase(); refresh(); }};
 $("path").onchange = ()=>refresh(true);

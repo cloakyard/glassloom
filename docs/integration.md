@@ -156,6 +156,8 @@ python3 scripts/measure-tab-drag.py "$recording" "$before" "$after" --turns \
   --json "target/tab-landing/$device-turns.json" --crops "target/tab-frames/$device"
 ```
 
+To compare a browser stall against the same movie, repeat the Web replay with `--drag --queued` on both builds. Save separate files and add `--queued "$delayedBefore" "$delayedAfter"` to the `--turns` measurement above. Keep the original traces as the first two inputs. This delays Web press and lift handlers by up to 80 ms and skips the missing frames. The [timing study](../evidence/interaction/apple-27/tabs/timing/README.md) reports the effects on position and width separately.
+
 After both families finish, run `python3 scripts/review-tab-turns.py target/tab-landing --crops target/tab-frames --output target/turns.html`. The table jumps to the first matched sample of a press, drag or lift. Compare only lenses visible in both builds. A missing frame contributes no error measurement. Reserve `--held-out` for independent recordings that did not inform the change.
 
 ### Check the development packages on Mac

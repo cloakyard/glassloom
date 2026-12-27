@@ -196,6 +196,46 @@ def measure(recording, before, after, counts, turns=False, crops=None, sides=Non
         yield row
 
 
+def queue_summary(report):
+    """Only compare late delivery where both Web lenses and the same native stamp survived."""
+    phases = {}
+    rows = report["samples"] + report["clocks"]
+    for phase in ("press", "drag", "release"):
+        eligible = [s for s in rows if s.get("phase", "drag") == phase and "native" in s]
+        pairs = [dict(native=s["native"], direction=s["direction"], **s["queued"])
+                 for s in eligible if s.get("queued")]
+        phases[phase] = dict(reader["summary"](pairs, report["builds"]), total=len(eligible))
+    return phases
+
+
+def pair_queue(report, before, after):
+    for theme in ("light", "dark"):
+        validate(before[theme], after[theme], True)
+        for key, trace in (("before", before[theme]), ("after", after[theme])):
+            if (trace.get("queuedMs") != 80 or trace["build"] != report["builds"][key] or
+                    trace["conditions"] != dict(report["conditions"], backdrop=theme) or
+                    trace["targets"] != report["targets"]):
+                raise ValueError("Queued replay must use the same fixture, targets and Web builds")
+    index = {name: i for i, name in gestures(True).items()}
+    for row in report["samples"] + report["clocks"]:
+        if "native" not in row:
+            continue
+        phase = row.get("phase", "drag")
+        times = ("x", "delivered") if phase == "drag" else ("elapsed",)
+        pair = {}
+        for key, replay in (("before", before), ("after", after)):
+            gesture = replay[row["theme"]]["gestures"][index[row["sweep"]]]
+            point = gesture[phase][row["packet"]]
+            if any(point[k] != row[k] for k in times):
+                raise ValueError(f"Changed {phase} time or coordinate on queued delivery")
+            if point["lens"] is not None and not point.get("skipped"):
+                x, _, width, _ = point["lens"]
+                pair[key] = [x+width/2, width]
+        if len(pair) == 2:
+            row["queued"] = pair
+    report["queue"] = dict(maxMs=80, phases=queue_summary(report))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("recording", "before", "after"):
@@ -206,11 +246,17 @@ def main():
                        help="Also compare the first release frames on sweeps and the four held switches")
     study.add_argument("--turns", action="store_true", help="Use the six reversals and two continuing strokes")
     parser.add_argument("--crops", type=Path, help="Save the matched SwiftUI images for review-tab-turns.py")
+    parser.add_argument("--queued", type=Path, nargs=2, metavar=("EARLIER", "CURRENT"),
+                        help="Add the same builds with --drag --queued at the matched turn frames")
     parser.add_argument("--held-out", action="store_true", help="independent recording unused for tuning")
     args = parser.parse_args()
     if args.crops and not (args.turns and args.json):
         parser.error("--crops requires --turns and --json")
+    if args.queued and not (args.turns and args.json):
+        parser.error("--queued requires --turns and --json")
     a, b = reader["load"](args.before), reader["load"](args.after)
+    if any("queuedMs" in study for replay in (a, b) for study in replay.values()):
+        parser.error("Pass delayed replays through --queued")
     counts, sides = Counter(), [] if args.turns or args.landings else None
     rows = [r for theme in a for r in measure(args.recording, a[theme], b[theme], counts, args.turns, args.crops, sides)]
     builds = {"before": a["dark"]["build"], "after": b["dark"]["build"]}
@@ -241,6 +287,8 @@ def main():
                 raise ValueError("Tab geometry changed across appearances")
             report.update(crop=a["dark"]["crop"], targets=a["dark"]["targets"], samples=rows,
                           clocks=sides, phases=side_summary(sides, builds))
+        if args.queued:
+            pair_queue(report, *(reader["load"](path) for path in args.queued))
         if args.landings:
             report.update(targets=a["dark"]["targets"], phases=phases)
         args.json.write_text(json.dumps(report, indent=2, allow_nan=False)+"\n")
