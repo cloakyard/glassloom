@@ -90,6 +90,26 @@ async function replay([{targets,from,to,down,up,release},options]) {
     if (document.elementFromPoint(mapX(down.x),down.y)!==tabs[to]) throw Error("Missed target");
     contact("pointerdown",down);
     tick(down.delivered*1000);
+    if (options?.turn) {
+      // Start in the first slot, pass through the middle, then return
+      // to it. Drop intermediate paints without dropping input packets.
+      const slot=targets[0].rect[2],path=[];
+      const move=(time,dx)=>{
+        now=1000+time;
+        contact("pointermove",{x:down.x+dx,y:down.y,seconds:time/1000});
+        if (!skip) tick(time);
+        if (changes.length || dock.value!==targets[from].label) throw Error("Committed before lift");
+      };
+      tick(300);
+      for (let i=1;i<=20;i++) move(300+16*i,slot*i/10);
+      path.push(tick(700),tick(820));
+      for (let i=1;i<=10;i++) move(820+16*i,slot*(2-i/10));
+      path.push(tick(980),tick(1110));
+      contact(cancel?"pointercancel":"pointerup",{x:down.x+slot,y:down.y,seconds:1.11});
+      path.push(tick(1110),tick(1140));
+      const rest=tick(3200);
+      return {changes,selected:dock.value,rest,idle:frames.size,path};
+    }
     if (options?.pickup!==undefined) {
       const {pickup}=options;
       for (let i=1;i*1000/120<pickup;i++) tick(i*1000/120);
@@ -194,7 +214,7 @@ async function check(engine,folder,module,baseline) {
       const r=await page.evaluate(replay,[trace,options]);
       const change=options?.change;
       const index=options?.cancel || change==="disable" ? trace.from :
-        change==="key" ? trace.to-1 : options?.pickup!==undefined ? 2 : trace.to;
+        change==="key" ? trace.to-1 : options?.turn ? 1 : options?.pickup!==undefined ? 2 : trace.to;
       const {label,rect:[x,,w]}=trace.targets[index];
       if (change) {
         assert.equal(r.changes[0],trace.targets[trace.to].label);
@@ -253,6 +273,21 @@ async function check(engine,folder,module,baseline) {
           release:[.05,.1,.15,.2,.35,.6].map(elapsed=>({elapsed}))};
       }
       const hold=press(81);
+      for (const slot of [81,128]) {
+        const trial=press(slot);
+        const regular=await run(trial,{turn:true});
+        const reflected=await run(trial,{turn:true,mirror:true,skip:true});
+        const cancelled=await run(trial,{turn:true,cancel:true});
+        const reduced=await run(trial,{turn:true,reduce:true});
+        for (const [i,sample] of regular.path.entries()) {
+          close(sample,reflected.path[i],"reverse after skipped paints");
+          if (i<4) close(sample,cancelled.path[i],"reverse before cancellation");
+          assert(Math.abs(reduced.path[i][1]-slot)<.1,"stretch under reduced motion");
+        }
+        const widths=regular.path.map(p=>p[1]);
+        assert(widths[0]>widths[1]+3 && widths[3]>widths[2]+5,"lost delayed rebound "+widths);
+        assert(Math.abs(widths[3]-widths[4])<.1,"rim jumped at lift");
+      }
       const times=[45,80,113,130,163,180,195,215,247,280];
       const {held}=await run(hold,{times});
       const mirrored=await run(hold,{times,mirror:true});

@@ -53,6 +53,9 @@ export function dockOptions(options) {
   // comparing equal mass and displacement. The same timing choices
   // govern the shoulders both on the way up and at lift.
   spring.excess = motion => motion.omega ? Math.max(0,1-(press.omega/motion.omega)**2) : 0;
+  // A slower switch leaves no spare energy for a second width response.
+  spring.rimLoad = Math.min(1,2*spring.excess(spring.tabletSwitch));
+  if (spring.rimLoad) spring.rim = createSpring({duration,bounce:.8});
   const minimum = spring.minimumLift ?? Math.min(72,duration*.25);
   const release = createSpring({duration:spring.releaseDuration ?? duration*.65,
     bounce:spring.releaseBounce ?? spring.bounce});
@@ -86,6 +89,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
   tabTransit.set(face,projection);
   let transit;
   let rimReturn, rimShift = 0, rimWidth = 0;
+  let bend, releasedBend;
   let load = 0, recoil, tension = 0, flex = 0;
   const response = spring.makeLift();
   // The two axes share the same press. Horizontal momentum can shorten
@@ -120,6 +124,50 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     if (!smoothing) return travel*slow;
     const fast = Math.exp(-dt/12);
     return turnFrom*fast+travel*(slow-fast)*(65/53);
+  }
+  // On a wide bar the shoulders close during travel and open again
+  // after the grip slows down. Carry the wave through a reversal. Both
+  // shoulders see the same distance, regardless of layout direction.
+  function rimAt(wave,now) {
+    const dt = Math.max(0,now-wave.time);
+    const p = spring.rim.sample(wave.value,0,wave.velocity,dt);
+    p.load = wave.load*Math.exp(-2*dt/spring.pressPeriod);
+    // Retire with the existing 320 ms velocity tail. Apply the same
+    // envelope at the next contact even when no frame has intervened.
+    if (dt>220) {
+      const fade = 1-ease((dt-220)/100);
+      p.value *= fade;
+      p.velocity *= fade;
+      p.load *= fade;
+    }
+    return p;
+  }
+  function displace(at,distance) {
+    if (bend && at-bend.time>=320) bend = undefined;
+    const p = bend ? rimAt(bend,at) : {value:0,velocity:0,load:0};
+    // Each slot of travel loads both responses equally. Their difference
+    // starts at zero, so no input step can instantly inflate the lens.
+    // Cap stored travel at two slots, including rapid repeated turns.
+    const step = Math.min(2-p.load,Math.abs(distance)/Math.max(1,grip.width));
+    p.load += step;
+    p.value += step;
+    p.velocity += step*spring.rim.omega;
+    p.start = bend?.start ?? at;
+    p.time = at;
+    bend = p;
+  }
+  function sweepStrain(now,drag) {
+    // Fade the old sweep through lift, even if the next finger is
+    // already down. A new stroke starts loading its own spring at once.
+    const releasing = releasedBend && now-releasedBend.lift<65;
+    const wave = releasing ? releasedBend : bend;
+    if (!wave || now-wave.time>=320) return drag;
+    const mix = ease((now-wave.start)/spring.pressPeriod-.25);
+    if (!mix) return drag;
+    const p = rimAt(wave,now);
+    const strain = 1.25*(p.load-p.value)*(1-pull)*value;
+    const release = releasing ? 1-ease((now-wave.lift)/65) : 1;
+    return drag+(strain-drag)*mix*release*spring.rimLoad;
   }
   function updateOutline(now,pressure) {
     outline = compression = slip = spread = 0;
@@ -337,7 +385,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
         lean = reach*wave*(1-brake);
       }
     }
-    const free = Math.abs(drag)+outline;
+    const free = sweepStrain(now,Math.abs(drag))+outline;
     strain = Math.max(-1,Math.min(1,free+impact));
     // Only the part of the pulse that visibly widens the lens can
     // compress it vertically. Respect the same limit at saturation.
@@ -453,12 +501,14 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       else spring.plate.reset();
       schedule();
     },
-    move(velocity,overrun,time,touch) {
+    move(velocity,overrun,time,touch,distance) {
       if (!held) return;
       pull = overrun*overrun;
       // A coalesced move can include a long hold. Age the stretch from
       // the last displacement, even when the whole packet arrived late.
       const at = Math.min(time,win.performance.now());
+      if (distance && spring.rimLoad && spring.switchShapeDuration===undefined && spring.velocityWindow)
+        displace(at,distance);
       if (!rimReturn?.shoulder) relaxOutline(at);
       else if (rimReturn.dragAt===undefined) {
         const pickup = pickupAt(at);
@@ -478,6 +528,11 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     },
     release(cancelled,dragged,touch,edge,now,spacious) {
       if (!held) return;
+      if (bend) {
+        bend.lift = now;
+        releasedBend = bend;
+        bend = undefined;
+      }
       // A release can arrive between two display callbacks. Carry the
       // moving rim at input time, independent of the last painted frame.
       if (touch && !dragged && !cancelled && impulse?.speed)
@@ -549,7 +604,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       transit = undefined;
       projection.rate = projection.offset = projection.outline = 0;
       verticalLift = releaseStrain = edgeRate = 0;
-      magnifier = impulse = coast = rimReturn = undefined;
+      magnifier = impulse = coast = rimReturn = bend = releasedBend = undefined;
       rimShift = rimWidth = 0;
       spring.plate.reset();
       direct = false;
@@ -1047,7 +1102,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       drag.time = Math.max(drag.time,time);
       drag.offset = offset;
       drag.pull = limit ? Math.abs(at-edge)/limit : 0;
-      if (delta && drag.touch && !reduced.matches) lens.move(drag.speed,drag.pull,drag.time,true);
+      if (delta && drag.touch && !reduced.matches)
+        lens.move(drag.speed,drag.pull,drag.time,true,drag.spacious && drag.timed ? delta : 0);
       if (delta) drag.moved = true;
     }
   }
