@@ -58,6 +58,22 @@ struct Interaction {
 }
 
 impl Interaction {
+    // Several pointer events can arrive between paints. Only the live mouse
+    // owner can move the preview, even if a previous frame showed a press.
+    fn mouse_move(
+        &self,
+        button: Option<MouseButton>,
+        active: bool,
+        hit: impl FnOnce() -> Option<usize>,
+    ) -> Option<Self> {
+        self.origin?;
+        if button != Some(MouseButton::Left) || !active {
+            return Some(Self::default());
+        }
+        let pressed = hit();
+        (pressed != self.pressed).then_some(Self { pressed, ..*self })
+    }
+
     fn cursor(self, selected: usize, enabled: &[bool]) -> Option<usize> {
         self.keyboard
             .into_iter()
@@ -497,27 +513,25 @@ impl RenderOnce for GlassSegmentedPicker {
                 if let Some((target, options, select)) = drag {
                     track_contact(w, hitbox.clone(), width, target, options, select);
                 }
-                if let Some(origin) = interaction.origin {
+                // A lost button can arrive before the first pressed frame.
+                if !disabled {
                     w.on_mouse_event(move |event: &MouseMoveEvent, phase, w, cx| {
                         if !phase.capture() {
                             return;
                         }
-                        let tracking = event.pressed_button == Some(MouseButton::Left);
-                        let pressed = (tracking
-                            && hitbox.is_hovered(w)
-                            && bounds.contains(&event.position))
-                        .then(|| ((event.position.x - bounds.origin.x) / width).floor() as usize)
-                        .filter(|&i| pointer_enabled.get(i) == Some(&true));
-                        tracking_state.update(cx, |s, cx| {
-                            s.set(
-                                Interaction {
-                                    origin: tracking.then_some(origin),
-                                    pressed,
-                                    ..Interaction::default()
-                                },
-                                cx,
-                            )
-                        });
+                        let hit = || {
+                            (hitbox.is_hovered(w) && bounds.contains(&event.position))
+                                .then(|| {
+                                    ((event.position.x - bounds.origin.x) / width).floor() as usize
+                                })
+                                .filter(|&i| pointer_enabled.get(i) == Some(&true))
+                        };
+                        let input = &tracking_state.read(cx).interaction;
+                        if let Some(next) =
+                            input.mouse_move(event.pressed_button, w.is_window_active(), hit)
+                        {
+                            tracking_state.update(cx, |s, cx| s.set(next, cx));
+                        }
                     });
                 }
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
@@ -688,10 +702,9 @@ impl RenderOnce for GlassSegmentedPicker {
                 let action = self.select.clone();
                 item = item
                     .on_mouse_down(MouseButton::Left, move |_, window, cx| {
-                        if !down
-                            .read(cx)
-                            .pending
-                            .accepts(window.is_touch_tap(), Some(index))
+                        let input = down.read(cx);
+                        if input.interaction.contact.is_some()
+                            || !input.pending.accepts(window.is_touch_tap(), Some(index))
                         {
                             window.prevent_default();
                             return;
@@ -713,8 +726,13 @@ impl RenderOnce for GlassSegmentedPicker {
                         crate::request_glass_frame(window);
                     })
                     .on_mouse_up(MouseButton::Left, move |_, w, cx| {
+                        // A keyboard command or direct drag can take ownership
+                        // before a late release reaches the picker.
+                        if up.read(cx).interaction.origin.is_none() {
+                            return;
+                        }
                         let changed = up.update(cx, |s, cx| {
-                            if s.interaction.origin.is_some() {
+                            if w.is_window_active() {
                                 s.finish(index, w.is_touch_tap(), cx)
                             } else {
                                 s.set(Interaction::default(), cx);
@@ -845,6 +863,62 @@ impl RenderOnce for GlassSegmentedPicker {
 #[cfg(test)]
 mod tests {
     use super::{Contact, Interaction, adjacent};
+    use gpui::MouseButton;
+
+    #[test]
+    fn a_lost_button_or_inactive_window_ends_the_drag_before_repaint() {
+        let near = Interaction {
+            origin: Some(0),
+            pressed: Some(0),
+            ..Default::default()
+        };
+        let left = Some(MouseButton::Left);
+        for (button, active) in [(None, true), (Some(MouseButton::Right), true), (left, false)] {
+            let cancelled = near.mouse_move(button, active, || unreachable!()).unwrap();
+            assert_eq!(cancelled.origin, None);
+            assert_eq!(cancelled.pressed, None);
+            // The old listener is still installed. Moving to Far with Left
+            // down again cannot rearm its release without a new press.
+            assert!(cancelled.mouse_move(left, true, || Some(2)).is_none());
+        }
+    }
+
+    #[test]
+    fn a_held_button_can_leave_and_return_without_extra_updates() {
+        let near = Interaction {
+            origin: Some(0),
+            pressed: Some(0),
+            ..Default::default()
+        };
+        let left = Some(MouseButton::Left);
+        assert!(near.mouse_move(left, true, || Some(0)).is_none());
+        let outside = near.mouse_move(left, true, || None).unwrap();
+        assert_eq!(outside.pressed, None);
+        let far = outside.mouse_move(left, true, || Some(2)).unwrap();
+        assert_eq!(far.origin, Some(0));
+        assert_eq!(far.pressed, Some(2));
+    }
+
+    #[test]
+    fn stale_mouse_moves_leave_keyboard_and_direct_contact_owners_alone() {
+        let keyboard = Interaction {
+            keyboard: Some(1),
+            ..Default::default()
+        };
+        let direct = Interaction {
+            contact: Some(Contact {
+                origin: 0,
+                scroll: false,
+            }),
+            pressed: Some(2),
+            ..Default::default()
+        };
+        for owner in [keyboard, direct] {
+            for button in [None, Some(MouseButton::Left)] {
+                assert!(owner.mouse_move(button, true, || unreachable!()).is_none());
+            }
+        }
+    }
 
     #[test]
     fn only_a_scroll_host_selection_tracks_beyond_the_row() {
