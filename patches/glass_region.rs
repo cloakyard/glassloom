@@ -77,16 +77,19 @@ impl Lens {
             (left + width) as f32,
             (top + height) as f32,
         ];
-        // At 1080p the final mip halves 135 rows to 67. Copy that axis
-        // intact for exact UVs, but only nearby rows can feed a lookup.
-        // Allow three texels for downsampling and linear filtering at the
-        // coarsest sampled level. A 1x Regular lens stops at level 3, since
-        // the area taps use log2(frost) and its detail sample uses LOD 0.5.
+        // An unaligned axis needs a full copy to preserve normalized UVs.
+        // That doesn't make the entire axis a read dependency. For inward
+        // rays, allow one coarsest texel for bilinear lookup and two
+        // texels per finer level for downsampling. Each finer pitch is
+        // at most half the next one. Their sum is bounded by the coarsest
+        // pitch minus one base pixel. Keep the existing three-block margin
+        // as a floor, including at 1x where neighboring rows just touch it.
         if let Some(pad) = inward {
-            let block = if self.frost <= 8. { 8 } else { ALIGN };
             for i in 0..2 {
-                if viewport[i] >= 16 * block && viewport[i] % block == block / 2 {
-                    let reach = pad + 3. * block as f32;
+                let texels = viewport[i] / block;
+                if texels >= 16 && viewport[i] % block != 0 {
+                    let pitch = viewport[i] as f32 / texels as f32;
+                    let reach = pad + (3. * pitch - 2.).max(3. * block as f32);
                     read[i] = self.bounds[i] - reach;
                     read[i + 2] = self.bounds[i] + self.bounds[i + 2] + reach;
                 }
@@ -465,8 +468,41 @@ mod tests {
                 assert_eq!(masks, [1, 2, 4]);
             }
         }
-        // No shortcut when both axes have fractional mip phase.
-        assert_eq!(plan([1919, 1079], [a, b].into_iter()).count(), 2);
+    }
+
+    #[test]
+    fn unaligned_snapshots_share_only_independent_reads() {
+        // Cover every combination of low bits, including odd intermediate
+        // mip sizes. Preserve full extents and order on adjacent reads.
+        for w in 1905..1920 {
+            for h in 1073..1088 {
+                let a = circle(400.5, 100.25);
+                let b = circle(400.5, 268.25);
+                let pass = plan([w, h], [a, b].into_iter()).next().unwrap();
+                assert_eq!(
+                    (pass.mask, pass.copy, pass.mip_levels),
+                    (3, [0, 0, w, h], 5)
+                );
+                for neighbor in [circle(512., 100.), circle(400., 264.), circle(400., 170.)] {
+                    for pair in [[neighbor, a], [a, neighbor]] {
+                        let order: Vec<_> =
+                            plan([w, h], pair.into_iter()).map(|p| p.mask).collect();
+                        assert_eq!(order, [1, 2]);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn unaligned_read_uses_rounded_mip_pitch_and_keeps_tiny_axes_conservative() {
+        let pair = [circle(60., 24.), circle(60., 190.5)];
+        // 271 rows become 16 at LOD 4. At 16.94 px per texel the
+        // filter reaches into the first lens, unlike a fixed 48 px halo.
+        for h in [255, 271] {
+            assert_eq!(plan([959, h], pair.into_iter()).count(), 2);
+        }
+        assert_eq!(plan([959, 719], pair.into_iter()).count(), 1);
     }
 
     #[test]

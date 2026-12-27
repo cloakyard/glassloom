@@ -223,6 +223,28 @@ def compare_regions(metal, output):
     for name, lenses in [("over", [*circles, group]), ("under", [group, *circles])]:
         run("striped-" + name, source, lenses)
         assert 1 < batches["striped-" + name]["passes"] < len(lenses)
+    # Full-size copies are necessary on both axes at these sizes. Compare
+    # every pixel with one ordered full copy per lens, including a barrier
+    # that overlaps two rows, at both ends of a moving, clipped grid.
+    for w, h, scale in [(959, 719, 1), (959, 719, 2), (1918, 1078, 2)]:
+        scene = source.resize((w, h), Image.Resampling.NEAREST)
+        for step in range(4):
+            frame = Image.fromarray(np.roll(np.asarray(scene), 7 * step, axis=1))
+            offset = .25 * step
+            grid = [lens_parameters(w, (12 + 84 * row) * scale + offset, .5,
+                                    cx=w / 2 + (col - 3.5) * 56 * scale - offset,
+                                    dark=bool(step % 2), scale=scale, continuous=(48, 48, 24))
+                    for row in range(3) for col in range(8)]
+            barrier = lens_parameters(w, 54 * scale + offset, .5,
+                                      cx=w / 2 - 1.5 * 56 * scale - offset,
+                                      dark=not step % 2, scale=scale, continuous=(48, 48, 24))
+            stack = grid if step < 2 else [*grid[:8], barrier, *grid[8:]]
+            if step % 2:
+                stack.reverse()
+            label = f"resize-{w}x{h}-{scale}x-{step}"
+            run(label, frame, stack)
+            assert batches[label]["max_error"] == 0, label
+            assert batches[label]["passes"] == (8 if step < 2 else 12), label
     (output/"batches.json").write_text(json.dumps(batches, indent=2) + "\n")
     (output/"regions.json").write_text(json.dumps(report, indent=2) + "\n")
 
