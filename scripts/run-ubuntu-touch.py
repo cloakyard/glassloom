@@ -9,6 +9,7 @@ import platform
 import re
 import subprocess
 import sys
+import time
 
 SCRIPTS = Path(__file__).resolve().parent
 STUDIES = ("splits", "nested", "menu", "navigation", "table", "targets", "rows", "edit")
@@ -53,10 +54,12 @@ def main():
     parser.add_argument("out", type=Path, help="a new directory for reports and diagnostic logs")
     parser.add_argument("--studies", nargs="+", choices=STUDIES, default=STUDIES)
     args = parser.parse_args()
-    if (os.getenv("XDG_SESSION_TYPE") != "wayland" or "GNOME" not in os.getenv("XDG_CURRENT_DESKTOP", "")
+    if (os.getenv("XDG_SESSION_TYPE") != "wayland" or "GNOME" not in os.getenv("XDG_CURRENT_DESKTOP", "").split(":")
             or not os.getenv("WAYLAND_DISPLAY") or not os.getenv("DISPLAY")
             or "ZED_HEADLESS" in os.environ or "WAYLAND_SOCKET" in os.environ):
         parser.error("Run in a GNOME Wayland terminal with Wayland and XWayland available.")
+    if os.getenv("GLASSLOOM_SOFTWARE_VULKAN") != "1" or not os.getenv("VK_DRIVER_FILES"):
+        parser.error("Run with scripts/ubuntu-software-vulkan and a freshly prepared Linux build.")
     if len(set(args.studies)) != len(args.studies):
         parser.error("Specify each study once.")
     binary = args.binary.resolve(strict=True)
@@ -68,6 +71,10 @@ def main():
                    studies=list(args.studies), captures=[], failures=[])
     for study in args.studies:
         for backend in ("wayland", "xwayland"):
+            # GNOME can deny focus if a new XWayland window maps while
+            # the previous window is closing. This pause is outside replay.
+            if session["captures"] or session["failures"]:
+                time.sleep(0.75)
             try:
                 session["captures"].append(capture(binary, args.out, study, backend))
             except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:

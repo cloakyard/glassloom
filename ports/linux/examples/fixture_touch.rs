@@ -767,20 +767,29 @@ fn replay(w: &mut Window, record: Record, mut contacts: Stream, step: usize) {
 fn start(w: &mut Window, next: impl FnOnce(&mut Window, &mut App) + 'static) {
     fn wait(
         w: &mut Window,
-        deadline: std::time::Instant,
+        opened: std::time::Instant,
+        mut request_activation: bool,
         next: impl FnOnce(&mut Window, &mut App) + 'static,
     ) {
         w.on_next_frame(move |w, cx| {
             if w.is_window_active() {
                 next(w, cx);
             } else {
-                assert!(std::time::Instant::now() < deadline, "desktop window did not activate");
-                wait(w, deadline, next);
+                // GNOME may leave a newly mapped XWayland window behind
+                // the terminal. Ask the window manager once, after mapping.
+                let elapsed = opened.elapsed();
+                if request_activation && elapsed >= std::time::Duration::from_millis(400) {
+                    w.activate_window();
+                    request_activation = false;
+                }
+                assert!(elapsed < std::time::Duration::from_secs(10), "desktop window did not activate");
+                wait(w, opened, request_activation, next);
             }
         });
     }
     if desktop() {
-        wait(w, std::time::Instant::now() + std::time::Duration::from_secs(10), next);
+        let x11 = std::env::args().any(|arg| arg == "--x11");
+        wait(w, std::time::Instant::now(), x11, next);
     } else {
         w.on_next_frame(next);
     }
