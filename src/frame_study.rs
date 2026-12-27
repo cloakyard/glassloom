@@ -13,6 +13,7 @@ use std::{
 };
 
 unsafe extern "C" {
+    fn probe_frame_wheel_queued(frame: u32);
     fn probe_frame_start(frame: u32, active: bool);
     fn probe_frame_wait(milliseconds: f64, confirmed: bool);
     fn probe_frame_backdrops(lenses: u32, copies: u32, pixels: u64);
@@ -29,6 +30,7 @@ const LAST: u32 = 144;
 
 struct Study {
     frame: u32,
+    wheel: bool,
     hz: u32,
     deadline: Option<Instant>,
     count: usize,
@@ -54,6 +56,18 @@ impl Study {
             deadline += period;
         }
         self.deadline = Some(deadline);
+        if self.wheel {
+            // Route through this view's AppKit queue, outside GPUI's update.
+            // The X coordinate identifies the event above the toolbar.
+            let next = self.frame + 1;
+            unsafe { probe_frame_wheel_queued(next) };
+            crate::mac::collection_wheel(w, 16. + f64::from(next), 48., -1, 0);
+        } else {
+            self.update_scene(w, cx);
+        }
+    }
+
+    fn update_scene(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         self.frame += 1;
         unsafe { probe_frame_start(self.frame, w.is_window_active()) };
         cx.notify();
@@ -73,7 +87,7 @@ impl Study {
 }
 
 impl Render for Study {
-    fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let image = self.image.clone();
         let offset = px(self.frame as f32);
         let viewport = window.viewport_size();
@@ -94,6 +108,13 @@ impl Render for Study {
             .inset_0()
             .size_full(),
         );
+        if self.wheel {
+            root = root.on_scroll_wheel(cx.listener(|this, event: &gpui::ScrollWheelEvent, w, cx| {
+                assert_eq!(event.position, point(px(17. + this.frame as f32), px(48.)));
+                assert!(matches!(event.delta, gpui::ScrollDelta::Pixels(d) if d == point(px(-1.), px(0.))));
+                this.update_scene(w, cx);
+            }));
+        }
         let diameter = px(48.);
         let gap = px(8.);
         let cols = self.count.min(8);
@@ -178,6 +199,7 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         _ => panic!("GLASS_FRAME_PACING must be standard or confirmed"),
     };
     let renderer = mode == "renderer";
+    let wheel = std::env::var("GLASS_FRAME_WHEEL").as_deref() == Ok("1");
     let shared = mode == "shared";
     let opaque = mode == "opaque";
     gpui::GLASS_DRAWABLE_WAIT_TRACE
@@ -215,6 +237,7 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
                 |_, cx| {
                     cx.new(|_| Study {
                         frame: 0,
+                        wheel,
                         hz,
                         deadline: None,
                         count,
@@ -245,9 +268,10 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
                 .await;
             handle.update(cx, |v, w, cx| v.advance(w, cx)).unwrap();
             done.await.unwrap();
-            // Leave the last scene unchanged to observe late submissions and the idle window.
+            // A wheel event extends the keep-alive by one second. Observe a
+            // separate full idle second after the last possible repeat.
             cx.background_executor()
-                .timer(Duration::from_millis(1500))
+                .timer(Duration::from_millis(if wheel { 2500 } else { 1500 }))
                 .await;
             handle
                 .update(cx, |_, w, _| {

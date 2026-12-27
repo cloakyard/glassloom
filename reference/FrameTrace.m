@@ -5,6 +5,7 @@
 
 static NSMutableArray *frames;
 static NSMutableArray *buffers;
+static NSMutableArray *wheels;
 static CFTimeInterval epoch;
 
 // The measurement hooks run synchronously on the encoding thread for the same drawable.
@@ -28,9 +29,17 @@ static double now_ms(void) {
     return (CACurrentMediaTime() - epoch) * 1000;
 }
 
+void probe_frame_wheel_queued(uint32_t frame) {
+    if (!wheels) {
+        epoch = CACurrentMediaTime();
+        wheels = [NSMutableArray array];
+    }
+    [wheels addObject:@[@(frame), @(now_ms())]];
+}
+
 void probe_frame_start(uint32_t frame, bool active) {
     if (!frames) {
-        epoch = CACurrentMediaTime();
+        if (!wheels) epoch = CACurrentMediaTime();
         frames = [NSMutableArray array];
         buffers = [NSMutableArray array];
     }
@@ -80,6 +89,11 @@ bool probe_frame_finish(void *host, const char *path) {
             @"appearance": view.effectiveAppearance.name, @"key": @(window.isKeyWindow),
             @"reduce_transparency": @(NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceTransparency),
             @"increase_contrast": @(NSWorkspace.sharedWorkspace.accessibilityDisplayShouldIncreaseContrast)};
+        if (wheels) {
+            NSMutableDictionary *input = [trace mutableCopy];
+            input[@"wheel_queued"] = wheels;
+            trace = input;
+        }
         NSData *data = [NSJSONSerialization dataWithJSONObject:trace options:NSJSONWritingSortedKeys error:nil];
         return [data writeToFile:[NSString stringWithUTF8String:path] atomically:YES];
     }

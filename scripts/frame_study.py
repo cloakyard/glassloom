@@ -24,9 +24,10 @@ def environment(trace):
             "appearance", "screen_width", "screen_height", "max_hz", "reduce_transparency", "increase_contrast")}
 
 
-def capture_case(path, binary, width, count, mode, hz, pacing="standard"):
+def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, wheel=False):
     subprocess.run([binary, "--frame-study", path.resolve(), str(width), str(count), mode, str(hz)],
-                   env={**os.environ, "GLASS_FRAME_PACING": pacing, "GLASS_FRAME_DRAWABLES": "3"},
+                   env={**os.environ, "GLASS_FRAME_PACING": pacing, "GLASS_FRAME_DRAWABLES": "3",
+                        "GLASS_FRAME_WHEEL": "1" if wheel else "0"},
                    check=True, timeout=30)
     trace = json.loads(path.read_text())
     trace["case"] = dict(width=width, count=count, mode=mode, hz=hz)
@@ -68,8 +69,9 @@ def check_backdrop(row, expected_lenses):
     assert copies <= pixels <= copies * row["width"] * row["height"], "Invalid backdrop pixel count"
 
 
-def grade(trace, width, count, mode, hz):
+def grade(trace, width, count, mode, hz, *, wheel=False):
     assert trace["case"] == dict(width=width, count=count, mode=mode, hz=hz)
+    assert ("wheel_queued" in trace) == wheel, "Wrong input source"
     assert trace["key"] and trace["scale"] == 2 and trace["max_hz"] >= hz
     assert trace["appearance"] == "NSAppearanceNameAqua"
     assert not trace["reduce_transparency"] and not trace["increase_contrast"]
