@@ -12,13 +12,14 @@ assert(output && process.argv.length===5,
   "Expected the extracted frame folder, earlier spring.mjs and output HTML path");
 const {buttonLift:previous} = await import(pathToFileURL(baseline));
 const {sequences} = JSON.parse(await readFile(join(folder,"index.json"),"utf8"));
+const groups = sequences.some(s=>s.taps.length!==3) ? [0,1,2,3,4,5,6,7,8] : [2,5,8];
 const seen = new Set();
 let count = 0;
 for (const s of sequences) {
   const {family,appearance,group,rest,taps,frames,atlas} = s;
   const key = [family,appearance,group].join("-");
   assert(["phone","tablet"].includes(family) && ["light","dark"].includes(appearance));
-  assert([2,5,8].includes(group) && !seen.has(key) && taps.length===3 && rest>0);
+  assert(groups.includes(group) && !seen.has(key) && taps.length===group%3+1 && rest>0);
   seen.add(key);
   assert.equal(basename(atlas),atlas);
   const image = await readFile(join(folder,atlas));
@@ -49,7 +50,7 @@ for (const s of sequences) {
   assert(index && frames[0].phase==="press" && frames.at(-1).phase==="release" && index===frames.length,"Incomplete sequence "+key);
   count += frames.length;
 }
-assert.equal(seen.size,12);
+assert.equal(seen.size,4*groups.length);
 const template = await readFile(new URL("button-retaps.html",import.meta.url),"utf8");
 const data = JSON.stringify(sequences).replaceAll("<","\\u003c");
 await writeFile(output,template.replace("/*MEASUREMENTS*/",()=>data));

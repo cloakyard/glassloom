@@ -54,10 +54,11 @@ footer{border-top:1px solid var(--rule);padding-top:14px}
 </style>
 <header><b><svg aria-hidden="true" viewBox="0 0 27 22" width="27" height="22" fill="none" stroke="var(--now)" stroke-width="2.1" stroke-linecap="round"><path d="M1 12h3c3 0 2-10 6-10s3 18 6 18 2-8 6-8h4"/></svg>Glassloom</b><span>SwiftUI · Simulator touch</span></header>
 <div class="line">
-  <div><h1>Rapid taps</h1><p>Inspect three taps on the same glass button.</p></div>
+  <div><h1>Rapid taps</h1><p>Compare glass button motion at each recorded frame.</p></div>
   <nav aria-label="Recording">
     <div class="group" role="group" aria-label="Simulator"><button id="phone">iPhone</button><button id="tablet">iPad</button></div>
     <div class="group" role="group" aria-label="Appearance"><button id="light">Light</button><button id="dark">Dark</button></div>
+    <select id="count" aria-label="Tap sequence" hidden><option value="1">Single tap</option><option value="2">Double tap</option><option value="3" selected>Triple tap</option></select>
     <select id="label" aria-label="Button label"><option value="2">Go</option><option value="5">Soundings</option><option value="8">Save selected locations</option></select>
   </nav>
 </div>
@@ -94,6 +95,12 @@ footer{border-top:1px solid var(--rule);padding-top:14px}
 const data = /*MEASUREMENTS*/;
 const el = id=>document.getElementById(id);
 const plot = el("plot"), face = el("face"), slider = el("frame");
+const full = data.some(s=>s.taps.length===1);
+el("count").hidden=!full;
+if (full) {
+  el("count").value="1";
+  el("label").value="5";
+}
 let family="phone", appearance="light", sequence, image, index, timer, chartX;
 function graph() {
   const w = plot.clientWidth, h = plot.clientHeight, d = window.devicePixelRatio;
@@ -105,7 +112,11 @@ function graph() {
   const color = name=>style.getPropertyValue("--"+name).trim();
   const {frames,taps,rest} = sequence;
   const x = chartX = ms=>32+(w-43)*ms/frames.at(-1).atMs;
-  const y = pt=>h-23-(pt+4)*(h-54)/20;
+  // Keep sub-point changes visible while retaining room for compression.
+  const span=Math.max(...frames.flatMap(f=>[f.width-rest,f.earlier-rest,f.current-rest]));
+  const dip=rest-Math.min(...frames.flatMap(f=>[f.width,f.earlier,f.current]));
+  const step=[.5,1,2,4].find(n=>span<=4*n && dip<=n) ?? Math.ceil(Math.max(span/4,dip));
+  const y = pt=>h-23-(pt/step+1)*(h-54)/5;
   ctx.font = "12px -apple-system, system-ui, sans-serif";
   ctx.textAlign="center";
   for (const [i,t] of taps.entries()) {
@@ -118,7 +129,7 @@ function graph() {
     ctx.beginPath();ctx.strokeStyle=color(tint);ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();
   }
   ctx.fillStyle=color("muted");
-  for (const n of [-4,0,4,8,12,16]) {
+  for (const n of [-step,0,step,2*step,3*step,4*step]) {
     line(32,y(n),w-11,y(n),"rule");ctx.fillText(n,14,y(n)+4);
   }
   for (let t=0;t<frames.at(-1).atMs;t+= w>540?100:200)
@@ -164,10 +175,14 @@ function select() {
     el(key).setAttribute("aria-pressed",String(key===family || key===appearance));
   document.documentElement.classList.toggle("dark",appearance==="dark");
   el("device").textContent=(family==="phone"?"iPhone 17 · iOS":"iPad A16 · iPadOS")+" 27.3 (24C64)";
-  sequence=data.find(s=>s.family===family && s.appearance===appearance && s.group===Number(el("label").value));
+  const group = Number(el("label").value)-3+Number(el("count").value);
+  sequence=data.find(s=>s.family===family && s.appearance===appearance && s.group===group);
   face.width=sequence.cellWidth;face.height=sequence.cellHeight;
   slider.max=sequence.frames.length-1;
-  const frame=sequence.frames.findLastIndex(f=>f.phase==="press");
+  // A single light tap often reaches peak width only after release.
+  const frame=sequence.taps.length===1
+    ? sequence.frames.reduce((best,f,i,a)=>f.earlier>a[best].earlier ? i : best,0)
+    : sequence.frames.findLastIndex(f=>f.phase==="press");
   const source=image=new Image();
   source.onload=()=>{
     if (source!==image) return;
@@ -181,7 +196,7 @@ function select() {
 }
 for (const key of ["phone","tablet"]) el(key).onclick=()=>{family=key;select();};
 for (const key of ["light","dark"]) el(key).onclick=()=>{appearance=key;select();};
-el("label").onchange=select;
+el("count").onchange=el("label").onchange=select;
 slider.oninput=()=>{stop();show(+slider.value);};
 el("previous").onclick=()=>{stop();show(index-1);};
 el("next").onclick=()=>{stop();show(index+1);};

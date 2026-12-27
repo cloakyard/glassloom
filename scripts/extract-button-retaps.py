@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract unscaled SwiftUI triple-tap frames and verify each width against a recorded run."""
+"""Extract unscaled SwiftUI tap frames and verify each width against a recorded run."""
 import argparse
 import json
 from pathlib import Path
@@ -17,7 +17,7 @@ BUTTONS = (("Go", 124), ("Soundings", 176), ("Save selected locations", 280))
 COLUMNS = 4
 
 
-def sequence(folder, family, row, group, pts, ids, colors, stamps, scale, size):
+def sequence(folder, family, row, group, pts, ids, colors, stamps, scale, size, count=3):
     """Match the first movie presentation of each cyan contact, phase and magenta clock cell."""
     label, span = BUTTONS[row]
     width, height = span * scale, 92 * scale
@@ -25,10 +25,10 @@ def sequence(folder, family, row, group, pts, ids, colors, stamps, scale, size):
     top = (size[1]-height)//2 + study["OFFSETS"][row]*scale
     # Each button received a single, double and triple. Contact IDs in
     # the movie start at zero, while gesture filenames start at one.
-    first = row*6 + 4
-    index = row*3 + 2
-    if len(group["taps"]) != 3:
-        raise ValueError(f"Expected a triple tap for {label}")
+    first = row*6 + (1, 2, 4)[count-1]
+    index = row*3 + count-1
+    if len(group["taps"]) != count:
+        raise ValueError(f"Expected {count} taps for {label}")
 
     def cell(frame, position):
         return dict(x=position % COLUMNS * width, y=position // COLUMNS * height,
@@ -82,7 +82,7 @@ def check_atlas(path, item):
 
 
 def render(movie, sequences, output):
-    filters = ["split=3[v0][v1][v2]"]
+    filters = [f"split={len(sequences)}"+"".join(f"[v{i}]" for i in range(len(sequences)))]
     files = []
     for row, item in enumerate(sequences):
         chosen = [item["restFrame"], *item["frames"]]
@@ -93,7 +93,7 @@ def render(movie, sequences, output):
         # YUV to RGB conversion. FFmpeg's rounding can change with the
         # buffer width. Remove this padding before packing the PNG.
         total = (254 + 3*320)*scale
-        offset = (254 + row*320)*scale + (320*scale-w)//2
+        offset = (254 + (item["group"]//3)*320)*scale + (320*scale-w)//2
         filters.append(f"[v{row}]select='{select}',crop={w}:{h}:{left}:{top}:exact=1,"
                        f"pad={total}:{h}:{offset}:0,format=rgb24,crop={w}:{h}:{offset}:0,"
                        f"tile={COLUMNS}x{item['rows']}:nb_frames={len(chosen)}[atlas{row}]")
@@ -105,7 +105,7 @@ def render(movie, sequences, output):
         check_atlas(output/item["atlas"], item)
 
 
-def extract(folder, family, measurements, output):
+def extract(folder, family, measurements, output, counts=(3,)):
     movie = folder.with_suffix(".mp4")
     settings = json.loads((folder/"conditions.json").read_text())
     archive = measurements/f"{family}-{folder.name}.json"
@@ -124,8 +124,9 @@ def extract(folder, family, measurements, output):
     ids = study["sequence_ids"](movie, scale, y)
     if len(pts) != len(phase) or study["retaps"](folder, settings, colors, stamps, rows, ids) != data:
         raise ValueError(f"Decoded contacts and widths do not reproduce {archive}")
-    items = [sequence(folder, family, row, data["groups"][3*row+2], pts, ids, colors, stamps, scale, size)
-             for row in range(len(BUTTONS))]
+    items = [sequence(folder, family, row, data["groups"][3*row+count-1], pts, ids,
+                      colors, stamps, scale, size, count)
+             for row in range(len(BUTTONS)) for count in counts]
     render(movie, items, output)
     print(f"{archive.name} · {sum(len(item['frames']) for item in items)} stamped frames verified", flush=True)
     return items
@@ -137,6 +138,7 @@ if __name__ == "__main__":
     parser.add_argument("--tablet", required=True, type=Path, help="iPad compare-touch --retaps run directory")
     parser.add_argument("--output", required=True, type=Path, help="output directory for index.json and PNG atlases")
     parser.add_argument("--measurements", type=Path, default=DEFAULT, help="recorded retap JSON directory")
+    parser.add_argument("--all", action="store_true", help="include singles and doubles alongside triples")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=args.output) as directory:
@@ -144,7 +146,8 @@ if __name__ == "__main__":
         sequences = []
         for family, run in (("phone", args.phone), ("tablet", args.tablet)):
             for appearance in ("light", "dark"):
-                sequences.extend(extract(run/appearance, family, args.measurements, stage))
+                sequences.extend(extract(run/appearance, family, args.measurements, stage,
+                                         (1, 2, 3) if args.all else (3,)))
         result = dict(sequences=sequences, notes="Native H.264 movie crops at original resolution. "
                       "First presentation of each marker. atMs is measured relative to first down, "
                       "ptsMs is movie presentation time. The preceding resting frame is separate. No interpolation.")

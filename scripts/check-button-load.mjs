@@ -4,11 +4,12 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {buttonLift} from "../ports/web/spring.mjs";
 
-const studies = {"retaps/initial":995,retaps:988,"retaps/validation":1030,dwell:2469,transitions:2305};
+const studies = {"retaps/initial":995,retaps:988,"retaps/validation":1030,"retaps/brief":1028,
+  dwell:2469,transitions:2305};
 const singles = [];
 for (const [study,count] of Object.entries(studies)) {
   let samples = 0, error = 0, sequences = 0, matches = 0;
-  const regrips = [];
+  const regrips = [], brief = [];
   for (const device of ["phone","tablet"]) for (const mode of ["light","dark"]) {
     const file = "evidence/interaction/apple-27/buttons/"+study+"/"+device+"-"+mode+".json";
     const {groups} = JSON.parse(readFileSync(file,"utf8"));
@@ -32,7 +33,10 @@ for (const [study,count] of Object.entries(studies)) {
           const delta = Math.abs(width-rest-16*lift);
           error += delta;
           if (regrip) regrips.push(delta);
-          if (study.startsWith("retaps") && taps.length===1) singles.push(delta);
+          if (study.startsWith("retaps") && taps.length===1) {
+            if (study==="retaps/brief") brief.push(delta);
+            else singles.push(delta);
+          }
           samples++;
         }
       }
@@ -51,6 +55,12 @@ for (const [study,count] of Object.entries(studies)) {
   }
   assert.equal(samples,count);
   if (study.startsWith("retaps")) assert(matches>=34);
+  if (study==="retaps/brief") {
+    assert.equal(brief.length,312);
+    assert(brief.reduce((sum,x)=>sum+x,0)/brief.length<.17);
+    assert.equal(regrips.length,77);
+    assert(regrips.reduce((sum,x)=>sum+x,0)/regrips.length<3.3);
+  }
   if (study==="retaps/validation") {
     // A long final return can hide a large miss during the next contact.
     assert.equal(regrips.length,82);

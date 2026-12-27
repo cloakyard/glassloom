@@ -1,6 +1,10 @@
 # Glass button press, drag and lift
 
-## Rapid re-grips
+## Short presses
+
+The [short-press study](retaps/brief/README.md) compares single, double and triple taps on four new simulator runs. The revised return reduced isolated width error and corrected four oversized pulses. The second and third presses still show large misses. See the [native onset audit](retaps/onset/README.md) for the first visible frame of the second press.
+
+## Earlier rapid re-grips
 
 On [fresh simulator recordings](retaps/validation/) the mean absolute width
 error during second and third presses fell from **3.015 to 1.791 pt**. The
