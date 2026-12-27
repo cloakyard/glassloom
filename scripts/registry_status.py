@@ -23,7 +23,9 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = tomllib.loads((ROOT / "crates/glassloom/Cargo.toml").read_text())["package"]["version"]
+VERSION = (ROOT / "release/stable-version").read_text().strip()
+if not re.fullmatch(r"\d+\.\d+\.\d+", VERSION):
+    raise ValueError("Expected a stable Glassloom release")
 RELEASE = ROOT / "release" / VERSION
 AGENT = "Glassloom release preflight (https://github.com/cloakyard/glassloom)"
 
@@ -139,9 +141,20 @@ def main():
                       help="also fail when any reviewed version is absent")
     mode.add_argument("--candidate", type=Path,
                       help="dry-run only pending packages from a trusted check-registry prepare directory")
-    parser.add_argument("--version", choices=[p.name for p in releases(RELEASE.parent)], default=VERSION)
+    reviewed = releases(RELEASE.parent)
+    parser.add_argument("--version", choices=[p.name for p in reviewed],
+                        help="defaults to the public release or the candidate's reviewed lockfile")
     args = parser.parse_args()
-    release = ROOT / "release" / args.version
+    release = ROOT / "release" / args.version if args.version else RELEASE
+    if args.candidate:
+        # A future release can be under review while public checks still
+        # target the preceding release. Identify the candidate before asking
+        # the registry, even if there are no packages left to publish.
+        lock = (args.candidate / "workspace/Cargo.lock").read_bytes()
+        matches = [p for p in reviewed if (p / "Cargo.lock").is_file() and (p / "Cargo.lock").read_bytes() == lock]
+        if len(matches) != 1 or (args.version and matches[0] != release):
+            raise ValueError("Candidate lockfile differs from the reviewed release")
+        release, = matches
     previous = reviewed_history(release)
     pending = {}
     verified = 0

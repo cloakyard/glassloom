@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def package(output, *, preview=False):
     version = tomllib.loads((ROOT / "crates/glassloom/Cargo.toml").read_text())["package"]["version"]
+    # Prerelease checkouts always use the content-addressed preview path.
+    preview = preview or "-" in version
     tested = json.loads((ROOT / "evidence/web/consumer.json").read_text())
     with TemporaryDirectory() as scratch:
         app = Path(scratch) / "volume"

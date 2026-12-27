@@ -23,6 +23,47 @@ def package(name):
 
 
 class RegistryTests(unittest.TestCase):
+    def test_source_identity_matches_both_locked_workspaces(self):
+        root = check["ROOT"]
+        source = tomllib.loads((check["LIB"] / "Cargo.toml").read_text())["package"]["version"]
+        for folder, names in [(root, {"glassloom", "glassloom-probe"}), (root / "ports/linux", {"glassloom"})]:
+            manifest = tomllib.loads((folder / "Cargo.toml").read_text())
+            self.assertEqual(manifest["package"]["version"], source)
+            lock = tomllib.loads((folder / "Cargo.lock").read_text())
+            versions = {p["name"]: p["version"] for p in lock["package"] if p["name"] in names and "source" not in p}
+            self.assertEqual(versions, dict.fromkeys(names, source))
+
+    def test_registry_selection_for_stable_and_prerelease_consumers(self):
+        args = check["dependency_args"]
+        self.assertEqual(args("0.2.0", True), ["glassloom@=0.2.0"])
+        self.assertEqual(args("0.3.0", False), ["glassloom", "--registry", "rehearsal"])
+        self.assertEqual(args("0.3.0-dev.1", False), ["glassloom@=0.3.0-dev.1", "--registry", "rehearsal"])
+
+    def test_prerelease_web_packages_are_always_content_addressed(self):
+        package_web = runpy.run_path(str(Path(__file__).with_name("package-web")))["package"]
+
+        def build(command, *, text):
+            folder = command[-1] / "glassloom-source"
+            folder.mkdir(parents=True)
+            (folder / "glass.wgsl").write_bytes(b"fixture")
+            return folder.name
+
+        with tempfile.TemporaryDirectory() as tmp, patch("subprocess.check_output", side_effect=build):
+            root = Path(tmp)
+            package_web.__globals__["ROOT"] = root
+            (root / "crates/glassloom").mkdir(parents=True)
+            (root / "evidence/web").mkdir(parents=True)
+            (root / "evidence/web/consumer.json").write_text(json.dumps(
+                dict(version="glassloom-source", sha256=hashlib.sha256(b"fixture").hexdigest())))
+            for version, preview in [("0.3.0-dev.1", False), ("0.3.0", False), ("0.3.0", True)]:
+                (root / "crates/glassloom/Cargo.toml").write_text(f'[package]\nversion = "{version}"\n')
+                dest = root / f"{version}-{preview}"
+                package_web(dest, preview=preview)
+                archive, = dest.glob("*.zip")
+                digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+                expected = "0.3.0" if version == "0.3.0" and not preview else f"dev-{digest[:12]}"
+                self.assertEqual(archive.name, f"Glassloom-Web-{expected}.zip")
+
     def graph(self, *deps, on_linux=False):
         app = dict(name="consumer", source=None, dependencies=[dict(name="glassloom")])
         packages = [app, package("glassloom"), *deps]

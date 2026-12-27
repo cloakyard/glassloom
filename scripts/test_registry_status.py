@@ -74,6 +74,22 @@ class RegistryStatusTests(unittest.TestCase):
         self.assertLess(names.index("glassloom-gpui"), names.index("glassloom-gpui-wgpu"))
         self.assertLess(names.index("glassloom-gpui-wgpu"), names.index("glassloom-gpui-linux"))
 
+    def test_candidate_lock_selects_reviewed_version_independently_of_public_pin(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp) / "workspace"
+            work.mkdir()
+            (work / "Cargo.lock").write_bytes((RELEASE.parent / "0.1.0/Cargo.lock").read_bytes())
+            with (patch("sys.argv", ["registry_status.py", "--candidate", tmp]),
+                  patch("registry_status.published", return_value=True) as checked,
+                  redirect_stdout(StringIO())):
+                self.assertEqual(main(), 0)
+                self.assertEqual({call.args[1] for call in checked.call_args_list}, {"0.1.0"})
+            with (patch("sys.argv", ["registry_status.py", "--candidate", tmp, "--version", "0.2.0"]),
+                  patch("registry_status.published") as checked):
+                with self.assertRaisesRegex(ValueError, "lockfile"):
+                    main()
+                checked.assert_not_called()
+
     def test_resume_only_rehearses_missing_packages_and_rejects_changed_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
             candidate = Path(tmp).resolve()

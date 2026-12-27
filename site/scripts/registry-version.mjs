@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 
-const manifest = await readFile(new URL("../../crates/glassloom/Cargo.toml", import.meta.url), "utf8");
-export const registryVersion = manifest.match(/^version\s*=\s*"(\d+\.\d+\.\d+)"$/m)?.[1];
-assert(registryVersion, "Missing release version in the Glassloom manifest");
+// Public downloads and examples follow the published crate across development builds.
+export const registryVersion = (await readFile(new URL("../../release/stable-version", import.meta.url), "utf8")).trim();
+assert.match(registryVersion, /^\d+\.\d+\.\d+$/, "Expected a stable Glassloom release");

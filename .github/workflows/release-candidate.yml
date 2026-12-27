@@ -12,6 +12,7 @@ on:
     branches: [dev]
     paths:
       - '.gitattributes'
+      - 'Cargo.toml'
       - 'Cargo.lock'
       - 'ports/linux/Cargo.lock'
       - 'ports/linux/renderer/**'
@@ -20,6 +21,7 @@ on:
       - 'crates/glassloom/examples/slider.rs'
       - 'ports/windows/requirements.txt'
       - '.github/workflows/release-candidate.yml'
+      - 'release/stable-version'
       - 'release/*/Cargo.lock'
       - 'release/*/SHA256SUMS'
       - 'release/*/crate-README.md'

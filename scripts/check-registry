@@ -300,6 +300,15 @@ def prepare_checks(app, version, *, public, windows):
             shutil.copy(previous, binaries / "surface_0_2.rs")
 
 
+def dependency_args(version, public):
+    if public:
+        return [f"glassloom@={version}"]
+    # A prerelease needs an explicit requirement. Stable rehearsals still
+    # exercise the unqualified install command from the public guide.
+    crate = f"glassloom@={version}" if "-" in version else "glassloom"
+    return [crate, "--registry", "rehearsal"]
+
+
 def consumer(work, index, version, names, linux, *, host_test=False):
     app = work / "consumer"
     app_name = "glassloom-registry-app"
@@ -310,8 +319,7 @@ def consumer(work, index, version, names, linux, *, host_test=False):
         (app / ".cargo/config.toml").write_text(f'[registries.rehearsal]\nindex = "{index}"\n')
     native_windows = platform.system() == "Windows"
     prepare_checks(app, version, public=public, windows=native_windows)
-    dependency = [f"glassloom@={version}"] if public else ["glassloom", "--registry", "rehearsal"]
-    run(app, "cargo", "add", *dependency)
+    run(app, "cargo", "add", *dependency_args(version, public))
     host = subprocess.check_output(["rustc", "-vV"], text=True).split("host: ")[1].splitlines()[0]
     packages = json.loads(subprocess.check_output(
         ["cargo", "metadata", "--locked", "--format-version=1", "--filter-platform", host], cwd=app))["packages"]
