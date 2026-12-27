@@ -1,0 +1,32 @@
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -477 +477,4 @@
+-type FrameCallback = Box<dyn FnOnce(&mut Window, &mut App)>;
++enum FrameCallback {
++    Notify(EntityId),
++    Run(Box<dyn FnOnce(&mut Window, &mut App)>),
++}
+@@ -1093,3 +1096,6 @@
+                             for callback in next_frame_callbacks {
+-                                callback(window, cx);
++                                match callback {
++                                    FrameCallback::Notify(entity) => cx.notify(entity),
++                                    FrameCallback::Run(run) => run(window, cx),
++                                }
+                             }
+@@ -1734,3 +1740,4 @@
+     pub fn on_next_frame(&self, callback: impl FnOnce(&mut Window, &mut App) + 'static) {
+-        RefCell::borrow_mut(&self.next_frame_callbacks).push(Box::new(callback));
++        RefCell::borrow_mut(&self.next_frame_callbacks)
++            .push(FrameCallback::Run(Box::new(callback)));
+     }
+@@ -1745,3 +1752,8 @@
+         let entity = self.current_view();
+-        self.on_next_frame(move |_, cx| cx.notify(entity));
++        // Adjacent requests from controls in one view invalidate the same
++        // entity. Keep callbacks and other views as ordering boundaries.
++        let mut queue = RefCell::borrow_mut(&self.next_frame_callbacks);
++        if !matches!(queue.last(), Some(FrameCallback::Notify(last)) if *last == entity) {
++            queue.push(FrameCallback::Notify(entity));
++        }
+     }
