@@ -64,10 +64,19 @@ async function picker(page) {
     await gesture(bell,.5,.5,finish);
     await check("Ping");
   }
-  // A small drift across a shared boundary and a larger return trip both cancel.
+  // A small drift across a shared boundary cancels regardless of the host.
   await gesture(bell,.97,1.03);
   await check("Ping");
+  // A standalone unselected label cannot start a drag. In a scrolling
+  // host it can land on a label without picking up the selected face.
+  const standalone = await page.addStyleTag({content:"html, body {overflow:hidden !important}"});
   await gesture(bell,.5,1.5,"reverse");
+  await check("Ping");
+  await standalone.evaluate(el => el.remove());
+  await gesture(bell,.5,1.5,"reverse");
+  await check("Bell");
+  await ping.tap();
+  await gesture(ping,.5,-.5,"reverse");
   await check("Ping");
   await gesture(drop,.5,.5,"hold");
   assert.equal(await group.locator("[data-pressed]").innerText(),"Drop");
@@ -206,6 +215,9 @@ async function menus(page) {
   await term.tap();
   const first = await height(row);
   assert(first >= 44);
+  // A row can have its final hit box while the opening mask still hides
+  // the label. The menu intentionally ignores taps on invisible commands.
+  await menu.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
   await row.tap();
   assert.equal(await term.innerText(),"Spring studio");
   await term.press("ArrowDown");
@@ -300,10 +312,17 @@ async function touchscreen(browser, errors) {
     await send("touchStart",strip(.85),strip(.15,0,2));
     await send("touchEnd");
     assert.equal(await sound.innerText(),"Bell");
+    const standalone = await page.addStyleTag({content:"html, body {overflow:hidden !important}"});
     await send("touchStart",strip(.85));
     await send("touchMove",strip(.5));
     await send("touchEnd");
     assert.equal(await sound.innerText(),"Bell");
+    await standalone.evaluate(el => el.remove());
+    await send("touchStart",strip(.85));
+    await send("touchMove",strip(.5));
+    assert.equal(await sound.innerText(),"Bell");
+    await send("touchEnd");
+    assert.equal(await sound.innerText(),"Drop");
     await send("touchStart",strip(.85));
     await send("touchEnd");
     await page.waitForFunction(() => document.querySelector("output[name=sound]").value === "Ping");
