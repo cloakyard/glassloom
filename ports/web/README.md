@@ -98,7 +98,7 @@ Open [Coastline](http://127.0.0.1:4321/explore.html) in the standalone app. Drag
 - `search.select()` follows the activation option. The default `"select"` leaves the keyboard down until the user taps the field. `"focus"` goes directly into editing. Call `search.focus()` from a user gesture for immediate keyboard access. `search.close()` returns to the tabs. Your input owns the query and selection throughout.
 - Listen for `onChange(stage)` or read `search.stage` for `"tabs"`, `"selected"` or `"editing"`. Read `search.progress` and `search.editing` for motion, including a small overshoot in the first value. `layout: "automatic"` switches at 700 CSS pixels of bar width. Use `"compact"` to keep the folding layout.
 - In the wide layout, the selected tab’s highlight travels to Search. The trailing button expands to a 280 × 44 field. Tap outside it or Tab to another control to restore the row while keeping your query. Set `wideClose: true` for an adjacent Close button. The compact field always provides Close.
-- Set `spring.duration` in milliseconds and `spring.bounce` in the range 0 to less than 1. Defaults are 400 and 0.09. Zero duration and Reduce Motion settle immediately. Call `search.destroy()` before destroying the dock. See the [application code](example/explore.mjs) for choosing a result and drawing custom symbols.
+- Set `spring.duration` in milliseconds and `spring.bounce` in the range 0 to less than 1. Opening defaults to 400 ms and 0.09. After the compact field settles, Back uses 260 ms and 0.18 if the field has not entered editing. Close after editing uses 360 ms and 0.09. A reversal keeps the current velocity. An explicit duration overrides all three periods, and a supplied bounce applies in both directions. Zero duration and Reduce Motion settle immediately. Call `search.destroy()` before destroying the dock. See the [application code](example/explore.mjs) for choosing a result and drawing custom symbols.
 
 ### Magnify labels under a moving tab
 
@@ -305,9 +305,15 @@ WebGPU and WebGL 2 read the rendered glass asynchronously. Glassloom chooses the
 
 With a stable [backdrop key](#reuse-an-unchanged-backdrop), moving a label or dragging a lens over it only resamples the affected labels. Glassloom checks both the covered and uncovered pixels, including changes that reach a label through another lens. In the [two-label replay](../../site/scripts/test-foreground-consumer.mjs), ordinary labels needed 40 bytes initially, 20 when one label moved and zero across four moves between labels. A 240 × 64 pixel `gl-legible` span used the full padded budget. At 65 rows it returned to five points.
 
+For a fixed set of recurring backgrounds, enable `foregroundHistory: true` alongside `adaptiveForeground` in `mountSurface`, `setLayout` or `useEditorGlass`. For example, the [strength demo](example/app.mjs) uses `backdropKey: () => reverse` for its two gradients. A measured background can restore the text color and backing in the same draw without another GPU read.
+
+**Use immutable keys.** Each key must always describe the same pixels for a given size and appearance. Use a boolean, a finite number or a string up to 256 code units. Give edited artwork a new revision key. For live video or an animation that never repeats, leave history off. Reusing a key for different pixels can apply an outdated color.
+
+The surface remembers the last 16 complete measurements in insertion order. The glass layers, resolution and ordered label sample coordinates must match. A miss uses ordinary asynchronous sampling. Image layers, custom edge painting and sets above 64 layers or labels skip history. Turning adaptive text or history off clears the measurements. See the [first and repeated passes](../../evidence/interaction/luminance/web/README.md#revisiting-the-same-backgrounds).
+
 Provide a legible initial color and check real text at the smallest supported size. Five points cannot cover every stroke. During [rapid changes](../../evidence/interaction/luminance/web/README.md#during-motion), the previous color and backing can persist until a read completes. For critical text over continuously changing video or a drag, use a fixed contrasting text and backing pair for the duration.
 
-A stalled read restores the original styles after two seconds and stops polling. The next invalidation can sample again. Set `foregroundTimeoutMs` on the surface, `setLayout` or the React hook to change the deadline for subsequent reads. Zero disables the deadline.
+A stalled read restores the original styles after two seconds and stops polling. If a newer history match has already supplied the colors, it keeps them. The next invalidation can sample again. Set `foregroundTimeoutMs` on the surface, `setLayout` or the React hook to change the deadline for subsequent reads. Zero disables the deadline.
 
 ### Reuse an unchanged backdrop
 

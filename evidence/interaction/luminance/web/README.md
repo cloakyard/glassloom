@@ -102,3 +102,32 @@ cp ports/web/surface.mjs "$work/source/ports/web/surface.mjs"
 node "$work/source/ports/web/build.mjs" "$work/after"
 node site/scripts/measure-moving-label.mjs "$work/before" "$work/after" > "$work/moving-label.json"
 ```
+
+### Revisiting the same backgrounds
+
+The [Glass strength demo](../../../../ports/web/example/app.mjs) opts into `foregroundHistory` for the two gradients. The [packaged run](history.json) used `glassloom-ce8d5e4c4f8d543e` from ZIP `e559e8e6c310` on Apple M2 Max, macOS 27.3.1, Chromium 161 and WebKit 27.2. Each engine exercised WebGPU and WebGL 2 at 2× in both appearances. The [settled pixel report](contrast.json) reproduced exactly apart from the module name. All 240 stationary labels and 112 stopped positions passed 4.5∶1, with minima of 4.92 and 5.17. Applying one foreground to the panel still missed 80 of the 240 stationary cases.
+
+The moving test puts two labels over a black and white edge at 18 successive positions drawn from seven distinct backgrounds. Each callback contributes 288 comparisons across the eight runs. A difference means the DOM ink or backing disagreed with the settled choice for that exact position. These counts do not establish displayed contrast while moving.
+
+| One move per callback | GPU transfers during the sweep | Differences out of 288 | Longest recovery in callbacks |
+| --- | ---: | ---: | ---: |
+| History off | 98 | 150 | 3 |
+| First sweep with history | 69 | 118 | 2 |
+| All seven backgrounds measured | 0 | 0 | 0 |
+| History off again | 100 | 166 | 3 |
+
+Only the starting position was already sampled on the first sweep. For the repeat sweep we allowed each of the seven reads to finish before measuring. With four callbacks per move, the first, second and subsequent callbacks had 32, 19 and zero differences on the first sweep. The measured sweep matched on every callback, with no transfers. Both uncached passes needed 144 reads at that pace. None of the runs requested additional reads in the eight idle callbacks.
+
+The first pass varies with driver completion. An earlier run on this module recorded 128 differences on first visits and 132 and 155 with history off. Reuse applies to previously measured, immutable pixels. New images and continuously moving video can still show a previous color. The [deterministic tests](../../../../site/scripts/test-foreground-history.mjs) cover expiry, late failures, cache limits, detached targets and restoration of the host styles.
+
+To repeat, set `GLASSLOOM_WEB_PACKAGE` to the extracted `glassloom-web` directory. Use GPU-enabled browsers with a display.
+
+```sh
+node site/scripts/test-foreground-history.mjs
+for engine in chromium webkit; do
+  node site/scripts/test-luminance.mjs "$GLASSLOOM_WEB_PACKAGE" "target/ink/$engine" "$engine" --history
+done
+node site/scripts/test-luminance-report.mjs target/ink/report target/ink/chromium target/ink/webkit
+```
+
+The report writes `contrast.json` and `history.json`. The latter includes both totals and per-engine observations.

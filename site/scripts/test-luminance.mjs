@@ -6,7 +6,7 @@ import {join} from "node:path";
 import {chromium,webkit} from "playwright";
 
 const [folder,out,engine="chromium"] = process.argv.slice(2);
-assert(folder && out,"Usage: node site/scripts/test-luminance.mjs glassloom-web output-directory [chromium|webkit]");
+assert(folder && out,"Usage: node site/scripts/test-luminance.mjs glassloom-web output-directory [chromium|webkit] [--cadence | --history]");
 const versions = (await readdir(folder)).filter(n=>/^glassloom-[a-f0-9]{16}$/.test(n));
 assert.equal(versions.length,1);
 const [version] = versions;
@@ -263,7 +263,7 @@ try {
     const motion = {...await page.evaluate(()=>window.burst()),trace};
     assert.deepEqual(motion.end,trace.find(p=>p.x===40).values);
     assert.deepEqual(motion.idle,{frames:0,reads:0});
-    if (process.argv.includes("--cadence")) {
+    if (process.argv.includes("--cadence") || process.argv.includes("--history")) {
       const positions = [-16,-8,0,8,16,40,16,8,0,-8,-16,-40,-16,-8,0,8,16,40];
       const records = [];
       const modes=process.argv.includes("--history") ? ["off","cold","warm","off"] : ["off"];
@@ -283,6 +283,10 @@ try {
         }
         records.push({...(modes.length>1 && {mode,transfers:result.transfers}),period,labelsPerCallback:positions.length*2,mismatches,
           callbacksToFinalInk:result.delay,extraReads:result.extra});
+      }
+      if (modes.length>1) {
+        report.history ??= [];
+        report.history.push({stem,records});
       }
       console.log(stem,JSON.stringify(records));
       await writeFile(join(out,stem+"-cadence.json"),JSON.stringify(records,null,2)+"\n");

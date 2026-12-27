@@ -53,9 +53,9 @@ function score(entry,core,text,under,origin=0) {
   return {ink,backing,minimum:round(minimum),cores:core.length,below};
 }
 
-const panels=[],labels=[],moving=[];
+const panels=[],labels=[],moving=[],histories=[];
 for (const dir of [chromium,webkit]) {
-  const {version,engine,browser,device,scale,viewport,photo,runs} = await json(dir);
+  const {version,engine,browser,device,scale,viewport,photo,runs,history} = await json(dir);
   assert.equal(engine,dir===chromium?"chromium":"webkit");
   report.version ??= version;
   report.photo ??= photo;
@@ -65,6 +65,10 @@ for (const dir of [chromium,webkit]) {
   report.engines.push(record);
   const width = viewport.width*scale;
   assert.deepEqual(runs.map(r=>r.stem),["webgpu-light","webgpu-dark","webgl2-light","webgl2-dark"]);
+  if (history) {
+    assert.deepEqual(history.map(row=>row.stem),runs.map(row=>row.stem));
+    histories.push({engine,browser,history});
+  }
   for (const {stem,setup,original,text:hash,target,label,motion} of runs) {
     const file = name=>join(dir,stem+"-"+name+".png");
     const digest = async name=>createHash("sha256").update(await readFile(file(name))).digest("hex");
@@ -142,6 +146,33 @@ await mkdir(out,{recursive:true});
 // Keep each measurement on one line so that changes are visible in a diff.
 const pretty = JSON.stringify(report,null,2).replace(/\{\n\s+"(field|x)": [^{}]+?\}/g,row=>JSON.stringify(JSON.parse(row)));
 await writeFile(join(out,"contrast.json"),pretty+"\n");
+
+// A repeat visit exercises the measured colors. Keep the two uncached
+// passes separate because GPU completion can vary between passes.
+if (histories.length) {
+  assert.equal(histories.length,2,"Run both engines with --history");
+  const summary=[];
+  for (const {engine,history} of histories) for (const {stem,records} of history) {
+    assert.equal(records.length,8);
+    for (const [i,row] of records.entries()) {
+      const period=i%2===0 ? 1 : 4;
+      const mode=["off","cold","warm","off"][Math.floor(i/2)];
+      assert.equal(row.mode,mode);
+      assert.equal(row.period,period);
+      assert.equal(row.mismatches.length,period);
+      assert.equal(row.extraReads,0,engine+" "+stem+" read after settling");
+      const sum=summary[i] ??= {mode,period,labelsPerCallback:0,transfers:0,
+        mismatches:Array(period).fill(0),callbacksToFinalInk:0};
+      sum.labelsPerCallback+=row.labelsPerCallback;
+      sum.transfers+=row.transfers;
+      sum.callbacksToFinalInk=Math.max(sum.callbacksToFinalInk,row.callbacksToFinalInk);
+      row.mismatches.forEach((n,j)=>sum.mismatches[j]+=n);
+    }
+  }
+  const measured={version:report.version,summary,histories};
+  const lines=JSON.stringify(measured,null,2).replace(/\{\n\s+"mode": [^{}]+?\}/g,row=>JSON.stringify(JSON.parse(row)));
+  await writeFile(join(out,"history.json"),lines+"\n");
+}
 
 // Use unscaled browser pixels. Labels in the margins are outside the crops.
 const title = (x,y,value,size=24)=>`<text x="${x}" y="${y}" font-size="${size}">${value}</text>`;
