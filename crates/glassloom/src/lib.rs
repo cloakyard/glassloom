@@ -129,6 +129,8 @@ pub use navigation::{
     GlassNavigationVisibility, GlassTab, GlassTabAccessoryPlacement, GlassTabBarLayout,
     GlassTabBarMetrics, GlassTabElasticity, GlassTabLens, GlassTabSection, GlassTabView,
 };
+mod morph;
+pub use morph::{GlassMorph, GlassMorphFrame};
 mod pair_motion;
 pub use pair_motion::{GlassPairMotion, GlassPairSpring};
 mod spring;

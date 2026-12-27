@@ -1,3 +1,4 @@
+import "./check-springs-morph.mjs";
 import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import {buttonLift,controlLift,createLift,createSpring} from "../ports/web/spring.mjs";

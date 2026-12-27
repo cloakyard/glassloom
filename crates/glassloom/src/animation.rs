@@ -3,6 +3,29 @@ use crate::pair_motion::reduced_motion;
 use gpui::{App, Task, Window};
 use std::time::{Duration, Instant};
 
+impl crate::GlassMorph {
+    /// Sample the outline during a GPUI render. Use the returned size and
+    /// radius together. Sleep at rest and respect system Reduce Motion.
+    pub fn frame(
+        &mut self,
+        width: f64,
+        height: f64,
+        radius: f64,
+        window: &Window,
+        cx: &App,
+    ) -> Option<crate::GlassMorphFrame> {
+        let mut frame = self.sample(width, height, radius, Instant::now(), false)?;
+        if frame.active {
+            if reduced_motion(cx) {
+                frame = self.sample(width, height, radius, Instant::now(), true)?;
+            } else {
+                window.request_animation_frame();
+            }
+        }
+        Some(frame)
+    }
+}
+
 /// One sample shared by every track in a view. Pauses, seeks and the final
 /// frame always use the exact requested time, including between periodic ticks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

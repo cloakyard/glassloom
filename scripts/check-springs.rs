@@ -1,4 +1,6 @@
 //! Build the production response without linking the window toolkit.
+#[path = "../crates/glassloom/src/morph.rs"]
+mod morph;
 #[path = "../crates/glassloom/src/button/pressure.rs"]
 mod pressure;
 #[path = "../crates/glassloom/src/spring.rs"]
@@ -53,7 +55,44 @@ fn buttons() {
     println!("Rust vs Web button lift: {count} samples, max width difference {peak:.9} pt");
 }
 
+fn outlines() {
+    let mut lens = morph::GlassMorph::default();
+    let start = Instant::now();
+    let mut count = 0;
+    let mut peak = 0_f64;
+    for line in io::stdin().lines() {
+        let line = line.unwrap();
+        let [ns, w, h, r, reduce, width, height, radius, active]: [f64; 9] = line
+            .split_whitespace()
+            .map(|s| s.parse().unwrap())
+            .collect::<Vec<_>>()
+            .try_into()
+            .unwrap();
+        if ns == 0. {
+            lens = morph::GlassMorph::default();
+        }
+        let time = start + Duration::from_nanos(ns as u64);
+        let frame = lens.sample(w, h, r, time, reduce == 1.).unwrap();
+        assert_eq!(frame.active, active == 1., "{line}");
+        assert!(frame.radius >= 0. && frame.radius <= frame.width.min(frame.height) * 0.5);
+        for delta in [
+            frame.width - width,
+            frame.height - height,
+            frame.radius - radius,
+        ] {
+            assert!(delta.abs() < 1e-9, "{line}: {frame:?}");
+            peak = peak.max(delta.abs());
+        }
+        count += 1;
+    }
+    assert!(count > 500);
+    println!("Rust vs Web outlines: {count} samples, max difference {peak:.14} pt");
+}
+
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--morph") {
+        return outlines();
+    }
     if std::env::args().nth(1).as_deref() == Some("--buttons") {
         return buttons();
     }

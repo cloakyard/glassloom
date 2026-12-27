@@ -22,6 +22,9 @@ pub(super) fn open(cx: &mut App, scenario: &str) -> gpui::AnyWindowHandle {
         // for every point in the two drags. All later input goes through GPUI.
         window
             .update(cx, |studio, _, cx| {
+                // The preset is the initial scene. Discard the launch-time
+                // capsule sampled by open_studio before any injected input.
+                studio.morph = Default::default();
                 studio.settings = Settings {
                     photo: 1,
                     shape,

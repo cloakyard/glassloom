@@ -75,3 +75,17 @@ fn repeated_toolbar_commands_keep_the_last_valid_destination() {
         assert_eq!(pair.target(), px(14.));
     }
 }
+
+#[test]
+fn one_outline_drives_drawing_and_hit_testing_during_a_reversal() {
+    let mut lens = glassloom::GlassMorph::default();
+    let start = std::time::Instant::now();
+    let turn = start + Duration::from_millis(100);
+    let bar = lens.sample(160., 52., 26., start, false).unwrap();
+    assert!(!bar.active);
+    assert!(lens.sample(70., 70., 8., start, false).unwrap().active);
+    let current: glassloom::GlassMorphFrame = lens.sample(160., 52., 26., turn, false).unwrap();
+    assert!(current.active && current.width < bar.width && current.height > bar.height);
+    assert!(current.radius > 8. && current.radius < bar.radius);
+    assert_eq!(lens.sample(160., 52., 26., turn, true), Some(bar));
+}

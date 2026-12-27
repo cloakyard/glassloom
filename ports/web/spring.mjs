@@ -37,6 +37,73 @@ export function createSpring({duration = 350, bounce = 0} = {}) {
   return {sample,omega,firstZero};
 }
 
+// Sample all three lengths on one clock. Keep the launch state fixed until
+// a retarget so dropping intermediate frames cannot alter the trajectory.
+export function createGlassMorph() {
+  const omega = 2*Math.PI/.35;
+  const axis = () => ({value:0, velocity:0, from:0, launch:0, target:0});
+  const w = axis(), h = axis(), r = axis();
+  let last = -Infinity, start = 0, active = false;
+  function advance(a,t,envelope) {
+    const delta = a.from-a.target;
+    const coefficient = a.launch+omega*delta;
+    a.value = a.target+(delta+coefficient*t)*envelope;
+    a.velocity = (a.launch-omega*coefficient*t)*envelope;
+  }
+  function resting(a) {
+    return Math.abs(a.value-a.target)<=.01 && Math.abs(a.velocity)<=.1;
+  }
+  function aim(a,target) {
+    a.from = a.value;
+    a.launch = a.velocity;
+    a.target = target;
+  }
+  function settle(a) {
+    a.value = a.from = a.target;
+    a.velocity = a.launch = 0;
+  }
+  function stop() {
+    settle(w);
+    settle(h);
+    settle(r);
+    active = false;
+  }
+  function sample({width,height,radius},timeMs,reduceMotion=false) {
+    if (!Number.isFinite(width) || width<=0 || !Number.isFinite(height) || height<=0 ||
+        !Number.isFinite(radius) || !Number.isFinite(timeMs))
+      throw new RangeError("Expected positive finite dimensions, a finite radius and a finite time");
+    radius = Math.max(0,Math.min(radius,width/2,height/2));
+    const first = last===-Infinity;
+    last = Math.max(last,timeMs);
+    // Even on reversal, sample the previous destination at this instant
+    // before changing course. A disabled animation forgets its momentum.
+    if (active && !reduceMotion) {
+      const t = (last-start)/1000;
+      if (t>=1) stop();
+      else if (t>0) {
+        const envelope = Math.exp(-omega*t);
+        advance(w,t,envelope);
+        advance(h,t,envelope);
+        advance(r,t,envelope);
+        if (resting(w) && resting(h) && resting(r)) stop();
+      }
+    }
+    if (width!==w.target || height!==h.target || radius!==r.target) {
+      aim(w,width);
+      aim(h,height);
+      aim(r,radius);
+      start = last;
+      active = true;
+      if (first || resting(w) && resting(h) && resting(r)) stop();
+    }
+    if (reduceMotion && active) stop();
+    // Rounding belongs to the visible shape. Keep the original spring
+    // coordinates and speeds for the next change of direction.
+    return {width:w.value,height:h.value,radius:Math.max(0,Math.min(r.value,w.value/2,h.value/2)),active};
+  }
+  return {sample};
+}
+
 // Smooth signed displacement over elapsed input time. A quiet hold ages
 // the old speed fully, but the first move after it is recent travel.
 // Integrating distance also preserves moves with identical timestamps.

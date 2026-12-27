@@ -1,7 +1,7 @@
 // Compare Glassloom controls over a photograph, with a movable sample of the material.
 use glassloom::gpui;
 use glassloom::{
-    GlassButton, GlassButtonSize, GlassCheckbox, GlassImage, GlassMaterial, GlassMenu,
+    GlassButton, GlassButtonSize, GlassCheckbox, GlassImage, GlassMaterial, GlassMenu, GlassMorph,
     GlassPairMotion, GlassSegmentedPicker, GlassShape, GlassSheet, GlassSlider, GlassStepper,
     GlassSurface, GlassSwitch, GlassTextField, SheetAction,
     gpui::{
@@ -31,13 +31,25 @@ struct Lens {
 }
 
 impl Lens {
+    #[allow(dead_code)] // Resting target used by the headless inspector.
     fn layout(viewport: gpui::Size<Pixels>, settings: &Settings) -> Self {
+        Self::with_dimensions(viewport, settings, Self::dimensions(settings))
+    }
+
+    fn dimensions(settings: &Settings) -> [f32; 3] {
         let d = 80. + 20. * settings.size as f32;
-        let (width, height, radius) = match settings.shape {
-            0 => (d * 1.75, d * 0.75, d * 0.375),
-            1 => (d, d, d * 0.5),
-            _ => (d, d, d * 0.24),
-        };
+        match settings.shape {
+            0 => [d * 1.75, d * 0.75, d * 0.375],
+            1 => [d, d, d * 0.5],
+            _ => [d, d, d * 0.24],
+        }
+    }
+
+    fn with_dimensions(
+        viewport: gpui::Size<Pixels>,
+        settings: &Settings,
+        [width, height, radius]: [f32; 3],
+    ) -> Self {
         let travel = point(
             (viewport.width - px(2. * LIFT + width)).max(px(1.)),
             (viewport.height - px(2. * LIFT + height)).max(px(1.)),
@@ -93,6 +105,7 @@ impl Default for Settings {
 }
 
 struct Grip {
+    dimensions: [f32; 3],
     before: Placement,
     offset: Point<Pixels>,
 }
@@ -106,6 +119,7 @@ struct Studio {
     sheet: Option<GlassSheet>,
     grab: Option<Grip>,
     lift: GlassPairMotion,
+    morph: GlassMorph,
     heading_family: Option<SharedString>,
 }
 
@@ -131,8 +145,20 @@ impl Studio {
             .text_size(px(points))
     }
 
-    fn pickup(&mut self, offset: Point<Pixels>, w: &mut Window, cx: &mut Context<Self>) {
+    fn pickup(
+        &mut self,
+        dimensions: [f32; 3],
+        offset: Point<Pixels>,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        // Freeze the painted outline, even between two frames of a morph.
+        // Release resumes from this exact shape, with no accumulated time.
+        let [width, height, radius] = dimensions.map(f64::from);
+        self.morph
+            .sample(width, height, radius, std::time::Instant::now(), true);
         self.grab = Some(Grip {
+            dimensions,
             before: self.settings.position,
             offset,
         });
@@ -167,7 +193,7 @@ impl Studio {
         let Some(grab) = &self.grab else {
             return false;
         };
-        let lens = Lens::layout(w.viewport_size(), &self.settings);
+        let lens = Lens::with_dimensions(w.viewport_size(), &self.settings, grab.dimensions);
         let position = lens.place(cursor - grab.offset);
         let moved = self.settings.position != position;
         self.settings.position = position;
@@ -355,11 +381,21 @@ impl Render for Studio {
         let width = f32::from(viewport.width);
         let height = f32::from(viewport.height);
         let zoom = s.zoom as f32 / 100.;
+        let dimensions = if let Some(grab) = &self.grab {
+            grab.dimensions
+        } else {
+            let [width, height, radius] = Lens::dimensions(s).map(f64::from);
+            let frame = self
+                .morph
+                .frame(width, height, radius, w, cx)
+                .expect("bounded lens dimensions");
+            [frame.width as f32, frame.height as f32, frame.radius as f32]
+        };
         let Lens {
             frame: bounds,
             radius,
             ..
-        } = Lens::layout(viewport, s);
+        } = Lens::with_dimensions(viewport, s, dimensions);
         // Expand around the resting frame. Using that same frame for pointer
         // offsets keeps a rapid re-grab from jumping during spring return.
         self.lift
@@ -381,7 +417,7 @@ impl Render for Studio {
                 MouseButton::Left,
                 cx.listener(move |v, e: &MouseDownEvent, w, cx| {
                     if GlassShape::RoundedRectangle(radius + lift).contains(face, e.position) {
-                        v.pickup(e.position - bounds.origin, w, cx);
+                        v.pickup(dimensions, e.position - bounds.origin, w, cx);
                     }
                 }),
             )
@@ -406,7 +442,7 @@ impl Render for Studio {
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(move |v, _: &MouseDownEvent, w, cx| {
-                    v.pickup(bounds.center() - bounds.origin, w, cx);
+                    v.pickup(dimensions, bounds.center() - bounds.origin, w, cx);
                 }),
             );
         let view = cx.weak_entity();
@@ -622,6 +658,7 @@ fn studio_window(window: &mut Window, cx: &mut App) -> Entity<Studio> {
             photos,
             heading_family,
             lift: GlassPairMotion::new(px(0.)),
+            morph: GlassMorph::default(),
             settings: Settings::default(),
             caption,
             focus,
