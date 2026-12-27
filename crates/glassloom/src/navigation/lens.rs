@@ -533,9 +533,6 @@ impl Motion {
         let pressure = Pressure::visible(self.pressure(now));
         self.drag_landing = false;
         self.carry = None;
-        if !touch_input && !touch_motion {
-            self.pending_selection = None;
-        }
         if !touch_motion {
             self.pull = None;
             self.sweep = None;
@@ -638,7 +635,7 @@ impl Motion {
     }
 
     fn finish_target(&mut self, next: Option<usize>, now: Instant) -> Option<(usize, bool)> {
-        let grip = self.grip?;
+        self.grip?;
         let Some(index) = next else {
             self.cancel(now);
             return None;
@@ -647,9 +644,9 @@ impl Motion {
         // first change. Focus follows every hit, selection only a new one.
         let previous = self.pending_selection.unwrap_or(self.current);
         self.release(now);
-        if grip.touch_input || grip.touch_motion {
-            self.pending_selection = Some(index);
-        }
+        // Only sync can tell us whether the host accepted this selection.
+        // A new press, even from another device, must keep that ordering.
+        self.pending_selection = Some(index);
         Some((index, index != previous))
     }
 
@@ -3420,68 +3417,82 @@ mod tests {
         assert_eq!(s.sample(at(600), style).rect, returning.rect);
     }
 
-    #[test]
-    fn accepting_a_touch_selection_does_not_cancel_the_next_grip() {
-        let now = Instant::now();
-        let at = |ms| now + Duration::from_millis(ms);
-        let style = GlassTabLens::default();
-        let mut s = two_tabs();
-        let [home, away] = [s.boxes[0].center(), s.boxes[1].center()];
-        s.sample(now, style);
-        s.begin(1, away, true, now);
-        assert_eq!(s.finish(Some(away), at(66)), Some(1));
-        s.begin(1, away, true, at(68));
-        s.track(away - point(px(12.), px(0.)), at(76));
-        let before = s.sample(at(82), style);
-        s.sync(s.keys.clone(), 1, at(82));
-        assert!(s.grip.is_some_and(|g| g.dragging));
-        assert_eq!(s.sample(at(82), style), before);
-        assert_eq!(s.finish(Some(home), at(168)), Some(0));
+    // Two contacts can belong to different input devices in the same window.
+    // The response profile must not affect delivery of a pending selection.
+    fn paired_inputs() -> impl Iterator<Item = (Motion, bool, bool)> {
+        use GlassTabMotion::*;
+        [Automatic, Touch, Pointer].into_iter().flat_map(|motion| {
+            [(false, false), (true, true), (true, false), (false, true)].map(|(first, next)| {
+                let mut state = two_tabs();
+                state.motion = motion;
+                (state, first, next)
+            })
+        })
     }
 
     #[test]
-    fn touch_changes_before_paint_follow_input_order_and_skip_reselections() {
+    fn accepting_a_selection_does_not_cancel_the_next_grip() {
         let now = Instant::now();
         let at = |ms| now + Duration::from_millis(ms);
-        let mut s = two_tabs();
-        s.sample(now, GlassTabLens::default());
-        let mut changes = Vec::new();
-        for (ms, i) in [(0, 1), (68, 1), (136, 0)] {
-            let p = s.boxes[i].center();
-            s.begin(i, p, true, at(ms));
-            let (destination, changed) = s.finish_action(Some(p), at(ms + 66)).unwrap();
-            if changed {
-                changes.push(destination);
-            }
-            assert_eq!(s.current, 0);
+        for (mut s, first, next) in paired_inputs() {
+            let [home, away] = [s.boxes[0].center(), s.boxes[1].center()];
+            s.sample(now, s.style(None));
+            s.begin(1, away, first, now);
+            assert_eq!(s.finish_action(Some(away), at(66)), Some((1, true)));
+            s.begin(1, away, next, at(68));
+            s.track(away - point(px(12.), px(0.)), at(76));
+            let before = s.sample(at(82), s.style(None));
+            s.sync(s.keys.clone(), 1, at(82));
+            assert!(s.grip.is_some_and(|g| g.dragging && g.touch_input == next));
+            assert_eq!(s.sample(at(82), s.style(None)), before);
+            assert_eq!(s.finish_action(Some(home), at(168)), Some((0, true)));
         }
-        assert_eq!(changes, [1, 0]);
     }
 
     #[test]
-    fn a_cancel_does_not_erase_the_pending_touch_and_host_corrections_win() {
+    fn changes_before_paint_follow_input_order_and_skip_reselections() {
         let now = Instant::now();
         let at = |ms| now + Duration::from_millis(ms);
-        let style = GlassTabLens::default();
-        let mut s = two_tabs();
-        let p = s.boxes[1].center();
-        s.sample(now, style);
-        s.begin(1, p, true, now);
-        assert_eq!(s.finish_action(Some(p), at(66)), Some((1, true)));
-        s.begin(1, p, true, at(68));
-        assert_eq!(s.finish_action(None, at(78)), None);
-        assert_eq!(s.pending_selection, Some(1));
-        // The host declines the first request. A retry is a new change.
-        s.sync(s.keys.clone(), 0, at(82));
-        s.begin(1, p, true, at(90));
-        assert_eq!(s.finish_action(Some(p), at(156)), Some((1, true)));
-        s.sync(s.keys.clone(), 1, at(160));
-        assert!(s.pending_selection.is_none());
-        s.begin(1, p, true, at(170));
-        s.sync(s.keys.clone(), 0, at(180));
-        assert!(s.grip.is_none());
-        assert_eq!(s.finish_action(Some(p), at(200)), None);
-        assert_eq!(s.sample(at(1000), style).rect, s.boxes[0]);
+        for (mut s, first, next) in paired_inputs() {
+            s.sample(now, s.style(None));
+            for (ms, i, touch, changed) in [
+                (0, 1, first, true),
+                (68, 1, next, false),
+                (136, 0, next, true),
+            ] {
+                let p = s.boxes[i].center();
+                s.begin(i, p, touch, at(ms));
+                assert_eq!(s.finish_action(Some(p), at(ms + 66)), Some((i, changed)));
+                assert_eq!(s.current, 0);
+            }
+        }
+    }
+
+    #[test]
+    fn a_cancel_does_not_erase_a_pending_selection_and_host_corrections_win() {
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        for (mut s, first, next) in paired_inputs() {
+            let p = s.boxes[1].center();
+            s.sample(now, s.style(None));
+            s.begin(1, p, first, now);
+            assert_eq!(s.finish_action(Some(p), at(66)), Some((1, true)));
+            s.begin(1, p, next, at(68));
+            assert_eq!(s.finish_action(None, at(78)), None);
+            assert_eq!(s.pending_selection, Some(1));
+            // The host declines the first request. A retry is a new change.
+            s.sync(s.keys.clone(), 0, at(82));
+            assert!(s.pending_selection.is_none());
+            s.begin(1, p, next, at(90));
+            assert_eq!(s.finish_action(Some(p), at(156)), Some((1, true)));
+            s.sync(s.keys.clone(), 1, at(160));
+            assert!(s.pending_selection.is_none());
+            s.begin(1, p, next, at(170));
+            s.sync(s.keys.clone(), 0, at(180));
+            assert!(s.grip.is_none());
+            assert_eq!(s.finish_action(Some(p), at(200)), None);
+            assert_eq!(s.sample(at(1000), s.style(None)).rect, s.boxes[0]);
+        }
     }
 
     #[test]
