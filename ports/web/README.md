@@ -1115,6 +1115,14 @@ By default a finger or pen commits on release in the original half. Crossing the
 
 An external `input` or `change` event stops a held repeat, even if it confirms the current value. Call `stepper.refresh()` after assigning a value without an event and `stepper.destroy()` before unmounting. Keep each button’s target at least 44 × 44 CSS pixels. Use `--gl-stepper-track` to adjust the stepper background.
 
+## Reset a form in a shadow root
+
+Load `layout.css` in the shadow root that contains the form. Insert the panel there **before** calling `mountSwitch`, `mountStepper` or `mountMediaSlider`. If a panel moves into another tree, call `destroy()` on each controller, move the panel, then mount the controls again.
+
+A native `reset` event stays in the form’s tree. Controllers created on a detached panel outside that tree can miss the reset. The switch can keep its old tint, the stepper can show the wrong button as disabled and a held press can still commit on release.
+
+To check the setup, start with the switch off and the number field at its minimum. Turn the switch on, advance the number to its maximum and click a native `<button type="reset">Reset</button>`. The switch should return to its off colour and the increment button should become available again. We checked an open shadow root in Chromium, Firefox and WebKit on macOS 27.3.1 using browser clicks and simulated touch events. Closed roots and physical touch remain unverified.
+
 ## Swipe a row and resize a sheet
 
 Use `presentation.css` with a `.gl-swipe` wrapper and a full-width button. Provide the same action by keyboard. [Dispatch](../../site/src/dispatch.ts) moves focus to the next surviving message after archiving.
@@ -1464,7 +1472,7 @@ const repeat = mountSwitch(document.querySelector("#repeat"));
 
 - The [picker](picker.mjs) has one tab stop. Arrows preview, Space commits and Escape cancels. Call `picker.update(index, disabledIndices)` when the selection or availability changes. A finger can drag the selected segment. In a vertically scrolling panel, starting on a different segment dims the label under the finger. Drag across the strip to change the landing choice. The lens stays on the selection until lift. Outside a scrolling panel, tap an unselected segment to activate it. Releasing over a disabled option or past either end cancels. Mouse and pen can slide from any enabled option. Keep the same buttons in order for the lifetime of the picker. Removing or disabling an option cancels an active drag, even if it returns before lift.
 - The [switch](switch.mjs) keeps the checkbox, its label and native change events. Starting on the exposed rail in a vertically scrolling panel toggles once on release, even after sliding back over the original thumb. For a thumb drag, a horizontal touch moving at most `tapTravel` (10 CSS pixels by default) still toggles on release. Once you drag farther, the midpoint decides the value. Reverse before lifting to keep the previous value. Call `repeat.refresh()` after setting `checked` directly. For the two settings controllers, add `data-gl-switch` to the wrapper to opt in.
-- Keep each segment at least 44 CSS pixels wide. Both controls reserve 44 pixels vertically and leave pinch zoom available. Call `destroy()` on each controller when removing the view.
+- Keep each segment at least 44 CSS pixels wide. Both controls reserve 44 pixels vertically and leave pinch zoom available. Call `destroy()` on each controller when removing the view. For a switch in a custom element, [mount it inside the form’s shadow root](#reset-a-form-in-a-shadow-root).
 
 In a vertically scrolling panel, swipe up promptly to scroll. Hold anywhere on the switch or an enabled segment first and the control keeps the vertical drag. Lifting after a straight upward drag toggles the switch once or leaves the picker unchanged. A held drag from the selected face can still land on another segment by moving sideways above the strip. Glassloom checks whether the first 10 CSS pixels of travel took at least 150 ms from touch down, using intermediate samples when available. This approximates the SwiftUI handoff. The browser can still cancel the contact.
 
@@ -1520,7 +1528,7 @@ A pen tip can take over from a finger. The unfinished finger edit rolls back fir
 
 ### Magnify a media timeline
 
-Give a native horizontal range its own wrapper and load `layout.css`. Import `mountMediaSlider` from the generated `index.mjs`. It mounts the touch controller, so use it once per field.
+Give a native horizontal range its own wrapper and load `layout.css`. Import `mountMediaSlider` from the generated `index.mjs`. It mounts the touch controller, so use it once per field. If the range is inside a shadow root, [mount it there](#reset-a-form-in-a-shadow-root).
 
 ```html
 <div><input id="seek" type="range" aria-label="Playback position"
