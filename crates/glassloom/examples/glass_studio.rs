@@ -1,4 +1,5 @@
 //! Compare Glassloom controls over a photograph, with a movable sample of the material.
+use glassloom::gpui;
 use glassloom::{
     GlassButton, GlassButtonSize, GlassCheckbox, GlassImage, GlassMaterial, GlassMenu,
     GlassPairMotion, GlassSegmentedPicker, GlassSheet, GlassSlider, GlassStepper, GlassSurface,
@@ -6,14 +7,64 @@ use glassloom::{
     gpui::{
         App, Application, Bounds, Context, CursorStyle, Div, Entity, FocusHandle, FontWeight,
         MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Render,
-        SharedString, WeakEntity, Window, WindowBounds, WindowOptions, div, linear_color_stop,
-        linear_gradient, point, prelude::*, px, rgb, rgba, size,
+        SharedString, WeakEntity, Window, WindowBounds, WindowOptions, canvas, div,
+        linear_color_stop, linear_gradient, point, prelude::*, px, rgb, rgba, size,
     },
 };
 
 const TITLES: [&str; 2] = ["Black sand", "River delta"];
 const PANEL: f32 = 328.;
 const MARGIN: f32 = 24.;
+const LIFT: f32 = 8.;
+
+#[derive(Clone, Copy)]
+enum Placement {
+    // Menu shortcuts keep the inspector clear. A drag can cross the whole window.
+    Photo(f32),
+    Free(Point<f32>),
+}
+
+struct Lens {
+    frame: Bounds<Pixels>,
+    radius: Pixels,
+    travel: Point<Pixels>,
+}
+
+impl Lens {
+    fn layout(viewport: gpui::Size<Pixels>, settings: &Settings) -> Self {
+        let d = 80. + 20. * settings.size as f32;
+        let (width, height, radius) = match settings.shape {
+            0 => (d * 1.75, d * 0.75, d * 0.375),
+            1 => (d, d, d * 0.5),
+            _ => (d, d, d * 0.24),
+        };
+        let travel = point(
+            (viewport.width - px(2. * LIFT + width)).max(px(1.)),
+            (viewport.height - px(2. * LIFT + height)).max(px(1.)),
+        );
+        let origin = match settings.position {
+            Placement::Photo(x) => point(
+                px(MARGIN) + (viewport.width - px(PANEL + 3. * MARGIN + width)) * x,
+                px(12.) + (viewport.height - px(92. + height)) * 0.44,
+            ),
+            Placement::Free(p) => point(px(LIFT) + travel.x * p.x, px(LIFT) + travel.y * p.y),
+        };
+        Self {
+            frame: Bounds::new(origin, size(px(width), px(height))),
+            radius: px(radius),
+            travel,
+        }
+    }
+
+    // Keep the original grab point, including on the expanded rim. Only
+    // constrain the outside edge, leaving room for the full pickup animation.
+    fn place(&self, origin: Point<Pixels>) -> Placement {
+        Placement::Free(point(
+            ((origin.x - px(LIFT)) / self.travel.x).clamp(0., 1.),
+            ((origin.y - px(LIFT)) / self.travel.y).clamp(0., 1.),
+        ))
+    }
+}
 
 struct Settings {
     photo: usize,
@@ -23,8 +74,7 @@ struct Settings {
     refraction: bool,
     grid: bool,
     zoom: f64,
-    // A fraction of the remaining travel keeps the entire lens visible after a resize.
-    position: Point<f32>,
+    position: Placement,
 }
 
 impl Default for Settings {
@@ -37,7 +87,7 @@ impl Default for Settings {
             refraction: true,
             grid: false,
             zoom: 100.,
-            position: point(0.5, 0.44),
+            position: Placement::Photo(0.5),
         }
     }
 }
@@ -76,36 +126,46 @@ impl Studio {
             .text_size(px(points))
     }
 
-    fn lens(&self, w: &Window) -> (Bounds<Pixels>, Point<Pixels>, Pixels) {
-        let viewport = w.viewport_size();
-        let d = 80. + 20. * self.settings.size as f32;
-        let (width, height, radius) = match self.settings.shape {
-            0 => (d * 1.75, d * 0.75, d * 0.375),
-            1 => (d, d, d * 0.5),
-            _ => (d, d, d * 0.24),
-        };
-        let travel = point(
-            (viewport.width - px(PANEL + 3. * MARGIN + width)).max(px(1.)),
-            (viewport.height - px(92. + height)).max(px(1.)),
-        );
-        let pos = self.settings.position;
-        let origin = point(px(MARGIN) + travel.x * pos.x, px(12.) + travel.y * pos.y);
-        (
-            Bounds::new(origin, size(px(width), px(height))),
-            travel,
-            px(radius),
-        )
-    }
-
     fn drag(&mut self, cursor: Point<Pixels>, w: &Window) {
         if let Some(grab) = self.grab {
-            let (_, travel, _) = self.lens(w);
-            let origin = cursor - grab;
-            self.settings.position = point(
-                ((origin.x - px(MARGIN)) / travel.x).clamp(0., 1.),
-                ((origin.y - px(12.)) / travel.y).clamp(0., 1.),
-            );
+            let lens = Lens::layout(w.viewport_size(), &self.settings);
+            self.settings.position = lens.place(cursor - grab);
         }
+    }
+
+    fn track(&self, cx: &Context<Self>) -> impl IntoElement {
+        let view = cx.weak_entity();
+        // The shield blocks the controls below. An ordinary hover listener on
+        // the root stops receiving moves as soon as the shield is painted.
+        div()
+            .absolute()
+            .inset_0()
+            .occlude()
+            .cursor(CursorStyle::ClosedHand)
+            .child(
+                canvas(
+                    |_, _, _| (),
+                    move |_, _, w, _| {
+                        w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
+                            if !phase.capture() {
+                                return;
+                            }
+                            let _ = view.update(cx, |v, cx| {
+                                if v.grab.is_none() {
+                                    return;
+                                }
+                                if e.pressed_button == Some(MouseButton::Left) {
+                                    v.drag(e.position, w);
+                                } else {
+                                    v.grab = None;
+                                }
+                                cx.notify();
+                            });
+                        });
+                    },
+                )
+                .size_full(),
+            )
     }
 
     fn release(&mut self, e: &MouseUpEvent, w: &mut Window, cx: &mut Context<Self>) {
@@ -180,6 +240,7 @@ impl Studio {
         let group = || div().w_full().flex().flex_col().gap(px(8.));
         div()
             .absolute()
+            .occlude()
             .right(px(MARGIN))
             .top(px(MARGIN))
             .bottom(px(MARGIN))
@@ -226,11 +287,15 @@ impl Render for Studio {
         let width = f32::from(viewport.width);
         let height = f32::from(viewport.height);
         let zoom = s.zoom as f32 / 100.;
-        let (bounds, _, radius) = self.lens(w);
+        let Lens {
+            frame: bounds,
+            radius,
+            ..
+        } = Lens::layout(viewport, s);
         // Expand around the resting frame. Using that same frame for pointer
         // offsets keeps a rapid re-grab from jumping during spring return.
         self.lift
-            .set_target(px(if self.grab.is_some() { 8. } else { 0. }));
+            .set_target(px(if self.grab.is_some() { LIFT } else { 0. }));
         let lift = self.lift.gap(w, cx);
         let face = bounds.dilate(lift);
         let (material, ink) = GlassSurface::at_strength(s.strength as f32, radius + lift)
@@ -243,34 +308,50 @@ impl Render for Studio {
             .w(face.size.width)
             .h(face.size.height)
             .id("lens")
+            .occlude()
             .cursor(CursorStyle::OpenHand)
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(move |v, e: &MouseDownEvent, w, cx| {
                     w.prevent_default();
+                    cx.stop_propagation();
                     v.grab = Some(e.position - bounds.origin);
                     cx.notify();
                 }),
             )
             .flex()
-            .items_center()
             .justify_center()
-            .gap(px(5.))
+            .items_end()
+            .pb(px(12.))
             .child(material)
-            .children((0..3).map(|_| {
+            .child(
                 div()
                     .rounded_full()
                     .bg(ink)
-                    .opacity(0.65)
-                    .w(px(3.))
-                    .h(px(16.) + lift)
-            }));
+                    .opacity(0.55 * (1. - f32::from(lift) / LIFT).clamp(0., 1.))
+                    .w(px(32.))
+                    .h(px(4.)),
+            );
+        let photo = div()
+            .absolute()
+            .inset_0()
+            .id("photo")
+            .cursor(CursorStyle::Crosshair)
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(move |v, e: &MouseDownEvent, w, cx| {
+                    w.prevent_default();
+                    v.grab = Some(bounds.center() - bounds.origin);
+                    v.drag(e.position, w);
+                    cx.notify();
+                }),
+            );
         let view = cx.weak_entity();
-        let place = move |x, y| {
+        let place = move |x| {
             let view = view.clone();
             move |_: &mut Window, cx: &mut App| {
                 let _ = view.update(cx, |v, cx| {
-                    v.settings.position = point(x, y);
+                    v.settings.position = Placement::Photo(x);
                     cx.notify();
                 });
             }
@@ -286,9 +367,9 @@ impl Render for Studio {
             .item("Regular", preset(GlassMaterial::Regular))
             .item("Frosted", preset(GlassMaterial::Frosted))
             .separator()
-            .item("Move left", place(0., 0.44))
-            .item("Center lens", place(0.5, 0.44))
-            .item("Move right", place(1., 0.44));
+            .item("Move left", place(0.))
+            .item("Center lens", place(0.5))
+            .item("Move right", place(1.));
         let (bar, ink) = GlassSurface::at_strength(0.52, px(26.))
             .content_backing(0.56)
             .with_adaptive_foreground(w);
@@ -315,16 +396,6 @@ impl Render for Studio {
             .bg(rgb(0x10202b))
             .track_focus(&self.focus)
             .on_key_down(GlassButton::handle_tab)
-            .on_mouse_move(cx.listener(|v, e: &MouseMoveEvent, w, cx| {
-                if v.grab.is_some() {
-                    if e.pressed_button == Some(MouseButton::Left) {
-                        v.drag(e.position, w);
-                    } else {
-                        v.grab = None;
-                    }
-                    cx.notify();
-                }
-            }))
             .on_mouse_up(MouseButton::Left, cx.listener(Self::release))
             .on_mouse_up_out(MouseButton::Left, cx.listener(Self::release))
             .child(
@@ -379,13 +450,21 @@ impl Render for Studio {
                     )
                     .child(self.heading(44.).truncate().child(title.to_string())),
             )
-            .child(lens)
-            .child(div().absolute().left(px(28.)).top(px(24.)).child(menu))
+            .child(photo)
+            .child(
+                div()
+                    .absolute()
+                    .left(px(28.))
+                    .top(px(24.))
+                    .occlude()
+                    .child(menu),
+            )
             .child(
                 div()
                     .absolute()
                     .left(px(32.))
                     .bottom(px(28.))
+                    .occlude()
                     .w(px(360.))
                     .h(px(52.))
                     .flex()
@@ -400,15 +479,8 @@ impl Render for Studio {
                     .child(div().w(px(44.)).child(format!("{:.0}%", s.zoom))),
             )
             .child(self.inspector(w, cx))
-            .when(self.grab.is_some(), |root| {
-                root.child(
-                    div()
-                        .absolute()
-                        .inset_0()
-                        .occlude()
-                        .cursor(CursorStyle::ClosedHand),
-                )
-            })
+            .child(lens)
+            .when(self.grab.is_some(), |root| root.child(self.track(cx)))
             .when_some(self.sheet.as_ref(), |root, sheet| {
                 root.child(sheet.confirmation(
                     "Reset view?",
