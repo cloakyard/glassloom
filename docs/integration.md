@@ -154,16 +154,17 @@ Use a full 0.3 checkout with the [macOS setup](#macos-setup), Python 3.11 or new
 python3 scripts/inspect-macos.py list
 python3 scripts/inspect-macos.py suite --jobs 4 --capture failure
 python3 scripts/inspect-macos.py run native/strength --scenario drag-return --capture frames
+python3 scripts/inspect-macos.py suite native/timeline --capture frames
 python3 scripts/inspect-macos.py run native/views --scenario touch-reverse --capture frames
 python3 scripts/inspect-macos.py run native/scroll --scenario touch-cancel --capture frames
 python3 scripts/inspect-macos.py watch native/soundings --scenario drag-reverse --jsonl
 ```
 
-The suite builds once for all 53 scenarios. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
+The suite builds once for all 69 scenarios. Check the top-level `status` and examine each case in `results`. A source edit during a run makes the whole suite stale. Repeat after saving or use `watch` to follow a single interaction.
 
 For a single replay, open the images listed in `artifacts` and read `observations.checkpoints`. The slider should reach 100 and return to 50. When the switch reverses, its lens should move both ways with no change to the host value. The tab preview should return to Today without changing the panel. In the scroll scene, the content moves 48 pt behind a fixed glass panel. After cancellation, the next tap should fire exactly once.
 
-The [eight scenes](../docs/agent-inspection.md#inspect-native-controls-on-macos) render into a private texture with simulated activation. Direct contacts exercise GPUI’s recognizer with synthetic samples. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
+The [nine scenes](../docs/agent-inspection.md#inspect-native-controls-on-macos) render into a private texture with simulated activation. Direct contacts exercise GPUI’s recognizer with synthetic samples. Use a visible window to test real focus, accessibility and presentation. Stop the watcher with Ctrl+C. Use `cargo clean --target-dir target/inspect-rust` to remove its isolated build.
 
 ### Inspect a Web control without opening a window
 
@@ -3923,6 +3924,12 @@ Add `slider` as a child of a container with room for a 26 pt row. Here the thumb
 In the development build, the filled rail reacts on contact, even at the current stop. A stationary touch can show that cue before a drag starts an edit. Use `.ticks(true)` to show dots below the rail when they fit or `.ticks(false)` to hide them. On Mac, stepped sliders show ticks by default. With both motion and transparency reduced on macOS 26, the rail still responds and the thumb keeps its resting size.
 
 On macOS 27 the track extends to both edges. Thumb centers and ticks use the width between two 10 pt insets. For an automated pointer target, pass the control bounds and the normalized fraction from `GlassValueRange::fraction` to `GlassSlider::thumb_center`. The returned x coordinate follows the host geometry and excludes any transient tracking lag. Run `scripts/compare-slider-motion --geometry` on a 2× Mac to compare the [settled controls](../evidence/interaction/apple-27/slider-geometry/README.md) at three widths.
+
+**Touch momentum in 0.3.** For a continuous control, omit `.step(5.)` and add `.touch_momentum(true)` to the builder above. Keep the value from the callback at full precision and round only its displayed label. A drag that starts on the thumb can continue after lift. A slow release briefly moves forward and returns to the lift value. A quick release can carry up to 48 pt farther, within the range. Stepped controls, drags that start on the rail, mouse input and Reduce Motion retain precise release. The default is precise release.
+
+Use `.on_editing_change(...)` to group the drag and its release into one undo entry. The edit ends when the release settles or another interaction takes over. Escape during the glide restores the pre-drag value. A new grip or an arrow key starts from the current value. Resizing or disabling the control, losing activation or rendering a corrected value stops the glide. The host’s correction wins.
+
+The desktop ports use sample times from the patched GPUI renderer. Refresh an existing development checkout with `./scripts/prepare` on macOS, `./scripts/prepare-linux` on Linux or the [Windows setup](#windows-setup) on Windows. For a vendored app, refresh the library and renderer together. Run the [16 timeline cases](agent-inspection.md#inspect-native-controls-on-macos) on a Mac or replay the [iOS and iPadOS release measurements](../evidence/macos/inspection/momentum/README.md#rust-release-comparison) with Python and Rust. Physical touch and live Windows and Linux delivery still need verification.
 
 If you round a continuous value before storing it, holding the pointer still will not keep sending the same fractional edit. A new press can request that value again.
 

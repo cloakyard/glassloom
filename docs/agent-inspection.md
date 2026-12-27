@@ -46,7 +46,7 @@ python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --ca
 python3 scripts/inspect-macos.py watch native/views --scenario lost-button --capture failure --jsonl
 ```
 
-**Eight scenes cover 53 scenarios.** The first scenario in each row is the default for `run` and `watch`. The [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
+**Nine scenes cover 69 scenarios.** The first scenario in each row is the default for `run` and `watch`. The [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
 
 | Scene | Scenarios | What to inspect |
 | --- | --- | --- |
@@ -57,11 +57,28 @@ python3 scripts/inspect-macos.py watch native/views --scenario lost-button --cap
 | `native/tabs` | `click-mid`, `edge-click`, `lost-button`, `drag-far` | Desktop tab edges accept clicks. Losing the held mouse button cancels selection. Compare the bar with the visible page. |
 | `native/views` | `drag-far`, `click-mid`, `lost-button`, `key-burst`, `edge-click`, `gap-click`, `touch-far`, `touch-reverse`, `touch-cancel`, `cancel-retry` | The grouped tab lens can cross to Notes while Today stays visible. Check all three faces after release. The tab edge accepts a click and the gap ignores it. |
 | `native/strength` | `step-right`, `drag-return`, `restart-outside`, `restart-inside`, `touch-far`, `touch-reverse`, `touch-cancel`, `touch-retry` | The stepped slider publishes each new stop. Check the thumb and material preview as the value changes. A second press either takes over immediately or ends the edit outside the slider. |
+| `native/timeline` | `fast-right`, `fast-left`, `slow-right`, `slow-left`, `precise`, `stepped`, `reduced`, `cancel`, `regrip`, `keyboard`, `correction`, `deactivate`, `return`, `escape`, `rail`, `resize` | Check release distance, editing callbacks and final thumb pixels on a continuous slider. A correction or resize can arrive while the next frame is queued. |
 | `native/soundings` | `drag-on`, `drag-reverse`, `deactivate`, `touch-on`, `touch-reverse`, `touch-cancel`, `touch-retry` | The switch previews a new position while its binding stays off. A successful lift commits once. Reversal, cancellation and loss of activation restore the original value and pixels. |
+
+### Inspect a slider after lift
+
+Run a quick release and a slower one on the [same 252 pt track](../reference/inspection/timeline.rs). Set the Mac to standard motion to see the glide.
+
+```sh
+python3 scripts/inspect-macos.py run native/timeline --scenario fast-right --capture frames
+python3 scripts/inspect-macos.py run native/timeline --scenario slow-right --capture frames
+python3 scripts/compare-slider-momentum.py --check evidence/macos/inspection/momentum/traces.json
+```
+
+Follow `press`, `drag`, `move` and `lift` through `observations.checkpoints`. Synthetic contact timestamps control velocity independently of the time spent capturing PNGs. The final move and lift share a timestamp. The quick stroke advances another 20 pt by `final`. The slower one moves briefly, then returns to the lift value. Both keep `edits` at `[true]` until settling and finish at `[true, false]`. A fresh grip starts a separate edit. The `reduced` case forces Reduce Motion for this slider even if the Mac allows animations.
+
+The hidden host advances one batch of GPUI frame callbacks at a time. At `glide`, `glideMs` and `glideObservedMs` bracket the sample in elapsed wall time. Compare position against that interval. Use `railPt`, `value` and `lenses` to locate the thumb, then inspect `originCap` and `settledCap` in the final frame. A very late wake can skip to the settled value. The benchmark requires an active glide and rejects a missed one.
+
+The third command runs without a window. It tests the production Rust spring against [16 SwiftUI simulator strokes](../evidence/macos/inspection/momentum/README.md) from the measured lift values. Those strokes and the synthetic Metal scenarios have different input paths. Neither measures physical touch latency or display cadence.
 
 ### Run a native suite
 
-Use a scene name to run all its scenarios. Omit the name to run all 53. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
+Use a scene name to run all its scenarios. Omit the name to run all 69. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/strength --jobs 3 --capture frames
@@ -250,7 +267,7 @@ This measures local feedback latency. It excludes browser startup, file watching
 
 1. **Web proof in two consumers.** The checkout now includes scene discovery, single and watched replays, registered source hints, structured failures and frame captures. Regression tests cover a 24 px input, duplicate IDs, stale observations, superseded edits, blocked content and failed build recovery. Initial targets on the pilot machine are p95 below 250 ms for style-only edits and one second for reloads over at least 30 warm runs per path. Retain slow samples.
 2. **Shared motion and composition.** The moving slider, switch and button share a fixture. The nested scrolling scene checks hit order and repaints, and Field Notes checks grouped tabs in the accessibility tree. Next compare virtual samples with real input on physical devices, cover interruption during resize and check spoken feedback.
-3. **Native observation.** The [macOS inspector](#inspect-native-controls-on-macos) renders eight complete GPUI scenes offscreen and exercises contact recognition, cancellation, failed builds, superseded edits and recovery. Compare against a presented window, cover live resize and extend the same tests to isolated Linux and Windows. Measure incremental rebuilds, first valid frames and screenshot encoding separately before setting budgets. Permit a thin local MCP adapter once the command contract is stable.
+3. **Native observation.** The [macOS inspector](#inspect-native-controls-on-macos) renders nine complete GPUI scenes offscreen and exercises contact recognition, cancellation, failed builds, superseded edits and recovery. Compare against a presented window, cover live resize and extend the same tests to isolated Linux and Windows. Measure incremental rebuilds, first valid frames and screenshot encoding separately before setting budgets. Permit a thin local MCP adapter once the command contract is stable.
 4. **Scale across controls.** Extend [the interaction audit](../scripts/audit_interactions.py) with per-scene capabilities and last successful replay by backend, input and state. Begin with the [must-have workflows](roadmap.md#component-priorities-for-10). Track missing scenes, actions and actual executions separately. The existing 122 directed targets across 134 components describe simulator test plans. They give no automatic inspection or parity credit.
 
 For performance work, use the inspector to identify extra redraws, copies and damage regions. Replay the same input in a quiet release build with capture off. Compare glass on/off and matched SwiftUI runs using input-to-presentation p50/p95, missed frames, GPU duration and idle work. Record hardware and sample counts. Require a repeatable improvement without visual, interaction or accessibility regressions. Keep baseline approval and [release checks](roadmap.md#release-milestones) independent of agent feedback.
