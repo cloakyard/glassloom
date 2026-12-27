@@ -1,4 +1,4 @@
-"""Compare synchronized drawable depths and presentation policies for ordered wheel input."""
+"""Compare drawable depth, startup redraws and presentation policies for ordered wheel input."""
 import argparse
 from hashlib import sha256
 import json
@@ -13,6 +13,19 @@ from paired_frames import check_focus, receipt
 VARIANTS = ("scheduled", "timed", "transaction", "flush")
 
 
+def startup_sequence():
+    # Both queue depths at both rates. Extra diagnostic policies only at
+    # the default depth in the 1080p window. Always repeat in reverse.
+    cases = []
+    for width, mode in ((1920, "independent"), (3840, "shared")):
+        for hz in (120, 60):
+            for limit in (3, 2):
+                cases.extend((width, mode, hz, limit, p) for p in ("default", "startup"))
+                if limit == 3 and width == 1920:
+                    cases.extend((width, mode, hz, limit, p) for p in ("minimum", "unsynced"))
+    return paired_orders(cases)
+
+
 def sequence():
     cases = []
     for width in (1920, 3840):
@@ -21,19 +34,26 @@ def sequence():
                 cases.extend((width, mode, hz, limit, "default") for limit in (3, 2))
                 if width == 1920 and mode == "independent":
                     cases.extend((width, mode, hz, 3, policy) for policy in VARIANTS)
+    return paired_orders(cases)
+
+
+def paired_orders(cases):
     for order, rows in (("forward", cases), ("reverse", reversed(cases))):
         for width, mode, hz, limit, policy in rows:
             name = f"{order}-{width}-{mode}-{hz}-{limit}-{policy}.json"
             yield name, order, width, mode, hz, limit, policy
 
 
-def measure(trace, width, mode, hz, limit, policy="default"):
+def measure(trace, width, mode, hz, limit, policy="default", *, startup=False):
     """Retain explicit skips and unsubmitted steps. Unknown callbacks invalidate ordering."""
     assert width in (1920, 3840) and mode in ("independent", "shared") and hz in (60, 120)
-    assert policy in ("default", *VARIANTS), "Unknown presentation policy"
+    policies = ("startup", "minimum", "unsynced") if startup else VARIANTS
+    assert policy in ("default", *policies), "Unknown presentation policy"
+    if policy in ("minimum", "unsynced"):
+        assert (width, mode, limit) == (1920, "independent", 3), "Unexpected diagnostic window"
     assert "metal_link" not in trace, "Unexpected display driver"
     result = grade(trace, width, 24, mode, hz, wheel=True, record_failed_delivery=True)
-    check_pacing(trace, "standard", limit=limit)
+    check_pacing(trace, "standard", limit=limit, synchronized=policy != "unsynced")
     starts = {i: t for i, t, _ in trace["updates"]}
     wheels = trace["wheel_queued"]
     assert [i for i, _ in wheels] == list(starts), "Missing or reordered wheel events"
@@ -83,6 +103,9 @@ def measure(trace, width, mode, hz, limit, policy="default"):
     def visible_p95(duration):
         return p95([duration(i, row) for i, row in first.items()]) if first else None
 
+    if startup:
+        assert type(trace.get("pre_input")) is int and trace["pre_input"] >= 0
+        result.update(pre_input=trace["pre_input"], first_dispatch_ms=round(starts[1]-queued[1], 3))
     return dict(**result, limit=limit, policy=policy, layer=layer,
                 lenses=lenses, copies=copies, pixels_per_draw=pixels,
                 missing_updates=missing, last_presented=max(first, default=None),
@@ -99,12 +122,13 @@ def measure(trace, width, mode, hz, limit, policy="default"):
                 post_gpu_p95_ms=visible_p95(lambda i, r: r["presented"]-r["gpu_end"]))
 
 
-def capture(root, binary):
+def capture(root, binary, *, startup=False):
+    matrix = startup_sequence if startup else sequence
     binary = binary.resolve(strict=True)
     digest = sha256(binary.read_bytes()).hexdigest()
     root.mkdir(parents=True, exist_ok=False)
     receipts = []
-    for name, _, width, mode, hz, limit, policy in sequence():
+    for name, _, width, mode, hz, limit, policy in matrix():
         path = root/name
         print(f"Capturing {name}", flush=True)
         subprocess.run([binary, "--frame-study", path.resolve(), str(width), "24", mode, str(hz)],
@@ -117,26 +141,27 @@ def capture(root, binary):
         check_focus(path)
         trace["case"] = dict(width=width, count=24, mode=mode, hz=hz)
         path.write_text(json.dumps(trace, separators=(",", ":"))+"\n")
-        measure(trace, width, mode, hz, limit, policy)
+        measure(trace, width, mode, hz, limit, policy, startup=startup)
         receipts.append(receipt(path, digest))
     assert sha256(binary.read_bytes()).hexdigest() == digest, "Changed probe"
     (root/"captures.json").write_text(json.dumps(receipts, indent=2)+"\n")
 
 
-def verify(root):
+def verify(root, *, startup=False):
+    matrix = startup_sequence if startup else sequence
     records = json.loads((root/"captures.json").read_text())
     assert records, "No capture receipts"
     digest = records[0]["probe_sha256"]
     assert len(digest) == 64 and bytes.fromhex(digest).hex() == digest
     runs, work, conditions = [], {}, None
-    for record, (name, order, width, mode, hz, limit, policy) in zip(records, sequence(), strict=True):
+    for record, (name, order, width, mode, hz, limit, policy) in zip(records, matrix(), strict=True):
         path = root/name
         assert record == receipt(path, digest), f"Changed probe, trace or order at {name}"
         trace = json.loads(path.read_text())
         if conditions is None:
             conditions = environment(trace)
         assert conditions == environment(trace), f"Changed environment in {name}"
-        result = measure(trace, width, mode, hz, limit, policy)
+        result = measure(trace, width, mode, hz, limit, policy, startup=startup)
         shape = result["lenses"], result["copies"], result["pixels_per_draw"]
         assert work.setdefault((width, mode), shape) == shape, f"Changed workload in {name}"
         runs.append(dict(order=order, **result))
@@ -156,10 +181,11 @@ def main():
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--capture", type=Path, metavar="PROBE", help="Requires the instrumented depth probe")
     action.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--startup", action="store_true", help="Use the startup and synchronization experiment")
     args = parser.parse_args()
     if args.capture:
-        capture(args.root, args.capture)
-    report = verify(args.root)
+        capture(args.root, args.capture, startup=args.startup)
+    report = verify(args.root, startup=args.startup)
     dest = args.root/"results.json"
     if args.check_recorded:
         assert json.loads(dest.read_text()) == report, "Recorded results differ"

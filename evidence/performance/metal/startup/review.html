@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glassloom 0.3 · Frame delivery</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#141d30;--soft:#505e73;--blue:#0058c7;--line:#dde4ed}
+body{margin:0;background:#f4f6fa;color:var(--ink);font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1080px;padding:36px 4vw}
+h1{font-size:clamp(34px,5.7vw,54px);font-weight:700;line-height:1.04;letter-spacing:-.046em;margin:10px 0 14px}
+h2{font-size:19px;letter-spacing:-.018em;margin:0}
+p{font-size:14px;color:var(--soft);margin:8px 0;max-width:86ch}
+header small{color:var(--soft);font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+header p{font-size:16px}
+nav,.top,.key{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+nav{margin:24px 0 12px}
+label{display:grid;gap:6px;flex:1;min-width:0;color:var(--soft);font-size:13px;font-weight:600}
+nav label:first-child,nav label:nth-child(2){flex:1.6}
+select{min-height:44px;min-width:0;max-width:100%;color:var(--ink);background:white;border:1px solid #cfd7e2;border-radius:13px;padding:9px;font:600 14px system-ui;cursor:pointer}
+section{background:white;border-radius:20px;padding:21px 25px;border:1px solid var(--line);margin:14px 0}
+.top{justify-content:space-between;margin-bottom:7px}
+.key{font-size:13px;font-weight:550;gap:14px}
+.key span:before{content:"";display:inline-block;vertical-align:middle;background:#79869a;width:15px;height:3px;margin-right:6px;border-radius:3px}
+.key span:nth-child(2):before{background:var(--blue)}
+.key span:last-child:before{height:0;border-top:2px dashed #8a5800;background:none}
+svg{width:100%;display:block;overflow:visible;cursor:crosshair;touch-action:pan-y}
+input{width:100%;accent-color:var(--blue);min-height:34px;margin:0;cursor:pointer}
+#detail{margin:12px 0 0}
+#detail b{color:var(--blue)}
+.band{display:flex;align-items:center;font-size:14px;gap:9px;margin:9px 0}
+.band span{width:64px}
+.band strong{width:89px;text-align:right}
+.track{display:flex;flex:1;background:#f0f3f8;border-radius:5px;overflow:hidden;height:20px}
+.key i,td i{width:10px;height:10px;display:inline-block;border-radius:3px;margin-right:7px}
+table{width:100%;border-collapse:collapse;margin-top:15px;font-size:14px}
+th,td{padding:8px 4px;border-top:1px solid var(--line);text-align:right;font-weight:500}
+th{color:var(--soft);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+td:last-child{color:var(--blue)}
+td:not(:first-child){white-space:nowrap}
+#scope{min-height:2.9em}
+.warn{color:#8c4600}
+@media(max-width:760px){
+ main{padding-top:22px}
+ nav label,nav label:first-child,nav label:nth-child(2){flex:1 0 44%}
+ section{padding:14px}.key{gap:9px;font-size:12px}
+ table{font-size:12px}th,td{padding:8px 2px}.band{font-size:13px}
+ .band span{width:51px}.band strong{width:70px}
+}
+@media(max-width:440px){nav label:first-child,nav label:nth-child(2){flex-basis:100%}}
+</style>
+<main>
+<header><small>Glassloom 0.3 · Apple M2 Max · macOS 27.3.1</small>
+<h1>Where each frame waits</h1>
+<p>Follow 120 wheel events through the app, the GPU and the display queue. Each window draws 24 controls over a moving photo after 24 warmup updates.</p></header>
+<nav aria-label="Compare recorded trials">
+<label>Comparison<select id="study"><option value="product">Combined build</option><option value="3">Startup · 3 drawables</option><option value="2">Startup · 2 drawables</option><option value="minimum">Minimum duration</option><option value="unsynced">Synchronization off</option></select></label>
+<label>Scene<select id="scene"></select></label>
+<label>Requested rate<select id="hz"><option>120</option><option>60</option></select></label>
+<label>Launch order<select id="order"><option value="forward">Forward</option><option value="reverse">Reverse</option></select></label>
+</nav>
+<p id="scope"></p>
+<section>
+<div class="top"><h2>Enqueue to presentation</h2><div class="key"><span>Baseline</span><span>Trial</span><span>One period</span></div></div>
+<svg id="chart" role="img" aria-label="Timing in milliseconds by wheel update"></svg>
+<input id="step" type="range" min="1" max="120" value="60" aria-label="Measured update">
+<div id="detail" aria-live="polite"></div>
+<p>Move the slider or point at a sample. Each bar follows a single update. A gap marks a missing presentation. The one-period guide gives context for the full trip. The release budget starts when the app handles the event.</p>
+</section>
+<section><h2>Whole trial</h2><div id="summary"></div>
+<p>Each p95 comes from the corresponding clock. Percentiles from different stages do not add up. Estimated missed slots measure spacing at the requested rate. They can occur even when every update appears.</p></section>
+<footer><p>These separate runs used a 2× light window on a 3456 × 2234 built-in display with variable refresh. The 4K drawable extended beyond the panel. Metal timestamps do not measure physical input or panel scanout.</p></footer>
+</main>
+<script>
+const data=TRACE_DATA;
+const $=id=>document.getElementById(id);
+const chart=$("chart"),step=$("step");
+const labels=["Enqueue to handler","Handler to encode","Encode to GPU start","GPU execution","GPU end to display"];
+const colors=["#d08420","#6959c4","#ce4783","#048273","#2671d9"];
+const text=["Baseline","Trial"];
+const ms=n=>n==null?"Missing":n.toFixed(2)+" ms";
+const table=(heading,body)=>`<table><thead><tr><th>${heading}</th><th>Baseline</th><th>Trial</th></tr></thead><tbody>${body.map(c=>"<tr>"+c.map(v=>"<td>"+v+"</td>").join("")+"</tr>").join("")}</tbody></table>`;
+let rows,w,topMs;
+function show(){
+ const i=+step.value-1;
+ const marker=$("marker"),x=46+i*(w-55)/119;
+ marker.setAttribute("x1",x);marker.setAttribute("x2",x);
+ const selected=rows.map(r=>r.samples[i]);
+ const segments=selected.map(s=>s?.map((v,j)=>v-(s[j-1]||0)));
+ $("detail").innerHTML="<b>Update "+(i+1)+"</b>"+selected.map((s,k)=>
+    `<div class="band"><span>${text[k]}</span><div class="track">${s?segments[k].map((v,j)=>`<div style="width:${100*v/topMs}%;background:${colors[j]}"></div>`).join(""):""}</div><strong>${ms(s?.[4])}</strong></div>`).join("")+
+   table("Elapsed time",labels.map((name,j)=>[`<i style="background:${colors[j]}"></i>${name}`,...segments.map(d=>ms(d?.[j]))]));
+}
+function plot(){
+ w=Math.max(210,chart.clientWidth);
+ const h=w>500?218:166;
+ chart.setAttribute("viewBox",`0 0 ${w} ${h+34}`);
+ const period=1000/+$("hz").value,peak=Math.max(period,...rows.flatMap(r=>r.samples.map(s=>s?.[4]||0)));
+ const stride=Math.ceil(peak/20)*5;
+ topMs=4*stride;
+ const x=i=>46+i*(w-55)/119,y=v=>h+12-h*v/topMs;
+ let html="";
+ for(let j=0;j<=4;j++){
+   const at=y(stride*j);
+   html+=`<path d="M46 ${at}H${w-9}" stroke="#e0e5ef"/><text x="37" y="${at+4}" font-size="11" text-anchor="end" fill="#505e73">${stride*j}</text>`;
+ }
+ html+=`<text x="21" y="${h+31}" font-size="11" fill="#505e73">ms</text><path d="M46 ${y(period)}H${w-9}" stroke="#8a5800" stroke-dasharray="6 4"/>`;
+ rows.forEach((r,k)=>{
+  let path="";
+  r.samples.forEach((s,i)=>{if(s)path+=(r.samples[i-1]?"L":"M")+x(i)+" "+y(s[4]);else html+=`<circle cx="${x(i)}" cy="${h+20}" r="2.3" fill="#ae4900"/>`});
+  html+=`<path d="${path}" fill="none" stroke="${k?"#0058c7":"#79869a"}" stroke-width="1.8" stroke-linejoin="round"/>`;
+ });
+ chart.innerHTML=html+`<line id="marker" y1="8" y2="${h+14}" stroke="#141d30"/>`;
+ show();
+}
+function update(){
+ const study=$("study").value;
+ const product=study==="product", startup=study==="2"||study==="3";
+ const prefix=[$("order").value,$("scene").value,$("hz").value].join("-");
+ const keys=product?["before","after"]:[(startup?study:3)+"-default",startup?study+"-startup":"3-"+study];
+ rows=keys.map(key=>data[product?"product":"diagnostic"][prefix+"-"+key]);
+ const scope=$("scope");
+ scope.className=study==="unsynced"?"warn":"";
+ scope.textContent=product?"Original and revised builds use three synchronized drawables. The photo workload has no vector chart. The revised window stops redundant startup draws after Metal confirms a repeat.":
+   startup?"The same probe with normal startup redraws and with confirmed repeats. Compare the number of photo submissions before the first handled event below.":
+   study==="minimum"?"Diagnostic only. The trial requests a minimum duration of zero for the previous frame. Both windows use three synchronized drawables.":
+   "Rejected experiment. Removing display synchronization lost updates. Orange dots indicate missing presentations. Trial latency covers surviving events only.";
+ const fields=[["Presented","presented"],["Enqueue to display · p95","queue_to_screen_p95_ms"],["Update to display · p95","latency_p95_ms"],["GPU end to display · p95","post_gpu_p95_ms"],["Wait for drawable · p95","drawable_wait_p95_ms"],["Over one period","over_budget"],["Estimated missed slots","estimated_missed_slots"],["Idle submissions","idle_submissions"]];
+ if(!product)fields.unshift(["Submissions before input","pre_input"],["First event to handler","first_dispatch_ms"]);
+ $("summary").innerHTML=table("Measured quantity",fields.map(([label,key])=>[label,...rows.map(r=>key.endsWith("_ms")?ms(r[key]):key==="presented"?r[key]+"/120":r[key])]));
+ plot();
+}
+function selectScene(){
+ const old=$("scene").value,study=$("study").value;
+ const choices=[["1920-independent","1080p · Individual"],["3840-shared","4K · Shared rows"],["1920-shared","1080p · Shared rows"],["3840-independent","4K · Individual"]].slice(0,study==="product"?4:["2","3"].includes(study)?2:1);
+ $("scene").innerHTML=choices.map(([key,label])=>`<option value="${key}">${label}</option>`).join("");
+ if(choices.some(([key])=>key===old))$("scene").value=old;
+ update();
+}
+chart.onpointermove=chart.onpointerdown=e=>{
+ step.value=1+Math.round(119*(e.clientX-chart.getBoundingClientRect().left-46)/(w-55));show();
+};
+$("study").onchange=selectScene;
+for(const id of ["scene","hz","order"])$(id).onchange=update;
+step.oninput=show;
+window.onresize=plot;
+selectScene();
+</script></html>

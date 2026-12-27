@@ -178,8 +178,9 @@ def grade(trace, width, count, mode, hz, *, wheel=False, record_failed_delivery=
                 interval_p95_ms=p95(gaps) if gaps else None, longest_interval_ms=round(max(gaps), 3) if gaps else None)
 
 
-def check_pacing(trace, pacing, *, legacy=False, limit=3):
+def check_pacing(trace, pacing, *, legacy=False, limit=3, synchronized=True):
     assert type(limit) is int and limit in (2, 3), "Invalid drawable limit"
+    assert type(synchronized) is bool and (synchronized or not legacy)
     rows = trace["drawables"]
     # Some archives recorded backdrop counts before the pacing hook existed.
     if legacy and pacing == "standard" and not any(PACING_TRACE.intersection(row) for row in rows):
@@ -187,8 +188,10 @@ def check_pacing(trace, pacing, *, legacy=False, limit=3):
     starts = {i: time for i, time, _ in trace["updates"]}
     for row in rows:
         assert row.get("confirmed_redraws") is (pacing == "confirmed"), "Mismatched redraw policy"
-        assert type(row.get("limit")) is int and row["limit"] == limit and row.get("synchronized") is True, \
-            "Expected synchronized triple buffering" if limit == 3 else "Expected synchronized double buffering"
+        assert type(row.get("limit")) is int and row["limit"] == limit, (
+            "Expected triple buffering" if limit == 3 else "Expected double buffering"
+        )
+        assert row.get("synchronized") is synchronized, "Unexpected display synchronization"
         frame = -row["x"] / trace["scale"]
         wait = row.get("drawable_wait_ms")
         assert frame in starts and timestamp(wait) and wait <= row["encoded"] - starts[frame], \

@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from frame_study import check_pacing, grade
-from ordered_depth import capture, measure, sequence, verify
+from ordered_depth import capture, measure, sequence, startup_sequence, verify
 from test_ordered_wheel import ordered
 
 
@@ -124,6 +124,31 @@ class OrderedDepth(unittest.TestCase):
                 for row in trace["drawables"]:
                     row["transaction"] = policy in ("scheduled", "timed")
                 measure(trace, 1920, "independent", 120, 2, policy)
+
+    def test_startup_and_sync_measurements_cannot_mix(self):
+        cases = list(startup_sequence())
+        self.assertEqual(len(set(cases)), 40)
+        self.assertEqual([r[2:] for r in cases[:20]], [r[2:] for r in reversed(cases[20:])])
+        for _, _, width, mode, hz, limit, policy in cases[:20]:
+            with self.subTest(width=width, mode=mode, hz=hz, limit=limit, policy=policy):
+                trace = trial(width, mode, hz, limit, policy)
+                trace["pre_input"] = 4
+                for row in trace["drawables"]:
+                    row["synchronized"] = policy != "unsynced"
+                args = (trace, width, mode, hz, limit, policy)
+                report = measure(*args, startup=True)
+                self.assertEqual(report["pre_input"], 4)
+                self.assertEqual(report["first_dispatch_ms"], 1)
+                if policy != "default":
+                    with self.assertRaises(AssertionError):
+                        measure(*args)
+                trace["drawables"][0]["synchronized"] = policy == "unsynced"
+                with self.assertRaises(AssertionError):
+                    measure(*args, startup=True)
+                trace["drawables"][0]["synchronized"] = policy != "unsynced"
+                trace["pre_input"] = True
+                with self.assertRaises(AssertionError):
+                    measure(*args, startup=True)
 
     def test_reversed_matrix_capture_tracks_probe_and_files(self):
         cases = list(sequence())

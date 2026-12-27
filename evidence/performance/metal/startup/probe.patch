@@ -1,0 +1,209 @@
+--- a/reference/FrameTrace.m
++++ b/reference/FrameTrace.m
+@@ -7,4 +7,5 @@
+ static NSMutableArray *buffers;
+ static NSMutableArray *wheels;
++static NSUInteger preInput;
+ static CFTimeInterval epoch;
+
+@@ -138,5 +139,5 @@
+
+ void probe_frame_drawable(void *raw, void *commands, bool transaction, float imageX) {
+-    if (!frames) return;
++    if (!frames) { ++preInput; return; }
+     id<CAMetalDrawable> drawable = (__bridge id<CAMetalDrawable>)raw;
+     id<MTLCommandBuffer> buffer = (__bridge id<MTLCommandBuffer>)commands;
+@@ -146,4 +147,5 @@
+         @"lenses": @(lensCount), @"copies": @(copyCount), @"copied_pixels": @(copyPixels),
+         @"width": @(drawable.texture.width), @"height": @(drawable.texture.height),
++        @"policy": [NSString stringWithUTF8String:getenv("GLASS_EXP_PRESENT") ?: "default"],
+         @"transaction": @(transaction), @"limit": @(drawable.layer.maximumDrawableCount),
+         @"synchronized": @(drawable.layer.displaySyncEnabled)} mutableCopy];
+@@ -176,5 +178,5 @@
+     NSRect screenBounds = [screen convertRectToBacking:screen.frame];
+     @synchronized (buffers) {
+-        NSDictionary *trace = @{@"updates": frames, @"drawables": buffers, @"end": @(now_ms()),
++        NSDictionary *trace = @{@"pre_input": @(preInput), @"updates": frames, @"drawables": buffers, @"end": @(now_ms()),
+             @"scale": @(window.backingScaleFactor), @"screen_width": @(screenBounds.size.width),
+             @"screen_height": @(screenBounds.size.height), @"max_hz": @(screen.maximumFramesPerSecond),
+--- a/.deps/gpui/src/window.rs
++++ b/.deps/gpui/src/window.rs
+@@ -907,5 +907,5 @@
+     hovered: Rc<Cell<bool>>,
+     pub(crate) needs_present: Rc<Cell<bool>>,
+-    pub(crate) last_input_timestamp: Rc<Cell<Instant>>,
++    pub(crate) last_input_timestamp: Rc<Cell<Option<Instant>>>,
+     pub(crate) refreshing: bool,
+     pub(crate) activation_observers: SubscriberSet<(), AnyObserver>,
+@@ -1038,5 +1038,6 @@
+         let needs_present = Rc::new(Cell::new(false));
+         let next_frame_callbacks: Rc<RefCell<SmallVec<[FrameCallback; 4]>>> = Default::default();
+-        let last_input_timestamp = Rc::new(Cell::new(Instant::now()));
++        let opened_at = Instant::now();
++        let last_input_timestamp = Rc::new(Cell::new(None::<Instant>));
+
+         platform_window
+@@ -1112,8 +1113,9 @@
+                 // Keep presenting the current scene for 1 extra second since the
+                 // last input to prevent the display from underclocking the refresh rate.
+-                let keep_alive =
+-                    active.get() && last_input_timestamp.get().elapsed() < Duration::from_secs(1);
++                let last_input = last_input_timestamp.get();
++                let elapsed = last_input.unwrap_or(opened_at).elapsed();
++                let keep_alive = active.get() && elapsed < Duration::from_secs(1);
+                 #[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
+-                let keep_alive = keep_alive && last_input_timestamp.get().elapsed() >= repeat_delay;
++                let keep_alive = keep_alive && elapsed >= repeat_delay;
+                 #[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
+                 let keep_alive = keep_alive
+@@ -1143,5 +1145,10 @@
+                     handle
+                         .update(&mut cx, |_, window, _| {
+-                            window.platform_window.repeat_last_frame(&window.rendered_frame.scene);
++                            let scene = &window.rendered_frame.scene;
++                            if last_input.is_none() {
++                                window.platform_window.repeat_initial_frame(scene);
++                            } else {
++                                window.platform_window.repeat_last_frame(scene);
++                            }
+                             profiling::finish_frame!();
+                         })
+@@ -4180,5 +4187,5 @@
+
+     fn dispatch_input(&mut self, event: PlatformInput, cx: &mut App) -> DispatchEventResult {
+-        self.last_input_timestamp.set(Instant::now());
++        self.last_input_timestamp.set(Some(Instant::now()));
+         // Handlers may set this to false by calling `stop_propagation`.
+         cx.propagate_event = true;
+--- a/.deps/gpui/src/platform.rs
++++ b/.deps/gpui/src/platform.rs
+@@ -511,4 +511,7 @@
+     fn on_appearance_changed(&self, callback: Box<dyn FnMut()>);
+     fn draw(&self, scene: &Scene);
++    fn repeat_initial_frame(&self, scene: &Scene) {
++        self.repeat_last_frame(scene);
++    }
+     fn repeat_last_frame(&self, scene: &Scene) {
+         self.draw(scene);
+--- a/.deps/gpui/src/platform/mac/window.rs
++++ b/.deps/gpui/src/platform/mac/window.rs
+@@ -1563,6 +1563,11 @@
+
+     #[cfg(not(feature = "macos-blade"))]
++    fn repeat_initial_frame(&self, scene: &crate::Scene) {
++        self.0.lock().renderer.repeat_last_frame(scene, true);
++    }
++
++    #[cfg(not(feature = "macos-blade"))]
+     fn repeat_last_frame(&self, scene: &crate::Scene) {
+-        self.0.lock().renderer.repeat_last_frame(scene);
++        self.0.lock().renderer.repeat_last_frame(scene, false);
+     }
+
+--- a/.deps/gpui/src/platform/mac/metal_renderer.rs
++++ b/.deps/gpui/src/platform/mac/metal_renderer.rs
+@@ -336,4 +336,10 @@
+     }
+
++    fn trial() -> &'static str {
++        static TRIAL: std::sync::LazyLock<String> =
++            std::sync::LazyLock::new(|| std::env::var("GLASS_EXP_PRESENT").unwrap_or_default());
++        TRIAL.as_str()
++    }
++
+     fn new_layer(device: &metal::DeviceRef) -> metal::MetalLayer {
+         let layer = metal::MetalLayer::new();
+@@ -344,4 +350,7 @@
+         layer.set_framebuffer_only(false);
+         layer.set_maximum_drawable_count(3);
++        if Self::trial() == "unsynced" {
++            let _: () = unsafe { msg_send![&*layer, setDisplaySyncEnabled: NO] };
++        }
+         unsafe {
+             let _: () = msg_send![&*layer, setAllowsNextDrawableTimeout: NO];
+@@ -469,6 +478,6 @@
+     }
+
+-    pub fn repeat_last_frame(&mut self, scene: &Scene) {
+-        if self.pacing.should_repeat() {
++    pub fn repeat_last_frame(&mut self, scene: &Scene, before_input: bool) {
++        if self.pacing.repeat_allowed(before_input && Self::trial() == "startup") {
+             self.submit(scene);
+         }
+@@ -562,4 +571,10 @@
+                         command_buffer.wait_until_scheduled();
+                         drawable.present();
++                    } else if Self::trial() == "minimum" {
++                        let duration = 0.0_f64;
++                        let _: () = unsafe {
++                            msg_send![command_buffer, presentDrawable:drawable afterMinimumDuration:duration]
++                        };
++                        command_buffer.commit();
+                     } else {
+                         command_buffer.present_drawable(drawable);
+--- a/.deps/gpui/src/platform/mac/glass_pacing.rs
++++ b/.deps/gpui/src/platform/mac/glass_pacing.rs
+@@ -40,4 +40,5 @@
+ pub(crate) struct Pacing {
+     current: Option<Presentation>,
++    startup: Option<Presentation>,
+     // Only for a successful ordered input submission. The same
+     // receipt stays valid for any retries of this unchanged scene.
+@@ -60,4 +61,5 @@
+
+     pub(crate) fn invalidate(&mut self) {
++        self.startup = None;
+         self.last_input = None;
+         self.defer_repeats = 0;
+@@ -77,5 +79,24 @@
+     }
+
+-    pub(crate) fn should_repeat(&mut self) -> bool {
++    /// On launch GPUI keeps the window warm for one second even without
++    /// input. Stop retrying that scene once a repeat reaches the display.
++    /// A skipped drawable or missing timestamp must leave retries enabled.
++    pub(crate) fn repeat_allowed(&mut self, before_input: bool) -> bool {
++        if !before_input {
++            self.startup = None;
++        }
++        if !self.should_repeat() {
++            return false;
++        }
++        if before_input && self.current.is_none() && self.last_input.is_none() {
++            return !self
++                .startup
++                .get_or_insert_with(Presentation::default)
++                .confirmed();
++        }
++        true
++    }
++
++    fn should_repeat(&mut self) -> bool {
+         // An explicit callback can schedule input without dirtying this
+         // scene. Reserve the following ticks for those changes.
+@@ -104,5 +125,12 @@
+                 2
+             }
+-            _ => return self.current.clone().or_else(|| self.last_input.clone()),
++            _ => {
++                return self
++                    .current
++                    .as_ref()
++                    .or(self.last_input.as_ref())
++                    .or(self.startup.as_ref())
++                    .cloned();
++            }
+         };
+         let frame = Presentation::default();
+@@ -137,4 +165,5 @@
+             return false;
+         }
++        self.startup = None;
+         self.last_input = None;
+         self.defer_repeats = 0;
+@@ -174,4 +203,5 @@
+
+     pub(crate) fn cancel_tracking(&mut self) {
++        self.startup = None;
+         self.last_input = None;
+         self.defer_repeats = 0;
