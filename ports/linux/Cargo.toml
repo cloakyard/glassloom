@@ -222,6 +222,10 @@ name = "notebook"
 path = "../../crates/glassloom/examples/notebook.rs"
 
 [[example]]
+name = "glass_studio"
+path = "../../crates/glassloom/examples/glass_studio.rs"
+
+[[example]]
 name = "studio"
 path = "../../crates/glassloom/examples/studio.rs"
 
