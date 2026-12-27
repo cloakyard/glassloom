@@ -117,6 +117,34 @@ for (const cancelled of [false,true]) {
   assert(button.sample(1080).lift*16<1,"A single brief tap grew a full pulse");
 }
 
+// The third contact on Go in the light iPhone repeat catches a small
+// residual. Skipping every frame until that contact must give the same
+// face as following both earlier releases at display cadence.
+{
+  const sample = step => {
+    const plate = buttonLift();
+    for (const [down,up] of [[0,75.427],[76.636,125.360]]) {
+      plate.press(down);
+      for (let t=down+step;t<up;t+=step) plate.sample(t);
+      plate.release(up,false,undefined,true);
+      if (Number.isFinite(step)) plate.sample(up);
+    }
+    const start = 126.729;
+    const h = plate.sample(start).lift;
+    plate.press(start);
+    assert.equal(plate.sample(start).lift,h);
+    assert(h>0 && 16*h<1);
+    const width = 16*plate.sample(179.489).lift;
+    assert(Math.abs(width-6.333)<1.5,"Missed a rapid re-grip");
+    plate.release(191.983,false,undefined,true);
+    const rebound = plate.sample(215).lift;
+    assert.deepEqual(plate.sample(700),{lift:0,moving:false});
+    return [width,rebound];
+  };
+  const skipped = sample(Infinity);
+  for (const hz of [60,90,120]) assert.deepEqual(sample(1000/hz),skipped);
+}
+
 // A new grip can catch a cancelled return just above rest. If it
 // carries on below rest, the next release must not reveal a hidden dip.
 for (const cancelled of [false,true]) {

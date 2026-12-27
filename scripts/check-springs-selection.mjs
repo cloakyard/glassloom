@@ -293,4 +293,7 @@ for (const hz of [30,60,90,120,144,0]) {
   assert.equal(clock.input(NaN),120);
   time = 141;
   assert.equal(clock.input(),141);
+  clock.reset();
+  assert.equal(clock.input(64),64);
+  assert.equal(clock.frame(40),64);
 }

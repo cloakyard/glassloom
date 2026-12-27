@@ -169,9 +169,17 @@ const buttonLoad = {
     const remaining = Math.exp(-load);
     // The critically damped velocity term survives a change of target.
     const age = ms/25, tail = Math.exp(-age);
+    // A rapid re-grip can catch a face that is raised but barely moving.
+    // Subtract 20 ms of travel so a fast first turn alone can't trigger
+    // the catch. Close a fraction of the remaining gap with a critically
+    // damped step, starting at zero displacement and velocity.
+    const grip = Math.min(1,buttonGain(from-Math.abs(velocity)/50));
+    const u = 2*age, decay = Math.exp(-u);
+    const caught = grip*(1-(1+u)*decay);
+    const rate = grip*80*u*decay;
     return {
-      value:from+(to-from)*-Math.expm1(-load)+velocity*ms/1000*tail,
-      velocity:(to-from)*6*load*remaining*1000/ms+velocity*(1-age)*tail,
+      value:from+(to-from)*(-Math.expm1(-load)+remaining*caught)+velocity*ms/1000*tail,
+      velocity:(to-from)*remaining*(6*load*1000/ms*(1-caught)+rate)+velocity*(1-age)*tail,
     };
   },
 };
