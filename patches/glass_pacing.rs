@@ -4,6 +4,7 @@ use std::sync::{
     Arc,
     atomic::{AtomicBool, Ordering},
 };
+use std::time::{Duration, Instant};
 
 #[derive(Clone, Default)]
 pub(crate) struct Presentation(Arc<AtomicBool>);
@@ -42,6 +43,7 @@ pub(crate) struct Pacing {
     // The first speculative idle draw and an ordered input draw both
     // need confirmation for just the current, unchanged scene.
     scene: Option<Presentation>,
+    idle_refresh: Option<Instant>,
     tracking: Tracking,
     defer_repeats: u8,
 }
@@ -60,6 +62,7 @@ impl Pacing {
 
     pub(crate) fn invalidate(&mut self) {
         self.scene = None;
+        self.idle_refresh = None;
         self.defer_repeats = 0;
         // A dirty redraw supersedes any receipt from the previous scene.
         if matches!(self.tracking, Tracking::Submitted { .. }) {
@@ -79,11 +82,30 @@ impl Pacing {
     /// Keep retrying idle scenes until a repeat reaches the display.
     /// Input without a visual change does not invalidate that proof.
     pub(crate) fn repeat_allowed(&mut self, idle: bool) -> bool {
+        self.repeat_at(idle, Instant::now)
+    }
+
+    fn repeat_at(&mut self, idle: bool, now: impl FnOnce() -> Instant) -> bool {
+        if idle
+            && matches!(self.tracking, Tracking::Idle)
+            && let Some(due) = self.idle_refresh
+        {
+            if now() >= due {
+                // Keep one opportunity near the end of GPUI's existing
+                // one-second boost. Otherwise a long pause can cost the
+                // first few positions on return. Never start a timer or
+                // extend that boost, even on a skipped presentation.
+                self.idle_refresh = None;
+                return true;
+            }
+            return self.should_repeat();
+        }
         if !self.should_repeat() {
             return false;
         }
-        if idle && !self.enabled() {
-            self.scene.get_or_insert_with(Presentation::default);
+        if idle && !self.enabled() && self.scene.is_none() {
+            self.scene = Some(Presentation::default());
+            self.idle_refresh = Some(now() + Duration::from_millis(850));
         }
         true
     }
@@ -122,6 +144,7 @@ impl Pacing {
         let frame = Presentation::default();
         if matches!(self.tracking, Tracking::OrderedDraw) {
             self.scene = Some(frame.clone());
+            self.idle_refresh = None;
         }
         self.tracking = Tracking::Submitted {
             frame: frame.clone(),
@@ -154,6 +177,7 @@ impl Pacing {
             return false;
         }
         self.scene = None;
+        self.idle_refresh = None;
         self.defer_repeats = 0;
         let wake = !matches!(self.tracking, Tracking::Ordered);
         self.tracking = Tracking::Requested;
@@ -192,6 +216,7 @@ impl Pacing {
 
     pub(crate) fn cancel_tracking(&mut self) {
         self.scene = None;
+        self.idle_refresh = None;
         self.defer_repeats = 0;
         self.tracking = Tracking::Idle;
     }
@@ -221,6 +246,37 @@ mod tests {
         p.invalidate(); // A hover change must render normally.
         assert!(p.repeat_allowed(false));
         assert!(p.receipt().is_none());
+    }
+
+    #[test]
+    fn one_last_refresh_stays_inside_the_existing_idle_budget() {
+        let mut p = Pacing::default();
+        let start = Instant::now();
+        let late = || start + Duration::from_millis(850);
+        assert!(p.repeat_at(true, || start));
+        p.receipt().unwrap().presented(1.);
+        assert!(!p.repeat_at(true, || start + Duration::from_millis(849)));
+        assert!(!p.repeat_at(false, late));
+        assert!(p.repeat_at(true, late));
+        p.receipt().unwrap().presented(0.);
+        assert!(!p.repeat_at(true, late));
+        assert!(!p.repeat_at(true, || start + Duration::from_secs(2)));
+
+        p.invalidate();
+        assert!(p.repeat_at(true, || start));
+        p.receipt().unwrap().presented(2.);
+        assert!(p.request_ordered());
+        assert!(!p.repeat_at(true, late));
+        assert!(!p.advanced_tick());
+        p.invalidate();
+        p.receipt().unwrap().presented(3.);
+        assert!(!p.advanced_tick());
+        for _ in 0..10 {
+            assert!(!p.repeat_at(true, late));
+        }
+        p.set_enabled(true);
+        p.receipt().unwrap().presented(4.);
+        assert!(!p.repeat_at(true, late));
     }
 
     #[test]

@@ -170,9 +170,10 @@ impl GlassBuffering {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum GlassFramePacing {
     /// Keep GPUI's refresh boost during active input. At startup or after
-    /// 50 ms without input, stop speculative redraws once Metal shows a
-    /// repeat. An ordered input hint can confirm the scene sooner.
-    /// Without confirmation GPUI can retry for the full second.
+    /// 50 ms without input, stop continuous repeats once Metal shows one.
+    /// Allow one late refresh within GPUI's existing one-second window
+    /// to keep the display ready for the next input. An ordered input hint
+    /// can confirm the scene sooner. Missing confirmations allow retries.
     #[default]
     Standard,
     /// Stop repeating an unchanged scene once Metal reports that it was shown.
