@@ -56,6 +56,7 @@ footer div{font-size:12px;margin-top:6px}
 </header>
 <div class="line">
  <p id="summary"></p>
+ <div class="pick" id="sources" role="group" aria-label="SwiftUI width source" hidden></div>
  <div class="pick" id="axes" role="group" aria-label="Measurement"></div>
 </div>
 <div id="groups" role="group" aria-label="Release type"></div>
@@ -65,7 +66,7 @@ footer div{font-size:12px;margin-top:6px}
    <h2 id="gesture"></h2>
    <nav aria-label="Frame"><button id="prev" aria-label="Previous frame">←</button><button id="next" aria-label="Next frame">→</button></nav>
   </div>
-  <svg id="crop" role="img" aria-label="SwiftUI recording around the marked column">
+  <svg id="crop" role="img" aria-label="SwiftUI recording around the marked rim">
    <image id="recording"/>
    <g id="edges"><path/><path/></g>
   </svg>
@@ -82,7 +83,7 @@ footer div{font-size:12px;margin-top:6px}
 </main>
 <footer>
  Choose a guide to compare the edges on the same recording. Use the arrow keys to step through the selected group.
- Height uses visual estimates. Width uses horizontal fits on these marked frames. A frame labeled “Height only” contributes only to the height averages.
+ Height uses visual estimates. <span id="method">Width uses automatic fits.</span> A dash means the selected method has no reading for this frame. Averages omit missing readings.
  <div id="builds"></div>
 </footer>
 <script>
@@ -96,14 +97,18 @@ const unique = list=>[...new Set(list)];
 const deviceOf = s=>s.file.split("/")[0];
 const groupOf = s=>s.sweep.split("-")[0];
 const label = s=>(s.file.split("/")[1]==="light"?"Light":"Dark")+" · "+direction[s.sweep.split("-")[1]];
-let across = false;
-const measured = s=>across?s.rim?.[1]:s.height;
+const hasTraces = originals.some(s=>s.traced);
+let across = location.hash==="#rust-width";
+let traced = hasTraces && across;
+const rim = s=>traced?s.traced?.rim:s.rim;
+const measured = s=>across?rim(s)?.[1]:s.height;
 const span = (s,key)=>key==="native"?measured(s):s[key][across?2:3];
 const format = v=>v===undefined?"—":v.toFixed(1);
 const mean = (list,key)=>list.length
   ? (list.reduce((sum,s)=>sum+Math.abs(span(s,key)-measured(s)),0)/list.length).toFixed(2) : "—";
 const signed = v=>(v>0?"+":"")+v.toFixed(1);
 let device = deviceOf(marks[0]), group = groupOf(marks[0]), guide = "native", rows, position;
+if (across) group="sweep";
 function button(container,caption,action) {
   const b=document.createElement("button");
   b.textContent=caption;
@@ -126,6 +131,10 @@ function compare(model) {
   refresh();
 }
 for (const axis of ["Height","Width"]) button($("axes"),axis,()=>{across=axis==="Width";refresh()});
+if (hasTraces) {
+  $("method").textContent="For width, compare the automatic fit with the manually traced outer edges.";
+  for (const source of ["Automatic","Traced"]) button($("sources"),source,()=>{traced=source==="Traced";refresh()});
+}
 if (gpui) {
   $("models").hidden=false;
   for (const model of ["Web","Rust"]) button($("models"),model,()=>compare(model));
@@ -142,6 +151,8 @@ function populate() {
   if (!groups.includes(group)) group=groups[0];
   for (const b of $("devices").children) pressed(b,b.textContent===device);
   for (const b of $("axes").children) pressed(b,(b.textContent==="Width")===across);
+  $("sources").hidden=!hasTraces || !across;
+  for (const b of $("sources").children) pressed(b,(b.textContent==="Traced")===traced);
   const matched=list.filter(s=>measured(s)!==undefined);
   $("summary").textContent="Mean absolute "+(across?"width":"height")+" error across "+matched.length+" of "+list.length+" marks · Previous → Current";
   $("groups").replaceChildren();
@@ -182,10 +193,11 @@ function draw() {
   const s=rows[position], x=s.x/s.scale, w=Math.min(s.width,2*s.cropHeight);
   $("gesture").textContent=label(s);
   $("time").textContent="Frame "+s.frame+" · "+s.ms.toFixed(1)+" ms after lift";
-  $("status").textContent=s.horizontal?"Both axes":"Height only";
+  $("status").textContent=across ? (rim(s) ? (traced?"Traced edges":"Automatic fit") : "Width unavailable")
+    : s.horizontal?"Both axes":s.traced?"No automatic fit":"Height only";
   $("count").textContent=(position+1)+" / "+rows.length;
-  $("note").textContent=s.note;
-  $("delta").textContent=measured(s)===undefined ? "No SwiftUI width fit for this frame."
+  $("note").textContent=!across ? s.note : traced ? s.traced?.note ?? "" : "The fit estimates the left and right edges from the recording.";
+  $("delta").textContent=measured(s)===undefined ? "No SwiftUI width reading for this frame."
     : "Error in points · Previous "+signed(span(s,"before")-measured(s))+" · Current "+signed(span(s,"after")-measured(s));
   $("rows").querySelectorAll("button").forEach((b,i)=>pressed(b,i===position));
   $("crop").setAttribute("viewBox",[Math.min(s.width-w,Math.max(0,x-w/2)),0,w,s.cropHeight].join(" "));
@@ -208,8 +220,8 @@ function draw() {
     const bottom=guide==="native"?s.bottom/s.scale:top+s[guide][3];
     const center=guide==="native"?x:s[guide][0]+s[guide][2]/2;
     $("edges").style.setProperty("--guide",guides[guide][1]);
-    const mid=guide==="native" && across?s.rim[0]:center;
-    const half=span(s,guide)/2, y=(top+bottom)/2-9;
+    const mid=guide==="native" && across?rim(s)[0]:center;
+    const half=span(s,guide)/2, y=(guide==="native" && across && traced?s.traced.y:(top+bottom)/2)-9;
     const lines=across ? "M"+(mid-half)+" "+y+"v18 M"+(mid+half)+" "+y+"v18"
       : "M"+(center-9)+" "+top+"h18 M"+(center-9)+" "+bottom+"h18";
     for (const path of $("edges").children) path.setAttribute("d",lines);
@@ -222,6 +234,6 @@ document.addEventListener("keydown",e=>{
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key==="ArrowLeft" || e.key==="ArrowRight") { e.preventDefault(); step(e.key==="ArrowRight"?1:-1); }
 });
-compare(gpui && location.hash==="#rust" ? "Rust" : "Web");
+compare(gpui && (location.hash==="#rust" || across) ? "Rust" : "Web");
 </script>
 </html>

@@ -40,7 +40,7 @@ for (const engine of [chromium,firefox,webkit]) {
             await check.decode();
             if (check.naturalHeight!==s.cropHeight*s.scale || check.naturalWidth!==s.width*s.scale ||
                 !check.src.endsWith(s.image) || !el("time").textContent.includes(s.frame)) throw Error("Incorrect crop");
-            if ((el("status").textContent==="Height only")!==!s.horizontal) throw Error("Missing fit misreported");
+            if ((el("status").textContent==="Height only")!==!(s.horizontal || s.traced)) throw Error("Missing fit misreported");
             if (!s.horizontal) independent++;
             for (const [i,key] of ["native","before","after"].entries()) {
               buttons("guides")[i].click();
@@ -57,29 +57,37 @@ for (const engine of [chromium,firefox,webkit]) {
           const sameFile=el("recording").dataset.file;
           buttons("axes")[1].click();
           if (el("recording").dataset.file!==sameFile) throw Error("Changed frame on width switch");
-          const fits=expected.filter(m=>m.horizontal);
-          const widths=["before","after"].map(k=>fits.length
-            ? (fits.reduce((n,m)=>n+Math.abs(m[k][2]-m.rim[1]),0)/fits.length).toFixed(2) : "—");
-          if (el("groups").querySelector('[aria-pressed="true"] b').textContent!==widths.join(" → "))
-            throw Error("Incorrect mean width error");
-          for (const row of buttons("rows")) {
-            row.click();
-            const s=expected.find(m=>m.file===el("recording").dataset.file);
-            for (const [i,key] of ["native","before","after"].entries()) {
-              buttons("guides")[i].click();
-              const hidden=getComputedStyle(el("edges")).display==="none";
-              if (!i && !s.horizontal) {
-                if (!hidden || row.children[1].textContent!=="—" || !el("delta").textContent.includes("No SwiftUI"))
-                  throw Error("Reported an unavailable width");
-                continue;
+          for (const traced of el("sources").hidden ? [false] : [false,true]) {
+            if (traced) buttons("sources")[1].click();
+            if (el("recording").dataset.file!==sameFile) throw Error("Changed frame on source switch");
+            const rim=s=>traced?s.traced?.rim:s.rim;
+            const fits=expected.filter(rim);
+            const widths=["before","after"].map(k=>fits.length
+              ? (fits.reduce((n,m)=>n+Math.abs(m[k][2]-rim(m)[1]),0)/fits.length).toFixed(2) : "—");
+            if (el("groups").querySelector('[aria-pressed="true"] b').textContent!==widths.join(" → "))
+              throw Error("Incorrect mean width error");
+            for (const row of buttons("rows")) {
+              row.click();
+              const s=expected.find(m=>m.file===el("recording").dataset.file);
+              for (const [i,key] of ["native","before","after"].entries()) {
+                buttons("guides")[i].click();
+                const hidden=getComputedStyle(el("edges")).display==="none";
+                if (!i && !rim(s)) {
+                  if (!hidden || row.children[1].textContent!=="—" || !el("delta").textContent.includes("No SwiftUI"))
+                    throw Error("Reported an unavailable width");
+                  continue;
+                }
+                const x=i===0?rim(s)[0]:s[key][0]+s[key][2]/2;
+                const w=i===0?rim(s)[1]:s[key][2];
+                const bounds=el("edges").getBBox();
+                if (!i && traced && (Math.abs(bounds.y+9-s.traced.y)>.001 || el("note").textContent!==s.traced.note))
+                  throw Error("Wrong trace row or note at "+s.file);
+                if (hidden || Math.abs(bounds.x+w/2-x)>.001 || Math.abs(bounds.width-w)>.001 ||
+                    row.children[i+1].textContent!==w.toFixed(1)) throw Error("Wrong width at "+s.file);
               }
-              const x=i===0?s.rim[0]:s[key][0]+s[key][2]/2;
-              const w=i===0?s.rim[1]:s[key][2];
-              const bounds=el("edges").getBBox();
-              if (hidden || Math.abs(bounds.x+w/2-x)>.001 || Math.abs(bounds.width-w)>.001 ||
-                  row.children[i+1].textContent!==w.toFixed(1)) throw Error("Wrong width at "+s.file);
             }
           }
+          if (!el("sources").hidden) buttons("sources")[0].click();
           buttons("axes")[0].click();
           el("next").click();
           if (buttons("rows")[0].getAttribute("aria-pressed")!=="true") throw Error("Lost position at end of group");
@@ -113,6 +121,17 @@ for (const engine of [chromium,firefox,webkit]) {
     assert.equal(await page.locator("#rows button").last().getAttribute("aria-pressed"),"true");
     await page.keyboard.press("ArrowRight");
     assert.equal(await page.locator("#rows button").first().getAttribute("aria-pressed"),"true");
+    if (result.rust && await page.locator("#sources button").count()) {
+      await page.goto(pathToFileURL(path).href+"#rust-width");
+      await page.reload();
+      for (const [id,name] of [["models","Rust"],["axes","Width"],["sources","Traced"]]) {
+        assert.equal(await page.locator("#"+id+" [aria-pressed=true]").textContent(),name);
+      }
+      if (await page.locator('[data-group="sweep"]').count())
+        assert.equal(await page.locator('[data-group="sweep"]').getAttribute("aria-pressed"),"true");
+      await page.setViewportSize({width:320,height:820});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320);
+    }
     assert.deepEqual(await page.pageErrors(),[]);
     console.log(engine.name(),result);
   } finally {

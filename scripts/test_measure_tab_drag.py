@@ -1,7 +1,9 @@
 """Movement markers, paired trace clocks and ambiguous contact positions."""
+import base64
 from copy import deepcopy
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
+import hashlib
 import json
 from pathlib import Path
 import runpy
@@ -17,6 +19,38 @@ reader = runpy.run_path(str(Path(__file__).with_name("measure-tab-drag.py")))
 
 
 class TabDragTests(unittest.TestCase):
+    def test_width_traces_require_the_original_crop_and_never_replace_a_fit(self):
+        attach = runpy.run_path(str(Path(__file__).with_name("review-tab-turns.py")))['attach_widths']
+        crop = b'recorded frame'
+        sample = dict(file='a.webp', frame=7, scale=3, width=100, cropHeight=60,
+                      image=base64.b64encode(crop).decode(), rim=[55, 90])
+        reading = dict(file=sample['file'], frame=7, scale=3, left=30, right=270, y=90,
+                       center=50, width=80, note='Outer stroke', sha256=hashlib.sha256(crop).hexdigest())
+        with TemporaryDirectory() as folder, redirect_stdout(StringIO()):
+            path = Path(folder)/'width.json'
+
+            def check(records, *marks):
+                path.write_text(json.dumps(records))
+                attach(marks, path)
+
+            missing = dict(sample, file='b.webp')
+            del missing['rim']
+            check([reading], sample, missing)
+            self.assertEqual(sample['rim'], [55, 90])
+            self.assertEqual(sample['traced'], dict(rim=[50, 80], y=30, note='Outer stroke'))
+            self.assertNotIn('traced', missing)
+            check([dict(reading, file='b.webp')], missing)
+            self.assertNotIn('rim', missing)
+            for changes in [dict(frame=6), dict(scale=2), dict(sha256='wrong'), dict(center=51),
+                            dict(left=-3, center=44.5, width=91), dict(right=30), dict(y=180),
+                            dict(width=79), dict(note=' '), dict(file='absent.webp')]:
+                with self.subTest(changes=changes), self.assertRaises(ValueError):
+                    check([dict(reading, **changes)], sample)
+            with self.assertRaisesRegex(ValueError, 'repeated width'):
+                check([reading, reading], sample)
+            with self.assertRaisesRegex(ValueError, 'Missing width'):
+                check([], sample)
+
     def test_height_subset_checks_frames_and_bounds_against_matched_clocks(self):
         root = Path(__file__).resolve().parents[1]
         source = root/'evidence/interaction/apple-27/tabs/settling'

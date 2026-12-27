@@ -2,6 +2,7 @@
 """Check tab turns or landings and optionally embed SwiftUI crops in an offline review."""
 import argparse
 import base64
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -168,10 +169,37 @@ def attach_heights(data, path, crops=None):
             sample['rim'] = [center-origin, span]
         else:
             sample.pop('rim', None)
+        sample.pop('traced', None)
         sample.update(image=encoded, horizontal='native' in row, width=width, cropHeight=height)
     paired = sum(s['horizontal'] for s in marked)
     print(len(marked), 'manual height checks,', paired, 'with horizontal fits')
     return marked
+
+
+def attach_widths(marks, path):
+    """Keep independently traced edges separate from the automated fits."""
+    available = {s['file']: s for s in marks}
+    readings = json.loads(path.read_text())
+    if not readings:
+        raise ValueError('Missing width observations')
+    for reading in readings:
+        filename = reading['file']
+        sample = available.pop(filename, None)
+        if sample is None:
+            raise ValueError(f'Unknown or repeated width crop {filename}')
+        scale = sample['scale']
+        left, right, y = reading['left'], reading['right'], reading['y']
+        center, width = (left+right)/(2*scale), (right-left)/scale
+        if (reading['frame'] != sample['frame'] or reading['scale'] != scale
+                or reading['sha256'] != hashlib.sha256(base64.b64decode(sample['image'])).hexdigest()
+                or not 0 <= left < right <= sample['width']*scale
+                or not 0 <= y < sample['cropHeight']*scale
+                or round(width, 2) != reading['width']
+                or round(center, 2) != reading['center']
+                or not reading['note'].strip()):
+            raise ValueError(f'Invalid native width or frame for {filename}')
+        sample['traced'] = dict(rim=[center, width], y=y/scale, note=reading['note'])
+    print(len(readings), 'manual width checks')
 
 
 def attach_gpui(data, marks, paths):
@@ -223,7 +251,9 @@ def attach_gpui(data, marks, paths):
     for (device, gesture), scores in errors.items():
         subset = [m for m in marks if m['file'].startswith(device+'/') and m['sweep'].startswith(gesture+'-')]
         heights = [[abs(box[3]-m['height']) for box in m['gpui'].values()] for m in subset]
-        for metric, samples in [*scores.items(), ('height', heights)]:
+        widths = [[abs(box[2]-m['traced']['rim'][1]) for box in m['gpui'].values()]
+                  for m in subset if 'traced' in m]
+        for metric, samples in [*scores.items(), ('height', heights), ('traced width', widths)]:
             if samples:
                 print('GPUI', device, gesture, metric, len(samples), 'MAE', *[round(mean(v), 3) for v in zip(*samples)])
     return [before.stem, after.stem]
@@ -241,12 +271,15 @@ def main():
     parser.add_argument('--output', type=Path)
     parser.add_argument('--landings', action='store_true', help='Show sweeps and holds recorded with --landings --crops')
     parser.add_argument('--heights', type=Path, help='Check and display a marked subset of release heights')
+    parser.add_argument('--widths', type=Path, help='Check edges traced independently on the same marked frames')
     parser.add_argument('--height-output', type=Path, help='Export every marked frame, including height-only observations')
     parser.add_argument('--gpui', nargs=2, type=Path, metavar=('BEFORE', 'AFTER'),
                         help='Check GPUI traces for marked frames and complete landing replays')
     args = parser.parse_args()
     if args.heights and not args.landings:
         parser.error('Use --heights with --landings')
+    if args.widths and not args.heights:
+        parser.error('Provide --heights for the traced widths')
     if args.gpui and not args.landings:
         parser.error('Use --gpui with --landings')
     if args.height_output and not args.heights:
@@ -271,6 +304,8 @@ def main():
     if ("releaseGuard" in data["iPad"]) != ("releaseGuard" in data["iPhone"]):
         raise ValueError("Different release guards across devices")
     marks = attach_heights(data, args.heights, args.crops) if args.heights else []
+    if args.widths:
+        attach_widths(marks, args.widths)
     gpui = attach_gpui(data, marks, args.gpui) if args.gpui else None
     if args.height_output:
         export_player(args.height_output, 'tab-heights.html', dict(marks=marks, builds=data['iPad']['builds'], gpui=gpui))
