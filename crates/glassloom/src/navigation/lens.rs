@@ -124,6 +124,7 @@ impl Landing {
 struct Frame {
     rect: Rect,
     custom_lens: bool,
+    lean: f32,
     width_lift: f32,
     lift: f32,
     stretch: f32,
@@ -142,6 +143,9 @@ fn pointer_focus(x: Pixels, tab: Rect) -> Option<f32> {
     Some(1. - d * d * (3. - 2. * d))
 }
 
+// Resting layout and the release pulse share the same optical budget.
+const TOUCH_SIDE: f32 = 11.;
+
 impl Frame {
     fn optical_bounds(self, style: GlassTabLens) -> Rect {
         // On the 36 and 54 pt SwiftUI slots the raised rim reaches
@@ -154,7 +158,7 @@ impl Frame {
             )
         } else {
             (
-                px(11.).min(self.rect.size.width / 6.) * self.width_lift,
+                px(TOUCH_SIDE).min(self.rect.size.width / 6.) * self.width_lift,
                 px(10.).min(self.rect.size.height / 3.) * self.lift,
             )
         };
@@ -167,8 +171,11 @@ impl Frame {
         // about the optical center. Neither the slot nor the hitbox moves.
         x += (self.rect.size.width * 0.5 + x) * self.strain;
         y -= (self.rect.size.height * 0.5 + y) * self.flatten;
+        // Move the whole rim toward the stop. Keeping both edges
+        // outside the underlying slot preserves its apparent size.
+        let shift = (px(TOUCH_SIDE) * self.lean).max(-x).min(x);
         Bounds::new(
-            self.rect.origin - point(x, y),
+            self.rect.origin - point(x - shift, y),
             size(
                 self.rect.size.width + x * 2.,
                 self.rect.size.height + y * 2.,
@@ -365,6 +372,8 @@ struct Motion {
     elasticity: GlassTabElasticity,
     pull: Option<Response>,
     sweep: Option<Sweep>,
+    // Optical translation has no effect on hit testing or follower lag.
+    lean: Option<Sweep>,
     recoil: Option<Recoil>,
     // Keep the pointer's optical profile until the landing finishes,
     // including a cancellation or a release over a different-width tab.
@@ -414,6 +423,7 @@ impl Motion {
             self.pull = None;
             self.sweep = None;
             self.recoil = None;
+            self.lean = None;
         }
         // Catch the visible lens before the first movement sample. Grabbing
         // it halfway home should never snap to the nearest tab first.
@@ -575,9 +585,32 @@ impl Motion {
         self.start(now);
     }
 
-    // Input time determines both the launch and how long the glass
-    // stays raised. A stationary hold, mouse or cancellation has no
-    // residual sweep to transfer into the rim.
+    // At the outside of the bar the raised glass keeps moving after
+    // the slot stops. Fade the response across one end radius so that
+    // an interior release cannot pull the rim toward a distant stop.
+    fn release_lean(&mut self, grip: Grip, now: Instant, drive: f32) {
+        if self.custom_lens || self.elasticity.edge_travel <= px(0.) {
+            return;
+        }
+        let radius = grip.origin.size.width.min(grip.origin.size.height) / 2.;
+        if radius <= px(0.) {
+            return;
+        }
+        let (left, right) = Grip::ends(&self.boxes);
+        let (at, load) = grip.position(&self.boxes, self.elasticity);
+        let near =
+            |end: Rect| (1. - f32::from((end.center().x - at).abs()) / f32::from(radius)).max(0.);
+        let side = near(right) - near(left);
+        if side != 0. {
+            // A resisted pull already stores part of the load in the plate.
+            self.lean = Some(Sweep::impulse(
+                self.lean,
+                now,
+                side * drive * (1. - load * load) as f32,
+            ));
+        }
+    }
+
     fn release_periods(&mut self, grip: Grip, now: Instant) -> (f64, f64) {
         // Use the slot's height, independent of its label or device.
         // Blend from a full 44 pt slot to the inset 36 pt selection.
@@ -595,11 +628,16 @@ impl Motion {
                 .press
                 .is_some_and(|p| now.saturating_duration_since(p.down) >= self.period.mul_f64(0.65))
         {
+            self.release_lean(grip, now, 0.5);
             let hold = 0.95 * (1. + load);
             return (hold, hold);
         }
         let speed = self.sweep.map_or(0., |s| f64::from(s.sample(now).abs()));
-        if !grip.touch || !grip.dragging || self.period.is_zero() || speed <= 0.01 {
+        if !grip.touch || !grip.dragging || self.period.is_zero() {
+            return (0.65, 0.65);
+        }
+        if speed <= 0.01 {
+            self.release_lean(grip, now, 1.);
             return (0.65, 0.65);
         }
         let (first, last) = Grip::ends(&self.boxes);
@@ -639,6 +677,9 @@ impl Motion {
         let transverse = extra + load;
         let period = transverse + coupling * (0.5 - transverse);
         let pace = (6. * speed * free).min(1.);
+        // At moderate speed the follower contributes to the lean.
+        // At full compression the excess motion goes into widening.
+        self.release_lean(grip, now, (1. + pace * (1. - fraction)) as f32);
         let scale = |excess| 0.65 + pace * (0.95 * (1. + excess) - 0.65);
         (
             scale(period),
@@ -741,6 +782,7 @@ impl Motion {
                 return;
             }
             self.recoil = None;
+            self.lean = None;
             if self.drag_landing {
                 self.drag_landing = false;
                 self.carry = None;
@@ -841,6 +883,7 @@ impl Motion {
         if period.is_zero() {
             self.shoulder = None;
             self.recoil = None;
+            self.lean = None;
         }
         if self.period.is_zero()
             || self
@@ -868,6 +911,9 @@ impl Motion {
         // The deformation relaxes while the finger is stationary, even
         // after the press spring has settled. Keep it out of hit testing.
         let relax = |at| (-now.saturating_duration_since(at).as_secs_f32() / 0.065).exp();
+        if self.lean.is_some_and(|p| p.settled(now)) {
+            self.lean = None;
+        }
         if period.is_zero() || self.sweep.is_some_and(|s| s.settled(now)) {
             self.sweep = None;
         }
@@ -887,6 +933,7 @@ impl Motion {
         let mut next = Frame {
             rect: to,
             custom_lens: self.custom_lens,
+            lean: 0.,
             width_lift: lift,
             lift,
             stretch,
@@ -953,6 +1000,7 @@ impl Motion {
                     self.drag_landing = false;
                     self.carry = None;
                     self.recoil = None;
+                    self.lean = None;
                 }
                 if self.grip.is_none() {
                     self.velocity = 0.;
@@ -961,6 +1009,7 @@ impl Motion {
                 next = Frame {
                     rect: to,
                     custom_lens: self.custom_lens,
+                    lean: 0.,
                     width_lift: lift,
                     lift,
                     stretch: if drag { stretch } else { 0. },
@@ -969,6 +1018,9 @@ impl Motion {
                     pointer: self.pointer_lens.is_some(),
                 };
             }
+        }
+        if !self.custom_lens && !next.pointer && next.lift > 0. {
+            next.lean = self.lean.map_or(0., |p| p.sample(now));
         }
         next.width_lift = self.shoulder.map_or(next.lift, |p| {
             Pressure::visible(p.sample(now, self.period)).value as f32
@@ -1910,6 +1962,120 @@ mod tests {
     }
 
     #[test]
+    fn an_edge_release_moves_only_the_raised_rim() {
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        let style = GlassTabLens::default();
+        for height in [36., 54.] {
+            for reversed in [false, true] {
+                for index in [0, 1] {
+                    let mut s = two_tabs();
+                    for (i, b) in s.boxes.iter_mut().enumerate() {
+                        b.origin.x = px(i as f32 * 94.);
+                        b.size = size(px(94.), px(height));
+                    }
+                    if reversed {
+                        s.boxes.reverse();
+                    }
+                    let from = s.boxes[index].center();
+                    let end = s.boxes[1 - index].center();
+                    let sign = if end.x > from.x { 1. } else { -1. };
+                    s.current = index;
+                    s.sample(now, style);
+                    s.begin(index, from, true, now);
+                    for (ms, dx) in STROKE {
+                        s.track(from + point(px(sign * dx), px(0.)), at(ms));
+                    }
+                    let before = s.sample(at(254), style);
+                    assert_eq!(s.finish_action(Some(end), at(254)), Some((1 - index, true)));
+                    s.sync(s.keys.clone(), 1 - index, at(254));
+                    assert_eq!(s.sample(at(254), style), before);
+                    let peak = s.sample(at(284), style);
+                    let glass = peak.optical_bounds(style);
+                    let centered = Frame { lean: 0., ..peak }.optical_bounds(style);
+                    assert_eq!(glass.size, centered.size);
+                    assert_eq!(glass.top(), centered.top());
+                    let distance = (glass.center().x - centered.center().x) * sign;
+                    assert!(distance > px(2.));
+                    assert!(glass.left() <= peak.rect.left() + px(0.001));
+                    assert!(glass.right() >= peak.rect.right() - px(0.001));
+                    assert_eq!(s.target(end), Some(1 - index));
+                    let outside = end + point(px(48. * sign), px(0.));
+                    assert_eq!(s.target(outside), None);
+                    // The second contact samples the existing pulse once.
+                    s.begin(1 - index, end, true, at(284));
+                    assert_eq!(s.sample(at(284), style), peak);
+                    let faded = s.sample(at(394), style);
+                    assert!(faded.lean.abs() < peak.lean.abs());
+                    assert_eq!(s.sample(at(600), style).lean, 0.);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn release_lean_depends_on_the_physical_end_and_the_active_contact() {
+        let start = Instant::now();
+        let up = start + Duration::from_secs(1);
+        let style = GlassTabLens::default();
+        let hold = |index: usize, touch, cancel, custom, edge| {
+            let mut s = two_tabs();
+            let last = Bounds::new(point(px(240.), px(4.)), size(px(120.), px(44.)));
+            s.boxes.push(last);
+            s.keys.push("c".into());
+            s.custom_lens = custom;
+            s.elasticity.edge_travel = px(edge);
+            s.sample(start, style);
+            let end = s.boxes[index].center();
+            s.begin(index, end, touch, start);
+            s.sample(up, style);
+            if cancel {
+                s.cancel(up);
+            } else {
+                s.release(up);
+            }
+            s.sample(up + Duration::from_millis(30), style).lean
+        };
+        assert!(hold(2, true, false, false, 2.75) > 0.);
+        assert_eq!(hold(1, true, false, false, 2.75), 0.);
+        assert_eq!(hold(2, false, false, false, 2.75), 0.);
+        assert_eq!(hold(2, true, true, false, 2.75), 0.);
+        assert_eq!(hold(2, true, false, true, 2.75), 0.);
+        assert_eq!(hold(2, true, false, false, 0.), 0.);
+    }
+
+    #[test]
+    fn changing_layout_or_disabling_motion_discards_the_lean() {
+        let now = Instant::now();
+        let up = now + Duration::from_secs(1);
+        let style = GlassTabLens::default();
+        for reset in [false, true] {
+            let mut s = two_tabs();
+            s.sample(now, style);
+            let end = s.boxes[1].center();
+            s.begin(1, end, true, now);
+            s.sample(up, style);
+            s.release(up);
+            assert!(s.lean.is_some());
+            if reset {
+                let mut boxes = s.boxes.clone();
+                boxes[1].size.width += px(1.);
+                s.layout(boxes.into_iter());
+            } else {
+                s.sample(
+                    up,
+                    GlassTabLens {
+                        duration: Duration::ZERO,
+                        ..style
+                    },
+                );
+            }
+            assert!(s.lean.is_none());
+            assert_eq!(s.sample(up + Duration::from_millis(25), style).lean, 0.);
+        }
+    }
+
+    #[test]
     fn a_flick_at_either_stop_compresses_then_releases_the_rim() {
         let now = Instant::now();
         let at = |ms| now + Duration::from_millis(ms);
@@ -2647,6 +2813,7 @@ mod tests {
             Frame {
                 rect: s.boxes[0],
                 custom_lens: false,
+                lean: 0.,
                 width_lift: 0.,
                 lift: 0.,
                 stretch: 0.,

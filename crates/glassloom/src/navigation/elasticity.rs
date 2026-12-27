@@ -74,10 +74,16 @@ pub(super) struct Sweep {
 
 impl Sweep {
     pub fn retarget(previous: Option<Self>, now: Instant, velocity: f64) -> Self {
+        Self::impulse(previous, now, (velocity as f32 / 560.).clamp(-1., 1.))
+    }
+
+    // Preserve the current value on interruption. Both a sweep and
+    // an outward release use the same 12 ms rise and 65 ms decay.
+    pub fn impulse(previous: Option<Self>, now: Instant, drive: f32) -> Self {
         Self {
             start: now,
             from: previous.map_or(0., |s| s.sample(now)),
-            drive: (velocity as f32 / 560.).clamp(-1., 1.),
+            drive,
         }
     }
 
