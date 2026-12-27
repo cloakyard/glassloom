@@ -1,6 +1,7 @@
 import {mountTouchSlider} from "./slider.mjs";
 import {mountPicker} from "./picker.mjs";
 import {mountSwitch} from "./switch.mjs";
+import {trackComposition} from "./contact.mjs";
 
 const initial = {profile: "Home", previews: true, size: "Medium", strength: 50};
 const sizes = ["Small", "Medium", "Large"];
@@ -66,6 +67,7 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
   const {profile, previews, strength} = dialog.querySelector("form").elements;
   const events = new AbortController();
   const {signal} = events;
+  const composing = trackComposition(root,signal);
   const state = {...initial};
   let beforeComposition;
   // The first Escape belongs to the drag, including a mouse press on
@@ -131,7 +133,7 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
   }, {signal});
   root.addEventListener("keydown", event => {
     if (event.key !== "," || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey ||
-        event.isComposing || event.defaultPrevented) return;
+        composing(event) || event.defaultPrevented) return;
     event.preventDefault();
     open();
   }, {signal});

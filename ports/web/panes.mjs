@@ -1,4 +1,4 @@
-import {bindContact, disabledRegion, sameBox, watchGesture} from "./contact.mjs";
+import {bindContact, disabledRegion, sameBox, trackComposition, watchGesture} from "./contact.mjs";
 
 // The inspector sizes its trailing pane. A split sizes its leading pane.
 // A captured drag always uses the original pointer offset, even at a limit.
@@ -172,8 +172,9 @@ function bindSizeInput(input, divider, signal, minimum, range, measureSpan, appl
   }
   input.addEventListener("focus", () => { span = measureSpan(); }, options);
   input.addEventListener("change", accept, options);
+  const composing = trackComposition(input,signal);
   input.addEventListener("keydown", event => {
-    if (event.defaultPrevented || event.isComposing || !["Enter", "Escape"].includes(event.key)) return;
+    if (event.defaultPrevented || composing(event) || !["Enter", "Escape"].includes(event.key)) return;
     event.preventDefault();
     event.stopPropagation();
     if (event.key === "Escape") sync(range());

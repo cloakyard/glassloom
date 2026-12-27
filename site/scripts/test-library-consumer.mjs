@@ -1,5 +1,66 @@
 import assert from "node:assert/strict";
 
+// The IME may own a key even when that event lacks isComposing.
+// Keep the current selection and let the operating system handle it.
+async function checkFindComposition(page, search, list) {
+  await search.focus();
+  assert.deepEqual(await search.evaluate(el => {
+    const host = el.closest("section"), results = host.querySelector('[role="listbox"]');
+    const state = () => [el === document.activeElement, host.querySelector("dialog").open,
+      results.getAttribute("aria-activedescendant"), host.querySelector("[data-count]").textContent];
+    const shortcut = init => el.dispatchEvent(new KeyboardEvent("keydown",
+      {bubbles:true, cancelable:true, key:",", ...init}));
+    el.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));
+    el.value = "pin";
+    el.dispatchEvent(new InputEvent("input",{bubbles:true}));
+    const draft = state();
+    const ctrl = shortcut({ctrlKey:true});
+    const during = state();
+    el.value = "";
+    el.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true}));
+    const cmd = shortcut({metaKey:true,keyCode:229});
+    const cancelled = state();
+    // The toolbar can act before the field blurs. Its own list refresh
+    // must not apply the pending filter, even when no input event fired.
+    el.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));
+    el.value = "zzz";
+    host.querySelector("[data-next]").click();
+    const next = state();
+    el.value = "";
+    el.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true}));
+    host.querySelector("[data-previous]").click();
+    el.focus();
+    return {ctrl,cmd,draft,during,cancelled,next};
+  }), {ctrl:true,cmd:true,draft:[true,false,"lake","2 places"],
+    during:[true,false,"lake","2 places"],cancelled:[true,false,"lake","2 places"],
+    next:[false,false,"pine","2 places"]});
+  if (page.context().browser().browserType().name() !== "chromium") return;
+  // Exercise a browser-owned marked range across a resize, cancellation
+  // and replacement. No temporary text may reach the option list.
+  const session = await page.context().newCDPSession(page);
+  const original = page.viewportSize();
+  const mark = text => session.send("Input.imeSetComposition",{
+    text, selectionStart:text.length, selectionEnd:text.length,
+  });
+  try {
+    await mark("ピ");
+    await page.setViewportSize({width:390,height:500});
+    await mark("ピン");
+    assert.equal(await search.inputValue(),"ピン");
+    assert.equal(await list.getAttribute("aria-activedescendant"),"lake");
+    await mark("");
+    assert.equal(await search.inputValue(),"");
+    await mark("pin");
+    await session.send("Input.insertText",{text:"p"});
+    assert.equal(await search.inputValue(),"p");
+    assert.deepEqual(await list.getByRole("option").allTextContents(),["Pine"]);
+    assert.equal(await list.getAttribute("aria-activedescendant"),null);
+  } finally {
+    await session.detach();
+    await page.setViewportSize(original);
+  }
+}
+
 // Use the distributed controllers and a modal, without the showcase.
 // The first bare key after Settings closes must leave Pine selected.
 export async function checkLibraryReturn(page, src) {
@@ -46,6 +107,7 @@ export async function checkLibraryReturn(page, src) {
       assert.equal(await host.locator("[data-count]").textContent(),"1 place");
       assert.equal(await host.locator("[data-summary]").textContent(),"Atlas · Previews on · Medium · 50%");
     };
+    await checkFindComposition(page,search,list);
     await search.fill("p");
     // Reselecting a filtered option must leave every option untouched.
     // A host can rename that option before the next step, without input.

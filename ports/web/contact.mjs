@@ -4,6 +4,19 @@ export function sameBox(a,b) {
   return a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
 }
 
+// Shortcuts on a container must leave the marked range to its editor.
+// Some intermediate events omit isComposing. At a composition boundary
+// the only signal can be the IME process key (229).
+export function trackComposition(root, signal) {
+  let owner;
+  const options = {capture:true, signal};
+  const end = event => { if (owner === event.target) owner = undefined; };
+  root.addEventListener("compositionstart", event => { owner = event.target; }, options);
+  root.addEventListener("compositionend", end, options);
+  root.addEventListener("blur", end, options);
+  return event => event.isComposing || event.keyCode === 229 || owner === event.target;
+}
+
 // macOS can reserve Tab for text fields and use Option+Tab to traverse
 // every control. Keep both forms inside modal focus loops. Other modified
 // shortcuts, including Alt+Tab on other hosts, stay with the platform.

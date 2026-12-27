@@ -1,4 +1,5 @@
 import {rowTouch} from "./row-input.mjs";
+import {trackComposition} from "./contact.mjs";
 
 // A selected row and the target of an open context menu may be different.
 // Keep both as element references so filtering never retargets a pending action.
@@ -21,6 +22,8 @@ export function mountLibrary(root, onSelection = () => {}) {
   }
 
   const removed = new Set();
+  const composing = trackComposition(search,events.signal);
+  let query = search.value.toLowerCase();
   let selection = rows.find(row => row.getAttribute("aria-selected") === "true");
   let matches = [], reviews = 0, anchor = null, pending = null;
   const name = row => row.getAttribute("aria-label");
@@ -33,7 +36,6 @@ export function mountLibrary(root, onSelection = () => {}) {
   function refresh() {
     touch.cancel();
     if (anchor) dismiss(false);
-    const query = search.value.toLowerCase();
     // Read current host labels even on a key step. Decide visibility once
     // per option instead of searching the entire result for every row.
     matches = [];
@@ -79,8 +81,14 @@ export function mountLibrary(root, onSelection = () => {}) {
   listen(list, "click", event => {
     if (!anchor) select(event.target.closest('[role="option"]'));
   });
-  listen(search, "input", event => { if (!event.isComposing) refresh(); });
-  listen(search, "compositionend", refresh);
+  // A selection change during composition also refreshes the list.
+  // Keep every refresh on the last committed filter until the IME exits.
+  function filter() {
+    query = search.value.toLowerCase();
+    refresh();
+  }
+  listen(search, "input", event => { if (!composing(event)) filter(); });
+  listen(search, "compositionend", filter);
 
   function dismiss(restore = true) {
     menu.hidden = true;

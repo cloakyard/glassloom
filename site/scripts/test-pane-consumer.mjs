@@ -4,6 +4,22 @@ import assert from "node:assert/strict";
 export async function checkPaneConsumer(page, src) {
   const result = await page.evaluate(async src => {
     const {mountSplitPanes, mountArrangement, mountInspector} = await import(src);
+    // An IME can mark the range, the key, or only the legacy key code.
+    // Each must leave both editor focus and the pending edit untouched.
+    function checkComposition(input, keys) {
+      const check = (key,flags) => {
+        const free = input.dispatchEvent(new KeyboardEvent("keydown",
+          {key,bubbles:true,cancelable:true,...flags}));
+        if (!free || document.activeElement !== input) throw Error("IME lost "+key);
+      };
+      input.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));
+      for (const key of keys) check(key,{});
+      input.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true}));
+      for (const key of keys) {
+        check(key,{isComposing:true});
+        check(key,{keyCode:229});
+      }
+    }
     const settle = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     const root = document.body.appendChild(document.createElement("div"));
     root.style.cssText = "position:fixed;left:0;top:0;width:520px;height:302px";
@@ -136,6 +152,8 @@ export async function checkPaneConsumer(page, src) {
     // The browser can finish editing in the same task as a parent shrink.
     sizeInput.focus();
     sizeInput.value = "310";
+    checkComposition(sizeInput,["Enter","Escape"]);
+    if (sizeInput.value !== "310" || remount.preferred !== null) throw Error("IME published a width");
     root.style.width = "300px";
     sizeInput.dispatchEvent(new Event("change"));
     await settle();
@@ -262,6 +280,16 @@ export async function checkPaneConsumer(page, src) {
     root.style.width = "310px";
     await waitForPanel(() => main.hidden);
     compact.push(main.hidden, document.activeElement === info.lastElementChild, info.firstElementChild.hidden);
+    const text = info.lastElementChild;
+    text.value = "draft";
+    text.setSelectionRange(1,4);
+    checkComposition(text,["Escape"]);
+    if (!adaptive.shown || text.selectionStart !== 1 || text.selectionEnd !== 4)
+      throw Error("Lost the compact inspector draft");
+    text.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));
+    if (adaptive.shown || document.activeElement !== main.firstElementChild)
+      throw Error("First Escape after composition did not restore focus");
+    adaptive.open();
     info.children[1].focus();
     root.style.width = "520px";
     await waitForPanel(() => !main.hidden);

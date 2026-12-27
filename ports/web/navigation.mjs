@@ -1,6 +1,6 @@
 import {availableTab, bindEditorDock, dockOptions} from "./editor-dock.mjs";
 import {bindDivider} from "./panes.mjs";
-import {disabledRegion} from "./contact.mjs";
+import {disabledRegion, trackComposition} from "./contact.mjs";
 
 // Controls report user changes. Hosts can restore a snapshot with update()
 // without generating a second change or adding another history entry.
@@ -385,8 +385,9 @@ export function mountInspector(root, {opener, panel, divider, done, min = 164, w
   panel.hidden = true;
   opener.addEventListener("click", () => setShown(!shown), options);
   done.addEventListener("click", () => setShown(false), options);
+  const composing = trackComposition(root,events.signal);
   root.addEventListener("keydown", event => {
-    if (!shown || event.defaultPrevented || event.key !== "Escape") return;
+    if (!shown || event.defaultPrevented || event.key !== "Escape" || composing(event)) return;
     event.preventDefault();
     setShown(false);
   }, options);
