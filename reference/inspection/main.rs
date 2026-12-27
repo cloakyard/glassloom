@@ -271,32 +271,59 @@ impl Frame {
             }
             "native/command" => {
                 region(self, "counter", [120, 107, 240, 140], value > 0);
-                if scenario != "key-press"
+                // Once claimed, a direct contact keeps the plate lifted
+                // even outside its target. The action still depends on up.
+                let sliding = scenario.starts_with("touch-slide")
                     && matches!(
                         stage,
-                        "press" | "hold" | "exit" | "return" | "rest" | "final" | "lost"
-                    )
+                        "slide" | "travel" | "outside" | "away" | "back" | "return"
+                    );
+                let depressed = sliding || matches!(stage, "press" | "hold" | "return");
+                if scenario != "key-press"
+                    && (depressed || matches!(stage, "exit" | "rest" | "final" | "lost"))
                 {
-                    let depressed = matches!(stage, "press" | "hold" | "return");
                     region(self, "face", [113, 51, 247, 105], depressed);
                 }
                 if transparent {
                     self.check("buttonLens", json!(true), json!(widths.len() == 1));
-                    if stage == "hold" && scenario.starts_with("touch-") {
+                    if sliding
+                        || stage == "rebound"
+                        || stage == "hold" && scenario.starts_with("touch-")
+                    {
                         let rest = initial.state["lenses"][0]["width"]
                             .as_f64()
                             .unwrap_or_default();
                         let growth = widths.first().copied().unwrap_or_default() - rest;
                         self.state["growthPt"] = json!(growth);
-                        self.check(
-                            "touchLift",
-                            json!(true),
-                            json!(if standard {
-                                (growth - 16.).abs() <= 1.
-                            } else {
-                                growth.abs() < 0.5
-                            }),
-                        );
+                        if stage == "rebound" {
+                            // An outside lift still compresses. Interruptions
+                            // and reduced motion must stop at the rest size.
+                            let compress = standard
+                                && !matches!(
+                                    scenario,
+                                    "touch-slide-cancel" | "touch-slide-interrupt"
+                                );
+                            self.check(
+                                "compression",
+                                json!(true),
+                                json!(if compress {
+                                    growth < -0.5
+                                } else {
+                                    growth.abs() < 0.5
+                                }),
+                            );
+                            region(self, "face", [113, 51, 247, 105], compress);
+                        } else {
+                            self.check(
+                                "touchLift",
+                                json!(true),
+                                json!(if standard {
+                                    (growth - 16.).abs() <= 1.
+                                } else {
+                                    growth.abs() < 0.5
+                                }),
+                            );
+                        }
                     }
                 }
             }

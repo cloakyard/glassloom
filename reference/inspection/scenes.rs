@@ -362,13 +362,72 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                 scroll("final", WaitMs(450), 48., 1),
             ]
         }
-        ("native/command", "touch-tap" | "touch-scroll" | "touch-interrupt") => {
+        (
+            "native/command",
+            "touch-tap"
+            | "touch-scroll"
+            | "touch-interrupt"
+            | "touch-slide"
+            | "touch-slide-return"
+            | "touch-slide-exit"
+            | "touch-slide-cancel"
+            | "touch-slide-interrupt",
+        ) => {
             let mut steps = vec![
                 command("initial", Initial, 0),
                 command("press", sample(1, Down, 180, 82, &["begin"]), 0),
                 command("hold", WaitMs(200), 0),
             ];
-            if scenario == "touch-scroll" {
+            if scenario.starts_with("touch-slide") {
+                // Cross slop inside the button. Jumping outside before the
+                // claim must still start the pan below.
+                steps.extend([
+                    command("slide", sample(1, Move, 198, 82, claim), 0),
+                    command("travel", WaitMs(220), 0),
+                ]);
+                let count = usize::from(matches!(scenario, "touch-slide" | "touch-slide-return"));
+                match scenario {
+                    "touch-slide-interrupt" => steps.extend([
+                        command(
+                            "interrupt",
+                            sample(2, Down, 208, 82, &["drag-cancelled"]),
+                            0,
+                        ),
+                        command("first-up", sample(1, Up, 198, 82, &[]), 0),
+                        command("second-up", sample(2, Up, 208, 82, &[]), 0),
+                    ]),
+                    "touch-slide-cancel" => steps.extend([
+                        command("cancel", sample(1, Cancel, 198, 82, &["drag-cancelled"]), 0),
+                        command("late-up", sample(1, Up, 198, 82, &[]), 0),
+                    ]),
+                    _ => {
+                        let (x, actions): (_, &'static [&'static str]) = match scenario {
+                            "touch-slide-return" => {
+                                steps.extend([
+                                    command(
+                                        "outside",
+                                        sample(1, Move, 302, 82, &["drag-moved"]),
+                                        0,
+                                    ),
+                                    command("away", WaitMs(220), 0),
+                                    command("back", sample(1, Move, 162, 82, &["drag-moved"]), 0),
+                                    command("return", WaitMs(220), 0),
+                                ]);
+                                (162, &["drag-ended"])
+                            }
+                            // The recognizer advances to the up position
+                            // before ending a drag, even without a move input.
+                            "touch-slide-exit" => (302, &["drag-moved", "drag-ended"]),
+                            _ => (198, &["drag-ended"]),
+                        };
+                        steps.push(command("release", sample(1, Up, x, 82, actions), count));
+                    }
+                }
+                steps.extend([
+                    command("rebound", WaitMs(210), count),
+                    command("final", WaitMs(270), count),
+                ]);
+            } else if scenario == "touch-scroll" {
                 steps.extend([
                     command(
                         "pan",

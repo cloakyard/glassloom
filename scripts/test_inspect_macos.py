@@ -26,6 +26,76 @@ def fixture_report(images, failures=()):
 
 
 class Inspection(unittest.TestCase):
+    def check_command_slide(self, scenario, settings, frames):
+        stages = {f["stage"]: f for f in frames}
+        held = ["hold", "slide", "travel"]
+        end = ["release"]
+        samples = [(1, "down", 180, ["begin"]), (1, "move", 198, ["drag-started", "drag-moved"])]
+        if scenario == "touch-slide-return":
+            held.extend(["outside", "away", "back", "return"])
+            samples.extend([(1, "move", x, ["drag-moved"]) for x in (302, 162)])
+        if scenario == "touch-slide-interrupt":
+            samples.extend([(2, "down", 208, ["drag-cancelled"]), (1, "up", 198, []), (2, "up", 208, [])])
+            end = ["interrupt", "first-up", "second-up"]
+        elif scenario == "touch-slide-cancel":
+            samples.extend([(1, "cancel", 198, ["drag-cancelled"]), (1, "up", 198, [])])
+            end = ["cancel", "late-up"]
+        else:
+            x = {"touch-slide": 198, "touch-slide-return": 162, "touch-slide-exit": 302}[scenario]
+            samples.append((1, "up", x, ["drag-moved", "drag-ended"] if x == 302 else ["drag-ended"]))
+        self.assertEqual([f["stage"] for f in frames], ["initial", "press", *held, *end, "rebound", "final"])
+        self.assertEqual([(f["input"]["args"], f["actions"]) for f in frames if f["input"]["kind"] == "contact"],
+                         [(dict(id=finger, phase=phase, x=x, y=82), actions) for finger, phase, x, actions in samples])
+        commits = scenario in ("touch-slide", "touch-slide-return")
+        for f in frames:
+            count = int(commits and f["stage"] in ("release", "rebound", "final"))
+            self.assertEqual((f["value"], f["changes"]), (count, count))
+            if f["stage"] != "initial":
+                self.assertEqual(f["regions"]["counter"]["changed"], bool(count))
+        for stage in held:
+            self.assertTrue(stages[stage]["regions"]["face"]["changed"])
+        self.assertFalse(stages["final"]["regions"]["face"]["changed"])
+        self.assertEqual(stages["rebound"]["input"], {"kind": "wait-ms", "args": 210})
+        if not settings["reducedTransparency"]:
+            for stage in held:
+                self.assertAlmostEqual(stages[stage]["growthPt"], 0 if settings["reducedMotion"] else 16, delta=1)
+            # A real lift outside suppresses the callback but still springs
+            # below rest. An interruption retires at rest on the first pass.
+            rebound = stages["rebound"]
+            compress = "release" in stages and not settings["reducedMotion"]
+            self.assertEqual(rebound["regions"]["face"]["changed"], compress)
+            if compress:
+                self.assertLess(rebound["growthPt"], -.5)
+            else:
+                self.assertAlmostEqual(rebound["growthPt"], 0, delta=.5)
+
+    def test_command_slides(self):
+        # Exercise the same guards without requiring a running Metal session.
+        folder = mac.ROOT / "evidence/macos/inspection/command"
+        report = json.loads((folder / "replays.json").read_bytes())
+        cases = report["cases"]
+        self.assertEqual(report["after"]["passed"], len(cases))
+        self.assertEqual(report["after"]["frames"], sum(map(len, cases.values())))
+        self.assertEqual(report["after"]["checked"], sum(f["checked"] for steps in cases.values() for f in steps))
+        slides = {"touch-slide", "touch-slide-return", "touch-slide-exit", "touch-slide-cancel", "touch-slide-interrupt"}
+        self.assertEqual(set(report["before"]["failures"]), slides)
+        self.assertTrue(slides.issubset(mac.CATALOG["native/command"]["scenarios"]))
+        for name in slides:
+            with self.subTest(scenario=name):
+                self.assertEqual(report["before"]["failures"][name]["slideActions"], ["drag-started", "scroll-started"])
+                frames = cases[name]
+                self.check_command_slide(name, report["settings"], frames)
+                for frame in frames:
+                    if "growthPt" in frame:
+                        self.assertAlmostEqual(frame["widthPt"] - frames[0]["widthPt"], frame["growthPt"])
+        digests = {"before": report["before"]["travelSha256"]}
+        for name, stage in (("touch-slide", "travel"), ("touch-slide-exit", "rebound"), ("touch-slide-return", "final")):
+            digests[stage] = next(f["sha256"] for f in cases[name] if f["stage"] == stage)
+        away = next(f for f in cases["touch-slide-return"] if f["stage"] == "away")
+        self.assertEqual(away["sha256"], digests["travel"])
+        for key, digest in digests.items():
+            self.assertEqual(hashlib.sha256((folder / (key + ".png")).read_bytes()).hexdigest(), digest)
+
     def test_example_watch_inputs(self):
         # Both photographs are compiled into the real app even when the
         # recording only visits its first photograph.
@@ -492,6 +562,13 @@ class Inspection(unittest.TestCase):
                     self.assertGreaterEqual(len(contacts), 2)
                     self.assertEqual(contacts[0]["actions"], ["begin"])
                     self.assertTrue(all("actions" in f for f in contacts))
+                if name == "native/command":
+                    if scenario.startswith("touch-slide"):
+                        self.check_command_slide(scenario, settings, frames)
+                    elif scenario == "touch-scroll":
+                        self.assertEqual([f["actions"] for f in contacts],
+                                         [["begin"], ["drag-started", "scroll-started"], ["scroll-ended"]])
+                        self.assertTrue(all(f["changes"] == 0 for f in frames))
                 if name == "native/soundings" and scenario.startswith("touch-short"):
                     on = scenario.endswith("-left")
                     reverse = scenario == "touch-short-return"
