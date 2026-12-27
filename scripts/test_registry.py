@@ -154,6 +154,7 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual((examples / "slider.rs").read_text(), "fn main() {}")
             check["stage_starters"](examples, release, development=True)
             self.assertIn("glassloom::gpui_linux::current_platform(", (examples / "slider.rs").read_text())
+            self.assertIn("glassloom::gpui_linux::current_platform(", (examples / "tab_search.rs").read_text())
             self.assertIn("glassloom::gpui_linux::linux_platform(", (examples / "library.rs").read_text())
             for path in examples.rglob("*.rs"):
                 code = path.read_text(encoding="utf-8")
@@ -163,7 +164,7 @@ class RegistryTests(unittest.TestCase):
                                    for name in starters]}
             names = check["installed_starters"](package, root)
             self.assertEqual(names, sorted(path.stem for path in examples.glob("*.rs")))
-            self.assertEqual(len(names), 12)
+            self.assertEqual(len(names), 13)
             photo = examples / "fieldwork/river.jpg"
             self.assertEqual(photo.read_bytes(), (check["LIB"] / "examples/fieldwork/river.jpg").read_bytes())
             photo.unlink()

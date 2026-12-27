@@ -26,6 +26,7 @@ STARTERS = {
     "library": ("library/scene.rs", "library/settings.rs"),
     "glass-studio": LANDSCAPES,
     "fieldwork": LANDSCAPES,
+    "tab-search": LANDSCAPES,
     "lightbox": ("lightbox/scene.rs", "fieldwork/river.jpg"),
 }
 

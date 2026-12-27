@@ -22,6 +22,7 @@ on:
       - 'crates/glassloom/examples/glass_studio.rs'
       - 'crates/glassloom/examples/fieldwork.rs'
       - 'crates/glassloom/examples/fieldwork/**'
+      - 'crates/glassloom/examples/tab_search.rs'
       - 'crates/glassloom/examples/lightbox.rs'
       - 'crates/glassloom/examples/lightbox/**'
       - 'crates/glassloom/examples/library.rs'
