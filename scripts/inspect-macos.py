@@ -59,7 +59,8 @@ CATALOG = {
                              implementation="crates/glassloom/src/switch.rs",
                              scenarios=["drag-on", "drag-reverse", "deactivate", "touch-on",
                                         "touch-reverse", "touch-cancel", "touch-retry",
-                                        "touch-short", "touch-short-return", "touch-short-left"]),
+                                        "touch-short", "touch-short-return", "touch-short-left",
+                                        "touch-short-tie", "touch-short-tie-left"]),
 }
 
 

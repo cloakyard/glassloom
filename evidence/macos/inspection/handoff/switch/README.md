@@ -4,7 +4,7 @@
 
 The [SwiftUI study](../controls.md#matching-the-short-switch-drag) recorded four 10 pt rightward drags on iPhone 17 and iPad A16 simulators. Each contact started 12 pt left of center and ended 2 pt left. The binding was still off immediately after UIKit handled lift. The first follow-up, 105–110 ms later, showed on.
 
-The [Glassloom replay](../../../../../reference/inspection/scenes.rs) matched those endpoints and 500 ms holds before and after movement. It sent one synthetic move through GPUI’s macOS recognizer in a hidden Metal window. All three cases crossed the 8 pt drag threshold. The leftward and return paths are Glassloom regression tests. This study has no SwiftUI measurements for those two paths.
+The [Glassloom replay](../../../../../reference/inspection/scenes.rs) matched those endpoints and 500 ms holds before and after movement. It sent one synthetic move through GPUI’s macOS recognizer in a hidden Metal window. All three cases crossed the 8 pt drag threshold. The leftward and return paths are Glassloom regression tests. A [later SwiftUI study](../boundary/README.md) measured the leftward path too. The return still lacks a matched reference.
 
 | Scenario | Contact x in points | Original preview x | Updated preview x | Updated value after lift | Value callbacks |
 | --- | --- | ---: | ---: | --- | ---: |

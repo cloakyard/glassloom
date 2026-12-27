@@ -102,6 +102,8 @@ impl Frame {
                     | "touch-on"
                     | "touch-short"
                     | "touch-short-left"
+                    | "touch-short-tie"
+                    | "touch-short-tie-left"
                     | "touch-far"
                     | "touch-retry"
                     | "restart-inside"
@@ -390,8 +392,14 @@ impl Frame {
             (true, "mid") => 245.,
             (true, "stretch" | "preview") => 310.,
             (true, "retry-preview" | "second-hold") => 115.,
-            (false, "hold") if scenario == "touch-short-left" => 189.,
-            (false, "preview") if scenario == "touch-short-left" => 171.,
+            (false, "hold") if matches!(scenario, "touch-short-left" | "touch-short-tie-left") => {
+                189.
+            }
+            (false, "preview")
+                if matches!(scenario, "touch-short-left" | "touch-short-tie-left") =>
+            {
+                171.
+            }
             (false, "hold" | "return" | "regrip") => 171.,
             (false, "preview" | "retry-preview") => 189.,
             _ => return,

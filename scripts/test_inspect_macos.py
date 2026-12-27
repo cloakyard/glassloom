@@ -246,9 +246,10 @@ class Inspection(unittest.TestCase):
                     self.assertEqual(contacts[0]["actions"], ["begin"])
                     self.assertTrue(all("actions" in f for f in contacts))
                 if name == "native/soundings" and scenario.startswith("touch-short"):
-                    on = scenario == "touch-short-left"
+                    on = scenario.endswith("-left")
                     reverse = scenario == "touch-short-return"
-                    down, near = (192, 182) if on else (168, 178)
+                    distance = 9 if "tie" in scenario else 10
+                    down, near = (192, 192 - distance) if on else (168, 168 + distance)
                     self.assertEqual([p["input"]["args"]["x"] for p in contacts],
                                      [down, near, down, down] if reverse else [down, near, near])
                     self.assertEqual(contacts[1]["actions"], ["drag-started", "drag-moved"])

@@ -12,8 +12,9 @@ import struct
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "evidence/macos/inspection"
 ARCHIVES = [BASE / name / "replays.json" for name in ("controls", "contacts", "selection", "momentum", "handoff")]
-ARCHIVES.extend(BASE / "handoff" / name / "replays.json" for name in ("switch", "edge"))
+ARCHIVES.extend(BASE / "handoff" / name / "replays.json" for name in ("switch", "edge", "midpoint"))
 SWITCH = {"native/soundings": {"touch-short", "touch-short-return", "touch-short-left"}}
+MIDPOINT = {"native/soundings": {"touch-short-tie", "touch-short-tie-left"}}
 EDGE = {"native/timeline": {"pickup-inside", "pickup-edge"}}
 CONTACTS = {"native/command": {"lost-burst"},
             "native/strength": {"restart-inside", "restart-outside", "touch-far", "touch-reverse",
@@ -43,7 +44,7 @@ def fingerprints(batch):
         require(re.fullmatch(r"[0-9a-f]{64}", batch[key]), f"invalid {key} fingerprint")
 
 
-def verify_batch(batch, before, cases):
+def verify_batch(batch, before, cases, previously_passed=()):
     # The later studies preserve source and build IDs for each original failure.
     individual = before and cases is not None
     if not individual:
@@ -69,8 +70,9 @@ def verify_batch(batch, before, cases):
             if individual:
                 fingerprints(report)
             name = f"{scene}/{scenario}"
-            require(report["status"] == ("failed" if before else "passed")
-                    and bool(report["failures"]) == before, f"{name} status")
+            failed = before and name not in previously_passed
+            require(report["status"] == ("failed" if failed else "passed")
+                    and bool(report["failures"]) == failed, f"{name} status")
             frames = report["checkpoints"]
             stages = [p["stage"] for p in frames]
             if not before and scene in ("native/views", "native/tabs"):
@@ -341,20 +343,24 @@ def verify_handoff(name, frames, timeline_glide):
     require(not final["lenses"] and final["regions"] == regions, f"{name} resting cap")
 
 
-def verify_switch(before, after):
+def verify_switch(before, after, cases):
     """Both suites replay the same short strokes on the same two switch states."""
     scene = "native/soundings"
     require(before["input"] != after["input"] and before["build"] != after["build"],
             "switch study needs distinct revisions")
-    require(before["scenes"][scene]["scenarios"].keys() == SWITCH[scene], "missing original strokes")
+    require(before["scenes"][scene]["scenarios"].keys() == cases[scene], "missing original strokes")
     traces = after["scenes"][scene]["scenarios"]
-    resting = {False: traces["touch-short"]["checkpoints"][0]["image"],
-               True: traces["touch-short-left"]["checkpoints"][0]["image"]}
+    midpoint = cases == MIDPOINT
+    right = "touch-short-tie" if midpoint else "touch-short"
+    resting = {False: traces[right]["checkpoints"][0]["image"],
+               True: traces[right + "-left"]["checkpoints"][0]["image"]}
     require(resting[False] != resting[True], "identical off and on states")
-    for name in SWITCH[scene]:
-        on = name == "touch-short-left"
+    for name in cases[scene]:
+        on = name.endswith("-left")
         reverse = name == "touch-short-return"
-        down, near = (192, 182) if on else (168, 178)
+        down = 192 if on else 168
+        distance = 9 if midpoint else 10
+        near = down - distance if on else down + distance
         origin, target = (189, 171) if on else (171, 189)
 
         def contact(phase, x):
@@ -370,7 +376,10 @@ def verify_switch(before, after):
         actions = {"press": ["begin"], "drag": ["drag-started", "drag-moved"],
                    "reverse": ["drag-moved"], "release": ["drag-ended"]}
         failures = {"preview.thumbCenter": (True, False), "preview.travel": (True, False)}
-        if reverse:
+        if name == "touch-short-tie":
+            # The original equality rule already moved an off switch right.
+            failures = {}
+        elif reverse:
             failures["return.travel"] = (True, False)
         else:
             for stage in ("release", "final"):
@@ -382,13 +391,17 @@ def verify_switch(before, after):
         require(len(old["failures"]) == len(failures)
                 and {f["check"]: (f["expected"], f["actual"]) for f in old["failures"]} == failures,
                 f"{name} original failure details")
-        for fixed, report in ((False, old), (True, new)):
+        for fixed, report in ((not failures, old), (True, new)):
             steps = {p["stage"]: p for p in report["checkpoints"]}
             require(list(steps) == list(inputs) and not steps["initial"]["lenses"]
                     and not steps["final"]["lenses"], f"{name} stages or resting lenses")
             press, = steps["press"]["lenses"]
             require(press["x"] <= down <= press["x"] + press["width"]
                     and press["y"] <= 100 <= press["y"] + press["height"], f"{name} thumb grip")
+            if midpoint:
+                require(origin + near - down == 180
+                        and abs(press["x"] + press["width"] / 2 - origin) < .001,
+                        f"{name} missing midpoint grip")
             for stage, p in steps.items():
                 commit = fixed and not reverse and stage in ("release", "final")
                 require(p["input"] == inputs[stage] and p.get("actions", []) == actions.get(stage, [])
@@ -446,10 +459,12 @@ def verify(path):
                 verify_timeline(name, report["checkpoints"])
         originals = 0
     elif set(doc["before"]["scenes"]) == {"native/soundings"}:
-        # All three originals share the same suite fingerprints.
-        used = verify_batch(doc["before"], True, None) | verify_batch(doc["after"], False, SWITCH)
-        verify_switch(doc["before"], doc["after"])
-        originals = doc["before"]["totals"]["scenarios"]
+        midpoint = "touch-short-tie" in doc["after"]["scenes"]["native/soundings"]["scenarios"]
+        cases = MIDPOINT if midpoint else SWITCH
+        passing = {"native/soundings/touch-short-tie"} if midpoint else set()
+        used = verify_batch(doc["before"], True, None, passing) | verify_batch(doc["after"], False, cases)
+        verify_switch(doc["before"], doc["after"], cases)
+        originals = doc["before"]["totals"]["scenarios"] - len(passing)
     else:
         if "native/check" in doc["before"]["scenes"]:
             cases, compare = SELECTION, verify_selection
@@ -471,8 +486,9 @@ def verify(path):
                 and struct.unpack(">II", png[16:24]) == (image["width"], image["height"]) == size,
                 f"{name} PNG dimensions")
     totals = doc["after"]["totals"]
+    noun = "failure" if originals == 1 else "failures"
     print(f"Verified {totals['scenarios']} passing scenarios, {totals['checks']} checks, "
-          f"{originals} original failures and {len(used)} PNGs.")
+          f"{originals} original {noun} and {len(used)} PNGs.")
 
 
 if __name__ == "__main__":

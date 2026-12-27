@@ -160,7 +160,10 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
         "native/range" => Control::Range(0),
         "native/strength" => Control::Strength(50.),
         "native/timeline" => Control::Timeline(0.5),
-        "native/soundings" => Control::Soundings(scenario == "touch-short-left"),
+        "native/soundings" => Control::Soundings(matches!(
+            scenario,
+            "touch-short-left" | "touch-short-tie-left"
+        )),
         _ => panic!("unknown native scene {scene}"),
     };
     let timeline = timeline::Timeline::new(scenario);
@@ -272,7 +275,9 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
         stage,
         input,
         expected: Control::Soundings(checked),
-        changes: usize::from(checked != (scenario == "touch-short-left")),
+        changes: usize::from(
+            checked != (matches!(scenario, "touch-short-left" | "touch-short-tie-left")),
+        ),
     };
     let picker = |stage, input, selected, changes| Action {
         stage,
@@ -676,11 +681,27 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
             }
             steps
         }
-        ("native/soundings", "touch-short" | "touch-short-return" | "touch-short-left") => {
+        (
+            "native/soundings",
+            "touch-short"
+            | "touch-short-return"
+            | "touch-short-left"
+            | "touch-short-tie"
+            | "touch-short-tie-left",
+        ) => {
             // Cross the 8 pt drag threshold while the finger remains on
             // its starting side of the track. The host changes only on up.
-            let on = scenario == "touch-short-left";
-            let (down, near) = if on { (192, 182) } else { (168, 178) };
+            let on = matches!(scenario, "touch-short-left" | "touch-short-tie-left");
+            let travel = if scenario.starts_with("touch-short-tie") {
+                9
+            } else {
+                10
+            };
+            let (down, near) = if on {
+                (192, 192 - travel)
+            } else {
+                (168, 168 + travel)
+            };
             let mut steps = vec![
                 switch("initial", Initial, on),
                 switch("press", sample(1, Down, down, 100, &["begin"]), on),
