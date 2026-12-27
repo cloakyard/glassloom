@@ -72,8 +72,10 @@ export function mountCoast(root,shader) {
       get("[data-gl-search-field] svg").cloneNode(true));
     invalidate();
   }
+  const bar = get(".bar");
+  bar.inert = false;
   const dock = mountTabDock(get(".tabs"),{adaptive:{container:root,invalidate},onChange:show});
-  const search = mountTabSearch(get(".bar"),dock,{invalidate,
+  const search = mountTabSearch(bar,dock,{invalidate,
     paintIcon(ctx,tab,active) {
       ctx.lineWidth=active ? 2.25 : 1.85;
       ctx.stroke(paths.get(tab));

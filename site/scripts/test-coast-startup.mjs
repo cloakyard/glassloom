@@ -1,0 +1,124 @@
+// Exercise the packaged HTML and CSS while the app module is still in flight.
+// Run from the repository root. Set GLASSLOOM_WEB_PACKAGE to test an extracted ZIP.
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {mkdtemp,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import {chromium,firefox,webkit} from "playwright";
+import {disableGlassAPIs} from "./opaque-rendering.mjs";
+
+const viewports = [{width:402,height:874},{width:820,height:1180}];
+const search = "[data-gl-search-field] button";
+function initial(wide) {
+  const bar = document.querySelector(".bar");
+  if (!bar.inert) throw Error("Dock is interactive before the app loads");
+  const plate = bar.querySelector("[data-gl-tab-rail]");
+  const style = getComputedStyle(plate);
+  const transparent = "rgba(0, 0, 0, 0)";
+  if (parseFloat(style.borderRadius) < plate.clientHeight/2 || style.backgroundColor === transparent)
+    throw Error("Missing dock capsule " + JSON.stringify(plate.getBoundingClientRect()));
+  const field = bar.querySelector("[data-gl-search-field]");
+  if ((getComputedStyle(field).backgroundColor === transparent) !== wide)
+    throw Error("Search should share the dock capsule only on tablet");
+  // A label can have the right accessible name while visually clipped.
+  function readable(el) {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const text = range.getBoundingClientRect();
+    const box = (el.closest("[role=tab]") || el.parentElement).getBoundingClientRect();
+    const ink = getComputedStyle(el), color = ink.webkitTextFillColor || ink.color;
+    if (!el.checkVisibility({opacityProperty:true,visibilityProperty:true}) ||
+        color === transparent || (plate.contains(el) && color === style.backgroundColor) ||
+        !text.width || !text.height || text.left < Math.max(box.left,0)-1 ||
+        text.top < Math.max(box.top,0)-1 || text.right > Math.min(box.right,innerWidth)+1 ||
+        text.bottom > Math.min(box.bottom,innerHeight)+1) throw Error("Hidden or clipped text " + el.textContent);
+    return el.textContent;
+  }
+  for (const el of bar.querySelectorAll("button,input")) {
+    el.focus({preventScroll:true});
+    const {x,y,width,height} = el.getBoundingClientRect();
+    if (bar.contains(document.activeElement) ||
+        (width && height && bar.contains(document.elementFromPoint(x+width/2,y+height/2))))
+      throw Error("Dock accepted focus or pointer input during startup");
+  }
+  if (bar.querySelector("input").getClientRects().length) throw Error("Raw search input visible");
+  return {story:readable(document.querySelector("h1")),
+    labels:[...bar.querySelectorAll("[role=tab] span")].map(readable)};
+}
+
+async function check(browser,folder,viewport,colorScheme) {
+  const page = await browser.newPage({viewport,colorScheme,hasTouch:true});
+  page.setDefaultTimeout(5000);
+  const wide = viewport.width === 820;
+  const expected = wide ? {x:507,y:32,width:49,height:44} : {x:319,y:791,width:62,height:62};
+  let resume;
+  const gate = new Promise(resolve=>{resume=resolve;});
+  try {
+    await page.addInitScript(disableGlassAPIs);
+    await page.route("http://localhost/**",async route=>{
+      const path = new URL(route.request().url()).pathname;
+      if (path === "/explore.mjs") await gate;
+      await route.fulfill({path:join(folder,path)});
+    });
+    await Promise.all([page.waitForRequest("http://localhost/explore.mjs"),
+      page.goto("http://localhost/explore.html",{waitUntil:"commit"})]);
+    // A deferred module blocks DOMContentLoaded. Inspect the parsed page
+    // after layout styles load without releasing that module.
+    await page.waitForFunction(()=>document.readyState !== "loading" &&
+      [...document.querySelectorAll('link[rel="stylesheet"]')].every(link=>link.sheet));
+    const bar = page.locator(".bar");
+    const before = await bar.locator(search).boundingBox();
+    assert.deepEqual(await page.evaluate(initial,wide),{story:"North Pier",labels:["Guide","Route","Saved"]});
+    assert.deepEqual(before,expected,"Search before mount");
+    if (wide) {
+      const capsule = {x:260,y:32,width:300,height:44};
+      assert.deepEqual(await bar.boundingBox(),capsule,"Tablet dock");
+      assert.deepEqual(await bar.locator("[data-gl-tab-rail]").boundingBox(),capsule,"Tablet capsule");
+    }
+    assert(await bar.locator(search+" svg").isVisible(),"Missing Search icon");
+
+    resume();
+    await page.waitForLoadState();
+    await page.waitForSelector(".bar[data-gl-tab-search=tabs]:not([inert])");
+    assert.deepEqual(await bar.locator(search).boundingBox(),before,"Search moved during mount");
+    await page.getByRole("tab",{name:"Route",exact:true}).tap();
+    await page.waitForSelector("#route[aria-selected=true]");
+    await page.getByRole("button",{name:"Search",exact:true}).tap();
+    await page.waitForSelector(".bar[data-gl-tab-search=selected]");
+    await page.getByRole("searchbox",{name:"Find places"}).tap();
+    await page.waitForSelector(".bar[data-gl-tab-search=editing]");
+    await page.getByRole("button",{name:"Sunset Bay",exact:true}).tap();
+    await page.getByRole("heading",{name:"Sunset Bay"}).waitFor();
+    assert.equal(await bar.getAttribute("data-gl-tab-search"),"tabs");
+    assert.equal(await page.locator("#route").getAttribute("aria-selected"),"true");
+    assert.deepEqual(await page.pageErrors(),[]);
+  } finally {
+    resume();
+    await page.close();
+  }
+}
+
+async function run(engine,folder) {
+  const browser = await engine.launch();
+  try {
+    for (const viewport of viewports) for (const scheme of ["light","dark"]) {
+      try { await check(browser,folder,viewport,scheme); }
+      catch (error) { throw new Error(engine.name()+" "+viewport.width+" "+scheme,{cause:error}); }
+    }
+    console.log(engine.name(),browser.version(),"delayed Coastline mount and touch passed in both sizes and appearances");
+  } finally { await browser.close(); }
+}
+
+const supplied = process.env.GLASSLOOM_WEB_PACKAGE;
+const scratch = supplied ? null : await mkdtemp(join(tmpdir(),"glassloom-coast-"));
+try {
+  const folder = supplied ? resolve(supplied) : join(scratch,"web");
+  if (!supplied) execFileSync(process.execPath,[fileURLToPath(new URL("../../ports/web/build.mjs",import.meta.url)),folder]);
+  const runs = await Promise.allSettled([chromium,firefox,webkit].map(engine=>run(engine,folder)));
+  const failures = runs.filter(r=>r.status==="rejected").map(r=>r.reason);
+  if (failures.length) throw new AggregateError(failures,"Coastline startup failed");
+} finally {
+  if (scratch) await rm(scratch,{recursive:true,force:true});
+}
