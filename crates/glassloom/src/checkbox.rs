@@ -1,5 +1,5 @@
 //! The desktop checkbox style of a SwiftUI Toggle.
-use crate::button::{PressAction, Tracking};
+use crate::button::{DirectAction, PressAction, Tracking};
 use gpui::{
     App, Bounds, Context, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton, MouseMoveEvent,
     MouseUpEvent, PathBuilder, Pixels, SharedString, Window, WindowAppearance, canvas, div, fill,
@@ -80,6 +80,7 @@ impl CheckState {
 }
 
 struct State {
+    direct: DirectAction,
     focus: FocusHandle,
     tracking: Tracking,
 }
@@ -133,8 +134,7 @@ impl GlassCheckbox {
     /// taps use the padding. A mixed value resolves to checked as usual.
     pub fn in_touch_target(mut self, size: gpui::Size<Pixels>) -> impl IntoElement {
         self.touch_size = Some(size);
-        let press = (!self.disabled).then(|| self.press.clone());
-        crate::touch::single_target(self, size, press)
+        self
     }
 
     /// Keep the accessible name even when only the box is visible.
@@ -251,6 +251,7 @@ impl RenderOnce for GlassCheckbox {
             })
             .detach();
             State {
+                direct: DirectAction::new(Some(self.value)),
                 focus,
                 tracking: Tracking::Idle,
             }
@@ -258,6 +259,7 @@ impl RenderOnce for GlassCheckbox {
         let focus = state.read(cx).focus.clone();
         let disabled = self.disabled;
         let value = self.value;
+        state.update(cx, |s, _| s.direct.sync(Some(value), disabled));
         let current = state.read(cx).tracking;
         let input = if disabled {
             Tracking::Idle
@@ -275,7 +277,9 @@ impl RenderOnce for GlassCheckbox {
         }
         let focused = !disabled && focus.is_focused(window) && window.is_window_active();
         let pressed = matches!(input, Tracking::Pointer { inside: true, .. })
-            || (!disabled && window.touch_preview(state.entity_id()).is_some());
+            || (!disabled
+                && state.read(cx).direct.pending.part().is_some()
+                && window.touch_preview(state.entity_id()).is_some());
         let dark = matches!(
             window.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
@@ -310,7 +314,14 @@ impl RenderOnce for GlassCheckbox {
             move |bounds, w, _| crate::touch::target(bounds, self.touch_size, w),
             move |row: Bounds<Pixels>, hit, w, _cx| {
                 if !disabled {
-                    crate::touch::on_press(w, tracking.entity_id(), hit, |_| Some(0));
+                    let owner = tracking.entity_id();
+                    crate::touch::PendingPress::observe(
+                        w,
+                        hit,
+                        &tracking,
+                        |s| &s.direct.pending,
+                        move |_, w, cx| crate::touch::preview_press(w, owner, 0, cx),
+                    );
                 }
                 let bounds = Bounds::new(
                     point(row.left(), row.center().y - px(8.)),
@@ -411,7 +422,13 @@ impl RenderOnce for GlassCheckbox {
                 let press = self.press.clone();
                 row.on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| press(w, cx))
             });
-        control.when(!disabled, |row| {
+        let padded = self.touch_size.map(|area| {
+            let action = (!disabled).then(|| {
+                DirectAction::padded(state.clone(), |s| &mut s.direct, self.press.clone())
+            });
+            (area, action)
+        });
+        let control = control.when(!disabled, |row| {
             let up = state.clone();
             let out = state.clone();
             let press = self.press.clone();
@@ -419,6 +436,9 @@ impl RenderOnce for GlassCheckbox {
                 .tab_stop(true)
                 .on_mouse_down(MouseButton::Left, move |_, w, cx| {
                     w.prevent_default();
+                    if w.is_touch_tap() && state.read(cx).direct.pending.part().is_none() {
+                        return;
+                    }
                     state.update(cx, |s, cx| s.track(Tracking::down(Some(value)), cx));
                     crate::request_glass_frame(w);
                     cx.stop_propagation();
@@ -430,8 +450,11 @@ impl RenderOnce for GlassCheckbox {
                 })
                 .on_mouse_up(MouseButton::Left, move |_: &MouseUpEvent, w, cx| {
                     let armed = up.read(cx).tracking != Tracking::Idle;
-                    up.update(cx, |s, cx| s.track(Tracking::Idle, cx));
-                    if armed && w.is_window_active() {
+                    let activate = up.update(cx, |s, cx| {
+                        s.track(Tracking::Idle, cx);
+                        armed && w.is_window_active() && s.direct.accepts(w.is_touch_tap())
+                    });
+                    if activate {
                         press(w, cx);
                     }
                 })
@@ -444,7 +467,12 @@ impl RenderOnce for GlassCheckbox {
                         cx.stop_propagation();
                     }
                 })
-        })
+        });
+        if let Some((area, action)) = padded {
+            crate::touch::single_target(control, area, action).into_any_element()
+        } else {
+            control.into_any_element()
+        }
     }
 }
 

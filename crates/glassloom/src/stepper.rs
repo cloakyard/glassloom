@@ -144,6 +144,7 @@ struct State {
     bounds: Bounds<Pixels>,
     value: f64,
     hold: Option<Hold>,
+    pending: crate::touch::PendingPress,
     pending_touch: Option<Contact>,
     touch_bounds: Option<Bounds<Pixels>>,
     repeat: Option<gpui::Task<()>>,
@@ -152,6 +153,7 @@ struct State {
 
 impl State {
     fn stop(&mut self, cx: &mut Context<Self>) {
+        self.pending.cancel();
         self.pending_touch = None;
         self.repeat = None;
         if self.hold.take().is_some() {
@@ -185,6 +187,7 @@ impl State {
         match phase {
             TouchPhase::Started => {
                 let armed = self.pending_touch.take()?.armed_at();
+                self.pending.cancel();
                 let mut contact = Hold::touch(half, armed);
                 contact.over = action.map(|_| half);
                 self.hold = Some(contact);
@@ -439,6 +442,7 @@ impl RenderOnce for GlassStepper {
                 bounds: Default::default(),
                 value,
                 hold: None,
+                pending: Default::default(),
                 pending_touch: None,
                 touch_bounds: None,
                 repeat: None,
@@ -472,8 +476,9 @@ impl RenderOnce for GlassStepper {
             }
         });
         let held = state.update(cx, |s, cx| {
-            if (s.repeating_touch() || s.pending_touch.is_some())
-                && (!self.touch_repeat
+            let repeat = s.repeating_touch() || s.pending_touch.is_some();
+            if (repeat || s.pending.part().is_some())
+                && (repeat != self.touch_repeat
                     || s.value != value
                     || s.adjust.as_ref().is_some_and(|a| a.0 != scale))
             {
@@ -509,6 +514,7 @@ impl RenderOnce for GlassStepper {
         });
         let preview = window
             .touch_preview(state.entity_id())
+            .filter(|&i| state.read(cx).pending.part() == Some(i))
             .map(|index| if index == 0 { Half::Up } else { Half::Down });
         let paint_state = state.clone();
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
@@ -525,34 +531,43 @@ impl RenderOnce for GlassStepper {
                     // link. A layer hint switches Metal into a separate AppKit
                     // transaction in the middle of a direct-contact sequence.
                     let down = paint_state.clone();
+                    if paint_state.read(cx).touch_bounds != Some(hit.bounds) {
+                        paint_state.update(cx, |s, cx| {
+                            if s.repeating_touch()
+                                || s.pending_touch.is_some()
+                                || s.pending.part().is_some()
+                            {
+                                s.stop(cx);
+                            }
+                            s.touch_bounds = Some(hit.bounds);
+                        });
+                    }
                     if self.touch_repeat {
-                        if paint_state.read(cx).touch_bounds != Some(hit.bounds) {
-                            paint_state.update(cx, |s, cx| {
-                                if s.repeating_touch() || s.pending_touch.is_some() {
-                                    s.stop(cx);
-                                }
-                                s.touch_bounds = Some(hit.bounds);
-                            });
-                        }
                         direct_repeat(&paint_state, hit.clone(), w);
                     }
-                    crate::touch::on_stationary_contact(w, hit, move |at, w, cx| {
-                        let half = if at.y < mid { Half::Up } else { Half::Down };
-                        // A prior tap can have left an endpoint before paint.
-                        // Arm repeat from the same value the next tick uses.
-                        if half.available(scale, down.read(cx).value) {
-                            w.preview_touch(owner, usize::from(half == Half::Down), cx);
-                            if self.touch_repeat {
-                                down.update(cx, |s, _| {
-                                    s.pending_touch =
-                                        w.touch_preview_started_at(owner).map(|down| Contact {
-                                            down,
-                                            can_scroll: w.touch_preview_can_scroll(owner),
-                                        })
-                                });
+                    crate::touch::PendingPress::observe(
+                        w,
+                        hit,
+                        &paint_state,
+                        |s| &s.pending,
+                        move |at, w, cx| {
+                            let half = if at.y < mid { Half::Up } else { Half::Down };
+                            // A prior tap can have left an endpoint before paint.
+                            // Arm repeat from the same value the next tick uses.
+                            if half.available(scale, down.read(cx).value) {
+                                w.preview_touch(owner, usize::from(half == Half::Down), cx);
+                                if self.touch_repeat {
+                                    down.update(cx, |s, _| {
+                                        s.pending_touch =
+                                            w.touch_preview_started_at(owner).map(|down| Contact {
+                                                down,
+                                                can_scroll: w.touch_preview_can_scroll(owner),
+                                            })
+                                    });
+                                }
                             }
-                        }
-                    });
+                        },
+                    );
                 }
                 if paint_state.read(cx).bounds != bounds {
                     paint_state.update(cx, |s, _| s.bounds = bounds);
@@ -738,11 +753,17 @@ impl RenderOnce for GlassStepper {
                     },
                 )
             });
-        let tap = self.touch_size.map(|area| (area, adjust.clone()));
+        let tap = self
+            .touch_size
+            .map(|area| (area, adjust.clone(), state.clone()));
         let control = control.when(!disabled, |el| {
             let up = state.clone();
-            let release = move |_: &MouseUpEvent, _: &mut Window, cx: &mut App| {
-                up.update(cx, |s, cx| s.stop(cx))
+            let release = move |_: &MouseUpEvent, w: &mut Window, cx: &mut App| {
+                // Outside the face, capture runs before the padded target
+                // resolves its tap. That pair never began a mouse hold.
+                if !w.is_touch_tap() || up.read(cx).hold.is_some() {
+                    up.update(cx, |s, cx| s.stop(cx));
+                }
             };
             let down = adjust.clone();
             let keys = state.clone();
@@ -753,6 +774,13 @@ impl RenderOnce for GlassStepper {
                     let Some(half) = Half::at(state.read(cx).bounds, e.position) else {
                         return;
                     };
+                    if !state
+                        .read(cx)
+                        .pending
+                        .accepts(w.is_touch_tap(), Some(usize::from(half == Half::Down)))
+                    {
+                        return;
+                    }
                     let Some(next) = half.target(scale, state.read(cx).value) else {
                         return;
                     };
@@ -788,7 +816,7 @@ impl RenderOnce for GlassStepper {
                     w.prevent_default();
                 })
         });
-        if let Some((area, adjust)) = tap {
+        if let Some((area, adjust, target)) = tap {
             // Send the direction through the same live binding as keyboard
             // increments. A captured number would replay on every queued tap.
             crate::touch::tap_regions(
@@ -797,6 +825,13 @@ impl RenderOnce for GlassStepper {
                 gpui::Axis::Vertical,
                 2,
                 move |index, w, cx| {
+                    if !target
+                        .read(cx)
+                        .pending
+                        .accepts(w.is_touch_tap(), Some(index))
+                    {
+                        return;
+                    }
                     let half = if index == 0 { Half::Up } else { Half::Down };
                     adjust(half.input(), w, cx);
                 },

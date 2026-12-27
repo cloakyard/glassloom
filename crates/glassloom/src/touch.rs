@@ -60,6 +60,32 @@ impl PendingPress {
         self.0.get()
     }
 
+    /// A pan or cancellation may clear a preview without a synthetic mouse
+    /// pair. Forget it at the start of every new contact, even a miss.
+    pub(crate) fn observe<T: 'static>(
+        w: &mut Window,
+        hit: Hitbox,
+        state: &Entity<T>,
+        pending: fn(&T) -> &Self,
+        offer: impl Fn(gpui::Point<Pixels>, &mut Window, &mut App) + 'static,
+    ) {
+        let state = state.clone();
+        w.on_mouse_event(move |event: &TouchDragEvent, phase, w, cx| {
+            let at = event.start_position;
+            if !matches!(event.phase, TouchPhase::Started) || event.position != at {
+                return;
+            }
+            if phase.capture() {
+                pending(state.read(cx)).cancel();
+            } else if contains(&hit, at, w) {
+                offer(at, w, cx);
+                pending(state.read(cx))
+                    .0
+                    .set(w.touch_preview(state.entity_id()));
+            }
+        });
+    }
+
     pub(crate) fn offer(&self, event: &TouchDragEvent, owner: gpui::EntityId, w: &mut Window) {
         self.0.set(w.touch_preview(owner));
         if self.part().is_some() {
@@ -371,6 +397,47 @@ pub(crate) fn tap_regions(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_button_requires_its_own_down_even_when_temporarily_disabled() {
+        let mut original = crate::button::DirectAction::new(None);
+        original.pending.0.set(Some(0));
+        // An ordinary button can suspend and resume its own press.
+        original.sync(None, false);
+        assert!(original.accepts(true));
+        assert!(!original.accepts(true));
+        original.pending.0.set(Some(0));
+        original.sync(None, true); // A presented sheet blocks the opener.
+        original.sync(None, false);
+        assert!(!original.accepts(true));
+
+        let mut replacement = crate::button::DirectAction::new(None);
+        assert!(!replacement.accepts(true));
+        assert!(replacement.accepts(false)); // Mouse tracking is independent.
+    }
+
+    #[test]
+    fn acknowledging_an_earlier_toggle_preserves_only_the_new_press() {
+        use crate::CheckState::*;
+        for start in [Off, Mixed, On] {
+            let mut action = crate::button::DirectAction::new(Some(start));
+            action.pending.0.set(Some(0));
+            assert!(action.accepts(true));
+            let accepted = Some(start.next_value().into());
+            action.pending.0.set(Some(0));
+            action.sync(accepted, false);
+            assert!(action.accepts(true));
+            action.sync(Some(start), false);
+
+            // The same change without an outstanding request is external.
+            action.pending.0.set(Some(0));
+            action.sync(accepted, false);
+            action.sync(Some(start), false);
+            assert!(!action.accepts(true));
+            action.pending.0.set(Some(0));
+            assert!(action.accepts(true));
+        }
+    }
 
     #[test]
     fn interrupted_preview_cannot_turn_into_a_tap_on_a_replacement() {

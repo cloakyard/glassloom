@@ -67,40 +67,51 @@ pub(super) fn observe(
     window: &mut Window,
     state: &Entity<ButtonState>,
     hitbox: Hitbox,
+    enabled: bool,
     admits: impl Fn(Point<Pixels>) -> bool + 'static,
 ) {
     let owner = state.entity_id();
     let down = state.clone();
     let target = hitbox.bounds;
-    touch::on_stationary_contact(window, hitbox, move |at, w, cx| {
-        if admits(at) {
-            touch::preview_press(w, owner, 0, cx);
-            if let Some(start) = w.touch_preview_started_at(owner)
-                && !reduced_motion(cx)
-            {
-                // A pan or second finger clears the preview without sending
-                // this button a mouse event. GPUI notifies the owner after
-                // dispatch. Start the return then, before another contact
-                // can catch a plate still growing toward the next paint.
-                let subscription = w.observe(&down, cx, move |button, w, cx| {
-                    if w.touch_preview(owner).is_none() {
-                        button.update(cx, |s, _| {
-                            if let Some(contact) = &mut s.touch_lift {
-                                contact.cancel_preview(start, Instant::now());
-                            }
-                        });
-                    }
-                });
-                down.update(cx, |s, _| {
-                    s.touch_lift = Some(Box::new(Contact::press(
-                        s.touch_lift.as_deref(),
-                        start,
-                        subscription,
-                    )));
-                });
+    touch::PendingPress::observe(
+        window,
+        hitbox,
+        state,
+        |s| &s.direct.pending,
+        move |at, w, cx| {
+            if admits(at) {
+                touch::preview_press(w, owner, 0, cx);
+                if enabled
+                    && let Some(start) = w.touch_preview_started_at(owner)
+                    && !reduced_motion(cx)
+                {
+                    // A pan or second finger clears the preview without sending
+                    // this button a mouse event. GPUI notifies the owner after
+                    // dispatch. Start the return then, before another contact
+                    // can catch a plate still growing toward the next paint.
+                    let subscription = w.observe(&down, cx, move |button, w, cx| {
+                        if w.touch_preview(owner).is_none() {
+                            button.update(cx, |s, _| {
+                                if let Some(contact) = &mut s.touch_lift {
+                                    contact.cancel_preview(start, Instant::now());
+                                }
+                            });
+                        }
+                    });
+                    down.update(cx, |s, _| {
+                        s.touch_lift = Some(Box::new(Contact::press(
+                            s.touch_lift.as_deref(),
+                            start,
+                            subscription,
+                        )));
+                    });
+                }
             }
-        }
-    });
+        },
+    );
+    if !enabled {
+        return;
+    }
     // Observe the resolved tap before a padded target can consume it.
     // Drop its subscription before the queued preview notification fires.
     let tap = state.clone();
