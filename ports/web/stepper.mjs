@@ -121,7 +121,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
   const half = point => hold.boxes.findIndex(b=>point.clientX>=b.left && point.clientX<b.right &&
     point.clientY>=b.top && point.clientY<b.bottom);
   const cancel = bindContact(group,{
-    coalesced:touchRepeat,
+    coalesced:"all",
     retainPan:touchRepeat && (()=>hold?.tracking),
     signal,
     begin(event,session,axes) {
@@ -158,9 +158,17 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     move({axis,afterHold,scroll},event,history) {
       if (!available()) return cancel();
       if (hold.exited) return;
+      // A pen or ordinary tap must stay on the original button. A
+      // crossing and return in one pointermove cancels just like two.
+      if (!hold.mouse && !hold.repeatingTouch && history?.some(point=>half(point)!==hold.over)) return cancel();
       if (hold.repeatingTouch && axis) {
         const pan = scroll?.[axis];
-        if (pan && afterHold===undefined && event.type!=="pointerup") return;
+        if (pan && afterHold===undefined && event.type!=="pointerup") {
+          // The scroll view has not yielded the gesture. A short exit
+          // near an edge must still disarm the pending repeat.
+          if (half(event)<0 || history?.some(point=>half(point)<0)) return cancel();
+          return;
+        }
         if (pan && !afterHold) return cancel();
         hold.tracking = axis==="x" || pan;
       }

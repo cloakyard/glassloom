@@ -17,9 +17,9 @@ export async function checkStepperClock(page,src) {
       const b = el.getBoundingClientRect();
       return {timeStamp,clientX:b.left+b.width/2,clientY:b.top+b.height/2+dy};
     };
-    function send(type,p,history=[]) {
+    function send(type,p,history=[],pointerType="touch") {
       const event = new PointerEvent("pointer"+type,{...p,bubbles:true,cancelable:true,
-        isPrimary:true,pointerType:"touch",pointerId:7});
+        isPrimary:true,pointerType,pointerId:7});
       Object.defineProperty(event,"timeStamp",{value:p.timeStamp});
       Object.defineProperty(event,"getCoalescedEvents",{value:()=>[...history,p]});
       plus.dispatchEvent(event);
@@ -105,6 +105,43 @@ export async function checkStepperClock(page,src) {
       tick(11202);
       send("up",point(plus,11202));
       check(changes.join()==="1" && inputs.join()==="1" && !pending.size,"Paused repeat did not resume once");
+
+      // Crossing the seam cancels ordinary taps, but redirects a repeating
+      // finger. A short off-face excursion cancels either kind, including
+      // before axis lock and while a scrolling panel can still take over.
+      for (const touchRepeat of [false,true]) {
+        control.destroy();
+        field.min = "-100";
+        control = mountStepper(field,{decrement:minus,increment:plus,touchRepeat});
+        for (const device of ["touch","pen"]) for (const packet of [false,true]) {
+          for (const path of ["seam","near","pan"]) {
+            filler.style.height = path==="pan" ? "220px" : "0px";
+            field.value = "0";
+            inputs.length = changes.length = 0;
+            now += 1000;
+            const down = point(plus,now), away = point(minus,now+100);
+            if (path!=="seam") {
+              down.clientY = plus.getBoundingClientRect().top+2;
+              away.clientX = down.clientX;
+              away.clientY = down.clientY-(path==="near" ? 4 : 8);
+            }
+            send("down",down,[],device);
+            tick(now+160);
+            if (!packet) send("move",away,[],device);
+            send("move",{...down,timeStamp:now},packet ? [away] : [],device);
+            tick(now+540);
+            send("up",{...down,timeStamp:now},[],device);
+            const expected = path==="seam" && touchRepeat && device==="touch" ? "1" : "";
+            check(inputs.join()===expected && changes.join()===expected && !pending.size,
+              "Wrong "+device+" edit on "+path+" with repeat="+touchRepeat+" and packet="+packet);
+            send("down",point(plus,now),[],device);
+            tick(now+30);
+            send("up",point(plus,now),[],device);
+            check(changes.join()===(expected ? "1,2" : "1") && inputs.join()===changes.join() &&
+              !pending.size && !group.querySelector("[data-gl-stepping]"),"Lost fresh tap after "+path);
+          }
+        }
+      }
     } finally {
       control?.destroy();
       host.remove();

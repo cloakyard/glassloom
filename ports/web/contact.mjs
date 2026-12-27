@@ -372,6 +372,10 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
           if (!start.axis) first++;
         }
         if (coalesced || pendingPan) {
+          // A press can cross a button boundary before moving far enough
+          // to choose an axis. Keep those samples for hit tests only.
+          // Motion followers still start at the decisive displacement.
+          if (coalesced==="all") first = 0;
           const last = points.at(-1);
           const end = points.length - Number(last.clientX===event.clientX && last.clientY===event.clientY &&
             last.timeStamp===event.timeStamp);
