@@ -288,6 +288,13 @@ impl Journal {
     fn key(&mut self, e: &KeyDownEvent, tabs: bool, w: &mut Window, cx: &mut Context<Self>) {
         let key = e.keystroke.key.as_str();
         let mods = e.keystroke.modifiers;
+        if self.trace && matches!(key, "escape" | "left" | "right") {
+            println!(
+                "key {key} {} held={}",
+                TABS[self.tab],
+                self.selection.held()
+            );
+        }
         // Leave Escape with the input method while there is marked text.
         if self.stage == Stage::Editing
             && matches!(key, "escape" | "f")
@@ -442,11 +449,12 @@ impl Journal {
                             && hit.is_hovered_at(at, w);
                         let delivery =
                             route_drag(&mut s.selection, phase, at, touch, visible, Instant::now());
-                        if s.trace
-                            && !matches!(phase, TouchPhase::Moved | TouchPhase::Cancelled)
-                            && (delivery != Delivery::Pass || visible)
-                        {
-                            println!("tab {phase:?} {delivery:?}");
+                        if s.trace && (delivery != Delivery::Pass || visible) {
+                            println!(
+                                "tab {phase:?} {delivery:?} {:.0} {:.0}",
+                                f32::from(at.x),
+                                f32::from(at.y)
+                            );
                         }
                         match delivery {
                             Delivery::Pass => return,

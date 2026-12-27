@@ -43,6 +43,63 @@ The following checks used the example’s destination callback log and full-wind
 
 An earlier rapid Escape attempt reached Library unexpectedly. Five subsequent captures with event logging and the final replay recorded Escape before the release and preserved the prior page. The initial run did not record key delivery, so the cause remains unresolved.
 
+## Rapid Escape
+
+On December 28, 2026, Estuary preserved Coast after **128 of 128 Escape
+cancellations** on macOS 27.3.1. The [live replay](../../../../scripts/replay-estuary.swift)
+ran eight repetitions of each input pattern in four windows. It used both
+compact and wide layouts with default and reduced motion. The earlier
+unexpected Library selection did not recur.
+
+| Input after pressing Coast and dragging via River to Library | Trials | Median time from posting Escape to posting mouse-up | Range |
+| --- | ---: | ---: | ---: |
+| Original timing, lift after key-up | 32 | 100.34 ms | 92.04–111.26 ms |
+| Reverse to River before Escape | 32 | 10.90 ms | 8.92–15.38 ms |
+| Move back to River after Escape | 32 | 3.32 ms | 2.93–8.35 ms |
+| Lift immediately, before key-up | 32 | 0.17 ms | 0.11–1.24 ms |
+
+Every trial required the app to log Escape with a held grip, cancellation,
+and a release that passed through without any selection. Left Arrow then
+had to find Coast still selected with no held grip and open River once.
+Dragging to Library and lifting outside had to produce no callback. The
+next drag from River through Library to Coast had to open Coast exactly
+once. A compact immediate-release trial ended with these events.
+
+```text
+key escape Coast held=true
+cancel Escape
+tab Ended Pass 75 649
+key left Coast held=false
+destination River
+tab Started Consume 169 649
+tab Moved Consume 75 649
+tab Ended Consume 75 536
+tab Started Consume 169 649
+tab Moved Consume 75 649
+tab Moved Consume 265 649
+tab Ended Select(2) 265 649
+destination Coast
+```
+
+A pilot missed an intermediate move on a successful follow-up drag.
+The replay waits for each intended stop before Escape and during the
+follow-up drags, collapsing consecutive repeats at the same point. It
+never waits for app feedback between Escape and release. The
+[trial data](rapid.csv) use the driver's monotonic clock in microseconds.
+They measure input spacing only. The trace checks event order and callback
+counts. It cannot establish presentation latency or physical touch behavior.
+
+To repeat, allow Accessibility and Screen Recording for the terminal and
+leave the mouse and keyboard idle. The driver posts system mouse and key
+events. It checks the active Estuary process and front window at the pointer
+location before each event. It writes one event log per window and a CSV
+row per passing trial to a new directory.
+
+```sh
+cargo build --locked -p glassloom --example tab_search
+swift scripts/replay-estuary.swift "${CARGO_TARGET_DIR:-target}/debug/examples/tab_search" "$(mktemp -d)/estuary" 8
+```
+
 ## Reproduce on macOS
 
 Use the [macOS setup](../../../../docs/integration.md#macos-setup) and a full development checkout. Run from the repository root. Close each window before the next launch.
