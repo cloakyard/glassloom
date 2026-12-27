@@ -4,8 +4,7 @@ mod recognizer;
 
 #[test]
 fn recorded_button_drags() {
-    use super::HitTarget;
-    use gpui::{point, px};
+    use gpui::point;
     use recognizer::{Action, Contacts, Phase};
     use std::{fs, path::PathBuf, time::Duration};
 
@@ -13,11 +12,13 @@ fn recorded_button_drags() {
     let down = Instant::now();
     let travel = down + Duration::from_millis(500);
     let up = travel + Duration::from_millis(450);
-    for (name, enabled, scroll, sparse) in [
-        ("previous", false, false, false),
-        ("current", true, false, false),
-        ("coalesced", true, false, true),
-        ("scroll", true, true, false),
+    for (name, enabled, scroll, sparse, keep_exit) in [
+        ("previous-pan", false, false, false, false),
+        ("continuous", true, false, false, true),
+        ("previous-endpoint", true, false, true, false),
+        ("current-endpoint", true, false, true, true),
+        ("scroll", true, true, false, true),
+        ("scroll-endpoint", true, true, true, true),
     ] {
         let (mut claimed, mut matches, mut activated) = (0, 0, 0);
         let mut exit_error = Vec::new();
@@ -60,8 +61,15 @@ fn recorded_button_drags() {
                                 false
                             }
                             Action::Drag(Phase::Started, start, at) => {
-                                let owns =
-                                    enabled && hold.begin_drag(scroll, inside(start) && inside(at));
+                                let follows = inside(start)
+                                    && (inside(at)
+                                        || (keep_exit
+                                            && follows_exit(
+                                                target,
+                                                point(px(at[0]), px(at[1])),
+                                                travel - down,
+                                            )));
+                                let owns = enabled && hold.begin_drag(scroll, follows);
                                 claimed += usize::from(owns);
                                 // A successful drag or pan clears the preview.
                                 hold.lift.as_mut().unwrap().cancel_preview(down, travel);
@@ -113,9 +121,9 @@ fn recorded_button_drags() {
         if enabled && !scroll {
             assert_eq!(
                 (claimed, activated, matches),
-                (if sparse { 12 } else { 96 }, 12, 42)
+                (if sparse && !keep_exit { 12 } else { 96 }, 12, 42)
             );
-            if !sparse {
+            if keep_exit {
                 assert!(mean(&exit_error) < 1. && mean(&return_error) < 1.5);
             }
         } else {

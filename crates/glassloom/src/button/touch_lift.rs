@@ -1,11 +1,13 @@
 //! Direct contact and lift for a standalone glass label.
-use super::{ButtonState, GlassButton, GlassButtonStyle, PressAction, Tracking, pressure::Lift};
+use super::{
+    ButtonState, GlassButton, GlassButtonStyle, HitTarget, PressAction, Tracking, pressure::Lift,
+};
 use crate::{pair_motion::reduced_motion, touch};
 use gpui::{
     App, Axis, Bounds, Entity, Hitbox, MouseDownEvent, Pixels, Point, Subscription, TouchDragEvent,
-    TouchPhase, Window, size,
+    TouchPhase, Window, px, size,
 };
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 struct Contact {
     lift: Lift,
@@ -72,8 +74,8 @@ impl Hold {
         }
     }
 
-    fn begin_drag(&mut self, can_scroll: bool, inside: bool) -> bool {
-        if can_scroll || !inside || self.dragging {
+    fn begin_drag(&mut self, can_scroll: bool, follows: bool) -> bool {
+        if can_scroll || !follows || self.dragging {
             return false;
         }
         if let Some(contact) = &mut self.lift {
@@ -98,8 +100,21 @@ impl Hold {
     }
 }
 
+// A coalesced first move can skip straight past the face. In the iOS and
+// iPadOS 27.3 drag study the plate stayed up through 56 pt of travel beyond
+// the edge after a 500 ms hold. Use that tested hold and the Web button's
+// 60 pt feedback margin. Neither value changes the physical action target.
+fn follows_exit(target: HitTarget, at: Point<Pixels>, held: Duration) -> bool {
+    let HitTarget::Face(face, _) = target else {
+        return false;
+    };
+    held >= Duration::from_millis(500)
+        && !face.contains(&at) // never turn a covered in-bounds point into a hit
+        && face.dilate(px(60.)).contains(&at)
+}
+
 // Register before the preview listener so bubble dispatch sees the winner.
-// Leave every scroll route and an immediate exit to the pan recognizer.
+// Scroll routes keep priority even after a prolonged hold.
 pub(super) fn observe_drag(
     window: &mut Window,
     state: Entity<ButtonState>,
@@ -118,18 +133,23 @@ pub(super) fn observe_drag(
                 if s.direct.pending.part().is_none()
                     || s.tracking != Tracking::Idle
                     || w.default_prevented()
-                    || w.touch_preview(owner).is_none()
                 {
                     return;
                 }
+                let Some(start) = w.touch_preview_started_at(owner) else {
+                    return;
+                };
                 if event.position == event.start_position {
                     // Linux only offers movement to interested controls.
                     w.claim_touch_drag_along(event, Axis::Horizontal);
                     return;
                 }
-                let inside = visible(event.start_position) && visible(event.position);
+                let follows = visible(event.start_position)
+                    && (visible(event.position)
+                        || follows_exit(s.target, event.position, start.elapsed()));
+                let can_scroll = w.touch_preview_can_scroll(owner);
                 if !state.update(cx, |s, _| {
-                    if !s.hold.begin_drag(w.touch_preview_can_scroll(owner), inside) {
+                    if !s.hold.begin_drag(can_scroll, follows) {
                         return false;
                     }
                     s.direct.pending.cancel();
@@ -306,9 +326,7 @@ fn advance(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::button::HitTarget;
-    use gpui::{point, px};
-    use std::time::Duration;
+    use gpui::point;
 
     #[test]
     fn scale_uses_the_unraised_face_and_preserves_the_hit_area() {
@@ -325,6 +343,45 @@ mod tests {
             assert!(!hit.admits(outside) && !hit.tracks(outside));
             assert_eq!(geometry(face, px(14.), 0.), (face, px(14.)));
         }
+    }
+
+    #[test]
+    fn a_held_first_exit_keeps_feedback_without_expanding_the_action_target() {
+        let face = Bounds::centered_at(point(px(180.), px(82.)), size(px(92.), px(28.)));
+        let target = HitTarget::Face(face, px(14.));
+        let held = Duration::from_millis(500);
+        for exit in [
+            point(px(282.), px(82.)),
+            point(px(78.), px(82.)),
+            point(px(180.), px(32.)),
+            point(px(266.), px(48.)),
+        ] {
+            assert!(!target.admits(exit) && !target.tracks(exit));
+            assert!(!follows_exit(target, exit, Duration::from_millis(200)));
+            let follows = follows_exit(target, exit, held);
+            assert!(follows);
+            let now = Instant::now();
+            let mut hold = Hold::default();
+            assert!(!hold.begin_drag(true, follows));
+            assert!(hold.begin_drag(false, follows));
+            assert!(!hold.finish_drag(now, Some(target.tracks(exit))));
+            assert!(hold.begin_drag(false, follows));
+            assert!(hold.finish_drag(now, Some(target.tracks(face.center()))));
+            assert!(!hold.finish_drag(now, Some(true)));
+        }
+        // A hit hidden by an overlay must still fail the ordinary hit test.
+        assert!(!follows_exit(target, face.center(), held));
+        assert!(!follows_exit(target, point(px(287.), px(82.)), held));
+        assert!(!follows_exit(
+            HitTarget::Shared,
+            point(px(262.), px(82.)),
+            held
+        ));
+        assert!(!follows_exit(
+            HitTarget::Circle(face),
+            point(px(262.), px(82.)),
+            held
+        ));
     }
 
     #[test]
