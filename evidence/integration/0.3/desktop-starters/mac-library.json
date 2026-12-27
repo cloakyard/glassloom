@@ -1,0 +1,26 @@
+{
+  "changedPixels": {
+    "firstEdit": 4713,
+    "secondEdit": 4829,
+    "reopenedField": 1235,
+    "filter": 14237
+  },
+  "sha256": {
+    "selected": "8291ca6b0082b8bb0551ca41e67af0eaf33b5aca72d2e203d3a2f5953e68fd88",
+    "compact": "944cd8611a14d7b1c3defba493259043cc1d94b150d95a166eafe18a6688839b",
+    "opened": "f438a3a51e798a4e116443ec68734e3afcd86f32de55090212c6920d4cb5e039",
+    "returned": "68418c3158b181d5214a96efdf92462159e9ab578135e065808d24c1123affd5",
+    "guard": "68418c3158b181d5214a96efdf92462159e9ab578135e065808d24c1123affd5",
+    "expanded": "d5b4fedd67d3590078fd08980db6b33cefbbb970034007256bb88f3b9839ba6d",
+    "reopened": "b607eaccd893121600c59a6bfcc39bd84a13a7e75dc77c6bea4da543ae6adbb9",
+    "restored": "5065409f341b71ffa109532bb5c789b3c03b8050deb2be81cde5b6d0daa93633",
+    "second-guard": "5065409f341b71ffa109532bb5c789b3c03b8050deb2be81cde5b6d0daa93633",
+    "refocused": "cdc6a846f7e2bacb5886046635c2445ba40c14eaba1e8815172e28b67d12570e"
+  },
+  "os": "Version 27.3.1 (Build 26C91)",
+  "scale": 2,
+  "settingsWindowReused": false,
+  "summaryOffsetPt": 70,
+  "changedGlyphOverlap": 1.0,
+  "keyboardUIMode": 0
+}

@@ -1,0 +1,102 @@
+{
+  "macos-arm64": {
+    "slider": {
+      "bytes": 27038864,
+      "sha256": "070c4ebb802b2c3af8a4e446ce4d390e84be0abd7f84848ff98620f845a13feb"
+    },
+    "field-cards": {
+      "bytes": 27941056,
+      "sha256": "7b7d3c042497f9ea2c74773c0c7636a12edde29af7727ceaf5001ad0726970f6"
+    },
+    "adaptive-toolbar": {
+      "bytes": 30126720,
+      "sha256": "3c6e79f2eb1733da1edafd51b1795b0cfec2362ce1f5639c737a48adfd68aff0"
+    },
+    "preferences": {
+      "bytes": 28728928,
+      "sha256": "74c44b3a6176055d39a19f11653a667a538422ee90fe7371a8295818ede11ea6"
+    },
+    "forms": {
+      "bytes": 26940304,
+      "sha256": "7e2a63457c51c345248d0264b88ecc62835d924da36ae6635e01e1be1fb7586c"
+    },
+    "touch-targets": {
+      "bytes": 28151376,
+      "sha256": "cb159d095bd6ed58a78d2cfdea5aa5e9fadeafb42e33c41f61a409a7af777e16"
+    },
+    "indicators": {
+      "bytes": 27699264,
+      "sha256": "913aa96c96abc8533d839fabc8d8a1f88e6926fc4f635a93e26fed02e72c12fe"
+    },
+    "scroll-glass": {
+      "bytes": 26295760,
+      "sha256": "b9f672ca82d65e34720f577518b4ac74f50cbecb6f617fe4d533e3f0b073294c"
+    },
+    "library": {
+      "bytes": 32750880,
+      "sha256": "833b2bc3108cba2b2e7d34824d07bf35baf75514bc576b21fc061bb2f31cb6e0"
+    },
+    "glass-studio": {
+      "bytes": 42595984,
+      "sha256": "b480e939a1fa3efcae1886c41d6dd1f044705bcd91ae5a99fb902bacf92392bd"
+    },
+    "fieldwork": {
+      "bytes": 38549760,
+      "sha256": "b6b2c8230dd4aecb81e41570188c9129647923be4a4941e2f2944dc2472acfeb"
+    },
+    "lightbox": {
+      "bytes": 39642320,
+      "sha256": "6ea349b429ff446bdc50538d0b6864373c1ca6656b27113959548fc505b5959a"
+    }
+  },
+  "linux-arm64": {
+    "slider": {
+      "bytes": 115004816,
+      "sha256": "e89d46cd924abc13c6aabca60043e020a3033ea0cb69579babd0bbc38677222b"
+    },
+    "field-cards": {
+      "bytes": 115697120,
+      "sha256": "51cd2de6204f344e88baa761c5fa305762cbb6326ea6c25cb9ff351161b25701"
+    },
+    "adaptive-toolbar": {
+      "bytes": 117582744,
+      "sha256": "ef7a930456012e2a9a390bd1d56c4fe1d1e30ec7715d91e3bb84eb28c98bf339"
+    },
+    "preferences": {
+      "bytes": 116374936,
+      "sha256": "f1963934a259f02c4e8b31fb80292dcaca641aca03b64eb7dccbfb6aa9198375"
+    },
+    "forms": {
+      "bytes": 115003936,
+      "sha256": "3ed6979620ffe104e22947e9aca26bc0724dd95ac64682bff31be63559e3f2eb"
+    },
+    "touch-targets": {
+      "bytes": 120793312,
+      "sha256": "45f5a78954ca76d6312b08baa2ee72ccc261b89ece187efde9e5ae94c38b0074"
+    },
+    "indicators": {
+      "bytes": 115535416,
+      "sha256": "f5433d6e5abd2736c25bd1d7c89f04f9d2dccd5502f3ac3132cc88edbd2af89d"
+    },
+    "scroll-glass": {
+      "bytes": 114448400,
+      "sha256": "3d190899b4709f240391868475691f87cb7e5f1e86eb824a65da3c07e382bb75"
+    },
+    "library": {
+      "bytes": 119616376,
+      "sha256": "ac411e7cbabf90ac0302459db997ef958f649e8d890a1fc4e9069401f8616de6"
+    },
+    "glass-studio": {
+      "bytes": 132394808,
+      "sha256": "5c7d1b725dc69fef236385699b9c67c6f6ed6a4aaa0b4f70fae32c7e86e9368c"
+    },
+    "fieldwork": {
+      "bytes": 125993736,
+      "sha256": "1b9ada22708fc72cc1a98382899fc27d5c4178811c1797dd053c63ad25bfed99"
+    },
+    "lightbox": {
+      "bytes": 127832592,
+      "sha256": "aa3ee7020ed4e1853064bc766c040bd9227a96eabec2fb7cf9199ef1a9377575"
+    }
+  }
+}
