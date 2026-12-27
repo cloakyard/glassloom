@@ -126,6 +126,7 @@ struct Frame {
     lift: f32,
     stretch: f32,
     strain: f32,
+    flatten: f32,
     pointer: bool,
 }
 
@@ -150,9 +151,8 @@ impl Frame {
         y -= pull * 0.35;
         // Match the touch dock's horizontal stretch and vertical squeeze
         // about the optical center. Neither the slot nor the hitbox moves.
-        let strain = self.strain;
-        x += (self.rect.size.width * 0.5 + x) * strain;
-        y -= (self.rect.size.height * 0.5 + y) * strain * if strain > 0. { 1.6 } else { 1.2 };
+        x += (self.rect.size.width * 0.5 + x) * self.strain;
+        y -= (self.rect.size.height * 0.5 + y) * self.flatten;
         Bounds::new(
             self.rect.origin - point(x, y),
             size(
@@ -270,7 +270,7 @@ impl Grip {
 struct Pressure {
     down: Instant,
     from: GlassSpringSample,
-    up: Option<(Instant, GlassSpringSample)>,
+    up: Option<(Instant, GlassSpringSample, GlassSpring)>,
 }
 
 impl Pressure {
@@ -283,26 +283,59 @@ impl Pressure {
         point
     }
 
-    fn release(&mut self, now: Instant, period: Duration) {
+    fn release(&mut self, now: Instant, period: Duration, scale: f64) {
         let minimum = (period / 4).min(Duration::from_millis(72));
         let up = now.max(self.down + minimum);
         // Compute the turn once, even if it falls between display ticks.
-        self.up = Some((up, self.sample(up, period)));
+        let response = GlassSpring::new(period.mul_f64(scale), 0.25).unwrap();
+        self.up = Some((up, self.sample(up, period), response));
     }
 
     fn sample(self, now: Instant, period: Duration) -> GlassSpringSample {
-        let spring = GlassSpring::new(period.mul_f64(0.65), 0.25).unwrap();
-        if let Some((up, peak)) = self.up
+        if let Some((up, peak, response)) = self.up
             && now >= up
         {
-            return spring.sample(peak.value, 0., peak.velocity, now - up);
+            if (now - up).as_secs_f64() >= response.landing_seconds(peak, false) {
+                return GlassSpringSample {
+                    value: 0.,
+                    velocity: 0.,
+                };
+            }
+            return response.sample(peak.value, 0., peak.velocity, now - up);
         }
-        spring.sample(
-            self.from.value,
-            1.,
-            self.from.velocity,
-            now.saturating_duration_since(self.down),
-        )
+        GlassSpring::new(period.mul_f64(0.65), 0.25)
+            .unwrap()
+            .sample(
+                self.from.value,
+                1.,
+                self.from.velocity,
+                now.saturating_duration_since(self.down),
+            )
+    }
+}
+
+// One half-cycle at the physical rail. The pulse is continuous at
+// both ends. Its signed edge rate relaxes the vertical compression
+// before the width has settled, just as in ports/web/editor-dock.mjs.
+#[derive(Clone, Copy)]
+struct Recoil {
+    start: Instant,
+    period: Duration,
+    energy: f32,
+    edge: f32,
+}
+
+impl Recoil {
+    fn sample(self, now: Instant) -> Option<(f32, f32)> {
+        let phase = now.saturating_duration_since(self.start).as_secs_f32() * std::f32::consts::TAU
+            / (0.95 * self.period.as_secs_f32());
+        if phase >= std::f32::consts::PI {
+            return None;
+        }
+        let front = 1. + phase.cos();
+        let pulse = self.energy * self.edge * phase.sin() * front * front;
+        let rate = self.energy.min(1.) * self.edge * front * (2. * front - 3.) / 2.;
+        Some((pulse, rate))
     }
 }
 
@@ -315,6 +348,7 @@ struct Motion {
     elasticity: GlassTabElasticity,
     pull: Option<Response>,
     sweep: Option<Sweep>,
+    recoil: Option<Recoil>,
     // Keep the pointer's optical profile until the landing finishes,
     // including a cancellation or a release over a different-width tab.
     pointer_lens: Option<GlassTabLens>,
@@ -359,6 +393,7 @@ impl Motion {
             self.pending_selection = None;
             self.pull = None;
             self.sweep = None;
+            self.recoil = None;
         }
         // Catch the visible lens before the first movement sample. Grabbing
         // it halfway home should never snap to the nearest tab first.
@@ -478,19 +513,72 @@ impl Motion {
             if let Some(backing) = &mut self.backing {
                 let mut point = Pressure::visible(backing.sample(now, self.period));
                 point.velocity = 0.;
-                backing.up = Some((now, point));
+                backing.up = Some((
+                    now,
+                    point,
+                    GlassSpring::new(self.period.mul_f64(0.65), 0.25).unwrap(),
+                ));
             }
         } else {
+            let scale = self.release_period(grip, now);
+            // Keep the backing on its own clock, including a re-grip.
+            if scale != 0.65 && self.backing.is_none() {
+                self.backing = self.press;
+            }
             if let Some(press) = &mut self.press {
-                press.release(now, self.period);
+                press.release(now, self.period, scale);
             }
             if let Some(backing) = &mut self.backing {
-                backing.release(now, self.period);
+                backing.release(now, self.period, 0.65);
             }
             let paused = now.saturating_duration_since(grip.time).as_secs_f64();
             self.velocity *= (-paused / 0.04).exp();
         }
         self.start(now);
+    }
+
+    // Input time determines both the launch and how long the glass
+    // stays raised. A stationary hold, mouse or cancellation has no
+    // residual sweep to transfer into the rim.
+    fn release_period(&mut self, grip: Grip, now: Instant) -> f64 {
+        let speed = self.sweep.map_or(0., |s| f64::from(s.sample(now).abs()));
+        if !grip.touch || !grip.dragging || self.period.is_zero() || speed <= 0.01 {
+            return 0.65;
+        }
+        let (first, last) = Grip::ends(&self.boxes);
+        let (x, pull) = grip.position(&self.boxes, self.elasticity);
+        let room = if self.velocity > 0. {
+            last.center().x - x
+        } else {
+            x - first.center().x
+        };
+        // Project one follower time constant. Only the fraction that
+        // cannot travel before hitting the stop becomes an edge pulse.
+        let follow = self.period.min(self.elasticity.follow_duration);
+        let coast = self.velocity.abs() * follow.as_secs_f64() / std::f64::consts::TAU;
+        let edge = if coast > 0. {
+            (1. - f64::from(f32::from(room.max(px(0.)))) / coast).max(0.)
+        } else {
+            0.
+        };
+        let free = 1. - pull * pull;
+        let energy = speed * speed * free * (1. + edge);
+        if energy * edge > 0.001 && self.recoil.is_none_or(|r| r.sample(now).is_none()) {
+            self.recoil = Some(Recoil {
+                start: now,
+                period: self.period,
+                energy: energy as f32,
+                edge: edge as f32,
+            });
+        }
+        // Same energy sharing as the Web dock. GPUI has one lift
+        // spring, so the transverse period also drives magnification.
+        let fraction = (2. * energy).min(1.);
+        let coupling = (4. * fraction * (1. - fraction)).powi(2);
+        let extra = edge * energy / 2.;
+        let period = extra + coupling * (0.5 - extra);
+        let pace = (6. * speed * free).min(1.);
+        0.65 + pace * (0.95 * (1. + period) - 0.65)
     }
 
     fn track(&mut self, at: Position, now: Instant) {
@@ -587,6 +675,7 @@ impl Motion {
             if pending == Some(current) {
                 return;
             }
+            self.recoil = None;
             if self.drag_landing {
                 self.drag_landing = false;
                 self.carry = None;
@@ -600,6 +689,26 @@ impl Motion {
             }
             self.start(now);
         }
+    }
+
+    fn layout(&mut self, boxes: impl Iterator<Item = Rect> + Clone) {
+        if self.boxes.iter().copied().eq(boxes.clone()) {
+            return;
+        }
+        // The host still owns the selection. All motion, including
+        // a pulse that could be caught on the next press, belongs to
+        // the old geometry.
+        self.boxes.clear();
+        self.boxes.extend(boxes);
+        *self = Self {
+            keys: std::mem::take(&mut self.keys),
+            boxes: std::mem::take(&mut self.boxes),
+            current: self.current,
+            pending_selection: self.pending_selection,
+            period: self.period,
+            elasticity: self.elasticity,
+            ..Self::default()
+        };
     }
 
     fn pressure(&self, now: Instant) -> GlassSpringSample {
@@ -643,12 +752,18 @@ impl Motion {
         self.period = style.duration;
         let mut next = self.frame(now);
         if !next.pointer
-            && next.stretch != 0.
+            && next.lift > 0.
             && style.expansion.width > 0.
             && style.expansion.height > 0.
         {
             let amount = next.stretch.abs();
-            next.strain = self.elasticity.sweep * amount * amount.sqrt() * next.lift.min(1.);
+            let drag = amount * amount.sqrt() * next.lift.min(1.);
+            // Only the visible part of the pulse can compress the lens.
+            // Width remains bounded by the configured sweep limit.
+            let (pulse, rate) = self.recoil.and_then(|r| r.sample(now)).unwrap_or_default();
+            let pulse = pulse.min((1. - drag).max(0.));
+            next.strain = self.elasticity.sweep * (drag + pulse);
+            next.flatten = self.elasticity.sweep * (1.6 * drag + (1. + rate) * pulse);
         }
         self.last = Some(next);
         next
@@ -656,6 +771,9 @@ impl Motion {
 
     fn frame(&mut self, now: Instant) -> Frame {
         let period = self.period;
+        if period.is_zero() {
+            self.recoil = None;
+        }
         if self.period.is_zero()
             || self
                 .pull
@@ -703,6 +821,7 @@ impl Motion {
             lift,
             stretch,
             strain: 0.,
+            flatten: 0.,
             pointer,
         };
         if let Some((start, from)) = self.leg {
@@ -758,6 +877,7 @@ impl Motion {
                     self.backing = None;
                     self.drag_landing = false;
                     self.carry = None;
+                    self.recoil = None;
                 }
                 if self.grip.is_none() {
                     self.velocity = 0.;
@@ -768,6 +888,7 @@ impl Motion {
                     lift,
                     stretch: if drag { stretch } else { 0. },
                     strain: 0.,
+                    flatten: 0.,
                     pointer: self.pointer_lens.is_some(),
                 };
             }
@@ -895,21 +1016,7 @@ impl BarLens {
                 let now = Instant::now();
                 let frame = state.update(cx, |s, _| {
                     let hits = hits.borrow();
-                    let boxes = hits.iter().map(|h| h.bounds);
-                    if !s.boxes.iter().copied().eq(boxes.clone()) {
-                        s.boxes.clear();
-                        s.boxes.extend(boxes);
-                        s.grip = None;
-                        s.pull = None;
-                        s.sweep = None;
-                        s.pointer_lens = None;
-                        s.press = None;
-                        s.backing = None;
-                        s.drag_landing = false;
-                        s.carry = None;
-                        s.velocity = 0.;
-                        s.leg = None;
-                    }
+                    s.layout(hits.iter().map(|h| h.bounds));
                     s.sample(now, style)
                 });
                 let s = state.read(cx);
@@ -1616,6 +1723,127 @@ mod tests {
     }
 
     #[test]
+    fn a_flick_at_either_stop_compresses_then_releases_the_rim() {
+        let now = Instant::now();
+        let at = |ms| now + Duration::from_millis(ms);
+        let style = GlassTabLens::default();
+        for from in [0, 1] {
+            for paint in [false, true] {
+                let mut s = two_tabs();
+                for (i, tab) in s.boxes.iter_mut().enumerate() {
+                    tab.origin.x = px(94. * i as f32);
+                    tab.size = size(px(94.), px(54.));
+                }
+                s.current = from;
+                let start = s.sample(now, style).rect.center();
+                let end = s.boxes[1 - from].center();
+                let sign = if from == 0 { 1. } else { -1. };
+                s.begin(from, start, true, now);
+                for (ms, dx) in STROKE {
+                    s.track(start + point(px(sign * dx), px(0.)), at(ms));
+                    if paint {
+                        s.sample(at(ms), style);
+                    }
+                }
+                let up = at(254);
+                let held = s.sample(up, style);
+                assert_eq!(s.finish_action(Some(end), up), Some((1 - from, true)));
+                s.sync(s.keys.clone(), 1 - from, up);
+                assert_eq!(s.sample(up, style), held);
+                let recoil = s.recoil.expect("a moving release at a stop");
+                assert!(recoil.sample(at(294)).unwrap().1 > 0.);
+                assert!(recoil.sample(at(344)).unwrap().1 < 0.);
+                assert!(recoil.sample(at(421)).is_none());
+                let arrival = s.sample(at(294), style);
+                let return_frame = s.sample(at(344), style);
+                assert!(arrival.flatten > arrival.strain);
+                assert!(return_frame.flatten < return_frame.strain);
+                for f in [arrival, return_frame] {
+                    assert!(f.strain > 0.08 && f.strain <= s.elasticity.sweep);
+                    assert_eq!(f.rect.size, held.rect.size);
+                    assert_eq!(s.target(end), Some(1 - from));
+                }
+                // The backing is already closer to rest than the rim.
+                let bar = s.boxes[0];
+                let rise = s.plate(bar, at(344)).size.height - bar.size.height;
+                assert!(rise < s.elasticity.plate_travel * return_frame.lift);
+                s.begin(1 - from, end, true, at(344));
+                assert_eq!(s.sample(at(344), style), return_frame);
+                // A new style must not restart the old pulse, even
+                // with no intervening paint after the re-grip.
+                let slower = GlassTabLens {
+                    duration: style.duration * 2,
+                    ..style
+                };
+                let later = s.sample(at(435), slower);
+                assert!(later.strain < 0.01);
+                s.cancel(at(436));
+                let settled = s.sample(at(1200), style);
+                assert!(s.recoil.is_none());
+                assert_eq!(settled.optical_bounds(style), s.boxes[1 - from]);
+            }
+        }
+    }
+
+    #[test]
+    fn a_new_layout_drops_the_old_edge_pulse_before_the_next_touch() {
+        let mut s = two_tabs();
+        let now = Instant::now();
+        let style = GlassTabLens::default();
+        let start = s.sample(now, style).rect.center();
+        let up = now + Duration::from_millis(140);
+        s.begin(0, start, true, now);
+        s.track(s.boxes[1].center(), up - Duration::from_millis(15));
+        s.finish(Some(s.boxes[1].center()), up);
+        let mut boxes = s.boxes.clone();
+        s.layout(boxes.iter().copied());
+        assert!(s.recoil.is_some());
+        boxes[1].size.width += px(12.);
+        s.layout(boxes.into_iter());
+        assert_eq!(s.pending_selection, Some(1));
+        assert!(s.recoil.is_none());
+        s.sync(s.keys.clone(), 1, up);
+        s.sample(up, style);
+        s.begin(1, s.boxes[1].center(), true, up);
+        let frame = s.sample(up + Duration::from_millis(45), style);
+        assert_eq!((frame.strain, frame.flatten), (0., 0.));
+    }
+
+    #[test]
+    fn paused_cancelled_and_pointer_releases_do_not_launch_edge_pulses() {
+        let now = Instant::now();
+        let style = GlassTabLens::default();
+        for (touch, cancel, pause) in [
+            (false, false, 0),
+            (true, true, 0),
+            (true, false, 400),
+            (true, false, 0),
+        ] {
+            let mut s = two_tabs();
+            let start = s.sample(now, style).rect.center();
+            let end = s.boxes[1].center();
+            s.begin(0, start, touch, now);
+            s.track(
+                start + point(px(12.), px(0.)),
+                now + Duration::from_millis(90),
+            );
+            s.track(end, now + Duration::from_millis(130));
+            let up = now + Duration::from_millis(140 + pause);
+            s.finish((!cancel).then_some(end), up);
+            assert_eq!(s.recoil.is_some(), touch && !cancel && pause == 0);
+            let still = s.sample(
+                up,
+                GlassTabLens {
+                    duration: Duration::ZERO,
+                    ..style
+                },
+            );
+            assert_eq!(still.optical_bounds(style), still.rect);
+            assert!(s.recoil.is_none());
+        }
+    }
+
+    #[test]
     fn touch_turns_keep_signed_motion_but_widen_in_both_directions() {
         let now = Instant::now();
         let ms = |n| now + Duration::from_millis(n);
@@ -2234,6 +2462,7 @@ mod tests {
                 lift: 0.,
                 stretch: 0.,
                 strain: 0.,
+                flatten: 0.,
                 pointer: false,
             }
         );
