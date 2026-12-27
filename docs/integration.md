@@ -4662,6 +4662,28 @@ python3 scripts/resize_study.py evidence/performance/metal/resize --check-record
 
 The 16 captures compare 24 independent buttons at 1920 × 1080 and 1918 × 1078 in both launch orders at 60 and 120 Hz. Keep the probe windows active. The grader checks actual drawable sizes, copied pixels, callback order and idle submissions. To check the order of overlapping lenses on a moving striped backdrop, run `./scripts/replay-metal` and inspect the `resize-` entries in `batches.json`.
 
+### Measure Metal backdrop transfers
+
+The [paired study](research.md#copying-only-the-pixels-a-lens-can-read) compares two ways of refreshing the same texture. Run the first two commands on any host to recheck the archived results. For a fresh run, use a Mac with Xcode, Rust, NumPy and Pillow. The offscreen test leaves other apps in focus.
+
+```sh
+python3 scripts/transfer_report.py evidence/performance/metal/transfers --check-recorded
+python3 scripts/transfer_report.py evidence/performance/metal/transfers/repeat --check-recorded
+./scripts/replay-metal target/my-transfers --transfers-only
+python3 scripts/transfer_report.py target/my-transfers
+```
+
+Inspect `margins.json` for stale pixels and `transfers.json` for individual GPU timings. The report groups the medians by which path ran first. Each measured pair uses the same backdrop position. A passing replay requires exact RGB and unchanged transfer sizes on the aligned 4K control. Timing gains can vary.
+
+To measure presentation separately, build release probes from `9abdc983e` and `5f03e3e6a` in separate checkouts, following [the Metal build steps](#run-the-metal-study). These revisions isolate the transfer change from the animation queue change. Run the following commands with both executable paths set and the display free for 64 foreground windows. Keep the active window uncovered. A focus interruption stops the study.
+
+```sh
+python3 scripts/blit_study.py target/my-live-transfers --capture "$BEFORE_PROBE" "$AFTER_PROBE"
+python3 scripts/blit_study.py target/my-live-transfers --check-recorded
+```
+
+To check the frame queue on its own, run `python3 evidence/performance/animation-requests/measure.py` after `./scripts/prepare` and `cargo fetch --locked`. The replay uses a temporary Cargo project, the locked version of SmallVec and the queue methods from the prepared development source.
+
 ### Compare presentation policies
 
 Use the same Mac setup for the next run. Each capture uses synchronized triple buffering and records the time spent waiting for a drawable. Compare the same resolution, number of controls, grouping and requested rate.
