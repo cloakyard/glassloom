@@ -119,3 +119,71 @@ of 0.83 pt, down from 0.90 pt. Width error rose from 3.99 to 4.02 pt.
 The scan used gestures 12 and 13, counting from zero, in recording
 `iH9I2H`. Matching requires a distinct packet marker and two readable
 edges. The other delivered movements have no optical score.
+
+## Release between frames
+
+**The last press paint used to set the return path.** If the browser
+missed that frame, a quick switch could start its rebound up to 10.87 px
+away from the expected position. Web now samples the live spring when
+the finger lifts. Over short distances the trailing edge eases out from
+rest, retaining its displacement longer. A longer switch carries the
+rim forward sooner. The button targets stay fixed.
+
+The [release comparison](release.json) measures the largest difference
+from a replay with a paint exactly at lift. It keeps the input, release
+and measurement times fixed while varying the intervening paints.
+Each browser compares all 492 release stamps from 24 taps per schedule.
+These are **Web consistency differences**, in CSS px. They include
+stamps where a native rim could not be read.
+
+| Press paints between down and up | Earlier worst center / width | Revised worst center / width |
+| --- | ---: | ---: |
+| None | 10.87 / 4.85 | 0.00 / 0.00 |
+| 60 Hz | 3.96 / 1.66 | 0.00 / 0.00 |
+| 120 Hz | 1.78 / 1.12 | 0.00 / 0.00 |
+
+The table takes the maximum across Chromium 161, Firefox 162 and
+WebKit 27.2 on macOS 27.3.1. The [test](../../../../../site/scripts/test-tab-landing.mjs)
+checks unrounded deltas below 0.1 px. Use the replay commands above with
+`glassloom-0e13aa3f48e8caa2` as the earlier build and
+`glassloom-ee23b82b94815bfd` as the revised build.
+
+### Agreement with SwiftUI
+
+We used the original 12 taps to refine the response, then checked
+[12 more](independent.json) from four different iPad A16 simulator
+recordings under the same iPadOS 27.3 conditions. The table compares
+Chromium with SwiftUI on each readable sample. Mean absolute errors
+are in points. An early sample falls within 66.7 ms of delivered up.
+
+| Recordings | Samples | Earlier center | Revised center | Earlier width | Revised width |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original | 243 | 2.18 | 1.20 | 2.95 | 2.90 |
+| Original, early | 27 | 4.51 | 2.21 | 4.50 | 4.31 |
+| Independent | 227 | 2.41 | 1.55 | 3.95 | 3.91 |
+| Independent, early | 23 | 3.87 | 3.12 | 2.87 | 2.68 |
+
+The original two-slot peak center miss fell from 15.66 to 9.08 pt.
+On independent taps with the first stamp inside 100 ms, the peak
+increased from 10.08 to 11.52 pt. Mean center error on those 221
+samples fell from 2.11 to 1.25 pt.
+
+In the remaining light Destinations tap, the first release stamp was
+310 ms after delivery. The [first image](delayed-start.png) shows a
+180.5 pt rim while Web had already contracted to 125 pt. The
+[last image](delayed-end.png) still shows a 146.5 pt rim at 408 ms.
+The 55.5 pt mismatch remains in both overall width scores. A gap in
+the marker log cannot tell us what the compositor did between stamps.
+
+WebKit also replayed 148 gestures on the iPhone and iPad fixtures in
+both normal and queued delivery modes. Selection and callback counts
+were unchanged. Only the quick iPad tap releases changed geometry.
+Holding, dragging, reversing and continuing a drag preserved all
+sampled positions. See [Compare tab motion](../../../../../docs/integration.md#compare-tab-motion-on-mac)
+for the procedure.
+
+```sh
+dir=evidence/interaction/convergence/desktop/ordinary
+python3 "$dir/scan.py" target/touch-comparison.{uea8Dr,zsVzGx,A5RjcL,pEvxEV} > target/independent.json
+cmp "$dir/independent.json" target/independent.json
+```

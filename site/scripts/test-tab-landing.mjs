@@ -10,7 +10,10 @@ import {chromium,firefox,webkit} from "playwright";
 
 const source=new URL("../../evidence/interaction/convergence/desktop/ordinary/taps.json",import.meta.url);
 const traces=JSON.parse(await readFile(source,"utf8"));
+const independent=JSON.parse(await readFile(new URL("independent.json",source),"utf8"));
 assert.equal(traces.length,12);
+assert.equal(independent.length,12);
+assert.equal(new Set([...traces,...independent].map(t=>t.capture)).size,8);
 assert.equal(traces.flatMap(t=>t.release).filter(f=>f.width!=null && f.center!=null).length,243);
 
 async function replay([{targets,from,to,down,up,release},options]) {
@@ -94,7 +97,15 @@ async function replay([{targets,from,to,down,up,release},options]) {
       contact("pointermove",{x:down.x+jitter,y:down.y,seconds:mid/1000});
       tracking=bar.hasAttribute("data-gl-tracking");
     }
-    tick(at);
+    // Vary only which paints the renderer saw between down and up.
+    // No extra paint at up in the cadence runs. Keep event, delivery
+    // and document times fixed across all four schedules.
+    const hz=options?.hz;
+    if (hz===undefined) tick(at);
+    else {
+      if (hz) for (let t=down.delivered*1000+1000/hz;t<at;t+=1000/hz) tick(t);
+      now=1000+at;
+    }
     contact(cancel?"pointercancel":"pointerup",up);
     tick(at);
     const samples=[];
@@ -144,7 +155,9 @@ function close(a,b,phase) {
 async function check(engine,folder,module,baseline) {
   const browser=await engine.launch();
   const result={engine:engine.name(),version:browser.version(),groups:{}};
-  const groups={all:[],near:[],far:[],wide:[]};
+  const groups={all:[],near:[],far:[],wide:[],early:[]};
+  const extra={all:[],early:[],delayed:[],regular:[]};
+  const cadence=[0,60,120].map(hz=>({hz,samples:0,center:0,width:0}));
   try {
     const page=await browser.newPage({viewport:{width:820,height:1180},deviceScaleFactor:2,
       hasTouch:true,isMobile:engine!==firefox});
@@ -179,29 +192,54 @@ async function check(engine,folder,module,baseline) {
       } else close(r.rest,[x+w/2,w],"final slot");
       return r;
     }
-    for (const trace of traces) {
+    for (const trace of [...traces,...independent]) {
       const {samples}=await run(trace);
-      const bucket=trace.to===2?"far":trace.targets[trace.to].rect[2]>100?"wide":"near";
+      const validation=independent.includes(trace);
+      const set=validation ? extra : groups;
+      const route=trace.to===2?"far":trace.targets[trace.to].rect[2]>100?"wide":"near";
+      // The first marker in one movie arrived over 300 ms after up.
+      // Keep it in the overall score and report this gap separately.
+      const bucket=validation ? (trace.release[0].elapsed>.1?"delayed":"regular") : route;
       for (const [i,frame] of trace.release.entries()) {
         if (frame.width==null || frame.center==null) continue;
         const item={trace,frame,rect:samples[i]};
-        groups[bucket].push(item);
-        groups.all.push(item);
+        set[bucket].push(item);
+        set.all.push(item);
+        if (frame.elapsed<=.0667) set.early.push(item);
+      }
+      for (const record of cadence) {
+        const other=await run(trace,{hz:record.hz});
+        for (const [i,[x,w]] of samples.entries()) {
+          record.center=Math.max(record.center,Math.abs(other.samples[i][0]-x));
+          record.width=Math.max(record.width,Math.abs(other.samples[i][1]-w));
+          record.samples++;
+        }
       }
     }
-    for (const [key,pairs] of Object.entries(groups)) result.groups[key]=compare(pairs);
-    console.log(engine.name(),JSON.stringify(result.groups.all));
+    const scores=set=>Object.fromEntries(Object.entries(set).map(([key,rows])=>[key,compare(rows)]));
+    result.groups=scores(groups);
+    result.independent=scores(extra);
+    result.cadence=cadence.map(({hz,samples,center,width})=>({hz,samples,center:round(center),width:round(width)}));
+    console.log(engine.name(),JSON.stringify({original:result.groups.all,independent:result.independent.all,cadence:result.cadence}));
     if (!baseline) {
       // Cap each route as well as the aggregate so an improvement to
       // short hops cannot hide a bad two-slot or variable-width landing.
       for (const [route,center,width,peak] of [
-        ["all",2.3,3.1,16],["near",1.7,2.3,4.5],["far",2.7,3.5,16],["wide",2.7,3.6,8]
+        ["all",1.4,3.1,10],["near",1,2.3,4.5],["far",1.5,3.5,10],["wide",1.8,3.6,6]
       ]) {
         const stats=result.groups[route];
         assert.equal(stats.count,route==="all"?243:81);
         assert(stats.center.mean<center && stats.width.mean<width,route+" mean error");
         assert(stats.center.max<peak && stats.width.max<12,route+" peak error");
       }
+      assert(result.groups.early.center.mean<2.5,"early release drift");
+      assert.equal(extra.all.length,227);
+      assert.equal(extra.delayed.length,6);
+      const {all,regular}=result.independent;
+      assert(all.center.mean<1.8 && all.width.mean<4.2,"repeat trajectory drift");
+      assert(regular.center.max<12 && regular.width.max<14.5,"repeat peak drift");
+      for (const row of cadence)
+        assert(row.center<.1 && row.width<.1,"release depends on last frame "+JSON.stringify(row));
       const trace=traces.find(t=>t.to===2);
       for (const catchAt of [115,350,480]) {
         const a=await run(trace,{catchAt});

@@ -130,7 +130,12 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     }
     // Preserve the last painted shape through a second touch.
     if (impulse.from || impulse.compression || impulse.slip || impulse.spread) {
-      const carry = Math.exp(-elapsed/65);
+      // At low travel the trailing edge leaves from rest. The critical
+      // decay (1+2t) exp(-2t) has the same area as the fast exponential,
+      // with zero initial slope. Blend without adding a second clock.
+      const t = elapsed/65;
+      const fade = Math.exp(-t);
+      const carry = rimReturn ? fade*(1+rimReturn.inertia*((1+2*t)*fade-1)) : fade;
       outline = impulse.from*carry;
       compression = impulse.compression*carry;
       slip = impulse.slip*carry;
@@ -184,7 +189,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
   function landRim(now) {
     rimShift = rimWidth = 0;
     if (!rimReturn) return;
-    const {start,curve,speed,reach,span,opening} = rimReturn;
+    const {start,curve,speed,reach,span,opening,transfer} = rimReturn;
     const elapsed = Math.max(0,now-start);
     const half = curve.end/2;
     const time = Math.max(0,elapsed-curve.delay/2);
@@ -205,7 +210,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     // The spreading plate already offsets an outer tab. Hand that
     // displacement back to the rim as the plate contracts.
     const carry = 1-.5*Math.max(0,wave)*plateLift;
-    rimShift = reach*ease(elapsed/curve.delay)*(1-ease((3*recovery-1)/2))*carry;
+    rimShift = reach*ease(elapsed/transfer)*(1-ease((3*recovery-1)/2))*carry;
   }
   function ease(t) {
     t = Math.max(0,Math.min(1,t));
@@ -330,7 +335,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       const travel = Math.sign(distance)*Math.min(Math.abs(distance),2*width);
       const excess = spring.excess(motion);
       impulse = {start:now,from:outline,compression,slip,spread,curve,tablet,speed,excess,load:tablet ? 0 : amount,
-        motion,change,distance:travel,leverage:Math.min(2,slots)/4};
+        motion,change,travel:Math.abs(distance),distance:travel,leverage:Math.min(2,slots)/4};
     },
     press(box,started = win.performance.now(),glideLift) {
       if (!spring.lift || !spring.duration) return;
@@ -379,6 +384,10 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     },
     release(cancelled,dragged,touch,edge,now,spacious) {
       if (!held) return;
+      // A release can arrive between two display callbacks. Carry the
+      // moving rim at input time, independent of the last painted frame.
+      if (touch && !dragged && !cancelled && impulse?.speed)
+        updateOutline(now,Math.min(1,response.sample(now).lift));
       held = false;
       let liftAt = now;
       if (touch && !cancelled && !dragged && impulse?.speed && impulse.tablet &&
@@ -392,7 +401,12 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
         // than the squeeze. Scale growth with the square root of travel
         // and keep compression proportional to the bounded switch impulse.
         const slots = 4*leverage;
-        rimReturn = {start:now,curve,speed:speed*load,reach:distance*load/20,
+        // Up to two destination widths, the rim trails the grip for a
+        // full press period. Longer switches transfer the load sooner.
+        // Measure actual travel here, before the two-slot impulse cap.
+        const inertia = ease(3-impulse.travel/Math.max(1,grip.width));
+        rimReturn = {start:now,curve,speed:speed*load,reach:distance*load/(20+4*inertia),inertia,
+          transfer:curve.delay+spring.pressPeriod*inertia,
           span:Math.min(grip.height/2,grip.width/3),opening:.3*Math.sqrt(2/Math.max(1,slots))};
         liftAt += curve.delay*2.5*Math.min(1,slots)*load;
       }
