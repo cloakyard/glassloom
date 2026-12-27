@@ -95,6 +95,35 @@ Both target sizes are exercised for the switch and picker. The slider
 uses its normal target. A case can pass before the fix if the requested
 value already matches the host value. The probe checks observable effects.
 
+## Before a button, toggle or stepper activates
+
+The [pending action probe](pending_actions.rs) starts a direct contact,
+changes the host, renders it twice and lifts. A new tap at the same point
+must still work before another render. The [earlier build](cdd96e24.txt)
+passed 24 of 78 cases and the [recheck](32540ed2.txt) passed all 78.
+In the expanded run, every contact lands in the padding outside the face.
+
+| Host change during the press | Expected result on lift |
+| --- | --- |
+| Redraw or acknowledge the previous tap | The current contact finishes once |
+| Remove then remount with the same ID | The new control waits for its own down |
+| Enable a control that was disabled at down | No action |
+| Disable then enable the same mounted control | Glass buttons and glass toggles can finish. Checkboxes and steppers cancel |
+| Correct a binding, even if it returns to its original value | No change from the old contact |
+| Switch the repeat mode and back, or move away from a limit where the pressed arrow was unavailable | No step |
+
+The count starts at 2 in the range 0 to 10 except for the upper-limit case.
+A correction sets 6 and the fresh increment must then reach 7. Checkboxes
+and glass toggles start Off and the host correction sets On. A normal tap
+waits about 180 ms. The repeat interruption cases wait about 740 ms,
+past the standalone first-repeat deadline. The callback field includes
+all events through lift. The retry field checks the final binding or
+action count with no intervening host render.
+
+These are GPUI event-order checks. The same-button exception preserves the
+[established Mac pointer behavior](../../../../../docs/research.md#interrupted-button-presses).
+The interruption decisions have not been compared to physical touch.
+
 ## Reproduce
 
 Run from a prepared checkout with an active macOS desktop. Each probe uses
@@ -108,6 +137,7 @@ revision below. Both invocations exit 1 on each earlier revision.
 | `repeated_inputs` | `c6dce65d` | `36668b7e` |
 | `slider_edits` | `3655ed30` | `2e5498bd` |
 | `pending_origin` | `2e5498bd` | `6aa5cd44` |
+| `pending_actions` | `cdd96e24` | `32540ed2` |
 
 ```sh
 (
