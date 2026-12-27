@@ -385,27 +385,39 @@ done
 "$python" scripts/buffering.py evidence/performance/buffering --check-recorded
 "$python" scripts/frame_study.py evidence/performance/metal --check-recorded
 "$python" scripts/resize_study.py evidence/performance/metal/resize --check-recorded
-"$python" scripts/frame_study.py evidence/performance/metal/27.3.1 --check-recorded
-"$python" scripts/frame_study.py evidence/performance/metal/27.3.1-confirmed --pacing confirmed --check-recorded
 "$python" scripts/verify-tab-landing.py evidence/performance/tab-lens/landing --check-recorded
 PYTHONPATH=scripts "$python" - <<'PY'
 import json
 from pathlib import Path
-from frame_study import compare_policies, misses_latency
+from frame_study import compare_policies, misses_latency, verify
 
 root = Path("evidence/performance/metal")
-reports = {}
-for label, study in [("standard", "27.3.1"), ("confirmed", "27.3.1-confirmed")]:
-    reports[label] = json.loads((root / study / "results.json").read_text())
-    runs = reports[label]["runs"]
-    print(f"macOS 27.3.1 {label} timing targets, separate from archive verification")
-    for hz in (60, 120):
-        group = [r for r in runs if r["target_hz"] == hz]
-        within = sum(not misses_latency(r) for r in group)
-        idle = sum(r["idle_submissions"] for r in group)
-        missed = sum(r["estimated_missed_slots"] for r in group)
-        print(f"{hz} Hz · {within}/{len(group)} runs within p95 budget · {idle} idle submissions · {missed} estimated missed intervals")
-assert compare_policies(**reports) == json.loads((root / "27.3.1-confirmed/comparison.json").read_text())
+reverse = root / "27.3.1-reverse"
+comparisons = []
+for order, standard, confirmed in [
+    ("standard first", root / "27.3.1", root / "27.3.1-confirmed"),
+    ("confirmed first", reverse / "standard", reverse / "confirmed"),
+]:
+    reports = {}
+    for label, folder in [("standard", standard), ("confirmed", confirmed)]:
+        report = verify(folder, label, fresh=True)
+        assert report == json.loads((folder / "results.json").read_text())
+        reports[label] = report
+        print(f"macOS 27.3.1 {label} timing targets ({order}), separate from archive verification")
+        for hz in (60, 120):
+            group = [r for r in report["runs"] if r["target_hz"] == hz]
+            within = sum(not misses_latency(r) for r in group)
+            idle = sum(r["idle_submissions"] for r in group)
+            missed = sum(r["estimated_missed_slots"] for r in group)
+            print(f"{hz} Hz · {within}/{len(group)} runs within p95 budget · {idle} idle submissions · {missed} estimated missed intervals")
+    comparison = compare_policies(**reports)
+    assert comparison == json.loads((confirmed / "comparison.json").read_text())
+    comparisons.append(comparison)
+assert comparisons[0]["conditions"] == comparisons[1]["conditions"]
+pairs = list(zip(*(r["confirmed_minus_standard"] for r in comparisons), strict=True))
+for metric in ("latency_p95_ms_delta", "drawable_wait_p95_ms_delta"):
+    faster = sum(a[metric] < 0 and b[metric] < 0 for a, b in pairs)
+    print(f"Confirmed redraws lowered {metric.removesuffix('_delta')} in both orders for {faster}/{len(pairs)} cases")
 PY
 "$python" scripts/verify-scroll-bars.py
 "$python" scripts/measure-scroll-bars.py
