@@ -1,10 +1,11 @@
 """Movement markers, paired trace clocks and ambiguous contact positions."""
 from copy import deepcopy
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
 import runpy
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -13,7 +14,64 @@ reader = runpy.run_path(str(Path(__file__).with_name("measure-tab-drag.py")))
 
 
 class TabDragTests(unittest.TestCase):
-    def test_landing_review_flags_native_jumps_without_removing_pairs(self):
+    def test_release_guard_keeps_raw_pairs_and_does_not_reject_the_recovery(self):
+        for sign in (-1, 1):
+            clocks = []
+            for i, center in enumerate((200, 201, 200+sign*120, 202)):
+                # The two Web readings agree with the false fit. Their
+                # values must not affect which native stamp gets screened.
+                pair = dict(before=[center, 80], after=[center, 80])
+                clocks.append(dict(phase="release", theme="dark", sweep="turn-right",
+                                   packet=i, elapsed=.018*(i+1), frame=10+i, direction=1,
+                                   native=[center, 80], queued=pair, **pair))
+            report = dict(builds=dict(before="a", after="b"), targets=[dict(rect=[0, 0, 65, 36])],
+                          clocks=clocks, samples=[], queue=dict(maxMs=80))
+            raw = deepcopy(report)
+            guard = reader["release_guard"](report)
+            self.assertEqual(report, raw)
+            self.assertEqual(guard["omitted"], 1)
+            self.assertEqual([s["frame"] for s in guard["rejected"]], [12])
+            self.assertEqual(guard["phases"]["release"]["used"], 3)
+            self.assertEqual(guard["phases"]["release"]["total"], 4)
+            queued = guard["queue"]["phases"]["release"]
+            self.assertEqual((queued["used"], queued["total"]), (3, 3))
+            clocks[2]["after"] = [200, 60]
+            del clocks[2]["queued"]
+            self.assertEqual(reader["release_guard"](report), guard)
+
+    def test_release_guard_accounts_for_gaps_and_unpaired_native_fits(self):
+        def screen(last=.06, **change):
+            def point(i, x):
+                return dict(theme="light", sweep="press-next", packet=i, phase="release",
+                            frame=3*i, elapsed=.02*(i+1), direction=1,
+                            native=[x, 90], before=[10, 90], after=[80, 90])
+            a, b, c = point(0, 50), point(1, 51), point(2, 200)
+            a.update(change)
+            c["elapsed"] = last
+            b["nativeOnly"] = b.pop("native")
+            del b["before"]
+            return reader["release_guard"](dict(clocks=[a, b, c], builds=["before", "after"],
+                                                targets=[dict(rect=[0, 0, 70, 36])]), landing=True)
+        guard = screen()
+        self.assertEqual(guard["omitted"], 1)
+        self.assertEqual(guard["phases"]["held"]["release"]["used"], 1)
+        self.assertEqual(guard["phases"]["held"]["release"]["total"], 3)
+        for change in (dict(theme="dark"), dict(sweep="press-back"), dict(phase="press"),
+                       dict(native=[160, 90]), dict(native=[350, 90]), dict(last=.16)):
+            self.assertEqual(screen(**change)["omitted"], 0)
+        with self.assertRaisesRegex(ValueError, "clocks must advance"):
+            screen(elapsed=.041)
+
+    def test_guard_requires_recorded_release_clocks(self):
+        with self.assertRaisesRegex(ValueError, "recorded clocks"):
+            reader["release_guard"]({"clocks": []})
+        for extra in (["--json", "out.json"], ["--turns"], ["--landings"]):
+            args = ["measure-tab-drag.py", "recording", "a", "b", "--guard-release", *extra]
+            with patch("sys.argv", args), redirect_stderr(StringIO()) as errors, self.assertRaises(SystemExit):
+                reader["main"]()
+            self.assertIn("--guard-release requires", errors.getvalue())
+
+    def landing_fixture(self):
         viewer = runpy.run_path(str(Path(__file__).with_name("review-tab-turns.py")))
         builds = {"before": "a", "after": "b"}
         rows = []
@@ -25,20 +83,39 @@ class TabDragTests(unittest.TestCase):
                     # change in the native observation should be flagged.
                     rows.append(dict(theme=theme, sweep=name, packet=packet,
                                      direction=1 if target > initial else -1,
-                                     delivered=index*.02, frame=index, phase="release",
+                                     delivered=index*.02, elapsed=.02*(packet+1), frame=index, phase="release",
                                      native=[180 if index == 1 else 60, 95],
                                      before=[60, 95], after=[180, 95]))
         phases = reader["landing_summary"](rows, builds)
-        report = dict(builds=builds, clocks=rows, phases=phases, targets=[dict(rect=[0, 0, 90, 50])],
-                      conditions=dict(platform="iOS", scale=3))
+        return viewer["review"], dict(builds=builds, clocks=rows, phases=phases, targets=[dict(rect=[0, 0, 90, 50])],
+                                      conditions=dict(platform="iOS", scale=3))
+
+    def test_landing_review_flags_native_jumps_without_removing_pairs(self):
+        review, report = self.landing_fixture()
         with redirect_stdout(StringIO()):
-            checked = viewer["review"](report, landing=True)
+            checked = review(report, landing=True)
         self.assertEqual([s["frame"] for s in checked["clocks"] if "jump" in s], [1])
         self.assertEqual(checked["phases"]["sweepRelease"]["used"], 40)
         self.assertEqual(checked["phases"]["held"]["release"]["used"], 16)
-        rows[1]["native"][0] = 70
+        report["clocks"][1]["native"][0] = 70
         with self.assertRaisesRegex(ValueError, "Changed press or release"):
-            viewer["review"](report, landing=True)
+            review(report, landing=True)
+
+    def test_landing_review_recomputes_guard_and_keeps_the_flagged_frame_for_inspection(self):
+        review, report = self.landing_fixture()
+        rows = report["clocks"]
+        rows.append(dict(rows[-1], frame=len(rows), delivered=len(rows)*.02, elapsed=.06,
+                         packet=2, native=[210, 95]))
+        report["phases"] = reader["landing_summary"](rows, report["builds"])
+        guard = report["releaseGuard"] = reader["release_guard"](report, landing=True)
+        with redirect_stdout(StringIO()):
+            checked = review(report, landing=True)
+        self.assertEqual([s["packet"] for s in checked["clocks"] if "guardOmit" in s], [2])
+        self.assertEqual(guard["phases"]["held"]["release"]["used"], 16)
+        self.assertEqual(checked["phases"]["held"]["release"]["used"], 17)
+        guard["rejected"].clear()
+        with self.assertRaisesRegex(ValueError, "release guard"):
+            review(report, landing=True)
 
     def test_marker_uses_the_bar_crop_only_for_the_contact(self):
         for scale in (2, 3):

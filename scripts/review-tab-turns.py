@@ -31,6 +31,13 @@ def review(report, crops=None, landing=False):
             raise ValueError("Changed delayed delivery measurements")
         if any("queued" not in s for s in samples):
             raise ValueError("Expected matching drag packets in both delivery modes")
+    rejected = {}
+    if "releaseGuard" in report:
+        guard = drag["release_guard"](report, landing)
+        if guard != report["releaseGuard"]:
+            raise ValueError("Changed release guard or guarded measurements")
+        rejected = {(r["theme"], r["sweep"], r["packet"]): r for r in guard["rejected"]}
+        print(f"{platform} paired fits omitted by the release guard = {guard['omitted']}")
     combined = samples + [s for s in report["clocks"] if "native" in s]
     for s in sorted(combined, key=lambda s: s["frame"]):
         theme, name, packet = s['theme'], s['sweep'], s['packet']
@@ -49,10 +56,16 @@ def review(report, crops=None, landing=False):
         items = by_name.setdefault(key, [])
         if items and (s['delivered'] < items[-1]['delivered'] or s['frame'] <= items[-1]['frame']):
             raise ValueError('Movie frames and delivered clocks disagree')
-        if phase == "release" and items and items[-1].get("phase") == "release":
-            # A fading shoulder can resemble a rim on another tab. Mark
-            # large jumps for inspection without consulting either model
-            # or changing which frames contribute to the comparison.
+        # Inspection labels are derived here each time, never trusted from the receipt.
+        s.pop("guardOmit", None)
+        s.pop("jump", None)
+        if phase == "release" and "releaseGuard" in report:
+            if match := rejected.get((theme, name, packet)):
+                s["guardOmit"] = match["reason"]
+                s["jump"] = round(abs(match["checks"][-1]["deltaPt"]), 2)
+                print(f"Inspect {platform} {theme} {name} frame {s['frame']}, {s['guardOmit']}")
+        elif phase == "release" and items and items[-1].get("phase") == "release":
+            # Historical reports only flagged jumps for inspection.
             jump = abs(s["native"][0]-items[-1]["native"][0])
             if jump > min(t["rect"][2] for t in report["targets"]):
                 s["jump"] = round(jump, 2)
@@ -105,7 +118,7 @@ def main():
     for device, os in [('iPad', 'iPadOS'), ('iPhone', 'iOS')]:
         record = json.loads((args.receipts / f'{device}-{kind}.json').read_text())
         if 'clocks' not in record:
-            parser.error("Record the matched frames with --crops")
+            parser.error("Record the matched frames with --crops or --guard-release")
         if record['conditions']['platform'] != os or (data and data['iPad']['builds'] != record['builds']):
             raise ValueError('Device or Web builds differ')
         data[device] = review(record, args.crops and args.crops/device, args.landings)
@@ -113,6 +126,8 @@ def main():
               sum('native' in s for s in record['clocks']), 'matched press and release frames')
     if ("queue" in data["iPad"]) != ("queue" in data["iPhone"]):
         raise ValueError("Different delivery modes across devices")
+    if ("releaseGuard" in data["iPad"]) != ("releaseGuard" in data["iPhone"]):
+        raise ValueError("Different release guards across devices")
     if args.output:
         template = (HERE / 'tab-turns.html').read_text()
         payload = dict(devices=data, paths=landings if args.landings else trips, landing=args.landings)

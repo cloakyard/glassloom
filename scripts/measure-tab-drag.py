@@ -6,7 +6,7 @@ sweeps, or the eight early changes of course with --turns. The marker and
 bar share a movie frame. Simulator and browser presentation clocks differ.
 """
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict, deque
 import json
 from pathlib import Path
 import runpy
@@ -122,7 +122,7 @@ def side_summary(rows, builds):
             for phase in ("press", "release")}
 
 
-def measure(recording, before, after, counts, turns=False, crops=None, sides=None):
+def measure(recording, before, after, counts, turns=False, crops=None, sides=None, guard_release=False):
     validate(before, after, turns)
     theme = before["conditions"]["backdrop"]
     if before["conditions"] != json.loads((recording/theme/"conditions.json").read_text()):
@@ -158,11 +158,14 @@ def measure(recording, before, after, counts, turns=False, crops=None, sides=Non
         if stamps and (key := movie["marker"](markers, scale)) in stamps:
             row = stamps.pop(key)
             row["frame"] = frame
-            if "before" in row and "after" in row:
+            # A missing browser lens must not erase a native reference
+            # point for the next release stamp. Keep it out of the MAEs.
+            paired = "before" in row and "after" in row
+            if paired or (guard_release and row["phase"] == "release"):
                 native = reader["rim"](bar, scale, targets)
                 if native is not None:
-                    row["native"] = native
-                    if crops:
+                    row["native" if paired else "nativeOnly"] = native
+                    if crops and paired:
                         name = "-".join(map(str, key))
                         Image.fromarray(bar).save(crops/theme/f"{name}.webp", lossless=True)
             continue
@@ -242,6 +245,51 @@ def landing_summary(sides, builds):
     return dict(held=side_summary(held, builds), sweepRelease=reader["summary"](release, builds))
 
 
+def release_guard(report, landing=False):
+    """Report a second score without discontinuous native fits, preserving the raw pairs."""
+    if not report.get("clocks"):
+        raise ValueError("The release guard needs recorded clocks")
+    # After lift, allow a whole slot for residual travel and a further
+    # twice the fastest commanded stroke in TouchTests.swift (520 pt/s).
+    # This conservative bound is specific to the recorded test protocol.
+    slot = min(t["rect"][2] for t in report["targets"])
+    speed = 2 * 520
+    history = defaultdict(lambda: deque(maxlen=2))
+    rejected, kept = [], []
+    omitted = 0
+    for row in report["clocks"]:
+        native = row.get("native", row.get("nativeOnly"))
+        if row["phase"] != "release" or native is None:
+            kept.append(row)
+            continue
+        previous = history[row["theme"], row["sweep"]]
+        checks = []
+        for frame, elapsed, center in previous:
+            gap = row["elapsed"] - elapsed
+            if gap <= 0 or frame >= row["frame"]:
+                raise ValueError("Release frames and clocks must advance together")
+            checks.append(dict(frame=frame, gapMs=1000*gap, deltaPt=native[0]-center,
+                               limitPt=slot+speed*gap))
+        # Require two independent references on the same side. Never
+        # anchor the next test to a rejected fit, even across a gap.
+        if len(checks) == 2 and any(all(sign*c["deltaPt"] > c["limitPt"] for c in checks)
+                                    for sign in (-1, 1)):
+            rejected.append(dict(theme=row["theme"], sweep=row["sweep"], packet=row["packet"],
+                                 frame=row["frame"], reason="release rim outside both native travel bounds",
+                                 checks=checks))
+            omitted += int("native" in row)
+            kept.append({k: v for k, v in row.items() if k != "native"})
+        else:
+            previous.append((row["frame"], row["elapsed"], native[0]))
+            kept.append(row)
+    summarize = landing_summary if landing else side_summary
+    result = dict(slotPt=slot, speedPtPerSecond=speed, omitted=omitted, rejected=rejected,
+                  phases=summarize(kept, report["builds"]))
+    if "queue" in report:
+        result["queue"] = dict(maxMs=report["queue"]["maxMs"], phases=queue_summary(dict(report, clocks=kept)))
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("recording", "before", "after"):
@@ -254,17 +302,22 @@ def main():
     parser.add_argument("--crops", type=Path, help="Save the matched SwiftUI images for review-tab-turns.py")
     parser.add_argument("--queued", type=Path, nargs=2, metavar=("EARLIER", "CURRENT"),
                         help="Add the same builds with --drag --queued at the matched turn frames")
+    parser.add_argument("--guard-release", action="store_true",
+                        help="Keep clocks and add separate scores screening discontinuous native release fits")
     parser.add_argument("--held-out", action="store_true", help="independent recording unused for tuning")
     args = parser.parse_args()
     if args.crops and not ((args.turns or args.landings) and args.json):
         parser.error("--crops requires --json and either --turns or --landings")
     if args.queued and not (args.turns and args.json):
         parser.error("--queued requires --turns and --json")
+    if args.guard_release and not (args.json and (args.turns or args.landings)):
+        parser.error("--guard-release requires --json and either --turns or --landings")
     a, b = reader["load"](args.before), reader["load"](args.after)
     if any("queuedMs" in study for replay in (a, b) for study in replay.values()):
         parser.error("Pass delayed replays through --queued")
     counts, sides = Counter(), [] if args.turns or args.landings else None
-    rows = [r for theme in a for r in measure(args.recording, a[theme], b[theme], counts, args.turns, args.crops, sides)]
+    rows = [r for theme in a for r in measure(args.recording, a[theme], b[theme], counts,
+                                             args.turns, args.crops, sides, args.guard_release)]
     builds = {"before": a["dark"]["build"], "after": b["dark"]["build"]}
     totals = {}
     trials = tuple(gestures(args.turns).values())
@@ -286,7 +339,7 @@ def main():
     if args.json:
         report = dict(role="held-out" if args.held_out else "calibration", conditions=a["dark"]["conditions"],
                       builds=builds, excluded=counts, summary=totals)
-        if args.turns or args.crops:
+        if args.turns or args.crops or args.guard_release:
             if a["dark"]["crop"] != a["light"]["crop"] or a["dark"]["targets"] != a["light"]["targets"]:
                 raise ValueError("Tab geometry changed across appearances")
             report.update(crop=a["dark"]["crop"], targets=a["dark"]["targets"], clocks=sides)
@@ -296,6 +349,9 @@ def main():
             pair_queue(report, *(reader["load"](path) for path in args.queued))
         if args.landings:
             report.update(targets=a["dark"]["targets"], phases=phases)
+        if args.guard_release:
+            report["releaseGuard"] = release_guard(report, args.landings)
+            print("releaseGuard", report["releaseGuard"])
         args.json.write_text(json.dumps(report, indent=2, allow_nan=False)+"\n")
 
 
