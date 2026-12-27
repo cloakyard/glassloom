@@ -510,11 +510,15 @@ impl Motion {
             self.recoil = None;
             self.lean = None;
         }
-        // Catch the visible lens before the first movement sample. Grabbing
-        // it halfway home should never snap to the nearest tab first.
+        // A moving lens can be caught on its rim even when the adjacent tab
+        // owns the press. GPUI versions disagree on the far edges of Bounds.
         let origin = self
             .last
-            .filter(|f| self.leg.is_some() && f.rect.contains(&at))
+            .filter(|f| {
+                self.leg.is_some()
+                    && (f.rect.left()..=f.rect.right()).contains(&at.x)
+                    && (f.rect.top()..=f.rect.bottom()).contains(&at.y)
+            })
             .map_or(self.boxes[index], |f| f.rect);
         // The Mac reference adds three points per edge. An expansion
         // proportional to the full tab would overinflate wide labels.
@@ -1770,6 +1774,34 @@ mod tests {
             assert!(!s.resting_release(at(300)));
             let center = s.sample(at(360), style).rect.center().x;
             assert!(center > pos.x && center < s.boxes[1].center().x);
+        }
+    }
+
+    #[test]
+    fn moving_rim_includes_its_corner_without_expanding_the_tab_target() {
+        let now = Instant::now();
+        let turn = now + Duration::from_millis(90);
+        let style = GlassTabLens::default();
+        for touch in [false, true] {
+            for (dx, dy) in [(0., 0.), (0.25, 0.), (0., 0.25)] {
+                let mut s = two_tabs();
+                let first = s.boxes[0];
+                s.boxes[1].origin.x = first.right();
+                s.boxes[1].size.height = px(64.);
+                assert_eq!(s.target(point(first.right(), first.center().y)), Some(1));
+                assert_eq!(s.target(point(first.center().x, first.bottom())), None);
+
+                s.sample(now, style);
+                s.sync(s.keys.clone(), 1, now);
+                let rim = s.sample(turn, style).rect;
+                let at = point(rim.right() + px(dx), rim.bottom() + px(dy));
+                assert_eq!(s.target(at), Some(1));
+                s.begin(1, at, touch, turn);
+                let grip = s.grip.unwrap();
+                assert_eq!(grip.index, 1);
+                let caught = dx == 0. && dy == 0.;
+                assert_eq!(grip.origin, if caught { rim } else { s.boxes[1] });
+            }
         }
     }
 
