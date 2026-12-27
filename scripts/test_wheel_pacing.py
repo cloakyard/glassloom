@@ -5,13 +5,13 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from wheel_pacing import capture_run, measure, sequence
+from wheel_pacing import capture_run, check_receipts, measure, probe_hashes, receipt, sequence
 
 
 class WheelPacing(unittest.TestCase):
     def setUp(self):
         self.rows = [dict(x=-2*i, width=1920, height=1080, encoded=i*16+1,
-                          confirmed_redraws=True, drawable_wait_ms=.5, limit=3, synchronized=True,
+                          confirmed_redraws=True, drawable_wait_ms=.5, limit=3, synchronized=True, transaction=False,
                           lenses=24, copies=8, copied_pixels=1658880, completed=True,
                           gpu_start=i*16+2, gpu_end=i*16+4, gpu_ms=2, presented=i*16+10)
                      for i in range(1, 145)]
@@ -29,6 +29,45 @@ class WheelPacing(unittest.TestCase):
         runs = list(sequence())
         self.assertEqual(len(set(r[0] for r in runs)), 24)
         self.assertEqual([r[2:] for r in runs[:12]], [r[2:] for r in reversed(runs[12:])])
+
+    def test_distinct_builds_in_capture_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            probes = {role: root / role for role in ("before", "after")}
+            for path in probes.values():
+                path.write_bytes(b"same")
+            with self.assertRaisesRegex(ValueError, "identical"):
+                probe_hashes(probes)
+            probes["after"].write_bytes(b"candidate")
+            hashes = probe_hashes(probes)
+            receipts = []
+            for name, *_, build in sequence():
+                (root / name).write_text(name)
+                receipts.append(receipt(root / name, hashes[build]))
+            manifest = root / "captures.json"
+            manifest.write_text(json.dumps(receipts))
+            self.assertEqual(check_receipts(root), hashes)
+            manifest.write_text(json.dumps(receipts[::-1]))
+            with self.assertRaisesRegex(AssertionError, "launch order"):
+                check_receipts(root)
+            manifest.write_text(json.dumps(receipts))
+            (root / receipts[-1]["name"]).write_text("replaced")
+            with self.assertRaisesRegex(AssertionError, "Trace"):
+                check_receipts(root)
+
+    def test_gaps_before_and_after_encoding(self):
+        self.rows[31]["presented"] += 8
+        result = self.report()
+        for stage in ("dispatch", "handler", "encode"):
+            self.assertEqual(result[f"longest_{stage}_interval_ms"], 16)
+        self.assertEqual(result["longest_interval_ms"], 24)
+        del self.rows[31]
+        result = self.report()
+        self.assertEqual(result["unsubmitted"], 1)
+        self.assertIsNone(result["longest_encode_interval_ms"])
+        self.rows[31]["transaction"] = True
+        with self.assertRaisesRegex(AssertionError, "Transaction"):
+            self.report()
 
     def test_repeats_and_skips_keep_the_first_display_time(self):
         self.rows[28]["presented"] = 0

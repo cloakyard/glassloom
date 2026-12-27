@@ -1,0 +1,257 @@
+--- a/src/platform.rs
++++ b/src/platform.rs
+@@ -514,4 +514,7 @@
+         self.draw(scene);
+     }
++    fn repeat_animated_frame(&self, scene: &Scene) {
++        self.repeat_last_frame(scene);
++    }
+     #[cfg(target_os = "macos")]
+     fn request_tracking_frame(&self) {}
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -1088,5 +1088,8 @@
+                 }
+                 let next_frame_callbacks = next_frame_callbacks.take();
+-                if !next_frame_callbacks.is_empty() {
++                // A tick can dispatch asynchronous input and consume the
++                // final callback before that input dirties the next scene.
++                let animation_tick = !next_frame_callbacks.is_empty();
++                if animation_tick {
+                     handle
+                         .update(&mut cx, |_, window, cx| {
+@@ -1131,5 +1134,10 @@
+                     handle
+                         .update(&mut cx, |_, window, _| {
+-                            window.platform_window.repeat_last_frame(&window.rendered_frame.scene);
++                            let scene = &window.rendered_frame.scene;
++                            if animation_tick {
++                                window.platform_window.repeat_animated_frame(scene);
++                            } else {
++                                window.platform_window.repeat_last_frame(scene);
++                            }
+                             profiling::finish_frame!();
+                         })
+--- a/src/platform/mac/window.rs
++++ b/src/platform/mac/window.rs
+@@ -1544,5 +1544,10 @@
+     #[cfg(not(feature = "macos-blade"))]
+     fn repeat_last_frame(&self, scene: &crate::Scene) {
+-        self.0.lock().renderer.repeat_last_frame(scene);
++        self.0.lock().renderer.repeat_last_frame(scene, false);
++    }
++
++    #[cfg(not(feature = "macos-blade"))]
++    fn repeat_animated_frame(&self, scene: &crate::Scene) {
++        self.0.lock().renderer.repeat_last_frame(scene, true);
+     }
+
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -445,6 +445,6 @@
+     }
+
+-    pub fn repeat_last_frame(&mut self, scene: &Scene) {
+-        if self.pacing.should_repeat() {
++    pub fn repeat_last_frame(&mut self, scene: &Scene, continuing: bool) {
++        if self.pacing.should_repeat(continuing && !self.presents_with_transaction) {
+             self.submit(scene);
+         }
+--- a/src/platform/mac/glass_pacing.rs
++++ b/src/platform/mac/glass_pacing.rs
+@@ -2,23 +2,32 @@
+ // holds only this small receipt, never the renderer, view or drawable.
+ use std::sync::{
+     Arc,
+-    atomic::{AtomicBool, Ordering},
++    atomic::{AtomicU8, Ordering},
+ };
+
++// States only advance for the lifetime of a receipt. A late failure
++// must never undo a successful presentation of the same scene.
++const NEW: u8 = 0;
++const PENDING: u8 = 1;
++const RETRY: u8 = 2;
++const SHOWN: u8 = 3;
++
+ #[derive(Clone, Default)]
+-pub(crate) struct Presentation(Arc<AtomicBool>);
++pub(crate) struct Presentation(Arc<AtomicU8>);
+
+ impl Presentation {
+     pub(crate) fn presented(&self, seconds: f64) {
+         // Metal reports zero for a drawable it did not display. Some virtual
+         // devices never report a time. Both retain GPUI's normal fallback.
+         if seconds.is_finite() && seconds > 0. {
+-            self.0.store(true, Ordering::Relaxed);
++            self.0.store(SHOWN, Ordering::Relaxed);
++        } else {
++            self.0.fetch_max(RETRY, Ordering::Relaxed);
+         }
+     }
+
+     pub(crate) fn confirmed(&self) -> bool {
+-        self.0.load(Ordering::Relaxed)
++        self.0.load(Ordering::Relaxed) == SHOWN
+     }
+ }
+
+@@ -54,15 +63,33 @@
+             // Reuse the allocation only if no outstanding callback owns it.
+             // A late callback for the old layer or image cannot retire this one.
+             if let Some(bit) = Arc::get_mut(&mut current.0) {
+-                *bit.get_mut() = false;
++                *bit.get_mut() = NEW;
+             } else {
+                 *current = Presentation::default();
+             }
+         }
+     }
+
+-    pub(crate) fn should_repeat(&self) -> bool {
+-        !self.current.as_ref().is_some_and(Presentation::confirmed)
++    pub(crate) fn should_repeat(&self, continuing: bool) -> bool {
++        let Some(frame) = &self.current else {
++            return true;
++        };
++        // A clean animation tick may arrive before the first presentation
++        // callback. If this tick ran animation work, spare one speculative
++        // copy. Never defer twice, even when Metal loses the callback.
++        match frame.0.load(Ordering::Relaxed) {
++            SHOWN => false,
++            PENDING => {
++                match frame
++                    .0
++                    .compare_exchange(PENDING, RETRY, Ordering::Relaxed, Ordering::Relaxed)
++                {
++                    Ok(_) => !continuing,
++                    Err(state) => state != SHOWN,
++                }
++            }
++            _ => true,
++        }
+     }
+
+     pub(crate) fn receipt(&mut self) -> Option<Presentation> {
+@@ -72,7 +99,12 @@
+             self.tracking = Tracking::Submitted(frame.clone());
+             return Some(frame);
+         }
+-        self.current.clone()
++        let frame = self.current.as_ref()?;
++        // Successful retries share the original receipt without rearming it.
++        let _ = frame
++            .0
++            .compare_exchange(NEW, PENDING, Ordering::Relaxed, Ordering::Relaxed);
++        Some(frame.clone())
+     }
+
+     /// Merge successive input notifications into one main-queue wakeup.
+@@ -113,21 +145,63 @@
+     use super::*;
+
+     #[test]
++    fn missing_callbacks_spare_only_one_clean_animation_tick() {
++        let mut pacing = Pacing::default();
++        pacing.set_enabled(true);
++        assert!(pacing.should_repeat(true)); // drawable acquisition failed
++        let first = pacing.receipt().unwrap();
++        assert!(!pacing.should_repeat(true));
++        for _ in 0..4 {
++            assert!(pacing.should_repeat(true));
++            drop(pacing.receipt());
++        }
++        first.presented(1.);
++        assert!(!pacing.should_repeat(true));
++        assert!(!pacing.should_repeat(false));
++    }
++
++    #[test]
++    fn endpoints_failed_presentations_and_replacements_keep_the_fallback() {
++        let mut pacing = Pacing::default();
++        assert!(pacing.should_repeat(true));
++        pacing.set_enabled(true);
++        let old = pacing.receipt().unwrap();
++        assert!(pacing.should_repeat(false));
++        assert!(pacing.should_repeat(true));
++        pacing.invalidate();
++        old.presented(1.);
++        assert!(pacing.should_repeat(true));
++        let current = pacing.receipt().unwrap();
++        current.presented(0.);
++        assert!(pacing.should_repeat(true));
++        let retry = pacing.receipt().unwrap();
++        assert!(pacing.should_repeat(true));
++        retry.presented(2.);
++        current.presented(0.);
++        assert!(!pacing.should_repeat(true));
++        pacing.invalidate();
++        drop(pacing.receipt());
++        assert!(!pacing.should_repeat(true));
++        pacing.set_enabled(false);
++        assert!(pacing.should_repeat(true));
++    }
++
++    #[test]
+     fn only_an_actual_presentation_retires_the_scene() {
+         let mut pacing = Pacing::default();
+-        assert!(pacing.should_repeat() && pacing.receipt().is_none());
++        assert!(pacing.should_repeat(false) && pacing.receipt().is_none());
+         pacing.set_enabled(true);
+         let receipt = pacing.receipt().unwrap();
+         for time in [0., -1., f64::NAN, f64::INFINITY] {
+             receipt.presented(time);
+-            assert!(pacing.should_repeat());
++            assert!(pacing.should_repeat(false));
+         }
+         pacing.receipt().unwrap().presented(1.);
+         receipt.presented(0.);
+-        assert!(!pacing.should_repeat());
++        assert!(!pacing.should_repeat(false));
+         drop(receipt);
+         pacing.invalidate();
+-        assert!(pacing.should_repeat());
++        assert!(pacing.should_repeat(false));
+     }
+
+     #[test]
+@@ -139,17 +213,17 @@
+         let previous = first.receipt().unwrap();
+         first.invalidate();
+         previous.presented(1.);
+-        assert!(first.should_repeat());
++        assert!(first.should_repeat(false));
+         let frame = first.receipt().unwrap();
+         frame.presented(2.);
+-        assert!(!first.should_repeat() && second.should_repeat());
++        assert!(!first.should_repeat(false) && second.should_repeat(false));
+         first.set_enabled(false);
+         first.set_enabled(true);
+         frame.presented(3.);
+-        assert!(first.should_repeat());
++        assert!(first.should_repeat(false));
+         drop(first);
+         frame.presented(4.);
+-        assert!(second.should_repeat());
++        assert!(second.should_repeat(false));
+     }
+
+     #[test]
+@@ -162,7 +236,7 @@
+         receipt.presented(0.);
+         assert!(pacing.advanced_tick());
+         assert!(!pacing.advanced_tick());
+-        assert!(pacing.receipt().is_none() && pacing.should_repeat());
++        assert!(pacing.receipt().is_none() && pacing.should_repeat(false));
+
+         assert!(pacing.request_tracking());
+         assert!(!pacing.advanced_tick());
+@@ -200,7 +274,7 @@
+         let prior = pacing.receipt().unwrap();
+         pacing.set_enabled(true);
+         prior.presented(1.);
+-        assert!(pacing.should_repeat());
++        assert!(pacing.should_repeat(false));
+         assert!(!pacing.request_tracking());
+         assert!(!pacing.advanced_tick());
+         pacing.set_enabled(false);
