@@ -149,6 +149,34 @@ after the first move already cancelled it.
   put. Replacing the month, even briefly, must discard the old tap. The
   next tap must select the displayed date exactly once.
 
+## Menus and table dividers
+
+The [target probe](pending_targets.rs) checks what a direct contact can
+still activate after two verified renders. The [earlier build](a5384af3.txt)
+passed 17 of 34 cases. The [recheck](82f62314.txt) passed all 34. Each line
+shows the callbacks through the interrupted input (`old`) and the complete
+sequence after a fresh retry (`values`).
+
+| Contact | Earlier | Recheck | What changed |
+| --- | --- | --- | --- |
+| Menu trigger | 1/8 | 8/8 | Inserting, moving, disabling or emptying the menu can no longer transfer the press to the restored trigger. |
+| Open command | 3/6 | 6/6 | A row that moved, changed its label or became unavailable requires a fresh press, even if restored before lift. |
+| Table before motion | 4/11 | 11/11 | A layout change, new snapshot, replacement table or focused Escape cancels a pending resize. |
+| Table after motion | 9/9 | 9/9 | The same checks on an active resize still pass. |
+
+For trigger cases, a tap at the first command position checks whether
+the old press opened a usable menu. Command cases begin with the menu
+already open. Each retry dismisses any remaining popup and chooses
+Contours from a fresh opening. A callback change with identical visible
+command metadata is outside this check.
+
+The three table columns start at 160, 100 and 63 pt. A 30 pt drag of
+the first divider should give 190, 85 and 48 pt. Each retry shrinks the
+first column by 24 pt. The second divider stops at the last column's
+48 pt minimum. A stationary tap 8 pt beyond the first divider still sorts
+Length. A horizontal drag starting there resizes. The Escape cases
+dispatch a GPUI key-down after focusing the table.
+
 ## Reproduce
 
 Run from a prepared checkout with an active macOS desktop. Each probe uses
@@ -164,6 +192,7 @@ revision below. Both invocations exit 1 on each earlier revision.
 | `pending_origin` | `2e5498bd` | `6aa5cd44` |
 | `pending_actions` | `cdd96e24` | `32540ed2` |
 | `pending_drags` | `b540f97c` | `6a781857` |
+| `pending_targets` | `a5384af3` | `82f62314` |
 
 ```sh
 (
@@ -189,6 +218,8 @@ revision below. Both invocations exit 1 on each earlier revision.
     "$probe" --mouse || result=1
   elif [ "$example" = pending_drags ]; then
     "$probe" --calendar || result=1
+  elif [ "$example" = pending_targets ]; then
+    "$probe" --menu || result=1
   else
     "$probe" --expanded || result=1
   fi

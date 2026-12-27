@@ -1,0 +1,34 @@
+before control rendered=true old=[Widths(190.0, 85.0, 48.0)] values=[Widths(190.0, 85.0, 48.0), Widths(166.0, 85.0, 72.0)] pass=true
+before remove rendered=true old=[Widths(190.0, 85.0, 48.0)] values=[Widths(190.0, 85.0, 48.0), Widths(166.0, 85.0, 72.0)] pass=false
+before shift rendered=true old=[Widths(190.0, 85.0, 48.0)] values=[Widths(190.0, 85.0, 48.0), Widths(166.0, 85.0, 72.0)] pass=false
+before correct rendered=true old=[Widths(190.0, 85.0, 48.0)] values=[Widths(190.0, 85.0, 48.0), Widths(166.0, 85.0, 72.0)] pass=false
+before spacing rendered=true old=[Widths(190.0, 85.0, 48.0)] values=[Widths(190.0, 85.0, 48.0), Widths(166.0, 85.0, 72.0)] pass=false
+before replace rendered=true old=[Widths(190.0, 85.0, 48.0)] values=[Widths(190.0, 85.0, 48.0), Widths(166.0, 85.0, 72.0)] pass=false
+before insert rendered=true old=[Widths(190.0, 85.0, 48.0)] values=[Widths(190.0, 85.0, 48.0), Widths(166.0, 85.0, 72.0)] pass=false
+before cancel rendered=true old=[] values=[Widths(136.0, 100.0, 87.0)] pass=true
+before escape rendered=true old=[Widths(190.0, 85.0, 48.0)] values=[Widths(190.0, 85.0, 48.0), Widths(166.0, 85.0, 72.0)] pass=false
+before second rendered=true old=[Widths(160.0, 115.0, 48.0)] values=[Widths(160.0, 115.0, 48.0), Widths(136.0, 115.0, 72.0)] pass=true
+before overlap rendered=true old=[SortLength] values=[SortLength, Widths(136.0, 100.0, 87.0)] pass=true
+after control rendered=true old=[Widths(190.0, 85.0, 48.0)] values=[Widths(190.0, 85.0, 48.0), Widths(166.0, 85.0, 72.0)] pass=true
+after remove rendered=true old=[] values=[Widths(136.0, 100.0, 87.0)] pass=true
+after shift rendered=true old=[] values=[Widths(136.0, 100.0, 87.0)] pass=true
+after correct rendered=true old=[] values=[Widths(136.0, 100.0, 87.0)] pass=true
+after spacing rendered=true old=[] values=[Widths(136.0, 100.0, 87.0)] pass=true
+after replace rendered=true old=[] values=[Widths(136.0, 100.0, 87.0)] pass=true
+after cancel rendered=true old=[] values=[Widths(136.0, 100.0, 87.0)] pass=true
+after escape rendered=true old=[] values=[Widths(136.0, 100.0, 87.0)] pass=true
+after second rendered=true old=[Widths(160.0, 115.0, 48.0)] values=[Widths(160.0, 115.0, 48.0), Widths(136.0, 115.0, 72.0)] pass=true
+trigger control rendered=true old=[Choose] values=[Choose, Choose] pass=true
+trigger remove rendered=true old=[Choose] values=[Choose, Choose] pass=false
+trigger shift rendered=true old=[Choose] values=[Choose, Choose] pass=false
+trigger disable rendered=true old=[Choose] values=[Choose, Choose] pass=false
+trigger empty rendered=true old=[Choose] values=[Choose, Choose] pass=false
+trigger insert rendered=true old=[Choose] values=[Choose, Choose] pass=false
+trigger enable rendered=true old=[Choose] values=[Choose, Choose] pass=false
+trigger populate rendered=true old=[Choose] values=[Choose, Choose] pass=false
+command control rendered=true old=[Choose] values=[Choose, Choose] pass=true
+command remove rendered=true old=[] values=[Choose] pass=true
+command shift rendered=true old=[Choose] values=[Choose, Choose] pass=false
+command disable rendered=true old=[] values=[Choose] pass=true
+command unavailable rendered=true old=[Choose] values=[Choose, Choose] pass=false
+command relabel rendered=true old=[Choose] values=[Choose, Choose] pass=false
