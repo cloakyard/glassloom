@@ -4758,6 +4758,8 @@ The clock experiment requires macOS 14 or later. It compares the normal GPUI clo
 
 The layer experiment sends 144 local wheel events per window under 24 independent controls at 1080p. It counts accepted redraw hints, actual AppKit callbacks and display-link creation and disposal. The comparison keeps the display link running during transaction presentation for half the windows. This path is restricted to the probe. The grader requires all 120 measured updates to appear in order and checks the last second for idle submissions.
 
+The [queued variant](../evidence/performance/metal/layer-reuse/queued/README.md) keeps the link and changes how the drawable reaches the display. Use `--queued` without `--before` for this separate experiment. It displayed every measured update on this Mac, but the 120 Hz trials produced only 59.5–60 updates per second. Check the rate alongside the number of distinct displayed scenes.
+
 ### Check a resized window
 
 Use two release probes with the same presentation instrumentation. The frame probe at `e11186388` accepts intermediate widths and still uses the earlier snapshot planner. The planner changed in `1d67098a4`. Use separate build directories and run `./scripts/prepare` in each checkout.

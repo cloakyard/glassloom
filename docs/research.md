@@ -194,6 +194,8 @@ In [48 matched runs](../evidence/performance/metal/display-links/README.md) the 
 
 [Reusing the display link during AppKit transactions](../evidence/performance/metal/layer-reuse/README.md) avoided 144 replacements per window. None of the 480 measured transaction draws in that configuration reported positive presentation times. At 60 Hz, the existing restart policy also lost 22 scenes in each order. At 120 Hz it delivered every measured scene. An accepted redraw hint does not prove that the new image appeared. Keep the stop and restart in applications.
 
+A [separate queued presentation trial](../evidence/performance/metal/layer-reuse/queued/README.md) allowed each of the 480 measured wheel updates to reach the display without restarting a link. The catch was cadence. The two 120 Hz trials produced updates at 59.5 and 60 Hz. Both had a p95 just above 57 ms from local wheel enqueue to first display. This experiment avoided transaction presentation while changing scheduling, so its timing cannot be attributed to reuse alone.
+
 #### Waiting for presentation confirmation
 
 Keep presentation confirmation opt-in. It reduced p95 time to screen in **14 of 32 cases in both launch orders**. Its p95 drawable wait fell in both orders for 20 cases. The table gives the median of the 16 case-level p95 delays at each rate, always comparing standard with confirmed.

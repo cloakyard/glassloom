@@ -397,6 +397,10 @@ done
 "$python" scripts/metal_link.py evidence/performance/metal/display-links --check-recorded
 layer_study=evidence/performance/metal/layer-reuse
 "$python" "$layer_study/review.py" | diff -u "$layer_study/summary.json" -
+for order in forward reverse; do
+    d="$layer_study/queued/$order"
+    "$python" scripts/check-layer-reuse.py "$d/queued-60.json" "$d/queued-120.json" --queued --check-recorded "$d/results.json"
+done
 "$python" evidence/performance/rust-lift/summary.py
 "$python" scripts/verify-tab-landing.py evidence/performance/tab-lens/landing --check-recorded
 PYTHONPATH=scripts "$python" - <<'PY'
