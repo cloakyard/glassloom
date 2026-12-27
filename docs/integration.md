@@ -863,6 +863,7 @@ Pass the tab bar, the editor container and the surface options (`art`, `canvas`,
 
 - **Drag across unequal labels.** `followDuration` controls touch tracking and `widthDuration` controls resizing, both in milliseconds. An explicit `widthTransition` uses distance instead of the resize spring.
 - **Press another tab.** The lens widens on a fresh press in either direction. On phone and short layouts, a brief compression fades during the opening. Set `switchCompression: 0` to remove that contraction. An explicit `elasticity` replaces both effects.
+- **Hold a distant tab.** On a tablet or wide layout, keep a finger on the first tab for 300 ms while Search is selected. The live lens expands as it slows, then contracts around the label. The same response applies when changing ordinary tabs. Set `overhangX` to override the automatic margin or `elasticity` to replace the automatic stretch. The opaque selection has a smaller highlight.
 - **Lift quickly on a wide dock.** Tap a tab from Search, then touch the moving lens again as it narrows. The lens continues from its visible position and width. A small wobble during the tap leaves the switch intact. Set `adaptive.spring.releaseDuration` in milliseconds for a fixed release without the extra rebound. [Replay the landing](agent-inspection.md#diagnose-a-delayed-search-lens) to check custom settings.
 - **Pull beyond either end.** `adaptive.spring.edgeTravel` limits how far the grip moves beyond the end. The layer option `plateTravel` controls the bar’s flex separately. Neither moves the buttons.
 
