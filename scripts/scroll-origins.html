@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where the drag starts · Glassloom</title>
+<style>
+:root{font:16px/1.42 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#1b1c21;background:#f2f2f7;--muted:#535969;--blue:#085eb8;--line:#dde0ea}
+*{box-sizing:border-box}
+body{font-variant-numeric:tabular-nums;margin:auto;max-width:1150px;padding:clamp(14px,4vw,46px)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4vw,43px);line-height:1.15;letter-spacing:-.045em}
+h2{font-size:20px;letter-spacing:-.02em}
+h3{font-size:16px;font-weight:620}
+p,small,footer{color:var(--muted);font-size:14px}
+header,.row,.options,.line{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{margin-bottom:26px}
+header p{margin-top:7px}
+button,select,label{font:inherit;font-size:14px;font-weight:540;color:inherit;cursor:pointer}
+button,select{padding:0 13px;min-height:44px;border:0;border-radius:24px;background:none}
+.options,select{border-radius:26px;background:#e2e4ed;padding:3px;gap:2px}
+select{padding:0 14px;min-height:48px}
+[aria-pressed=true]{background:white;box-shadow:0 2px 6px #10183b14}
+#control [aria-pressed=true]{background:#222937;color:white}
+:focus-visible{outline:3px solid #1581f5;outline-offset:1px}
+input{width:18px;height:18px;accent-color:var(--blue)}
+label{display:flex;align-items:center;gap:6px;min-height:44px}
+main{display:grid;grid-template-columns:minmax(200px,30%) 1fr;gap:16px;margin:16px 0}
+aside,article,section{padding:18px;border-radius:22px;background:white;box-shadow:0 2px 14px #10163807;min-width:0}
+#list{display:grid;gap:4px;margin-top:10px}
+#list button{display:flex;align-items:center;justify-content:space-between;border-radius:13px;text-align:left;padding:12px;gap:8px}
+#list [aria-pressed=true]{background:#e7f1ff;color:#074e9a;box-shadow:none}
+#list small{color:inherit;font-size:13px;white-space:nowrap}
+#list button:hover{background:#f3f6fc;color:#074e9a}
+#list [aria-pressed=true]:hover{background:#dfebfc}
+aside p{margin:14px 8px 4px}
+#frame{display:block;border:1px solid var(--line);overflow:hidden;border-radius:15px;margin:12px auto;padding:0;width:100%;cursor:zoom-in}
+svg{display:block;width:100%}
+#trace{stroke:#bd3e04;stroke-width:2.2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.dark #trace{stroke:#ffad69}
+#trace circle{fill:currentColor;color:#bd3e04;stroke:white;stroke-width:1.25}
+.dark #trace circle{color:#ffad69;stroke:black}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:9px 7px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+thead th{color:var(--muted);font-size:13px;font-weight:500}
+tbody th{font-weight:570}
+tbody tr:nth-child(2){background:#f1f7ff;color:#0755a9}
+tbody tr:last-child>*{border-bottom:0}
+section{margin-bottom:14px}
+section p{margin-top:5px}
+#result{color:var(--blue)}
+footer{font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+dialog{border:0;border-radius:16px;padding:0;max-width:96vw;max-height:98vh}
+dialog::backdrop{background:#112039b0}
+dialog img{display:block;max-width:95vw;max-height:81vh;margin:auto}
+dialog .row{padding:6px 10px 6px 16px;font-size:14px}
+@media(max-width:820px){main{gap:10px}aside,article{padding:12px}#list button{padding:10px 7px}th,td{padding:8px 3px}}
+@media(max-width:710px){main{grid-template-columns:1fr}#list{grid-template-columns:repeat(2,1fr)}#list button{padding:7px 8px}aside p{display:none}#list button,#list small{font-size:12px}header{margin-bottom:15px}table,thead th{font-size:12px}button{padding:0 10px}}
+@media(max-width:395px){#list button{display:block}#list small{display:block}th,td,thead th{font-size:11px}.options button{padding:0 9px}label{font-size:13px}}
+</style>
+<header>
+  <div><h1>Where the drag starts</h1><p>SwiftUI screenshots and Web touch results</p></div>
+  <div class="line"><div class="options" id="family" role="group" aria-label="Device"><button>iPhone</button><button>iPad</button></div>
+    <div class="options" id="mode" role="group" aria-label="Appearance"><button>Light</button><button>Dark</button></div></div>
+</header>
+<div class="row">
+  <div class="line">
+    <div class="options" id="control" role="group" aria-label="Control"><button>Switch</button><button>Picker</button></div>
+    <select id="zone" aria-label="Touch starting point"></select>
+  </div>
+  <label><input type="checkbox" id="path" checked>Show drag path</label>
+</div>
+<main>
+  <aside><h3>Gesture and hold</h3><div id="list" role="group" aria-label="Gesture"></div><p id="guide"></p></aside>
+  <article aria-live="polite">
+    <div class="row"><h2 id="caption"></h2><small id="distance"></small></div>
+    <button id="frame" aria-label="Open the full SwiftUI screenshot">
+      <svg aria-hidden="true"><image/><g id="trace"><path/><circle r="4"/></g></svg>
+    </button>
+    <table aria-label="Gesture outcomes"><thead><tr><th>Run</th><th>Page travel</th><th>Value</th><th>Changes</th></tr></thead><tbody></tbody></table>
+  </article>
+</main>
+<section><div class="row"><h3 id="result"></h3><small id="total"></small></div><p id="detail"></p></section>
+<footer>
+  The dot marks touch down on the original screen. The crop shows the page after lift. Select it for the full capture.
+  Changes count only the tested contact. Setup and reset taps are separate.
+  A match requires the same scroll decision, final values and change sequence. Distances use local units.<br>
+  <span id="source"></span><br><span id="builds"></span>
+</footer>
+<dialog><div class="row"><strong></strong><button>Done</button></div><img alt=""></dialog>
+<script>
+const {studies,web}=__DATA__;
+const $=id=>document.getElementById(id);
+const state={family:"iPhone",mode:"Light",control:"Switch"};
+const starts={Switch:{OffRail:"Off · exposed rail",OnRail:"On · exposed rail",OffThumb:"Off · thumb",OnThumb:"On · thumb"},
+  Picker:{Near:"Near · unselected",Far:"Far · unselected",Mid:"Mid · selected"}};
+const phases={up:"Up",left:"Across left",right:"Across right",edge:"To edge",beyond:"Past edge",within:"Within option",tap:"Tap",
+  diagonalLeft:"Diagonal left",diagonalRight:"Diagonal right"};
+let index=1;
+const value=(picker,n)=>picker ? ["Near","Mid","Far"][n] : n ? "On":"Off";
+const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const match=(r,s)=>eq(r.after,s.after) && (Math.abs(r.scrollPt)>1)===(Math.abs(s.scroll)>1) &&
+  eq(r.events,s.changes.map(([name,n])=>value(name==="Picker",n)));
+const dialog=document.querySelector("dialog");
+function selectStart(){
+  $("zone").replaceChildren(...Object.entries(starts[state.control]).map(([key,label])=>new Option(label,key)));
+  index=state.control==="Switch" ? 1 : 5;
+}
+function draw(){
+  const {family,mode,control}=state;
+  const {window:w,rows}=studies[family][mode.toLowerCase()];
+  document.body.classList.toggle("dark",mode==="Dark");
+  for(const group in state) for(const button of $(group).children)
+    button.setAttribute("aria-pressed",button.textContent===state[group]);
+  const zone=$("zone").value;
+  const ids=rows.map((r,i)=>r.zone===zone ? i : -1).filter(i=>i>=0);
+  if(!ids.includes(index)) index=ids[0];
+  const focus=$("list").contains(document.activeElement);
+  $("list").replaceChildren(...ids.map(i=>{
+    const b=document.createElement("button"), small=document.createElement("small"),r=rows[i];
+    b.textContent=phases[r.phase];
+    small.textContent=r.phase==="tap"?"":r.holdMs+" ms";
+    b.append(small);
+    b.setAttribute("aria-pressed",i===index);
+    b.onclick=()=>{index=i;draw()};
+    return b;
+  }));
+  if(focus) $("list").querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  $("guide").textContent=zone.endsWith("Rail")?"The finger starts opposite the switch thumb. Compare a short swipe with a longer hold.":
+    zone==="Mid"?"The drag starts on the selected face and ends above a different segment.":
+    control==="Picker"?"Mid starts selected. The moving finger crosses or stays inside an unselected option.":
+    "The drag starts on the thumb and ends above the other side of the switch.";
+  const r=rows[index], picker=control==="Picker", slot=Number(picker);
+  const [x,y]=r.from,dx=r.to[0]-x,dy=r.to[1]-y;
+  $("caption").textContent=phases[r.phase]+(r.holdMs?" · "+r.holdMs+" ms":"");
+  $("distance").textContent=dx||dy ? [dx&&Math.round(Math.abs(dx))+" pt "+(dx>0?"right":"left"),dy&&Math.abs(dy)+" pt up"].filter(Boolean).join(" · ") : "No travel";
+  const svg=document.querySelector("svg"), data="data:image/png;base64,"+r.png;
+  const span=Math.min(w.width,410), top=y-(dy ? 186:91);
+  svg.setAttribute("viewBox",[(w.width-span)/2,top,span,dy ? 231:182].join(" "));
+  const image=svg.querySelector("image");
+  image.setAttribute("href",data); image.setAttribute("width",w.width); image.setAttribute("height",w.height);
+  const d=Math.hypot(dx,dy);
+  $("trace").setAttribute("transform","translate("+x+" "+y+") rotate("+(Math.atan2(dy,dx)*180/Math.PI)+")");
+  $("trace").querySelector("path").setAttribute("d",d?"M0 0 H"+d+" m-6 -4 l6 4 -6 4":"");
+  $("frame").onclick=()=>{
+    const label=family+" · "+mode+" · "+starts[control][zone]+" · "+$("caption").textContent;
+    dialog.querySelector("strong").textContent=label;
+    const img=dialog.querySelector("img");
+    img.src=data;img.alt=label;
+    dialog.showModal();
+  };
+  const body=document.querySelector("tbody");
+  body.replaceChildren();
+  for(const [name,row] of [["SwiftUI",r],["Web now",web.current.rows[index]],["Web earlier",web.earlier.rows[index]]]){
+    const tr=body.insertRow(),th=document.createElement("th");
+    th.scope="row"; th.textContent=name;tr.append(th);
+    tr.insertCell().textContent=row===r ? Math.round(r.scrollPt)+" pt":row.scroll+" px";
+    tr.insertCell().textContent=value(picker,row.before[slot])+" → "+value(picker,row.after[slot]);
+    tr.insertCell().textContent=(row.events??row.changes).length;
+  }
+  const count=run=>rows.filter((row,i)=>match(row,run.rows[i])).length;
+  $("total").textContent="All "+rows.length+" gestures  ·  Earlier "+count(web.earlier)+" matched  ·  Now "+count(web.current)+" matched";
+  const now=web.current.rows[index];
+  $("result").textContent=match(r,now) ? match(r,web.earlier.rows[index]) ? "Both builds matched SwiftUI" : "The updated Web build matched SwiftUI" : "The Web outcome differs from SwiftUI";
+  $("detail").textContent=(r.phase==="tap" ? "The tap lasted "+Math.round(r.contact.endMs)+" ms." :
+    "The finger reached 10 pt in "+Math.round(r.contact.at10Ms)+" ms on "+family+" and 10 px in "+Math.round(now.panMs)+" ms on Web.")+
+    (r.reset.length ? " Reset with "+r.reset.join(", ").toLowerCase()+"." : " No reset was needed.");
+  $("source").textContent=w.platform+" "+w.os+" · "+w.width+" × "+w.height+" pt · XCTest simulated touch";
+  $("builds").textContent="Chromium "+web.current.chromium+" touch emulation is shared across all device and appearance views. Earlier "+web.earlier.version.slice(10)+" · Now "+web.current.version.slice(10);
+}
+for(const group in state) for(const button of $(group).children) button.onclick=()=>{
+  if(state[group]===button.textContent)return;
+  state[group]=button.textContent;
+  if(group==="control")selectStart();
+  draw();
+};
+$("zone").onchange=draw;
+$("path").onchange=()=>$("trace").style.display=$("path").checked?"":"none";
+dialog.querySelector("button").onclick=()=>dialog.close();
+selectStart();draw();
+</script>
+</html>
