@@ -27,6 +27,15 @@ function observe() {
     stamp:first.querySelector(".stamp").textContent};
 }
 
+// These paths measure travel from a resting detent. The grip receives
+// focus before its slide from below the viewport has finished.
+async function restingGrip(page) {
+  await page.locator(".gl-sheet[open]").evaluate(async sheet => {
+    await Promise.all(sheet.getAnimations().map(animation => animation.finished));
+  });
+  return page.locator("#grip").boundingBox();
+}
+
 async function replay(page,live) {
   await page.goto(url.href);
   await page.waitForFunction(() => /^(WebGPU|Opaque)/.test(document.querySelector("#renderer").innerText));
@@ -61,7 +70,7 @@ async function replay(page,live) {
       },step);
     } else if (command.includes(",")) {
       if (step === "grab" || step === "grabhigh") {
-        const box = await page.locator("#grip").boundingBox();
+        const box = await restingGrip(page);
         grip = box.y + box.height/2 - Number(y);
       }
       if (y === undefined) await page.mouse.click(base.x+Number(op),base.y+Number(x));
@@ -130,7 +139,7 @@ export async function interruptions(page) {
   await face.click();
   const grip = page.locator("#grip");
   async function drag() {
-    const rect = await grip.boundingBox();
+    const rect = await restingGrip(page);
     await page.mouse.move(rect.x+rect.width/2,rect.y+10);
     await page.mouse.down();
     await page.mouse.move(rect.x+rect.width/2,rect.y-165);
@@ -180,7 +189,7 @@ async function touch(browser,errors) {
       assert.deepEqual(actual.edges,[]);
     }
     await first.tap();
-    const grip = await page.locator("#grip").boundingBox();
+    const grip = await restingGrip(page);
     assert(grip.height >= 44,"Touch grip must have a 44px target");
     const move = dy => ({x:grip.x+grip.width/2, y:grip.y+16-dy,id:1});
     await send("touchStart",move(0));
