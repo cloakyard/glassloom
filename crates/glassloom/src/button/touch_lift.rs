@@ -169,6 +169,15 @@ mod tests {
         }
     }
 
+    fn assert_continuous_turn(lift: &Lift, turn: Instant, incoming: crate::GlassSpringSample) {
+        assert_eq!(lift.sample(turn), incoming);
+        // Remove first-order acceleration from the one-sided slope. A
+        // quick catch can accelerate appreciably in the first microsecond.
+        let travel = |us| lift.sample(turn + Duration::from_micros(us)).value - incoming.value;
+        let slope = (4. * travel(1) - travel(2)) * 0.5e6;
+        assert!((slope - incoming.velocity).abs() < 1e-5);
+    }
+
     #[test]
     fn a_regrip_inherits_motion_even_during_compression() {
         let t = Instant::now();
@@ -183,10 +192,33 @@ mod tests {
             assert_eq!(incoming.value < 0., ms > 55);
             assert!(incoming.velocity.abs() > 0.1);
             let caught = Lift::press(Some(&lift), turn);
-            assert_eq!(caught.sample(turn), incoming);
-            let next = caught.sample(turn + Duration::from_micros(1));
-            let slope = (next.value - incoming.value) * 1e6;
-            assert!((slope - incoming.velocity).abs() < 0.001);
+            assert_continuous_turn(&caught, turn, incoming);
+        }
+    }
+
+    #[test]
+    fn a_third_rapid_contact_loads_the_plate_without_a_jump() {
+        // iOS 27.3, retaps/phone-light.json, third sequence. Growth on
+        // the third touch reached 6⅓ pt at the last frame before lift.
+        let start = Instant::now();
+        let at = |us| start + Duration::from_micros(us);
+        let mut first = Lift::press(None, start);
+        first.release(at(75_427), true);
+        let mut second = Lift::press(Some(&first), at(76_636));
+        second.release(at(125_360), true);
+        let turn = at(126_729);
+        let incoming = second.sample(turn);
+        assert!(incoming.velocity > 0. && 16. * incoming.value < 1.);
+        for tapped in [false, true] {
+            let mut third = Lift::press(Some(&second), turn);
+            assert_continuous_turn(&third, turn, incoming);
+            let before = third.sample(at(179_489));
+            assert!((16. * before.value - 6.333).abs() < 1.5);
+            let up = at(191_983);
+            let raised = third.sample(up);
+            third.release(up, tapped);
+            assert_continuous_turn(&third, up, raised);
+            assert_eq!(third.frame(at(700_000), false), (0., false));
         }
     }
 

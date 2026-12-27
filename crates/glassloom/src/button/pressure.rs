@@ -82,11 +82,23 @@ impl Lift {
         }
         let GlassSpringSample { value, velocity } = self.from;
         let load = (t * (1. + Self::gain(value)) / 0.150).powi(6);
+        let remaining = (-load).exp();
+        // A quick re-grip can find pressure left in the plate. Discount
+        // 20 ms of travel in either direction so a fast return can still
+        // compress. The extra response starts at zero with zero slope and
+        // acts only on the fraction the ordinary press has yet to raise.
+        let gain = Self::gain(value - velocity.abs() / 50.).min(1.);
+        let u = t / 0.0125;
+        let decay = (-u).exp();
+        let catch = gain * (1. - (1. + u) * decay);
+        let catch_speed = gain * u * decay / 0.0125;
+        let rise = -(-load).exp_m1() + remaining * catch;
+        let speed = remaining * (6. * load / t * (1. - catch) + catch_speed);
         let age = t / 0.025;
         let tail = (-age).exp();
         GlassSpringSample {
-            value: value - (1. - value) * (-load).exp_m1() + velocity * t * tail,
-            velocity: (1. - value) * 6. * load * (-load).exp() / t + velocity * (1. - age) * tail,
+            value: value + (1. - value) * rise + velocity * t * tail,
+            velocity: (1. - value) * speed + velocity * (1. - age) * tail,
         }
     }
 
